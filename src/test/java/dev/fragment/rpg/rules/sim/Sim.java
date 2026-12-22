@@ -668,6 +668,9 @@ public final class Sim {
         Stage st = roomStage(k, r);
         List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
         List<Unit> party = Run.party(k, heroes, allies, st.level);
+        if (k.grows()) for (Unit p : party) {       // (GROWTH) a hero met outside a run has its moves' plain growth
+            if (p.hero) dev.fragment.rpg.rules.growth.Grown.put(k, data.growth(), p, null);
+        }
         Run.stand(k, party);
         for (Unit p : party) p.sigc = st.kind == Stage.Kind.BOSS ? 50 : 0;
         int potions = st.kind == Stage.Kind.BOSS ? 5 : st.kind == Stage.Kind.MINI ? 4 : 3;

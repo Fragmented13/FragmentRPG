@@ -115,6 +115,11 @@ public final class Intent {
      * lowest share of health, or one draw by Threat, counted double for anyone Guarding. Null if nobody stands.
      */
     public static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng) {
+        return pickTarget(k, e, s, party, rng, false);
+    }
+
+    /** ... acting: it is aimed as it acts, not as it is shown ({@link #spread}). */
+    public static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng, boolean acting) {
         List<Unit> alive = Dice.living(party);
         if (alive.isEmpty()) return null;
         for (Unit p : alive) if (p.taunt > 0) return p;
@@ -129,6 +134,7 @@ public final class Intent {
         } else {
             pool = Dice.front(party);
         }
+        pool = spread(k, e, pool, acting);
         if (s.aimWeak) return Dice.weakest(pool);
         double[] weights = new double[pool.size()];
         for (int i = 0; i < weights.length; i++) {
@@ -136,5 +142,28 @@ public final class Intent {
             weights[i] = p.threat * (p.guard ? 2.0 : 1.0);
         }
         return pool.get(rng.pick(weights, weights.length));
+    }
+
+    /**
+     * (Rules.AIM_SPREAD) The pool without whom e's move before this one goes at, while anybody else is in it; for a move that is aimed
+     * anew as it acts, without whom the next one shows as well.
+     */
+    public static List<Unit> spread(Rules k, Unit e, List<Unit> pool, boolean acting) {
+        if (k.AIM_SPREAD == 0) return pool;
+        Unit first = null, last = null;
+        for (Intent it : e.intents) {
+            if (it.target == null) continue;
+            if (first == null) first = it.target;
+            last = it.target;
+        }
+        if (acting) return without(without(pool, e.aimed), first);
+        return without(pool, last != null ? last : e.aimed);
+    }
+
+    private static List<Unit> without(List<Unit> pool, Unit x) {
+        if (x == null || !pool.contains(x) || pool.size() == 1) return pool;
+        List<Unit> out = new java.util.ArrayList<>(pool);
+        out.remove(x);
+        return out;
     }
 }

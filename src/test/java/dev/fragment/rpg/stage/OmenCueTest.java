@@ -100,6 +100,7 @@ class OmenCueTest {
         List<String> c = cues(off, 9, 4);
         c.addAll(cues(off, 5, 4));
         for (String x : c) {
+            if (x.startsWith("CLIP ")) continue;            // the name of a clip's file is nothing a player reads
             for (String w : List.of("winds up", "broken", "Broken", "bloat", "Bloated", "bloodrage", "chanting", "Earthsplitter", "Burst")) {
                 assertTrue(!x.contains(w), x);
             }

@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.prefab.selection.standard.BlockSelection;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.land.LandMap;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 
@@ -167,10 +168,12 @@ final class Sites {
         s.placeNoReturn(realm.world(), new Vector3i(), realm.world().getEntityStore().getStore());
     }
 
-    /** Where the light over clearing i hangs, or the head of whatever is raised there; null until clearing i is dressed. */
+    /** Where the light over clearing i hangs, or the head of whatever is raised there; null until clearing i is dressed, and where its mast stands on a hill on the way instead of over it. */
     static Vector3d tall(Realm realm, int i) {
         Dressed d = DONE.getOrDefault(realm, Map.of()).get(i);
-        return d == null || d.top == null ? null : new Vector3d(d.top[0], d.top[1], d.top[2]);
+        if (d == null || d.top == null) return null;
+        LandMap.Spot s = realm.trail.stops.get(i);
+        return Math.hypot(d.top[0] - s.x(), d.top[2] - s.z()) > realm.trail.half(i) + 10 ? null : new Vector3d(d.top[0], d.top[1], d.top[2]);
     }
 
     /** The lamps along the way to clearing i and what shuts its mouth (Dresser.way). Gives how many lamps. */
@@ -221,7 +224,7 @@ final class Sites {
             }
             BlockSelection b = new BlockSelection();
             Holder<ChunkStore> own = now.getBlockEntity();
-            b.addBlockAtWorldPos(x, y, z, BlockType.getAssetMap().getIndex(now.getId()), c.turn(x, y, z), 0, 0, own == null ? null : own.clone());
+            b.addBlockAtWorldPos(x, y, z, BlockType.getAssetMap().getIndex(now.getId()), c.turned(x, y, z), 0, 0, own == null ? null : own.clone());
             b.tryFixFiller(true);
             BlockSelection before = b.place(null, r.world(), null, null);
             Dressed d = of(r, site);

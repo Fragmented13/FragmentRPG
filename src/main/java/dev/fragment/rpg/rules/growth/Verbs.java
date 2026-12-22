@@ -62,10 +62,10 @@ final class Verbs {
                 return first(out, n);
             }
             case ALL -> {
-                return Dice.living(u.opp);
+                return Bodies.above(u);
             }
             case BURNING -> {
-                List<Unit> out = Dice.living(u.opp);
+                List<Unit> out = Bodies.above(u);
                 out.removeIf(e -> e.burnT <= 0);
                 return out;
             }
@@ -74,7 +74,7 @@ final class Verbs {
             }
             default -> {
                 if (t == null) return List.of();
-                List<Unit> foes = Dice.living(u.opp);
+                List<Unit> foes = Bodies.above(u);
                 foes.remove(t);
                 List<Unit> rest = Bodies.ring(t, foes), here = new ArrayList<>(), away = new ArrayList<>();
                 for (Unit e : rest) (e.stands() == t.stands() ? here : away).add(e);
@@ -151,7 +151,7 @@ final class Verbs {
             case CARRY -> {
                 // what is left of a killing blow strikes every other body of that rank for the whole rest, with no roll; nobody there: every body behind
                 double left = b.dmg - b.took - b.lost;
-                List<Unit> rest = Dice.living(t.team), here = new ArrayList<>(rest);
+                List<Unit> rest = Bodies.above(u), here = new ArrayList<>(rest);
                 here.removeIf(e -> e.stands() != t.stands());
                 if (!here.isEmpty()) rest = here;
                 if (left >= 1 && !rest.isEmpty()) {
@@ -170,7 +170,7 @@ final class Verbs {
                     x.thrown = true;
                 });
                 f.todo.add(() -> {
-                    if (u.hp > 0 && Bodies.any(u.opp)) Throws.roll(u, s, Dice.living(u.opp), 1.0, new Cast(u, s, true), f, 0);
+                    if (u.hp > 0 && Bodies.any(u.opp)) Throws.roll(u, s, Bodies.above(u), 1.0, new Cast(u, s, true), f, 0);
                 });
             }
             case ROCKFALL -> rockfall(u, t, d, b, f, src);
@@ -263,7 +263,7 @@ final class Verbs {
                     Thing th = new Thing(Thing.Kind.SHAFT, u, 1, src);
                     th.body = t;
                     th.x = d.x;
-                    th.rank = t.stands();
+                    th.rank = Bodies.row(t);
                     lay(u, th, f, "the shaft stays in " + t.name);
                 }
             }

@@ -35,6 +35,12 @@ public final class Segment {
         return found;
     }
 
+    /** The scene that plays at a moment of the segment, or null: a boss's fall may play inside the blow it falls to. */
+    public Beat scene(long at) {
+        for (Beat b : beats) if (b.scene() && b.start <= at && at < b.end()) return b;
+        return null;
+    }
+
     /** The cues that start within a beat, in order, with their times counted from the beat's start. */
     public List<String> lines(Beat beat) {
         List<String> out = new ArrayList<>();

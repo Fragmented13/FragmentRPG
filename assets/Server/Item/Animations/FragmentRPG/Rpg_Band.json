@@ -1,0 +1,143 @@
+{
+ "Parent": "Default",
+ "Animations": {
+  "Hurt1": {
+   "ThirdPerson": "Characters/Animations/Damage/Default/Hurt.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt2": {
+   "ThirdPerson": "Characters/Animations/Damage/Default/Hurt2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt3": {
+   "ThirdPerson": "Characters/Animations/Damage/Default/Hurt3.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "Hurt4": {
+   "ThirdPerson": "Characters/Animations/Damage/Default/Hurt4.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HeroHeavy1": {
+   "ThirdPerson": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HeroHeavy2": {
+   "ThirdPerson": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HeroReel1": {
+   "ThirdPerson": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy3.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HeroReel2": {
+   "ThirdPerson": "NPC/Undead/Skeleton/Animations/Damage/Hurt_Heavy4.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.1
+  },
+  "HeroFall": {
+   "ThirdPerson": "Characters/Animations/Damage/Default/Death2.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroRise": {
+   "ThirdPerson": "Characters/Animations/Default/Wake.blockyanim",
+   "Looping": false,
+   "Speed": 1.7,
+   "BlendingDuration": 0.2
+  },
+  "HeroKneel": {
+   "ThirdPerson": "NPC/Intelligent/Trork/Animations/Flavor/Kneel.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroLean": {
+   "ThirdPerson": "NPC/Intelligent/Trork/Animations/Flavor/Kneel_Staff.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroCheer": {
+   "ThirdPerson": "NPC/Human/Animations/Cheer.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroSalute": {
+   "ThirdPerson": "Characters/Animations/Emote/Salute_Chest.blockyanim",
+   "Looping": false,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroTriumph": {
+   "ThirdPerson": "Characters/Animations/Poses/Strong.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroShoulder": {
+   "ThirdPerson": "Characters/Animations/Poses/BattleAxe.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroSit": {
+   "ThirdPerson": "NPC/Human/Animations/Sit Ground2.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroSitWarm": {
+   "ThirdPerson": "NPC/Human/Animations/Sit Ground4.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroSitLong": {
+   "ThirdPerson": "NPC/Human/Animations/Sit Ground.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroTalk1": {
+   "ThirdPerson": "NPC/Human/Animations/Talk.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroTalk2": {
+   "ThirdPerson": "NPC/Human/Animations/Talk2.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroTalk3": {
+   "ThirdPerson": "NPC/Human/Animations/Talk3.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  },
+  "HeroWatch": {
+   "ThirdPerson": "NPC/Human/Animations/Watch.blockyanim",
+   "Looping": true,
+   "Speed": 1.0,
+   "BlendingDuration": 0.2
+  }
+ }
+}

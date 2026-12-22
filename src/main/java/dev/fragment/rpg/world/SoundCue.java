@@ -20,8 +20,8 @@ final class SoundCue {
         if (id == null && c.what.equals("hit")) id = b.look.landSound(b.look.landing(null, b.action(c), c.text, false));
         if (id == null) id = b.look.sound(c.what, c.text);
         if (id == null) return;
-        float pitch = Double.isNaN(c.to) ? 1f : (float) (1 + 0.06 * c.to);
-        sound(b.player, id, b.look.volume(c.what), pitch);
+        float pitch = Double.isNaN(c.to) ? 1f : (float) (1 + 0.06 * c.to), loud = Double.isNaN(c.from) ? 1f : (float) c.from;
+        sound(b.player, id, b.look.volume(c.what) * loud, pitch);
     }
 
     static void sound(Battle b, String id, float pitch) {

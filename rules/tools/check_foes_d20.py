@@ -43,7 +43,7 @@ class Scene:
     """Heroes and creatures on their places: heroes "Warrior Mage", foes "Spider, Wolf"; a name with ! is a big one."""
     def __init__(self, heroes, foes, potions=0, growth=0, *dice):
         D["GROWTH"] = growth
-        self.log, self.rng, self.state = [], Dice(), {"potions": potions}
+        self.log, self.rng, self.state = [], self.cup(), {"potions": potions}
         self.p, self.e = [], []
         for name in heroes.split():
             u = M.hero(name, 15) if name in M.CLASSES else M.ally(name, 15)
@@ -81,6 +81,8 @@ class Scene:
             u.steppers, u.keepers = [], []
         self.ring = F.starts(self.p, self.e, self.state, self.log.append, self.res)
         self.round(*dice)
+
+    cup = Dice
 
     def plain(self, u, hp=1000):
         u.power = u.magic = u.power0 = 50.0
@@ -189,6 +191,19 @@ class Scene:
 def eq(what, got, want):
     if got != want and not (isinstance(want, float) and abs(got - want) < 1e-9):
         raise AssertionError("%s is %r, not %r" % (what, got, want))
+
+
+class Loose(Scene):
+    """A scene on real dice: nothing is laid out."""
+    @staticmethod
+    def cup():
+        return M.Rng(5)
+
+    def dice(self, *d):
+        pass
+
+    def done(self):
+        return self
 
 
 CHECKS = []
@@ -1125,9 +1140,174 @@ def _():
     eq("four rooms", len(set(met)), 4)
 
 
+# ---- whom they aim at, and how large they are (AIM_SPREAD, RD.FOEHP)
+
+@check("spread: nobody is aimed at twice running while another can be reached; alone one is, and a Taunt still pulls")
+def _():
+    D["AIM_SPREAD"] = 1
+    try:
+        s = Scene("Tank Mage Healer", "Trork Warrior, Skeleton Archer", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+        s.p[1].hp = 150
+        s.shows(1, "Shot", 1).acts(1, 10, ("pick", 0))
+        eq("the Mage was hurt worst", (s.p[1].hp < 150, s.at(1)), (True, "Healer"))
+        s.acts(1, 10, ("pick", 0))
+        eq("the Healer, then the Mage again", (s.p[2].hp < 200, s.at(1)), (True, "Mage"))
+        s.p[0].taunt = 1
+        was = s.p[1].hp
+        s.acts(1, 10, ("pick", 0))
+        eq("a Taunt pulls the shot", (s.p[0].hp < 200, s.p[1].hp), (True, was))
+        s.p[0].taunt = 0
+        eq("aimed while he taunted, at him; it is aimed anew when it acts only if he falls", s.at(1), "Tank")
+        s.shows(1, "Shot", 1)
+        s.p[2].hp = 0
+        s.acts(1, 10, ("pick", 0))
+        eq("nobody else stands behind", s.at(1), "Mage")
+        s = Scene("Tank Warrior Mage", "Trork Chieftain!", 0, 0, ("pick", 0), ("pick", 0))
+        s.e[0].aimed = s.p[0]
+        eq("of two in front, the other", [p.name for p in M.spread(s.e[0], M.front(s.p))], ["Warrior", "Tank"][:1] if s.e[0].intents[0][1] is None else
+           [p.name for p in M.front(s.p) if p is not s.e[0].intents[0][1]])
+        s.e[0].intents = [[SK["Crush"], s.p[0]], [SK["Crush"], s.p[1]]]
+        eq("two moves shown: the third not at the second's", [p.name for p in M.spread(s.e[0], M.front(s.p))], ["Tank"])
+        s.e[0].intents = [[SK["Crush"], s.p[1]]]
+        s.e[0].aimed = s.p[0]
+        eq("aimed as it acts: neither the last nor the next, while a third is there", [p.name for p in M.spread(s.e[0], s.p, True)], ["Mage"])
+    finally:
+        D["AIM_SPREAD"] = 0
+    s = Scene("Tank Mage Healer", "Trork Warrior, Skeleton Archer", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+    s.p[1].hp = 150
+    s.shows(1, "Shot", 1).acts(1, 10, ("pick", 0))
+    eq("without the key the same again", s.at(1), "Mage")
+
+
+@check("spread: the archer's sentence says it, and only then")
+def _():
+    s = Scene("Tank Mage", "Skeleton Archer", 0, 0, ("pick", 0))
+    eq("without", "twice in a row" in F.says(s.e[0]), False)
+    D["AIM_SPREAD"] = 1
+    try:
+        eq("with", "Never shoots the same one twice in a row." in F.says(s.e[0]), True)
+    finally:
+        D["AIM_SPREAD"] = 0
+
+
+@check("health: the journey's factor makes them last longer, by land, and whoever joins them has it too")
+def _():
+    import road_d20 as R
+
+    class On:
+        def __init__(self, act):
+            self.act = act
+
+        def stage(self):
+            return dict(act=self.act)
+    s = Scene("Tank Mage", "Feastmaster!, Goblin Miner", 0, 0, ("pick", 0), ("pick", 0))
+    was = dict(D["RD"])
+    try:
+        D["RD"].update(FOE=1.0, FOE2=0.5, FOEHP=1.0, FOEHP1=1.0, FOEHP2=2.0)
+        big, power = s.e[0], s.e[0].power
+        R.Journey._harder(On(1), [big])
+        eq("land 1", (big.max_hp, big.hp), (1000, 1000))
+        D["RD"].update(FOE1=1.0)
+        R.Journey._harder(On(2), [big])
+        eq("land 2: twice the health, half the blow", (big.max_hp, big.hp, big.power), (2000, 2000, power * was["FOE1"] * 0.5))
+        c = F.join(s.ring, "Goblin Food Bearer", big)
+        eq("who joins", c.max_hp, 2 * M.foe("Goblin Food Bearer", *big.made).max_hp)
+        eq("and its health", c.hp, c.max_hp)
+    finally:
+        D["RD"].clear()
+        D["RD"].update(was)
+
+
+# ---- growth's moves keep to the tricks too
+
+def in_hand(u, form):
+    """A hero with this form in hand, and every other spell of the class plain."""
+    G, x = M.G, M.G.FORMS[form]
+    g = {"forms": {x["base"]: form}, "cards": {}, "trophy": None}
+    u.kit_all = u.grown = g
+    G.regrow(u)
+    M.restat(u)
+    u.kit = [G.move(n, g["forms"], g["cards"], u.name) for n in ["Strike"] + G.spells_of(u.name)[:-1]]
+    u.ev = {}
+    for k in u.kit + [u.sig]:
+        for r in k["ev"]:
+            u.ev.setdefault(r.when, []).append(r)
+    u.max_hp = u.hp = 20000
+    u.max_mana = u.mana = 1000
+    u.sigc = 0
+
+
+def played(foes, lay, each, seeds=2):
+    """Every form of every class, each of its class's attacks at each place it may be aimed at, through growth's own play, on real dice.
+    lay(scene, hero): the trick laid; each(what, scene, hero, attacks, before): what must hold, attacks being all of M.attack's calls."""
+    G, n = M.G, 0
+    for form, x in sorted(G.FORMS.items()):
+        for seed in range(seeds):
+            for k in range(24):
+                s = Loose("Tank " + x["cls"] if x["cls"] not in ("Tank", "Warrior") else x["cls"] + " Mage", foes, 0, 2)
+                u = next(p for p in s.p if p.name == x["cls"])
+                in_hand(u, form)
+                f = G.field(u, M.Rng(900 + 31 * seed + k), s.log.append, s.res)
+                lay(s, u)
+                moves = [m for m in u.kit + [u.sig] if m["kind"] == "attack"]
+                ways = [(m, t) for m in moves for t in (M.areas(u, m, s.e) if m["target"] == "all" else M.cands(u, m, s.e))]
+                if k >= len(ways):
+                    break
+                calls, old = [], M.attack
+
+                def attack(att, targets, skl, *a, **kw):
+                    calls.append((att, list(targets), skl, kw.get("cast")))
+                    return old(att, targets, skl, *a, **kw)
+                before = [e.hp for e in s.e]
+                M.attack = attack
+                try:
+                    G.play(u, ways[k][0], ways[k][1], False, f)
+                    for _ in range(3):              # what waits for his next turns
+                        G.turn_starts(u, f)
+                        G.whole(f)
+                finally:
+                    M.attack = old
+                each("%s: %s" % (form, ways[k][0]["name"]), s, u, calls, before)
+                n += 1
+    return n
+
+
+@check("growth: nothing of a hero's lands on a body under the ground, whatever the form")
+def _():
+    def lay(s, u):
+        s.e[1].at, s.e[1].tk.on = "under", True
+
+    def each(what, s, u, calls, before):
+        eq(what + " leaves the Crawler alone", s.e[1].hp, before[1])
+    eq("many were played", played("Trork Warrior, Void Crawler, Wolf, Skeleton Archer", lay, each) > 400, True)
+
+
+@check("growth: a blade never goes past a Tentacle in the way, whatever the form")
+def _():
+    def each(what, s, u, calls, before):
+        for att, tg, skl, c in calls:
+            if att.side == 0 and M.reach(att, skl) == "melee" and s.e[1].hp > 0:
+                eq(what + " as " + skl["name"], [t.name for t in tg], ["Void Tentacle"])
+    played("Trork Warrior, Void Tentacle, Wolf, Skeleton Archer", lambda s, u: None, each, 1)
+
+
+@check("growth: what a tied hero aims goes at the Spider, whatever the form")
+def _():
+    def lay(s, u):
+        s.e[1].tk.who, u.tied = u, s.e[1]
+
+    def each(what, s, u, calls, before):
+        first = next((c for c in calls if c[0] is u), None)
+        if first is not None:
+            mains = first[3].mains if first[3] is not None else {id(t) for t in first[1]}
+            aimed = [t.name for t in first[1] if id(t) in mains]
+            eq(what, aimed[:1] if first[2]["area"] == "line" else aimed, ["Spider"])       # an arrow that goes through it goes on
+    played("Trork Warrior, Spider, Wolf, Skeleton Archer", lay, each, 1)
+
+
 def whole_fights(n=2):
     """Every room, played whole by the simulated player, with and without growth: it ends, five stand at the most, nothing is left on
-    a hero."""
+    a hero, and nothing of a hero's reaches a body under the ground."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import foes_d20 as T
     for growth in (0, 2):
@@ -1145,11 +1325,21 @@ def whole_fights(n=2):
                             for it in f.intents:
                                 eq("%s shows %s, a move of its own" % (f.name, it[0]["name"]), own is None or it[0]["name"] in own, True)
                         most[0] = max(most[0], sum(1 for f in foes if f.hp > 0))
-                    F.settle = settle
+                    blow, harm = M.attack, M.G.harm
+
+                    def attack(att, targets, *a, **kw):
+                        for t in targets if att.side == 0 else ():
+                            eq("%s, growth %d: %s strikes %s where it can" % (r["id"], growth, att.name, t.name), F.stands(t), True)
+                        return blow(att, targets, *a, **kw)
+
+                    def hurts(u, t, *a, **kw):
+                        eq("%s: %s reaches %s" % (r["id"], u.name, t.name), u.side == t.side or F.stands(t), True)
+                        return harm(u, t, *a, **kw)
+                    F.settle, M.attack, M.G.harm = settle, attack, hurts
                     try:
                         party, res, state = T.play(r["foes"], T.stage_of(r), kind, 77 + 13 * i)
                     finally:
-                        F.settle = old
+                        F.settle, M.attack, M.G.harm = old, blow, harm
                     F.starts(party, [], None, None, None)
                     eq("%s, growth %d: who stands" % (r["id"], growth), most[0] <= F.MOST, True)
                     eq("%s: rounds" % r["id"], res["rounds"] < M.K["MAX_ROUNDS"], True)

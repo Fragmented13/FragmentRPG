@@ -1,5 +1,6 @@
 # FragmentRPG: the names its key bindings show in the game's Controls settings (Server/InputActions)
 
+item.hand.name = Held for the fight
 input.cell1.name = FragmentRPG: move 1
 input.cell2.name = FragmentRPG: move 2
 input.cell3.name = FragmentRPG: move 3

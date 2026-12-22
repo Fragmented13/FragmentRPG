@@ -134,6 +134,16 @@ public final class Tricks {
         return Reach.covered(u, sets, melee);
     }
 
+    /** Of the bodies a member's blade goes on to by itself, whom it reaches past what stands in the way. */
+    public static List<Unit> past(Unit u, List<Unit> pool) {
+        return Reach.past(u, pool);
+    }
+
+    /** Can this body be reached at all: is it not under the ground, while another of its side can be? */
+    public static boolean stands(Unit u) {
+        return Reach.stands(u);
+    }
+
     /** The reasons for the higher (or the lower) of two dice the tricks add. */
     public static int reasons(Unit att, Unit tgt, Skill s, Dice.Reach r) {
         return Reach.reasons(att, tgt, s, r);

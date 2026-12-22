@@ -252,11 +252,11 @@ final class Hits {
     /** Lightning on the rank a shaft stands in: x of her Power, storm, one roll read against Ward as a spell. */
     static void lightning(Thing th, Field f) {
         Unit u = th.by;
-        List<Unit> live = Dice.living(u.opp);
+        List<Unit> live = Bodies.above(u);
         if (u.hp <= 0 || live.isEmpty()) return;
-        UnitDef.Rank r = th.body.hp > 0 ? th.body.stands() : th.rank;
+        UnitDef.Rank r = th.body.hp > 0 ? th.body.stands() : th.rank, row = th.body.hp > 0 ? Bodies.row(th.body) : th.rank;
         f.count("lightning");
-        f.tell(What.LIGHTNING, u, th.src).rank(r).say("lightning on the " + r.word + " rank");
+        f.tell(What.LIGHTNING, u, th.src).rank(row).say("lightning on the " + row.word + " rank");
         Move s = Move.plain(f.data.strike(), th.src, d -> {
             d.mult = th.x * u.power / u.magic;
             d.magic = true;
@@ -425,7 +425,7 @@ final class Hits {
         for (Roll.Reading x : r.readings) if (o == null && x.degree > Dice.MISS) o = x;
         if (o == null) return;
         Unit e = null;
-        for (Unit x : Bodies.ring(o.target, Dice.living(att.opp))) if (e == null && !c.landed.contains(x)) e = x;
+        for (Unit x : Bodies.ring(o.target, Bodies.above(att))) if (e == null && !c.landed.contains(x)) e = x;
         if (e == null) return;
         int n = Math.max(1, Stats.round(did.getOrDefault(o.target, o.damage) * echoShare(f.k, att)));
         Harm.lower(e, n, att, f);

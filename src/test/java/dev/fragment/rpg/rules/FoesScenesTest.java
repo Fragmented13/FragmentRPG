@@ -75,6 +75,11 @@ class FoesScenesTest {
             assertEquals(o.get("text").getAsString(), Tricks.says(k, data, u, false), name);
             if (o.get("more").isJsonNull()) assertNull(Tricks.says(k, data, u, true), name);
             else assertEquals(o.get("more").getAsString(), Tricks.says(k, data, u, true), name);
+            if (o.has("spread")) {
+                Rules spread = k.copy();
+                spread.set("AIM_SPREAD", 1);
+                assertEquals(o.get("spread").getAsString(), Tricks.says(spread, data, u, false), name);
+            }
             if (!o.has("then")) continue;
             u.tk.n = 2;
             u.tk.on = true;
@@ -85,7 +90,7 @@ class FoesScenesTest {
 
     @Test
     void theScenesAreThere() {
-        if (System.getProperty("foes.only") == null) assertEquals(53, CHECKS.size(), "checks of the model with a scene");
+        if (System.getProperty("foes.only") == null) assertEquals(56, CHECKS.size(), "checks of the model with a scene");
         assertTrue(TEXTS.size() > 60);
     }
 }
