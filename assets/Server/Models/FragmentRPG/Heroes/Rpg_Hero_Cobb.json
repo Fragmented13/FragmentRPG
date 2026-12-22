@@ -4,12 +4,12 @@
   "Texture": "Characters/Player_Textures/Player_Muscular_Greyscale.png",
   "GradientSet": "Skin",
   "GradientId": "04",
-  "MinScale": 0.9,
-  "MaxScale": 0.9,
+  "MinScale": 1.02,
+  "MaxScale": 1.02,
   "DefaultAttachments": [
     {
       "Model": "Characters/Body_Attachments/Faces/Player_Face_Detached.blockymodel",
-      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/Older_Face.png",
+      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/Face_Stubble.png",
       "GradientSet": "Skin",
       "GradientId": "04"
     },
@@ -32,22 +32,16 @@
       "GradientId": "Brown"
     },
     {
-      "Model": "Characters/Body_Attachments/Eyebrows/Bushy.blockymodel",
-      "Texture": "Characters/Body_Attachments/Eyebrows/Bushy_Greyscale.png",
+      "Model": "Characters/Body_Attachments/Eyebrows/Eyebrows_Medium.blockymodel",
+      "Texture": "Characters/Body_Attachments/Eyebrows/Medium_Greyscale.png",
       "GradientSet": "Hair",
-      "GradientId": "Grey"
+      "GradientId": "BrownDarker"
     },
     {
-      "Model": "Characters/Body_Attachments/Beards/Simple.blockymodel",
-      "Texture": "Characters/Body_Attachments/Beards/Moustache_Greyscale.png",
+      "Model": "Characters/Haircuts/Viking_TopKnot.blockymodel",
+      "Texture": "Characters/Haircuts/Viking_Topknot_Greyscale.png",
       "GradientSet": "Hair",
-      "GradientId": "Grey"
-    },
-    {
-      "Model": "Characters/Haircuts/GenericShort.blockymodel",
-      "Texture": "Characters/Haircuts/GenericShort_Greyscale.png",
-      "GradientSet": "Hair",
-      "GradientId": "Grey"
+      "GradientId": "BrownDarker"
     },
     {
       "Model": "Cosmetics/Undertops/Tshirt.blockymodel",
@@ -59,7 +53,7 @@
       "Model": "Cosmetics/Pants/Pants_Straight.blockymodel",
       "Texture": "Cosmetics/Pants/Pants_Straight_Textures/Leather_Greyscale.png",
       "GradientSet": "Faded_Leather",
-      "GradientId": "Brown"
+      "GradientId": "Black"
     },
     {
       "Model": "Cosmetics/Shoes/Boots_Long.blockymodel",
@@ -74,10 +68,10 @@
       "GradientId": "Brown"
     },
     {
-      "Model": "Cosmetics/Head/TweedHat.blockymodel",
-      "Texture": "Cosmetics/Head/TweedHat_Textures/TweedHat_Greyscale_Textures.png",
+      "Model": "Cosmetics/Overtops/Scarf.blockymodel",
+      "Texture": "Cosmetics/Overtops/Scarf_Textures/Greyscale.png",
       "GradientSet": "Colored_Cotton",
-      "GradientId": "Brown"
+      "GradientId": "Cream"
     }
   ]
 }

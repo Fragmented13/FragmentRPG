@@ -71,6 +71,7 @@ def wanted(data):
     for _cls, p in people(data):
         for field, spec in p['skin'].items():
             out.append('%s %s' % (field, spec + '.' + tone(p) if field in SKIN_TONED else spec))
+        out += p.get('also', [])
         out += ['armour ' + a for a in p.get('armour', [])]
         out += ['back ' + p['back']] if 'back' in p else []
         out += ['back ' + o['on'] for o in p.get('ours', []) if isinstance(o, dict)]
@@ -158,6 +159,7 @@ def attachments(person, wardrobe):
             continue
         spec = person['skin'][field]
         out.append(pieces['%s %s' % (field, spec + '.' + tone(person) if field in SKIN_TONED else spec)])
+    out += [pieces[a] for a in person.get('also', [])]
     out += [pieces['armour ' + a] for a in person.get('armour', [])]
     if 'back' in person:
         out.append(pieces['back ' + person['back']])
