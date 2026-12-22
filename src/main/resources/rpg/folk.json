@@ -48,7 +48,7 @@
   "Raven": {"model": "Raven", "words": "the climber's raven"},
   "Frog": {"model": "Frog_Green", "words": "whoever tasted it last"},
   "Wolf": {"model": "Wolf_Black", "words": "asleep across the path"},
-  "Hand": {"ours": "BoneHand", "clips": "HAND", "box": [0.35, 0.35, 1.0], "words": "what twitches under the heap, a brass ring on it"},
+  "Hand": {"ours": "BoneHand", "scale": 1.5, "clips": "HAND", "box": [0.35, 0.35, 1.0], "words": "what twitches under the heap, a brass ring on it"},
   "Dice": {"ours": "BoneDice", "clips": "DICE", "box": [0.3, 0.3, 0.25], "words": "the Trorks' pair of bones"}
  },
  "stops": {
@@ -60,7 +60,7 @@
   "event toll": {
    "who": [
     {"who": "Toll", "at": "speaker",
-     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"], "ask": ["Rpg_Folk:Lean"], "glad": ["Rpg_Folk:Nod 1500", "to -3.4 1.4", "face S", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Scold 1900", "Rpg_Folk:Scold 1900", "Rpg_Folk:Lean"]}}],
+     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"], "ask": ["Rpg_Folk:Lean"], "glad": ["Rpg_Folk:Nod 1500", "to -2.2 1.6", "face S", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Scold 1900", "to -2.2 1.6", "face S", "Rpg_Folk:Scold 1900", "Rpg_Folk:Lean"]}}],
    "ends": {"pay": "glad", "bluff": "glad glad glad angry", "ford": "angry angry glad glad"}},
   "event saint": {
    "who": [],
@@ -79,7 +79,7 @@
    "ends": {"stake": "angry angry again glad", "walk": ""}},
   "event owl": {
    "who": [
-    {"who": "Owl", "at": [-5, 1], "up": 0.13, "on": true, "face": "S", "turns": "head", "stir": ["FlyIdle 2000", "LookAround 1333", "FlyIdle 1000"],
+    {"who": "Owl", "at": [-5, 1], "up": 1.1, "on": true, "face": "S", "turns": "head", "stir": ["FlyIdle 2000", "LookAround 1333", "FlyIdle 1000"],
      "does": {"near": ["FlyIdle 2000", "LookAround 1333"], "ask": ["Curious"], "gone": ["FlyIdle 1000", "up Fly"], "angry": ["Alerted 500", "FlyIdle 2000"]}}],
    "ends": {"free": "gone gone gone angry", "snares": "angry"}},
   "event forge": {
@@ -104,13 +104,13 @@
    "ends": {"dig": "glad glad gives angry", "round": "gives"}},
   "event den": {
    "who": [
-    {"who": "Shepherd", "at": "speaker",
+    {"who": "Shepherd", "at": [-2.6, -0.8], "face": "E",
      "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Wave 2100"], "ask": ["HeroTalk"], "glad": ["Rpg_Folk:Nod 1500", "Rpg_Folk:Give 1900", "Rpg_Folk:Lean"], "one": ["Rpg_Folk:Give 1900", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Sigh 2300", "Rpg_Folk:Lean"], "woke": ["HeroCheer 3000", "Rpg_Folk:Lean"]}},
-    {"who": "Wolf", "at": [-0.4, 3.8], "face": "W", "turns": "none",
+    {"who": "Wolf", "at": [-1.4, 3.0], "face": "W", "turns": "none",
      "does": {"wait": ["Sleep"], "one": ["Wake 1000", "Alerted 1000", "road"], "angry": ["Wake 1000", "Alerted 1000", "road"], "woke": ["Wake 1000", "Alerted 1000", "road"]}},
-    {"who": "Wolf", "at": [1.7, 5.0], "face": "N", "turns": "none",
+    {"who": "Wolf", "at": [1.8, 3.4], "face": "N", "turns": "none",
      "does": {"wait": ["Sleep"], "angry": ["Wake 1000", "road"], "woke": ["Wake 1000", "Howl 2333", "road"]}},
-    {"who": "Wolf", "at": [-2.6, 5.6], "face": "S", "turns": "none",
+    {"who": "Wolf", "at": [-3.4, 4.9], "face": "S", "turns": "none",
      "does": {"wait": ["Sleep"], "angry": ["Wake 1000", "SniffAir 1167", "road"], "woke": ["Wake 1000", "road"]}}],
    "ends": {"slip": "glad glad one angry", "wake": "woke"}},
   "event spring": {

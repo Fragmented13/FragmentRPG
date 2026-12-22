@@ -2,8 +2,8 @@
   "Model": "NPC/FragmentRPG/Folk/BoneHand.blockymodel",
   "Texture": "NPC/FragmentRPG/Folk/BoneHand.png",
   "EyeHeight": 0.8,
-  "MinScale": 1.0,
-  "MaxScale": 1.0,
+  "MinScale": 1.5,
+  "MaxScale": 1.5,
   "HitBox": {
     "Min": {
       "X": -0.35,

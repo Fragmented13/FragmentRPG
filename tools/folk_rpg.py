@@ -121,7 +121,7 @@ def creature_model(who, c):
     sets = {}
     for name, clip in getattr(C, c['clips']).items():
         sets[name] = {'Animations': [{'Animation': '%s/%s_%s.blockyanim' % (CLIPS, who, name), 'BlendingDuration': clip.blend, 'Looping': clip.loop}]}
-    return {'Model': '%s/%s.blockymodel' % (WORN, c['ours']), 'Texture': '%s/%s.png' % (WORN, c['ours']), 'EyeHeight': round(tall * 0.8, 2), 'MinScale': 1.0, 'MaxScale': 1.0,
+    return {'Model': '%s/%s.blockymodel' % (WORN, c['ours']), 'Texture': '%s/%s.png' % (WORN, c['ours']), 'EyeHeight': round(tall * 0.8, 2), 'MinScale': c.get('scale', 1.0), 'MaxScale': c.get('scale', 1.0),
             'HitBox': {'Min': {'X': -wide, 'Y': 0.0, 'Z': -nose}, 'Max': {'X': wide, 'Y': tall, 'Z': nose}}, 'AnimationSets': sets}
 
 
@@ -195,7 +195,7 @@ def main():
         print('%d pieces in %s' % (len(got), os.path.relpath(EXTRA, ROOT)))
         return
     if sys.argv[1:2] == ['read']:                    # the band's own reader, asked about these people
-        table = H.read(sys.argv[2], {'heroes': {'x': {'people': [dict(p, right=None, **{}) if False else {k: v for k, v in p.items() if k != 'right'} for p in data['people'].values()]}}, 'items': {}})
+        table = H.read(sys.argv[2], {'heroes': {'x': {'people': [{k: v for k, v in p.items() if k != 'right'} for p in data['people'].values()]}}, 'items': {}})
         mine = pieces()
         wrong = [k for k, v in table['pieces'].items() if mine.get(k) != v]
         print('\n'.join('differs: ' + k for k in wrong) if wrong else '%d pieces as the game has them' % len(table['pieces']))

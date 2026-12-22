@@ -698,17 +698,14 @@
         {"shot": ""},
         {"put": "#post", "at": [-3, 3]},
         {"put": "#post", "at": [3, 3]},
-        {"put": "Deco_Rope@1", "at": [-2, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [-1, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [0, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [1, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [2, 3], "up": 1, "over": true},
+        {"put": "Deco_Rope@4", "at": [-2, 3], "up": 1, "over": true},
+        {"put": "Deco_Rope@4", "at": [2, 3], "up": 1, "over": true},
         {"put": "#hut", "at": [-8, 3]},
         {"put": "@barrel", "at": [-4, 0]},
         {"put": "@stool", "at": [-4, 1], "face": "S"},
         {"water": "", "at": [-12, 6, -4, 9], "as": "@reed"}
       ],
-      "places": {"thing:speaker": [[-1.6, 1.4, "W"]]}
+      "places": {"thing:speaker": [[0, 2.6, "W"]]}
     },
     "event.saint": {
       "stand": [0, 0, "N"],
@@ -825,7 +822,7 @@
         {"put": "@bones", "at": [-4, 3]},
         {"scatter": "@fern|@bush|@rubble", "n": 12, "at": [-8, 0], "use": [3, 8], "high": -3}
       ],
-      "places": {"thing:speaker": [[-2.4, -2, "E"]]}
+      "places": {"thing:speaker": [[-1.4, 1, "E"]]}
     },
     "event.spring": {
       "stand": [0, 1, "N"],
