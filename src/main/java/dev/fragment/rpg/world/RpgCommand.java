@@ -33,11 +33,16 @@ final class RpgCommand extends AbstractCommandCollection {
 
     RpgCommand(RpgPlugin plugin) {
         super("rpg", "FragmentRPG: a turn-based fight, and the engine checks");
-        addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four; an elite's word (armoured, swift, regenerating, vengeful, splitting) makes one enemy an elite", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four; an elite's word (armoured, swift, regenerating, vengeful, splitting) makes one enemy an elite; brute or chieftain: a run's boss whose wound-up blow shows from the first round", (ctx, store, ref, player, world, w) -> {
             long seed = System.nanoTime() & 0xffffffffL;
             boolean coop = false;
             dev.fragment.rpg.rules.Unit.Affix elite = null;
+            String against = null;
             for (String word : w) {
+                if (word.equalsIgnoreCase("brute") || word.equalsIgnoreCase("chieftain")) {       // a boss whose blow is wound up from the first round
+                    against = word.equalsIgnoreCase("brute") ? dev.fragment.rpg.rules.Unit.BRUTE : dev.fragment.rpg.rules.Unit.CHIEFTAIN;
+                    continue;
+                }
                 if (word.equalsIgnoreCase("coop")) {
                     coop = true;
                     continue;
@@ -50,7 +55,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 try {
                     seed = Long.parseLong(word);
                 } catch (NumberFormatException e) {
-                    ctx.sendMessage(Message.raw("/rpg fight [coop] [armoured | swift | regenerating | vengeful | splitting] [seed]: a seed is a whole number.").color("#ff8a7a"));
+                    ctx.sendMessage(Message.raw("/rpg fight [coop | brute | chieftain] [armoured | swift | regenerating | vengeful | splitting] [seed]: a seed is a whole number.").color("#ff8a7a"));
                     return;
                 }
             }
@@ -59,7 +64,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 return;
             }
             // no line in the chat when it starts (fault 6): the card tells the keys, and the seed is in the log
-            String why = Battle.start(plugin, store, ref, player, world, seed, coop, elite);
+            String why = against != null ? Battle.start(plugin, store, ref, player, world, seed, against) : Battle.start(plugin, store, ref, player, world, seed, coop, elite);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "coop", "elite", "seed"));
         addSubCommand(new Simple("run", "A whole run in front of you: doors, fights, rests and potions to the last boss; you the Mage with a bear, a wolf and an owl, or coop: four heroes. A run is saved at every question: /rpg run goes on with it, /rpg run new starts another", (ctx, store, ref, player, world, w) -> {

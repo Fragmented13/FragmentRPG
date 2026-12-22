@@ -81,7 +81,11 @@ final class Look {
     private static UnitLook unit(JsonObject o) {
         Map<String, Clip> c = new HashMap<>();
         Map<String, String> s = new HashMap<>();
-        if (o.has("clips")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("clips").entrySet()) c.put(e.getKey(), Clip.parse(e.getValue().getAsString()));
+        if (o.has("clips")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("clips").entrySet()) {
+            JsonElement v = e.getValue();                   // a list is taken in turn by the stage (stage.Clips); here its first
+            Clip first = Clip.parse(v.isJsonArray() ? v.getAsJsonArray().get(0).getAsString() : v.getAsString());
+            if (first != null) c.put(e.getKey(), first);
+        }
         if (o.has("sounds")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("sounds").entrySet()) s.put(e.getKey(), e.getValue().getAsString());
         Stage.Size box = PERSON;
         if (o.has("box")) {
@@ -291,6 +295,12 @@ final class Look {
     int flightLead() {
         JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
         return f != null && f.has("lead") ? f.get("lead").getAsInt() : 0;
+    }
+
+    /** What stays round a body in one of the auras (look.json auras: told, now, broken, threat); null for none. */
+    JsonObject aura(String name) {
+        JsonObject a = look.has("auras") ? look.getAsJsonObject("auras") : null;
+        return a != null && a.has(name) && a.get(name).isJsonObject() ? a.getAsJsonObject(name) : null;
     }
 
     /** The entity effect that shows a hit's white flash (look.json flash.effect); null: a hit has its colour only. */

@@ -46,12 +46,31 @@ final class ClipCue {
             AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());
             if (!u.player) Battle.pose(b.store(), u.ref, false);
         }
-        Look.Clip clip = u.look.clips().get(c.what);
-        if (clip == null && c.what.equals("hurt-burn")) clip = u.look.clips().get("hurt");
-        if (u.down && !c.what.equals("up")) return;         // a unit that lies down plays nothing over its lying pose
+        if (u.down) return;                                  // a unit that lies down plays nothing over its lying pose
+        b.auras.saw(u, c.what, now);
+        Look.Clip clip;
+        if (c.text != null) {                                // the stage has picked it (stage.Clips), to land on its moment
+            clip = Look.Clip.parse(c.text);
+            if (clip == null) {                              // no clip here; run and ease let go of the one it is in
+                if (c.what.equals("run") || c.what.equals("ease")) stop(b, u);
+                return;
+            }
+        } else {
+            clip = u.look.clips().get(c.what);
+            if (clip == null && c.what.equals("hurt-burn")) clip = u.look.clips().get("hurt");
+        }
         if (clip != null) {
             u.clipped = true;                                // Battle.settleSoon leaves its slots alone from now on
             play(b.store(), u.ref, clip);
+        }
+    }
+
+    /** A body lets go of the clip on its Action slot: it runs, or stands as it does when nothing plays. */
+    private static void stop(Battle b, BattleUnit u) {
+        try {
+            AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());
+        } catch (RuntimeException e) {
+            Quiet.once("letting a body go", e);
         }
     }
 

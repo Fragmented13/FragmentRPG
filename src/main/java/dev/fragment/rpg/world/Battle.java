@@ -115,6 +115,8 @@ final class Battle {
     private final double facing;
     private boolean lit;
     final long seed;
+    /** A tester's fight against one of a run's bosses (/rpg fight brute, chieftain), its blow wound up from the first round; else null. */
+    private String against;
     final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
     private final Map<Unit, BattleUnit> byUnit = new IdentityHashMap<>();
     final Supplies supplies;
@@ -125,6 +127,8 @@ final class Battle {
     BattleHud hud;
     private Set<HudComponent> savedHud;
     final List<Runner> runners = new ArrayList<>();
+    /** What stays round the bodies while a blow is wound up or broken. */
+    final AuraCue auras = new AuraCue(this);
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -236,7 +240,7 @@ final class Battle {
     }
 
     static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop, Unit.Affix elite) {
-        return start(plugin, store, ref, player, world, seed, coop, elite, null);
+        return start(plugin, store, ref, player, world, seed, coop, elite, null, null);
     }
 
     /**
@@ -260,7 +264,7 @@ final class Battle {
         // cards no style is offered mid-run, so this is the way into a subclass); 2 class, start as and companions
         // (shipped since 0.3.0, when each class alone was measured to the Mage's clear rate with each company)
         Road road = Road.first(run, unlocked(plugin, player.getUuid()), (int) plugin.look().num("firstQuestion", 1));
-        return start(plugin, store, ref, player, world, seed, coop, null, road);
+        return start(plugin, store, ref, player, world, seed, coop, null, road, null);
     }
 
     /** The styles a player's profile has unlocked, for the run's first question. */
@@ -278,11 +282,11 @@ final class Battle {
 
     /** A saved run, laid where the player stands and going on from the question it was saved at (RunSaves). */
     static String continueRun(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, RunSaves.Saved saved) {
-        return start(plugin, store, ref, player, world, saved.seed(), saved.coop(), null, saved.road());
+        return start(plugin, store, ref, player, world, saved.seed(), saved.coop(), null, saved.road(), null);
     }
 
     private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
-                                Unit.Affix elite, Road road) {
+                                Unit.Affix elite, Road road, String against) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
@@ -301,6 +305,7 @@ final class Battle {
         }
         Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite, road);
         b.box = box;
+        b.against = against;
         String why;
         try {
             why = b.setUp(store, ref);
@@ -337,6 +342,29 @@ final class Battle {
         return 0;
     }
 
+    /** /rpg fight brute, or chieftain: from the seed on, the first whose opening round shows the boss's wound-up blow. */
+    static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, String against) {
+        long from = woundUp(against, seed);
+        return start(plugin, store, ref, player, world, from >= 0 ? from : seed, false, null, null, against);
+    }
+
+    /** The first seed from this one whose fight against this boss waits for its first order with the boss's blow wound up; -1 for none near. */
+    static long woundUp(String against, long seed) {
+        Rules k = Rules.play();
+        RulesData data = RulesData.defaults();
+        dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
+        for (long s = seed; s < seed + 200; s++) {
+            Unit boss = Unit.enemy(k, data.enemy(against), here, k.NORMAL, false, 1);
+            List<Unit> foes = List.of(boss, Unit.enemy(k, data.enemy(against.equals(Unit.BRUTE) ? "Zombie" : "Wolf"), here, k.NORMAL, false, 1));
+            Fight f = new Fight(k, data, List.of(Unit.hero(k, data.hero("Mage"), LEVEL), Unit.ally(k, data.ally("Bear"), LEVEL)), foes, new Rng(s), new Supplies(1),
+                    new dev.fragment.rpg.rules.FightLog() { });
+            boss.burstDue = against.equals(Unit.BRUTE);
+            f.advance();
+            if (dev.fragment.rpg.rules.Intent.omenOf(boss) != null) return s;
+        }
+        return -1;
+    }
+
     private String setUp(Store<EntityStore> store, Ref<EntityStore> ref) {
         startedAt = System.currentTimeMillis();
         List<Unit> heroes = new ArrayList<>();
@@ -352,6 +380,7 @@ final class Battle {
             heroes.add(Unit.ally(k, data.ally("Bear"), LEVEL));
             foesNamed = new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"};
         }
+        if (against != null) foesNamed = new String[]{against, against.equals(Unit.BRUTE) ? "Zombie" : "Wolf"};
         int heroCount = 0;
         for (Unit u : heroes) if (u.hero) heroCount++;
         List<Unit> enemies = new ArrayList<>();
@@ -447,6 +476,7 @@ final class Battle {
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
         stage = new StagePlayer(k, actions, options);
         fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
+        if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
         stage.watch(fight.party, fight.foes);
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
@@ -824,7 +854,9 @@ final class Battle {
         }
         foes.add(bu);
         byUnit.put(child, bu);
-        settleSoon(bu);
+        dev.fragment.rpg.stage.Clips.Clip rises = dev.fragment.rpg.stage.Clips.defaults().of(child, "spawn", null, 0);     // the client plays its Spawn by itself
+        long up = rises == null || rises.longest() <= 0 ? SETTLE_MS : rises.longest();
+        settleSoon(bu, up, up + 700);
         plugin.info("fight %s: %s comes in where the %s fell", Long.toHexString(startedAt), child.name, from == null ? "elite" : from.name);
         if (regroupMs >= 0) return;
         regroupMs = ms;
@@ -1050,8 +1082,13 @@ final class Battle {
      * second and a second after the spawn, while the overview is still coming in.
      */
     void settleSoon(BattleUnit u) {
+        settleSoon(u, SETTLE_MS, 1000);
+    }
+
+    /** settleSoon at times of its own: one that comes in mid-fight is let climb out of the ground first. */
+    void settleSoon(BattleUnit u, long... when) {
         long now = System.currentTimeMillis();
-        for (long after : new long[]{SETTLE_MS, 1000}) {
+        for (long after : when) {
             long at = now + after;
             runners.add(t -> {
                 if (t < at) return true;
@@ -1657,7 +1694,7 @@ final class Battle {
         plugin.info("run %s for %s: the party is laid out again for the first question's answers", Long.toHexString(seed), player.getUsername());
         stop(store, null);
         if (ref == null || !ref.isValid()) return;
-        String why = start(plugin, store, ref, player, world, seed, coop, null, road);
+        String why = start(plugin, store, ref, player, world, seed, coop, null, road, null);
         if (why != null) player.sendMessage(Message.raw(why).color("#ff8a7a"));
     }
 

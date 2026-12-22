@@ -197,10 +197,16 @@ final class Input {
             Roadside.click(b, left, point);
             return;
         }
-        if (b.state != Battle.State.CHOOSING) return;
+        if (b.state != Battle.State.CHOOSING) {
+            refused(b, null, "the fight is " + b.state.name().toLowerCase(java.util.Locale.ROOT) + ", nobody is asked to choose");
+            return;
+        }
         Unit w = b.fight.waiting();
         BattleUnit m = b.of(w);
-        if (m == null) return;
+        if (m == null) {
+            refused(b, null, "nobody waits for an order");
+            return;
+        }
         if (b.flipDie >= 0) {               // the flip's answer
             b.flip(!left);
             return;
@@ -335,7 +341,13 @@ final class Input {
         return q.length() <= BattleHud.RIBBON_DIE ? q : "Turn " + who + "'s die?";
     }
 
+    /** An order that was not taken, and why, in the log: on Dec 17 eight clicks for a move did nothing and nothing said why. */
+    private static void refused(Battle b, BattleUnit m, String why) {
+        RpgPlugin.get().info("fight %s: an order%s was not taken: %s", Long.toHexString(b.startedAt), m == null ? "" : " for " + m.unit.name, why);
+    }
+
     private static void note(Battle b, BattleUnit m, String text) {
+        if (text != null && !text.isEmpty()) refused(b, m, text);
         // the rules' own reasons start small ("not enough mana for Fireball"): on the card they start a line
         b.note = text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
         showBar(b, m);
