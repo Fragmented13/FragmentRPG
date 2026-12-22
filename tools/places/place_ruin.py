@@ -167,7 +167,7 @@ def draw():
                 p.put("@tuft", x, high[(x, z)] + 1, z) if ("0", x, high[(x, z)] + 1, z) not in p.cells else None
     p.scatter(["@bush", "@fern", "@fern"], 40, lambda x, z: 1.0 if z > 5 or z < -9 or abs(x) > 9 else 0.4, clear=1)
     p.scatter(["@rubble"], 14, lambda x, z: 1.0 if z < -5 and x < 9 else 0.05)
-    p.scatter(["@tuft"], 80, lambda x, z: 0.8)
+    p.scatter(["@tuft"], 60, lambda x, z: 0.15 if abs(x) < 10 and -11 < z < 0 else 0.8)
     p.scatter(["@flower"], 16, lambda x, z: 1.0 if z > 7 or abs(x) > 11 else 0.0)
     return p
 

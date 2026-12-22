@@ -198,7 +198,7 @@ def draw():
     p.hold(-13, CZ - 5, 12, CZ + 5)
     p.hold(-9, -5, 10, 5)
     p.scatter(["@bush", "@fern", "@fern"], 34, edge, clear=1)
-    p.scatter(["@tuft"], 80, lambda x, z: 0.8)
+    p.scatter(["@tuft"], 60, lambda x, z: 0.12 if abs(x) < 13 and -16 < z < 0 else 0.8)
     p.scatter(["@flower"], 14, lambda x, z: 1.0 if z > 7 or abs(x) > 13 else 0.0)
     p.scatter(["Deco_Bone_Pile", "@rubble"], 12, lambda x, z: 1.0 if z < -6 else 0.0, clear=1)
     return p

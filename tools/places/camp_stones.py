@@ -14,6 +14,7 @@ R = 8.6                                       # the ring of stones round it
 def draw():
     p = Place("camp.stones", "The camp of the snow: a hollow in a ring of old stones roofed with hides, a stair up a leaning slab to the lintel, a frozen pool.", seed=29, sky=24)
     p.piece("0", lambda x, z: math.hypot(x + 0.5 - FX, z + 0.5 - FZ) <= 12.5)
+    p.piece("0", (7, -13, 18, -8))                            # where the slab comes down
     p.free(lambda x, z: math.hypot(x + 0.5 - FX, z + 0.5 - FZ) <= 16.5 and z < -4)
     rng = random.Random(2)
     p.path([(-14, 0.5), (-8, 1.0), (-2, 1.6), (4, 1.6), (9, 0.6), (14, 0.5)], 3.0, core="Soil_Pebbles_Frozen", edge=("Soil_Pebbles_Frozen", "Soil_Gravel", None), fray=1.8)

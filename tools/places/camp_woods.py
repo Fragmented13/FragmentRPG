@@ -82,7 +82,7 @@ def draw():
     for (x, z, n) in [(-1, -5, "Rubble_Stone_Medium"), (1, -5, "Rubble_Stone"), (1, -3, "Rubble_Stone_Medium"), (-1, -3, "Rubble_Stone")][:3]:
         p.on(n, x, z, (x + z) % 4)
     for z in (-6, -5, -4):                                  # whoever comes in from the west sees the flames past this one's end
-        p.on("Wood_Oak_Trunk", -4, z, 4)
+        p.on("Wood_Oak_Trunk", -4, z - 1, 4)
         p.on("Wood_Oak_Trunk", 4, z + 1, 4)
     p.on("Furniture_Ancient_Chair", 0, -8, S)
     p.on("Furniture_Crude_Chest_Large", -3, -8, S)
@@ -196,10 +196,10 @@ def draw():
     p.spot("watch", 0.5, 11.2, S)
     p.spot("trader", -6.5, 3.6, (-6.5, 5.5), block=(-7, 2, 5))
     p.spot("trader:stands", -6.5, 6.6, N)
-    p.spot("pack", -2.0, -6.6, (-2.5, -8), block=(-3, 1, -8))
+    p.spot("pack", -1.3, -6.8, (-2.4, -7.6), block=(-3, 1, -8))
     p.spot("road", 11.2, 0.5, E, reach=2.4)
     p.spot("keeper", 0.5, -6.6, (0.5, -3.5))
-    for k, (x, z) in enumerate([(-2.5, -5.6), (-2.5, -4.1), (3.5, -4.9), (3.5, -2.7)]):
+    for k, (x, z) in enumerate([(-2.6, -6.3), (-2.6, -4.9), (3.5, -4.9), (3.5, -2.7)]):
         p.spot("seat:%d" % (k + 1), x, z, (0.5, -3.5))
     for k, (x, z, w) in enumerate([(0.5, -15.5, W), (1.4, -18.5, W), (1.6, -17.5, E), (1.6, -14.5, E)]):
         p.spot("bed:%d" % (k + 1), x, z, w)
