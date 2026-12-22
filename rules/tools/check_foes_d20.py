@@ -293,7 +293,7 @@ def _():
     s.does(1, "Strike", 0, 10)
     s.acts(1, 10, ("pick", 0))
     eq("50 on the Mage", s.p[1].hp, 150)
-    eq("it stands", (s.e[1].at, F.word(s.e[1]), s.next(1)), ("among", "Among you", "Rake"))
+    eq("it stands", (s.e[1].at, F.word(s.e[1]), s.next(1)), ("among", "In your back row", "Rake"))
     s.does(1, "Strike", 0, 15, 5)
     eq("the lower of 15 and 5 grazes: 60 and 30", s.e[0].hp, 910)
     eq("a blade reaches", s.names(0, "Strike"), ["Trork Warrior", "Fen Stalker"])
@@ -348,7 +348,7 @@ def _():
     s = Scene("Warrior Mage", "Root Spirit")
     eq("it shows", s.next(0), "Spore Cloud")
     s.acts(0, ("pick", 0))
-    eq("on the back rank", (s.e[0].tk.what, F.word(s.e[0])), (BACK, "Spores 2"))
+    eq("on the back rank", (s.e[0].tk.what, F.word(s.e[0])), (BACK, "Spores: 2 turns"))
     for i in (0, 1):
         s.p[i].mana = 20.0
     s.does(1, "Strike", 0, 10, starts=True)
@@ -358,7 +358,7 @@ def _():
     s.does(1, "Guard", starts=True)
     eq("a Guard brings none", (s.p[1].mana, s.p[1].flow), (20.0, 10))
     s.acts(0, 10, 10, ("pick", 0))
-    eq("a turn less", F.word(s.e[0]), "Spores 1")
+    eq("a turn less", F.word(s.e[0]), "Spores: 1 turn")
     s.acts(0, 10, 10)
     eq("settled", (F.word(s.e[0]), s.next(0), s.e[0].tk.what), (None, "Spore Cloud", FRONT))
     s.does(1, "Strike", 0, 10, starts=True)
@@ -370,7 +370,7 @@ def _():
     s = Scene("Warrior Mage", "Trork Warrior, Root Spirit", 0, 0, ("pick", 0), ("pick", 0))
     s.acts(1, ("pick", 0))
     s.does(1, "Frost Bolt", 0, 10)
-    eq("ice does not", F.word(s.e[1]), "Spores 2")
+    eq("ice does not", F.word(s.e[1]), "Spores: 2 turns")
     s.does(1, "Fireball", 0, 4)
     eq("fire does, on a graze and on another", F.word(s.e[1]), None)
     s.e[1].tk.left = 2
@@ -447,7 +447,7 @@ def _():
     s = Scene("Warrior Mage", "Goblin Scrapper, Goblin Scrapper, Goblin Scrapper", 0, 0, *[("pick", 0)] * 3)
     s.e[0].hp = 50
     s.does(0, "Strike", 0, 10)
-    eq("both cower", ([e.cower for e in s.e[1:]], F.word(s.e[1])), ([1, 1], "Cowers"))
+    eq("both cower", ([e.cower for e in s.e[1:]], F.word(s.e[1])), ([1, 1], "Scared"))
     s.does(1, "Strike", 1, 10)
     eq("the one that was hit is up", [e.cower for e in s.e[1:]], [0, 1])
     s.acts(2)
@@ -464,9 +464,9 @@ def _():
     s.acts(0, 5, ("pick", 0))
     eq("a graze takes nothing", (s.state["potions"], s.next(0)), (2, "Light Fingers"))
     s.acts(0, 10)
-    eq("a hit", (s.state["potions"], s.next(0), F.word(s.e[0])), (1, "Packs Up", "Off in 2"))
+    eq("a hit", (s.state["potions"], s.next(0), F.word(s.e[0])), (1, "Packs Up", "Gone in 2 turns"))
     s.acts(0)
-    eq("packed", (s.next(0), F.word(s.e[0])), ("Slips Away", "Off in 1"))
+    eq("packed", (s.next(0), F.word(s.e[0])), ("Slips Away", "Gone next turn"))
     s.acts(0)
     eq("gone, and no fall", (s.e[0].hp, s.e[0].gone, s.ring.fallen, s.state["potions"]), (0, True, [], 1))
     s = Scene("Warrior Mage", "Goblin Thief", 0, 0, ("pick", 0))
@@ -530,9 +530,9 @@ def _():
     eq("the Mage's bolt reaches", s.names(1, "Strike"), ["Goblin Guardian"])
     eq("a move on a rank goes over it", [[e.name for e in g] for g in M.areas(s.p[1], SK["Explosion"], s.e)], [["Goblin Guardian"], ["Skeleton Archer"]])
     s.does(1, "Strike", 0, 10)
-    eq("half of 60", (s.e[0].hp, F.word(s.e[0])), (970, "Door 2"))
+    eq("half of 60", (s.e[0].hp, F.word(s.e[0])), (970, "Door: 2 hits"))
     s.does(1, "Strike", 0, 5)
-    eq("a graze takes nothing off it", F.word(s.e[0]), "Door 2")
+    eq("a graze takes nothing off it", F.word(s.e[0]), "Door: 2 hits")
     s.does(0, "Shield Bash", 0, 10)
     eq("earth counts two: broken", (F.word(s.e[0]), s.e[0].skip), (None, 1))
     eq("the bolt reaches", s.names(1, "Strike"), ["Goblin Guardian", "Skeleton Archer"])
@@ -584,7 +584,7 @@ def _():
     eq("it shows", (s.next(0), s.at(0)), ("Long Tongue", "Mage"))
     s.acts(0, 10, ("pick", 0))
     eq("0.8 of 50", s.p[1].hp, 160)
-    eq("he stands in front", (M.rank_of(s.p[1]), M.in_front(s.p[1]), F.word(s.e[0])), (FRONT, True, "Has: Mage"))
+    eq("he stands in front", (M.rank_of(s.p[1]), M.in_front(s.p[1]), F.word(s.e[0])), (FRONT, True, "Pulled: Mage"))
     eq("the blade turns to him, the arrow stays", s.at(1), "Mage")
     s.does(1, "Strike", 0, 15, 5)
     eq("the lower die", s.e[0].hp, 970)
@@ -673,7 +673,7 @@ def _():
 @check("hatches: as its third turn starts it is a Crawler of full health")
 def _():
     s = Scene("Warrior Mage", "Void Larva", 0, 0, ("pick", 0))
-    eq("the plate", F.word(s.e[0]), "Hatches in 2")
+    eq("the plate", F.word(s.e[0]), "Hatches in 2 turns")
     s.acts(0, 10, ("pick", 0))
     s.acts(0, 10)
     eq("shown", (F.word(s.e[0]), s.next(0)), ("Hatches now", "Hatches"))
@@ -798,7 +798,7 @@ def _():
     eq("the Eye", (s.e[1].hp, F.word(s.e[1])), (500, "Stares: Warrior"))
     s.e[1].hp = 50
     s.does(1, "Strike", 1, 10)
-    eq("the door is as it was, and the fight's memory", (F.word(s.e[2]), len(s.ring.fallen), s.e[1].ring is s.ring), ("Door 1", 2, True))
+    eq("the door is as it was, and the fight's memory", (F.word(s.e[2]), len(s.ring.fallen), s.e[1].ring is s.ring), ("Door: 1 hit", 2, True))
 
 
 @check("way: blades reach only the Tentacle; shots and spells pass")
@@ -859,9 +859,9 @@ def _():
     eq("nothing breaks it", (s.e[0].stag, M.omen_of(s.e[0])), (True, None))
     s.e[0].stag, s.e[0].hp = False, 1000
     s.acts(0, 10, ("pick", 0))
-    eq("bent", F.word(s.e[0]), "Blade: 5 to go")
+    eq("bent", F.word(s.e[0]), "Sword: 5 hits left")
     s.does(0, "Strike", 0, 10).does(1, "Strike", 0, 5).does(0, "Strike", 0, 20)
-    eq("100, a graze of 30, a crit of 187 (100 x 1.5 x 1.25 = 187.5, up)", (s.e[0].hp, F.word(s.e[0])), (682, "Blade: 2 to go"))
+    eq("100, a graze of 30, a crit of 187 (100 x 1.5 x 1.25 = 187.5, up)", (s.e[0].hp, F.word(s.e[0])), (682, "Sword: 2 hits left"))
     s.acts(0, 10)
     eq("up again", (F.word(s.e[0]), s.e[0].tk.left), ("Stone", 2))
 
@@ -932,10 +932,52 @@ def _():
 
 @check("words: every trick has a creature, every creature a text; plates of 22 letters")
 def _():
-    eq("tricks without a creature", sorted(set(F.TRICKS) - {x["trick"] for x in F.T.values()}), [])
+    eq("tricks without a creature", sorted(set(F.TRICKS) - {x.get("trick") for x in F.T.values()}), [])
+    eq("creatures without a text", sorted((set(M.ENEMIES) | {n for x in F.ROOMS for n in x["foes"]}) - set(F.T)), [])
     eq("longest name on a plate", max(len(n) for n in F.T) <= 18, True)
     lines = [x for x in F.SAY.values()]
     eq("lines", len(lines) == len(set(lines)), True)
+
+
+NUMBERS = {     # a number a sentence says in words or figures, and where the data has it
+    "Aberrant Brute": [("3 sword hits", lambda: D["BLOAT"], 3), ("2 hits stop it", lambda: SK["Burst"]["brace"], 2)],
+    "Zombie": [("11 or more", lambda: D["STAND"], 11), ("1 health", lambda: 1, 1)],
+    "Skeleton Archer": [("double damage", lambda: D["BLUNT"], 2.0), ("Shield Bash and Slam", lambda: sorted(n for n, x in SK.items() if x["blunt"]), ["Shield Bash", "Slam"])],
+    "Trork Chieftain": [("half health", lambda: D["BOSS"]["enrage"], 0.5), ("twice a turn", lambda: 2, 2)],
+    "Trork Doctor Witch": [("up to 4 higher", lambda: 4, 4)],
+    "Goblin Thief": [("2 turns later", lambda: 2, 2)],
+    "Goblin Lobber": [("a quarter", lambda: F.T["Goblin Lobber"]["n"]["own"], 0.25), ("Hit it before", lambda: F.MOVES["Lit Bomb"]["brace"], 1)],
+    "Goblin Guardian": [("half damage", lambda: F.T["Goblin Guardian"]["n"]["cut"], 0.5)],
+    "Goblin Mace": [("3 hits", lambda: F.MOVES["Great Mace"]["brace"], 3), ("a third", lambda: round(3 * F.T["Goblin Mace"]["n"]["own"]), 1)],
+    "Firesteel Golem": [("half damage", lambda: F.T["Firesteel Golem"]["n"]["heat"][0], 0.5), ("half as much again", lambda: F.T["Firesteel Golem"]["n"]["heat"][3], 1.5)],
+    "Feastmaster": [("half health", lambda: D["BOSS"]["enrage"], 0.5)],
+    "Void Necromancer": [("half its health", lambda: F.T["Void Necromancer"]["n"]["back"], 0.5), ("Hit her twice", lambda: F.MOVES["Call Back"]["brace"], 2)],
+    "Void Fiend": [("3 times", lambda: F.MOVES["Headsman"]["brace"], 3)],
+    "Void Guardian": [("half damage", lambda: F.T["Void Guardian"]["n"]["cut"], 0.5)],
+}
+
+
+@check("texts: the numbers in them are the data's; nothing of the workshop in them; filled in, they still fit")
+def _():
+    import re
+    M.setting("SET", "play")
+    try:
+        for name, x in F.T.items():
+            all_ = " ".join(x.get(k, "") for k in ("text", "then", "more"))
+            for words, now, then in NUMBERS.get(name, ()):
+                eq("%s says %r" % (name, words), (words in all_, now()), (True, then))
+            eq("%s: words of the workshop" % name, re.findall(r"(?i)\brank|\bd\d|%|\bpips?\b|\bomen|\bbuffet|\bblade|\bstorm|\bcrit\b|x\d|\bfoe", all_), [])
+            for st in (M.plan()[0], M.plan()[26]):
+                u = M.foe(name, st, 1.0, D["BOSS"] if name in ("Trork Chieftain", "Feastmaster", "Void Guardian") else None)
+                for k in ("text", "more"):
+                    line = F.says(u, k)
+                    eq("%s: %s" % (name, line), line is None or (len(line) <= F.LONG and "{" not in line and line[-1] == "." and "  " not in line), True)
+        u = M.foe("Feastmaster", M.plan()[17], 1.0, D["BOSS"])
+        eq("a meal in health", "%d health" % int(0.09 * u.max_hp + 0.5) in F.says(u), True)
+        u.tk.on = True
+        eq("his second half", F.says(u).startswith("Throws the goblins"), True)
+    finally:
+        CLEAN()
 
 
 @check("rooms: every creature stands in one, or joins; a land's day has at least four; no room comes twice while one is left")
@@ -980,10 +1022,15 @@ def whole_fights(n=2):
                     DONE[0] += 1
 
 
-def main():
+def CLEAN():
+    """The scenes' own keys: the set that plays, with nothing in it that a line worked by hand would have to count too."""
     M.setting("SET", "play")
     D["CARDS"] = 0
     D["FOES"], D["ELEMENTS"], D["REACT"], D["CHIEF_WILD"], D["BLOAT"], D["FRONT_STAND"], D["GUARD_SIDE"] = 2, 1, 0, 0, 0, 0, 0
+
+
+def main():
+    CLEAN()
     want = sys.argv[1] if len(sys.argv) > 1 else ""
     for name, fn in CHECKS:
         if want in name:

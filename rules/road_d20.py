@@ -276,13 +276,14 @@ class Journey:
         self.party = M.make_party(kind, self.level)
         self.state = dict(potions=M.K["POTIONS_START"], food=int(n("FOOD_START")), dice=0, breathed=False, bought=0,
                           styles=tuple((i, p.style) for i, p in enumerate(self.party) if p.hero and p.style),
-                          portent={}, camps2=0, ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={})
+                          portent={}, camps2=0, ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={}, grown={})
         # what the road keeps: gold and redraws (the band's), the deal's pity, places and events met, bonds by pair,
         # what lasts until dusk (today), and what waits for the next pack, fork, fire or trader
         self.r = dict(gold=0, redraws=0, pity={k: 0 for k in KINDS}, places=[], events=[], bonds={},
                       today=dict(fed=False, edge=-1, pair=None, shown=False),
                       unseen=False, caught=False, elite=0, join=[], start=[], ways=0, shown=0, late=False, price=0.0)
         self.night = self.place = self.event = self.ways = None
+        self.rooms = []                         # (FOES) the rooms seen, by id: a loss does not give one back
         self.step = "WALK"
         self.mark = self._snap()
         self._sight()
@@ -299,7 +300,7 @@ class Journey:
         """The stop as rules_d20's fights know a stage: its number on the old scale of 27, its act, kind and level."""
         s = self.stop()
         land = self.land()
-        return dict(stage=9 * (land - 1) + s["stage"], act=land, pos=s["stage"],
+        return dict(stage=9 * (land - 1) + s["stage"], act=land, pos=s["stage"], day=s["day"],
                     kind=s["stop"] if s["stop"] in ("mini", "boss") else "normal", level=5 * (land - 1) + s["level"])
 
     def where(self):
@@ -378,7 +379,7 @@ class Journey:
         unseen wins over any that says caught."""
         st, r = self.stage(), self.r
         if foes is None:
-            foes = M.encounter(st, self.rng, self.scale)
+            foes = M.encounter(st, self.rng, self.scale, self.rooms)
         for name in r["join"]:
             foes.append(M.foe(name, st, self.scale))
         for _ in range(r["elite"]):
@@ -777,7 +778,7 @@ class Journey:
             pays = [p for p in PAYS if p != "lesson" or any(self.learnable(s) for s in self.heroes())]
             w["pay"] = pays[self.rng.pick([n("X_" + p.upper()) for p in pays])]
         if kind in ("fight", "elite"):
-            w["foes"] = M.encounter(self.stage(), self.rng, self.scale)
+            w["foes"] = M.encounter(self.stage(), self.rng, self.scale, self.rooms)
             if kind == "elite":
                 M.affix(w["foes"], self.rng)
                 w["find"] = self._find()

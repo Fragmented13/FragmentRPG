@@ -112,7 +112,12 @@ def main():
         return
     if cmd == "texts":
         for name, t in F.T.items():
-            print("%-20s %3d  %s" % (name, len(t["text"]), t["text"]))
+            u = M.foe(name, M.plan()[9 * (max(1, t["land"]) - 1) + 3], M.party_scale((kinds or ["coop"])[0]), M.D["BOSS"] if t.get("trick") in ("kneel", "feast", "stone") else None)
+            print("%s: %s" % (name, F.says(u)))
+            if "then" in t:
+                print("    then: " + t["then"])
+            if F.says(u, "more"):
+                print("    more: " + F.says(u, "more"))
         return
     n = int(rest[0]) if rest else 40
     {"rooms": cmd_rooms, "worth": cmd_worth, "tricks": cmd_tricks}[cmd](n, kinds or ["coop"])

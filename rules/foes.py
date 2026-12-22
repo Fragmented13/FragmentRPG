@@ -49,17 +49,19 @@ weighted pick. Everything else is drawn by rules_d20's attack as ever.
 """
 import json
 import os
+import re
 
 M = D = K = None                    # rules_d20 and its tables, bound at the end of its import (bind)
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "content", "foes.json")
 DATA, T, MOVES, ROOMS, SAY = {}, {}, {}, [], {}
 MISS, GRAZE, HIT, CRIT = 0, 1, 2, 3
+LONG = 150                          # the letters of a text at the most
 MOST = 5                            # so many enemies stand at once: what would join a full side does not come
 KINDS = ("attack", "kneel", "chants", "rest", "spores", "sprout", "rise", "pack", "flee", "bell", "serve", "hatch", "burrow",
          "drift", "call", "reach")
 MOVE_FIELDS = ("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns",
                "firm", "close")
-OWN = ("name", "land", "trick", "text", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
+OWN = ("name", "land", "trick", "text", "then", "more", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
        "resist", "undead", "rooted", "enrage", "n")
 DAYS = ("1", "2", "3", "mini", "boss")
 
@@ -131,14 +133,17 @@ def errors(data):
         at = x.get("name")
         if set(x) - set(OWN):
             err.append("%s: %r" % (at, sorted(set(x) - set(OWN))))
-        if x.get("trick") not in TRICKS:
+        if x.get("trick") not in TRICKS and (x.get("trick") or not x.get("old")):     # some of today's keep the trick rules_d20 gives them
             err.append("%s: trick %r" % (at, x.get("trick")))
         if bool(x.get("old")) != (at in M.ENEMIES):
             err.append("%s: old is for today's creatures alone" % at)
         if not x.get("old") and any(k not in x for k in ("w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg")):
             err.append("%s: numbers missing" % at)
-        if not x.get("text") or len(x["text"]) > 130:
-            err.append("%s: a text of 130 letters at most, not %d" % (at, len(x.get("text") or "")))
+        for k in ("text", "then", "more"):
+            line = x.get(k, "" if k == "text" else "-")
+            if not 0 < len(line) <= LONG:
+                err.append("%s: %s has %d letters, 1 to %d can be read" % (at, k, len(line), LONG))
+            err.extend("%s: %s asks for %r" % (at, k, w) for w in re.findall(r"{(.*?)}", line) if w not in x.get("n", {}) and w != "dish")
         for e in list(x.get("weak", ())) + list(x.get("resist", ())):
             if e not in ("fire", "ice", "earth", "storm", "light"):
                 err.append("%s: element %r" % (at, e))
@@ -175,7 +180,10 @@ def nums(u):
 # ---- rooms
 
 def day_of(st):
-    return "boss" if st["kind"] == "boss" else "mini" if st["kind"] == "mini" else "1" if st["pos"] <= 3 else "2" if st["pos"] <= 6 else "3"
+    """Which of its land's rooms a stage has: the boss's, the mini-boss's, or those of its day (the journey says it; else by its place)."""
+    if st["kind"] in ("mini", "boss"):
+        return st["kind"]
+    return str(st.get("day") or (1 if st["pos"] <= 3 else 2 if st["pos"] <= 6 else 3))
 
 
 def encounter(st, rng, heroes, met=None):
@@ -195,7 +203,7 @@ def encounter(st, rng, heroes, met=None):
 def give(u):
     """Its trick and a fresh state (rules_d20's tricks calls this for every enemy it makes)."""
     x = T.get(u.name)
-    u.trk = x["trick"] if x is not None and D["TRICKS"] and u.stage >= D["TRICKS_FROM"] else None
+    u.trk = x.get("trick") if x is not None and D["TRICKS"] and u.stage >= D["TRICKS_FROM"] else None
     u.tk = fresh(u)
     return u
 
@@ -1111,7 +1119,31 @@ def guarding(me, foes, inc, grd):
     return grd
 
 
-# ---- what the plate says
+# ---- what a player reads
+
+HEALTH = ("feed", "dish")           # numbers of n that a text gives as health
+
+
+def says(u, what="text"):
+    """The sentences for this creature as it stands: what its trick does and what to do about it ("text"; a boss's second half has its
+    own), or the small print for the second look ("more"). None: there is none."""
+    x = T.get(u.name, {})
+    if what == "text" and "then" in x and ((u.trk == "kneel" and u.tk.n == 2) or (u.trk == "feast" and u.tk.on)):
+        what = "then"
+    if what not in x:
+        return None
+    of, n = u, dict(x.get("n", {}))
+    if u.trk == "dish":                 # the dinner is the Feastmaster's, or would be
+        of = next((f for f in u.team or () if f.trk == "feast"), None) or u
+        n["dish"] = T["Feastmaster"]["n"]["dish"]
+    return x[what].format(**{k: int(v * of.max_hp + 0.5) if k in HEALTH else "%d" % v if v == int(v) else v
+                             for k, v in n.items() if not isinstance(v, list)})
+
+
+
+def many(n, what):
+    return "%d %s%s" % (n, what, "" if n == 1 else "s")
+
 
 def word(e):
     """The trick's word on its creature's plate now, or None: 22 letters at the most. (A told blow's own words are rules_d20's.)"""
@@ -1126,23 +1158,23 @@ def word(e):
     if k == "thread":
         return "Holds: " + at if at else None
     if k == "among":
-        return "Among you" if e.at == "among" else None
+        return "In your back row" if e.at == "among" else None
     if k == "line":
         return "Paws the ground" if e.intents and e.intents[0][0]["name"] == "Stampede" else None
     if k == "spores":
-        return "Spores %d" % t.left if t.left > 0 else None
+        return "Spores: " + many(t.left, "turn") if t.left > 0 else None
     if k == "kneel":
         return "On his knees" if t.n == 1 else None
     if k == "nerve":
-        return "Cowers" if e.cower > 0 else None
+        return "Scared" if e.cower > 0 else None
     if k == "loot":
-        return "Off in %d" % t.left if t.what is not None else None
+        return None if t.what is None else "Gone in " + many(t.left, "turn") if t.left > 1 else "Gone next turn"
     if k == "stuck":
         return "Pick stuck" if t.on else None
     if k == "door":
-        return "Door %d" % t.left if t.left > 0 else None
+        return "Door: " + many(t.left, "hit") if t.left > 0 else None
     if k == "pulls":
-        return "Has: " + at if at else None
+        return "Pulled: " + at if at else None
     if k == "iron":
         return "Heat %d of 3" % t.n
     if k == "feast":
@@ -1150,7 +1182,7 @@ def word(e):
     if k == "dish":
         return "Brings dinner"
     if k == "hatches":
-        return "Hatches in %d" % t.left if t.left > 0 else "Hatches now"
+        return "Hatches in " + many(t.left, "turn") if t.left > 0 else "Hatches now"
     if k == "under":
         return ("Under: " + at if at else "Under the ground") if t.on else None
     if k == "inside":
@@ -1164,5 +1196,5 @@ def word(e):
     if k == "learns":
         return "Knows: " + t.what if t.what is not None else None
     if k == "stone":
-        return "Blade: %d to go" % t.left if t.on else "Stone"
+        return "Sword: %s left" % many(t.left, "hit") if t.on else "Stone"
     return None
