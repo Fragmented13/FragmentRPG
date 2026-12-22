@@ -1618,9 +1618,9 @@ def veil():
     eq("a shown blow at a hidden one strikes at nothing", s.hurt(), [0, 0, 0])
     eq("nobody aims there", [p.name for p in G.seen_only(s.p)], ["Tank"])
     s.foe(1, "Volley", 0, 10)
-    eq("a volley finds the visible", s.hurt(), [0, 35, 0])
+    eq("a volley finds the visible, in the haven: a graze", s.hurt(), [0, 18, 0])
     s.turn("p0").turn("p0").foe(1, "Shot", 2, 10)
-    eq("till her turn after next", s.hurt(), [0, 35, 60])
+    eq("till her turn after next", s.hurt(), [0, 18, 60])
     s = Scene("Healer Tank Mage", "F", "Veil")
     s.cast(0, "Sanctuary", [s.p[0], s.p[2]]).foe(0, "Shot", 2, 15, 4)
     eq("a big one's turns to the other rank, the lower die", s.hurt(), [0, 30, 0])
@@ -1629,7 +1629,9 @@ def veil():
 @check
 def shared_burden():
     s = Scene("Healer Tank Warrior Mage", "f", "Shared Burden").cast(0, "Sanctuary").foe(0, "Bite", 1, 10)
-    eq("a sixth each, two the light's", s.hurt(), [8, 8, 8, 8])
+    eq("the first grazes in the haven; a fifth each, one the light's", s.hurt(), [5, 5, 5, 5])
+    s.foe(0, "Bite", 1, 10)
+    eq("the second is whole, and split as well", s.hurt(), [15, 15, 15, 15])
 
 
 @check

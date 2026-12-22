@@ -388,7 +388,7 @@ TELL = [                            # (what the rules do, by field, verb or stat
     ("verb", "shield", r"shield"), ("verb", "owe", r"adds?"), ("verb", "flip", r"flip"), ("verb", "sig", r"big move"), ("verb", "barb", r"barb"),
     ("verb", "link", r"half of what"), ("verb", "shaft", r"lightning"), ("verb", "again", r"again|bounce|second|shoot|twice|hit"), ("jeer", None, r"worse"),
     ("stead", None, r"stagger|bad effect|move you"), ("payoff", "burn", r"fire"), ("payoff", "buffet", r"expos"), ("cleanse", None, r"bad effect"),
-    ("taunts", None, r"have to|only you|attack you"), ("ground_both", None, r"both|whole|row"), ("splash_kw", None, r"burn|chill|expos|stagger|too"),
+    ("taunts", None, r"have to|only you|attack you"), ("stance", "haven", r"first hit|half damage"), ("ground_both", None, r"both|whole|row"), ("splash_kw", None, r"burn|chill|expos|stagger|too"),
 ]
 
 
@@ -402,6 +402,11 @@ def left_out(text, s, rs):
             has = s is not None and bool(s.get(what)) and (val is None or s.get(what) == val) and (what != "splash_to" or bool(s["splash"]))
         if has and not re.search(pat, text, re.I):
             out.append(what if val is None else val if what == "verb" else "%s %s" % (what, val))
+    said = {x for k, x, _ in claims(text) if k == "turns"}
+    for what, n in ((k, s[k]) for k in ("ground_t", "lasts", "leaves") if s is not None and s.get(k)):
+        n = n["turns"] if what == "leaves" else n
+        if n > 1 and n not in said:
+            out.append("%s: %d turns" % (what, n))
     return out
 
 

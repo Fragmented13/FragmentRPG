@@ -663,16 +663,16 @@
    "id": "Veil",
    "cls": "Healer",
    "base": "Sanctuary",
-   "line": "Hides one rank. Blows already aimed at it miss.",
-   "fields": {"stance": "veil", "area": "rank", "turns": 2},
+   "line": "Hides one rank: no blow finds it.",
+   "fields": {"stance": "veil", "haven": 1, "area": "rank", "turns": 2},
    "rows": []
   },
   {
    "id": "Shared Burden",
    "cls": "Healer",
    "base": "Sanctuary",
-   "line": "Every blow is split among the whole band.",
-   "fields": {"stance": "shared", "stance_x": 2, "turns": 2},
+   "line": "Every blow is split among the whole band and the light.",
+   "fields": {"stance": "shared", "stance_x": 1, "haven": 1, "turns": 2},
    "rows": []
   },
   {

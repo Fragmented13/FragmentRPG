@@ -1,5 +1,5 @@
 {
- "about": "What every move, evolution, card, pair and word does, as the player reads it. Hand-written. One to three plain sentences, real numbers of the hero who acts, no formula, no percentage, no riddle. {magic*1.4} is that many times this hero's Magic, {power*x}, {hp*x} (full health), {mana*x} (full mana), {dmg}, {heal}, {shield} (this move's own), {burn} (one bite of this hero's Burn), {flow} (mana a turn brings).",
+ "about": "What every move, evolution, card, pair and word does, as the player reads it. Hand-written. One to three plain sentences, 28 words at most (31 for a big move), real numbers of the hero who acts, no formula, no percentage, no riddle. {dmg}, {heal}, {shield}: this move's own number (an evolution's text is filled with the evolved move), or a share of it ({dmg*0.5}). {powerhit*1.4}, {magichit*1.4}: a hit of that many times this hero's Power or Magic that is not the move's own; {power*x}, {magic*x}: the same for healing and shields, which a level does not raise. {hp*x} (full health), {mana*x} (full mana), {burn} (one bite of this hero's Burn), {flow} (mana a turn brings). rules/tools/check_words.py holds every number here to the rules.",
  "words": {
   "Burn": "On fire: it loses health every turn while it burns.",
   "Chill": "Chilled: its rolls are up to 4 lower.",
@@ -251,7 +251,7 @@
    "say": "Hits both rows for {dmg} damage and sets them on fire. One row gets your number, the other gets its opposite side: a 1 counts as 20."
   },
   "Obsidian Wall": {
-   "say": "Lava Wave for {dmg} damage and Burn. Then the lava cools into a wall that stops the next 2 melee attacks on your front row."
+   "say": "Lava Wave for {dmg} damage and Burn. Then the lava cools into a wall for 3 turns. It stops the next 2 melee attacks on your front row."
   },
   "Ashfall": {
    "say": "Lava Wave for {dmg} damage and Burn, with ash in their eyes. On their next attack they all roll two dice and keep the worse one."
@@ -431,13 +431,13 @@
    "say": "Puts a shield of {shield} on one friend for 3 turns. While it holds they roll two dice for their moves and keep the better one."
   },
   "Truce": {
-   "say": "Until your next turn, enemies you don't hurt won't attack. Each enemy falls for it once a fight."
+   "say": "Until your next turn, enemies you don't hurt won't attack. Each enemy falls for it once a fight. The first hit on each of you does half damage."
   },
   "Veil": {
-   "say": "Hides one of your rows in mist for 2 turns. Attacks already aimed at them miss, and nobody can aim at them."
+   "say": "Hides one of your rows in mist for 2 turns: nobody can hit it. The first hit on each of the others every round does half damage."
   },
   "Shared Burden": {
-   "say": "For 2 turns the whole band shares every hit. The light takes 2 shares of it."
+   "say": "For 2 turns the whole band shares every hit, and the light takes a share too. The first hit on each of you every round does half damage."
   },
   "Undying Light": {
    "say": "Your big move. Fallen friends stand up and everyone heals {heal}. For 3 turns nobody can drop below 1 health."
@@ -461,7 +461,7 @@
    "say": "Shoots one enemy for {dmg} damage. One in the back row is dragged to the front, in reach of swords, and spends its next turn walking back."
   },
   "Pitfall": {
-   "say": "Digs a hidden pit in front of the band. The first enemy that runs at you falls in: it takes {powerhit*0.9} damage and loses that attack."
+   "say": "Digs a hidden pit in front of the band for 3 turns. The first enemy that runs at you falls in for {powerhit*0.9} damage and loses that attack."
   },
   "Dead Last": {
    "say": "Shoots one enemy for {dmg} damage. If it lands, that enemy goes last every round for the rest of the fight. A good roll also staggers it."

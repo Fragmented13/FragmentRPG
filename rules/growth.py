@@ -96,6 +96,7 @@ FIELDS = dict(
     sears=0.0,          # this share of what it mended is dealt to their side, evenly, one roll
     # the band
     stance=None, stance_t=0, stance_x=0.0,      # a word that holds till the caster's n-th next turn (STANCES), how strong
+    haven=0,            # 1: and the haven beside it, as long
     shut=None,          # faces of the enemies' dice that do nothing: a number, a list (one a turn), "roll" (the caster's own
                         # die, the best of shut_dice) or "highest" (the highest rolled at him since)
     shut_dice=1, shut_who="self", shut_end="turns",     # ... for "band" or "self"; till its turns are over, or "beaten"
@@ -1877,10 +1878,15 @@ def ground_under(t, kind):
 
 
 def take_stance(u, s, f):
-    """A stance of the band, or of the caster, begins; the same one laid again starts over."""
-    for th in things(u.team, "stance", s["stance"]):
-        ends(th)
-    return lay(u, Thing("stance", u, int(s["stance_t"] or s["turns"]), s["form"] or s["name"], name=s["stance"], x=s["stance_x"]), f)
+    """A stance of the band, or of the caster, begins; the same one laid again starts over. With haven, the haven after it, as
+    long: a form of Sanctuary keeps what the plain one does."""
+    out = None
+    for name, x in ((s["stance"], s["stance_x"]),) + ((("haven", 0.0),) if s["haven"] else ()):
+        for th in things(u.team, "stance", name):
+            ends(th)
+        th = lay(u, Thing("stance", u, int(s["stance_t"] or s["turns"]), s["form"] or s["name"], name=name, x=x), f)
+        out = out or th
+    return out
 
 
 # ---- 8. rows and their verbs
@@ -4656,15 +4662,18 @@ def support_worth(u, s, party, foes, inc=None, one=None):
     if k == "cover":
         if any(th.by is u and th.kind == "stance" for th in u.things):
             return 0.0, None
+        doom = any(doomed(p) for p in allies)
+        haven = 0.4 * due * (1.5 if doom else 1.0) if s["haven"] or s["stance"] == "haven" else 0.0
         if s["stance"] == "shared":                     # what the light takes, and that no one body takes a whole blow
-            return (0.25 + s["stance_x"] / (len(allies) + s["stance_x"])) * due * (1.8 if any(doomed(p) for p in allies) else 1.0), None
+            x = 0.25 + s["stance_x"] / (len(allies) + s["stance_x"])
+            return x * due * (1.8 if doom else 1.0) + (1.0 - x) * haven, None
         if s["stance"] == "veil":                       # the blows at one that would strike at nothing
             best = max(("front", "back"), key=lambda r: sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in allies if standing(p) == r))
             g = [p for p in allies if standing(p) == best]
             if len(g) == len(allies) or not g:
                 return 0.0, None
-            return 0.9 * sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in g), g
-        v = 0.4 * due * (1.5 if any(doomed(p) for p in allies) else 1.0)
+            return 0.9 * sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in g) + 0.5 * haven, g
+        v = haven
         for r in s["rows"]:
             for d in r.do:
                 if d["verb"] == "cower":
