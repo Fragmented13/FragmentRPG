@@ -162,11 +162,11 @@ OWN = dict(
 # a crit), crit, graze, miss, kill. Of a whole move: cast (before its first roll), whole. Of the fight: turn (the hero's
 # turn starts), struck (an enemy's hit or crit at the hero), spared (its graze or miss), ally_struck, ally_spared, falls (an enemy falls,
 # whatever felled it), combo (the hero's move set off a reaction between seats), react (its reaction fired), power (its class
-# power was used), sidestep, stone, flip, guard, bite (a Burn of the hero's bites).
+# power was used), sidestep, stone, guard, bite (a Burn of the hero's bites), sprung (an enemy fell into the hero's pit).
 BLOW_WHENS = ("any", "lands", "hit", "crit", "graze", "miss", "kill")
 MOVE_WHENS = BLOW_WHENS + ("cast", "whole")
 WHENS = MOVE_WHENS + ("turn", "struck", "spared", "ally_struck", "ally_spared", "falls", "combo", "react", "power", "sidestep", "stone",
-                      "flip", "guard", "bite")
+                      "guard", "bite", "sprung")
 WORDS = ("pair", "even", "odd", "gold")     # faces by word beside [lo, hi]
 IFS = ("skill", "reach", "tgt_status", "tgt_big", "tgt_told", "tgt_rank", "tgt_aims", "tgt_full", "alone", "lone_rank",
        "no_back", "splash", "worn", "self_under", "times", "once", "hit_before", "by", "mine", "closed", "missed", "goaded",
@@ -546,7 +546,7 @@ class Field:
         self.state = state if state is not None else {"potions": 0}
         self.rng = self.log = self.res = None
         self.todo = []              # what waits until the move in hand is whole, first in first out (whole)
-        self.lent = None            # the last element a hero's move carried in this fight: (element, the hero)
+        self.lent = []              # the last element each hero's moves carried in this fight: (element, the hero), newest first
         self.gone = []              # the enemies that fell, in order
         self.wary = ()              # who was wary of the roll in hand
 
@@ -623,7 +623,7 @@ class Cast:
         self.die = None             # the face the next roll is given: nothing is drawn for it
         self.pairs = ()             # faces that two of its dice show
         self.forced = None          # every reading is this (a contest won)
-        self.last, self.other = 0, None         # the last roll's die as it lay, and the one it did not keep
+        self.first, self.last, self.other = None, 0, None       # the first roll's die as it lay, the last's, and the one that did not keep
         self.noflip = False
         self.waited = 0             # hits its body took while it waited (swell "hits")
         self.unlit = set()          # bodies its own status is not laid on
@@ -941,8 +941,10 @@ def give(u, t, s, turns, f, src):
 
 def laid(u, t, s, lit, f):
     """A status of u's has landed on an enemy: a Burn counts its flames (lit: it burned before), a Chill holds a die over it
-    (HELD_DIE), a Stagger does what it does there."""
-    if s == "burn":
+    (HELD_DIE), a Stagger does what it does there. (A move's own Dazzle, which only a borrowed light has, is laid here.)"""
+    if s == "dazzle":
+        t.dazzle, t.dazzle_by = max(t.dazzle, 2), u.slot
+    elif s == "burn":
         burned(u, t, lit, f)
     elif s == "chill":
         if u.hero and own(u, "HELD_DIE"):
@@ -971,6 +973,9 @@ def its_die(t, f):
 def burned(u, t, was, f):
     """A Burn of u's has been laid on a body: with BURN_FLAMES a burning one gets a flame more, each a full bite, all on one
     clock, so many at the most."""
+    by = u.cast.s.get("lender") if u.cast is not None else None        # borrowed fire burns as its lender's would
+    if by is not None:
+        t.burn_d = max(t.burn_d, K["BURN_MULT"] * by.magic * by.out)
     most = own(u, "BURN_FLAMES") if u.hero else 1
     if most > 1:
         n = min(most, (t.gn.get("flames", 1) if was else 0) + 1)
@@ -1315,6 +1320,7 @@ def rolled_on(att, group, out, dice, c, f):
     if att.side == 0:
         if c is not None:
             c.last = kept
+            c.first = kept if c.first is None else c.first
             rest = list(dice)
             c.other = None
             if len(rest) > 1 and kept in rest:
@@ -1385,7 +1391,7 @@ def lucky(att, kept, c, f):
         f.count("lucky")
         if h is att and own(h, "LUCKY_SPELL") and c is not None and c.paid > 0 and "jackpot" not in c.fired:
             c.fired.add("jackpot")
-            c.again.append(("lucky number", c.place, 1.0))
+            c.again.append(("lucky number", c.place, 1.0, False))
         else:
             f.todo.append(lambda h=h: lucky_bolt(h, kept, f))
 
@@ -1449,9 +1455,10 @@ def as_cast(u, s, f):
     if u.things and s["name"] in ("Shield Bash", "Strike") and any(th.kind == "stance" and th.name == "giant" for th in u.things):
         s = dict(s, mult=s["mult"] * 1.5, splash=1.0, splash_to="rank", splash_kw=1, _at={})
     if s["element"] == "borrowed":
-        el, who = f.lent if f.lent is not None and f.lent[1] is not u else (None, None)
+        el, who = next((x for x in f.lent if x[1] is not u), (None, None))
         kw = {"fire": "burn", "ice": "chill", "storm": "buffet", "light": "dazzle", "earth": "stagger"}.get(el)
-        s = dict(s, element=el, kw=kw, chance=0.35, turns=2, mult=s["mult"] * (1.0 if el else 1.2), _at={})
+        s = dict(s, element=el, kw=kw, chance=0.35, turns=2, mult=s["mult"] * (1.0 if el else 1.2), lender=who, _at={},
+                 rider_off=0 if el == "earth" else -40)         # its status lands with any hit; a Stagger where the die alone meets the Ward
         if el:
             f.tell(u, s["form"] or s["name"], "the arrows carry %s's %s" % (who.name, el))
     return s
@@ -1531,7 +1538,7 @@ NTH = ("", "second", "third", "fourth", "fifth", "sixth")
 def moment(u, s, when, c, f):
     """The rows of a whole move: before its first roll (cast), or when it is whole."""
     b = Blow(u, c.place[1] if c.place and c.place[0] == "body" else None, s, cast=c)
-    b.kept, b.kill = c.last or 20, c.kills > 0
+    b.kept, b.kill = c.first or 20, c.kills > 0          # (its first die)
     for r in s["rows"]:
         if r.when == when and (when == "cast" or faces_ok(r, b.kept, c, u)) and holds(r, u, b, f):
             do(u, r, b, f)
@@ -1598,10 +1605,12 @@ def aftershock(u, s, place, f):
 def repeats(u, s, c, f):
     """The casts more that rows asked for, one after another: a new die, at the full size or the share the row names."""
     while c.again and u.hp > 0 and any(e.hp > 0 for e in u.opp):
-        src, pl, sh = c.again.pop(0)
+        src, pl, sh, solo = c.again.pop(0)
+        if solo and pl[1].hp <= 0:
+            continue
         f.count("again:" + src)
         f.tell(u, src, "%s again" % (s["form"] or s["name"]))
-        volley(u, s, pl, sh, c, f)
+        volley(u, dict(s, splash=0.0, _at={}) if solo else s, pl, sh, c, f)
 
 
 def spins(u, s, c, f):
@@ -1729,7 +1738,7 @@ def cast(u, s, tgt, f, paid=0.0):
                 ends(th)
         lay(u, Thing("cast", u, int(s["lasts"]), src, s=dict(s, lasts=0, _at={}), place=place, n=0), f)
     if s["element"]:
-        f.lent = (s["element"], u)
+        f.lent = [(s["element"], u)] + [x for x in f.lent if x[1] is not u]
     return c
 
 
@@ -2183,24 +2192,27 @@ def _ills(u, t, d, b, f, src):
         roll(u, x, [t], 1.0, c, f)
 
 
-@verb("again", "x", "max")
+@verb("again", "x", "max", "solo")
 def _again(u, t, d, b, f, src):
-    """The move is cast again, free, with a new die: at "who" (another body in ring order), else at the same place. max: so
-    many times a cast, this row."""
+    """The move is cast again, free, with a new die: at "who" (another: the next in ring order this cast has not touched, or
+    nobody; next: the next one, or the same), with solo at this body alone, else at the same place. max: so many times a
+    cast, whatever rows of this card or form ask for it."""
     c = b.cast
     if c is None:
         return
     n = sum(1 for x in c.fired if isinstance(x, tuple) and x[:2] == ("again", src))
     if n >= d.get("max", 1):
         return
-    c.fired.add(("again", src, n))
     pl = c.place
     if d.get("who") and t is not None:
         near = [e for e in ring(t, M.cands(u, c.s, u.opp)) if e is not t and (d["who"] != "another" or e not in c.touched)]
         if not near and d["who"] == "another":
             return
         pl = ("body", near[0] if near else t)
-    c.again.append((src, pl, d.get("x", 1.0)))
+    elif d.get("solo"):
+        pl = ("body", t)
+    c.fired.add(("again", src, n))
+    c.again.append((src, pl, d.get("x", 1.0), bool(d.get("solo"))))
 
 
 @verb("strike", "x", "skill", "at", "reach", "element", "max")
@@ -2410,6 +2422,8 @@ def _shove(u, t, d, b, f, src):
 
 @verb("pull")
 def _pull(u, t, d, b, f, src):
+    if not front_holds(t):
+        return False
     return put(u, t, "front", f, src)
 
 
@@ -2640,8 +2654,10 @@ def _power(u, p, d, b, f, src):
 
 @verb("free")
 def _free(u, p, d, b, f, src):
-    p.gn["next free"] = True
-    f.tell(u, src, "%s's next move is free" % p.name)
+    """Its next move that costs mana is free, if this one was paid for."""
+    if b.cast is None or b.cast.paid > 0:
+        p.gn["next free"] = True
+        f.tell(u, src, "%s's next move is free" % p.name)
 
 
 @verb("scar")
@@ -2843,11 +2859,11 @@ def after(att, b, f):
         give(att, t, s["splash_kw"], s["turns"], f, s["by"].get("splash_kw", s["name"]))
     if b.deg >= HIT and aegis(att, "brand") and t.hp > 0:
         give(att, t, "stagger", 1, f, att.aegis["src"])
-    if M.shoots(att) and M.reach(att, s) == "arrow":
-        t.gn["arrows"] = t.gn.get("arrows", 0) + (b.kept if s["read"] == "count" else 1)
     if last_straw_heals(att) and b.lost > 0:
         restore(att, att, int(b.lost * 0.5 + 0.5), f, "Last Straw")
     read(att, b, "post", f)
+    if M.shoots(att) and M.reach(att, s) == "arrow":
+        t.gn["arrows"] = t.gn.get("arrows", 0) + (b.kept if s["read"] == "count" else 1)
     if b.deg >= HIT:
         c.hits += 1
         c.struck.append(t)
@@ -3447,6 +3463,12 @@ def comes_to_nothing(e, skl, gone, f):
     return True
 
 
+def acted(e):
+    """An enemy's action is over: what weighed on this one goes."""
+    if e.worn:
+        e.worn.pop("pinned", None)
+
+
 def hidden(p):
     """Is this member out of the enemies' sight: in a veiled rank, while somebody else can be seen?"""
     th = stance(p.team, "veil")
@@ -3498,6 +3520,7 @@ def on_its_way(e, skl, tg, f):
             f.count("sprung")
             f.tell(th.by, th.src, "%s falls in" % e.name)
             harm(th.by, e, th.x * th.by.power * th.by.out, f, th.src)
+            event(th.by, "sprung", Blow(th.by, e), f)
             if e.big and e.hp > 0:
                 e.topcut = D["TOPPLE_BOSS"]
             else:
@@ -3559,7 +3582,6 @@ def enemy_blow(e, tg, skl, rng, log, res):
     whole(f)
     if skl["target"] == "one":
         e.worn.pop("goaded", None)
-    e.worn.pop("pinned", None)
     for p in e.opp:
         if p.hero and p.hp > 0 and p.grown is not None:
             last_straw(p, was[id(p)], f)
@@ -3729,13 +3751,10 @@ def in_a_row(u, s, t):
 
 
 def faces(att, tgt, skl):
-    """So many faces lower this move's crit starts: the move's own; its rings on this body."""
+    """So many faces lower this move's crit starts: for its rings on this body."""
     if skl is None or att.side != 0:
         return 0
-    n = int(skl.get("crit_face", 0))
-    if skl.get("rings") and att.gn.get("ringed") is tgt:
-        n += skl["rings"] * att.gn.get("rings", 0)
-    return n
+    return skl["rings"] * att.gn.get("rings", 0) if skl.get("rings") and att.gn.get("ringed") is tgt else 0
 
 
 def both_dice(u, s, t, c, f):

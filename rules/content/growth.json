@@ -46,6 +46,17 @@
    "spell": "Daybreak",
    "change": "A living enemy its roll hits is dazzled until the end of her next turn.",
    "fields": {}
+  },
+  {
+   "spell": "Quarry",
+   "line": "Three turns: a 1 or a 2 at it is a crit, for the whole band.",
+   "change": "6 mana, one quarry at a time, for three of its own turns: every die the band rolls at it that shows a 1 or a 2 (as it lies after a flip) is a crit, a natural 1 too.",
+   "fields": {"turns": 3, "mark": "low"}
+  },
+  {
+   "spell": "Arrow Rain",
+   "change": "0.9 on the rank she picks, still 12 mana.",
+   "fields": {"area": "rank", "mult": 0.9}
   }
  ],
  "forms": [
@@ -760,6 +771,167 @@
    "rule": "Stands the fallen up at 30% and mends all for 0.8 of her Magic. All the health it truly gave is added up and dealt as light to the enemies, split evenly: one roll, read by each against its Ward: a hit the full share, a graze half, a crit as any.",
    "fields": {"mult": 0.8, "sears": 1},
    "rows": []
+  },
+  {
+   "id": "Bullseye",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "line": "Each shot in a row at the same enemy crits more easily.",
+   "rule": "One enemy, 6 mana, 1.7, her d20 against its Armour. A ring stands on the enemy for each Aimed Shot she has loosed at it in a row, three at most; the first shot sees none. Each ring lowers this shot's crit face by 4, counted after her own Luck, Dazzle and the like, never under 2. A crit must still meet the Armour. The ring is added when the shot is whole, whether it hit, grazed or missed. An Aimed Shot at another enemy wipes the rings; her other moves leave them. They end with the enemy or the fight. A miss, graze, kill, resist, shield, Guard and a big enemy: as any arrow.",
+   "fields": {"rings": 4},
+   "rows": []
+  },
+  {
+   "id": "Long Shot",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "line": "The high half of the die crits. The low half misses.",
+   "rule": "One enemy, 6 mana, 1.7. Only the die is read, as it lies after a flip and after the higher or lower of two: 11 to 20 is a crit, 1 to 10 a miss; no graze, no plain hit. Armour, a d4 on or off and a Stagger's 5 off are not read. A natural 20 does a quarter more, as every crit on a 20. On a plain quarry a 1 or 2 crits too. A Guard still makes it keep the lower die and halves the blow, a shield soaks it, a resist does not apply (no element). It takes two pips off a told blow, and a Zombie it fells stays down. A big enemy: the same.",
+   "fields": {"read": "halves"},
+   "rows": []
+  },
+  {
+   "id": "Ricochet",
+   "cls": "Ranger",
+   "base": "Aimed Shot",
+   "line": "A miss or a graze flies on to another, with a new die.",
+   "rule": "One enemy, 6 mana, 1.7. When a flight misses, or grazes (the graze still does its half), the arrow flies on at once to the next living enemy in line it has not touched in this cast, in either rank: a new d20, full strength, against that enemy's Armour; four flights at most. A hit or a crit ends it. Each flight may be flipped. With nobody else standing (a lone boss) a first miss comes back once at the same enemy, for half. Kill Draw counts once a cast.",
+   "fields": {},
+   "rows": [
+    {"when": "miss", "do": [{"verb": "again", "who": "another", "max": 3}]},
+    {"when": "graze", "do": [{"verb": "again", "who": "another", "max": 3}]},
+    {"when": "miss", "if": {"alone": true, "once": "cast"}, "do": [{"verb": "again", "x": 0.5}]}]
+  },
+  {
+   "id": "Harpoon",
+   "cls": "Ranger",
+   "base": "Pinning Shot",
+   "line": "Drags one out of the back rank, within reach of blades.",
+   "rule": "One enemy, 8 mana, 0.8. A hit or crit on an enemy in the back rank, while another stands in front, drags it into the front rank: blades reach it, and its next action is its walk back (the move it showed waits). The drag takes the Stagger's place. A graze does half and the rope slips. On a front-rank enemy, or when the front is empty: the plain Stagger, where the die alone meets the Ward. A big enemy is never moved: a hit or crit Staggers it whatever its Ward, if it is not steady.",
+   "fields": {"mult": 0.8, "kw": null},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "pull", "big": [{"verb": "status", "s": "stagger", "turns": 1}], "alone": [{"verb": "status", "s": "stagger", "turns": 1, "ward": 1}]}]}]
+  },
+  {
+   "id": "Pitfall",
+   "cls": "Ranger",
+   "base": "Pinning Shot",
+   "line": "Digs a pit before your band. The first to charge falls in.",
+   "rule": "8 mana; no enemy is aimed at and no die is rolled. A pit opens between the sides and stays until something falls in, until the start of her third next turn, until she digs another, or until she falls. The first enemy to begin a melee blow at the band (one target or the whole front) falls in before it: the blow is lost and it takes 0.3 (no roll; a shield soaks it). Arrows, spells, heals, howls, told blows and a walk back do not trigger it; a Wolf's Pounce leaps over. A big enemy sinks to the knee: it takes the 0.3 and that blow does 0.7 of its damage.",
+   "fields": {"kind": "snare", "mult": 0, "kw": null, "target": "self", "reach": null, "leaves": {"what": "snare", "turns": 3, "n": 1, "x": 0.3}},
+   "rows": []
+  },
+  {
+   "id": "Dead Last",
+   "cls": "Ranger",
+   "base": "Pinning Shot",
+   "line": "Nails it to the end of the turn order. It acts last.",
+   "rule": "One enemy, 8 mana, 1.1 with the plain Stagger. When it lands, a graze too, the enemy's place in the turn order drops below everyone's for the rest of the fight; if it has not acted yet this round, it acts at this round's end. Several nailed so stand in the order they were nailed. A big enemy drops as well (two actions a round stay two). On one already last it is the plain shot.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "last"}]}]
+  },
+  {
+   "id": "Long Rain",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "line": "It goes on raining on that rank for three turns.",
+   "rule": "12 mana, the rank she picks: 0.4 on each enemy in it, one d20 read by each against its Armour; it comes again at the start of each of her next two turns on whoever then stands in that rank, free, a new d20 (one die, flips allowed). If the rank is empty, on the other. It ends if she falls. Cast again on the same rank it starts anew; on the other it falls beside it. Graze half, crits as any; a big enemy as any.",
+   "fields": {"mult": 0.4, "lasts": 2},
+   "rows": []
+  },
+  {
+   "id": "Borrowed Fire",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "line": "The arrows carry the last spell your band cast.",
+   "rule": "12 mana, the rank she picks, 0.75, one d20 read by each against Armour. The arrows take the element of the last move with an element another hero used in this fight, and lay its status on each enemy they hit, as that hero would: fire Burn 2 turns (at that hero's Magic), ice Chill 2, storm Buffet 2, light Dazzle 2, earth a Stagger where the die alone meets the Ward. Weakness, resistance and reactions go by that element; what they lay counts as hers, so the lender can answer it. A graze lays nothing. Nothing cast yet: plain arrows at 0.9. A big enemy as any.",
+   "fields": {"mult": 0.75, "element": "borrowed", "kw": "borrowed"},
+   "rows": []
+  },
+  {
+   "id": "Pincushion",
+   "cls": "Ranger",
+   "base": "Arrow Rain",
+   "line": "One enemy. As many arrows hit it as the die shows.",
+   "rule": "12 mana, one enemy in either rank. One d20 (the higher or lower of two and flips as ever): its face is the number of arrows that hit, each 0.17, added into one blow. Armour is not read; there is no miss, no graze, no crit multiplier. A plain quarry's painted 1 or 2 counts as twenty. For cards and pips it is a hit, and a crit on her crit faces. A shield soaks the sum, a Guard halves it, a resist does not apply. A big enemy as any.",
+   "fields": {"target": "one", "area": null, "mult": 0.17, "read": "count"},
+   "rows": []
+  },
+  {
+   "id": "Pack Hunt",
+   "cls": "Ranger",
+   "base": "Quarry",
+   "line": "Each time an ally hits it, she shoots it too.",
+   "rule": "6 mana, her action, one quarry for three of its own turns; no painted faces. When another hero's move hits or crits it (once a move; a graze does not call), she answers when that move is whole: an arrow at 0.6, its own d20 against Armour, one die, no mana. It is no Follow Shot, uses none up and calls none. She must stand. A big enemy as any.",
+   "fields": {"mark": "pack"},
+   "rows": []
+  },
+  {
+   "id": "Blood Trail",
+   "cls": "Ranger",
+   "base": "Quarry",
+   "line": "Whoever strikes it gets mana back.",
+   "rule": "6 mana, her action, one quarry for three of its own turns; no painted faces. Each hero's blow that lands on it, a graze too, brings its striker as much mana as one of its turns does (its Flow), once a move, never past its most. A big enemy as any.",
+   "fields": {"mark": "trail"},
+   "rows": []
+  },
+  {
+   "id": "Bounty",
+   "cls": "Ranger",
+   "base": "Quarry",
+   "line": "Whoever fells it gets a flip back.",
+   "rule": "6 mana, her action, one quarry for three of its own turns; no painted faces. The hero who fells it, by a blow or by a status it laid, gets one flip back, never above its most. A big enemy pays each time its health falls past three quarters, half and a quarter: to the hero whose blow did it.",
+   "fields": {"mark": "bounty"},
+   "rows": []
+  },
+  {
+   "id": "There and Back",
+   "cls": "Ranger",
+   "base": "Piercing Shot",
+   "line": "It flies back too, and on the way back the die turns over.",
+   "rule": "10 mana, the target and the one behind it, 0.8 a pass. Out: the d20 is read by both against their Armour. Back: the die is turned over (21 less its face) and read again, the hindmost first; a natural 1 out is a natural 20 back. With two dice the way out keeps the one the rules keep, the way back turns over the other. No flip may be used on it. An enemy felled on the way out is not struck again. Alone, a boss takes both passes. Each pass grazes, hits and crits for itself.",
+   "fields": {"mult": 0.8, "passes": 2},
+   "rows": []
+  },
+  {
+   "id": "Skewer",
+   "cls": "Ranger",
+   "base": "Piercing Shot",
+   "line": "Nails two together. Half of what hits one hits the other.",
+   "rule": "10 mana, 1.15 on the target and the one behind it. If it lands on both, a graze too, they are nailed together until the start of her next turn: half of the health one loses to the band's blows the other loses too, with no roll, no status and no way back. A rank move takes both. With nobody behind it the target keeps the shaft: the next ally's blow that lands on it does half again, once. Big enemies are nailed as any, but never moved.",
+   "fields": {"mult": 1.15},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "link", "x": 0.5}]}]
+  },
+  {
+   "id": "Stormshaft",
+   "cls": "Ranger",
+   "base": "Piercing Shot",
+   "line": "The next ally to hit it calls lightning on its whole rank.",
+   "rule": "10 mana, 1.1 on the target and the one behind it. If it lands on the target, a graze too, the shaft stays in it. The next hit or crit of another hero on it calls the lightning when that move is whole; if nobody does, it strikes at the start of her next turn. Lightning: 0.6 of her Power, storm, one new d20 read by each enemy in that rank against its Ward as a spell (a graze at worst). It reacts as storm and as hers: it topples one another hero staggered, and spreads another's Burn. If the target has fallen it strikes where it stood. A big enemy as any.",
+   "fields": {"mult": 1.1},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "shaft", "x": 0.6}]}]
+  },
+  {
+   "id": "Night Watch",
+   "cls": "Ranger",
+   "base": "Skyfall",
+   "line": "Night falls. Until her next turn, whoever moves is shot.",
+   "rule": "Her Signature. Nobody is struck at once. Until the start of her next turn each enemy is shot as it begins its first action: 1.0, its own d20 against Armour. A hit or crit: the move it then makes can only graze (half, no status); a graze: half damage, the move goes on. Felled, it does not move. A heal or a howl is not weakened. A big enemy the same. A hit takes a pip off a told blow, a crit two. It ends if she falls.",
+   "fields": {"kind": "watch", "mult": 1.0, "target": "self", "leaves": {"what": "watch", "turns": 1, "n": 1, "x": 1.0}},
+   "rows": []
+  },
+  {
+   "id": "Every Arrow",
+   "cls": "Ranger",
+   "base": "Skyfall",
+   "line": "Falls on all. Every arrow already in them strikes again.",
+   "rule": "Her Signature: 1.3 on every enemy, one d20 read by each. Every arrow of hers that landed in this fight, a graze too, is still in the body (Pincushion leaves as many as hit). Where the Signature lands, each of them does 0.1 more, twelve at most, no roll of its own; then they are gone. A miss leaves them in. A big enemy the same.",
+   "fields": {},
+   "rows": [
+    {"when": "lands", "do": [{"verb": "harm", "x": 0.1, "of": "arrows"}]}]
   }
  ],
  "cards": [
@@ -1293,6 +1465,139 @@
    "mods": [
     {"key": "THROW_POTION", "set": [1, 2, 3]}],
    "rows": []
+  },
+  {
+   "id": "Even Odds",
+   "cls": "Ranger",
+   "tag": "bow",
+   "cap": 3,
+   "on": ["Aimed Shot"],
+   "steps": ["An even die looses a second arrow, for half", "That arrow's even die looses another", "The arrows after the first strike in full"],
+   "rule": "When the die of an Aimed Shot, as it lies, is even, an arrow flies at the next enemy in line (none: the same): a new d20, half of the shot. II: each such arrow with an even die looses one more, four at most. III: in full. One die each, no mana; they may be flipped (a flip always turns odd to even). A Bullseye's fly at the same enemy; a Long Shot's are Long Shots of their own.",
+   "mods": [],
+   "rows": [
+    {"when": "any", "faces": "even", "if": {"skill": ["Aimed Shot"]}, "do": [{"verb": "again", "who": "next", "x": [0.5, 0.5, 1.0], "max": [1, 4, 4]}]}],
+   "as": {"Bullseye": {"rows": [{"when": "any", "faces": "even", "if": {"skill": ["Aimed Shot"]}, "do": [{"verb": "again", "x": [0.5, 0.5, 1.0], "max": [1, 4, 4]}]}]}}
+  },
+  {
+   "id": "Barbed Heads",
+   "cls": "Ranger",
+   "tag": "bleed",
+   "cap": 3,
+   "on": ["Pinning Shot", "Piercing Shot"],
+   "steps": ["Pinning Shot: it bleeds when it attacks", "Piercing Shot's arrows are barbed too", "Barbs add up, three to a body"],
+   "rule": "A hit or crit leaves a barb: each time the enemy begins an attack it loses 0.3 of her Power, before the blow, for its next three attacks; that can fell it. A second barb renews the three. III: each barb bites, three at most. What falls into a Pitfall is barbed too.",
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Pinning Shot"]}, "do": [{"verb": "barb", "x": 0.3, "max": [1, 1, 3]}]},
+    {"when": "hit", "if": {"skill": ["Piercing Shot"]}, "do": [{"verb": "barb", "x": 0.3, "max": [1, 1, 3]}], "from": 2},
+    {"when": "sprung", "do": [{"verb": "barb", "x": 0.3, "max": [1, 1, 3]}]}]
+  },
+  {
+   "id": "Cloudburst",
+   "cls": "Ranger",
+   "tag": "rain",
+   "cap": 3,
+   "on": ["Arrow Rain"],
+   "steps": ["Half the rain falls on the other rank too", "An enemy alone in its rank is hit twice", "Her next shot after it costs no mana"],
+   "rule": "I: the other rank reads the same die for half, with whatever status the form lays. II: an enemy alone in the rank she picks takes a second arrow, a new d20. III: after an Arrow Rain she paid for, the next move of hers that costs mana is free. With Pincushion a second enemy takes half as many arrows.",
+   "mods": [
+    {"key": "splash@Arrow Rain", "set": [0.5, 0.5, 0.5]},
+    {"key": "splash_to@Arrow Rain", "set": ["other", "other", "other"]},
+    {"key": "splash_kw@Arrow Rain", "set": [1, 1, 1]}],
+   "rows": [
+    {"when": "any", "if": {"skill": ["Arrow Rain"], "lone_rank": true}, "do": [{"verb": "again", "solo": 1}], "from": 2},
+    {"when": "whole", "if": {"skill": ["Arrow Rain"]}, "do": [{"verb": "free"}], "from": 3}],
+   "as": {"Pincushion": {"mods": [{"key": "splash@Arrow Rain", "set": [0.5, 0.5, 0.5]}, {"key": "splash_to@Arrow Rain", "set": ["all", "all", "all"]}, {"key": "splash_n@Arrow Rain", "set": [1, 1, 1]}]}}
+  },
+  {
+   "id": "Open Season",
+   "cls": "Ranger",
+   "tag": "hunt",
+   "cap": 3,
+   "on": ["Quarry"],
+   "steps": ["Quarry marks the one beside it too", "When one falls, its mark jumps on", "Each fight starts with a quarry marked"],
+   "rule": "I: the next enemy in its rank (none: the healthiest other) is a second quarry. II: when a quarry falls, its mark goes to the healthiest unmarked enemy for the turns left, one at least. III: at the fight's start the healthiest enemy is marked, free.",
+   "mods": [
+    {"key": "MARK_COUNT", "set": [2, 2, 2]},
+    {"key": "MARK_JUMPS", "set": [0, 1, 1]},
+    {"key": "MARK_OPENS", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Warning Shot",
+   "cls": "Ranger",
+   "tag": "watch",
+   "cap": 3,
+   "steps": ["Hit one aiming at your back: it staggers", "A graze is warning enough", "And its blow turns to your front rank"],
+   "rule": "Her shot hits (II: lands on) an enemy whose shown move aims at your back rank: it is Staggered, if not steady. III: a shown blow on one target turns to your front-rank hero with the most health.",
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"reach": "arrow", "tgt_aims": "back"}, "do": [{"verb": "status", "s": "stagger", "turns": 1}], "to": 1},
+    {"when": "lands", "if": {"reach": "arrow", "tgt_aims": "back"}, "do": [{"verb": "status", "s": "stagger", "turns": 1}], "from": 2},
+    {"when": "lands", "if": {"reach": "arrow", "tgt_aims": "back"}, "do": [{"verb": "turn_front"}], "from": 3}]
+  },
+  {
+   "id": "Swift Nock",
+   "cls": "Ranger",
+   "tag": "hunt",
+   "cap": 3,
+   "of": {"react": "Follow Shot"},
+   "steps": ["Follow Shot also answers an ally's kill", "It answers twice a round", "A Follow Shot that kills calls another"],
+   "rule": "I: when another hero fells an enemy she looses her Follow Shot at the living enemy with the least health. II: two a round. III: one that kills calls one more at once, beside the two.",
+   "mods": [
+    {"key": "FOLLOW_KILLS", "set": [1, 1, 1]},
+    {"key": "FOLLOW_COUNT", "set": [1, 2, 2]},
+    {"key": "FOLLOW_CHAIN", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Both Dice",
+   "cls": "Ranger",
+   "tag": "fate",
+   "cap": 3,
+   "of": {"power": "Steady"},
+   "steps": ["On Steady the lower die is an arrow too", "So it is whenever she rolls two dice", "If both hit, Steady's use comes back"],
+   "rule": "The die she does not keep flies as a second arrow at the same target, for half, read for itself. II: also on Kill Draw and any card's higher die. III: if both arrows hit, a use of Steady comes back, once a turn. There and Back: one more arrow, out only. Pincushion: half as many as the lower die shows. Pitfall and Night Watch roll no such dice.",
+   "mods": [
+    {"key": "BOTH_DICE", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Next Time",
+   "cls": "Ranger",
+   "tag": "mana",
+   "cap": 3,
+   "steps": ["A shot that misses costs no mana", "After a miss her next shot rolls two dice", "A graze counts as a miss for this"],
+   "rule": "I: a move of hers that hits nobody gives its mana back. II: and her next shot keeps the higher of two dice. III: a move that only grazed counts too (the graze still does its half).",
+   "mods": [
+    {"key": "NEXT_TIME", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Light Feet",
+   "cls": "Ranger",
+   "tag": "feet",
+   "cap": 3,
+   "steps": ["When she sidesteps, she shoots back", "Then no one aims at her till her next turn", "Her sidestep can save an ally beside her"],
+   "rule": "I: a free Strike at the attacker when its move is whole. II: until her next turn no enemy picks her, and shown blows at her turn to another in reach. III: a blow that would trigger a sidestep on the hero beside her, who has none left, may use hers.",
+   "mods": [
+    {"key": "LIGHT_FEET", "set": [1, 2, 3]}],
+   "rows": [
+    {"when": "sidestep", "do": [{"verb": "strike", "who": "self", "at": "foe"}]}]
+  },
+  {
+   "id": "Opening Shot",
+   "cls": "Ranger",
+   "tag": "bow",
+   "cap": 3,
+   "steps": ["Her Strike crits an enemy nobody has hurt", "So does any shot of hers that hits it", "Each fight opens with a free Strike"],
+   "rule": "I: her Strike that hits an enemy at full health is a crit. II: any arrow of hers. III: before the first turn she looses one free Strike at the healthiest enemy.",
+   "mods": [
+    {"key": "OPENING", "set": [0, 0, 1]}],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Strike"], "tgt_full": true}, "do": [{"verb": "crit"}], "to": 1},
+    {"when": "hit", "if": {"reach": "arrow", "tgt_full": true}, "do": [{"verb": "crit"}], "from": 2}]
   }
  ],
  "knots": [
@@ -1416,6 +1721,36 @@
    "mods": [
     {"key": "FLIP_FATE", "set": [1]}],
    "rows": []
+  },
+  {
+   "id": "Odd and Even",
+   "cls": "Ranger",
+   "needs": ["Even Odds", "Next Time"],
+   "steps": ["An odd die on Aimed Shot costs no mana"],
+   "rule": "When an Aimed Shot is whole and its first die, as it lies, is odd, its mana comes back. Even looses an arrow, odd is free: every number pays.",
+   "mods": [],
+   "rows": [
+    {"when": "whole", "faces": "odd", "if": {"skill": ["Aimed Shot"]}, "do": [{"verb": "mana", "x": 1.0}]}]
+  },
+  {
+   "id": "Marked Prey",
+   "cls": "Ranger",
+   "needs": ["Open Season", "Swift Nock"],
+   "steps": ["A crit on your quarry calls a Follow Shot"],
+   "rule": "A crit by any hero on her quarry calls a Follow Shot at it, beside the round's own, once a move; a Follow Shot's crit calls none.",
+   "mods": [
+    {"key": "FOLLOW_CRIT", "set": [1]}],
+   "rows": []
+  },
+  {
+   "id": "Thorn Rain",
+   "cls": "Ranger",
+   "needs": ["Barbed Heads", "Cloudburst"],
+   "steps": ["Arrow Rain's arrows are barbed too"],
+   "rule": "Each enemy Arrow Rain hits, in any form, takes a barb of Barbed Heads.",
+   "mods": [],
+   "rows": [
+    {"when": "hit", "if": {"skill": ["Arrow Rain"]}, "do": [{"verb": "barb", "x": 0.3, "max": [3]}]}]
   }
  ],
  "trophies": [

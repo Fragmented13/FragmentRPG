@@ -1860,6 +1860,337 @@ def healer_knots():
     eq("an 18 she turns down is the most hurt one's next roll", s.p[1].fate, 18)
 
 
+# ---- the Ranger
+
+@check
+def ranger_base():
+    s = Scene("Ranger Tank", "f f", "").cast(0, "Quarry", 0).cast(1, "Strike", 0, 1).cast(1, "Strike", 0, 2).cast(1, "Strike", 0, 3)
+    eq("Quarry: a 1 and a 2 are crits, a 3 grazes", s.lost(), [150 + 150 + 50, 0])
+    s.cast(1, "Strike", 1, 1)
+    eq("at the marked one alone", s.lost(1), [0])
+    s.turn(0).turn(0).turn(0).cast(1, "Strike", 0, 1)
+    eq("for three of its turns", s.lost(0), [350])
+    s = Scene("Ranger Tank", "f b b", "").cast(0, "Arrow Rain", "back", 10)
+    eq("Arrow Rain: 0.9 on the rank she picks", s.lost(), [0, 90, 90])
+
+
+@check
+def bullseye():
+    s = Scene("Ranger", "f f", "Bullseye")
+    s.e[0].hp = s.e[0].max_hp = 2000
+    s.cast(0, "Aimed Shot", 0, 16).cast(0, "Aimed Shot", 0, 16).cast(0, "Strike", 1, 10).cast(0, "Aimed Shot", 0, 12)
+    eq("4 faces lower for each in a row", s.lost(), [170 + 255 + 255, 100])
+    s.cast(0, "Aimed Shot", 1, 16).cast(0, "Aimed Shot", 0, 16)
+    eq("another enemy wipes the rings", s.lost(), [680 + 170, 100 + 170])
+
+
+@check
+def long_shot():
+    s = Scene("Ranger", "f", "Long Shot").cast(0, "Aimed Shot", 0, 10)
+    eq("a 10 misses", s.lost(), [0])
+    s.cast(0, "Aimed Shot", 0, 11)
+    eq("an 11 crits", s.lost(), [255])
+
+
+@check
+def ricochet():
+    s = Scene("Ranger", "f f b", "Ricochet").cast(0, "Aimed Shot", 0, 2, 4, 10)
+    eq("a miss and a graze fly on", s.lost(), [0, 85, 170])
+    s = Scene("Ranger", "f", "Ricochet").cast(0, "Aimed Shot", 0, 2, 10)
+    eq("alone: once more, for half", s.lost(), [85])
+
+
+@check
+def harpoon():
+    s = Scene("Ranger", "f b", "Harpoon").cast(0, "Pinning Shot", 1, 10)
+    eq("dragged into the front rank", (s.lost(), G.standing(s.e[1])), ([0, 80], "front"))
+    s = Scene("Ranger", "f b", "Harpoon").cast(0, "Pinning Shot", 0, 11)
+    eq("one in front is not staggered by an 11", s.e[0].stag, False)
+    s.cast(0, "Pinning Shot", 0, 12)
+    eq("by a 12 it is", s.e[0].stag, True)
+    s = Scene("Ranger", "f B", "Harpoon").cast(0, "Pinning Shot", 1, 10)
+    eq("a big one is staggered whatever its Ward", (s.e[1].stag, G.standing(s.e[1])), (True, "back"))
+
+
+@check
+def pitfall():
+    s = Scene("Ranger Tank", "f f b", "Pitfall").cast(0, "Pinning Shot").foe(2, "Shot", 1, 10).foe(0, "Bite", 1)
+    eq("an arrow passes, the first blade falls in", (s.hurt(), s.lost()), ([0, 60], [30, 0, 0]))
+    s.foe(1, "Bite", 1, 10)
+    eq("one", s.hurt(), [0, 110])
+    s = Scene("Ranger Tank", "F", "Pitfall").cast(0, "Pinning Shot").foe(0, "Bite", 1, 10)
+    eq("a big one strikes at 0.7", (s.hurt(), s.lost()), ([0, 35], [30]))
+
+
+@check
+def dead_last():
+    s = Scene("Ranger", "f f", "Dead Last").cast(0, "Pinning Shot", 1, 4).cast(0, "Pinning Shot", 0, 10)
+    eq("behind everyone, in the order they were nailed", s.e[1].order > s.e[0].order and s.p[1].order > s.e[1].order, True)
+    eq("asked once for this round", (G.late(s.e[0]), G.late(s.e[0])), (True, False))
+
+
+@check
+def long_rain():
+    s = Scene("Ranger", "f f b", "Long Rain").cast(0, "Arrow Rain", "front", 10).turn("p0", 4).turn("p0", 10).turn("p0")
+    eq("0.4 three times, a new die each", s.lost(), [40 + 20 + 40, 100, 0])
+
+
+@check
+def borrowed_fire():
+    s = Scene("Ranger Tank Mage", "f f", "Borrowed Fire").cast(0, "Arrow Rain", "front", 10)
+    eq("nothing to borrow: 0.9", s.lost(), [90, 90])
+    s.cast(2, "Fireball", 0, 4).cast(0, "Arrow Rain", "front", 7)
+    eq("fire: 0.75 and its Burn, as large as the lender's", (s.lost(), [(e.burn_t, e.burn_d) for e in s.e]), ([90 + 80 + 75, 165], [(2, 40.0), (2, 40.0)]))
+    s.cast(1, "Slam", None, 4).cast(0, "Arrow Rain", "front", 11).cast(0, "Arrow Rain", "front", 12)
+    eq("earth: a Stagger where the die meets the Ward", [e.stag for e in s.e], [True, True])
+
+
+@check
+def pincushion():
+    s = Scene("Ranger", "f b", "Pincushion").cast(0, "Arrow Rain", 1, 13).cast(0, "Arrow Rain", 1, 1)
+    eq("as many arrows as the die shows, 0.17 each", s.lost(), [0, 221 + 17])
+    s = Scene("Ranger", "f", "Pincushion").cast(0, "Arrow Rain", 0, 20)
+    eq("no crit on top", s.lost(), [340])
+
+
+@check
+def pack_hunt():
+    s = Scene("Ranger Tank", "f", "Pack Hunt").cast(0, "Quarry", 0).cast(1, "Strike", 0, 10, 10).cast(1, "Strike", 0, 4)
+    eq("she shoots with an ally's hit, not with a graze", s.lost(), [100 + 60 + 50])
+    s.cast(1, "Strike", 0, 1)
+    eq("no crit on a 1", s.lost(), [210])
+
+
+@check
+def blood_trail():
+    s = Scene("Ranger Tank", "f", "Blood Trail").cast(0, "Quarry", 0)
+    s.p[1].mana = 50
+    s.cast(1, "Shield Bash", 0, 4)
+    eq("a turn's Flow for whoever lands on it", s.p[1].mana, 54.0)
+
+
+@check
+def bounty():
+    s = Scene("Ranger Tank", "f F", "Bounty").cast(0, "Quarry", 0)
+    s.p[1].flips_max, s.e[0].hp = 3, 50
+    s.cast(1, "Strike", 0, 10)
+    eq("who fells it has a flip back", s.p[1].flips, 1)
+    s.cast(0, "Quarry", 1)
+    s.e[1].hp = 760
+    s.cast(1, "Strike", 1, 10).cast(1, "Strike", 1, 10)
+    eq("a big one pays at three quarters", s.p[1].flips, 2)
+
+
+@check
+def there_and_back():
+    s = Scene("Ranger", "f b", "There and Back").cast(0, "Piercing Shot", 0, 15)
+    eq("out on a 15, back on a 6", s.lost(), [80 + 40, 80 + 40])
+    s = Scene("Ranger", "f", "There and Back").cast(0, "Piercing Shot", 0, 1)
+    eq("a 1 out is a natural 20 back", s.lost(), [150])
+
+
+@check
+def skewer():
+    s = Scene("Ranger Tank", "f b", "Skewer").cast(0, "Piercing Shot", 0, 10).cast(1, "Strike", 0, 10)
+    eq("half of what one loses the other loses", s.lost(), [215, 115 + 50])
+    s.turn("p0").cast(1, "Strike", 0, 10)
+    eq("till her next turn", s.lost(), [315, 165])
+    s = Scene("Ranger Tank", "f", "Skewer").cast(0, "Piercing Shot", 0, 10).cast(1, "Strike", 0, 10).cast(1, "Strike", 0, 10)
+    eq("a lone one: the next ally's blow does half again, once", s.lost(), [115 + 150 + 100])
+
+
+@check
+def stormshaft():
+    s = Scene("Ranger Tank", "f f b", "Stormshaft").cast(0, "Piercing Shot", 0, 10).cast(1, "Strike", 0, 10, 8)
+    eq("an ally's hit calls lightning on its rank", s.lost(), [110 + 100 + 60, 60, 110])
+    s = Scene("Ranger Tank", "f f", "Stormshaft").cast(0, "Piercing Shot", 0, 10).turn("p0", 3)
+    eq("nobody's: at her next turn, a graze at worst", s.lost(), [140, 30])
+
+
+@check
+def night_watch():
+    s = Scene("Ranger Tank", "f f", "Night Watch").cast(0, "Skyfall").foe(0, "Bite", 1, 10, 20).foe(1, "Bite", 1, 4, 10).foe(0, "Bite", 1, 10)
+    eq("each is shot as it moves, once", s.lost(), [100, 50])
+    eq("a hit: it can only graze", s.hurt(), [0, 25 + 50 + 50])
+
+
+@check
+def every_arrow():
+    s = Scene("Ranger", "f f", "Every Arrow").cast(0, "Strike", 0, 10).cast(0, "Strike", 0, 4).cast(0, "Skyfall", None, 10).cast(0, "Skyfall", None, 10)
+    eq("0.1 for each arrow in it; then those are gone", s.lost(), [150 + 130 + 20 + 130 + 10, 130 + 130 + 10])
+
+
+@check
+def even_odds():
+    s = Scene("Ranger", "f f", "Even Odds:1").cast(0, "Aimed Shot", 0, 10, 10)
+    eq("an even die: one more, for half", s.lost(), [170, 85])
+    eq("an odd one: none", Scene("Ranger", "f f", "Even Odds:1").cast(0, "Aimed Shot", 0, 11).lost(), [170, 0])
+    s = Scene("Ranger", "f f", "Even Odds:2").cast(0, "Aimed Shot", 0, 10, 10, 10, 11)
+    eq("for as long as they are even", s.lost(), [170 + 85, 85 + 85])
+    s = Scene("Ranger", "f f", "Even Odds:3").cast(0, "Aimed Shot", 0, 10, 8, 8, 8, 8)
+    eq("in full, four at the most", s.lost(), [170 * 3, 170 * 2])
+    s = Scene("Ranger", "f f", "Even Odds:1, Bullseye").cast(0, "Aimed Shot", 0, 10, 10)
+    eq("a Bullseye's at the same enemy", s.lost(), [255, 0])
+
+
+@check
+def barbed_heads():
+    s = Scene("Ranger Tank", "f", "Barbed Heads:1").cast(0, "Pinning Shot", 0, 10)
+    for _ in range(4):
+        s.foe(0, "Bite", 1, 10)
+        s.p[1].hp = 200
+    eq("0.3 as it attacks, three times", s.lost(), [110 + 90])
+    s = Scene("Ranger Tank", "f", "Barbed Heads:1").cast(0, "Piercing Shot", 0, 10)
+    eq("Pinning Shot alone, yet", "barb" in s.e[0].worn, False)
+    s = Scene("Ranger Tank", "f", "Barbed Heads:2").cast(0, "Piercing Shot", 0, 10).cast(0, "Pinning Shot", 0, 10).foe(0, "Bite", 1, 10)
+    eq("Piercing Shot too; they do not add up", s.lost(), [150 + 110 + 30])
+    s = Scene("Ranger Tank", "f", "Barbed Heads:3").cast(0, "Pinning Shot", 0, 10).cast(0, "Pinning Shot", 0, 10).foe(0, "Bite", 1, 10)
+    eq("until step 3", s.lost(), [220 + 60])
+    s = Scene("Ranger Tank", "f", "Barbed Heads:1, Pitfall").cast(0, "Pinning Shot").foe(0, "Bite", 1)
+    eq("what falls in is barbed", "barb" in s.e[0].worn, True)
+
+
+@check
+def cloudburst():
+    s = Scene("Ranger", "f f b", "Cloudburst:1").cast(0, "Arrow Rain", "front", 10)
+    eq("half on the other rank", s.lost(), [90, 90, 45])
+    s = Scene("Ranger", "f b b", "Cloudburst:2").cast(0, "Arrow Rain", "front", 10, 10)
+    eq("one alone in its rank is hit twice", s.lost(), [180, 45, 45])
+    s = Scene("Ranger", "f f b", "Cloudburst:3").cast(0, "Arrow Rain", "front", 10).cast(0, "Arrow Rain", "front", 10).cast(0, "Arrow Rain", "front", 10)
+    eq("the next is free, and frees none itself", s.p[0].mana, 76.0)
+    s = Scene("Ranger", "f b b", "Cloudburst:1, Pincushion").cast(0, "Arrow Rain", 0, 10)
+    eq("a Pincushion's: half as many in a second", s.lost(), [170, 85, 0])
+
+
+@check
+def open_season():
+    s = Scene("Ranger", "f f b", "Open Season:1").cast(0, "Quarry", 0)
+    eq("the one beside it too", [e.quarry for e in s.e], [3, 3, 0])
+    s.e[0].hp = 10
+    s.cast(0, "Strike", 0, 10)
+    eq("a mark does not jump, yet", [e.quarry for e in s.e[1:]], [3, 0])
+    s = Scene("Ranger", "f f b", "Open Season:2").cast(0, "Quarry", 0)
+    s.e[0].hp = 10
+    s.cast(0, "Strike", 0, 10)
+    eq("then it does", [e.quarry for e in s.e[1:]], [3, 3])
+    s = Scene("Ranger", "f f", "Open Season:3")
+    s.e[0].hp = 900
+    G.opens(s.f)
+    eq("the healthiest is marked as a fight starts", [e.quarry for e in s.e], [0, 3])
+
+
+@check
+def warning_shot():
+    def warn(step, die, name="Shot", tgt=0):
+        s = Scene("Ranger Tank", "f b", "Warning Shot:%d" % step)
+        s.e[1].intents = [[SK[name], s.p[tgt]]]
+        s.cast(0, "Strike", 1, die)
+        return s.e[1].stag, s.e[1].intents[0][1].name
+    eq("a hit on one that aims at your back staggers it", warn(1, 10), (True, "Ranger"))
+    eq("a graze does not, yet", warn(1, 4), (False, "Ranger"))
+    eq("then it does", warn(2, 4), (True, "Ranger"))
+    eq("and turns its blow to the front", warn(3, 4), (True, "Tank"))
+    eq("not one that aims at your front", warn(3, 10, "Bite", 1), (False, "Tank"))
+
+
+@check
+def swift_nock():
+    def felled(step, n, *dice):
+        s = Scene("Ranger Tank", "f f f f", "Swift Nock:%d" % step)
+        for i, d in enumerate(dice):
+            s.e[i].hp = 10
+            if i == 0 and step == 3:
+                s.e[2].hp = 50
+            s.cast(1, "Strike", i, 10, *d)
+        return s.lost()[2:] if step < 3 else [e.hp for e in s.e]
+    eq("a kill of an ally's calls a Follow Shot, once a round", felled(1, 2, (10,), ()), [0, 0])
+    s = Scene("Ranger Tank", "f f", "Swift Nock:1")
+    s.e[0].hp = 10
+    s.cast(1, "Strike", 0, 10, 10)
+    eq("... at the least health", s.lost(1), [100])
+    s = Scene("Ranger Tank", "f f f", "Swift Nock:2")
+    s.e[0].hp = s.e[1].hp = 10
+    s.e[2].hp = 900
+    s.p[0].gn["follows"] = 1
+    s.cast(1, "Strike", 0, 10, 4)
+    eq("twice a round", (s.e[1].hp, s.p[0].gn["follows"]), (0, 2))
+    s = Scene("Ranger Tank", "f f f", "Swift Nock:3")
+    s.e[0].hp = s.e[1].hp = 10
+    s.cast(1, "Strike", 0, 10, 10, 10, 5)
+    eq("one that kills calls another (Kill Draw: the higher of two)", [e.hp for e in s.e], [0, 0, 900])
+
+
+@check
+def both_dice():
+    s = Scene("Ranger", "f", "Both Dice:1")
+    s.p[0].cp_max = s.p[0].cp_uses = 1
+    s.cast(0, "Aimed Shot", 0, 10, 5, used=False)
+    eq("on Steady the 5 flies too, for half", s.lost(), [170 + 43])
+    s.p[0].killdraw = True
+    s.cast(0, "Aimed Shot", 0, 10, 5)
+    eq("on Kill Draw it does not, yet", s.lost(), [213 + 170])
+    s = Scene("Ranger", "f", "Both Dice:2")
+    s.p[0].killdraw = True
+    s.cast(0, "Aimed Shot", 0, 10, 5)
+    eq("then it does", s.lost(), [213])
+    s = Scene("Ranger", "f", "Both Dice:3")
+    s.p[0].cp_max = s.p[0].cp_uses = 1
+    s.cast(0, "Aimed Shot", 0, 10, 9, used=False)
+    eq("both hit: Steady is back", (s.lost(), s.p[0].cp_uses), ([170 + 85], 1))
+
+
+@check
+def next_time():
+    s = Scene("Ranger", "f", "Next Time:1").cast(0, "Aimed Shot", 0, 2)
+    eq("a miss costs no mana", (s.p[0].mana, s.p[0].anthem), (100.0, False))
+    s.cast(0, "Aimed Shot", 0, 4)
+    eq("a graze does", s.p[0].mana, 94.0)
+    s = Scene("Ranger", "f", "Next Time:2").cast(0, "Aimed Shot", 0, 2).cast(0, "Aimed Shot", 0, 2, 10)
+    eq("after a miss two dice", s.lost(), [170])
+    s = Scene("Ranger", "f", "Next Time:3").cast(0, "Aimed Shot", 0, 4)
+    eq("a graze counts", (s.p[0].mana, s.p[0].anthem, s.lost()), (100.0, True, [85]))
+
+
+@check
+def light_feet():
+    def step_out(step):
+        s = Scene("Ranger Mage Tank", "b f", "Light Feet:%d" % step)
+        s.p[0].sides, s.e[0].power = 1, 100.0
+        return s
+    s = step_out(1).foe(0, "Shot", 0, 10, 10)
+    eq("she steps aside and shoots back", (s.hurt(), s.lost()), ([60, 0, 0], [100, 0]))
+    eq("they may still aim at her", len(G.seen_only(s.p)), 3)
+    s = step_out(2).foe(0, "Shot", 0, 10, 10)
+    eq("then nobody does", [p.name for p in G.seen_only(s.p)], ["Mage", "Tank"])
+    s = step_out(2).foe(0, "Shot", 1, 10)
+    eq("her neighbour has no sidestep", s.hurt(), [0, 120, 0])
+    s = step_out(3).foe(0, "Shot", 1, 10, 10)
+    eq("until step 3", (s.hurt(), s.p[0].sides), ([0, 60, 0], 0))
+
+
+@check
+def opening_shot():
+    s = Scene("Ranger", "f f", "Opening Shot:1").cast(0, "Strike", 0, 10).cast(0, "Strike", 0, 10).cast(0, "Aimed Shot", 1, 10)
+    eq("her Strike crits an unhurt one", s.lost(), [150 + 100, 170])
+    s = Scene("Ranger", "f", "Opening Shot:2").cast(0, "Aimed Shot", 0, 10)
+    eq("then any shot", s.lost(), [255])
+    s = Scene("Ranger", "f", "Opening Shot:3").dice(10)
+    G.opens(s.f)
+    eq("a fight opens with a free Strike", s.done().lost(), [150])
+
+
+@check
+def ranger_knots():
+    s = Scene("Ranger", "f f", "Odd and Even, Even Odds:1").cast(0, "Aimed Shot", 0, 11)
+    eq("an odd die costs nothing", s.p[0].mana, 100.0)
+    s.cast(0, "Aimed Shot", 0, 10, 11)
+    eq("an even first die does, whatever the second shows", s.p[0].mana, 94.0)
+    s = Scene("Ranger Tank", "f", "Marked Prey, Open Season:1").cast(0, "Quarry", 0).cast(1, "Strike", 0, 1, 10)
+    eq("a crit on her quarry calls a Follow Shot", s.lost(), [150 + 100])
+    s = Scene("Ranger", "f f", "Thorn Rain").cast(0, "Arrow Rain", "front", 10)
+    eq("every arrow of the rain is barbed", ["barb" in e.worn for e in s.e], [True, True])
+
+
 # ---- the content, and today's play
 
 def content_checks(classes):

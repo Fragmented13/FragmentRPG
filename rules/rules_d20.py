@@ -489,7 +489,6 @@ D = dict(
     GROW_CARDS=1,       # ... 0, no card
     GROW_PLAIN=1,       # ... 0, no plain growth
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
-    CRIT_LEAST=14,      # ... the lowest a crit's face may go, everything counted
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
     P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
@@ -2017,8 +2016,8 @@ def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None, again=0, s
         if D["GROWTH"]:                         # faces that are shut, gold or blank; halves; counts
             deg, times = G.reading(att, tgt, skl, kept, deg)
         dmg = damage(att, tgt, skl) * (crit_mult(att, kept) if deg == CRIT else 1.0 if deg == HIT else D["GRAZE_DMG"] if deg == GRAZE else 0.0)
-        if times is not None:
-            dmg *= times
+        if times is not None:                   # a count: so many times the blow, whatever the reading
+            dmg = damage(att, tgt, skl) * times
         if shares is not None:
             dmg *= shares.get(id(tgt), 1.0)
         dmg = max(1, int(dmg + 0.5)) if deg > MISS else 0
@@ -2154,7 +2153,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
         if att.anthem:                  # (Skald) Anthem's higher of two is spent by the roll it sits on
             att.anthem = False
         modes = [t[3] for t in terms]
-        given = gf is not None and G.take_die(att, group, skl, cast, gf)     # (GROWTH) a die its move or the band has set
+        given = gf is not None and G.take_die(att, group, skl, cast, gf)     # (GROWTH) a die its move or the band has set:
+        given = given or (gf is not None and skl.get("passes", 1) > 1)       # it is not flipped, nor one read both ways
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= param(att, "SEER_HIGH"):
             fate = max(att.portent)         # the Seer's kept die, high enough to be her own roll
@@ -2333,7 +2333,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                 g_more, g_crit = G.before(att, gb, gf)
                 if g_crit and deg == HIT:
                     deg, word = CRIT, "crit"
-                    dmg = max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) * sh + 0.5))
+                    if skl["read"] != "count":
+                        dmg = max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) * sh + 0.5))
             if c is not None:                   # the rows that make a hit a crit or add a share, read before damage
                 c_more, c_crit = paint(att, c, "pre", log, res)
                 if c_crit and deg == HIT:
@@ -2348,8 +2349,9 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                 res.setdefault("rx", {})[rx] = res.setdefault("rx", {}).get(rx, 0) + 1
                 if rx == "Icebreak":                # the hit is read as a crit; the Chill is spent
                     if deg == HIT:
-                        deg, dmg = CRIT, max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) * sh + 0.5))
-                        word = "crit"
+                        if gb is None or skl["read"] != "count":
+                            dmg = max(1, int(damage(att, tgt, skl) * crit_mult(att, kept) * sh + 0.5))
+                        deg, word = CRIT, "crit"
                     if not keeps:
                         tgt.chill = 0
             if skl["omen"] and D["OMEN_GUARD"] and deg >= HIT and tgt.side == 0 and tgt.guard:
@@ -2784,6 +2786,8 @@ def enemy_act(e, party, foes, rng, log, res):
                 f.rally = sparam(e, skl, "turns")
         log and log("  %s %s" % (e.name, skl["name"]))
     e.topcut = None                     # a Topple's cut lasts one move
+    if gf is not None:
+        G.acted(e)
     if len(e.intents) < e.acts():
         e.intents.append(choose_intent(e, party, foes, rng))
 
