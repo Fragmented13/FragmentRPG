@@ -257,6 +257,7 @@ public final class Actions {
                 case CHILL -> "ice";
                 case STAGGER -> "earth";
                 case BUFFET -> "wind";
+                case DAZZLE -> "light";         // (GROWTH) a borrowed light
             };
         }
         return new Plan(name, o, reach, element, minWindup, speed);

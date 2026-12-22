@@ -23,7 +23,7 @@ import rules_v0 as R
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
 CHECK = "--check" in sys.argv[1:]
 OUT = tempfile.mkdtemp(prefix="export_d20_") if CHECK else HOME
-FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json", "road.json", "events.json")
+FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json", "road.json", "events.json", "growth.json")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -52,6 +52,10 @@ HELD.update(GOLD=0, PAY_SPLIT=1, PAY_FIGHT=12, PAY_ELITE=24, PAY_MINI=36, PAY_BO
 # events on the road (E2, Dec 17): the keys below and rules/content/events.json are the model's alone (the file is not
 # copied to the Java data) until a Java step ports the road's events
 HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
+# growth, the second version (Dec 21; rules/growth.py): Java plays it (rules.growth) while GROWTH is 2; growth.json is
+# rules/content/growth.json as it is
+# the enemies of three lands (Dec 21; rules/foes.py, rules/content/foes.json): the model's alone until their Java twin
+HELD.update(FOES=0)
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
@@ -205,6 +209,8 @@ if CARDS_HELD:
     card_data["evolutions"] = [e for e in card_data["evolutions"] if e["cls"] not in CARDS_HELD]
     card_text = json.dumps(card_data, indent=1) + "\n"
 write("cards.json", card_text)
+with open(M.G.FILE, encoding="utf-8") as f:       # growth's content (Dec 21), copied as it is: both sides read that one file
+    write("growth.json", f.read())
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
 # the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
 # kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses

@@ -56,7 +56,7 @@ public final class Unit {
      * carries (Rules.CARRY beside the Strike at most). A run sets it when a hero lets a skill go ({@link Run#leave}).
      */
     public List<Skill> kit;
-    public final Skill sig;
+    public Skill sig;
     /** A hero's class power, with its uses until the next camp; null for none. */
     public final UnitDef.Power classPower;
     /** A hero's reaction; null for none. */
@@ -82,8 +82,10 @@ public final class Unit {
     /** Rules.TRADES was on when it was made: a style it wears brings that style's "worn" modifiers (the model's mods_of). */
     public final boolean trades;
     /** Its own stats before any modifier: what {@link #restat()} starts from. */
-    public final int baseArmour, baseWard, baseHp, baseFlips, baseSides;
-    public final double baseMana;
+    public final int baseArmour, baseWard, baseFlips, baseSides;
+    /** ... these two grow as a hero levels with GROWTH ({@link dev.fragment.rpg.rules.growth.Grown}). */
+    public int baseHp;
+    public double baseMana;
 
     // a creature's trick (UnitDef.Trick), once it has it
     public boolean wild, pack, pounces, stands, brittle, numbs;
@@ -176,6 +178,31 @@ public final class Unit {
     public int steps, blows, jugh;
     /** The lowest share of health it has had in this fight (the Berserker's deed). */
     public double lowest;
+
+    // ---- (GROWTH) growth's second version (rules.growth): null, empty or nothing while Rules.GROWTH is 0
+    /** A hero's forms, cards and trophy, and what they make of it; null for anyone growth gives nothing. */
+    public dev.fragment.rpg.rules.growth.Grown grown;
+    /** The gold faces of its die (Never Twice), oldest first: kept from fight to fight, till a camp at the most. */
+    public final List<Integer> gold = new ArrayList<>(0);
+    /** The rank it was moved into; null: it stands in its own. Away: it has run out of everyone's reach (Leap Behind). */
+    public UnitDef.Rank at;
+    public boolean away;
+    /** The marks it wears, by name, in the order they came. */
+    public final Map<String, dev.fragment.rpg.rules.growth.Mark> worn = new LinkedHashMap<>(4);
+    /** The traits of the shield it bears; null for a plain one. */
+    public dev.fragment.rpg.rules.growth.Aegis aegis;
+    /** What it has laid, in the order laid. */
+    public final List<dev.fragment.rpg.rules.growth.Thing> things = new ArrayList<>(2);
+    /** What growth counts on it in this fight. */
+    public dev.fragment.rpg.rules.growth.Notes notes;
+    /** The fight it is in, and the use of a move it has in hand. */
+    public dev.fragment.rpg.rules.growth.Field field;
+    public dev.fragment.rpg.rules.growth.Cast cast;
+
+    /** The rank it stands in now: the one it was moved into (GROWTH), else its own; null while it is away. */
+    public UnitDef.Rank stands() {
+        return away ? null : at != null ? at : rank;
+    }
 
     private Unit(Rules k, UnitDef def, int level, int side, int points, double hpMult, double dmgMult, double enrage, int traits, boolean hero) {
         this.name = def.name;
@@ -298,7 +325,7 @@ public final class Unit {
     }
 
     /** One of the two a splitting elite leaves: its creature at its level, with its Power and Magic and a share of its health. */
-    static Unit split(Rules k, Unit f) {
+    public static Unit split(Rules k, Unit f) {
         Unit c = new Unit(k, f.def, f.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (f.level - 1), 1.0, 1.0, 0.0, 0, false);
         c.power = f.power;
         c.magic = f.magic;
@@ -383,6 +410,14 @@ public final class Unit {
         blows = 0;
         jugh = 0;
         lowest = 1.0;
+        at = null;                      // (GROWTH)
+        away = false;
+        worn.clear();
+        aegis = null;
+        things.clear();
+        notes = null;
+        field = null;
+        cast = null;
     }
 
     /** After a level-up: the same share of health as before, what was left of everything a camp gives back, its style. */
@@ -419,6 +454,7 @@ public final class Unit {
             case CHILL -> chill > 0;
             case BUFFET -> buffet > 0;
             case STAGGER -> stag;
+            case DAZZLE -> dazzle > 0;
         };
     }
 

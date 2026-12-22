@@ -133,7 +133,7 @@
    "answers": [
     {
      "id": "pay",
-     "text": "Pay 15",
+     "text": "Pay 15 gold",
      "pay": {
       "gold": 15
      },
@@ -226,7 +226,7 @@
    "speaker": "A stone saint",
    "text": [
     "Water runs from the saint's stone eyes.",
-    "Kneel, and it may answer."
+    "They say it heals those who kneel."
    ],
    "answers": [
     {
@@ -303,7 +303,7 @@
    "answers": [
     {
      "id": "stake",
-     "text": "Stake 20",
+     "text": "Stake 20 gold",
      "hold": {
       "gold": 20
      },
@@ -916,7 +916,7 @@
    "speaker": "An empty hut",
    "text": [
     "A pot bubbles on a dead fire.",
-    "It smells of luck, and of something else."
+    "It may bring luck. It may be poison."
    ],
    "answers": [
     {
@@ -981,13 +981,13 @@
    "name": "The Hooded Keeper",
    "speaker": "A hooded keeper",
    "text": [
-    "Feed me, and the road forgets you.",
-    "Or dice with me for more."
+    "Give me food, and I take 2 dice off the road.",
+    "Or play me for 3."
    ],
    "answers": [
     {
      "id": "feed",
-     "text": "Give a food",
+     "text": "Give him 1 food",
      "pay": {
       "food": 1
      },
