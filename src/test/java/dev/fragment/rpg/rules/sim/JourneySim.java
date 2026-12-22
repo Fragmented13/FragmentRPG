@@ -142,6 +142,8 @@ public final class JourneySim {
 
     /** Every four of the five classes. */
     static final List<String> FIVE = List.of("Tank+Warrior+Mage+Healer", "Tank+Warrior+Ranger+Healer", "Tank+Ranger+Mage+Healer", "Warrior+Ranger+Mage+Healer", "Tank+Warrior+Ranger+Mage");
+    /** What the numbers are set for (Dec 22). */
+    private static final String WANTED = "85 to 90% cleared; a plain blow takes 28 to 33% of the Mage; from full to down in one round in at most 2% of fights";
     /** The seed of the first journey measured (hits_d20.py's). */
     private static final long FIRST = 4000;
 
@@ -196,15 +198,16 @@ public final class JourneySim {
             StringBuilder mage = new StringBuilder(), least = new StringBuilder();
             String soft = kind.contains("Mage") || kind.equals("coop") ? "Mage" : "Healer";
             for (int i = 1; i <= 3; i++) {
-                mage.append(i == 1 ? "" : "/").append(Fmt.f(h.blow(i, false, soft, 0.5), 0, 0));
-                least.append(i == 1 ? "" : "/").append(Fmt.f(h.blow(i, true, soft, 0.5), 0, 0));
+                mage.append(i == 1 ? "" : "/").append(share(h.blow(i, false, soft, 0.5)));
+                least.append(i == 1 ? "" : "/").append(share(h.blow(i, true, soft, 0.5)));
             }
-            table.add("%s %s \u00b1%s  %s  %s  %s  %s  %s  %s  %s".formatted(Fmt.pad(kind, -28), cleared, noise, Fmt.pad(min, 4), Fmt.pad(String.join("/", land), 13), Fmt.pad(mage + " " + soft, 15),
+            table.add("%s %s +-%s  %s  %s  %s  %s  %s  %s  %s".formatted(Fmt.pad(kind, -28), cleared, noise, Fmt.pad(min, 4), Fmt.pad(String.join("/", land), 13), Fmt.pad(mage + " " + soft, 15),
                     Fmt.pad(least.toString(), 10), Fmt.pad(Fmt.f(h.quick(), 0, 1) + "%", 9), Fmt.pad(Fmt.f(h.fellAFight(), 0, 2), 6),
                     Fmt.f(h.rounds(0), 0, 1) + "/" + Fmt.f(h.rounds(1), 0, 1) + "/" + Fmt.f(h.rounds(2), 0, 1)));
         }
         out.accept(Fmt.pad("band", -28) + " cleared        min  ends 1/2/3 %   a plain blow %  a told one  full-down  falls  rounds day/mini/boss");
         table.forEach(out);
+        out.accept("wanted: " + WANTED);
     }
 
     public static void stream(Rules k, RulesData data, int n, List<String> kinds, Consumer<String> out) {
@@ -249,6 +252,11 @@ public final class JourneySim {
             out.accept(Fmt.pad(kind, -28) + " " + Fmt.f(100.0 * won / n, 5, 1) + "% of " + n + " cleared; a full run " + Fmt.f(full / Math.max(1, won), 5, 1) + " min, any "
                     + Fmt.f(all / n, 5, 1) + "; losses by fight/mini/boss, %: " + b);
         }
+    }
+
+    /** NaN: nothing of the kind was seen. */
+    private static String share(double x) {
+        return Double.isNaN(x) ? "-" : Fmt.f(x, 0, 0);
     }
 
     private static String pct(int x, int tot) {

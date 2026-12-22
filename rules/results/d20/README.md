@@ -260,3 +260,7 @@ last. The Java rules play the same steps to the same lines and bodies (`rules.fo
 `python3 rules/tools/foes_runs_d20.py` (`--check` compares): 36 whole runs and 36 whole journeys of every four of the five classes, of a Mage
 alone and of a Ranger alone, every roll, each kept as its number of lines and its hash (`FoesRunTest`). A run whose hash differs is read line by
 line with the two commands that tool names.
+`foes_hits.txt`, from the same command, is `rules/tools/hits_d20.py`'s table on six journeys (what a plain and a told blow takes of each class,
+rounds, falls, from full to down in one round), move by move, with `AIM_SPREAD=1`: the Java table the enemies' numbers are set by is held to it.
+That table, for the five bands of four different classes, with the clear rate, the minutes and where journeys end:
+`mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 GROWTH=2 FOES=2 short"` (without `short`: land by land; `moves`: each move).
