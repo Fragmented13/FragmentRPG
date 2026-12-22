@@ -95,6 +95,7 @@ final class Journeys {
         Journey j;
         String land = Lands.keys().getFirst();
         long landSeed = seed & 0xffff;
+        int mouth = -1, way = 0;
         if (!fresh && FootSaves.any(id)) {
             FootSaves.Saved s = FootSaves.read(id);
             if (s == null) return "The saved journey could not be read (the server's log says why): /rpg journey new begins another.";
@@ -102,6 +103,8 @@ final class Journeys {
             seed = s.seed();
             land = s.land();
             landSeed = s.landSeed();
+            mouth = s.mouth();
+            way = s.way();
         } else {
             j = fresh(seed);
             try {
@@ -113,6 +116,7 @@ final class Journeys {
             land = Lands.keys().get(Math.min(Lands.keys().size(), Math.max(1, j.where().land())) - 1);
         }
         long of = seed;
+        int by = mouth, along = way;
         if (on != null && on.realm.land().equals(land)) {           // a tester's jump in the land he stands in: no new land for it
             on.hand(store, j, of);
             return null;
@@ -133,7 +137,7 @@ final class Journeys {
                 tell(player, "That land could not be made; another seed may do. The server's log says why.", true);
                 return;
             }
-            r.world().execute(() -> new OnFoot(plugin, player, r, j, of).begin());
+            r.world().execute(() -> new OnFoot(plugin, player, r, j, of).on(by, along).begin());
         });
         return null;
     }

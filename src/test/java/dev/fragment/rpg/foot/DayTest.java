@@ -460,6 +460,7 @@ class DayTest {
             for (Wrong e : Wrong.values()) day(land, road, new Wrong[]{e, Wrong.PAST}, Stops.LAND);
         }
         assertTrue(walked >= 2, "only " + walked + " lands had a road");
+        System.out.println("DayTest: " + walked + " roads found in lands, each walked " + Wrong.values().length + " times");
     }
 
     /** Who goes round the quiet road through the woods is met all the same, before he is past it. */

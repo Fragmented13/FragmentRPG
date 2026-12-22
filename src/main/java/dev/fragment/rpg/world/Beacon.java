@@ -28,9 +28,15 @@ final class Beacon {
     static final String CALL = "SFX_Stamina_Potion_Success", OPENS = "SFX_Memories_Unlock_Local";
     private static final double NEAR = 5;
 
+    private final boolean lights;
     private Vector3d at;
     private boolean burns = true;
     private long next;
+
+    /** lights: false where the walk goes without them (look.json walk.light); what waits is still heard. */
+    Beacon(boolean lights) {
+        this.lights = lights;
+    }
 
     /** The light stands here from now on; null: nowhere. A new place begins with a flare. */
     void stand(Vector3d p) {
@@ -67,7 +73,8 @@ final class Beacon {
     }
 
     /** A system for him alone, however far: the short forms of the game's call reach 75 blocks. */
-    private static void send(Store<EntityStore> store, Ref<EntityStore> me, String system, Vector3d p) {
+    private void send(Store<EntityStore> store, Ref<EntityStore> me, String system, Vector3d p) {
+        if (!lights) return;
         try {
             if (ParticleSystem.getAssetMap().getAsset(system) == null) {
                 Quiet.note("no particle system named " + system + ": the light over what waits does not show");

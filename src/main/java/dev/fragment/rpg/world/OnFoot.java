@@ -84,7 +84,7 @@ final class OnFoot implements Questions.Host {
     /** What leads him: where the step is and what is said of it (foot.Guide), its screen, its light, and the band that goes ahead. */
     final Guide guide = new Guide();
     final Leading lead = new Leading();
-    final Beacon beacon = new Beacon();
+    final Beacon beacon;
     private WayHud way;
     private List<Clearing> known;
     /** The mouth of the fork he has gone into, on the way to the stop it leads to; -1 on any other way. And whether he has come to tonight's fire. */
@@ -123,6 +123,7 @@ final class OnFoot implements Questions.Host {
         this.journey = journey;
         this.seed = seed;
         this.look = plugin.look();
+        this.beacon = new Beacon(look.walk("light"));
         this.kit = plugin.kit();
         this.camera = new BattleCamera(player);
     }
@@ -204,8 +205,8 @@ final class OnFoot implements Questions.Host {
         hm.hideHudComponents(player, HIDDEN);
         hud = new BattleHud(player, kit);
         hm.addCustomHud(player, hud);
-        way = new WayHud(player);
-        hm.addCustomHud(player, way);
+        way = new WayHud(player, look.walk("screen"));
+        if (look.walk("screen")) hm.addCustomHud(player, way);
         int at = startAt();
         Clearing c = realm.clearings().get(at);
         Vector3d feet = new Vector3d(store.getComponent(me, TransformComponent.getComponentType()).getPosition());
@@ -355,7 +356,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void save() {
-        FootSaves.write(id, journey, seed, realm.land(), realm.seed());
+        FootSaves.write(id, journey, seed, realm.land(), realm.seed(), mouth, mouthWay);
     }
 
     // ================================================================================= the step in hand
@@ -404,12 +405,21 @@ final class OnFoot implements Questions.Host {
         if (was != null && was.kind() == n.kind() && was.clearing() == n.clearing()) return;
         log("leads to clearing %d, %s: \"%s\", open to step %.0f of the road", n.clearing(), n.what(), n.far(), guide.aimSteps());
         opened = true;
+        chat(journey.todo());                               // the screen has it in eight words; the chat keeps it whole
         // the way to it opens; a place's own way on is open while he is in it, and the camp's when all have had their night
         Opens.next(realm, n.kind() == Next.Kind.FORK || n.kind().out() ? Math.min(realm.size() - 1, n.clearing() + 1) : n.clearing(), mouth);
     }
 
     /** The way of the route that the mouth he went into opens to. */
     private int mouthWay;
+
+    /** Come back to on the way of a fork that was taken before. */
+    OnFoot on(int mouth, int way) {
+        this.mouth = mouth;
+        this.mouthWay = way;
+        return this;
+    }
+
     /** What waits has just opened: the next tick shows it (its light rises and flares, it is heard). */
     private boolean opened;
 
@@ -745,7 +755,7 @@ final class OnFoot implements Questions.Host {
     /** What a lost fight is called: a small story, not a verdict (the lead, Dec 22). The ribbon has it in two lines. */
     String[] lost() {
         if (journey.lossesLeft() <= 0) return new String[]{"The road ends here", null};
-        return new String[]{"Carried back", journey.where().day() <= 1 && journey.where().land() <= 1 ? "to the gate" : "to the fire"};
+        return new String[]{"Carried back", journey.where().day() <= 1 ? "to the gate" : "to the fire"};
     }
 
     // ---- a fork
@@ -1128,6 +1138,18 @@ final class OnFoot implements Questions.Host {
         else way.hand(hintA, hintB, hintKey);
         if (state != State.ASK) tell(now);
         way.send();
+        if (!look.walk("screen") && state != State.ASK) plainly(way.now());
+    }
+
+    private String plain;
+
+    /** Without the walk's own screen the fight's ribbon says what to do, as in 0.7.0. */
+    private void plainly(String s) {
+        if (java.util.Objects.equals(s, plain)) return;
+        plain = s;
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.ribbon(cmd, kit, s == null ? null : journey.where().name(), s == null || s.length() <= BattleHud.RIBBON_DIE ? s : s.substring(0, BattleHud.RIBBON_DIE - 1).stripTrailing() + "\u2026");
+        hud.send(cmd);
     }
 
     private void walking(Store<EntityStore> store, long now, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean moving, boolean ground) {
@@ -1443,7 +1465,7 @@ final class OnFoot implements Questions.Host {
         if (now < saidUntil) return;
         Say s = says.poll();
         if (s != null) saidUntil = now + s.ms();
-        way.told(s == null ? null : s.text());
+        way.told(s != null ? s.text() : state == State.WALK && !out ? Questions.status(journey) : null);
     }
 
     private void chat(String s) {

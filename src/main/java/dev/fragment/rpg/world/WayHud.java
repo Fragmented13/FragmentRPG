@@ -55,8 +55,17 @@ final class WayHud extends CustomUIHud {
     private boolean markOn, lineOn, toldOn, handOn, handKey = true;
     private long lit = -1;
 
-    WayHud(PlayerRef player) {
+    private final boolean sent;
+
+    /** sent: false where the walk goes without this screen (look.json walk.screen); its words are still kept (now). */
+    WayHud(PlayerRef player, boolean sent) {
         super(player, KEY);
+        this.sent = sent;
+    }
+
+    /** What stands on it now: what has happened before what to do; null for nothing. */
+    String now() {
+        return toldOn ? said : lineOn ? line : null;
     }
 
     @Override
@@ -221,7 +230,7 @@ final class WayHud extends CustomUIHud {
     /** What has changed since the last time goes out. */
     void send() {
         UICommandBuilder b = taken();
-        if (b == null) return;
+        if (b == null || !sent) return;
         try {
             update(false, b);
         } catch (RuntimeException e) {

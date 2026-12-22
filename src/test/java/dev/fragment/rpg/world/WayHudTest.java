@@ -114,7 +114,7 @@ class WayHudTest {
 
     @Test
     void onlyWhatChangedIsSentAndItNamesWhatIsThere() throws IOException {
-        WayHud h = new WayHud(null);
+        WayHud h = new WayHud(null, true);
         assertNull(h.taken(), "nothing to say, nothing sent");
         h.mark(new Guide.Mark(960, 0, 40, "The fire: 40 steps", "fire"));
         h.line("Night falls. Go to the fire.", 0);

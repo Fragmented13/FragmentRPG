@@ -123,7 +123,10 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         String now;
         if (p.choosesWay()) now = "Two ways up: short, or long and safe.";
         else if (!left) now = "Nothing is left here. Walk on.";
-        else if (touched) now = words(p.ask()) <= WORDS - 3 ? p.ask() + " Or walk on." : "Take more, or walk on.";
+        else if (touched) {
+            String ask = p.ask().contains(" or ") ? p.ask() : p.ask() + " Or walk on.";
+            now = words(ask) <= WORDS ? ask : "Take more, or walk on.";
+        }
         else now = switch (p.id()) {
             case "camp" -> "Three chests among sleepers. Creep, never run.";
             case "seam" -> "Three seams, five swings. Choose where to dig.";
