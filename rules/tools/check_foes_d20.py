@@ -261,6 +261,21 @@ def _():
     eq("a graze ties nobody", s.p[1].tied, None)
 
 
+@check("thread: the tied one falls: the Spider holds nobody, and ties the next; a second Spider's thread takes the first's place")
+def _():
+    s = Scene("Tank Warrior Mage", "Spider, Spider", 0, 0)
+    s.p[1].power = 120.0
+    s.shows(0, "Silk Thread", 1).acts(0, 10, ("pick", 0))
+    s.p[1].hp = 0
+    s.does(0, "Guard")
+    eq("nobody is held", (s.e[0].tk.who, s.p[1].tied, F.word(s.e[0])), (None, None, None))
+    s.p[1].hp = 200
+    s.shows(0, "Silk Thread", 1).acts(0, 10, ("pick", 0))
+    s.shows(1, "Silk Thread", 1).acts(1, 10, ("pick", 0))
+    eq("the second holds him, the first nobody", (F.word(s.e[0]), F.word(s.e[1]), s.names(1, "Strike")), (None, "Holds: Warrior", ["Spider"]))
+    eq("... that one", s.reach(1, "Strike")[0] is s.e[1], True)
+
+
 @check("thread: whom it goes at draws nothing")
 def _():
     s = Scene("Tank Warrior Mage", "Spider")
@@ -411,6 +426,18 @@ def _():
     s.does(0, "Strike", 0, 3, 10)
     eq("wild both ways: the higher of two, a plain hit", s.e[0].hp, 190)
     D["CHIEF_WILD"] = 0
+
+
+@check("kneel: a round starts while he kneels: he shows the one move, to rise; two a round only after it")
+def _():
+    s = Scene("Warrior Mage", "Trork Chieftain!", 0, 0, ("pick", 0), ("pick", 0))
+    s.e[0].enrage, s.e[0].hp = 0.5, 590
+    s.does(0, "Strike", 0, 10)
+    s.round()
+    eq("one move", ([it[0]["name"] for it in s.e[0].intents], s.e[0].acts()), (["Rises"], 1))
+    s.acts(0, ("pick", 0), ("pick", 0))
+    s.round(("pick", 0), ("pick", 0))
+    eq("two", (len(s.e[0].intents), s.e[0].acts()), (2, 2))
 
 
 # ---- land 2
@@ -746,6 +773,32 @@ def _():
     s.e[1].hp = 50
     s.does(0, "Strike", 1, 10)
     eq("not twice", F.callable_(s.ring), [])
+
+
+@check("calls: whoever is called back before its own turn shows a move first: it acts from the next round on")
+def _():
+    s = Scene("Warrior Mage", "Void Necromancer, Trork Warrior", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+    s.e[1].hp = 50
+    s.does(0, "Strike", 1, 10)
+    s.shows(0, "Call Back").acts(0, ("pick", 0))
+    eq("it stands", (s.e[1].hp, s.e[1].intents), (500, []))
+    s.acts(1)
+    eq("and does nothing yet", (s.p[0].hp, s.e[1].intents), (200, []))
+    s.round(("pick", 0), ("pick", 0))
+    eq("now it shows one", s.next(1), "Bite")
+
+
+@check("calls: a trick goes on as it was for everybody else when one is called back; an Eye called back looks at somebody")
+def _():
+    s = Scene("Warrior Mage", "Void Necromancer, Void Eye, Goblin Guardian", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+    s.e[2].tk.left = 1
+    s.e[1].hp = 50
+    s.does(1, "Strike", 1, 10)
+    s.shows(0, "Call Back").acts(0, ("pick", 0))
+    eq("the Eye", (s.e[1].hp, F.word(s.e[1])), (500, "Stares: Warrior"))
+    s.e[1].hp = 50
+    s.does(1, "Strike", 1, 10)
+    eq("the door is as it was, and the fight's memory", (F.word(s.e[2]), len(s.ring.fallen), s.e[1].ring is s.ring), ("Door 1", 2, True))
 
 
 @check("way: blades reach only the Tentacle; shots and spells pass")

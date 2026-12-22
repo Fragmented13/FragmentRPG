@@ -1009,6 +1009,9 @@ class Unit(R0.Unit):
         self.at, self.worn, self.aegis, self.things, self.gn, self.f, self.cast = None, {}, None, [], {}, None, None
         self.tied, self.pulled, self.lit, self.ring = None, False, False, None      # (FOES) the Spider that holds it, pulled to the front, on fire
 
+    def acts(self):
+        return 1 if self.trk == "kneel" and self.tk.n == 1 else R0.Unit.acts(self)      # (FOES) on his knees: one, to rise
+
 
 # ---- one parameter lookup per unit (Dec 16)
 # A unit's numbers are D's, changed by its own modifiers, u.mods: a list of dicts {"key": K, "add": x}, {"key": K,

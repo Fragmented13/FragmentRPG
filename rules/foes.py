@@ -468,7 +468,10 @@ def aim(e, s, party, rng):
 # ---- a creature's action
 
 def held(e, res):
-    """Is this action lost to the creature's own trick? (Its shown move waits.)"""
+    """Is this action lost to the creature's own trick? (Its shown move waits.) One that was called back this round has shown none:
+    it acts from the next round on."""
+    if not e.intents:
+        return True
     if e.trk == "stuck" and e.tk.on:
         e.tk.on = False
         res["tr"]["held"] += 1
@@ -567,7 +570,7 @@ def revive(ring, f, share):
     """A fallen enemy stands again where it stood, at a share of its health, with nothing on it."""
     order, slot, made = f.order, f.slot, f.f
     f.reset()
-    f.order, f.slot, f.f, f.called = order, slot, made, True
+    f.order, f.slot, f.f, f.ring, f.called = order, slot, made, ring, True
     f.hp = max(1, int(share * f.max_hp + 0.5))
     if f.affix == "splitting":
         f.affix = None
@@ -922,7 +925,8 @@ def settle(foes, party):
         elif e.trk in ("stare", "within"):
             look(e)
         elif e.trk == "thread" and t.who is not None and t.who.hp <= 0:
-            t.who = t.who.tied = None
+            t.who.tied = None
+            t.who = None
 
 
 def out_of_the_wound(e, ring):
