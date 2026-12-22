@@ -63,15 +63,18 @@ final class Roadside {
         for (int i = 0; i < BattleHud.KEYS; i++) {
             BattleHud.show(cmd, "#RpgK" + i, i < n);
             BattleHud.show(cmd, "#RpgN" + i, i < n);
-            if (i >= n) continue;
+            if (i >= n) {
+                BattleHud.show(cmd, "#RpgM" + i, false);
+                continue;
+            }
             Road.Choice c = all.get(i);
             BattleHud.cell(cmd, kit, i, new BattleHud.Cell(piece(kit, look, c), c.open(), c.tag(), BattleHud.INK, c.name(), null, -1), i == raised);
-            BattleHud.cellAt(cmd, kit, i, left(kit, i, n), i == raised);
+            BattleHud.cellAt(cmd, kit, i, left(kit, i, n), i == raised, c.name());
         }
         if (n > 0) {
             Road.Choice c = all.get(raised >= 0 && raised < n ? raised : 0);
             String todo = note != null ? note : raised >= 0 ? c.todo() : n == 1 ? "Press 1, or click it" : "Press 1 to " + n + ", or click one";
-            BattleHud.card(cmd, kit, BattleHud.Card.plain(piece(kit, look, c), c.title(), says(c), todo, note != null ? "" : road.carried()), false);
+            BattleHud.card(cmd, kit, BattleHud.Card.plain(piece(kit, look, c), c.title(), says(c), todo, note != null ? "" : ""), false);
         }
         BattleHud.ribbon(cmd, kit, null, road.where(), road.ask());
     }
@@ -93,7 +96,7 @@ final class Roadside {
         for (int i = 0; i < BattleHud.KEYS; i++) {
             BattleHud.show(cmd, "#RpgK" + i, true);
             BattleHud.show(cmd, "#RpgN" + i, true);
-            BattleHud.cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), false);
+            BattleHud.cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), false, null);
         }
     }
 
@@ -129,7 +132,7 @@ final class Roadside {
             return;
         }
         if (b.roadRaised < 0 || !b.roadKeyed) {
-            b.note = n == 1 ? "Press 1, or click the cell first" : "Choose with a key or a click on a cell first";
+            b.note = n == 1 ? "Press 1, or click it first" : "Pick one first";
             show(b);
             return;
         }

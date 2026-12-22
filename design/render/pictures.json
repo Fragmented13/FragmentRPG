@@ -1,6 +1,8 @@
 {
  "about": "One row a picture: a card's or an evolved spell's painting, put together by forms5.py from shared parts (its first lines say what every field is and what each may be). Adding a row and running kit3.py is all a new picture takes. The names and rules are the d20 tab's of Dec 21.",
  "pictures": [
+  {"key": "Onrush", "name": "Onrush", "kind": "power", "cls": "Warrior", "of": null, "motif": "chevrons", "ramp": "blood", "how": "one", "size": 1.2},
+  {"key": "DrawDeep", "name": "Draw Deep", "kind": "power", "cls": "Mage", "of": null, "motif": "drop", "ramp": "mana", "how": "three"},
   {"key": "TwinFlame", "name": "Twin Flame", "kind": "card", "cls": "Mage", "of": "Fireball", "motif": "ball", "ramp": "fire", "how": "two"},
   {"key": "Blast", "name": "Blast", "kind": "card", "cls": "Mage", "of": "Fireball", "motif": "ball", "ramp": "fire", "how": "rank"},
   {"key": "Wildfire", "name": "Wildfire", "kind": "card", "cls": "Mage", "of": null, "motif": "flame", "ramp": "fire", "how": "jump"},

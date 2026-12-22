@@ -26,7 +26,7 @@ final class BattleHud extends CustomUIHud {
     static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, CHARGES = 5, SAY = 4, MORE = 7;
 
     /** Where the skill bar rests (its Bottom), and where it waits off the screen. */
-    static final int BAR_IN = 0, BAR_OUT = -220;
+    static final int BAR_IN = 0, BAR_OUT = -230;
     /** How far the chosen cell stands up, and how far the acting member's plate steps out. */
     static final int CELL_UP = 12, PLATE_STEP = 12;
 
@@ -423,8 +423,7 @@ final class BattleHud extends CustomUIHud {
     /** A cell of the bar in its own place, the chosen one standing up. */
     static void cell(UICommandBuilder cmd, Kit kit, int i, Cell c, boolean chosen) {
         if (i >= KEYS) return;
-        Places.At at = kit.places.at("RpgK" + i);
-        cellAt(cmd, kit, i, at.left(), chosen);
+        cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), chosen, c.name());
         String id = "#RpgK" + i;
         show(cmd, id + "Slot", chosen);
         tex(cmd, id + "Shadow", chosen ? "CellShadowUp" : "CellShadow");
@@ -441,15 +440,36 @@ final class BattleHud extends CustomUIHud {
             for (int j = 0; j < CHARGES; j++) show(cmd, id + "C" + j, pips);
             if (pips) charge(cmd, id, c.charge());
         }
-        text(cmd, "#RpgN" + i, c.name());
-        colour(cmd, "#RpgN" + i, chosen && c.open() ? NUM : c.open() ? INK : DIM);
+        cellName(cmd, kit, i, c.name(), chosen && c.open() ? NUM : c.open() ? INK : DIM);
     }
 
-    /** A cell moved along the bar, its name with it (the road's question has fewer cells, centred). */
-    static void cellAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean up) {
-        Places.At at = kit.places.at("RpgK" + i), n = kit.places.at("RpgN" + i);
+    /** A cell's name under it: on one line where it fits its place, else on two. */
+    private static void cellName(UICommandBuilder cmd, Kit kit, int i, String name, String hex) {
+        Places.At one = kit.places.at("RpgN" + i);
+        List<String> l = name == null || name.isEmpty() ? List.of("") : kit.places.even(name, CHIP_PX, one.w() - 10, 2);
+        if (l == null) l = List.of(name);
+        text(cmd, "#RpgN" + i, l.get(0));
+        colour(cmd, "#RpgN" + i, hex);
+        show(cmd, "#RpgM" + i, l.size() > 1);
+        if (l.size() > 1) {
+            text(cmd, "#RpgM" + i, l.get(1));
+            colour(cmd, "#RpgM" + i, hex);
+        }
+        nameAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), l.size() > 1);
+    }
+
+    /** Where a cell's name stands: its first line in the middle of the place, or a little up where a second follows. */
+    private static void nameAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean two) {
+        Places.At cell = kit.places.at("RpgK" + i), n = kit.places.at("RpgN" + i), m = kit.places.at("RpgM" + i);
+        place(cmd, "#RpgN" + i, left + n.left() - cell.left(), n.top() - (two ? 9 : 0), n.w(), n.h());
+        place(cmd, "#RpgM" + i, left + m.left() - cell.left(), m.top(), m.w(), m.h());
+    }
+
+    /** A cell moved along the bar, its name with it (the road's question has fewer cells, centred). name: as it is written there. */
+    static void cellAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean up, String name) {
+        Places.At at = kit.places.at("RpgK" + i);
         place(cmd, "#RpgK" + i, left, at.top() - (up ? CELL_UP : 0), at.w(), at.h());
-        place(cmd, "#RpgN" + i, left + n.left() - at.left(), n.top(), n.w(), n.h());
+        nameAt(cmd, kit, i, left, name != null && !name.isEmpty() && !kit.places.fits(name, CHIP_PX, kit.places.at("RpgN" + i).w() - 10) && name.indexOf(' ') > 0);
     }
 
     /** A cell's cost on the tag over its foot, as wide as it needs; none for null. */
@@ -471,7 +491,7 @@ final class BattleHud extends CustomUIHud {
     // ================================================================================= the move's card
 
     /** The sizes the card's texts are set at (tools/hud_ui.py). */
-    static final int SAY_PX = 19, MORE_PX = 17, CHIP_PX = 16;
+    static final int SAY_PX = 18, MORE_PX = 17, CHIP_PX = 16;
 
     /** The card, its small print open or not. */
     static void card(UICommandBuilder cmd, Kit kit, Card c, boolean open) {
@@ -495,6 +515,9 @@ final class BattleHud extends CustomUIHud {
         }
         List<String> lines = p.wrap(c.say() == null ? "" : c.say(), SAY_PX, p.at("RpgCardT0").w());
         for (int i = 0; i < SAY; i++) text(cmd, "#RpgCardT" + i, i < lines.size() ? lines.get(i) : "");
+        Places.At foot = p.at("RpgCardDo"), end = p.at("RpgCardNote");
+        boolean note = c.note() != null && !c.note().isEmpty();
+        place(cmd, "#RpgCardDo", foot.left(), foot.top(), note ? foot.w() : end.left() + end.w() - foot.left(), foot.h());      // alone, it has the whole foot
         text(cmd, "#RpgCardDo", c.todo());
         text(cmd, "#RpgCardNote", c.note());
         more(cmd, kit, open ? c.more() : List.of());
@@ -545,10 +568,15 @@ final class BattleHud extends CustomUIHud {
     static final int RIBBON_PX = 28, NAME_PX = 22, DIE_PX = 18;
 
     /**
-     * What is said across the top while a move plays (null takes it away): its picture (or null), its name, and under it its
-     * die (or null: the name alone, larger). A result (Victory, Defeat) is the kit's own great word and nothing else.
+     * What is said across the top (nothing said takes it away): a picture (or null), a name, and under it a second line, a move's
+     * die (or null: the first line alone, as large as it fits). A result (Victory, Defeat) is the kit's own great word and nothing
+     * else.
      */
     static void ribbon(UICommandBuilder cmd, Kit kit, String piece, String said, String die) {
+        if (said == null) {
+            said = die;
+            die = null;
+        }
         show(cmd, "#RpgRibbon", said != null);
         if (said == null) return;
         Places.At all = kit.places.at("RpgRibbon"), slab = kit.places.at("RpgRibbonAll");
@@ -563,25 +591,30 @@ final class BattleHud extends CustomUIHud {
         show(cmd, "#RpgRibbonPic", piece != null);
         show(cmd, "#RpgRibbonLip", piece != null);
         if (piece != null) tex(cmd, "#RpgRibbonPic", piece);
-        int tx = piece != null ? kit.places.at("RpgRibbonText").left() : 20, px = die == null ? RIBBON_PX : NAME_PX;
-        int w = Math.min(slab.w() - tx - 16, Math.max(kit.places.width(said, px), die == null ? 0 : kit.places.width(die, DIE_PX)) + 6), wide = tx + w + 16;
+        int tx = piece != null ? kit.places.at("RpgRibbonText").left() : 20, room = slab.w() - tx - 22;
+        // one line stands in the size it fits; two are a name and a smaller line under it
+        String[] at = {"Text", "Name", "Die"};
+        int[] px = {RIBBON_PX, NAME_PX, DIE_PX};
+        int one = die != null ? 1 : kit.places.fits(said, RIBBON_PX, room) ? 0 : kit.places.fits(said, NAME_PX, room) ? 1 : 2;
+        int w = Math.min(room, Math.max(kit.places.width(said, px[one]), die == null ? 0 : kit.places.width(die, DIE_PX))) + 6, wide = tx + w + 16;
         place(cmd, "#RpgRibbonAll", (all.w() - wide) / 2, 0, wide, slab.h());
         slab(cmd, kit, "#RpgRibbonPlate", "Slab", 0, 0, wide, slab.h());
-        show(cmd, "#RpgRibbonText", die == null);
-        show(cmd, "#RpgRibbonName", die != null);
-        show(cmd, "#RpgRibbonDie", die != null);
-        if (die == null) {
-            line(cmd, kit, "#RpgRibbonText", tx, w, said);
-        } else {
-            line(cmd, kit, "#RpgRibbonName", tx, w, said);
-            line(cmd, kit, "#RpgRibbonDie", tx, w, die);
+        for (int i = 0; i < 3; i++) {
+            boolean on = i == one || die != null && i == 2;
+            show(cmd, "#RpgRibbon" + at[i], on);
+            if (!on) continue;
+            Places.At t = kit.places.at("RpgRibbon" + at[i]);
+            place(cmd, "#RpgRibbon" + at[i], tx, die == null ? (slab.h() - t.h()) / 2 : t.top(), w, t.h());
+            text(cmd, "#RpgRibbon" + at[i], cut(kit, i == one ? said : die, px[i], w));
         }
     }
 
-    private static void line(UICommandBuilder cmd, Kit kit, String id, int left, int w, String s) {
-        Places.At t = kit.places.at(id.substring(1));
-        place(cmd, id, left, t.top(), w, t.h());
-        text(cmd, id, s);
+    /** A line cut to what fits, at a word, with three dots. */
+    static String cut(Kit kit, String s, int px, int w) {
+        if (kit.places.fits(s, px, w)) return s;
+        String t = s;
+        while (t.indexOf(' ') > 0 && !kit.places.fits(t + "...", px, w)) t = t.substring(0, t.lastIndexOf(' '));
+        return t + "...";
     }
 
     // ================================================================================= the enemies' plates

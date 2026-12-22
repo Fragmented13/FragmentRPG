@@ -20,7 +20,7 @@ The rows are pictures.json, beside this file. To add a picture, add a row; nothi
 
     key     letters and digits; the kit's pieces are Big_<key>, Mini_<key> and, for a form, Skill_<key>
     name    as the player reads it (baked in the title face as Name_<key>)
-    kind    card or form (an evolution of the spell named in "of")
+    kind    card, form (an evolution of the spell named in "of") or power (a class power)
     cls     whose it is; of: the spell it changes, or null
     motif, ramp, how   as above; and, if wanted:
     ground  the slab's hue where it is not the ramp's; side: "friend" where the row of three is the party
@@ -977,8 +977,8 @@ def row(d):
             raise ValueError("%s: %s \"%s\" is none of: %s" % (d.get("key"), f, d.get(f), ", ".join(sorted(table))))
     if not d["key"].isalnum():
         raise ValueError("a key is letters and digits: " + d["key"])
-    if d.get("kind", "card") not in ("card", "form"):
-        raise ValueError(d["key"] + ": kind is card or form")
+    if d.get("kind", "card") not in ("card", "form", "power"):
+        raise ValueError(d["key"] + ": kind is card, form or power")
     w = dict(ground=None, side="foe", mark=None, turn=None, size=1.0, seed=int(hashlib.sha1(d["key"].encode()).hexdigest()[:6], 16) % 900, n=None, opts={}, kind="card", of=None)
     w.update(d)
     return w

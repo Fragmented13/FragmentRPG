@@ -3,6 +3,7 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.Intent;
+import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 
@@ -107,7 +108,7 @@ final class Marks {
         out.add(new int[]{rail[0], rail[1], rail[2], 158});
         for (int j = 0; j < Math.min(foes, BattleHud.FOES); j++) {
             int[] r = kit.places.screen("RpgF" + j);
-            out.add(new int[]{r[0] - 70, r[1], r[2] + 70, r[3]});
+            out.add(new int[]{r[0] - 128, r[1], r[2] + 128, r[3]});       // its icons beside it, and a window narrower than 16 to 9
         }
         return out;
     }
@@ -115,31 +116,30 @@ final class Marks {
     // ------------------------------------------------------------------------------------------- what an enemy has shown
 
     /** What the mark says of an enemy's next move: its picture, number, target and wind-up; null when it has shown none. */
-    static Mark of(Battle b, BattleUnit e, double[] box, int against) {
+    static Mark of(Deck deck, List<BattleUnit> party, BattleUnit e, double[] box, int against) {
         Unit u = e.unit;
         Intent it = null;
         for (Intent x : u.intents) if (!(x.told && x.broken) && (it == null || x.told && !it.told)) it = x;
         if (it == null) return null;
         Skill s = it.skill;
         double x = (box[0] + box[2]) / 2, y = box[1], hp = u.maxHp <= 0 ? 0 : e.shownHp / (double) u.maxHp;
-        String pic = b.deck.miniPiece(u, b.look.shown(u.name, s.name)), number = null, colour = null, at = null;
+        String pic = deck.miniPiece(u, deck.shown(u, s)), number = null, colour = null, at = null;
         boolean ring = false;
         switch (s.kind) {
             case ATTACK -> {
                 int n = 0;
                 if (s.target == Skill.Target.ONE && it.target != null) {
-                    n = whole(Dice.damage(b.k, u, it.target, s));
-                    BattleUnit aim = b.of(it.target);
-                    at = aim == null ? null : BattleHud.small(b.kit, b.mark(aim));
+                    n = whole(Dice.damage(deck.k, u, it.target, s));
+                    for (BattleUnit p : party) if (p.unit == it.target) at = BattleHud.small(deck.kit, Faces.mark(deck.look, deck.kit, p));
                     ring = true;
                 } else {
-                    for (Unit p : reached(b, s)) n = Math.max(n, whole(Dice.damage(b.k, u, p, s)));
+                    for (Unit p : reached(party, s)) n = Math.max(n, whole(Dice.damage(deck.k, u, p, s)));
                     at = s.area == Skill.Area.BACK ? "Aim_Back" : s.area == Skill.Area.FRONT ? "Aim_Front" : "Aim_All";
                 }
                 number = Integer.toString(n);
             }
             case HEAL -> {
-                number = "+" + whole(dev.fragment.rpg.stage.Words.defaults().mends(b.k, u, s));
+                number = "+" + whole(dev.fragment.rpg.stage.Words.defaults().mends(deck.k, u, s));
                 colour = BattleHud.GREEN;
             }
             default -> at = "Aim_Self";
@@ -152,27 +152,27 @@ final class Marks {
     }
 
     /** Whom of the party a move on several reaches as they stand now. */
-    static List<Unit> reached(Battle b, Skill s) {
+    static List<Unit> reached(List<BattleUnit> party, Skill s) {
         List<Unit> out = new ArrayList<>();
-        for (BattleUnit p : b.party) {
+        for (BattleUnit p : party) {
             if (p.unit.hp <= 0) continue;
             boolean front = p.unit.rank == dev.fragment.rpg.rules.UnitDef.Rank.FRONT;
             if (s.area == Skill.Area.FRONT && !front || s.area == Skill.Area.BACK && front) continue;
             out.add(p.unit);
         }
-        if (out.isEmpty()) for (BattleUnit p : b.party) if (p.unit.hp > 0) out.add(p.unit);       // an empty row: the other one stands for it
+        if (out.isEmpty()) for (BattleUnit p : party) if (p.unit.hp > 0) out.add(p.unit);       // an empty row: the other one stands for it
         return out;
     }
 
     /** What the shown moves would take from each member of the party together, if every one of them hit. */
-    static int[] incoming(Battle b) {
-        int[] out = new int[b.party.size()];
-        for (BattleUnit e : b.foes) {
+    static int[] incoming(Rules k, List<BattleUnit> party, List<BattleUnit> foes) {
+        int[] out = new int[party.size()];
+        for (BattleUnit e : foes) {
             if (e.fallen || e.unit.hp <= 0) continue;
             for (Intent it : e.unit.intents) {
                 if (it.told && (it.broken || it.wind > 0) || it.skill.kind != Skill.Kind.ATTACK) continue;
-                List<Unit> hit = it.skill.target == Skill.Target.ONE ? it.target == null ? List.of() : List.of(it.target) : reached(b, it.skill);
-                for (int i = 0; i < out.length; i++) if (hit.contains(b.party.get(i).unit)) out[i] += whole(Dice.damage(b.k, e.unit, b.party.get(i).unit, it.skill));
+                List<Unit> hit = it.skill.target == Skill.Target.ONE ? it.target == null ? List.of() : List.of(it.target) : reached(party, it.skill);
+                for (int i = 0; i < out.length; i++) if (hit.contains(party.get(i).unit)) out[i] += whole(Dice.damage(k, e.unit, party.get(i).unit, it.skill));
             }
         }
         return out;

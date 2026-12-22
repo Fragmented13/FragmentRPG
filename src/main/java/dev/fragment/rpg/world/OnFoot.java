@@ -175,14 +175,14 @@ final class OnFoot implements Questions.Host {
         if (!band.stand(store, feet, yaw)) return "The band could not be brought in.";
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
-            if (i >= band.members.size()) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, 0, null, false, look.pics());
+            if (i >= band.members.size()) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, false, look.pics());
         }
         drawBand(cmd);
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
-        BattleHud.ribbon(cmd, kit, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         return null;
     }
@@ -1170,7 +1170,7 @@ final class OnFoot implements Questions.Host {
         if (key.equals(shown)) return;
         shown = key;
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.ribbon(cmd, kit, a, b == null ? null : b.length() > BattleHud.RIBBON_DIE ? b.substring(0, BattleHud.RIBBON_DIE - 1).stripTrailing() + "\u2026" : b);
+        BattleHud.ribbon(cmd, kit, null, a, b);
         hud.send(cmd);
     }
 
@@ -1192,7 +1192,7 @@ final class OnFoot implements Questions.Host {
         }
         for (String l : t.lines()) {
             chat(l);
-            say(l.length() <= BattleHud.RIBBON_LINE ? l : null, l.length() <= BattleHud.RIBBON_LINE ? null : l);
+            say(l, null);
         }
         for (Say s : says) ms += s.ms();
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
@@ -1212,26 +1212,20 @@ final class OnFoot implements Questions.Host {
     private void drawBand(UICommandBuilder cmd) {
         for (int i = 0; i < BattleHud.PARTY_ROWS && i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
-            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), u.calling(), u.unit.level, BattleHud.Face.piece(faceOf(u)), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), Faces.of(look, kit, u), u.unit.sig != null, look.pics());
             BattleHud.partyLoss(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
-            BattleHud.partyTag(cmd, kit, i, null);
+            if (u.unit.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, u.unit.sigc));
+            BattleHud.partyStatuses(cmd, i, List.of());
         }
-    }
-
-    private String faceOf(BattleUnit u) {
-        String f = look.classFace(u.unit.def.name);
-        return kit.has(f) ? f : "Face_Mage";
     }
 
     /** A card at the side while he walks (a fork's way he stands before), or none. */
     private void card(Road.Choice c) {
         UICommandBuilder cmd = new UICommandBuilder();
         if (c != null) {
-            List<BattleHud.Line> lines = new ArrayList<>();
-            for (Road.Line l : c.lines()) lines.add(new BattleHud.Line(l.name(), l.value(), null));
-            BattleHud.card(cmd, kit, new BattleHud.Card(Roadside.piece(kit, look, c), c.title(), c.kind(), lines, c.todo(), ""));
+            BattleHud.card(cmd, kit, BattleHud.Card.plain(Roadside.piece(kit, look, c), c.title(), Roadside.says(c), c.todo(), ""), false);
         }
         BattleHud.cardShown(cmd, c != null);
         hud.send(cmd);
@@ -1242,7 +1236,7 @@ final class OnFoot implements Questions.Host {
         long id = ++barMove, from = System.currentTimeMillis();
         int steps = 5, ms = 200, a = in ? BattleHud.BAR_OUT : BattleHud.BAR_IN, z = in ? BattleHud.BAR_IN : BattleHud.BAR_OUT;
         UICommandBuilder first = new UICommandBuilder();
-        BattleHud.barAt(first, a);
+        BattleHud.barAt(first, kit, a);
         if (in) BattleHud.barShown(first, true);
         BattleHud.cardShown(first, in);
         hud.send(first);
@@ -1256,10 +1250,10 @@ final class OnFoot implements Questions.Host {
                 if (want <= done) return true;
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
-                BattleHud.barAt(cmd, a + (z - a) * done / steps);
+                BattleHud.barAt(cmd, kit, a + (z - a) * done / steps);
                 if (!in && done == steps) {
                     BattleHud.barShown(cmd, false);
-                    Roadside.hide(cmd);
+                    Roadside.hide(cmd, kit);
                 }
                 hud.send(cmd);
                 return done < steps;

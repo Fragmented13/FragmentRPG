@@ -270,7 +270,7 @@ def pieces():
         assert "Art_" + d["key"] not in out, "two pictures are called " + d["key"]
         out["Art_" + d["key"]] = (art(im), 0)
         out["Mini_" + d["key"]] = (im.resize((40 * S, 40 * S), Image.LANCZOS), 0)
-        if d["kind"] == "form":
+        if d["kind"] in ("form", "power"):
             out["Skill_" + d["key"]] = (cell_of(im), 0)
     for d in forms5.rows("statuses"):
         out["St_" + d["key"]] = (forms5.status(d, 28 * S), 0)
@@ -290,7 +290,7 @@ def pieces():
     for name, cut in (("CellShadow", hud3.CELL_SHADOW), ("CellShadowUp", hud3.CELL_SHADOW_UP)):
         out[name] = (padded(hud3.shadow_of(icon("strike", 72, ST), **cut), cut["room"]), 0)
     # ---- words in the title face: a hero's moves, the cards and the evolved spells, and the screens' titles
-    for w in hero_moves() + [d["name"] for d in rows]:
+    for w in list(dict.fromkeys(hero_moves() + [d["name"] for d in rows])):
         out["Word_" + key(w)] = (word(w, 32, ST["num"]), 0)
     for k, w in TITLES.items():
         out["Big_" + k] = (word(w, 50, ST["num"]), 0)

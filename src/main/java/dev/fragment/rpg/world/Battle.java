@@ -2149,26 +2149,9 @@ final class Battle {
         BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
     }
 
-    /**
-     * A unit's picture in the turn order and on its plate. A hero's is its class's mark, one of the kit's textures; a
-     * creature's is the game's own picture of it, which every client has (look.json kit.portraits), or its plain mark.
-     */
+    /** A unit's picture in the turn order and on its plate (Faces). */
     BattleHud.Face face(BattleUnit u) {
-        if (u.unit.def.seat == UnitDef.Seat.HERO) return BattleHud.Face.piece(mark(u));
-        if (look.portraits() && u.look.role() != null) {
-            return BattleHud.Face.asset("Icons/ModelsGenerated/" + u.look.role() + ".png", look.head(u.look.role()));
-        }
-        return BattleHud.Face.piece(mark(u));
-    }
-
-    /** A unit as one of the kit's own textures, where a small picture of it is wanted: a hero's mark, a creature's plain mark. */
-    String mark(BattleUnit u) {
-        if (u.unit.def.seat == UnitDef.Seat.HERO) {
-            String f = look.classFace(u.unit.def.name);
-            return kit.has(f) ? f : "Face_Mage";
-        }
-        String m = look.mark(u.unit.name);
-        return kit.has(m) ? m : "Mark_Skull";
+        return Faces.of(look, kit, u);
     }
 
     /** A move's picture in the kit (the Strike's for a move with none yet). */
@@ -2231,11 +2214,11 @@ final class Battle {
             if (u.fallen || u.unit.hp <= 0) continue;
             up++;
             double[] box = Sight.box(this, u, eye);
-            Marks.Mark m = box == null ? null : Marks.of(this, u, box, against(u));
+            Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u));
             if (m != null && list.size() < Marks.SLOTS) list.add(m);
         }
         Marks.draw(cmd, kit, list, Marks.panels(kit, up));
-        int[] coming = Marks.incoming(this);
+        int[] coming = Marks.incoming(k, party, foes);
         for (int i = 0; i < coming.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? coming[i] : 0);
     }
 

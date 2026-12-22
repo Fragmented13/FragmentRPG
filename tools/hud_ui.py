@@ -195,8 +195,8 @@ def rail():
 
 
 # -------------------------------------------------------------------------------------------------- the party's plates
-PARTY_W, PARTY_H, PARTY_X, PLATE_W, PLATE_H, PLATE_PITCH, PARTY_FOOT = 470, 310, 16, 316, 64, 70, 14
-PBAR_X, PBAR_W, PSTEP = 72, 152, 12
+PARTY_W, PARTY_H, PARTY_X, PLATE_W, PLATE_H, PLATE_PITCH, PARTY_FOOT = 460, 316, 16, 306, 68, 73, 14
+PBAR_X, PBAR_W, PSTEP = 76, 142, 12
 
 
 def party():
@@ -211,26 +211,26 @@ def party():
         rows.append(group(p, at(PARTY_X, PARTY_H - PARTY_FOOT - PLATE_H - PLATE_PITCH * (PARTY_ROWS - 1 - i), PLATE_W, PLATE_H),
                           sliced(p + "Plate", "Slab", 0, 0, PLATE_W, PLATE_H),
                           sliced(p + "On", "SlabGold", 0, 0, PLATE_W, PLATE_H, visible=False),
-                          group(p + "Face", at(6, 6, 52, 52), bg=tex("FaceS_Mage"), visible=False),
-                          picture(p + "Pic", at(6, 6, 52, 52)),
-                          sliced(p + "Lip", "Lip", 5, 5, 54, 54),
-                          label(p + "Name", at(PBAR_X, 6, 158, 24), 19, INK),
-                          *[group("%sC%d" % (p, j), at(PLATE_W - 14 - 14 * (CHARGES - j), 12, 12, 12), bg=tex("ChargeOff"), visible=False) for j in range(CHARGES)],
-                          track(p + "Hp", "Hp", PBAR_X, 33, PBAR_W, extras=("Loss",)),
-                          track(p + "Mp", "Mp", PBAR_X, 49, PBAR_W),
-                          group(p + "HpRow", at(PBAR_X + PBAR_W + 9, 26, 78, 22),
-                                label(p + "HpNow", None, 20, INK),
-                                label(p + "HpMax", at(top=2), 16, DIM, shade=None), layout="Left"),
-                          label(p + "MpText", at(PBAR_X + PBAR_W + 9, 42, 72, 18), 16, BLUE, shade=None),
+                          group(p + "Face", at(6, 6, 56, 56), bg=tex("FaceS_Mage"), visible=False),
+                          picture(p + "Pic", at(6, 6, 56, 56)),
+                          sliced(p + "Lip", "Lip", 5, 5, 58, 58),
+                          label(p + "Name", at(PBAR_X, 5, 148, 24), 19, INK),
+                          *[group("%sC%d" % (p, j), at(PLATE_W - 12 - 14 * (CHARGES - j), 11, 12, 12), bg=tex("ChargeOff"), visible=False) for j in range(CHARGES)],
+                          track(p + "Hp", "Hp", PBAR_X, 32, PBAR_W, extras=("Loss",)),
+                          track(p + "Mp", "Mp", PBAR_X, 51, PBAR_W),
+                          group(p + "HpRow", at(PBAR_X + PBAR_W + 9, 27, 76, 22),
+                                label(p + "HpNow", None, 19, INK),
+                                label(p + "HpMax", at(top=1), 16, DIM, shade=None), layout="Left"),
+                          label(p + "MpText", at(PBAR_X + PBAR_W + 9, 45, 72, 18), 16, BLUE, shade=None),
                           *sts,
-                          group(p + "In", at(PLATE_W + 8, 34, 68, 26), sliced(p + "InPlate", "Pill", 0, 0, 68, 26), flat(p + "InPic", "Incoming", 6, 4, 18, 18),
+                          group(p + "In", at(PLATE_W + 8, 36, 68, 26), sliced(p + "InPlate", "Pill", 0, 0, 68, 26), flat(p + "InPic", "Incoming", 6, 4, 18, 18),
                                 label(p + "InText", at(26, 0, 38, 25), 18, RED, "", "Center"), visible=False),
                           visible=False, piece=True))
     return group("RpgParty", at(left=0, bottom=0, w=PARTY_W, h=PARTY_H), *rows)
 
 
 # ------------------------------------------------------------------------------------------------------ the skill bar
-BAR_W, BAR_H, BAR_PANEL, CELL, CELL_PITCH, CELL_GAP = 1040, 204, (10, 50, 1020, 140), 76, 107, 18
+BAR_W, BAR_H, BAR_PANEL, CELL, CELL_PITCH, CELL_GAP = 976, 214, (10, 42, 956, 158), 76, 101, 18
 CELL_TOP = BAR_PANEL[1] + 16
 SIGNATURE = 7
 
@@ -259,12 +259,14 @@ def skillbar():
                                  label(k + "Cost", at(0, 0, 42, 21), 16, BLUE, "", "Center"), visible=False),
                            *plate, *pips,
                            piece=True))
-        names.append(label("RpgN%d" % i, at(cell_left(i) - 15, CELL_TOP + CELL + 12, CELL + 30, 22), 16, INK, "", "Center"))
+        # a name has room for two lines: the forms' are longer than the moves' ("Change of Heart")
+        names.append(label("RpgN%d" % i, at(cell_left(i) - 19, CELL_TOP + CELL + 18, CELL + 38, 20), 16, INK, "", "Center"))
+        names.append(label("RpgM%d" % i, at(cell_left(i) - 19, CELL_TOP + CELL + 27, CELL + 38, 20), 16, INK, "", "Center", visible=False))
     return group("RpgBar", at(bottom=0, w=BAR_W, h=BAR_H), sliced("RpgBarPanel", "Slab", *BAR_PANEL), *cells, *names, visible=False)
 
 
 # ----------------------------------------------------------------------------------------------------- the move's card
-CARD_W, CARD_H, CARD_AT, MORE_LINE = 500, 520, (24, 240, 454, 262), 25
+CARD_W, CARD_H, CARD_AT, MORE_LINE = 462, 520, (18, 248, 424, 254), 24
 
 
 def card():
@@ -274,20 +276,20 @@ def card():
     more = [label("RpgMoreL%d" % i, at(20, 44 + MORE_LINE * i, w - 40, MORE_LINE), 17, INK, visible=False) for i in range(MORE_LINES)]
     chip = lambda id_, x, y, wide, *kids: group(id_, at(x, y, wide, 25), sliced(id_ + "Plate", "Pill", 0, 0, wide, 25), *kids, visible=False)
     return group("RpgCard", at(right=0, bottom=0, w=CARD_W, h=CARD_H),
-                 group("RpgMore", at(ox, 0, w, 230), sliced("RpgMorePlate", "Slab", 0, 0, w, 230), label("RpgMoreWord", at(20, 12, 300, 26), 17, GOLD, "The small print"), *more, visible=False, piece=True),
+                 group("RpgMore", at(ox, 0, w, 240), sliced("RpgMorePlate", "Slab", 0, 0, w, 240), label("RpgMoreWord", at(20, 12, 300, 26), 17, GOLD, "The small print"), *more, visible=False, piece=True),
                  group("RpgCardAll", at(ox, oy, w, h),
                        sliced("RpgCardPanel", "Slab", 0, 0, w, h),
                        whole("RpgCardStud", "Stud", w // 2 - 20, -3),
                        *framed("RpgCard", 14, 14, 86, "Skill_Strike"),
                        group("RpgCardWord", at(114, 12, 90, 36), bg=tex("Word_Strike"), visible=False),
-                       label("RpgCardTitle", at(114, 10, 322, 38), 27, NUM, visible=False),
+                       label("RpgCardTitle", at(114, 10, w - 130, 38), 27, NUM, visible=False),
                        chip("RpgCardCost", 114, 50, 96, flat("RpgCardCostPic", "Drop", 8, 3, 18, 18), label("RpgCardCostText", at(30, 0, 60, 24), 16, BLUE)),
                        chip("RpgCardFrom", 218, 50, 170, flat("RpgCardFromPic", "Mini_Fireball", 3, 2, 21, 21), label("RpgCardFromText", at(30, 0, 136, 24), 16, GOLD)),
                        chip("RpgCardGood", 114, 78, 200, flat("RpgCardGoodPic", "Good", 7, 3, 18, 18), label("RpgCardGoodText", at(30, 0, 166, 24), 16, GREEN)),
-                       *[label("RpgCardT%d" % i, at(20, 110 + 25 * i, w - 40, 25), 19, INK) for i in range(SAY_LINES)],
-                       rule("RpgCardRule", 18, 217, w - 36),
-                       label("RpgCardDo", at(20, 224, 270, 26), 18, GOLD),
-                       label("RpgCardNote", at(286, 224, w - 306, 26), 16, DIM, "", "End", shade=None, bold=False),
+                       *[label("RpgCardT%d" % i, at(20, 109 + 24 * i, w - 38, 24), 18, INK) for i in range(SAY_LINES)],
+                       rule("RpgCardRule", 18, 211, w - 36),
+                       label("RpgCardDo", at(20, 217, 212, 26), 18, GOLD),
+                       label("RpgCardNote", at(234, 217, w - 254, 26), 16, DIM, "", "End", shade=None, bold=False),
                        piece=True),
                  visible=False)
 
