@@ -1,0 +1,108 @@
+{
+ "Shape": "Sphere",
+ "EmitOffset": {
+  "X": {
+   "Min": 0.0,
+   "Max": 1.2
+  },
+  "Y": {
+   "Min": 0.0,
+   "Max": 6.0
+  },
+  "Z": {
+   "Min": 0.0,
+   "Max": 1.2
+  }
+ },
+ "LifeSpan": 1.2,
+ "MaxConcurrentParticles": 37,
+ "ParticleLifeSpan": {
+  "Min": 1.8,
+  "Max": 3.0
+ },
+ "SpawnRate": {
+  "Min": 11.0,
+  "Max": 11.0
+ },
+ "InitialVelocity": {
+  "Yaw": {
+   "Min": 0.0,
+   "Max": 360.0
+  },
+  "Pitch": {
+   "Min": 86.0,
+   "Max": 90.0
+  },
+  "Speed": {
+   "Min": 2.2,
+   "Max": 6.5
+  }
+ },
+ "ParticleRotationInfluence": "Billboard",
+ "Attractors": [
+  {
+   "LinearAcceleration": {
+    "X": 0.0,
+    "Y": 0.8,
+    "Z": 0.0
+   }
+  }
+ ],
+ "RenderMode": "BlendAdd",
+ "LightInfluence": 0.0,
+ "LinearFiltering": true,
+ "Particle": {
+  "Texture": "Particles/FragmentRPG/Way_Mote.png",
+  "SoftParticles": "Enable",
+  "UVOption": "RandomFlipU",
+  "ScaleRatioConstraint": "OneToOne",
+  "InitialAnimationFrame": {
+   "Scale": {
+    "X": {
+     "Min": 0.22,
+     "Max": 0.42
+    }
+   },
+   "Color": "#ffd06a",
+   "Opacity": 1.0
+  },
+  "Animation": {
+   "0": {
+    "Scale": {
+     "X": {
+      "Min": 0.3,
+      "Max": 0.3
+     }
+    },
+    "Opacity": 0.0
+   },
+   "18": {
+    "Scale": {
+     "X": {
+      "Min": 1.0,
+      "Max": 1.0
+     }
+    },
+    "Opacity": 1.0
+   },
+   "70": {
+    "Scale": {
+     "X": {
+      "Min": 0.9,
+      "Max": 0.9
+     }
+    },
+    "Opacity": 0.9
+   },
+   "100": {
+    "Scale": {
+     "X": {
+      "Min": 0.2,
+      "Max": 0.2
+     }
+    },
+    "Opacity": 0.0
+   }
+  }
+ }
+}

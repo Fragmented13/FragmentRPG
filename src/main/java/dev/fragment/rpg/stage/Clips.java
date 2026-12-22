@@ -48,7 +48,7 @@ public final class Clips {
     /** What a unit does when nothing of its own is named for a role: the nearest thing it can do. */
     private static final Map<String, String> NEAREST = Map.ofEntries(
             Map.entry("hurt-heavy", "hurt"), Map.entry("hurt-burn", "hurt"), Map.entry("hurt-guard", "hurt"), Map.entry("hurt-told", "hurt"),
-            Map.entry("cast", "windup"), Map.entry("break", "hurt-heavy"));
+            Map.entry("cast", "windup"), Map.entry("break", "hurt-heavy"), Map.entry("enters", "windup"), Map.entry("rages", "enters"), Map.entry("ready", "guard"));
 
     /** The clips of one unit: the model its own sets are timed by, its clips by role, a move's own by role. */
     private record Kit(String model, Map<String, List<String>> clips, Map<String, Map<String, List<String>>> moves) {
@@ -112,6 +112,40 @@ public final class Clips {
         return new Clips(this, cls);
     }
 
+    /**
+     * The same clips for a fight in which that player holds the weapon of the class (world.Hands): what heroes.json names for
+     * the band's people. The clips their model adds to the player's (Hero...) are not on the player's own body, so they are
+     * played from the item set that has the same files (Rpg_Band, tools/clips_rpg.py).
+     */
+    public Clips armed(String cls) {
+        Kit band = heroes.get(cls);
+        if (band == null) return barehanded(cls);
+        Clips c = new Clips(this, cls);
+        Map<String, Map<String, List<String>>> moves = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<String, List<String>>> m : band.moves.entrySet()) moves.put(m.getKey(), onThePlayer(m.getValue()));
+        c.own = new Kit("Player", onThePlayer(band.clips), moves);
+        return c;
+    }
+
+    private Map<String, List<String>> onThePlayer(Map<String, List<String>> roles) {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, List<String>> e : roles.entrySet()) {
+            List<String> names = new ArrayList<>();
+            for (String n : e.getValue()) {
+                if (!n.startsWith("Hero")) names.add(n);
+                else if (times.containsKey(BAND + n)) names.add(BAND + n);
+                else for (int i = 1; times.containsKey(BAND + n + i); i++) names.add(BAND + n + i);
+            }
+            if (!names.isEmpty()) out.put(e.getKey(), List.copyOf(names));
+        }
+        return out;
+    }
+
+    /** The item set with the band's own clips, for a body that has the player's own model. */
+    private static final String BAND = "Rpg_Band:";
+    /** The clips of the player's own hero when it holds its weapon; null: by hand. */
+    private Kit own;
+
     private static Kit kit(JsonObject o, String model) {
         Map<String, Map<String, List<String>>> moves = new LinkedHashMap<>();
         if (Json.has(o, "moves")) {
@@ -160,6 +194,7 @@ public final class Clips {
     }
 
     private Kit kit(Unit u) {
+        if (own != null && u.hero && u.def.name.equals(mine)) return own;
         if (u.hero) return (u.def.name.equals(mine) ? bare : heroes).getOrDefault(u.def.name, player);
         return units.getOrDefault(u.name, units.getOrDefault(u.def.name, NOBODY));
     }
@@ -222,6 +257,14 @@ public final class Clips {
     /** What was measured of a clip by its key in clip_times.json (Set:Clip or Model/Clip), or null. */
     public Clip measured(String key) {
         return times.get(key);
+    }
+
+    /** Every clip this unit has of its own for a role that is a choice and not a turn (stand, stir); none if it has none. */
+    public List<Clip> choice(Unit u, String role) {
+        List<String> names = kit(u).of(role, null);
+        List<Clip> out = new ArrayList<>();
+        if (names != null) for (String n : names) out.add(named(u, n));
+        return out;
     }
 
     /** The names of the units clips.json has clips for, and the classes the hero files have. */

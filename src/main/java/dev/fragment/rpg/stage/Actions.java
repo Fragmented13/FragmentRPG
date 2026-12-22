@@ -66,6 +66,54 @@ public final class Actions {
             return announce + windup + travel + hits + recoil + linger + settle;
         }
 
+        private Plan(Plan p, int windup, int recoil, int linger, int settle) {
+            template = p.template;
+            reach = p.reach;
+            element = p.element;
+            title = p.title;
+            announce = p.announce;
+            this.windup = windup;
+            travel = p.travel;
+            hits = p.hits;
+            this.recoil = recoil;
+            this.linger = linger;
+            this.settle = settle;
+            rest = Math.min(recoil, p.rest);
+            hold = p.hold;
+            spread = p.spread;
+            effects = p.effects;
+            sounds = p.sounds;
+        }
+
+        /** What is left of a recoil at least, ms: whoever ran in has to get home. */
+        static final int MIN_RECOIL = 200;
+
+        /**
+         * (GROWTH) The same move with so many ms more in it (the throws a card or a form adds), short enough that the next turn may
+         * begin cap ms after its start: what is too much comes out of the settle past the hand-off (lead), the linger, the recoil
+         * and, last, a long wind-up, never out of the way or the hits. stays: whether its linger is played at all. The same
+         * plan if it is short enough as it is.
+         */
+        public Plan fitted(int cap, int more, int lead, boolean stays, int minWindup) {
+            int over = announce + windup + travel + hits + more + recoil + (stays ? linger : 0) + Math.max(0, settle - lead) - cap;
+            if (over <= 0) return this;
+            int se = settle, li = linger, re = recoil, wi = windup;
+            int take = Math.min(over, Math.max(0, se - lead));
+            se -= take;
+            over -= take;
+            if (stays) {
+                take = Math.min(over, li);
+                li -= take;
+                over -= take;
+            }
+            take = Math.min(over, Math.max(0, re - MIN_RECOIL));
+            re -= take;
+            over -= take;
+            take = Math.min(over, Math.max(0, wi - minWindup));
+            wi -= take;
+            return new Plan(this, wi, re, li, se);
+        }
+
         /** When hit number i lands, counted from the first. Past the list's end a hit lands with the last one. */
         public int spread(int i) {
             return spread[Math.min(i, spread.length - 1)];
@@ -110,6 +158,8 @@ public final class Actions {
 
     /** The four weights of a hit (the Motion tab, A hit by weight). */
     public final Weight light, heavy, crit, kill;
+    /** The blow that puts a mini-boss or a boss down: the longest stop there is. */
+    public final Weight last;
     /** A move whose multiplier in the rules is at least this lands heavy. */
     public final double heavyFrom;
     /** A unit answers a hit (its hurt clip and shove, or its fall) no later than this after it, ms: the bar's one instant. */
@@ -138,6 +188,7 @@ public final class Actions {
         heavy = weight(w, "heavy");
         crit = weight(w, "crit");
         kill = weight(w, "kill");
+        last = Json.has(w, "last") ? weight(w, "last") : kill;
         small = need(o, "small");
         templates = need(o, "templates");
         shapes = need(o, "shapes");
@@ -160,6 +211,11 @@ public final class Actions {
      */
     public Weight weight(double mult, boolean critical, boolean fell) {
         return fell ? kill : critical ? crit : mult >= heavyFrom ? heavy : light;
+    }
+
+    /** The same, for a blow on one that may be a mini-boss or a boss (star): the one it falls to is the last. */
+    public Weight weight(double mult, boolean critical, boolean fell, boolean star) {
+        return fell && star ? last : weight(mult, critical, fell);
     }
 
     /** When a hit unit answers, counted from the hit: the hold and how late its weight answers, inside what is left before the next hit. */
@@ -220,19 +276,35 @@ public final class Actions {
      * Speed 1, 1.5 or 2 shortens the announce, the wind-up, the linger and the settle, never the travel or the hits.
      */
     public Plan plan(Rules k, Unit actor, Skill s, boolean again, double speed) {
+        return plan(k, actor, s, again, speed, null);
+    }
+
+    /** ... with some of its numbers another's (a form's own, {@link Forms.Row#plan}; "again" in it for a Signature played before); null: none. */
+    public Plan plan(Rules k, Unit actor, Skill s, boolean again, double speed, JsonObject own) {
         JsonObject entry = Json.has(skills, s.name) ? skills.getAsJsonObject(s.name) : null;
-        String name = entry != null && Json.has(entry, "template") ? Json.str(entry, "template", null) : shape(actor, s);
+        boolean anew = own != null && Json.has(own, "template");         // a form that is another kind of move than its spell
+        String name = anew ? Json.str(own, "template", null) : entry != null && Json.has(entry, "template") ? Json.str(entry, "template", null) : shape(actor, s);
         Map<String, JsonElement> merged = new LinkedHashMap<>();
         for (Map.Entry<String, JsonElement> e : template(name).entrySet()) merged.put(e.getKey(), e.getValue());
         boolean ownReach = false;
         if (entry != null) {
             for (Map.Entry<String, JsonElement> e : entry.entrySet()) {
+                if (e.getKey().equals("again") || e.getKey().equals("template") || anew && !e.getKey().equals("element") && !e.getKey().equals("title")) continue;
+                merged.put(e.getKey(), e.getValue());
+                ownReach |= e.getKey().equals("reach");
+            }
+            if (again && !anew && Json.has(entry, "again")) {
+                for (Map.Entry<String, JsonElement> e : entry.getAsJsonObject("again").entrySet()) merged.put(e.getKey(), e.getValue());
+            }
+        }
+        if (own != null) {
+            for (Map.Entry<String, JsonElement> e : own.entrySet()) {
                 if (e.getKey().equals("again") || e.getKey().equals("template")) continue;
                 merged.put(e.getKey(), e.getValue());
                 ownReach |= e.getKey().equals("reach");
             }
-            if (again && Json.has(entry, "again")) {
-                for (Map.Entry<String, JsonElement> e : entry.getAsJsonObject("again").entrySet()) merged.put(e.getKey(), e.getValue());
+            if (again && Json.has(own, "again")) {
+                for (Map.Entry<String, JsonElement> e : own.getAsJsonObject("again").entrySet()) merged.put(e.getKey(), e.getValue());
             }
         }
         JsonObject o = new JsonObject();
@@ -261,6 +333,11 @@ public final class Actions {
             };
         }
         return new Plan(name, o, reach, element, minWindup, speed);
+    }
+
+    /** (GROWTH) A plan with nothing in it but an element, to hand an effect that is no move's. */
+    Plan bare(String element) {
+        return new Plan("self", new JsonObject(), "none", element, 0, 1);
     }
 
     private String shape(Unit actor, Skill s) {

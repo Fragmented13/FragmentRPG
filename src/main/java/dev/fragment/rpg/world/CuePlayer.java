@@ -34,6 +34,7 @@ final class CuePlayer {
             }
             case GROUND -> b.ground().play(b, c, now);
             case PANEL -> PanelCue.play(b, c, now);
+            case SCENE -> SceneCue.play(b, c, now);
         }
     }
 }

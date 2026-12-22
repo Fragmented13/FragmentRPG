@@ -34,6 +34,10 @@ final class MoveCue {
         }
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
+        if (c.what.equals("comes")) {           // a boss walks into its scene (moments.json)
+            b.runners.add(new SceneCue.Comes(b, u, now, c.lasts));
+            return;
+        }
         if (u.player && !c.what.equals("knockback") && !c.what.equals("sidestep")) {
             Quiet.note("the player's character is not moved: " + c.what);
             return;

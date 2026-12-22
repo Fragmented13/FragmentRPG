@@ -1,0 +1,53 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.items.Fragment_Rpg_Pot.name"
+  },
+  "Icon": "Icons/ItemsGenerated/Furniture_Crude_Brazier.png",
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "MaxStack": 1,
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Benches/Campfire_Billycan.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Benches/Campfire_Billycan_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "Flags": {
+      "IsStackable": false
+    },
+    "HitboxType": "Bench_Campfire",
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "BlockParticleSetId": "Wood",
+    "State": {
+      "Definitions": {
+        "On": {
+          "Light": {
+            "Color": "#ecb"
+          },
+          "Particles": [
+            {
+              "SystemId": "Campfire_New_Cartoon",
+              "Scale": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_Campfire_Processing",
+          "CustomModelAnimation": "Blocks/Animations/Fire/Fire_Burn.blockyanim",
+          "Looping": true
+        }
+      }
+    }
+  }
+}

@@ -168,6 +168,11 @@ final class Look {
                 o.get("left").getAsDouble(), o.get("right").getAsDouble(), Math.max(1, o.get("back").getAsDouble()));
     }
 
+    /** A part of the walk that is new to the client, and can be left out by look.json's "walk" should it ever be refused: "screen" (WayHud), "light" (Beacon). */
+    boolean walk(String part) {
+        return !look.has("walk") || !look.getAsJsonObject("walk").has(part) || look.getAsJsonObject("walk").get(part).getAsBoolean();
+    }
+
     /** The fight's lens: the picture's vertical angle in degrees (check 10). */
     double fov() {
         return camera().get("fov").getAsDouble();
@@ -310,6 +315,12 @@ final class Look {
     int flightLead() {
         JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
         return f != null && f.has("lead") ? f.get("lead").getAsInt() : 0;
+    }
+
+    /** How a unit comes into a fight (clips.json enter): climb, out of the ground; null: it runs in from behind its seat. */
+    String enter(String unit) {
+        JsonObject u = clips.getAsJsonObject("units").getAsJsonObject(unit);
+        return u != null && u.has("enter") ? u.get("enter").getAsString() : null;
     }
 
     /** What stays round a body in one of the auras (look.json auras: told, now, broken, threat); null for none. */

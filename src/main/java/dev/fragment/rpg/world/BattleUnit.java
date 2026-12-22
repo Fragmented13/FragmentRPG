@@ -14,7 +14,7 @@ final class BattleUnit {
     final Unit unit;
     /** The player's own character, in the first party seat. Everyone else is an NPC the fight spawns and holds. */
     final boolean player;
-    /** How it looks and moves. A hero whose person could not be brought in gets the stand-in's (Battle.stoodIn). */
+    /** How it looks and moves. A hero whose person could not be brought in gets the stand-in's (Battle.bringInOr). */
     Look.UnitLook look;
     /** Which of the band's people stands here; null for the player's own character, a creature, a stand-in. */
     Heroes.Person person;

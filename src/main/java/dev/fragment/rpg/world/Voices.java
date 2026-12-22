@@ -160,6 +160,14 @@ final class Voices implements JourneyEar {
         });
     }
 
+    /** The player cut a scene short, so much before its end (Battle.skipScene): what waits for the end of it comes sooner. */
+    static void skips(Battle b, long ms) {
+        guarded("the voice after a scene cut short", () -> {
+            Voices v = ALL.get(b.player.getUuid());
+            if (v != null) v.speech.sooner(System.currentTimeMillis(), ms);
+        });
+    }
+
     /** The older run is at a question of its road. */
     static void road(Battle b) {
         guarded("the voice on a run's road", () -> {

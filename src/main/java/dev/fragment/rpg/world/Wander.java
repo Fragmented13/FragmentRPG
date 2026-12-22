@@ -159,12 +159,18 @@ final class Wander {
         k.strayed = 0;
     }
 
+    /** He stands here now, looking this way. */
+    static void stand(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d to, float yaw) {
+        store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(new Transform(to.x, to.y, to.z, 0f, yaw, 0f)));
+    }
+
     private static void turn(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d to, int[] look) {
         float yaw = look == null || Math.hypot(look[0] + 0.5 - to.x, look[2] + 0.5 - to.z) < 1 ? (float) (-Math.PI / 2) : Realm.yaw(look[0] + 0.5 - to.x, look[2] + 0.5 - to.z);
         store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(new Transform(to.x, to.y, to.z, 0f, yaw, 0f)));
     }
 
-    private static void push(Store<EntityStore> store, Ref<EntityStore> ref, double vx, double vy, double vz) {
+    /** A soft hand: he is set going this way at these speeds (the walk's own shut road uses it too). */
+    static void push(Store<EntityStore> store, Ref<EntityStore> ref, double vx, double vy, double vz) {
         KnockbackComponent k = store.ensureAndGetComponent(ref, KnockbackComponent.getComponentType());
         k.setVelocity(new Vector3d(vx, vy, vz));
         k.setVelocityType(ChangeVelocityType.Set);

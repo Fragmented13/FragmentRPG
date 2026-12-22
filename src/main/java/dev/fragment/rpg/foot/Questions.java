@@ -216,6 +216,15 @@ public final class Questions {
         return out;
     }
 
+    /** What is counted in the place he is in: how often he was heard, how many swings are left; null where nothing is. */
+    public static String status(Journey j) {
+        if (j.step() != Journey.Step.PLACE) return null;
+        Journey.Place p = j.place();
+        if (p.meterMax() <= 0) return null;
+        if (p.id().equals("seam")) return "Swings left: " + p.swings() + ". The roof has shaken " + p.meter() + " of " + p.meterMax() + " times.";
+        return "Heard " + p.meter() + " of " + p.meterMax() + " times.";
+    }
+
     static String carried(Journey j) {
         Journey.Purse p = j.purse();
         return "Gold " + p.gold() + " · Food " + p.food() + " · Potions " + p.potions();
