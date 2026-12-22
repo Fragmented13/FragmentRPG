@@ -239,7 +239,7 @@ class LandOnPaperTest {
      * Cells that hang in the air: a clump of wood and leaves that touches nothing else, and anything else that touches
      * nothing at all.
      */
-    private static java.util.Set<Long> hanging(Kept b) {
+    static java.util.Set<Long> hanging(Kept b) {
         java.util.Set<Long> out = new java.util.HashSet<>();
         java.util.BitSet seen = new java.util.BitSet();
         int tree = Blocks.WOOD | Blocks.CROWN;
@@ -288,7 +288,7 @@ class LandOnPaperTest {
     }
 
     /** Cells that water stands beside or over and could run into. */
-    private static java.util.Set<Long> leaks(Kept b) {
+    static java.util.Set<Long> leaks(Kept b) {
         java.util.Set<Long> out = new java.util.HashSet<>();
         for (int x = b.x0 + 1; x < b.x0 + b.w - 1; x++) for (int z = b.z0 + 1; z < b.z0 + b.d - 1; z++) for (int y = b.y0 + 1; y < b.y0 + b.h; y++) {
             if (!b.wet(x, y, z)) continue;

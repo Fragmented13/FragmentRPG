@@ -75,10 +75,18 @@ final class Drawn {
         d.flush();
     }
 
-    /** What is put right when the place is taken away again: the heights the road knows. */
+    /** What is put right once its blocks are taken away again: the heights the road knows, and where trees stand. */
     void undo() {
-        if (lie != null) for (int x = lie.x0; x < lie.x0 + lie.w; x++) for (int z = lie.z0; z < lie.z0 + lie.d; z++) if (lie.gets(x, z) != LandMap.NONE) t.draw(x, z, LandMap.NONE);
+        if (lie == null) return;
+        for (int x = lie.x0; x < lie.x0 + lie.w; x++) for (int z = lie.z0; z < lie.z0 + lie.d; z++) if (lie.gets(x, z) != LandMap.NONE) t.draw(x, z, LandMap.NONE);
+        for (int x = lie.x0 - TREE; x < lie.x0 + lie.w + TREE; x++) for (int z = lie.z0 - TREE; z < lie.z0 + lie.d + TREE; z++) {
+            int y = t.map.in(x, z) && t.map.cover(x, z) == LandMap.BLOCKED ? t.map.y(x, z) : LandMap.NONE;
+            if (y != LandMap.NONE && (b.kind(Math.max(0, b.id(x, y + 1, z))) & Blocks.WOOD) != 0) t.heal(x, z, LandMap.NONE);      // it stands again
+        }
     }
+
+    /** As far as a felled tree's roots reach. */
+    private static final int TREE = 16;
 
     private void claim() {
         for (int x = lie.x0; x < lie.x0 + lie.w; x++) for (int z = lie.z0; z < lie.z0 + lie.d; z++) if (lie.gets(x, z) != LandMap.NONE) t.draw(x, z, lie.gets(x, z));

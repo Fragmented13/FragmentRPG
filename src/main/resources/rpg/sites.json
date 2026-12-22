@@ -90,6 +90,25 @@
       ["     ", " hhh ", " hFh ", " hhh ", "     "],
       ["     ", "     ", "  K  ", "     ", "     "]
     ]},
+    "treelight.foot": {"middle": [1, 1], "low": 1, "keys": {"T": "@bark", "b": "@beam"}, "layers": [
+      [" T ", "TTT", " T "],
+      [" b ", "bTb", " b "]
+    ]},
+    "treelight.shaft": {"middle": [0, 0], "low": 1, "keys": {"T": "@bark"}, "layers": [
+      ["T"],
+      ["T"]
+    ]},
+    "treelight.head": {"middle": [2, 2], "low": 1, "keys": {"T": "@bark", "P": "@plank", "b": "@beam", "g": "Rock_Crystal_Yellow_Block>Soil_Ash", "K": "Fragment_Rpg_Smoke>"}, "layers": [
+      ["  b  ", "  b  ", "bbTbb", "  b  ", "  b  "],
+      [" PPP ", "PPPPP", "PPTPP", "PPPPP", " PPP "],
+      [" bgb ", "bgggb", "ggTgg", "bgggb", " bgb "],
+      [" bgb ", "bgggb", "ggTgg", "bgggb", " bgb "],
+      [" bgb ", "bgggb", "ggTgg", "bgggb", " bgb "],
+      ["PPPPP", "PPPPP", "PPTPP", "PPPPP", "PPPPP"],
+      [" PPP ", "PPPPP", "PPPPP", "PPPPP", " PPP "],
+      ["  P  ", " PPP ", "PPPPP", " PPP ", "  P  "],
+      ["     ", "     ", "  K  ", "     ", "     "]
+    ]},
     "mast.foot": {"middle": [1, 1], "low": 1, "keys": {"S": "@wild", "b": "@beam", "B": "@barrel"}, "layers": [
       ["SSB", "SbS", " S "]
     ]},
@@ -577,6 +596,11 @@
     "tall.camp": {
       "steps": [
         {"raise": "beacon", "at": [-8, -14], "n": 14, "high": 30}
+      ]
+    },
+    "tall.camp.woods": {
+      "steps": [
+        {"raise": "treelight", "at": [10, -14], "n": 12, "high": 30}
       ]
     },
     "tall.fight": {
