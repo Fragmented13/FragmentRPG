@@ -104,6 +104,14 @@ public final class Road {
     }
 
     /**
+     * The journey's PICK as the road asks it: a form, a lesson, a card or a skill to let go, each in this road's own cells and words
+     * ({@link #choices}, {@link #pick}). When its last question is answered the journey has gone on (its step says where).
+     */
+    public static Road picks(dev.fragment.rpg.rules.Journey journey) {
+        throw new UnsupportedOperationException("the journey's rules are being written");
+    }
+
+    /**
      * The run's first question, asked before its first door (Dec 16): for a hero played alone, its class (CLASS); for
      * each hero whose class has a style its player unlocked, as what it starts (START: the plain class, or an unlocked
      * style; one not unlocked yet shows its deed and cannot be taken); for a hero played alone, who walks with it
