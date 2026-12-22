@@ -4,8 +4,8 @@ Rewritten whole at the end of every session and at each big step of a long one (
 Last written: 2026-12-21, 22:20 Central, where Angel's clock is now (his last word: 22:10 Central, "usage almost out if you want to get to a good stopping point").
 
 ## Installed in Angel's game
-- **0.7.0**, installed Dec 21 at 21:57 Central (sha256 `4b0f1087...1a744f0322`; older jars in `FragmentDev/old_versions/`). Code at
-  `783ef2b`: 565 tests, both boots clean on 0.8.3. (0.7.1 below, if its line says installed.)
+- **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
+  586 tests, both boots clean on 0.8.3. Over 0.7.0, which he played: the young band, and the ground, statuses and motes on the stage.
 - **What is in it since 0.5.7**: blows timed to the hit, told and broken blows, ten landings of our own, the story's ten people in the seats,
   `/rpg walk [woods | steppe | stones | oaks] [seed]`, and **`/rpg journey [new | back]`**, the first slice of a run on foot (land 1 only).
 - **Seen in his game by him**: three lands walked; the ten in check 22; a coop fight; the journey from the gate to the first night.
@@ -30,7 +30,7 @@ lane, `STATE.md` first), worktrees `/home/claude/wt/`.
 | `lane/c-foot` (af116dfc0136f21c1) | The run on foot | Slice merged (0.7.0). In hand, uncompiled: the camp shown from afar, the road closed while a step waits, `land`'s real sites |
 | `lane/c-land` (a3ecd97b882ca7285) | The lands | Edge merged. On the branch: fourteen clearings in two halves, forks that meet again, every kind of stop dressed (3717e4f, booted, not looked at; a felled tree leaves a pit) |
 | `lane/c-sites` (af4df73a21ad40d79) | Camps, the three places | Begun on c-land's machinery |
-| `lane/c-road` (ae332a51473358ef4) | The journey's rules | Merged up to c2ab8e7; tests of the texts and the measuring in hand |
+| `lane/c-road` (ae332a51473358ef4) | The journey's rules | Merged up to 922c86c. Its texts (c2ab8e7, de2ff12) are half done: merged by mistake and reverted; **run `git revert e9ef14a` before merging it again** |
 | `lane/b-cards` (a7eab8de148ad86cb) | Growth 2 in the model | Done: 92 forms, 50 cards, 15 knots, 838 checks (d79d694); measuring in fights in hand |
 | `lane/b-java` (ac494b702fd306529) | Growth 2 in Java | `growth/EVENTS.md` stands; data and fixtures begun |
 | `lane/a3-hud` (a84b1355f391bb389) | The new interface, asked for by him | Kit and markup generated, Java begun, not run |

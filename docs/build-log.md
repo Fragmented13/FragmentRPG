@@ -4058,3 +4058,13 @@ freed, not killed.
 **The machine went down once** (21:43, too many Mavens at once on 8 GB): `mvn` in this workspace is a wrapper now that lets two run at a time.
 
 **Stopped at 22:11**, thirteen agents at once, everything they had committed as it stood (commits "wip: saved as it stood", not compiled or tested).
+
+**0.7.1, installed at 22:22 Central**: over 0.7.0 the young band (`lane/d-heroes` 29d3cff) and the stage's ground, worn things and motes
+(`lane/a2-hits` 217f311, `/rpg check 23 ground | worn | mote`). 586 tests, 0 failures; sha256
+`cfcfc6e50ed7a53f82e81eff8b51b93db5f5dda189a3e3b25148d59cd5fdb72a`, 10,677,020 bytes, the same on the PC; validation boot exit 0, no FAIL; full
+boot exit 0. Not seen in his game.
+
+**A mistake of mine**: `lane/c-road` was merged at a commit marked wip (c2ab8e7), whose texts had changed and whose fixtures had not: five tests
+failed. The merge is taken back out (`e9ef14a`, a revert). When that lane is finished, its merge needs the revert reverted first
+(`git revert e9ef14a`), or git will think its work is already in.
+
