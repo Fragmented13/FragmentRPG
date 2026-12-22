@@ -44,7 +44,7 @@ Two readings I made where this section says two things. Fast mode halves a wind-
 
 ### A hit by weight
 
-**Proposed and built, Dec 5 (P3.3): in Angel's game since 0.1.23, played and measured there. It waits on his eyes and ears.** Until now every hit that was not a critical felt the same. A hit now has one of four weights, and the weight sets how large its answers are. The hit's picture stays one size (Angel, Dec 5).
+**Proposed**** and built, Dec 5 (P3.3): in Angel's game since 0.1.23, played and measured there. It waits on his eyes and ears****.** Until now every hit that was not a critical felt the same. A hit now has one of four weights, and the weight sets how large its answers are. The hit's picture stays one size (Angel, Dec 5).
 
 - **Light or heavy** is the move's. A move whose multiplier in the rules is 1.3 or more lands heavy: Fireball, Frost Bolt, Maul, Rend, Heavy Swing, Crush, Execute. Any other lands light: a Strike, a Bite, a Shot, and each hit of a skill that strikes everyone.
 - **A critical** is the roll's and **a kill** is the outcome's. Each takes the place of the move's weight, a kill first.
@@ -62,7 +62,7 @@ The answer never comes later than 0.2 s after the hit, nor after the next hit ha
 
 **The hold is a real stop (proposed and built, Dec 5 late, 0.1.25; it waits on Angel's eyes).** Until now the hold was only a wait, because this tab said a mod cannot slow the player's game. It can. The server can send one player the packet the game's own time command sends a whole world, and that player's picture stops while the server and everyone else run on. Check 18 stop showed it in Angel's game with 0.1.24, measured frame by frame: both creatures and the hit's picture stood still for the 66, 133 and 200 ms asked for, and the struck one answered when time ran again. So a hit with weight now stops time for the player, one tick (0.03 s) after it lands, when its picture, its flash and the camera's throw have begun:
 
-| | Light | Heavy | Critical | Kill |
+|  | Light | Heavy | Critical | Kill |
 | --- | --- | --- | --- | --- |
 | Time stops for | Not at all | 0.07 s | 0.10 s | 0.13 s |
 
@@ -120,7 +120,7 @@ The board plays this on a loop. Times are seconds from the start of each action.
 | Linger | 1.00 | 0.60 | The wave sinks, the ground stays scorched, flames stay on all three | Crackle | An effect of our own on each unit, with the look of Hytale's Burn and none of its damage. Ground particles |
 | Settle | 1.60 | 1.10 | Camera back, plates return, Signature fills from 60 to 80% in steps, the strip moves one place | A tick for the Signature | Panels moved in steps |
 
-**A Strike: 1.64 s as a caster's bolt, 1.78 s when a fighter runs in.** Proposed: the bar gives only its length. A fighter who runs in takes the Charge's dash, 0.50 s, for its Travel, so its Strike lasts 1.78 s (proposed, Nov 29). A caster's bolt flies for 0.36 s, so its hit lands at 0.66, its recoil starts at 0.74, its settle at 1.04 and its Strike lasts 1.64 s (proposed and built Dec 9, 0.1.30). Angel's word that evening: the arcane bolt was "only seen for like 3/4 frames" and "teleports through its animation". At a Travel of 0.12 s the bolt was flown in 0.06 s, two of the server's ticks, and nothing that crosses a lane that fast can be followed, whatever is drawn. Nobody takes the 0.12 s of the table below any more: it stays as the first timing.
+**A Strike****: 1.64 s as a caster's bolt, 1.78 s when a fighter runs in****.** Proposed: the bar gives only its length. A fighter who runs in takes the Charge's dash, 0.50 s, for its Travel, so its Strike lasts 1.78 s (proposed, Nov 29). A caster's bolt flies for 0.36 s, so its hit lands at 0.66, its recoil starts at 0.74, its settle at 1.04 and its Strike lasts 1.64 s (proposed and built Dec 9, 0.1.30). Angel's word that evening: the arcane bolt was "only seen for like 3/4 frames" and "teleports through its animation". At a Travel of 0.12 s the bolt was flown in 0.06 s, two of the server's ticks, and nothing that crosses a lane that fast can be followed, whatever is drawn. Nobody takes the 0.12 s of the table below any more: it stays as the first timing.
 
 | Beat | From | Lasts | On screen |
 | --- | --- | --- | --- |
@@ -426,4 +426,18 @@ The fight in the game plays the d20 rules since 0.1.32, with basic looks until t
 - **A flip waits before the move plays.** When a hero's roll would read better with a die turned over, the fight stops after the order and before the wind-up, the card shows both faces, and the move plays once the answer is in. Otherwise the dice are kept at once.
 - **What answers by itself.** A Payback plays as an action of its own after the blow it answers. The Mage's Afterglow lands again a quarter of a second after the hit's answer. The Healer's Vigil mends 0.2 s after the blow it answers. A Zombie stands back up 0.35 s after its hurt. A Ghoul's numbing, Cowers and Regenerates are words over the unit.
 - **A class power that is quick** (Grit, Draw Deep, an Onrush declared) is a short beat of the potion's length, with the power's name on the ribbon; a Daybreak is a move like a skill on every enemy.
-- **What a splitting elite leaves arrives where it fell (0.1.34).** 0.6 s after the elite's fall the two come in at its place, their plates up as its plate goes, and the enemies stand again with them in 0.5 s, each sliding to its new seat. The blow's hand-off waits until they stand, so no turn opens while they slide (`actions.json` `small.arrive` 600, `small.regroup` 500).
+- **What a splitting elite leaves arrives where it fell (0.1.34).** 0.6 s after the elite's fall the two come in at its place, their plates up as its plate goes, and the enemies stand again with them in 0.5 s, each sliding to its new seat. The blow's hand-off waits until they stand, so no turn opens while they slide (actions.json small.arrive 600, small.regroup 500).
+
+## Numbers changed on Dec 21 (0.6.0)
+
+Every blow now starts early enough that the clip’s own moment of contact falls on the hit. These numbers replace the ones above where they differ.
+
+| What | Was | Is | Why |
+| --- | --- | --- | --- |
+| The white flash of a hit | 100 ms | 50 ms, and at most three flashes in a second | Shorter reads as harder, and three a second is the limit that is safe for eyes |
+| An enemy’s heavy blow on one hero | Wind-up 500 ms, settle 660 ms | 800 ms and 360 ms, still 2.5 s in all | The wait before a heavy blow is what makes it heavy |
+| Told blows (Burst, Earthsplitter) | Played like a sweep | Announced 300 ms, wound up 1,300 ms, 3.6 and 3.9 s in all | A blow told a turn ahead has to look like one |
+| Howl | Wind-up 500 ms | 600 ms | The wolf’s head is back at 0.6 s |
+| Volley | The archer ran in | Shot from where he stands | It is a bow |
+| The fourth target of a sweep | 10 to 40 ms after the third | With the third | Three flashes a second |
+| A broken blow | A word | “Broken” for 1.2 s, a fall, stars, and it gets up as its lost turn | The best moment of a fight should be the longest |
