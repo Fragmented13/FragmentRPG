@@ -150,6 +150,8 @@ public final class Move extends Skill {
     public final Words.Stance stance;
     public final int stanceT;
     public final double stanceX;
+    /** ... and the haven beside it, as long. */
+    public final boolean haven;
     /** Faces of the enemies' dice that do nothing: FACES (a number, or one a turn), ROLL (the caster's own die, the best of shutDice) or HIGHEST (the highest rolled at him since). */
     public final Shuts shutBy;
     public final int[] shut;
@@ -241,6 +243,7 @@ public final class Move extends Skill {
         public Words.Stance stance = null;
         public int stanceT = 0;
         public double stanceX = 0.0;
+        public boolean haven = false;
         public Shuts shutBy = null;
         public int[] shut = null;
         public int shutDice = 1;
@@ -315,6 +318,7 @@ public final class Move extends Skill {
                 stance = m.stance;
                 stanceT = m.stanceT;
                 stanceX = m.stanceX;
+                haven = m.haven;
                 shutBy = m.shutBy;
                 shut = m.shut;
                 shutDice = m.shutDice;
@@ -524,6 +528,7 @@ public final class Move extends Skill {
         stance = d.stance;
         stanceT = d.stanceT;
         stanceX = d.stanceX;
+        haven = d.haven;
         shutBy = d.shutBy;
         shut = d.shut;
         shutDice = d.shutDice;

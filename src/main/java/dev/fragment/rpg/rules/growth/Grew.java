@@ -215,6 +215,8 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         // ---- what an enemy's move meets on its way
         /** Its move comes to nothing. on; word: the move. */
         NOTHING,
+        /** Its blow at one whom a veil hides strikes at nothing: no roll, and its action is spent. on; other: whom it was at. */
+        STRIKES_NOTHING,
         /** It strikes with bare hands. on. */
         BARE_HANDS,
         /** Its blow lands on its own side. on; bodies: on whom. */

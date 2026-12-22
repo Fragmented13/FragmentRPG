@@ -659,12 +659,20 @@ final class Throws {
         return th;
     }
 
-    /** A stance of the band, or of the caster, begins; the same one laid again starts over. rank: the rank it is about (a veil's), or null. */
+    /**
+     * A stance of the band, or of the caster, begins; the same one laid again starts over. With haven, the haven after it, as
+     * long: a form of Sanctuary keeps what the plain one does. rank: the rank it is about (a veil's), or null.
+     */
     static void takeStance(Unit u, Move s, UnitDef.Rank rank, Field f) {
-        for (Thing th : Field.things(u.team, Thing.Kind.STANCE)) if (th.stance == s.stance) f.ends(th, 0);
+        stands(u, s, s.stance, s.stanceX, rank, f);
+        if (s.haven) stands(u, s, Words.Stance.HAVEN, 0.0, null, f);
+    }
+
+    private static void stands(Unit u, Move s, Words.Stance st, double x, UnitDef.Rank rank, Field f) {
+        for (Thing th : Field.things(u.team, Thing.Kind.STANCE)) if (th.stance == st) f.ends(th, 0);
         Thing th = new Thing(Thing.Kind.STANCE, u, s.stanceT != 0 ? s.stanceT : s.turns, s.label());
-        th.stance = s.stance;
-        th.x = s.stanceX;
+        th.stance = st;
+        th.x = x;
         th.rank = rank;
         f.lay(u, th);
         f.tell(What.LAID, u, th.src).thing(th).rank(rank).n(th.turns).quiet();

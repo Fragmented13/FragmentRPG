@@ -141,8 +141,8 @@
    "id": "Obsidian Wall",
    "cls": "Mage",
    "base": "Lava Wave",
-   "line": "The lava cools to a wall that takes the next three blows.",
-   "fields": {"leaves": {"what": "wall", "turns": 3, "n": 3}},
+   "line": "The lava cools to a wall that takes the next two blows.",
+   "fields": {"leaves": {"what": "wall", "turns": 3, "n": 2}},
    "rows": []
   },
   {
@@ -281,10 +281,10 @@
    "id": "Red Harvest",
    "cls": "Warrior",
    "base": "Cleave",
-   "line": "Each enemy it hits gives back its last wound.",
+   "line": "Each enemy it hits gives back half its last wound.",
    "fields": {},
    "rows": [
-    {"when": "hit", "do": [{"verb": "reap", "x": 1.0}]}]
+    {"when": "hit", "do": [{"verb": "reap", "x": 0.5}]}]
   },
   {
    "id": "Cross Cut",
@@ -352,7 +352,7 @@
    "cls": "Warrior",
    "base": "Sunder",
    "line": "Leaps on to every enemy with an ill on it, in any rank.",
-   "fields": {"splash": 0.533, "splash_to": "ill", "splash_kw": 1, "splash_reacts": 1},
+   "fields": {"splash": 0.6, "splash_to": "ill", "splash_kw": 1, "splash_reacts": 1},
    "rows": []
   },
   {
@@ -525,7 +525,7 @@
    "cls": "Tank",
    "base": "Hold the Line",
    "line": "Every blow this round is his alone to take.",
-   "fields": {"shut_dice": 2, "shut_who": "self", "stance": "behind_me"},
+   "fields": {"shut_dice": 3, "shut_who": "self", "stance": "behind_me"},
    "rows": []
   },
   {
@@ -638,8 +638,8 @@
    "id": "Soak",
    "cls": "Healer",
    "base": "Ward",
-   "line": "What it stops comes back as health.",
-   "fields": {"soak": 1},
+   "line": "Half of what it stops comes back as health.",
+   "fields": {"soak": 0.5},
    "rows": []
   },
   {
@@ -663,24 +663,24 @@
    "id": "Veil",
    "cls": "Healer",
    "base": "Sanctuary",
-   "line": "Hides one rank. Every blow must go at the other.",
-   "fields": {"stance": "veil", "area": "rank", "turns": 2},
+   "line": "Hides one rank: no blow finds it.",
+   "fields": {"stance": "veil", "haven": 1, "area": "rank", "turns": 2},
    "rows": []
   },
   {
    "id": "Shared Burden",
    "cls": "Healer",
    "base": "Sanctuary",
-   "line": "Every blow is split among the whole band.",
-   "fields": {"stance": "shared", "stance_x": 1, "turns": 2},
+   "line": "Every blow is split among the whole band and the light.",
+   "fields": {"stance": "shared", "stance_x": 1, "haven": 1, "turns": 2},
    "rows": []
   },
   {
    "id": "Undying Light",
    "cls": "Healer",
    "base": "Revival",
-   "line": "For two turns nobody can fall below 1.",
-   "fields": {"stance": "undying", "turns": 2},
+   "line": "For three turns nobody can fall below 1.",
+   "fields": {"stance": "undying", "turns": 3},
    "rows": []
   },
   {
@@ -773,7 +773,7 @@
    "cls": "Ranger",
    "base": "Arrow Rain",
    "line": "One enemy. As many arrows hit it as the die shows.",
-   "fields": {"target": "one", "area": null, "mult": 0.13, "read": "count"},
+   "fields": {"target": "one", "area": null, "mult": 0.145, "read": "count"},
    "rows": []
   },
   {
@@ -996,7 +996,7 @@
     {"key": "splash_kw@Cleave", "set": [0, 0, "stagger"]}],
    "rows": [
     {"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}],
-   "as": {"Red Harvest": {"rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "hit", "if": {"skill": ["Cleave"], "splash": true}, "do": [{"verb": "reap", "x": 1.0}]}]}, "Cross Cut": {"mods": [], "rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "behind"}], "to": 1}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "otherrank"}], "from": 2}, {"when": "hit", "if": {"skill": ["Cleave"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1, "who": "otherrank", "ward": 1}], "from": 3}]}}
+   "as": {"Red Harvest": {"rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true, "once": "cast"}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "hit", "if": {"skill": ["Cleave"], "splash": true}, "do": [{"verb": "reap", "x": 0.5}]}]}, "Cross Cut": {"mods": [], "rows": [{"when": "lands", "if": {"skill": ["Cleave"], "no_back": true}, "do": [{"verb": "harm", "x": 0.5}]}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "behind"}], "to": 1}, {"when": "lands", "if": {"skill": ["Cleave"]}, "do": [{"verb": "harm", "x": 0.5, "who": "otherrank"}], "from": 2}, {"when": "hit", "if": {"skill": ["Cleave"]}, "do": [{"verb": "status", "s": "stagger", "turns": 1, "who": "otherrank", "ward": 1}], "from": 3}]}}
   },
   {
    "id": "Aftershock",

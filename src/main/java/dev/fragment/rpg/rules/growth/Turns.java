@@ -343,9 +343,9 @@ final class Turns {
 
     /**
      * What an enemy's attack meets before it is rolled, or null if it comes to nothing. In this order: bare hands (a plain blow
-     * at its share); turned on its own side; a veil (who is hidden gives its place to the one of the other rank who draws most,
-     * and the blow is Clumsy); a pit before the band, for the first blade that charges; one who takes every blow; a held body; a
-     * wall of stone before the front rank.
+     * at its share); turned on its own side; a veil (a blow aimed at one it hides strikes at nothing; a big one's, and any at one
+     * nobody may aim at, turns to who else can be seen and draws most, and is Clumsy); a pit before the band, for the first blade
+     * that charges; one who takes every blow; a held body; a wall of stone before the front rank.
      */
     private static Way onItsWay(Unit e, Skill as, List<Unit> at, Field f) {
         Skill s = as;
@@ -383,6 +383,12 @@ final class Turns {
         }
         List<Unit> band = e.opp;
         boolean melee = Dice.reach(f.k, e, s) == Dice.Reach.MELEE;
+        if (s.target == Skill.Target.ONE && hidden(tg.get(0)) && tg.get(0).taunt <= 0 && !e.big) {
+            Thing veil = Field.stance(band, Words.Stance.VEIL);
+            f.count("lost in the mist");
+            f.tell(What.STRIKES_NOTHING, veil.by, veil.src).on(e).other(tg.get(0)).say(e.name + " strikes at nothing");
+            return null;
+        }
         if (s.target == Skill.Target.ONE && !inSight(band, tg.get(0)) && tg.get(0).taunt <= 0) {
             List<Unit> pool = Dice.living(band), front = new ArrayList<>();
             pool.removeIf(p -> !inSight(band, p));

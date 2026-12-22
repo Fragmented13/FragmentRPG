@@ -159,11 +159,15 @@ def survey(job):
     def value(u, s, party, foes):
         return G.best_attack(u, s, foes)[0] if s["kind"] == "attack" else G.support_worth(u, s, party, foes)[0]
 
+    def stands(u, sp):              # (the plain bar's own rally or mark still holds: a turn that would weigh no form against it fairly)
+        k = M.SK[sp]["kind"]
+        return (k == "rally" and "lent" in u.worn) or (k == "mark" and any(e.quarry > 0 and e.hp > 0 for e in u.opp))
+
     def look(u, party, foes, state, worth_only=False):
         if u.name == cls and not worth_only:
             base = value(u, u.kit[0], party, foes)
             for sp in spells:
-                if sp == u.sig["name"] and u.sigc < 100:
+                if sp == u.sig["name"] and u.sigc < 100 or stands(u, sp):
                     continue
                 for fid in [None] + G.OF_SPELL[sp]:
                     s = G.move(sp, {sp: fid} if fid else {}, {}, cls)
