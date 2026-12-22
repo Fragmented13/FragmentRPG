@@ -8,6 +8,7 @@ import dev.fragment.rpg.rules.Order;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.growth.Choice;
 
 import java.util.List;
 
@@ -36,7 +37,7 @@ final class Input {
         if (s < 0) return;
         boolean moved = b.handHeld >= 0 && s != b.handHeld;
         b.handHeld = s;
-        if (b.flipDie >= 0) return;                         // a flip is offered: the keys wait for its answer
+        if (b.asking()) return;                             // a flip is offered: the keys wait for its answer
         if (moved) b.keyed = true;
         if (b.slot >= 0 && !moved) return;                  // nothing new: the raised cell stays
         b.slot = s;
@@ -56,7 +57,7 @@ final class Input {
             return;
         }
         if (!listens(b.state)) return;                  // a key queued before the fight stopped draws no bar (F6)
-        if (b.fight == null || b.flipDie >= 0 || cell < 0 || cell >= BattleHud.KEYS) return;
+        if (b.fight == null || b.asking() || cell < 0 || cell >= BattleHud.KEYS) return;
         BattleUnit m = b.of(b.fight.waiting());
         if (m == null) return;
         b.keyed = true;
@@ -196,6 +197,20 @@ final class Input {
             b.flip(!left);
             return;
         }
+        if (b.asking()) {                   // (GROWTH) a choice's
+            Choice c = b.fight.choice();
+            int with = left ? 0 : 1;
+            if (c.aims()) {
+                BattleUnit on = plateAt(b, point) != null ? plateAt(b, point) : b.at(target) != null ? b.at(target) : unitAt(b, point, Unit.ENEMIES);
+                with = !left ? -1 : c.bodies().size() == 1 ? 0 : on == null ? -1 : c.bodies().indexOf(on.unit);
+                if (left && with < 0) {
+                    offerChoice(b, m, c);
+                    return;
+                }
+            }
+            b.choice(with);
+            return;
+        }
         String problem;
         int cell = b.barUp ? cellAt(b.kit, point) : -1;
         if (!left && cell >= 0) {           // a second look: the small print of the cell under the pointer, and away again
@@ -234,6 +249,7 @@ final class Input {
             return;
         }
         if (s == POTION) {
+            if (clicked != null && b.throwAt(clicked.unit)) return;     // (GROWTH) a card throws it
             problem = b.sip();
         } else if (s == GUARD) {
             problem = b.order(Order.guard());
@@ -332,6 +348,61 @@ final class Input {
         String say = who + " rolled " + Flips.tells(r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(r, r.read(k, alt), alt) + ".";
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
                 "Left keeps it, right turns it", false, "");
+    }
+
+    /**
+     * (GROWTH) What only the player decides in the middle of a move ({@link Choice}), with the flip's own pieces: a die of a spin, a
+     * throw or a wall turned over, a die that lies there taken, loose stones thrown, which row gets which side: left leaves it, right
+     * does it. A blow he has wound up falls on the enemy clicked, and waits a turn more on a right click.
+     */
+    static void offerChoice(Battle b, BattleUnit m, Choice c) {
+        long now = System.currentTimeMillis();
+        if (!b.barUp) PanelCue.barUp(b, m, now);
+        UICommandBuilder cmd = new UICommandBuilder();
+        b.drawMarks(cmd, false);
+        BattleHud.card(cmd, b.kit, choiceCard(b.deck, c, shownAs(b, c.who()), c.foe() == null ? null : shownAs(b, c.foe())), false);
+        b.hud.send(cmd);
+        PanelCue.ribbon(b, null, c.src(), choiceAsk(c), now, 120_000);
+        b.plugin.info("fight %s: %s is asked %s for %s: %d or %d, on %d", Long.toHexString(b.startedAt), c.who().name, c.kind(), c.src(), c.face(), c.turned(), c.bodies().size());
+    }
+
+    /** Its card: what is asked in a sentence or two, and what each click does. who, foe: what the hero and the enemy are called on the screen. */
+    static BattleHud.Card choiceCard(Deck deck, Choice c, String who, String foe) {
+        String die = num(c.face()), other = num(c.turned());
+        String say = switch (c.kind()) {
+            case TURN -> who + " rolled " + die + ". Turned over it is " + other + ".";
+            case TAKE -> foe == null ? "A die on the table shows " + die + ". " + who + " may take it for this roll."
+                    : "The " + foe + " will roll " + die + " next. " + who + " may take that number for this roll.";
+            case STONES -> who + (c.face() == 1 ? " has a stone circling. Thrown now, it hits the " : " has " + c.face() + " stones circling. Thrown now, they hit the ") + foe + ".";
+            case SIDES -> "The die shows " + die + ", its other side " + other + ". Each enemy row gets one of the two.";
+            case FALL -> who + "'s blow is wound up and shows " + die + ". It can fall now, or wait and grow.";
+        };
+        String todo = switch (c.kind()) {
+            case TURN -> "Left keeps it, right turns it";
+            case TAKE -> "Left rolls a die, right takes it";
+            case STONES -> "Left keeps them, right throws them";
+            case SIDES -> "Left: front row " + c.face() + ". Right: front row " + c.turned() + ".";
+            case FALL -> "Click an enemy. Right waits a turn.";
+        };
+        Skill spell = c.who().kit.get(0);           // the picture of the spell or form that asks, if it is one
+        for (Skill s : c.who().kit) if (s.label().equals(c.src())) spell = s;
+        return new BattleHud.Card(deck.now("Skill_", c.who(), spell), c.src(), say, BattleHud.BLOW, c.kind() == Choice.Kind.TURN ? List.of(left(c.who())) : List.of(), null, null, List.of(), todo, false, "");
+    }
+
+    /** A die's face in a sentence: "a 7", "an 18". */
+    private static String num(int face) {
+        return (face == 8 || face == 11 || face == 18 ? "an " : "a ") + face;
+    }
+
+    /** The ribbon's question. */
+    static String choiceAsk(Choice c) {
+        return switch (c.kind()) {
+            case TURN -> "Turn the " + c.face() + " into " + num(c.turned()) + "?";
+            case TAKE -> "Take the " + c.face() + " for this roll?";
+            case STONES -> c.face() == 1 ? "Throw the stone?" : "Throw the " + c.face() + " stones?";
+            case SIDES -> "Which row gets the " + c.face() + "?";
+            case FALL -> "Let it fall now?";
+        };
     }
 
     /** How many flips a member has left, as a fact of the card. */

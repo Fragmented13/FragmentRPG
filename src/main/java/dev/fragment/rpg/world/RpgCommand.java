@@ -176,11 +176,20 @@ final class RpgCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-23 or 25>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
+            if (w[0].equalsIgnoreCase("forms")) {       // every evolution through a whole fight, with nobody looking (off the world's thread)
+                String of = String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length));
+                plugin.getTaskRegistry().schedule(() -> {
+                    int bad = FormsCheck.run(s -> plugin.info("%s", s), of);
+                    player.sendMessage(Message.raw(bad == 0 ? "Every evolution played through a whole fight. A line each is in the server log." : bad + " evolutions failed: the server log says which and why.").color(bad == 0 ? "#9fe39a" : "#ff8a7a"));
+                }, 0, java.util.concurrent.TimeUnit.MILLISECONDS);
+                ctx.sendMessage(Message.raw("The evolutions are being played, a line each in the server log.").color("#9fc4ff"));
+                return;
+            }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 23 and 25.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 23 and 25; /rpg check forms plays every evolution.").color("#ff8a7a"));
                 return;
             }
             if (n == 25) {                  // the moments round a fight, on a fight's own stage (moments.json)
@@ -275,6 +284,19 @@ final class RpgCommand extends AbstractCommandCollection {
             if (b != null) b.options.reduced = on;
             ctx.sendMessage(Message.raw("Reduced motion " + (on ? "on" : "off") + ".").color("#9fc4ff"));
         }, "on"));
+        addSubCommand(Simple.admin("rules", "Which parts of the game play: /rpg rules lists them, /rpg rules growth on (or off) turns one on for the fights and runs begun after it",
+                (ctx, store, ref, player, world, w) -> {
+            if (w.length > 0) {
+                boolean on = w.length < 2 || !w[1].equalsIgnoreCase("off");
+                String why = Switches.set(w[0].toLowerCase(java.util.Locale.ROOT), on);
+                if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+                else ctx.sendMessage(Message.raw(Switches.holds(on)).color("#9fc4ff"));
+            }
+            for (String s : Switches.told()) {
+                ctx.sendMessage(Message.raw(s).color("#9fc4ff"));
+                plugin.info("rules: %s", s);
+            }
+        }, "part", "on"));
         addSubCommand(new Simple("quiet", "List what has failed quietly (a clip or a sound that is not in the game)", (ctx, store, ref, player, world, w) ->
                 ctx.sendMessage(Message.raw(Quiet.report()).color("#9fc4ff"))));
     }
