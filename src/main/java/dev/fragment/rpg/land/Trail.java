@@ -348,18 +348,6 @@ public final class Trail {
         return map.in(x, z) && plan.drawn[map.i(x, z)] != LandMap.NONE;
     }
 
-    /** Pieces of wood of trees too large to be felled, as far as they were looked at. */
-    private final java.util.Set<Long> giants = new java.util.HashSet<>();
-
-    /** Whether a piece of wood is known to be of such a tree. cell: a key of the world side's own. */
-    public boolean giant(long cell) {
-        return giants.contains(cell);
-    }
-
-    public void giant(java.util.Collection<Long> cells) {
-        giants.addAll(cells);
-    }
-
     /** A tree was taken away here: the ground is filled again up to y. */
     public void heal(int x, int z, int y) {
         if (!map.in(x, z)) return;

@@ -71,7 +71,7 @@ class DrawnTest {
         List<String> out = new ArrayList<>();
         int laid = 0;
         for (int i : stops(p.t, key)) {
-            if (!PlacePlan.get(key).fits(p.b, p.t, i)) continue;                 // no room there: the small plan of sites.json stands in for it
+            if (!PlacePlan.get(key).fits(p.t, i)) continue;                 // no room there: the small plan of sites.json stands in for it
             laid++;
             Object[] bare = p.b.now();
             LandMap.Spot m = p.t.stops.get(i);

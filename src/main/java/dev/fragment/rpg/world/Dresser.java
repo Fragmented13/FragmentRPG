@@ -589,16 +589,13 @@ final class Dresser {
         return y == LandMap.NONE ? null : new double[]{x + 0.5, y + 1 + s.high(), z + 0.5};
     }
 
-    /** The pieces of wood that were looked at, and whether they are of a tree nobody can fell. */
-    private final Map<Long, Boolean> giant = new HashMap<>();
-
     /** What it would take to see a point from the eye: 60 for every cell of ground, rock or wall in the line, 6 for wood, 1 for leaves. */
     private double hidden(double[] to) {
         double c = 0;
         if (eye != null) for (int[] q : Works.line(eye[0], eye[1], eye[2], to[0], to[1], to[2])) {
             if (Math.hypot(q[0] + 0.5 - to[0], q[2] + 0.5 - to[2]) < 4 || !Works.blind(b, q[0], q[1], q[2])) continue;
             int what = b.kind(b.id(q[0], q[1], q[2]));
-            c += (what & (Blocks.WOOD | Blocks.CROWN)) == 0 ? BLIND : (what & Blocks.WOOD) != 0 ? giant.computeIfAbsent(Patch.key(q[0], q[1], q[2]), k -> Works.giant(b, t, q[0], q[1], q[2])) ? BLIND : 6 : 1;
+            c += (what & (Blocks.WOOD | Blocks.CROWN)) == 0 ? BLIND : (what & Blocks.WOOD) != 0 ? 6 : 1;
         }
         return c;
     }
