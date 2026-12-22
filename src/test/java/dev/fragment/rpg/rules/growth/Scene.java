@@ -10,6 +10,7 @@ import com.google.gson.JsonPrimitive;
 
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Order;
 import dev.fragment.rpg.rules.Rng;
@@ -95,6 +96,11 @@ final class Scene {
     private final Map<String, JsonElement> changed = new HashMap<>();
 
     Scene(JsonObject doc) {
+        this(doc, null);
+    }
+
+    /** also: somebody who hears the fight beside the log (the stage player); null: nobody. */
+    Scene(JsonObject doc, FightLog also) {
         this.doc = doc;
         k = Rules.play();
         k.set("GROWTH", 2);
@@ -125,7 +131,7 @@ final class Scene {
             foes.add(u);
         }
         TextLog text = new TextLog(lines::add);
-        fight = new Fight(k, data, party, foes, rng, new Supplies(0), text, false);
+        fight = new Fight(k, data, party, foes, rng, new Supplies(0), also == null ? text : Scenes.both(text, also), false);
         f = fight.field();
         f.asks = new Wise();
         List<Unit> all = all();
@@ -206,12 +212,18 @@ final class Scene {
 
     // ---- the steps
 
+    /** Told before each step what it is, and after the last (null): for whoever listens beside the log. */
+    java.util.function.Consumer<JsonObject> before = s -> { };
+    /** Told once what a check sets by hand for a step is set. */
+    Runnable set = () -> { };
+
     void play() {
         same("as it begins");
         int i = 0;
         for (JsonElement e : doc.getAsJsonArray("steps")) {
             i++;
             JsonObject s = e.getAsJsonObject();
+            before.accept(s);
             String where = "step " + i + " (" + s.get("do").getAsString() + (s.has("who") ? " " + at(s.get("who").getAsInt()).name : "")
                     + (s.has("move") ? " " + s.get("move").getAsString() : "") + ")";
             try {
@@ -220,6 +232,7 @@ final class Scene {
                 throw new AssertionError(where + ": " + x.getMessage() + "\n  its lines so far: " + String.join("\n    ", lines), x);
             }
         }
+        before.accept(null);
         Map<String, Integer> tally = new TreeMap<>();
         for (Map.Entry<String, JsonElement> x : doc.getAsJsonObject("tally").entrySet()) if (x.getValue().getAsInt() != 0) tally.put(x.getKey(), x.getValue().getAsInt());
         Map<String, Integer> mine = new TreeMap<>(f.tally);
@@ -237,6 +250,7 @@ final class Scene {
             byHand(at(a.get(0).getAsInt()), a.get(1).getAsString(), a.get(2));
             want.get(a.get(0).getAsInt()).put(a.get(1).getAsString(), a.get(2));
         }
+        set.run();
         rules(s.has("rules") ? s.getAsJsonObject("rules") : new JsonObject());
         same("before it");
         orders.clear();
