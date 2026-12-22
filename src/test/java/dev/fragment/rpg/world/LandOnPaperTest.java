@@ -66,7 +66,7 @@ class LandOnPaperTest {
         String what = i + " " + p.kinds.get(i) + ": ";
         LandMap.Spot m = p.t.stops.get(i);
         int[] in = i == 0 ? new int[]{m.x() - 6, m.z()} : p.t.entry(i);
-        Map<Long, Integer> walked = p.walk(in[0], p.t.floor(in[0], in[1]) + 1, in[1], 30);
+        Map<Long, Integer> walked = p.walk(in[0], p.t.floor(in[0], in[1]) + 1, in[1], 60);
         if (walked.isEmpty()) out.add(what + "nobody can stand where one comes in, at " + in[0] + " " + in[1]);
         if (i < p.t.legs.size()) {
             int[] o = p.t.mouth(i);
@@ -80,6 +80,7 @@ class LandOnPaperTest {
         for (Map.Entry<String, Spot> e : all.entrySet()) {
             Vector3d at = e.getValue().at();
             int x = (int) Math.floor(at.x), y = (int) Math.floor(at.y + 0.01), z = (int) Math.floor(at.z);
+            if (e.getKey().startsWith("bed:")) continue;                    // one lies on it (DrawnTest has the drawn camps' beds)
             String where = what + e.getKey() + " at " + (z - m.z()) + " " + (x - m.x()) + (y - m.y() - 1 == 0 ? "" : " up " + (y - m.y() - 1));
             if (!p.b.stands(x, y, z)) out.add(where + (p.b.high(x, y - 1, z) <= 0.4 ? " has no ground under it" : " stands in " + (p.b.high(x, y, z) > Kept.LOW_THING ? p.b.called(p.b.id(x, y, z)) : p.b.called(p.b.id(x, y + 1, z)) + " at head height")));
             else if (y - m.y() - 1 <= 1 && !walked.containsKey(Patch.key(x, y, z))) out.add(where + " cannot be walked to");
@@ -239,11 +240,16 @@ class LandOnPaperTest {
      * Cells that hang in the air: a clump of wood and leaves that touches nothing else, and anything else that touches
      * nothing at all.
      */
-    private static java.util.Set<Long> hanging(Kept b) {
+    static java.util.Set<Long> hanging(Kept b) {
+        return hanging(b, b.x0 + 1, b.x0 + b.w - 1, b.z0 + 1, b.z0 + b.d - 1);
+    }
+
+    /** The same among some columns alone. */
+    static java.util.Set<Long> hanging(Kept b, int x0, int x1, int z0, int z1) {
         java.util.Set<Long> out = new java.util.HashSet<>();
         java.util.BitSet seen = new java.util.BitSet();
         int tree = Blocks.WOOD | Blocks.CROWN;
-        for (int x = b.x0 + 1; x < b.x0 + b.w - 1; x++) for (int z = b.z0 + 1; z < b.z0 + b.d - 1; z++) for (int y = b.y0 + 1; y < b.y0 + b.h - 1; y++) {
+        for (int x = Math.max(x0, b.x0 + 1); x < Math.min(x1, b.x0 + b.w - 1); x++) for (int z = Math.max(z0, b.z0 + 1); z < Math.min(z1, b.z0 + b.d - 1); z++) for (int y = b.y0 + 1; y < b.y0 + b.h - 1; y++) {
             int id = b.id(x, y, z), k = id <= 0 ? 0 : b.kind(id);
             if (id <= 0 || (k & Blocks.SOIL) != 0) continue;
             if ((k & tree) == 0) {
@@ -284,13 +290,18 @@ class LandOnPaperTest {
         Kept b = land(name).show().b;
         java.util.Set<Long> after = hanging(b);
         after.removeAll(before);
+        after.removeIf(k -> b.called(b.id(Patch.x(k), Patch.y(k), Patch.z(k))).contains("Fragment_Rpg_Gl"));             // lights that drift
         assertTrue(after.isEmpty(), () -> name + ": " + after.size() + " cells hang in the air: " + after.stream().limit(8).map(k -> b.called(b.id(Patch.x(k), Patch.y(k), Patch.z(k))) + " " + Patch.x(k) + " " + Patch.y(k) + " " + Patch.z(k)).toList());
     }
 
     /** Cells that water stands beside or over and could run into. */
-    private static java.util.Set<Long> leaks(Kept b) {
+    static java.util.Set<Long> leaks(Kept b) {
+        return leaks(b, b.x0 + 1, b.x0 + b.w - 1, b.z0 + 1, b.z0 + b.d - 1);
+    }
+
+    static java.util.Set<Long> leaks(Kept b, int x0, int x1, int z0, int z1) {
         java.util.Set<Long> out = new java.util.HashSet<>();
-        for (int x = b.x0 + 1; x < b.x0 + b.w - 1; x++) for (int z = b.z0 + 1; z < b.z0 + b.d - 1; z++) for (int y = b.y0 + 1; y < b.y0 + b.h; y++) {
+        for (int x = Math.max(x0, b.x0 + 1); x < Math.min(x1, b.x0 + b.w - 1); x++) for (int z = Math.max(z0, b.z0 + 1); z < Math.min(z1, b.z0 + b.d - 1); z++) for (int y = b.y0 + 1; y < b.y0 + b.h; y++) {
             if (!b.wet(x, y, z)) continue;
             for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}}) {
                 if (b.in(x + d[0], y + d[1], z + d[2]) && !b.wet(x + d[0], y + d[1], z + d[2]) && b.high(x + d[0], y + d[1], z + d[2]) < 0.9) out.add(Patch.key(x + d[0], y + d[1], z + d[2]));

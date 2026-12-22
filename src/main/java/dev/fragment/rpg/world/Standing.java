@@ -18,6 +18,8 @@ final class Standing {
     private final boolean fork;
     private final List<SitePlans.Plan> plans;
     private final Dresser at;
+    /** The stop as it was drawn whole (tools/places), or null where it is built from the plans of sites.json. */
+    private final Drawn drawn;
     private final List<Dresser> order = new ArrayList<>();
 
     /** kind, id, doing: as Sites.dress has them, the kind in small letters and a fork's id its number of ways. lit: whether its lamps are set down burning. */
@@ -39,13 +41,19 @@ final class Standing {
             tall.flush();
             order.add(tall);                                    // first of all: the wood is cut before anything of ours stands in it
         }
-        for (SitePlans.Plan p : plans) at.queue(p);
+        PlacePlan whole = PlacePlan.of(def.key(), kind, id);
+        if (whole != null && !whole.fits(t, i)) whole = null;
+        drawn = whole == null ? null : new Drawn(b, hands, t, def, at, whole, i);
+        if (drawn != null) drawn.queue();
+        else for (SitePlans.Plan p : plans) at.queue(p);
         at.flush();
         order.add(at);
         if (!seen) return;
-        frame.queue(SitePlans.get("frame"));
-        frame.flush();
-        order.add(frame);
+        if (drawn == null) {                                    // a drawn place has a mouth of its own
+            frame.queue(SitePlans.get("frame"));
+            frame.flush();
+            order.add(frame);
+        }
         if (Trail.FORKS.contains(i)) return;
         int[] q = t.legs.get(i - 1).way().get(t.half(i - 1) + 3);
         Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit).beside(tall).open(eye(t, i), tall::top);
@@ -81,6 +89,18 @@ final class Standing {
 
     /** Does the next small step. False when all is built. */
     boolean step() {
+        t.logging(healed);
+        try {
+            return next();
+        } finally {
+            t.logging(null);
+        }
+    }
+
+    /** The columns whose trees were felled for this stop. */
+    private final List<int[]> healed = new ArrayList<>();
+
+    private boolean next() {
         for (Dresser d : order) {
             if (d.work.isEmpty()) continue;
             d.work.poll().run();
@@ -96,7 +116,13 @@ final class Standing {
             else if (i == 0) for (Lights.Switch l : d.lamps) lights.way(1, Lights.ALL, l);           // the gate's lamps light the way out of it
         }
         if (!fork && i > 0) lights.stop(i, lamps());
-        return at.site(kind, id, plans, foes);
+        return drawn != null ? drawn.site(kind, id, foes) : at.site(kind, id, plans, foes);
+    }
+
+    /** What must be put right once its blocks are taken away again: its trees stand, and the land has its own heights. */
+    void after() {
+        for (int[] c : healed) t.heal(c[0], c[1], LandMap.NONE);
+        if (drawn != null) drawn.undo();
     }
 
     /** The cells of its prefabs a tree could be made of: when it is taken away again they are the land's (Trail.ours). */

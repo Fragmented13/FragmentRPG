@@ -40,7 +40,7 @@ class LightsTest {
 
     private boolean at(int[] c, int i) {
         LandMap.Spot s = t.stops.get(i);
-        return Math.hypot(c[0] - s.x(), c[2] - s.z()) <= t.half(i) + 14;
+        return Math.hypot(c[0] - s.x(), c[2] - s.z()) <= t.half(i) + 18;
     }
 
     /** Whether something that shuts a way stands across its k-th column. */

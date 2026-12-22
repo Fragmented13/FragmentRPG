@@ -85,6 +85,12 @@ build("beacon.shaft", [1, 1], {"S": "@brick", "s": "@smooth", "P": "@pillar"}, [
 build("beacon.head", [2, 2], {"s": "@smooth", "P": "@pillar", "g": GOLD, "h": "@half", "F": FIRE, "K": SMOKE}, [
     [" sss ", "sssss", "sssss", "sssss", " sss "], ["P   P", "  g  ", " ggg ", "  g  ", "P   P"], ["P   P", " ggg ", " ggg ", " ggg ", "P   P"], ["P   P", " ggg ", " ggg ", " ggg ", "P   P"],
     ["P   P", "  g  ", " ggg ", "  g  ", "P   P"], ["sssss", "sssss", "sssss", "sssss", "sssss"], ["     ", " hhh ", " hFh ", " hhh ", "     "], ["     ", "     ", "  K  ", "     ", "     "]])
+# the wood's: a great lantern on a trunk, among the crowns
+build("treelight.foot", [1, 1], {"T": "@bark", "b": "@beam"}, [[" T ", "TTT", " T "], [" b ", "bTb", " b "]])
+build("treelight.shaft", [0, 0], {"T": "@bark"}, [["T"], ["T"]])
+build("treelight.head", [2, 2], {"T": "@bark", "P": "@plank", "b": "@beam", "g": GOLD, "K": SMOKE}, [
+    ["  b  ", "  b  ", "bbTbb", "  b  ", "  b  "], [" PPP ", "PPPPP", "PPTPP", "PPPPP", " PPP "], [" bgb ", "bgggb", "ggTgg", "bgggb", " bgb "], [" bgb ", "bgggb", "ggTgg", "bgggb", " bgb "],
+    [" bgb ", "bgggb", "ggTgg", "bgggb", " bgb "], ["PPPPP", "PPPPP", "PPTPP", "PPPPP", "PPPPP"], [" PPP ", "PPPPP", "PPPPP", "PPPPP", " PPP "], ["  P  ", " PPP ", "PPPPP", " PPP ", "  P  "], ["     ", "     ", "  K  ", "     ", "     "]])
 build("mast.foot", [1, 1], {"S": "@wild", "b": "@beam", "B": "@barrel"}, [["SSB", "SbS", " S "]])
 build("mast.shaft", [0, 0], {"b": "@beam"}, [["b"], ["b"]])
 build("mast.head", [1, 2], {"b": "@beam", "f": "@fence@E", "l": "@hang", "L": "@lantern"}, [["     ", "l b l", "     "], ["     ", "ffbff", "     "], ["  l  ", "  b  ", "  l  "], ["  f  ", "  b  ", "  f  "], ["     ", "  L  ", "     "]])
@@ -183,13 +189,16 @@ site("frame", [put("@jamb", -7, -15), put("@jamb", 7, -16), put("@thicket", -6, 
 # ------------------------------------------------------------------------------------------------ what is seen of a stop from the one before it, over the wood
 FAR = lambda r, a, high, mast: {"sight": mast, "at": [r, a], "high": high}          # mast: what is raised beside it where a hill hides it
 site("tall.camp", [{"raise": "beacon", "at": [-8, -14], "n": 14, "high": 30}])
+site("tall.camp.steppe", [{"raise": "beacon", "at": [10, -14], "n": 14, "high": 30}])          # clear of the wagon and of what its box looks out on
+site("tall.camp.stones", [{"raise": "beacon", "at": [10, -14], "n": 14, "high": 30}])
+site("tall.camp.woods", [{"raise": "treelight", "at": [10, -14], "n": 12, "high": 30}])        # clear of the oak (tools/places/camp_woods.py)
 site("tall.fight", [FAR(-8, -13, 9, "warmast"), put("@warpost", -8, -13, "W")])
 site("tall.elite", [FAR(-9, -13, 11, "dreadmast"), put("@tower", -9, -13, "W")])
 site("tall.mini", [FAR(-13, 0, 12, "dreadmast")])
 site("tall.boss", [FAR(-14, -9, 9, "dreadmast")])
-site("tall.place.camp", [FAR(9, -9, 9, "warmast")])
+site("tall.place.camp", [{"raise": "warmast", "at": [-10, -15], "n": 10, "high": 28}])              # beside the tail of the beast (tools/places/place_camp.py)
 site("tall.place.seam", [{"raise": "mast", "at": [-9, -13], "n": 8, "high": 18}])
-site("tall.place.ruin", [FAR(-9, -4, 12, "needle")])
+site("tall.place.ruin", [{"raise": "needle", "at": [10, -14], "n": 10, "high": 28}])                # the tower itself is higher, but may lie behind a hill
 site("tall.event", [{"raise": "pole", "at": [-5, -9], "n": 6, "high": 14}])
 site("tall.trader", [{"raise": "mast", "at": [-7, -8], "n": 8, "high": 18}])
 site("tall.shrine", [{"raise": "needle", "at": [-8, -9], "n": 8, "high": 18}])
