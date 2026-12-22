@@ -19,12 +19,15 @@ final class Slow {
     private static final String OURS = "dev.fragment.rpg.";
 
     private static final class Stretch {
-        long from, last;
+        long from, last, began, spent;
         String root;
         final Map<String, Integer> in = new HashMap<>();
     }
 
-    private record Work(String root, String most, long ms) { }
+    /** ms: by the clock; own: what the processor gave it, the same on a busy machine. */
+    private record Work(String root, String most, long ms, long own) { }
+
+    private static final java.lang.management.ThreadMXBean CLOCK = java.lang.management.ManagementFactory.getThreadMXBean();
 
     private static final List<Work> LONG = new ArrayList<>();
 
@@ -61,10 +64,10 @@ final class Slow {
         }
         Stretch k = now.get(w);
         if (k != null && (root == null || !root.equals(k.root))) {
-            if (k.last - k.from >= TICK) {
+            if (k.last - k.from >= TICK || k.spent - k.began >= TICK / 3 * 1_000_000) {
                 String top = k.in.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("?");
                 synchronized (LONG) {
-                    LONG.add(new Work(k.root, top, k.last - k.from));
+                    LONG.add(new Work(k.root, top, k.last - k.from, (k.spent - k.began) / 1_000_000));
                 }
             }
             now.remove(w);
@@ -74,10 +77,12 @@ final class Slow {
         if (k == null) {
             k = new Stretch();
             k.from = at;
+            k.began = CLOCK.getThreadCpuTime(w.threadId());
             k.root = root;
             now.put(w, k);
         }
         k.last = at;
+        k.spent = CLOCK.getThreadCpuTime(w.threadId());
         k.in.merge(most, 1, Integer::sum);
     }
 
@@ -92,11 +97,11 @@ final class Slow {
             for (Work w : LONG) by.computeIfAbsent(w.root, k -> new ArrayList<>()).add(w);
         }
         List<List<Work>> all = new ArrayList<>(by.values());
-        for (List<Work> l : all) l.sort((a, b) -> Long.compare(b.ms, a.ms));
-        all.sort((a, b) -> Long.compare(b.getFirst().ms, a.getFirst().ms));
+        for (List<Work> l : all) l.sort((a, b) -> Long.compare(b.own, a.own));
+        all.sort((a, b) -> Long.compare(b.getFirst().own, a.getFirst().own));
         List<String> out = new ArrayList<>();
         for (List<Work> l : all.subList(0, Math.min(n, all.size()))) {
-            out.add(String.format("%d ms at most, %d ms in the middle, %d times over a tick: %s, most of it in %s", l.getFirst().ms, l.get(l.size() / 2).ms, l.size(), l.getFirst().root, l.getFirst().most));
+            out.add(String.format("%d ms of work at most (%d by the clock), %d in the middle, seen %d times: %s, most of it in %s", l.getFirst().own, l.getFirst().ms, l.get(l.size() / 2).own, l.size(), l.getFirst().root, l.getFirst().most));
         }
         return out;
     }

@@ -75,6 +75,7 @@ final class Trials {
         TRIALS.put("bag", Trials::bag);
         TRIALS.put("still", Trials::still);
         TRIALS.put("back", Trials::back);
+        TRIALS.put("hands", Trials::byHand);
         TRIALS.put("monkey", Trials::monkey);
         TRIALS.put("words", Trials::commands);
         TRIALS.put("pairs", Trials::pairs);
@@ -342,6 +343,30 @@ final class Trials {
 
         Battle fight() {
             return Battles.get(id);
+        }
+
+        /** One order as a player gives it, by keys and clicks alone: a cell's key, then a click on somebody it may be aimed at. False: the fight did not take it. */
+        boolean orders(Random r) {
+            Battle b = fight();
+            if (b == null || b.state != Battle.State.CHOOSING) return false;
+            int turn = b.segments, cell = r.nextInt(8) == 0 ? 5 + r.nextInt(4) : r.nextInt(5);
+            if (!b.asking()) {
+                bot.presses(RpgPlugin.INPUT + "Cell" + (cell + 1));
+                sleep(60);
+            }
+            float[] at = on((store, ref, w) -> {
+                if (b.state != Battle.State.CHOOSING || b.fight == null || b.fight.waiting() == null) return null;
+                dev.fragment.rpg.rules.Skill s = Input.skillAt(b.fight.waiting(), cell);
+                List<BattleUnit> all = new ArrayList<>(s != null && s.target == dev.fragment.rpg.rules.Skill.Target.ALLY ? b.party : b.foes);
+                all.removeIf(u -> u.unit.hp <= 0 || !u.live() && !u.player);
+                double[][] eye = Sight.eye(b, System.currentTimeMillis());
+                double[] box = all.isEmpty() || eye == null ? null : Sight.box(b, all.get(r.nextInt(all.size())), eye);
+                return box == null ? new float[]{0, 0} : new float[]{(float) ((box[0] + box[2]) / Sight.W - 1), (float) ((box[1] + box[3]) / Sight.H - 1)};
+            });
+            if (at == null) return false;
+            bot.clicks(true, at[0], at[1], slot());
+            sleep(60);
+            return fight() != b || b.segments != turn || b.state != Battle.State.CHOOSING;
         }
 
         /** Asks for a journey and waits until he stands in its land. False: he was refused, or it never came. */
@@ -776,9 +801,9 @@ final class Trials {
                 return null;
             });
             for (int i = 0; i < 60 && a.fight() != null; i++) {
-                a.bot.presses(RpgPlugin.INPUT + "Cell" + (1 + i % 5));
+                a.bot.presses(RpgPlugin.INPUT + "Cell" + (Deck.GUARD + 1));
                 sleep(200);
-                a.bot.clicks(true, 0.5f, 0.5f, a.slot());
+                a.bot.clicks(true, 0f, 0f, a.slot());
                 sleep(300);
             }
             if (!waits(() -> a.fight() == null && a.foot() == null, 5)) {
@@ -1177,6 +1202,49 @@ final class Trials {
         a.isHome("at the end");
     }
 
+    // ================================================================================= fights played by keys and clicks alone
+
+    /** Three fights of a journey, every order a key and a click on a body as the picture shows it: each order is taken, and the fights end. */
+    private void byHand() {
+        Guest a = new Guest(21, "Player");
+        Random r = new Random(words.length > 0 ? Long.parseLong(words[0]) : 3);
+        a.comes();
+        a.dresses();
+        if (!a.sets("rpg journey new 7")) return;
+        a.hands.pace = 2;
+        a.hands.quick = true;
+        for (int n = 1; n <= 3; n++) {
+            if (!a.plays(200, (o, b) -> b != null && b.state == Battle.State.CHOOSING)) {
+                fault("fight %d never asked him: %s", n, a.where());
+                break;
+            }
+            Battle b = a.fight();
+            int taken = 0, refused = 0, inARow = 0;
+            long end = System.currentTimeMillis() + 420_000;
+            while (a.fight() == b && System.currentTimeMillis() < end) {
+                if (b.state != Battle.State.CHOOSING) {
+                    sleep(50);
+                    continue;
+                }
+                if (a.orders(r)) {
+                    taken++;
+                    inARow = 0;
+                } else {
+                    refused++;
+                    if (++inARow == 40) fault("fight %d: forty orders in a row were not taken: %s", n, a.where());
+                }
+            }
+            if (a.fight() == b) {
+                fault("fight %d does not end by his orders: %d taken, %d not, round %d", n, taken, refused, b.roundNo);
+                break;
+            }
+            say("fight %d: %d orders taken, %d not, %s in %d rounds", n, taken, refused, b.fight.result != null && b.fight.result.win ? "won" : "lost", b.fight.result == null ? -1 : b.fight.result.rounds);
+        }
+        a.goesOn("after fights by hand", 1, 200);
+        a.says("rpg journey back");
+        a.isHome("at the end");
+    }
+
     // ================================================================================= every key, everywhere
 
     /** Somebody who presses anything at any time, from a seed: trial monkey [seed] [minutes]. Every minute a good player takes over for a moment: the journey must still go on. */
@@ -1230,8 +1298,9 @@ final class Trials {
                 if (!a.steps(to, 3 + r.nextInt(8), r.nextInt(4) == 0, r.nextInt(3) == 0)) to = null;
             } else if (what < 600) a.bot.presses(RpgPlugin.INPUT + "Cell" + (1 + r.nextInt(9)));
             else if (what < 700) a.bot.presses(RpgPlugin.INPUT + "Use");
-            else if (what < 880) a.bot.clicks(true, r.nextFloat(), r.nextFloat(), a.slot());
-            else if (what < 930) a.bot.clicks(false, r.nextFloat(), r.nextFloat(), a.slot());
+            else if (what < 800 && a.fight() != null) a.orders(r);
+            else if (what < 880) a.bot.clicks(true, r.nextFloat() * 2 - 1, r.nextFloat() * 2 - 1, a.slot());
+            else if (what < 930) a.bot.clicks(false, r.nextFloat() * 2 - 1, r.nextFloat() * 2 - 1, a.slot());
             else if (what < 965) a.bot.sends(new SetActiveSlot(InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9)));
             else if (what < 985) a.bot.sends(new MoveItemStack(r.nextBoolean() ? InventoryComponent.STORAGE_SECTION_ID : InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9), 1 + r.nextInt(12), r.nextBoolean() ? InventoryComponent.STORAGE_SECTION_ID : InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9)));
             else if (what < 992) a.bot.sends(new DropItemStack(InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9), 1));
