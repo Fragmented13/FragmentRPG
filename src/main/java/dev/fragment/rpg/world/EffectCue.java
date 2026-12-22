@@ -74,8 +74,8 @@ final class EffectCue {
             case "stay-unit" -> {
                 if (u != null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
             }
-            case "stay-ground" -> {
-                if (u != null) particle(b, b.look.effect("stay-ground", key), new Vector3d(u.pos).add(0, 0.05, 0), b.look.seconds("stay-ground"));
+            case "stay-ground" -> {                 // for as long as the status is worn (its PLATE keyword-off lifts it)
+                if (u != null) b.ground().left(b, u, key, now);
             }
             default -> Quiet.note("an effect cue with no system: " + role);
         }

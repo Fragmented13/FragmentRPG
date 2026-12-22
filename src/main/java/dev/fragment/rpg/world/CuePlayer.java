@@ -22,7 +22,11 @@ final class CuePlayer {
             case NUMBER -> NumberCue.play(b, c, now);
             case HOLD -> HoldCue.play(b, c, now);
             case MARK -> MarkCue.play(b, c);
-            case PLATE -> PlateCue.play(b, c, now);
+            case PLATE -> {
+                PlateCue.play(b, c, now);
+                if (c.what.equals("keyword-off") && b.of(c.unit) != null) b.ground().gone(b, b.of(c.unit), c.text, now);
+            }
+            case GROUND -> b.ground().play(b, c, now);
             case PANEL -> PanelCue.play(b, c, now);
         }
     }

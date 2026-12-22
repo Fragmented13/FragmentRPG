@@ -129,6 +129,7 @@ final class Battle {
     final List<Runner> runners = new ArrayList<>();
     /** What stays round the bodies while a blow is wound up or broken. */
     final AuraCue auras = new AuraCue(this);
+    private GroundCue ground;
     private CueSchedule schedule;
     private Segment playing;
     private long segmentStart;
@@ -1855,6 +1856,13 @@ final class Battle {
      */
     Beat action(Cue c) {
         return playing == null ? null : playing.action(c.at);
+    }
+
+    /** What the ground of this arena is shown as: made when it is first asked for (a run's next fight has its own), run and dropped with the fight's runners. */
+    GroundCue ground() {
+        if (ground == null || ground.arena != arena) ground = new GroundCue(world, arena, dev.fragment.rpg.stage.Grounds.load(), () -> List.of(player));
+        if (!runners.contains(ground)) runners.add(ground);
+        return ground;
     }
 
     private void tearDown(Store<EntityStore> store) {
