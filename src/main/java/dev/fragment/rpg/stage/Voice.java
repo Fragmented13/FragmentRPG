@@ -46,7 +46,8 @@ import java.util.function.Predicate;
  * </ul>
  *
  * <p>Use: {@link #band} whenever the party's units change, {@link #opens} before a fight, itself as a listener beside the
- * stage player, {@link #speak} on each segment taken; {@link #begins}, {@link #road} and {@link #tell} on a run's road.
+ * stage player, {@link #speak} on each segment taken; {@link #begins}, {@link #road} and {@link #tell} on a run's road, whose
+ * lines come with the time each is to be said at.
  */
 public final class Voice implements FightLog {
     /** What the player wants to hear. BOSSES: only a mini-boss, a boss, and how a run ends. */
@@ -71,14 +72,16 @@ public final class Voice implements FightLog {
     public static final class Memory {
         public static final int VERSION = 1;
         public Mode mode = Mode.ALL;
-        /** Runs ended, how many of them won, questions asked of the keeper, buttons won from him. */
-        public int runs, wins, asked, buttons;
+        /** Runs ended, how many of them won, questions asked of the keeper, notches won from him. */
+        public int runs, wins, asked, notches;
         /** The keeper's name has been found. */
         public boolean ned;
         /** How the last run ended ("won", "lost", "" for none yet), and against whom the last fight was lost ("" for nobody). */
         public String last = "", lostTo = "";
-        final Set<String> said = new LinkedHashSet<>();
-        final Map<String, Integer> met = new TreeMap<>();
+        /** The lines heard since their bag was last full, by id; what is told once in a player's life ("first_win"). */
+        final Set<String> said = new LinkedHashSet<>(), once = new LinkedHashSet<>();
+        /** How often each hero's card was shown, and how many runs each has walked to their end with this player. */
+        final Map<String, Integer> met = new TreeMap<>(), walks = new TreeMap<>();
         private final JsonObject unknown = new JsonObject();
 
         public JsonObject toJson() {
@@ -88,20 +91,30 @@ public final class Voice implements FightLog {
             o.addProperty("runs", runs);
             o.addProperty("wins", wins);
             o.addProperty("asked", asked);
-            o.addProperty("buttons", buttons);
+            o.addProperty("notches", notches);
             o.addProperty("ned", ned);
             o.addProperty("last", last);
             o.addProperty("lostTo", lostTo);
-            JsonArray a = new JsonArray();
-            for (String s : said) a.add(s);
-            o.add("said", a);
-            JsonObject m = new JsonObject();
-            met.forEach(m::addProperty);
-            o.add("met", m);
+            o.add("said", array(said));
+            o.add("once", array(once));
+            o.add("met", object(met));
+            o.add("walks", object(walks));
             return o;
         }
 
-        private static final Set<String> KNOWN = Set.of("v", "mode", "runs", "wins", "asked", "buttons", "ned", "last", "lostTo", "said", "met");
+        private static JsonArray array(Set<String> all) {
+            JsonArray a = new JsonArray();
+            for (String s : all) a.add(s);
+            return a;
+        }
+
+        private static JsonObject object(Map<String, Integer> all) {
+            JsonObject m = new JsonObject();
+            all.forEach(m::addProperty);
+            return m;
+        }
+
+        private static final Set<String> KNOWN = Set.of("v", "mode", "runs", "wins", "asked", "notches", "ned", "last", "lostTo", "said", "once", "met", "walks");
 
         /** Reads what is there; what is missing or cannot be read is as for a new player. */
         public static Memory fromJson(JsonObject o) {
@@ -114,12 +127,14 @@ public final class Voice implements FightLog {
                         case "runs" -> m.runs = v.getAsInt();
                         case "wins" -> m.wins = v.getAsInt();
                         case "asked" -> m.asked = v.getAsInt();
-                        case "buttons" -> m.buttons = v.getAsInt();
+                        case "notches" -> m.notches = v.getAsInt();
                         case "ned" -> m.ned = v.getAsBoolean();
                         case "last" -> m.last = v.getAsString();
                         case "lostTo" -> m.lostTo = v.getAsString();
                         case "said" -> v.getAsJsonArray().forEach(s -> m.said.add(s.getAsString()));
+                        case "once" -> v.getAsJsonArray().forEach(s -> m.once.add(s.getAsString()));
                         case "met" -> v.getAsJsonObject().entrySet().forEach(h -> m.met.put(h.getKey(), h.getValue().getAsInt()));
+                        case "walks" -> v.getAsJsonObject().entrySet().forEach(h -> m.walks.put(h.getKey(), h.getValue().getAsInt()));
                         default -> {
                             if (!KNOWN.contains(e.getKey())) m.unknown.add(e.getKey(), v.deepCopy());
                         }
@@ -129,6 +144,11 @@ public final class Voice implements FightLog {
                 }
             }
             return m;
+        }
+
+        /** How many runs this hero has walked to their end with the player: 0, and they have only just met. */
+        public int walks(String hero) {
+            return walks.getOrDefault(hero, 0);
         }
     }
 
@@ -176,7 +196,9 @@ public final class Voice implements FightLog {
     private final List<Unit> lowAtAction = new ArrayList<>();
 
     // ---- the road, as it stood at the last look
-    private int camps, breathers, wentOn, gained, fails, evolved;
+    private int camps, breathers, wentOn, gained, fails, evolved, act;
+    /** The fight that has just ended was won. */
+    private boolean won;
 
     public Voice(Story story, Memory memory, long seed) {
         this.story = story;
@@ -207,10 +229,12 @@ public final class Voice implements FightLog {
         return out;
     }
 
-    /** What holds for any line: the player's runs, the stage, his dice. */
+    /** What holds for any line: the player's runs, the heroes who walk, the stage, his dice. */
     private Story.Facts facts() {
+        int heroes = 0;
+        for (Unit u : party) if (u.def.seat == UnitDef.Seat.HERO) heroes++;
         return new Story.Facts().set("runs", memory.runs).set("wins", memory.wins).set("asked", memory.asked).set("ned", memory.ned ? 1 : 0)
-                .set("stage", stage).set("dice", dice);
+                .set("band", heroes).set("stage", stage).set("dice", dice);
     }
 
     private Cand keeper(String trigger, Story.Facts f) {
@@ -224,7 +248,7 @@ public final class Voice implements FightLog {
     /** A bark: its rule, and the lines of this name (a move's own, or the rule's). Null for one with no name of the story. */
     private Cand bark(Unit u, String rule, String lines) {
         String n = names.get(u);
-        return n == null ? null : new Cand(u, n, rule, lines, facts());
+        return n == null ? null : new Cand(u, n, rule, lines, facts().set("walks", memory.walks(n)));
     }
 
     private static List<Cand> list(Cand... all) {
@@ -237,9 +261,11 @@ public final class Voice implements FightLog {
 
     /**
      * A fight is about to begin: its kind and stage, the keeper's dice before this room, what he spent here (the affixes'
-     * words, "ambush"), a word for the ground it stands on (forest, cave ...; null for none), and the enemies.
+     * words, "ambush"), a word for the ground it stands on (forest, cave ...; null for none), and the enemies. now: the
+     * clock; of the first words and the cards, those whose time had not come are said at the next stop instead.
      */
-    public void opens(Stage.Kind kind, int stage, int had, List<String> spent, String place, boolean elite, List<Unit> foes) {
+    public void opens(Stage.Kind kind, int stage, int had, List<String> spent, String place, boolean elite, List<Unit> foes, long now) {
+        takeBack(now);
         moments.clear();
         closed.clear();
         told.clear();
@@ -475,6 +501,7 @@ public final class Voice implements FightLog {
 
     @Override
     public void ended(boolean win) {
+        won = win;
         if (!win) {
             memory.lostTo = bigFoe();
             return;
@@ -486,7 +513,7 @@ public final class Voice implements FightLog {
             low = Math.min(low, p.hp / (double) p.maxHp);
         }
         Predicate<Cue> end = cue(Cue.Kind.PANEL, null, "result");
-        if (big) return;                            // a boss's fall has words of its own on the road
+        if (big || firstEver("first_win")) return;  // a boss's fall and the first win have words of their own on the road
         if (!hurt || rounds <= 3 && low > 0.7) moment(end, 500, list(keeper("clean_win", facts())));
         else if (up == 1 && party.size() > 1 || up < party.size()) moment(end, 500, list(keeper("rough_win", facts())));
     }
@@ -583,7 +610,7 @@ public final class Voice implements FightLog {
             int chance = r.chance();
             // the first time a hero uses a move in a run it is likelier to be heard than any time after
             if (c.rule.equals("move") && !used.contains(c.hero + c.lines)) chance = 70;
-            if (rng.unit() * 100 < chance) willing.add(c);
+            if (rng.unit() * 100 < chance * (r.prio() >= 8 ? 1 : talks())) willing.add(c);
         }
         willing.sort(Comparator.comparingInt((Cand c) -> -rule(c).prio()).thenComparingLong(c -> spoke.getOrDefault(who(c), LONG_AGO)));
         for (Cand c : willing) {
@@ -598,6 +625,11 @@ public final class Voice implements FightLog {
             if (s != null) return s;
         }
         return null;
+    }
+
+    /** How much of what may be said is said: all of it to a new player, less to one who has walked five runs, less again from fifteen. */
+    private double talks() {
+        return memory.runs < 5 ? 1 : memory.runs < 15 ? 0.8 : 0.65;
     }
 
     private String who(Cand c) {
@@ -680,6 +712,7 @@ public final class Voice implements FightLog {
         evolved = evolutions(run);
         dice = run.dice();
         stage = run.over() ? stage : run.stage().stage;
+        act = run.over() ? act : run.stage().act;
     }
 
     private static int evolutions(Run run) {
@@ -689,45 +722,100 @@ public final class Voice implements FightLog {
     }
 
     /** How often a hero's card is shown, over a player's runs: then they know who it is. */
-    static final int CARDS = 3;
+    static final int CARDS = 2;
+
+    /** Handed out for the road, and its time may not have come: a fight that begins takes it back. */
+    private final List<Said> laid = new ArrayList<>();
+    /** Whose card this run has shown. */
+    private final Set<String> carded = new HashSet<>();
 
     /**
-     * The first words of a run, one after another from now on: the keeper's to somebody he has never met, all of them; who
-     * each of the band is, while the player does not know them; and his greeting. The world drops what is left when the
-     * first fight begins ({@link #opens}). run null: a fight that is no run's.
+     * The first words of a run, one after another from now on. To somebody he has never met the keeper says what the road
+     * is, then the four strangers come in, each with a line and their card; to anyone else he has one word of greeting, and
+     * a card comes only for a hero the player does not know yet. What a fight cuts off is told at the next stop
+     * ({@link #opens}, {@link #road}). run null: a fight that is no run's.
      */
     public List<Said> begins(Run run, boolean goneOnWith, long now) {
         inFight = false;
         if (run != null) look(run);
         List<Said> out = new ArrayList<>();
         if (memory.mode == Mode.OFF) return out;
-        long t = now;
-        if (run != null && !goneOnWith && memory.runs == 0 && !memory.met.containsKey(story.keeper)) {
-            memory.met.put(story.keeper, 1);
-            for (Story.Line l : story.told("first").lines()) {
-                int ms = reads(l.text());
-                out.add(new Said(Kind.KEEPER, keeper(), null, l.text(), ms, "first", t));
-                t += ms + 300;
-            }
+        if (run != null && !goneOnWith && memory.runs > 0) {
+            String how = switch (memory.last) {
+                case "won" -> "after_win";
+                case "lost" -> "after_loss";
+                default -> "run_start";
+            };
+            if (!names.isEmpty() && rng.unit() < 0.35) how = "greet";
+            Said s = tell(how, now);
+            if (s != null) out.add(s);
+        }
+        introduce(out, run != null, now);
+        return out;
+    }
+
+    /** What this player has still to be told: the keeper's first words, who each of the band is, and off they go. */
+    private void introduce(List<Said> out, boolean road, long now) {
+        if (memory.mode != Mode.ALL) return;
+        long t = Math.max(now, busy + story.pace.soon());
+        boolean first = road && memory.runs == 0;
+        if (first) {
+            for (Story.Line l : story.told("first").lines()) if (l.holds(facts()) && !memory.said.contains(l.id())) t = lay(out, keeper("first", facts()), l, t);
         }
         for (Unit u : party) {
             Story.Hero h = story.hero(names.get(u));
-            if (h == null || memory.met.getOrDefault(h.name(), 0) >= CARDS) continue;
-            memory.met.merge(h.name(), 1, Integer::sum);
+            if (h == null || memory.met.getOrDefault(h.name(), 0) >= CARDS || !carded.add(h.name())) continue;
             int ms = Math.max(story.pace.cardMs(), reads(h.line()));
-            out.add(new Said(Kind.CARD, h.name(), u, h.line(), ms, "card", t));
+            if (memory.met.merge(h.name(), 1, Integer::sum) == 1) {
+                Cand c = bark(u, "meet", "meet");
+                Story.Line l = pick(lines(c), c.facts);
+                if (l != null) ms = Math.max(ms, (int) (lay(out, c, l, t) - t));
+            }
+            Said card = new Said(Kind.CARD, h.name(), u, h.line(), ms, "card", t);
+            out.add(card);
+            laid.add(card);
             t += ms + 250;
         }
-        if (!out.isEmpty()) busy = t - 250;
-        if (run == null || goneOnWith || !out.isEmpty() && out.get(0).trigger.equals("first")) return out;
-        String how = switch (memory.last) {
-            case "won" -> "after_win";
-            case "lost" -> "after_loss";
-            default -> rng.unit() < 0.5 && !names.isEmpty() ? "greet" : "run_start";
-        };
-        Said s = tell(how, now);
-        if (s != null) out.add(s);
-        return out;
+        if (first && memory.once.add("first_walk")) {
+            Cand c = keeper("first_walk", facts());
+            Story.Line l = pick(lines(c), c.facts);
+            if (l != null) t = lay(out, c, l, t);
+        }
+        busy = Math.max(busy, t - 250);
+    }
+
+    /** This line at this time, whatever else is going on; when the next may come. */
+    private long lay(List<Said> out, Cand c, Story.Line l, long t) {
+        int ms = reads(l.text());
+        Said s = said(c, l, t, ms);
+        out.add(s);
+        laid.add(s);
+        return t + ms + 250;
+    }
+
+    /** A fight begins: of what was laid for the road, what has not been heard counts as never said. */
+    private void takeBack(long now) {
+        for (Said s : laid) {
+            if (s.at <= now) continue;
+            if (s.kind == Kind.CARD) {
+                carded.remove(s.by);
+                memory.met.merge(s.by, -1, Integer::sum);
+                continue;
+            }
+            if (s.trigger.equals("first_walk")) memory.once.remove("first_walk");
+            for (Story.Line l : s.kind == Kind.KEEPER ? story.told(s.trigger).lines() : story.hero(s.by).barks().get(s.trigger)) {
+                if (!l.text().equals(s.text)) continue;
+                memory.said.remove(l.id());
+                heard.remove(l.id());
+            }
+        }
+        laid.clear();
+        busy = Math.min(busy, now);
+    }
+
+    /** Whether this is told now, for the only time in a player's life. */
+    private boolean firstEver(String what) {
+        return !memory.once.contains(what);
     }
 
     /** The keeper answers something that is no fight's (camp, trader, elite, idle ...), if he may and will; about: who it concerns, or nobody. */
@@ -751,10 +839,11 @@ public final class Voice implements FightLog {
         boolean boss = big;
         inFight = false;
         List<Said> out = new ArrayList<>();
-        int campsWere = camps, breathersWere = breathers, wentOnWere = wentOn, gainedWere = gained, failsWere = fails, evolvedWere = evolved;
+        int campsWere = camps, breathersWere = breathers, wentOnWere = wentOn, gainedWere = gained, failsWere = fails, evolvedWere = evolved, actWas = act;
         look(run);
         List<Cand> any = new ArrayList<>(), then = new ArrayList<>();
         if (run.over()) {
+            for (String n : all()) memory.walks.merge(n, 1, Integer::sum);
             memory.runs++;
             memory.last = run.won() ? "won" : "lost";
             if (run.won()) {
@@ -764,8 +853,11 @@ public final class Voice implements FightLog {
             any.add(keeper(run.won() ? "run_won" : "loss_final", facts()));
         } else if (fails > failsWere) {
             any.add(keeper("loss_first", facts()));
+        } else if (won && firstEver("first_win")) {
+            any.add(keeper("first_win", facts()));
         } else if (camps > campsWere) {
             if (gained > gainedWere) {
+                if (firstEver("first_camp")) any.add(keeper("first_camp", facts()));
                 any.add(keeper("gain_die", facts()));
                 any.add(keeper("camp", facts()));
             } else {
@@ -782,9 +874,16 @@ public final class Voice implements FightLog {
                 Cand c = run.evolutions(i).isEmpty() ? null : bark(party.get(i), "evolve", "evolve");
                 if (c != null) any.add(c);
             }
+        } else if (act != actWas) {
+            any.add(keeper("act" + act, facts()));
         }
-        if (any.isEmpty()) return out;
+        won = false;
+        if (any.isEmpty()) {
+            if (!run.over()) introduce(out, true, now);
+            return out;
+        }
         Said s = decide(any, now, now, List.of());
+        if (s != null && s.trigger.startsWith("first_")) memory.once.add(s.trigger);
         if (s != null) out.add(s);
         else if (!then.isEmpty()) s = decide(then, now, now, List.of());
         if (s != null && !out.contains(s)) out.add(s);
@@ -792,6 +891,7 @@ public final class Voice implements FightLog {
             Said a = then.isEmpty() ? null : answer(then, s, now, List.of());
             if (a != null) out.add(a);
         }
+        if (!run.over()) introduce(out, true, now);
         if (boss) big = false;
         return out;
     }

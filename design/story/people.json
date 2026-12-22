@@ -1,15 +1,15 @@
 {
- "about": "The band's story (Dec 21, 2026, Claude's call): who the ten are, the keeper, the pairs, his bets and what a button buys. The keeper's lines are keeper.txt, the heroes' barks.txt, the talks scenes.txt. tools/story_rpg.py makes src/main/resources/rpg/story.json from these and checks them; docs/design/story.md says how all of it is used.",
+ "about": "The band's story (Dec 21, 2026, Claude's call; the ages and that they have only just met are Angel's word of 21:41): who the ten are, the keeper, the pairs, his bets and what a notch buys. The keeper's lines are keeper.txt, the heroes' barks.txt, the talks scenes.txt. tools/story_rpg.py makes src/main/resources/rpg/story.json from these and checks them; docs/design/story.md says how all of it is used.",
  "premise": [
-  "Whatever is lost for good in Orbis turns up on the Last Mile: keys, boots, battles, a whole Tuesday.",
-  "It is on no map. It bends through green, sand, snow and ash, because things get lost in all of them.",
-  "It is called the Last Mile because everyone who walks it thinks there is only one left.",
-  "Tally keeps it. He plays against every band that comes, for buttons, with honest dice.",
+  "Whatever is lost for good in Orbis comes to the Last Mile: rings, battles, names, a night's sleep.",
+  "It is on no map. It bends through green, sand, snow and ash, because things are lost in all of them.",
+  "Its gate opens when it wants to. One morning it opened to four strangers, from four roads. Nobody says who led them there.",
+  "Each of them has lost something nobody can sell them: a temper, a voice, the way, the last word.",
+  "What you lost is on a shelf at the far end. A band may carry out one thing a walk.",
+  "Tally keeps the road. He plays against every band that comes, with honest dice, and cuts the count on a stick.",
   "He has to play to win: the door at the end opens only to a band that won its way there fairly.",
-  "The band have each lost something you cannot buy: a temper, a voice, the way, the last word.",
-  "It is on a shelf at the far end. A band may carry out one thing a walk.",
-  "What nobody comes for is eaten by the dark past the last door. That is the last fight, and why nobody waits.",
-  "Fall, and the road puts you back at its gate, boots on the wrong feet. It never keeps people. Everybody gets one second try.",
+  "What nobody comes for is eaten by the dark past the last door. That is the last fight, and why nobody can wait.",
+  "Fall, and the road puts you back at its gate. It never keeps people. Everybody gets one second try.",
   "People never stop losing things, so the road is never done. Its keeper lost something too. Nobody has asked him what."
  ],
  "voice": {
@@ -31,18 +31,20 @@
   "found": "Ned",
   "pronoun": "he",
   "colour": "#f2c46a",
-  "look": "Tall hooded man in a grey-brown coat sewn all over with hundreds of odd buttons, one odd glove, grey beard, lamp-yellow eyes, a jar of bone dice, a folding table on his back"
+  "look": "Tall hooded man in a long grey coat, one odd glove, grey beard, lamp-yellow eyes; a jar of bone dice at his belt, a lantern, and a long notched stick he leans on"
  },
  "people": {
   "Quince": {
    "cls": "Mage",
    "pronoun": "he",
+   "age": 24,
+   "was": "the best young mage his school had, until the thought went",
    "lost": "the thread",
-   "line": "Lost the thread. Was in the middle of saying something.",
+   "line": "Lost the thread. He was in the middle of saying something.",
    "colour": "#d9b8ff",
-   "talks": "Starts grandly, loses it, arrives at fire. Kind, never in a hurry.",
+   "talks": "Quick, bright, kind; starts grandly, loses it, arrives at fire.",
    "wants": "The end of a sentence somebody was waiting for",
-   "hates": "Being hurried; wet matches",
+   "hates": "Being hurried; wet kindling",
    "feels": {
     "Linnet": "She lets a man wander. Very rare.",
     "Otto": "He asked what happened next. Nobody asks that.",
@@ -52,21 +54,25 @@
   "Yarrow": {
    "cls": "Mage",
    "pronoun": "she",
+   "age": 26,
+   "was": "a star-reader from a river town that is not there any more",
    "lost": "sleep",
-   "line": "Lost sleep. Seven years of it.",
+   "line": "Lost sleep. Seven years of it. She slept on watch, once.",
    "colour": "#a9dcff",
    "talks": "Flat, dry, few words. Never raises her voice.",
    "wants": "One night of it",
-   "hates": "Whistling before breakfast; the word 'nap'",
+   "hates": "Being told to rest; whistling at dawn",
    "feels": {
-    "Nell": "She can't sleep either. It's nice to have company.",
+    "Nell": "She can't sleep either. It's good to have company.",
     "Amos": "He counts my sheep. He's very thorough.",
-    "Kit": "She whistles. Before breakfast. On purpose."
+    "Kit": "She whistles. At dawn. On purpose."
    }
   },
   "Barnaby": {
    "cls": "Warrior",
    "pronoun": "he",
+   "age": 31,
+   "was": "a soldier men were afraid of, before",
    "lost": "his temper",
    "line": "Lost his temper. Would like it back, if it's no trouble.",
    "colour": "#b9e88a",
@@ -75,13 +81,15 @@
    "hates": "Rudeness, though he can't get cross about it",
    "feels": {
     "Nell": "The bravest person I know. She'd be alarmed to hear it.",
-    "Linnet": "Lovely handwriting. Lovely everything, really.",
+    "Linnet": "A lovely hand. I told her so. Twice.",
     "Cobb": "He shouts so well. I do envy him."
    }
   },
   "Hester": {
    "cls": "Warrior",
    "pronoun": "she",
+   "age": 27,
+   "was": "a trial champion: she fights for other people's right to be right",
    "lost": "an argument",
    "line": "Lost an argument. Once. She's going back to win it.",
    "colour": "#ff9c9c",
@@ -97,6 +105,8 @@
   "Linnet": {
    "cls": "Healer",
    "pronoun": "she",
+   "age": 22,
+   "was": "she sang the sick well, till the night her voice went out",
    "lost": "her voice",
    "line": "Lost her voice in the middle of a song. Writes on a slate.",
    "colour": "#ffffff",
@@ -112,23 +122,27 @@
   "Cobb": {
    "cls": "Healer",
    "pronoun": "he",
+   "age": 33,
+   "was": "a siege surgeon",
    "lost": "his patience",
-   "line": "Lost his patience. Also two patients. Not his fault.",
+   "line": "Lost his patience at a siege. Kept his needle.",
    "colour": "#f0cf9a",
    "talks": "Short, cross, useful. Scolds whoever he mends.",
    "wants": "To be kind again without trying",
    "hates": "'It's only a scratch'",
    "feels": {
     "Hester": "Worst patient I've had. Come back any time.",
-    "Amos": "Takes his medicine. I could weep.",
+    "Amos": "Does as he's told. I could weep.",
     "Barnaby": "Bleeds politely. It's no use to anybody."
    }
   },
   "Otto": {
    "cls": "Tank",
    "pronoun": "he",
+   "age": 34,
+   "was": "a gatekeeper since he was nineteen",
    "lost": "his place",
-   "line": "Lost his place. Forty years at a gate. One morning, no gate.",
+   "line": "Lost his place. Fifteen years at a gate. One day, no gate.",
    "colour": "#a8bfe8",
    "talks": "Slow, few words, all of them a gatekeeper's.",
    "wants": "The spot where he stood",
@@ -142,6 +156,8 @@
   "Nell": {
    "cls": "Tank",
    "pronoun": "she",
+   "age": 25,
+   "was": "a shield-bearer who ran from a battle, once",
    "lost": "her nerve",
    "line": "Lost her nerve. Stands in front anyway.",
    "colour": "#ffe27a",
@@ -157,6 +173,8 @@
   "Kit": {
    "cls": "Ranger",
    "pronoun": "she",
+   "age": 23,
+   "was": "a scout nobody hires twice",
    "lost": "her way",
    "line": "Lost her way. Leads, all the same.",
    "colour": "#ffb066",
@@ -172,11 +190,13 @@
   "Amos": {
    "cls": "Ranger",
    "pronoun": "he",
+   "age": 30,
+   "was": "a hunter from the coast",
    "lost": "count",
-   "line": "Lost count of the days till his daughter comes home.",
+   "line": "Lost count of the days till his brother's ship comes home.",
    "colour": "#d6dca0",
    "talks": "Careful and quiet. Counts everything.",
-   "wants": "The number, so he knows if she is late",
+   "wants": "The number, so he knows if he is late",
    "hates": "'About a dozen'",
    "feels": {
     "Yarrow": "Nobody should count alone at night.",
@@ -259,7 +279,7 @@
   {
    "who": ["Yarrow", "Kit"],
    "kind": "spiky",
-   "why": "Kit whistles before breakfast."
+   "why": "Kit whistles at dawn."
   },
   {
    "who": ["Yarrow", "Amos"],
@@ -374,7 +394,7 @@
   {
    "who": ["Otto", "Amos"],
    "kind": "warm",
-   "why": "Forty years at a gate. Amos would like the number."
+   "why": "Fifteen years at a gate. Amos would like the number."
   },
   {
    "who": ["Nell", "Kit"],
@@ -391,13 +411,13 @@
   {
    "ask": "What is this road?",
    "says": [
-    "Where lost things go. Keys, boots, battles, Tuesdays."
+    "Where lost things go. Rings, battles, names."
    ]
   },
   {
    "ask": "Who built it?",
    "says": [
-    "You did. You drop a thing, that's one more yard of road."
+    "You did. You lose a thing, that's one more yard of road."
    ]
   },
   {
@@ -405,6 +425,10 @@
    "says": [
     "Because everyone thinks it is. There are several."
    ]
+  },
+  {
+   "ask": "Who called us here?",
+   "says": ["Not me. The gate was open when I woke.", "All of you, one morning. I've not seen that before."]
   },
   {
    "ask": "Why play against us?",
@@ -415,10 +439,8 @@
    "says": ["Once. For somebody I liked.", "The door stayed shut. I had to tell them why."]
   },
   {
-   "ask": "Why buttons?",
-   "says": [
-    "Everybody loses buttons. Nobody comes back for them."
-   ]
+   "ask": "Why the stick?",
+   "says": ["Somebody should keep count of who came.", "Nobody else was going to."]
   },
   {
    "ask": "Why a die when we sleep?",
@@ -443,12 +465,6 @@
    "says": ["I walked the first mile, once. Turned round.", "Somebody has to be at the gate when you get back."]
   },
   {
-   "ask": "How are you always ahead?",
-   "says": [
-    "Somebody lost a short cut. I use it."
-   ]
-  },
-  {
    "ask": "What did you lose?",
    "says": [
     "Ha.",
@@ -466,7 +482,7 @@
  "bets": [
   {
    "id": "falls",
-   "offer": "A button says one of you falls next fight.",
+   "offer": "A notch says one of you falls next fight.",
    "win_if": "no hero falls in the next fight",
    "win": [
     {

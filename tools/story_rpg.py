@@ -48,7 +48,8 @@ def barks():
             rules[name] = [int(x) for x in rule]
         else:
             k, t = l.split(": ", 1)
-            now.setdefault(k, []).append(t)
+            m = re.match(r"^(.*?) \[(walks[^\]]*)\]$", t)
+            now.setdefault(k, []).append([m[1], m[2]] if m else t)
     return rules, who
 
 
@@ -58,7 +59,8 @@ def talks():
         if l[0] == "=":
             i, who, acts, likes = l[2:].split(" | ")
             s = {"id": i, "who": who.split()}
-            s.update({"end": True, "thing": likes} if acts == "end" else {"acts": [int(a) for a in acts.split()], "likes": likes.split()})
+            s.update({"end": True, "thing": likes} if acts == "end" else {"first": True, "likes": likes.split()} if acts == "first"
+                     else {"acts": [int(a) for a in acts.split()], "likes": likes.split()})
             s["lines"] = []
             out.append(s)
         elif l[0] == "?":
@@ -73,7 +75,7 @@ def talks():
 def make():
     p = json.loads((SRC / "people.json").read_text(encoding="utf-8"))
     rules, who = barks()
-    heroes = {n: {"cls": h["cls"], "pronoun": h["pronoun"], "lost": h["lost"], "line": h["line"], "colour": h["colour"], "feels": h["feels"],
+    heroes = {n: {"cls": h["cls"], "pronoun": h["pronoun"], "age": h["age"], "lost": h["lost"], "line": h["line"], "colour": h["colour"], "feels": h["feels"],
                   "barks": who[n]} for n, h in p["people"].items()}
     voice = {k: v for k, v in p["voice"].items() if k != "about"}
     k = p["keeper"]
@@ -102,7 +104,7 @@ def check(s):
         if len(v["rule"]) != 4:
             bad.append("the keeper's " + k + " needs four numbers")
         plain = [l for l in v["lines"] if isinstance(l, str)]
-        if len(v["lines"]) < 2 and k != "first":
+        if len(v["lines"]) < 2 and k not in ("first_win", "first_camp"):       # said once in a player's life
             bad.append("the keeper has only %d lines for %s" % (len(v["lines"]), k))
         if not plain and k not in ("greet", "boss_dice"):
             bad.append("no line for %s holds always" % k)
@@ -118,7 +120,10 @@ def check(s):
         bad += ["%s has no line for %s" % (n, k) for k in need if not h["barks"].get(k)]
         bad += ["%s has lines for %s, which is nothing" % (n, k) for k in h["barks"] if k not in need and k not in s["barks"]]
         for k, v in h["barks"].items():
+            if all(not isinstance(t, str) for t in v):
+                bad.append("%s's %s has no line that holds always" % (n, k))
             for t in v:
+                t = t if isinstance(t, str) else t[0]
                 line("%s's %s" % (n, k), t, BARK)
                 seen[t] += 1
         for t in h["feels"].values():
@@ -127,8 +132,11 @@ def check(s):
     cls = {n: h["cls"] for n, h in s["heroes"].items()}
     pairs = {frozenset(p) for p in itertools.combinations(cls, 2) if cls[p[0]] != cls[p[1]]}
     bad += ["no pair of " + " and ".join(sorted(p)) for p in pairs - {frozenset(p["who"]) for p in s["pairs"]}]
-    bad += ["no talk of " + " and ".join(sorted(p)) for p in pairs - {frozenset(t["who"]) for t in s["talks"] if not t.get("end")}]
+    for word, some in (("first", [t for t in s["talks"] if t.get("first")]), ("second", [t for t in s["talks"] if t.get("acts") and len(t["who"]) == 2])):
+        bad += ["no %s talk of %s" % (word, " and ".join(sorted(p))) for p in pairs - {frozenset(t["who"]) for t in some}]
     for t in s["talks"]:
+        if not 3 <= len(t["lines"]) <= 6 and "Tally" not in t["who"]:
+            bad.append("the talk %s has %d lines, not 3 to 6" % (t["id"], len(t["lines"])))
         for n, l in t["lines"] + t.get("if_there", []) + [c["reply"] for c in t.get("choice", [])]:
             line("the talk " + t["id"], l, TALK)
             if n not in cls and n not in ("Tally", "you"):

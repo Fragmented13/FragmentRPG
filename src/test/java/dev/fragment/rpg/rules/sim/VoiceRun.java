@@ -35,7 +35,7 @@ public final class VoiceRun {
     /** What a run was: its lines, its fights, how long it took on the clock. */
     public record Whole(List<Heard> lines, int fights, long clock, boolean won, int cleared) { }
 
-    private static final int THINKS = 6000, ANSWERS = 2500, ROAD = 7000;
+    private static final int THINKS = 6000, ANSWERS = 2500, ROAD = 7000, LOOKS = 24000;
 
     private VoiceRun() { }
 
@@ -60,8 +60,7 @@ public final class VoiceRun {
         long clock = 0;
         int fights = 0;
         voice.band(run.party, who);
-        for (Voice.Said s : voice.begins(run, false, clock)) hear(heard, out, s, 0, 0);
-        clock += 9000;
+        clock = says(heard, out, voice.begins(run, false, clock), 0, clock, LOOKS);
         while (!run.over()) {
             Run.Door[] two = run.doors();
             run.settle(player);
@@ -72,7 +71,7 @@ public final class VoiceRun {
             Fight f = run.enter(door, both(stage, voice));
             stage.watch(f.party, f.foes);
             voice.band(f.party, who);
-            voice.opens(st.kind, st.stage, had, spent(f, run, door), null, door == Run.Door.ELITE, f.foes);
+            voice.opens(st.kind, st.stage, had, spent(f, run, door), null, door == Run.Door.ELITE, f.foes, clock);
             if (out != null) out.accept(String.format("%n%s  stage %d%s: %s%s", time(clock), st.stage, st.kind == Stage.Kind.NORMAL ? "" : ", " + st.kind.word,
                     String.join(", ", f.foes.stream().map(u -> (u.affix != null ? u.affix.name().toLowerCase() + " " : "") + u.name).toList()), f.ambush ? " (an ambush)" : ""));
             clock += 1500;
@@ -112,6 +111,7 @@ public final class VoiceRun {
                 run.settle(player);
                 player.drinks(run);
                 run.walk();
+                clock = road(voice, run, heard, out, clock, st.stage);
             }
         }
         return new Whole(heard, fights, clock, run.won(), run.cleared());
@@ -127,8 +127,13 @@ public final class VoiceRun {
     }
 
     private static long road(Voice voice, Run run, List<Heard> heard, Consumer<String> out, long clock, int stage) {
-        for (Voice.Said s : voice.road(run, clock)) hear(heard, out, s, stage, 0);
-        return clock + ROAD;
+        return says(heard, out, voice.road(run, clock), stage, clock, ROAD);
+    }
+
+    /** What is said on the road until the player has chosen: the rest is never heard here (the speaker takes it back when a fight opens). */
+    private static long says(List<Heard> heard, Consumer<String> out, List<Voice.Said> all, int stage, long clock, int chooses) {
+        for (Voice.Said s : all) if (s.at() <= clock + chooses) hear(heard, out, s, stage, 0);
+        return clock + chooses;
     }
 
     private static void hear(List<Heard> heard, Consumer<String> out, Voice.Said s, int stage, int round) {

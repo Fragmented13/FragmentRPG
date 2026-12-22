@@ -21,29 +21,44 @@
    "first": {
     "rule": [9, 100, 1, 0],
     "lines": [
-     "Ah. Walkers. Mind the step. It's missing.",
-     "This is the Last Mile. Lost things end up here.",
+     ["Strangers, all of you. And all on one morning.", "band>=2"],
+     ["One walker, and a good many teeth. Well.", "band=1"],
+     "The gate opens when it wants to. It wanted you.",
+     "This is the Last Mile. What's lost comes here.",
      "What you lost is at the far end. It always is.",
-     "I keep the road. I play against you. Fairly.",
-     "You sleep, I take a die. That's the whole of it.",
-     "They call me Tally. Off you go, then."
+     "They call me Tally. I play against you. Fairly."
     ]
+   },
+   "first_walk": {
+    "rule": [9, 100, 1, 0],
+    "lines": [
+     ["Names can wait. Walk.", "band>=2"],
+     "That's all there is to know. Walk."
+    ]
+   },
+   "first_win": {
+    "rule": [8, 100, 1, 0],
+    "lines": ["I keep the count on a stick. One for you."]
+   },
+   "first_camp": {
+    "rule": [9, 100, 1, 0],
+    "lines": ["You sleep, I take a die. That's the whole of it."]
    },
    "run_start": {
     "rule": [8, 100, 1, 0],
     "lines": [
      "Boots on? Then we're off.",
-     "New day, same road. Mind the puddle.",
-     "I've a button that says you fall by noon.",
-     "Right. Where were we? Ah. The beginning.",
+     "The gate was open. I didn't open it.",
+     "New day, same road. Same old dice.",
+     "I've cut you a stick. No notches yet.",
      "I wish you luck. I've bet against it.",
-     "Somebody left the gate open. Good manners.",
-     "Fresh dice. Have a look at them. I insist.",
+     "Fresh dice. Look them over. I insist.",
      "Twenty sides. One of them likes you.",
      "Off you go. I'll be ahead. I'm always ahead.",
-     "I swept the road. It didn't notice.",
-     "Lovely morning. Somebody must have lost one.",
-     ["There you are. I'd put the kettle on.", "wins>=3"],
+     "You again. The gate knew before I did.",
+     "Somebody lost a fine morning. You may have it.",
+     "What's lost is still lost. Shall we?",
+     ["There you are. I kept the lamp lit.", "wins>=3"],
      ["I haven't bet today. Don't make it odd.", "wins>=5"],
      ["Ned here. Still getting used to it.", "ned"],
      ["I could leave now. One more hand first.", "ned"]
@@ -52,31 +67,32 @@
    "greet": {
     "rule": [8, 100, 1, 0],
     "lines": [
-     ["Quince! Still in the middle of that sentence?", "hero=Quince"],
-     ["Morning, Yarrow. Sleep well? No. Silly of me.", "hero=Yarrow"],
-     ["Barnaby. Go on, be cross with me. No? Pity.", "hero=Barnaby"],
+     ["Quince. You'd begun a sentence. I kept it.", "hero=Quince"],
+     ["Yarrow. Still awake? So is the road.", "hero=Yarrow"],
+     ["Barnaby. Be as cross as you like. I'll wait.", "hero=Barnaby"],
      ["Hester. Before you start: yes, you're right.", "hero=Hester"],
-     ["Linnet. I kept you some chalk.", "hero=Linnet"],
-     ["Doctor Cobb. I feel fine. Put that down.", "hero=Cobb"],
-     ["Otto. Stand anywhere you like. Not there.", "hero=Otto"],
-     ["Nell. There's nothing to fear. Nearly nothing.", "hero=Nell"],
-     ["Kit. The road is that way. The other that.", "hero=Kit"],
-     ["Amos. I make it nine thousand steps. You?", "hero=Amos"]
+     ["Linnet. I found you some chalk.", "hero=Linnet"],
+     ["Surgeon. I feel fine. Put that down.", "hero=Cobb"],
+     ["Otto. Your gate isn't here. I did look.", "hero=Otto"],
+     ["Nell. You may be afraid. Come in anyway.", "hero=Nell"],
+     ["Kit. The road's that way. The other that.", "hero=Kit"],
+     ["Amos. I know the number. Walk, and so will you.", "hero=Amos"]
     ]
    },
    "after_loss": {
     "rule": [8, 100, 1, 0],
     "lines": [
-     "Back again. I kept your place warm.",
-     "You again! Good. The last lot were dull.",
-     "No hard feelings. I've sewn the button on.",
+     ["You came back together. I'd not bet on that.", "runs=1", "band>=2"],
+     ["Strangers would have gone home.", "runs=2", "band>=2"],
+     "Back again. I kept your place.",
+     "Good. The last ones never came back.",
+     "No hard feelings. I've cut the notch.",
      "Same road. Same dice. Different you, I hope.",
-     "The road put you back. It's polite that way.",
+     "The road put you back. It doesn't keep people.",
      "You got further than I bet. Don't tell anyone.",
-     "Boots on the wrong feet? It does that.",
-     "I didn't touch your things. I looked at them.",
      "You fell. You got up. That's most of it.",
-     "We'll call that one practice."
+     "I saw where you fell. So will you.",
+     "It's still on the shelf. I went and looked."
     ]
    },
    "after_win": {
@@ -84,26 +100,31 @@
     "lines": [
      "Back? You won. People usually go home.",
      "Lost something else already? Careless.",
-     "You know the road now. So I moved it a bit.",
+     "You know the road now. So it moved. It does.",
      "The door's shut again. One thing at a time.",
-     "Welcome back. I polished the dice for you.",
+     "Welcome back. The dice asked after you.",
      "The shelf's still full. Somebody has to."
     ]
    },
    "act1": {
     "rule": [7, 100, 1, 0],
-    "lines": ["The first stretch. People get cocky here.", "Nice bit, this. Enjoy it. It's short.", "It starts gently. I asked it to."]
+    "lines": ["The first stretch. People grow proud here.", "It's pretty, this part. It's meant to be.", "It starts gently. Most things do."]
    },
    "act2": {
     "rule": [7, 100, 1, 0],
-    "lines": ["The second stretch. The road stops being nice.", "From here on, the lost things bite.", "Spare socks? Too late now.", "Most bands turn back here. There is no back."]
+    "lines": [
+     "The second stretch. The road stops being kind.",
+     "From here on, the lost things bite.",
+     ["You came in as four. Stay four.", "band=4"],
+     "Most bands turn back here. There is no back."
+    ]
    },
    "act3": {
     "rule": [7, 100, 1, 0],
-    "lines": ["The last stretch. I don't come here for fun.", "Mind the dark up ahead. It's hungry.", "From here, what nobody claims gets eaten.", "I should tell you to turn back. I won't."]
+    "lines": ["The last stretch. I walk quicker here.", "Mind the dark up ahead. It's hungry.", "From here, what nobody claims gets eaten.", "I should tell you to turn back. I won't."]
    },
    "nat20": {
-    "rule": [5, 45, 6, 24],
+    "rule": [5, 40, 5, 30],
     "lines": [
      "Twenty. Well, well.",
      "That's the good side.",
@@ -112,11 +133,11 @@
      "Fair's fair. That's a twenty.",
      "Show-off.",
      "There it is.",
-     "You've been practising.",
+     "Somebody's watching over that one.",
      "I'd clap, but I've a die in each hand.",
      "Twenty. I'll not argue with it.",
      "Oh, lovely. I mean: oh dear.",
-     "That cost me a button.",
+     "That cost me a notch.",
      "Don't get used to it.",
      "Hm. I'll want to see that die.",
      "Say thank you to the die.",
@@ -126,7 +147,7 @@
      ["Twenty. And he said sorry for it.", "hero=Barnaby"],
      ["Twenty. She'll say she told us so.", "hero=Hester"],
      ["Twenty. Put that on the slate.", "hero=Linnet"],
-     ["Twenty. Don't let him send you the bill.", "hero=Cobb"],
+     ["Twenty. And he's supposed to mend people.", "hero=Cobb"],
      ["Twenty. Otto didn't even move.", "hero=Otto"],
      ["Twenty, Nell. You can open your eyes.", "hero=Nell"],
      ["Twenty. And she knew where it was going.", "hero=Kit"],
@@ -134,7 +155,7 @@
     ]
    },
    "foe_nat20": {
-    "rule": [5, 45, 4, 24],
+    "rule": [5, 40, 4, 30],
     "lines": [
      "Twenty. Mine, this time.",
      "The dice don't take sides. I checked.",
@@ -147,12 +168,12 @@
     ]
    },
    "nat1": {
-    "rule": [5, 45, 6, 24],
+    "rule": [5, 40, 5, 30],
     "lines": [
      "One. We've all been there.",
      "A one. Nobody saw. I saw.",
      "That's the small side.",
-     "The floor had that coming.",
+     "The ground had that coming.",
      "Swing and a breeze.",
      "I won't say a word. One.",
      "Somebody has to roll them.",
@@ -160,7 +181,7 @@
      "You hit something. The air, mainly.",
      "The die's as sorry as you are.",
      "I've seen worse. No, I haven't.",
-     "That's a button for me.",
+     "That's a notch for me.",
      "Walk it off.",
      "One. Shall we say it was a test?",
      "A one's just a shy twenty.",
@@ -171,7 +192,7 @@
     ]
    },
    "foe_nat1": {
-    "rule": [5, 45, 4, 24],
+    "rule": [5, 40, 4, 30],
     "lines": [
      "One. That's my lot, falling over.",
      "I pay for help and this is what I get.",
@@ -180,12 +201,11 @@
      "Don't laugh. All right, laugh.",
      "It was so sure of itself, too.",
      "You may thank me later.",
-     "That's what comes of no breakfast.",
      "And it practised that all morning."
     ]
    },
    "flip": {
-    "rule": [4, 25, 4, 36],
+    "rule": [4, 22, 3, 60],
     "lines": [
      "Turning it over. Cheeky. Allowed, but cheeky.",
      "I never said you couldn't.",
@@ -197,7 +217,7 @@
     ]
    },
    "near_miss": {
-    "rule": [3, 25, 3, 36],
+    "rule": [3, 22, 3, 60],
     "lines": [
      "One short. Close enough to hurt.",
      "So close. I held my breath.",
@@ -207,7 +227,7 @@
     ]
    },
    "near_hit": {
-    "rule": [3, 25, 3, 36],
+    "rule": [3, 22, 3, 60],
     "lines": [
      "One pip. Thank it for me.",
      "You felt the wind of that.",
@@ -217,7 +237,7 @@
     ]
    },
    "close_call": {
-    "rule": [5, 50, 3, 24],
+    "rule": [5, 50, 3, 30],
     "lines": [
      "Still up? On what?",
      "That's not health. That's a rumour of it.",
@@ -227,7 +247,7 @@
     ]
    },
    "kill": {
-    "rule": [1, 8, 4, 48],
+    "rule": [1, 6, 3, 120],
     "lines": [
      "Down it goes.",
      "And stay lost.",
@@ -235,36 +255,35 @@
      "It's found the floor.",
      "One less for me to feed.",
      "There. Back where I found it.",
-     "That one owed me a button.",
      "Somebody will come looking for that."
     ]
    },
    "big_kill": {
-    "rule": [4, 50, 2, 36],
-    "lines": ["All of it? In one go?", "I'd only just put that one there.", "It had plans for the evening.", "Well. Nobody's mending that."]
+    "rule": [4, 45, 2, 60],
+    "lines": ["All of it? In one go?", "I'd only just put that one there.", "It had plans for tomorrow.", "Well. Nobody's mending that."]
    },
    "double_kill": {
-    "rule": [6, 70, 3, 24],
-    "lines": ["Two? At once? That's just greedy.", "I can count. I just don't like to.", "You're tidying up faster than I can spill.", "Two for one. I'm not running a shop."]
+    "rule": [6, 65, 3, 40],
+    "lines": ["Two? At once? That's just greedy.", "I can count. I just don't like to.", "You're tidying up faster than I can spill.", "Two for one. This isn't a market."]
    },
    "hero_falls": {
-    "rule": [6, 80, 6, 0],
+    "rule": [6, 75, 5, 5],
     "lines": [
+     ["You hardly know each other. Help all the same.", "runs=0", "band>=2"],
      "Down. Not out. The road doesn't keep people.",
-     "That's my button. I don't want it.",
+     "That's my notch. I don't want it.",
      "I bet on it. I didn't say I'd like it.",
      "They'll keep. Mind yourselves.",
-     "On the floor. It's a clean floor. I swept.",
+     "The ground's cold there. Be quick about it.",
      "Give them some room.",
      "The rest of you look cross. Good.",
-     "Up you get. No? In a bit, then.",
      ["Get up. Please. That isn't a bet.", "wins>=3"],
      ["He was halfway through saying something.", "hero=Quince"],
      ["She isn't asleep. She'd be furious.", "hero=Yarrow"],
      ["Oh, he'll be so sorry about this.", "hero=Barnaby"],
      ["Don't tell her she lost. She'll get up.", "hero=Hester"],
-     ["The chalk's on the floor. Somebody get it.", "hero=Linnet"],
-     ["Cobb's down. Is there a doctor? Ah.", "hero=Cobb"],
+     ["The chalk's on the ground. Somebody get it.", "hero=Linnet"],
+     ["Cobb's down. Fetch a surgeon. Ah.", "hero=Cobb"],
      ["Otto's lying down. I didn't know he could.", "hero=Otto"],
      ["She stood there anyway. You all saw that.", "hero=Nell"],
      ["Kit's down. At least we know where she is.", "hero=Kit"],
@@ -277,14 +296,14 @@
      "One left. Go on, then.",
      "Just you now. I've stopped humming.",
      "Everyone's watching. Some of them lying down.",
-     "All my buttons say you fall. Prove me wrong.",
+     "My stick says you fall. Prove it wrong.",
      "No rush. Well. Some rush.",
      "I've seen it done. Once.",
      "I'm not supposed to say good luck.",
      ["Come on. Come on. Don't tell the road.", "wins>=3"],
      ["Just Otto. So nobody's getting past, then.", "hero=Otto"],
      ["Only you, Nell. I know. I know.", "hero=Nell"],
-     ["Just the doctor. Physician, hit something.", "hero=Cobb"],
+     ["Just the surgeon. Well. Cut something.", "hero=Cobb"],
      ["Just Hester. It's outnumbered.", "hero=Hester"]
     ]
    },
@@ -294,7 +313,7 @@
      "You slept. My turn. One die.",
      "You take a night, I take a die. Fair's fair.",
      "Another for the jar.",
-     "Hear that rattle? That's breakfast.",
+     "Hear that rattle? That's for tomorrow.",
      "Don't get up. I'll help myself.",
      "You snore. I'm charging for that.",
      ["The jar's getting heavy. Lovely.", "dice>=3"],
@@ -305,21 +324,15 @@
    },
    "spend_die": {
     "rule": [5, 60, 3, 0],
-    "lines": [
-     "I've a die to spend. Mind your heads.",
-     "Let's see what this one buys.",
-     "I've been saving this one for you.",
-     "Nothing personal. It's only a die.",
-     "Hold my jar. No, don't. Watch."
-    ]
+    "lines": ["I've a die to spend. Mind your heads.", "Let's see what this one buys.", "I've been saving this one for you.", "Nothing personal. It's only a die."]
    },
    "spend_armoured": {
     "rule": [6, 70, 2, 0],
-    "lines": ["I bought that one a better shirt.", "Thick coat, that one. My treat."]
+    "lines": ["I bought that one a coat of iron.", "Thick skin, that one. My doing."]
    },
    "spend_swift": {
     "rule": [6, 70, 2, 0],
-    "lines": ["I told that one you laughed at its feet.", "That one's had two breakfasts. It's quick."]
+    "lines": ["I told that one you laughed at its feet.", "That one's fast. I let it off the chain."]
    },
    "spend_regenerating": {
     "rule": [6, 70, 2, 0],
@@ -348,13 +361,16 @@
     ]
    },
    "camp": {
-    "rule": [4, 35, 4, 0],
+    "rule": [4, 45, 5, 0],
     "lines": [
+     ["You sit like strangers. Give it a few nights.", "runs=0", "band>=2"],
+     ["You've moved nearer the fire. And each other.", "runs=1", "band>=2"],
+     ["One fire, and no gaps. Look at you.", "runs=2", "band>=2"],
      "The fire's free. The night isn't.",
      "Sit. I'll be by the gate, not listening.",
      "Warm your hands. Count your fingers.",
      "Good spot. Dry on one side.",
-     "Somebody left soup. I'd not ask who.",
+     "Somebody left bread. I'd not ask who.",
      "Take your boots off. I'll watch them.",
      "Nobody ever won by being tired."
     ]
@@ -367,28 +383,28 @@
      "Brave. Or busy. They look the same.",
      "Walk, then. No die for me. I'll manage.",
      "You're limping. I thought you'd like to know.",
-     "I'd set out a chair and everything.",
+     "And I'd lit a fire specially.",
      "Tired legs, empty jar. I see your game.",
      "On you go. The fire was only for show, then."
     ]
    },
    "breather": {
     "rule": [3, 40, 2, 0],
-    "lines": ["A quick sit. That one's free.", "Catch your breath. I'll catch mine.", "Five minutes. I'm timing it with a sock.", "Lean on that wall. It isn't busy."]
+    "lines": ["A quick sit. That one's free.", "Catch your breath. I'll catch mine.", "Five breaths each. I'm counting.", "Lean on that wall. It isn't busy."]
    },
    "elite": {
     "rule": [6, 80, 3, 0],
     "lines": [
-     "You picked that door? With your eyes open?",
+     "You picked that way? With your eyes open?",
      "Big one. I'm rather proud of it.",
      "That one pays well. There's a reason.",
-     "That door said trouble. In large letters.",
+     "It said trouble. In large letters.",
      "Take a good look. It's taking one of you."
     ]
    },
    "place_forest": {
     "rule": [4, 50, 1, 0],
-    "lines": ["Every lost kite in the world is up there.", "Trees. Somebody lost a whole forest once.", "Mind the roots. They mind you."]
+    "lines": ["Every lost arrow in the world is up there.", "Trees. Somebody lost a whole forest once.", "Mind the roots. They mind you."]
    },
    "place_swamp": {
     "rule": [4, 50, 1, 0],
@@ -430,7 +446,7 @@
    },
    "place_dark": {
     "rule": [5, 80, 1, 0],
-    "lines": ["This is where it eats. Keep your voices down.", "I don't come past here. I'd be on the menu.", "Nothing's lost past that door. It's just gone."]
+    "lines": ["This is where it eats. Keep your voices down.", "I don't come past here. I'd be eaten first.", "Nothing's lost past that door. It's just gone."]
    },
    "trader": {
     "rule": [4, 50, 3, 0],
@@ -438,7 +454,7 @@
    },
    "shrine": {
     "rule": [4, 50, 2, 0],
-    "lines": ["An old stone. It's a good listener.", "Kneel if you like. I dusted.", "Ask nicely. It's older than me."]
+    "lines": ["An old stone. It's a good listener.", "Kneel if you like. Somebody should.", "Ask nicely. It's older than me."]
    },
    "trap": {
     "rule": [5, 70, 2, 0],
@@ -450,7 +466,7 @@
    },
    "find": {
     "rule": [3, 35, 3, 0],
-    "lines": ["Finders keepers. I'm the keeper, though.", "Somebody's looking for that. Not very hard.", "Take it. It was only getting loster.", "I wondered where that got to."]
+    "lines": ["Finders keepers. I'm the keeper, though.", "Somebody's looking for that. Not very hard.", "Take it. Nobody's coming back for it.", "I wondered where that got to."]
    },
    "mini_seen": {
     "rule": [6, 70, 2, 0],
@@ -462,7 +478,7 @@
      "I don't own that one. Nobody does.",
      "Go on. I'll hold your coats.",
      "This is the bit people tell wrong later.",
-     "My buttons are on the big one. Sorry.",
+     "My stick says the big one. I'm sorry.",
      "It was here before the road. We went round it.",
      "Deep breath. Not that deep. It can smell it.",
      ["This one again. It's been asking after you.", "lost_here"],
@@ -478,31 +494,44 @@
      "I'd stand further back. I am, in fact.",
      "Halfway. People stop smiling about here.",
      "Oh, you've made it angry. Good. Is that good?",
-     "I've moved two buttons over to you. Hush."
+     "I've cut a notch on your side. Hush."
     ]
    },
    "omen": {
-    "rule": [4, 30, 3, 24],
+    "rule": [4, 30, 3, 40],
     "lines": ["See that arm going back? I would.", "That's going to land. Unless somebody's rude.", "Shields are for about now.", "It's telling you first. I call that manners."]
    },
    "omen_broken": {
-    "rule": [6, 70, 4, 12],
+    "rule": [6, 65, 4, 20],
     "lines": ["And there goes its big moment.", "It had worked up to that all day.", "Interrupting. Rude. Well done.", "You spoiled its run-up."]
    },
    "clean_win": {
-    "rule": [4, 35, 3, 0],
-    "lines": ["Not a scratch. I looked.", "That was quick. I hadn't sat down.", "You've done this before.", "I blinked. What did I miss?"]
+    "rule": [4, 40, 3, 0],
+    "lines": [
+     ["Now that was a band.", "runs=2", "band>=2"],
+     "Not a scratch. I looked.",
+     "That was quick. I hadn't sat down.",
+     "You've done this before.",
+     "I blinked. What did I miss?"
+    ]
    },
    "rough_win": {
-    "rule": [4, 50, 4, 0],
-    "lines": ["You won that one by leaning on it.", "Still counts. I counted.", "A win's a win. Even with a limp.", "Won. Loosely speaking."]
+    "rule": [4, 55, 4, 0],
+    "lines": [
+     ["You fought like strangers. Try being one band.", "runs=0", "band>=2"],
+     ["That was nearly a band.", "runs=1", "band>=2"],
+     "You won that one by leaning on it.",
+     "Still counts. I counted.",
+     "A win's a win. Even with a limp.",
+     "Won. Loosely speaking."
+    ]
    },
    "act_won": {
     "rule": [7, 100, 2, 0],
     "lines": [
-     "The next stretch is worse. Have seconds.",
+     "The next stretch is worse. Sleep while you can.",
      "There's a feast. I didn't cook it. Relax.",
-     "That's a button I'm glad to lose.",
+     "That's a notch I'm glad to lose.",
      "I don't say this often. Well walked.",
      "The jar's empty and the pot's full. Eat."
     ]
@@ -510,11 +539,11 @@
    "run_won": {
     "rule": [9, 100, 1, 0],
     "lines": [
-     "Mind the step on the way out. It's back.",
+     ["You came in as strangers. Look at you.", "runs<=2", "band>=2"],
      "Fairly won. It doesn't open otherwise.",
      "I've lost my bet. Do I look sad?",
      "Go on. It's on the shelf. You'll know it.",
-     "One thing. House rule. Choose well.",
+     "One thing. That's the rule. Choose well.",
      "You won't need the road now. Come anyway."
     ]
    },
@@ -525,8 +554,9 @@
    "loss_final": {
     "rule": [9, 100, 1, 0],
     "lines": [
+     ["You fell together. Strangers fall apart.", "runs=0", "band>=2"],
      "Rest now. No charge.",
-     "I win a button. It doesn't feel like much.",
+     "I win a notch. It doesn't feel like much.",
      "Nobody's lost. That's not how it works here.",
      "Lie still. You'll wake at the gate.",
      "Closer than I'd bet. I'll say that quietly.",
@@ -538,35 +568,34 @@
     ]
    },
    "streak": {
-    "rule": [4, 40, 2, 48],
+    "rule": [4, 40, 2, 300],
     "lines": [
      "Nobody's fallen in a while. I'm getting bored.",
      "You're making this look like a stroll.",
      "I've run out of things to bet on.",
      "Careful. Luck hates being noticed.",
-     "You're costing me a whole sleeve.",
-     "Not one of you has sat down since breakfast."
+     "Not one of you has sat down since dawn."
     ]
    },
    "idle": {
-    "rule": [2, 100, 4, 0],
+    "rule": [2, 100, 3, 40],
     "lines": [
      "No hurry. I've a box of lost time somewhere.",
      "It's your go. I'm only saying.",
      "Still thinking? I can hear it.",
      "The dice are getting cold.",
-     "If you've gone for tea, bring me one.",
+     "If you've gone for water, bring me some.",
      "I could hum.",
-     "I'll just count my buttons, then.",
-     "Forty-one. Forty-two. No, that's a bean."
+     "I'll just count my notches, then.",
+     "Forty-one. Forty-two. No, that's a crack."
     ]
    },
    "bond_up": {
     "rule": [5, 60, 4, 0],
-    "lines": ["Look at that. Two people, one bad idea.", "Those two have stopped arguing. I'm worried.", "Friends, is it? That's never cheap for me.", "Thick as thieves. I'll count my buttons."]
+    "lines": ["Look at that. Two people, one bad idea.", "Those two have stopped arguing. I'm worried.", "Friends, is it? That's never cheap for me.", "Thick as thieves. I'll count my dice."]
    },
    "duo": {
-    "rule": [7, 80, 4, 12],
+    "rule": [7, 80, 4, 10],
     "lines": [
      "Two dice? At once? Is that allowed?",
      "Now that's cheating. It isn't. I checked.",
@@ -578,20 +607,21 @@
   }
  },
  "barks": {
+  "meet": [9, 100, 5, 0],
   "low": [5, 60, 8, 30],
-  "crit": [4, 35, 8, 40],
-  "one": [5, 40, 6, 40],
+  "crit": [4, 32, 7, 45],
+  "one": [5, 38, 5, 45],
   "saved": [5, 60, 6, 40],
   "thanks": [4, 35, 4, 60],
   "down": [7, 75, 8, 8],
-  "kill": [2, 12, 5, 60],
-  "move": [3, 12, 14, 30],
-  "sig": [6, 80, 6, 10],
+  "kill": [2, 12, 4, 90],
+  "move": [3, 11, 14, 30],
+  "sig": [6, 75, 6, 10],
   "power": [3, 20, 4, 60],
-  "react": [3, 25, 5, 60],
+  "react": [3, 22, 5, 60],
   "boss": [7, 90, 5, 0],
   "evolve": [6, 100, 5, 0],
-  "camp": [4, 70, 10, 0],
+  "camp": [4, 75, 10, 0],
   "find": [4, 60, 6, 0],
   "duo_call": [7, 100, 10, 0],
   "duo_answer": [7, 100, 10, 0],
@@ -601,8 +631,9 @@
   "Quince": {
    "cls": "Mage",
    "pronoun": "he",
+   "age": 24,
    "lost": "the thread",
-   "line": "Lost the thread. Was in the middle of saying something.",
+   "line": "Lost the thread. He was in the middle of saying something.",
    "colour": "#d9b8ff",
    "feels": {
     "Linnet": "She lets a man wander. Very rare.",
@@ -610,12 +641,25 @@
     "Hester": "She ends my sentences. Never the way I would."
    },
    "barks": {
+    "meet": ["Is this the gate? I had a... it's gone."],
     "low": ["I feel rather... what's the word. Leaky.", "Don't mind me. I'm only on fire. Again.", "I had more blood than this. I'm sure."],
-    "crit": ["Aha! Page forty!", "Oh! So it does work!", "That's the one. Somebody write it down."],
+    "crit": ["Aha! Page forty!", "Oh! So it does work!", "Did you see that? I nearly did."],
     "one": ["Hm. Wrong end of the staff.", "I've done that spell a hundred. No.", "That was the candle. My mistake."],
-    "saved": ["You looked breakable.", "There. Don't touch the glowing bit."],
-    "thanks": ["Much obliged. I was using that leg."],
-    "down": ["Oh no. No, no. What did I miss?", "Get up, there's a good soul. Please."],
+    "saved": [
+     "You looked breakable.",
+     "There. Don't touch the glowing bit.",
+     ["Not you. I'd just learned your name.", "walks<=1"]
+    ],
+    "thanks": [
+     "Thank you. I was using that leg.",
+     ["You didn't have to. Who are you again?", "walks=0"],
+     ["I knew you'd come. I forgot to say so.", "walks>=2"]
+    ],
+    "down": [
+     "Oh no. No, no. What did I miss?",
+     ["Wait. I never asked your name!", "walks=0"],
+     ["Get up. I was telling you something.", "walks>=2"]
+    ],
     "kill": ["Noted. Burns well.", "And that concludes... something."],
     "Fireball": ["Fire. I remember fire."],
     "Frost Bolt": ["Cold. The other one. Cold."],
@@ -623,13 +667,18 @@
     "Lava Wave": ["It's only rock. Runny rock."],
     "Earth Armor": ["Hold still. I'm putting a hill on you."],
     "Black Hole": ["Don't lose anything in there. I did."],
-    "Inferno": ["And therefore, everything burns!", "Chapter nine. My favourite."],
+    "Inferno": ["And therefore, everything burns!", "The last page. I was told not to."],
     "Draw Deep": ["One moment. It's in here somewhere."],
     "Afterglow": ["Oh, it goes twice. How thrifty."],
-    "boss": ["I wrote a book on those. It was wrong.", "Goodness. The drawing was much smaller."],
+    "boss": ["I read a book on those. It was wrong.", "Goodness. The drawing was much smaller."],
     "evolve": ["I've had a thought! Quick, stand back.", "Of course! I had it upside down."],
-    "camp": ["Ah, a fire. One I didn't start.", "Has anyone seen my glasses? I can't.", "I was about to say something. In spring."],
-    "find": ["Oh, that's mine! No. Yes. No.", "Somebody's put a label on it. How kind."],
+    "camp": [
+     ["So. What did the rest of you lose?", "walks=0"],
+     "Ah, a fire. One I didn't start.",
+     "Has anyone seen my staff? Ah. My hand.",
+     "I was about to say something. In spring."
+    ],
+    "find": ["Oh, that's mine! No. Yes. No.", "Somebody's written on it. In my hand."],
     "duo_call": ["You there! I need an arm. And its owner."],
     "duo_answer": ["Together? Yes! Doing what?"],
     "found": ["And therefore. There. I finished it!", "I'm to be married. Where was I? Fire."]
@@ -638,25 +687,35 @@
   "Yarrow": {
    "cls": "Mage",
    "pronoun": "she",
+   "age": 26,
    "lost": "sleep",
-   "line": "Lost sleep. Seven years of it.",
+   "line": "Lost sleep. Seven years of it. She slept on watch, once.",
    "colour": "#a9dcff",
    "feels": {
-    "Nell": "She can't sleep either. It's nice to have company.",
+    "Nell": "She can't sleep either. It's good to have company.",
     "Amos": "He counts my sheep. He's very thorough.",
-    "Kit": "She whistles. Before breakfast. On purpose."
+    "Kit": "She whistles. At dawn. On purpose."
    },
    "barks": {
+    "meet": ["I was walking anyway. I don't sleep."],
     "low": ["Oh good. A lie-down.", "I can't even faint. I've tried.", "Everything's blurry. So, no change."],
     "crit": ["Good night.", "There. Somebody gets to sleep.", "That nearly woke me up."],
     "one": ["I blinked.", "I was looking at the other one.", "Seven years awake, and I miss that."],
-    "saved": ["Don't thank me. I was up anyway.", "You owe me a nap."],
-    "thanks": ["I was nearly asleep there."],
-    "down": ["Lucky. No. Not lucky. Get up.", "Don't you dare get comfortable."],
+    "saved": ["Don't thank me. I was up anyway.", "You owe me a night's rest."],
+    "thanks": [
+     "I was nearly asleep there.",
+     ["Why would you do that? ...Thank you.", "walks=0"],
+     ["You again. Good.", "walks>=2"]
+    ],
+    "down": [
+     "Lucky. No. Not lucky. Get up.",
+     "Don't you dare get comfortable.",
+     ["I don't know you. Get up all the same.", "walks=0"]
+    ],
     "kill": ["Sleep tight.", "One less to listen to."],
     "Fireball": ["Fine. Fire. Happy?"],
     "Frost Bolt": ["Cool down. One of us should."],
-    "Explosion": ["That'll wake the whole street."],
+    "Explosion": ["That'll wake the whole valley."],
     "Lava Wave": ["Warm feet. I'm almost jealous."],
     "Earth Armor": ["Here. It's a blanket. With rocks."],
     "Black Hole": ["Lights out."],
@@ -665,8 +724,13 @@
     "Afterglow": ["And again. I've got all night."],
     "boss": ["It looks well rested. I hate it.", "Big. Loud. No. Not tonight."],
     "evolve": ["I thought of it at four in the morning.", "New spell. Same rings under my eyes."],
-    "camp": ["You sleep. I'll look at the dark.", "I counted the sheep. They left.", "Wake me if... never mind."],
-    "find": ["Is it a pillow? It's never a pillow.", "Put it with the others. Quietly."],
+    "camp": [
+     ["Sleep. I won't rob you. I'd be bored.", "walks=0"],
+     "You sleep. I'll look at the dark.",
+     "I counted the sheep. They left.",
+     "Wake me if... never mind."
+    ],
+    "find": ["Is it sleep? It's never sleep.", "Put it with the others. Quietly."],
     "duo_call": ["You. With me. Before I don't nod off."],
     "duo_answer": ["Fine. I wasn't sleeping anyway."],
     "found": ["I slept. Nine hours. I could hug a rock.", "Good morning. I mean it this time."]
@@ -675,21 +739,31 @@
   "Barnaby": {
    "cls": "Warrior",
    "pronoun": "he",
+   "age": 31,
    "lost": "his temper",
    "line": "Lost his temper. Would like it back, if it's no trouble.",
    "colour": "#b9e88a",
    "feels": {
     "Nell": "The bravest person I know. She'd be alarmed to hear it.",
-    "Linnet": "Lovely handwriting. Lovely everything, really.",
+    "Linnet": "A lovely hand. I told her so. Twice.",
     "Cobb": "He shouts so well. I do envy him."
    },
    "barks": {
+    "meet": ["Good morning. Are you waiting as well?"],
     "low": ["Would you mind not doing that?", "I do feel I should be cross by now.", "That's quite enough, thank you."],
     "crit": ["Oh, I am sorry.", "Goodness. Was that your good arm?", "I beg your pardon. All of it."],
     "one": ["Do excuse me. After you.", "My fault entirely.", "I'd be furious, if I could."],
     "saved": ["Not at all. Do sit down.", "No trouble. It was on my way."],
-    "thanks": ["Too kind. Really. Too kind."],
-    "down": ["Oh, now that is rude.", "Somebody should be shouting. Not me."],
+    "thanks": [
+     "Too kind. Really. Too kind.",
+     ["We've hardly met. Thank you.", "walks=0"],
+     ["My dear friend. Thank you.", "walks>=2"]
+    ],
+    "down": [
+     "Oh, now that is rude.",
+     "Somebody should be shouting. Not me.",
+     ["Not that one. Not THAT one. Oh.", "walks>=2"]
+    ],
     "kill": ["Thank you for your time.", "There. No hard feelings."],
     "Heavy Blow": ["Mind your head. Oh. Sorry."],
     "Cleave": ["Coming through. Sorry. Sorry. Sorry."],
@@ -699,9 +773,14 @@
     "Execute": ["Please don't get up.", "I'm afraid this is goodbye."],
     "Onrush": ["I shan't be a moment."],
     "Payback": ["I believe this was yours."],
-    "boss": ["Good evening. Is now a bad time?", "My word. Do you come in a smaller size?"],
+    "boss": ["Good evening. Is now a bad time?", "My word. Is there a smaller one?"],
     "evolve": ["I've been practising. On a fence.", "Somebody taught me this. Loudly."],
-    "camp": ["After you. No, after you.", "I'll wash up. I insist.", "What a lovely fire. Well done, everyone."],
+    "camp": [
+     ["I'm Barnaby. I hit things. And you?", "walks=0"],
+     "After you. No, after you.",
+     "I'll see to the pots. I insist.",
+     "What a lovely fire. Well done, everyone."
+    ],
     "find": ["Somebody must be missing this badly.", "May I? Only if nobody minds."],
     "duo_call": ["Might I borrow you for a moment?"],
     "duo_answer": ["With the greatest pleasure."],
@@ -711,6 +790,7 @@
   "Hester": {
    "cls": "Warrior",
    "pronoun": "she",
+   "age": 27,
    "lost": "an argument",
    "line": "Lost an argument. Once. She's going back to win it.",
    "colour": "#ff9c9c",
@@ -720,13 +800,22 @@
     "Kit": "Wrong about everything, and so cheerful about it."
    },
    "barks": {
-    "low": ["I'm not losing. I'm resting my case.", "That one doesn't count.", "I've had worse from better."],
+    "meet": ["I was here first. We can discuss it."],
+    "low": ["I'm not losing. I'm making my case.", "That one doesn't count.", "I've had worse from better."],
     "crit": ["Point made.", "And that's final.", "Any questions?"],
-    "one": ["I meant the ground. I won that.", "Don't you dare say it.", "That was only my opening remark."],
+    "one": ["I meant the ground. I won that.", "Don't you dare say it.", "That was only my opening."],
     "saved": ["You can thank me. I'll wait.", "I said duck. I said it first."],
-    "thanks": ["I had it in hand. Thank you."],
-    "down": ["No. I disagree. Get up.", "We're not finished talking, you."],
-    "kill": ["No further questions.", "I win."],
+    "thanks": [
+     "I had it in hand. Thank you.",
+     ["I don't owe strangers. ...I owe you.", "walks=0"],
+     ["I won't argue. Thank you.", "walks>=2"]
+    ],
+    "down": [
+     "No. I disagree. Get up.",
+     "We're not finished talking, you.",
+     ["Up! I've not finished distrusting you.", "walks=0"]
+    ],
+    "kill": ["Judgement given.", "I win."],
     "Heavy Blow": ["Wrong."],
     "Cleave": ["Wrong, wrong and wrong."],
     "Shatter": ["Let me break that down for you."],
@@ -737,7 +826,12 @@
     "Payback": ["I beg your pardon? No, you beg mine."],
     "boss": ["Big doesn't mean right.", "Somebody's about to be told."],
     "evolve": ["I've thought of a better argument.", "I was right before. Now I'm righter."],
-    "camp": ["That log's mine. Don't start.", "I'm not arguing. I'm explaining.", "Who put the fire there? It's wrong."],
+    "camp": [
+     ["I'll sleep facing you. Nothing personal.", "walks=0"],
+     "That log's mine. Don't start.",
+     "I'm not arguing. I'm explaining.",
+     "Who built this fire? It's wrong."
+    ],
     "find": ["I saw it first. Ask anyone.", "Of course it's mine. Look at it."],
     "duo_call": ["You. Agree with me, quickly."],
     "duo_answer": ["Fine. But it was my idea."],
@@ -747,6 +841,7 @@
   "Linnet": {
    "cls": "Healer",
    "pronoun": "she",
+   "age": 22,
    "lost": "her voice",
    "line": "Lost her voice in the middle of a song. Writes on a slate.",
    "colour": "#ffffff",
@@ -756,11 +851,16 @@
     "Amos": "He spells. I draw. It's war."
    },
    "barks": {
+    "meet": ["LINNET. (That's me.)"],
     "low": ["HELP. (See other side.)", "Running out of me.", "[draws herself, lying down]"],
     "crit": ["Ta-da.", "Loud enough?", "[draws a star]"],
     "one": ["Smudged it.", "Spelling mistake.", "[rubs it out]"],
     "saved": ["Stay. I'm not done.", "Not today."],
-    "thanks": ["[draws a heart. Crosses it out.]"],
+    "thanks": [
+     "[draws a heart. Crosses it out.]",
+     ["Thank you, stranger.", "walks=0"],
+     ["Knew you would.", "walks>=2"]
+    ],
     "down": ["NO.", "[drops the chalk]"],
     "kill": ["Sorry. Not very.", "[crosses it off]"],
     "Mend": ["Hold still. Chalky hands."],
@@ -773,7 +873,12 @@
     "Vigil": ["Saw that."],
     "boss": ["[draws it. Runs out of slate.]", "Nobody said BIG."],
     "evolve": ["New verse.", "Watch this. (Please.)"],
-    "camp": ["Go on. I'm a good listener.", "I'd sing. Give me a year.", "Supper? I'll ring."],
+    "camp": [
+     ["Can you all read?", "walks=0"],
+     "Go on. I'm a good listener.",
+     "I'd sing. Give me a year.",
+     "Supper? I'll ring."
+    ],
     "find": ["Is it a voice? No. A spoon.", "Ooh."],
     "duo_call": ["[points at you. Nods.]"],
     "duo_answer": ["[rolls up her sleeves]"],
@@ -783,33 +888,47 @@
   "Cobb": {
    "cls": "Healer",
    "pronoun": "he",
+   "age": 33,
    "lost": "his patience",
-   "line": "Lost his patience. Also two patients. Not his fault.",
+   "line": "Lost his patience at a siege. Kept his needle.",
    "colour": "#f0cf9a",
    "feels": {
     "Hester": "Worst patient I've had. Come back any time.",
-    "Amos": "Takes his medicine. I could weep.",
+    "Amos": "Does as he's told. I could weep.",
     "Barnaby": "Bleeds politely. It's no use to anybody."
    },
    "barks": {
-    "low": ["I know what this is. It's bad.", "Nobody touch me. I'm a doctor.", "I've told people off for less blood."],
+    "meet": ["If you bleed, I'm a surgeon. So don't."],
+    "low": ["I know what this is. It's bad.", "Nobody touch me. I'm a surgeon.", "I've told people off for less blood."],
     "crit": ["Take two of those.", "That'll sting. Good.", "Fit as a fiddle. Was."],
     "one": ["Not a word.", "Who moved it? Who MOVED it?", "My hand slipped. It never slips."],
-    "saved": ["You're welcome. Stop bleeding.", "That's twice. I'm keeping a bill."],
-    "thanks": ["Hmph. Sloppy work. Thank you."],
-    "down": ["Up! I didn't say you could lie down.", "Don't you dare. I'd just fixed that."],
+    "saved": ["You're welcome. Stop bleeding.", "That's twice. Twice! Duck!"],
+    "thanks": [
+     "Hmph. Sloppy work. Thank you.",
+     ["Who taught you to bandage? ...Ta.", "walks=0"]
+    ],
+    "down": [
+     "Up! I didn't say you could lie down.",
+     "Don't you dare. I'd just fixed that.",
+     ["Not this one. I'm not losing this one.", "walks>=1"]
+    ],
     "kill": ["Next!", "Couldn't be saved. Didn't try."],
     "Mend": ["Hold still. Stop helping."],
     "Smite": ["This won't hurt me a bit."],
     "Circle": ["One at a time. Fine. All of you."],
     "Ward": ["Don't pick at it."],
-    "Sanctuary": ["Visiting hours are over."],
-    "Revival": ["Dead? I'll be the judge of that.", "Nobody goes till I've had my tea."],
-    "Daybreak": ["Curtains open. You lot, lie down."],
+    "Sanctuary": ["The sick are sleeping. Out!"],
+    "Revival": ["Dead? I'll be the judge of that.", "Nobody goes till I say so."],
+    "Daybreak": ["Morning. You lot, lie down."],
     "Vigil": ["Got it. Got it! I said I've got it."],
     "boss": ["Open wide. No. Don't.", "I'll need a bigger bandage. For us."],
-    "evolve": ["New treatment. You can go first.", "I read up on it. It said don't."],
-    "camp": ["Show me. No, the other leg.", "Soup isn't medicine. Eat it.", "Who's been walking on that?"],
+    "evolve": ["New cure. You can go first.", "I read up on it. It said don't."],
+    "camp": [
+     ["Anyone hiding a wound? I'll find it.", "walks=0"],
+     "Show me. No, the other leg.",
+     "Broth isn't medicine. Drink it.",
+     "Who's been walking on that?"
+    ],
     "find": ["Don't lick it.", "It's clean. I checked. It wasn't."],
     "duo_call": ["You! Make yourself useful."],
     "duo_answer": ["If I must. Don't improvise."],
@@ -819,8 +938,9 @@
   "Otto": {
    "cls": "Tank",
    "pronoun": "he",
+   "age": 34,
    "lost": "his place",
-   "line": "Lost his place. Forty years at a gate. One morning, no gate.",
+   "line": "Lost his place. Fifteen years at a gate. One day, no gate.",
    "colour": "#a8bfe8",
    "feels": {
     "Kit": "Always lost. Always comes back. That's not lost.",
@@ -828,25 +948,38 @@
     "Hester": "Loud. Means well. Shuts doors behind her."
    },
    "barks": {
+    "meet": ["New gate, this. Mine's gone."],
     "low": ["Still here.", "Door's dented. Door holds.", "I've stood through worse weather."],
     "crit": ["Closed.", "That's the door, that is.", "Not through here."],
     "one": ["Hm. Hinges.", "I was guarding that bit.", "Missed. No matter. I'm staying."],
     "saved": ["Stand behind the door.", "That's what I'm for."],
-    "thanks": ["Ta. Back to it."],
-    "down": ["One down. I'll stand here, then.", "Nobody gets past to them."],
+    "thanks": [
+     "Ta. Back to it.",
+     ["Didn't ask you to. Good, though.", "walks=0"]
+    ],
+    "down": [
+     "One down. I'll stand here, then.",
+     "Nobody gets past to them.",
+     ["That's one of mine. Step away.", "walks>=2"]
+    ],
     "kill": ["Moved along.", "Visit's over."],
     "Shield Bash": ["Knock, knock."],
     "Taunt": ["Oi. The gate's over here."],
     "Bulwark": ["Shut. Barred. Good."],
     "Slam": ["Mind the doors."],
     "Hold the Line": ["Nobody in. Nobody out."],
-    "Bastion": ["This is my place. Come and ask.", "Forty years I've done this."],
+    "Bastion": ["This is my place. Come and ask.", "Fifteen years I've done this."],
     "Grit": ["Bit of oil. Good as new."],
     "Step In": ["Not that one. Me."],
     "boss": ["State your business.", "You'll not fit. Try anyway."],
     "evolve": ["New hinge.", "Had a think. Took a while."],
-    "camp": ["I'll take first watch. And the rest.", "Good spot. Somebody should stand in it.", "Who left that gate open?"],
-    "find": ["Lost property. Sign here.", "It had a place, once. Look. A mark."],
+    "camp": [
+     ["Don't know you. I'll watch all the same.", "walks=0"],
+     "I'll take first watch. And the rest.",
+     "Good spot. Somebody should stand in it.",
+     "Who left that gate open?"
+    ],
+    "find": ["Somebody'll want that back.", "It had a place, once. Look. A mark."],
     "duo_call": ["You. Through here. With me."],
     "duo_answer": ["Right behind you. In front, I mean."],
     "found": ["Got my place. It moves about a bit.", "This is the spot. Wherever you lot are."]
@@ -855,6 +988,7 @@
   "Nell": {
    "cls": "Tank",
    "pronoun": "she",
+   "age": 25,
    "lost": "her nerve",
    "line": "Lost her nerve. Stands in front anyway.",
    "colour": "#ffe27a",
@@ -864,12 +998,20 @@
     "Quince": "He explodes. He never says when."
    },
    "barks": {
+    "meet": ["Are you all going in? Then so am I."],
     "low": ["I'm fine. I'm not fine. I'm fine.", "Is that mine? Don't tell me.", "Please stop. I'm not moving, though."],
     "crit": ["I had my eyes shut!", "Did I do that? Did I?", "Oh! That was ME."],
     "one": ["There was a moth!", "It looked at me!", "I flinched. Everyone saw."],
     "saved": ["Got you. I'm shaking, but I've got you.", "Stay behind me. Stay close, please."],
-    "thanks": ["Oh, thank goodness. Don't go away."],
-    "down": ["Don't leave me with them!", "No no no. Get up. I'll stand here. Up!"],
+    "thanks": [
+     "Oh, thank goodness. Don't go away.",
+     ["You came back for me? For ME?", "walks=0"]
+    ],
+    "down": [
+     "Don't leave me with them!",
+     "No no no. Get up. I'll stand here. Up!",
+     ["Get up. I'll stay if you'll stay.", "walks>=2"]
+    ],
     "kill": ["Is it gone? Check. Check again.", "It's stopped moving. Why haven't I?"],
     "Shield Bash": ["Go away!"],
     "Taunt": ["Hit me! I can't believe I said that."],
@@ -881,7 +1023,12 @@
     "Step In": ["Eep. Got it."],
     "boss": ["Oh no. Oh no. Behind me, everyone.", "Nothing's bigger than me. That is."],
     "evolve": ["I practised. With my eyes open!", "What if I stood even MORE in front?"],
-    "camp": ["What was that? Oh. The fire.", "Is anyone else not sleeping?", "I'll sit where I can see everything."],
+    "camp": [
+     ["I ran, once. You should know that.", "walks=0"],
+     "What was that? Oh. The fire.",
+     "Is anyone else not sleeping?",
+     "I'll sit where I can see everything."
+    ],
     "find": ["Is it safe? You touch it.", "Oh, it's pretty. What does it DO?"],
     "duo_call": ["Come with me? Please? Now?"],
     "duo_answer": ["Together. Yes. I like together."],
@@ -891,6 +1038,7 @@
   "Kit": {
    "cls": "Ranger",
    "pronoun": "she",
+   "age": 23,
    "lost": "her way",
    "line": "Lost her way. Leads, all the same.",
    "colour": "#ffb066",
@@ -900,11 +1048,15 @@
     "Nell": "She goes first. Into everything! Screaming!"
    },
    "barks": {
+    "meet": ["I was going somewhere else! Hello!"],
     "low": ["I've been lost worse than this.", "Which way's up? Nobody tell me.", "Not ideal! Keep smiling!"],
-    "crit": ["Straight there! For once!", "And I wasn't even looking!", "Bullseye! Whose bull was it?"],
+    "crit": ["Straight there! For once!", "And I wasn't even looking!", "Dead centre! Of something!"],
     "one": ["That was north. Wasn't it?", "It'll come round. Give it a minute.", "I was aiming at its feelings."],
     "saved": ["Short cut! You're welcome!", "This way! Behind the big one!"],
-    "thanks": ["Knew you'd find me!"],
+    "thanks": [
+     "Knew you'd find me!",
+     ["You're good at this! What's your name?", "walks=0"]
+    ],
     "down": ["Hey. Hey! Wrong way. Come back.", "Stay put. I'll find you. I will."],
     "kill": ["And that's a landmark.", "Left at the flat one, then."],
     "Aimed Shot": ["There. No. THERE."],
@@ -917,7 +1069,12 @@
     "Follow Shot": ["Me too!"],
     "boss": ["I've found something! It's bad!", "That's not on my map. Nothing is."],
     "evolve": ["New route! It's longer!", "What if the arrow got lost on purpose?"],
-    "camp": ["We're here! Where's here?", "I know exactly where we are. Outside.", "See? I said there'd be a camp. Once."],
+    "camp": [
+     ["I don't know any of you! It's great!", "walks=0"],
+     "We're here! Where's here?",
+     "I know exactly where we are. Outside.",
+     "See? I said there'd be a camp. Once."
+    ],
     "find": ["I meant to find that!", "Look! It was just lying there. Like us!"],
     "duo_call": ["Follow me! Or I'll follow you!"],
     "duo_answer": ["Ooh, yes! Which way?"],
@@ -927,8 +1084,9 @@
   "Amos": {
    "cls": "Ranger",
    "pronoun": "he",
+   "age": 30,
    "lost": "count",
-   "line": "Lost count of the days till his daughter comes home.",
+   "line": "Lost count of the days till his brother's ship comes home.",
    "colour": "#d6dca0",
    "feels": {
     "Yarrow": "Nobody should count alone at night.",
@@ -936,12 +1094,20 @@
     "Linnet": "She can't spell. Thirty-one times so far."
    },
    "barks": {
+    "meet": ["Is that everybody? I'll count again."],
     "low": ["A third of me left. Rounding up.", "That's four holes. I came with none.", "I can count what's left. That's bad."],
     "crit": ["One. That's all it took.", "Mark it down.", "I'll count that one twice."],
     "one": ["That arrow doesn't count.", "Nineteen good ones. And that.", "Start again. From one."],
     "saved": ["That's everybody. Good.", "Not on my count."],
-    "thanks": ["I owe you one. I'll remember. One."],
-    "down": ["We're one short. We're one short.", "Stay where I can count you."],
+    "thanks": [
+     "I owe you one. I'll remember. One.",
+     ["That's one I owe a stranger.", "walks=0"]
+    ],
+    "down": [
+     "We're one short. We're one short.",
+     "Stay where I can count you.",
+     ["Not one fewer. Not this time.", "walks>=2"]
+    ],
     "kill": ["That's one. It's always one.", "One fewer."],
     "Aimed Shot": ["Breathe. Two. Three."],
     "Pinning Shot": ["Stay. I'm counting."],
@@ -953,11 +1119,16 @@
     "Follow Shot": ["And one more."],
     "boss": ["One. It just counts as more.", "Eighteen arrows. Bring it here."],
     "evolve": ["I've worked it out. On my fingers.", "Same arrow. Better sums."],
-    "camp": ["All here. I counted. I counted twice.", "How many nights is that? Anyone?", "Nine thousand and six steps today."],
+    "camp": [
+     ["I've counted the ways out. Both of them.", "walks=0"],
+     "All here. I counted. I counted twice.",
+     "How many nights is that? Anyone?",
+     "Nine thousand and six steps today."
+    ],
     "find": ["One. A good one.", "That's not on my list. It is now."],
     "duo_call": ["On my count. One..."],
     "duo_answer": ["That makes two of us."],
-    "found": ["She's home. I counted her steps in.", "Fifty-one. Fifty-two. I've got this."]
+    "found": ["He's home. I counted his steps in.", "Fifty-one. Fifty-two. I've got this."]
    }
   }
  },
@@ -1035,7 +1206,7 @@
   {
    "who": ["Yarrow", "Kit"],
    "kind": "spiky",
-   "why": "Kit whistles before breakfast."
+   "why": "Kit whistles at dawn."
   },
   {
    "who": ["Yarrow", "Amos"],
@@ -1150,7 +1321,7 @@
   {
    "who": ["Otto", "Amos"],
    "kind": "warm",
-   "why": "Forty years at a gate. Amos would like the number."
+   "why": "Fifteen years at a gate. Amos would like the number."
   },
   {
    "who": ["Nell", "Kit"],
@@ -1165,12 +1336,714 @@
  ],
  "talks": [
   {
-   "id": "quince_barnaby",
+   "id": "quince_barnaby.1",
+   "who": ["Quince", "Barnaby"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Barnaby", "May I ask what you lost?"],
+    ["Quince", "A thought. I was halfway through saying it."],
+    ["Barnaby", "Was it a good one?"],
+    ["Quince", "I've walked three weeks to finish it. So, yes."]
+   ]
+  },
+  {
+   "id": "quince_hester.1",
+   "who": ["Quince", "Hester"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "A mage. Do you know what you're doing?"],
+    ["Quince", "Nearly always. Then I look up, and it's on fire."],
+    ["Hester", "That isn't an answer."],
+    ["Quince", "No. It was going to be."]
+   ],
+   "choice": [
+    {
+     "text": "Stand behind him",
+     "reply": ["Quince", "Good. It's cooler there."],
+     "do": "bond"
+    },
+    {
+     "text": "Stand well clear",
+     "reply": ["Hester", "The first sensible idea tonight."],
+     "do": "flip:Hester"
+    }
+   ]
+  },
+  {
+   "id": "quince_linnet.1",
+   "who": ["Quince", "Linnet"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Quince", "You haven't said a word since the gate."],
+    ["Linnet", "[holds up the slate: CAN'T]"],
+    ["Quince", "Can't? How wonderful! I mean, how awful."],
+    ["Linnet", "Which?"],
+    ["Quince", "I've never met anyone who'd let me finish. That's which."]
+   ]
+  },
+  {
+   "id": "quince_cobb.1",
+   "who": ["Quince", "Cobb"],
+   "first": true,
+   "likes": ["one:Quince"],
+   "lines": [
+    ["Cobb", "You. The burning one. Hold out your hands."],
+    ["Quince", "They're always like that."],
+    ["Cobb", "Since when?"],
+    ["Quince", "Since I was six. The barn went first."],
+    ["Cobb", "Sit on the far side of the fire. No. Further."]
+   ]
+  },
+  {
+   "id": "quince_otto.1",
+   "who": ["Quince", "Otto"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Otto", "You talk in your sleep."],
+    ["Quince", "Do I finish?"],
+    ["Otto", "No."],
+    ["Quince", "Would you listen out for me? In case I do?"],
+    ["Otto", "I'll be up."]
+   ]
+  },
+  {
+   "id": "quince_nell.1",
+   "who": ["Quince", "Nell"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Nell", "Is it true that mages blow up?"],
+    ["Quince", "Hardly ever. Twice."],
+    ["Nell", "TWICE?"],
+    ["Quince", "You'll have warning. I go very quiet, and I say 'ah'."],
+    ["Nell", "...You say 'ah' all the time."]
+   ],
+   "choice": [
+    {
+     "text": "'Say something else'",
+     "reply": ["Quince", "I could say 'duck'."],
+     "do": "first:Nell"
+    },
+    {
+     "text": "'Say it now'",
+     "reply": ["Quince", "Ah. ...There, you see? Nothing. Ah."],
+     "do": "bond"
+    }
+   ]
+  },
+  {
+   "id": "quince_kit.1",
+   "who": ["Quince", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Kit", "Where are you from?"],
+    ["Quince", "East of here. Or it was, when I left."],
+    ["Kit", "Me too! Which way's east?"],
+    ["Quince", "I'd hoped you'd know. You're the scout."]
+   ],
+   "choice": [
+    {
+     "text": "Ask the stars",
+     "reply": ["Kit", "They're all over the place! Like us!"],
+     "do": "doors"
+    },
+    {
+     "text": "Ask Tally",
+     "reply": ["Quince", "He pointed two ways at once."],
+     "do": "learn"
+    }
+   ]
+  },
+  {
+   "id": "quince_amos.1",
+   "who": ["Quince", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Amos", "You've asked my name three times."],
+    ["Quince", "Have I? Forgive me. What is it?"],
+    ["Amos", "Amos."],
+    ["Quince", "Amos. I'm holding on to it. I'm holding it now."],
+    ["Amos", "That's four."]
+   ]
+  },
+  {
+   "id": "yarrow_barnaby.1",
+   "who": ["Yarrow", "Barnaby"],
+   "first": true,
+   "likes": ["jar"],
+   "lines": [
+    ["Barnaby", "You ought to sleep, if I may say so."],
+    ["Yarrow", "I slept once. On watch. The river came up."],
+    ["Barnaby", "...I'm so sorry."],
+    ["Yarrow", "Everyone else was asleep, too. That was the trouble."],
+    ["Barnaby", "I'll take your watch. You needn't sleep. Only sit."]
+   ],
+   "choice": [
+    {
+     "text": "Let him take it",
+     "reply": ["Yarrow", "I'll sit, then. Don't tell anyone it helped."],
+     "do": "mana:Yarrow"
+    },
+    {
+     "text": "Sit up with them",
+     "reply": ["Barnaby", "Three of us. The river can't count."],
+     "do": "jar"
+    }
+   ]
+  },
+  {
+   "id": "yarrow_hester.1",
+   "who": ["Yarrow", "Hester"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "I don't trust people who don't sleep."],
+    ["Yarrow", "I don't trust people who do."],
+    ["Hester", "...That's a fair answer."],
+    ["Yarrow", "I've had all night to think of it."]
+   ],
+   "choice": [
+    {
+     "text": "Trust them both",
+     "reply": ["Yarrow", "Bold. Go to sleep."],
+     "do": "bond"
+    },
+    {
+     "text": "Trust neither",
+     "reply": ["Hester", "Good. That's how one stays alive."],
+     "do": "first:Hester"
+    }
+   ]
+  },
+  {
+   "id": "yarrow_linnet.1",
+   "who": ["Yarrow", "Linnet"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Linnet", "You hum. When nobody's up."],
+    ["Yarrow", "You heard that?"],
+    ["Linnet", "It's flat."],
+    ["Yarrow", "So I'm told."],
+    ["Linnet", "Don't stop."]
+   ]
+  },
+  {
+   "id": "yarrow_cobb.1",
+   "who": ["Yarrow", "Cobb"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Cobb", "When did you last sleep?"],
+    ["Yarrow", "Seven years ago. It was raining."],
+    ["Cobb", "Nobody lives seven years without sleep."],
+    ["Yarrow", "I wouldn't call it living."],
+    ["Cobb", "...I'll look you over in the morning."]
+   ]
+  },
+  {
+   "id": "yarrow_otto.1",
+   "who": ["Yarrow", "Otto"],
+   "first": true,
+   "likes": ["jar"],
+   "lines": [
+    ["Otto", "You're up."],
+    ["Yarrow", "You're up."],
+    ["Otto", "I'm on watch."],
+    ["Yarrow", "I'm just up."],
+    ["Otto", "Want half?"]
+   ],
+   "choice": [
+    {
+     "text": "'Take half'",
+     "reply": ["Yarrow", "I'll have the half after midnight. And before."],
+     "do": "jar"
+    },
+    {
+     "text": "'Leave it to him'",
+     "reply": ["Otto", "Suits me. Sit where I can see you."],
+     "do": "mana:Yarrow"
+    }
+   ]
+  },
+  {
+   "id": "yarrow_nell.1",
+   "who": ["Yarrow", "Nell"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Nell", "You look at me as if I might run."],
+    ["Yarrow", "Might you?"],
+    ["Nell", "I did, once."],
+    ["Yarrow", "I slept, once. Nobody can say which is worse."],
+    ["Nell", "...Which is?"],
+    ["Yarrow", "I'll tell you if I find out."]
+   ]
+  },
+  {
+   "id": "yarrow_kit.1",
+   "who": ["Yarrow", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Kit", "You're so PALE! Are you a ghost?"],
+    ["Yarrow", "No."],
+    ["Kit", "Would you say, if you were?"],
+    ["Yarrow", "I'd say, 'Go to sleep, Kit.'"]
+   ]
+  },
+  {
+   "id": "yarrow_amos.1",
+   "who": ["Yarrow", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Amos", "Two thousand five hundred and fifty-six."],
+    ["Yarrow", "What is?"],
+    ["Amos", "Seven years, in nights. I thought you'd want to know."],
+    ["Yarrow", "...Nobody ever counted them with me."]
+   ]
+  },
+  {
+   "id": "barnaby_linnet.1",
+   "who": ["Barnaby", "Linnet"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Barnaby", "Forgive me. Are you angry with us?"],
+    ["Linnet", "No voice."],
+    ["Barnaby", "Ah. I've no temper. We'd make one good quarrel, between us."],
+    ["Linnet", "[laughs, without a sound]"]
+   ]
+  },
+  {
+   "id": "barnaby_cobb.1",
+   "who": ["Barnaby", "Cobb"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Cobb", "You're a soldier. Which side?"],
+    ["Barnaby", "The other one, I'm afraid."],
+    ["Cobb", "I sewed up a good many men you'd met."],
+    ["Barnaby", "Then I'm in your debt. So are they."],
+    ["Cobb", "...Eat something. You look dreadful."]
+   ],
+   "choice": [
+    {
+     "text": "Let it rest",
+     "reply": ["Cobb", "It's a long road to hate a man on."],
+     "do": "bond"
+    },
+    {
+     "text": "Ask about the siege",
+     "reply": ["Barnaby", "I knocked at the gate. That's all I'll say."],
+     "do": "edge:Barnaby"
+    }
+   ]
+  },
+  {
+   "id": "barnaby_otto.1",
+   "who": ["Barnaby", "Otto"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Otto", "You knocked."],
+    ["Barnaby", "At the gate? One does."],
+    ["Otto", "Fifteen years on a gate. You're the first who knocked."],
+    ["Barnaby", "How very rude of everyone."]
+   ]
+  },
+  {
+   "id": "barnaby_nell.1",
+   "who": ["Barnaby", "Nell"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Nell", "You're very big."],
+    ["Barnaby", "So are you, if I may."],
+    ["Nell", "Do people expect you to be brave, too?"],
+    ["Barnaby", "Every morning. It's exhausting."]
+   ],
+   "choice": [
+    {
+     "text": "'You needn't be'",
+     "reply": ["Nell", "...Nobody's ever said that."],
+     "do": "bond"
+    },
+    {
+     "text": "'Be brave tomorrow'",
+     "reply": ["Barnaby", "Tomorrow, then. Tonight we're only large."],
+     "do": "edge:Nell"
+    }
+   ]
+  },
+  {
+   "id": "barnaby_kit.1",
+   "who": ["Barnaby", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Barnaby", "You're our guide, I understand."],
+    ["Kit", "Who said that?"],
+    ["Barnaby", "You did. At the gate."],
+    ["Kit", "Oh! Good for me!"]
+   ],
+   "choice": [
+    {
+     "text": "Follow her",
+     "reply": ["Kit", "Onward! Is it this way? It's this way!"],
+     "do": "doors"
+    },
+    {
+     "text": "Walk beside her",
+     "reply": ["Barnaby", "Then we'll be lost in company."],
+     "do": "bond"
+    }
+   ]
+  },
+  {
+   "id": "barnaby_amos.1",
+   "who": ["Barnaby", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Amos", "You say sorry to them."],
+    ["Barnaby", "Somebody ought to."],
+    ["Amos", "Eleven times today."],
+    ["Barnaby", "Only eleven? How careless of me."]
+   ]
+  },
+  {
+   "id": "hester_linnet.1",
+   "who": ["Hester", "Linnet"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "What do you want here? Say it plainly."],
+    ["Linnet", "[holds up the slate: MY VOICE]"],
+    ["Hester", "...And if you're lying?"],
+    ["Linnet", "Then I've spelled it very well."]
+   ]
+  },
+  {
+   "id": "hester_cobb.1",
+   "who": ["Hester", "Cobb"],
+   "first": true,
+   "likes": ["fell:Hester"],
+   "lines": [
+    ["Cobb", "Your sword hand. Show me."],
+    ["Hester", "I don't show my hand to strangers."],
+    ["Cobb", "I don't sew up strangers. Are we strangers?"],
+    ["Hester", "...It's the left that hurts."]
+   ],
+   "choice": [
+    {
+     "text": "Let him look",
+     "reply": ["Cobb", "That's broken. You FOUGHT with that?"],
+     "do": "edge:Hester"
+    },
+    {
+     "text": "Leave her be",
+     "reply": ["Hester", "Tomorrow. Perhaps."],
+     "do": "flip:Hester"
+    }
+   ]
+  },
+  {
+   "id": "hester_otto.1",
+   "who": ["Hester", "Otto"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "You haven't asked me one question."],
+    ["Otto", "No."],
+    ["Hester", "You should. I could be anybody."],
+    ["Otto", "You shut the gate behind you."],
+    ["Hester", "...And?"],
+    ["Otto", "Told me enough."]
+   ]
+  },
+  {
+   "id": "hester_nell.1",
+   "who": ["Hester", "Nell"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "They say you ran from a battle."],
+    ["Nell", "...Yes."],
+    ["Hester", "Will you run from this one?"],
+    ["Nell", "I don't know. I'd still stand behind me, though."],
+    ["Hester", "That's the worst argument I've heard. I'll take it."]
+   ],
+   "choice": [
+    {
+     "text": "Stand with Nell",
+     "reply": ["Nell", "Both of you? Then I'd better not run."],
+     "do": "bond"
+    },
+    {
+     "text": "Keep an eye on her",
+     "reply": ["Hester", "I'll watch. She'll hold. I'm never wrong."],
+     "do": "first:Nell"
+    }
+   ]
+  },
+  {
+   "id": "hester_kit.1",
+   "who": ["Hester", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "Who made you the leader?"],
+    ["Kit", "Nobody! I was just in front!"],
+    ["Hester", "That isn't how it works."],
+    ["Kit", "You're following me, though!"]
+   ],
+   "choice": [
+    {
+     "text": "Kit leads",
+     "reply": ["Kit", "Behind me, everyone! Nearly everyone!"],
+     "do": "doors"
+    },
+    {
+     "text": "Hester leads",
+     "reply": ["Hester", "At last. ...Which way were we going?"],
+     "do": "learn"
+    }
+   ]
+  },
+  {
+   "id": "hester_amos.1",
+   "who": ["Hester", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Hester", "You're counting me."],
+    ["Amos", "I count everybody."],
+    ["Hester", "Why?"],
+    ["Amos", "So I know who's missing."],
+    ["Hester", "...Count me twice, then."]
+   ]
+  },
+  {
+   "id": "linnet_otto.1",
+   "who": ["Linnet", "Otto"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Linnet", "[writes something. Holds it up.]"],
+    ["Otto", "Can't read. Gates don't ask you to."],
+    ["Linnet", "[draws a gate]"],
+    ["Otto", "That one I know."]
+   ],
+   "choice": [
+    {
+     "text": "Teach him a word",
+     "reply": ["Otto", "'OTTO.' That's me? ...It's the same both ways."],
+     "do": "bond"
+    },
+    {
+     "text": "Leave them to draw",
+     "reply": ["Linnet", "[draws the gate open]"],
+     "do": "flip:Linnet"
+    }
+   ]
+  },
+  {
+   "id": "linnet_nell.1",
+   "who": ["Linnet", "Nell"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Nell", "I can't tell if you're cross with me."],
+    ["Linnet", "[draws a smile on her own palm]"],
+    ["Nell", "Oh!"],
+    ["Linnet", "[shows the other hand. There's one there, too.]"]
+   ]
+  },
+  {
+   "id": "linnet_kit.1",
+   "who": ["Linnet", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Kit", "What was your best song?"],
+    ["Linnet", "The one I was in the middle of."],
+    ["Kit", "How does it end?"],
+    ["Linnet", "That's why I'm here."]
+   ]
+  },
+  {
+   "id": "linnet_amos.1",
+   "who": ["Linnet", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Amos", "How long since you spoke?"],
+    ["Linnet", "Two winters."],
+    ["Amos", "How many days?"],
+    ["Linnet", "Does it matter?"],
+    ["Amos", "To me it does."]
+   ],
+   "choice": [
+    {
+     "text": "Let him count",
+     "reply": ["Amos", "Six hundred and ninety-one. That's a lot of quiet."],
+     "do": "bond"
+    },
+    {
+     "text": "'Not tonight'",
+     "reply": ["Linnet", "Tomorrow. [draws a small sun]"],
+     "do": "flip:Linnet"
+    }
+   ]
+  },
+  {
+   "id": "cobb_otto.1",
+   "who": ["Cobb", "Otto"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Cobb", "Where was the rest of your watch?"],
+    ["Otto", "Just me."],
+    ["Cobb", "One man on a gate? For fifteen years?"],
+    ["Otto", "Nobody told me to stop."]
+   ]
+  },
+  {
+   "id": "cobb_nell.1",
+   "who": ["Cobb", "Nell"],
+   "first": true,
+   "likes": ["fell:Nell"],
+   "lines": [
+    ["Cobb", "That scar's from behind."],
+    ["Nell", "I know."],
+    ["Cobb", "You were running."],
+    ["Nell", "I KNOW."],
+    ["Cobb", "...I've sewn four hundred of those. They all lived."]
+   ]
+  },
+  {
+   "id": "cobb_kit.1",
+   "who": ["Cobb", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Cobb", "How did you get here?"],
+    ["Kit", "I took a wrong turn!"],
+    ["Cobb", "Where?"],
+    ["Kit", "...Everywhere, I think!"]
+   ],
+   "choice": [
+    {
+     "text": "Make her sit",
+     "reply": ["Kit", "I sat! In the right place, I think!"],
+     "do": "flip:Kit"
+    },
+    {
+     "text": "Let her wander",
+     "reply": ["Cobb", "She'll be back. The hungry ones always are."],
+     "do": "learn"
+    }
+   ]
+  },
+  {
+   "id": "cobb_amos.1",
+   "who": ["Cobb", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Amos", "How many did you save? At the siege?"],
+    ["Cobb", "Don't ask me that."],
+    ["Amos", "I could work it out."],
+    ["Cobb", "I know that number. It's the other one I'd lose."]
+   ]
+  },
+  {
+   "id": "otto_kit.1",
+   "who": ["Otto", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Kit", "So your gate just... went?"],
+    ["Otto", "Morning fog. Then no gate."],
+    ["Kit", "Maybe it got lost!"],
+    ["Otto", "Gates don't move."]
+   ],
+   "choice": [
+    {
+     "text": "Help him look",
+     "reply": ["Otto", "...It's oak. Iron bands. Sticks in the wet."],
+     "do": "bond"
+    },
+    {
+     "text": "'Everything moves!'",
+     "reply": ["Kit", "Ask me how I know!"],
+     "do": "doors"
+    }
+   ]
+  },
+  {
+   "id": "otto_amos.1",
+   "who": ["Otto", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Amos", "You stand on the same foot every night."],
+    ["Otto", "Stone was worn that way."],
+    ["Amos", "How deep?"],
+    ["Otto", "...Deep as my thumb. Nobody ever asked."]
+   ]
+  },
+  {
+   "id": "nell_kit.1",
+   "who": ["Nell", "Kit"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Kit", "You go first! You're the biggest!"],
+    ["Nell", "I'm also the most frightened."],
+    ["Kit", "That's fine! I'm the most lost!"],
+    ["Nell", "That's... not fine?"]
+   ],
+   "choice": [
+    {
+     "text": "Nell goes first",
+     "reply": ["Nell", "All right. I'm going! Is anyone behind me?"],
+     "do": "first:Nell"
+    },
+    {
+     "text": "Kit goes first",
+     "reply": ["Kit", "Found something! It's... oh. It's got teeth."],
+     "do": "learn"
+    }
+   ]
+  },
+  {
+   "id": "nell_amos.1",
+   "who": ["Nell", "Amos"],
+   "first": true,
+   "likes": ["first_camp"],
+   "lines": [
+    ["Nell", "If I run, will you shoot me?"],
+    ["Amos", "No."],
+    ["Nell", "What will you do?"],
+    ["Amos", "Count to ten. You'll be back by six."]
+   ]
+  },
+  {
+   "id": "quince_barnaby.2",
    "who": ["Quince", "Barnaby"],
    "acts": [1, 2, 3],
    "likes": ["one:Quince"],
    "lines": [
-    ["Barnaby", "You were telling me something, sir. On Tuesday."],
+    ["Barnaby", "You were telling me something. Two days ago."],
     ["Quince", "Was I? Was it good?"],
     ["Barnaby", "It began well. 'Barnaby,' you said, 'whatever you do'."],
     ["Quince", "And then?"],
@@ -1184,13 +2057,13 @@
     },
     {
      "text": "Keep not doing it",
-     "reply": ["Barnaby", "Very good, sir. It's going well so far."],
+     "reply": ["Barnaby", "Very good. It's going well so far."],
      "do": "bond"
     }
    ]
   },
   {
-   "id": "quince_hester",
+   "id": "quince_hester.2",
    "who": ["Quince", "Hester"],
    "acts": [1, 2, 3],
    "likes": ["twenty:Quince"],
@@ -1215,13 +2088,11 @@
    ]
   },
   {
-   "id": "quince_linnet",
+   "id": "quince_linnet.2",
    "who": ["Quince", "Linnet"],
    "acts": [2, 3],
    "likes": ["saved:Quince"],
    "lines": [
-    ["Quince", "Do you know what I like? You never interrupt."],
-    ["Linnet", "[nods]"],
     ["Quince", "Everyone wants the end. You let a man wander."],
     ["Linnet", "Was there an end?"],
     ["Quince", "Somebody was waiting for one. I do remember that."]
@@ -1240,7 +2111,7 @@
    ]
   },
   {
-   "id": "quince_cobb",
+   "id": "quince_cobb.2",
    "who": ["Quince", "Cobb"],
    "acts": [1, 2, 3],
    "likes": ["one:Quince", "fell:Quince"],
@@ -1253,15 +2124,15 @@
    ]
   },
   {
-   "id": "quince_otto",
+   "id": "quince_otto.2",
    "who": ["Quince", "Otto"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Quince", "So it was never the fire at all, you see. It was the..."],
     ["Otto", "Take your time."],
     ["Quince", "You're not bored?"],
-    ["Otto", "I stood forty years at one gate. This is theatre."],
+    ["Otto", "I stood fifteen years at one gate. This is a feast day."],
     ["Quince", "Where was I?"],
     ["Otto", "The beginning. I like that bit."]
    ],
@@ -1279,7 +2150,7 @@
    ]
   },
   {
-   "id": "quince_nell",
+   "id": "quince_nell.2",
    "who": ["Quince", "Nell"],
    "acts": [1, 2, 3],
    "likes": ["elite"],
@@ -1304,10 +2175,10 @@
    ]
   },
   {
-   "id": "quince_kit",
+   "id": "quince_kit.2",
    "who": ["Quince", "Kit"],
    "acts": [1, 2],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Kit", "We're going the right way! I can feel it!"],
     ["Quince", "Splendid. What did we come for?"],
@@ -1329,7 +2200,7 @@
    ]
   },
   {
-   "id": "quince_amos",
+   "id": "quince_amos.2",
    "who": ["Quince", "Amos"],
    "acts": [1, 2, 3],
    "likes": ["walked_past"],
@@ -1342,10 +2213,10 @@
    ]
   },
   {
-   "id": "yarrow_barnaby",
+   "id": "yarrow_barnaby.2",
    "who": ["Yarrow", "Barnaby"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["jar"],
    "lines": [
     ["Yarrow", "You snore."],
     ["Barnaby", "I do apologise. Is it very loud?"],
@@ -1367,17 +2238,17 @@
    ]
   },
   {
-   "id": "yarrow_hester",
+   "id": "yarrow_hester.2",
    "who": ["Yarrow", "Hester"],
    "acts": [2, 3],
    "likes": ["lost_once"],
    "lines": [
     ["Hester", "You never argue back. I respect that."],
     ["Yarrow", "I'm too tired to be wrong."],
-    ["Hester", "My sister and I argued for three days once."],
+    ["Hester", "My sister and I argued for three days, once."],
     ["Yarrow", "What about?"],
-    ["Hester", "Who left a gate open. ...It was her."],
-    ["Yarrow", "You must have slept well, after that."]
+    ["Hester", "Who would go, and who would stay with our mother."],
+    ["Yarrow", "And you're here."]
    ],
    "choice": [
     {
@@ -1393,7 +2264,7 @@
    ]
   },
   {
-   "id": "yarrow_linnet",
+   "id": "yarrow_linnet.2",
    "who": ["Yarrow", "Linnet"],
    "acts": [2, 3],
    "likes": ["lost_once"],
@@ -1407,10 +2278,10 @@
    ]
   },
   {
-   "id": "yarrow_cobb",
+   "id": "yarrow_cobb.2",
    "who": ["Yarrow", "Cobb"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["mini"],
    "lines": [
     ["Cobb", "Warm milk."],
     ["Yarrow", "Tried it."],
@@ -1433,14 +2304,11 @@
    ]
   },
   {
-   "id": "yarrow_otto",
+   "id": "yarrow_otto.2",
    "who": ["Yarrow", "Otto"],
    "acts": [1, 2, 3],
    "likes": ["jar"],
    "lines": [
-    ["Otto", "No need to sit up. I've got the watch."],
-    ["Yarrow", "No point lying down, either."],
-    ["Otto", "Suit yourself. Bench is wide."],
     ["Yarrow", "What do you look at all night?"],
     ["Otto", "Whether it's still there."],
     ["Yarrow", "And is it?"]
@@ -1459,7 +2327,7 @@
    ]
   },
   {
-   "id": "yarrow_nell",
+   "id": "yarrow_nell.2",
    "who": ["Yarrow", "Nell"],
    "acts": [1, 2, 3],
    "likes": ["fell:Nell"],
@@ -1473,7 +2341,7 @@
    ]
   },
   {
-   "id": "yarrow_kit",
+   "id": "yarrow_kit.2",
    "who": ["Yarrow", "Kit"],
    "acts": [1, 2, 3],
    "likes": ["mini"],
@@ -1498,23 +2366,23 @@
    ]
   },
   {
-   "id": "yarrow_amos",
+   "id": "yarrow_amos.2",
    "who": ["Yarrow", "Amos"],
    "acts": [2, 3],
    "likes": ["mini"],
    "lines": [
     ["Amos", "Two hundred and seven. Two hundred and eight."],
-    ["Yarrow", "You don't have to count them for me every night."],
+    ["Yarrow", "You don't have to count sheep for me every night."],
     ["Amos", "Two hundred and nine. Did that one have a hat on?"],
     ["Yarrow", "I put it there. I was bored."],
     ["Amos", "...Two hundred and ten."]
    ]
   },
   {
-   "id": "barnaby_linnet",
+   "id": "barnaby_linnet.2",
    "who": ["Barnaby", "Linnet"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Barnaby", "May I ask something? You needn't answer."],
     ["Linnet", "I'll fetch the big chalk."],
@@ -1525,7 +2393,7 @@
    "choice": [
     {
      "text": "Lend him the slate",
-     "reply": ["Barnaby", "'BOTHER.' Oh, that's strong. Do rub it out."],
+     "reply": ["Barnaby", "'A POX ON IT.' Oh, that's strong. Do rub it out."],
      "do": "edge:Barnaby"
     },
     {
@@ -1536,7 +2404,7 @@
    ]
   },
   {
-   "id": "barnaby_cobb",
+   "id": "barnaby_cobb.2",
    "who": ["Barnaby", "Cobb"],
    "acts": [1, 2, 3],
    "likes": ["fell:Barnaby"],
@@ -1549,10 +2417,10 @@
    ]
   },
   {
-   "id": "barnaby_otto",
+   "id": "barnaby_otto.2",
    "who": ["Barnaby", "Otto"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Barnaby", "After you."],
     ["Otto", "After you."],
@@ -1561,13 +2429,13 @@
     ["Barnaby", "All the same."]
    ],
    "if_there": [
-    ["Cobb", "Will one of you go IN. I'm in my nightshirt."],
+    ["Cobb", "Will one of you go IN. It's raining."],
     ["Yarrow", "Some of us could be in there, not sleeping."],
     ["Kit", "I went round the back! It's nice!"]
    ]
   },
   {
-   "id": "barnaby_nell",
+   "id": "barnaby_nell.2",
    "who": ["Barnaby", "Nell"],
    "acts": [2, 3],
    "likes": ["saved:Barnaby", "saved:Nell"],
@@ -1580,7 +2448,7 @@
    ]
   },
   {
-   "id": "barnaby_kit",
+   "id": "barnaby_kit.2",
    "who": ["Barnaby", "Kit"],
    "acts": [1, 2, 3],
    "likes": ["walked_past"],
@@ -1604,7 +2472,7 @@
    ]
   },
   {
-   "id": "barnaby_amos",
+   "id": "barnaby_amos.2",
    "who": ["Barnaby", "Amos"],
    "acts": [2, 3],
    "likes": ["twenty:Barnaby"],
@@ -1613,12 +2481,12 @@
     ["Barnaby", "Well done, Amos."],
     ["Amos", "Those were yours."],
     ["Barnaby", "Then well done, everybody."],
-    ["Amos", "My girl used to say that. When I counted for her."]
+    ["Amos", "My brother used to say that. When I counted for him."]
    ],
    "choice": [
     {
-     "text": "Ask about her",
-     "reply": ["Amos", "She sailed. 'Eleven years,' she said. I lost count."],
+     "text": "Ask about him",
+     "reply": ["Amos", "He sailed. 'Three years,' he said. I lost count."],
      "do": "bond"
     },
     {
@@ -1629,10 +2497,10 @@
    ]
   },
   {
-   "id": "hester_linnet",
+   "id": "hester_linnet.2",
    "who": ["Hester", "Linnet"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Hester", "You'd lose an argument with me."],
     ["Linnet", "No."],
@@ -1654,7 +2522,7 @@
    ]
   },
   {
-   "id": "hester_cobb",
+   "id": "hester_cobb.2",
    "who": ["Hester", "Cobb"],
    "acts": [1, 2, 3],
    "likes": ["fell:Hester"],
@@ -1664,11 +2532,11 @@
     ["Cobb", "Only on the left?"],
     ["Hester", "It started it."],
     ["Cobb", "Sit down, you dreadful woman."],
-    ["Hester", "Shan't. ...Is that soup?"]
+    ["Hester", "Shan't. ...Is that stew?"]
    ]
   },
   {
-   "id": "hester_otto",
+   "id": "hester_otto.2",
    "who": ["Hester", "Otto"],
    "acts": [1, 2, 3],
    "likes": ["walked_past"],
@@ -1694,7 +2562,7 @@
    ]
   },
   {
-   "id": "hester_nell",
+   "id": "hester_nell.2",
    "who": ["Hester", "Nell"],
    "acts": [1, 2, 3],
    "likes": ["saved:Hester"],
@@ -1720,10 +2588,10 @@
    ]
   },
   {
-   "id": "hester_kit",
+   "id": "hester_kit.2",
    "who": ["Hester", "Kit"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Kit", "Left!"],
     ["Hester", "Right."],
@@ -1745,7 +2613,7 @@
    ]
   },
   {
-   "id": "hester_amos",
+   "id": "hester_amos.2",
    "who": ["Hester", "Amos"],
    "acts": [1, 2, 3],
    "likes": ["elite"],
@@ -1770,10 +2638,10 @@
    ]
   },
   {
-   "id": "linnet_otto",
+   "id": "linnet_otto.2",
    "who": ["Linnet", "Otto"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Otto", "I don't read fast. What's it say?"],
     ["Linnet", "[holds the slate still]"],
@@ -1783,7 +2651,7 @@
    ]
   },
   {
-   "id": "linnet_nell",
+   "id": "linnet_nell.2",
    "who": ["Linnet", "Nell"],
    "acts": [1, 2, 3],
    "likes": ["fell:Nell"],
@@ -1809,7 +2677,7 @@
    ]
   },
   {
-   "id": "linnet_kit",
+   "id": "linnet_kit.2",
    "who": ["Linnet", "Kit"],
    "acts": [1, 2, 3],
    "likes": ["walked_past"],
@@ -1834,10 +2702,10 @@
    ]
   },
   {
-   "id": "linnet_amos",
+   "id": "linnet_amos.2",
    "who": ["Linnet", "Amos"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Amos", "'Neccessary' has one C."],
     ["Linnet", "I'm out of chalk."],
@@ -1846,7 +2714,7 @@
    ]
   },
   {
-   "id": "cobb_otto",
+   "id": "cobb_otto.2",
    "who": ["Cobb", "Otto"],
    "acts": [1, 2, 3],
    "likes": ["fell:Otto"],
@@ -1860,7 +2728,7 @@
    ]
   },
   {
-   "id": "cobb_nell",
+   "id": "cobb_nell.2",
    "who": ["Cobb", "Nell"],
    "acts": [1, 2, 3],
    "likes": ["fell:Nell"],
@@ -1885,7 +2753,7 @@
    ]
   },
   {
-   "id": "cobb_kit",
+   "id": "cobb_kit.2",
    "who": ["Cobb", "Kit"],
    "acts": [1, 2, 3],
    "likes": ["fell:Kit"],
@@ -1910,10 +2778,10 @@
    ]
   },
   {
-   "id": "cobb_amos",
+   "id": "cobb_amos.2",
    "who": ["Cobb", "Amos"],
    "acts": [1, 2, 3],
-   "likes": ["first_camp"],
+   "likes": ["walked_past"],
    "lines": [
     ["Amos", "Two spoons, twice a day. Eleven days."],
     ["Cobb", "Finally. Somebody who LISTENS."],
@@ -1923,7 +2791,7 @@
    ]
   },
   {
-   "id": "otto_kit",
+   "id": "otto_kit.2",
    "who": ["Otto", "Kit"],
    "acts": [1, 2, 3],
    "likes": ["walked_past"],
@@ -1936,12 +2804,12 @@
    ]
   },
   {
-   "id": "otto_amos",
+   "id": "otto_amos.2",
    "who": ["Otto", "Amos"],
    "acts": [2, 3],
    "likes": ["mini"],
    "lines": [
-    ["Amos", "Forty years at that gate. How many came through?"],
+    ["Amos", "Fifteen years at that gate. How many came through?"],
     ["Otto", "All of them."],
     ["Amos", "That isn't a number."],
     ["Otto", "They all went by. Nobody ever stopped."],
@@ -1950,7 +2818,7 @@
    ]
   },
   {
-   "id": "nell_kit",
+   "id": "nell_kit.2",
    "who": ["Nell", "Kit"],
    "acts": [1, 2, 3],
    "likes": ["walked_past"],
@@ -1975,7 +2843,7 @@
    ]
   },
   {
-   "id": "nell_amos",
+   "id": "nell_amos.2",
    "who": ["Nell", "Amos"],
    "acts": [1, 2, 3],
    "likes": ["elite"],
@@ -2045,7 +2913,7 @@
     ["Yarrow", "Who else is awake?"],
     ["Nell", "Me."],
     ["Amos", "That's three of us."],
-    ["Yarrow", "Then it isn't a bad night. It's a meeting."]
+    ["Yarrow", "Then it isn't a bad night. It's a gathering."]
    ]
   },
   {
@@ -2096,14 +2964,36 @@
    ]
   },
   {
-   "id": "tally_kettle",
+   "id": "tally_morning",
+   "who": ["Tally"],
+   "acts": [1, 2],
+   "likes": ["first_run"],
+   "lines": [
+    ["Tally", "Four gates, that morning. Four roads. You all took mine."],
+    ["Tally", "I didn't call you. I'd remember."]
+   ],
+   "choice": [
+    {
+     "text": "'Then who did?'",
+     "reply": ["Tally", "I've wondered. I've had the time."],
+     "do": "learn"
+    },
+    {
+     "text": "'It was chance'",
+     "reply": ["Tally", "I keep dice. I know what chance looks like."],
+     "do": "flip:you"
+    }
+   ]
+  },
+  {
+   "id": "tally_fire",
    "who": ["Tally"],
    "acts": [1, 2],
    "likes": ["runs>=1"],
    "lines": [
     ["Tally", "You came back. People don't, always."],
     ["Tally", "One lot stopped at the second gate and went home."],
-    ["Tally", "Their kettle's still there. I keep it filled."]
+    ["Tally", "Their fire's still there. I keep it lit."]
    ],
    "choice": [
     {
@@ -2112,24 +3002,24 @@
      "do": "bond_all"
     },
     {
-     "text": "Offer him tea",
-     "reply": ["Tally", "I've a kettle. ...Go on, then."],
+     "text": "Offer him bread",
+     "reply": ["Tally", "I've bread. ...Go on, then."],
      "do": "jar"
     }
    ]
   },
   {
-   "id": "tally_sock",
+   "id": "tally_ring",
    "who": ["Tally"],
    "acts": [1, 2, 3],
    "likes": ["wins>=1"],
    "lines": [
-    ["Tally", "I brought you this. It's a sock. It isn't yours."],
-    ["Tally", "I just thought somebody ought to have it."]
+    ["Tally", "I brought you this. It's a ring. It isn't yours."],
+    ["Tally", "I just thought somebody ought to wear it."]
    ],
    "choice": [
     {
-     "text": "Take the sock",
+     "text": "Take the ring",
      "reply": ["Tally", "It's lucky. It isn't. It might be."],
      "do": "flip:you"
     },
@@ -2141,13 +3031,13 @@
    ]
   },
   {
-   "id": "tally_button",
+   "id": "tally_stick",
    "who": ["Tally"],
    "acts": [2, 3],
    "likes": ["asked>=13"],
    "lines": [
     ["Tally", "You asked what I lost. I've been thinking about it."],
-    ["Tally", "It was short, I think. It fitted on a button."],
+    ["Tally", "It was short, I think. It was cut on a stick."],
     ["Tally", "Don't go looking. ...It'd be near the back."]
    ]
   },
@@ -2171,8 +3061,8 @@
     ["Tally", "Red thread. Somebody left it in the middle."],
     ["Quince", "Oh! Oh, I remember. I was asking Marta something."],
     ["Tally", "When was this?"],
-    ["Quince", "Tuesday. She said she'd wait till I finished."],
-    ["Tally", "Which Tuesday?"],
+    ["Quince", "At harvest. She said she'd wait till I finished."],
+    ["Tally", "Which harvest?"],
     ["Quince", "...I'd better run."]
    ]
   },
@@ -2198,7 +3088,7 @@
     ["Tally", "Your temper. Careful. It's been shaking the shelf."],
     ["Barnaby", "HOW DARE YOU! ...Oh. Oh, that's wonderful."],
     ["Tally", "Better?"],
-    ["Barnaby", "Much. Might I put the lid back on? I'll keep it for best."]
+    ["Barnaby", "Much. Might I put the lid back on? I'll keep it for war."]
    ]
   },
   {
@@ -2232,12 +3122,12 @@
    "id": "found_cobb",
    "who": ["Cobb", "Tally"],
    "end": true,
-   "thing": "an egg timer, full of sand",
+   "thing": "an hourglass, nearly full",
    "lines": [
-    ["Tally", "Your patience, doctor. It was right at the back."],
+    ["Tally", "Your patience, surgeon. It was right at the back."],
     ["Cobb", "Of course it was. Give it h... Thank you. So kind."],
     ["Tally", "How do you feel?"],
-    ["Cobb", "Never mind me, dear. How do YOU feel?"],
+    ["Cobb", "Never mind me. How do YOU feel?"],
     ["Tally", "...Is he always going to be like this?"]
    ]
   },
@@ -2290,17 +3180,17 @@
    "thing": "a long stick with a great many notches",
    "lines": [
     ["Amos", "Is that my count?"],
-    ["Tally", "Four thousand and seventeen. I kept it up for you."],
-    ["Amos", "Eleven years, she said. Then she isn't late."],
+    ["Tally", "One thousand and ninety-five. I kept it up for you."],
+    ["Amos", "Three years, he said. Then he isn't late."],
     ["Tally", "No."],
-    ["Amos", "She's due tomorrow."]
+    ["Amos", "He's due tomorrow."]
    ]
   },
   {
    "id": "found_tally",
    "who": ["Tally"],
    "end": true,
-   "thing": "a button with writing on it",
+   "thing": "an old stick with a name cut in it",
    "lines": [
     ["Tally", "Where did you find that?"],
     ["Tally", "Read it to me. My eyes aren't what they were."],
@@ -2314,15 +3204,19 @@
  "questions": [
   {
    "ask": "What is this road?",
-   "says": ["Where lost things go. Keys, boots, battles, Tuesdays."]
+   "says": ["Where lost things go. Rings, battles, names."]
   },
   {
    "ask": "Who built it?",
-   "says": ["You did. You drop a thing, that's one more yard of road."]
+   "says": ["You did. You lose a thing, that's one more yard of road."]
   },
   {
    "ask": "Why is it the Last Mile?",
    "says": ["Because everyone thinks it is. There are several."]
+  },
+  {
+   "ask": "Who called us here?",
+   "says": ["Not me. The gate was open when I woke.", "All of you, one morning. I've not seen that before."]
   },
   {
    "ask": "Why play against us?",
@@ -2333,8 +3227,8 @@
    "says": ["Once. For somebody I liked.", "The door stayed shut. I had to tell them why."]
   },
   {
-   "ask": "Why buttons?",
-   "says": ["Everybody loses buttons. Nobody comes back for them."]
+   "ask": "Why the stick?",
+   "says": ["Somebody should keep count of who came.", "Nobody else was going to."]
   },
   {
    "ask": "Why a die when we sleep?",
@@ -2357,10 +3251,6 @@
    "says": ["I walked the first mile, once. Turned round.", "Somebody has to be at the gate when you get back."]
   },
   {
-   "ask": "How are you always ahead?",
-   "says": ["Somebody lost a short cut. I use it."]
-  },
-  {
    "ask": "What did you lose?",
    "says": ["Ha.", "My name. It's on the shelf somewhere, near the back.", "Get your own things first."]
   },
@@ -2372,7 +3262,7 @@
  "bets": [
   {
    "id": "falls",
-   "offer": "A button says one of you falls next fight.",
+   "offer": "A notch says one of you falls next fight.",
    "win_if": "no hero falls in the next fight",
    "win": [
     {
