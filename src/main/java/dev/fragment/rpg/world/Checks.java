@@ -160,8 +160,9 @@ final class Checks {
             case 19 -> nineteen(r, store, ref);
             case 20 -> twenty(r, store, ref);
             case 21 -> twentyOne(r, arg, more);
+            case 22 -> twentyTwo(r, arg);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 21.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14 and 16 to 22.";
         };
     }
 
@@ -413,6 +414,70 @@ final class Checks {
             });
         }
         r.at(t + 500, () -> ask(r, "Which of them showed, and which reads as the move it would stand for?"));
+        return null;
+    }
+
+    // ---- 22. the band's people in their looks (Dec 21): each beat of a fight in turn, all at once
+
+    /** The beats check 22 goes through, in the order a fight might have them; a person's clip for each is heroes.json's. */
+    static final List<String> BEATS = List.of("windup", "attack", "cast", "release", "hurt", "hurt-heavy", "hurt-burn", "guard", "victory", "low", "sit", "down", "lie", "up");
+
+    /** Who check 22 stands up for a word: nobody named: one of each class; a class: its people; a name: that one; band: everyone. */
+    static List<Heroes.Person> called(Heroes h, String word) {
+        if (word == null || word.isBlank()) {
+            List<Heroes.Person> out = new ArrayList<>();
+            for (String c : h.classes()) out.add(h.of(c).get(0));
+            return out;
+        }
+        if (word.equalsIgnoreCase("band")) return h.all();
+        for (String c : h.classes()) if (c.equalsIgnoreCase(word)) return h.of(c);
+        Heroes.Person one = h.named(word);
+        return one == null ? List.of() : List.of(one);
+    }
+
+    /**
+     * /rpg check 22 [class | name | band]: the band's people side by side in front of the player, as a fight spawns and holds
+     * them. They stand in their weapon's idle for 3 s, then play each beat together, 2.5 s apart, its role and clip over
+     * their heads. What to see: the clothes and capes sit on the body, the weapon is in the hand, the fall ends where the
+     * lying pose begins.
+     */
+    private static String twentyTwo(Run r, String word) {
+        Look look = RpgPlugin.get().look();
+        List<Heroes.Person> who = called(look.heroes, word);
+        if (who.isEmpty()) return "/rpg check 22 [" + String.join(" | ", look.heroes.classes()) + " | a name | band]: one of each class, the people of one, one of them, or everyone.";
+        final long SETTLE = 3000, STEP = 2500;      // no clip shows in a creature's first second (check 21)
+        List<Ref<EntityStore>> refs = new ArrayList<>();
+        r.at(0, () -> {
+            double apart = 1.7, ahead = who.size() == 1 ? 4 : who.size() == 2 ? 5 : who.size() < 6 ? 6.5 : 11;
+            for (int i = 0; i < who.size(); i++) {
+                Heroes.Person p = who.get(i);
+                Ref<EntityStore> u = spawn(r, p.look().role(), front(r, ahead, (i - (who.size() - 1) / 2.0) * apart), r.arena.enemyYaw, p.name());
+                refs.add(u);
+                if (u == null) {
+                    ask(r, p.name() + " did not come in (role " + p.look().role() + "): the log says why");
+                    continue;
+                }
+                ModelComponent mc = r.store().getComponent(u, ModelComponent.getComponentType());
+                log(22, "%s, %s: role %s, model %s, %s pieces worn", p.name(), p.cls(), p.look().role(), mc == null || mc.getModel() == null ? "none" : mc.getModel().getModelAssetId(),
+                        mc == null || mc.getModel() == null || mc.getModel().getAttachments() == null ? "no" : String.valueOf(mc.getModel().getAttachments().length));
+            }
+            ask(r, who.size() + " of the band stand in front of you; from 3 s on they play the beats of a fight together, 2.5 s apart, each one's name over their heads");
+        });
+        for (int i = 0; i < BEATS.size(); i++) {
+            String role = BEATS.get(i);
+            r.at(SETTLE + i * STEP, () -> {
+                for (int k = 0; k < who.size(); k++) {
+                    Heroes.Person p = who.get(k);
+                    Ref<EntityStore> u = k < refs.size() ? refs.get(k) : null;
+                    Look.Clip clip = p.look().clips().get(role);
+                    if (u == null || !u.isValid() || clip == null) continue;
+                    label(r, u, p.name() + "  " + role + "  " + clip);
+                    if (clip.set() == null && !ClipCue.worn(r.store(), u, clip.name())) log(22, "%s: their model has no set %s", p.name(), clip.name());
+                    play(r, u, clip.toString(), p.name() + " " + role);
+                }
+            });
+        }
+        r.at(SETTLE + BEATS.size() * STEP + 500, () -> ask(r, "Does each read as its class and as itself? Does anything stick out of a body, hang in the air, or stand up after the fall before 'up'?"));
         return null;
     }
 
@@ -1778,6 +1843,8 @@ final class Checks {
             if (mine.size() == 4) return "A party is four at most.";
             UnitDef def;
             boolean isHero = true;
+            Heroes.Person who = look.heroes.named(name);        // one of the band may be asked for by name
+            if (who != null) name = who.cls();
             try {
                 def = data.hero(name);
             } catch (IllegalArgumentException e) {
@@ -1790,12 +1857,14 @@ final class Checks {
             }
             Ref<EntityStore> npc = null;
             Stage.Size box = Look.PERSON;
-            if (isHero && hero < 0) {
+            if (isHero && hero < 0 && who == null) {
                 hero = mine.size();
             } else {
                 Look.UnitLook l = isHero ? null : look.unit(name);
                 if (!isHero && l == null) return "clips.json has no look for " + name + ".";
-                npc = spawn(r, isHero ? look.standIn() : l.role(), wait, (float) yaw, name);
+                if (isHero && who == null) who = look.heroes.pick(name, 0);
+                npc = who == null ? null : spawn(r, who.look().role(), wait, (float) yaw, who.name());
+                if (npc == null) npc = spawn(r, isHero ? look.standIn(name) : l.role(), wait, (float) yaw, name);
                 if (npc == null) return "Could not bring in " + name + ".";
                 box = (isHero ? Look.PERSON : l.box()).scaled(Lineup.scale(store, npc));
             }
@@ -2089,7 +2158,8 @@ final class Checks {
                 + "world, not you alone; still: no camera throw); hero: your own character's body answering a hit, six ways; 19 where a click lands on the skill bar (a numbered move is to be clicked as well as pressed): click its nine cells; "
                 + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
-                + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging)";
+                + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
+                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads";
     }
 
     static void tell(PlayerRef p, String s) {

@@ -61,7 +61,11 @@ final class Look {
     /** Check 21's reels (clips.json check21): a name to lines of "Role clip clip ...", each a creature and the clips to try on it. */
     final Map<String, List<String>> check21 = new java.util.LinkedHashMap<>();
 
-    private Look(JsonObject stage, JsonObject clips, JsonObject look) {
+    /** The band's people: who stands in a hero's seat that no player fills (rpg/heroes.json). */
+    final Heroes heroes;
+
+    private Look(JsonObject stage, JsonObject clips, JsonObject look, JsonObject heroes) {
+        this.heroes = new Heroes(heroes);
         this.stage = stage;
         this.clips = clips;
         this.look = look;
@@ -78,7 +82,7 @@ final class Look {
         }
     }
 
-    private static UnitLook unit(JsonObject o) {
+    static UnitLook unit(JsonObject o) {
         Map<String, Clip> c = new HashMap<>();
         Map<String, String> s = new HashMap<>();
         if (o.has("clips")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("clips").entrySet()) {
@@ -97,7 +101,7 @@ final class Look {
     }
 
     static Look load() {
-        return new Look(read("rpg/stage.json"), read("rpg/clips.json"), read("rpg/look.json"));
+        return new Look(read("rpg/stage.json"), read("rpg/clips.json"), read("rpg/look.json"), read(Heroes.FILE));
     }
 
     private static JsonObject read(String file) {
@@ -244,9 +248,10 @@ final class Look {
     }
 
     /**
-     * A hero the game has no model of, standing in a fight (/rpg fight coop): the stage's stand-in (stage.json
-     * standIn, a skeleton), with a skeleton's clips, sounds and box. A basic look until the art pass (Angel, Dec 12:
-     * "basic models for now just done quickly").
+     * What stands in a hero's seat where nobody of the band can (a class with no people of its own, or a person whose role
+     * or model the game did not take): the stage's stand-in (stage.json standIn, a skeleton), with a skeleton's clips,
+     * sounds and box. Until Dec 21 every hero but the player's was one (Angel, Dec 12: "basic models for now just done
+     * quickly").
      */
     UnitLook standInLook() {
         return standInLook(null);

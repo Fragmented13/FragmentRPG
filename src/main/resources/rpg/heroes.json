@@ -33,7 +33,7 @@
   "Rpg_Shield_Daisy": {"model": "DaisyShield", "like": "Template_Weapon_Shield", "name": "Nell's shield"}
  },
 
- "clipsAbout": "By role, as clips.json has them: a plain name is a set of the hero's own model (the player's, or one added above), Set:Clip a clip of an item animation set. A list is taken in turn. Under 'moves' a move's own clips come before the class's. The clips were chosen by eye from strips of each on the dressed body, drawn from the fight camera's side; their lengths and moments of contact are clip_times.json's and are not repeated here. Roles beyond a fight's: victory (the fight is won), low (on one knee, below a quarter of its health), sit, talk, watch and lie for a camp.",
+ "clipsAbout": "By role, as clips.json has them: a plain name is a set of the hero's own model (the player's, or one added above), Set:Clip a clip of an item animation set. A list is taken in turn. Under 'moves' a move's own clips come before the class's. The clips were chosen by eye from strips of each on the dressed body, drawn from the fight camera's side; their lengths and moments of contact are clip_times.json's and are not repeated here. The player's own character, whose hand is empty in a fight, plays clips.json's clips for its class instead (stage.Clips.barehanded). Roles beyond a fight's: victory (the fight is won), low (on one knee, below a quarter of its health), sit, talk, watch and lie for a camp.",
 
  "heroes": {
 
@@ -62,7 +62,7 @@
 
   "Warrior": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
-   "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingDownLeft", "Battleaxe:SwingDownRight"], "cast": "Sword:CastEnrage", "release": "",
+   "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingDownLeft", "Battleaxe:SwingDownRight"], "cast": "Battleaxe:CastLeftCharging", "release": "Sword:CastEnrage",
              "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Battleaxe:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroShoulder", "low": "HeroLean", "sit": "HeroSitLong", "talk": "HeroTalk", "watch": "HeroWatch"},
@@ -109,14 +109,15 @@
 
   "Tank": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
-   "clips": {"idle": "Sword:Idle", "windup": "Shield:Guard", "attack": "Sword:SwingDownStrong", "cast": "Sword:CastEnrage", "release": "",
+   "clips": {"idle": "Sword:Idle", "windup": "Shield:Guard", "attack": "Sword:SwingDownStrong", "cast": "Shield:Guard", "release": "Sword:CastEnrage",
              "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Shield:GuardHurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Shield:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroTriumph", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
    "moves": {"Shield Bash":   {"attack": "Shield:GuardBash"},
              "Slam":          {"windup": "Sword:SwingLeftCharging", "attack": "Sword:SwingDownStrong"},
-             "Bulwark":       {"cast": "Shield:Guard"},
-             "Hold the Line": {"cast": "Shield:Guard"}},
+             "Bulwark":       {"release": "Shield:GuardBash"},
+             "Hold the Line": {"release": "Shield:GuardBash"},
+             "Bastion":       {"release": "Shield:GuardBash"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
     {"name": "Nell", "pronoun": "she", "scale": 1.1, "words": "very tall, freckled, two copper braids, a yellow scarf over heavy steel, a round shield with a daisy painted on the inside",
@@ -136,7 +137,6 @@
              "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Bow:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroCheer", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
-   "moves": {"Quarry": {"release": "Bow:Interact"}},
    "sounds": {"down": "SFX_Player_Death"},
    "people": [
     {"name": "Kit", "pronoun": "she", "scale": 0.97, "words": "quick, a green hat with an orange feather, an orange shawl and cape over leaf green, a quiver, a short bow",

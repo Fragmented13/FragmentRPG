@@ -61,11 +61,18 @@ public final class Clips {
 
     private static final Kit NOBODY = new Kit("", Map.of(), Map.of());
 
-    private final Map<String, Kit> units = new LinkedHashMap<>(), heroes = new LinkedHashMap<>();
+    private final Map<String, Kit> units, heroes, bare;
     private final Kit player;
-    private final Map<String, Clip> times = new LinkedHashMap<>();
+    private final Map<String, Clip> times;
+    /** The class the player's own character is in this fight; null: everyone is one of the band's people. */
+    private final String mine;
 
     private Clips(JsonObject clips, JsonObject heroFile, JsonObject measured) {
+        units = new LinkedHashMap<>();
+        heroes = new LinkedHashMap<>();
+        bare = new LinkedHashMap<>();
+        times = new LinkedHashMap<>();
+        mine = null;
         for (Map.Entry<String, JsonElement> e : clips.getAsJsonObject("units").entrySet()) {
             JsonObject o = e.getValue().getAsJsonObject();
             units.put(e.getKey(), kit(o, Json.str(o, "model", Json.str(o, "role", ""))));
@@ -74,7 +81,10 @@ public final class Clips {
         for (JsonObject from : new JsonObject[]{clips, heroFile}) {
             if (from == null || !Json.has(from, "heroes")) continue;
             for (Map.Entry<String, JsonElement> e : from.getAsJsonObject("heroes").entrySet()) {
-                if (e.getValue().isJsonObject()) heroes.put(e.getKey(), kit(e.getValue().getAsJsonObject(), "Player"));
+                if (!e.getValue().isJsonObject()) continue;
+                Kit k = kit(e.getValue().getAsJsonObject(), "Player");
+                heroes.put(e.getKey(), k);
+                if (from == clips) bare.put(e.getKey(), k);
             }
         }
         for (Map.Entry<String, JsonElement> e : measured.getAsJsonObject("clips").entrySet()) {
@@ -82,6 +92,24 @@ public final class Clips {
             times.put(e.getKey(), new Clip(e.getKey(), Json.whole(o, "ms", 0), Json.whole(o, "longest", Json.whole(o, "ms", 0)), Json.whole(o, "contact", 0), Json.flag(o, "loops", false),
                     Json.flag(o, "moving", false), Json.whole(o, "still", 0), Json.flag(o, "holds", false)));
         }
+    }
+
+    private Clips(Clips of, String mine) {
+        units = of.units;
+        heroes = of.heroes;
+        bare = of.bare;
+        player = of.player;
+        times = of.times;
+        this.mine = mine;
+    }
+
+    /**
+     * The same clips for a fight in which the hero of this class is the player's own character. A fight empties the player's
+     * hand (world.Hotbars), and the character has the game's own model: it plays what clips.json names for the class, by
+     * hand, and not what heroes.json names for the band's people, who hold their weapons and wear a model of ours.
+     */
+    public Clips barehanded(String cls) {
+        return new Clips(this, cls);
     }
 
     private static Kit kit(JsonObject o, String model) {
@@ -132,7 +160,7 @@ public final class Clips {
     }
 
     private Kit kit(Unit u) {
-        if (u.hero) return heroes.getOrDefault(u.def.name, player);
+        if (u.hero) return (u.def.name.equals(mine) ? bare : heroes).getOrDefault(u.def.name, player);
         return units.getOrDefault(u.name, units.getOrDefault(u.def.name, NOBODY));
     }
 
