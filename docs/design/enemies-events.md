@@ -84,6 +84,7 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | Kind | When, and its fields | Seen | Over the body |
 |---|---|---|---|
 | `FED` | A Root Spirit gives Hedera health as her turn starts. on: she; other: the Spirit; n; left: her health now. | a green root from it to her | +(n) |
+| `DRY` | Its root has fed Hedera as often as it can: nothing more comes from this one. on: the Spirit. | the root turns brown and falls | Dry |
 | `OWN_HURT` | Its own side hurt it: the bomb, the mace, a throw. on; n; left. | a number like any other | -(n) |
 | `SERVES` | The dinner arrives; the bearer leaves after it. on: the bearer; other: the Feastmaster; n; left. | he eats | +(n) |
 | `THE_BAND_EATS` | The bearer fell first: every hero who stands heals. on: the bearer. | the dish rolls to the band | You eat it |
@@ -142,6 +143,7 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | `CLEARED` | `    {u}'s spores are blown off` |
 | `SETTLED` | `    {u}'s spores settle` |
 | `FED` | `  {v} feeds {u}: {n} ({k})` |
+| `DRY` | `    {u}'s root is dry` |
 | `SPROUT_LOST` | `  {u}'s Sprout is stopped` |
 | `FALLS_TO_HIS_KNEES` | `    {u} drops to his knees` |
 | `RISES` | `  {u} rises` |
@@ -314,7 +316,7 @@ Ray) draws nothing, any other aim one pick, as today. Joining, leaving, hatching
 | Fen Stalker | In your back row | it crouches in the band's back row |
 | Mosshorn | Paws the ground | paws the ground; a line on the ground under both it will run down |
 | Root Spirit | Spores: 2 turns | a green cloud over one of the band's rows |
-| Hedera | - | a green root from each Spirit to her; none while she burns |
+| Hedera | - | a green root from each Spirit to her; none while she burns, brown when it is dry |
 | Goblin Scrapper | Scared | scared: it shakes, head down |
 | Goblin Thief | Gone in 2 turns | what it took hangs on its back |
 | Goblin Lobber | - | the lit fuse in its hand, the band's back row marked |
@@ -357,7 +359,7 @@ Health and blows are beside a plain enemy's of that stage (1.0 is today's); Armo
 | Fen Stalker | front | 1.1 | 0.95 | 12 | 11 | 9 | ice | - |
 | Mosshorn | front | 1.1 | 0.9 | 12 | 11 | 3 | storm | ice |
 | Root Spirit | back | 1.0 | 1.0 | 10 | 14 | 5 | fire | earth |
-| Hedera | front | 1.35 | 1.25 | 13 | 14 | 4 | fire | earth |
+| Hedera | front | 1.1 | 1.45 | 13 | 14 | 4 | fire | earth |
 | Goblin Scrapper | front | 0.95 | 0.95 | 12 | 10 | 8 | - | - |
 | Goblin Thief | front | 1.1 | 0.8 | 13 | 11 | 9 | light | - |
 | Goblin Lobber | back | 0.85 | 1.0 | 11 | 12 | 6 | fire | - |

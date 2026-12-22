@@ -56,6 +56,7 @@ E = {
     "out": ("ground", "A burning hero guarded: the fire is out. on: he", "smoke"),
     # health without a roll
     "fed": ("health", "A Root Spirit gives Hedera health as her turn starts. on: she; other: the Spirit; n; left: her health now", "a green root from it to her"),
+    "dry": ("health", "Its root has fed Hedera as often as it can: nothing more comes from this one. on: the Spirit", "the root turns brown and falls"),
     "serves": ("health", "The dinner arrives; the bearer leaves after it. on: the bearer; other: the Feastmaster; n; left", "he eats"),
     "the band eats": ("health", "The bearer fell first: every hero who stands heals. on: the bearer", "the dish rolls to the band"),
     "own hurt": ("health", "Its own side hurt it: the bomb, the mace, a throw. on; n; left", "a number like any other"),
@@ -101,7 +102,7 @@ SEEN = {
     "among": "it crouches in the band's back row",
     "line": "paws the ground; a line on the ground under both it will run down",
     "spores": "a green cloud over one of the band's rows",
-    "fed": "a green root from each Spirit to her; none while she burns",
+    "fed": "a green root from each Spirit to her; none while she burns, brown when it is dry",
     "kneel": "on his knees while he shows Stays Down or Rises; after it red eyes, as Bloodrage has them today",
     "nerve": "scared: it shakes, head down",
     "loot": "what it took hangs on its back",
