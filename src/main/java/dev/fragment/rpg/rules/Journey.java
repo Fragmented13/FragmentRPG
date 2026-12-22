@@ -465,7 +465,7 @@ public final class Journey {
         }
         boolean big = p.kind == Kind.MINI || p.kind == Kind.BOSS;
         RoadBook.Doing d = book.doing(p.doing);
-        String look = p.caught ? "The road is too quiet." : big ? "It has seen you." : p.foes.size() + " on the road, " + d.line();
+        String look = p.caught ? "The road is too quiet: somebody lies in wait." : big ? "It has seen you." : p.foes.size() + " on the road, " + d.line();
         return new Ahead(p.kind, null, p.caught ? "The road" : p.foes.get(0).big ? p.foes.get(0).name : p.foes.size() + " on the road", look,
                 p.caught ? List.of() : List.copyOf(p.foes), p.caught ? null : p.doing, p.caught || d == null ? null : d.line(), p.caught, p.unseen, p.weak, may());
     }
