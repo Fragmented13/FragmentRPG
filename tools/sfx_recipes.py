@@ -656,6 +656,22 @@ def heal_big():
     return room(y, wet=-12, long=.7)
 
 
+def boost():
+    """A cry that lifts the band: a drum, and two notes on a horn, the second held."""
+    y = mix(1.0, (drum(98, .5, .11, -12), 0, -4), (horn(note("D4"), .17, .02, .08, .8) + .6 * horn(note("A3"), .17, .02, .08, .8), .0, -4),
+            (horn(note("A4"), .62, .03, .40, .9) + .6 * horn(note("D4"), .62, .03, .40, .9), .155, 0), (drum(73.4, .6, .14, -14), .155, -5),
+            (air(.6, lines(.6, (0, 1100), (.6, 2600)), .5, lines(.6, (0, 0), (.2, 1), (.6, 0), bend=1.4)), .1, -12))
+    return room(y, wet=-14, long=.6)
+
+
+def mark():
+    """This one: two quick taps on wood, the second higher, and it is pointed out."""
+    def tap(f):
+        return mix(.16, (hit(.16, touches(2, .004, .006, .0005), matter(f, f * 9, 24, -4, (.05, .008), ((f, 9, .08), (f * 2.7, 4, .1)))), 0, 0), (snap(.02, 1500, 7000, .0015), 0, -8))
+    y = mix(.42, (tap(note("D4")), 0, -2), (tap(note("A4")), .085, 0), (glass(note("D6"), .3, .07, -40), .087, -12))
+    return room(press(y, 4), wet=-16)
+
+
 # ================================================================================================ the die
 def _knock(f, soft=0.0):
     """One touch of a small hard die on a board."""

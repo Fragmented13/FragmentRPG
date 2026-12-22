@@ -85,7 +85,7 @@ final class SoundCheck {
             case LIGHT -> "a light hit";
             case HEAVY -> "a hard hit";
             case CRIT -> "a critical";
-            case KILL -> "the last blow";
+            case KILL -> "the kill";
         };
     }
 

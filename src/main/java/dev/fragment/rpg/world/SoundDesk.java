@@ -41,16 +41,74 @@ final class SoundDesk {
 
     /** Every cue but a sound's, as it plays: what shows is also heard. */
     void hear(Cue c, long now) {
-        if (c.kind == Cue.Kind.PANEL && c.what.equals("roll")) rolled(c, now);
+        turned();
+        switch (c.kind) {
+            case PANEL -> {
+                if (c.what.equals("roll")) rolled(c, now);
+            }
+            case NUMBER -> {
+                if (c.what.equals("heal")) once(c, mended(c) ? "mendAll" : "mend");
+            }
+            case CLIP -> {
+                if (c.what.equals("up")) once(c, "mendAll");                    // one of ours stands up again
+            }
+            case PLATE -> {
+                switch (c.what) {
+                    case "shield" -> {
+                        if (c.to > c.from) once(c, "shieldUp");
+                        else if (c.to <= 0 && c.from > 0 && Blow.at(b.segment(), c.at) != null) once(c, "shieldBroken");
+                    }
+                    case "keyword-on", "keyword-off" -> {
+                        BattleUnit u = b.of(c.unit);
+                        if (u == null || u.down || u.fallen) return;               // what was on it goes with it, unsaid
+                        SoundBook.Part p = book.word(c.text, c.what.equals("keyword-on") ? "on" : "off");
+                        if (p != null && said.add(c.at + " " + p.event())) one(p);
+                    }
+                    default -> { }
+                }
+            }
+            default -> { }
+        }
     }
 
-    /** A SOUND cue. */
-    void play(Cue c, long now) {
+    /** The segment that plays; what was noted of the one before it is forgotten. */
+    private Segment turned() {
         Segment seg = b.segment();
         if (seg != of) {
             of = seg;
             ahead.clear();
+            said.clear();
         }
+        return seg;
+    }
+
+    /** What was said at a moment of this segment, so that three units healed at once are one sound. */
+    private final Set<String> said = new HashSet<>();
+
+    private void once(Cue c, String role) {
+        if (said.add(c.at + " " + role)) role(role, null, 1f);
+    }
+
+    /** Whether three or more are mended at this moment. */
+    private boolean mended(Cue c) {
+        int n = 0;
+        for (Cue o : b.segment().cues) if (o.at == c.at && o.kind == Cue.Kind.NUMBER && o.what.equals("heal")) n++;
+        return n >= 3;
+    }
+
+    /** Whether something else already says what a move on its own side did at this moment: health, a shield, one who stands up. */
+    private static boolean told(Segment seg, int at) {
+        for (Cue c : seg.cues) {
+            if (c.at != at) continue;
+            if (c.kind == Cue.Kind.NUMBER && c.what.equals("heal") || c.kind == Cue.Kind.CLIP && c.what.equals("up")
+                    || c.kind == Cue.Kind.PLATE && c.what.equals("shield") && c.to > c.from) return true;
+        }
+        return false;
+    }
+
+    /** A SOUND cue. */
+    void play(Cue c, long now) {
+        Segment seg = turned();
         Beat act = b.action(c);
         if (c.asset != null) {
             one(c.asset, 1f, bent(c));
@@ -59,12 +117,15 @@ final class SoundDesk {
         switch (c.what) {
             case "windup" -> {
                 if (act != null) begin(seg, act, now);
-                if (c.text != null && !c.text.equals("plain")) role("windup", c.text, 1f);
+                if (c.text == null) role("power", null, 1f);                    // a class power: no element, no blow
+                else if (!c.text.equals("plain")) gathers(seg, act, c, now);
             }
             case "travel" -> travels(seg, act, c, now);
             case "hit" -> {
                 Blow x = Blow.at(seg, c.at);
-                if (x == null) role("hit", c.text, bent(c));                  // no blow: a mend, a ward, a cry
+                if (x == null) {                                               // no blow: a mend, a ward, a cry
+                    if (!told(seg, c.at)) role("aid", c.text, 1f);
+                }
                 else for (SoundBook.Part p : book.hit(x, make(x.by, x.move), make(x.first(), null), bent(c))) one(p);
             }
             case "hit-heavy", "hit-crit", "hit-kill" -> {                      // each is a part of the hit it lies under
@@ -135,7 +196,22 @@ final class SoundDesk {
                 return;
             }
         }
-        if (c.text != null && !c.text.equals("plain")) role("travel", c.text, 1f);
+        if (c.text != null && !c.text.equals("plain") && act != null) one(book.alone(book.event("elements", c.text, "fly")));
+    }
+
+    /** A spell gathers so that it is fullest as it is let go: at its flight, or where nothing flies, as it lands. */
+    private void gathers(Segment seg, Beat act, Cue c, long now) {
+        int go = -1;
+        for (Cue o : seg.cues) {
+            if (o.at <= c.at || o.kind != Cue.Kind.SOUND || !o.what.equals("travel") && !o.what.equals("hit") && !o.what.equals("miss")) continue;
+            if (act == null || o.at < act.end()) go = o.at;
+            break;
+        }
+        if (go < 0) go = c.at + 400;
+        SoundBook.Part p = book.gathers(c.text, go - c.at);
+        if (p == null) return;
+        long when = b.when(go - book.known(p.event()).top());
+        later(p, Math.max(when, now), now);
     }
 
     // ---- the die

@@ -153,12 +153,30 @@ final class SoundBook {
         return s == null ? null : new Part(s, volume(s, level("miss")), 1f);
     }
 
-    /** What leaves the hand as a move flies: a bow's string, else the element's own; null for none. */
+    /** What leaves the hand as a move flies: a bow's string, else the element's own flight; null for none. */
     Part flies(Blow b, Make by) {
         if (b.dash) return null;
-        String w = weapon(b, by);
-        String s = w.equals("arrow") ? event("weapons", "arrow", b.heavy ? "looseHeavy" : "loose") : null;
-        return s == null ? null : new Part(s, volume(s, level("loose")), 1f);
+        if (weapon(b, by).equals("arrow")) {
+            String s = event("weapons", "arrow", b.heavy ? "looseHeavy" : "loose");
+            return s == null ? null : new Part(s, volume(s, level("loose")), 1f);
+        }
+        return alone(event("elements", b.element, "fly"));
+    }
+
+    /** An element gathering for a wind-up of so many ms: the long one from {@link #SLOW} up; null for an element with none. */
+    Part gathers(String element, int ms) {
+        String s = ms >= SLOW ? event("elements", element, "castLong") : null;
+        return alone(s != null ? s : event("elements", element, "cast"));
+    }
+
+    /** From this long a wind-up on the slow gathering is played, ms: a Signature's. */
+    static final int SLOW = 850;
+
+    /** What a word on a unit's plate sounds like as it comes ("on") or goes ("off"); null for a word that says nothing. */
+    Part word(String word, String when) {
+        if (word == null) return null;
+        String w = word.replaceAll("[ +0-9/]+$", "");          // "winds up 3", "bloat 2/3": the pips say nothing here
+        return alone(event("words", w, when));
     }
 
     /** The feet of one that runs to its target. */
