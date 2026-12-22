@@ -57,6 +57,8 @@ final class OnFoot implements Questions.Host {
     private static final Map<String, List<String>> WEAPONS = Map.of(
             "Mage", List.of("Weapon_Staff_Crystal_Flame", "Weapon_Staff_Mithril"), "Healer", List.of("Weapon_Staff_Mithril"),
             "Tank", List.of("Weapon_Sword_Steel"), "Warrior", List.of("Weapon_Longsword_Iron"), "Ranger", List.of("Weapon_Shortbow_Combat"));
+    /** The lens of a player's own eyes as measured on Angel's PC (check 10): the camera leaves with it and comes back to it. */
+    private static final double EYES_LENS = 96;
     /** How near the middle of a clearing a stop without enemies begins, and how near an ambush lies in wait. */
     private static final double REACHED = 7.5, SPRUNG = 6.5;
 
@@ -118,6 +120,11 @@ final class OnFoot implements Questions.Host {
 
     boolean waits() {
         return waiting != null;
+    }
+
+    /** The body of the i-th enemy that waits (JourneyCheck). */
+    Ref<EntityStore> body(int i) {
+        return waiting.foes.get(i).ref;
     }
 
     void log(String f, Object... a) {
@@ -911,7 +918,7 @@ final class OnFoot implements Questions.Host {
 
     /** F, or key 1 on the road: what is near is used. */
     void use() {
-        if (state != State.WALK || out || site == null) return;
+        if (state != State.WALK || out || site == null || !pressed()) return;
         Vector3d at = band.members.get(band.mine).pos;
         switch (journey.step()) {
             case WALK -> {
@@ -945,6 +952,16 @@ final class OnFoot implements Questions.Host {
         told(journey.touch(t.id(), band.mine));
     }
 
+    private long pressedAt;
+
+    /** One press is one use: F on a block of ours comes twice, as the game's own use of the block and as our key. */
+    private boolean pressed() {
+        long now = System.currentTimeMillis();
+        if (now - pressedAt < 350) return false;
+        pressedAt = now;
+        return true;
+    }
+
     /** Whether a block is one of this site's to use. */
     boolean owns(Vector3i b) {
         return spot(b) != null;
@@ -960,7 +977,7 @@ final class OnFoot implements Questions.Host {
     /** F on a block of the site: as walking up to it and using it, whichever side he stands on. */
     void used(Vector3i b) {
         Spot s = spot(b);
-        if (s == null || state != State.WALK || out) return;
+        if (s == null || state != State.WALK || out || !pressed()) return;
         if (journey.step() == Journey.Step.NIGHT && site.stations().containsKey(s.id())) useStation(s.id());
         else if (journey.step() == Journey.Step.PLACE) {
             for (Journey.Thing t : journey.place().things()) if (t.id().equals(s.id()) && !t.open()) touch(t);
@@ -1066,8 +1083,9 @@ final class OnFoot implements Questions.Host {
         easeAt = -1;
         if (out) return;
         out = true;
-        camera.lens((float) look.fov());
+        camera.lens((float) EYES_LENS);
         camera.launch(eyes(store, me), headYaw(store, me));
+        camera.lens((float) look.fov(), 850);
     }
 
     /** The shot of a question: over the player's shoulder at what it is about (a station, a speaker, the band), clear of what stands between. */
@@ -1115,6 +1133,7 @@ final class OnFoot implements Questions.Host {
         double yaw = headYaw(store, me);
         e.add(-Math.sin(yaw) * 0.5, 0, -Math.cos(yaw) * 0.5);
         camera.shot(e, new Vector3d(e).add(-Math.sin(yaw), 0, -Math.cos(yaw)), 0.16f);
+        camera.lens((float) EYES_LENS, 620);
         easeAt = System.currentTimeMillis() + 700;
     }
 
@@ -1190,7 +1209,8 @@ final class OnFoot implements Questions.Host {
             say(name(d.seat()) + " rolls " + faces, b);
             log("die: %s", d);
         }
-        for (String l : t.lines()) {
+        for (String told : t.lines()) {
+            String l = named(told);
             chat(l);
             say(l.length() <= BattleHud.RIBBON_LINE ? l : null, l.length() <= BattleHud.RIBBON_LINE ? null : l);
         }
@@ -1198,6 +1218,15 @@ final class OnFoot implements Questions.Host {
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
         return ms;
+    }
+
+    /** The rules' words with the band's own names in them: "The Tank cooks." is "Otto cooks." */
+    private String named(String s) {
+        for (BattleUnit u : band.members) {
+            if (u.person == null) continue;
+            s = s.replace("The " + u.unit.name + " ", u.person.name() + " ").replace("the " + u.unit.name + " ", u.person.name() + " ").replace("the " + u.unit.name + ".", u.person.name() + ".");
+        }
+        return s;
     }
 
     private void bind() {

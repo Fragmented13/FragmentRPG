@@ -349,7 +349,6 @@ final class Battle {
         b.box = ArenaBox.around(o.world.getName(), middle.x, middle.z);
         b.runStarted = o.started;
         b.hud = o.hud;
-        b.camera.lens((float) o.look.fov());
         for (BattleUnit u : o.band.members) {
             u.yaw = (float) yaw;
             b.party.add(u);
@@ -891,6 +890,26 @@ final class Battle {
         }
     }
 
+    /** The middle nearest to the one given round which every seat has ground under it and nothing in it; the one given if none within three blocks has. */
+    private Vector3d clearMiddle(List<Stage.Seat> seats, double fx, double fz, double rx, double rz) {
+        List<int[]> tries = new ArrayList<>();
+        for (int f = -3; f <= 3; f++) for (int r = -3; r <= 3; r++) tries.add(new int[]{f, r});
+        tries.sort(java.util.Comparator.comparingInt(t -> t[0] * t[0] + t[1] * t[1]));
+        for (int[] t : tries) {
+            Vector3d m = new Vector3d(middleAt.x + fx * t[0] + rx * t[1], middleAt.y, middleAt.z + fz * t[0] + rz * t[1]);
+            boolean ok = true;
+            for (Stage.Seat s : seats) {
+                double x = m.x + fx * s.f() + rx * s.r(), z = m.z + fz * s.f() + rz * s.r();
+                ok &= Feet.stands(world, x, m.y, z);
+                if (!ok) break;
+            }
+            if (!ok) continue;
+            if (t[0] != 0 || t[1] != 0) plugin.info("the fight stands %d ahead and %d to the right of its place, where every seat is free", t[0], t[1]);
+            return m;
+        }
+        return middleAt;
+    }
+
     /**
      * Works the formation out for the units that are there, each at the size the game gave it, and gives every unit
      * its seat; the arena and the overview shot come with it (Lineup, Stage). The player is not moved.
@@ -912,8 +931,10 @@ final class Battle {
             theirsBack.add(u.unit.rank == UnitDef.Rank.BACK);
         }
         if (middleAt != null) {         // on foot the middle is given: the hero's seat, which the lane is laid from, follows from it
-            Stage.Seat h = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks()).party.get(hero);
+            Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks());
+            Stage.Seat h = first.party.get(hero);
             double fx = -Math.sin(facing), fz = -Math.cos(facing), rx = Math.cos(facing), rz = -Math.sin(facing);
+            middleAt = clearMiddle(first.all(), fx, fz, rx, rz);
             feet.set(middleAt.x + fx * h.f() + rx * h.r(), middleAt.y, middleAt.z + fz * h.f() + rz * h.r());
         }
         // the d20 rules' two ranks, stood as Angel picked them on Dec 11 (stage.json seats.ranks: columns)

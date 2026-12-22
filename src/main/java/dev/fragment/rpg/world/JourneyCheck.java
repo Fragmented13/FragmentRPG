@@ -232,8 +232,15 @@ final class JourneyCheck {
                     Vector3d foe = s.foes().getFirst().at();
                     if (creep && OnFoot.flat(me, foe) < 2.8) {
                         meets++;
-                        say("strikes (F) from %.1f blocks", OnFoot.flat(me, foe));
-                        o.use();
+                        if (meets % 4 == 2) {
+                            say("strikes (F) from %.1f blocks", OnFoot.flat(me, foe));
+                            o.use();
+                        } else {                // a real blow, as a weapon's hit is dealt
+                            Ref<EntityStore> body = o.body(0);
+                            say("strikes with 5 damage from %.1f blocks", OnFoot.flat(me, foe));
+                            com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems.executeDamage(body, store, new com.hypixel.hytale.server.core.modules.entity.damage.Damage(
+                                    new com.hypixel.hytale.server.core.modules.entity.damage.Damage.EntitySource(ref), com.hypixel.hytale.server.core.modules.entity.damage.DamageCause.PHYSICAL, 5f));
+                        }
                         busy = now + 300;
                         return;
                     }

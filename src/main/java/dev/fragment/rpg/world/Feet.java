@@ -26,6 +26,12 @@ final class Feet {
         return Double.NaN;
     }
 
+    /** Whether one can stand with feet at exactly this height: ground under them, room for a person over it. */
+    static boolean stands(World w, double x, double y, double z) {
+        ChunkStore c = w.getChunkStore();
+        return solid(c, x, y - 0.5, z) && !solid(c, x, y + 0.5, z) && !solid(c, x, y + 1.5, z);
+    }
+
     /** Whether nothing solid stands between two points. */
     static boolean clear(World w, Vector3d a, Vector3d b) {
         ChunkStore c = w.getChunkStore();
