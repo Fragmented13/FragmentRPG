@@ -58,7 +58,7 @@ class EventsTest {
         assertEquals(6, b.stations.size());
         for (RoadBook.Place p : b.places.values()) {
             for (String f : p.foes()) assertTrue(D.enemy(f) != null, f);
-            assertTrue(p.line().length() <= Events.LINE && p.ask().length() <= Events.LINE, p.id());
+            assertTrue(p.line().length() <= 125 && p.ask().length() <= Events.LINE, p.id());        // line: one or two plain sentences
         }
         assertEquals("gold 30+hurt 10% roller", Word.told(Events.defaults().event("cart").answers().get(0).outcomes().get(1)));
     }

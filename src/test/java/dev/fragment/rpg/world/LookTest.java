@@ -48,10 +48,10 @@ class LookTest {
             for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
                 assertTrue(moves.contains(move.getKey()), unit.getKey() + " has no move named " + move.getKey());
                 String shown = move.getValue().getAsString();
-                // what it shows must have its picture and its baked words: a renamed move is renamed to look right
+                // what it shows must have its picture: a renamed move is renamed to look right (its name is live text since Dec 22)
                 String key = look.moveKey(shown);
                 assertNotNull(key, "the shown name " + shown + " has no key in look.json kit.moves");
-                assertTrue(kit.has("Skill_" + key) && kit.has("Caps_" + key), "the kit has no picture or no words for " + shown);
+                assertTrue(kit.has("Skill_" + key) && kit.has("Mini_" + key), "the kit has no picture for " + shown);
                 seen++;
             }
         }

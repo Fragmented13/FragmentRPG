@@ -49,13 +49,13 @@ final class Asking {
 
     void click(boolean left, float[] point) {
         if (!left) return;
-        int n = Math.min(what.choices().size(), BattleHud.KEYS), cell = Roadside.cellAt(point, n);
+        int n = Math.min(what.choices().size(), BattleHud.KEYS), cell = Roadside.cellAt(o.kit, point, n);
         if (cell >= 0 && (cell != raised || !keyed)) {
             key(cell);
             return;
         }
         if (raised < 0 || !keyed) {
-            note = n == 1 ? "Press 1, or click the cell first" : "Choose with a key or a click on a cell first";
+            note = n == 1 ? "Press 1, or click it first" : "Pick one first";
             show();
             return;
         }

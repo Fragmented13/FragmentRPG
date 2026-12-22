@@ -1,0 +1,348 @@
+{
+  "seed": "1",
+  "coop": true,
+  "stage": 10,
+  "road": {
+    "run": {
+      "v": 7,
+      "heroes": [
+        "Tank",
+        "Warrior",
+        "Mage",
+        "Healer"
+      ],
+      "allies": [],
+      "failsAllowed": 2,
+      "rng": "-4491145009635567004",
+      "level": 5,
+      "index": 9,
+      "fails": 0,
+      "minutes": 31.38333333333333,
+      "lostAt": [],
+      "over": false,
+      "begun": false,
+      "resting": true,
+      "rested": false,
+      "door": "plain",
+      "spent": 0,
+      "dice": 0,
+      "breathed": false,
+      "supplies": {
+        "potions": 5,
+        "food": 5,
+        "bought": 6,
+        "kept": {}
+      },
+      "camps": 0,
+      "camped": false,
+      "tally": {
+        "counts": {
+          "camps": 2,
+          "breathers": 1,
+          "wentOn": 5,
+          "food": 5,
+          "diceGained": 2,
+          "diceSpent": 2,
+          "ambushes": 0,
+          "affixes": 5
+        },
+        "doors": {
+          "plain": 3,
+          "elite": 3,
+          "treasure": 2,
+          "trap": 0,
+          "shrine": 1
+        },
+        "powers": {
+          "Grit": 4,
+          "Onrush": 5,
+          "Draw Deep": 2,
+          "Daybreak": 4
+        },
+        "styles": {
+          "fire": 0,
+          "ice": 0,
+          "berserker": 0,
+          "crusader": 0,
+          "dawn": 0,
+          "seer": 0,
+          "warden": 0,
+          "juggernaut": 0
+        }
+      },
+      "party": [
+        {
+          "class": "Tank",
+          "hp": 72,
+          "carry": [
+            100,
+            0,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Shield Bash",
+            "Taunt",
+            "Bulwark"
+          ]
+        },
+        {
+          "class": "Warrior",
+          "hp": 12,
+          "carry": [
+            100,
+            1,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Heavy Blow",
+            "Cleave",
+            "Shatter"
+          ]
+        },
+        {
+          "class": "Mage",
+          "hp": 60,
+          "carry": [
+            80,
+            0,
+            2,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Frost Bolt",
+            "Explosion"
+          ]
+        },
+        {
+          "class": "Healer",
+          "hp": 66,
+          "carry": [
+            100,
+            0,
+            0,
+            0
+          ],
+          "kit": [
+            "Strike",
+            "Mend",
+            "Smite",
+            "Circle"
+          ]
+        }
+      ],
+      "started": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "asks": [],
+      "offers": [],
+      "checkpoint": {
+        "index": 5,
+        "level": 3,
+        "health": [
+          0.8645833333333334,
+          0.5151515151515151,
+          1.0,
+          1.0
+        ],
+        "carry": [
+          [
+            65,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ],
+          [
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0,
+            0
+          ]
+        ],
+        "kits": [
+          [
+            "Strike",
+            "Shield Bash",
+            "Taunt"
+          ],
+          [
+            "Strike",
+            "Heavy Blow",
+            "Cleave"
+          ],
+          [
+            "Strike",
+            "Fireball",
+            "Frost Bolt"
+          ],
+          [
+            "Strike",
+            "Mend",
+            "Smite"
+          ]
+        ],
+        "potions": 0,
+        "food": 5,
+        "dice": 0,
+        "breathed": true,
+        "styles": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "camps": 0,
+        "kept": {},
+        "cards": {
+          "cards": {
+            "0": [
+              {
+                "id": "Watchman",
+                "rank": 1
+              }
+            ],
+            "1": [
+              {
+                "id": "Heavy Hand",
+                "rank": 1
+              }
+            ],
+            "2": [
+              {
+                "id": "Long Glow",
+                "rank": 1
+              }
+            ],
+            "3": [
+              {
+                "id": "Greater Mend",
+                "rank": 1
+              }
+            ]
+          },
+          "knotWait": {},
+          "evos": {
+            "0": [],
+            "1": [],
+            "2": [],
+            "3": []
+          },
+          "deeds": {
+            "0": {
+              "kills:Shield Bash": 2
+            },
+            "1": {
+              "kills:Heavy Blow": 2,
+              "kills:Strike": 2,
+              "kills:Execute": 1
+            },
+            "2": {
+              "kills:Fireball": 5,
+              "kills:Inferno": 1
+            },
+            "3": {
+              "chill_kills": 1,
+              "kills:Smite": 2
+            }
+          }
+        }
+      },
+      "cards": {
+        "cards": {
+          "0": [
+            {
+              "id": "Watchman",
+              "rank": 2
+            }
+          ],
+          "1": [
+            {
+              "id": "Heavy Hand",
+              "rank": 2
+            }
+          ],
+          "2": [
+            {
+              "id": "Long Glow",
+              "rank": 1
+            },
+            {
+              "id": "Frostbite",
+              "rank": 1
+            }
+          ],
+          "3": [
+            {
+              "id": "Greater Mend",
+              "rank": 1
+            },
+            {
+              "id": "Kindly Light",
+              "rank": 1
+            }
+          ]
+        },
+        "knotWait": {},
+        "evos": {
+          "0": [],
+          "1": [
+            "Quake Blow"
+          ],
+          "2": [],
+          "3": []
+        },
+        "deeds": {
+          "0": {
+            "kills:Shield Bash": 4
+          },
+          "1": {
+            "kills:Heavy Blow": 2,
+            "kills:Strike": 3,
+            "kills:Execute": 2
+          },
+          "2": {
+            "kills:Fireball": 8,
+            "kills:Inferno": 1
+          },
+          "3": {
+            "chill_kills": 2,
+            "kills:Smite": 4,
+            "undead_smites": 1
+          }
+        }
+      },
+      "cardOffers": [],
+      "evolving": [
+        {
+          "seat": 1,
+          "evo": "Quake Blow"
+        }
+      ]
+    },
+    "step": "EVOLVE",
+    "taken": "PLAIN",
+    "news": [],
+    "level": 5,
+    "drinksNext": false,
+    "styleAfterCamp": false
+  }
+}

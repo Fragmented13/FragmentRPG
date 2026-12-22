@@ -7,23 +7,26 @@ land, places, finds, words) is content/road.json, its events are the "road" list
 rules_d20's D["RD"] (RD.KEY=value on a command line). The Java twin is dev.fragment.rpg.rules.Journey: the class here has
 its steps and its calls under the same names, so that a run plays draw for draw the same.
 
-    python3 rules_d20.py runs 1000 SET=play ROAD=2      clear rates, losses, minutes
-
-To come (not written yet): commands of its own for a run's log in words and for the tables of stops, forks, places and nights.
+    python3 tools/runs_journey_d20.py 400 coop solo GROWTH=2    one line a party: won, fights, nights, minutes, where the others end
+    python3 tools/run_log_journey_d20.py seeds=1-50             whole journeys in words, a line a step (rolls=1: every roll)
+    ... | python3 tools/journey_d20.py                          the tables: health at each stop, fights, forks, places, nights
+    mvn -o -q test-compile exec:java -Dexec.args="journey runs 1000"            the Java's, the same draws about 100 times faster
 
 The shape   A land is ten stops: three days of three, and the boss at the fourth dawn (road.json "stops"). Every stop comes
             into sight first (WALK), then the band arrives. A fight stands on the road; a fork shows two ways (three from
             land 2), never two of a kind; a place is walked freely; day 3 opens with a place or an event. The mini-boss
             ends day 2. The level of a stop is in the table: it comes at the fire, or by day where the table steps up.
+Enemies     rules_d20's own, their blows times FOE and times their land's own (FOE1, FOE2, FOE3): a journey's band is mended by
+            its nights and grows by its training, so each land asks more than the 27 stages' acts do.
 Meeting     A pack is met seen (everyone rolls for order), unseen (ambush: the band acts first in round 1 and the one
-            struck starts Staggered) or caught (they act first). A mini-boss or a boss sees the band come, unless a word made
-            it unseen. SCATTER: a pack that weighs less than this for the band (weight()) and is met unseen runs: won at
+            struck starts Staggered) or caught (they act first). A mini-boss and a boss stand in sight and see the band come, always:
+            a word that says unseen or caught waits for the road's next pack. SCATTER: a pack that weighs less than this for the band (weight()) and is met unseen runs: won at
             once for SCATTER_PAY of a fight's gold, with no fight.
 The day     Health, flips, sidesteps and class powers last from dawn to the fire. After a won fight the fallen stand up at
             GETUP; nothing else mends. Mana starts each fight at START_MANA, as in every fight. Potions are drunk when wanted.
 Pay         Gold is the band's. A fight PAY_FIGHT, an elite PAY_ELITE and a find, a mini-boss PAY_MINI and a food, a boss
-            PAY_BOSS and a food. A fork's fight pays one thing more, shown at its mouth: a purse (X_PURSE), a food, a
-            potion, or a lesson (one hero takes the next step of a card it holds).
+            PAY_BOSS and a food. A fork's fight pays one thing more, shown at its mouth: N_GOLD gold, N_FOOD food, N_POTION
+            potions, or a lesson (one hero takes the next step of a card it holds); an elite pays a lesson (E_LESSON) with its find.
 Places      The Sleeping Camp: three chests; each opening is a d20 (a light-footed hero keeps the higher of two): under QUIET
             it is heard, and so is every careless step; the third noise wakes them: they act first. Whoever wins there
             takes the chests that are left. The Old Seam: five swings; each is a d20: ROOF or less and the roof answers (the
@@ -38,13 +41,20 @@ Events      One of fifteen, never twice a run. An answer is sure, or a check: d2
             the cost shared). No flip on an event's die. Crit, hit, graze and miss each have their words (word()).
 The night   At dusk everyone mends DUSK of what it lacks (LATE of it when late), flips, sidesteps and powers are back, the
             level comes. Then each hero does one thing: it sleeps (mends SLEEP of what it still lacks, SLEEP_FLIP flips more
-            for tomorrow) or takes one task, each open to one hero a night: cook (a food: every fight tomorrow starts with
-            COOK more of the mana pool), train (its next step of a card it holds), sharpen (its first roll of each of tomorrow's
-            fights keeps the higher of two), scout (tomorrow's forks show all, the first pack is met unseen), watch (the
+            for tomorrow) or takes one task, each open to one hero a night: cook (a food: after tomorrow's first won fight
+            everyone mends COOK of its whole health; a boss's feast leaves the meal for the day after), train (its next step of
+            a card it holds), sharpen (every hero's first roll of each of tomorrow's fights keeps the higher of two), scout
+            (tomorrow's forks show all, the road's next pack is met unseen), watch (the
             road gains no die); and two heroes may talk (their bond grows; each has TALK flips more in every fight tomorrow:
             the other turns the die). At dawn the heroes left over and the allies have slept, and the road gains DIE dice, which it
             spends as the Dungeon did (rules_d20.dungeon). Tomorrow lasts until the next dusk, so a last fire's tasks serve
             the boss and the next land's first day. A boss leaves a feast: FEAST of what each lacks, and all the rest back.
+Growth      Each hero is offered three cards of its class at every even level and takes one; training and a lesson give the next step
+            of a card it holds. Today's rules (GROWTH=0): rules_d20's cards and evolutions; a redraw (a torn page) deals an offer
+            again. With GROWTH=2 (growth.py): a form for a spell of each hero after every mini-boss and boss but the last, trophies worn from the
+            fight after they were taken, and the look again: an offer turned over for three others, LOOKS times a land for nothing
+            (one that was not used is gone as the next land begins), then for a torn page each. The offers of a level come one after
+            the other, a look again right after the offer it turns over.
 Losing      The band wakes at its last fire (as the night began, its tasks to choose again), or at the land's gate if none
             was lit since; that day is walked again, with new draws. The second loss ends the run.
 
@@ -56,7 +66,9 @@ PITY); then for a fight its pay, its encounter, its doing; for an elite its enco
 for a place or an event which one; a trader and a shrine nothing. A place, as it is entered: each find, thing by thing,
 the box's, then its enemies, one pick each. A chest: a d20, a second if the hero is light-footed. A swing: a d20. An
 event: the other side's d20 if opposed, the roller's, a second if it fits, the helper's d4. A dusk: two d20 for each
-Seer; then the level's card offers. A redraw: the offer's draws again. A fight: rules_d20.fight.
+Seer; then the level's card offers. A redraw: the offer's draws again, after all the level's offers. With GROWTH, hero by hero: the
+deal (growth.deal), each look again (its draws again), the taker's pick (growth.take); after a mini-boss and a boss is beaten, before its
+pay: growth.evolve. A fight: rules_d20.fight.
 The simulated player's own draws (its hands, no rule): before a pack it creeps up on, one unit for unseen, and if it was
 not, one for caught; before each chest one unit for a careless step; at each climb one unit for a fall.
 """
@@ -236,9 +248,9 @@ def road_errors(book):
             err.append("find %s" % f["id"])
     for p in book["places"]:
         at = "place %s" % p["id"]
-        for k in ("line", "ask"):
-            if len(p[k]) > LINE:
-                err.append("%s: %s is longer than %d" % (at, k, LINE))
+        for k, most in (("line", 125), ("ask", LINE)):          # line: what a place does, in one or two plain sentences
+            if len(p[k]) > most:
+                err.append("%s: %s is longer than %d" % (at, k, most))
         for x in p["foes"]:
             if x not in M.ENEMIES:
                 err.append("%s: creature %r" % (at, x))
@@ -276,13 +288,14 @@ class Journey:
         self.party = M.make_party(kind, self.level)
         self.state = dict(potions=M.K["POTIONS_START"], food=int(n("FOOD_START")), dice=0, breathed=False, bought=0,
                           styles=tuple((i, p.style) for i, p in enumerate(self.party) if p.hero and p.style),
-                          portent={}, camps2=0, ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={})
+                          portent={}, camps2=0, ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={}, grown={})
         # what the road keeps: gold and redraws (the band's), the deal's pity, places and events met, bonds by pair,
         # what lasts until dusk (today), and what waits for the next pack, fork, fire or trader
-        self.r = dict(gold=0, redraws=0, pity={k: 0 for k in KINDS}, places=[], events=[], bonds={},
-                      today=dict(fed=False, edge=-1, pair=None, shown=False),
+        self.r = dict(gold=0, redraws=0, looks=int(n("LOOKS")), pity={k: 0 for k in KINDS}, places=[], events=[], bonds={},
+                      today=dict(fed=False, sharp=False, pair=None, shown=False),
                       unseen=False, caught=False, elite=0, join=[], start=[], ways=0, shown=0, late=False, price=0.0)
         self.night = self.place = self.event = self.ways = None
+        self.rooms = []                         # (FOES) the rooms seen, by id: a loss does not give one back
         self.step = "WALK"
         self.mark = self._snap()
         self._sight()
@@ -299,7 +312,7 @@ class Journey:
         """The stop as rules_d20's fights know a stage: its number on the old scale of 27, its act, kind and level."""
         s = self.stop()
         land = self.land()
-        return dict(stage=9 * (land - 1) + s["stage"], act=land, pos=s["stage"],
+        return dict(stage=9 * (land - 1) + s["stage"], act=land, pos=s["stage"], day=s["day"],
                     kind=s["stop"] if s["stop"] in ("mini", "boss") else "normal", level=5 * (land - 1) + s["level"])
 
     def where(self):
@@ -313,8 +326,8 @@ class Journey:
         return " ".join("%s %d/%d" % (p.name, p.hp, p.max_hp) for p in self.party)
 
     def purse(self):
-        return "gold %d food %d potions %d dice %d redraws %d" % (
-            self.r["gold"], self.state["food"], self.state["potions"], self.state["dice"], self.r["redraws"])
+        return "gold %d food %d potions %d dice %d redraws %d%s" % (
+            self.r["gold"], self.state["food"], self.state["potions"], self.state["dice"], self.r["redraws"], " looks %d" % self.r["looks"] if M.D["GROWTH"] else "")
 
     # ---- the fire: a copy to wake at
 
@@ -373,22 +386,33 @@ class Journey:
     def _doing(self):
         return BOOK["doings"][self.rng.pick([d["w"] for d in BOOK["doings"]])]["id"]
 
+    def _harder(self, foes):
+        """The journey's own factor on its enemies' blows, as each is made: FOE for all, and their land's own (FOE1, FOE2, FOE3)."""
+        f = n("FOE") * n("FOE%d" % self.stage()["act"])
+        for u in foes:
+            u.power *= f
+            u.magic *= f
+        return foes
+
     def _pack(self, kind, foes=None, doing=None, pay=None, find=None):
         """A pack on the road: its enemies and what the words that waited and the road's dice do to it. A word that says
-        unseen wins over any that says caught."""
-        st, r = self.stage(), self.r
+        unseen wins over any that says caught; both wait for the road's next pack, since a mini-boss and a boss always stand in
+        sight and see the band come (the ambush face of a die they spend is lost)."""
+        st, r, big = self.stage(), self.r, kind in ("mini", "boss")
         if foes is None:
-            foes = M.encounter(st, self.rng, self.scale)
+            foes = self._harder(M.encounter(st, self.rng, self.scale, self.rooms))
         for name in r["join"]:
-            foes.append(M.foe(name, st, self.scale))
+            foes += self._harder([M.foe(name, st, self.scale)])
         for _ in range(r["elite"]):
             M.affix(foes, self.rng)
         die, got = M.dungeon(st, foes, self.state, self.rng)
         if doing is None and kind in ("fight", "elite"):
             doing = self._doing()
-        unseen = r["unseen"]
-        caught = (r["caught"] or die) and not unseen
-        r["join"], r["elite"], r["unseen"], r["caught"] = [], 0, False, False
+        unseen = r["unseen"] and not big
+        caught = (r["caught"] or die) and not unseen and not big
+        r["join"], r["elite"] = [], 0
+        if not big:
+            r["unseen"] = r["caught"] = False
         weak = kind == "fight" and not any(f.affix for f in foes) and weight(foes, self.party) < n("SCATTER")
         return dict(kind=kind, foes=foes, doing=doing, pay=pay, find=find, unseen=unseen, caught=caught, weak=weak, spent=len(got))
 
@@ -464,10 +488,8 @@ class Journey:
         st, r, today = self.stage(), self.r, self.r["today"]
         start = list(r["start"])
         r["start"] = []
-        if today["fed"]:
-            start += [("mana", s, n("COOK")) for s, p in enumerate(self.party) if p.hp > 0]
-        if today["edge"] >= 0:
-            start.append(("edge", today["edge"], None))
+        if today["sharp"]:
+            start += [("edge", s, None) for s in self.heroes() if self.party[s].hp > 0]
         self.state["evstart"] = start
         pair = [s for s in (today["pair"] or ()) if self.party[s].hp > 0]
         had = [p.flips for p in self.party]
@@ -491,14 +513,27 @@ class Journey:
         for p in self.party:                    # the fallen are helped up, and that is all
             if p.hp <= 0:
                 p.hp = int(M.K["GETUP"] * p.max_hp + 0.5)
+        if today["fed"] and a["kind"] != "boss":        # a boss leaves a feast: the meal keeps for the day after
+            today["fed"] = False
+            for p in self.party:
+                p.hp = min(p.max_hp, p.hp + int(n("COOK") * p.max_hp + 0.5))
+            if M.NOTE:
+                say("  the meal: %s", self.health())
         if M.D["CARDS"]:
             for seat, got in res.get("cdeeds", {}).items():
                 mine = self.state["cdeeds"].setdefault(seat, {})
                 for k, v in got.items():
                     mine[k] = mine.get(k, 0) + v
-            if a["kind"] in ("mini", "boss") and M.D["EVOLVE"]:
+            if a["kind"] in ("mini", "boss") and M.D["EVOLVE"] and not M.D["GROWTH"]:
                 M.evolve(self.party, self.state)
                 self.mins += n("T_EVOLVE")
+        if M.D["GROWTH"]:
+            stood = self._stood()
+            M.G.after_fight(self.party, self.state)
+            if a["kind"] in ("mini", "boss") and self.at < LANDS * len(LAND) - 1:       # not after the last boss: the run is won
+                M.G.evolve(self.party, self.state, self.rng)
+                self.mins += n("T_EVOLVE")
+            self._stand(stood)
         pay = {"elite": n("PAY_ELITE"), "mini": n("PAY_MINI"), "boss": n("PAY_BOSS")}.get(a["kind"], n("PAY_FIGHT"))
         r["gold"] += int(pay)
         say("  gold +%d", pay)
@@ -510,13 +545,13 @@ class Journey:
         self._passed()
 
     def _pay_more(self, a):
-        """What was shown at the mouth: a fork's fight's one thing more, an elite's find."""
-        if a["pay"] == "gold":
-            self.word({"do": "gold", "n": int(n("X_PURSE"))})
-        elif a["pay"]:
-            self.word({"do": a["pay"], "n": 1})
+        """What was shown at the mouth: a fork's fight's one thing more, an elite's find and its lesson."""
+        if a["pay"]:
+            self.word({"do": a["pay"], "n": int(n("N_" + a["pay"].upper()))})
         if a["find"]:
             self.word({"do": "find", "id": a["find"]})
+        if a["kind"] == "elite" and n("E_LESSON"):
+            self.word({"do": "lesson", "n": int(n("E_LESSON"))})
 
     def _lost(self, st):
         self.fails += 1
@@ -549,6 +584,7 @@ class Journey:
         for p in self.party:
             p.hp = min(p.max_hp, p.hp + int(share * (p.max_hp - p.hp) + 0.5))
             p.flips, p.cp_uses, p.sides, p.vigils = p.flips_max, p.cp_max, p.sides_max, p.vigils_max
+            p.gold = []                         # (GROWTH) gold faces last from fire to fire at the most
         for seat, p in enumerate(self.party):
             if p.style == "seer":
                 self.state["portent"][seat] = [M.d20(self.rng) for _ in range(2)]
@@ -562,7 +598,10 @@ class Journey:
         cards = self.state["cards"]
         had = {s: dict(cards.get(s, {})) for s in self.heroes()}
         first = len(self.state.get("offers", ()))
-        M.pick_ups(self.party, self.state, self.level, level, self.rng)
+        if M.D["GROWTH"]:
+            self._offers(level)
+        else:
+            M.pick_ups(self.party, self.state, self.level, level, self.rng)
         flips = [p.flips for p in self.party]
         self.level = level
         self.party = M.make_party(self.kind, level, self.party, self.state)
@@ -573,6 +612,23 @@ class Journey:
             took = next((c for c in slots if cards[seat].get(c, 0) > had[seat].get(c, 0)), None)
             if took and self.r["redraws"] > 0 and self.player.redraws(self, seat, slots, took):
                 self._redraw(seat, lv, took)
+
+    def _offers(self, level):
+        """(GROWTH) A card for each hero at each even level on the way to this one: three are dealt, the band may look again, one is taken."""
+        for lv in range(self.level + 1, level + 1):
+            for seat in self.heroes() if lv % 2 == 0 else ():
+                u = self.party[seat]
+                slots = M.G.deal(u, seat, lv, self.state, self.rng)
+                while slots and self.looks() and self.player.looks_again(self, seat, slots):
+                    self.r["looks" if self.r["looks"] > 0 else "redraws"] -= 1
+                    say("  %s at level %d: %s, looks again", u.name, lv, " | ".join(slots))
+                    slots = M.G.deal(u, seat, lv, self.state, self.rng, slots)
+                if slots:
+                    M.G.take(u, seat, lv, slots, self.state, self.rng)
+
+    def looks(self):
+        """(GROWTH) How often the band may still turn an offer over: this land's own looks, then its torn pages."""
+        return self.r["looks"] + self.r["redraws"]
 
     def _redraw(self, seat, lv, took):
         """A card offer again: the card taken is given back, and the offer is dealt anew, its pick with it."""
@@ -588,17 +644,25 @@ class Journey:
     def _worn(self, seat):
         """The heroes' cards read again (this one has one more, or another): its numbers follow, its health within its most,
         and what it has for standing in a front that had nobody (FRONT_STAND) stays."""
-        stood = [p.armour - M.ustat(p, "armour", p.base_armour) for p in self.party]
+        stood = self._stood()
         M.wear(self.party, self.state)
-        for p, x in zip(self.party, stood):
-            p.armour += x
+        self._stand(stood)
         p = self.party[seat]
         p.hp = min(p.hp, p.max_hp)
+
+    def _stood(self):
+        """The Armour each member has beside its own numbers' (FRONT_STAND); _stand gives it back after they were read again."""
+        return [p.armour - M.ustat(p, "armour", p.base_armour) for p in self.party]
+
+    def _stand(self, stood):
+        for p, x in zip(self.party, stood):
+            p.armour = M.ustat(p, "armour", p.base_armour) + x
 
     def _feast(self):
         """A boss leaves its hall to the band: a rest that costs nothing, then the next land's gate, where a loss wakes."""
         self._back(n("FEAST"))
         self.state["dice"] = 0
+        self.r["looks"] = int(n("LOOKS"))
         if M.NOTE:
             say("  a feast: %s", self.health())
         self._grow()
@@ -613,7 +677,7 @@ class Journey:
         fight comes back."""
         self._back(n("LATE") if self.r["late"] else n("DUSK"))
         self.r["late"] = False
-        self.r["today"] = dict(fed=False, edge=-1, pair=None, shown=False)
+        self.r["today"] = dict(fed=False, sharp=False, pair=None, shown=False)
         self._grow()
         self.step = "NIGHT"
         self.mark = self._snap()
@@ -626,9 +690,20 @@ class Journey:
         if M.NOTE:
             say("night before %s, level %d | %s | %s", self.where(), self.level, self.health(), self.purse())
 
+    def held(self, seat):
+        """The cards this hero holds, each with its step, in the order it took them."""
+        if M.D["GROWTH"]:
+            return self.state["grown"].get(seat, {}).get("cards", {})
+        return self.state["cards"].get(seat, {})
+
     def learnable(self, seat):
-        """The cards this hero holds that have a next step, in the order it took them."""
-        return [c for c, r in self.state["cards"].get(seat, {}).items() if 0 < r < M.CARDS[c]["cap"]]
+        """The cards this hero holds that have a next step, in the order it took them. (GROWTH) Not one whose spell it has let go."""
+        if M.D["GROWTH"]:
+            u = self.party[seat]
+            names = [s["name"] for s in u.kit]
+            return [c for c, r in self.held(seat).items() if "needs" not in M.G.CARDS[c] and 0 < r < M.G.CARDS[c].get("cap", 3)     # a knot has one step
+                    and M.G.of_use(u, M.G.CARDS[c], names)]
+        return [c for c, r in self.held(seat).items() if 0 < r < M.CARDS[c]["cap"]]
 
     def can(self, seat, task, arg=None):
         """May this hero take this task now? None, or why not."""
@@ -667,7 +742,7 @@ class Journey:
         elif task == "train":
             self._learn(seat, arg)
         elif task == "sharpen":
-            today["edge"] = seat
+            today["sharp"] = True
         elif task == "scout":
             today["shown"] = True
             self.r["unseen"] = True
@@ -684,9 +759,9 @@ class Journey:
 
     def _learn(self, seat, card):
         """The next step of a card this hero holds."""
-        self.state["cards"][seat][card] += 1
+        self.held(seat)[card] += 1
         self._worn(seat)
-        say("  %s learns %s %s", self.party[seat].name, card, "I II III".split()[self.state["cards"][seat][card] - 1])
+        say("  %s learns %s %s", self.party[seat].name, card, "I II III".split()[self.held(seat)[card] - 1])
 
     def dawn(self):
         """The night is over: the heroes left over and the allies have slept; the road gains its dice unless it was
@@ -777,7 +852,7 @@ class Journey:
             pays = [p for p in PAYS if p != "lesson" or any(self.learnable(s) for s in self.heroes())]
             w["pay"] = pays[self.rng.pick([n("X_" + p.upper()) for p in pays])]
         if kind in ("fight", "elite"):
-            w["foes"] = M.encounter(self.stage(), self.rng, self.scale)
+            w["foes"] = self._harder(M.encounter(self.stage(), self.rng, self.scale, self.rooms))
             if kind == "elite":
                 M.affix(w["foes"], self.rng)
                 w["find"] = self._find()
@@ -820,7 +895,7 @@ class Journey:
         things = [dict(id=t["id"], open=False, dug=0, holds=self._filled(t["holds"])) for t in p["things"]]
         box = self._filled(p["box"])
         st = self.stage()
-        foes = [M.foe(p["foes"][self.rng.pick([1] * len(p["foes"]))], st, self.scale) for _ in range(3 if st["act"] == 1 else 4)]
+        foes = self._harder([M.foe(p["foes"][self.rng.pick([1] * len(p["foes"]))], st, self.scale) for _ in range(3 if st["act"] == 1 else 4)])
         self.place = dict(id=pid, meter=0, swings=p.get("swings", 0), long=None, things=things, box=box, foes=foes)
         self.mins += n("T_PLACE")
         self.step = "PLACE"
@@ -1073,7 +1148,7 @@ class Journey:
 # ---- the simulated player
 #
 # It weighs everything in one unit: 1 is the band's whole health. The worths (W_), costs (C_) and habits (S_) are RD's. They
-# are first guesses: none has been measured yet. Sums are
+# began as guesses; some were changed on Dec 21 (c2ab8e7) with JourneySim's gift= and today's cards, and no table of it is left. Sums are
 # plain running sums in the order written, and the first of equals wins, so that the Java's test player chooses alike.
 
 def left_today(j):
@@ -1222,13 +1297,11 @@ def risk(j, cost):
     return n("R_LOSS") * max(0.0, n("R_FROM") - (M.share(j.party) - cost))
 
 
-def fight_cost(j, kind, met, foes=None):
-    """The health a fight takes, as a share of the band's whole: its kind's mean, by how it is met, by the pack's own weight when
-    it is seen; what it is worth to keep that health today; and the risk of losing."""
+def fight_cost(j, kind, met):
+    """The health a fight takes, as a share of the band's whole: its kind's mean, by how it is met (measured, Dec 21; within a kind the
+    pack's weight says nothing about it); what it is worth to keep that health today; and the risk of losing."""
     c = n("C_ELITE") if kind == "elite" else n("C_FIGHT")
     c *= n("M_AMBUSH") if met == "ambush" else n("M_CAUGHT") if met == "caught" else 1.0
-    if foes is not None:
-        c *= 0.4 + 0.6 * weight(foes, j.party) / n("C_WEIGHT")
     return c * day_worth(j) + risk(j, c)
 
 
@@ -1243,11 +1316,11 @@ def creep_odds(doing):
     return v / tot
 
 
-def met_cost(j, kind, foes=None, doing=None, scatter=None):
+def met_cost(j, kind, doing=None, scatter=None):
     """(what a pack costs it if it creeps up, if it walks up). scatter: what a weak pack that runs pays."""
     p = creep_odds(doing)
-    seen, caught = fight_cost(j, kind, "seen", foes), fight_cost(j, kind, "caught", foes)
-    unseen = fight_cost(j, kind, "ambush", foes) if scatter is None else -scatter
+    seen, caught = fight_cost(j, kind, "seen"), fight_cost(j, kind, "caught")
+    unseen = fight_cost(j, kind, "ambush") if scatter is None else -scatter
     return p * unseen + (1.0 - p) * (n("S_SPOT") * caught + (1.0 - n("S_SPOT")) * seen), seen
 
 
@@ -1285,7 +1358,7 @@ def meet(j):
         return ("ambush", first_blow(j, a["foes"]))
     if "ambush" not in may:
         return ("seen", None)
-    creep, walk = met_cost(j, a["kind"], a["foes"], a["doing"],
+    creep, walk = met_cost(j, a["kind"], a["doing"],
                            gold_worth(j, n("SCATTER_PAY") * n("PAY_FIGHT")) - gold_worth(j, n("PAY_FIGHT")) if a["weak"] else None)
     if creep >= walk:
         return ("seen", None)
@@ -1300,11 +1373,12 @@ def way_worth(j, w):
     k = w["kind"]
     if k in ("fight", "elite"):
         if k == "fight":
-            v = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, [
-                {"do": "gold", "n": n("X_PURSE")} if w["pay"] == "gold" else {"do": w["pay"], "n": 1}])
+            v = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, [{"do": w["pay"], "n": int(n("N_" + w["pay"].upper()))}])
         else:
             v = gold_worth(j, n("PAY_ELITE")) + find_worth(j, w["find"] if j.shown else None)
-        creep, walk = met_cost(j, k, w["foes"] if j.shown else None, w["doing"] if j.shown else None)
+            if n("E_LESSON"):
+                v += words_worth(j, [{"do": "lesson", "n": int(n("E_LESSON"))}])
+        creep, walk = met_cost(j, k, w["doing"] if j.shown else None)
         return v - min(creep, walk)
     if k == "place":
         return place_worth(j, w["id"])
@@ -1318,7 +1392,7 @@ def way_worth(j, w):
 def pick_way(j):
     ws = [way_worth(j, w) for w in j.ways]
     if M.NOTE:
-        say("    worth %s", " ".join("%.3f" % x for x in ws))
+        say("    worth %s", " ".join("%.3f" % (round(x, 3) + 0.0) for x in ws))
     return ws.index(max(ws))
 
 
@@ -1379,10 +1453,9 @@ class Plan:
         self.things = self.book["things"]
         self.gains = [words_worth(j, t["holds"]) for t in self.things]
         self.memo = {}
-        foes = place["foes"] if place else None
         base = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, self.book["box"])
-        self.first = base - fight_cost(j, "fight", "ambush", foes)
-        self.caught = base - fight_cost(j, "fight", "caught", foes)
+        self.first = base - fight_cost(j, "fight", "ambush")
+        self.caught = base - fight_cost(j, "fight", "caught")
         self.hand = climber(j, pid) if pid != "seam" else digger(j)
         self.name = j.party[self.hand].name
 
@@ -1583,7 +1656,7 @@ def next_card(j, seat):
     """The card this hero would take a step of: the one it holds with the greatest weight in its pick, the first of equals."""
     best = None
     for c in j.learnable(seat):
-        w = M.CARDS[c].get("w", 1)
+        w = (M.G.CARDS if M.D["GROWTH"] else M.CARDS)[c].get("w", 1)
         if best is None or w > best[0]:
             best = (w, c)
     return best
@@ -1605,6 +1678,14 @@ def redraws(j, seat, slots, took):
     p = j.party[seat]
     tags = {M.CARDS[c]["tag"] for c, r in got.items() if r} | ({M.SUB_TAG[p.style]} if p.style in M.SUB_TAG else set())
     return M.builds_on_nothing([M.CARDS[c] for c in slots], got, tags)
+
+
+def looks_again(j, seat, slots):
+    """(GROWTH) It turns an offer over when that builds on nothing: the hero holds a card, and none of these is a step more of one it
+    holds, a knot, or of a tag it holds."""
+    got = j.held(seat)
+    tags = {M.G.CARDS[c].get("tag") for c in got}
+    return bool(got) and not any(c in got or "needs" in M.G.CARDS[c] or M.G.CARDS[c].get("tag") in tags for c in slots)
 
 
 # ---- the night
@@ -1640,19 +1721,15 @@ def task_worths(j):
     fights, forks = tomorrow(j)
     big = j.stop()["stop"] == "boss"
     out = {t: {} for t in ("sleep",) + TASKS}
-    mean = 0.0
-    for s in j.heroes():
-        p = j.party[s]
-        mean += max(p.power, p.magic) * p.out / len(j.heroes())
     for s in j.heroes():
         p = j.party[s]
         mend = n("SLEEP") * lacks(p) * part(j, s)
         out["sleep"][s] = mend * (1.0 + n("W_LOW") * lacks(p)) + n("W_FLIP") * n("SLEEP_FLIP")
-        out["cook"][s] = n("W_MANA") * n("COOK") / 0.25 * fights - (n("W_FOOD") if j.state["food"] <= n("S_FOOD") else n("W_SPARE"))
+        out["cook"][s] = n("W_MEAL") - (n("W_FOOD") if j.state["food"] <= n("S_FOOD") else n("W_SPARE"))
         c = next_card(j, s)
         out["train"][s] = step_worth(j) * c[0] if c else -9.0
-        out["sharpen"][s] = n("W_EDGE") * fights * max(p.power, p.magic) * p.out / mean
-        out["scout"][s] = n("W_UNSEEN") * (n("S_BOSS") if big else 1.0) + n("W_SHOWN") * forks
+        out["sharpen"][s] = n("W_EDGE") * fights * len(j.heroes())
+        out["scout"][s] = n("W_UNSEEN") + n("W_SHOWN") * forks
         out["watch"][s] = n("W_DIE") * (n("S_BOSS") if big else 1.0)
         out["talk"][s] = n("W_FLIP") * n("TALK") * fights + n("W_BOND")
     return out

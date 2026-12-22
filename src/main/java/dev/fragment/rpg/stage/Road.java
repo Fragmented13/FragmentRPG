@@ -14,6 +14,8 @@ import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.growth.Growth;
+import dev.fragment.rpg.rules.growth.Picks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +41,9 @@ import java.util.Locale;
  * at each even level for each hero in seat order: its three cards as cells, the simulated player's pick raised by
  * nothing (the rules drew it; another cell takes that card instead). EVOLVE comes after a mini-boss or a boss, before
  * the rest: the evolution's card, then "Not now". Styles are not offered mid-run with the cards (Run.offer).
+ *
+ * <p>With growth's second version (Rules.GROWTH): CARDS is the hero's three cards and, while the band has one left, a look again;
+ * EVOLVE asks which spell, then which of its forms; neither can be put off. The level comes once its last card is taken.
  *
  * <p>A journey (Rules.ROAD 2, {@link Journey}) asks its picks here too: {@link #picks}. LESSON is its own question: who
  * learns, then which of that hero's cards goes a step further.
@@ -103,6 +108,8 @@ public final class Road implements Asks {
     private Journey journey;
     /** LESSON: the seat of the hero who will learn, once picked; -1 while that is asked. */
     private int learner = -1;
+    /** (GROWTH) EVOLVE: the spell picked to take a form; null while that is asked. */
+    private String spell;
     private Journey.Told told;
 
     public Road(Run run) {
@@ -147,8 +154,9 @@ public final class Road implements Asks {
         switch (journey.pick()) {
             case EVOLUTION -> {
                 CardRun.Evolved e = run.evolution();
-                step = e != null ? Step.EVOLVE : Step.STYLE;
-                if (e != null) news.add(canBecome(e));
+                step = e != null || run.evolving() != null ? Step.EVOLVE : Step.STYLE;
+                if (run.evolving() != null) mayEvolve();
+                else if (e != null) news.add(canBecome(e));
                 else news.add(run.offer().member().name + "'s deed is done: " + offered(run.offer()));
             }
             case LESSON -> {
@@ -158,7 +166,7 @@ public final class Road implements Asks {
             }
             case CARD -> {
                 step = Step.CARDS;
-                news.add(reached(run.cardOffer()));
+                news.add(run.growthOffer() != null ? reached(run.growthOffer().seat(), run.growthOffer().level()) : reached(run.cardOffer()));
             }
             case SKILL -> {
                 step = Step.LEARN;
@@ -171,8 +179,18 @@ public final class Road implements Asks {
         return run.party.get(e.seat()).name + "'s " + Cards.defaults().evo(e.evo()).base() + " can become " + e.evo();
     }
 
+    /** (GROWTH) A form is due: said, and asked from its first question on. */
+    private void mayEvolve() {
+        spell = null;
+        news.add(run.party.get(run.evolving().seat()).name + " may change a spell for the rest of the run");
+    }
+
     private String reached(CardRun.Offer o) {
-        return run.party.get(o.seat()).name + " reached level " + o.level() + ": pick a card";
+        return reached(o.seat(), o.level());
+    }
+
+    private String reached(int seat, int lv) {
+        return run.party.get(seat).name + " reached level " + lv + ": pick a card";
     }
 
     private String tooMany(Run.Learn l) {
@@ -385,8 +403,8 @@ public final class Road implements Asks {
             throw new IllegalArgumentException("a road saved at the run's first question with no answers");
         }
         // a road saved at a card or an evolution the run no longer holds (a card gone from the game, the cards off): on
-        if (r.step == Step.CARDS && r.run.cardOffer() == null) r.cardsOr(r.drinksNext);
-        if (r.step == Step.EVOLVE && r.run.evolution() == null) r.evolveOr();
+        if (r.step == Step.CARDS && r.run.cardOffer() == null && r.run.growthOffer() == null) r.cardsOr(r.drinksNext);
+        if (r.step == Step.EVOLVE && r.run.evolution() == null && r.run.evolving() == null) r.evolveOr();
         return r;
     }
 
@@ -445,7 +463,7 @@ public final class Road implements Asks {
             case COMPANIONS -> "Who walks with you?";
             case STYLE -> "Take a style?";
             case CARDS -> "Pick a card";
-            case EVOLVE -> "Evolve?";
+            case EVOLVE -> run.evolving() == null ? "Evolve?" : spell == null ? "Which spell changes?" : "What does it become?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
             case FIGHT -> "Fight";
@@ -498,6 +516,12 @@ public final class Road implements Asks {
                 for (String n : classes(k)) out.add(heroClass(run.data.hero(n)));
             }
             case CARDS -> {
+                Picks.Offer g = run.growthOffer();
+                if (g != null) {
+                    for (String id : g.cards()) out.add(card(g.seat(), id, run.cards(g.seat()).getOrDefault(id, 0) + 1, false));
+                    if (looks() > 0) out.add(lookAgain());
+                    return out;
+                }
                 CardRun.Offer o = run.cardOffer();
                 for (String id : o.slots()) out.add(card(o, id));
                 if (journey != null && journey.purse().redraws() > 0) out.add(again());
@@ -510,6 +534,15 @@ public final class Road implements Asks {
                 }
             }
             case EVOLVE -> {
+                Picks.Evolving g = run.evolving();
+                if (g != null) {
+                    if (spell == null) for (String s : g.spells()) out.add(changes(g, s));
+                    else {
+                        for (String f : g.forms().get(spell)) out.add(form(g.seat(), f));
+                        out.add(new Choice("walk", "Another spell", null, true, "Another spell", run.party.get(g.seat()).name, List.of(new Line("Changes", "another spell than " + spell)), "Click anywhere to pick again"));
+                    }
+                    return out;
+                }
                 CardRun.Evolved e = run.evolution();
                 out.add(evolution(e));
                 out.add(notYet(e));
@@ -570,6 +603,20 @@ public final class Road implements Asks {
                 styleOr();
             }
             case CARDS -> {
+                Picks.Offer g = run.growthOffer();
+                if (g != null) {
+                    if (i == g.cards().size()) {
+                        news.add("Three other cards for " + run.party.get(g.seat()).name);
+                        if (journey != null) answered(journey.redraw());
+                        else run.lookAgain();
+                        return null;
+                    }
+                    run.takeCard(i);
+                    String id = g.cards().get(i);
+                    news.add(run.party.get(g.seat()).name + " takes " + id + (growth().card(id).knot() ? "" : " " + roman(run.cards(g.seat()).get(id))));
+                    cardsOr(drinksNext);
+                    return null;
+                }
                 CardRun.Offer o = run.cardOffer();
                 if (i == o.slots().size()) {
                     answered(journey.redraw());
@@ -581,6 +628,22 @@ public final class Road implements Asks {
                 cardsOr(drinksNext);
             }
             case EVOLVE -> {
+                Picks.Evolving g = run.evolving();
+                if (g != null) {
+                    if (spell == null) {
+                        spell = g.spells().get(i);
+                        return null;
+                    }
+                    List<String> forms = g.forms().get(spell);
+                    if (i == forms.size()) {
+                        spell = null;
+                        return null;
+                    }
+                    run.takeForm(spell, forms.get(i));
+                    news.add(run.party.get(g.seat()).name + "'s " + spell + " is " + forms.get(i) + " from now on");
+                    evolveOr();
+                    return null;
+                }
                 CardRun.Evolved e = run.evolution();
                 Cards.Evo evo = Cards.defaults().evo(e.evo());
                 run.evolve(i == 0);
@@ -711,6 +774,11 @@ public final class Road implements Asks {
             return;
         }
         CardRun.Evolved e = run.evolution();
+        if (run.evolving() != null) {
+            mayEvolve();
+            step = Step.EVOLVE;
+            return;
+        }
         if (e != null) {
             news.add(canBecome(e));
             step = Step.EVOLVE;
@@ -728,6 +796,15 @@ public final class Road implements Asks {
         }
         CardRun.Offer o = run.cardOffer();
         drinksNext = drinks;
+        if (run.growthOffer() != null) {
+            if (step != Step.CARDS || !drinks) news.add(reached(run.growthOffer().seat(), run.growthOffer().level()));
+            step = Step.CARDS;
+            return;
+        }
+        if (run.growth() != null) {             // the last card is taken: the level is there, and the doors are drawn
+            if (!drinks) doors = run.doors();
+            levelled();
+        }
         if (o != null) {
             if (step != Step.CARDS) news.add(reached(o));
             step = Step.CARDS;
@@ -980,6 +1057,49 @@ public final class Road implements Asks {
                 kind, lines, "Click anywhere to take it");
     }
 
+    // ---- growth's second version (Rules.GROWTH): plain cells of its data, until the picks have screens of their own
+
+    private Growth growth() {
+        return run.data.growth();
+    }
+
+    /** How often the band may still look again. */
+    private int looks() {
+        return journey != null ? journey.looks() : run.growth().looks();
+    }
+
+    /** A card at a step, offered or (lesson) taught. */
+    private Choice card(int seat, String id, int to, boolean lesson) {
+        Growth.Card c = growth().card(id);
+        String who = run.party.get(seat).name;
+        List<Line> lines = new ArrayList<>();
+        if (c.knot()) lines.add(new Line("Ties", String.join(" and ", c.needs)));
+        else lines.add(new Line("Step", (lesson ? roman(to - 1) + " becomes " : "") + roman(to) + " of " + roman(c.cap) + (to == 1 ? ", new" : "")));
+        lines.addAll(wrap("Does", c.steps.get(to - 1), 3));
+        return new Choice(c.on.size() == 1 ? SKILL + c.on.get(0) : TAG + c.tag, id, c.knot() ? "pair" : roman(to), true, id + (c.knot() ? "" : " " + roman(to)),
+                who + (lesson ? "'s lesson" : c.knot() ? "'s pair" : "'s card"), lines, lesson ? "Click anywhere to learn it" : "Click anywhere to take it");
+    }
+
+    private Choice lookAgain() {
+        int left = looks();
+        boolean page = run.growth().looks() < 1;
+        return new Choice("on", "Look again", "x" + left, true, "Look again", run.party.get(run.growthOffer().seat()).name, List.of(new Line("Shows", "three other cards"),
+                new Line("Costs", page ? "a torn page (" + left + " left)" : "nothing, once in a land")), "Click anywhere to look again");
+    }
+
+    /** A spell that may take a form, with the names of its forms. */
+    private Choice changes(Picks.Evolving e, String s) {
+        List<String> forms = e.forms().get(s);
+        List<Line> lines = new ArrayList<>(wrap("Becomes", String.join(", ", forms.subList(0, forms.size() - 1)) + " or " + forms.get(forms.size() - 1), 3));
+        lines.add(new Line("Lasts", "the whole run"));
+        return new Choice(SKILL + s, s, "x" + forms.size(), true, s, run.party.get(e.seat()).name + "'s spell", lines, "Click anywhere to see its forms");
+    }
+
+    private Choice form(int seat, String id) {
+        Growth.Form f = growth().form(id);
+        return new Choice(SKILL + f.base, id, null, true, id, run.party.get(seat).name + "'s " + f.base, wrap("Does", f.line, 3), "Click anywhere to take it, for the whole run");
+    }
+
     private Choice evolution(CardRun.Evolved e) {
         Cards.Evo evo = Cards.defaults().evo(e.evo());
         List<Line> lines = new ArrayList<>();
@@ -1017,6 +1137,7 @@ public final class Road implements Asks {
 
     /** The next step of a card its hero holds, with the text it will have. */
     private Choice lesson(Journey.Lesson l) {
+        if (run.growth() != null) return card(l.seat(), l.card(), l.to(), true);
         Cards.Card c = Cards.defaults().card(l.card());
         List<Line> lines = new ArrayList<>();
         lines.add(new Line("Rank", roman(l.to() - 1) + " becomes " + roman(l.to()) + " of " + roman(c.cap())));

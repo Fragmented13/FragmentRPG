@@ -1,40 +1,50 @@
-"""Look A (Hewn) as the game's own textures: every piece the fight's interface is built from, cut out of hud3.py's
-drawings, at 1x and @2x, with a manifest (kit.json: each piece's size, 9-slice border, pad and face) for
-tools/hud_ui.py, the Java and UiMarkupTest.
+"""The interface's own textures (look 5: Hewn, thinned; Dec 21, 2026), at 1x and @2x, with a manifest (kit.json: each
+piece's size, 9-slice border, pad and face) for tools/hud_ui.py, the Java and UiMarkupTest.
 
 python3 kit3.py [folder]     default: assets/Common/UI/Custom/Hud/FragmentRPG/Kit (the plugin's own pack; its manifest
                              goes to src/main/resources/rpg/kit.json, a scratch folder's into the folder)
+python3 kit3.py only <start of a name> ...    those pieces alone, the others and the manifest's other rows kept
 python3 kit3.py sheet        every piece on one sheet, to look the kit over (out/p3/kit_export.png)
-python3 kit3.py proof [folder]   the turn order, two party plates and the skill bar put together from the written
-                             textures alone, as the game's markup will lay them (out/p3/kit_proof.png); the pack's
-                             own if no folder is named
 
-Two kinds of panel. A piece named Panel... is a whole panel at the size the layout uses it, with its shadow and glow
-round it ("pad" in kit.json: lay it that many pixels up and left of its place): what the mock shows is the texture.
-The others are 9-slice sources for panels whose size changes (a plate that grows with a name, a tag): small squares
-whose corners hold the whole stepped corner; the game stretches the middle, so their fields carry no lattice.
-A face is a square picture, and the game's markup lays pictures as squares, so what cuts a face to its place lies
-OVER it: a pennant is PennantBack (the light behind the face), the face, then Pennant (the cloth, with a hole where
-the face shows, and the gold ring); a party plate is its panel, the face, then FaceEdge (the box's corners and edge).
-kit.json's "face" gives the square the face fills in each. A creature's face is the game's own picture of it
-(Icons/ModelsGenerated/<Role>.png, 128 px, shown by an AssetImage as the game's Memories page shows it): the kit ships
-none, only a hero's class mark (Face_<Class>: the Mage's painted cap; Hat_<Class> and Hat_<Class>_Cut are its second
-take, a block model's picture, kept for other uses) and plain marks to fall back on. Words in the title face are
-baked, because the client draws only its own fonts. Skill icons are paintings (paint3.py, with brush3.py).
+Where a piece comes from:
+    thin5.py     the frames (Slab...), rows, pills, rims, keys, pips, aims, coins, the numbers cut for a blow (Num...)
+    hud3.py      the pennants of the turn rail (a foe's foot is cut in two points), the bars, a skill's cell
+    paint3..5    the paintings done by hand: the moves, the class marks
+    forms5.py    the paintings made from a row of pictures.json: cards, evolved spells, statuses, elements, the camp's things
+    faces5.py    the ten of the band
+    here         words and digits baked in the title face (the client draws only its own fonts), masks, the wheel of light
+
+A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
+third of its size crawls: Art_ (160 px and 320) for a pick, Skill_ (72) for the bar's cell, Mini_ (40)
+for a row, an enemy's shown move and the ribbon, St_ (28) for a status, El_ (24) for an element, Thing_ (72) for what a camp
+offers, Face_ (128), FaceS_ (48) and FaceR_ (34, round, in its ring) for one of the band or a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
+
+Slab pieces are 9-slices: a small square whose corners hold the stepped corner, its shadow and glow round it ("pad" in
+kit.json: lay it that many pixels up and left of its place). A face is a square picture, and what cuts it to its place lies
+OVER it: a pennant is PennantBack (the light behind the face), the face, then Pennant (the cloth, with a hole where the
+face shows, and its ring); on a plate it is the face, then Lip. kit.json's "face" gives the square the face fills. A
+creature's face is the game's own picture of it (Icons/ModelsGenerated/<Role>.png, 128 px, shown by an AssetImage as the
+game's Memories page shows it): the kit ships none, only a hero's class mark and plain marks to fall back on.
 """
 import json
 import os
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+import hashlib
 import hud3
 import paint3
 import paint4                               # the class marks, the skills that showed the staff, the cards' tags (Dec 16)
 import paint5                               # the creatures' and allies' moves that showed the staff (Dec 17, night K4)
-from hud3 import S, HEWN, OUT, panel, bar, badge, token, icon, font, fin
+import forms5                               # a picture from a row of data (Dec 21)
+import thin5                                # the thinned frames, the keys, the pips, the numbers (Dec 21)
+import faces5                               # the ten of the band (Dec 22)
+from hud3 import S, HEWN, OUT, bar, token, icon, font, fin
 
 ST = HEWN
+IDLE = dict(HEWN, line=(150, 166, 194), line_hi=(208, 220, 240))     # a pennant of one who waits: gold is for who acts
 HERE = os.path.dirname(os.path.abspath(__file__))
+RULES = os.path.join(HERE, "..", "..", "src", "main", "resources", "rpg")
 PACK = os.path.join(HERE, "..", "..", "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Kit")
 MANIFEST = os.path.join(HERE, "..", "..", "src", "main", "resources", "rpg", "kit.json")
 # The pack's folder holds textures only: everything under Common goes to every client, and nothing has shown what a
@@ -72,33 +82,145 @@ FACES = {"Mage": "mage", "Tank": "class_tank", "Warrior": "class_warrior", "Heal
 HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (bust3.hat): kept beside A (Angel, Nov 30: "they
                                             # can serve different purposes, so save both"). Hat_<Class> on A's ground, and
                                             # Hat_<Class>_Cut on nothing, as the game's own pictures of creatures and items are
-WORDS = ["Strike", "Fireball", "Frost Bolt", "Guard", "Inferno", "Potion", "Maul", "Roar", "Bite", "Shot",
-         "Heavy Swing", "Chop", "Victory", "Defeat"]
+# a screen's title, baked large: Big_<Key>
+TITLES = {"PickACard": "Pick a card", "Evolve": "Evolve a spell", "Becomes": "What it becomes", "TheBand": "The band", "TheFire": "The fire", "TheTrader": "The trader",
+          "TheAnvil": "The anvil", "ThePot": "The pot", "TrainingPost": "The training post", "TheLookout": "The lookout", "NightWatch": "The night watch", "Victory": "Victory",
+          "Defeat": "Defeat", "PickAClass": "Who are you?", "TheFork": "The fork"}
 
 
-PAD = 14                                    # the shadow's room round a whole panel (hud3.panel's own)
 FACE = {}                                   # piece: the square a face fills in it (x, y, side), filled in by pieces()
 
 
-def frame(w, h, **o):
-    """A 9-slice source: a small panel with a plain field, its shadows round it (its border in kit.json counts
-    them: the pad, then the corner)."""
-    p, pad = panel(w, h, ST, weave=False, **o)
-    p.info["pad"] = pad
-    return p
+def kept():
+    """paint3.painted, kept on disk by the painters' own code: the hand-painted moves take two minutes to paint again."""
+    h = hashlib.sha1()
+    for f in ("brush3.py", "paint3.py", "paint4.py", "paint5.py", "bust3.py"):
+        h.update(open(os.path.join(HERE, f), "rb").read())
+    code, plain = h.hexdigest()[:16], paint3.painted
 
+    def painted(name, size=128):
+        if name not in paint3._DONE:
+            path = os.path.join(forms5.CACHE, "hand-%s-%s.png" % (name, code))
+            if os.path.exists(path):
+                paint3._DONE[name] = Image.open(path).convert("RGBA")
+            else:
+                plain(name, size)
+                os.makedirs(forms5.CACHE, exist_ok=True)
+                paint3._DONE[name].save(path)
+        return paint3._DONE[name].resize((size, size), Image.LANCZOS)
 
-def whole(w, h, **o):
-    """A panel as the layout uses it, shadow and glow and all."""
-    p, pad = panel(w, h, ST, **o)
-    assert pad == PAD
-    p.info["pad"] = pad
-    return p
+    paint3.painted = painted
 
 
 def padded(im, pad):
     im.info["pad"] = pad
     return im
+
+
+def data(name):
+    return json.load(open(os.path.join(RULES, name + ".json"), encoding="utf-8"))
+
+
+def key(name):
+    """A name as Kit.key makes it: letters and digits alone."""
+    return "".join(ch for ch in name if ch.isalnum())
+
+
+def hero_moves():
+    """The moves a hero can have, its class power, and what everyone has, by the rules' names."""
+    out = ["Guard", "Potion"]
+    for c in data("classes"):
+        if c["seat"] == "hero":
+            out += [k["skill"] for k in c["kit"]] + [c["sig"], c["power"]]
+    return list(dict.fromkeys(out))
+
+
+def tags_wanted(rows):
+    """The tags whose painting a card still needs: it has no row of its own, and changes no one spell alone."""
+    have, spells, out = {r["key"] for r in rows}, set(hero_moves()), set()
+    for c in data("cards")["cards"]:
+        on = {m["key"].split("@", 1)[1] for m in c.get("mods", []) if "@" in m["key"]}
+        if key(c["id"]) not in have and not (len(on) == 1 and next(iter(on)) in spells):
+            out.add(c["tag"].capitalize())
+    return out
+
+
+def art(im):
+    """A pick's picture: 320 px."""
+    return im.resize((160 * S, 160 * S), Image.LANCZOS)
+
+
+# What is a painting is written in so many flat colours: under half the bytes, and nearer the game's own icons, which are flat
+# tones with firm edges. Everything else keeps every colour it has.
+FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "FaceR": 0, "Hat": 200}
+
+
+def indexed(im, n):
+    """An RGBA picture as an indexed one of 256 colours at most, as the game's own interface has them (Custom/Common/IconCheckGreen
+    .png and its fellows, 0.8.3): the opaque part in n colours, the few that are not in a handful more. None if it has too
+    many that are half seen (a shadow, a glow): those stay as they are."""
+    a = np.asarray(im)
+    flat = a.reshape(-1, 4)
+    seen, inverse = np.unique(flat.view(np.uint32).ravel(), return_inverse=True)
+    if len(seen) <= 256:                                        # nothing is lost
+        table = seen.view(np.uint8).reshape(-1, 4)
+        index = inverse.astype(np.uint8)
+    elif n:
+        solid = flat[:, 3] == 255
+        half = ~solid & (flat[:, 3] > 0)
+        if half.mean() > 0.12:
+            return None
+        table, index = [(0, 0, 0, 0)], np.zeros(len(flat), np.uint8)
+        q = Image.fromarray(np.asarray(im.convert("RGB")).reshape(-1, 3)[solid][None, :, :]).quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        pal, used = np.array(q.getpalette()).reshape(-1, 3), int(np.asarray(q).max()) + 1
+        index[solid] = np.asarray(q).ravel() + 1
+        table += [tuple(int(v) for v in c) + (255,) for c in pal[:used]]
+        for lv in range(8):
+            m = half & (flat[:, 3] // 32 == lv)
+            if m.any():
+                index[m] = len(table)
+                table.append(tuple(int(v) for v in flat[m].mean(axis=0)))
+        table = np.array(table, np.uint8)
+    else:
+        return None
+    out = Image.fromarray(index.reshape(im.height, im.width), "P")
+    out.putpalette(table[:, :3].astype(np.uint8).tobytes())
+    if (table[:, 3] < 255).any():
+        out.info["transparency"] = table[:, 3].astype(np.uint8).tobytes()
+    return out
+
+
+def write(im, name, path):
+    small = indexed(im.convert("RGBA"), FLAT.get(name.split("_")[0], 0))
+    if small is None:
+        im.save(path, optimize=True)
+    else:
+        small.save(path, optimize=True, **({"transparency": small.info["transparency"]} if "transparency" in small.info else {}))
+
+
+def cell_of(im):
+    """An evolved spell's painting in the bar's cell, as hud3.painted_cell lays a hand-painted one."""
+    n, _pts, m = hud3.cell_shape(72, ST)
+    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    out.paste(im.resize((n, n), Image.LANCZOS), (0, 0), m)
+    out.alpha_composite(hud3.cell_lip(72, ST))
+    return out
+
+
+def cut_corners(im, c):
+    """A square picture whose corners are cut in the two block steps every frame of the kit has."""
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, (0, 0), thin5.mask(im.size, thin5.steps(0, 0, im.width - 1, im.height - 1, c)))
+    return out
+
+
+def ringed(im):
+    """A small face in its blue ring: whom of us an enemy's shown move is meant for."""
+    ring, disc = thin5.ring_face(im.width // S, "ally")
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.paste(im, (0, 0), disc.point(lambda v: 255 if v > 250 else 0))
+    out.alpha_composite(ring)
+    return out
 
 
 def word(text, px, colour=None, caps=False):
@@ -118,88 +240,90 @@ def word(text, px, colour=None, caps=False):
 
 
 def pieces():
+    kept()
     hud3.title_font(ST)
-    gold, foe = ST["accent"], ST["enemy"]
-    out = {}                                               # name: (image drawn at S, border or 0)
-    out["Frame"] = (frame(80, 80, c=10, rim=5, ornate=True), 26)
-    out["FrameGold"] = (frame(80, 80, c=10, rim=5, tone=gold, ornate=True), 26)
-    out["FrameBig"] = (frame(96, 96, c=12, rim=6, ornate="big"), 30)
-    out["PlateFoe"] = (frame(48, 46, c=8, rim=4, tone=foe, ornate=False, hue="foe"), 14)
-    out["PlateAim"] = (frame(64, 60, c=8, rim=4, tone=gold, ornate=True, hue="foe"), 24)
-    out["Ribbon"] = (frame(60, 54, c=14, rim=5, tone=gold, ornate=False), 18)
-    out["PanelRound"] = (whole(118, 62, c=10, rim=5), 0)                  # the sizes and cuts screen3.py lays them in
-    out["PanelSkills"] = (whole(860, 134, c=12, rim=6), 0)
-    out["PanelCard"] = (whole(452, 262, c=12, rim=6), 0)
-    out["PanelRibbon"] = (whole(420, 54, c=14, rim=5, tone=gold, glow=gold), 0)
-    for name, now in (("PanelParty", False), ("PanelPartyNow", True)):
-        p, _pad, edge = hud3.party_plate(ST, now, seed=7)
-        out[name] = (padded(p, PAD), 0)
-        out["FaceEdge" + ("Now" if now else "")] = (edge, 0)
-        FACE[name] = (PAD + hud3.FACE_BOX[0], PAD + hud3.FACE_BOX[1], hud3.FACE_BOX[2])
-    out["Tag"] = (frame(24, 20, c=4, rim=2, ornate=False), 7)
-    out["TagGold"] = (frame(40, 26, c=6, rim=3, tone=gold, ornate=False), 10)
-    out["TagAlly"] = (frame(24, 20, c=5, rim=2, tone=ST["ally"], ornate=False), 7)
-    out["TagFire"] = (frame(24, 22, c=5, rim=2, tone=(255, 150, 70), ornate=False), 7)
-    out["Rail"] = (frame(16, 10, c=3, rim=3, ornate=False), 4)
-    out["SlotOn"] = (whole(84, 84, c=11, rim=5, tone=gold, glow=gold), 0)
-    key = Image.new("RGBA", (40 * S, 11 * S), (0, 0, 0, 0))   # the keystone that sits on a big panel's top edge
-    kd = ImageDraw.Draw(key)
-    for (x0, y0, x1, y1) in ((0, 0, 40 * S - 1, 7 * S), (11 * S, 6 * S, 29 * S - 1, 11 * S - 1)):
-        kd.rectangle([x0, y0, x1, y1], fill=ST["line"] + (255,), outline=ST["rim_edge"] + (255,), width=S)
-        kd.line([(x0 + S, y0 + S), (x1 - S, y0 + S)], fill=ST["line_hi"] + (255,), width=S)
-        kd.line([(x0 + S, y1 - S), (x1 - S, y1 - S)], fill=ST["line_lo"] + (255,), width=S)
-    out["Keystone"] = (key, 0)
+    rows = forms5.rows()
+    out = dict(thin5.pieces())                             # name: (image drawn at S, border or 0)
+    # ---- the turn rail: a pennant is two layers with the face between them; its shadow is laid first
+    for name, side, now, w, h in (("Ally", 0, False, 62, 80), ("Foe", 1, False, 62, 80), ("NowAlly", 0, True, 82, 106), ("NowFoe", 1, True, 82, 106)):
+        st, cut = ST if now else IDLE, dict(side=side, now=now, kind="none", tail=side == 1)
+        cloth = token("x", w, h, st, part="cloth", **cut)
+        out["Pennant_" + name] = (cloth, 0)
+        out["PennantBack_" + name] = (token("x", w, h, st, part="well", **cut), 0)
+        whole_ = token("x", w, h, st, **cut)
+        out["PennantShadow_" + name] = (padded(hud3.shadow_of(whole_, blur=0, alpha=0.42, room=14, dx=3, dy=5, soft=(5.0, 0.36, 6)), 14), 0)
+        n = int(round(2.16 * w * 0.37))                    # the face's square round the medallion (hud3.token)
+        FACE["Pennant_" + name] = (int(round(w / 2 - n / 2)), int(round(h * 0.41 - n / 2)), n)
+        if not now:                                        # one who has acted: the same cloth in shade
+            dark = Image.new("RGBA", whole_.size, (8, 10, 18, 0))
+            dark.putalpha(whole_.split()[3].point(lambda v: v * 132 // 255))
+            out["PennantDone_" + name] = (dark, 0)
+    out["Rail"] = (thin5.fill(20, 10, (42, 58, 84), (22, 32, 50), edge=thin5.EDGE), 3)
+    for n in range(10):
+        out["Digit_%d" % n] = (word(str(n), 34, ST["num"]), 0)
+    # ---- the bars: a sunk track, and what fills it, 1 px in
+    for name, h, colours in (("Hp", 12, ST["hp"]), ("Mp", 7, ST["mp"]), ("FoeHp", 9, ST["hp"]), ("MarkHp", 7, ST["hp"]), ("WalkHp", 9, ST["hp"])):
+        # a border never takes the whole height: the client's 9-slice keeps a middle band
+        out["Track" + name] = (bar(24, h, ST, 0.0, colours), min(3, (h - 1) // 2))
+        out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), min(2, (h - 3) // 2))
+    out["FillLost"] = (bar(24, 12, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 11 * S)), 2)
+    out["FillTake"] = (thin5.fill(24, 5, (255, 232, 168), (244, 178, 78)), 1)                  # what the raised move would take of an enemy's health
+    # ---- the pictures
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
+        if name != "Lock":
+            out["Mini_" + name] = (paint3.painted(pic, 40 * S), 0)
+    for name in hero_moves():
+        if key(name) in SKILLS and name != "Potion":
+            out["Art_" + key(name)] = (art(paint3.painted(SKILLS[key(name)], 160 * S)), 0)
     for name, pic in CLASSES.items():
         out["Class_" + name] = (icon(pic, 72, ST), 0)
+        out["Art_Class" + name] = (art(paint3.painted(pic, 160 * S)), 0)
+    wanted = tags_wanted(rows)
     for name, pic in CARDS.items():
         out["Card_" + name] = (icon(pic, 72, ST), 0)
+        if name in wanted:
+            out["Mini_Card" + name] = (paint3.painted(pic, 40 * S), 0)
+            out["Art_Card" + name] = (art(paint3.painted(pic, 160 * S)), 0)
+    for d in rows:
+        im = forms5.painted(d)
+        assert "Art_" + d["key"] not in out, "two pictures are called " + d["key"]
+        out["Art_" + d["key"]] = (art(im), 0)
+        out["Mini_" + d["key"]] = (im.resize((40 * S, 40 * S), Image.LANCZOS), 0)
+        if d["kind"] in ("form", "power"):
+            out["Skill_" + d["key"]] = (cell_of(im), 0)
+    for d in forms5.rows("statuses"):
+        out["St_" + d["key"]] = (forms5.status(d, 28 * S), 0)
+    for d in forms5.rows("things"):
+        out["Thing_" + d["key"]] = (cell_of(forms5.painted(forms5.plain(d))), 0)
     for name, pic in FACES.items():                                            # 128 px, as the game's own creature pictures are
         out["Face_" + name] = (paint3.painted(pic, 128 * S), 0)
+        out["FaceS_" + name] = (paint3.painted(pic, 48 * S), 0)
+    for name in faces5.PEOPLE:                                                 # one of the band by their own face; the small one is nearer
+        out["Face_" + name] = (faces5.face(name, 128 * S), 0)
+        out["FaceS_" + name] = (faces5.small(name, 48 * S), 0)
+    for name in list(FACES) + list(faces5.PEOPLE):
+        out["FaceS_" + name] = (cut_corners(out["FaceS_" + name][0], 6 * S), 0)       # (the rim over it on a plate is cut in steps)
+        near = faces5.small(name, 34 * S) if name in faces5.PEOPLE else paint3.painted(FACES[name], 34 * S)
+        out["FaceR_" + name] = (ringed(near), 0)
+    for d in forms5.rows("elements"):
+        out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
     import bust3
     for name, pic in HATS.items():
         out["Hat_" + name] = (paint3.painted(pic, 128 * S), 0)
         out["Hat_" + name + "_Cut"] = (bust3.emblem(128 * S), 0)
-    for hue in hud3.BACKS:                                                     # a cell in three layers, for one of the game's own
-        out["CellBack_" + hue] = (hud3.cell_back(hue, 72, ST), 0)              # pictures: this ground, the picture, then CellLip
-    out["CellLip"] = (hud3.cell_lip(72, ST), 0)
-    n_, _pts, cm = hud3.cell_shape(72, ST)                                     # a dark veil in a cell's own shape: laid over a
-    veil = Image.new("RGBA", (n_, n_), (6, 6, 12, 0))                          # move that cannot be used now
-    veil.putalpha(cm.point(lambda v: v * 150 // 255))
-    out["CellVeil"] = (veil, 0)
-    for n in range(1, 10):
-        out["Key_%d" % n] = (badge(str(n), 26, ST), 0)
-        out["KeyOff_%d" % n] = (badge(str(n), 26, ST, tone=(120, 122, 130)), 0)
-    out["Badge"] = (badge("", 26, ST), 0)
-    out["BadgeFoe"] = (badge("", 28, ST, tone=foe), 0)
-    for name, h, colours in (("Hp", 15, ST["hp"]), ("Mp", 8, ST["mp"]), ("Sig", 6, ST["sig"]), ("FoeHp", 9, ST["hp"]), ("AimHp", 12, ST["hp"])):
-        # a border never takes the whole height: the client's 9-slice keeps a middle band (the Signature's bar is 6 px
-        # high, its fill 4), and these bars' ends are a pixel's worth of art, so a smaller border cuts nothing
-        out["Track" + name] = (bar(24, h, ST, 0.0, colours), min(3, (h - 1) // 2))
-        out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), min(2, (h - 3) // 2))
-    out["FillLost"] = (bar(24, 15, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 14 * S)), 2)
-    for name, side, now, w, h in (("Ally", 0, False, 70, 90), ("Foe", 1, False, 70, 90), ("NowAlly", 0, True, 92, 118), ("NowFoe", 1, True, 92, 118)):
-        out["Pennant_" + name] = (token("x", w, h, ST, side, now=now, kind="none", part="cloth"), 0)
-        out["PennantBack_" + name] = (token("x", w, h, ST, side, now=now, kind="none", part="well"), 0)
-        n = int(round(2.16 * w * 0.37))                                        # the face's square round the medallion (hud3.token)
-        FACE["Pennant_" + name] = (int(round(w / 2 - n / 2)), int(round(h * 0.41 - n / 2)), n)
-    for name, w, h, now in (("S", 70, 90, False), ("L", 92, 118, True)):       # what each throws on what is behind it: laid first
-        out["PennantShadow_" + name] = (padded(hud3.shadow_of(token("x", w, h, ST, 0, now=now, kind="none"), **hud3.PENNANT_SHADOW),
-                                               hud3.PENNANT_SHADOW["room"]), 0)
-    for name, cut in (("CellShadow", hud3.CELL_SHADOW), ("CellShadowUp", hud3.CELL_SHADOW_UP)):
-        out[name] = (padded(hud3.shadow_of(icon("strike", 72, ST), **cut), cut["room"]), 0)
-    veil = token("x", 70, 90, ST, 0, kind="none")
-    dark = Image.new("RGBA", veil.size, (10, 10, 16, 0))
-    dark.putalpha(veil.split()[3].point(lambda v: v * 96 // 255))
-    out["Pennant_Done"] = (dark, 0)
     for k in ("wolf", "bear", "skull", "trork"):          # a plain mark for a kind, if the game's own portrait cannot be shown
         out["Mark_" + k.capitalize()] = (hud3.glyph(k, 44, top=(240, 244, 255), bot=(196, 206, 240)), 0)
-    for w in WORDS:
-        out["Word_" + w.replace(" ", "")] = (word(w, 32, ST["num"]), 0)
-        out["Caps_" + w.replace(" ", "")] = (word(w, 30, ST["num"], caps=True), 0)
-    for n in range(10):
-        out["Digit_%d" % n] = (word(str(n), 34, ST["num"]), 0)
+    out["Fell"] = (hud3.glyph("skull", 24, top=(255, 246, 226), bot=(236, 196, 160)), 0)      # on an enemy's health: the raised move fells it
+    # ---- a cell's own dark, and its shadow
+    out["CellVeil"] = (thin5.cell_veil(hud3.cell_shape(72, ST)), 0)
+    for name, cut in (("CellShadow", hud3.CELL_SHADOW), ("CellShadowUp", hud3.CELL_SHADOW_UP)):
+        out[name] = (padded(hud3.shadow_of(icon("strike", 72, ST), **cut), cut["room"]), 0)
+    # ---- words in the title face: a hero's moves, the cards and the evolved spells, and the screens' titles
+    for w in list(dict.fromkeys(hero_moves() + [d["name"] for d in rows])):
+        out["Word_" + key(w)] = (word(w, 32, ST["num"]), 0)
+    for k, w in TITLES.items():
+        out["Big_" + k] = (word(w, 50, ST["num"]), 0)
     return out
 
 
@@ -239,25 +363,42 @@ def head_masks():
     return out
 
 
-def export(folder):
+def export(folder, only=None):
+    """The whole kit; or, with only, the pieces whose names begin so, the rest of the folder and of the manifest left as they are."""
     os.makedirs(folder, exist_ok=True)
+    ps = pieces()                                               # (painted before the old ones go: a stop on the way leaves a whole kit)
+    if only:
+        ps = {n: p for n, p in ps.items() if n.startswith(only)}
     for old in os.listdir(folder):                              # a piece dropped from the kit leaves no file behind
-        if old.endswith(".png") or old == "kit.json":
+        if (old.startswith(only) if only else old.endswith(".png") or old == "kit.json"):
             os.remove(os.path.join(folder, old))
-    manifest = {}
-    for name, (im, border) in pieces().items():
-        im.save(os.path.join(folder, name + "@2x.png"))
+    manifest, words = {}, {"St_" + d["key"]: d["word"] for d in forms5.rows("statuses")}
+    if only:
+        manifest = {n: v for n, v in json.load(open(manifest_of(folder))).items() if not n.startswith(only)}
+    for name, (im, border) in ps.items():
+        write(im, name, os.path.join(folder, name + "@2x.png"))
         small = fin(im)
-        small.save(os.path.join(folder, name + ".png"))
+        write(small, name, os.path.join(folder, name + ".png"))
         pad = im.info.get("pad", 0)
         manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
         if pad:
             manifest[name]["pad"] = pad
         if name in FACE:
             manifest[name]["face"] = list(FACE[name])
-    probe(True).save(os.path.join(folder, "Probe@2x.png"))
-    probe(False).save(os.path.join(folder, "Probe.png"))
-    manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
+        if name in words:
+            manifest[name]["word"] = words[name]              # the stage's word for it (StagePlayer.words)
+    if only and not "HeadMask_".startswith(only):
+        json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
+        print(len(ps), "pieces written of", len(manifest))
+        return
+    if not only:
+        n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
+        halo = thin5.halo(n, k, frames, per)
+        halo.save(os.path.join(folder, "Halo.png"), optimize=True)
+        manifest["Halo"] = {"w": halo.width, "h": halo.height, "border": 0, "sheet": [n, n, per, frames]}
+        probe(True).save(os.path.join(folder, "Probe@2x.png"))
+        probe(False).save(os.path.join(folder, "Probe.png"))
+        manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
     for name, im in head_masks().items():
         im.save(os.path.join(folder, name + "@2x.png"))
         im.resize((128, 128), Image.BOX).save(os.path.join(folder, name + ".png"))       # hard edges stay where they are
@@ -287,68 +428,11 @@ def sheet():
     print("sheet", len(ps))
 
 
-def proof(folder):
-    """The pieces put together from the written files alone, in the order and at the places the markup will use:
-    nothing here is drawn but live text (in Inter, standing in for the game's font) and the faces."""
-    kit = json.load(open(manifest_of(folder)))
-    get = lambda n: Image.open(os.path.join(folder, n + ".png")).convert("RGBA")
-    im = Image.new("RGBA", (1000, 470), (74, 122, 62, 255))
-    d = ImageDraw.Draw(im)
-
-    def lay(name, x, y):
-        pad = kit[name].get("pad", 0)
-        im.alpha_composite(get(name), (x - pad, y - pad))
-
-    def face(pic, name, x, y):
-        fx, fy, n = kit[name]["face"]
-        pad = kit[name].get("pad", 0)
-        im.alpha_composite(pic.resize((n, n), Image.LANCZOS), (x - pad + fx, y - pad + fy))
-
-    faces = [get("Face_Mage") if k == "you" else hud3.face(k) for k in ("wolf", "goblin", "you", "boar", "bear")]
-    lay("PanelRound", 30, 22)
-    lay("Digit_2", 30 + 59 - kit["Digit_2"]["w"] // 2, 22 + 24)
-    x = 170
-    for i, (pic, piece) in enumerate(zip(faces, ("Foe", "Foe", "NowAlly", "Foe", "Ally"))):
-        lay("PennantShadow_" + ("L" if piece.startswith("Now") else "S"), x, 28)
-        lay("PennantBack_" + piece, x, 28)
-        face(pic, "Pennant_" + piece, x, 28)
-        lay("Pennant_" + piece, x, 28)
-        if i == 0:
-            lay("Pennant_Done", x, 28)
-        x += kit["Pennant_" + piece]["w"] + 12
-    for i, (pic, piece) in enumerate(((faces[2], "PanelPartyNow"), (faces[4], "PanelParty"))):
-        x, y = 46 - 16 * i, 190 + 70 * i
-        lay(piece, x, y)
-        face(pic, piece, x, y)
-        lay("FaceEdge" + ("Now" if i == 0 else ""), x + hud3.FACE_BOX[0], y + hud3.FACE_BOX[1])
-        im.alpha_composite(get("TrackHp").resize((214, kit["TrackHp"]["h"])), (x + 66, y + 28))
-        im.alpha_composite(get("FillHp").resize((int(212 * (0.65 - 0.2 * i)), kit["FillHp"]["h"])), (x + 67, y + 29))
-        d.text((x + 66, y + 5), ("Mage", "Bear")[i], font=ImageFont.truetype(hud3.INTER % "Bold", 17), fill=(244, 240, 228, 255))
-        lay("Badge", x - 8, y - 8)
-    lay("PanelSkills", 110, 330)
-    x = 110 + (860 - (9 * 72 + 8 * 20 + 16)) // 2
-    for i, name in enumerate(("Strike", "Fireball", "FrostBolt", "Lock", "Lock", "Lock", "Guard", "Inferno", "Potion")):
-        x += 16 if i == 6 else 0
-        y = 348 - (12 if i == 1 else 0)
-        if i == 1:
-            lay("SlotOn", x - 6, y - 6)
-        lay("CellShadowUp" if i == 1 else "CellShadow", x, y)
-        lay("Skill_" + name, x, y)
-        lay(("KeyOff_%d" if name == "Lock" else "Key_%d") % (i + 1), x - 10, y - 10)
-        x += 92
-    lay("Word_Fireball", 470, 210)
-    lay("Caps_Fireball", 470, 262)
-    for i, ch in enumerate("21"):
-        lay("Digit_" + ch, 700 + i * 24, 206)
-    im.convert("RGB").save(OUT + "kit_proof.png")
-    print("proof from", os.path.normpath(folder))
-
-
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else PACK
     if arg == "sheet":
         sheet()
-    elif arg == "proof":
-        proof(sys.argv[2] if len(sys.argv) > 2 else PACK)
+    elif arg == "only":                                         # python3 kit3.py only Face FaceS El_ : those families alone
+        export(PACK, tuple(sys.argv[2:]))
     else:
         export(arg)
