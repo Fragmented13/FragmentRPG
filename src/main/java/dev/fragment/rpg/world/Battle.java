@@ -213,6 +213,10 @@ final class Battle {
     int roadRaised = -1;
     /** When it was raised (a page's choice is taken by the same key again). */
     long roadAt;
+    /** The page last shown, how often the road was drawn (a motion under way stops when it is drawn anew), and whether a card is on its way to the middle. */
+    dev.fragment.rpg.stage.Page roadPage;
+    int roadDrawn;
+    boolean roadTaking;
     /** /rpg skip was used in this run: its deeds go to no profile. */
     boolean skipped;
     boolean roadKeyed;
@@ -1680,6 +1684,8 @@ final class Battle {
         boolean first = runStarted == 0;
         if (first) runStarted = startedAt;
         state = State.ROAD;
+        roadTaking = false;
+        roadPage = null;
         roadRaised = -1;
         roadKeyed = false;
         note = null;

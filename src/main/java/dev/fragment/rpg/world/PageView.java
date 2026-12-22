@@ -232,6 +232,59 @@ final class PageView {
         BattleHud.colour(cmd, "#RpgPickDo", note != null ? BattleHud.RED : BattleHud.GOLD);
     }
 
+    // ---- the two motions a page has (PageCue sends them step by step)
+
+    /** How far below its place a card, or beside it a page of rows, begins as the page opens; how much later each card comes than the one before. */
+    static final int RISE = 46, BESIDE = 90;
+    private static final double LATER = 0.35;
+
+    /** A page on its way in, t from 0 to 1 (it lies where draw put it): its cards come up one after the other, its rows from the right. */
+    static void enter(UICommandBuilder cmd, Kit kit, Page page, double t) {
+        switch (page) {
+            case Page.Cards c -> {
+                Table at = new Table(kit, c);
+                int n = Math.min(PICKS, c.cards().size()), w = kit.places.at("RpgC0").w();
+                for (int i = 0; i < n; i++) {
+                    double mine = Math.clamp(t * (1 + LATER * (n - 1)) - LATER * i, 0, 1);
+                    BattleHud.show(cmd, "#RpgC" + i, mine > 0);
+                    BattleHud.place(cmd, "#RpgC" + i, at.left(i), at.top + (int) Math.round(RISE * (1 - ease(mine))), w, at.high);
+                }
+            }
+            case Page.Rows r -> {
+                Sheet at = new Sheet(kit, r);
+                Places.At all = kit.places.at("RpgStnAll");
+                BattleHud.place(cmd, "#RpgStnAll", all.left() + (int) Math.round(BESIDE * (1 - ease(Math.clamp(t, 0, 1)))), at.top, all.w(), at.high);
+            }
+        }
+    }
+
+    /** A card taken, t from 0 to 1: the others and all that was asked go, it goes to the middle, and the line under it says what the hero has now. */
+    static void taken(UICommandBuilder cmd, Kit kit, Page.Cards p, int card, double t) {
+        Table at = new Table(kit, p);
+        for (int i = 0; i < TABS; i++) BattleHud.show(cmd, "#RpgV" + i, false);
+        for (int i = 0; i < PICKS; i++) BattleHud.show(cmd, "#RpgC" + i, i == card);
+        BattleHud.show(cmd, "#RpgSide", false);
+        BattleHud.show(cmd, "#RpgHeld", false);
+        BattleHud.show(cmd, "#RpgHalo", true);
+        BattleHud.show(cmd, "#RpgC" + card + "On", true);
+        BattleHud.show(cmd, "#RpgC" + card + "Veil", false);
+        int w = kit.places.at("RpgC0").w(), from = at.left(card), to = (Sight.W - w) / 2;
+        BattleHud.place(cmd, "#RpgC" + card, from + (int) Math.round((to - from) * ease(Math.clamp(t, 0, 1))), at.top - UP, w, at.high);
+        BattleHud.text(cmd, "#RpgPickDo", now(p, card));
+        BattleHud.colour(cmd, "#RpgPickDo", BattleHud.GOLD);
+    }
+
+    /** What the hero has now: "Fireball is Meteor now", "Twin Flame is yours", "Twin Flame goes a step further". */
+    static String now(Page.Cards p, int card) {
+        Page.Big b = p.cards().get(card);
+        if (!p.tabs().isEmpty()) return p.tabs().get(p.tab()).name() + " is " + b.name() + " now";
+        return b.step() > 1 ? b.name() + " goes a step further" : b.name() + " is yours";
+    }
+
+    private static double ease(double t) {
+        return 1 - (1 - t) * (1 - t) * (1 - t);
+    }
+
     /** Whose moment it is, over what is asked, in the middle of the screen. */
     private static void head(UICommandBuilder cmd, Kit kit, String id, Seat s, String who, String title) {
         Places p = kit.places;

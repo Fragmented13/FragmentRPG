@@ -88,7 +88,13 @@ final class Roadside {
         ask(cmd, b.kit, b.look, road, b.roadRaised, b.note, i -> i < b.party.size() ? PageView.seat(b.look, b.kit, b.party.get(i)) : null);
         b.note = null;
         b.bannerUntil = -1;                 // a Victory still on its way off must not take the road's words with it
+        Page page = page(b.look, road);
+        boolean opens = page != null && !page.equals(b.roadPage);
+        b.roadPage = page;
+        int mine = ++b.roadDrawn;
+        if (opens) PageView.enter(cmd, b.kit, page, 0);
         b.hud.send(cmd);
+        if (opens) b.runners.add(PageCue.enter(b.kit, page, System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD && b.roadDrawn == mine && !b.roadTaking));
     }
 
     /**
@@ -138,7 +144,7 @@ final class Roadside {
 
     /** A number key (a key binding of ours, or the hotbar's slot changing): that choice is raised and its card shown. */
     static void key(Battle b, int cell) {
-        if (b.state != Battle.State.ROAD || cell < 0 || cell >= b.road.choices().size()) return;
+        if (b.state != Battle.State.ROAD || b.roadTaking || cell < 0 || cell >= b.road.choices().size()) return;
         Page page = page(b.look, b.road);
         long now = System.currentTimeMillis();
         if (turns(page, cell)) {
@@ -171,7 +177,7 @@ final class Roadside {
      * the raised choice is taken. A right-click does nothing here.
      */
     static void click(Battle b, boolean left, float[] point) {
-        if (b.state != Battle.State.ROAD || !left) return;
+        if (b.state != Battle.State.ROAD || b.roadTaking || !left) return;
         int n = Math.min(b.road.choices().size(), BattleHud.KEYS);
         int cell = at(b.kit, b.look, b.road, point);
         if (page(b.look, b.road) != null) {
@@ -196,8 +202,20 @@ final class Roadside {
         take(b);
     }
 
-    /** The raised choice is taken: the road goes on, or says why it cannot. */
+    /** The raised choice is taken; a large card goes to the middle first and stands there a moment. */
     static void take(Battle b) {
+        if (page(b.look, b.road) instanceof Page.Cards p && b.roadRaised >= p.tabs().size() && b.roadRaised < p.tabs().size() + p.cards().size()) {
+            b.roadTaking = true;
+            b.runners.add(PageCue.take(b.kit, p, b.roadRaised - p.tabs().size(), System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD, () -> taken(b)));
+            return;
+        }
+        taken(b);
+    }
+
+    /** The road goes on, or says why it cannot. */
+    private static void taken(Battle b) {
+        b.roadTaking = false;
+        b.roadPage = null;
         String why = b.road.pick(b.roadRaised);
         if (why != null) {
             b.note = why;

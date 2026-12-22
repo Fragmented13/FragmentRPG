@@ -222,6 +222,10 @@ final class PageScenes {
         l.add(new HudScenes.Named("pick_raised", page(offer("Warrior", 8, List.of("Painted Die", "Hot Blood", "Unbroken"), held("Last Straw", 3, "One-Two", 1, "Crowd Pleaser", 2), Map.of("Heavy Blow", "Avalanche")), 1, null, warrior)));
         l.add(new HudScenes.Named("evolve_mage", page(evolve("Mage", 5, "Fireball", Map.of(), held("Twin Flame", 1)), -1, null, mage)));
         l.add(new HudScenes.Named("evolve_raised", page(evolve("Healer", 9, "Smite", Map.of("Mend", "Undo"), held("Radiance", 1, "Prism", 1)), 6, null, healer)));
+        Page.Cards evo = evolve("Mage", 5, "Frost Bolt", Map.of(), held("Twin Flame", 1));
+        UICommandBuilder now = page(evo, evo.tabs().size(), null, mage);
+        PageView.taken(now, kit, evo, 0, 1);
+        l.add(new HudScenes.Named("evolve_taken", now));
         Asks[] found = new Asks[6];
         int[] raise = {1, -1, 0, 1, -1, 0};
         String[] names = {"event", "helper", "shrine", "station", "beds", "trader"};

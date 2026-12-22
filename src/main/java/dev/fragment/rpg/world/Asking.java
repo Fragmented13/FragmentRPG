@@ -20,6 +20,10 @@ final class Asking {
     private int hand = -1;
     /** When the raised choice was raised. */
     private long at;
+    /** How often this one was drawn: a motion under way stops when it is drawn anew. */
+    private int drawn;
+    /** A card is on its way to the middle: nothing else is heard until it is taken. */
+    private boolean taking;
 
     Asking(OnFoot o, Asks what) {
         this.o = o;
@@ -32,11 +36,17 @@ final class Asking {
         UICommandBuilder cmd = new UICommandBuilder();
         Roadside.ask(cmd, o.kit, o.look, what, raised, note, i -> i < o.band.members.size() ? PageView.seat(o.look, o.kit, o.band.members.get(i)) : null);
         note = null;
+        boolean first = drawn++ == 0;
+        Page page = Roadside.page(o.look, what);
+        long now = System.currentTimeMillis();
+        int mine = drawn;
+        if (first && page != null) PageView.enter(cmd, o.kit, page, 0);
         o.hud.send(cmd);
+        if (first && page != null) o.runners.add(PageCue.enter(o.kit, page, now, o.hud::send, () -> o.asking == this && drawn == mine && !taking));
     }
 
     void key(int cell) {
-        if (cell < 0 || cell >= Math.min(what.choices().size(), BattleHud.KEYS)) return;
+        if (taking || cell < 0 || cell >= Math.min(what.choices().size(), BattleHud.KEYS)) return;
         Page page = Roadside.page(o.look, what);
         long now = System.currentTimeMillis();
         if (Roadside.turns(page, cell)) {               // another spell's forms: the page is turned, nothing is taken
@@ -64,7 +74,7 @@ final class Asking {
     }
 
     void click(boolean left, float[] point) {
-        if (!left) return;
+        if (!left || taking) return;
         int n = Math.min(what.choices().size(), BattleHud.KEYS), cell = Roadside.at(o.kit, o.look, what, point);
         if (Roadside.page(o.look, what) != null) {
             if (cell >= 0) key(cell);
@@ -86,8 +96,19 @@ final class Asking {
         take();
     }
 
-    /** The raised choice is taken; refused, the card says why. */
+    /** The raised choice is taken; a large card goes to the middle first and stands there a moment. */
     void take() {
+        if (!taking && Roadside.page(o.look, what) instanceof Page.Cards p && raised >= p.tabs().size() && raised < p.tabs().size() + p.cards().size()) {
+            taking = true;
+            o.runners.add(PageCue.take(o.kit, p, raised - p.tabs().size(), System.currentTimeMillis(), o.hud::send, () -> o.asking == this, this::taken));
+            return;
+        }
+        taken();
+    }
+
+    /** The rules are told; refused, the card says why. */
+    private void taken() {
+        taking = false;
         String name = what.choices().get(raised).title(), why;
         try {
             why = what.pick(raised);

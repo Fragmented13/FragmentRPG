@@ -346,6 +346,55 @@ class PageTest {
         }
     }
 
+    // ------------------------------------------------------------------------------------------------- the motions
+
+    /** A page ends its way in where it lies; a card taken ends in the middle, alone, and what follows happens once, after it has stood there. */
+    @Test
+    void aPageComesInAndACardIsTaken() {
+        Page.Cards evo = S.evolve("Mage", 5, "Frost Bolt", Map.of(), Map.of());
+        Page rows = PageScenes.at(PageScenes.evening(Rules.play(), S.data)).getFirst().page();
+        List<String> wrong = new ArrayList<>();
+        for (Page p : List.of(evo, rows)) {
+            String id = p == evo ? "RpgC2" : "RpgStnAll";
+            UICommandBuilder cmd = S.page(p, -1, null, S.band());
+            double[] rests = new UiScreen(S.kit, cmd).rect(id, 1920, 1080);
+            PageView.enter(cmd, S.kit, p, 0);
+            double[] begins = new UiScreen(S.kit, cmd).rect(id, 1920, 1080);
+            assertTrue(p == evo ? begins == null : begins[0] - rests[0] == PageView.BESIDE, "a card is not there yet, rows stand to the right");
+            List<UICommandBuilder> sent = new ArrayList<>();
+            Runner in = PageCue.enter(S.kit, p, 1000, sent::add, () -> true);
+            for (long t = 1000; in.run(t); t += 33) assertTrue(t < 1000 + 2 * PageCue.IN, "it never ends");
+            assertTrue(sent.size() >= 4 && sent.size() <= PageCue.STEPS, sent.size() + " steps");
+            for (UICommandBuilder x : sent) UiCommands.check(S.kit, x, IDS, "the page's way in");
+            PageView.enter(cmd, S.kit, p, 1);
+            assertArrayEquals(rests, new UiScreen(S.kit, cmd).rect(id, 1920, 1080), 0.01, id);
+        }
+        int[] done = new int[1];
+        UICommandBuilder[] last = new UICommandBuilder[1];
+        Runner take = PageCue.take(S.kit, evo, 2, 0, x -> last[0] = x, () -> true, () -> done[0]++);
+        long t = 0;
+        while (take.run(t)) {
+            assertEquals(0, done[0], "taken before it has stood");
+            t += 33;
+        }
+        assertEquals(1, done[0]);
+        assertTrue(t >= PageCue.GO + PageCue.STAND && t < PageCue.GO + PageCue.STAND + 100, t + " ms");
+        UICommandBuilder cmd = S.page(evo, evo.tabs().size() + 2, null, S.band());
+        PageView.taken(cmd, S.kit, evo, 2, 1);
+        reads("a form taken", cmd, wrong);
+        double[] at = new UiScreen(S.kit, cmd).rect("RpgC2", 1920, 1080);
+        assertEquals(960, at[0] + at[2] / 2, 1, "in the middle");
+        assertNull(new UiScreen(S.kit, cmd).rect("RpgC0", 1920, 1080));
+        assertEquals("Frost Bolt is Splinterfrost now", PageView.now(evo, 2));
+        // whoever leaves while it stands there has taken nothing
+        Runner left = PageCue.take(S.kit, evo, 1, 0, x -> { }, () -> false, () -> done[0]++);
+        assertFalse(left.run(5000));
+        assertEquals(1, done[0]);
+        for (Growth.Form f : S.growth.forms()) assertTrue(words(f.base + " is " + f.id + " now") <= 8, f.id);
+        for (Growth.Card c : S.growth.cards()) assertTrue(words(c.id + " goes a step further") <= 8, c.id);
+        none(wrong);
+    }
+
     // ------------------------------------------------------------------------------------------------- the night and the end
 
     @Test
