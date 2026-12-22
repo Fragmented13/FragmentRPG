@@ -146,7 +146,7 @@ Every spell can become one of three other things, and every card changes how a h
 |  | **Undo** | The last blow on it never happened. | Right after one terrible blow, above all one that felled somebody. |
 | **Smite** | **Change of Heart** | Its next blow lands on its own side, at half. | One enemy shows a heavy blow and has company. |
 |  | **Lantern** | Lights it up: whoever strikes it is mended. | The band is going to gang up on one enemy: a boss. |
-|  | **Tally** | Falls harder for every blow your band took. | Everyone has just been hit: the turn you want to mend is the turn it hits hardest. |
+|  | **Reckoning** | Falls harder for every blow your band took. | Everyone has just been hit: the turn you want to mend is the turn it hits hardest. |
 | **Circle** | **Even Hands** | Shares the band’s health out evenly, then mends. | One is nearly gone while the others are fine. |
 |  | **Ripple** | The ring runs on over the enemies and sears them all. | Both sides are hurt and they are many, or they burn. |
 |  | **Sunny Spot** | Lights one rank’s ground: mends yours, sears theirs. | A long fight, a full rank, or friends who push enemies onto it. |
