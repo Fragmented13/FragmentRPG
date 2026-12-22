@@ -4667,12 +4667,12 @@ def support_worth(u, s, party, foes, inc=None, one=None):
         if s["stance"] == "shared":                     # what the light takes, and that no one body takes a whole blow
             x = 0.25 + s["stance_x"] / (len(allies) + s["stance_x"])
             return x * due * (1.8 if doom else 1.0) + (1.0 - x) * haven, None
-        if s["stance"] == "veil":                       # the blows at one that would strike at nothing
+        if s["stance"] == "veil":                       # the blows at one that strike at nothing this round
             best = max(("front", "back"), key=lambda r: sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in allies if standing(p) == r))
             g = [p for p in allies if standing(p) == best]
             if len(g) == len(allies) or not g:
                 return 0.0, None
-            return 0.9 * sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in g) + 0.5 * haven, g
+            return 0.6 * sum(one[id(p)] * (2.0 if doomed(p) else 1.0) for p in g) + 0.5 * haven, g      # (next round all go at the others)
         v = haven
         for r in s["rows"]:
             for d in r.do:
