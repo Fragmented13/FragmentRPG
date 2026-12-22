@@ -56,7 +56,7 @@
       "stones": ["Monuments/Unique/Elemental_Circles/Frost/01/Unique_Frost_01_Stone_Circle_Frost_01_004"],
       "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001"],
       "lantern": "Furniture_Frozen_Castle_Secondary_Lamp",
-      "from": [-576, -128],
+      "from": [-480, -128],
       "length": 576
     }
   }

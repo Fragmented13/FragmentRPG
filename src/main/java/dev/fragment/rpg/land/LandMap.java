@@ -9,7 +9,8 @@ import java.util.Arrays;
  */
 public final class LandMap {
     public static final short NONE = Short.MIN_VALUE;
-    public static final byte FREE = 0, WATER = 1, BLOCKED = 2, UNKNOWN = 3;
+    /** VOID: read, and there is no ground in it at all: the land ends there. UNKNOWN: not read yet. */
+    public static final byte FREE = 0, WATER = 1, BLOCKED = 2, UNKNOWN = 3, VOID = 4;
 
     public final int x0, z0, w, d;
     public final short[] ground;
@@ -24,6 +25,33 @@ public final class LandMap {
         cover = new byte[w * d];
         Arrays.fill(ground, NONE);
         Arrays.fill(cover, UNKNOWN);
+    }
+
+    /** How far each column lies from the nearest VOID one, at most 99; null until edges() was called. */
+    private byte[] brink;
+
+    /** Works out where the land ends, from what is read so far. */
+    public void edges() {
+        byte[] b = new byte[w * d];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) (cover[i] == VOID ? 0 : 99);
+        for (int z = 0; z < d; z++) for (int x = 0; x < w; x++) {
+            int i = z * w + x, n = b[i];
+            if (x > 0) n = Math.min(n, b[i - 1] + 1);
+            if (z > 0) n = Math.min(n, b[i - w] + 1);
+            b[i] = (byte) n;
+        }
+        for (int z = d - 1; z >= 0; z--) for (int x = w - 1; x >= 0; x--) {
+            int i = z * w + x, n = b[i];
+            if (x < w - 1) n = Math.min(n, b[i + 1] + 1);
+            if (z < d - 1) n = Math.min(n, b[i + w] + 1);
+            b[i] = (byte) n;
+        }
+        brink = b;
+    }
+
+    /** Steps from a column to where the land ends, 99 for far or not known. */
+    public int brink(int x, int z) {
+        return brink == null || !in(x, z) ? 99 : brink[i(x, z)];
     }
 
     public boolean in(int x, int z) {

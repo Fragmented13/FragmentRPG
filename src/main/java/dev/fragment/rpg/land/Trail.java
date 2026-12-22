@@ -28,7 +28,19 @@ public final class Trail {
 
     /** A road of n clearings, each min to max blocks from the one before; null if this land has none, or none without a step over one block. */
     public static Trail find(LandMap m, int n, double min, double max, long seed) {
-        List<LandMap.Spot> stops = RoadFinder.chain(m, RoadFinder.clearings(m, FLOOR, 4, 7, 60), n, min, max);
+        m.edges();
+        for (int[] w : WORTH) {
+            Trail t = find(m, n, min, max, seed, w);
+            if (t != null) return t;
+        }
+        return null;
+    }
+
+    /** What a clearing may be before the work on it, from the best land to the worst that still will do: its rise, and columns with something on them. */
+    private static final int[][] WORTH = {{7, 60}, {10, 120}, {14, 200}};
+
+    private static Trail find(LandMap m, int n, double min, double max, long seed, int[] worth) {
+        List<LandMap.Spot> stops = RoadFinder.chain(m, RoadFinder.clearings(m, FLOOR, 4, worth[0], worth[1]), n, min, max);
         if (stops.size() < n) return null;
         List<RoadFinder.Leg> legs = new ArrayList<>();
         Shaper.Plan plan = new Shaper.Plan(m);
@@ -96,7 +108,7 @@ public final class Trail {
             double dx = b[0] - a[0], dz = b[1] - a[1], len = Math.max(1e-6, Math.hypot(dx, dz)), rx = -dz / len * side, rz = dx / len * side;
             int x = (int) Math.round(p[0] + rx * aside), z = (int) Math.round(p[1] + rz * aside);
             if (!map.in(x, z) || mark(x, z) != Shaper.Plan.NOTHING || map.cover(x, z) != LandMap.FREE) continue;      // the next column may do
-            if (Math.abs(floor(x, z) - floor(p[0], p[1])) > 2) continue;
+            if (Math.abs(floor(x, z) - floor(p[0], p[1])) > 2 || map.brink(x, z) < 6) continue;
             boolean wide = Math.abs(rx) >= Math.abs(rz);
             out.add(new int[]{x, z, wide ? (int) -Math.signum(rx) : 0, wide ? 0 : (int) -Math.signum(rz)});
             last = k;

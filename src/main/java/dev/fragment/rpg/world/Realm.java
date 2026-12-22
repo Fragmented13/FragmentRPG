@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.world.spawn.GlobalSpawnProvider;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
+import dev.fragment.rpg.land.Corridor;
 import dev.fragment.rpg.land.LandMap;
 import dev.fragment.rpg.land.RoadFinder;
 import dev.fragment.rpg.land.Trail;
@@ -69,6 +70,8 @@ final class Realm {
     final Trail trail;
     private final List<Clearing> clearings;
     private final boolean[] trodden;
+    /** The land seen from its road, for whoever leaves it. */
+    final Corridor corridor;
 
     private Realm(Lands.Def def, long seed, World world, Trail trail) {
         this.def = def;
@@ -84,6 +87,7 @@ final class Realm {
             c.add(new Clearing(i, middle, in == null ? yawOut : yawIn, yawOut, Trail.FLOOR));
         }
         clearings = List.copyOf(c);
+        corridor = new Corridor(trail);
         trodden = new boolean[trail.map.w * trail.map.d];
         for (RoadFinder.Leg l : trail.legs) for (int[] p : l.way()) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             if (trail.map.in(p[0] + dx, p[1] + dz)) trodden[trail.map.i(p[0] + dx, p[1] + dz)] = true;
@@ -289,6 +293,7 @@ final class Realm {
         Compat.after(r.world, () -> {
             if (ref.isValid()) EventTitleUtil.showEventTitleToPlayer(player, Message.raw(r.def.name()), Message.raw(r.def.line()), true, null, 5f, 1.5f, 1.5f);
         }, 1200);
+        Wander.begin(player);
         info("%s has arrived in %s (%s, seed %d)", player.getUsername(), r.def.name(), r.def.instance(), r.seed);
         CompletableFuture<Void> there = ARRIVING.remove(player.getUuid());
         if (there != null) there.complete(null);
