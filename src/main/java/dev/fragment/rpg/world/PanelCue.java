@@ -73,7 +73,9 @@ final class PanelCue {
                 b.drawActing(cmd);
                 b.drawFoes(cmd);
                 b.hud.send(cmd);
-                ribbon(b, "won".equals(c.text) ? "Victory" : "Defeat", now, 2400);
+                String[] lost = b.foot == null ? new String[]{"Defeat", null} : b.foot.lost();
+                if ("won".equals(c.text)) ribbon(b, "Victory", now, 2400);
+                else ribbon(b, lost[0], lost[1], now, 2400);
             }
             default -> Quiet.note("a panel cue with no panel: " + c.what);
         }

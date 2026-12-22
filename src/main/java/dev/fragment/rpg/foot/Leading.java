@@ -5,7 +5,8 @@ import java.util.Arrays;
 /**
  * The band goes ahead of him toward what waits: a few steps before him along the road, each on its own side of it, and never
  * past the place where it is to wait (before enemies that is well out of their sight). There it stands and looks back until he
- * comes. When he falls far behind it comes back for him, and once he is past the place it follows him again (Trailing).
+ * comes. When he falls far behind it comes back for him, and once he is past the place it follows him again (Trailing). Into a
+ * place he goes alone: the band waits at its near side, and does not tread among sleepers.
  */
 public final class Leading {
     /** How many steps before him each goes, and how far to the road's right. */
@@ -30,7 +31,7 @@ public final class Leading {
         return switch (n.kind()) {
             case FOES, QUIET -> on.steps() < limit(g) - 0.5;
             case MEET, FORK, FIRE, DAWN -> true;
-            case OUT -> !n.patient();
+            case INSIDE, OUT -> true;
             default -> false;
         };
     }
@@ -41,7 +42,9 @@ public final class Leading {
     }
 
     private static double limit(Guide g) {
-        return g.aimSteps() - g.next().hold();
+        Next n = g.next();
+        if (n.kind() == Next.Kind.INSIDE || n.kind() == Next.Kind.OUT && n.patient()) return g.road().steps(n.clearing()) - g.road().stop(n.clearing()).half() + 1.5;
+        return g.aimSteps() - n.hold();
     }
 
     /** Where the k-th of them goes now, and the way it looks along the road there. */

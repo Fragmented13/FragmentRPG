@@ -117,6 +117,10 @@ public final class Guide {
         lay();
     }
 
+    public List<Trailing.Point> mouths() {
+        return mouths;
+    }
+
     /** They have seen him: the line says so until they are met. */
     public void alarm(boolean on) {
         alarmed = on;
@@ -243,6 +247,10 @@ public final class Guide {
         if (turn != null && turn.why() != null) why = turn.why();
         if (saidWhy > 3) why = null;
         String call = lost(dist, next.patient() && (in || !ground), moving, x, z, yaw, dt);
+        if (call != null) {                                     // what the band says stands on the line too, a little longer
+            why = call;
+            saidWhy = -1.2;
+        }
         boolean shown = !in || !ground && straight > 4 && k != Next.Kind.FORK;
         boolean lit = !unknown && (!ground || !in), calls = lit && !next.patient();
         return new Out(why != null ? why : line(in), shown || unknown ? mark(x, z, yaw, pitch, dist) : null, turn, there, into, false, call,

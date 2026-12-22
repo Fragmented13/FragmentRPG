@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import dev.fragment.rpg.foot.Route;
 import dev.fragment.rpg.foot.Trailing;
 import dev.fragment.rpg.rules.Unit;
 import org.joml.Vector3d;
@@ -20,8 +21,9 @@ import java.util.List;
 
 /**
  * The band on the road: the player's own character in its seat and a body for every other hero, the same body for walking and
- * for fighting. They are held (Frozen) all the time and moved here a little every tick, as a fight moves its own: along the
- * steps the player left, strung out one behind the other, closing up when he stops; or to a place each was sent to.
+ * for fighting. They are held (Frozen) all the time and moved here a little every tick, as a fight moves its own: ahead of him
+ * toward what waits, where they stand and look back until he comes (foot.Leading); along the steps he left, strung out one
+ * behind the other, when he is to go first; or to a place each was sent to.
  */
 final class Band {
     /** Each follower's place on the march: how far behind along the way, how far to its right. */
@@ -189,15 +191,57 @@ final class Band {
         }
     }
 
+    /** How long a call stands over the head of whoever calls, ms. */
+    private static final long CALL = 4200;
+
+    /** The nearest of the others says something: it turns to him and beckons, and its words stand over its head. Its seat, or -1 for nobody. */
+    int calls(Store<EntityStore> store, String text, long now) {
+        int best = -1;
+        double d = Double.MAX_VALUE;
+        Vector3d me = members.get(mine).pos;
+        for (int i = 0; i < members.size(); i++) {
+            double x = members.get(i).pos.distance(me);
+            if (i == mine || !members.get(i).live() || x >= d) continue;
+            d = x;
+            best = i;
+        }
+        if (best < 0) return -1;
+        BattleUnit u = members.get(best);
+        Walker w = walkers.get(best);
+        store.ensureAndGetComponent(u.ref, Nameplate.getComponentType()).setText(text);
+        Look.Clip beckons = clip(best, "wave", "talk");
+        boolean stands = !w.feet.walking && w.sent == null;
+        if (stands) {
+            w.yaw = Realm.yaw(me.x - w.feet.x, me.z - w.feet.z);
+            w.lookNext = now + CALL;
+            move(store, best, w);
+            if (beckons != null) ClipCue.play(store, u.ref, beckons);
+        }
+        int seat = best;
+        o.runners.add(t -> {
+            if (t < now + CALL) return true;
+            BattleUnit v = seat < members.size() ? members.get(seat) : null;
+            if (v == null || !v.live()) return false;
+            store.ensureAndGetComponent(v.ref, Nameplate.getComponentType()).setText(v.plate());
+            if (stands && beckons != null && walkers.get(seat).sent == null) ClipCue.release(store, v.ref);
+            return false;
+        });
+        return best;
+    }
+
     void tick(Store<EntityStore> store, long now, double dt) {
         int k = 0;
+        boolean ahead = o.state == OnFoot.State.WALK && o.lead.leads(o.guide);
         for (int i = 0; i < members.size(); i++) {
             if (i == mine) continue;
+            int place = k;
             double[] p = PLACES[Math.min(k++, PLACES.length - 1)];
             BattleUnit u = members.get(i);
             Walker w = walkers.get(i);
             if (!u.live()) continue;
-            Trailing.Point to = w.sent != null ? new Trailing.Point(w.sent.at().x, w.sent.at().y, w.sent.at().z) : trail.place(p[0], p[1]);
+            Route.Pose goes = ahead && w.sent == null ? o.lead.place(o.guide, place) : null;
+            Trailing.Point to = w.sent != null ? new Trailing.Point(w.sent.at().x, w.sent.at().y, w.sent.at().z)
+                    : goes != null ? new Trailing.Point(goes.x(), goes.y(), goes.z()) : trail.place(p[0], p[1]);
             if (to == null) continue;
             double x = w.feet.x, z = w.feet.z;
             boolean on = w.feet.toward(to, dt);
@@ -217,7 +261,7 @@ final class Band {
                 double y = Feet.floor(o.world, w.feet.x, w.feet.y, w.feet.z, 1.3, 2.6);
                 if (!Double.isNaN(y)) w.feet.y = y;
                 move(store, i, w);
-                w.lookNext = now + 1500 + (long) (Math.random() * 2500);
+                w.lookNext = now + (goes != null ? 250 + 300L * place : 1500 + (long) (Math.random() * 2500));
             }
             if (w.sent != null) {
                 if (!w.arrived) {
@@ -230,7 +274,9 @@ final class Band {
                 w.lookNext = now + 2200 + (long) (Math.random() * 4200);
                 Vector3d me = members.get(mine).pos;
                 float at = Realm.yaw(me.x - w.feet.x, me.z - w.feet.z);
-                w.yaw = Math.random() < 0.45 ? at : at + (float) ((Math.random() - 0.5) * 2.6);
+                // who went ahead looks back for him, and now and then on to where they are going
+                if (goes != null) w.yaw = Math.random() < 0.75 ? at : Realm.yaw(goes.dx(), goes.dz());
+                else w.yaw = Math.random() < 0.45 ? at : at + (float) ((Math.random() - 0.5) * 2.6);
                 move(store, i, w);
             }
         }

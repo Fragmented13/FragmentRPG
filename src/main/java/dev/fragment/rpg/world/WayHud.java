@@ -17,8 +17,8 @@ import java.util.List;
 
 /**
  * The screen of a walk: the mark of what waits, sliding along the top as the player turns and sitting at the end he must turn to;
- * the line that says what to do now, whose plate lights up when it changes; and what F does where he stands. tools/way_ui.py
- * writes its markup, its textures and way.json (sizes, places, letters). A HUD of its own beside the fight's. Only what has
+ * the line that says what to do now, whose plate lights up when it changes; what has just happened; and what F does where he
+ * stands. tools/way_ui.py writes its markup, its textures and way.json (sizes, places, letters). A HUD of its own beside the fight's. Only what has
  * changed is sent, once a tick at the most.
  */
 final class WayHud extends CustomUIHud {
@@ -51,8 +51,8 @@ final class WayHud extends CustomUIHud {
 
     private UICommandBuilder cmd = new UICommandBuilder();
     private int markX = Integer.MIN_VALUE, markSide = 9;
-    private String markText, markPicture, line, handName, handDoes;
-    private boolean markOn, lineOn, handOn, handKey = true;
+    private String markText, markPicture, line, said, handName, handDoes;
+    private boolean markOn, lineOn, toldOn, handOn, handKey = true;
     private long lit = -1;
 
     WayHud(PlayerRef player) {
@@ -147,6 +147,23 @@ final class WayHud extends CustomUIHud {
         lineOn = true;
     }
 
+    /** What has just happened, or null for nothing. It stands apart from what to do: also while a choice is told and the camera is out. */
+    void told(String s) {
+        if (s == null) {
+            if (toldOn) show("#RpgWayTold", false);
+            toldOn = false;
+            return;
+        }
+        if (!s.equals(said)) {
+            int pad = n("told", "pad");
+            cmd.set("#RpgWaySaid.Text", s);
+            anchor(cmd, "#RpgWayTold", null, n("told", "top"), plate("told", s) + 2 * pad, n("told", "h"));
+        }
+        said = s;
+        if (!toldOn) show("#RpgWayTold", true);
+        toldOn = true;
+    }
+
     /** A text over at most so many lines, each no wider than the hand's plate has room for; what is left over ends in a dot-dot-dot. */
     static List<String> wrap(String s, double px, double room, int most) {
         List<String> out = new ArrayList<>();
@@ -194,12 +211,11 @@ final class WayHud extends CustomUIHud {
         handOn = true;
     }
 
-    /** All of it away: a question, a fight, the camera out. */
+    /** What leads him goes: a question, a fight, the camera out. What is told stays the caller's. */
     void hide() {
         mark(null);
         line(null, 0);
         hand(null, null, true);
-        send();
     }
 
     /** What has changed since the last time goes out. */

@@ -1,7 +1,9 @@
 package dev.fragment.rpg.world;
 
+import dev.fragment.rpg.foot.Trailing;
 import org.joml.Vector3d;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +31,18 @@ final class SiteGaps {
         if (s.kind().equalsIgnoreCase("place") && s.id() != null) fill(r, c, things, THINGS.getOrDefault(s.id(), Map.of()));
         return new Site(s.kind().toLowerCase(Locale.ROOT), s.id(), s.stand(), s.face(), s.foes(), things, stations, s.seats() == null ? List.of() : s.seats(),
                 s.ways() == null ? List.of() : s.ways(), s.fightAt(), s.fightYaw());
+    }
+
+    /** A stop on ground that could not be dressed: its enemies in a row beyond the middle, a fork's ways where the road parts; fill has the rest. */
+    static Site bare(Realm r, Clearing c, String kind, String id, int foes, List<Trailing.Point> mouths) {
+        double fx = -Math.sin(c.yawIn()), fz = -Math.cos(c.yawIn());
+        List<Spot> wait = new ArrayList<>(), ways = new ArrayList<>();
+        for (int i = 0; i < foes; i++) {
+            double o = (i - (foes - 1) / 2.0) * 2.4;
+            wait.add(new Spot("foe" + i, new Vector3d(c.middle().x + fx * 5 - fz * o, c.middle().y, c.middle().z + fz * 5 + fx * o), (float) (c.yawIn() + Math.PI), 2.5, null));
+        }
+        if (kind.equals("fork")) for (Trailing.Point p : mouths) ways.add(new Spot("way" + ways.size(), new Vector3d(p.x(), p.y(), p.z()), c.yawOut(), 2.5, null));
+        return new Site(kind, id, new Vector3d(c.middle().x - fx * 4, c.middle().y, c.middle().z - fz * 4), c.yawIn(), wait, Map.of(), Map.of(), List.of(), ways, c.middle(), c.yawIn());
     }
 
     private static Map<String, Spot> low(Map<String, Spot> m) {
