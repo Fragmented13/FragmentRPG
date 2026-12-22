@@ -1,0 +1,33 @@
+{
+  "Type": "Generic",
+  "Appearance": "Rpg_Hero_Nell",
+  "NameTranslationKey": "fragmentrpg.hero.nell.name",
+  "MaxHealth": 100,
+  "AttitudeGroup": "Empty",
+  "DefaultPlayerAttitude": "Ignore",
+  "DefaultNPCAttitude": "Ignore",
+  "DropList": "Empty",
+  "KnockbackScale": 0.0,
+  "IsMemory": false,
+  "BreathesInWater": true,
+  "HotbarItems": [
+    "Weapon_Sword_Steel"
+  ],
+  "OffHandItems": [
+    "Rpg_Shield_Daisy"
+  ],
+  "OffHandSlots": 1,
+  "DefaultOffHandSlot": 0,
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": 5,
+      "Gravity": 10,
+      "MaxFallSpeed": 8,
+      "Acceleration": 10
+    }
+  ],
+  "Instructions": [
+    {}
+  ]
+}

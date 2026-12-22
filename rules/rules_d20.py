@@ -497,6 +497,34 @@ D = dict(
     P_DIRE=0.35,        # unless the party's health is under this share, or someone is down
     P_BREATHE=0.75,     # it takes its breather when the party's health is under this share
     P_WITCH=1.5,        # in a fight, what a blow on a chanting witch is worth to it beside any other (a healer: 1.15)
+    # the journey (Dec 21; road_d20.py plays it and says what each number does; rules/content/road.json is its content)
+    ROAD=0,             # 2: a run is a journey on foot: three lands of three days, forks, places, events, and nights spent
+                        # hero by hero (road_d20.py). 0: the 27 stages with doors and rests, as before, draw for draw
+    RD=dict(
+        # a fork: ways shown in lands 1 to 3, each kind's weight in the deal, and what a kind not yet met gains a deal
+        WAYS1=2, WAYS2=3, WAYS3=3, D_FIGHT=34, D_ELITE=16, D_PLACE=14, D_EVENT=14, D_TRADER=10, D_SHRINE=12, PITY=5,
+        SCENE_PLACE=0.5,                # day 3's first stop: the chance of a place (else an event)
+        # what a fight pays, what a fork's fight pays besides (one of four, by weight), what bigs leave
+        PAY_FIGHT=12, PAY_ELITE=24, PAY_MINI=36, PAY_BOSS=48, X_GOLD=40, X_FOOD=20, X_POTION=20, X_LESSON=20, X_PURSE=18,
+        FOOD_START=1, FOOD_MINI=1, FOOD_BOSS=1,
+        SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
+        # the night
+        DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.25, TALK=1, DIE=1, FEAST=1.0,
+        # the trader (at every camp), his cart on the road, a shrine
+        P_POTION=25, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=1.0 / 3, BOWL=20, BOWL_DIE=1,
+        # the places
+        QUIET=15, ROOF=5, RICH=15, STONES=0.1, SHORT=0.35, LONG=0.08, FALL=0.15,
+        # events
+        HELP=4, RECENT=0.25, CHILL=2,
+        # minutes, for the estimate only
+        T_WALK=0.5, T_FORK=0.25, T_PLACE=1.5, T_EVENT=0.6, T_CART=0.5, T_SHRINE=0.25, T_NIGHT=2.0, T_EVOLVE=0.5,
+        # the simulated player (no rule): what things are worth to it, 1 being the band's whole health; what fights cost it;
+        # how much of today's health it still needs with 0, 1 and 2 stops to come; its habits and its feet
+        W_GOLD=0.004, W_IDLE=0.001, W_POTION=0.12, W_FOOD=0.14, W_SPARE=0.03, W_STEP=0.3, W_FLIP=0.03, W_DIE=0.05, W_EDGE=0.03,
+        W_MANA=0.08, W_UNSEEN=0.07, W_SHOWN=0.04, W_REDRAW=0.04, W_WAY=0.03, W_CAUGHT=0.07, W_ELITE=0.1, W_JOIN=0.07, W_STATUS=0.02,
+        W_LOW=1.0, W_BOND=0.02, C_FIGHT=0.2, C_ELITE=0.28, C_WEIGHT=0.3, M_AMBUSH=0.65, M_CAUGHT=1.35, R_FROM=0.5, R_LOSS=1.0,
+        DAY0=0.55, DAY1=0.8, DAY2=1.0, S_SPOT=0.3, S_POTIONS=3, S_FOOD=2, S_FORK=0.5, S_PLACE=0.4, S_BOSS=1.5,
+    ),
 )
 
 SK = dict(R0.SK)
@@ -3602,8 +3630,11 @@ def the_fallen(foes, party, log):
             log and log("  %s splits in two" % f.name)
 
 
-def fight(party, foes, rng, state=None, log=None, ambush=False):
-    """Plays one fight. Party members keep their health, Signature charge and flips; everything else starts fresh."""
+def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck=None):
+    """Plays one fight. Party members keep their health, Signature charge and flips; everything else starts fresh.
+    met (ROAD=2): how the enemies were met. "caught", as ambush: they act before the party in round 1; "ambush": the party
+    acts before them, and struck, (an enemy's index, the seat that hit it), starts Staggered; "seen" or None: as rolled."""
+    opens = 1 if ambush or met == "caught" else 0 if met == "ambush" else None        # the side that opens round 1
     state = state if state is not None else {"potions": 0}
     for i, u in enumerate(party + foes):
         u.slot = i
@@ -3622,6 +3653,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
         p.steppers, p.keepers = steppers, keepers
     if state.get("evstart"):            # (E2) what an event left for this fight's start; no draw
         ev_start(party, state.pop("evstart"), log)
+    if met == "ambush" and struck is not None:
+        foes[struck[0]].stag, foes[struck[0]].stag_by = True, struck[1]
     for u in party + foes:              # the order: d20 + Speed, rolled once
         u.order = d20(rng) + (u.speedn if D["SPEED_FIXED"] else u.speed) + (D["SWIFT"] if u.affix == "swift" else 0)
     res = dict(win=False, rounds=0, pa=0, ra=0, ea=0, downs=0, rep=0, flips=0, eone=0, erank=0,
@@ -3636,7 +3669,7 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
         field.rng, field.log, field.res = rng, log, res
     if log:
         log("order: " + ", ".join("%s %d" % (u.name, u.order) for u in sorted(
-            (u for u in party + foes if u.hp > 0), key=lambda u: (-u.order, u.side, u.slot))) + (" (an ambush)" if ambush else ""))
+            (u for u in party + foes if u.hp > 0), key=lambda u: (-u.order, u.side, u.slot))) + (" (an ambush)" if opens == 1 else " (you strike first)" if opens == 0 else ""))
     for rnd in range(1, K["MAX_ROUNDS"] + 1):
         res["rounds"] = rnd
         _CLOCK[0] += 1
@@ -3657,7 +3690,7 @@ def fight(party, foes, rng, state=None, log=None, ambush=False):
                     res["win"] = True
                     return res
         order = [u for u in party + foes if u.hp > 0]
-        order.sort(key=lambda u: (-(u.order + (1000 if ambush and rnd == 1 and u.side == 1 else 0)), u.side, u.slot))
+        order.sort(key=lambda u: (-(u.order + (1000 if rnd == 1 and u.side == opens else 0)), u.side, u.slot))
         turns = [(u, True) for u in order] + [(u, False) for u in order if u.acts() > 1]
         while turns:
             u, first = turns.pop(0)
@@ -5054,6 +5087,9 @@ def climb(party, state, deeds, tally):
 def run(kind, rng, fails_allowed=2, seen=None, recent=None):
     """Plays one run. seen, if given, collects every fight as the run met it. recent (EVENTS): the events met in the
     run before, each weighing EV_RECENT in the road's draw; the run's own are in its tally's "events"."""
+    if D["ROAD"] == 2:                  # the journey, in a module of its own
+        import road_d20
+        return road_d20.run(kind, rng, fails_allowed, seen, recent)
     stages = plan()
     level = 1
     party = make_party(kind, level)

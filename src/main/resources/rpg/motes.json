@@ -1,0 +1,86 @@
+{
+ "about": "What flies from one body to another (stage/Motes.java, world/MoteCue.java). Written by design/render/worn3.py; never by hand. By word: model, a model asset of the pack with the clips Loop (as it flies) and Off (as it lands, or goes); ms: how long one flies; gap: how long after it the next goes; arc: how high it rises over the straight way, stray: how far it swings to a side, by turns, in blocks; tail: how many smaller ones follow it; off: how long Off is, ms.",
+ "motes": {
+  "light": {
+   "model": "Rpg_Mote_Light",
+   "ms": 520,
+   "gap": 90,
+   "arc": 1.1,
+   "stray": 0.8,
+   "tail": 2,
+   "off": 333
+  },
+  "blood": {
+   "model": "Rpg_Mote_Blood",
+   "ms": 460,
+   "gap": 70,
+   "arc": 0.7,
+   "stray": 0.5,
+   "tail": 5,
+   "off": 333
+  },
+  "mana": {
+   "model": "Rpg_Mote_Mana",
+   "ms": 460,
+   "gap": 80,
+   "arc": 0.8,
+   "stray": 0.5,
+   "tail": 3,
+   "off": 333
+  },
+  "fire": {
+   "model": "Rpg_Mote_Fire",
+   "ms": 520,
+   "gap": 110,
+   "arc": 1.0,
+   "stray": 0.6,
+   "tail": 2,
+   "off": 333
+  },
+  "storm": {
+   "model": "Rpg_Mote_Storm",
+   "ms": 300,
+   "gap": 70,
+   "arc": 0.5,
+   "stray": 0.7,
+   "tail": 2,
+   "off": 333
+  },
+  "stone": {
+   "model": "Rpg_Mote_Stone",
+   "ms": 560,
+   "gap": 90,
+   "arc": 1.2,
+   "stray": 0.5,
+   "tail": 0,
+   "off": 333
+  },
+  "slab": {
+   "model": "Rpg_Mote_Slab",
+   "ms": 620,
+   "gap": 120,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "coin": {
+   "model": "Rpg_Mote_Coin",
+   "ms": 640,
+   "gap": 110,
+   "arc": 1.6,
+   "stray": 0.4,
+   "tail": 0,
+   "off": 333
+  },
+  "leaf": {
+   "model": "Rpg_Mote_Leaf",
+   "ms": 620,
+   "gap": 100,
+   "arc": 1.0,
+   "stray": 0.9,
+   "tail": 2,
+   "off": 333
+  }
+ }
+}

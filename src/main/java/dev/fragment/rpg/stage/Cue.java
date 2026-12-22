@@ -11,11 +11,15 @@ import dev.fragment.rpg.rules.Unit;
  * <ul>
  * <li>CAMERA: overview, push, pull, follow, return, jolt (how hard in {@link #to}, how long it swings in
  * {@link #lasts}: a hit's weight).
- * <li>CLIP: windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up.
+ * <li>CLIP: windup, attack, cast, release, hurt, hurt-burn, guard, drink, dazed, down, up, stand (a Zombie the die left);
+ * what a body holds while its plate says so (told, broken, guard, chant), and how it leaves that (break, rise, ease: back
+ * to its idle; run: it lets go of its wind-up to run). {@link #text} is the unit's own clip for it ({@link Clips}); empty:
+ * none, it goes on as it was; null: clips.json has none for the role.
  * <li>MOVE: dash (to {@link #other}), home, knockback (its share of the full shove in {@link #to}), sidestep, arrive
  * (one of the two a splitting elite leaves comes in where {@link #other} fell, and the enemies stand again over
  * {@link #lasts}).
- * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}).
+ * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}); crit and kill (laid
+ * over a blow's own landing), miss and guard (in its place).
  * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
  * sound, in {@link #text}); under a hit's own sound lie hit-heavy, hit-crit and hit-kill, by its weight.
@@ -25,14 +29,22 @@ import dev.fragment.rpg.rules.Unit;
  * over the unit ({@link #word}: Payback, Vigil, Numb, Cowers 15, Stands back up, Onrush ...).
  * <li>HOLD: hit. The fight waits {@link #lasts} on the hit before the unit answers; for the ms in {@link #to} of that
  * wait, a tick after the hit, time stops for the player (the hit's weight: none on a light hit).
- * <li>MARK: ring (under the unit whose turn it is), target, clear.
+ * <li>MARK: ring (under the unit whose turn it is), target, clear; threat and safe (under one a wound-up blow of
+ * {@link #other}'s will reach, until it lands, breaks or its maker falls).
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
  * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.
+ * <li>GROUND: lay (a look of ground.json in {@link #text}, under the key in {@link #asset}, where {@link #word} says: spot, around,
+ * rank, side or before, of {@link #unit}, or line, to {@link #other}; so many rows in {@link #to}), rows (so many are left
+ * of it), lift ({@link Grounds}).
+ * <li>WORN: on (a look of worn.json in {@link #text}, so many of it in {@link #to}, under the key in {@link #asset}, else its
+ * word), count, off, on {@link #unit} ({@link Wear}). A keyword and a shield need none: their PLATE cues put them on.
+ * <li>MOTE: fly (a look of motes.json in {@link #text}, so many of it in {@link #to}, from {@link #unit} to {@link #other}, each in
+ * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, GROUND, WORN, MOTE }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
@@ -69,6 +81,31 @@ public final class Cue {
         this.text = text;
         this.asset = asset;
         this.word = word;
+    }
+
+    /** A look laid on the ground: see GROUND. rows: 0 for the look's own, or for one with none. */
+    public static Cue lay(int at, String key, String look, String where, Unit unit, Unit other, int rows) {
+        return new Cue(at, Kind.GROUND, "lay", unit, other, 0, Double.NaN, rows > 0 ? rows : Double.NaN, look, key, where);
+    }
+
+    /** What stands of a look goes down to so many rows; 0 takes it away. */
+    public static Cue rows(int at, String key, int rows) {
+        return new Cue(at, Kind.GROUND, rows > 0 ? "rows" : "lift", null, null, 0, Double.NaN, rows > 0 ? rows : Double.NaN, null, key, null);
+    }
+
+    /** Something put on a body (count 1 or more), or, at 0, taken off: see WORN. */
+    public static Cue worn(int at, Unit unit, String key, String look, int count) {
+        return new Cue(at, Kind.WORN, count > 0 ? "on" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, look, key, null);
+    }
+
+    /** How many of a worn thing there are now. */
+    public static Cue count(int at, Unit unit, String key, int count) {
+        return new Cue(at, Kind.WORN, count > 0 ? "count" : "off", unit, null, 0, Double.NaN, count > 0 ? count : Double.NaN, null, key, null);
+    }
+
+    /** So many small things that fly from one body to another: see MOTE. */
+    public static Cue fly(int at, String look, Unit from, Unit to, int count, int ms) {
+        return new Cue(at, Kind.MOTE, "fly", from, to, ms, Double.NaN, count, look, null, null);
     }
 
     /**

@@ -3,6 +3,7 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.stage.Asks;
 import dev.fragment.rpg.stage.Road;
 
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ final class Roadside {
      * The cells (the raised one up), the card (the raised choice's, the first one's while none is), the ribbon: what
      * show sends, apart from a Battle so that the interface's test runs it on every question of whole runs.
      */
-    static void draw(UICommandBuilder cmd, Kit kit, Look look, Road road, int raised, String note) {
+    static void draw(UICommandBuilder cmd, Kit kit, Look look, Asks road, int raised, String note) {
         List<Road.Choice> all = road.choices();
         int n = Math.min(all.size(), BattleHud.KEYS);
         for (int i = 0; i < BattleHud.KEYS; i++) {

@@ -1,0 +1,9 @@
+{
+  "Parent": "Template_Weapon_Shield",
+  "TranslationProperties": {
+    "Name": "fragmentrpg.item.rpg_shield_daisy.name"
+  },
+  "Quality": "Common",
+  "Model": "Items/FragmentRPG/Heroes/DaisyShield.blockymodel",
+  "Texture": "Items/FragmentRPG/Heroes/DaisyShield.png"
+}

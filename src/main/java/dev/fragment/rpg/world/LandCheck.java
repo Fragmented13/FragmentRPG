@@ -1,0 +1,172 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.math.vector.Transform;
+import com.hypixel.hytale.server.core.HytaleServer;
+import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.events.AllWorldsLoadedEvent;
+import dev.fragment.rpg.land.LandMap;
+import dev.fragment.rpg.land.RoadFinder;
+import dev.fragment.rpg.land.Trail;
+
+import java.io.DataOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.GZIPOutputStream;
+
+/**
+ * Proves the lands with no player, in the PC's VM: a full boot with -Dfragment.rpg.land=woods:21,steppe:22 makes each
+ * land, walks its road in thought over the blocks as they lie, writes them down for a picture of our own, removes it and
+ * stops the server. Without the property nothing of this runs.
+ */
+final class LandCheck {
+    private LandCheck() { }
+
+    static final String ASK = "fragment.rpg.land";
+
+    private static void say(String f, Object... a) {
+        RpgPlugin.get().info("LANDCHECK " + f, a);
+    }
+
+    static void start(RpgPlugin plugin) {
+        plugin.getEventRegistry().register(AllWorldsLoadedEvent.class, e -> plugin.getTaskRegistry().schedule(() -> {
+            CompletableFuture<Void> all = CompletableFuture.completedFuture(null);
+            for (String s : System.getProperty(ASK).split(",")) all = all.thenCompose(v -> one(s.split(":")).exceptionally(ex -> {      // the others are still looked at
+                say("FAILED %s: %s", s, ex);
+                return null;
+            }));
+            all.whenComplete((v, ex) -> {
+                if (ex != null) {
+                    say("FAILED %s", ex);
+                    ex.printStackTrace();
+                } else {
+                    say("DONE");
+                }
+                HytaleServer.get().shutdownServer();
+            });
+        }, 2, TimeUnit.SECONDS));
+    }
+
+    private static CompletableFuture<Void> one(String[] p) {
+        long t = System.nanoTime();
+        return Realm.make(p[0], Long.parseLong(p[1]), Universe.get().getDefaultWorld(), new Transform(0.5, 100, 0.5), s -> say("says: %s", s)).thenComposeAsync(r -> CompletableFuture.supplyAsync(() -> {
+            say("%s seed %s: ready to enter after %.1f s, %d clearings", p[0], p[1], (System.nanoTime() - t) / 1e9, r.clearings().size());
+            look(r, p[0] + "-" + p[1]);
+            return r;
+        }, r.world())).thenCompose(r -> {
+            String name = r.world().getName();
+            r.remove();
+            CompletableFuture<Void> gone = new CompletableFuture<>();
+            long u = System.nanoTime();
+            wait(name, u, gone);
+            return gone;
+        });
+    }
+
+    private static void wait(String name, long since, CompletableFuture<Void> gone) {
+        RpgPlugin.get().getTaskRegistry().schedule(() -> {
+            boolean still = Universe.get().getWorld(name) != null;
+            if (still && System.nanoTime() - since < 20_000_000_000L) {
+                wait(name, since, gone);
+                return;
+            }
+            say("removed: %s, after %.0f ms", !still, (System.nanoTime() - since) / 1e6);
+            gone.complete(null);
+        }, 200, TimeUnit.MILLISECONDS);
+    }
+
+    /** The rules in force, the road as the blocks have it, and the blocks themselves. */
+    private static void look(Realm r, String name) {
+        World w = r.world();
+        GameplayConfig g = w.getGameplayConfig();
+        say("rules: breaking %s, placing %s, movement %s, fall damage %s, creatures %s, weather %s, sun %.0f%%", g.getWorldConfig().isBlockBreakingAllowed(null), g.getWorldConfig().isBlockPlacementAllowed(),
+                g.getPlayerConfig().getMovementConfigId(), w.getWorldConfig().isFallDamageEnabled(), w.getWorldConfig().isSpawningNPC(), w.getWorldConfig().getForcedWeather(),
+                w.getWorldConfig().getClientEffects().getSunHeightPercent());
+        Trail t = r.trail;
+        LandMap m = new LandMap(t.map.x0, t.map.z0, t.map.w, t.map.d);
+        for (int cx = m.x0 >> 5; cx < m.x0 + m.w >> 5; cx++) for (int cz = m.z0 >> 5; cz < m.z0 + m.d >> 5; cz++) Ground.read(w, m, cx, cz);
+        Cells c = new Cells(w);
+        int steps = 0, high = 0, stopped = 0, off = 0;
+        StringBuilder where = new StringBuilder();
+        for (RoadFinder.Leg l : t.legs) {
+            int last = Integer.MIN_VALUE;
+            for (int[] q : l.way()) {
+                int y = t.floor(q[0], q[1]);
+                if (!Ground.solid(c.id(q[0], y, q[1]))) {
+                    off++;
+                    where.append(" no ground but '").append(c.name(q[0], y, q[1])).append("' at ").append(q[0]).append(' ').append(y).append(' ').append(q[1]);
+                }
+                if (Ground.solid(c.id(q[0], y + 1, q[1])) || Ground.solid(c.id(q[0], y + 2, q[1]))) {
+                    stopped++;
+                    if (where.length() < 160) where.append(' ').append(c.name(q[0], y + 1, q[1])).append('/').append(c.name(q[0], y + 2, q[1])).append(" at ").append(q[0]).append(' ').append(y).append(' ').append(q[1]);
+                }
+                if (last != Integer.MIN_VALUE) {
+                    steps++;
+                    if (Math.abs(y - last) > 1) high++;
+                }
+                last = y;
+            }
+        }
+        int near = 99, ends = 0;
+        for (RoadFinder.Leg l : t.legs) for (int[] q : l.way()) near = Math.min(near, t.map.brink(q[0], q[1]));
+        for (byte v : t.map.cover) if (v == LandMap.VOID) ends++;
+        say("where the land ends: %d columns with no ground, the road never nearer to them than %d%s; from the middle of the land's south side the road is %.0f away", ends, near, near == 99 ? " or more" : "",
+                r.corridor.away(t.map.x0 + t.map.w / 2.0, t.map.z0 + t.map.d));
+        say("the road over the blocks: %d steps, %d over one block, %d with no ground, %d with something in the way%s", steps, high, off, stopped, where);
+        for (int i = 0; i < t.stops.size(); i++) {
+            LandMap.Spot s = t.stops.get(i);
+            int bare = 0, all = 0;
+            for (int x = s.x() - 9; x <= s.x() + 9; x++) for (int z = s.z() - 9; z <= s.z() + 9; z++) {
+                if (Math.hypot(x - s.x(), z - s.z()) > 9) continue;
+                all++;
+                if (Ground.solid(c.id(x, s.y(), z)) && !Ground.solid(c.id(x, s.y() + 1, z))) bare++;
+            }
+            Clearing k = r.clearings().get(i);
+            say("  %d at %d %d %d, %d of %d columns free to stand on, in %.0f out %.0f degrees", i, s.x(), s.y(), s.z(), bare, all, Math.toDegrees(k.yawIn()), Math.toDegrees(k.yawOut()));
+        }
+        try {
+            write(r, c, name);
+        } catch (Exception e) {
+            Quiet.once("writing a land down", e);
+        }
+    }
+
+    /** The land's blocks as numbers, for a picture of our own: the box, the names, the cells, the road. */
+    private static void write(Realm r, Cells c, String name) throws Exception {
+        LandMap m = r.trail.map;
+        int lo = 319, hi = 0;
+        for (short g : m.ground) if (g != LandMap.NONE) {
+            lo = Math.min(lo, g);
+            hi = Math.max(hi, g);
+        }
+        lo = Math.max(0, lo - 3);
+        hi = Math.min(319, hi + 40);
+        Path f = Path.of(System.getProperty("fragment.rpg.out", "."), "blocks-" + name.replace('/', '-') + ".gz");
+        Map<Integer, Integer> of = new LinkedHashMap<>();
+        byte[] cells = new byte[2 * m.w * m.d * (hi - lo + 1)];
+        int k = 0;
+        for (int y = lo; y <= hi; y++) for (int z = m.z0; z < m.z0 + m.d; z++) for (int x = m.x0; x < m.x0 + m.w; x++) {
+            int id = c.id(x, y, z);
+            int n = id > 0 ? of.computeIfAbsent(id, q -> of.size() + 2) : c.wet(x, y, z) ? 1 : 0;
+            cells[k++] = (byte) (n >> 8);
+            cells[k++] = (byte) n;
+        }
+        try (DataOutputStream o = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(f), 1 << 16))) {
+            for (int v : new int[]{m.x0, lo, m.z0, m.w, hi - lo + 1, m.d, of.size()}) o.writeInt(v);
+            for (int id : of.keySet()) o.writeUTF(Cells.name(id));
+            o.write(cells);
+            o.writeInt(r.trail.stops.size());
+            for (LandMap.Spot s : r.trail.stops) for (int v : new int[]{s.x(), s.y(), s.z()}) o.writeInt(v);
+            for (RoadFinder.Leg l : r.trail.legs) {
+                o.writeInt(l.way().size());
+                for (int[] p : l.way()) for (int v : new int[]{p[0], r.trail.floor(p[0], p[1]), p[1]}) o.writeInt(v);
+            }
+        }
+        say("written down: %s, %d kinds of block", f.getFileName(), of.size());
+    }
+}

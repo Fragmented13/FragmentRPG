@@ -1,6 +1,6 @@
 # Turn-based RPG mod: design doc
 
-Nov 29, 2026 · @Fragment
+2026-11-29 · @Fragment
 
 A turn-based dungeon RPG played with Hytale's own creatures. Seventeen of its systems start from code you already have, and the turn engine is the one large piece that is new.
 
@@ -24,7 +24,7 @@ It is not creature collecting, not grid tactics, and not a real-time overhaul of
 
 ## Decisions so far
 
-Thirty-six are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and seven are still proposals: two from the first play sessions, three of Dec 4 on classes and picks and two of Dec 21 (picks for allies; heroes and enemies first). Core rules is the d20 draft of Dec 10, whose simulated rules you took on Dec 11, and Art after the game is your call of Dec 12, and the seven rows after it are of Dec 21. The Status column is a dropdown, so change it as you decide.
+Thirty-nine are your calls, and Difficulty you left to me. Presentation is your priority of Nov 29 and Interface look your pick of the same night; the rows after them come from your first play sessions in the game, the same day, Effects is your call of Dec 4, and seven are still proposals: two from the first play sessions, three of Dec 4 on classes and picks and two of Dec 21 (picks for allies; heroes and enemies first). Core rules is the d20 draft of Dec 10, whose simulated rules you took on Dec 11, and Art after the game is your call of Dec 12, and the ten rows after it are of Dec 21. The Status column is a dropdown, so change it as you decide.
 
 | Topic | Decision | Status |
 | --- | --- | --- |
@@ -65,13 +65,16 @@ Thirty-six are your calls, and Difficulty you left to me. Presentation is your p
 | Class card and book | Mastery is counted in levels: a point a level to spend, and set levels that open new picks. A class card at the class's banner in the camp shows it, and a book at the campfire lists every pick you have found, with your record. Classes and picks, parts 3 and 4 | Proposed |
 | Core rules | A d20 rolled by whoever acts, a front and a back rank, camps that cost a food, doors between stages, and a style for each class. Drafted on Dec 10 after your step back toward "more DND", at your "Go ahead". Played three times on paper. Its core, your three calls on it and the first slice (class powers, creature tricks) were put through the simulator the same day, sidesteps and a first reaction for each class on Dec 11, and they tune to today's target. You took what the model plays as the game's rules on Dec 11 ("Go ahead"): the die, ranks, the rolled order, rests and doors, class powers, creature tricks, sidesteps and reactions. Styles went through the simulator on Dec 13, and you took them with four calls that evening: the Berserker struck with two dice only while hurt, the Ice Mage's 13 to 15 also chill, each blow on the Juggernaut an Armour, and a deed's event that asks, with "Not now". The model plays them since; the rest of the draft is not simulated and stays a proposal. Since the same day the Java rules match the model roll for roll, and since Dec 12 the d20 fight and a whole run stand in the game; styles are in the Java rules and the game since 0.1.50 (Dec 13). It touches Shape, Between fights and Stats above. The d20 draft tab | Decided |
 | Art after the game | The game is built whole first, with basic models done quickly; the art pass comes after (your words of Dec 12: "less art and more just trying to have the game done then we can fill in the design/art", "basic models for now just done quickly"). A new thing gets a basic model or drawing in one quick pass and must still read in the game: who acted, the die, hit or miss. What is built stays. The layout (the columns) and the controls (clickable moves, keys) are not art and are done properly. The Motion tab's bar becomes the art pass's bar, and the P3 tab's art steps wait for it. Later, agents may draw the art in batches: many drawings, one build, one look in the game. | Decided |
-| Look before rules | What exists is made to look good first: creatures' motion, hits, statuses on bodies, boss moments, the interface and sound, one look at a time, each seen in your game before the next. Balancing waits. At 16:02 the same day you brought the upgrades forward and left the order to Claude ("do what you think would be best/fun no need to ask me"), so the cards are reworked alongside the look. The rules are reworked afterwards (your words of Dec 21, 15:20 Central: "we should focus less on combat and Game Balance, Asymmetric Balance, etc.", "we got something right now lets try and make it look good and then come back and fix up all of that"). Parked with them: the Skald, the run's economy and traits. | Decided |
-| No small percentages | An upgrade that only raises a number by a small percentage goes (your words of Dec 21, of the card that reads "Fire spells do 10% more": "seems like its just a waste"; "i really dont like really like small % increases, and that goes for like almost upgrade i saw"). Today 18 of the 50 cards open with a percentage, and 14 of those are a plain bump of 4% to 20% with three ranks each. Evolutions stay the grand design. What replaces the plain cards is not designed yet; your pattern for it, at 16:02: "it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage", with an evolution taking each a step further. The cards are redesigned on that pattern in the d20 tab's last section (Claude's call at your word), and not built yet. | Decided |
-| Picks for allies | At a level-up only heroes are offered cards; an ally grows with its level and nothing is chosen for it. You noticed it on Dec 21 ("i also saw level ups but you didnt choose upgrades for your allies?"). Read as: allies should get picks of their own. Not designed; it belongs to the rules pass, after the look. | Proposed |
-| More than fights | A run today is one fight after another and nothing else (your words of Dec 21, 16:02 Central: "I feel like we have battle --> battle but nothing else"). You want what Grimwilds did, "and more and better": free movement at camp, and some levels or areas walked freely too ("I think I eventually want to do that thing grimwilds did with at camp you have free movement and also some 'levels/areas' you also have free movement"). Not designed yet: the next sessions study it and propose. | Decided |
-| Heroes and enemies first | The allies are set aside for now, and the work goes into the enemies and the heroes, the classes (your words of Dec 21: "another thing could be forgetting the 'allies' for now and just working on the enemies and 'heros'(classes)"). You said "could be" and left the choice open; Claude takes it as the working rule from Dec 21. The allies stay in the game as they are, and get no new art, cards or picks until you say. | Proposed |
-| Large checks | A test in your game covers a whole group at once, never one animation or one effect (your words of Dec 21: "we shouldn't test one animation or something and instead test a whole group"). Work is gathered into one build and one filmed session; the looks of the art pass are grouped, not shown one by one. | Decided |
-| Quality over the engine's defaults | Where Hytale's own pieces hold the quality back, we add or change what it takes (your words of Dec 21, 16:06: "for hytale if you gotta add some stuff change some things go ahead what ever makes it better quality"). The game's own creatures, clips and effects are a start, not a limit. | Decided |
+| Look before rules | What exists is made to look good first: creatures’ motion, hits, statuses on bodies, boss moments, the interface and sound, one look at a time, each seen in your game before the next. Balancing waits. At 16:02 the same day you brought the upgrades forward and left the order to Claude (“do what you think would be best/fun no need to ask me”), so the cards are reworked alongside the look. The rules are reworked afterwards (your words of Dec 21, 15:20 Central: “we should focus less on combat and Game Balance, Asymmetric Balance, etc.”, “we got something right now lets try and make it look good and then come back and fix up all of that”). Parked with them: the Skald, the run’s economy and traits. | Decided |
+| No small percentages | An upgrade that only raises a number by a small percentage goes (your words of Dec 21, of the card that reads “Fire spells do 10% more”: “seems like its just a waste”; “i really dont like really like small % increases, and that goes for like almost upgrade i saw”). Today 18 of the 50 cards open with a percentage, and 14 of those are a plain bump of 4% to 20% with three ranks each. Evolutions stay the grand design. What replaces the plain cards is not designed yet; your pattern for it, at 16:02: “it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage”, with an evolution taking each a step further. The cards are redesigned on that pattern in the d20 tab’s last section (Claude’s call at your word), and not built yet. | Decided |
+| Picks for allies | At a level-up only heroes are offered cards; an ally grows with its level and nothing is chosen for it. You noticed it on Dec 21 (“i also saw level ups but you didnt choose upgrades for your allies?”). Read as: allies should get picks of their own. Not designed; it belongs to the rules pass, after the look. | Proposed |
+| More than fights | A run today is one fight after another and nothing else (your words of Dec 21, 16:02 Central: “I feel like we have battle --> battle but nothing else”). You want what Grimwilds did, “and more and better”: free movement at camp, and some levels or areas walked freely too (“I think I eventually want to do that thing grimwilds did with at camp you have free movement and also some ‘levels/areas’ you also have free movement”). Not designed yet: the next sessions study it and propose. | Decided |
+| Heroes and enemies first | The allies are set aside for now, and the work goes into the enemies and the heroes, the classes (your words of Dec 21: “another thing could be forgetting the ‘allies’ for now and just working on the enemies and ‘heros’(classes)”). You said “could be” and left the choice open; Claude takes it as the working rule from Dec 21. The allies stay in the game as they are, and get no new art, cards or picks until you say. | Proposed |
+| Large checks | A test in your game covers a whole group at once, never one animation or one effect (your words of Dec 21: “we shouldn’t test one animation or something and instead test a whole group”). Work is gathered into one build and one filmed session; the looks of the art pass are grouped, not shown one by one. | Decided |
+| Quality over the engine’s defaults | Where Hytale’s own pieces hold the quality back, we add or change what it takes (your words of Dec 21, 16:06: “for hytale if you gotta add some stuff change some things go ahead what ever makes it better quality”). The game’s own creatures, clips and effects are a start, not a limit. | Decided |
+| Evolutions for every spell | Every spell gets two or three evolutions, and cards and evolutions must make sense and differ from each other (your words of Dec 21, 16:30 Central: “For cards just make sure they make sense and are different from each other and also i was thinking maybe 2-3 evolutions per spell”; “be different be innovated in all areas”). Claude’s call on how: after each mini-boss and boss a hero evolves one of its spells into one of three forms, one form a spell for the run, and cards sit on top of whatever the spell has become. | Decided |
+| Claude leads | Claude may change or remove any rule of the game when something better replaces it, without asking (your words of Dec 21, 16:35 Central: “if you think you could make it better by changing a rule, removing a rule go ahead your in charge now. you can change things even now if you think you could come up with a better idea dont worry”). Each such change is written down as Claude’s call with its date, and stays yours to overrule. | Decided |
+| More areas of work | Beside the cards, the time between fights, enemies and heroes, and the look, Claude adds areas of its own (your words of Dec 21, 16:39 Central: “do more if you want, i could only think of those right now, but you go ahead and do more categories if you can think of them”). Added the same day: loot and dice, the band’s story, a home between runs, sound and music, the first ten minutes, boss moments. | Decided |
 
 ## A run, start to finish
 
@@ -92,7 +95,7 @@ A run is one long adventure in three acts. Every act has the same rhythm: a camp
 
 That is 27 stages with 17 camps and 9 events between them, and the order of the spells is yours: every level-up offers three picks. The simulator puts a full run at about 2 hours 20 minutes, so the run saves after every stage and can be played over several sessions.
 
-&#91;embedded content: run flow · 6 boxes, 2 decisions\]
+[diagram: see the design doc]
 
 You enter at a gate, pick your class and party, then go from fight to stop to fight until the last boss. Every mini-boss and boss you beat is a checkpoint. After a first loss you restart from the last one. A second loss ends the run. You keep your unlocks and the mastery your characters earned.
 
@@ -173,7 +176,7 @@ The Horde pack is this job done by hand for 16 creatures: Zombie, Ghoul, three A
 | Vengeful | On death, hurts plants within a tile for 300 | On death, hits whoever killed it |
 | Splitting | On death, two copies at 40% health | The same |
 
-**Mastery replaces point costs.** Every ally starts close to the others in power. Using it in runs earns its mastery, which raises its starting stats and opens its own skill and its evolution. A dragon is gated by when you can recruit it, not by a price. Tier still makes some difference, which you said is fine.
+**Mastery replaces**** point costs.** Every ally starts close to the others in power. Using it in runs earns its mastery, which raises its starting stats and opens its own skill and its evolution. A dragon is gated by when you can recruit it, not by a price. Tier still makes some difference, which you said is fine.
 
 **Families** give a small bonus for two or more of a kind in the party. A mixed party loses nothing.
 
@@ -352,8 +355,6 @@ Two limits shape all of it. Live text has only the game's two fonts, so display 
 
 Six boards are on the [screen mockups canvas](https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP): one turn of a battle [played in motion](https://claude.ai/artifact/LTePTHeQssoDujg7nDznRP#artboard-BattleMotion), and five stills drawn in a block world (battle, event on the road, camp, level-up and hero menu). They are the look to follow, and their labels use the numbers of the rules tab. The battle still and the motion board share one picture and one formation. The two flat first drafts sit below them. How each piece moves and how it is built: Motion, VFX and GUI
 
-&#91;image: A blocky camp at dusk, lit by its campfire: a trader's stall on the left, the party around the fire, three class banners, and a stone gate with a hooded keeper on the right\]
-
 The camp without its labels, by firelight. From the left: the trader's stall with its wares, the campfire, three class banners, and the gate to the next stage with the toll keeper beside it.
 
 ## Feel, pace and art
@@ -435,7 +436,7 @@ The turn engine is the largest piece with no starting point, and it needs no gam
 
 **One rule keeps it stable.** Rules live in plain classes with no world in them, as `EndlessGen`, `Affixes`, `ForgeRules`, `RankRules` and `StormRules` already do. The world classes only play out what the rules decided, so a new skill cannot break the camera.
 
-**Where the code lives (your call).** A new plugin beside the other three, started by copying the classes it needs from the lane engine. Leave the three working plugins untouched. A shared library can come later, once the RPG shows which pieces are truly common.
+**Where the code lives (****your call****).** A new plugin beside the other three, started by copying the classes it needs from the lane engine. Leave the three working plugins untouched. A shared library can come later, once the RPG shows which pieces are truly common.
 
 ## Engine limits to design around
 
@@ -492,8 +493,8 @@ Ten things this doc does not cover yet. None of them blocks milestones 0 to 2.
 - [ ] **Harder tiers.** Their first rule is in: each tier adds 3% to enemy damage. Still to decide: what opens a tier, and whether it changes more than damage. One idea, not drafted: a tier made of burdens you choose (Classes and picks, the table's last row).
 - [ ] **A name.** The Opus prompt calls the plugin FragmentRPG as a placeholder.
 
-* [ ] **Gold.** The test has no gold in it yet. A party drinks about 45 potions a run, so a potion's price against a fight's reward decides how much healing a party can afford, and how much a healer is worth.
-* [ ] **Mending in every class.** Four heroes without a healer clear 31% of runs against 66% with one. Each class's pool needs a way to mend or shield itself, and a party without a healer needs a way to get a fallen member up.
+- [ ] **Gold.** The test has no gold in it yet. A party drinks about 45 potions a run, so a potion's price against a fight's reward decides how much healing a party can afford, and how much a healer is worth.
+- [ ] **Mending in every class.** Four heroes without a healer clear 31% of runs against 66% with one. Each class's pool needs a way to mend or shield itself, and a party without a healer needs a way to get a fallen member up.
 
 ## Open questions for you
 
@@ -511,7 +512,7 @@ New, from your last message:
 
 - [x] **What resets.** Does a new run start your hero at level 1 with one skill, keeping only what you unlocked? The doc is written that way. Answered: yes. Everything resets except each character's mastery.
 - [ ] **Run size.** Three acts of about nine stages each, about 2 hours 20 minutes in all by the simulator and saved after every stage: is that the right size?
-- [ ] **Allies.** Do allies get the lighter gear and level-ups described above, or the same six slots and picks as a hero?
+- [ ] **Allie****s.** Do allies get the lighter gear and level-ups described above, or the same six slots and picks as a hero?
 
 From the quality pass and the healer test of Nov 29:
 
