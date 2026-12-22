@@ -37,7 +37,7 @@ class PropAssetsTest {
     /** The game's sounds a prop's beats name: each read from Assets.zip of 0.7.7 on Dec 4 (tech notes, "Props"). */
     static final Set<String> THE_GAMES_SOUNDS = Set.of("SFX_Golem_Frost_Slam_Impact", "SFX_Ice_Break");
 
-    private static JsonObject read(Path p) throws IOException {
+    static JsonObject read(Path p) throws IOException {
         return JsonParser.parseString(Files.readString(p)).getAsJsonObject();
     }
 
@@ -121,7 +121,7 @@ class PropAssetsTest {
         }
     }
 
-    private static List<Reach> pose(JsonObject model, JsonObject clip, int frame) {
+    static List<Reach> pose(JsonObject model, JsonObject clip, int frame) {
         List<Reach> out = new ArrayList<>();
         for (JsonElement n : model.getAsJsonArray("nodes")) {
             walk(n.getAsJsonObject(), new double[3], new double[]{0, 0, 0, 1}, new double[3], clip, frame, out);
@@ -129,7 +129,7 @@ class PropAssetsTest {
         return out;
     }
 
-    private static int count(JsonObject node) {
+    static int count(JsonObject node) {
         int n = 1;
         if (node.has("children")) for (JsonElement c : node.getAsJsonArray("children")) n += count(c.getAsJsonObject());
         return n;

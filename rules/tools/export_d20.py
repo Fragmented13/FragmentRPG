@@ -23,7 +23,7 @@ import rules_v0 as R
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
 CHECK = "--check" in sys.argv[1:]
 OUT = tempfile.mkdtemp(prefix="export_d20_") if CHECK else HOME
-FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json")
+FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json", "road.json", "events.json")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -211,6 +211,11 @@ write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in 
 # the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
 # kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses
 write("play.json", json.dumps({"set": M.PLAY, "keys": M.SETS[M.PLAY]}, indent=1) + "\n")
+# the journey (Dec 21): its content as it is, and the events' "road" list, which is all of that file the Java rules play
+with open(os.path.join(os.path.dirname(M.CARD_FILE), "road.json"), encoding="utf-8") as f:
+    write("road.json", f.read())
+write("events.json", json.dumps({"version": M.EVENT_DATA["version"], "note": "The road list of rules/content/events.json, written by export_d20.py",
+                                 "events": M.EVENT_DATA["road"]}, indent=1) + "\n")
 if CHECK:
     stale = []
     for n in FILES:
