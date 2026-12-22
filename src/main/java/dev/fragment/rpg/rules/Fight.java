@@ -305,6 +305,9 @@ public final class Fight {
         if (ask == Ask.CHOICE) choose(grown.choice.wise());
     }
 
+    /** (GROWTH) The name of the move that is a potion thrown, among {@link #quicks}. */
+    public static final String THROWN = "Potion";
+
     /** What the waiting member may do as the turn's quick action beside a potion and a class power, each an order to be aimed; empty: nothing. */
     public List<Order> quicks() {
         return grown == null || !quickLeft() ? List.of() : grown.rounds.quicks(waiting);

@@ -385,7 +385,18 @@ public final class Rules {
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read " + PLAY_FILE, e);
         }
+        over.forEach(k::set);
         return k;
+    }
+
+    /** What this server lays over that set, by its own file: key to value. Nothing of it is laid but by {@link #over}. */
+    private static volatile Map<String, Double> over = Map.of();
+
+    /** Lays these keys over the set the game plays, from the next {@link #play()} on, in the place of what was laid before. */
+    public static void over(Map<String, Double> keys) {
+        Rules k = defaults();
+        keys.forEach(k::set);           // refuses a name that is no rule
+        over = Map.copyOf(keys);
     }
 
     public static Rules defaults() {

@@ -8,6 +8,7 @@ import dev.fragment.rpg.rules.Order;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.growth.Choice;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +38,7 @@ final class Input {
         if (s < 0) return;
         boolean moved = b.handHeld >= 0 && s != b.handHeld;
         b.handHeld = s;
-        if (b.flipDie >= 0) return;                         // a flip is offered: the keys wait for its answer
+        if (b.asking()) return;                             // a flip is offered: the keys wait for its answer
         if (moved) b.keyed = true;
         if (b.slot >= 0 && !moved) return;                  // nothing new: the raised cell stays
         b.slot = s;
@@ -56,7 +57,7 @@ final class Input {
             return;
         }
         if (!listens(b.state)) return;                  // a key queued before the fight stopped draws no bar (F6)
-        if (b.fight == null || b.flipDie >= 0 || cell < 0 || cell >= BattleHud.KEYS) return;
+        if (b.fight == null || b.asking() || cell < 0 || cell >= BattleHud.KEYS) return;
         BattleUnit m = b.of(b.fight.waiting());
         if (m == null) return;
         b.keyed = true;
@@ -211,6 +212,20 @@ final class Input {
             b.flip(!left);
             return;
         }
+        if (b.asking()) {                   // (GROWTH) a choice's
+            Choice c = b.fight.choice();
+            int with = left ? 0 : 1;
+            if (c.aims()) {
+                BattleUnit on = plateAt(b, point) != null ? plateAt(b, point) : b.at(target) != null ? b.at(target) : unitAt(b, point, Unit.ENEMIES);
+                with = !left ? -1 : c.bodies().size() == 1 ? 0 : on == null ? -1 : c.bodies().indexOf(on.unit);
+                if (left && with < 0) {
+                    offerChoice(b, m, c);
+                    return;
+                }
+            }
+            b.choice(with);
+            return;
+        }
         String problem;
         if (!left) {
             Order last = b.lastOrders.get(w);
@@ -241,6 +256,7 @@ final class Input {
             return;
         }
         if (s == POTION) {
+            if (clicked != null && b.throwAt(clicked.unit)) return;     // (GROWTH) a card throws it
             problem = b.sip();
         } else if (s == GUARD) {
             problem = b.order(Order.guard());
@@ -332,6 +348,65 @@ final class Input {
         lines.add(new BattleHud.Line("Flips", holder.flips + " left until a camp", BattleHud.SIG));
         String piece = deck.skillPiece(r.actor, deck.shown(r.actor, r.skill));
         return new BattleHud.Card(piece, foe ? "Thread Turner" : "Second Sight", holder.name + "'s flip", lines, "Left keeps, right turns", "");
+    }
+
+    /**
+     * (GROWTH) What only the player decides in the middle of a move ({@link Choice}), with the flip's own pieces: a die of a spin, a
+     * throw or a wall turned over, a die on the table taken, loose stones thrown, which row reads which side: left leaves it, right does
+     * it. A blow he has wound up falls on the enemy clicked, and waits a turn more on a right click.
+     */
+    static void offerChoice(Battle b, BattleUnit m, Choice c) {
+        long now = System.currentTimeMillis();
+        if (!b.barUp) PanelCue.barUp(b, m, now);
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.card(cmd, b.kit, choiceCard(b.deck, c));
+        b.hud.send(cmd);
+        PanelCue.ribbon(b, c.src(), choiceAsk(c), now, 120_000);
+        b.plugin.info("fight %s: %s is asked %s for %s: %d or %d, on %d", Long.toHexString(b.startedAt), c.who().name, c.kind(), c.src(), c.face(), c.turned(), c.bodies().size());
+    }
+
+    static BattleHud.Card choiceCard(Deck deck, Choice c) {
+        List<BattleHud.Line> lines = new ArrayList<>();
+        String todo = "Left leaves it, right does it";
+        switch (c.kind()) {
+            case TURN -> {
+                lines.add(new BattleHud.Line("Shows", "a " + c.face(), BattleHud.INK));
+                lines.add(new BattleHud.Line("Turned", "a " + c.turned(), Deck.GREEN));
+                lines.add(new BattleHud.Line("Flips", c.who().flips + " left until a camp", BattleHud.SIG));
+                todo = "Left keeps, right turns";
+            }
+            case TAKE -> {
+                lines.add(new BattleHud.Line("Open", "a " + c.face(), BattleHud.INK));
+                if (c.foe() != null) lines.add(new BattleHud.Line("Over", c.foe().name, BattleHud.INK));
+                todo = "Left rolls, right takes it";
+            }
+            case STONES -> {
+                lines.add(new BattleHud.Line("Stones", c.face() + (c.face() == 1 ? " circles him" : " circle him"), BattleHud.INK));
+                todo = "Left keeps, right throws";
+            }
+            case SIDES -> {
+                lines.add(new BattleHud.Line("Left", "front row " + c.face() + ", back row " + c.turned(), BattleHud.INK));
+                lines.add(new BattleHud.Line("Right", "front row " + c.turned() + ", back row " + c.face(), BattleHud.INK));
+                todo = "Which row reads which side?";
+            }
+            case FALL -> {
+                lines.add(new BattleHud.Line("Shows", "a " + c.face(), BattleHud.INK));
+                lines.add(new BattleHud.Line("Falls", "on the enemy you click", Deck.GREEN));
+                todo = "Right waits a turn more";
+            }
+        }
+        return new BattleHud.Card(deck.skillPiece(c.who(), c.who().kit.get(0).name), c.src(), c.who().name, lines, todo, "");
+    }
+
+    /** The ribbon's question. */
+    static String choiceAsk(Choice c) {
+        return switch (c.kind()) {
+            case TURN -> "Turn the " + c.face() + " to a " + c.turned() + "?";
+            case TAKE -> "Take the " + c.face() + " for this roll?";
+            case STONES -> "Throw " + (c.face() == 1 ? "the stone?" : "the " + c.face() + " stones?");
+            case SIDES -> "Which row reads the " + c.face() + "?";
+            case FALL -> "Let it fall now?";
+        };
     }
 
     /** The ribbon's question for a turn of another's die: "Turn Bear's die with your flip?", shorter where it would not fit. */

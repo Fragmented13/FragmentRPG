@@ -82,6 +82,9 @@ public final class RpgPlugin extends JavaPlugin {
         Compat.init(this);
         Hotbars.dir = getDataDirectory();
         Modes.dir = getDataDirectory();
+        Switches.dir = getDataDirectory();
+        Switches.load();
+        for (String s : Switches.told()) info("rules: %s", s);
         look = Look.load();
         kit = Kit.load();
         getCommandRegistry().registerCommand(new RpgCommand(this));

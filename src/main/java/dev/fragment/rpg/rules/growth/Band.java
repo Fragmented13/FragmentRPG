@@ -681,7 +681,7 @@ final class Band {
     // ---- the quick action
 
     /** A potion thrown: at an enemy one roll against Ward, light, as much as it would mend of her own full health on a hit. */
-    static final String POTION = "Potion";
+    static final String POTION = dev.fragment.rpg.rules.Fight.THROWN;
 
     static Move potion(Unit u, Field f) {
         return Move.plain(f.data.strike(), POTION, d -> {

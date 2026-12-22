@@ -1076,8 +1076,28 @@ public final class Road implements Asks {
         if (c.knot()) lines.add(new Line("Ties", String.join(" and ", c.needs)));
         else lines.add(new Line("Step", (lesson ? roman(to - 1) + " becomes " : "") + roman(to) + " of " + roman(c.cap) + (to == 1 ? ", new" : "")));
         lines.addAll(wrap("Does", c.steps.get(to - 1), 3));
-        return new Choice(c.on.size() == 1 ? SKILL + c.on.get(0) : TAG + c.tag, id, c.knot() ? "pair" : roman(to), true, id + (c.knot() ? "" : " " + roman(to)),
+        return new Choice(picture(c), id, c.knot() ? "pair" : roman(to), true, id + (c.knot() ? "" : " " + roman(to)),
                 who + (lesson ? "'s lesson" : c.knot() ? "'s pair" : "'s card"), lines, lesson ? "Click anywhere to learn it" : "Click anywhere to take it");
+    }
+
+    /** Tags of the new cards that have no mark in the kit yet, and the one that stands in. */
+    private static String nearest(String tag) {
+        return switch (tag) {
+            case "bleed", "fury" -> "blade";
+            case "die" -> "fate";
+            case "earth", "stone", "watch" -> "guard";
+            case "feet" -> "hunt";
+            case "mana", "storm" -> "arcane";
+            case "rain" -> "bow";
+            case "ward" -> "light";
+            default -> tag;
+        };
+    }
+
+    /** A card's picture: the one spell it is on, else its tag's mark; a pair's is its first card's. */
+    private String picture(Growth.Card c) {
+        Growth.Card of = c.knot() ? growth().card(c.needs.get(0)) : c;
+        return of.on.size() == 1 ? SKILL + of.on.get(0) : TAG + nearest(of.tag);
     }
 
     private Choice lookAgain() {

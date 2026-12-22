@@ -184,6 +184,10 @@ final class JourneyCheck {
             b.flip(false);
             return;
         }
+        if (b.fight.asks() == Fight.Ask.CHOICE) {       // (GROWTH)
+            b.choice(b.fight.choice().wise());
+            return;
+        }
         busy = now + 150;
         if (++orders % 3 == 0) {
             String why = b.winNow();

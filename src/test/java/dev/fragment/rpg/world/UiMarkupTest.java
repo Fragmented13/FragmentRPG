@@ -547,6 +547,38 @@ class UiMarkupTest {
         for (UnitDef d : data.heroes()) assertTrue(Input.ask(Unit.hero(k, d, 1)).length() <= BattleHud.RIBBON_DIE, d.name);
     }
 
+    /** (GROWTH) What a card or a form asks in the middle of a move, as Input.offerChoice draws it from the same pieces. */
+    @Test
+    void theChoicesHitTheMarkup() throws IOException {
+        Rules k = Rules.play();
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(k).get(0);
+        int longest = 0;
+        for (String src : data.growth().cards().stream().map(c -> c.id).toList()) longest = Math.max(longest, src.length());
+        for (var f : data.growth().forms()) longest = Math.max(longest, f.id.length());
+        assertTrue(longest <= BattleHud.RIBBON_LINE, "a card's or a form's name of " + longest + " letters on the ribbon");
+        for (var kind : dev.fragment.rpg.rules.growth.Choice.Kind.values()) {
+            for (UnitDef d : data.enemies()) {
+                Unit foe = Unit.enemy(k, d, st, k.NORMAL, false, 1);
+                var c = new dev.fragment.rpg.rules.growth.Choice(kind, Unit.hero(k, data.hero("Healer"), 9), "Keep the Change", foe, 18, 3, List.of(foe), 0);
+                BattleHud.Card card = Input.choiceCard(deck, c);
+                assertTrue(kit.has(card.piece()));
+                for (BattleHud.Line l : card.lines()) {
+                    assertTrue(l.name().length() <= 7, l.name());
+                    assertTrue(l.value().length() <= 34, l.value());
+                }
+                assertTrue(card.todo().length() <= 34, card.todo());
+                assertTrue(Input.choiceAsk(c).length() <= BattleHud.RIBBON_DIE, Input.choiceAsk(c));
+                UICommandBuilder cmd = new UICommandBuilder();
+                BattleHud.card(cmd, kit, card);
+                BattleHud.ribbon(cmd, kit, c.src(), Input.choiceAsk(c));
+                check(cmd, ids, kind + " " + d.name);
+            }
+        }
+    }
+
     /** A second net under the first: no "#Rpg..." written anywhere in the world's code is a name no markup starts an id with. */
     @Test
     void noSourceNamesAnElementTheMarkupLacks() throws IOException {
@@ -633,8 +665,10 @@ class UiMarkupTest {
         java.util.Set<String> pictures = new java.util.TreeSet<>();
         Rules kc = k.copy();
         kc.set("CARDS", 1);
+        Rules kg = Rules.play();
+        kg.set("GROWTH", 2);
         java.util.Map<dev.fragment.rpg.stage.Road.Step, Integer> cardSteps = new java.util.EnumMap<>(dev.fragment.rpg.stage.Road.Step.class);
-        for (Rules rk : List.of(k, kc))
+        for (Rules rk : List.of(k, kc, kg))
         for (String kind : List.of("coop", "solo")) {
             for (long seed : rk == k ? List.of(1L, 2L, 3L) : List.of(1L, 77L)) {     // coop 77 evolves (run_log_cards.txt)
                 dev.fragment.rpg.rules.Run r = new dev.fragment.rpg.rules.Run(rk, d, dev.fragment.rpg.rules.sim.Parties.heroes(d, kind),
@@ -693,8 +727,8 @@ class UiMarkupTest {
                             dev.fragment.rpg.rules.Run.Learn l = r.learning();
                             road.pick(l.options().indexOf(sim.leave(r, l)));
                         }
-                        case CARDS -> road.pick(sim.card(r, r.cardOffer()));
-                        case EVOLVE -> road.pick(sim.evolve(r, r.evolution()) ? 0 : 1);
+                        case CARDS -> road.pick(r.growthOffer() != null ? sim.card(r, r.growthOffer()) : sim.card(r, r.cardOffer()));
+                        case EVOLVE -> road.pick(r.evolving() != null ? 0 : sim.evolve(r, r.evolution()) ? 0 : 1);      // (growth: a spell, then its form)
                         default -> { }
                     }
                 }
@@ -716,10 +750,23 @@ class UiMarkupTest {
     /** The journey's picks (a card and its new draw, an evolution, a lesson's hero and card) are drawn as the road's questions are. */
     @Test
     void theJourneysPicksAreDrawn() throws Exception {
+        Set<String> asked = drawn(Rules.play());
+        assertTrue(asked.containsAll(Set.of("Pick a card", "Evolve?", "Who learns?", "Which card?")), asked.toString());
+    }
+
+    /** ... and growth's: its cards with a look again, which spell, which form. */
+    @Test
+    void theJourneysPicksWithGrowthAreDrawn() throws Exception {
+        Rules k = Rules.play();
+        k.set("GROWTH", 2);
+        Set<String> asked = drawn(k);
+        assertTrue(asked.containsAll(Set.of("Pick a card", "Pick a card Look again", "Which spell changes?", "What does it become? Another spell", "Who learns?")), asked.toString());
+    }
+
+    private Set<String> drawn(Rules k) throws Exception {
         Kit kit = Kit.load();
         Set<String> ids = ids();
         Look look = Look.load();
-        Rules k = Rules.play();
         RulesData d = RulesData.defaults();
         java.util.Set<String> asked = new java.util.TreeSet<>();
         for (long seed = 1; seed <= 8; seed++) {
@@ -727,7 +774,8 @@ class UiMarkupTest {
             t.byRoad = true;
             t.questions = road -> {
                 int n = road.choices().size();
-                asked.add(road.ask() + (road.choices().get(n - 1).name().equals("Draw again") ? " Draw again" : ""));
+                String last = road.choices().get(n - 1).name();
+                asked.add(road.ask() + (Set.of("Draw again", "Look again", "Another spell").contains(last) ? " " + last : ""));
                 assertTrue(n >= 1 && n <= BattleHud.KEYS, road.ask() + ": " + n + " choices");
                 for (int raised = -1; raised < n; raised++) {
                     UICommandBuilder cmd = new UICommandBuilder();
@@ -741,7 +789,7 @@ class UiMarkupTest {
             };
             t.play(dev.fragment.rpg.rules.sim.JourneySim.journey(k, d, "coop", new dev.fragment.rpg.rules.Rng(seed), null));
         }
-        assertTrue(asked.containsAll(Set.of("Pick a card", "Evolve?", "Who learns?", "Which card?")), asked.toString());
+        return asked;
     }
 
     /**
