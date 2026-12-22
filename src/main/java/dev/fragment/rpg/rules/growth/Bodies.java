@@ -23,11 +23,11 @@ final class Bodies {
      * does not: it steps back for free when that one is home.
      */
     static boolean walks(Unit e) {
-        return e.at != null && !e.worn.containsKey(Mark.STANDS_IN) && frontHolds(e);
+        return e.at != null && e.at != UnitDef.Rank.AMONG && e.at != UnitDef.Rank.UNDER && !e.worn.containsKey(Mark.STANDS_IN) && frontHolds(e);      // (FOES) those two: by its own will
     }
 
     static boolean mayMove(Unit t) {
-        return t.hp > 0 && !t.big && !t.worn.containsKey(Mark.BRACED);
+        return t.hp > 0 && !t.big && !t.worn.containsKey(Mark.BRACED) && !dev.fragment.rpg.rules.foes.Tricks.fast(t);     // (FOES) nor one under the ground, or rooted
     }
 
     /**

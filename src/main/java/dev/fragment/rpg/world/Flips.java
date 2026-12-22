@@ -80,4 +80,31 @@ final class Flips {
         }
         return b.toString();
     }
+
+    /** The same in a sentence's words: "a 7: a miss", "a 14: a hit for 23", "15 and 10: a critical hit for 41, and it falls". */
+    static String tells(Roll r, List<Roll.Reading> readings, int[] dice) {
+        StringBuilder b = new StringBuilder(dice.length == 1 ? article(dice[0]) + " " + dice[0] : "");
+        if (dice.length > 1) for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : i == dice.length - 1 ? " and " : ", ").append(dice[i]);
+        if (readings.isEmpty()) return b.toString();
+        Roll.Reading o = readings.get(0);
+        if (r.holds()) return b.append(o.degree >= Dice.HIT ? ": it holds" : ": it does not hold").toString();
+        int sum = 0, falls = 0;
+        for (Roll.Reading x : readings) {
+            sum += x.damage;
+            if (x.kills) falls++;
+        }
+        b.append(switch (o.degree) {
+            case Dice.CRIT -> ": a critical hit";
+            case Dice.HIT -> ": a hit";
+            case Dice.GRAZE -> ": half a hit";
+            default -> ": a miss";
+        });
+        if (sum > 0) b.append(" for ").append(sum);
+        if (falls > 0) b.append(falls == 1 ? ", and one falls" : ", and " + falls + " fall");
+        return b.toString();
+    }
+
+    private static String article(int n) {
+        return n == 8 || n == 11 || n == 18 ? "an" : "a";
+    }
 }

@@ -23,6 +23,7 @@ class SwitchesTest {
 
     @AfterEach
     void nothingIsLaidOver() {
+        System.clearProperty(Switches.ASK);
         Rules.over(Map.of());
         Switches.dir = null;
     }
@@ -49,6 +50,22 @@ class SwitchesTest {
         assertEquals(0, Rules.play().GROWTH);
         assertTrue(Files.readString(Switches.dir.resolve("rules.json")).contains("\"GROWTH\": 0.0"));
         assertNotNull(Switches.set("fireworks", true), "no such part");
+    }
+
+    /** A boot in the VM may be given rules for itself alone: over the file, never into it. */
+    @Test
+    void aStartMayBeGivenItsOwn() throws IOException {
+        Switches.dir = folder;
+        Files.writeString(folder.resolve("rules.json"), "{\"RD.LOOKS\": 3}");
+        System.setProperty(Switches.ASK, "GROWTH=2, RD.LOOKS=2,nonsense");
+        Switches.load();
+        assertEquals(2, Rules.play().GROWTH);
+        assertEquals(2, Rules.play().RD.get("LOOKS", 0));
+        assertTrue(Switches.told().get(0).contains("for this start alone"));
+        assertNull(Switches.set("growth", false));
+        assertEquals(0, Rules.play().GROWTH, "the command has the last word");
+        assertEquals(2, Rules.play().RD.get("LOOKS", 0));
+        assertTrue(Files.readString(folder.resolve("rules.json")).contains("\"RD.LOOKS\": 3"));
     }
 
     /** Any line of the file that is a rule holds; one that is none is left out and the rest still holds. */

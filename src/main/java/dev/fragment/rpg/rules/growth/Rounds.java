@@ -13,10 +13,10 @@ import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Stats;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Tricks;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -69,8 +69,7 @@ public final class Rounds {
     }
 
     private void joins(Unit u) {
-        u.field = field;
-        u.notes = new Notes();
+        Hooks.joins(u, field);
     }
 
     public int round() {
@@ -97,6 +96,14 @@ public final class Rounds {
         for (Unit p : party) {
             p.stepped = p.followed = p.paid = p.vigiled = false;
             p.stepsRound = 0;
+        }
+        if (k.FOES != 0 && Tricks.roundStarts(fight.ring())) {      // (FOES) the giant that was freed stands with the band
+            theFallen();
+            if (!Bodies.any(foes)) {
+                res.win = over = true;
+                log.ended(true);
+                return;
+            }
         }
         for (Unit e : foes) while (e.hp > 0 && e.intents.size() < e.acts()) show(e);
         Turns.roundStarts(field);
@@ -132,6 +139,7 @@ public final class Rounds {
 
     /** A unit's turn starts: its upkeep, and what waits for that (ground, casts laid before, beasts). Does it stand, and the fight go on? */
     private boolean begins(Unit u) {
+        if (k.FOES != 0) Tricks.turnStarts(u);      // (FOES) spores under a member, food for Hedera, a giant that straightens up
         upkeep(u);
         boolean[] stood = standing(u);
         Turns.turnStarts(u, field);
@@ -142,6 +150,7 @@ public final class Rounds {
             return false;
         }
         if (u.hp > 0) return true;
+        if (k.FOES != 0) Tricks.flowsAgain(u);
         if (u.side == Unit.PARTY) {             // the Burn took it
             res.downs++;
             log.fell(u);
@@ -291,6 +300,7 @@ public final class Rounds {
             res.partyActions++;
             if (u.sig == null) res.allyActions++;
             Key key = act(u, again);
+            if (k.FOES != 0) Tricks.moved(u, key.kind == Order.Kind.GUARD);         // (FOES) whoever is under the ground felt that, unless it was a guard
             if (key.kind == Order.Kind.GUARD) res.guards++;
             else if (key.kind == Order.Kind.POWER) res.powerActions++;
             else if (Skill.STRIKE.equals(key.skill)) res.strikes++;
@@ -307,6 +317,7 @@ public final class Rounds {
         }
         if (u.numb > 0) u.numb--;
         if (u.hero && u.grown != null && u.hp > 0) Turns.turnEnds(u, field);
+        if (k.FOES != 0) Tricks.turnEnds(u);        // (FOES) mana flows again, one pulled forward steps back, a fire jumps
     }
 
     /** A member takes its action out of its turn, n times, with a quick action before the first (LAST_STRAW). */
@@ -316,7 +327,8 @@ public final class Rounds {
         p.notes.rushing = Grown.own(p, Own.LAST_RUSH) != 0;
         for (int i = 0; i < n && p.hp > 0 && Bodies.any(p.opp); ) {
             field.turn++;
-            act(p, i > 0);
+            Key key = act(p, i > 0);
+            if (k.FOES != 0) Tricks.moved(p, key.kind == Order.Kind.GUARD);         // (FOES)
             i++;
             if (!p.notes.rushing) continue;
             n += Turns.moreActions(p, felled, field);
@@ -512,6 +524,7 @@ public final class Rounds {
 
     void enemyAct(Unit e) {
         if (Turns.holdsBack(e, field)) return;          // shot by who keeps watch, shut in ice, or walking back to its rank
+        if (k.FOES != 0 && Tricks.held(e)) return;      // (FOES) its pick is stuck: the action is lost, the shown move waits
         Intent it = e.intents.remove(0);
         Skill s = it.skill;
         boolean gone = false;
@@ -528,13 +541,27 @@ public final class Rounds {
             res.omenLanded++;
         }
         gone |= Turns.comesToNothing(e, s, gone, field);
-        if (!gone) makes(e, it, s);
+        Unit at = it.target;
+        if (!gone && k.FOES != 0) {             // (FOES) what its trick makes of the move; null: done, or come to nothing
+            Tricks.Turn t = Tricks.begins(e, s, at, rng);
+            gone = t == null;
+            if (t != null) {
+                s = t.skill();
+                at = t.at();
+            }
+        }
+        if (!gone) {
+            makes(e, at, s);
+            if (k.FOES != 0 && s.kind == Skill.Kind.ATTACK) Tricks.ends(e, s);      // (FOES) what its trick does with how the blow was read
+        }
         e.topcut = -1;                          // a Topple's cut lasts one move
         Turns.acted(e, field);
+        if (k.FOES != 0) Tricks.acted(e, s);
+        if (e.leftUs) return;                   // (FOES) gone, not fallen: it shows nothing more
         if (e.intents.size() < e.acts()) show(e);
     }
 
-    private void makes(Unit e, Intent it, Skill s) {
+    private void makes(Unit e, Unit at, Skill s) {
         switch (s.kind) {
             case CHANT -> {                     // her side adds a d4 until her next turn; a Stagger cancels it
                 if (e.stag) {
@@ -554,7 +581,7 @@ public final class Rounds {
                     if (!tg.isEmpty()) Turns.enemyBlow(e, tg, s, field);
                     return;
                 }
-                Unit t = it.target, taunter = null;
+                Unit t = at, taunter = null;
                 for (Unit p : party) if (taunter == null && p.hp > 0 && p.taunt > 0) taunter = p;
                 if (taunter != null) {
                     t = taunter;
@@ -564,7 +591,7 @@ public final class Rounds {
                 } else if (t == null || t.hp <= 0 || !Dice.cands(k, e, s, party).contains(t)) {
                     t = Intent.pickTarget(k, e, s, party, rng);         // chosen again
                 }
-                if (t != null) Turns.enemyBlow(e, List.of(t), s, field);
+                if (t != null) Turns.enemyBlow(e, k.FOES != 0 ? Tricks.along(e, s, t) : List.of(t), s, field);        // (FOES) down a line, the one behind too
             }
             case HEAL -> {
                 Unit f = Dice.weakest(Dice.living(foes));
@@ -583,10 +610,12 @@ public final class Rounds {
 
     /** What an elite leaves as it falls: a vengeful one hits whoever killed it, a splitting one leaves two. */
     void theFallen() {
+        if (k.FOES != 0) Tricks.settle(fight.ring());       // (FOES) who is brought low changes first; then what each fall does
         for (Unit dead : new ArrayList<>(foes)) {
             if (dead.hp > 0 || dead.gone) continue;
             dead.gone = true;
             log.fell(dead);
+            if (k.FOES != 0) Tricks.fell(dead);
             if (dead.affix == Unit.Affix.VENGEFUL && dead.killer != null && dead.killer.hp > 0) {
                 int dmg = Math.max(1, Stats.round(k.VENGE * dead.power));
                 Unit by = dead.killer;
@@ -594,16 +623,17 @@ public final class Rounds {
                 Harm.fallen(by, null, field, null);
                 log.vengeance(dead, by, dmg);
             } else if (dead.affix == Unit.Affix.SPLITTING) {
-                Unit[] left = new Unit[2];
-                for (int i = 0; i < 2; i++) {
-                    Unit c = left[i] = Unit.split(k, dead);
+                List<Unit> left = new ArrayList<>(2);
+                for (int i = 0; i < 2 && (k.FOES == 0 || Tricks.roomLeft(fight.ring())); i++) {
+                    Unit c = Unit.split(k, dead);
+                    left.add(c);
                     c.team = foes;
                     c.opp = party;
                     c.slot = party.size() + foes.size();
                     joins(c);
                     foes.add(c);
                 }
-                log.split(dead, Arrays.asList(left));
+                log.split(dead, left);
             }
         }
     }

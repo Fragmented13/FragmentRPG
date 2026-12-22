@@ -115,6 +115,8 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Battle.startRun(plugin, store, ref, player, world, seed, coop);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "how", "coop", "seed"));
+        addSubCommand(new Simple("voice", "What the band and the road's keeper say: /rpg voice all, bosses or off; again: you are new to the road, and at the next gate they are strangers", (ctx, store, ref, player, world, w) ->
+                ctx.sendMessage(Message.raw(Voices.command(player, w)).color("#ffcf7a")), "what"));
         addSubCommand(Simple.admin("win", "A tester's tool: the fight you are in is won at once (in a run, the road goes on)", (ctx, store, ref, player, world, w) -> {
             Battle b = Battles.get(player.getUuid());
             if (b == null) {
@@ -174,11 +176,20 @@ final class RpgCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-23>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
+            if (w[0].equalsIgnoreCase("forms")) {       // every evolution through a whole fight, with nobody looking (off the world's thread)
+                String of = String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length));
+                plugin.getTaskRegistry().schedule(() -> {
+                    int bad = FormsCheck.run(s -> plugin.info("%s", s), of);
+                    player.sendMessage(Message.raw(bad == 0 ? "Every evolution played through a whole fight. A line each is in the server log." : bad + " evolutions failed: the server log says which and why.").color(bad == 0 ? "#9fe39a" : "#ff8a7a"));
+                }, 0, java.util.concurrent.TimeUnit.MILLISECONDS);
+                ctx.sendMessage(Message.raw("The evolutions are being played, a line each in the server log.").color("#9fc4ff"));
+                return;
+            }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 23.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 23; /rpg check forms plays every evolution.").color("#ff8a7a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)

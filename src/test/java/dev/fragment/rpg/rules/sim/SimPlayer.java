@@ -17,6 +17,7 @@ import dev.fragment.rpg.rules.Stage;
 import dev.fragment.rpg.rules.Stats;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Tricks;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -246,6 +247,7 @@ public final class SimPlayer implements Player {
                 tot += Stats.sum(xs, xs.length);
             } else if (it.target != null && it.target.hp > 0) {
                 tot += Dice.expect(k, e, it.target, s, false);
+                if (s.area == Skill.Area.LINE) for (Unit p : Dice.behind(it.target)) tot += Dice.expect(k, e, p, s, false);      // (FOES) a charge: the one behind too
             }
             if (first) break;
         }
@@ -614,6 +616,7 @@ public final class SimPlayer implements Player {
             double ps = warningStagger(u, f, s);
             if (ps > ownSt) v += (ps - ownSt) * staggerWorth(f, party);
         }
+        if (k.FOES != 0) v += Tricks.more(k, u, f, s, c);     // what a hit does to a trick beside its damage
         if (f.aura) {                   // (AURA 1) a witch who chants for the others is the first target
             for (Unit x : f.team) if (x.hp > 0 && x != f) return v * k.P_WITCH;
         }
@@ -681,7 +684,7 @@ public final class SimPlayer implements Player {
             }
             case WILDFIRE -> {
                 double sum = 0.0;
-                for (Unit o : f.team) if (o != f && o.hp > 0 && o.rank == f.rank && o.burnT == 0) sum += Math.min(o.hp, f.burnT * f.burnD);
+                for (Unit o : f.team) if (o != f && o.hp > 0 && o.stands() == f.stands() && o.burnT == 0) sum += Math.min(o.hp, f.burnT * f.burnD);
                 yield (pc + ph) * sum;
             }
         };
@@ -745,9 +748,14 @@ public final class SimPlayer implements Player {
                     inc[t.slot] += x;
                     one[t.slot] += x;
                     if (t == u) grd += Dice.expect(k, e, t, s, true);
+                    if (s.area == Skill.Area.LINE) for (Unit p : Dice.behind(t)) {      // (FOES) a charge: the one behind too
+                        inc[p.slot] += Dice.expect(k, e, p, s, false);
+                        if (p == u) grd += Dice.expect(k, e, p, s, true);
+                    }
                 }
             }
         }
+        if (k.FOES != 0) grd = Tricks.guarding(u, foes, p -> inc[p.slot], grd);
         double mine = inc[u.slot];
         int room = u.kit.size() + 4;
         double[] val = new double[room];

@@ -35,7 +35,9 @@ public final class Unit {
     public int maxHp;
     public double power, magic;
     public double maxMana;
-    public final double flow, critPow;
+    /** ... the spores under a member hold its flow back for a turn (FOES). */
+    public double flow;
+    public final double critPow;
     public final double threat;
     /** At or under this share of health the unit acts twice a round. 0: never. */
     public final double enrage;
@@ -184,9 +186,8 @@ public final class Unit {
     public dev.fragment.rpg.rules.growth.Grown grown;
     /** The gold faces of its die (Never Twice), oldest first: kept from fight to fight, till a camp at the most. */
     public final List<Integer> gold = new ArrayList<>(0);
-    /** The rank it was moved into; null: it stands in its own. Away: it has run out of everyone's reach (Leap Behind). */
+    /** Where it is when it does not stand in its own rank: the rank it was moved into, or away, among the band, under the ground; null: in its own. */
     public UnitDef.Rank at;
-    public boolean away;
     /** The marks it wears, by name, in the order they came. */
     public final Map<String, dev.fragment.rpg.rules.growth.Mark> worn = new LinkedHashMap<>(4);
     /** The traits of the shield it bears; null for a plain one. */
@@ -199,9 +200,25 @@ public final class Unit {
     public dev.fragment.rpg.rules.growth.Field field;
     public dev.fragment.rpg.rules.growth.Cast cast;
 
-    /** The rank it stands in now: the one it was moved into (GROWTH), else its own; null while it is away. */
+    // ---- (FOES) the lands' creatures (rules.foes): null, false or nothing while Rules.FOES is 0
+    /** A creature's trick, how it stands, and what its fight has in common with every other's. */
+    public dev.fragment.rpg.rules.foes.Trick trk;
+    public dev.fragment.rpg.rules.foes.State tk;
+    public dev.fragment.rpg.rules.foes.Ring ring;
+    /** A member: the Spider whose thread may hold it; pulled into the front rank till its turn ends; the Burner's fire is on it. */
+    public Unit tied;
+    public boolean pulled, lit;
+    /** A member's flow while spores hold it back, else NaN. */
+    public double flowWas = Double.NaN;
+    /** An enemy: called back from the dead once; gone without having fallen. */
+    public boolean called, leftUs;
+    /** The stage and the heroes it was made for, and its Power then: what joins it is made the same way. */
+    public Stage madeAt;
+    public double madeFor, power0 = 1.0;
+
+    /** The rank it stands in now: the one it was moved into (GROWTH, FOES), else its own; or where it is instead of in one. */
     public UnitDef.Rank stands() {
-        return away ? null : at != null ? at : rank;
+        return at != null ? at : rank;
     }
 
     private Unit(Rules k, UnitDef def, int level, int side, int points, double hpMult, double dmgMult, double enrage, int traits, boolean hero) {
@@ -317,9 +334,21 @@ public final class Unit {
         double dmg = kind.dmg * (1.0 + k.ACT_DMG * (st.act - 1)) * (1.0 + (k.SEATS != 0 ? k.SEAT_STEP : k.COOP_DMG) * (heroes - 1))
                 * (1.0 + k.TIER_STEP * k.TIER);
         if (k.BOSS1 != 1.0 && kind == k.BOSS && st.act == 1) dmg *= k.BOSS1;      // a gentler first boss
-        Unit u = new Unit(k, def, st.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (st.level - 1), hp, dmg, kind.enrage, 0, false);
+        double enrage = kind.enrage;
+        dev.fragment.rpg.rules.foes.Foes.Creature own = k.FOES != 0 ? k.foes().creature(def.name) : null;
+        if (own != null) {                  // (FOES) a creature's own size beside a plain enemy's
+            hp *= own.hp();
+            dmg *= own.dmg();
+            if (!Double.isNaN(own.enrage())) enrage = own.enrage();
+        }
+        Unit u = new Unit(k, def, st.level, ENEMIES, k.ENEMY_BASE + k.ENEMY_PER_LEVEL * (st.level - 1), hp, dmg, enrage, 0, false);
         u.stage = st.stage;
         u.big = big;
+        if (k.FOES != 0) {
+            u.madeAt = st;
+            u.madeFor = heroes;
+            u.power0 = u.power;
+        }
         u.tricks(k);
         return u;
     }
@@ -330,6 +359,10 @@ public final class Unit {
         c.power = f.power;
         c.magic = f.magic;
         c.stage = f.stage;
+        c.ring = f.ring;                    // (FOES)
+        c.madeAt = f.madeAt;
+        c.madeFor = f.madeFor;
+        c.power0 = f.power0;
         c.tricks(k);
         c.maxHp = c.hp = Math.max(1, Stats.round(k.SPLIT * f.maxHp));
         c.order = f.order;
@@ -348,6 +381,7 @@ public final class Unit {
         numbs = on && k.NUMB != 0 && t == UnitDef.Trick.NUMBS;
         if (on && k.WILD != 0 && k.CHIEF_WILD == 1 && name.equals(CHIEFTAIN)) wild = true;      // wild the whole fight (left out)
         aura = on && k.AURA == 1 && name.equals(WITCH) && stage >= k.AURA_FROM;                // the first draft: always on
+        if (k.FOES != 0) dev.fragment.rpg.rules.foes.Tricks.give(this, k);
     }
 
     /** The creatures B1 names (the model reads them by name). */
@@ -410,14 +444,16 @@ public final class Unit {
         blows = 0;
         jugh = 0;
         lowest = 1.0;
-        at = null;                      // (GROWTH)
-        away = false;
+        at = null;                      // (GROWTH, FOES)
         worn.clear();
         aegis = null;
         things.clear();
         notes = null;
         field = null;
         cast = null;
+        tied = null;                    // (FOES)
+        pulled = lit = false;
+        ring = null;
     }
 
     /** After a level-up: the same share of health as before, what was left of everything a camp gives back, its style. */
@@ -443,6 +479,7 @@ public final class Unit {
 
     /** Actions a round: a boss acts twice once its health is at or under its enrage share. */
     public int acts() {
+        if (trk == dev.fragment.rpg.rules.foes.Trick.KNEEL && tk.n == 1) return 1;       // (FOES) on his knees: one, to rise
         return enrage != 0.0 && hp <= enrage * maxHp ? 2 : 1;
     }
 

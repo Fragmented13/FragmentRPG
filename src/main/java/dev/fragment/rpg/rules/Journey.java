@@ -383,7 +383,7 @@ public final class Journey {
     Stage stage() {
         RoadBook.Stop s = stop();
         Stage.Kind kind = s.stop().equals("mini") ? Stage.Kind.MINI : s.stop().equals("boss") ? Stage.Kind.BOSS : Stage.Kind.NORMAL;
-        return new Stage(9 * (land() - 1) + s.stage(), land(), s.stage(), kind, 5 * (land() - 1) + s.level());
+        return new Stage(9 * (land() - 1) + s.stage(), land(), s.stage(), kind, 5 * (land() - 1) + s.level()).on(s.day());       // (FOES) its rooms are its day's
     }
 
     private int stopOfDay() {
@@ -923,7 +923,7 @@ public final class Journey {
         p.kind = kind;
         p.pay = pay;
         p.find = find;
-        p.foes = foes != null ? foes : harder(Run.encounter(k, data, st, rng, scale));
+        p.foes = foes != null ? foes : harder(Run.encounter(k, data, st, rng, scale, run.rooms));
         for (String name : r.join) p.foes.add(harder(Unit.enemy(k, data.enemy(name), st, k.NORMAL, false, scale)));
         for (int i = 0; i < r.elite; i++) Run.affix(k, p.foes, rng, 0);
         boolean die = run.dungeon(st, p.foes);
@@ -1532,7 +1532,7 @@ public final class Journey {
                     for (int i = 0; i < x.length; i++) x[i] = n("X_" + pays.get(i).toUpperCase(java.util.Locale.ROOT));
                     w.pay = pays.get(rng.pick(x, x.length));
                 }
-                w.foes = harder(Run.encounter(k, data, stage(), rng, scale));
+                w.foes = harder(Run.encounter(k, data, stage(), rng, scale, run.rooms));
                 if (kind == Kind.ELITE) {
                     Run.affix(k, w.foes, rng, 0);
                     w.find = find();

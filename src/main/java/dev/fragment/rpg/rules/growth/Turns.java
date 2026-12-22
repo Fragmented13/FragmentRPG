@@ -175,7 +175,7 @@ final class Turns {
                 for (Unit e : Dice.front(u.opp)) Harm.harm(u, e, th.x * u.maxHp, f, th.src);
             }
             if (th.kind == Thing.Kind.STANCE && th.stance == Words.Stance.AWAY) {
-                u.away = false;
+                u.at = null;
                 f.tell(What.RUNS_HOME, u, th.src).on(u).say("he runs home");
             }
             f.note(u, th.src, th.kind.word + " over");

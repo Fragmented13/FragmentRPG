@@ -128,6 +128,22 @@ class TablesTest {
     static final String ELEMENTS = "ELEMENTS=1 REACT=1",
             BALANCE = "SEATS=1 FRONT_STAND=1 BOSS1=0.88 GUARD_SIDE=1 STRIKE_FLOW_BY.Warrior=1.5";
 
+    /** The enemies of three lands: every room played whole by four heroes and by one with allies, roll by roll, what each trick did counted. */
+    @Test
+    void everyRoomOfTheLandsPlaysAsInTheModel() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_log_foes.txt");
+        assertTrue(want.size() > 5000, "the model's log of the rooms is missing or short");
+        same(want, Fixtures.collect(out -> Sim.foes(Rules.play(), D, "", new long[]{1}, List.of("coop", "solo"), out)), "run_log_foes.txt");
+    }
+
+    /** ... and the model's first 100 runs through them for the two parties: no room comes twice while another is left. */
+    @Test
+    void everyRunThroughTheLandsEndsWhereTheModelsDid() {
+        List<String> want = Fixtures.lines("rules", "traces", "d20", "run_lines_foes.txt");
+        assertEquals(200, want.size());
+        same(want, Fixtures.collect(out -> Sim.lines(playWith("FOES=2"), D, 100, List.of("coop", "solo"), out)), "run_lines_foes.txt");
+    }
+
     /** The elements (EJ): coop and solo runs on seeds 1 to 3, roll by roll, every reaction, weakness and Dazzle. */
     @Test
     void runsWithTheElementsAreTheModelsLineForLine() {

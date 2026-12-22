@@ -69,7 +69,11 @@ final class GrownFight implements Asks {
         if (broke != null) throw new IllegalStateException(broke);
     }
 
+    /** Fights whose thread is there. */
+    static final java.util.concurrent.atomic.AtomicInteger ALIVE = new java.util.concurrent.atomic.AtomicInteger();
+
     private void run() {
+        ALIVE.incrementAndGet();
         try {
             rounds.play();
         } catch (Closed e) {
@@ -77,6 +81,7 @@ final class GrownFight implements Asks {
         } catch (Throwable e) {
             broke = e;
         } finally {
+            ALIVE.decrementAndGet();
             ours.release();
         }
     }

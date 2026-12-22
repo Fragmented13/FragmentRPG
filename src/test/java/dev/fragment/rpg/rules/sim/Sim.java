@@ -36,6 +36,7 @@ import java.util.function.Consumer;
  *   lines [n=300]       one line a run for each party: stages cleared, where it lost, potions bought, minutes
  *   runlog [n=1]        whole runs fight by fight, every roll printed (rules/tools/run_log_d20.py is its twin)
  *   letsgo [n=10000]    which skill a hero lets go when a level brings one past the bar (rules/tools/lets_go_d20.py)
+ *   foes                every room of the lands' enemies played whole (rules/tools/run_log_foes_d20.py); seeds=1,2 and party names
  *   journey ...         the journey (ROAD=2): {@link JourneySim}'s commands
  * </pre>
  *
@@ -61,8 +62,8 @@ public final class Sim {
         for (String a : argv) {
             int eq = a.indexOf('=');
             if (a.equals("play") || a.equals("SET=play")) continue;
-            if (a.startsWith("seeds=")) {           // runlog-set's seeds: seeds=1,2,3
-                seeds = java.util.Arrays.stream(a.substring(6).split(",")).mapToLong(Long::parseLong).toArray();
+            if (a.startsWith("seeds=")) {           // runlog-set's and foes' seeds: seeds=1,2,3 or 1-40
+                seeds = JourneySim.seeds(a.substring(6)).stream().mapToLong(Long::longValue).toArray();
                 continue;
             }
             if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
@@ -96,6 +97,7 @@ public final class Sim {
             case "runlog-trades" -> runlogTrades(k, data, arg > 0 ? arg : 1, out);
             case "runlog-cards" -> runlogCards(k, data, out);
             case "runlog-set" -> runlogSet(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
+            case "foes" -> foes(k, data, String.join(" ", keys), seeds, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "cues" -> cues(k, data, arg > 0 ? arg : 1, out);
             case "pace" -> pace(k, data, arg > 0 ? arg : 200, kinds.isEmpty() ? List.of("coop", "solo") : kinds, out);
             case "letsgo" -> letsGo(k, data, arg > 0 ? arg : 10000, out);
@@ -624,6 +626,53 @@ public final class Sim {
         Fight.Result r = f.play(new SimPlayer(k, data));
         out.accept("{'win': " + (r.win ? "True" : "False") + ", 'rounds': " + r.rounds + ", 'pa': " + r.partyActions + ", 'ea': " + r.enemyActions
                 + ", 'downs': " + r.downs + ", 'flips': " + r.flips + "}");
+    }
+
+    /**
+     * Every room of the lands' enemies (FOES) played whole from full health at the level it is met, roll by roll:
+     * rules/tools/run_log_foes_d20.py's lines (give it Rules.play()).
+     */
+    public static void foes(Rules base, RulesData data, String keys, long[] seeds, List<String> kinds, Consumer<String> out) {
+        Rules k = base.copy();
+        k.set("FOES", 2);
+        for (dev.fragment.rpg.rules.foes.Foes.Room r : k.foes().rooms()) {
+            Stage st = roomStage(k, r);
+            for (long seed : seeds) {
+                for (String kind : kinds) {
+                    out.accept("room " + r.id() + ", " + kind + ", seed " + seed + (keys.isEmpty() ? "" : " " + keys));
+                    Fight f = roomFight(k, data, r, kind, seed, new TextLog(out));
+                    Fight.Result res = f.play(new SimPlayer(k, data));
+                    StringBuilder left = new StringBuilder(), did = new StringBuilder();
+                    for (Unit p : f.party) left.append(left.length() == 0 ? "" : "/").append(p.hp);
+                    res.tricks.forEach((what, n) -> did.append(did.length() == 0 ? "" : ", ").append(what).append(' ').append(n));
+                    out.accept("-> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, flips " + res.flips + ", downs " + res.downs + ", potions " + f.supplies.potions
+                            + ", health " + left + "; " + (did.length() == 0 ? "no trick" : did));
+                }
+            }
+        }
+    }
+
+    /** The stage a room is met at (foes_d20.py's stage_of): a day's first in its land, 1, 4 or 7; the mini-boss 5, the boss 9. */
+    static Stage roomStage(Rules k, dev.fragment.rpg.rules.foes.Foes.Room r) {
+        int at = switch (r.day()) {
+            case "1" -> 0;
+            case "2" -> 3;
+            case "3" -> 6;
+            case "mini" -> 4;
+            default -> 8;
+        };
+        return Run.plan(k).get(9 * (r.land() - 1) + at);
+    }
+
+    static Fight roomFight(Rules k, RulesData data, dev.fragment.rpg.rules.foes.Foes.Room r, String kind, long seed, dev.fragment.rpg.rules.FightLog log) {
+        Stage st = roomStage(k, r);
+        List<UnitDef> heroes = Parties.heroes(data, kind), allies = Parties.allies(data, kind);
+        List<Unit> party = Run.party(k, heroes, allies, st.level);
+        Run.stand(k, party);
+        for (Unit p : party) p.sigc = st.kind == Stage.Kind.BOSS ? 50 : 0;
+        int potions = st.kind == Stage.Kind.BOSS ? 5 : st.kind == Stage.Kind.MINI ? 4 : 3;
+        List<Unit> foes = dev.fragment.rpg.rules.foes.Foes.stand(k, data, r.foes(), st, Run.scale(k, heroes, allies));
+        return new Fight(k, data, party, foes, new Rng(seed), new Supplies(potions), log);
     }
 
     /** Python's repr of a float: the shortest digits that read back as the same number, which is Java's too. */

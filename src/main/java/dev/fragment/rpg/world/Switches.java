@@ -28,8 +28,10 @@ final class Switches {
 
     static final List<Switch> ALL = List.of(new Switch("growth", "GROWTH", 2, k -> k.GROWTH, "evolutions of spells, the new cards, trophies"));
 
+    static final String ASK = "fragment.rpg.rules";
     static Path dir;
-    private static final Map<String, Double> OVER = new LinkedHashMap<>();
+    /** The file's lines; and what this start alone was given, over them. */
+    private static final Map<String, Double> OVER = new LinkedHashMap<>(), BOOT = new LinkedHashMap<>();
 
     private static Path file() {
         return dir.resolve("rules.json");
@@ -38,6 +40,7 @@ final class Switches {
     /** Reads the server's file, if there is one. A line that is no rule is left out, and said. */
     static synchronized void load() {
         OVER.clear();
+        BOOT.clear();
         try {
             if (dir != null && Files.exists(file())) {
                 JsonObject o = JsonParser.parseString(Files.readString(file(), StandardCharsets.UTF_8)).getAsJsonObject();
@@ -54,7 +57,23 @@ final class Switches {
         } catch (Exception e) {
             Quiet.once("reading rules.json", e);
         }
-        Rules.over(OVER);
+        String boot = System.getProperty(ASK, "");          // for a boot alone, over the file: -Dfragment.rpg.rules=GROWTH=2,FOES=2
+        for (String s : boot.isBlank() ? new String[0] : boot.split(",")) {
+            try {
+                double v = Double.parseDouble(s.substring(s.indexOf('=') + 1));
+                Rules.defaults().set(s.substring(0, s.indexOf('=')).trim(), v);
+                BOOT.put(s.substring(0, s.indexOf('=')).trim(), v);
+            } catch (RuntimeException e) {
+                Quiet.once("a rule asked for at the start (" + s + ")", e);
+            }
+        }
+        lay();
+    }
+
+    private static void lay() {
+        Map<String, Double> all = new LinkedHashMap<>(OVER);
+        all.putAll(BOOT);
+        Rules.over(all);
     }
 
     /** Turns a part on or off from the next fight on, and keeps it. Null, or why not. */
@@ -62,7 +81,8 @@ final class Switches {
         for (Switch s : ALL) {
             if (!s.word.equals(word)) continue;
             OVER.put(s.key, on ? s.on : 0.0);
-            Rules.over(OVER);
+            BOOT.remove(s.key);
+            lay();
             try {
                 JsonObject o = new JsonObject();
                 OVER.forEach(o::addProperty);
@@ -84,7 +104,7 @@ final class Switches {
         for (Switch s : ALL) {
             double is = s.now.applyAsDouble(now);
             out.add(s.word + " (" + s.says + "): " + (is != 0 ? "on" : "off") + ", " + s.key + " " + (int) is
-                    + (OVER.containsKey(s.key) ? " by this server's rules.json" : " as the build has it"));
+                    + (BOOT.containsKey(s.key) ? " for this start alone" : OVER.containsKey(s.key) ? " by this server's rules.json" : " as the build has it"));
         }
         return out;
     }

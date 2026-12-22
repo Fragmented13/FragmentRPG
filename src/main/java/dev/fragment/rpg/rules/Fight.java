@@ -1,5 +1,7 @@
 package dev.fragment.rpg.rules;
 
+import dev.fragment.rpg.rules.foes.Tricks;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -106,6 +108,8 @@ public final class Fight {
          * Bursts Bloat made; chants: Chants that held, and those a Stagger cancelled.
          */
         public int omens, omenPips, omenStaggers, omenFizzles, omenLanded, omenGuarded, omenEaten, omenDmg, bloats, chants, chantsCut;
+        /** (FOES) What the lands' creatures did, and what was done to their tricks: how often, by the event's name. */
+        public final java.util.Map<String, Integer> tricks = new java.util.TreeMap<>();
         /** Reactions made (E3), by kind. */
         public final java.util.Map<React, Integer> reactions = new java.util.EnumMap<>(React.class);
 
@@ -149,6 +153,10 @@ public final class Fight {
     Roll pending;
     /** (GROWTH) With Rules.GROWTH on, growth's own loop plays the fight and nothing of the stepping below is used; null: this class does. */
     private GrownFight grown;
+    private final dev.fragment.rpg.rules.foes.Ring ring;
+    /** (FOES) The move of the enemy that acts now, and is it an attack; held: its action is lost to its own trick. */
+    private Skill inHand;
+    private boolean striking, held;
     private Key pendingKey;
     /** The enemy whose action a Payback's roll waits in; null when the pending roll is a member's own. */
     private Unit pendingEnemy;
@@ -189,6 +197,18 @@ public final class Fight {
     /** For the checks: a unit's upkeep, as its turn would start (the model's upkeep()). */
     void upkeepNow(Unit u) {
         upkeep(u);
+    }
+
+    /** (FOES) For the checks: what a round starts with (the freed giant's blow, what it felled, what every creature shows). */
+    void roundNow() {
+        Tricks.roundStarts(ring);
+        theFallen();
+        for (Unit e : foes) while (e.hp > 0 && e.intents.size() < e.acts()) show(e);
+    }
+
+    /** (FOES) For the checks: what is brought low changes, and what each fall does. */
+    void fallenNow() {
+        theFallen();
     }
 
     /** For the checks: u's action as if the fight waited for it (the model's act() with a chosen action). */
@@ -256,6 +276,7 @@ public final class Fight {
         if (k.GROWTH != 0) grown = new GrownFight(this, this.foes, rng, this.log);       // (GROWTH)
         begin(opening);
         for (Unit u : all) u.order = rng.d20() + u.speed + (u.affix == Unit.Affix.SWIFT ? k.SWIFT : 0);
+        ring = k.FOES != 0 ? Tricks.starts(this, this.foes, this.log) : null;       // (FOES)
         last = new Key[this.party.size()];
         stood = new boolean[this.party.size()];
         this.log.begins(order(false), met);
@@ -280,6 +301,11 @@ public final class Fight {
             foes.get(o.struck()).stag = true;
             foes.get(o.struck()).stagBy = o.seat();
         }
+    }
+
+    /** (FOES) What this fight has in common for the lands' creatures; null while Rules.FOES is off. */
+    public dev.fragment.rpg.rules.foes.Ring ring() {
+        return ring;
     }
 
     // ---- (GROWTH) what a fight answers and asks beside the rest while growth plays it
@@ -332,6 +358,11 @@ public final class Fight {
      */
     public void close() {
         if (grown != null) grown.close();
+    }
+
+    /** (GROWTH) How many fights of this server are begun, not over and not closed: each holds a thread that sleeps. */
+    public static int alive() {
+        return GrownFight.ALIVE.get();
     }
 
     public boolean over() {
@@ -389,8 +420,10 @@ public final class Fight {
         if (u.hp <= 0) return;
         log.turn(u, t.first());
         if (t.first()) {
+            if (ring != null) Tricks.turnStarts(u);         // (FOES) spores under a member, food for Hedera, a giant that straightens up
             upkeep(u);
             if (u.hp <= 0) {                // the Burn took it
+                if (ring != null) Tricks.flowsAgain(u);
                 if (u.side == Unit.PARTY) {
                     result.downs++;
                     log.fell(u);
@@ -897,6 +930,14 @@ public final class Fight {
             p.paid = false;
             p.vigiled = false;
         }
+        if (ring != null && Tricks.roundStarts(ring)) {     // (FOES) the giant that was freed stands with the band
+            theFallen();
+            if (!anyAlive(foes)) {
+                result.win = over = true;
+                log.ended(true);
+                return;
+            }
+        }
         for (Unit e : foes) {
             while (e.hp > 0 && e.intents.size() < e.acts()) show(e);
         }
@@ -949,7 +990,7 @@ public final class Fight {
     private void spread(Unit dead) {
         Unit near = null;
         for (Unit f : dead.team) {
-            if (f.hp > 0 && f.rank == dead.rank) {
+            if (f.hp > 0 && f.stands() == dead.stands()) {
                 near = f;
                 break;
             }
@@ -1337,6 +1378,7 @@ public final class Fight {
             if (o.degree == Dice.MISS) {
                 log.miss(r, o);
                 if (c != null) paint.paint(att, c, "post");
+                if (ring != null) Tricks.landed(att, tgt, s, o.degree, true);       // (FOES)
                 continue;
             }
             int deg = o.degree, dmg = o.damage;
@@ -1421,6 +1463,7 @@ public final class Fight {
                 int w = Dice.weakTo(k, att, tgt, s);
                 if (w != 0) log.element(att, tgt, w);
             }
+            if (ring != null) Tricks.landed(att, tgt, s, deg, true);        // (FOES) what the blow does to a trick: cuts a thread, breaks a door, draws a blade
             if (rx != null) {
                 log.reaction(rx, laid, att, tgt);
                 if (rx == React.SUNBURST && tgt.hp > 0) {       // all the Burn that is left lands now; the Burn is spent
@@ -1439,7 +1482,7 @@ public final class Fight {
                     }
                 } else if (rx == React.WILDFIRE) {              // every other enemy in its rank gets the same Burn
                     for (Unit x : tgt.team) {
-                        if (x != tgt && x.hp > 0 && x.rank == tgt.rank) {
+                        if (x != tgt && x.hp > 0 && x.stands() == tgt.stands()) {
                             x.burnT = Math.max(x.burnT, tgt.burnT);
                             x.burnD = Math.max(x.burnD, tgt.burnD);
                             x.burnBy = tgt.burnBy;
@@ -1699,6 +1742,7 @@ public final class Fight {
     private void memberTail(Unit u, Key key) {
         u.steadied = false;                 // (R2) Steady lasts this turn's shot (its Follow Shot and free Strikes too)
         u.sigc = Math.min(100, u.sigc + k.SIG_PER_ACTION);
+        if (ring != null) Tricks.moved(u, key.kind == Order.Kind.GUARD);        // (FOES) whoever is under the ground felt that, unless it was a guard
         if (key.kind == Order.Kind.GUARD) result.guards++;
         else if (key.kind == Order.Kind.POWER) result.powerActions++;
         else if (key.skill.strike) result.strikes++;
@@ -1720,6 +1764,7 @@ public final class Fight {
 
     private void endTurn(Unit u) {
         if (u.numb > 0) u.numb--;
+        if (ring != null) Tricks.turnEnds(u);       // (FOES) mana flows again, one pulled forward steps back, a fire jumps
         waiting = null;
         ask = Ask.NONE;
         afterTurn();
@@ -1760,8 +1805,13 @@ public final class Fight {
     }
 
     private void enemyAct(Unit e) {
+        striking = false;
+        held = ring != null && Tricks.held(e);
+        if (held) return;                   // (FOES) its pick is stuck: the action is lost, the shown move waits
         Intent it = e.intents.remove(0);
         Skill s = it.skill;
+        Unit aimed = it.target;
+        inHand = s;
         if (it.told) {                      // (B1) an Omen: broken, it does nothing; still winding, it waits a turn more
             if (it.broken) {
                 result.omenFizzles++;
@@ -1776,6 +1826,13 @@ public final class Fight {
             }
             result.omenLanded++;
         }
+        if (ring != null) {                 // (FOES) what its trick makes of the move; null: done, or come to nothing
+            Tricks.Turn t = Tricks.begins(e, s, aimed, rng);
+            if (t == null) return;
+            inHand = s = t.skill();
+            aimed = t.at();
+            striking = s.kind == Skill.Kind.ATTACK;
+        }
         switch (s.kind) {
             case ATTACK -> {
                 if (s.target == Skill.Target.ALL) {
@@ -1786,7 +1843,7 @@ public final class Fight {
                         if (ask == Ask.NONE) drain(null, e);
                     }
                 } else {
-                    Unit tgt = it.target;
+                    Unit tgt = aimed;
                     Unit taunter = null;
                     for (Unit p : party) {
                         if (p.hp > 0 && p.taunt > 0) {
@@ -1800,8 +1857,9 @@ public final class Fight {
                         e.goadN--;
                     } else if (tgt == null || tgt.hp <= 0 || !Dice.cands(k, e, s, party).contains(tgt)) tgt = Intent.pickTarget(k, e, s, party, rng);     // chosen again
                     if (tgt != null) {
+                        List<Unit> tg = ring != null ? Tricks.along(e, s, tgt) : List.of(tgt);        // (FOES) down a line, the one behind too
                         log.action(e, s, tgt);
-                        finish(roll(e, List.of(tgt), s), null, e);
+                        finish(roll(e, tg, s), null, e);
                         if (ask == Ask.NONE) drain(null, e);
                     }
                 }
@@ -1835,8 +1893,16 @@ public final class Fight {
 
     /** After an enemy's action: its next shown move, then what the turn left behind. */
     private void enemyTail(Unit e) {
+        if (held) {                         // (FOES)
+            held = false;
+            afterTurn();
+            return;
+        }
+        if (striking) Tricks.ends(e, inHand);       // (FOES) what its trick does with how the blow was read
+        striking = false;
         e.topcut = -1;                      // a Topple's cut lasts one move
-        if (e.intents.size() < e.acts()) show(e);
+        if (ring != null) Tricks.acted(e, inHand);
+        if (!e.leftUs && e.intents.size() < e.acts()) show(e);      // (FOES) gone, not fallen: it shows nothing more
         afterTurn();
     }
 
@@ -1850,17 +1916,19 @@ public final class Fight {
 
     /** What an elite leaves as it falls: a vengeful one hits whoever killed it, a splitting one leaves two. */
     private void theFallen() {
+        if (ring != null) Tricks.settle(ring);      // (FOES) who is brought low changes first; then what each fall does
         for (Unit f : new ArrayList<>(foes)) {
             if (f.hp > 0 || f.gone) continue;
             f.gone = true;
             log.fell(f);
+            if (ring != null) Tricks.fell(f);
             if (f.affix == Unit.Affix.VENGEFUL && f.killer != null && f.killer.hp > 0) {
                 int dmg = Math.max(1, Stats.round(k.VENGE * f.power));
                 deal(f.killer, dmg, null);
                 log.vengeance(f, f.killer, dmg);
             } else if (f.affix == Unit.Affix.SPLITTING) {
                 List<Unit> left = new ArrayList<>(2);
-                for (int i = 0; i < 2; i++) {
+                for (int i = 0; i < 2 && (ring == null || Tricks.roomLeft(ring)); i++) {
                     Unit c = Unit.split(k, f);
                     c.team = foes;
                     c.opp = party;
@@ -1879,7 +1947,7 @@ public final class Fight {
             Unit p = party.get(i);
             if (stood[i] && p.hp <= 0) {
                 result.downs++;
-                result.fell[p.rank == UnitDef.Rank.FRONT ? 0 : 1]++;
+                result.fell[p.stands() == UnitDef.Rank.FRONT ? 0 : 1]++;
                 log.fell(p);
             }
         }

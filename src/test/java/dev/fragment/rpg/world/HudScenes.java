@@ -5,10 +5,19 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUICommand;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import dev.fragment.rpg.rules.Fight;
+import dev.fragment.rpg.rules.Rng;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Skill;
+import dev.fragment.rpg.rules.Supplies;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.sim.SimPlayer;
 import dev.fragment.rpg.stage.Actions;
+import dev.fragment.rpg.stage.Plays;
+import dev.fragment.rpg.stage.Road;
+import dev.fragment.rpg.stage.SaveScenes;
+import dev.fragment.rpg.stage.Stage;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -18,23 +27,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Moments of the P2 fight as the interface's own code draws them, written out as the commands a client would be sent
- * (one JSON file a moment), for tools/hud_proof.py to lay out and paint beside the mock. A proof of our arithmetic, not
- * of the client: it shows what the markup and the code say, and only the game shows what the client makes of it.
+ * Moments of the game as the interface's own code draws them, written out as the commands a client would be sent (one JSON file a
+ * moment), for tools/hud_proof.py to lay out, to check and to paint. The fights are the rules' own, played to that moment by the
+ * simulated player, and the bodies stand where Stage seats them, so that what stands over a head stands where it would. A
+ * proof of our arithmetic, not of the client. seats.json beside them says where every body stands, for a stand-in picture.
  *
  *   java -Djava.util.logging.manager=com.hypixel.hytale.logger.backend.HytaleLogManager -cp target/classes:target/test-classes:
- *        ~/.m2/repository/com/hypixel/hytale/Server/0.7.7/Server-0.7.7.jar dev.fragment.rpg.world.HudScenes <folder>
+ *        ~/.m2/repository/com/hypixel/hytale/Server/0.8.3/Server-0.8.3.jar dev.fragment.rpg.world.HudScenes <folder>
  */
 public final class HudScenes {
-    private static final String WOLF = "Icons/ModelsGenerated/Wolf_Black.png", BEAR = "Icons/ModelsGenerated/Bear_Grizzly.png",
-            ARCHER = "Icons/ModelsGenerated/Skeleton_Archer.png", TRORK = "Icons/ModelsGenerated/Trork_Warrior.png";
-
     private final Kit kit = Kit.load();
-    private final Rules k = Rules.defaults();
+    private final Look look = Look.load();
     private final RulesData data = RulesData.defaults();
-    private final Deck deck = new Deck(k, Actions.defaults(), Look.load(), kit);
-    private final Unit mage = Unit.hero(k, data.hero("Mage"), 3), bear = Unit.ally(k, data.ally("Bear"), 3);
     private final Path out;
+    private final JsonObject seats = new JsonObject();
 
     private HudScenes(Path out) {
         this.out = out;
@@ -44,33 +50,40 @@ public final class HudScenes {
         Path out = Path.of(args.length > 0 ? args[0] : "target/hud");
         Files.createDirectories(out);
         HudScenes s = new HudScenes(out);
-        s.write("turn", s.turn(true));
-        s.write("turn_marks", s.turn(false));
-        s.write("hit", s.hit());
-        s.write("aim", s.aim());
-        s.write("full", s.full());
-        s.write("stage_solo", s.stage(new String[]{"Mage", "Bear", "Wolf", "Owl"}, new String[]{"Wolf", "Ghoul", "Trork Warrior", "Skeleton Archer"}));
-        s.write("stage_coop", s.stage(new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}));
-        s.write("stage_five", s.stage(new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Wolf", "Wolf", "Ghoul", "Skeleton Archer", "Trork Doctor Witch"}));
-        s.write("first_class", s.first(0, 2));
-        s.write("first_start", s.first(1, 1));
-        s.write("first_start_locked", s.first(1, 2));
-        s.write("first_companions", s.first(2, 1));
-        s.write("cards", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.CARDS && r.stageNumber() >= 6 && !knot(r), 1));
-        s.write("cards_knot", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.CARDS && knot(r), -2));
-        s.write("evolve", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 0));
-        s.write("evolve_not_now", s.road(r -> r.step() == dev.fragment.rpg.stage.Road.Step.EVOLVE, 1));
-        s.write("elements_move", s.elements(false));
-        s.write("elements_foe", s.elements(true));
-        s.write("weak_plates", s.weak());
-        s.write("foe_card_wired", s.elements(true));
-        s.write("second_sight", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.secondSight()));
-        s.write("thread_turner", s.turnAsk(dev.fragment.rpg.rules.TurnAsks.threadTurner("Aberrant Brute")));
-        for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer"}) s.write("bar_" + c.toLowerCase(java.util.Locale.ROOT), s.bar(c, 1));
-        s.write("bar_ranger", s.bar("Ranger", 1));         // (K2) her switch on in this scene's own copy of the rules only
-        s.write("bar_skald", s.bar("Skald", 1));           // (K3) the same, for the Skald
-        s.write("check11", s.check11(false));
-        s.write("check11_head", s.check11(true));
+        for (Named n : s.all()) s.write(n.name(), n.cmd());
+        Files.writeString(out.resolve("seats.txt"), new GsonBuilder().create().toJson(s.seats), StandardCharsets.UTF_8);
+    }
+
+    /** A scene by its name. */
+    record Named(String name, UICommandBuilder cmd) { }
+
+    static List<Named> forTest() {
+        return new HudScenes(null).all();
+    }
+
+    private List<Named> all() {
+        List<Named> l = new ArrayList<>();
+        String[] band = {"Tank", "Warrior", "Mage", "Healer"}, four = {"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"};
+        l.add(new Named("turn_mage", turn("turn_mage", band, four, 3, "Mage", 1, false)));
+        l.add(new Named("turn_healer", turn("turn_healer", band, four, 3, "Healer", 0, false)));
+        l.add(new Named("turn_four", four()));
+        l.add(new Named("card_plain", spell(null, true)));
+        l.add(new Named("card_poor", spell(null, false)));
+        for (String form : new String[]{"Meteor", "Avalanche", "Stormshaft"}) l.add(new Named("card_" + form.toLowerCase(java.util.Locale.ROOT), evolved(form)));
+        l.add(new Named("small_print", turn("small_print", band, four, 9, "Mage", 3, true)));
+        l.add(new Named("turn_high", turn("turn_high", band, new String[]{"Aberrant Brute", "Trork Chieftain", "Trork Doctor Witch", "Skeleton Archer", "Wolf"}, 13, "Warrior", 2, false)));
+        l.add(new Named("refused", refused()));
+        l.add(new Named("blow", blow()));
+        l.add(new Named("two_words", twoWords()));
+        l.add(new Named("nine", nine()));
+        l.add(new Named("largest", largest()));
+        l.add(new Named("flip", flip()));
+        l.add(new Named("foe_card", foeCard()));
+        l.add(new Named("victory", banner("Victory")));
+        for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer", "Ranger"}) for (int cell : new int[]{1, 4, 5, 7}) l.add(new Named("card_" + c.toLowerCase(java.util.Locale.ROOT) + "_" + (cell + 1), bar(c, cell)));
+        l.add(new Named("road_doors", road(r -> r.step() == Road.Step.DOORS, 0)));
+        l.add(new Named("check11", check11()));
+        return l;
     }
 
     private void write(String name, UICommandBuilder cmd) throws IOException {
@@ -87,326 +100,399 @@ public final class HudScenes {
         System.out.println(name + ": " + a.size() + " commands");
     }
 
-    /** The stage's picture (/rpg stage) for a named party and enemies: the first class named is the player. */
-    private UICommandBuilder stage(String[] party, String[] enemies) {
-        List<String> names = new ArrayList<>(List.of(party));
-        List<Boolean> classes = new ArrayList<>();
-        int hero = -1;
-        for (int i = 0; i < party.length; i++) {
-            boolean cls = true;
-            try {
-                data.hero(party[i]);
-            } catch (IllegalArgumentException e) {
-                cls = false;
-            }
-            classes.add(cls);
-            if (cls && hero < 0) hero = i;
-        }
-        names.addAll(List.of(enemies));
-        UICommandBuilder cmd = start();
-        StagePicture.turn(cmd, kit, look, names, classes, hero);
-        return cmd;
-    }
-
-    /**
-     * The run's first question for a hero played alone whose player unlocked the Fire Mage and the Warden: at question
-     * q (0 class, 1 as what it starts, 2 who walks with it), cell raised raised; the class is the Mage, started plain.
-     */
-    private UICommandBuilder first(int q, int raised) {
-        dev.fragment.rpg.rules.Run run = new dev.fragment.rpg.rules.Run(k, data, List.of(data.hero("Mage")),
-                List.of(data.ally("Bear"), data.ally("Wolf"), data.ally("Owl")), new dev.fragment.rpg.rules.Rng(1), 2);
-        dev.fragment.rpg.stage.Road road = dev.fragment.rpg.stage.Road.first(run, java.util.EnumSet.of(
-                dev.fragment.rpg.rules.UnitDef.Style.FIRE, dev.fragment.rpg.rules.UnitDef.Style.WARDEN));
-        if (q >= 1) road.pick(2);
-        if (q >= 2) road.pick(0);
-        UICommandBuilder cmd = start();
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);           // the bar slid in, as PanelCue.slideBar leaves it
-        BattleHud.barShown(cmd, true);
-        BattleHud.cardShown(cmd, true);
-        Roadside.draw(cmd, kit, look, road, raised, null);
-        return cmd;
-    }
-
-    /**
-     * (K1) A class's skill bar at level 11, full mana and a full Signature, cell raised raised and its card: every
-     * picture its bar shows. The rules' own Unit.hero; drawn as Battle draws the player's bar.
-     */
-    private UICommandBuilder bar(String cls, int raised) {
-        Rules kb = k;
-        Deck deck = this.deck;
-        if (data.heroes().stream().noneMatch(h -> h.name.equals(cls))) {   // (K2) a class behind a switch: the Ranger, the Skald
-            kb = k.copy();
-            kb.set(cls.toUpperCase(java.util.Locale.ROOT), 1);
-            deck = new Deck(kb, Actions.defaults(), Look.load(), kit);
-        }
-        Unit u = Unit.hero(kb, data.hero(cls), 11);
-        u.mana = u.maxMana;
-        u.sigc = 100;
-        UICommandBuilder cmd = start();
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
-        BattleHud.barShown(cmd, true);
-        BattleHud.cardShown(cmd, true);
-        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == raised);
-        BattleHud.card(cmd, kit, deck.card(u, true, raised, 2));
-        StringBuilder b = new StringBuilder("  " + cls + ":");
-        for (int i = 0; i < BattleHud.KEYS; i++) b.append(' ').append(deck.cell(u, i, 2).piece());
-        System.out.println(b);
-        return cmd;
-    }
-
-    /** A card offer that shows a knot. */
-    private static boolean knot(dev.fragment.rpg.stage.Road r) {
-        for (dev.fragment.rpg.stage.Road.Choice c : r.choices()) if ("knot".equals(c.tag())) return true;
-        return false;
-    }
-
-    /**
-     * The road's CARDS or EVOLVE question (C2, Dec 16) as a coop run of the set the game plays first reaches it, seed by
-     * seed: the cell raised raised (-2: the knot's).
-     */
-    private UICommandBuilder road(java.util.function.Predicate<dev.fragment.rpg.stage.Road> at, int raised) {
-        Rules play = Rules.play();
-        for (long seed = 1; seed <= 200; seed++) {
-            dev.fragment.rpg.stage.Road r = dev.fragment.rpg.stage.SaveScenes.until(dev.fragment.rpg.stage.SaveScenes.road(play, data, "coop", seed),
-                    new dev.fragment.rpg.rules.sim.SimPlayer(play, data), at);
-            if (r == null) continue;
-            int up = raised;
-            if (up == -2) for (int i = 0; i < r.choices().size(); i++) if ("knot".equals(r.choices().get(i).tag())) up = i;
-            UICommandBuilder cmd = start();
-            BattleHud.barAt(cmd, BattleHud.BAR_IN);
-            BattleHud.barShown(cmd, true);
-            BattleHud.cardShown(cmd, true);
-            Roadside.draw(cmd, kit, look, r, up, null);
-            System.out.println("  seed " + seed + ": " + r.ask() + ", " + r.choices().get(Math.max(0, up)).title());
-            return cmd;
-        }
-        throw new IllegalStateException("no coop run of 200 reaches that question");
-    }
-
-    private UICommandBuilder start() {
+    private static UICommandBuilder start() {
         UICommandBuilder cmd = new UICommandBuilder();
         for (String f : BattleHud.FILES) cmd.append(BattleHud.DIR + f);
         return cmd;
     }
 
-    private final Look look = Look.load();
+    // ------------------------------------------------------------------------------------------------- a fight's moment
 
-    private BattleHud.Face face(String asset, String mark, boolean pics) {
-        String role = asset.substring(asset.lastIndexOf('/') + 1, asset.length() - 4);
-        return pics ? BattleHud.Face.asset(asset, look.head(role)) : BattleHud.Face.piece(mark);
-    }
+    /** A fight of the rules, played until a member must choose, with the units as Battle keeps them and their places on the picture. */
+    private final class Moment {
+        final Rules k = Rules.play();
+        final Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        final Fight fight;
+        final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
+        final java.util.Map<BattleUnit, double[]> box = new java.util.HashMap<>();
+        final Unit acting;
+        final int round;
+        Skill raised;
 
-    private BattleHud.Pics how(boolean pics) {
-        return pics ? look.pics() : BattleHud.Pics.NONE;
-    }
-
-    /** The party as Battle.setUp draws it: the Mage (the player) and the Bear. */
-    private void party(UICommandBuilder cmd, boolean pics, int acting, int mageHp, double mageLoss, int bearHp) {
-        mage.mana = 16;
-        mage.sigc = 30;
-        BattleHud.partyRow(cmd, kit, 0, 2, true, acting == 0, "Mage", "Hero", 3, BattleHud.Face.piece("Face_Mage"), true, how(pics));
-        BattleHud.partyLoss(cmd, kit, 0, mageLoss, mage.maxHp);
-        BattleHud.partyHp(cmd, kit, 0, mageHp, mage.maxHp);
-        BattleHud.partyMana(cmd, kit, 0, mage.mana, mage.maxMana);
-        BattleHud.partyCharge(cmd, kit, 0, mage.sigc);
-        BattleHud.partyTag(cmd, kit, 0, null);
-        BattleHud.partyRow(cmd, kit, 1, 2, true, acting == 1, "Bear", "Ally", 3, face(BEAR, "Mark_Bear", pics), false, how(pics));
-        BattleHud.partyLoss(cmd, kit, 1, bearHp, bear.maxHp);
-        BattleHud.partyHp(cmd, kit, 1, bearHp, bear.maxHp);
-        BattleHud.partyMana(cmd, kit, 1, bear.mana, bear.maxMana);
-        BattleHud.partyTag(cmd, kit, 1, acting == 1 ? "TAUNT" : null);
-    }
-
-    private List<BattleHud.Pennant> order(boolean pics, int doneUpTo) {
-        List<BattleHud.Pennant> l = new ArrayList<>();
-        l.add(new BattleHud.Pennant(face(WOLF, "Mark_Wolf", pics), true, doneUpTo > 0));
-        l.add(new BattleHud.Pennant(BattleHud.Face.piece("Face_Mage"), false, doneUpTo > 1));
-        l.add(new BattleHud.Pennant(face(ARCHER, "Mark_Skull", pics), true, doneUpTo > 2));
-        l.add(new BattleHud.Pennant(face(BEAR, "Mark_Bear", pics), false, doneUpTo > 3));
-        l.add(new BattleHud.Pennant(face(TRORK, "Mark_Trork", pics), true, doneUpTo > 4));
-        return l;
-    }
-
-    private List<BattleHud.Foe> foes(int aimed, int wolfHp, double wolfLoss, String wolfStatus) {
-        List<BattleHud.Foe> l = new ArrayList<>();
-        l.add(new BattleHud.Foe("Wolf", 3, wolfHp, 31, wolfLoss, aimed == 0, "Skill_Bite", "Face_Mage", wolfStatus, true));
-        l.add(new BattleHud.Foe("Skeleton Archer", 3, 27, 27, 27, aimed == 1, "Skill_Shot", "Mark_Bear", null, true));
-        l.add(new BattleHud.Foe("Trork Warrior", 3, 40, 40, 40, aimed == 2, "Skill_HeavySwing", "Face_Mage", null, true));
-        return l;
-    }
-
-    /**
-     * The elements (EJ item 5), with Rules.ELEMENTS on: the Mage's turn with her Frost Bolt raised (the card names Ice),
-     * or the Trork Chieftain's card with its Weak and Resists lines.
-     */
-    private UICommandBuilder elements(boolean foe) {
-        Rules ke = k.copy();
-        ke.set("ELEMENTS", 1);
-        Deck de = new Deck(ke, Actions.defaults(), Look.load(), kit);
-        Unit m = Unit.hero(ke, data.hero("Mage"), 9);
-        UICommandBuilder cmd = start();
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
-        BattleHud.barShown(cmd, true);
-        BattleHud.cardShown(cmd, true);
-        int frost = 0;
-        for (int i = 0; i < BattleHud.KEYS; i++) {
-            dev.fragment.rpg.rules.Skill sk = Deck.skillAt(m, i);
-            if (sk != null && sk.name.equals("Frost Bolt")) frost = i;
+        Moment(String scene, String[] band, String[] enemies, int level, String who, int seed) {
+            this(scene, band, enemies, level, who, seed, 4);
         }
-        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, de.cell(m, i, 2), i == frost);
-        if (foe) {
-            Unit chief = Unit.enemy(ke, data.enemy("Trork Chieftain"), dev.fragment.rpg.rules.Run.plan(ke).get(8), ke.BOSS, true, 4);
-            BattleHud.card(cmd, kit, de.foeCard(chief));
-        } else {
-            BattleHud.card(cmd, kit, de.card(m, true, frost, 2));
-        }
-        return cmd;
-    }
 
-    /**
-     * Weak and resist where the player chooses (EU item 1), Rules.ELEMENTS on: the Mage's turn with her Fireball raised
-     * against a Wolf (chilled), a Skeleton Archer and a Trork Warrior; each plate's tag says Weak or Resists beside its
-     * status where it fits (Battle.tag's rule), and the card names them.
-     */
-    private UICommandBuilder weak() {
-        Rules ke = k.copy();
-        ke.set("ELEMENTS", 1);
-        Deck de = new Deck(ke, Actions.defaults(), Look.load(), kit);
-        Unit m = Unit.hero(ke, data.hero("Mage"), 9);
-        m.mana = m.maxMana;
-        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(ke).get(2);
-        List<Unit> foes = new ArrayList<>();
-        for (String n : new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"}) foes.add(Unit.enemy(ke, data.enemy(n), st, ke.NORMAL, false, 1));
-        int fire = 0;
-        for (int i = 0; i < BattleHud.KEYS; i++) {
-            dev.fragment.rpg.rules.Skill sk = Deck.skillAt(m, i);
-            if (sk != null && sk.name.equals("Lava Wave")) fire = i;
-        }
-        dev.fragment.rpg.rules.Skill fb = Deck.skillAt(m, fire);
-        String[] status = {"Chill", null, null};
-        String[] faces = {"Skill_Bite", "Skill_Shot", "Skill_HeavySwing"};
-        List<BattleHud.Foe> plates = new ArrayList<>();
-        for (int i = 0; i < 3; i++) {
-            Unit e = foes.get(i);
-            int w = dev.fragment.rpg.rules.Dice.weakTo(ke, m, e, fb);
-            String tag = status[i];
-            if (w != 0) {
-                String word = w > 0 ? "Weak" : "Resists";
-                String both = tag == null ? word : word + " \u00b7 " + tag;
-                tag = tag == null || BattleHud.tagFits(e.name, false, both) ? both : word;
+        /** after: how many turns are played before it. */
+        Moment(String scene, String[] band, String[] enemies, int level, String who, int seed, int after) {
+            List<Unit> mine = new ArrayList<>(), theirs = new ArrayList<>();
+            for (String c : band) mine.add(Unit.hero(k, data.hero(c), level));
+            dev.fragment.rpg.rules.Stage at = dev.fragment.rpg.rules.Run.plan(k).get(Math.min(26, Math.max(0, 2 * level - 5)));
+            for (String e : enemies) theirs.add(Unit.enemy(k, data.enemy(e), at, k.NORMAL, false, 1));
+            fight = new Fight(k, data, mine, theirs, new Rng(seed), new Supplies(2), new dev.fragment.rpg.rules.FightLog() { });
+            SimPlayer sim = new SimPlayer(k, data);
+            Unit u = fight.advance();
+            int turns = 0;
+            while (u != null && (!u.name.equals(who) || fight.asks() != Fight.Ask.ORDER || turns < after)) {
+                turns++;
+                Plays.answer(fight, sim, u);
+                u = fight.advance();
             }
-            plates.add(new BattleHud.Foe(e.name, 3, e.maxHp, e.maxHp, e.maxHp, false, faces[i], "Face_Mage", tag, true));
+            if (u == null) throw new IllegalStateException(scene + ": the fight ended before " + who + " had to choose again");
+            acting = u;
+            round = after == 0 ? 1 : 2;
+            StageTable.Stood st = StageTable.stand(look, band, enemies, look.ranks());
+            List<Unit> mineLeft = new ArrayList<>(mine);
+            JsonArray bodies = new JsonArray();
+            List<Unit> all = new ArrayList<>();
+            for (int i = 0; i < st.names().size(); i++) {
+                String name = st.names().get(i);
+                Unit x;
+                if (i < st.party()) {
+                    x = mineLeft.stream().filter(p -> p.name.equals(name)).findFirst().orElseThrow();
+                    mineLeft.remove(x);
+                } else x = theirs.get(i - st.party());
+                all.add(x);
+                BattleUnit b = new BattleUnit(x, x.name.equals("Mage"), look.unit(x.name), new org.joml.Vector3d(), 0f);
+                if (i < st.party()) b.person = x.name.equals("Mage") ? null : look.heroes.pick(x.name, 7);
+                b.shownShield = x.shield;
+                marks(b);
+                double[] r = Stage.onScreen(st.seats().get(i), st.shot().eye(), st.shot().at(), look.fov(), Sight.W, Sight.H);
+                box.put(b, r);
+                (i < st.party() ? party : foes).add(b);
+                JsonObject o = new JsonObject();
+                o.addProperty("name", name);
+                o.addProperty("foe", i >= st.party());
+                o.addProperty("down", x.hp <= 0);
+                JsonArray a = new JsonArray();
+                for (double v : r) a.add(Math.round(v * 10) / 10.0);
+                o.add("box", a);
+                bodies.add(o);
+            }
+            seats.add(scene, bodies);
         }
+
+        private void marks(BattleUnit b) {
+            Unit u = b.unit;
+            if (u.burnT > 0) b.marks.add("burn");
+            if (u.chill > 0) b.marks.add("chill");
+            if (u.buffet > 0) b.marks.add("buffet");
+            if (u.stag) b.marks.add("stagger");
+            if (u.guard) b.marks.add("guard");
+            if (u.rally > 0) b.marks.add("rally");
+            if (u.taunt > 0) b.marks.add("taunt");
+            for (dev.fragment.rpg.rules.Intent it : u.intents) if (it.told) b.marks.add(it.broken ? "broken" : it.brace > 0 ? "winds up " + it.pips : "winds up");
+        }
+
+        BattleUnit of(Unit u) {
+            for (BattleUnit b : party) if (b.unit == u) return b;
+            for (BattleUnit b : foes) if (b.unit == u) return b;
+            return null;
+        }
+
+        int against(BattleUnit e) {
+            return raised == null ? 0 : dev.fragment.rpg.rules.Dice.weakTo(k, acting, e.unit, raised);
+        }
+
+        /** The rail, the plates of both sides: what stands on the screen whatever happens. */
+        void panels(UICommandBuilder cmd, Unit aimed) {
+            List<BattleHud.Pennant> order = new ArrayList<>();
+            int at = -1;
+            boolean before = true;
+            for (Unit x : fight.order(false)) {
+                BattleUnit b = of(x);
+                if (x == acting) before = false;
+                if (b == null || x.hp <= 0) continue;
+                if (x == acting) at = order.size();
+                order.add(new BattleHud.Pennant(Faces.of(look, kit, b), x.side == Unit.ENEMIES, before));
+            }
+            BattleHud.rail(cmd, kit, round, order, at, of(acting).shown() + "'s turn", look.pics());
+            for (int i = 0; i < party.size(); i++) member(cmd, party.get(i), i, party.size(), party.get(i).unit == acting);
+            foes(cmd, aimed);
+        }
+
+        void foes(UICommandBuilder cmd, Unit aimed) {
+            List<BattleHud.Foe> l = new ArrayList<>();
+            for (BattleUnit e : foes) l.add(new BattleHud.Foe(e.shown(), e.unit.hp, e.unit.maxHp, e.unit.hp, e.unit == aimed, Statuses.of(kit, e), against(e), e.unit.hp > 0));
+            BattleHud.foes(cmd, kit, l);
+        }
+
+        void over(UICommandBuilder cmd) {
+            List<Marks.Mark> l = new ArrayList<>();
+            int up = 0;
+            for (BattleUnit e : foes) {
+                if (e.unit.hp <= 0) continue;
+                up++;
+                Marks.Mark m = Marks.of(deck, party, e, box.get(e), against(e), acting, raised != null && raised.kind == Skill.Kind.ATTACK ? raised : null);
+                if (m != null) l.add(m);
+            }
+            Marks.draw(cmd, kit, l, Marks.panels(kit, up));
+            int[] in = Marks.incoming(k, party, foes);
+            for (int i = 0; i < in.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? in[i] : 0);
+        }
+
+        /** The bar of who must choose with a cell raised, and its card. */
+        void choose(UICommandBuilder cmd, int cell, boolean small, String note) {
+            raised = Deck.skillAt(acting, cell);
+            BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
+            BattleHud.barShown(cmd, true);
+            BattleHud.cardShown(cmd, true);
+            for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(acting, i, fight.supplies.potions), i == cell);
+            BattleHud.Card c = deck.card(acting, of(acting).shown(), cell, fight.supplies.potions, fight.foes);
+            if (cell >= 0 && !c.more().isEmpty() && !small) c = c.with(c.todo(), "Right-click: more");
+            if (note != null) c = c.refused(note);
+            BattleHud.card(cmd, kit, c, small);
+        }
+    }
+
+    private void member(UICommandBuilder cmd, BattleUnit u, int i, int n, boolean acting) {
+        Unit r = u.unit;
+        BattleHud.partyRow(cmd, kit, i, n, true, acting, u.shown(), u.calling(), Faces.of(look, kit, u), r.sig != null, look.pics());
+        BattleHud.partyLoss(cmd, kit, i, r.hp, r.maxHp);
+        BattleHud.partyHp(cmd, kit, i, r.hp, r.maxHp);
+        BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
+        BattleHud.partyCharge(cmd, i, Math.max(0, r.sigc));
+        BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
+    }
+
+    private UICommandBuilder turn(String scene, String[] band, String[] enemies, int level, String who, int cell, boolean small) {
+        Moment m = new Moment(scene, band, enemies, level, who, 11);
         UICommandBuilder cmd = start();
-        party(cmd, false, 0, mage.maxHp, mage.maxHp, bear.maxHp);
-        BattleHud.rail(cmd, kit, 1, order(false, 1), 1, "YOUR TURN", how(false));
-        BattleHud.foes(cmd, kit, plates);
-        BattleHud.ribbon(cmd, kit, null);
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
-        BattleHud.barShown(cmd, true);
-        BattleHud.cardShown(cmd, true);
-        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, de.cell(m, i, 2), i == fire);
-        BattleHud.card(cmd, kit, de.card(m, true, fire, 2, foes));
+        m.raised = Deck.skillAt(m.acting, cell);
+        m.panels(cmd, null);
+        m.over(cmd);
+        m.choose(cmd, cell, small, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
         return cmd;
     }
 
-    /** (C4) Second Sight's or Thread Turner's ask, as Input.offerTurn draws it: the bar slid in, the card, the ribbon. */
-    private UICommandBuilder turnAsk(dev.fragment.rpg.rules.Fight f) {
-        if (f.asks() != dev.fragment.rpg.rules.Fight.Ask.FLIP) throw new IllegalStateException("no ask stands");
-        boolean foe = f.turning() == dev.fragment.rpg.rules.Fight.Turning.FOE;
+    /** The first round of a fight, everybody up: what each enemy has shown, one of them alight and one shielded; a spell raised that is good against some. */
+    private UICommandBuilder four() {
+        Moment m = new Moment("turn_four", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 5, "Mage", 4, 0);
+        m.acting.mana = Math.max(m.acting.mana, 30);
+        m.foes.get(1).marks.add("burn");
+        m.foes.get(2).marks.add("stagger");
+        m.foes.get(2).marks.add("chill");
         UICommandBuilder cmd = start();
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        m.raised = Deck.skillAt(m.acting, 2);
+        m.panels(cmd, null);
+        m.over(cmd);
+        m.choose(cmd, 2, false, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        return cmd;
+    }
+
+    /** A level 5 Mage's Fireball on the card alone, with the mana for it or without. */
+    private UICommandBuilder spell(String form, boolean mana) {
+        Rules k = Rules.play();
+        Unit u = Unit.hero(k, data.hero("Mage"), 5);
+        u.mana = mana ? 40 : 6;
+        return raised(k, u, 1);
+    }
+
+    /** A spell evolved: its form's picture, name and words, with the numbers of the form's own move (growth 2, as Growth makes it). */
+    private UICommandBuilder evolved(String form) {
+        Rules k = Rules.play().copy();
+        k.set("GROWTH", 2);
+        dev.fragment.rpg.rules.growth.Growth growth = dev.fragment.rpg.rules.growth.Growth.defaults(data);
+        dev.fragment.rpg.rules.growth.Growth.Form f = growth.form(form);
+        Unit u = Unit.hero(k, data.hero(f.cls), 9);
+        dev.fragment.rpg.rules.growth.Grown.Taken taken = new dev.fragment.rpg.rules.growth.Grown.Taken();
+        taken.forms.put(f.base, f.id);
+        dev.fragment.rpg.rules.growth.Grown.put(k, growth, u, taken);
+        u.mana = u.maxMana;
+        for (int i = 0; i < u.kit.size(); i++) if (u.kit.get(i).name.equals(f.base)) return raised(k, u, i);
+        throw new IllegalStateException(f.cls + " has no " + f.base);
+    }
+
+    private UICommandBuilder raised(Rules k, Unit u, int cell) {
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        List<Unit> foes = new ArrayList<>();
+        for (String e : new String[]{"Zombie", "Trork Warrior"}) foes.add(Unit.enemy(k, data.enemy(e), dev.fragment.rpg.rules.Run.plan(k).get(8), k.NORMAL, false, 1));
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
+        BattleHud.barShown(cmd, true);
+        BattleHud.cardShown(cmd, true);
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == cell);
+        BattleHud.Card c = deck.card(u, "Mage", cell, 2, foes);
+        BattleHud.card(cmd, kit, c.more().isEmpty() ? c : c.with(c.todo(), "Right-click: more"), false);
+        return cmd;
+    }
+
+    /** A click that did nothing: the card says why. */
+    private UICommandBuilder refused() {
+        Moment m = new Moment("refused", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 3, "Healer", 11);
+        m.acting.mana = 2;
+        UICommandBuilder cmd = start();
+        m.panels(cmd, null);
+        m.over(cmd);
+        m.choose(cmd, 1, false, "Not enough mana for Mend");
+        return cmd;
+    }
+
+    private void pop(UICommandBuilder cmd, int slot, double[] box, Pops.Tone tone, String number, String word, String hex) {
+        Pops.draw(cmd, kit, slot, (int) Math.round((box[0] + box[2]) / 2), (int) Math.round(box[1] + 0.28 * (box[3] - box[1])), tone, number, word, hex, 1, true);
+    }
+
+    /** A move plays: its picture, name and die on the ribbon, the number and its word on the body it struck; the bar is away. */
+    private UICommandBuilder blow() {
+        Moment m = new Moment("blow", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 5, "Mage", 11);
+        UICommandBuilder cmd = start();
+        BattleUnit struck = m.foes.stream().filter(e -> e.unit.hp > 0).reduce((a, b) -> b).orElseThrow();
+        m.panels(cmd, struck.unit);
+        Marks.hide(cmd);
+        BattleHud.barShown(cmd, false);
+        BattleHud.cardShown(cmd, false);
+        BattleHud.ribbon(cmd, kit, "Mini_Fireball", "Fireball", "20 \u00b7 needs 10: a critical hit");
+        pop(cmd, 0, m.box.get(struck), Pops.Tone.CRIT, "34!", "Critical hit", BattleHud.SIG);
+        return cmd;
+    }
+
+    /** The hard moment: two words at once on one body, a miss beside it, and a hero struck. */
+    private UICommandBuilder twoWords() {
+        Moment m = new Moment("two_words", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 9, "Mage", 11);
+        UICommandBuilder cmd = start();
+        List<BattleUnit> up = m.foes.stream().filter(e -> e.unit.hp > 0).toList();
+        m.panels(cmd, up.get(0).unit);
+        Marks.hide(cmd);
+        BattleHud.barShown(cmd, false);
+        BattleHud.cardShown(cmd, false);
+        BattleHud.ribbon(cmd, kit, "Mini_LavaWave", "Lava Wave", "14 \u00b7 needs 9 to 12: three hits, one half hit");
+        double[] a = m.box.get(up.get(0)).clone();
+        pop(cmd, 0, a, Pops.Tone.HIT, "26", "Staggered", BattleHud.INK);
+        a[1] -= 62;
+        pop(cmd, 1, new double[]{a[0], a[1] - 62, a[2], a[3] - 62}, Pops.Tone.BURN, "7", "Burn", BattleHud.INK);
+        if (up.size() > 1) pop(cmd, 2, m.box.get(up.get(1)), Pops.Tone.HIT, null, "Miss", BattleHud.INK);
+        pop(cmd, 3, m.box.get(m.party.get(0)), Pops.Tone.HURT_CRIT, "138!", "Critical hit", BattleHud.SIG);
+        pop(cmd, 4, m.box.get(m.party.get(2)), Pops.Tone.HEAL, "+22", null, null);
+        return cmd;
+    }
+
+    /** Nine enemies, each with its move shown, at the seats of the widest formation twice over: every mark finds a place. */
+    private UICommandBuilder nine() {
+        Moment m = new Moment("nine", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer", "Trork Doctor Witch"}, 9, "Mage", 11);
+        UICommandBuilder cmd = start();
+        List<BattleHud.Pennant> order = new ArrayList<>();
+        for (int i = 0; i < 13; i++) order.add(new BattleHud.Pennant(Faces.of(look, kit, i < 4 ? m.party.get(i) : m.foes.get((i - 4) % 5)), i >= 4, i < 3));
+        m.panels(cmd, null);
+        BattleHud.rail(cmd, kit, 12, order, 3, "Barnaby's turn", look.pics());
+        List<BattleHud.Foe> plates = new ArrayList<>();
+        List<Marks.Mark> marks = new ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            BattleUnit e = m.foes.get(i % 5);
+            double[] b = m.box.get(e).clone();
+            if (i >= 5) for (int j = 0; j < 4; j++) b[j] += j % 2 == 0 ? -130 : 46;
+            plates.add(new BattleHud.Foe(e.shown(), 128 - 9 * i, 128, 128, i == 4, List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)), i % 3 - 1, true));
+            marks.add(new Marks.Mark((b[0] + b[2]) / 2, b[1], i % 3 == 0 ? "Mini_Bite" : "Mini_Shot", Integer.toString(9 + 13 * i), null, i % 2 == 0 ? "FaceR_Tank" : "Aim_All", i == 2, 1, 2, 3,
+                    1 - i / 10.0, i % 3 - 1, i % 4 == 0 ? 0 : 0.6 - i / 10.0));
+        }
+        BattleHud.foes(cmd, kit, plates);
+        Marks.draw(cmd, kit, marks, Marks.panels(kit, 9));
+        for (int i = 0; i < 4; i++) BattleHud.partyIncoming(cmd, i, 20 + 31 * i);
+        m.choose(cmd, 2, false, null);
+        return cmd;
+    }
+
+    /** The longest names, the largest numbers, every status a plate can carry, a round of two digits. */
+    private UICommandBuilder largest() {
+        Moment m = new Moment("largest", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Trork Doctor Witch", "Skeleton Archer", "Aberrant Brute", "Trork Chieftain"}, 13, "Healer", 11);
+        UICommandBuilder cmd = start();
+        m.panels(cmd, null);
+        String[] many = {"St_Shield", "St_Verses", "St_Burn", "St_Chill", "St_Guard"};
+        for (int i = 0; i < 4; i++) {
+            BattleHud.partyRow(cmd, kit, i, 4, true, i == 3, new String[]{"Barnaby", "Skeleton Archer", "Quince", "Trork Doctor"}[i], new String[]{"Warrior", "Ally", "Mage", "Hero"}[i], Faces.of(look, kit, m.party.get(i)), true, look.pics());
+            BattleHud.partyHp(cmd, kit, i, i == 1 ? 7 : 288, 288);
+            BattleHud.partyMana(cmd, kit, i, 288, 288);
+            BattleHud.partyCharge(cmd, i, 25 * (i + 1));
+            List<BattleHud.Status> on = new ArrayList<>();
+            for (String s : many) on.add(new BattleHud.Status(s, s.equals("St_Shield") ? "128" : s.equals("St_Verses") ? "3" : null));
+            BattleHud.partyStatuses(cmd, i, on);
+            BattleHud.partyIncoming(cmd, i, 250);
+        }
+        List<BattleHud.Foe> plates = new ArrayList<>();
+        for (BattleUnit e : m.foes) {
+            plates.add(new BattleHud.Foe(e.shown(), 1288, 1288, 1288, plates.size() == 3, List.of(new BattleHud.Status("St_Omen", "3"), new BattleHud.Status("St_Bloat", "2"), new BattleHud.Status("St_Burn", null),
+                    new BattleHud.Status("St_Exposed", null)), plates.size() % 2 == 0 ? 1 : -1, true));
+        }
+        BattleHud.foes(cmd, kit, plates);
+        BattleHud.rail(cmd, kit, 28, List.of(new BattleHud.Pennant(Faces.of(look, kit, m.foes.get(0)), true, false), new BattleHud.Pennant(Faces.of(look, kit, m.party.get(1)), false, true)), 0, "Trork Doctor Witch",
+                look.pics());
+        m.choose(cmd, Deck.SIGNATURE, true, null);
+        BattleHud.ribbon(cmd, kit, "Mini_HoldTheLine", "Hold the Line", "18 and 19 \u00b7 needs 11, 12 and 14: a critical hit");
+        return cmd;
+    }
+
+    /** A die may be turned over: the card says both faces, the ribbon asks. */
+    private UICommandBuilder flip() {
+        Fight f = dev.fragment.rpg.rules.TurnAsks.secondSight();
+        Rules k = Rules.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         BattleHud.cardShown(cmd, true);
         Unit h = f.waiting();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(h, i, 2), false);
-        BattleHud.card(cmd, kit, Input.turnCard(k, deck, f.roll(), h, f.turnDie(), foe));
-        BattleHud.ribbon(cmd, kit, foe ? "Thread Turner" : "Second Sight", Input.ask(f.roll().actor));
-        System.out.println("  " + Input.ask(f.roll().actor));
+        BattleHud.card(cmd, kit, Input.flipCard(k, deck, f.roll(), f.turnDie(), "Hester"), false);
+        BattleHud.ribbon(cmd, kit, null, "Turn the 3 into an 18?", null);
         return cmd;
     }
 
-    /** The Mage must choose: the Fireball's key is down. */
-    private UICommandBuilder turn(boolean pics) {
+    /** An enemy's card: what it is about to do, what it is weak to, its small print. */
+    private UICommandBuilder foeCard() {
+        Moment m = new Moment("foe_card", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 3, "Healer", 11);
         UICommandBuilder cmd = start();
-        party(cmd, pics, 0, mage.maxHp, mage.maxHp, bear.maxHp);
-        BattleHud.rail(cmd, kit, 1, order(pics, 1), 1, "YOUR TURN", how(pics));
-        BattleHud.foes(cmd, kit, foes(-1, 31, 31, null));
-        BattleHud.ribbon(cmd, kit, null);
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
+        m.panels(cmd, null);
+        m.over(cmd);
+        m.choose(cmd, -1, false, null);
+        BattleUnit e = m.foes.stream().filter(x -> x.unit.hp > 0).findFirst().orElseThrow();
+        BattleHud.card(cmd, kit, m.deck.foeCard(e.unit, "Otto"), true);
+        return cmd;
+    }
+
+    private UICommandBuilder banner(String word) {
+        UICommandBuilder cmd = start();
+        BattleHud.ribbon(cmd, kit, null, word, null);
+        return cmd;
+    }
+
+    /** A class's bar at level 13, full mana and a full Signature, a cell raised and its card. */
+    private UICommandBuilder bar(String cls, int raised) {
+        Rules k = Rules.play();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        Unit u = Unit.hero(k, data.hero(cls), 13);
+        u.mana = u.maxMana;
+        u.sigc = 100;
+        List<Unit> foes = new ArrayList<>();
+        for (String e : new String[]{"Zombie", "Wolf", "Trork Warrior"}) foes.add(Unit.enemy(k, data.enemy(e), dev.fragment.rpg.rules.Run.plan(k).get(8), k.NORMAL, false, 1));
+        UICommandBuilder cmd = start();
+        BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         BattleHud.cardShown(cmd, true);
-        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(mage, i, 2), i == 1);
-        BattleHud.card(cmd, kit, deck.card(mage, true, 1, 2));
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == raised);
+        BattleHud.card(cmd, kit, deck.card(u, cls, raised, 2, foes), true);
         return cmd;
     }
 
-    /** The Fireball lands on the Wolf: the ribbon, the aimed plate, a Burn, the bar away. */
-    private UICommandBuilder aim() {
-        UICommandBuilder cmd = start();
-        party(cmd, true, 0, mage.maxHp, mage.maxHp, bear.maxHp);
-        BattleHud.rail(cmd, kit, 1, order(true, 1), 1, "YOUR TURN", how(true));
-        BattleHud.foes(cmd, kit, foes(0, 12, 31, "Burn"));
-        BattleHud.ribbon(cmd, kit, "Fireball");
-        BattleHud.barShown(cmd, false);
-        BattleHud.cardShown(cmd, false);
-        return cmd;
-    }
-
-    /** The Trork's Heavy Swing lands on the Mage: an enemy acting, the Mage hurt and low, a number over its plate. */
-    private UICommandBuilder hit() {
-        UICommandBuilder cmd = start();
-        party(cmd, true, -1, 9, 24, bear.maxHp - 6);
-        BattleHud.partyPop(cmd, 0, "-15", BattleHud.RED);
-        BattleHud.rail(cmd, kit, 2, order(true, 4), 4, "ACTING", how(true));
-        BattleHud.foes(cmd, kit, foes(2, 12, 12, "Rally, Burn"));
-        BattleHud.ribbon(cmd, kit, "Heavy Swing");
-        BattleHud.barShown(cmd, false);
-        BattleHud.cardShown(cmd, false);
-        return cmd;
-    }
-
-    /** Everything at its fullest: nine pennants, four party plates, five enemies' plates, a move with no baked words, the Signature's card. */
-    private UICommandBuilder full() {
-        UICommandBuilder cmd = start();
-        String[] names = {"Mage", "Bear", "Wolf", "Owl"};
-        for (int i = 0; i < 4; i++) {
-            BattleHud.partyRow(cmd, kit, i, 4, true, i == 2, names[i], i == 0 ? "Hero" : "Ally", 9 + i, i == 0 ? BattleHud.Face.piece("Face_Mage")
-                    : face(i == 1 ? BEAR : WOLF, "Mark_Wolf", true), i == 0, how(true));
-            BattleHud.partyLoss(cmd, kit, i, 40, 54);
-            BattleHud.partyHp(cmd, kit, i, 10 + 12 * i, 54);
-            BattleHud.partyMana(cmd, kit, i, 64 - 20 * i, 64);
-            if (i == 0) BattleHud.partyCharge(cmd, kit, i, 100);
-            BattleHud.partyTag(cmd, kit, i, i % 2 == 0 ? "SHIELD 8 +1" : null);
+    /** A question of the road as a coop run of the set the game plays first reaches it, seed by seed. */
+    private UICommandBuilder road(java.util.function.Predicate<Road> at, int raised) {
+        Rules play = Rules.play();
+        for (long seed = 1; seed <= 200; seed++) {
+            Road r = SaveScenes.until(SaveScenes.road(play, data, "coop", seed), new SimPlayer(play, data), at);
+            if (r == null) continue;
+            UICommandBuilder cmd = start();
+            BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
+            BattleHud.barShown(cmd, true);
+            BattleHud.cardShown(cmd, true);
+            Roadside.draw(cmd, kit, look, r, raised, null);
+            return cmd;
         }
-        List<BattleHud.Pennant> order = new ArrayList<>();
-        String[] assets = {WOLF, null, ARCHER, BEAR, TRORK, WOLF, WOLF, ARCHER, TRORK};
-        for (int i = 0; i < 9; i++) {
-            order.add(new BattleHud.Pennant(assets[i] == null ? BattleHud.Face.piece("Face_Mage") : face(assets[i], "Mark_Skull", true), i != 1 && i != 3 && i != 5, i < 5));
-        }
-        BattleHud.rail(cmd, kit, 12, order, 5, "YOUR TURN", how(true));
-        List<BattleHud.Foe> foes = new ArrayList<>();
-        String[] foe = {"Wolf", "Skeleton Archer", "Trork Doctor Witch", "Aberrant Brute", "Trork Chieftain"};
-        for (int j = 0; j < 5; j++) {
-            foes.add(new BattleHud.Foe(foe[j], 9 + j, 60 - 11 * j, 60, 60 - 8 * j, j == 2, j == 3 ? null : "Skill_HeavySwing", j % 2 == 0 ? "Face_Mage" : "Mark_Bear",
-                    j == 1 ? "Chill, Burn +1" : null, true));
-        }
-        BattleHud.foes(cmd, kit, foes);
-        BattleHud.ribbon(cmd, kit, "Lava Wave");
-        Unit high = Unit.hero(k, data.hero("Mage"), 9);
-        high.mana = 20;
-        high.sigc = 100;
-        BattleHud.barAt(cmd, BattleHud.BAR_IN);
-        BattleHud.barShown(cmd, true);
-        BattleHud.cardShown(cmd, true);
-        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(high, i, 0), i == Deck.SIGNATURE);
-        BattleHud.card(cmd, kit, deck.card(high, true, Deck.SIGNATURE, 0));
-        return cmd;
+        throw new IllegalStateException("no coop run of 200 reaches that question");
     }
 
-    private UICommandBuilder check11(boolean head) {
+    private UICommandBuilder check11() {
         UICommandBuilder cmd = new UICommandBuilder();
-        Checks.ConstructHud.commands(cmd, WOLF, head ? "head" : null, look.head("Wolf_Black"));
+        Checks.ConstructHud.commands(cmd, "Icons/ModelsGenerated/Wolf_Black.png", null, look.head("Wolf_Black"));
         return cmd;
     }
 }
