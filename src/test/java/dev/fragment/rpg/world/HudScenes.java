@@ -223,7 +223,7 @@ public final class HudScenes {
             for (BattleUnit e : foes) {
                 if (e.unit.hp <= 0) continue;
                 up++;
-                Marks.Mark m = Marks.of(deck, party, e, box.get(e), against(e));
+                Marks.Mark m = Marks.of(deck, party, e, box.get(e), against(e), acting, raised != null && raised.kind == Skill.Kind.ATTACK ? raised : null);
                 if (m != null) l.add(m);
             }
             Marks.draw(cmd, kit, l, Marks.panels(kit, up));
@@ -384,7 +384,7 @@ public final class HudScenes {
             if (i >= 5) for (int j = 0; j < 4; j++) b[j] += j % 2 == 0 ? -130 : 46;
             plates.add(new BattleHud.Foe(e.shown(), 128 - 9 * i, 128, 128, i == 4, List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)), i % 3 - 1, true));
             marks.add(new Marks.Mark((b[0] + b[2]) / 2, b[1], i % 3 == 0 ? "Mini_Bite" : "Mini_Shot", Integer.toString(9 + 13 * i), null, i % 2 == 0 ? "FaceR_Tank" : "Aim_All", i == 2, 1, 2, 3,
-                    1 - i / 10.0, i % 3 - 1));
+                    1 - i / 10.0, i % 3 - 1, i % 4 == 0 ? 0 : 0.6 - i / 10.0));
         }
         BattleHud.foes(cmd, kit, plates);
         Marks.draw(cmd, kit, marks, Marks.panels(kit, 9));

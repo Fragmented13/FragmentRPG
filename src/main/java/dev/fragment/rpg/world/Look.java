@@ -424,6 +424,12 @@ final class Look {
         return kit != null && kit.has("numbers") && "hud".equals(kit.get("numbers").getAsString());
     }
 
+    /** Where an enemy's next move is shown while the player chooses: over its head (kit.intents "heads"), or first on its row of the list ("list"). */
+    boolean intentsOverHeads() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("intents") || !"list".equals(kit.get("intents").getAsString());
+    }
+
     /** How the game's own pictures are shown: not at all, whole, or cut to the head where look.json names one. */
     BattleHud.Pics pics() {
         if (!portraits()) return BattleHud.Pics.NONE;

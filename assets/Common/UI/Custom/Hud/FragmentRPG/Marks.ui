@@ -41,10 +41,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI0HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI0Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI0Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI0Good {
@@ -134,10 +145,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI1HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI1Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI1Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI1Good {
@@ -227,10 +249,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI2HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI2Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI2Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI2Good {
@@ -320,10 +353,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI3HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI3Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI3Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI3Good {
@@ -413,10 +457,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI4HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI4Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI4Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI4Good {
@@ -506,10 +561,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI5HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI5Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI5Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI5Good {
@@ -599,10 +665,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI6HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI6Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI6Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI6Good {
@@ -692,10 +769,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI7HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI7Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI7Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI7Good {
@@ -785,10 +873,21 @@ Group #RpgMarks {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
 
+      Group #RpgI8HpTake {
+        Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
+        Background: (TexturePath: "Kit/FillTake.png", Border: 1);
+      }
+
       Group #RpgI8Hp {
         Anchor: (Left: 1, Top: 1, Width: 144, Height: 5);
         Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
       }
+    }
+
+    Group #RpgI8Fell {
+      Anchor: (Left: 138, Top: 42, Width: 24, Height: 24);
+      Background: "Kit/Fell.png";
+      Visible: false;
     }
 
     Group #RpgI8Good {

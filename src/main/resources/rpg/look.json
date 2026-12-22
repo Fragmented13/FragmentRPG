@@ -97,6 +97,8 @@
             "Zombie": [31, 6, 44], "Ghoul": [28, 0, 44]},
   "plates": "dock",
     "numbers": "hud",
+    "intents": "heads",
+    "intentsAbout": "Where an enemy's next move is shown while the player chooses: heads, over its body, placed by the camera's own picture; list, as the first picture of its row in the list at the right (also taken by itself where there is no picture to place it by) (Dec 22, 2026).",
     "numbersAbout": "Who draws a blow's number and its word: hud, the interface, over the body, in digits of our own; game, Hytale's own damage number (Dec 21, 2026).",
   "marks": {"Wolf": "Wolf", "Bear": "Bear", "Owl": "Wolf", "Skeleton Archer": "Skull", "Zombie": "Skull", "Ghoul": "Skull", "Aberrant Brute": "Skull",
             "Trork Warrior": "Trork", "Trork Doctor Witch": "Trork", "Trork Chieftain": "Trork"},

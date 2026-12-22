@@ -25,9 +25,10 @@ final class Marks {
     /**
      * One enemy's mark: where its head is on the picture (Sight), the move's picture, what it does as a number and that
      * number's colour (null: none), the picture of whom it is for (null: none), whether the blow is told, the turns until it falls (0: now shown without a count), the pips that break it and how many
-     * it was shown with, its share of health, and whether the raised move is good (1) or poor (-1) against it.
+     * it was shown with, its share of health, whether the raised move is good (1) or poor (-1) against it, and the share of health
+     * a full hit of that move would leave it (its own share where none is raised; nothing: it falls, and a skull says so).
      */
-    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against) { }
+    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against, double after) { }
 
     static void hide(UICommandBuilder cmd) {
         BattleHud.show(cmd, "#RpgMarks", false);
@@ -54,7 +55,9 @@ final class Marks {
                 BattleHud.tex(cmd, id + "At", m.at());
                 BattleHud.place(cmd, id + "At", slot.left() + (slot.w() - p.w()) / 2, slot.top() + (slot.h() - p.h()) / 2, p.w(), p.h());
             }
-            BattleHud.fill(cmd, kit, id + "Hp", id + "HpBack", m.hp(), 1);
+            BattleHud.fill(cmd, kit, id + "HpTake", id + "HpBack", m.after() < m.hp() ? m.hp() : 0, 1);
+            BattleHud.fill(cmd, kit, id + "Hp", id + "HpBack", Math.max(0, m.after()), 1);
+            BattleHud.show(cmd, id + "Fell", m.after() <= 0 && m.hp() > 0);
             BattleHud.show(cmd, id + "Good", m.against() > 0);
             BattleHud.show(cmd, id + "Bad", m.against() < 0);
             boolean count = m.told() && m.count() > 0;
@@ -137,6 +140,11 @@ final class Marks {
 
     /** What the mark says of an enemy's next move: its picture, number, target and wind-up; null when it has shown none. */
     static Mark of(Deck deck, List<BattleUnit> party, BattleUnit e, double[] box, int against) {
+        return of(deck, party, e, box, against, null, null);
+    }
+
+    /** The same, with the move somebody has raised: what a full hit of it would leave this enemy is shown on its health. */
+    static Mark of(Deck deck, List<BattleUnit> party, BattleUnit e, double[] box, int against, Unit by, Skill raised) {
         Unit u = e.unit;
         Intent it = null;
         for (Intent x : u.intents) if (!(x.told && x.broken) && (it == null || x.told && !it.told)) it = x;
@@ -162,7 +170,14 @@ final class Marks {
             }
             default -> at = "Aim_Self";
         }
-        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against);
+        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against, raised == null || by == null ? hp : left(deck.k, by, e, raised));
+    }
+
+    /** The share of its health a full hit of this move leaves an enemy, its shield spent first; 0 or less: it falls. */
+    static double left(Rules k, Unit by, BattleUnit e, Skill s) {
+        if (e.unit.maxHp <= 0) return 0;
+        double over = Math.max(0, Dice.damage(k, by, e.unit, s) - Math.max(0, e.unit.shield));
+        return (e.shownHp - Math.round(over)) / (double) e.unit.maxHp;
     }
 
     private static int whole(double x) {

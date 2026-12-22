@@ -33,7 +33,7 @@ final class BattleHud extends CustomUIHud {
     // ---- the colours of live text, as the markup has them
     static final String INK = "#f2ead6", DIM = "#a4aec0", GOLD = "#e2ac4a", NUM = "#ffecbe", RED = "#ff7a66", BLUE = "#7cc4ff", GREEN = "#a6e88e", SIG = "#ffce60";
     /** What a move does, and what explains it. */
-    static final String BRIGHT = "#fbf6e8", CALM = "#b4bdce";
+    static final String BRIGHT = "#fbf6e8", CALM = "#ccd4e2";
     /** A blow's number that has no element, a Burn's, and a shield's. */
     static final String BLOW = "#ffc56a", BURN = "#ff9a4a", SHIELD = "#a8d4ff";
 
@@ -477,7 +477,7 @@ final class BattleHud extends CustomUIHud {
     /** A cell of the bar in its own place, the chosen one standing up. */
     static void cell(UICommandBuilder cmd, Kit kit, int i, Cell c, boolean chosen) {
         if (i >= KEYS) return;
-        cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), chosen, c.name());
+        cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), chosen);
         String id = "#RpgK" + i;
         show(cmd, id + "Slot", chosen);
         tex(cmd, id + "Shadow", chosen ? "CellShadowUp" : "CellShadow");
@@ -500,33 +500,31 @@ final class BattleHud extends CustomUIHud {
         cellName(cmd, kit, i, c.name(), chosen && c.open() ? NUM : c.open() ? INK : DIM);
     }
 
-    /** A cell's name under it: on one line where it fits its place, else on two. */
+    /** The size a cell's name is set at. */
+    static final int NAMED_PX = 18;
+
+    /** A cell's name under it: on one line where it fits its place, else on two; a single word too long for that, smaller. */
     private static void cellName(UICommandBuilder cmd, Kit kit, int i, String name, String hex) {
         Places.At one = kit.places.at("RpgN" + i);
-        List<String> l = name == null || name.isEmpty() ? List.of("") : kit.places.even(name, CHIP_PX, one.w() - 10, 2);
-        if (l == null) l = List.of(name);
-        text(cmd, "#RpgN" + i, l.get(0));
-        colour(cmd, "#RpgN" + i, hex);
-        show(cmd, "#RpgM" + i, l.size() > 1);
-        if (l.size() > 1) {
-            text(cmd, "#RpgM" + i, l.get(1));
-            colour(cmd, "#RpgM" + i, hex);
+        String said = name == null ? "" : name;
+        List<String> l = said.isEmpty() ? List.of("") : kit.places.even(said, NAMED_PX, one.w() - 4, 2);
+        boolean small = l == null || l.stream().anyMatch(x -> !kit.places.fits(x, NAMED_PX, one.w() - 2)), two = !small && l.size() > 1;
+        show(cmd, "#RpgN" + i, !small);
+        show(cmd, "#RpgM" + i, two);
+        show(cmd, "#RpgNs" + i, small);
+        String[] ids = {small ? "#RpgNs" + i : "#RpgN" + i, "#RpgM" + i};
+        for (int j = 0; j < (two ? 2 : 1); j++) {
+            text(cmd, ids[j], small ? said : l.get(j));
+            colour(cmd, ids[j], hex);
         }
-        nameAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), l.size() > 1);
+        if (!small) place(cmd, ids[0], one.left(), two ? 0 : one.top(), one.w(), one.h());
     }
 
-    /** Where a cell's name stands: its first line in the middle of the place, or a little up where a second follows. */
-    private static void nameAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean two) {
-        Places.At cell = kit.places.at("RpgK" + i), n = kit.places.at("RpgN" + i), m = kit.places.at("RpgM" + i);
-        place(cmd, "#RpgN" + i, left + n.left() - cell.left(), n.top() - (two ? 9 : 0), n.w(), n.h());
-        place(cmd, "#RpgM" + i, left + m.left() - cell.left(), m.top(), m.w(), m.h());
-    }
-
-    /** A cell moved along the bar, its name with it (the road's question has fewer cells, centred). name: as it is written there. */
-    static void cellAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean up, String name) {
-        Places.At at = kit.places.at("RpgK" + i);
+    /** A cell moved along the bar, its name with it (the road's question has fewer cells, centred). */
+    static void cellAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean up) {
+        Places.At at = kit.places.at("RpgK" + i), n = kit.places.at("RpgName" + i);
         place(cmd, "#RpgK" + i, left, at.top() - (up ? CELL_UP : 0), at.w(), at.h());
-        nameAt(cmd, kit, i, left, name != null && !name.isEmpty() && !kit.places.fits(name, CHIP_PX, kit.places.at("RpgN" + i).w() - 10) && name.indexOf(' ') > 0);
+        place(cmd, "#RpgName" + i, left + n.left() - at.left(), n.top(), n.w(), n.h());
     }
 
     /** A cell's cost on the tag over its foot, as wide as it needs; none for null. */

@@ -2214,8 +2214,12 @@ final class Battle {
     /** The enemies' plates, in the order they stand in the column. */
     List<BattleHud.Foe> plates() {
         List<BattleHud.Foe> list = new ArrayList<>();
+        boolean heads = overHeads();
         for (BattleUnit u : foes) {
-            list.add(new BattleHud.Foe(u.shown(), u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed, Statuses.of(kit, u), against(u), !u.fallen));
+            List<BattleHud.Status> on = Statuses.of(kit, u);
+            Marks.Mark m = heads || u.fallen || u.unit.hp <= 0 ? null : Marks.of(deck, party, u, new double[4], 0);
+            if (m != null) on.add(0, new BattleHud.Status(m.pic(), m.number()));                 // what it does next, first on its row
+            list.add(new BattleHud.Foe(u.shown(), u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed, on, against(u), !u.fallen));
         }
         return list;
     }
@@ -2223,6 +2227,11 @@ final class Battle {
     /** With Rules.ELEMENTS, while an attack is raised: 1 if this enemy is weak to it, -1 if it resists it; else 0. */
     int against(BattleUnit u) {
         return k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen ? 0 : dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
+    }
+
+    /** Whether what the enemies mean to do can stand over their heads: the look wants it there, and there is a picture to place it by. */
+    private boolean overHeads() {
+        return look.intentsOverHeads() && Sight.eye(this, System.currentTimeMillis()) != null;
     }
 
     /**
@@ -2245,8 +2254,8 @@ final class Battle {
         for (BattleUnit u : foes) {
             if (u.fallen || u.unit.hp <= 0) continue;
             up++;
-            double[] box = Sight.box(this, u, eye);
-            Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u));
+            double[] box = look.intentsOverHeads() ? Sight.box(this, u, eye) : null;
+            Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u), raisedBy, raised);
             if (m != null && list.size() < Marks.SLOTS) list.add(m);
         }
         Marks.draw(cmd, kit, list, Marks.panels(kit, up));

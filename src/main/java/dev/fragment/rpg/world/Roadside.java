@@ -62,14 +62,11 @@ final class Roadside {
         int n = Math.min(all.size(), BattleHud.KEYS);
         for (int i = 0; i < BattleHud.KEYS; i++) {
             BattleHud.show(cmd, "#RpgK" + i, i < n);
-            BattleHud.show(cmd, "#RpgN" + i, i < n);
-            if (i >= n) {
-                BattleHud.show(cmd, "#RpgM" + i, false);
-                continue;
-            }
+            BattleHud.show(cmd, "#RpgName" + i, i < n);
+            if (i >= n) continue;
             Road.Choice c = all.get(i);
             BattleHud.cell(cmd, kit, i, new BattleHud.Cell(piece(kit, look, c), c.open(), c.tag(), BattleHud.INK, c.name(), null, -1), i == raised);
-            BattleHud.cellAt(cmd, kit, i, left(kit, i, n), i == raised, c.name());
+            BattleHud.cellAt(cmd, kit, i, left(kit, i, n), i == raised);
         }
         if (n > 0) {
             Road.Choice c = all.get(raised >= 0 && raised < n ? raised : 0);
@@ -96,8 +93,8 @@ final class Roadside {
     static void hide(UICommandBuilder cmd, Kit kit) {
         for (int i = 0; i < BattleHud.KEYS; i++) {
             BattleHud.show(cmd, "#RpgK" + i, true);
-            BattleHud.show(cmd, "#RpgN" + i, true);
-            BattleHud.cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), false, null);
+            BattleHud.show(cmd, "#RpgName" + i, true);
+            BattleHud.cellAt(cmd, kit, i, kit.places.at("RpgK" + i).left(), false);
         }
     }
 

@@ -293,7 +293,7 @@ class UiMarkupTest {
             n += check(cmd, ids, "the ribbon for " + r[1]);
         }
         // the enemies' plates: more than there are places, long names, aimed, with and without what is on them, fallen
-        List<BattleHud.Status> five = List.of(new BattleHud.Status("St_Omen", "3"), new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null), new BattleHud.Status("St_Guard", null), new BattleHud.Status("St_Rally", null));
+        List<BattleHud.Status> five = List.of(new BattleHud.Status("St_Omen", "3"), new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null), new BattleHud.Status("Mini_Bite", "188"), new BattleHud.Status("St_Rally", null));
         for (int count = 0; count <= BattleHud.FOES + 1; count++) {
             for (int aimed = -1; aimed < count; aimed++) {
                 List<BattleHud.Foe> foes = new ArrayList<>();
@@ -307,7 +307,7 @@ class UiMarkupTest {
         for (int count = 0; count <= Marks.SLOTS + 1; count++) {
             List<Marks.Mark> all = new ArrayList<>();
             for (int j = 0; j < count; j++) {
-                all.add(new Marks.Mark(700 + 90 * j, 400, "Mini_Bite", j % 4 == 3 ? null : "18", j % 2 == 0 ? null : BattleHud.GREEN, j % 5 == 4 ? null : j % 2 == 0 ? "FaceR_Quince" : "Aim_Back", j % 3 == 0, j % 4, j % 3, 3, j / 9.0, j % 3 - 1));
+                all.add(new Marks.Mark(700 + 90 * j, 400, "Mini_Bite", j % 4 == 3 ? null : "18", j % 2 == 0 ? null : BattleHud.GREEN, j % 5 == 4 ? null : j % 2 == 0 ? "FaceR_Quince" : "Aim_Back", j % 3 == 0, j % 4, j % 3, 3, j / 9.0, j % 3 - 1, j / 9.0 - 0.3));
             }
             UICommandBuilder cmd = new UICommandBuilder();
             Marks.draw(cmd, kit, all, Marks.panels(kit, count));

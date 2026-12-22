@@ -284,7 +284,7 @@ Group #RpgCard {
       Visible: false;
 
       Label #RpgCardW0A {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -293,7 +293,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW0B {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -302,7 +302,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW0C {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -311,7 +311,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW0D {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -320,7 +320,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW0E {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -331,7 +331,7 @@ Group #RpgCard {
       Visible: false;
 
       Label #RpgCardW1A {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -340,7 +340,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW1B {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -349,7 +349,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW1C {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -358,7 +358,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW1D {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -367,7 +367,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW1E {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -378,7 +378,7 @@ Group #RpgCard {
       Visible: false;
 
       Label #RpgCardW2A {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -387,7 +387,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW2B {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -396,7 +396,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW2C {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -405,7 +405,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW2D {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -414,7 +414,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW2E {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -425,7 +425,7 @@ Group #RpgCard {
       Visible: false;
 
       Label #RpgCardW3A {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -434,7 +434,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW3B {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -443,7 +443,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW3C {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -452,7 +452,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW3D {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -461,7 +461,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW3E {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -472,7 +472,7 @@ Group #RpgCard {
       Visible: false;
 
       Label #RpgCardW4A {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -481,7 +481,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW4B {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -490,7 +490,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW4C {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -499,7 +499,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW4D {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
 
@@ -508,7 +508,7 @@ Group #RpgCard {
       }
 
       Label #RpgCardW4E {
-        Style: (FontSize: 17, TextColor: #b4bdce, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+        Style: (FontSize: 17, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
         Text: "";
       }
     }

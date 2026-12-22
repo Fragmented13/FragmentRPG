@@ -34,7 +34,7 @@ W, H = 1920, 1080
 
 INK, DIM, GOLD, NUM, DARK = "#f2ead6", "#a4aec0", "#e2ac4a", "#ffecbe", "#1c1408"
 RED, BLUE, GREEN, SIG = "#ff7a66", "#7cc4ff", "#a6e88e", "#ffce60"
-BRIGHT, CALM = "#fbf6e8", "#b4bdce"                        # what a move does; what explains it
+BRIGHT, CALM = "#fbf6e8", "#ccd4e2"                        # what a move does; what explains it
 SHADE = "#000000(0.6)"
 
 PENNANTS, PARTY_ROWS, KEYS, FOES, SAY_LINES, WHY_LINES, MORE_LINES = 13, 4, 9, 9, 3, 5, 7
@@ -139,9 +139,9 @@ def flat(id_, name, left, top, w, h, visible=None):
 
 
 def track(id_, name, left, top, w, extras=(), visible=None):
-    """A bar: its sunk track, and inside it the fill (and what was lost, draining behind it), 1 px in."""
+    """A bar: its sunk track, and inside it the fill (and what was lost, draining behind it, or what would be taken), 1 px in."""
     th, fh = KIT["Track" + name]["h"], KIT["Fill" + name]["h"]
-    body = [group(id_ + e, at(1, 1, w - 2, fh), bg=patch("FillLost")) for e in extras]
+    body = [group(id_ + e, at(1, 1, w - 2, fh), bg=patch("FillTake" if e == "Take" else "FillLost")) for e in extras]
     body.append(group(id_, at(1, 1, w - 2, fh), bg=patch("Fill" + name)))
     return group(id_ + "Back", at(left, top, w, th), *body, bg=patch("Track" + name), visible=visible)
 
@@ -262,9 +262,11 @@ def skillbar():
                                  label(k + "Cost", at(0, 0, 42, 21), 16, BLUE, "", "Center"), visible=False),
                            *plate, *pips,
                            piece=True))
-        # a name has room for two lines: the forms' are longer than the moves' ("Change of Heart")
-        names.append(label("RpgN%d" % i, at(cell_left(i) - 19, CELL_TOP + CELL + 20, CELL + 38, 20), 16, INK, "", "Center"))
-        names.append(label("RpgM%d" % i, at(cell_left(i) - 19, CELL_TOP + CELL + 29, CELL + 38, 20), 16, INK, "", "Center", visible=False))
+        # a name has room for two lines: the forms' are longer than the moves' ("Change of Heart"); one long word ("Splinterfrost") is set smaller
+        nw = CELL + 24
+        names.append(group("RpgName%d" % i, at(cell_left(i) - 12, CELL_TOP + CELL + 12, nw, 44),
+                           label("RpgN%d" % i, at(0, 11, nw, 22), 18, INK, "", "Center"), label("RpgM%d" % i, at(0, 19, nw, 22), 18, INK, "", "Center", visible=False),
+                           label("RpgNs%d" % i, at(-2, 11, nw + 4, 22), 16, INK, "", "Center", visible=False)))
     return group("RpgBar", at(bottom=0, w=BAR_W, h=BAR_H), sliced("RpgBarPanel", "Slab", *BAR_PANEL), *cells, *names, visible=False)
 
 
@@ -363,7 +365,8 @@ MARK_W, MARK_H = 152, 62
 
 def marks():
     """Over every living enemy while we choose: the move it has shown as a picture, what it does as a number, whom it is
-    meant for, and its health as a thin bar. A told blow burns: the turns until it falls, and the pips that break it."""
+    meant for, and its health as a thin bar, whose pale end is what a full hit of the raised move takes (a skull: it falls). A
+    told blow burns: the turns until it falls, and the pips that break it."""
     out = []
     for i in range(INTENTS):
         m = "RpgI%d" % i
@@ -373,7 +376,7 @@ def marks():
                          flat(m + "Pic", "Mini_Bite", 5, 5, 38, 38),
                          label(m + "Num", at(46, 0, 58, 47), 29, INK, "", "Center"),
                          group(m + "At", at(MARK_W - 41, 7, 34, 34), bg=tex("FaceR_Mage")),
-                         track(m + "Hp", "MarkHp", 3, 51, MARK_W - 6),
+                         track(m + "Hp", "MarkHp", 3, 51, MARK_W - 6, extras=("Take",)), flat(m + "Fell", "Fell", MARK_W - 14, 42, 24, 24, visible=False),
                          flat(m + "Good", "Good", MARK_W - 6, -12, 24, 24, visible=False), flat(m + "Bad", "Bad", MARK_W - 6, -12, 24, 24, visible=False),
                          group(m + "Count", at(-15, -15, 34, 34), bg=tex("Countdown"), visible=False),
                          label(m + "CountNo", at(-15, -15, 34, 33), 22, NUM, "", "Center", visible=False),

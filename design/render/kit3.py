@@ -267,6 +267,7 @@ def pieces():
         out["Track" + name] = (bar(24, h, ST, 0.0, colours), min(3, (h - 1) // 2))
         out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), min(2, (h - 3) // 2))
     out["FillLost"] = (bar(24, 12, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 11 * S)), 2)
+    out["FillTake"] = (thin5.fill(24, 5, (255, 232, 168), (244, 178, 78)), 1)                  # what the raised move would take of an enemy's health
     # ---- the pictures
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
@@ -313,6 +314,7 @@ def pieces():
         out["Hat_" + name + "_Cut"] = (bust3.emblem(128 * S), 0)
     for k in ("wolf", "bear", "skull", "trork"):          # a plain mark for a kind, if the game's own portrait cannot be shown
         out["Mark_" + k.capitalize()] = (hud3.glyph(k, 44, top=(240, 244, 255), bot=(196, 206, 240)), 0)
+    out["Fell"] = (hud3.glyph("skull", 24, top=(255, 246, 226), bot=(236, 196, 160)), 0)      # on an enemy's health: the raised move fells it
     # ---- a cell's own dark, and its shadow
     out["CellVeil"] = (thin5.cell_veil(hud3.cell_shape(72, ST)), 0)
     for name, cut in (("CellShadow", hud3.CELL_SHADOW), ("CellShadowUp", hud3.CELL_SHADOW_UP)):

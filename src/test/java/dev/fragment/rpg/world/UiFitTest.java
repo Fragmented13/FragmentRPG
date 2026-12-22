@@ -136,15 +136,15 @@ class UiFitTest {
         Words words = Words.defaults();
         names.addAll(words.moveNames());
         names.addAll(words.formNames());
-        int room = kit.places.at("RpgN0").w() - 10;
+        int room = kit.places.at("RpgN0").w() - 4;
         for (int i = 0; i < names.size(); i += BattleHud.KEYS) {
             UICommandBuilder cmd = start();
             BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
             BattleHud.barShown(cmd, true);
             for (int j = 0; j < BattleHud.KEYS; j++) {
                 String name = names.get((i + j) % names.size());
-                List<String> two = kit.places.even(name, BattleHud.CHIP_PX, room, 2);
-                if (two == null || two.stream().anyMatch(l -> !kit.places.fits(l, BattleHud.CHIP_PX, room + 6))) wrong.add(name + " does not fit under a cell");
+                List<String> two = kit.places.even(name, BattleHud.NAMED_PX, room, 2);
+                if ((two == null || two.stream().anyMatch(l -> !kit.places.fits(l, BattleHud.NAMED_PX, room + 2))) && (name.contains(" ") || !kit.places.fits(name, BattleHud.CHIP_PX, room + 4))) wrong.add(name + " does not fit under a cell");
                 BattleHud.cell(cmd, kit, j, new BattleHud.Cell("Skill_Strike", j % 2 == 0, "188", BattleHud.BLUE, name, j % 2 == 0 ? null : j % 3 == 0 ? "Used up" : "88 more", j == Deck.SIGNATURE ? 60 : -1), j == 2);
             }
             fits("the bar with " + names.get(i), cmd, wrong);
@@ -163,7 +163,7 @@ class UiFitTest {
                 {{1850, 500}, {1860, 560}, {1870, 620}, {1880, 680}, {1890, 740}}};             // at the screen's edge
         for (double[][] heads : crowds) {
             List<Marks.Mark> all = new ArrayList<>();
-            for (double[] h : heads) all.add(new Marks.Mark(h[0], h[1], "Mini_Bite", "188", null, "FaceR_Tank", all.size() == 2, 3, 2, 4, 0.6, all.size() - 2));
+            for (double[] h : heads) all.add(new Marks.Mark(h[0], h[1], "Mini_Bite", "188", null, "FaceR_Tank", all.size() == 2, 3, 2, 4, 0.6, all.size() - 2, 0.3 - all.size() / 8.0));
             List<int[]> panels = Marks.panels(kit, 5);
             int[][] at = Marks.settle(kit, all, panels);
             for (int i = 0; i < at.length; i++) {
