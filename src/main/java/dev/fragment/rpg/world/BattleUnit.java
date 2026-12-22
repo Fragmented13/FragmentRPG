@@ -106,8 +106,9 @@ final class BattleUnit {
         return person != null ? person.name() : unit.name;
     }
 
-    /** What stands beside its name on its row: its style once it has one; one of the band's class; else Hero or Ally. */
+    /** What stands beside its name on its row: You, on the player's own; its style once it has one; one of the band's class; else Hero or Ally. */
     String calling() {
+        if (player) return "You";
         if (unit.style != null) return unit.style.label;
         if (person != null) return person.cls();
         return unit.def.seat == dev.fragment.rpg.rules.UnitDef.Seat.HERO ? "Hero" : "Ally";

@@ -159,7 +159,8 @@ class SpeechTest {
         }
         assertTrue(widest > 600, "the longest line of a fight is " + widest + " wide");
         assertTrue(m.top() > 800, "under the units, who stand no lower than 790");
-        assertTrue(m.top() + m.plateTop() + m.plateH() < 1080 - BattleHud.BAR_H + BattleHud.CELL_TOP - BattleHud.CELL_UP - 24, "over the raised cell and its key");
+        int raised = kit.places.at("RpgBar").top() + kit.places.at("RpgK1").top() - BattleHud.CELL_UP;
+        assertTrue(m.top() + m.plateTop() + m.plateH() < raised - 14, "over the raised cell and its key: " + raised);
     }
 
     @Test
