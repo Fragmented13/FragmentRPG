@@ -30,6 +30,8 @@ class StagePlayerTest {
     private static final Rules K = Rules.defaults();
     private static final RulesData D = RulesData.defaults();
     private static final Actions A = Actions.defaults();
+    /** The Mage is the player's own hero, empty-handed, as in a fight (world.Battle.clips); the others are the band's people. */
+    private static final Clips MINE = Clips.defaults().barehanded("Mage");
 
     static final Player GUARDS = new Player() {
         @Override
@@ -102,7 +104,7 @@ class StagePlayerTest {
     void anEnemysMoveIsTheTabsCharge() {
         Unit tank = sturdy(Unit.hero(K, D.hero("Tank"), 1));
         Unit zombie = Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 1), K.NORMAL, false, 1);      // it only Bites
-        StagePlayer stage = new StagePlayer(K, A, null);
+        StagePlayer stage = new StagePlayer(K, A, MINE, null);
         // the order roll puts the Zombie first (1 + 4 against 20 + 4), and its Bite rolls a 19: a hit, not a crit
         Fight f = new Fight(K, D, List.of(tank), List.of(zombie), new Loaded(1).d20(1, 20, 19), new Supplies(), stage);
         stage.watch(f.party, f.foes);
@@ -177,7 +179,7 @@ class StagePlayerTest {
         Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 7)), tank = sturdy(Unit.hero(K, D.hero("Tank"), 7));
         List<Unit> foes = new ArrayList<>();
         for (String name : new String[]{"Zombie", "Ghoul", "Trork Warrior"}) foes.add(sturdy(Unit.enemy(K, D.enemy(name), Plays.stageAt(K, 1), K.NORMAL, false, 1)));
-        StagePlayer stage = new StagePlayer(K, A, null);
+        StagePlayer stage = new StagePlayer(K, A, MINE, null);
         // the Mage acts first (20 + 5), the Tank next (19 + 4), and her wave's die shows 14: a hit on all three, under
         // her Afterglow's 15 (a Trork's wild swings give a roll at it two dice, the higher kept: the second shows 3)
         Fight f = new Fight(K, D, List.of(mage, tank), foes, new Loaded(5).d20(20, 19, 1, 1, 1, 14, 3), new Supplies(), stage);
@@ -272,7 +274,7 @@ class StagePlayerTest {
         Unit elite = Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 3), K.NORMAL, false, 1);
         elite.affix = Unit.Affix.SPLITTING;
         elite.hp = 1;
-        StagePlayer stage = new StagePlayer(K, A, null);
+        StagePlayer stage = new StagePlayer(K, A, MINE, null);
         // the Warrior first (15 + 6 against 1 + 4), and his Strike shows 15: it falls, and a 15 keeps a Zombie down
         Fight f = new Fight(K, D, List.of(warrior), List.of(elite), new Loaded(2).d20(15, 1, 15), new Supplies(), stage);
         stage.watch(f.party, f.foes);
@@ -313,7 +315,7 @@ class StagePlayerTest {
     void aStrikeTakesOnePointFourSeconds() {
         Unit mage = sturdy(Unit.hero(K, D.hero("Mage"), 1)), warrior = sturdy(Unit.hero(K, D.hero("Warrior"), 1));
         Unit zombie = sturdy(Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 1), K.NORMAL, false, 1));
-        StagePlayer stage = new StagePlayer(K, A, null);
+        StagePlayer stage = new StagePlayer(K, A, MINE, null);
         // the order: the Warrior (15 + 6), the Mage (10 + 5), the Zombie (1 + 4); both Strikes roll a 15, a hit
         Fight f = new Fight(K, D, List.of(mage, warrior), List.of(zombie), new Loaded(2).d20(10, 15, 1, 15, 15), new Supplies(), stage);
         stage.watch(f.party, f.foes);
