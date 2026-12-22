@@ -13,7 +13,7 @@ the tricks, one a creature, by the id its creature names. A trick is seen before
   line       Mosshorn: a told run down a front hero and the one behind; if the front one guards it crashes and loses a turn
   spores     Root Spirit: a cloud on one rank for two of its turns; no mana comes in there; fire or storm clears it
   fed        Hedera: each Root Spirit gives her health as her turn starts, unless she burns; she calls more
-  kneel      Trork Chieftain: at half health on his knees till his next turn ends, every hit a crit; then Bloodrage
+  kneel      Trork Chieftain: at half health on his knees till each of the band has had a turn, every hit a crit; then Bloodrage
   nerve      Goblin Scrapper: when another falls it cowers for its next turn, once a fight; hurt, it is up again
   loot       Goblin Thief: takes a potion (or a hero's mana) and is gone two turns later; felled in time it gives it back, and more
   fuse       Goblin Lobber: a told bomb; one hit and it goes off in its own rank
@@ -405,7 +405,7 @@ CHOOSE = {
     "chant": _witch, "thread": _spider, "among": _stalker,
     "line": lambda e, s, foes, rng: second(e, "Horn Toss", "Stampede"),
     "spores": _spirit, "fed": _hedera,
-    "kneel": lambda e, s, foes, rng: None,      # as today; his knees are settle's
+    "kneel": lambda e, s, foes, rng: None if s.n != 1 else down(e)[0]["name"],      # as today, but on his knees
     "nerve": lambda e, s, foes, rng: "Club",
     "loot": lambda e, s, foes, rng: "Light Fingers" if s.what is None else "Packs Up" if s.left >= 2 else "Slips Away",
     "fuse": lambda e, s, foes, rng: second(e, "Lit Bomb", "Stone Toss"),
@@ -483,6 +483,12 @@ def aim(e, s, party, rng):
         pool = M.front(party)
         return pool[rng.pick([p.threat * (2.0 if p.guard else 1.0) for p in pool])]
     return M.pick_target(e, s, party, rng)
+
+
+def down(e):
+    """What the Chieftain shows on his knees (his State's what: the seats that have had a turn since): he rises once nobody of the band
+    who stands is left out."""
+    return [MOVES["Rises" if all(p.slot in e.tk.what for p in e.opp if p.hp > 0) else "Stays Down"], None]
 
 
 # ---- a creature's action
@@ -889,7 +895,8 @@ def cut(e, ring):
 # ---- between actions
 
 def moved(u, kind):
-    """A member's action is whole. The ground carries every step but a guard's: whoever is under it feels the last one."""
+    """A member's action is whole. The ground carries every step but a guard's: whoever is under it feels the last one. (kind: guard,
+    or anything else.)"""
     ring = ring_of(u)
     if kind == "guard":
         if ring.mover is u:
@@ -897,6 +904,8 @@ def moved(u, kind):
     else:
         ring.mover = u
     for e in ring.foes:
+        if e.trk == "kneel" and e.tk.n == 1:        # one more of the band has had a turn while he kneels
+            e.tk.what.add(u.slot)
         if e.hp > 0 and e.at == "under" and (e.tk.who is u) == (kind == "guard"):
             e.tk.who = None if kind == "guard" else u
             for it in e.intents:
@@ -915,9 +924,11 @@ def settle(foes, party):
             continue
         t = e.tk
         if e.trk == "kneel" and t.n == 0 and e.enrage > 0 and e.hp <= e.enrage * e.max_hp:
-            t.n = 1
-            e.intents, e.omen_state = [[MOVES["Rises"], None]], {}
+            t.n, t.what = 1, set()
+            e.intents, e.omen_state = [down(e)], {}
             ring.tell("falls to his knees", e)
+        elif e.trk == "kneel" and t.n == 1:
+            e.intents = [down(e)] if e.intents else []
         elif e.trk == "feast" and not t.on and e.hp <= 0.5 * e.max_hp:
             t.on, t.n = True, 0
             ring.tell("enough", e)

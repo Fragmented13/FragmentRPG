@@ -407,7 +407,7 @@ def _():
     eq("stopped, the Stagger spent, and she tries again", (len(s.e), s.e[0].stag, s.said("Sprout is stopped"), s.next(0)), (3, False, True, "Sprout"))
 
 
-@check("kneel: at half he drops to his knees; hits are crits, no rage yet; he rises as his turn, then the rage")
+@check("kneel: at half he drops to his knees and hits are crits, till each of the band has had a turn; then he rises, and the rage")
 def _():
     D["CHIEF_WILD"] = 2
     s = Scene("Warrior Mage", "Trork Chieftain!", 0, 0, ("pick", 0), ("pick", 0))
@@ -415,12 +415,16 @@ def _():
     s.e[0].hp = 590
     s.shows(0, "Earthsplitter")
     s.does(0, "Strike", 0, 10)
-    eq("down", (s.e[0].hp, s.next(0), F.word(s.e[0]), M.omen_of(s.e[0])), (490, "Rises", "On his knees", None))
+    eq("down", (s.e[0].hp, s.next(0), F.word(s.e[0]), M.omen_of(s.e[0])), (490, "Stays Down", "On his knees", None))
+    s.acts(0)
+    eq("his own turn comes first: he stays down, nobody is struck", (s.next(0), F.word(s.e[0]), [p.hp for p in s.p]), ("Stays Down", "On his knees", [200, 200]))
     s.does(0, "Strike", 0, 10)
-    eq("a hit is a crit: 150", s.e[0].hp, 340)
+    eq("a hit is a crit: 150", (s.e[0].hp, s.next(0)), (340, "Stays Down"))
     eq("counted so", round(M.odds(s.p[0], s.e[0], SK["Strike"])[1][0], 3), 0.7)
+    s.does(1, "Guard")
+    eq("each has had a turn, a Guard too", s.next(0), "Rises")
     s.does(0, "Strike", 0, 5)
-    eq("a graze is a graze", s.e[0].hp, 290)
+    eq("still down: a graze is a graze", s.e[0].hp, 290)
     s.acts(0, ("pick", 0), ("pick", 0))
     eq("up", (F.word(s.e[0]), M.bloodrage(s.e[0]), len(s.e[0].intents)), (None, True, 1))
     s.does(0, "Strike", 0, 3, 10)
@@ -428,13 +432,16 @@ def _():
     D["CHIEF_WILD"] = 0
 
 
-@check("kneel: a round starts while he kneels: he shows the one move, to rise; two a round only after it")
+@check("kneel: a round starts while he kneels: he shows the one move; two a round only after he rose; one who falls is not waited for")
 def _():
     s = Scene("Warrior Mage", "Trork Chieftain!", 0, 0, ("pick", 0), ("pick", 0))
     s.e[0].enrage, s.e[0].hp = 0.5, 590
     s.does(0, "Strike", 0, 10)
     s.round()
-    eq("one move", ([it[0]["name"] for it in s.e[0].intents], s.e[0].acts()), (["Rises"], 1))
+    eq("one move", ([it[0]["name"] for it in s.e[0].intents], s.e[0].acts()), (["Stays Down"], 1))
+    s.p[1].hp = 0
+    s.does(0, "Guard")
+    eq("the Mage fell: nobody is left to wait for", s.next(0), "Rises")
     s.acts(0, ("pick", 0), ("pick", 0))
     s.round(("pick", 0), ("pick", 0))
     eq("two", (len(s.e[0].intents), s.e[0].acts()), (2, 2))
