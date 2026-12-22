@@ -302,7 +302,8 @@ final class OnFoot implements Questions.Host {
             b.state = Battle.State.DONE;
             Battles.remove(b);
         }
-        Tempo.client(player, 1f);
+        if (b != null && b.foot == this) b.gone();
+        else Tempo.client(player, 1f);
         InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
         ItemStack[] saved = Hotbars.load(id);
         if (hb != null && saved != null) {
@@ -313,6 +314,7 @@ final class OnFoot implements Questions.Host {
             }
             Hotbars.delete(id);
         }
+        Hands.giveBack(holder, id);
         log("the player has left the land; the journey is saved at %s", where());
         if (world.isAlive()) world.execute(() -> clear(world.getEntityStore().getStore()));
     }
@@ -900,6 +902,18 @@ final class OnFoot implements Questions.Host {
 
     static double flat(Vector3d a, Vector3d b) {
         return Math.hypot(a.x - b.x, a.z - b.z);
+    }
+
+    /** The hour the journey holds the player's sky at (a night at camp, the dawn after it); NaN: the land's own. */
+    double skyHour() {
+        return hourTo < 0 || hour < 0 ? Double.NaN : hour % 24;
+    }
+
+    /** The sky as the journey has it: a fight's scene gives it back so. */
+    void sky(Store<EntityStore> store) {
+        double h = skyHour();
+        if (Double.isNaN(h)) Light.restore(store, player);
+        else Light.hold(store, player, h);
     }
 
     /** The sky at camp moves on toward its hour, a little every tick, and is the land's own again on the road. */

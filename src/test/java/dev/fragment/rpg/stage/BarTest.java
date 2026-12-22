@@ -233,8 +233,9 @@ class BarTest {
                             if (d.kind == Cue.Kind.CLIP && d.what.equals("hurt") && hurt == null) hurt = d;
                         }
                         boolean fell = down != null, crit = c.what.equals("crit");
-                        Actions.Weight w = A.weight(s.mult, crit, fell);
-                        assertEquals(fell ? A.kill : crit ? A.crit : s.mult >= A.heavyFrom ? A.heavy : A.light, w);
+                        boolean star = Moments.star(c.unit);        // the blow a boss falls to is the last, and heavier than a kill
+                        Actions.Weight w = A.weight(s.mult, crit, fell, star);
+                        assertEquals(fell ? star ? A.last : A.kill : crit ? A.crit : s.mult >= A.heavyFrom ? A.heavy : A.light, w);
                         seen.merge(w.name(), 1, Integer::sum);
                         assertNotNull(jolt, where + ": no jolt");
                         assertEquals(w.jolt(), jolt.to, 1e-9, where + ": how hard the camera is thrown (" + w.name() + ")");
@@ -289,6 +290,7 @@ class BarTest {
                         String where = b + ", the hit on " + c.unit.name + " at " + c.at;
                         // the instant's heaviest stop, as the weights give it, and the next hit of the move
                         int next = Integer.MAX_VALUE, most = 0;
+                        boolean boss = false;       // a boss falls in this instant: its last blow may stop time for longer
                         for (Cue d : cues) if (isHit(d) && d.at > c.at) next = Math.min(next, d.at);
                         int room = next == Integer.MAX_VALUE ? next : next - c.at;
                         for (Cue d : cues) {
@@ -297,7 +299,8 @@ class BarTest {
                             for (Cue e : cues) {
                                 if (e.unit == d.unit && e.kind == Cue.Kind.CLIP && e.what.equals("down") && e.at >= d.at && e.at <= d.at + Actions.ANSWER_BY) fell = true;
                             }
-                            most = Math.max(most, A.stop(A.weight(s.mult, d.what.equals("crit"), fell), room));
+                            most = Math.max(most, A.stop(A.weight(s.mult, d.what.equals("crit"), fell, Moments.star(d.unit)), room));
+                            boss |= fell && Moments.star(d.unit);
                         }
                         Cue hold = null, tint = null;
                         for (Cue d : cues) {
@@ -309,7 +312,7 @@ class BarTest {
                         assertEquals(most, stop, where + ": for how long time stops");
                         seen.merge(stop, 1, Integer::sum);
                         if (stop == 0) continue;
-                        assertTrue(stop >= 2 * Actions.TICK && stop <= 133, where + ": a stop of " + stop + " ms");
+                        assertTrue(stop >= 2 * Actions.TICK && stop <= (boss ? A.last.stop() : 133), where + ": a stop of " + stop + " ms");
                         assertTrue(c.at + A.stopAfter + stop + Actions.TICK <= next, where + ": time is still stopped a tick before the next hit at " + next);
                         assertNotNull(tint, where + ": no flash");
                         assertEquals(A.tint + stop, tint.lasts, where + ": the colour lasts as much longer as the stop");
@@ -460,6 +463,9 @@ class BarTest {
                     Played p = play(kind, stage, seed, null, null);
                     for (Segment seg : p.segments) {
                         for (Beat b : seg.beats) {
+                            boolean fell = false;       // the blow a boss falls to lasts as long as its fall
+                            for (Cue c : in(seg, b)) fell |= c.kind == Cue.Kind.CLIP && c.what.equals("down") && Moments.star(c.unit);
+                            if (fell) continue;
                             int rolls = 0;
                             for (Cue c : in(seg, b)) if (c.kind == Cue.Kind.PANEL && c.what.equals("roll")) rolls++;
                             if (rolls < 2) continue;

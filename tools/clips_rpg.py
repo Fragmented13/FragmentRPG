@@ -2,9 +2,12 @@
 """
 Clips of our own for the creatures of a fight, and the item animation sets that carry them.
 
-What a creature lacks for a beat of our fights gets a clip of ours; what the game has is played as it is. The first are the
-Aberrant Brute's: its belly swells while a Burst winds up, empties when it lands, and it sinks to its knees over it when
-the Burst is broken. Writes, from the poses below:
+What a creature lacks for a beat of our fights gets a clip of ours; what the game has is played as it is, some of it under a
+name of ours: each of a creature's hurts by itself, so that the stage takes them in turn and the same never plays twice
+running (left to the client, which picks at random, it does), a clip at another speed or with a softer way into it, and for
+the player's own body the clips the band's model has (heroes.json model.sets). The clips of ours are the Aberrant Brute's:
+its belly swells while a Burst winds up, empties when it lands, and it sinks to its knees over it when the Burst is broken.
+Writes, from the poses and names below:
 
   assets/Common/NPC/FragmentRPG/<Creature>/<Clip>.blockyanim          a clip of ours
   assets/Server/Item/Animations/FragmentRPG/Rpg_<Creature>.json       the set: Parent, one of the game's; our Animations
@@ -104,8 +107,41 @@ BRUTE_CLIPS = {
     'Rise': Clip(1200, [(0, KNEES), (300, on(KNEES, {'Head': (4, 6, 8), 'Chest': (26, 0, -4)})), (800, on(BRUTE, {'Pelvis@': (0, -13, 0), 'Chest': (34, 0, -3), 'Head': (0, 8, 6), 'Belly*': (0.95, 0.94, 0.9)})), (1200, BRUTE)], blend=0.1),
 }
 
-# the set: (the folder of its clips, the game's set it stands on, its clips)
-SETS = {'Rpg_Brute': ('Brute', 'Zombie_Default', BRUTE_CLIPS)}
+
+
+# ---------------------------------------------------------------- the game's own files under names of ours (read in Assets.zip 0.8.3)
+def game(path, speed=1.0, loop=False, blend=0.1):
+    return {'ThirdPerson': path + '.blockyanim', 'Looping': loop, 'Speed': speed, 'BlendingDuration': blend}
+
+
+def row(name, path, many, speed=1.0):
+    """The variants of one of the game's sets, each by itself: <name>1 from <path>, <name>2 from <path>2 ..."""
+    return {'%s%d' % (name, i + 1): game(path + ('' if i == 0 else str(i + 1)), speed) for i in range(many)}
+
+
+def band():
+    """What the band's model adds to the player's (rpg/heroes.json model.sets), for the body of a player, which wears its own."""
+    sets = json.load(open(os.path.join(ROOT, 'src/main/resources/rpg/heroes.json'), encoding='utf-8'))['model']['sets']
+    out = {}
+    for name, clips in sets.items():
+        for i, c in enumerate(clips):
+            out[name + (str(i + 1) if len(clips) > 1 else '')] = game(c['clip'][:-len('.blockyanim')], c.get('speed', 1.0), c.get('loop', False), c.get('blend', 0.2))
+    return out
+
+
+W, S = 'NPC/Beast/Wolf/Animations/Damage/', 'NPC/Undead/Skeleton/Animations/Damage/'
+Z, A = 'NPC/Undead/Zombie/Animations/Damage/', 'NPC/Undead/Zombie_Aberrant_Big/Animations/'
+T, P = 'NPC/Intelligent/Trork/Animations/Damage/', 'Characters/Animations/Damage/'
+
+# the set: (the folder of its clips, the game's set it stands on, its clips of ours, the game's under a name of ours)
+SETS = {
+    'Rpg_Brute': ('Brute', 'Zombie_Default', BRUTE_CLIPS, {**row('Hurt', A + 'Damage/Hurt', 3), 'HurtHeavy': game(A + 'Damage/Hurt2', 0.7), 'Getup': game(A + 'Default/Spawn', 1.15, blend=0.3)}),
+    'Rpg_Wolf': ('Wolf', 'Wolf_Black_Default', {}, {**row('Hurt', W + 'Hurt', 5), 'HurtHeavy': game(W + 'Hurt3', 0.7)}),
+    'Rpg_Archer': ('Archer', 'Skeleton_Bow', {}, {**row('Hurt', S + 'Hurt', 4), **row('HurtHeavy', S + 'Hurt_Heavy', 4)}),
+    'Rpg_Zombie': ('Zombie', 'Zombie_Default', {}, {**row('Hurt', Z + 'Hurt', 4), **row('HurtHeavy', Z + 'Hurt_Heavy', 4)}),
+    'Rpg_Trork': ('Trork', 'Trork_Axe', {}, {**row('Hurt', T + 'Hurt', 2), **row('HurtHeavy', P + 'Fall/Hurt_Fall', 2, 0.85)}),
+    'Rpg_Band': ('Band', 'Default', {}, {**row('Hurt', P + 'Default/Hurt', 4), **band()}),
+}
 
 
 def write(path, obj):
@@ -117,14 +153,15 @@ def write(path, obj):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else ROOT
-    for name, (folder, parent, clips) in SETS.items():
+    for name, (folder, parent, clips, games) in SETS.items():
         a = {}
         for c, clip in clips.items():
             path = 'NPC/FragmentRPG/%s/%s.blockyanim' % (folder, c)
             write(os.path.join(root, 'assets/Common', path), clip.json())
             a[c] = {'ThirdPerson': path, 'Looping': clip.loop, 'Speed': 1.0, 'BlendingDuration': clip.blend}
+        a.update(games)
         write(os.path.join(root, 'assets/Server/Item/Animations/FragmentRPG', name + '.json'), {'Parent': parent, 'Animations': a})
-        print('%s: %d clips of ours, Parent %s' % (name, len(clips), parent))
+        print('%s: %d clips of ours, %d of the game\'s, Parent %s' % (name, len(clips), len(games), parent))
 
 
 if __name__ == '__main__':

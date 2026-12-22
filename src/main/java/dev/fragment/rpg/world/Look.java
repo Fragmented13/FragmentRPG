@@ -312,6 +312,12 @@ final class Look {
         return f != null && f.has("lead") ? f.get("lead").getAsInt() : 0;
     }
 
+    /** How a unit comes into a fight (clips.json enter): climb, out of the ground; null: it runs in from behind its seat. */
+    String enter(String unit) {
+        JsonObject u = clips.getAsJsonObject("units").getAsJsonObject(unit);
+        return u != null && u.has("enter") ? u.get("enter").getAsString() : null;
+    }
+
     /** What stays round a body in one of the auras (look.json auras: told, now, broken, threat); null for none. */
     JsonObject aura(String name) {
         JsonObject a = look.has("auras") ? look.getAsJsonObject("auras") : null;

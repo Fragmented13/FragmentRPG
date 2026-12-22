@@ -1,0 +1,11 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.hand.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Bow_Iron.png",
+ "Model": "Items/Weapons/Bow/Iron.blockymodel",
+ "Texture": "Items/Weapons/Bow/Iron_Texture.png",
+ "PlayerAnimationsId": "Bow"
+}

@@ -34,6 +34,7 @@ import org.joml.Vector3d;
  * tick before a stop stayed where it was until time ran again, and the throws sent meanwhile were lost). So the
  * camera keeps a clock of its own that stands still through a stop ({@link #pause}, {@link #resume}): where the
  * picture is, and which beat a shake is on, are counted on it. A shake's swings then come after the stop, not in it.
+ * While time runs slowly (a boss's fall) that clock runs as slowly ({@link #pace}).
  */
 final class BattleCamera {
     private final PlayerRef player;
@@ -41,11 +42,14 @@ final class BattleCamera {
     private float lerp;
     /** The lens: ServerCameraSettings.baseFov, in degrees; null leaves the client's own. What the number measures is check 10's question. */
     private Float fov;
+    /** The player's own hero holds a weapon (world/Hands): the picture shows what is in their hand. */
+    boolean armed;
     /** Where the shot's glide ends, and where the client's picture is by now: x, y, z, yaw, pitch. */
     private final double[] goal = new double[5], shown = new double[5];
     private long shownAt = -1;
-    /** When the stop in progress began (-1: time runs), and how long the stops that are over lasted, ms. */
-    private long pausedAt = -1, paused;
+    /** The camera's own clock: what it showed at the world's time since, and how fast it runs on from there. */
+    private double told, rate = 1;
+    private long since;
 
     BattleCamera(PlayerRef player) {
         this.player = player;
@@ -62,19 +66,24 @@ final class BattleCamera {
 
     /** Time stops for the player: the client's glide stands still, and so does this camera's clock. */
     void pause(long now) {
-        if (pausedAt < 0) pausedAt = now;
+        pace(now, 0);
     }
 
     /** Time runs again. */
     void resume(long now) {
-        if (pausedAt < 0) return;
-        paused += Math.max(0, now - pausedAt);
-        pausedAt = -1;
+        pace(now, 1);
     }
 
-    /** The camera's own time: the world's, less the stops. */
+    /** Time runs at this speed for the player from now on: the client's glide with it, and so this camera's clock (0: a stop, 1: as the world's). */
+    void pace(long now, double speed) {
+        told += Math.max(0, now - since) * rate;
+        since = Math.max(since, now);
+        rate = speed;
+    }
+
+    /** The camera's own time: the world's, less the stops and what a slow moment held back. */
     long clock(long now) {
-        return (pausedAt >= 0 ? Math.min(now, pausedAt) : now) - paused;
+        return Math.round(told + Math.max(0, now - since) * rate);
     }
 
     /** Glide to a shot: sit at eye, look at at. */
@@ -208,7 +217,7 @@ final class BattleCamera {
         eye = null;
         shownAt = -1;
         shakeStart = -1;
-        pausedAt = -1;
+        pace(System.currentTimeMillis(), 1);
     }
 
     /** A pose (x, y, z, yaw, pitch), with the view dipped and rolled by so many degrees, taken by the client at this lerp speed. */
@@ -217,7 +226,7 @@ final class BattleCamera {
         c.positionLerpSpeed = speed;
         c.rotationLerpSpeed = speed;
         c.isFirstPerson = false;
-        c.hideHeldItem = true;
+        c.hideHeldItem = !armed;
         c.displayCursor = true;
         c.sendMouseMotion = true;
         c.displayReticle = false;

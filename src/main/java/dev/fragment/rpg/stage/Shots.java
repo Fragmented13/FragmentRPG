@@ -1,0 +1,143 @@
+package dev.fragment.rpg.stage;
+
+import java.util.List;
+
+/**
+ * Where the camera stands in the moments round a fight (rpg/moments.json shots), worked out in the lane from the seats that
+ * are there: low before one body, or over the shoulder of one of the band with its enemy beyond. Plain maths, as every seat
+ * and shot of a fight is (Stage): nobody stands in the picture between the eye and the one it is about, its head is in the
+ * picture, the eye is inside nobody and over what grows on the ground, and it stays on the side the fight is watched from, so
+ * that left stays left. ShotsTest looks through each of them over many formations.
+ */
+public final class Shots {
+    private Shots() { }
+
+    /** Where an eye stands and what it looks at, in the lane: f, r and up each. */
+    public record View(double[] eye, double[] at) { }
+
+    /** The eye is no lower than this over the floor, blocks: grass and flowers are a block tall. */
+    public static final double LOWEST = 1.35;
+    /** How far the eye keeps from every body, blocks. */
+    public static final double ROOM = 0.8;
+    /** How much of the picture's half angle what must be seen may use. */
+    private static final double INSIDE = 0.94;
+
+    /**
+     * A shot of one body: ahead of its face and to a side, in shares of its height. The side is the one the fight is watched
+     * from (watchR: its eye's place across the lane), wider or the other where somebody stands in the way; as asked if there is
+     * no clear one.
+     */
+    public static View body(Moments.Shot s, Stage.Seat star, List<Stage.Seat> all, double watchR, double fov, double aspect) {
+        double tall = star.size().tall(), toward = star.enemy() ? -1 : 1, watch = watchR >= star.r() ? 1 : -1;
+        double ahead = Math.max(s.ahead() * tall, star.size().nose() + 1.9), up = Math.max(LOWEST, s.up() * tall);
+        double[] at = {star.f(), star.r(), s.look() * tall};
+        View asked = null;
+        for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
+            View v = new View(new double[]{star.f() + toward * ahead, star.r() + watch * k * s.side() * tall, up}, at);
+            if (asked == null) asked = v;
+            if (free(v.eye, all) && sees(v, star, all, fov, aspect)) return v;
+        }
+        return asked;
+    }
+
+    /**
+     * Over the shoulder of one of the band: his back stands at the side of the picture, the enemy beyond in the middle. Of the
+     * places behind him on the side the fight is watched from, the one that shows him best at the picture's third; null if none
+     * shows the enemy whole.
+     */
+    public static View shoulder(Stage.Seat star, Stage.Seat him, List<Stage.Seat> all, double watchR, double fov, double aspect) {
+        double tall = star.size().tall(), back = him.enemy() ? 1 : -1, watch = watchR >= him.r() ? 1 : -1;
+        double[] at = {star.f(), star.r(), 0.55 * tall}, shoulders = {him.f(), him.r(), 0.8 * him.size().tall()};
+        View best = null;
+        double least = Double.MAX_VALUE;
+        for (double b = 2.0; b <= 7.01; b += 0.5) {
+            for (double side = 0.6; side <= 3.41; side += 0.4) {
+                for (double up = 1.9; up <= 3.41; up += 0.5) {
+                    View v = new View(new double[]{him.f() + back * b, him.r() + watch * side, up}, at);
+                    if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;
+                    double off = Math.abs(aside(v, him.f(), him.r()));
+                    if (off > INSIDE * across(fov, aspect) || above(v, shoulders) < -INSIDE * Math.toRadians(fov) / 2) continue;      // he is not in the picture
+                    double cost = Math.abs(Math.toDegrees(off) - 19) / 4 + Math.abs(b - 3) + 1.5 * Math.abs(up - 2.4);
+                    if (cost < least) {
+                        least = cost;
+                        best = v;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Whether the one a shot is about is seen from its eye: head, chest and belly in the picture with nobody before them. */
+    public static boolean sees(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
+        for (double share : new double[]{0.97, 0.6, 0.45}) {
+            double[] p = {star.f(), star.r(), share * star.size().tall()};
+            if (Math.abs(aside(v, p[0], p[1])) > INSIDE * across(fov, aspect) || Math.abs(above(v, p)) > INSIDE * Math.toRadians(fov) / 2) return false;
+            for (Stage.Seat o : all) if (o != star && crosses(v.eye, p, o)) return false;
+        }
+        return true;
+    }
+
+    /** How much of a body a picture shows, 0 to 1: of a grid of points over its upright middle, those in the picture with nobody before them. */
+    public static double shown(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
+        double ax = star.f() - v.eye[0], ay = star.r() - v.eye[1], d = Math.max(1e-6, Math.hypot(ax, ay));
+        int in = 0, points = 0;
+        for (int i = -4; i <= 4; i++) {
+            double w = 0.9 * star.size().halfWide() * i / 4;
+            for (int k = 0; k <= 12; k++) {
+                double[] p = {star.f() - ay / d * w, star.r() + ax / d * w, (0.04 + 0.92 * k / 12) * star.size().tall()};
+                points++;
+                if (Math.abs(aside(v, p[0], p[1])) > across(fov, aspect) || Math.abs(above(v, p)) > Math.toRadians(fov) / 2) continue;
+                boolean hidden = false;
+                for (Stage.Seat o : all) hidden |= o != star && crosses(v.eye, p, o);
+                if (!hidden) in++;
+            }
+        }
+        return in / (double) points;
+    }
+
+    /** Whether an eye keeps its room from every body. */
+    static boolean free(double[] eye, List<Stage.Seat> all) {
+        for (Stage.Seat o : all) {
+            if (eye[2] > o.size().tall() + 0.3) continue;
+            double df = Math.max(0, Math.max(o.f0() - eye[0], eye[0] - o.f1())), dr = Math.max(0, Math.max(o.r0() - eye[1], eye[1] - o.r1()));
+            if (Math.hypot(df, dr) < ROOM) return false;
+        }
+        return true;
+    }
+
+    /** Half the picture's angle across. */
+    private static double across(double fov, double aspect) {
+        return Math.atan(Math.tan(Math.toRadians(fov) / 2) * aspect);
+    }
+
+    /** How far to a side of the way the eye looks a place lies, as an angle; more than a quarter turn is behind it. */
+    private static double aside(View v, double f, double r) {
+        double ax = v.at[0] - v.eye[0], ay = v.at[1] - v.eye[1], bx = f - v.eye[0], by = r - v.eye[1];
+        return Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+    }
+
+    /** How far above or under the way the eye looks a point lies, as an angle. */
+    private static double above(View v, double[] p) {
+        return Math.atan2(p[2] - v.eye[2], Math.hypot(p[0] - v.eye[0], p[1] - v.eye[1]))
+                - Math.atan2(v.at[2] - v.eye[2], Math.hypot(v.at[0] - v.eye[0], v.at[1] - v.eye[1]));
+    }
+
+    /** Whether the line between two points goes through a body's box. */
+    static boolean crosses(double[] a, double[] b, Stage.Seat s) {
+        double[] low = {s.f0(), s.r0(), 0}, high = {s.f1(), s.r1(), s.size().tall()};
+        double t0 = 0, t1 = 1;
+        for (int i = 0; i < 3; i++) {
+            double d = b[i] - a[i];
+            if (Math.abs(d) < 1e-9) {
+                if (a[i] < low[i] || a[i] > high[i]) return false;
+                continue;
+            }
+            double x = (low[i] - a[i]) / d, y = (high[i] - a[i]) / d;
+            t0 = Math.max(t0, Math.min(x, y));
+            t1 = Math.min(t1, Math.max(x, y));
+            if (t0 > t1) return false;
+        }
+        return true;
+    }
+}
