@@ -60,22 +60,30 @@ final class EffectCue {
             case "land" -> {
                 if (u == null) return;
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
-                String id = b.look.landing(c.asset, b.action(c), key);
-                Prop.Def prop = Prop.def(id);
-                if (prop == null) particle(b, id, chest(u), 0f);
-                else stand(b, prop, u, now);
+                dev.fragment.rpg.stage.Beat act = b.action(c);
+                boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
+                land(b, b.look.landing(c.asset, act, key, aid), u, now);
             }
-            case "shield" -> {
-                if (u != null) particle(b, b.look.effect("shield", null), chest(u), b.look.seconds("shield"));
+            // laid over a blow's own landing (a critical, the blow that ends a life), or in its place (a miss, a guard)
+            case "crit", "kill", "miss", "guard" -> {
+                if (u != null) land(b, b.look.effect(role, null), u, now);
             }
-            case "stay-unit" -> {
-                if (u != null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
+            case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
+            case "stay-unit" -> {                   // worn as well; what has nothing to wear plays as a system
+                if (u != null && b.worn().state.of(key) == null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
             }
-            case "stay-ground" -> {
-                if (u != null) particle(b, b.look.effect("stay-ground", key), new Vector3d(u.pos).add(0, 0.05, 0), b.look.seconds("stay-ground"));
+            case "stay-ground" -> {                 // for as long as the status is worn (its PLATE keyword-off lifts it)
+                if (u != null) b.ground().left(b, u, key, now);
             }
             default -> Quiet.note("an effect cue with no system: " + role);
         }
+    }
+
+    /** What a name of look.json plays on a unit: a prop is stood for it, anything else is a particle system at its chest. */
+    static void land(Battle b, String id, BattleUnit u, long now) {
+        Prop.Def prop = Prop.def(id);
+        if (prop == null) particle(b, id, chest(u), 0f);
+        else stand(b, prop, u, now);
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */
@@ -92,21 +100,21 @@ final class EffectCue {
      * it away.
      *
      * <p>Since 0.1.19 (Angel, Dec 5) the picture is one size on every ordinary unit and larger only on a special
-     * enemy (a mini-boss, a boss: the rules' role); a taller unit gets a copy of the prop that hangs higher
-     * (Prop.level), so the hit sits on an upright unit's chest; and it has no lamp. A prop that still carries a lamp
-     * (a trial) loses it with motion reduced.
+     * enemy (a mini-boss, a boss: the rules' role); the model is lifted until its middle is where the unit is hit; and
+     * it has no lamp. A prop that still carries a lamp (a trial) loses it with motion reduced. A blow that comes from
+     * one side has a model for each (Def.from): what lands on one of the party was struck by an enemy.
      */
     static void stand(Battle b, Prop.Def def, BattleUnit u, long now) {
         Stage.Size box = u.place != null ? u.place.size() : u.look != null ? u.look.box() : Look.PERSON;
         boolean special = u.unit.def.role != UnitDef.Role.NORMAL;
-        Prop.Def copy = Prop.level(def, box, special, b.look.hit());
-        Prop.Def lit = b.options.reduced ? copy.withLamp(List.of()) : copy;
+        Prop.Def own = def.from(u.unit.side != Unit.ENEMIES);
+        Prop.Def lit = b.options.reduced ? own.withLamp(List.of()) : own;
         Prop.Standing s;
         if (b.arena == null) {
-            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, copy.fit(box, special, b.look.hit()).scale(), true, now);
+            s = Prop.stand(b.store(), lit, new Vector3d(u.pos), 0f, own.fit(box, special, b.look.hit()).scale(), true, now);
         } else {
             Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
-            Prop.Placed p = Prop.place(copy, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
+            Prop.Placed p = Prop.place(own, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
             s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
         if (s != null) {

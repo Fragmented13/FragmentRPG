@@ -1,0 +1,213 @@
+{
+ "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's.",
+ "worn": {
+  "burn": {
+   "what": "Burn: tongues of flame stand round its feet and lick up its sides; embers climb past it.",
+   "model": "Rpg_Worn_Burn",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "chill": {
+   "what": "Chill: a crown of ice crystals has grown out of the ground round its feet; a few flakes come down past it.",
+   "model": "Rpg_Worn_Chill",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "numb": {
+   "what": "Numb: a pale crackle on its body that is there, gone, there somewhere else.",
+   "model": "Rpg_Worn_Numb",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "stagger": {
+   "what": "Stagger: stars and two chips of stone go round its head.",
+   "model": "Rpg_Worn_Stagger",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "buffet": {
+   "what": "Buffet: bands of wind go round its body at three heights, and leaves with them.",
+   "model": "Rpg_Worn_Buffet",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "dazzled": {
+   "what": "Dazzle: a flare stands before its eyes, swells and shrinks; four grains of light hang round it.",
+   "model": "Rpg_Worn_Dazzle",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "ward": {
+   "what": "A shield of light: six-sided plates go slowly round the body, and a gleam runs over them.",
+   "model": "Rpg_Worn_Ward",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "stone": {
+   "what": "A shield of earth: blocks of stone out of the ground go slowly round the body.",
+   "model": "Rpg_Worn_Stone",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "marked": {
+   "what": "A mark: a sign hangs over its head, and a broken ring turns on the ground at its feet (Rig built at the head: the ring is the ground's own business, world/MarkCue.java).",
+   "model": "Rpg_Worn_Mark",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "thorns": {
+   "what": "Thorns: a ring of dark briars stands round its feet, bent outward, their points red.",
+   "model": "Rpg_Worn_Thorns",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "charge": {
+   "what": "A charge that waits on a body, in three sizes: a dark round thing with a fuse; the more it has, the larger, and the redder the light in its seams.",
+   "model": "Rpg_Worn_Charge",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 3
+  },
+  "target": {
+   "what": "A painted target of three rings on its body; each shot takes the outer one away.",
+   "model": "Rpg_Worn_Target",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 3
+  },
+  "pins": {
+   "what": "Arrows that stay: one more for each that struck, up to six.",
+   "model": "Rpg_Worn_Pins",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 6
+  },
+  "coin": {
+   "what": "A coin that turns over its head.",
+   "model": "Rpg_Worn_Coin",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "lantern": {
+   "what": "A small lantern of light that hangs over it and swings.",
+   "model": "Rpg_Worn_Lantern",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  }
+ },
+ "same": {
+  "quarry": "marked"
+ },
+ "shields": {
+  "Earth Armor": "stone"
+ },
+ "heads": {
+  "Wolf": [
+   1.1,
+   1.23,
+   1.15
+  ],
+  "Bear": [
+   1.07,
+   1.06,
+   1.5
+  ],
+  "Skeleton Archer": [
+   0.19,
+   1.61,
+   1.0
+  ],
+  "Trork Warrior": [
+   0.52,
+   1.96,
+   1.25
+  ],
+  "Trork Chieftain": [
+   0.52,
+   1.96,
+   1.25
+  ],
+  "Trork Doctor Witch": [
+   0.52,
+   1.96,
+   1.25
+  ],
+  "Zombie": [
+   0.25,
+   1.57,
+   1.0
+  ],
+  "Aberrant Brute": [
+   0.46,
+   2.25,
+   1.5
+  ],
+  "Owl": [
+   0.05,
+   0.69,
+   0.75
+  ],
+  "Ghoul": [
+   0.47,
+   2.19,
+   1.15
+  ]
+ }
+}

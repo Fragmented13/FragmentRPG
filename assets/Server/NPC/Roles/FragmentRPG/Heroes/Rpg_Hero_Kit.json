@@ -1,0 +1,28 @@
+{
+  "Type": "Generic",
+  "Appearance": "Rpg_Hero_Kit",
+  "NameTranslationKey": "fragmentrpg.hero.kit.name",
+  "MaxHealth": 100,
+  "AttitudeGroup": "Empty",
+  "DefaultPlayerAttitude": "Ignore",
+  "DefaultNPCAttitude": "Ignore",
+  "DropList": "Empty",
+  "KnockbackScale": 0.0,
+  "IsMemory": false,
+  "BreathesInWater": true,
+  "HotbarItems": [
+    "Weapon_Shortbow_Crude"
+  ],
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": 5,
+      "Gravity": 10,
+      "MaxFallSpeed": 8,
+      "Acceleration": 10
+    }
+  ],
+  "Instructions": [
+    {}
+  ]
+}

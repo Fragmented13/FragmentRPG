@@ -3937,3 +3937,134 @@ be asked, swarms) and names the handover in the session's start; the try-first t
 off the clock tool (Central); the PC stamped the installed jar 16:14:58.
 
 Open: everything in the handover's "first session". 0.5.7's clips are unseen in a fight. The retest reel is unrun.
+
+## 2026-12-21, 16:30 to 20:35 Central: Opus takes over in the same chat; the swarm on every area; a stop and a restart
+
+**His words**, in order. 16:30: "Alright read what fable left you, and do what you think is best. Swarm all areas.
+For cards just make sure they make sense and are different from each other and also i was thinking maybe 2-3
+evolutions per spell. and or course be different be innovated in all areas." 16:35: "if you think you could make
+it better by changing a rule, removing a rule go ahead your in charge now. you can change things even now if you
+think you could come up with a better idea dont worry". 16:39: "i mean do more if you want, i could only think of
+those right now, but you go ahead and do more categories if you can think of them". 17:12: "Get to a good stopping
+point then we'll continue in a bit". 20:22: "continue". Read as: Claude leads, may change any rule, and adds areas
+of work of its own; each such call is written down as Claude's call and is his to overrule. Three rows of the main
+tab's table hold it (Evolutions for every spell, Claude leads, More areas of work), all Decided.
+
+**The swarm.** Nineteen agents at once from 16:38, on ten areas: the four of the handover (cards; more than
+fights; enemies and heroes; the look) and six more (loot and dice; the band's story; home; sound and music; the
+first ten minutes; boss moments). At about 17:19 it hit the five-hour usage limit; the window opened again at
+20:20. Nine of the agents reported 4.39 million tokens between them. The lesson: about five agents at once, one
+thing finished and merged at a time. Everything they made is on branches (`lane/*`, worktrees `/home/claude/wt/*`)
+and in `/home/claude/swarm-2026-12-21/`, one folder a lane, each with its `REPORT.md`. **Nothing of it is on main or
+in his game yet.** Eleven agents were cut off before their work was read over: their files were searched for text
+that gives orders (none found) and are read before use.
+
+**What the lanes found or made**
+| Lane | State at the pause |
+|---|---|
+| `walk` | Done, as a proof plugin of its own: Hytale's generated lands start as worlds of their own by name and seed (the same seed gives the same land), the first 40 chunks in 3 to 7 s; a road of eleven clearings was found in 14 of 15 lands; the game's own prefabs paste by name in under 10 ms, a camp of ours of 60 by 60 in 70 to 285 ms; followers, patrols, freezing and the first strike work. Eight boots on a copy of RPGTEST; no player has stood in one |
+| `creatures` | 357 of the game's models read and measured; three lands' worth of enemies proposed, each with a trick and its answer: the green woods (Trorks and beasts; the Brute and Hedera; the Chieftain), the goblin works (the Firesteel Golem; the Feastmaster), the void (the Voidtaken Bear; the Void Guardian) |
+| `growth` (`lane/b-cards`) | The model's second growth engine behind `GROWTH=2`; plays whole runs with the Mage's forms |
+| `journey` (`lane/c-road`) | `rules/road_d20.py` plays whole journeys behind `ROAD=2`; in Java only how a fight opens |
+| `heroes` (`lane/d-heroes`) | Fifteen heroes named with models and roles as data; no Java |
+| `clips`, `hits`, `hud`, `sound` (`lane/a1` to `a4`) | Each part way; none mergeable at the pause |
+| cards, by class | 92 evolutions, 50 cards of three steps and 15 pairs over the five classes: 257 lines, none over 60 letters, none with a percentage, no name used twice |
+| `loot`, `story`, `home` | Drafts |
+
+**Calls made (Claude's, Dec 21; each his to overrule).**
+- **Growth.** Plain growth comes with the level. Every even level a card; after every mini-boss and boss each hero
+  picks one evolution: a spell it carries, then one of three ways it can become something else. A card stays on
+  its spell whatever the spell has become. No card is only a bigger number.
+- **The journey.** The string of 27 fights, the rest question and the two doors go. Three lands of three days, ten
+  stops a land, about 20 fights and 8 other things a run; enemies stand in sight on the road and can be struck
+  first; the night at camp is spent hero by hero (sleep, cook, train, sharpen, scout, keep watch, talk).
+- **The band.** Alone, you lead up to three more heroes. Beasts as allies get no more work.
+- **The lands.** Zone 1's Seedling Woods, Zone 2's Golden Steppes, the Henges.
+- **Moved enemies.** One that is moved spends its next action walking back and cannot be moved again for two of
+  its turns; a big enemy is never moved. What a hero laid ends when that hero falls.
+
+**A fault found in 0.5.7 (and since 0.5.0)**: the Skeleton Archer's wind-up sound, `SFX_Skeleton_Alerted`, is a
+looping event; sent once, it plays to the end of the fight. It goes with the next build.
+
+**After the restart** (20:22): `land` (the walkable land, `/rpg walk`, first), `clips` (to a state that can be
+merged), `growth`, and the Warrior's and Tank's lists, which were written by 20:31.
+
+## 2026-12-21, 20:35 to 20:56 Central: 0.6.0, a land to walk and blows that land when the weapon does
+
+**In the doc**: a new tab, "Cards and evolutions" (all five classes, one line each, and the eight plain spells that
+change), copied to `docs/design/cards-and-evolutions.md`. Calls on the lists (Claude's): the changed plain spells stand;
+the Warrior's Dread makes enemies run (its first draft was the Tank's Upheaval again); "keeps the lower of two dice" is
+one status, Clumsy, for all classes; the Healer's "Tally" is "Reckoning". The story is taken as the agent wrote it: the
+road is the Last Mile, where lost things go, its keeper is Tally, and the band is ten people who each lost something
+that cannot be bought; the heroes lane draws those ten in place of its own fifteen (sent to Angel as a picture).
+
+**Merged**: `lane/a1-clips` (contact on the hit for 66 moves, told and broken blows of the Brute and the Chieftain, a
+flash of 50 ms and at most three a second, the endless skeleton sound out, `/rpg check 21 reel fights`, `/rpg fight
+brute | chieftain`) and the first step of `lane/c-land` (`/rpg walk [woods | steppe | stones | oaks] [seed]`, `/rpg walk
+back`: the game's own generated land as a world of its own, a gate, a road of eleven clearings with lanterns, scenes
+beside it, Adventure mode there and his own mode back at home).
+
+**0.6.0** (`cbcf48d`): 525 tests, 0 failures. sha256
+`54e68d0aa736e7be291df675a754b07b71804006f7be415d61f8676a8614cb1b`, 9,637,155 bytes, the same on the PC. Validation boot
+exit 0, no FAIL; full boot on a copy of RPGTEST exit 0, no SEVERE but "Reallocate". Every world closed, so **installed at
+20:55 Central**, 0.5.7 moved to `old_versions/`. Tested, booted, installed: yes. Seen in his game: no; no player has
+entered a land yet.
+
+## 2026-12-21, 20:57 to 21:12 Central: he walks three lands; 0.6.1, the band in the fights
+
+**Angel played 0.6.0** (20:57 to 21:03 on his PC; `Saves/RPGTEST/logs/2026-12-21_20-57-01_server.log`), on foot only: `/rpg walk`
+(the Waking Wood, seed 13752, made in 9.4 s, 2.5 minutes in it), `steppe` (the Golden Reach, seed 45676, 7.7 s, 1.3 minutes), `stones`
+(the Standing Cold, the third seed had a road, 11.3 s, 1.8 minutes). **Seen working for the first time with a player**: the transfer in, the
+arrival, the way home, three times each, no error of ours. **A fault**: in the Henges the land has an edge; he fell to y -42 at x -518, z -7,
+the game put him back 278 blocks away, and forty seconds later he typed `/gamemode c`. The `land` lane builds an edge that turns a walker
+round. He did not start a fight. His own words on it: none yet.
+
+**Merged**: `lane/d-heroes`. Every hero's seat no player fills is one of the story's ten (Quince, Yarrow, Barnaby, Hester, Linnet, Cobb, Nell,
+Otto, Kit, Amos), two a class, picked by the run's seed, under their own name, in their own clothes, with a cheer at a won fight; the skeleton
+stand-in is the fall-back. `/rpg check 22 [name | class | band]`. Six pieces of our own (two hats, a quiver, a shield, two capes).
+
+**0.6.1** (`8d0e920`): 533 tests, 0 failures. sha256 `235754b84a055c38a7f871481761c5c24c33b52a6913ddef292f530979a55972`,
+9,760,288 bytes, the same on the PC. Validation boot exit 0, no FAIL (one SEVERE of the server's own chunk storage as it closed); full boot on a
+copy of RPGTEST exit 0. Every world closed, so **installed at 21:12 Central**, 0.6.0 moved to `old_versions/`. Tested, booted, installed: yes. The
+band in a fight: not seen by anyone yet.
+
+## 2026-12-21, 21:12 to 22:20 Central: he plays the first run on foot; a stop at the usage limit
+
+**His words.** 21:17, with six screenshots of 0.6.1 (the ten in check 22, Otto's swing, a coop fight), and 21:20: "if you could also work on
+updating the ui and all that, also a thing i would like to note is i dont like how you wrote the descriptions, for me it seems to little or too
+much. not enough explain or over complicating". 21:26: "could you swarm i dont mind the usage it actually lets me do other things". 21:41: "i
+think something i would like is that the characters are on the younger side, and the females more "attractive" the the guys also on the younger
+side maybe some in 30s. i was thinking more of the heros kind of just meeting each other for the first time hense they start lvl 1 maybe meet up a
+few times but i was thinking more they that the opportunity was right and fate led them together. sense this is like more fantasy i was thinking
+older times where people didnt live as long you know. i left world you can now". 22:10: "usage almost out if you want to get to a good stopping
+point".
+
+**Installed in his game.** 0.6.2 at 21:44 (`4cff0c5`, sha256 `161c337b...`, 535 tests: ten landings of our own, the lands' edge). **0.7.0 at 21:57**
+(`783ef2b`, sha256 `4b0f1087...1a744f0322`, 565 tests, both boots clean): `/rpg journey [new | back]`, the first slice of a run on foot, with the
+journey's rules in Java held to the model on 50 seeds.
+
+**He played it at once** (21:58 to 22:05, `Saves/RPGTEST/logs/2026-12-21_21-58-25_server.log`), and it worked for a real player on the first try:
+gate, three sleepers ahead, an ambush (the Ghoul staggered), a fight won in 4 rounds and 92 s, the fork, the Cold Forge event, the Watch Ruin with
+two finds, level 2, four cards, the night. **There it lost him**: he walked past the camp and through five more clearings, then left. A step that
+waits must show where: a goal line that names it, a mark seen from afar, the road closed ahead, the band walking to the fire. That is the first
+thing to mend (the message to `onfoot` is in its lane; the work had just begun). Before that he lost a coop fight in 3 rounds (106 s).
+
+**Calls made (Claude's, Dec 21).** Every description says in one or two plain sentences what happens, with the real number (`rpg/words.json`,
+332 texts, written by hand; the rule stands in the swarm's BRIEF.md); the status `buffet` is called Exposed, ranks are front row and back row. An
+evolution keeps its spell's full strength and adds something. The band is ten grown people of 22 to 34 who meet as strangers at the gate; all looks
+and all texts redone. No skipping a card, one "look again" a land. Growth's Java runs a fight on a thread that hands over. The last boss is
+freed, not killed.
+
+**The machine went down once** (21:43, too many Mavens at once on 8 GB): `mvn` in this workspace is a wrapper now that lets two run at a time.
+
+**Stopped at 22:11**, thirteen agents at once, everything they had committed as it stood (commits "wip: saved as it stood", not compiled or tested).
+
+**0.7.1, installed at 22:22 Central**: over 0.7.0 the young band (`lane/d-heroes` 29d3cff) and the stage's ground, worn things and motes
+(`lane/a2-hits` 217f311, `/rpg check 23 ground | worn | mote`). 586 tests, 0 failures; sha256
+`cfcfc6e50ed7a53f82e81eff8b51b93db5f5dda189a3e3b25148d59cd5fdb72a`, 10,677,020 bytes, the same on the PC; validation boot exit 0, no FAIL; full
+boot exit 0. Not seen in his game.
+
+**A mistake of mine**: `lane/c-road` was merged at a commit marked wip (c2ab8e7), whose texts had changed and whose fixtures had not: five tests
+failed. The merge is taken back out (`e9ef14a`, a revert). When that lane is finished, its merge needs the revert reverted first
+(`git revert e9ef14a`), or git will think its work is already in.
+

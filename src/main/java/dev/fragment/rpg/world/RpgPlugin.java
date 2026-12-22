@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.5.7";
+    public static final String VERSION = "0.7.1";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -81,6 +81,7 @@ public final class RpgPlugin extends JavaPlugin {
         Quiet.init(s -> getLogger().atWarning().log("FragmentRPG: %s", s));
         Compat.init(this);
         Hotbars.dir = getDataDirectory();
+        Modes.dir = getDataDirectory();
         look = Look.load();
         kit = Kit.load();
         getCommandRegistry().registerCommand(new RpgCommand(this));
@@ -94,7 +95,10 @@ public final class RpgPlugin extends JavaPlugin {
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
         getEntityStoreRegistry().registerSystem(new PlayerGuard());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 21 try the engine; %d kit pieces, portraits %s",
+        // a journey on foot: the first blow on a waiting enemy, F on a block of its sites
+        getEntityStoreRegistry().registerSystem(new FirstStrike());
+        getEntityStoreRegistry().registerSystem(new UseSpot());
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14 and 16 to 22 try the engine; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";
@@ -110,12 +114,18 @@ public final class RpgPlugin extends JavaPlugin {
             return t;
         });
         ticker.scheduleAtFixedRate(this::tickAll, TICK_MS, TICK_MS, TimeUnit.MILLISECONDS);
+        ticker.scheduleAtFixedRate(Realm::sweep, 10, 10, TimeUnit.SECONDS);
+        if (System.getProperty(LandCheck.ASK) != null) LandCheck.start(this);
+        if (System.getProperty(JourneyCheck.ASK) != null) JourneyCheck.start(this);
     }
 
     @Override
     protected void shutdown() {
         if (ticker != null) ticker.shutdownNow();
         Checks.stopAll();
+        for (OnFoot o : Journeys.all()) {
+            if (o.world.isAlive()) o.world.execute(() -> o.stop(o.world.getEntityStore().getStore(), "The server is stopping: the journey is saved."));
+        }
         for (Battle b : Battles.all()) {
             if (b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), "The server is stopping: the fight ends."));
         }
@@ -129,6 +139,19 @@ public final class RpgPlugin extends JavaPlugin {
                 b.ticks.release();
                 Quiet.once("a fight's tick", e);
             }
+        }
+        for (OnFoot o : Journeys.all()) {
+            try {
+                if (o.world.isAlive() && o.ticks.claim()) o.world.execute(o::tick);
+            } catch (RuntimeException e) {
+                o.ticks.release();
+                Quiet.once("a journey's tick", e);
+            }
+        }
+        try {
+            Wander.tickAll();
+        } catch (RuntimeException e) {
+            Quiet.once("a walk's tick", e);
         }
         try {
             Checks.tickAll();
@@ -151,11 +174,17 @@ public final class RpgPlugin extends JavaPlugin {
             return;
         }
         Battle b = Battles.get(pref.getUuid());
+        org.joml.Vector2fc sp = event.getScreenPoint();
+        float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
+        OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
+        if (o != null && o.cursor()) {                  // a question of a journey has the cursor; on the road the click is the game's
+            event.setCancelled(true);
+            if (pressed) o.world.execute(() -> o.click(left, point));
+            return;
+        }
         if (b == null) return;
         event.setCancelled(true);
         if (!pressed) return;
-        org.joml.Vector2fc sp = event.getScreenPoint();
-        float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
         b.world.execute(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the click waited (F6)
             // every click a fight is sent, while clicks on far creatures go missing (0.1.45): which ones reach us
@@ -182,6 +211,14 @@ public final class RpgPlugin extends JavaPlugin {
         if (!started) return;
         int cell = cell(id);
         Battle b = Battles.get(pref.getUuid());
+        OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
+        if (o != null) {
+            o.world.execute(() -> {
+                if (id.equals(INPUT + "Use")) o.use();
+                else if (cell >= 0) o.key(cell);
+            });
+            return;
+        }
         if (b == null || cell < 0) return;
         b.world.execute(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the key waited (F6)
@@ -220,6 +257,7 @@ public final class RpgPlugin extends JavaPlugin {
         world.execute(() -> {
             if (!ref.isValid()) return;
             PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
+            if (pref != null) Realm.ready(ref.getStore(), ref, pref);
             if (pref == null || Battles.get(pref.getUuid()) != null) return;
             if (Hotbars.giveBack(ref.getStore(), ref, pref.getUuid())) {
                 pref.sendMessage(Message.raw("FragmentRPG: your hotbar from a fight that never ended is back.").color("#ffcf7a"));

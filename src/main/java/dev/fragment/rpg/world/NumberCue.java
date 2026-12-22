@@ -47,7 +47,7 @@ final class NumberCue {
             if (row >= 0 && b.hud != null) pop(b, row, text, hurt ? BattleHud.RED : c.what.equals("heal") ? "#9fe39a" : BattleHud.INK, now);
             // an enemy has no row, and the game shows a number only for damage: its word stands over it (0.1.19; until
             // then a miss on an enemy showed nothing: a bear ran in, ran back, and no word said why)
-            else if (row < 0 && u.live()) over(b, u, Character.toUpperCase(text.charAt(0)) + text.substring(1), now);
+            else if (row < 0 && u.live()) over(b, u, Character.toUpperCase(text.charAt(0)) + text.substring(1), now, c.lasts > 0 ? c.lasts : POP_MS);
             if (!u.player && u.live() && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
             return;
         }
@@ -76,8 +76,13 @@ final class NumberCue {
      * and the earlier one's end leaves it alone.
      */
     static void over(Battle b, BattleUnit u, String word, long now) {
+        over(b, u, word, now, POP_MS);
+    }
+
+    /** A word that stays for ms. */
+    static void over(Battle b, BattleUnit u, String word, long now, long ms) {
         if (u.down || !u.plateShown) return;
-        long until = now + POP_MS;
+        long until = now + ms;
         u.word = word;
         u.wordUntil = until;
         plate(b, u);

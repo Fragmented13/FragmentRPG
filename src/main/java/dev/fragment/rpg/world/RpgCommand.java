@@ -19,7 +19,7 @@ import java.util.List;
  * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
- * plugin's finding). What a player needs to play is open to everyone (fight, run, stop, speed, calm, quiet; speed and
+ * plugin's finding). What a player needs to play is open to everyone (fight, run, walk, stop, speed, calm, quiet; speed and
  * calm are the player's own). The testers' tools and what changes the server for everyone (win, skip, check, stage,
  * look) need {@link #ADMIN}, which an operator holds (the game's default group hytale:Admin, which "op" names, holds
  * "*") and which is granted to the group hytale:WorldEditor (creative), as the fishing plugin's admin commands are
@@ -33,11 +33,16 @@ final class RpgCommand extends AbstractCommandCollection {
 
     RpgCommand(RpgPlugin plugin) {
         super("rpg", "FragmentRPG: a turn-based fight, and the engine checks");
-        addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four; an elite's word (armoured, swift, regenerating, vengeful, splitting) makes one enemy an elite", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("fight", "Start a fight in front of you: a mage (you) and a bear against three; coop: four heroes against four; an elite's word (armoured, swift, regenerating, vengeful, splitting) makes one enemy an elite; brute or chieftain: a run's boss whose wound-up blow shows from the first round", (ctx, store, ref, player, world, w) -> {
             long seed = System.nanoTime() & 0xffffffffL;
             boolean coop = false;
             dev.fragment.rpg.rules.Unit.Affix elite = null;
+            String against = null;
             for (String word : w) {
+                if (word.equalsIgnoreCase("brute") || word.equalsIgnoreCase("chieftain")) {       // a boss whose blow is wound up from the first round
+                    against = word.equalsIgnoreCase("brute") ? dev.fragment.rpg.rules.Unit.BRUTE : dev.fragment.rpg.rules.Unit.CHIEFTAIN;
+                    continue;
+                }
                 if (word.equalsIgnoreCase("coop")) {
                     coop = true;
                     continue;
@@ -50,7 +55,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 try {
                     seed = Long.parseLong(word);
                 } catch (NumberFormatException e) {
-                    ctx.sendMessage(Message.raw("/rpg fight [coop] [armoured | swift | regenerating | vengeful | splitting] [seed]: a seed is a whole number.").color("#ff8a7a"));
+                    ctx.sendMessage(Message.raw("/rpg fight [coop | brute | chieftain] [armoured | swift | regenerating | vengeful | splitting] [seed]: a seed is a whole number.").color("#ff8a7a"));
                     return;
                 }
             }
@@ -59,7 +64,7 @@ final class RpgCommand extends AbstractCommandCollection {
                 return;
             }
             // no line in the chat when it starts (fault 6): the card tells the keys, and the seed is in the log
-            String why = Battle.start(plugin, store, ref, player, world, seed, coop, elite);
+            String why = against != null ? Battle.start(plugin, store, ref, player, world, seed, against) : Battle.start(plugin, store, ref, player, world, seed, coop, elite);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "coop", "elite", "seed"));
         addSubCommand(new Simple("run", "A whole run in front of you: doors, fights, rests and potions to the last boss; you the Mage with a bear, a wolf and an owl, or coop: four heroes. A run is saved at every question: /rpg run goes on with it, /rpg run new starts another", (ctx, store, ref, player, world, w) -> {
@@ -139,6 +144,11 @@ final class RpgCommand extends AbstractCommandCollection {
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "stage"));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
+            OnFoot walks = Journeys.get(player.getUuid());
+            if (walks != null && w.length == 0) {
+                walks.stop(store, "The journey is saved: /rpg journey goes on with it.");
+                return;
+            }
             Battle b = Battles.get(player.getUuid());
             if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {
                 // a stop in the middle of a hit, for sure: the fight stops itself once its next hit's picture stands
@@ -159,16 +169,16 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14 or 16 to 21 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14 or 16 to 23 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-21>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-23>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 21.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 23.").color("#ff8a7a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)
@@ -229,6 +239,14 @@ final class RpgCommand extends AbstractCommandCollection {
             plugin.info("look.json %s set to %s by %s%s", w[0], w[1], player.getUsername(), why == null ? "" : " (refused: " + why + ")");
             ctx.sendMessage(why != null ? Message.raw(why).color("#ff8a7a") : Message.raw("look.json " + w[0] + " is " + w[1] + " until the server stops.").color("#9fe39a"));
         }, "key", "value"));
+        addSubCommand(new Simple("walk", "Walk a land: /rpg walk [woods | steppe | stones | oaks] [seed] makes it and takes you to its gate, /rpg walk back brings you home", (ctx, store, ref, player, world, w) -> {
+            String why = Walk.go(store, ref, player, world, w);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "land", "seed"));
+        addSubCommand(new Simple("journey", "A whole run on foot with your band: /rpg journey goes on with the saved one or begins, new begins another, back goes home; for testers jump <land> <day> <stop> and night <land> <day>", (ctx, store, ref, player, world, w) -> {
+            String why = Journeys.go(plugin, store, ref, player, world, w);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "what", "land", "day", "stop", "seed"));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {

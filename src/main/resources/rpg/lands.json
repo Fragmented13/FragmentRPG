@@ -1,0 +1,63 @@
+{
+  "about": "The lands a run walks through (world/Lands.java). Each takes what it does not say from base. Prefabs are the game's own, by name under Server/Prefabs; blocks are the game's own.",
+  "base": {"length": 640, "width": 160, "hour": 6.7, "sunHeight": 33, "sunAngle": 130, "path": ["Soil_Pathway"], "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt", ""], "fill": "Soil_Dirt", "planks": "Wood_Softwood_Planks", "lampEvery": 15, "lampAside": 3},
+  "lands": {
+    "woods": {
+      "name": "The Waking Wood",
+      "line": "First light. Follow the lanterns.",
+      "instance": "Regions/Zone1_Seedling_Woods",
+      "weather": "Zone1_Sunny_Fireflies",
+      "lamps": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
+      "gate": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_009", "Monuments/Unique/Elemental_Circles/Earth/04/Unique_Earth_04_Druid_Circles_4_009"],
+      "stones": ["Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_004", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_006", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_011", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_007"],
+      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_005", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_002", "Monuments/Unique/Elemental_Circles/Earth/01/Unique_Earth_01_Druid_Circles_1_004"],
+      "lantern": "Furniture_Kweebec_Lantern"
+    },
+    "oaks": {
+      "name": "The Oak Downs",
+      "line": "First light. Follow the lanterns.",
+      "instance": "Debug/Debug_Oak",
+      "weather": "Zone1_Sunny_Fireflies",
+      "lamps": ["Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_007", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_003", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_009", "Npc/Kweebec/Autumn/Lampposts/Kweebec_Autumn_Lampposts_006"],
+      "gate": ["Monuments/Unique/Elemental_Circles/Earth/05/Unique_Earth_05_Druid_Circles_5_009", "Monuments/Unique/Elemental_Circles/Earth/04/Unique_Earth_04_Druid_Circles_4_009"],
+      "stones": ["Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_004", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_006", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_011", "Monuments/Unique/Elemental_Circles/Earth/03/Unique_Earth_03_Druid_Circles_3_007"],
+      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_005", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_002", "Monuments/Unique/Elemental_Circles/Earth/01/Unique_Earth_01_Druid_Circles_1_004"],
+      "lantern": "Furniture_Kweebec_Lantern"
+    },
+    "steppe": {
+      "name": "The Golden Reach",
+      "line": "Dry grass and long shadows.",
+      "instance": "Regions/Zone2_Golden_Steppes",
+      "weather": "Zone2_Sunny",
+      "hour": 7.2,
+      "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""],
+      "fill": "Soil_Dirt_Dry",
+      "lamps": ["Furniture_Desert_Lantern_Tall"],
+      "lampEvery": 12,
+      "lampAside": 3,
+      "gate": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_003", "Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_009"],
+      "stones": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_004"],
+      "small": ["Monuments/Unique/Elemental_Circles/Sand/Pillars/Unique_Sand_Pillars_Stone_Circles_Sand_Pillar_002"],
+      "lantern": "Furniture_Desert_Lantern"
+    },
+    "stones": {
+      "name": "The Standing Cold",
+      "line": "Snow, and stones older than the road.",
+      "instance": "Portals/Portals_Henges",
+      "weather": "Zone3_Cloudy_Light",
+      "hour": 7.0,
+      "path": ["Soil_Pebbles_Frozen", "Soil_Gravel"],
+      "side": ["Soil_Pebbles_Frozen", "Soil_Pebbles_Frozen", "Soil_Gravel", "Soil_Snow", ""],
+      "fill": "Soil_Dirt",
+      "lamps": ["Furniture_Frozen_Castle_Lamp"],
+      "lampEvery": 13,
+      "lampAside": 3,
+      "gate": ["Monuments/Unique/Elemental_Circles/Frost/02/Unique_Frost_02_Stone_Circle_Frost_02_003", "Monuments/Unique/Elemental_Circles/Frost/05/Unique_Frost_05_Stone_Circle_Frost_05_003"],
+      "stones": ["Monuments/Unique/Elemental_Circles/Frost/01/Unique_Frost_01_Stone_Circle_Frost_01_004"],
+      "small": ["Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_006", "Monuments/Unique/Elemental_Circles/Earth/02/Unique_Earth_02_Druid_Circles_2_001"],
+      "lantern": "Furniture_Frozen_Castle_Secondary_Lamp",
+      "from": [-480, -128],
+      "length": 576
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Trial_Storm_Hit",
+   "FixedRotation": true,
+   "PositionOffset": {
+    "Y": 0.188
+   }
+  }
+ ],
+ "LifeSpan": 1.117,
+ "CullDistance": 96,
+ "BoundingRadius": 4.0,
+ "IsImportant": false
+}
