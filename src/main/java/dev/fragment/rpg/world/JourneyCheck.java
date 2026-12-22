@@ -31,13 +31,16 @@ import java.util.concurrent.TimeUnit;
  * A journey that drives itself, in a boot with no client (the PC's VM): -Dfragment.rpg.journey=&lt;words of /rpg journey&gt;. A
  * Robot joins the world, asks for a journey, walks its road by the client's own packets, strikes, is seen, chooses by the same keys
  * and clicks, spends the night, and goes home; every step is logged by the journey itself. fragment.rpg.until: a day and a stop to
- * reach (2.2), after which it goes home, sees that all of its own is back, and the server stops. fragment.rpg.whole=1: it plays its
+ * reach (2.2; or a land too, 3.1.1), after which it goes home, sees that all of its own is back, and the server stops. fragment.rpg.whole=1: it plays its
  * fights to their end, an evolved spell first (GROWTH). Without the property nothing of this runs.
  */
 final class JourneyCheck {
     static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until", WHOLE = "fragment.rpg.whole";
     /** -Dfragment.rpg.stray=true: at every step the robot first walks on past what waits for so long, as a player does who has missed it. */
     private static final boolean STRAYS = Boolean.getBoolean("fragment.rpg.stray");
+    /** Where it goes home: a day and a stop (2.2) of the first land, or a land, a day and a stop (3.1.1). */
+    private static final int END = java.util.Arrays.stream(System.getProperty(UNTIL, "2.2").split("\\.")).mapToInt(Integer::parseInt).reduce(0, (a, b) -> 100 * a + b)
+            + (System.getProperty(UNTIL, "2.2").chars().filter(c -> c == '.').count() < 2 ? 10_000 : 0);
     private static final long STRAY_MS = 7000;
     private static final long TICK = 50, LIMIT_MS = Long.getLong("fragment.rpg.limit", 140_000);
 
@@ -160,6 +163,7 @@ final class JourneyCheck {
             return;
         }
         if (o == null) {
+            if (Journeys.waits(bot.id)) return;         // between two lands
             if (was != null) {
                 say("the journey has ended by itself");
                 leaving = true;
@@ -168,9 +172,8 @@ final class JourneyCheck {
         }
         if (was != o) say("on foot after %.1f s, mode %s", (now - began) / 1000.0, store.getComponent(ref, Player.getComponentType()).getGameMode());
         was = o;
-        String[] until = System.getProperty(UNTIL, "2.2").split("\\.");
         Journey.Where at = o.journey.where();
-        if (o.state == OnFoot.State.WALK && (at.land() > 1 || at.day() > Integer.parseInt(until[0]) || at.day() == Integer.parseInt(until[0]) && at.stop() >= Integer.parseInt(until[1]))) {
+        if (o.state == OnFoot.State.WALK && 10_000 * at.land() + 100 * at.day() + at.stop() >= END) {
             say("reached %s after %.1f s: goes home", o.where(), (now - began) / 1000.0);
             leaving = true;
             o.stop(store, "The robot goes home.");
@@ -368,7 +371,7 @@ final class JourneyCheck {
     private void go(OnFoot o, Store<EntityStore> store, Vector3d me, Vector3d to, double speed, boolean crouch) {
         Vector3d next = to;
         if (OnFoot.flat(me, to) > 11) {
-            String key = o.atClearing() + "";
+            String key = o.realm.land() + " " + o.atClearing();
             if (!key.equals(wayTo)) {
                 wayTo = key;
                 List<Vector3d> all = new ArrayList<>();

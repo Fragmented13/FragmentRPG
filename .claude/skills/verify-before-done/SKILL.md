@@ -17,6 +17,7 @@ then the claim, worded for exactly what was proven.
 | The port equals the model | The fixture tests green after the fixtures were made again from the model | Tests green on old fixtures |
 | A clear rate is N% | The simulator's own line for that party at 1,000 runs | 500 runs; a number worked back from another |
 | The build is good | Both boots in the PC's VM: the validation boot with no FAIL, the full boot with exit 0 and our lines in the log | A jar that packaged |
+| It boots here | `tools/boot/boot_here.py`: `pack` 0 faults and exit 0; `journey` with 0 lines that speak of a fault. Said as "booted here, on stand-ins" | Tests green; and it is no proof that a name of the game's is right or that the client takes a file |
 | The file arrived | The sha256 on the device equals the one here | A commit call that returned |
 | It is installed | The jar is in `UserData/Mods/` with that hash, the old one in `old_versions`, the world was closed | Staged |
 | It works in the game | Seen in his game in this session: a screenshot or a frame of a recording, or the server log's lines for it | Booted; tested; "0.1.30 flew the bolt in 60 ms and I had called it done" |

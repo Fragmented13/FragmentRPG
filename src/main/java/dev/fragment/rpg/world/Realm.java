@@ -280,6 +280,17 @@ final class Realm {
         }, w);
     }
 
+    /** The ground round a place lives from now on, though nobody has been near it yet: a body stood where it does not is not taken by the world. */
+    void live(Vector3d at) {
+        int y = ChunkUtil.chunkCoordinate((int) at.y);
+        for (int cx = ChunkUtil.chunkCoordinate((int) at.x - 14); cx <= ChunkUtil.chunkCoordinate((int) at.x + 14); cx++) {
+            for (int cz = ChunkUtil.chunkCoordinate((int) at.z - 14); cz <= ChunkUtil.chunkCoordinate((int) at.z + 14); cz++) {
+                world.getChunkStore().getChunkReferenceAsync(ChunkUtil.indexChunk(cx, cz), GetChunkFlags.SET_TICKING);
+                for (int cy = Math.max(0, y - 1); cy <= Math.min(9, y + 1); cy++) world.getChunkStore().getChunkSectionReferenceAsync(cx, cy, cz, GetChunkFlags.SET_TICKING);
+            }
+        }
+    }
+
     private record Whole(Trail trail, Corridor corridor) { }
 
     /** The rest is found: one clearing a tick, so that nobody walking in the first ones feels it. */
@@ -327,7 +338,8 @@ final class Realm {
                 Store<EntityStore> store = ref.getStore();
                 TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
                 HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
-                Transform here = new Transform(new Vector3d(tc.getPosition()), new Rotation3f(head == null ? tc.getRotation() : head.getRotation()));
+                // out of another land of ours: they come back to where this one was asked for from (spawn), not into the last one
+                Transform here = of(from) != null ? null : new Transform(new Vector3d(tc.getPosition()), new Rotation3f(head == null ? tc.getRotation() : head.getRotation()));
                 ARRIVING.put(player.getUuid(), there);
                 InstancesPlugin.teleportPlayerToLoadingInstance(ref, store, CompletableFuture.completedFuture(world), here, arrival());
             } catch (RuntimeException e) {

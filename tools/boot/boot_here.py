@@ -10,7 +10,7 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
   python3 tools/boot/boot_here.py forms                 a whole boot; every evolution through a fight (/rpg check forms)
   python3 tools/boot/boot_here.py journey [words]       a whole boot; a robot walks a journey, fights, chooses, spends the night
          [--rules GROWTH=2,RD.FOE1=0.25]  rules for this start alone     [--limit 600]  seconds the robot has
-         [--until 2.2]  goes home at that day and stop                   [--stray]      walks past what waits first
+         [--until 2.2]  goes home at that day and stop (3.1.1: a land too) [--stray]      walks past what waits first
          [--keep]       keeps the last boot's world and saves            [--speed 2]    how fast fights play
   python3 tools/boot/boot_here.py say [n] [words]       the last n lines of ours of the last boot, those with all the words
   common: --jar <file>  a built jar (else one is put together from target/classes, or the classes in --classes <dir>)

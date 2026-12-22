@@ -1,8 +1,11 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.builtin.instances.config.InstanceEntityConfig;
+import com.hypixel.hytale.builtin.instances.config.WorldReturnPoint;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.protocol.packets.interface_.HudComponent;
 import com.hypixel.hytale.server.core.Message;
@@ -17,6 +20,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.foot.Guide;
@@ -44,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
@@ -217,7 +222,10 @@ final class OnFoot implements Questions.Host {
         Clearing c = realm.clearings().get(at);
         Vector3d feet = new Vector3d(store.getComponent(me, TransformComponent.getComponentType()).getPosition());
         float yaw = c.yawOut();
-        if (at != 0) feet = takeTo(store, me, at);
+        if (at != 0) {
+            realm.live(c.middle());
+            feet = takeTo(store, me, at);
+        }
         if (!band.stand(store, feet, yaw)) return "The band could not be brought in.";
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
@@ -304,6 +312,7 @@ final class OnFoot implements Questions.Host {
         log("ends%s", reason == null ? "" : ": " + reason);
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
         if (reason != null && reason.contains("saved")) Journeys.told(id);
+        if (beyond != null) beyond.thenAccept(Realm::remove);       // (the next land, made for nobody now)
         realm.leave(player).whenComplete((v, ex) -> {
             if (ex != null) Quiet.once("going home from a journey", ex);
         });
@@ -361,6 +370,7 @@ final class OnFoot implements Questions.Host {
         }
         Hands.giveBack(holder, id);
         log("the player has left the land; the journey is saved at %s", where());
+        if (beyond != null) beyond.thenAccept(Realm::remove);
         if (world.isAlive()) world.execute(() -> clear(world.getEntityStore().getStore()));
     }
 
@@ -377,9 +387,12 @@ final class OnFoot implements Questions.Host {
         save();
         Journey.Purse p = journey.purse();
         log("step %s, %s, stop %d of %d, gold %d food %d potions %d dice %d", journey.step(), where(), journey.where().passed() + 1, journey.where().stops(), p.gold(), p.food(), p.potions(), p.dice());
-        if (journey.step() != Journey.Step.OVER && journey.where().land() != landNo() && journey.step() != Journey.Step.PICK) {
-            nextLand();
-            return;
+        if (journey.step() != Journey.Step.OVER && journey.where().land() != landNo()) {
+            beyond();                                   // it is made while the band still picks
+            if (journey.step() != Journey.Step.PICK) {
+                nextLand();
+                return;
+            }
         }
         if (journey.step() != Journey.Step.WALK) mouth = -1;
         if (journey.step() != Journey.Step.NIGHT) atFire = false;
@@ -572,8 +585,76 @@ final class OnFoot implements Questions.Host {
         return Math.max(1, Lands.keys().indexOf(realm.land()) + 1);
     }
 
+    /** The next land, once this one is behind them: being made, or made. */
+    private CompletableFuture<Realm> beyond;
+    private boolean crossing;
+
+    /** Begins to make the next land, with the way home this one has: leaving it leads to where the player came from, not back into this one. */
+    private void beyond() {
+        if (beyond != null) return;
+        World home = null;
+        Transform back = null;
+        Ref<EntityStore> me = player.getReference();
+        if (me != null && me.isValid() && me.getStore() == world.getEntityStore().getStore()) {
+            InstanceEntityConfig c = me.getStore().getComponent(me, InstanceEntityConfig.getComponentType());
+            WorldReturnPoint r = c == null ? null : c.getReturnPoint();
+            if (r != null) {
+                home = Universe.get().getWorld(r.getWorld());
+                back = r.getReturnPoint();
+            }
+        }
+        if (home == null) {
+            home = Universe.get().getDefaultWorld();
+            back = null;
+        }
+        String land = Journeys.landOf(journey);
+        long asked = System.nanoTime();
+        beyond = Realm.make(land, Journeys.landSeed(journey, seed), home, back, s -> { });
+        beyond.whenComplete((r, ex) -> log("the next land (%s) %s after %.1f s", land, ex == null ? "stands" : "could not be made: " + ex, (System.nanoTime() - asked) / 1e9));
+    }
+
+    /** This land is behind them: as soon as the next one stands they walk out of the one into the other. */
     private void nextLand() {
-        stop(world.getEntityStore().getStore(), "The first land is behind you. The next one is still being made: /rpg journey goes on there soon.");
+        if (crossing) return;
+        crossing = true;
+        guide.step(null, 0);
+        beacon.stand(null);
+        shut();
+        String name = Lands.get(Journeys.landOf(journey)).name();
+        say("The road goes on", name);
+        if (!beyond.isDone()) player.sendMessage(Message.raw("The road goes on into " + name + ". A moment: it is still being made.").color("#9fe39a"));
+        Journeys.waits(id, true);
+        beyond.whenComplete((r, ex) -> world.execute(() -> cross(r, ex)));
+    }
+
+    private void cross(Realm r, Throwable ex) {
+        Journeys.waits(id, false);
+        if (state == State.DONE) {                      // he has gone home meanwhile, or quit: the journey is saved at the next land's gate
+            if (r != null) r.remove();
+            return;
+        }
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        if (ex != null) {
+            Quiet.once("making the next land", ex);
+            stop(store, "The next land could not be made. The journey is saved: /rpg journey tries again.");
+            return;
+        }
+        state = State.DONE;
+        Journeys.remove(this);
+        Journeys.waits(id, true);
+        clear(store);
+        Ref<EntityStore> me = player.getReference();
+        if (me != null && me.isValid() && me.getStore() == store) giveBack(store, me);
+        log("goes on into %s", r.land());
+        r.enter(player).whenComplete((v, x) -> {
+            Journeys.waits(id, false);
+            realm.remove();
+            if (x != null) {
+                Quiet.once("walking into the next land", x);
+                return;
+            }
+            r.world().execute(() -> new OnFoot(plugin, player, r, journey, seed).begin());
+        });
     }
 
     /** The stop in sight: dressed on its clearing, its enemies standing there; a fork is reached at once, its ways being at the way out of here. */
@@ -1170,7 +1251,7 @@ final class OnFoot implements Questions.Host {
         ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24));      // voice
         switch (state) {
             case WALK -> {
-                if (!out && led(store, me, at, moving, now, dt) && state == State.WALK && !out && site != null) {
+                if (!crossing && !out && led(store, me, at, moving, now, dt) && state == State.WALK && !out && site != null) {
                     walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, moving, m == null || m.onGround);
                 }
             }
