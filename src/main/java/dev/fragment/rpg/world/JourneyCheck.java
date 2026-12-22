@@ -30,10 +30,11 @@ import java.util.concurrent.TimeUnit;
  * A journey that drives itself, in a boot with no client (the PC's VM): -Dfragment.rpg.journey=&lt;words of /rpg journey&gt;. A
  * Robot joins the world, asks for a journey, walks its road by the client's own packets, strikes, is seen, chooses by the same keys
  * and clicks, spends the night, and goes home; every step is logged by the journey itself. fragment.rpg.until: a day and a stop to
- * reach (2.2), after which it goes home, sees that all of its own is back, and the server stops. Without the property nothing of this runs.
+ * reach (2.2), after which it goes home, sees that all of its own is back, and the server stops. fragment.rpg.whole=1: it plays its
+ * fights to their end, an evolved spell first (GROWTH). Without the property nothing of this runs.
  */
 final class JourneyCheck {
-    static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until";
+    static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until", WHOLE = "fragment.rpg.whole";
     /** -Dfragment.rpg.stray=true: at every step the robot first walks on past what waits for so long, as a player does who has missed it. */
     private static final boolean STRAYS = Boolean.getBoolean("fragment.rpg.stray");
     private static final long STRAY_MS = 7000;
@@ -190,7 +191,15 @@ final class JourneyCheck {
             b.flip(false);
             return;
         }
+        if (b.fight.asks() == Fight.Ask.CHOICE) {       // (GROWTH)
+            b.choice(b.fight.choice().wise());
+            return;
+        }
         busy = now + 150;
+        if (Boolean.getBoolean(WHOLE) || "1".equals(System.getProperty(WHOLE))) {
+            whole(b);
+            return;
+        }
         if (++orders % 3 == 0) {
             String why = b.winNow();
             if (why != null) say("could not win now: %s", why);
@@ -210,6 +219,34 @@ final class JourneyCheck {
         }
         b.order(Order.guard());
     }
+
+    /** (GROWTH) One order of a fight played whole: an evolved spell it has cast least, where the rules let it go, else any move, else a guard. */
+    private void whole(Battle b) {
+        Fight f = b.fight;
+        Unit u = f.waiting();
+        if (f.asks() == Fight.Ask.ONRUSH) f.onrush(false);
+        if (f.asks() != Fight.Ask.ORDER) return;        // (what that set off asks something first)
+        List<Skill> moves = new ArrayList<>(u.kit);
+        if (u.sig != null) moves.add(u.sig);
+        moves.sort(java.util.Comparator.comparingInt(s -> (s.label().equals(s.name) ? 1000 : 0) + cast.getOrDefault(u.name + s.label(), 0)));
+        List<Unit> aims = new ArrayList<>();
+        aims.add(null);
+        aims.addAll(f.foes);
+        aims.addAll(f.party);
+        for (Skill s : moves) {
+            for (Unit t : aims) {
+                Order o = Order.skill(s, t);
+                if (f.quickProblem(o) != null && f.problem(o) != null) continue;
+                cast.merge(u.name + s.label(), 1, Integer::sum);
+                String why = b.order(o);
+                say("%s casts %s%s%s%s", u.name, s.label(), s.label().equals(s.name) ? "" : " (" + s.name + ")", t == null ? "" : " on " + t.name, why == null ? "" : ": " + why);
+                return;
+            }
+        }
+        b.order(Order.guard());
+    }
+
+    private final java.util.Map<String, Integer> cast = new java.util.HashMap<>();
 
     private void chooses(OnFoot o, long now) {
         busy = now + 450;

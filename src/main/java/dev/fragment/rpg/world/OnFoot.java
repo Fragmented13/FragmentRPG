@@ -234,7 +234,7 @@ final class OnFoot implements Questions.Host {
     /** The clearing the band stands at for the step in hand. */
     private int startAt() {
         int i = index(), n = realm.size();
-        return switch (journey.step()) {
+        return switch (journey.stands()) {
             case WALK, FORK -> Stops.before(i, n);
             case NIGHT -> Stops.night(i, n);
             default -> Stops.stop(i, n);

@@ -3073,12 +3073,13 @@ def omen_answer(u, party, foes, opts):
     whose Guard option knows an Omen only grazes a Guard (B4: the forced Guard, once step 3, went)."""
     if u.numb > 0:
         return None
+    kit = [s for s in u.kit if G.free(u, s)] if D["GROWTH"] else u.kit
     for e in foes:
         o = omen_of(e) if e.hp > 0 else None
         if o is None:
             continue
         it, st = o
-        for s in u.kit:
+        for s in kit:
             if (s["kind"] == "attack" and s["target"] == "one" and s["kw"] == "stagger" and sparam(u, s, "cost") <= u.mana
                     and e in cands(u, s, foes) and e.steady == 0 and not e.stag and odds(u, e, s)[1][4] >= 0.25):
                 return (attack_value(u, e, s), 0, "skill", s, e)
@@ -3091,7 +3092,7 @@ def omen_answer(u, party, foes, opts):
                     c = odds(p, e, SK["Strike"])[1]
                     pips += c[1] + 2.0 * c[0]
             if pips >= st["pips"]:
-                best = max(((attack_value(u, e, s), s) for s in u.kit if s["kind"] == "attack" and s["target"] == "one"
+                best = max(((attack_value(u, e, s), s) for s in kit if s["kind"] == "attack" and s["target"] == "one"
                             and sparam(u, s, "cost") <= u.mana and e in cands(u, s, foes)), key=lambda x: x[0], default=None)
                 if best is not None:
                     return (best[0], 0, "skill", best[1], e)

@@ -4736,7 +4736,7 @@ def choose(u, party, foes, state, worth_only=False):
             v, tgt = dawn_worth(u, party, foes)
             consider(v, "power", SK["Daybreak"], tgt)
     for s in kit:
-        if s["quick"] >= 99 or (s["coil"] and any(th.kind == "coil" for th in u.things)):
+        if not free(u, s):
             continue
         v, tgt = best_attack(u, s, foes) if s["kind"] == "attack" else support_worth(u, s, party, foes, inc, one)
         c = M.cost_of(u, s)
@@ -4764,6 +4764,12 @@ def choose(u, party, foes, state, worth_only=False):
         if ans is not None:
             return ans
     return best
+
+
+def free(u, s):
+    """May this move be a turn's action now? Not one that is a quick action only, and no second blow wound up while the last one
+    still waits to fall. (An ally's moves are today's plain ones: they have neither field.)"""
+    return s.get("quick", 0) < 99 and not (s.get("coil") and any(th.kind == "coil" for th in u.things))
 
 
 # ---- 13. the run: plain growth, the cards offered, the forms, trophies

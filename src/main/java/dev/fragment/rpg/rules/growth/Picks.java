@@ -148,13 +148,32 @@ public final class Picks {
      * heroes are made at the new level: an offer reads each as it stands.
      */
     public void levels(int from, int to) {
+        cardsFor(from, to);
+        if (offer == null) nextCard();
+    }
+
+    private void cardsFor(int from, int to) {
         if (k.GROW_CARDS == 0) return;
         List<Unit> p = party.get();
         for (int lv = from + 1; lv <= to; lv++) {
             if (lv % 2 != 0) continue;
             for (int seat = 0; seat < p.size(); seat++) if (p.get(seat).hero) cardsDue.add(new Due(seat, lv));
         }
-        if (offer == null) nextCard();
+    }
+
+    /**
+     * A band that came this far without growth (the server turned it on under way): the cards of the levels behind it and a form for
+     * each mini-boss and boss it beat are due, and this land's look. {@link #resume} asks for them.
+     */
+    public void owes(int level, int bigs) {
+        for (int i = 0; i < bigs; i++) formsForAll();
+        cardsFor(1, level);
+        land();
+    }
+
+    /** The bar a hero brings from before growth: its player chose it. */
+    public void brings(int seat, List<Skill> kit) {
+        of(seat).bar = kit.stream().map(s -> s.name).toList();
     }
 
     /** A fight is won: a trophy taken in it is worn from the next one on. */
@@ -172,10 +191,14 @@ public final class Picks {
 
     /** A mini-boss or a boss is down: each hero with a spell that may still take a form takes one, in seat order. */
     public void big() {
+        formsForAll();
+        if (evolving == null) nextForm();
+    }
+
+    private void formsForAll() {
         if (k.GROW_FORMS == 0) return;
         List<Unit> p = party.get();
         for (int seat = 0; seat < p.size(); seat++) if (p.get(seat).hero) formsDue.add(seat);
-        if (evolving == null) nextForm();
     }
 
     /**

@@ -681,10 +681,8 @@ public final class Weigh {
             }
             if (und && (!u.dawned || big)) opts.add(new Option(dawn(u, party, foes), Order.power(), live.get(0)));
         }
-        boolean coils = false;
-        for (Thing th : u.things) coils |= th.kind == Thing.Kind.COIL;
         for (Move s : kit) {
-            if (s.quick >= 99 || s.coil != 0 && coils) continue;
+            if (!free(u, s)) continue;
             At at = weigh(u, s, party, foes, in);
             double c = Dice.costOf(k, u, s);
             int hp = Band.bloodPrice(u, c);
@@ -735,6 +733,13 @@ public final class Weigh {
         };
     }
 
+    /** May this move be a turn's action now? Not one that is a quick action only, and no second blow wound up while the last one still waits to fall. */
+    private static boolean free(Unit u, Move s) {
+        if (s.quick >= 99) return false;
+        if (s.coil != 0) for (Thing th : u.things) if (th.kind == Thing.Kind.COIL) return false;
+        return true;
+    }
+
     /** The answer to a shown Omen: a Stagger that breaks it, or a blow when the pips left can be taken before it lands. Null for none. */
     private Option omen(Unit u, List<Unit> foes) {
         if (u.numb > 0) return null;
@@ -743,7 +748,7 @@ public final class Weigh {
             Intent it = e.hp > 0 ? Intent.omenOf(e) : null;
             if (it == null) continue;
             for (Skill s : u.kit) {
-                if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE && s.kw == Skill.Keyword.STAGGER && Param.sparam(u, s, "cost") <= u.mana
+                if (free(u, (Move) s) && s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE && s.kw == Skill.Keyword.STAGGER && Param.sparam(u, s, "cost") <= u.mana
                         && Dice.cands(k, u, s, foes).contains(e) && e.steady == 0 && !e.stag && odds(u, e, s)[4] >= 0.25) return new Option(0.0, Order.skill(s, e), e);
             }
             if (it.brace <= 0) continue;
@@ -759,7 +764,7 @@ public final class Weigh {
             Skill best = null;
             double most = 0.0;
             for (Skill s : u.kit) {
-                if (s.kind != Skill.Kind.ATTACK || s.target != Skill.Target.ONE || Param.sparam(u, s, "cost") > u.mana || !Dice.cands(k, u, s, foes).contains(e)) continue;
+                if (!free(u, (Move) s) || s.kind != Skill.Kind.ATTACK || s.target != Skill.Target.ONE || Param.sparam(u, s, "cost") > u.mana || !Dice.cands(k, u, s, foes).contains(e)) continue;
                 double v = Worth.attack(k, u, e, s, true);
                 if (best == null || v > most) {
                     best = s;
