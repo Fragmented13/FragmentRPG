@@ -115,12 +115,43 @@ final class PlacePlan {
         return out;
     }
 
-    /** Whether a land is wide enough round a stop for all that is drawn; where it ends too near, the small plan of sites.json is built instead. */
+    /** So much of what stands in a place may fall to another stretch of the road (or lie beyond the land) before the small plan of sites.json is built there instead. */
+    static final double MAY_LOSE = 0.08;
+    private static final String GROWS = "Plant_.*|Rubble_.*|@(tuft|flower|fern|bush|rubble)|Deco_Bone_Pile";
+    /** The columns that matter: those something of ours stands on, and level ground beyond the stop's own floor. */
+    private boolean[] counts;
+
+    /** Whether there is room round a stop for what is drawn: every spot of it on ground of its own, and little of the rest lost. */
     boolean fits(Trail t, int stop) {
+        for (Point q : spots.values()) {
+            if (lost(t, stop, (int) Math.floor(q.x()), (int) Math.floor(q.z()))) return false;
+            if (q.block() != null && lost(t, stop, q.block()[0], q.block()[2])) return false;
+        }
+        return lost(t, stop) <= MAY_LOSE;
+    }
+
+    /** How much of a place is lost at a stop, 0 to 1. */
+    double lost(Trail t, int stop) {
+        int w = box[2] - box[0] + 1, all = 0, lost = 0;
+        if (counts == null) {
+            boolean[] c = new boolean[parts.length];
+            for (int k = 0; k < c.length; k++) c[k] = parts[k] > 0 || parts[k] == Lie.FILLED || parts[k] == 0 && Math.hypot(box[0] + k % w, box[1] + k / w) > Trail.HALF + 1;
+            for (Blocks g : blocks) if (!g.name().isEmpty() && !g.name().matches(GROWS)) for (int k = 0; k < g.cells().length; k += 3) if (part(g.cells()[k], g.cells()[k + 2]) != Lie.NOT) c[(g.cells()[k + 2] - box[1]) * w + g.cells()[k] - box[0]] = true;
+            counts = c;
+        }
+        for (int k = 0; k < counts.length; k++) if (counts[k]) {
+            all++;
+            if (lost(t, stop, box[0] + k % w, box[1] + k / w)) lost++;
+        }
+        return all == 0 ? 0 : lost / (double) all;
+    }
+
+    /** Whether a column of the place belongs to a road beyond the stop's floor or to another stop, or lies where the land ends. */
+    private static boolean lost(Trail t, int stop, int x, int z) {
         LandMap.Spot s = t.stops.get(stop);
-        int w = box[2] - box[0] + 1;
-        for (int k = 0; k < parts.length; k++) if (parts[k] != Lie.NOT && t.floor(s.x() + box[0] + k % w, s.z() + box[1] + k / w) == LandMap.NONE) return false;
-        return true;
+        int wx = s.x() + x, wz = s.z() + z;
+        boolean floor = t.mark(wx, wz) == dev.fragment.rpg.land.Shaper.Plan.FLOOR;
+        return t.floor(wx, wz) == LandMap.NONE || (floor ? Math.hypot(x, z) > t.half(stop) + 1 : t.open(wx, wz));
     }
 
     /** What a column was drawn as (Lie). */
