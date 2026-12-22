@@ -1,0 +1,51 @@
+{
+ "about": "The moments a player remembers (Dec 21, 2026): how a boss comes in, its second wind at half its health, its fall, and how a fight opens and closes. Read by stage/Moments; the stage writes each as a beat of cues (Cue.Kind.SCENE) that tests can read, and world/SceneCue plays them. A scene is a length and its beats, each at so many ms. do: light (the player's sky runs to this hour in ms), light-back (to the world's own), panels (the fight's panels leave, or come back), shot (the camera goes to one of the shots below on the one the scene is about; speed is the camera's own, 1 a cut, 0.12 the fight's glide, 0.012 a slow creep), overview, creep (the camera goes on slowly toward what it looks at), clip (a role of clips.json, played by the scene's own; contact: at is when its blow or its cry comes), voice, ground (what its clip does to the floor), horn, title (its name and line on the screen for ms), shake, slow (time runs at speed for ms, for the player alone), band (everyone of the party who stands plays a role, gap ms apart), orbit (the camera goes round the party, turns of a circle in ms), stays (the plate's name says it from now on). With motion reduced there is no shake, no creep, no orbit, no slowed time, and the sky is set at once.",
+
+ "shots": {
+  "about": "Where the camera stands for one body, in shares of how tall it is: ahead of its face, to its side (its left), above the floor; look: how high on it. low is under its chin and close; near is closer, at its chest; wide is far enough to see it fall.",
+  "low":  {"ahead": 1.15, "side": 0.42, "up": 0.16, "look": 0.72},
+  "near": {"ahead": 0.92, "side": 0.20, "up": 0.40, "look": 0.80},
+  "wide": {"ahead": 1.90, "side": 0.95, "up": 0.55, "look": 0.45}
+ },
+
+ "scenes": {
+  "enters-boss": {"length": 4700, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 20.6, "ms": 900}, {"at": 0, "do": "shot", "shot": "low", "speed": 1.0}, {"at": 60, "do": "creep", "speed": 0.012},
+    {"at": 350, "do": "horn"}, {"at": 1000, "do": "clip", "role": "enters"}, {"at": 1300, "do": "voice"}, {"at": 1800, "do": "ground"}, {"at": 1800, "do": "shake", "jolt": 1.6, "ms": 266},
+    {"at": 1500, "do": "title", "ms": 2000}, {"at": 3500, "do": "light-back", "ms": 1100}, {"at": 3500, "do": "overview", "speed": 0.05}, {"at": 4300, "do": "panels", "show": true}]},
+  "enters-mini": {"length": 3400, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 19.4, "ms": 700}, {"at": 0, "do": "shot", "shot": "low", "speed": 0.14},
+    {"at": 1000, "do": "clip", "role": "enters"}, {"at": 1200, "do": "voice"}, {"at": 1900, "do": "ground"}, {"at": 1900, "do": "shake", "jolt": 1.2, "ms": 200},
+    {"at": 700, "do": "title", "ms": 2000}, {"at": 2500, "do": "light-back", "ms": 800}, {"at": 2500, "do": "overview", "speed": 0.07}, {"at": 3000, "do": "panels", "show": true}]},
+
+  "second-boss": {"length": 2500, "beats": [
+    {"at": 0, "do": "shot", "shot": "near", "speed": 0.14}, {"at": 100, "do": "light", "hour": 18.7, "ms": 700}, {"at": 250, "do": "clip", "role": "second"}, {"at": 700, "do": "voice"},
+    {"at": 1000, "do": "ground"}, {"at": 1000, "do": "shake", "jolt": 1.8, "ms": 266}, {"at": 1000, "do": "stays", "words": "enraged"}, {"at": 1900, "do": "overview", "speed": 0.08}]},
+  "second-mini": {"length": 1800, "beats": [
+    {"at": 0, "do": "shot", "shot": "near", "speed": 0.16}, {"at": 200, "do": "clip", "role": "second"}, {"at": 500, "do": "voice"}, {"at": 900, "do": "shake", "jolt": 1.2, "ms": 200},
+    {"at": 900, "do": "stays", "words": "cornered"}, {"at": 1300, "do": "overview", "speed": 0.1}]},
+
+  "falls-boss": {"length": 3600, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05}, {"at": 900, "do": "ground"}, {"at": 900, "do": "shake", "jolt": 1.4, "ms": 200},
+    {"at": 1300, "do": "light-back", "ms": 1800}, {"at": 2700, "do": "overview", "speed": 0.05}, {"at": 3300, "do": "panels", "show": true}]},
+  "falls-mini": {"length": 2000, "beats": [
+    {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06}, {"at": 700, "do": "ground"}, {"at": 900, "do": "light-back", "ms": 900}, {"at": 1400, "do": "overview", "speed": 0.07}]},
+
+  "opens": {"length": 1300, "beats": [{"at": 1000, "do": "band", "role": "ready", "gap": 90, "ms": 700}]},
+  "won": {"length": 3000, "beats": [{"at": 100, "do": "band", "role": "victory", "gap": 180, "ms": 2800}, {"at": 250, "do": "orbit", "turns": 0.4, "ms": 2700}]},
+  "won-boss": {"length": 6200, "beats": [{"at": 100, "do": "band", "role": "victory", "gap": 220, "ms": 6000}, {"at": 250, "do": "orbit", "turns": 1.0, "ms": 5800}]},
+  "lost": {"length": 2600, "beats": [{"at": 0, "do": "slow", "speed": 0.5, "ms": 1600}, {"at": 0, "do": "light", "hour": 22.5, "ms": 1400}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.03}]}
+ },
+
+ "bosses": {
+  "about": "By the unit's name in the rules: the line under its name, its voice, what its cry or its weight does to the floor, and a scene of its own where the ordinary one does not fit. Its clips are clips.json's roles enters and second. Those below the first two are for the enemies of creatures/REPORT.md and wait for them; a boss that is not here comes in all the same, without a line.",
+  "Aberrant Brute": {"line": "Every hit fills its belly, until it bursts", "voice": "SFX_Bear_Voidtaken_Growl", "ground": "Stick_Slam_Ground"},
+  "Trork Chieftain": {"line": "His axe splits the ground under your front row", "voice": "SFX_Trork_Chieftain_Alerted", "ground": "Stick_Slam_Ground_Large"},
+  "Hedera": {"line": "Her root spirits feed her. Kill them first", "voice": "SFX_Hedera_Scream", "ground": "Block_Break_Dust"},
+  "Firesteel Golem": {"line": "It gets hotter every round. Ice cools it", "voice": "SFX_Golem_Firesteel_Alerted_01", "ground": "Stick_Slam_Ground"},
+  "Feastmaster": {"line": "He throws whoever stands beside him", "voice": "SFX_Goblin_Feastmaster_VO_Rally", "ground": "Stick_Slam_Ground_Large"},
+  "Voidtaken Bear": {"line": "Hit it hard enough and its charge stops", "voice": "SFX_Bear_Voidtaken_Roar", "ground": "Stick_Slam_Ground_Large"},
+  "Void Guardian": {"line": "After its slam, strike the blade in its chest", "voice": "SFX_Golem_Firesteel_Wake", "ground": "Stick_Slam_Ground_Large"}
+ },
+ "horn": "SFX_Gobliterator_Arena_Horn_Local"
+}

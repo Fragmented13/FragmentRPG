@@ -35,6 +35,17 @@ final class Profiles {
         }
     }
 
+    /** The player has met this boss: its coming in may be cut short from their next fight on. */
+    static void meet(RpgPlugin plugin, UUID player, String boss) {
+        if (Hotbars.dir == null) return;
+        try {
+            Profile p = load(plugin, player);
+            if (p.meet(boss)) p.write(Hotbars.dir, player.toString());
+        } catch (IOException | RuntimeException e) {
+            if (plugin != null) plugin.info("the profile of %s could not be written: %s", player, e);
+        }
+    }
+
     /** The player's profile; the first one is seeded from their saved run, if any. */
     static Profile load(RpgPlugin plugin, UUID player) {
         Path dir = Hotbars.dir;

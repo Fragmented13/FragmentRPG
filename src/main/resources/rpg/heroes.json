@@ -40,13 +40,13 @@
   "Mage": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
    "clips": {"idle": "Staff:Idle", "windup": "Battleaxe:CastLeftCharging", "attack": "Staff:SwingLeft", "cast": "Staff:CastSummonCharging", "release": "Staff:CastSummonCharged",
-             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Spear:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "Battleaxe:CastLeftCharging", "low": "HeroLean", "sit": "HeroSitWarm", "talk": "HeroTalk", "watch": "HeroWatch"},
    "moves": {"Strike":      {"cast": "Battleaxe:CastLeftCharging", "release": "Battleaxe:CastLeftCharged"},
              "Fireball":    {"cast": "Battleaxe:CastLeftCharging", "release": "Battleaxe:CastLeftCharged"},
              "Earth Armor": {"cast": "Sword:CastEnchant"}},
-   "sounds": {"down": "SFX_Player_Death"},
+   "sounds": {"hurt": "SFX_Player_Hurt", "down": "SFX_Player_Death"},
    "people": [
     {"name": "Quince", "pronoun": "he", "scale": 1.04, "words": "old and thin, wild white hair under the blue star hat, spectacles, a plum robe, a staff with a flame in it",
      "skin": {"bodyCharacteristic": "Default.02", "face": "Face_Older2", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "eyebrows": "Unkempt.GreyAsh",
@@ -63,7 +63,7 @@
   "Warrior": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
    "clips": {"idle": "Battleaxe:Idle", "windup": "Battleaxe:DownstrikeCharging", "attack": ["Battleaxe:SwingLeft", "Battleaxe:SwingRight"], "cast": "Battleaxe:CastLeftCharging", "release": "Sword:CastEnrage",
-             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Battleaxe:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroShoulder", "low": "HeroLean", "sit": "HeroSitLong", "talk": "HeroTalk", "watch": "HeroWatch"},
    "moves": {"Heavy Blow": {"attack": "Battleaxe:SwingDown"},
@@ -71,7 +71,7 @@
              "Shatter":    {"attack": "Battleaxe:SwingDownRight"},
              "Sunder":     {"attack": "Battleaxe:SwingUpLeft"},
              "Execute":    {"attack": "Battleaxe:SwingDown"}},
-   "sounds": {"down": "SFX_Player_Death"},
+   "sounds": {"hurt": "SFX_Player_Hurt", "down": "SFX_Player_Death"},
    "people": [
     {"name": "Barnaby", "pronoun": "he", "scale": 1.12, "words": "enormous, a combed ginger beard, a bottle-green waistcoat over a white shirt, red gauntlets and boots, a great axe",
      "skin": {"bodyCharacteristic": "Muscular.04", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Green", "eyebrows": "Thick.Copper",
@@ -86,7 +86,7 @@
   "Healer": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
    "clips": {"idle": "Staff:Idle", "windup": "Battleaxe:CastLeftCharging", "attack": "Staff:SwingLeft", "cast": "Battleaxe:CastLeftCharging", "release": "Staff:CastSummonCharged",
-             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Spear:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroSalute", "low": "HeroLean", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
    "moves": {"Strike":    {"release": "Battleaxe:CastLeftCharged"},
@@ -94,7 +94,7 @@
              "Ward":      {"cast": "Sword:CastEnchant"},
              "Sanctuary": {"cast": "Staff:CastSummonCharging"},
              "Circle":    {"cast": "Staff:CastSummonCharging"}},
-   "sounds": {"down": "SFX_Player_Death"},
+   "sounds": {"hurt": "SFX_Player_Hurt", "down": "SFX_Player_Death"},
    "people": [
     {"name": "Linnet", "pronoun": "she", "scale": 0.97, "words": "young, short brown hair with a yellow ribbon, a cream dress hemmed with gold, a winged staff",
      "skin": {"bodyCharacteristic": "Default.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Brown", "eyebrows": "Thin.BrownDark",
@@ -111,7 +111,7 @@
   "Tank": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
    "clips": {"idle": "Sword:Idle", "windup": "Shield:Guard", "attack": "Sword:SwingDownStrong", "cast": "Shield:Guard", "release": "Sword:CastEnrage",
-             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Shield:GuardHurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Shield:GuardHurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Shield:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroTriumph", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
    "moves": {"Shield Bash":   {"attack": "Shield:GuardBash"},
@@ -119,7 +119,7 @@
              "Bulwark":       {"release": "Shield:GuardBash"},
              "Hold the Line": {"release": "Shield:GuardBash"},
              "Bastion":       {"release": "Shield:GuardBash"}},
-   "sounds": {"down": "SFX_Player_Death"},
+   "sounds": {"hurt": "SFX_Player_Hurt", "down": "SFX_Player_Death"},
    "people": [
     {"name": "Nell", "pronoun": "she", "scale": 1.1, "words": "very tall, freckled, two copper braids, a yellow scarf over heavy steel, a round shield with a daisy painted on the inside",
      "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral_Freckles", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Green", "eyebrows": "Medium.Copper",
@@ -135,10 +135,10 @@
   "Ranger": {
    "box": [0.23, 0.20, 0.39, 1.89], "downMs": 500,
    "clips": {"idle": "Bow:Idle", "windup": "Bow:Guard", "attack": "Bow:GuardBash", "cast": "Bow:ShootCharging", "release": "Bow:ShootCharged",
-             "hurt": "Hurt", "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
+             "hurt": ["Rpg_Band:Hurt1", "Rpg_Band:Hurt2", "Rpg_Band:Hurt3", "Rpg_Band:Hurt4"], "hurt-burn": "HurtBurn", "hurt-heavy": "HeroHeavy", "hurt-guard": "Hurt", "hurt-told": "HeroReel", "break": "HeroReel", "dazed": "HeroHeavy",
              "guard": "Bow:Guard", "drink": "Default:Guard", "down": "HeroFall", "lie": "Sleep", "up": "HeroRise",
              "victory": "HeroCheer", "low": "HeroKneel", "sit": "HeroSit", "talk": "HeroTalk", "watch": "HeroWatch"},
-   "sounds": {"down": "SFX_Player_Death"},
+   "sounds": {"hurt": "SFX_Player_Hurt", "down": "SFX_Player_Death"},
    "people": [
     {"name": "Kit", "pronoun": "she", "scale": 0.97, "words": "quick, a green hat with an orange feather, an orange shawl and cape over leaf green, a quiver, a short bow",
      "skin": {"bodyCharacteristic": "Default.04", "face": "Face_Neutral_Freckles", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Large_Eyes.Green", "eyebrows": "Medium.BlondCaramel",

@@ -24,6 +24,7 @@ final class CuePlayer {
             case MARK -> MarkCue.play(b, c);
             case PLATE -> PlateCue.play(b, c, now);
             case PANEL -> PanelCue.play(b, c, now);
+            case SCENE -> SceneCue.play(b, c, now);
         }
     }
 }

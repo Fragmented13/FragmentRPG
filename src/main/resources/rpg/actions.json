@@ -18,7 +18,8 @@
   "light": {"jolt": 0.6, "shake": 66, "shove": 0.6, "late": 0, "stop": 0},
   "heavy": {"jolt": 1.2, "shake": 133, "shove": 1.0, "late": 0, "stop": 66},
   "crit": {"jolt": 1.8, "shake": 200, "shove": 1.3, "late": 40, "stop": 100},
-  "kill": {"jolt": 2.4, "shake": 266, "shove": 0.0, "late": 80, "stop": 133}
+  "kill": {"jolt": 2.4, "shake": 266, "shove": 0.0, "late": 80, "stop": 133},
+  "last": {"about": "The blow that puts a mini-boss or a boss down (Dec 21, moments.json falls): the longest stop in the game, then its fall plays slowed.", "jolt": 3.0, "shake": 333, "shove": 0.0, "late": 80, "stop": 400}
  },
  "small": {"round": 300, "intent": 60, "turn": 300, "burn": 500, "stagger": 700, "sip": 600, "guard": 900, "fall": 600, "end": 1200, "arrive": 600, "regroup": 500, "refrain": 400,
   "about": "fresh: how long after a creature came in it shows no clip at all (13 of 13 sent in the first second did not show, film of Dec 21): a fight's opening round lasts as long, and so does the wait for what a splitting elite leaves. broken: how long the word stays when a wound-up blow is broken.",

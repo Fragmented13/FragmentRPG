@@ -3,6 +3,7 @@ package dev.fragment.rpg.stage;
 import dev.fragment.rpg.rules.Dice;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Intent;
+import dev.fragment.rpg.rules.Json;
 import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
@@ -192,6 +193,12 @@ public final class StagePlayer implements FightLog {
     private final Rules k;
     private final Actions actions;
     private final Clips clips;
+    private final Moments moments = Moments.defaults();
+    /** The bosses that have had their second wind at half their health, and those whose scene is still to come. */
+    private final Set<Unit> winded = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final List<Unit> winds = new ArrayList<>();
+    /** When the stop of the blow being told ends, and until when nothing may begin (a boss's fall): both on the segment's clock. */
+    private int stopEnds, hush;
     private final Options opt;
     /** What every body holds between its blows (a wound-up blow, a broken one, a guard), written as each segment is taken. */
     private final Bodies bodies;
@@ -239,6 +246,9 @@ public final class StagePlayer implements FightLog {
         signed.clear();
         queued.clear();
         threats.clear();
+        winded.clear();
+        winds.clear();
+        hush = 0;
         fresh = true;
         act = null;
         sung = null;
@@ -316,6 +326,8 @@ public final class StagePlayer implements FightLog {
         cues.clear();
         beats.clear();
         fresh = false;
+        stopEnds = 0;
+        hush = 0;
         cursor = 0;
         settleAt = -1;
         return seg;
@@ -326,6 +338,7 @@ public final class StagePlayer implements FightLog {
     @Override
     public void round(int number) {
         close();
+        if (fresh && number == 1) open();
         roundAt = begin(0);
         roundShown = 0;
         put(roundAt, Cue.Kind.PANEL, "strip", null, null, 0, NONE, number, "round " + number);
@@ -477,6 +490,7 @@ public final class StagePlayer implements FightLog {
         lastTick = unit;
         lastTickAt = at;
         end("burn " + unit.name, unit, null, at, actions.small("burn", opt.speed), -1);
+        half(unit, unit.hp);
     }
 
     /**
@@ -1087,7 +1101,145 @@ public final class StagePlayer implements FightLog {
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "result", null, null, 0, NONE, NONE, win ? "won" : "lost");
         sound(at, win ? "won" : "lost", 0, null);
+        Unit star = star(), fallen = null;
+        for (Unit m : party) if (m.hp <= 0 || see(m).down) fallen = m;
+        Moments.Scene sc = moments.scene(win ? star != null ? "won-boss" : "won" : "lost");
         end("end", null, null, at, actions.small("end", opt.speed), -1);
+        if (sc != null) end(SCENE + sc.name(), null, null, at, write(sc, win ? null : fallen, at) - at, -1);
+    }
+
+    // ---- the moments round a fight (rpg/moments.json)
+
+    /** What the name of a beat that is a scene begins with: the world side may cut such a beat short. */
+    public static final String SCENE = "scene ";
+
+    /** The fight's boss, or its mini-boss, or null. */
+    private Unit star() {
+        Unit s = null;
+        for (Unit f : foes) if (Moments.star(f) && (s == null || f.def.role == UnitDef.Role.BOSS)) s = f;
+        return s;
+    }
+
+    /** The fight opens: its boss comes in, or an ordinary fight's few seconds. */
+    private void open() {
+        Unit star = star();
+        Moments.Scene sc = star != null ? moments.of(star, "enters") : moments.scene("opens");
+        if (sc != null) play(sc, star);
+    }
+
+    /**
+     * Moments of a fight one after another, each a segment, with nothing fought (/rpg check 24): enters or opens, second,
+     * falls, won, lost. Whoever a moment is about does what it does in a fight, by the same cues; the rules know nothing of it.
+     */
+    public List<Segment> reel(List<String> which) {
+        List<Segment> out = new ArrayList<>();
+        Unit star = star();
+        for (String m : which) {
+            switch (m) {
+                case "enters" -> open();
+                case "opens" -> play(moments.scene("opens"), null);
+                case "second" -> {
+                    if (star != null) play(moments.of(star, "second"), star);
+                }
+                case "falls" -> {
+                    if (star == null || see(star).down) continue;
+                    int at = begin(0) + 300;
+                    put(at, Cue.Kind.HOLD, "hit", null, star, 100, NONE, actions.last.stop(), null);
+                    put(at, Cue.Kind.CAMERA, "jolt", star, null, actions.last.shake(), NONE, actions.last.jolt(), null);
+                    put(at, Cue.Kind.TINT, "plain", star, null, actions.tint, NONE, actions.flash + actions.last.stop(), null);
+                    cues.add(new Cue(at, Cue.Kind.SOUND, "hit-kill", null, null, 0, NONE, NONE, null, null));
+                    stopEnds = at + actions.stopAfter + actions.last.stop() + Actions.TICK;
+                    down(star, at + 180);
+                    end("falls", star, null, at, hush - at, -1);
+                }
+                case "won" -> ended(true);
+                case "lost" -> {
+                    int at = begin(0), i = 0;
+                    for (Unit u : party) if (!see(u).down) down(u, at + 250 * i++);
+                    end("the party falls", null, null, at, 250 * i + 400, -1);
+                    ended(false);
+                }
+                default -> {
+                    continue;
+                }
+            }
+            out.add(take());
+        }
+        return out;
+    }
+
+    /** A scene as a beat of its own, after everything told so far. */
+    private void play(Moments.Scene sc, Unit star) {
+        int at = begin(0);
+        end(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, write(sc, star, at) - at, -1);
+    }
+
+    /** A boss at half its health has its second wind after the move that took it there; one on its knees gets up first. */
+    private void winds() {
+        for (Unit u : new ArrayList<>(winds)) {
+            if (u.hp > 0 && !see(u).down && see(u).words.contains("broken")) continue;
+            winds.remove(u);
+            Moments.Scene sc = u.hp > 0 && !see(u).down ? moments.of(u, "second") : null;
+            if (sc != null) play(sc, u);
+        }
+    }
+
+    /** Has this one just been brought to half its health, for the first time? */
+    private void half(Unit u, int hp) {
+        if (Moments.star(u) && hp > 0 && hp * 2 <= u.maxHp && winded.add(u)) winds.add(u);
+    }
+
+    /**
+     * Writes a scene's cues from at on; returns when it is over. star: whom it is about, or null for the band alone. With
+     * motion reduced nothing shakes, creeps, circles or slows, and the sky changes at once.
+     */
+    private int write(Moments.Scene sc, Unit star, int at) {
+        Moments.Star own = star == null ? null : moments.about(star);
+        for (Moments.Beat b : sc.beats()) {
+            int t = at + b.at();
+            switch (b.does()) {
+                case "clip" -> {
+                    if (star != null && clips.of(star, b.str("role"), null, 0) != null) clip(t, b.str("role"), star, null, b.ms());
+                }
+                case "band" -> {
+                    int i = 0;
+                    for (Unit m : party) {
+                        if (m.hp <= 0 || see(m).down || clips.of(m, b.str("role"), null, 0) == null) continue;
+                        clip(t + i++ * (int) b.num("gap", 0), b.str("role"), m, null, b.ms());
+                    }
+                }
+                case "voice" -> {
+                    if (own != null && own.voice() != null) cues.add(new Cue(t, Cue.Kind.SOUND, "voice", star, null, 0, NONE, NONE, null, own.voice()));
+                }
+                case "horn" -> {
+                    if (moments.horn != null) cues.add(new Cue(t, Cue.Kind.SOUND, "horn", null, null, 0, NONE, NONE, null, moments.horn));
+                }
+                case "ground" -> {
+                    if (own != null && own.ground() != null) put(t, Cue.Kind.SCENE, "ground", star, null, 0, NONE, NONE, own.ground());
+                }
+                case "shake" -> {
+                    if (!opt.reduced) put(t, Cue.Kind.CAMERA, "jolt", star, null, b.ms(), NONE, b.num("jolt", 1), null);
+                }
+                case "title" -> {
+                    if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, NONE, own.line());
+                }
+                case "light" -> put(t, Cue.Kind.SCENE, "light", null, null, opt.reduced ? 0 : b.ms(), NONE, b.num("hour", 12), null);
+                case "light-back" -> put(t, Cue.Kind.SCENE, "light-back", null, null, opt.reduced ? 0 : b.ms(), NONE, NONE, null);
+                case "panels" -> put(t, Cue.Kind.SCENE, "panels", null, null, 0, NONE, Json.flag(b.says(), "show", true) ? 1 : 0, null);
+                case "shot" -> {
+                    if (star != null) put(t, Cue.Kind.SCENE, "shot", star, null, 0, NONE, b.num("speed", 0.12), b.str("shot"));
+                }
+                case "overview" -> put(t, Cue.Kind.SCENE, "overview", null, null, 0, NONE, b.num("speed", 0.12), null);
+                case "creep", "orbit", "slow" -> {
+                    if (!opt.reduced) put(t, Cue.Kind.SCENE, b.does(), star, null, b.ms(), NONE, b.num(b.does().equals("orbit") ? "turns" : "speed", 1), null);
+                }
+                case "stays" -> {
+                    if (star != null) put(t, Cue.Kind.SCENE, "stays", star, null, 0, NONE, NONE, b.str("words"));
+                }
+                default -> throw new IllegalArgumentException(Moments.FILE + ", " + sc.name() + ": nothing does \"" + b.does() + "\"");
+            }
+        }
+        return at + sc.length();
     }
 
     private static String word(int degree) {
@@ -1153,6 +1305,7 @@ public final class StagePlayer implements FightLog {
             else build(x);
             if (recent != null && x.hits.contains(recent)) recent = null;      // (R5) told
         }
+        winds();
     }
 
     /**
@@ -1162,7 +1315,7 @@ public final class StagePlayer implements FightLog {
      */
     private int roundLength() {
         int length = Math.max(actions.small("round", opt.speed), roundShown * actions.small("intent", 1) + 200);
-        return fresh ? Math.max(length, actions.small("fresh", 1)) : length;
+        return fresh ? Math.max(length, actions.small("fresh", 1) - Math.max(0, roundAt)) : length;
     }
 
     /** The opening of a turn, written once its upkeep is done: the ring, the mana that flowed in, keywords that ran out. */
@@ -1355,8 +1508,9 @@ public final class StagePlayer implements FightLog {
                 int stop = 0;                       // time stops for the heaviest hit of the instant
                 for (int m = i; m < j; m++) {
                     Hit h = x.hits.get(m);
-                    if (!h.miss) stop = Math.max(stop, actions.stop(actions.weight(s.mult, h.crit, h.kills()), room));
+                    if (!h.miss) stop = Math.max(stop, actions.stop(actions.weight(s.mult, h.crit, h.kills(), Moments.star(h.target)), room));
                 }
+                stopEnds = stop > 0 ? at + actions.stopAfter + stop + Actions.TICK : 0;
                 if (hold > 0 || stop > 0) put(at, Cue.Kind.HOLD, "hit", u, j - i == 1 ? x.hits.get(i).target : null, hold, NONE, stop > 0 ? stop : NONE, null);
                 for (int m = i; m < j; m++) land(x.hits.get(m), p, s.mult, at, hold, room, stop, m, stays ? tStay : 0, u);
                 i = j;
@@ -1396,6 +1550,10 @@ public final class StagePlayer implements FightLog {
             for (Unit o : all()) state(o, tHit);                    // what it did shows as it lands: health, shields, cover
         }
         if (stays && p.linger > 0) sound(tStay, "linger", 0, p);
+        if (hush > tSettle) {           // a boss fell: nothing moves on until its moment is over
+            tSettle = hush;
+            length = tSettle + settleMs - t;
+        }
         for (int i = 0; i < x.showsWho.size(); i++) {               // a Taunt turns the shown moves as it lands; a new move waits for the settle
             Unit e = x.showsWho.get(i);
             put(e == u ? tSettle : tHit, Cue.Kind.PLATE, "intent", e, null, 0, NONE, NONE, x.showsWhat.get(i));
@@ -1526,7 +1684,7 @@ public final class StagePlayer implements FightLog {
             return;
         }
         // the hold, the tint, the knock-back, the number, the sound and the camera's jolt together
-        Actions.Weight w = actions.weight(mult, h.crit, h.kills());
+        Actions.Weight w = actions.weight(mult, h.crit, h.kills(), Moments.star(tgt));
         if (!opt.reduced) {
             // the server times the flash and the colour, and time stops on the player's machine: each lasts as much
             // longer as the stop, so the creature is white through it
@@ -1549,6 +1707,7 @@ public final class StagePlayer implements FightLog {
         }
         put(at, Cue.Kind.PLATE, "hp", tgt, null, 0, sh.hp, h.hpAfter, null);
         sh.hp = h.hpAfter;
+        half(tgt, h.hpAfter);
         charge(tgt, at);                // a hit charges the Signature of whoever takes it
         int after = at + hold;
         put(after, Cue.Kind.PLATE, "drain", tgt, null, actions.steps * actions.stepMs, NONE, NONE, null);
@@ -1752,6 +1911,8 @@ public final class StagePlayer implements FightLog {
         clip(at, "down", unit, null, 0);
         if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
         safe(unit, at);
+        Moments.Scene falls = moments.of(unit, "falls");        // a boss's fall is a moment of its own, once the stop is over
+        if (falls != null) hush = Math.max(hush, write(falls, unit, Math.max(at, stopEnds)));
         for (Map.Entry<Unit, List<Unit>> t : threats.entrySet()) {       // and it is under no blow any more
             if (t.getValue().remove(unit)) put(at, Cue.Kind.MARK, "safe", unit, t.getKey(), 0, NONE, NONE, null);
         }
@@ -2030,6 +2191,10 @@ public final class StagePlayer implements FightLog {
 
     /** Where the next beat starts. With a lead it may start inside the settle of the action before it. */
     private int begin(int lead) {
+        if (hush > cursor) {            // a Burn took a boss: its fall is waited for
+            cursor = hush;
+            settleAt = -1;
+        }
         return lead > 0 && settleAt >= 0 ? Math.max(settleAt, cursor - lead) : cursor;
     }
 

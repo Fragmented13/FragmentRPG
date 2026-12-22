@@ -31,6 +31,8 @@ public final class Profile {
 
     private final Set<String> styles = new TreeSet<>();
     private final Map<String, Integer> deeds = new TreeMap<>();
+    /** The bosses this player has met, by their names in the rules: their coming in may be cut short (moments.json). */
+    private final Set<String> met = new TreeSet<>();
     /** Fields of a newer game, kept as they were. */
     private final JsonObject unknown = new JsonObject();
     private int version = VERSION;
@@ -67,6 +69,16 @@ public final class Profile {
         return unlock(style);
     }
 
+    /** The bosses met so far. */
+    public Set<String> met() {
+        return Set.copyOf(met);
+    }
+
+    /** A boss is met; false if it was before. */
+    public boolean meet(String boss) {
+        return met.add(boss);
+    }
+
     public JsonObject toJson() {
         JsonObject o = unknown.deepCopy();
         o.addProperty("v", version);
@@ -76,6 +88,11 @@ public final class Profile {
         JsonObject d = new JsonObject();
         for (Map.Entry<String, Integer> e : deeds.entrySet()) d.addProperty(e.getKey(), e.getValue());
         o.add("deeds", d);
+        if (!met.isEmpty()) {
+            JsonArray m = new JsonArray();
+            for (String s : met) m.add(s);
+            o.add("met", m);
+        }
         return o;
     }
 
@@ -90,7 +107,8 @@ public final class Profile {
             JsonObject d = o.getAsJsonObject("deeds");
             for (String key : d.keySet()) p.deeds.put(key, Json.whole(d.get(key), "deeds"));
         }
-        for (String key : o.keySet()) if (!key.equals("v") && !key.equals("styles") && !key.equals("deeds")) p.unknown.add(key, o.get(key).deepCopy());
+        if (Json.has(o, "met")) for (JsonElement e : o.getAsJsonArray("met")) p.met.add(e.getAsString());
+        for (String key : o.keySet()) if (!key.equals("v") && !key.equals("styles") && !key.equals("deeds") && !key.equals("met")) p.unknown.add(key, o.get(key).deepCopy());
         return p;
     }
 

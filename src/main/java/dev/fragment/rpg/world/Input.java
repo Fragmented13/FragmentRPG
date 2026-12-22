@@ -198,6 +198,7 @@ final class Input {
             return;
         }
         if (b.state != Battle.State.CHOOSING) {
+            if (b.skipScene()) return;
             refused(b, null, "the fight is " + b.state.name().toLowerCase(java.util.Locale.ROOT) + ", nobody is asked to choose");
             return;
         }

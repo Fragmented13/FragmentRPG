@@ -164,7 +164,7 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14 or 16 to 22 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 22 or 24 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
                 ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-22>: " + Checks.list()).color("#9fc4ff"));
                 return;
@@ -174,6 +174,14 @@ final class RpgCommand extends AbstractCommandCollection {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
                 ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 22.").color("#ff8a7a"));
+                return;
+            }
+            if (n == 24) {                  // the moments round a fight, on a fight's own stage (moments.json)
+                List<String> words = new java.util.ArrayList<>(List.of(w).subList(1, w.length));
+                String boss = words.remove("chieftain") ? dev.fragment.rpg.rules.Unit.CHIEFTAIN : dev.fragment.rpg.rules.Unit.BRUTE;
+                words.remove("brute");
+                String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? List.of("enters", "second", "falls", "won") : words);
+                if (said != null) ctx.sendMessage(Message.raw(said).color("#ff8a7a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)

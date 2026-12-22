@@ -287,6 +287,11 @@ final class Battle {
 
     private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
                                 Unit.Affix elite, Road road, String against) {
+        return start(plugin, store, ref, player, world, seed, coop, elite, road, against, null);
+    }
+
+    private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
+                                Unit.Affix elite, Road road, String against, List<String> reelOf) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
@@ -306,6 +311,7 @@ final class Battle {
         Battle b = new Battle(plugin, world, player, feet, yaw, look, seed, coop, elite, road);
         b.box = box;
         b.against = against;
+        b.reelOf = reelOf;
         String why;
         try {
             why = b.setUp(store, ref);
@@ -425,7 +431,8 @@ final class Battle {
             if (u.player) continue;
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
             if (tc != null) tc.setPosition(new Vector3d(u.seat));
-            settleSoon(u);
+            if (u.unit.side == Unit.ENEMIES) enter(u, System.currentTimeMillis() + 300);
+            else settleSoon(u);
         }
         camera.lens((float) look.fov());
         if (look.lightHour() > 0) {
@@ -477,6 +484,7 @@ final class Battle {
         List<Unit> rulesParty = new ArrayList<>(), rulesFoes = new ArrayList<>();
         for (BattleUnit u : party) rulesParty.add(u.unit);
         for (BattleUnit u : foes) rulesFoes.add(u.unit);
+        met = Profiles.load(plugin, player.getUuid()).met();
         stage = new StagePlayer(k, actions, clips(), options);
         fight = new Fight(k, data, rulesParty, rulesFoes, new Rng(seed), supplies, new Tee());
         if (Unit.BRUTE.equals(against)) rulesFoes.get(0).burstDue = true;       // his first showing is the Burst
@@ -484,6 +492,11 @@ final class Battle {
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         plugin.info("fight %s for %s: seed %d%s%s", Long.toHexString(startedAt), player.getUsername(), seed, coop ? ", coop" : "", elites);
+        if (reelOf != null) {
+            reel = new java.util.ArrayDeque<>(stage.reel(reelOf));
+            play(reel.removeFirst(), System.currentTimeMillis() + 500);
+            return null;
+        }
         fight.advance();
         play(stage.take(), System.currentTimeMillis() + 500);
         return null;
@@ -1035,21 +1048,6 @@ final class Battle {
         return spawn(store, u);
     }
 
-    /** The fight is won: the band's people who stand show it, one after another, until the fight lets go of them. */
-    private void rejoice(long now) {
-        int i = 0;
-        for (BattleUnit u : party) {
-            Look.Clip clip = u.person == null ? null : u.look.clips().get("victory");
-            if (clip == null) continue;
-            long at = now + 200 + 180L * i++;
-            runners.add(t -> {
-                if (t < at) return true;
-                if (u.live() && !u.down && u.unit.hp > 0) ClipCue.play(store(), u.ref, clip);
-                return false;
-            });
-        }
-    }
-
     /**
      * Spawns a creature of a role, wearing a model of ours if one is named (clips.json "model"; none: its role's own).
      * The model is given to the spawn itself (NPCPlugin.spawnEntity with a Model, 0.8.1: the holder gets that
@@ -1120,6 +1118,45 @@ final class Battle {
      */
     void settleSoon(BattleUnit u) {
         settleSoon(u, SETTLE_MS, 1000);
+    }
+
+    /** How far behind its seat an enemy that runs in begins, blocks, and how long it takes. */
+    private static final double STEP_IN = 4.5;
+    private static final int STEP_MS = 850;
+
+    /**
+     * An enemy comes into the fight: what lies in the ground climbs out of it (clips.json enter: climb: the client plays its
+     * Spawn by itself, and it is let play), the rest run in from behind their seats, one after another. A boss stands there
+     * already: its own scene brings it in. Where there is no floor behind a seat, it stands there too.
+     */
+    private void enter(BattleUnit u, long from) {
+        if (dev.fragment.rpg.stage.Moments.star(u.unit)) {
+            settleSoon(u);
+            return;
+        }
+        if ("climb".equals(look.enter(u.unit.name))) {
+            dev.fragment.rpg.stage.Clips.Clip rises = dev.fragment.rpg.stage.Clips.defaults().of(u.unit, "spawn", null, 0);
+            long up = rises == null || rises.longest() <= 0 ? SETTLE_MS : rises.longest();
+            settleSoon(u, up, up + 700);
+            return;
+        }
+        settleSoon(u);
+        if (u.place == null) return;
+        Vector3d back = arena.at(u.place.f() + STEP_IN, u.place.r(), 0);
+        back.y = u.seat.y;
+        if (arena.floor(back) != null) return;
+        u.pos.set(back);
+        TransformComponent tc = store().getComponent(u.ref, TransformComponent.getComponentType());
+        if (tc != null) tc.setPosition(new Vector3d(back));
+        long at = from + 110L * foes.indexOf(u);
+        runners.add(t -> {
+            if (t < at) return true;
+            if (u.live()) {
+                pose(store(), u.ref, true);
+                runners.add(new MoveCue.Slide(this, u, new Vector3d(back), new Vector3d(u.seat), at, STEP_MS, false, true, null));
+            }
+            return false;
+        });
     }
 
     /** settleSoon at times of its own: one that comes in mid-fight is let climb out of the ground first. */
@@ -1233,6 +1270,58 @@ final class Battle {
         return world.getEntityStore().getStore();
     }
 
+    /** The hour of the player's sky while a scene holds one of its own; NaN: the world's (or the fight's, stage.json light). */
+    double sky = Double.NaN;
+
+    void showHour(double hour) {
+        sky = hour;
+        lit = true;
+        Light.hold(store(), player, hour);
+    }
+
+    void worldsHour() {
+        sky = Double.NaN;
+        if (look.lightHour() > 0) Light.hold(store(), player, look.lightHour());
+        else Light.restore(store(), player);
+    }
+
+    /** The bosses this player had met before this fight: their coming in may be cut short. */
+    private java.util.Set<String> met = java.util.Set.of();
+
+    /** A boss's name has stood on the screen: from the next fight on, its coming in may be cut short. */
+    void meets(BattleUnit boss) {
+        Profiles.meet(plugin, player.getUuid(), boss.unit.def.name);
+    }
+
+    /**
+     * A click while a scene plays cuts it short: what it leaves behind (the panels, the sky, a word on a plate) is done at
+     * once, what it only shows is not. Not a boss's coming in the first time a player meets it. False if there is no scene
+     * to cut.
+     */
+    boolean skipScene() {
+        if (state != State.PLAYING || playing == null) return false;
+        long now = System.currentTimeMillis(), t = now - segmentStart;
+        for (dev.fragment.rpg.stage.Beat beat : playing.beats) {
+            if (!beat.name.startsWith(StagePlayer.SCENE) || t < beat.start || t >= beat.end()) continue;
+            if (beat.name.startsWith(StagePlayer.SCENE + "enters") && beat.unit != null && !met.contains(beat.unit.def.name)) return false;
+            for (Cue c : schedule.due(beat.end() - 1)) if (SceneCue.leaves(c)) CuePlayer.play(this, c, now);
+            SceneCue.cut(this);
+            segmentStart = now - beat.end();
+            plugin.info("fight %s: %s cut short after %d ms", Long.toHexString(startedAt), beat.name, t - beat.start);
+            return true;
+        }
+        return false;
+    }
+
+    /** Scenes to play in place of a fight (/rpg check 24), one after another; null for a fight. */
+    private java.util.ArrayDeque<Segment> reel;
+    private List<String> reelOf;
+
+    /** /rpg check 24: these moments of a boss's fight (moments.json), without the fight. */
+    static String moments(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String against, List<String> which) {
+        return start(plugin, store, ref, player, world, 7, false, null, null, against, which);
+    }
+
     /** Starts playing a segment at the given time (now, or a little later for the opening). */
     void play(Segment seg, long at) {
         playing = seg;
@@ -1311,11 +1400,15 @@ final class Battle {
             choose(now);
             return;
         }
+        if (reel != null) {             // a reel of moments (/rpg check 24): the next one, then all is put back
+            if (reel.isEmpty()) stop(store(), null);
+            else play(reel.removeFirst(), now + 400);
+            return;
+        }
         if (fight.over()) {
             state = State.ENDING;
-            endAt = now + 2600;
+            endAt = now + 200;          // the stage's last scene was the moment to see it (moments.json won, lost)
             boolean won = fight.result.win;
-            if (won) rejoice(now);
             player.sendMessage(Message.raw(won ? "The fight is won." : "The fight is lost.").color(won ? "#9fe39a" : "#ff8a7a"));
             plugin.info("fight %s for %s: %s in %d rounds, %d segments, %d s", Long.toHexString(startedAt), player.getUsername(),
                     won ? "won" : "lost", fight.result.rounds, segments, (now - startedAt) / 1000);
@@ -1609,6 +1702,7 @@ final class Battle {
         keyed = false;
         raised = null;
         raisedBy = null;
+        met = Profiles.load(plugin, player.getUuid()).met();
         stage = new StagePlayer(k, actions, clips(), options);
         fight = road.enter(new Tee());
         for (String line : road.news()) say(line);           // a trap, a shrine, the Dungeon's dice spent here
@@ -1663,7 +1757,7 @@ final class Battle {
         for (BattleUnit u : foes) {
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
             if (tc != null) tc.setPosition(new Vector3d(u.seat));
-            settleSoon(u);
+            enter(u, now + 200);
         }
         UICommandBuilder cmd = new UICommandBuilder();
         drawParty(cmd);

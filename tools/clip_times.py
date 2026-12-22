@@ -374,7 +374,7 @@ def model_of(clip, ours, player='Player'):
     if ':' not in clip:
         return clip.split('/')[0]
     s = clip.split(':')[0]
-    if s.startswith('Rpg_'):                        # a set of ours: the creature it is named after
+    if s in ours:                                   # a set of ours: the creature that plays it (clips.json set)
         return ours[s]
     return SET_MODEL.get(s, player)
 
@@ -429,7 +429,7 @@ def main():
                 want[clip] = None
             else:
                 want[model + '/' + clip] = None
-    for s in SETS + sorted(ours):
+    for s in SETS + sorted(ours) + ['Rpg_Band']:
         for c in files.item_set(s) if s in files.sets else []:
             if MOVING.match(c) or s.startswith('Rpg_') and c not in files.json(files.sets[s]).get('Animations', {}):
                 continue

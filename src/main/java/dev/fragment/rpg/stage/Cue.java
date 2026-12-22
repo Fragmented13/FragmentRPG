@@ -34,10 +34,14 @@ import dev.fragment.rpg.rules.Unit;
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
  * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.
+ * <li>SCENE: what the moments round a fight do besides (rpg/moments.json; {@link Moments}): light (the hour in {@link #to},
+ * running there for {@link #lasts}), light-back, panels (1 shown, 0 away), shot (its name in {@link #text}, the camera's speed
+ * in {@link #to}), overview, creep, title (the line under the name in {@link #text}), ground (a system), slow (time's speed),
+ * orbit (turns), stays (the plate's word).
  * </ul>
  */
 public final class Cue {
-    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL }
+    public enum Kind { CAMERA, CLIP, MOVE, EFFECT, TINT, SOUND, NUMBER, HOLD, MARK, PLATE, PANEL, SCENE }
 
     /** Milliseconds from the start of the segment. */
     public final int at;
