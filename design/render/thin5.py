@@ -234,6 +234,29 @@ def aim(kind, w=30, h=30):
     return im
 
 
+# whom a move of ours reaches, beside its words on the card: figures in two rows as they stand on the screen (their front row at the left)
+def reach(kind, w=24, h=24):
+    RED, BLUE_, DIMM = ((255, 176, 156), (224, 64, 56)), ((178, 222, 255), (64, 136, 214)), ((104, 114, 136), (70, 80, 100))
+    GREEN_ = ((206, 248, 186), (88, 186, 92))
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+
+    def man(cx, base, k, tones):
+        p = poly_mark(w, h, [[(cx - 3.0 * k, base - 10.4 * k), (cx + 3.0 * k, base - 10.4 * k), (cx + 3.0 * k, base - 5.2 * k), (cx - 3.0 * k, base - 5.2 * k)],
+                             [(cx - 4.7 * k, base - 4.4 * k), (cx + 4.7 * k, base - 4.4 * k), (cx + 4.7 * k, base), (cx - 4.7 * k, base)]], *tones, fat=0.9)
+        im.alpha_composite(p)
+    four = ((6.6, 11.6), (6.6, 22.4), (17.4, 11.6), (17.4, 22.4))
+    lit = {"all": (1, 1, 1, 1), "front": (1, 1, 0, 0), "back": (0, 0, 1, 1), "row": (1, 1, 0, 0), "friends": (1, 1, 1, 1)}
+    if kind in lit:
+        for (cx, b), on in zip(four, lit[kind]):
+            man(cx, b, 0.80, (GREEN_ if kind == "friends" else RED) if on else DIMM)
+    elif kind == "line":
+        man(6.6, 18.0, 1.0, RED)
+        man(17.6, 18.0, 1.0, RED)
+    else:
+        man(12, 21.4, 1.72, {"one": RED, "friend": GREEN_, "self": ((255, 236, 170), (226, 166, 62))}[kind])
+    return im
+
+
 def ring_face(n, tone):
     """The round lip over a small picture of one of us: a gold or blue ring, its outside empty."""
     k = 4
@@ -481,6 +504,8 @@ def pieces():
     o["ArrowDown"] = (arrow_down(), 0)
     for k in ("all", "front", "back", "self"):
         o["Aim_" + k.capitalize()] = (aim(k), 0)
+    for k in ("one", "line", "row", "front", "back", "all", "friend", "friends", "self"):
+        o["Reach_" + k.capitalize()] = (reach(k), 0)
     o["RingAlly"] = (ring_face(34, "ally")[0], 0)
     o["Stud"] = (stud(), 0)
     o["Good"], o["Bad"], o["Drop"] = (good(), 0), (bad(), 0), (drop(), 0)

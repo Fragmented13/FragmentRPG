@@ -47,6 +47,15 @@
   {"key": "Vengeful", "word": "vengeful", "motif": "skull", "ramp": "blood"},
   {"key": "Splitting", "word": "splitting", "motif": "rock", "ramp": "earth", "how": "two"}
  ],
+ "about_elements": "A move's element, small, on its card (El_<key>): the key is the rules' word for it (Skill.Element).",
+ "elements": [
+  {"key": "Fire", "motif": "flame", "ramp": "fire"},
+  {"key": "Ice", "motif": "snow", "ramp": "ice"},
+  {"key": "Earth", "motif": "rock", "ramp": "earth"},
+  {"key": "Storm", "motif": "bolt", "ramp": "storm"},
+  {"key": "Light", "motif": "sun", "ramp": "light"},
+  {"key": "Void", "motif": "orb", "ramp": "arcane"}
+ ],
  "about_things": "What the camp and the road offer: a station's or a task's picture (Thing_<key>), painted as the statuses are.",
  "things": [
   {"key": "Sleep", "motif": "moon", "ramp": "mana"},

@@ -189,6 +189,11 @@
   "h": 160,
   "w": 160
  },
+ "Art_DrawDeep": {
+  "border": 0,
+  "h": 160,
+  "w": 160
+ },
  "Art_EarthArmor": {
   "border": 0,
   "h": 160,
@@ -260,6 +265,11 @@
   "w": 160
  },
  "Art_Meteor": {
+  "border": 0,
+  "h": 160,
+  "w": 160
+ },
+ "Art_Onrush": {
   "border": 0,
   "h": 160,
   "w": 160
@@ -686,12 +696,87 @@
   "h": 20,
   "w": 20
  },
+ "El_Earth": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "El_Fire": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "El_Ice": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "El_Light": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "El_Storm": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "El_Void": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "FaceS_Amos": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Barnaby": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Cobb": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Healer": {
   "border": 0,
   "h": 48,
   "w": 48
  },
+ "FaceS_Hester": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Kit": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Linnet": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Mage": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Nell": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Otto": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Quince": {
   "border": 0,
   "h": 48,
   "w": 48
@@ -716,12 +801,62 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_Yarrow": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "Face_Amos": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Barnaby": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Cobb": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Healer": {
   "border": 0,
   "h": 128,
   "w": 128
  },
+ "Face_Hester": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Kit": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Linnet": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Mage": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Nell": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Otto": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Quince": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -742,6 +877,11 @@
   "w": 128
  },
  "Face_Warrior": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Yarrow": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -1172,6 +1312,11 @@
   "h": 40,
   "w": 40
  },
+ "Mini_DrawDeep": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
  "Mini_EarthArmor": {
   "border": 0,
   "h": 40,
@@ -1273,6 +1418,11 @@
   "w": 40
  },
  "Mini_Meteor": {
+  "border": 0,
+  "h": 40,
+  "w": 40
+ },
+ "Mini_Onrush": {
   "border": 0,
   "h": 40,
   "w": 40
@@ -1898,6 +2048,51 @@
   "h": 10,
   "w": 20
  },
+ "Reach_All": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Back": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Friend": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Friends": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Front": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Line": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_One": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Row": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
+ "Reach_Self": {
+  "border": 0,
+  "h": 24,
+  "w": 24
+ },
  "RingAlly": {
   "border": 0,
   "h": 34,
@@ -2003,6 +2198,11 @@
   "h": 72,
   "w": 72
  },
+ "Skill_DrawDeep": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
  "Skill_EarthArmor": {
   "border": 0,
   "h": 72,
@@ -2104,6 +2304,11 @@
   "w": 72
  },
  "Skill_Meteor": {
+  "border": 0,
+  "h": 72,
+  "w": 72
+ },
+ "Skill_Onrush": {
   "border": 0,
   "h": 72,
   "w": 72

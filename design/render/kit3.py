@@ -3,19 +3,21 @@ piece's size, 9-slice border, pad and face) for tools/hud_ui.py, the Java and Ui
 
 python3 kit3.py [folder]     default: assets/Common/UI/Custom/Hud/FragmentRPG/Kit (the plugin's own pack; its manifest
                              goes to src/main/resources/rpg/kit.json, a scratch folder's into the folder)
+python3 kit3.py only <start of a name> ...    those pieces alone, the others and the manifest's other rows kept
 python3 kit3.py sheet        every piece on one sheet, to look the kit over (out/p3/kit_export.png)
 
 Where a piece comes from:
     thin5.py     the frames (Slab...), rows, pills, rims, keys, pips, aims, coins, the numbers cut for a blow (Num...)
     hud3.py      the pennants of the turn rail (a foe's foot is cut in two points), the bars, a skill's cell
     paint3..5    the paintings done by hand: the moves, the class marks
-    forms5.py    the paintings made from a row of pictures.json: cards, evolved spells, statuses, the camp's things
+    forms5.py    the paintings made from a row of pictures.json: cards, evolved spells, statuses, elements, the camp's things
+    faces5.py    the ten of the band
     here         words and digits baked in the title face (the client draws only its own fonts), masks, the wheel of light
 
 A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
 third of its size crawls: Art_ (160 px and 320) for a pick, Skill_ (72) for the bar's cell, Mini_ (40)
-for a row, an enemy's shown move and the ribbon, St_ (28) for a status, Thing_ (72) for what a camp offers, Face_ (128) and
-FaceS_ (48) for a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
+for a row, an enemy's shown move and the ribbon, St_ (28) for a status, El_ (24) for an element, Thing_ (72) for what a camp
+offers, Face_ (128) and FaceS_ (48) for one of the band or a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
 
 Slab pieces are 9-slices: a small square whose corners hold the stepped corner, its shadow and glow round it ("pad" in
 kit.json: lay it that many pixels up and left of its place). A face is a square picture, and what cuts it to its place lies
@@ -36,6 +38,7 @@ import paint4                               # the class marks, the skills that s
 import paint5                               # the creatures' and allies' moves that showed the staff (Dec 17, night K4)
 import forms5                               # a picture from a row of data (Dec 21)
 import thin5                                # the thinned frames, the keys, the pips, the numbers (Dec 21)
+import faces5                               # the ten of the band (Dec 22)
 from hud3 import S, HEWN, OUT, bar, token, icon, font, fin
 
 ST = HEWN
@@ -149,7 +152,7 @@ def art(im):
 
 # What is a painting is written in so many flat colours: under half the bytes, and nearer the game's own icons, which are flat
 # tones with firm edges. Everything else keeps every colour it has.
-FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "Face": 160, "FaceS": 96, "Hat": 200}
+FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "Hat": 200}
 
 
 def indexed(im, n):
@@ -279,6 +282,11 @@ def pieces():
     for name, pic in FACES.items():                                            # 128 px, as the game's own creature pictures are
         out["Face_" + name] = (paint3.painted(pic, 128 * S), 0)
         out["FaceS_" + name] = (paint3.painted(pic, 48 * S), 0)
+    for name in faces5.PEOPLE:                                                 # one of the band by their own face; the small one is nearer
+        out["Face_" + name] = (faces5.face(name, 128 * S), 0)
+        out["FaceS_" + name] = (faces5.small(name, 48 * S), 0)
+    for d in forms5.rows("elements"):
+        out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
     import bust3
     for name, pic in HATS.items():
         out["Hat_" + name] = (paint3.painted(pic, 128 * S), 0)
@@ -333,13 +341,18 @@ def head_masks():
     return out
 
 
-def export(folder):
+def export(folder, only=None):
+    """The whole kit; or, with only, the pieces whose names begin so, the rest of the folder and of the manifest left as they are."""
     os.makedirs(folder, exist_ok=True)
     ps = pieces()                                               # (painted before the old ones go: a stop on the way leaves a whole kit)
+    if only:
+        ps = {n: p for n, p in ps.items() if n.startswith(only)}
     for old in os.listdir(folder):                              # a piece dropped from the kit leaves no file behind
-        if old.endswith(".png") or old == "kit.json":
+        if (old.startswith(only) if only else old.endswith(".png") or old == "kit.json"):
             os.remove(os.path.join(folder, old))
     manifest, words = {}, {"St_" + d["key"]: d["word"] for d in forms5.rows("statuses")}
+    if only:
+        manifest = {n: v for n, v in json.load(open(manifest_of(folder))).items() if not n.startswith(only)}
     for name, (im, border) in ps.items():
         write(im, name, os.path.join(folder, name + "@2x.png"))
         small = fin(im)
@@ -352,6 +365,10 @@ def export(folder):
             manifest[name]["face"] = list(FACE[name])
         if name in words:
             manifest[name]["word"] = words[name]              # the stage's word for it (StagePlayer.words)
+    if only:
+        json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
+        print(len(ps), "pieces written of", len(manifest))
+        return
     n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
     halo = thin5.halo(n, k, frames, per)
     halo.save(os.path.join(folder, "Halo.png"), optimize=True)
@@ -392,5 +409,7 @@ if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else PACK
     if arg == "sheet":
         sheet()
+    elif arg == "only":                                         # python3 kit3.py only Face FaceS El_ : those families alone
+        export(PACK, tuple(sys.argv[2:]))
     else:
         export(arg)
