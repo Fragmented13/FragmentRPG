@@ -214,7 +214,7 @@
       "Furniture_Ancient_Sack": "-4,1,-8 -10,1,-5 -9,1,-4",
       "Furniture_Crude_Bed@1": "-1,1,-19 -2,1,-16",
       "Furniture_Crude_Bed@3": "3,1,-18 3,1,-15",
-      "Furniture_Crude_Candle": "0,1,-21",
+      "Furniture_Crude_Candle": "0,1,-21 -4,2,-7 4,2,-3",
       "Furniture_Crude_Chest_Large": "-3,1,-8",
       "Furniture_Crude_Stool": "-3,1,-14",
       "Furniture_Crude_Table": "-9,1,-8",

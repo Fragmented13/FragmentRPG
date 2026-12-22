@@ -113,6 +113,8 @@ def draw():
     p.on("Fragment_Rpg_Fire>Deco_Campfire_Off", 0, -3)
     for (x, z, c) in [(-4, -4, ORANGE), (-4, -2, RED), (4, -4, RED), (4, -2, ORANGE)]:
         p.on(c + "_Half", x, z)
+    p.on(LAMP, -5, -3)                                       # a small light behind either pair, so that nobody's face is dark
+    p.on(LAMP, 5, -3)
     p.on("Furniture_Desert_Chair", 0, -7, S)
     p.on("Furniture_Desert_Table", 2, -7, S)
     p.on("Deco_Mug", 2, -7, up=1)

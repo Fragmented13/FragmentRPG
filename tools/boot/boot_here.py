@@ -167,7 +167,7 @@ def ours():
 
 NAME = re.compile(r"^[A-Z][A-Za-z0-9]+(?:_[A-Za-z0-9]+)+$")
 NO_BLOCK = re.compile(r"^(SFX|Rpg|RPG|Fragment|FragmentRPG|AudioCat|UI|Weather|Env|Portals|Zone\d|Debug|Weapon|Art)_|^[A-Z0-9_]+$")
-OPEN = re.compile(r"Plant|Grass_|Flower|Torch|Candle|Lamp|Lantern|Rubble|Deco|Fire|Smoke|Mushroom|Vine|Bush|Banner|Fence|Sign|Bone|Skull")
+OPEN = re.compile(r"Plant|Grass_|Flower|Torch|Candle|Lamp|Lantern|Rubble|Deco|Fire|Smoke|Mushroom|Vine|Bush|Banner|Fence|Sign|Bone|Skull|Sticks")
 
 
 def base():
@@ -243,7 +243,7 @@ def base():
         if n.startswith("SFX_"):
             stand_in("SoundEvent", n)
         elif not NO_BLOCK.match(n):
-            solid = not OPEN.search(n) or n == "Soil_Grass"
+            solid = not OPEN.search(n) or n.startswith("Soil_") or n.endswith("_Full")
             stand_in("BlockType", n, {"DrawType": "Cube" if solid else "Empty", "Material": "Solid" if solid else "Empty"})
     flat = {"Type": "Flat", "Layers": [{"From": a, "To": b, "BlockType": n, "Environment": ENV} for a, b, n in ((0, 100, "Rock_Stone"), (100, 119, "Soil_Dirt"), (119, 120, "Soil_Grass"))]}
     for l in flat["Layers"]:

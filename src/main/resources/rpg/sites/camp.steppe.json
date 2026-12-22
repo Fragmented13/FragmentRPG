@@ -177,7 +177,7 @@
       "Furniture_Desert_Chair": "0,1,-7",
       "Furniture_Desert_Chest_Large": "-3,1,-7",
       "Furniture_Desert_Chest_Small": "0,3,-13",
-      "Furniture_Desert_Lantern": "-11,1,-7 10,3,5 11,4,-6 11,4,6",
+      "Furniture_Desert_Lantern": "-11,1,-7 -5,1,-3 5,1,-3 10,3,5 11,4,-6 11,4,6",
       "Furniture_Desert_Lantern_Ceiling": "-7,3,6 11,4,-7 -12,5,-3 -12,5,0 -12,5,3 -9,7,-11 0,7,-11 6,7,-11",
       "Furniture_Desert_Shelf@2": "-7,3,-9",
       "Furniture_Desert_Table": "-10,1,-7 2,1,-7",

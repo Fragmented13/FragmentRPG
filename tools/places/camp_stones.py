@@ -106,6 +106,8 @@ def draw():
     for z in (-7, -6, -5):
         p.on(POST, -4, z + 1, 4)
         p.on(POST, 4, z + 1, 4)
+    p.on("Furniture_Crude_Candle", -4, -6, up=1)             # a small light at either log, so that nobody's face is dark
+    p.on("Furniture_Crude_Candle", 4, -4, up=1)
     p.on("Furniture_Lumberjack_Chair", 0, -9, S)
     p.on("Furniture_Crude_Chest_Large", -3, -8, S)
 

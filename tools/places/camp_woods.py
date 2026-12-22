@@ -84,6 +84,8 @@ def draw():
     for z in (-6, -5, -4):                                  # whoever comes in from the west sees the flames past this one's end
         p.on("Wood_Oak_Trunk", -4, z - 1, 4)
         p.on("Wood_Oak_Trunk", 4, z + 1, 4)
+    p.on("Furniture_Crude_Candle", -4, -7, up=1)             # a small light at either log, so that nobody's face is dark
+    p.on("Furniture_Crude_Candle", 4, -3, up=1)
     p.on("Furniture_Ancient_Chair", 0, -8, S)
     p.on("Furniture_Crude_Chest_Large", -3, -8, S)
     p.on("Furniture_Ancient_Sack", -4, -8)

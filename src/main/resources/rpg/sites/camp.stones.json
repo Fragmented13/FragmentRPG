@@ -172,7 +172,7 @@
       "Furniture_Crude_Bed": "2,1,-11 -3,1,-10",
       "Furniture_Crude_Bed@1": "5,1,-9",
       "Furniture_Crude_Bed@3": "-5,1,-7",
-      "Furniture_Crude_Candle": "0,1,-11",
+      "Furniture_Crude_Candle": "0,1,-11 -4,2,-6 4,2,-4",
       "Furniture_Crude_Chest_Large": "-3,1,-8",
       "Furniture_Crude_Stool": "0,1,8",
       "Furniture_Crude_Table@3": "-9,1,-5",
