@@ -736,7 +736,7 @@ public final class SimTraveller {
                 var f = fights.form(run, e);
                 if (road.pick(e.spells().indexOf(f.spell())) != null) throw new IllegalStateException("which spell");
                 if (questions != null) questions.accept(road);
-                yield e.forms().get(f.spell()).indexOf(f.form());
+                yield e.spells().size() + e.forms().get(f.spell()).indexOf(f.form());         // (one question: the spells first, then the forms of the one picked)
             }
             case LESSON -> {
                 int seat = learner();
