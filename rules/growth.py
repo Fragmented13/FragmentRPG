@@ -3606,7 +3606,9 @@ def act_now(p, n, f):
     i = 0
     while i < n and p.hp > 0 and any(e.hp > 0 for e in p.opp):
         M._CLOCK[1] += 1
-        M.act(p, f.party, f.foes, f.rng, f.state, f.log, f.res, i > 0)
+        key = M.act(p, f.party, f.foes, f.rng, f.state, f.log, f.res, i > 0)
+        if D["FOES"]:
+            M.F.moved(p, key[0])
         i += 1
         if p.gn["rushing"]:
             n += more_actions(p, felled)

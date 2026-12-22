@@ -1006,7 +1006,7 @@ def fell(f, foes, party):
 
 
 def let_go(p, ring):
-    p.at, p.pulled = None, False
+    p.at, p.pulled = None if p.at == "front" else p.at, False       # one who ran out of reach meanwhile stays out
     ring.tell("steps back", p)
 
 
@@ -1020,6 +1020,7 @@ def turn_starts(u):
     """Before a unit's upkeep. A member in spores gets no mana this turn. A creature's: spores settle, its spirits feed Hedera, the
     giant straightens up, the Spectre is mist again."""
     if u.side == 0:
+        flows_again(u)
         if in_spores(u):
             u.flow_was, u.flow = u.flow, 0.0
         return

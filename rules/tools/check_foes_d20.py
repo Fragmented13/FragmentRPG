@@ -968,6 +968,23 @@ def _():
     eq("nobody else", F.weakest(s.p).name, "Warrior")
 
 
+@check("growth: a pulled hero who runs out of reach stays out; spores laid twice, a turn between them lost, leave his mana as it was")
+def _():
+    s = Scene("Warrior Mage", "Magma Toad, Root Spirit", 0, 2, ("pick", 0))
+    s.shows(0, "Long Tongue", 1).acts(0, 10, ("pick", 0))
+    eq("pulled", (s.p[1].at, s.p[1].pulled), (FRONT, True))
+    s.p[1].at = "away"
+    F.turn_ends(s.p[1])
+    eq("away he stays, and is not held any more", (s.p[1].at, s.p[1].pulled, s.e[0].tk.who), ("away", False, None))
+    s.p[1].at = None
+    s.e[1].tk.what, s.e[1].tk.left = BACK, 2
+    F.turn_starts(s.p[1])
+    F.turn_starts(s.p[1])
+    eq("nothing flows", s.p[1].flow, 0.0)
+    F.turn_ends(s.p[1])
+    eq("all of it again", s.p[1].flow, 10)
+
+
 @check("today's visitors keep the trick they have, and their own way to choose")
 def _():
     st = M.plan()[6]
