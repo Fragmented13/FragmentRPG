@@ -10,7 +10,6 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import dev.fragment.rpg.land.LandMap;
 import dev.fragment.rpg.land.Noise;
-import dev.fragment.rpg.land.RoadFinder;
 import dev.fragment.rpg.land.Shaper;
 import dev.fragment.rpg.land.Trail;
 import org.joml.Vector3i;
@@ -86,32 +85,29 @@ final class Ground {
     }
 
     /**
-     * The cells that turn the land into the plan: cut and filled ground, the road's own soil worn into it with ragged
-     * edges, planks over water; trees in the way are felled whole. Grass and flowers stay wherever nobody walks.
+     * The cells that turn the land into the plan between two columns of x: cut and filled ground, the road's own soil worn
+     * into it with ragged edges, planks over water; trees in the way are felled whole. Grass and flowers stay wherever
+     * nobody walks. What was written before and has not changed since is left alone.
      */
-    static BlockSelection works(World w, Trail t, Lands.Def def, long seed) {
-        return works(w, t, def, seed, t.map.x0, t.map.x0 + t.map.w - 1);
-    }
-
-    /** The same for the columns from x0 to x1 only. */
-    static BlockSelection works(World w, Trail t, Lands.Def def, long seed, int x0, int x1) {
+    static BlockSelection works(World w, Trail t, Lands.Def def, long seed, int x0, int x1, int z0, int z1) {
         BlockSelection s = new BlockSelection();
         Cells c = new Cells(w);
         LandMap m = t.map;
-        Set<Long> middle = new HashSet<>(), gone = new HashSet<>();
-        for (RoadFinder.Leg l : t.legs) for (int[] p : l.way()) middle.add(at(p[0], 0, p[1]));
+        Shaper.Plan p = t.plan;
+        Set<Long> gone = new HashSet<>();
         int dirt = Cells.find(def.fill()), plank = Cells.find(def.planks());
         int[] path = ids(def.path()), side = ids(def.side());
         for (int x = Math.max(x0, m.x0); x <= Math.min(x1, m.x0 + m.w - 1); x++) {
-            for (int z = m.z0; z < m.z0 + m.d; z++) {
-                int i = m.i(x, z), want = t.plan.want[i], have = m.ground[i];
-                byte k = t.plan.mark[i];
-                if (want == LandMap.NONE || have == LandMap.NONE) continue;
-                if (k == Shaper.Plan.EDGE && m.cover[i] == LandMap.WATER) continue;          // a bank stays a bank
-                boolean worn = middle.contains(at(x, 0, z)), road = k == Shaper.Plan.ROAD || k == Shaper.Plan.FLOOR && (worn || beside(middle, x, z));     // it goes on across a floor
+            for (int z = Math.max(z0, m.z0); z <= Math.min(z1, m.z0 + m.d - 1); z++) {
+                int i = m.i(x, z), want = p.want[i], have = p.wroteAs[i] != 0 ? p.wrote[i] : m.ground[i];
+                byte k = p.mark[i], as = (byte) (k + 8 * t.worn[i] + 1);
+                if (want == LandMap.NONE || have == LandMap.NONE || p.wroteAs[i] == as && p.wrote[i] == want) continue;
+                p.wrote[i] = (short) want;
+                p.wroteAs[i] = as;
+                boolean road = t.worn[i] > 0 && k != Shaper.Plan.BRIDGE;         // it goes on across a floor
                 int top = c.id(x, have, z), soil = top;
                 if (road) {
-                    int[] of = worn ? path : side;
+                    int[] of = t.worn[i] == 2 ? path : side;
                     int pick = of[(int) (Noise.cell(seed, x, z) * of.length)];
                     if (pick > 0) soil = pick;
                 }
@@ -139,8 +135,28 @@ final class Ground {
         return s;
     }
 
-    private static boolean beside(Set<Long> middle, int x, int z) {
-        return middle.contains(at(x + 1, 0, z)) || middle.contains(at(x - 1, 0, z)) || middle.contains(at(x, 0, z + 1)) || middle.contains(at(x, 0, z - 1));
+    /**
+     * Clears a box of columns of what grows, from the ground up to y1: trees are felled whole, bushes and hanging leaves
+     * are taken cell by cell. Low growth stays, and so do rocks and whatever was built.
+     */
+    static BlockSelection open(World w, Trail t, int x0, int x1, int z0, int z1, int y1) {
+        BlockSelection s = new BlockSelection();
+        Cells c = new Cells(w);
+        Set<Long> gone = new HashSet<>();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                int g = t.floor(x, z);
+                if (g == LandMap.NONE) continue;
+                for (int y = g + 1; y <= y1; y++) {
+                    int id = c.id(x, y, z);
+                    if (id <= 0) continue;
+                    String n = Cells.name(id);
+                    if (tree(n)) fell(c, s, gone, x, y, z);
+                    else if (crown(n) || y > g + 1 && n.startsWith("Plant_") && !low(n)) gone(s, gone, x, y, z);
+                }
+            }
+        }
+        return s;
     }
 
     private static int[] ids(List<String> names) {
@@ -330,11 +346,11 @@ final class Ground {
         return s == null ? null : s.place(null, w, new Vector3i(x, y, z), null);
     }
 
-    /** A block of the game's with a fresh state of its own, facing one of four ways, into a selection. */
+    /** A block of the game's with a fresh state of its own into a selection. quarters: 0 to 3 faces it south, east, north or west; 4 and 5 lay a trunk along z or x. */
     static void block(BlockSelection s, String name, int x, int y, int z, int quarters) {
         int id = Cells.find(name);
         if (id < 0) return;
         Holder<ChunkStore> own = BlockType.getAssetMap().getAsset(id).getBlockEntity();
-        s.addBlockAtWorldPos(x, y, z, id, Math.floorMod(quarters, 4), 0, 0, own == null ? null : own.clone());
+        s.addBlockAtWorldPos(x, y, z, id, quarters, 0, 0, own == null ? null : own.clone());
     }
 }

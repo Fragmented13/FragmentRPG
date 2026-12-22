@@ -24,3 +24,8 @@ hero.kit.name = Kit
 hero.amos.name = Amos
 item.rpg_shield_daisy.name = Nell's shield
 # end of the band's people
+
+items.Fragment_Rpg_Fire.name = Campfire
+items.Fragment_Rpg_Pot.name = Pot on the fire
+items.Fragment_Rpg_Glow.name = A glow
+items.Fragment_Rpg_Glint.name = A glint
