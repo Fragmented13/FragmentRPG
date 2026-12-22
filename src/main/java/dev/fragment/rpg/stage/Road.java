@@ -43,7 +43,7 @@ import java.util.Locale;
  * <p>A journey (Rules.ROAD 2, {@link Journey}) asks its picks here too: {@link #picks}. LESSON is its own question: who
  * learns, then which of that hero's cards goes a step further.
  */
-public final class Road {
+public final class Road implements Asks {
     public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS, CARDS, EVOLVE, LESSON }
 
     /** The classes a hero played alone may be (CLASS), in the cells' order. */

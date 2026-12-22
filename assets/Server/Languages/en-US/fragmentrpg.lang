@@ -10,3 +10,5 @@ input.cell7.name = FragmentRPG: move 7
 input.cell8.name = FragmentRPG: move 8
 input.cell9.name = FragmentRPG: move 9
 input.cell.description = Picks that move of the skill bar in a FragmentRPG fight, even when its hotbar slot is already in hand.
+input.use.name = FragmentRPG: use
+input.use.description = On a journey: uses what is near (a chest, a station of the camp), or strikes first.

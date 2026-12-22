@@ -16,7 +16,8 @@ final class BattleUnit {
     final boolean player;
     final Look.UnitLook look;
     final Vector3d seat;
-    final float yaw;
+    /** The way it faces in its seat; a journey's bodies turn from the road to the fight and back. */
+    float yaw;
     Ref<EntityStore> ref;
     /** Where it is drawn now: its seat, or on its way somewhere (a dash, a knock-back). */
     final Vector3d pos;
@@ -56,6 +57,17 @@ final class BattleUnit {
         this.shownHp = unit.hp;
         this.lossShown = unit.hp;
         this.lossNow = unit.hp;
+    }
+
+    /** The same body for another unit of the rules: the party's after a level, a night or a lost fight. */
+    BattleUnit as(Unit now) {
+        BattleUnit u = new BattleUnit(now, player, look, seat, yaw);
+        u.ref = ref;
+        u.pos.set(pos);
+        u.place = place;
+        u.down = down;
+        u.clipped = clipped;
+        return u;
     }
 
     boolean live() {
