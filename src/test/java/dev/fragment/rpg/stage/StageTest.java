@@ -349,10 +349,13 @@ class StageTest {
     // ---- a hit's picture, fitted to the unit it lands on -----------------------------------------------------------
     // The numbers stage.json ships. A picture drawn for a wolf 1.76 tall, its drawing 0.469 toward the camera.
 
-    static final Stage.HitNumbers H = new Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515);
-    static final double FITS = 1.76, FRONT = 0.469;
-    /** How high the middles of a prop and its two higher copies hang, at scale 1: 58, 77 and 99 texels of 64 to a block. */
-    static final double[] CHESTS = {58 / 64.0, 77 / 64.0, 99 / 64.0};
+    static final Stage.HitNumbers H = new Stage.HitNumbers(0.5, 1.0, 1.4, 0.05, 0.62, 0.515, 0.58);
+    static final double FITS = 1.76, FRONT = 0.469, CHEST = 58 / 64.0;
+
+    /** That picture, its ink's middle so far to one side. */
+    static Stage.Picture picture(double lean) {
+        return new Stage.Picture(FITS, FRONT, lean, CHEST);
+    }
 
     @Test
     void aHitIsOneSizeOnEveryOrdinaryUnitAndStoodClearOfItsNearSide() {
@@ -402,22 +405,10 @@ class StageTest {
         assertTrue(Stage.upright(OWL));
         assertEquals(0.515 * 1.76, Stage.want(wolf, H), 1e-12);
         assertEquals(0.62 * 1.89, Stage.want(HUMAN, H), 1e-12);
-        // the copy whose middle is nearest: a wolf the prop as it was drawn (0.906), the hero the one at 1.20,
-        // a Trork Warrior the one at 1.55; a bear's flank is nearer 1.20 than 0.906
-        assertEquals(0, Stage.level(CHESTS, 1, Stage.want(wolf, H)));
-        assertEquals(1, Stage.level(CHESTS, 1, Stage.want(HUMAN, H)));
-        assertEquals(1, Stage.level(CHESTS, 1, Stage.want(ARCHER, H)));
-        assertEquals(2, Stage.level(CHESTS, 1, Stage.want(trork, H)));
-        assertEquals(1, Stage.level(CHESTS, 1, Stage.want(bear, H)));
-        // a scaled prop's middle is scaled with it: a Chieftain at 1.31 is reached by the middle copy (1.58), not the high one (2.03)
-        assertEquals(1, Stage.level(CHESTS, 2.31 / 1.76, Stage.want(trork, H)));
-        // of two as near, the lower; one copy is itself
-        assertEquals(0, Stage.level(new double[]{1.0, 1.4}, 1, 1.2));
-        assertEquals(0, Stage.level(new double[]{0.9}, 1, 5));
     }
 
     @Test
-    void aHitsDrawingHangsInFrontOfEveryUnitAndItsMiddleNearItsChest() {
+    void aHitSeenSideOnHangsInFrontOfEveryUnit() {
         for (Size u : POOL) {
             for (double s : new double[]{0.8, 1, 1.25}) {
                 for (boolean special : new boolean[]{false, true}) {
@@ -426,9 +417,6 @@ class StageTest {
                     assertTrue(h.scale() >= H.least() && h.scale() <= (special ? H.special() : H.most()), "scale " + h.scale());
                     assertTrue(h.out() >= 0);
                     assertTrue(FRONT * h.scale() + h.out() >= box.halfWide() + H.clear() - 1e-9, "the drawing would hang inside a unit " + 2 * box.halfWide() + " wide");
-                    double want = Stage.want(box, H), middle = CHESTS[Stage.level(CHESTS, h.scale(), want)] * h.scale();
-                    assertTrue(Math.abs(middle - want) <= 0.2 * box.tall(), "the middle at " + middle + " where " + want + " is wanted, of a unit " + box.tall() + " tall");
-                    assertTrue(middle > 0.4 * box.tall() && middle < 0.8 * box.tall(), "the middle at " + middle + " of a unit " + box.tall() + " tall");
                 }
             }
         }
@@ -450,99 +438,97 @@ class StageTest {
     }
 
     @Test
-    void aHitFacesTheEyeAndStandsOnTheLineToIt() {
+    void aHitFacesTheEyeAndHangsOnTheLineToIt() {
         Size wolf = new Size(1.50, 1.69, 0.49, 1.76);
-        // an eye square on to the unit: the side-on fit, and the picture a lean to the left of the box's middle, which
-        // for a wolf that faces the party (-f) lies a tenth of a block behind its feet (+f): its tail is the longer end
-        Stage.HitPlace square = Stage.hit(wolf, true, false, new double[]{4, -0.9}, new double[]{4.095, 13.1}, FITS, FRONT, 0.22, H);
-        Stage.Hit side = Stage.hit(wolf, false, FITS, FRONT, H);
-        assertEquals(side.scale(), square.scale(), 1e-12);
+        // an eye square on to the unit and level with its flank: the side-on fit, and the picture a lean to the left of the
+        // box's middle, which for a wolf that faces the party (-f) lies a tenth of a block behind its feet (+f)
+        double flank = 0.515 * 1.76;
+        Stage.HitPlace level = Stage.hit(wolf, true, false, new double[]{4, -0.9}, new double[]{4.095, 13.1, flank}, picture(0.22), H);
+        assertEquals(Stage.hit(wolf, false, FITS, FRONT, H).scale(), level.scale(), 1e-12);
         assertEquals(-0.095, Stage.middle(wolf), 1e-12);
-        assertEquals(4 + 0.095 - 0.22, square.f(), 1e-12);
-        assertEquals(-0.9 + side.out(), square.r(), 1e-12);
-        // a box even about its feet: on the line from the feet, as before 0.1.27
-        Size even = new Size(0.5, 0.5, 0.4, 1.8);
-        Stage.HitPlace same = Stage.hit(even, true, false, new double[]{4, -0.9}, new double[]{-2, 13.1}, FITS, FRONT, 0, H);
-        double evenFar = Math.hypot(-6, 14), outEven = Stage.reach(even, 6 / evenFar, 14 / evenFar) + 0.05 - FRONT;
-        assertEquals(4 + -6 / evenFar * outEven, same.f(), 1e-12);
-        assertEquals(-0.9 + 14 / evenFar * outEven, same.r(), 1e-12);
-        assertEquals(0, square.toF(), 1e-12);
-        assertEquals(1, square.toR(), 1e-12);
+        assertEquals(4 + 0.095 - 0.22, level.f(), 1e-12);
+        assertEquals(-0.9 + 0.49 + 0.05 - FRONT, level.r(), 1e-12);
+        assertEquals(flank - CHEST, level.up(), 1e-12, "its middle is at the flank");
+        assertEquals(0, level.toF(), 1e-12);
+        assertEquals(1, level.toR(), 1e-12);
 
-        // the Trork Warrior of that fight, at the game's scale 1: seen from (-9.54, 12.6) away. As a special enemy it
-        // would have the picture at 2.31 / 1.76 of its size, which is what every unit had on the day of that fight
+        // the same eye six blocks higher, 14 away: it looks down 3 in 7. The picture comes nearer the eye by what the
+        // wolf's back asks, and goes up the line by 3 in 7 of the way it has come
+        double slope = 6 / 14.0, out = (0.49 + 0.05 + (1.76 - flank) * slope) / (1 + slope * slope);
+        Stage.HitPlace above = Stage.hit(wolf, true, false, new double[]{4, -0.9}, new double[]{4.095, 13.1, flank + 6}, picture(0), H);
+        assertEquals(-0.9 + out - FRONT, above.r(), 1e-12);
+        assertEquals(flank + out * slope - CHEST, above.up(), 1e-12);
+        assertEquals(1.234, above.up() + CHEST, 1e-3, "a third of a block over the flank it is seen on");
+
+        // the Trork Warrior of 0.1.17's fight, seen from (-9.54, 12.6) away: it stands hunched, its box's middle 0.315 ahead
+        // of its feet, which for an enemy is toward the party; the line to the eye starts at that middle
         Size trork = new Size(0.84, 0.21, 0.85, 2.31);
-        // it stands hunched: its box's middle is 0.315 ahead of its feet, which for an enemy is toward the party
-        // (0.1.27: a fire burst hung over its feet began at its back, seen from the far end of the lane). The line
-        // to the eye starts at that middle: from (8.025, 0.5) the eye is (-9.225, 12.6) away
         double far = Math.hypot(-9.225, 12.6), df = -9.225 / far, dr = 12.6 / far;
-        Stage.HitPlace p = Stage.hit(trork, true, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0.22, H);
+        Stage.HitPlace p = Stage.hit(trork, true, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, picture(0.22), H);
         assertEquals(df, p.toF(), 1e-12);
         assertEquals(dr, p.toR(), 1e-12);
-        assertEquals(-0.5907, p.toF(), 1e-4);
-        double scale = 2.31 / 1.76;
+        double scale = 2.31 / 1.76, middle = 8.34 - 0.315;
         assertEquals(scale, p.scale(), 1e-12);
-        assertEquals(0.315, Stage.middle(trork), 1e-12);
-        double middle = 8.34 - 0.315;
-        // and from that middle its box reaches half its length along its way and half its width across
         double reach = (0.84 + 0.21) / 2 * -df + 0.85 * dr;
-        assertEquals(0.9959, reach, 1e-4);
         assertEquals(reach, Stage.reachFromMiddle(trork, -df, dr), 1e-12);
-        double out = reach + 0.05 - FRONT * scale;
-        assertEquals(middle + df * out - dr * 0.22 * scale, p.f(), 1e-12);
-        assertEquals(0.5 + dr * out + df * 0.22 * scale, p.r(), 1e-12);
+        // an eye whose height is not known looks down by the numbers' own slope
+        double back = Stage.out(reach, 2.31 * 0.38, 0.58, 0.05) - FRONT * scale;
+        assertEquals(middle + df * back - dr * 0.22 * scale, p.f(), 1e-12);
+        assertEquals(0.5 + dr * back + df * 0.22 * scale, p.r(), 1e-12);
         // the same unit on the party's side faces the other way: its middle is on the other side of its feet
-        Stage.HitPlace ally = Stage.hit(trork, false, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0, H);
+        Stage.HitPlace ally = Stage.hit(trork, false, true, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, picture(0), H);
         double farAlly = Math.hypot(-9.855, 12.6), dfAlly = -9.855 / farAlly, drAlly = 12.6 / farAlly;
-        double outAlly = Math.max(0, (0.84 + 0.21) / 2 * -dfAlly + 0.85 * drAlly + 0.05 - FRONT * scale);
-        assertEquals(8.34 + 0.315 + dfAlly * outAlly, ally.f(), 1e-12);
-        // an ordinary Trork Warrior has it at its own size, on the same line and further out (the drawing hangs less far in front)
-        Stage.HitPlace plain = Stage.hit(trork, true, false, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, FITS, FRONT, 0.22, H);
-        assertEquals(1.0, plain.scale(), 1e-12);
-        double outPlain = reach + 0.05 - FRONT;
-        assertEquals(middle + df * outPlain - dr * 0.22, plain.f(), 1e-12);
-        assertEquals(0.5 + dr * outPlain + df * 0.22, plain.r(), 1e-12);
-        // seen straight from ahead the two ways agree: the middle and half the length are the nose
-        Stage.HitPlace ahead = Stage.hit(trork, true, false, new double[]{8.34, 0.5}, new double[]{-5, 0.5}, FITS, FRONT, 0, H);
-        assertEquals(8.34 - (0.84 + 0.05 - FRONT), ahead.f(), 1e-12);
+        double backAlly = Stage.out((0.84 + 0.21) / 2 * -dfAlly + 0.85 * drAlly, 2.31 * 0.38, 0.58, 0.05) - FRONT * scale;
+        assertEquals(8.34 + 0.315 + dfAlly * backAlly, ally.f(), 1e-12);
+        // an ordinary Trork Warrior has it at its own size
+        assertEquals(1.0, Stage.hit(trork, true, false, new double[]{8.34, 0.5}, new double[]{-1.2, 13.1}, picture(0.22), H).scale(), 1e-12);
         // an eye straight over the box's middle: as from the camera's side
-        Stage.HitPlace over = Stage.hit(wolf, true, false, new double[]{2, 0}, new double[]{2 - Stage.middle(wolf), 0}, FITS, FRONT, 0, H);
+        Stage.HitPlace over = Stage.hit(wolf, true, false, new double[]{2, 0}, new double[]{2 - Stage.middle(wolf), 0, 9}, picture(0), H);
         assertEquals(0, over.toF(), 1e-12);
         assertEquals(1, over.toR(), 1e-12);
         // and no eye at all (a check with no camera of its own): square on to the unit, over its box's middle
-        Stage.HitPlace none = Stage.hit(trork, true, false, new double[]{8.34, 0.5}, null, FITS, FRONT, 0.22, H);
+        Stage.HitPlace none = Stage.hit(trork, true, false, new double[]{8.34, 0.5}, null, picture(0.22), H);
         assertEquals(0, none.toF(), 1e-12);
         assertEquals(1, none.toR(), 1e-12);
         assertEquals(8.34 - 0.315 - 0.22, none.f(), 1e-12);
-        assertEquals(0.5 + Stage.hit(trork, false, FITS, FRONT, H).out(), none.r(), 1e-12);
+        assertEquals(0.5 + Stage.out(0.85, 2.31 * 0.38, 0.58, 0.05) - FRONT, none.r(), 1e-12);
     }
 
+    /**
+     * Wherever the unit stands and however high the eye is: the picture's middle is on the straight line from the point that is
+     * hit to the eye, so it is seen on that point; and its plane, square to that line, has the whole box behind it.
+     */
     @Test
-    void aHitsInkLiesOnTheLineToTheEyeInFrontOfTheBoxWhateverTheAngle() {
+    void aHitIsSeenOnThePointItHitsAndHasTheWholeBodyBehindIt() {
         for (Size u : POOL) {
             for (boolean enemy : new boolean[]{true, false}) {
                 for (double lean : new double[]{0, 0.22, -0.15}) {
-                    for (double ahead = -9; ahead <= 9; ahead += 1.5) {
-                        double[] feet = {ahead, 0.4}, eye = {-1.2, 13.1};
-                        boolean special = lean < 0;                     // a third of the cases as a special enemy
-                        Stage.HitPlace p = Stage.hit(u, enemy, special, feet, eye, FITS, FRONT, lean, H);
-                        assertEquals(1, Math.hypot(p.toF(), p.toR()), 1e-12);
-                        // the middle of the unit's box, along the way it faces: where the line to the eye starts
-                        double[] mid = {feet[0] + (enemy ? -1 : 1) * Stage.middle(u), feet[1]};
-                        double far = Math.hypot(eye[0] - mid[0], eye[1] - mid[1]);
-                        assertEquals((eye[0] - mid[0]) / far, p.toF(), 1e-12, "it faces the eye");
-                        assertEquals((eye[1] - mid[1]) / far, p.toR(), 1e-12);
-                        // the eye's right, and the picture's place from that middle along the line to the eye and across it
-                        double rightF = p.toR(), rightR = -p.toF();
-                        double along = (p.f() - mid[0]) * p.toF() + (p.r() - mid[1]) * p.toR();
-                        double across = (p.f() - mid[0]) * rightF + (p.r() - mid[1]) * rightR;
-                        assertEquals(0, across + lean * p.scale(), 1e-9, "the middle of the ink is on the line from the box's middle to the eye");
-                        double reach = Stage.reachFromMiddle(u, enemy ? -p.toF() : p.toF(), p.toR());
-                        assertTrue(along + FRONT * p.scale() >= reach + H.clear() - 1e-9, "the drawing would hang inside the unit's box");
-                        assertTrue(along >= -1e-9, "it stands toward the eye, never behind the unit");
-                        // and from the feet it reaches as far toward the eye as the box does that way: the two measures agree
-                        double fromFeet = (p.f() - feet[0]) * p.toF() + (p.r() - feet[1]) * p.toR();
-                        assertTrue(fromFeet + FRONT * p.scale() >= Stage.reach(u, enemy ? -p.toF() : p.toF(), p.toR()) + H.clear() - 1e-9, "outside the box as measured from the feet");
+                    for (double high : new double[]{1.5, 3.6, 6.9, 9.4}) {
+                        for (double ahead = -9; ahead <= 9; ahead += 1.5) {
+                            double[] feet = {ahead, 0.4}, eye = {-1.2, 13.1, high};
+                            boolean special = lean < 0;                 // a third of the cases as a special enemy
+                            Stage.HitPlace p = Stage.hit(u, enemy, special, feet, eye, picture(lean), H);
+                            assertEquals(1, Math.hypot(p.toF(), p.toR()), 1e-12);
+                            // from the point that is hit: over the middle of the unit's box, at its chest or its flank
+                            double[] at = {feet[0] + (enemy ? -1 : 1) * Stage.middle(u), feet[1], Stage.want(u, H)};
+                            double[] line = {eye[0] - at[0], eye[1] - at[1], Math.max(0, eye[2] - at[2])};
+                            double n = Math.sqrt(line[0] * line[0] + line[1] * line[1] + line[2] * line[2]);
+                            // the ink's middle: the drawing hangs FRONT before its place, the ink a lean to the eye's right of that
+                            double[] ink = {p.f() + FRONT * p.scale() * p.toF() + lean * p.scale() * p.toR(),
+                                    p.r() + FRONT * p.scale() * p.toR() - lean * p.scale() * p.toF(), p.up() + CHEST * p.scale()};
+                            double[] off = {ink[0] - at[0], ink[1] - at[1], ink[2] - at[2]};
+                            double along = (off[0] * line[0] + off[1] * line[1] + off[2] * line[2]) / n;
+                            for (int i = 0; i < 3; i++) assertEquals(line[i] / n * along, off[i], 1e-9, "off the line to the eye");
+                            assertTrue(along > 0, "it hangs toward the eye");
+                            // every corner of the box lies behind the picture's plane, clear of it
+                            double c = Math.hypot(line[0], line[1]) / n;
+                            for (int k = 0; k < 8; k++) {
+                                double nose = (k & 1) == 0 ? u.nose() : -u.tail(), side = (k & 2) == 0 ? u.halfWide() : -u.halfWide(), top = (k & 4) == 0 ? u.tall() : 0;
+                                double[] corner = {feet[0] + (enemy ? -nose : nose), feet[1] + side, top};
+                                double before = ((corner[0] - ink[0]) * line[0] + (corner[1] - ink[1]) * line[1] + (corner[2] - ink[2]) * line[2]) / n;
+                                assertTrue(before <= -H.clear() * c + 1e-9, "a corner of the body stands " + before + " in front of the picture");
+                            }
+                        }
                     }
                 }
             }

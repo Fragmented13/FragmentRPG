@@ -1194,6 +1194,7 @@ public final class StagePlayer implements FightLog {
         put(at, Cue.Kind.PANEL, "skillbar-away", u, null, actions.steps * actions.stepMs, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "skill-name", u, null, length, NONE, NONE, "Guard");
         clip(at, "guard", u, null, length);
+        put(at, Cue.Kind.EFFECT, "guard", u, null, 0, NONE, NONE, null);
         sound(at, "guard", 0, null);
         sync(u, at + length / 3);
         put(at + length / 2, Cue.Kind.PANEL, "strip", null, null, 0, NONE, NONE, "next");
@@ -1516,6 +1517,7 @@ public final class StagePlayer implements FightLog {
         if (h.miss) {
             cues.add(new Cue(at, Cue.Kind.NUMBER, "miss", tgt, null, 0, NONE, NONE, null, null, h.word));
             put(at, Cue.Kind.MOVE, "sidestep", tgt, null, actions.sidestep, NONE, NONE, null);
+            effect(at, "miss", tgt, null, 0, p, null);
             sound(at, "miss", 0, p);
             // (R5) a card that painted on the miss is said as on a hit (a row "when miss"), and what it changed shows with it
             int answer = at + actions.answer(hold, actions.light, room);
@@ -1533,6 +1535,7 @@ public final class StagePlayer implements FightLog {
             put(at, Cue.Kind.CAMERA, "jolt", tgt, null, w.shake(), NONE, w.jolt(), null);
         }
         effect(at, "land", tgt, null, 0, p, null);
+        if (h.crit) effect(at, "crit", tgt, null, 0, p, null);
         String number = h.crit ? "crit" : h.degree == Dice.GRAZE ? "graze" : "damage";
         cues.add(new Cue(at, Cue.Kind.NUMBER, number, tgt, null, 0, NONE, h.damage, p.element, null, h.word));
         sound(at, "hit", nth, p);
@@ -1747,6 +1750,7 @@ public final class StagePlayer implements FightLog {
     private void down(Unit unit, int at) {
         Shown sh = see(unit);
         clip(at, "down", unit, null, 0);
+        if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
         safe(unit, at);
         for (Map.Entry<Unit, List<Unit>> t : threats.entrySet()) {       // and it is under no blow any more
             if (t.getValue().remove(unit)) put(at, Cue.Kind.MARK, "safe", unit, t.getKey(), 0, NONE, NONE, null);

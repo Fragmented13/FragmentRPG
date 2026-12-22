@@ -64,7 +64,8 @@ class LandingTest {
                             Beat act = seg.action(c.at);
                             assertNotNull(act, "a hit that belongs to no action: " + c);
                             assertNotNull(act.move, "an action with no move: " + act);
-                            String id = look.landing(c.asset, act, c.text);
+                            boolean foe = c.unit.side != act.unit.side;
+                            String id = look.landing(c.asset, act, c.text, !foe);
                             assertNotNull(id, act.unit.name + "'s " + act.move + " (" + c.text + ") lands as nothing");
                             assertFalse(id.startsWith("Rpg_Trial_"), act + " lands as a trial");
                             Prop.Def prop = Prop.def(id);
@@ -75,15 +76,16 @@ class LandingTest {
                                 assertEquals("Rpg_Prop_Claw_Swipe", id, act.unit.name + "'s " + act.move);
                             } else {
                                 assertFalse(id.equals("Rpg_Prop_Claw_Swipe"), act.unit.name + "'s " + act.move + " is no claw");
-                                if ("ice".equals(c.text)) assertEquals("Rpg_Prop_Ice_Impact", id, act.unit.name + "'s " + act.move);
+                                if (foe && "ice".equals(c.text)) assertEquals("Rpg_Prop_Ice_Impact", id, act.unit.name + "'s " + act.move);
                             }
                             // the four hits of Dec 6, in the fight since 0.1.27
-                            boolean foe = c.unit.side != act.unit.side;
-                            if ("fire".equals(c.text)) assertEquals("Rpg_Prop_Fire_Burst", id, act.unit.name + "'s " + act.move);
+                            if (foe && "fire".equals(c.text)) assertEquals("Rpg_Prop_Fire_Burst", id, act.unit.name + "'s " + act.move);
                             if ((act.unit.name.equals("Trork Warrior") || act.unit.name.equals("Trork Chieftain")) && foe && "plain".equals(c.text)) assertEquals("Rpg_Prop_Blade_Slash", id, act.unit.name + "'s " + act.move);
                             if (act.move.equals("Shot")) assertEquals("Rpg_Prop_Arrow_Hit", id, act.unit.name + "'s Shot");
                             if (act.move.equals("Strike") && "arcane".equals(c.text)) assertEquals("Rpg_Prop_Arcane_Hit", id, act.unit.name + "'s Strike");
-                            if (!foe) assertTrue(prop == null, act.unit.name + "'s " + act.move + " lands on its own side as a hit's picture: " + id);
+                            // Dec 21: every blow is a picture of ours; what lands on its own side is never a blow's
+                            if (foe) assertNotNull(prop, act.unit.name + "'s " + act.move + " (" + c.text + ") still lands as the game's " + id);
+                            else assertTrue(prop == null || id.equals("Rpg_Prop_Guard_Round"), act.unit.name + "'s " + act.move + " lands on its own side as a blow's picture: " + id);
                             seen.merge((prop != null ? "prop " : "particles ") + id + " <- " + act.unit.name + ": " + act.move, 1, Integer::sum);
                             hits++;
                         }

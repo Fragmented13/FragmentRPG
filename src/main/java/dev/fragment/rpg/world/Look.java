@@ -173,7 +173,7 @@ final class Look {
     Stage.HitNumbers hit() {
         JsonObject h = stage.getAsJsonObject("hit");
         return new Stage.HitNumbers(h.get("least").getAsDouble(), h.get("most").getAsDouble(), h.get("special").getAsDouble(),
-                h.get("clear").getAsDouble(), h.get("chest").getAsDouble(), h.get("flank").getAsDouble());
+                h.get("clear").getAsDouble(), h.get("chest").getAsDouble(), h.get("flank").getAsDouble(), h.get("slope").getAsDouble());
     }
 
     /** The hour of the day a fight is lit by, held still for its player; 0 or less: the world's own. */
@@ -343,10 +343,16 @@ final class Look {
 
     /**
      * What a hit lands as: the system or prop actions.json names for the skill (a cue's asset); else this file's for
-     * the unit that strikes and its move, which the action the cue belongs to names; else the element's.
+     * the unit that strikes and its move, which the action the cue belongs to names; else the element's. aid: the move
+     * lands on its own side, so it is no blow (look.json effects.aid).
      */
-    String landing(String asset, Beat action, String element) {
+    String landing(String asset, Beat action, String element, boolean aid) {
         if (asset != null) return asset;
+        if (aid) {                              // on its own side: by the move's name, else its element's
+            JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("aid");
+            boolean named = action != null && action.move != null && !action.move.equals("about") && by.has(action.move);
+            return named ? by.get(action.move).getAsString() : effect("aid", element);
+        }
         String own = action == null || action.unit == null ? null : lands(action.unit.name, action.move);
         return own != null ? own : effect("land", element);
     }
