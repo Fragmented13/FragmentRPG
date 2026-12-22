@@ -37,7 +37,7 @@ class Dice:
 class Scene:
     """Heroes and enemies on their places. heroes: "Mage Tank"; foes: "f f b F" (front, back, a capital a big one); grow:
     "Meteor, Twin Flame:2" (a form, or a card at a step) for whoever it belongs to."""
-    def __init__(self, heroes, foes, grow="", dice=(), **set_):
+    def __init__(self, heroes, foes, grow="", dice=(), vigil=True):
         SEEN.update(w.split(":")[0].strip() + ":" + (w.split(":") + ["0"])[1] for w in grow.split(",") if w.strip())
         self.log, self.rng = [], Dice()
         self.p, self.e = [], []
@@ -91,7 +91,7 @@ class Scene:
             u.order = 50 - i
         for u in self.p:
             u.steppers = [p for p in self.p if p.react == "Step In"]
-            u.keepers = [p for p in self.p if p.react == "Vigil"]
+            u.keepers = [p for p in self.p if p.react == "Vigil"] if vigil else []
         self.f = G.Field(self.p, self.e)
         self.res = dict(flips=0, eone=0, erank=0, deg=[[0] * 4, [0] * 4], at=[0, 0], hurt=[0.0, 0.0], lost=[0, 0],
                         power={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0}, tr=dict(cowed=0, held=0, stood=0, numb=0),
@@ -1445,6 +1445,419 @@ def tank_knots():
     s.p[0].gn["stones"] = 3
     s.cast(0, "Shield Bash", 0, 10, 10, 10, 10)
     eq("a Bash throws three stones", (s.lost(), s.p[0].gn["stones"]), ([200, 50], 0))
+
+
+# ---- the Healer
+
+@check
+def healer_base():
+    s = Scene("Healer Tank", "f f", "", vigil=False).cast(0, "Sanctuary").foe(0, "Bite", 1, 10).foe(1, "Bite", 1, 10)
+    eq("Sanctuary: the first blow at each only grazes", s.hurt(), [0, 25 + 50])
+    s.round().foe(0, "Bite", 1, 10)
+    eq("each round", s.hurt(), [0, 100])
+    s.round().turn("p0").turn("p0").foe(0, "Bite", 1, 10)
+    eq("for two turns", s.hurt(), [0, 150])
+    s = Scene("Healer Tank", "f", "").cast(0, "Circle")
+    eq("Circle costs 14", s.p[0].mana, 86.0)
+    s = Scene("Healer Tank", "f f", "").dice(10)
+    G.daybreak(s.p[0], s.e, s.f)
+    eq("Daybreak dazzles the living", [e.dazzle for e in s.done().e], [2, 2])
+
+
+@check
+def firefly():
+    s = Scene("Healer Tank Mage", "f", "Firefly")
+    s.p[1].hp = 50
+    s.p[2].hp = 100
+    s.cast(0, "Mend", "p1").turn("p0").turn("p0")
+    eq("0.42, then the most hurt each turn", s.hurt(), [0, 66, 58])
+    s.turn("p0").turn("p0")
+    eq("three visits", s.hurt(), [0, 24, 58])
+    for _ in range(4):
+        s.cast(0, "Mend", "p1")
+    eq("three at once", len(s.p[0].things), 3)
+
+
+@check
+def high_hopes():
+    def hope(*dice, hp=20):
+        s = Scene("Healer Tank", "f", "High Hopes")
+        s.p[0].hp = s.p[1].hp = hp
+        return [p.hp for p in s.cast(0, "Mend", "p1", *dice).p]
+    eq("0.14 a pip", hope(10), [20, 160])
+    eq("a 1 mends nothing", hope(1), [20, 20])
+    eq("a 20 mends the band", hope(20), [200, 200])
+
+
+@check
+def undo():
+    s = Scene("Healer Tank", "f", "Undo", vigil=False)
+    s.e[0].power, s.p[1].hp = 100.0, 180
+    s.foe(0, "Heavy Swing", 1, 10).cast(0, "Mend", "p1")
+    eq("the last blow never was; 16 mana", (s.p[1].hp, s.p[0].mana), (180, 84.0))
+    s.p[1].hp = 20
+    s.cast(0, "Mend", "p1")
+    eq("nobody struck it since: a plain Mend", s.p[1].hp, 140)
+    s.foe(0, "Heavy Swing", 1, 10)
+    eq("(it falls)", s.p[1].hp, 0)
+    s.cast(0, "Mend", "p1")
+    eq("it stands up as if it never fell", s.p[1].hp, 140)
+
+
+@check
+def change_of_heart():
+    s = Scene("Healer Tank", "f f", "Change of Heart").cast(0, "Smite", 0, 10).foe(0, "Heavy Swing", 1, 10)
+    eq("its next blow lands beside it, at half", (s.hurt(), s.lost()), ([0, 0], [40, 40]))
+    s.foe(0, "Heavy Swing", 1, 10)
+    eq("one blow", s.hurt(), [0, 80])
+    s = Scene("Healer Tank", "f", "Change of Heart").cast(0, "Smite", 0, 10).foe(0, "Bite", 1, 10)
+    eq("alone it strikes itself", s.lost(), [40 + 25])
+    s = Scene("Healer Tank", "F", "Change of Heart").cast(0, "Smite", 0, 10)
+    eq("a big one staggers", (s.e[0].stag, "turncoat" in s.e[0].worn), (True, False))
+
+
+@check
+def lantern():
+    s = Scene("Healer Tank", "f f", "Lantern")
+    s.p[0].hp = s.p[1].hp = 100
+    s.cast(0, "Smite", 0, 10)
+    eq("1.1; the blow that lights it mends nobody", (s.lost(), s.p[0].hp), ([110, 0], 100))
+    s.cast(1, "Strike", 0, 10).cast(1, "Strike", 1, 10)
+    eq("whoever strikes it is mended", s.p[1].hp, 140)
+    s.turn("p0").turn("p0").cast(1, "Strike", 0, 10)
+    eq("till her turn after next", s.p[1].hp, 140)
+
+
+@check
+def reckoning():
+    s = Scene("Healer Tank Warrior", "f f", "Reckoning").foe(0, "Sweep", 1, 10, 10).foe(1, "Bite", 1, 4).cast(0, "Smite", 0, 10)
+    eq("three blows landed: 1.2 x 1.75", s.lost(), [210, 0])
+    s.ends(0).cast(0, "Smite", 0, 10)
+    eq("the lights are out", s.lost(), [330, 0])
+
+
+@check
+def even_hands():
+    s = Scene("Healer Tank", "f", "Even Hands")
+    s.p[1].hp = 50
+    s.cast(0, "Circle")
+    eq("shared out, then 0.4 each", [p.hp for p in s.p], [165, 165])
+
+
+@check
+def ripple():
+    s = Scene("Healer Tank Mage", "f b", "Ripple")
+    s.p[1].hp = 100
+    M.lay(s.p[2], s.e[1], "burn", 2)
+    s.cast(0, "Circle", None, 10)
+    eq("0.4 for the band, 0.25 on them; a Burn bursts", (s.p[1].hp, s.lost()), (140, [25, 25 + 80]))
+
+
+@check
+def sunny_spot():
+    s = Scene("Healer Tank", "f b", "Sunny Spot").cast(0, "Circle", "front").turn(0).turn(1)
+    eq("their front rank burns in it", s.lost(), [36, 0])
+    s = Scene("Healer Tank", "f", "Sunny Spot")
+    s.p[0].hp = s.p[1].hp = 100
+    s.cast(0, "Circle", [s.p[1]]).turn("p1").turn("p0")
+    eq("on yours it mends", [p.hp for p in s.p], [100, 136])
+    s.turn("p0").turn("p0").turn("p1")
+    eq("three turns of hers", s.p[1].hp, 136)
+
+
+@check
+def not_yet():
+    s = Scene("Healer Tank", "f f", "Not Yet").cast(0, "Ward", "p1").foe(0, "Bite", 1, 10).foe(1, "Heavy Swing", 1, 10)
+    eq("the wounds wait", s.hurt(), [0, 0])
+    s.ends(0)
+    s.e[1].hp = 0
+    s.turn("p0").ends(0)
+    eq("at the end of her next turn: half of those whose maker stands", s.hurt(), [0, 25])
+
+
+@check
+def soak():
+    s = Scene("Healer Tank", "f", "Soak").cast(0, "Ward", "p1")
+    s.p[1].hp = 100
+    s.foe(0, "Bite", 1, 10)
+    eq("what it stops mends", (s.p[1].hp, s.p[1].shield), (150, 70.0))
+    s.e[0].power = 100.0
+    s.foe(0, "Bite", 1, 10)
+    eq("broken: the rest goes through, the ward's part mends", s.p[1].hp, 150 - 30 + 70)
+
+
+@check
+def brave_face():
+    s = Scene("Healer Tank", "f", "Brave Face").cast(0, "Ward", "p1").cast(1, "Strike", 0, 3, 10)
+    eq("its bearer keeps the higher of two", (s.p[1].shield, s.lost()), (125.0, [100]))
+    s.p[1].shield = 0.0
+    s.cast(1, "Strike", 0, 3)
+    eq("while it holds", s.lost(), [150])
+
+
+@check
+def truce():
+    s = Scene("Healer Tank", "f F", "Truce").cast(0, "Sanctuary")
+    eq("each holds back", [e.cower for e in s.e], [1, 1])
+    s.cast(1, "Strike", 0, 10)
+    eq("free the moment it is hurt", [e.cower for e in s.e], [0, 1])
+    s.foe(0, "Bite", 1, 10)
+    eq("and the haven stands beside it", s.hurt(), [0, 25])
+    s.e[1].cower = 0
+    s.cast(0, "Sanctuary")
+    eq("once a fight each", [e.cower for e in s.e], [0, 0])
+
+
+@check
+def veil():
+    s = Scene("Healer Tank Mage", "f b", "Veil")
+    s.cast(0, "Sanctuary", [s.p[0], s.p[2]]).foe(1, "Shot", 2, 15, 4)
+    eq("a shown blow at a hidden one turns to the other rank, the lower die", s.hurt(), [0, 30, 0])
+    eq("nobody aims there", [p.name for p in G.seen_only(s.p)], ["Tank"])
+    s.foe(1, "Volley", 0, 10)
+    eq("a volley finds the visible", s.hurt(), [0, 65, 0])
+    s.turn("p0").turn("p0").foe(1, "Shot", 2, 10)
+    eq("till her turn after next", s.hurt(), [0, 65, 60])
+
+
+@check
+def shared_burden():
+    s = Scene("Healer Tank Warrior Mage", "f", "Shared Burden").cast(0, "Sanctuary").foe(0, "Bite", 1, 10)
+    eq("a fifth each, one the light's", s.hurt(), [10, 10, 10, 10])
+
+
+@check
+def undying_light():
+    s = Scene("Healer Tank", "f", "Undying Light", vigil=False)
+    s.p[1].hp = 0
+    s.cast(0, "Revival")
+    eq("30% and 1.0", s.p[1].hp, 160)
+    s.e[0].power = 900.0
+    s.foe(0, "Bite", 1, 10)
+    eq("nobody falls", s.p[1].hp, 1)
+    s.turn("p0").turn("p0").foe(0, "Bite", 1, 10)
+    eq("for two turns", s.p[1].hp, 0)
+
+
+@check
+def new_friend():
+    s = Scene("Healer Tank", "f f", "New Friend")
+    s.e[0].hp = 10
+    s.cast(1, "Strike", 0, 10).cast(0, "Revival").turn("p0", 10)
+    eq("the fallen one strikes for you, at half", s.lost(1), [25])
+    s = Scene("Healer Tank", "f f", "New Friend").cast(0, "Revival").turn("p0")
+    s.e[0].hp = 10
+    s.cast(1, "Strike", 0, 10).turn("p0", 10)
+    eq("or the next that falls", s.lost(1), [25])
+
+
+@check
+def noon():
+    s = Scene("Healer Tank", "f b", "Noon")
+    s.p[0].hp = s.p[1].hp = 100
+    s.cast(0, "Revival", None, 10)
+    eq("what it mended, split over them", ([p.hp for p in s.p], s.lost()), ([180, 180], [80, 80]))
+
+
+@check
+def twin_mend():
+    def mend(step, grow="", *dice):
+        s = Scene("Healer Tank Mage Warrior", "f", "Twin Mend:%d%s" % (step, grow))
+        for p in s.p:
+            p.hp, p.burn_t, p.burn_d = 20, 1, 5.0
+        s.p[2].chill = 3
+        s.cast(0, "Mend", "p2", *dice)
+        return [p.hp for p in s.p], [p.burn_t for p in s.p], s.p[2].chill
+    eq("one beside it, for half", mend(1), ([20, 80, 140, 20], [1, 1, 1, 1], 3))
+    eq("the longest ill leaves each", mend(2), ([20, 80, 140, 20], [1, 0, 1, 1], 0))
+    eq("both, in full", mend(3)[0], [20, 140, 140, 140])
+    eq("one die for all of them", mend(1, ", High Hopes", 10)[0], [20, 90, 160, 20])
+
+
+@check
+def heads_up():
+    s = Scene("Healer Tank", "f f", "Heads Up:1").cast(0, "Mend", "p1").foe(0, "Bite", 1, 15, 4).foe(1, "Bite", 1, 10)
+    eq("the next blow at it is clumsy", (s.hurt(), s.e[0].dazzle), ([0, 75], 0))
+    s = Scene("Healer Tank", "f", "Heads Up:2").cast(0, "Mend", "p1").foe(0, "Bite", 1, 15, 4)
+    eq("failing, it is dazzled", s.e[0].dazzle, 2)
+    s = Scene("Healer Tank", "f", "Heads Up:2").cast(0, "Circle")
+    eq("a Circle warns nobody, yet", "wary" in s.p[1].worn, False)
+    s = Scene("Healer Tank", "f", "Heads Up:3").cast(0, "Circle")
+    eq("then all", ["wary" in p.worn for p in s.p], [True, True])
+    s = Scene("Healer Tank", "f", "Heads Up:3")
+    s.p[1].hp = 100
+    s.foe(0, "Bite", 1, 10)
+    eq("and a Vigil", ("wary" in s.p[1].worn, s.p[1].hp), (True, 50 + 60))
+
+
+@check
+def radiance():
+    def smite(step, die):
+        s = Scene("Healer Tank Mage", "f", "Radiance:%d" % step)
+        for p, hp in zip(s.p, (150, 20, 60)):
+            p.hp = hp
+        return [p.hp for p in s.cast(0, "Smite", 0, die).p]
+    eq("half of it for the most hurt", smite(1, 10), [150, 85, 60])
+    eq("for two", smite(2, 10), [150, 85, 125])
+    eq("a crit for all (244 x 0.5)", smite(3, 20), [200, 142, 182])
+    eq("a graze for nobody", smite(3, 4), [150, 20, 60])
+
+
+@check
+def prism():
+    def light(step, name, kw, die=10):
+        s = Scene("Healer Tank Mage", "f", "Prism:%d" % step)
+        if kw == "stagger":
+            s.e[0].stag, s.e[0].stag_by = True, 1
+        else:
+            M.lay(s.p[2], s.e[0], kw, 2)
+        s.cast(0, name, 0, die)
+        return s.lost()[0], s.e[0].chill, s.e[0].skip
+    eq("a Smite crits a chilled one", light(1, "Smite", "chill"), (195, 0, 0))
+    eq("topples nothing, yet", light(1, "Smite", "stagger", 12), (130, 0, 0))
+    eq("then it does", light(2, "Smite", "stagger", 12), (130, 0, 1))
+    eq("her Strike does neither", light(2, "Strike", "chill"), (60, 2, 0))
+    eq("until step 3", light(3, "Strike", "chill"), (90, 0, 0))
+    eq("a Sunburst too", light(3, "Strike", "burn"), (60 + 80, 0, 0))
+
+
+@check
+def layered_ward():
+    old = SK["Bite"]
+    SK["Bite"] = dict(old, kw="buffet", chance=1.0)
+    try:
+        s = Scene("Healer Tank", "f", "Layered Ward:1").cast(0, "Ward", "p1").foe(0, "Bite", 1, 19)
+        eq("no ill lands", (s.p[1].buffet, s.p[1].shield), (0, 110.0))
+        s = Scene("Healer Tank", "f", "Layered Ward:1, Not Yet").cast(0, "Ward", "p1").foe(0, "Bite", 1, 19)
+        eq("nor while the wounds wait", s.p[1].buffet, 0)
+    finally:
+        SK["Bite"] = old
+    s = Scene("Healer Tank", "f", "Layered Ward:2").cast(0, "Ward", "p1")
+    s.p[1].hp = 20
+    s.turn("p1").turn("p1").turn("p1")
+    eq("what is left mends", (s.p[1].hp, s.p[1].shield), (180, 0.0))
+    s = Scene("Healer Tank Mage", "f", "Layered Ward:3").cast(0, "Ward", "p1")
+    s.p[2].hp, s.e[0].power = 100, 170.0
+    s.foe(0, "Bite", 1, 10)
+    eq("broken: half of it jumps to the most hurt", (s.hurt(), [p.shield for p in s.p]), ([0, 10, 100], [0.0, 0.0, 80.0]))
+    s = Scene("Healer Tank Mage", "f", "Layered Ward:3, Not Yet").cast(0, "Ward", "p1")
+    s.p[1].hp = 100
+    s.ends(0).turn("p0").ends(0)
+    eq("no wound came: 0.8", s.p[1].hp, 180)
+    s.cast(0, "Ward", "p1").foe(0, "Bite", 1, 10).ends(0).turn("p0").ends(0)
+    eq("wounds landed: a ward for the most hurt other", s.p[0].shield + s.p[2].shield, 80.0)
+
+
+@check
+def long_vigil():
+    s = Scene("Healer Tank", "f", "Long Vigil:1")
+    for _ in range(3):
+        s.p[1].hp = 100
+        s.foe(0, "Bite", 1, 10)
+    eq("twice a round", (s.p[0].mana, s.p[1].hp, s.p[1].sides), (90, 50, 0))
+    s = Scene("Healer Tank", "f", "Long Vigil:2")
+    s.p[1].hp = 100
+    s.foe(0, "Bite", 1, 10)
+    eq("a sidestep with it", s.p[1].sides, 1)
+    s = Scene("Healer Tank", "f", "Long Vigil:2")
+    s.p[1].hp = 140
+    s.foe(0, "Bite", 1, 10)
+    eq("under a third only, yet", s.p[1].hp, 90)
+    s = Scene("Healer Tank", "f", "Long Vigil:3")
+    s.p[1].hp = 140
+    s.foe(0, "Bite", 1, 10)
+    eq("under half", s.p[1].hp, 150)
+
+
+@check
+def no_bad_roll():
+    s = Scene("Healer Tank", "f", "No Bad Roll:1")
+    s.p[1].hp = 100
+    s.cast(0, "Strike", 0, 4)
+    eq("a graze mends the most hurt", (s.p[1].hp, s.p[1].d4_owed), (150, False))
+    s = Scene("Healer Tank", "f", "No Bad Roll:2").cast(0, "Strike", 0, 10)
+    eq("a hit: a d4 for the most hurt other", (s.p[1].d4_owed, s.p[0].d4_owed), (True, False))
+    s = Scene("Healer Tank", "f", "No Bad Roll:3").cast(0, "Strike", 0, 20)
+    eq("a crit: a flip", s.p[0].flips, 1)
+
+
+@check
+def long_dawn():
+    def dawn(step):
+        s = Scene("Healer Tank", "f b", "Long Dawn:%d" % step).dice(10)
+        for p in s.p:
+            p.hp = 100
+        G.daybreak(s.p[0], s.e, s.f)
+        return s.done()
+    s = dawn(1)
+    eq("Daybreak is quick", (G.own(s.p[0], "DAWN_QUICK"), s.hurt()), (1, [100, 100]))
+    s.p[0].cp_uses, s.p[0].numb = 1, 0
+    for e in s.e:
+        e.intents, e.t = [[SK["Bite"], s.p[1]]], dict(e.t)
+        e.undead = True
+    s.dice(10)
+    eq("taken as the quick action", (G.quick(s.p[0], s.p, s.e, {"potions": 0}, False, s.f), s.done().p[0].cp_uses), (True, 0))
+    eq("it mends the band", dawn(2).hurt(), [40, 40])
+    s = dawn(3).foe(1, "Shot", 1).foe(0, "Bite", 1, 10)
+    eq("no arrow next turn; a blade comes", s.hurt(), [40, 90])
+
+
+@check
+def fortune():
+    s = Scene("Healer Tank", "f", "Fortune:1")
+    eq("a flip for the fight", s.p[0].flips, 1)
+    G.fight_starts(s.f)
+    eq("it does not pile up", s.p[0].flips, 1)
+    s.e[0].hp = 90
+    s.cast(1, "Shield Bash", 0, 4)
+    eq("her flips are hers", s.e[0].hp, 40)
+    s = Scene("Healer Tank", "f", "Fortune:2")
+    s.e[0].hp = 90
+    s.cast(1, "Shield Bash", 0, 4)
+    eq("then an ally's die too", (s.e[0].hp, s.p[0].flips), (0, 0))
+    s = Scene("Healer Tank", "f", "Fortune:3").foe(0, "Bite", 1, 18)
+    eq("and an enemy's, once a fight", (s.hurt(), s.p[0].flips), ([0, 25], 0))
+
+
+@check
+def herbalist():
+    def throw(step, potions, hp, foe=1000, *dice):
+        s = Scene("Healer Tank", "f", "Herbalist:%d" % step).dice(*dice)
+        s.p[1].hp, s.e[0].hp = hp, foe
+        pack = {"potions": potions}
+        got = G.quick(s.p[0], s.p, s.e, pack, False, s.f)
+        return got, pack["potions"], s.done().p[1].hp, s.e[0].hp
+    heal = int(M.K["POTION"] * 200 + 0.5)
+    eq("a potion at an ally", throw(1, 1, 50), (True, 0, 50 + heal, 1000))
+    eq("not at an enemy, yet", throw(1, 1, 200, 50), (False, 1, 200, 50))
+    eq("then it is", throw(2, 1, 200, 70, 10), (True, 0, 200, 0))
+    eq("not with an empty pack", throw(2, 0, 50), (False, 0, 50, 1000))
+    eq("the first of a fight costs none", throw(3, 0, 50), (True, 0, 50 + heal, 1000))
+
+
+@check
+def healer_knots():
+    s = Scene("Healer Tank", "f", "Spillover")
+    s.p[1].hp = 180
+    s.cast(0, "Mend", "p1")
+    eq("past full: a shield, a fifth at the most", s.p[1].shield, 40.0)
+    s = Scene("Healer Tank Mage", "f", "Rainbow, Prism:1")
+    s.p[1].hp = 100
+    M.lay(s.p[2], s.e[0], "chill", 2)
+    s.cast(0, "Smite", 0, 10)
+    eq("a reaction of hers mends the band", s.p[1].hp, 140)
+    s = Scene("Healer Tank", "f", "Keep the Change, Fortune:3")
+    s.e[0].intents = [[SK["Bite"], s.p[1]]]
+    s.e[0].hp = 60
+    s.cast(0, "Strike", 0, 4)
+    eq("she turns a 4 up: it is (or would be) an enemy's next roll", (s.p[0].flips, s.e[0].hp), (0, 0))
+    s = Scene("Healer Tank", "f f", "Keep the Change, Fortune:3")
+    s.e[1].intents = [[SK["Bite"], s.p[1]]]
+    s.e[0].hp = 60
+    s.cast(0, "Strike", 0, 4)
+    eq("the enemy with the heaviest shown blow", s.e[1].fate, 4)
+    s = Scene("Healer Tank", "f", "Keep the Change, Fortune:3").foe(0, "Bite", 1, 18)
+    eq("an 18 she turns down is the most hurt one's next roll", s.p[1].fate, 18)
 
 
 # ---- the content, and today's play

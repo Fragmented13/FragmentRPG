@@ -30,6 +30,22 @@
    "line": "Every single blow comes at you. Only a 20 gets through.",
    "change": "Until his next turn every enemy blow at one target comes at him, and an enemy die does nothing to him unless it is a natural 20. A blow on a rank still strikes the others in it.",
    "fields": {"kind": "shut", "shut": 19, "shut_who": "self", "turns": 1, "taunts": 1}
+  },
+  {
+   "spell": "Sanctuary",
+   "line": "Two turns: the first blow at each of you only grazes.",
+   "change": "For two turns the first blow at each member each round that would hit or crit only grazes. It goes before a sidestep or a Guard's.",
+   "fields": {"mult": 0, "stance": "haven", "turns": 2}
+  },
+  {
+   "spell": "Circle",
+   "change": "Costs 14 mana, not 18.",
+   "fields": {"cost": 14}
+  },
+  {
+   "spell": "Daybreak",
+   "change": "A living enemy its roll hits is dazzled until the end of her next turn.",
+   "fields": {}
   }
  ],
  "forms": [
@@ -579,6 +595,171 @@
    "rule": "As the plain Signature, and until the start of his third next turn he is a giant: every enemy blow at one target keeps coming at him (only a 20 gets through in the first turn alone), his Shield Bash and his Strike do half as much again and strike the target's whole rank, one roll read by each, with the Bash's Stagger on each. What a form of the Bash does besides, it does to the one he aims at. He cannot be moved.",
    "fields": {"turns": 3, "taunts": 3, "shut": [19, 0, 0], "stance": "giant"},
    "rows": []
+  },
+  {
+   "id": "Firefly",
+   "cls": "Healer",
+   "base": "Mend",
+   "line": "A small light stays and mends the most hurt each turn.",
+   "rule": "Mends the chosen ally for 0.42 of her Magic at once. At the start of each of her next 3 turns, before she acts, it mends whoever then has the smallest share of health (a tie: the lower seat) for as much; then it goes out. In all 1.68 of her Magic against a plain Mend's 1.2. Three fly at once at most; a fourth cast replaces the one with the fewest visits left. No die. Never past full, never on the fallen; no shield, Guard or big enemy changes it. All go out when she falls. 10 mana.",
+   "fields": {"mult": 0.42, "lasts": 3},
+   "rows": []
+  },
+  {
+   "id": "High Hopes",
+   "cls": "Healer",
+   "base": "Mend",
+   "line": "Roll for it: the higher the die, the more it mends.",
+   "rule": "The one mend she rolls for. She picks an ally, then rolls a d20: it mends 0.14 of her Magic for each pip (a 10: 1.4, a 20: 2.8; plain: 1.2). A natural 1 mends nothing. On her crit face or more every ally is mended as much. It is a d20 of hers like any other: two dice keep the higher or lower, a Chill takes a d4 off, an owed d4 goes on (1 to 20 pips in the end; the crit reads the die alone), and it may be flipped after it is seen: a 3 becomes an 18. No Armour or Ward is read. Never past full, not on the fallen. 10 mana.",
+   "fields": {"pip": 0.14},
+   "rows": []
+  },
+  {
+   "id": "Undo",
+   "cls": "Healer",
+   "base": "Mend",
+   "line": "The last blow on it never happened.",
+   "rule": "Reads the last blow that landed on the ally (graze, hit or crit) since the end of her own last turn. The health it took is given back; a shield it broke stays broken, a status it laid stays. If that blow felled the ally, it stands up in its rank with the health it had before it, and acts when its place in the order comes. It never mends less than 1.2 of her Magic, so on an ally nobody struck it is a plain Mend. One blow, not the round. Burn and ground are no blows. No die, never past full. A told blow that landed counts, and a boss's blow like any. Costs 16 mana, not 10.",
+   "fields": {"undo": 1, "mult": 1.2, "cost": 16},
+   "rows": []
+  },
+  {
+   "id": "Change of Heart",
+   "cls": "Healer",
+   "base": "Smite",
+   "line": "Its next blow lands on its own side, at half.",
+   "rule": "A Smite of 0.4 of her Magic, one roll against Ward. A graze does half and turns nothing. On a hit or a crit the enemy is turned: its next attack goes at its own side, with its own die against the new target's Armour or Ward, for half its damage, keyword and all. A blow at one goes at the most hurt enemy beside it in its rank, else in the other rank; a move on several at the others of its own rank; with nobody else standing it strikes itself. A heal or a howl is made as usual and the turn waits. One attack a cast. A kill by it is hers. A told blow still winds, then turns. A mini-boss or boss is Staggered instead, if it is not steady (which breaks a told blow). 8 mana.",
+   "fields": {"mult": 0.4},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "turncoat", "x": 0.5, "big": [{"verb": "status", "s": "stagger", "turns": 1}]}]}]
+  },
+  {
+   "id": "Lantern",
+   "cls": "Healer",
+   "base": "Smite",
+   "line": "Lights it up: whoever strikes it is mended.",
+   "rule": "A Smite of 1.1 of her Magic. On a hit or a crit the enemy is lit until the start of her turn after next. Each attack of a member that lands on it (graze or more; many rolls of one cast count once) mends that member for 0.4 of her Magic; free Strikes, Payback and Follow Shot count, Burn, ground and thorns do not, nor the lighting blow. One lantern at a time; the same enemy again starts the turns over. Big enemies are lit like any. 8 mana.",
+   "fields": {"mult": 1.1},
+   "rows": [
+    {"when": "hit", "do": [{"verb": "lantern", "x": 0.4, "turns": 2}]}]
+  },
+  {
+   "id": "Reckoning",
+   "cls": "Healer",
+   "base": "Smite",
+   "line": "Falls harder for every blow your band took.",
+   "rule": "One light is lit over her for each blow that landed on a member (graze or more; a Sweep on two is two; one a shield stopped counts) since the end of her last turn, five at most. Smite does 1.2 of her Magic and 0.3 more for each light; one roll against Ward, a graze half, a crit as any. The lights go out at the end of her turn, used or not. The same against big enemies. 8 mana.",
+   "fields": {"mult": 1.2, "swell": {"by": "struck", "x": 0.25, "max": 5}},
+   "rows": []
+  },
+  {
+   "id": "Even Hands",
+   "cls": "Healer",
+   "base": "Circle",
+   "line": "Shares the band's health out evenly, then mends.",
+   "rule": "The health of all who stand is added up and shared so that each has the same share of its own full health (rounded; the rest to the lowest seat; nobody under 1). Then each is mended for 0.4 of her Magic. Shields, statuses and the fallen stay as they are. No die. 14 mana.",
+   "fields": {"mult": 0.4, "even": 1},
+   "rows": []
+  },
+  {
+   "id": "Ripple",
+   "cls": "Healer",
+   "base": "Circle",
+   "line": "The ring runs on over the enemies and sears them all.",
+   "rule": "Each member is mended for 0.4 of her Magic; then the ring is a light spell of 0.25 of her Magic on every enemy in both ranks: one roll, read by each against its Ward, a graze half, a crit as any. On an enemy another hero set burning a hit lands all its Burn (Sunburst), on each of them. No status of its own. 14 mana.",
+   "fields": {"mult": 0.4, "then": {"mult": 0.25, "element": "light"}},
+   "rows": []
+  },
+  {
+   "id": "Sunny Spot",
+   "cls": "Healer",
+   "base": "Circle",
+   "line": "Lights one rank's ground: mends yours, sears theirs.",
+   "rule": "She picks one rank of either side. Its ground is lit for 3 turns of hers. On her side each ally there is mended for 0.36 of her Magic at the start of its own turn. On theirs each enemy there loses as much (times her growth) at the start of its turn: no roll, no Guard, a shield soaks it; it is light, so a Zombie it fells stays down, but it is no blow: no reaction, no row. Whoever is moved onto it meets it at its next turn. The place is lit, not the bodies. One at a time. Big enemies take it like any. 14 mana.",
+   "fields": {"area": "rank", "mult": 0, "ground": "light", "ground_t": 3, "ground_x": 0.36},
+   "rows": []
+  },
+  {
+   "id": "Not Yet",
+   "cls": "Healer",
+   "base": "Ward",
+   "line": "Its wounds wait a turn. Fell their maker and they go.",
+   "rule": "Until the end of her next turn no blow takes health from the ally and it cannot fall. Shields, grazes and sidesteps are read as usual; what would get through is written down with its maker; a status lands as ever. At the end of her next turn (after her action) wounds whose maker has fallen are struck off; the rest land together at half, with no roll, and may fell it; a shield laid meanwhile soaks them, a mend counts as always. The fight's end strikes all off. Not on an ally whose wounds already wait. A boss's wounds land at half too. 12 mana.",
+   "fields": {"hold": 0.5, "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Soak",
+   "cls": "Healer",
+   "base": "Ward",
+   "line": "What it stops comes back as health.",
+   "rule": "A ward of 1.2 of her Magic for 3 turns. Each time it takes damage its bearer, if it still stands, is mended by as much as the ward took, right after the blow, never past full. A blow bigger than the ward breaks it: the bearer takes the rest, then is mended for the ward's part. 12 mana.",
+   "fields": {"mult": 1.2, "soak": 1},
+   "rows": []
+  },
+  {
+   "id": "Brave Face",
+   "cls": "Healer",
+   "base": "Ward",
+   "line": "While it holds, the bearer keeps the best of two dice.",
+   "rule": "A ward of 1.25 of her Magic for 3 turns. While any of it is left, every d20 its bearer rolls for its own moves keeps the higher of two (one reason for the higher: one for the lower cancels it). It ends when the ward is broken or worn off. On herself too. 12 mana.",
+   "fields": {"mult": 1.25, "brave": 1},
+   "rows": []
+  },
+  {
+   "id": "Truce",
+   "cls": "Healer",
+   "base": "Sanctuary",
+   "line": "Enemies you leave alone leave you alone.",
+   "rule": "Until the start of her next turn an enemy that has lost no health since the cast does nothing on its turn: its shown move waits, a told blow does not wind on. It is free the moment it loses health (a blow, Burn, ground, its own side), as Daybreak's undead are. Each enemy holds back once a fight; on one that already has, the plain Sanctuary holds for the turn. Big enemies too: a lone boss gives one quiet turn if nobody strikes it. 14 mana.",
+   "fields": {"turns": 1},
+   "rows": [
+    {"when": "whole", "do": [{"verb": "cower", "who": "all"}]}]
+  },
+  {
+   "id": "Veil",
+   "cls": "Healer",
+   "base": "Sanctuary",
+   "line": "Hides one rank. Every blow must go at the other.",
+   "rule": "She hides her front or her back rank until the start of her turn after next. No enemy can aim into it. A shown blow at someone hidden turns at once to one of the other rank (a taunter, else by Threat) and keeps the lower of two dice; later ones are aimed at the visible rank as usual, which blades count as the front. A move on a rank goes at the visible one, a move on all misses the hidden. If nobody visible stands it lifts. The hidden act as usual. Big enemies obey it. 14 mana.",
+   "fields": {"stance": "veil", "area": "rank", "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Shared Burden",
+   "cls": "Healer",
+   "base": "Sanctuary",
+   "line": "Every blow is split among the whole band.",
+   "rule": "Until the start of her turn after next each blow that lands on a member, after its own graze, Guard or sidestep, is split into equal shares: one for each member standing and one the light takes. With four standing each takes a fifth. Each share is soaked by its taker's own shield first and may fell. The status and every answer (Payback, thorns) stay with the one struck. 14 mana.",
+   "fields": {"stance": "shared", "stance_x": 1, "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "Undying Light",
+   "cls": "Healer",
+   "base": "Revival",
+   "line": "For two turns nobody can fall below 1.",
+   "rule": "Stands the fallen up at 30% of full health and mends all for 1.0 of her Magic (plain: 1.6). Until the start of her turn after next no damage of any kind takes a member under 1 health. Statuses land.",
+   "fields": {"mult": 1.0, "stance": "undying", "turns": 2},
+   "rows": []
+  },
+  {
+   "id": "New Friend",
+   "cls": "Healer",
+   "base": "Revival",
+   "line": "The last enemy that fell fights for you.",
+   "rule": "Stands the fallen up at 30% and mends all for 1.2 of her Magic. The last enemy that fell this fight, never a mini-boss or boss, stands up beside the band: at the start of each of her next 3 turns it makes a plain attack with its own strength, its own die, half its damage, at the enemy with the least health it reaches. Enemies do not aim at it. If none has fallen, the next one that falls within the 3 turns gets up.",
+   "fields": {"mult": 1.2, "leaves": {"what": "friend", "turns": 3, "x": 0.5}},
+   "rows": []
+  },
+  {
+   "id": "Noon",
+   "cls": "Healer",
+   "base": "Revival",
+   "line": "As much as it mends, it sears off your enemies.",
+   "rule": "Stands the fallen up at 30% and mends all for 0.8 of her Magic. All the health it truly gave is added up and dealt as light to the enemies, split evenly: one roll, read by each against its Ward: a hit the full share, a graze half, a crit as any.",
+   "fields": {"mult": 0.8, "sears": 1},
+   "rows": []
   }
  ],
  "cards": [
@@ -983,6 +1164,135 @@
     {"key": "SCARS", "set": [1, 2, 3]}],
    "rows": [
     {"when": "struck", "do": [{"verb": "scar", "who": "self"}]}]
+  },
+  {
+   "id": "Twin Mend",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "on": ["Mend"],
+   "steps": ["The ally beside it is mended too, for half", "One ill leaves each ally it mends", "It reaches both neighbours, in full"],
+   "rule": "The living ally in the next seat (of two, the one with the smaller share of health) gets what Mend gives, at half. From step 2 one status, the one with most turns left, leaves each ally it mends. At step 3 both next seats get it in full. Firefly's visits mend the neighbours too; High Hopes reads one die for all of them.",
+   "mods": [
+    {"key": "splash@Mend", "set": [0.5, 0.5, 1.0]},
+    {"key": "splash_n@Mend", "set": [1, 1, 2]},
+    {"key": "cleanse@Mend", "set": [null, "one", "one"]}],
+   "rows": []
+  },
+  {
+   "id": "Heads Up",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "on": ["Mend"],
+   "steps": ["The next blow at whom you mend rolls low", "If it falls short, the striker is dazzled", "Your Circle and your Vigil warn them too"],
+   "rule": "An ally her Mend mends is wary until its own next turn: the next attack on it is Clumsy (it keeps the lower of two dice). Step 2: if that attack misses or grazes, its maker is dazzled for 2 turns. Step 3: so is everyone her Circle or her Vigil mends. Whoever a Firefly visits is wary too.",
+   "mods": [
+    {"key": "WARY", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Radiance",
+   "cls": "Healer",
+   "tag": "light",
+   "cap": 3,
+   "on": ["Smite"],
+   "steps": ["A Smite that hits mends your most hurt", "It mends the two most hurt", "A crit mends the whole band"],
+   "rule": "On a hit or crit the most hurt member (herself too) is mended for half the damage done; at step 2 the two most hurt, each as much; at step 3 a crit mends everyone as much.",
+   "mods": [],
+   "rows": [
+    {"when": "crit", "if": {"skill": ["Smite"], "once": "cast", "same": "radiance"}, "do": [{"verb": "mend", "who": "band", "x": 0.5}], "from": 3},
+    {"when": "hit", "if": {"skill": ["Smite"], "once": "cast", "same": "radiance"}, "do": [{"verb": "mend", "who": "hurt", "n": [1, 2, 2], "x": 0.5}]}]
+  },
+  {
+   "id": "Prism",
+   "cls": "Healer",
+   "tag": "light",
+   "cap": 3,
+   "steps": ["Smite crits a chilled enemy", "Smite topples a staggered enemy", "Your Strike sets off reactions too"],
+   "rule": "Her light answers other heroes' marks. Step 1: a hit on an enemy another hero chilled is a crit and ends the Chill. Step 2: a hit on one another hero staggered, with a die that meets its Ward, topples it: it loses its action (big: 0.7 of its next move). Step 3: her Strike does all three, Sunburst too. One reaction a blow, in the order chill, burn, stagger. Offered only if another hero of the band lays one of the three.",
+   "mods": [
+    {"key": "PRISM", "set": [1, 2, 3]}],
+   "rows": []
+  },
+  {
+   "id": "Layered Ward",
+   "cls": "Healer",
+   "tag": "ward",
+   "cap": 3,
+   "on": ["Ward"],
+   "steps": ["No ill can land on a warded ally", "What is left of it at the end mends", "Broken, half of it jumps to the most hurt"],
+   "rule": "Step 1: no status lands on the bearer while any of the ward is left. Step 2: when it wears off, what is left mends the bearer. Step 3: when a blow breaks it, a ward of half its first size goes to the most hurt other ally, once a cast.",
+   "mods": [
+    {"key": "stead@Ward", "set": [2, 2, 2]},
+    {"key": "leftover@Ward", "set": [0, 1, 1]},
+    {"key": "wander@Ward", "set": [0, 0, 0.5]}],
+   "rows": []
+  },
+  {
+   "id": "Long Vigil",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "of": {"react": "Vigil"},
+   "steps": ["Vigil answers twice a round", "It also gives that ally a sidestep", "It wakes as soon as they are under half"],
+   "rule": "Twice a round, 5 mana each. Step 2: the ally it answers gets one sidestep, one over its most at the most. Step 3: it answers a blow that leaves an ally under half health.",
+   "mods": [
+    {"key": "VIGIL_COUNT", "set": [2, 2, 2]},
+    {"key": "VIGIL_AT", "set": [null, null, 0.5]}],
+   "rows": [
+    {"when": "react", "do": [{"verb": "side", "who": "ally"}], "from": 2}]
+  },
+  {
+   "id": "No Bad Roll",
+   "cls": "Healer",
+   "tag": "fate",
+   "cap": 3,
+   "steps": ["A Strike that grazes mends your most hurt", "One that hits gives that ally a d4", "One that crits gives you back a flip"],
+   "rule": "Every face of her Strike's die does something. A graze mends the most hurt member for 0.5 of her Magic. A hit or crit gives the most hurt other ally a d4 on its next roll. A crit gives her a flip, two held at most this way.",
+   "mods": [],
+   "rows": [
+    {"when": "graze", "if": {"skill": ["Strike"]}, "do": [{"verb": "mend", "who": "hurt", "x": 0.5, "of": "magic"}]},
+    {"when": "hit", "if": {"skill": ["Strike"]}, "do": [{"verb": "owe", "n": 4, "who": "hurt_other"}], "from": 2},
+    {"when": "crit", "if": {"skill": ["Strike"]}, "do": [{"verb": "flip", "who": "self", "max": 2}], "from": 3}]
+  },
+  {
+   "id": "Long Dawn",
+   "cls": "Healer",
+   "tag": "light",
+   "cap": 3,
+   "of": {"power": "Daybreak"},
+   "steps": ["Daybreak is your quick action", "It also mends the whole band", "It hushes spells and arrows for a turn"],
+   "rule": "Step 1: it no longer takes her action. Step 2: each member is mended 0.6 of her Magic. Step 3: every enemy its roll hits, undead or living, looses no spell, arrow or told blow at its next turn (big: that move does 0.7).",
+   "mods": [
+    {"key": "DAWN_QUICK", "set": [1, 1, 1]}],
+   "rows": [
+    {"when": "power", "do": [{"verb": "mend", "who": "band", "x": 0.6, "of": "magic"}], "from": 2},
+    {"when": "power", "do": [{"verb": "hush", "who": "all_hit"}], "from": 3}]
+  },
+  {
+   "id": "Fortune",
+   "cls": "Healer",
+   "tag": "fate",
+   "cap": 3,
+   "steps": ["One flip each fight is free", "You may flip an ally's die too", "And an enemy's, once a fight"],
+   "rule": "Step 1: at a fight's start she gets a flip that lasts for that fight. Step 2: her flips may turn an ally's die. Step 3: once a fight one may turn an enemy's die as it is read.",
+   "mods": [
+    {"key": "FLIP_FREE", "set": [1, 1, 1]},
+    {"key": "ALLY_FLIPS", "set": [0, 9, 9]},
+    {"key": "FOE_FLIP", "set": [0, 0, 1]}],
+   "rows": []
+  },
+  {
+   "id": "Herbalist",
+   "cls": "Healer",
+   "tag": "mend",
+   "cap": 3,
+   "steps": ["Throw an ally a potion as a quick action", "Or an enemy: it sears as much as it mends", "The first one each fight is not spent"],
+   "rule": "Step 1: as her turn's quick action a potion of the band's mends any ally what drinking would. Step 2: or it is thrown at an enemy: one roll against Ward, light, 0.4 of her own full health on a hit, half on a graze. Step 3: the first she throws each fight costs no potion, even with an empty pack.",
+   "mods": [
+    {"key": "THROW_POTION", "set": [1, 2, 3]}],
+   "rows": []
   }
  ],
  "knots": [
@@ -1076,6 +1386,36 @@
    "mods": [],
    "rows": [
     {"when": "whole", "if": {"skill": ["Shield Bash"]}, "do": [{"verb": "rockfall", "x": 0.5}]}]
+  },
+  {
+   "id": "Spillover",
+   "cls": "Healer",
+   "needs": ["Twin Mend", "Layered Ward"],
+   "steps": ["What you mend past full becomes a shield."],
+   "rule": "What any mend of hers gives past full is a shield up to a fifth of that ally's full health for 2 turns, if larger than the one it has.",
+   "mods": [
+    {"key": "OVERHEAL_SHIELD", "set": [0.2]}],
+   "rows": []
+  },
+  {
+   "id": "Rainbow",
+   "cls": "Healer",
+   "needs": ["Prism", "Radiance"],
+   "steps": ["Each reaction of yours mends the whole band"],
+   "rule": "A reaction a move of hers sets off mends every member for 0.4 of her Magic, once a cast.",
+   "mods": [],
+   "rows": [
+    {"when": "combo", "if": {"once": "cast"}, "do": [{"verb": "mend", "who": "band", "x": 0.4, "of": "magic"}]}]
+  },
+  {
+   "id": "Keep the Change",
+   "cls": "Healer",
+   "needs": ["Fortune", "No Bad Roll"],
+   "steps": ["A low die you flip is an enemy's next roll"],
+   "rule": "When her flip turns a die up, the face it had is the next roll of the enemy with the heaviest shown blow: no die is rolled for it. When she turns an enemy's die down, the high face is the most hurt ally's next roll.",
+   "mods": [
+    {"key": "FLIP_FATE", "set": [1]}],
+   "rows": []
   }
  ],
  "trophies": [

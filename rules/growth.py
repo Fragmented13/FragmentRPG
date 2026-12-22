@@ -1296,7 +1296,7 @@ def turned(att, group, skl, dice, chill, bless, buffs, terms, shares, out, f):
             f.count("enemy die flipped")
             f.tell(h, "Fortune", "%s's %d becomes a %d" % (att.name, k, 21 - k))
             if own(h, "FLIP_FATE") and k > 10:
-                p = min((p for p in h.team if p.hp > 0 and p.fate is None), key=lambda p: (p.hp / float(p.max_hp), p.slot), default=None)
+                p = min((p for p in h.team if p.hp > 0 and p.fate is None and p is not h), key=lambda p: (p.hp / float(p.max_hp), p.slot), default=None)
                 if p is not None:
                     p.fate = k
                     f.count("die handed on")
@@ -2334,10 +2334,12 @@ def _turncoat(u, t, d, b, f, src):
 
 @verb("lantern", "x", "turns")
 def _lantern(u, t, d, b, f, src):
+    """A light on the body, one at a time, till her so many-th next turn: a move of a member's that lands on it mends that
+    member for x of her Magic; not the blow that lights it."""
     if t.hp > 0:
-        for e in u.opp:
-            e.worn.pop("lantern", None)
-        wear(t, "lantern", d["turns"], u, src, x=d["x"], fresh=True)
+        for th in [th for th in u.things if th.kind == "lantern"]:
+            ends(th)
+        lay(u, Thing("lantern", u, int(d["turns"]), src, body=t, x=d["x"], place=b.cast), f)
         f.tell(u, src, "%s is lit" % t.name)
 
 
@@ -2788,7 +2790,7 @@ def brings(b, f):
     if b.u.side == t.side:
         return False
     if t.side == 0:
-        w = aegis(t, "stead")
+        w = max(aegis(t, "stead"), t.worn["waits"]["stead"] if "waits" in t.worn else 0)
         return not (w >= 2 or (w and s["kw"] in ("stagger", "buffet")))
     if not b.main and s.get("splash_kw") != 1:
         return False
@@ -2851,13 +2853,10 @@ def after(att, b, f):
         c.struck.append(t)
     if s["perch"] and b.main and t.hp > 0:
         lay(att, Thing("perch", att, 1, s["form"] or s["name"], body=t, s=perched(s, b.share), amt=b.dmg, x=s["perch"]), f)
-    w = t.worn.get("lantern")
-    if w is not None and w["by"].hp > 0 and att.hp > 0 and first:
-        if w.pop("fresh", None) and w["by"] is att:
-            pass                            # the blow that lights it mends nobody
-        else:
+    for th in things(att.team, "lantern") if first and att.hp > 0 else ():
+        if th.body is t and th.place is not c:
             f.count("lantern")
-            restore(w["by"], att, int(w["x"] * w["by"].magic * M.mend_more(w["by"]) + 0.5), f, w["src"])
+            restore(th.by, att, int(th.x * th.by.magic * M.mend_more(th.by) + 0.5), f, th.src)
     for th in things(att.team, "link"):
         o = th.other if th.body is t else th.body if th.other is t else None
         if o is not None and o.hp > 0 and b.lost > 0:
@@ -3201,7 +3200,7 @@ def fight_starts(f):
     for u in f.party:
         if u.hero and u.grown is not None:
             u.gn["stones"] = min(3, own(u, "STONES"))
-            u.flips += own(u, "FLIP_FREE")
+            u.flips = min(u.flips, u.flips_max) + own(u, "FLIP_FREE")
             if own(u, "GOLD") < 3:
                 u.gold = []
 
@@ -3346,7 +3345,10 @@ def visit(u, th, f):
 
 def strikes(th, f):
     """A beast beside the band strikes the enemy with the least health it reaches: a roll of its owner's."""
-    u, s = th.by, th.s
+    u = th.by
+    if th.s is None:
+        befriend(th, f)
+    s = th.s
     if s is None:
         return
     pool = [e for e in M.cands(u, s, u.opp) if e.hp > 0]
@@ -3372,7 +3374,8 @@ def turn_ends(u, f):
 
 def settle(u, p, f):
     """The wounds that waited on an ally land together at their share, with no roll; those whose maker has fallen are struck
-    off. If none was written down a card may mend instead (leftover)."""
+    off. With a card's layers: if none was written down it is mended by 0.8 of her Magic (leftover); if some landed, the most
+    hurt other gets a plain ward of 0.8 (wander)."""
     w = p.worn.pop("waits")
     due = sum(x for e, x in w["wounds"] if e.hp > 0)
     gone = sum(1 for e, x in w["wounds"] if e.hp <= 0)
@@ -3383,6 +3386,10 @@ def settle(u, p, f):
         lower(p, n, None, f)
         f.tell(u, w["src"], "%d lands on %s (%d left)" % (n, p.name, p.hp))
         fallen(p, None, f)
+        o = M.most_hurt([x for x in u.team if x is not p]) if w["wander"] else None
+        if o is not None:
+            shield(u, o, 0.8 * u.magic * M.shield_more(u), 2, f, w["src"])
+            f.tell(u, w["src"], "%s is shielded" % o.name)
     elif not w["wounds"] and w["leftover"]:
         restore(u, p, int(0.8 * u.magic * M.mend_more(u) + 0.5), f, w["src"])
     else:
@@ -3693,9 +3700,6 @@ def play(u, s, tgt, used, f):
     else:
         play_support(u, s, tgt, f, paid)
     whole(f)
-    if own(u, "WARY") and (s["name"] == "Mend" or (own(u, "WARY") >= 3 and s["name"] == "Circle")):
-        for p in u.gn.pop("mended", ()):
-            warn(u, p, f)
 
 
 def beats(u, s, paid, f):
@@ -3867,7 +3871,8 @@ def mend_on(u, s, p, amt, f, src):
                 gone = clear(x, s["cleanse"])
                 if gone:
                     f.tell(u, src, "%s: %s end%s" % (x.name, " and ".join(gone), "s" if len(gone) == 1 else ""))
-            u.gn.setdefault("mended", []).append(x)
+            if own(u, "WARY") >= {"Mend": 1, "Circle": 3}.get(s["name"], 9):
+                warn(u, x, f)
 
 
 def hopeful(u, s, p, f):
@@ -3890,8 +3895,11 @@ def hopeful(u, s, p, f):
     n = 0 if kept == 1 else max(1, min(20, kept + small))
     f.tell(u, s["form"], "a %d" % kept + (" for %d" % n if n != kept else ""))
     if n:
-        for x in ([x for x in u.team if x.hp > 0] if kept >= M.crit_from(u) else [p]):
-            mend_on(u, s, x, amt * n, f, s["form"])
+        if kept >= M.crit_from(u):
+            for x in [x for x in u.team if x.hp > 0]:
+                mend_on(u, dict(s, splash=0.0), x, amt * n, f, s["form"])
+        else:
+            mend_on(u, s, p, amt * n, f, s["form"])
 
 
 def undo(u, s, p, f):
@@ -3905,7 +3913,8 @@ def undo(u, s, p, f):
         up(p)
         f.count("undone")
         f.tell(u, s["form"], "%s stands up as if it never fell (%d)" % (p.name, p.hp))
-        u.gn.setdefault("mended", []).append(p)
+        if own(u, "WARY"):
+            warn(u, p, f)
         return
     if fresh and last[1] > amt:
         amt = last[1]
@@ -3925,7 +3934,7 @@ def play_support(u, s, tgt, f, paid=0.0):
         heals(u, s, tgt, f)
     elif k == "shield":
         if s["hold"]:
-            wear(tgt, "waits", 99, u, src, wounds=[], x=s["hold"], left=int(s["turns"]), leftover=s["leftover"])
+            wear(tgt, "waits", 99, u, src, wounds=[], x=s["hold"], left=int(s["turns"]), **{k: s[k] for k in ("leftover", "stead", "wander")})
         else:
             amt = u.magic * s["mult"] * M.shield_more(u)
             shield(u, tgt, amt, int(s["turns"]), f, src, s)
@@ -4071,6 +4080,16 @@ def mark_on(u, s, tgt, f):
             set_mark(u, e, int(s["turns"]), s["mark"], s["form"] or s["name"], f)
 
 
+def befriend(th, f):
+    """The last enemy that fell, never a big one, stands up as a friend: a plain blow with its own strength at x of it."""
+    e, u = next((e for e in reversed(f.gone) if not e.big), None), th.by
+    if e is not None:
+        magic = e.magic > e.power
+        th.s = plain_move(e.name, mult=th.x * (e.magic if magic else e.power) * e.out / ((u.magic if magic else u.power) * u.out),
+                          stat="magic" if magic else "power", reach="thrown" if e.rank == "back" else None)
+        th.name = e.name
+
+
 def leave(u, s, f):
     """What a move leaves beside the band: a beast that strikes as its owner's turn starts, a wall of stone, a banner, a
     pit, a watch, a die for the band, a friend (the last enemy that fell). A second of the kind takes the first one's place."""
@@ -4083,14 +4102,7 @@ def leave(u, s, f):
     if w["what"] == "beast":
         th.s = plain_move(src, mult=th.x, stat="magic", element="fire", kw="burn" if w.get("n") else None)
     elif w["what"] == "friend":
-        e = next((e for e in reversed(f.gone) if not e.big), None)
-        if e is None:
-            return
-        magic = e.magic > e.power
-        reach = "thrown" if e.rank == "back" else None
-        th.s = plain_move(e.name, mult=th.x * (e.magic if magic else e.power) / ((u.magic if magic else u.power) * u.out),
-                          stat="magic" if magic else "power", reach=reach)
-        th.name = e.name
+        befriend(th, f)
     elif w["what"] == "watch":
         th.s = dict(s, kind="attack", target="one", leaves=None, _at={})
     elif w["what"] == "die":
@@ -4100,7 +4112,7 @@ def leave(u, s, f):
             f.res["flips"] += 1
             th.n = 21 - th.n
     lay(u, th, f)
-    f.tell(u, src, {"beast": "%s stands beside the band" % th.name, "wall": "a wall stands before your front rank", "banner":
+    f.tell(u, src, {"beast": "%s stands beside the band" % th.name if th.s is not None else "the next that falls gets up", "wall": "a wall stands before your front rank", "banner":
                     "the banner lends a d%d" % th.n, "snare": "a pit opens before the band", "watch": "whoever moves is shot",
                     "die": "the band's die is a %d" % th.n}[k])
 
@@ -4328,7 +4340,7 @@ WORTH = {
     "hush": lambda u, d, e, s: lost_worth(e) if e.intents and M.reach(e, e.intents[0][0]) != "melee" else 0.0,
     "crack": lambda u, d, e, s: 0.55 * turn_worth(e) * d["turns"] if "cracked" not in e.worn else 0.0,
     "turncoat": lambda u, d, e, s: 1.3 * turn_worth(e) if "turncoat" not in e.worn else 0.0,
-    "lantern": lambda u, d, e, s: 0.0 if "lantern" in e.worn else 2.0 * mend_worth(u, d["x"] * u.magic),
+    "lantern": lambda u, d, e, s: 0.0 if any(th.kind == "lantern" and th.body is e for th in u.things) else 2.0 * mend_worth(u, d["x"] * u.magic),
     "barb": lambda u, d, e, s: min(e.hp, 2.0 * d["x"] * u.power * u.out) if "barb" not in e.worn else 0.0,
     "hold_die": lambda u, d, e, s: 0.15 * turn_worth(e) + 0.1 * u.magic if own(u, "HELD_DIE") and e.fate is None else 0.0,
     "tick": lambda u, d, e, s: 0.5 * min(e.hp, e.burn_d) if e.burn_t > 0 else 0.0,
