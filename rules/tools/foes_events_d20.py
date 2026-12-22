@@ -15,7 +15,7 @@ sys.path.insert(0, ROOT)
 import rules_d20 as M  # noqa: E402
 
 F = M.F
-for a in ("SET=play", "FOES=2"):
+for a in ("SET=play070", "FOES=2"):
     M.setting(*a.split("=", 1))
 
 # what happened: (group, when it comes and its fields, what is seen)

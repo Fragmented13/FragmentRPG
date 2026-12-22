@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What growth's forms and cards are worth (GROWTH=2), measured on the model. Everything runs under SET=play GROWTH=2.
+"""What growth's forms and cards are worth (GROWTH=2), measured on the model. Everything runs under SET=play070 GROWTH=2.
 
     python3 tools/growth_d20.py rate <n> <parties> name:KEY=value;KEY=value ...    whole runs, one line a row: the clear
                                     rate, its noise, minutes of a full run, how it was lost
@@ -42,7 +42,7 @@ def apply(over):
     for name, skl in SKBASE.items():
         M.SK[name].clear()
         M.SK[name].update(copy.deepcopy(skl))
-    M.setting("SET", "play")
+    M.setting("SET", M.BEFORE)
     M.setting("GROWTH", "2")
     for k, v in over:
         M.setting(k, v)

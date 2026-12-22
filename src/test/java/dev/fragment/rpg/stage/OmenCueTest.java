@@ -53,7 +53,7 @@ class OmenCueTest {
     }
 
     static Rules with(String... kv) {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         for (String x : kv) k.set(x.substring(0, x.indexOf('=')), Double.parseDouble(x.substring(x.indexOf('=') + 1)));
         return k;
     }

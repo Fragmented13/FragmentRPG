@@ -1,4 +1,4 @@
-"""Whole runs with the cards that paint, under the set the game plays (SET=play: CARDS=1 and its enemies), fight by fight, every roll printed: run_log_d20.py's lines, with the
+"""Whole runs with the cards that paint, under the set the game played before growth (SET=play070: CARDS=1 and its enemies), fight by fight, every roll printed: run_log_d20.py's lines, with the
 cards' offers and evolutions (rules_d20.NOTE). A coop and a solo run on seeds 77 and 78, then a coop run of four
 subclasses that start the run in their styles with their prices (the Fire Mage, the Crusader, the Dawn Priest and the
 Warden), seed 77, and coop runs on seeds 4, 12, 14 and 51, where the rarer verbs fire. The Java simulator's "runlog-cards" prints the same (TablesTest holds it to
@@ -26,14 +26,14 @@ def logged(party, foes, rng, state=None, log=None, ambush=False):
 
 M.fight = logged
 M.NOTE = print
-M.setting("SET", M.PLAY)
+M.setting("SET", M.BEFORE)
 RUNS = [("coop", 77, {}), ("solo", 77, {}), ("coop", 78, {}), ("solo", 78, {}),
         ("coop", 77, {"Mage": "fire", "Warrior": "crusader", "Healer": "dawn", "Tank": "warden"}),
-        ("coop", 4, {}), ("coop", 12, {}), ("coop", 14, {}), ("coop", 51, {})]   # under SET=play: a lost action (4), a
+        ("coop", 4, {}), ("coop", 12, {}), ("coop", 14, {}), ("coop", 51, {})]   # under SET=play070: a lost action (4), a
 #                                 painted crit (12), free Strikes (14) and a share more (51) fire, and each evolves
 for kind, seed, styles in RUNS:
     M.D["START"] = {c: M.STYLE_OF[c].index(st) + 1 for c, st in styles.items()}
-    print("run %s, seed %d, SET=play%s" % (kind, seed, "".join(", %s %s" % (c, styles[c]) for c in ("Tank", "Warrior", "Mage", "Healer") if c in styles)))
+    print("run %s, seed %d, SET=play070%s" % (kind, seed, "".join(", %s %s" % (c, styles[c]) for c in ("Tank", "Warrior", "Mage", "Healer") if c in styles)))
     r = M.run(kind, M.Rng(seed), 2)
     print("run %s: cleared %d lost %s bought %d mins %r" % (
         kind, r["cleared"], ",".join(str(s) for s in r["lost_at"]) or "-", r["bought"], r["mins"]))

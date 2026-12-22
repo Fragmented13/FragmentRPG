@@ -279,6 +279,12 @@ public final class Dice {
         return null;
     }
 
+    /** (WOUNDS) What an enemy's told blow took of a member's health is a deep wound: it cannot be mended before the fight is over. */
+    public static void wound(Rules k, Skill s, Unit att, Unit p, int was) {
+        if (k.WOUNDS == 0 || !s.omen || att.side != Unit.ENEMIES || p.side != Unit.PARTY || p.hp <= 0 || p.hp >= was) return;
+        p.wound = Math.min(p.maxHp - p.hp, p.wound + Stats.round(k.WOUNDS * (was - p.hp)));
+    }
+
     /**
      * (C3) The living party member in a seat next to u's (the party's order is its seats) with the smallest share of its
      * health; a tie, the lower seat. Null if none (the model's beside).

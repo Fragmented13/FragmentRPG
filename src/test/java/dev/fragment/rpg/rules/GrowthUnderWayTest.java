@@ -18,7 +18,7 @@ class GrowthUnderWayTest {
     private static final RulesData D = RulesData.defaults();
 
     private static Rules rules(int growth) {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("GROWTH", growth);
         return k;
     }

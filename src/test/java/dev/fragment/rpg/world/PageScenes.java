@@ -311,7 +311,7 @@ final class PageScenes {
     /** The end of a journey the rules played through, won or lost, so many stops along at least, with growth: its own words and numbers, its heroes as they were. */
     UICommandBuilder end(boolean won, int stops) {
         for (long seed = 1; seed <= 200; seed++) {
-            Journey j = played(seed);
+            Journey j = played(won, seed);
             if (j.end().won() != won || j.end().stops() < stops) continue;
             List<PageView.Walker> four = walkers(j);
             UICommandBuilder cmd = start();
@@ -321,8 +321,11 @@ final class PageScenes {
         throw new IllegalStateException("no journey of 200 was " + (won ? "won" : "lost") + " after " + stops + " stops");
     }
 
-    Journey played(long seed) {
-        SimTraveller t = new SimTraveller(k, data);
-        return t.play(JourneySim.journey(k, data, "coop", new Rng(seed), null));
+    /** ... won: as the game plays it, where four heroes lose one of hundreds; else against blows that end one. */
+    Journey played(boolean won, long seed) {
+        Rules by = k.copy();
+        if (!won) by.set("RD.FOE", 2.5);
+        SimTraveller t = new SimTraveller(by, data);
+        return t.play(JourneySim.journey(by, data, "coop", new Rng(seed), null));
     }
 }

@@ -62,7 +62,7 @@ class UiFitTest {
     /** Every text there is, with the largest numbers a hero has (level 15), on the move's card: inside it, and never over the bar. */
     @Test
     void everyTextFitsTheCard() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Words words = Words.defaults();
         List<String> wrong = new ArrayList<>();
         Map<Integer, Integer> tall = new TreeMap<>();
@@ -100,7 +100,7 @@ class UiFitTest {
     /** Every class, every creature and every hero of the band by name, at every level, with every number at its largest. */
     @Test
     void everyNameFitsItsPlace() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         List<String> wrong = new ArrayList<>(), names = new ArrayList<>();
         for (UnitDef d : data.heroes()) names.add(d.name);
         names.add("Skald");
@@ -205,7 +205,7 @@ class UiFitTest {
     /** A hint is read when it is eight words at most (the research of Dec 22): what every card says to do, and why it cannot. */
     @Test
     void aHintIsEightWordsAtMost() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         Deck deck = new Deck(k, Actions.defaults(), look, kit);
         List<String> wrong = new ArrayList<>();
         for (UnitDef d : data.heroes()) {

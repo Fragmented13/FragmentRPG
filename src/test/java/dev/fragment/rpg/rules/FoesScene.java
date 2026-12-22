@@ -83,7 +83,7 @@ final class FoesScene {
 
     /** The set that plays, with nothing in it that a line worked by hand would have to count too. */
     static Rules rules() {
-        Rules k = Rules.play();
+        Rules k = Rules.before();
         k.set("FOES", 2);
         k.set("ELEMENTS", 1);
         for (String off : List.of("CARDS", "REACT", "CHIEF_WILD", "BLOAT", "FRONT_STAND", "GUARD_SIDE", "GROWTH")) k.set(off, 0);

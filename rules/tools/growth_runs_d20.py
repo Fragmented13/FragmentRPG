@@ -11,8 +11,8 @@
   python3 rules/tools/growth_runs_d20.py            writes the three (about two minutes)
   python3 rules/tools/growth_runs_d20.py --check    are they what the model plays?
 
-A run whose hash differs is read line by line: run_log_set_d20.py GROWTH=2 seeds=<n> parties=<party>, against "Sim runlog-set play GROWTH=2"
-(a journey: run_log_journey_d20.py GROWTH=2 rolls=1 ..., against "Sim journey log GROWTH=2 rolls=1")."""
+A run whose hash differs is read line by line: run_log_set_d20.py SET=play070 GROWTH=2 seeds=<n> parties=<party>, against "Sim runlog-set SET=play070 GROWTH=2"
+(a journey: run_log_journey_d20.py SET=play070 GROWTH=2 rolls=1 ..., against "Sim journey log SET=play070 GROWTH=2 rolls=1")."""
 import hashlib
 import json
 import os
@@ -33,17 +33,21 @@ OFFERS = 600
 TAKEN = re.compile(r"^  [A-Z][\w ]*(: .* becomes | wears )")
 
 
-def runs(tool="run_log_set_d20.py", of=RUNS, *more):
+OLD = ("SET=play070", "GROWTH=2")        # growth over what the game played before it, with today's enemies
+
+
+def runs(tool="run_log_set_d20.py", of=RUNS, *keys, last=False):
+    """keys: the set and what is laid over it, as the tool takes them. last: the lines of forms and trophies taken go to the end."""
     out = []
     for kind, n in of:
-        log = subprocess.run([sys.executable, os.path.join(HERE, tool), "GROWTH=2", "parties=" + kind,
-                              "seeds=" + ",".join(str(i) for i in range(1, n + 1))] + list(more), stdout=subprocess.PIPE, text=True, check=True).stdout
+        log = subprocess.run([sys.executable, os.path.join(HERE, tool), "parties=" + kind,
+                              "seeds=" + ",".join(str(i) for i in range(1, n + 1))] + list(keys), stdout=subprocess.PIPE, text=True, check=True).stdout
         one = []
         for line in log.splitlines():
             one.append(line)
             if line.startswith("run %s: " % kind):
                 seed = int(re.search(r"seed (\d+)", one[0]).group(1))
-                if more:
+                if last:
                     one = [x for x in one if not TAKEN.match(x)] + [x for x in one if TAKEN.match(x)]
                 out.append("%s %d %d %s %s" % (kind, seed, len(one), hashlib.sha256("\n".join(one).encode()).hexdigest()[:16],
                                                line.split(": ", 1)[1]))
@@ -54,7 +58,7 @@ def runs(tool="run_log_set_d20.py", of=RUNS, *more):
 
 def offers():
     was = dict(M.D)
-    M.setting("SET", M.PLAY)
+    M.setting("SET", M.BEFORE)
     M.setting("GROWTH", "2")
     lot, out = random.Random(22), []
     try:
@@ -98,7 +102,7 @@ def offers():
 
 if __name__ == "__main__":
     bad = 0
-    for name, make in (("growth_runs.txt", runs), ("growth_journeys.txt", lambda: runs("run_log_journey_d20.py", JOURNEYS, "rolls=1")),
+    for name, make in (("growth_runs.txt", lambda: runs("run_log_set_d20.py", RUNS, *OLD)), ("growth_journeys.txt", lambda: runs("run_log_journey_d20.py", JOURNEYS, *OLD, "rolls=1", last=True)),
                        ("growth_offers.jsonl", offers)):
         path, text = os.path.join(HERE, "..", "results", "d20", name), make()
         if "--check" in sys.argv:

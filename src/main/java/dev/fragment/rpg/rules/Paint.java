@@ -157,13 +157,13 @@ final class Paint {
         log.painted(u, card, what);
     }
 
-    /** The living member of the team with the smallest share of its health (the model's most_hurt). */
+    /** The living member of the team with the smallest share of the health it can have now (the model's most_hurt). */
     static Unit mostHurt(List<Unit> team) {
         Unit best = null;
         for (Unit p : team) {
             if (p.hp <= 0) continue;
-            if (best == null || p.hp / (double) p.maxHp < best.hp / (double) best.maxHp
-                    || (p.hp / (double) p.maxHp == best.hp / (double) best.maxHp && p.slot < best.slot)) best = p;
+            if (best == null || p.hp / (double) p.top() < best.hp / (double) best.top()
+                    || (p.hp / (double) p.top() == best.hp / (double) best.top() && p.slot < best.slot)) best = p;
         }
         return best;
     }
@@ -200,8 +200,8 @@ final class Paint {
 
     /** mend with a skill's own overheal (C3, Green Mend): the larger of it and OVERHEAL_SHIELD holds. */
     void mend(Unit h, Unit p, int amt, double overheal) {
-        int over = p.hp + amt - p.maxHp;
-        p.hp = Math.min(p.maxHp, p.hp + amt);
+        int over = p.hp + amt - p.top();
+        p.hp = Math.min(p.top(), p.hp + amt);
         double o = overheal != 0 ? Math.max(Param.param(k, h, "OVERHEAL_SHIELD"), overheal) : Param.param(k, h, "OVERHEAL_SHIELD");
         if (o != 0 && over > 0) {
             p.shield = Math.max(p.shield, Math.min((double) over, o * p.maxHp));

@@ -54,7 +54,7 @@ public final class VoiceRun {
     private final Saying saying = new Saying();
     private final List<Heard> heard = new ArrayList<>();
     private final List<long[]> told = new ArrayList<>();
-    private final Rules k = Rules.play();
+    private final Rules k = Rules.before();
     private final RulesData data = RulesData.defaults();
     private final SimPlayer player = new SimPlayer(k, data);
     private final Actions actions = Actions.defaults();

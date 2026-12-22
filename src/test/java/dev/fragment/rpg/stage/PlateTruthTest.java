@@ -34,7 +34,7 @@ import org.junit.jupiter.api.Test;
  * player (an order, a flip), every plate must say what the rules say, and every loss of health must have been shown
  * with its number when it happened.
  *
- * <p>Whole runs of the set the game plays (Rules.play(): cards, elements, styles where the road offers them, the
+ * <p>Whole runs of the set the game plays (Rules.before(): cards, elements, styles where the road offers them, the
  * bosses' keys), the four first classes together and each alone with three companions, and the Ranger's companies, by
  * the simulated player through the road and the stage player; and the same with the cards off. The test keeps its own
  * picture of every plate, built only from the cues the stage wrote, as the world's PlateCue and PanelCue apply them
@@ -310,14 +310,14 @@ class PlateTruthTest {
     }
 
     static Rules cardsOff() {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("CARDS", 0);
         return k;
     }
 
     @Test
     void thePlatesSayWhatTheRulesSayWithTheCards() {
-        Tally t = runs(Rules.play(), PARTIES, SEEDS);
+        Tally t = runs(Rules.before(), PARTIES, SEEDS);
         System.out.print(t.report("the played set, cards on"));
         assertTrue(t.asks > 10000, "only " + t.asks + " asks were compared");
         assertEquals(Map.of(), t.kinds, t.report("the played set, cards on"));
@@ -338,7 +338,7 @@ class PlateTruthTest {
 
     /** (R6) The played set with SKALD on, a copy (play.json is untouched); cards on or off. */
     static Rules skaldOn(boolean cards) {
-        Rules k = Rules.play().copy();
+        Rules k = Rules.before().copy();
         k.set("SKALD", 1);
         if (!cards) k.set("CARDS", 0);
         return k;
@@ -376,7 +376,7 @@ class PlateTruthTest {
     void theCardsAreToldByNameAndNumberWhereTheyHappen() {
         List<Told> told = new ArrayList<>();
         List<Segment> segs = new ArrayList<>();
-        runs(Rules.play(), PARTIES, SEEDS, stage -> (FightLog) Proxy.newProxyInstance(FightLog.class.getClassLoader(), new Class<?>[]{FightLog.class},
+        runs(Rules.before(), PARTIES, SEEDS, stage -> (FightLog) Proxy.newProxyInstance(FightLog.class.getClassLoader(), new Class<?>[]{FightLog.class},
                 (proxy, m, args) -> {
                     switch (m.getName()) {
                         case "ticked" -> told.add(new Told("tick", (Unit) args[0], (String) args[1], (Unit) args[2], (Integer) args[3], segs.size()));

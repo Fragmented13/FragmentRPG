@@ -126,7 +126,7 @@ class VoiceTest {
 
     private static Journey journey() {
         RulesData data = RulesData.defaults();
-        return new Journey(Rules.play(), data, Parties.heroes(data, "coop"), List.of(), new Rng(4), 2);
+        return new Journey(Rules.before(), data, Parties.heroes(data, "coop"), List.of(), new Rng(4), 2);
     }
 
     private static Beat beat(String name, Unit unit, int start, int length) {

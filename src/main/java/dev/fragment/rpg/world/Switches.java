@@ -23,10 +23,15 @@ import java.util.function.ToDoubleFunction;
 final class Switches {
     private Switches() { }
 
-    /** A part of the game behind one key. on: its value when it plays (0: it does not). */
-    record Switch(String word, String key, double on, ToDoubleFunction<Rules> now, String says) { }
+    /**
+     * A part of the game that goes by a word. key: the rule it stands behind (0: it does not play); on, off: every number it lays in either
+     * case, that key's among them.
+     */
+    record Switch(String word, String key, Map<String, Double> on, Map<String, Double> off, ToDoubleFunction<Rules> now, String says) { }
 
-    static final List<Switch> ALL = List.of(new Switch("growth", "GROWTH", 2, k -> k.GROWTH, "evolutions of spells, the new cards, trophies"));
+    static final List<Switch> ALL = List.of(
+            new Switch("growth", "GROWTH", Map.of("GROWTH", 2.0), Map.of("GROWTH", 0.0), k -> k.GROWTH, "evolutions of spells, the new cards, trophies"),
+            new Switch("foes", "FOES", Rules.switched("foes", true), Rules.switched("foes", false), k -> k.FOES, "the new enemies of the three lands"));
 
     static final String ASK = "fragment.rpg.rules";
     static Path dir;
@@ -70,9 +75,12 @@ final class Switches {
         lay();
     }
 
+    /** The numbers of a part come from the build with its key, so the file keeps the key alone; a number the file names by itself wins. */
     private static void lay() {
-        Map<String, Double> all = new LinkedHashMap<>(OVER);
-        all.putAll(BOOT);
+        Map<String, Double> said = new LinkedHashMap<>(OVER), all = new LinkedHashMap<>();
+        said.putAll(BOOT);
+        for (Switch s : ALL) if (said.containsKey(s.key)) all.putAll(said.get(s.key) != 0 ? s.on : s.off);
+        all.putAll(said);
         Rules.over(all);
     }
 
@@ -80,7 +88,7 @@ final class Switches {
     static synchronized String set(String word, boolean on) {
         for (Switch s : ALL) {
             if (!s.word.equals(word)) continue;
-            OVER.put(s.key, on ? s.on : 0.0);
+            OVER.put(s.key, (on ? s.on : s.off).get(s.key));
             BOOT.remove(s.key);
             lay();
             try {

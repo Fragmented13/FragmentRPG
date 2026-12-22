@@ -308,6 +308,12 @@ public final class Rules {
      */
     public int AIM_SPREAD;
 
+    /**
+     * 1: what an enemy's told blow takes of a member's health is a deep wound, which nothing mends before the fight is over (Dec 22). A
+     * share: 0.5 is half of it; 0: none.
+     */
+    public double WOUNDS;
+
     /** (FOES) The lands' creatures as these rules play them: the jar's own, but for a number that was set ("FO.Goblin_Mace.hp"). */
     public dev.fragment.rpg.rules.foes.Foes foes() {
         return foes != null ? foes : dev.fragment.rpg.rules.foes.Foes.defaults();
@@ -391,20 +397,50 @@ public final class Rules {
 
     /**
      * The rules the installed game plays (Dec 16, since 0.2.0): the defaults with the model's set "play" laid over them,
-     * key by key as the model's setting() takes them ("CARDS", or "BOSS.dmg" for an enemy kind's number). Every test
-     * and fixture still plays {@link #defaults()}.
+     * key by key as the model's setting() takes them ("CARDS", or "BOSS.dmg" for an enemy kind's number), and what this
+     * server lays over that ({@link #over}). Every test and fixture of a part of the rules still plays {@link #defaults()}.
      */
     public static Rules play() {
         Rules k = defaults();
+        numbers("keys").forEach(k::set);
+        over.forEach(k::set);
+        return k;
+    }
+
+    /** What 0.5.0 to 0.7.0 played, before growth (the model's set "play070"): the older fixtures are made on it. */
+    public static Rules before() {
+        Rules k = defaults();
+        numbers("before").forEach(k::set);
+        return k;
+    }
+
+    /**
+     * What a part of the game that goes by a word lays over the set it plays, all of its numbers at once, when it is turned on; or the same
+     * keys as that set has them. "foes": the new enemies of the three lands (the model's set of that name).
+     */
+    public static Map<String, Double> switched(String word, boolean on) {
+        Map<String, Double> keys = numbers("switches", word, on ? "on" : "off");
+        if (keys.isEmpty()) throw new IllegalArgumentException(PLAY_FILE + " has no switch named " + word);
+        return keys;
+    }
+
+    /** Lays a part of the game over these rules (the model's SET=foes over SET=play). */
+    public void lay(String word) {
+        switched(word, true).forEach(this::set);
+    }
+
+    /** One of the played file's lists of numbers, in the model's order. */
+    private static Map<String, Double> numbers(String... path) {
         try (InputStream in = Rules.class.getClassLoader().getResourceAsStream(PLAY_FILE)) {
             if (in == null) throw new IllegalStateException(PLAY_FILE + " is not in the jar");
             JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("keys").entrySet()) k.set(e.getKey(), e.getValue().getAsDouble());
+            for (String at : path) o = o != null && o.has(at) ? o.getAsJsonObject(at) : null;
+            Map<String, Double> out = new java.util.LinkedHashMap<>();
+            if (o != null) for (Map.Entry<String, JsonElement> e : o.entrySet()) out.put(e.getKey(), e.getValue().getAsDouble());
+            return out;
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read " + PLAY_FILE, e);
         }
-        over.forEach(k::set);
-        return k;
     }
 
     /** What this server lays over that set, by its own file: key to value. Nothing of it is laid but by {@link #over}. */

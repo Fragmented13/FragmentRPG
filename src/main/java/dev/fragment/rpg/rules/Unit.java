@@ -212,6 +212,8 @@ public final class Unit {
     public double flowWas = Double.NaN;
     /** An enemy: whom its last move on one member went at (Rules.AIM_SPREAD). */
     public Unit aimed;
+    /** (WOUNDS) Health that nothing mends before the fight is over: what a told blow took of it. */
+    public int wound;
     /** An enemy: the journey's factor on its health, for whoever joins it ({@link #sturdier}). */
     public double hpx = 1.0;
     /** An enemy: called back from the dead once; gone without having fallen. */
@@ -398,6 +400,17 @@ public final class Unit {
     /** The creatures B1 names (the model reads them by name). */
     public static final String CHIEFTAIN = "Trork Chieftain", WITCH = "Trork Doctor Witch", BRUTE = "Aberrant Brute", GHOUL = "Ghoul";
 
+    /** How far it can be mended now: its health, less its deep wounds. */
+    public int top() {
+        return maxHp - wound;
+    }
+
+    /** On its feet again: whoever fell and stands up has no wound. */
+    public void stand(int hp) {
+        wound = 0;
+        this.hp = hp;
+    }
+
     /** A fight starts: a quarter of the mana pool, and nothing left over from the last fight. */
     public void reset(Rules k) {
         mana = maxMana * k.START_MANA;
@@ -463,6 +476,7 @@ public final class Unit {
         field = null;
         cast = null;
         aimed = null;
+        wound = 0;
         tied = null;                    // (FOES)
         pulled = lit = false;
         ring = null;
