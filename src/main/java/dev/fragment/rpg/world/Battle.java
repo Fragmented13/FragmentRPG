@@ -1259,6 +1259,24 @@ final class Battle {
         return bringIn(store, u);
     }
 
+    /** How a creature looks; one that nobody has given a look has the stand-in's. */
+    static Look.UnitLook lookOf(Look look, Unit u) {
+        Look.UnitLook l = look.unit(u.name);
+        if (l != null) return l;
+        Quiet.note("clips.json has no look for " + u.name + ": a stand-in takes its place");
+        return look.standInLook();
+    }
+
+    /** One of the enemies comes in as what it is. Where the game does not know it, somebody else's body takes its place, and the log names it: the fight, and the journey behind it, go on. */
+    static boolean bringInAny(Look look, Store<EntityStore> store, BattleUnit u) {
+        if (bringIn(store, u)) return true;
+        String role = u.look.role();
+        u.look = look.standInLook();
+        if (!bringIn(store, u)) return false;
+        Quiet.note("no " + u.unit.name + " (role " + role + ") could be brought in: a stand-in takes its place");
+        return true;
+    }
+
     /** Spawns a unit's NPC at its seat and holds it: no AI, no saving, and health the shown numbers cannot use up. */
     private boolean spawn(Store<EntityStore> store, BattleUnit u) {
         return bringIn(store, u);
@@ -2256,14 +2274,9 @@ final class Battle {
                 store.ensureAndGetComponent(there.ref, Nameplate.getComponentType()).setText(there.plate());
                 continue;
             }
-            Look.UnitLook l = look.unit(u.name);
-            if (l == null) {
-                stop(store, "clips.json has no look for " + u.name + ", so the run cannot go on.");
-                return;
-            }
-            BattleUnit bu = new BattleUnit(u, false, l, feet, (float) (facing + Math.PI));
-            if (!spawn(store, bu)) {
-                stop(store, "Could not bring in " + u.name + " (its role " + l.role() + " did not spawn); the run is stopped.");
+            BattleUnit bu = new BattleUnit(u, false, lookOf(look, u), feet, (float) (facing + Math.PI));
+            if (!bringInAny(look, store, bu)) {
+                stop(store, "Could not bring in " + u.name + " (its role " + bu.look.role() + " did not spawn); the run is stopped.");
                 return;
             }
             foes.add(bu);
