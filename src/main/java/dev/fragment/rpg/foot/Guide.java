@@ -16,7 +16,7 @@ public final class Guide {
     /** The lens of the player's own eyes, the picture's height in degrees (measured on Angel's PC, check 10), and the interface's own size. */
     public static final double LENS = 96, WIDE = 1920, HIGH = 1080;
     /** The height of the marks' row on the screen, and how near its sides a mark comes. */
-    public static final double ROW = 46, EDGE = 150;
+    public static final double ROW = 40, EDGE = 150;
     private static final double HALF = Math.tan(Math.toRadians(LENS / 2)), UNIT = HIGH / 2 / HALF, UP = Math.atan((HIGH / 2 - ROW) / UNIT);
 
     // ---- the road's ends
