@@ -491,6 +491,11 @@ D = dict(
     FOES=0,             # 2: the enemies of three lands (Claude's call, Dec 21; rules/foes.py and rules/content/foes.json): each
                         # with a trick of its own, in rooms by land and day; 0: today's enemies, roll for roll
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
+    # what a band finds (Claude's call, Dec 21; rules/loot.py and rules/content/loot.json), over growth's second version alone
+    LOOT=0,             # 1: a die of each hero's own with runes cut into it, charms, weapons, potions and foods; 0: none of it
+    LOOT_BIRTH=1,       # with LOOT: 0, no hero is born with a rune (a measuring switch)
+    LOOT_FINDS=1,       # ... 0, nothing is found on the way
+    LOOT_GEAR="",       # ... "Mage 3:Cheer, all charm:Glass Ring, Tank weapon:Great Mace": what heroes start with, for measuring
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
     P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
@@ -946,6 +951,9 @@ class Unit(R0.Unit):
         # then; called back once, gone without a fall
         self.trk = self.tk = self.ring = self.flow_was = self.made = None
         self.power0, self.called, self.left_us = 1.0, False, False
+        # (LOOT) its die (place to rune), its charm, its weapon, what these give it, its Strike and its free one with that
+        # weapon, a number it has kept
+        self.die, self.charm, self.weapon, self.gear, self.own_strike, self.quick_strike, self.pocket = {}, None, None, {}, None, None, None
         self.style = None
         R0.Unit.__init__(self, name, tmpl, level, side, base, gear=gear, mods=mods, traits=traits, per=per)
         self.armour, self.wardn, self.rank, self.speedn = NUM[name]
@@ -1609,6 +1617,8 @@ def cands(u, skl, team):
     if skl["leap"]:
         return back(team) or front(team)
     melee = reach(u, skl) == "melee"
+    if D["LOOT"] and L.moved_reach(u, skl):     # (LOOT) a gap in their front row, or fog before a back row
+        melee = not melee
     pool = front(team) if melee else [x for x in team if x.hp > 0]
     return F.reached(u, skl, pool, melee) if D["FOES"] else pool
 
@@ -1669,6 +1679,8 @@ def _areas(u, skl, team):
     a = skl["area"] or "all"
     if a == "all" and reach(u, skl) == "melee":
         a = "front"
+    if D["LOOT"] and L.moved_reach(u, skl):
+        a = "front" if reach(u, skl) != "melee" else "rank"
     if a == "front":
         return [front(team)]
     if a == "back":
@@ -1697,6 +1709,8 @@ def crit_from(att, tgt=None, skl=None):
         frm = max(16, frm - int(D["DAZZLE_FACE"]))
     if D["GROWTH"]:
         frm = max(2, frm - G.faces(att, tgt, skl))
+    if D["LOOT"]:                           # (LOOT) another's number to beat
+        frm = L.bar(att, frm)
     return frm
 
 
@@ -2220,6 +2234,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
         modes = [t[3] for t in terms]
         given = gf is not None and G.take_die(att, group, skl, cast, gf)     # (GROWTH) a die its move or the band has set:
         given = given or (gf is not None and skl.get("passes", 1) > 1)       # it is not flipped, nor one read both ways
+        if gf is not None and D["LOOT"] and att.hero:
+            L.calls(att, modes[0], gf)          # (LOOT) high or low, said before the roll
         fate = att.fate
         if fate is None and att.style == "seer" and att.portent and max(att.portent) >= param(att, "SEER_HIGH"):
             fate = max(att.portent)         # the Seer's kept die, high enough to be her own roll
@@ -2274,6 +2290,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                 o = outcome(att, group, skl, alt, chill, bless, buffs, terms, 0, shares)
                 gain = worth(o) - base
                 kills = gain >= 1000.0
+                if gf is not None and D["LOOT"]:        # (LOOT) and the rune under either side
+                    gain += L.flip_gain(att, out[0][6], o[0][6], gf)
                 if (kills or (gain >= D["FLIP_GAIN"] * full and (sparam(att, skl, "cost") > 0 or skl is att.sig))) and (
                         best is None or gain > best[0]):
                     best = (gain, alt, o, dice[i])
@@ -2328,6 +2346,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             continue
         if gf is not None and out and att.side == 1:
             out = G.turned(att, group, skl, dice, chill, bless, buffs, terms, shares, out, gf)      # a flip of a hero's on it
+        if gf is not None and out and D["LOOT"]:
+            out = L.dropped(att, group, skl, dice, chill, bless, buffs, terms, shares, out, gf)     # (LOOT) or a drop out of the pack
         if gf is not None and out:
             G.rolled_on(att, group, out, dice, cast, gf)
             if att.side == 1 and G.slips(att, out[0][6], gf):       # ice under its feet
@@ -2642,6 +2662,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                 paint(att, c, "post", log, res)
             if gb is not None:
                 G.after(att, gb, gf)
+        if gf is not None and D["LOOT"] and att.hero and out:       # (LOOT) its number lies there: what it sets off, when the move is whole
+            L.rolled(att, out, dice, did, cast, gf)
     if fed and param(att, "VERSE_ON_HIT") and att.verses < int(param(att, "VERSE_MAX")):     # (S3) her blows feed the pool
         att.verses = min(int(param(att, "VERSE_MAX")), att.verses + int(param(att, "VERSE_ON_HIT")))
         res["st"]["verse_fed"] = res["st"].get("verse_fed", 0) + 1
@@ -2757,6 +2779,9 @@ def pick_target(e, skl, party, rng):
 
 
 def choose_intent(e, party, foes, rng):
+    lost = e.gn.get("forgot", ()) if D["LOOT"] else ()      # (LOOT) moves it has forgotten for this fight
+    if e.burst_due and "Burst" in lost:
+        e.burst_due = False
     if e.burst_due:                     # (B4) Bloat filled: this showing is Burst, told a whole round ahead; no draw
         e.burst_due = False
         it = [SK["Burst"], None]
@@ -2777,6 +2802,8 @@ def choose_intent(e, party, foes, rng):
     for name, wt, cond in moves:
         if cond == "hurt" and not any(0 < f.hp < 0.7 * f.max_hp for f in foes):
             continue
+        if name in lost:
+            continue
         if cond == "once" and e.once:
             continue
         if cond == "late" and e.stage < D["VOLLEY_FROM"]:
@@ -2786,6 +2813,8 @@ def choose_intent(e, party, foes, rng):
                 continue
             wt = D["POUNCE"]
         opts.append((name, wt, cond))
+    if lost and not opts:                   # it has forgotten everything: it bites
+        opts = [("Bite", 1, None)]
     name, _, cond = opts[rng.pick([o[1] for o in opts])]
     if cond == "once":
         e.once = True
@@ -3474,6 +3503,9 @@ def act(u, party, foes, rng, state, log, res, again=False):
     """One action of a party member. A turn has one quick action before it: a potion or a quick class power."""
     quick = again               # a second action from an Onrush has no quick action of its own
     grown = bool(D["GROWTH"]) and u.hero and u.grown is not None
+    looted = bool(D["LOOT"]) and grown
+    if looted:
+        L.pockets(u, G.field(u, rng, log, res))
     if not quick and u.cp == "Grit" and u.cp_uses > 0 and D["GRIT"] > 0 and u.hp < param(u, "GRIT_BELOW") * u.max_hp:
         quick = True
         if param(u, "GRIT_FREE") and not u.grit_free and u.hp < u.max_hp / 3.0:
@@ -3485,7 +3517,12 @@ def act(u, party, foes, rng, state, log, res, again=False):
         log and log("  %s: Grit (%d)" % (u.name, u.hp))
         if grown:
             G.powered(u, G.field(u, rng, log, res))
-    if not quick and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp:
+    if looted and not quick and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp and not u.gear.get("NO_POTION"):
+        quick = True
+        state["potions"] -= 1           # (LOOT) the same sip, out of a bottle others may share
+        log and log("  %s drinks a potion" % u.name)
+        L.pour(u, L.bottle("gulp"), G.field(u, rng, log, res))
+    if not quick and not looted and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp:
         quick = True
         state["potions"] -= 1           # a quick sip before the action, once a turn
         u.hp = min(u.max_hp, u.hp + int(K["POTION"] * u.max_hp + 0.5))
@@ -3504,6 +3541,8 @@ def act(u, party, foes, rng, state, log, res, again=False):
         u.verses = int(param(u, "VERSE_MAX"))
         res["st"]["encore"] = res["st"].get("encore", 0) + 1     # (as Steady's: not among the four powers' tallies)
         log and log("  %s: Encore (%d Verses)" % (u.name, u.verses))
+    if looted:
+        quick = L.quick(u, party, foes, state, quick, G.field(u, rng, log, res))
     if grown:
         quick = G.quick(u, party, foes, state, quick, G.field(u, rng, log, res))
         if u.hp <= 0 or not any(f.hp > 0 for f in foes):
@@ -3521,6 +3560,8 @@ def act(u, party, foes, rng, state, log, res, again=False):
         if grown:
             G.out_of_step(u)
             G.event(u, "guard", G.Blow(u, None), G.field(u, rng, log, res))
+        if looted:                          # (LOOT) every move throws the die, a Guard too
+            L.threw(u, None, G.field(u, rng, log, res), 1 + int(u.gear.get("GUARD_THROWS", 0)))
     elif kind == "power":
         u.cp_uses -= 1
         u.dawned = True
@@ -3726,8 +3767,14 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
         ev_start(party, state.pop("evstart"), log)
     if met == "ambush" and struck is not None:
         foes[struck[0]].stag, foes[struck[0]].stag_by = True, struck[1]
+    if D["LOOT"]:
+        if not D["GROWTH"]:
+            raise ValueError("LOOT=1 plays over GROWTH=2 alone")
+        L.fight_starts(field)
     for u in party + foes:              # the order: d20 + Speed, rolled once
         u.order = d20(rng) + (u.speedn if D["SPEED_FIXED"] else u.speed) + (D["SWIFT"] if u.affix == "swift" else 0)
+    if D["LOOT"]:
+        L.orders(party)
     res = dict(win=False, rounds=0, pa=0, ra=0, ea=0, downs=0, rep=0, flips=0, eone=0, erank=0,
                deg=[[0, 0, 0, 0], [0, 0, 0, 0]], at=[0, 0], hurt=[0.0, 0.0],
                did=dict(strike=0, skill=0, guard=0, sig=0, power=0), lost=[0, 0], fell=[0, 0],
@@ -3772,6 +3819,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
         turns = [(u, True) for u in order] + [(u, False) for u in order if u.acts() > 1]
         while turns:
             u, first = turns.pop(0)
+            if D["LOOT"]:
+                field.turns = turns         # (LOOT) who is still to come: a rune may call one of them forward
             if u.hp <= 0:
                 continue
             if first and D["GROWTH"] and G.late(u):     # nailed to the end of the order since the round began
@@ -3815,6 +3864,9 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                 res["tr"]["held"] += 1
                 log and log("  %s loses its action" % u.name)
                 continue
+            if D["LOOT"] and L.sits_out(u, rnd):
+                log and log("  %s has burnt out: no action this round" % u.name)
+                continue
             if u.cower > 0:         # it cowers: no action, and the move it showed waits
                 u.cower -= 1
                 res["tr"]["held"] += 1
@@ -3853,6 +3905,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                         u.sides = min(u.sides_max, u.sides + 1)
                     log and log("  %s: Onrush" % u.name)
                     more = 1                    # the turn's actions still to come after this one
+                if D["LOOT"]:
+                    more += L.more(u, rnd)
                 while True:
                     if D["GROWTH"]:
                         felled = u.gn.get("felled", 0)
@@ -3896,6 +3950,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                 enemy_act(u, party, foes, rng, log, res)
                 if D["GROWTH"]:
                     G.whole(field)
+                if D["LOOT"]:
+                    L.cured(field)
             the_fallen(foes, party, log)
             for b, p in zip(before, party):
                 if b and p.hp <= 0:
@@ -4102,6 +4158,7 @@ def make_party(kind, level, old=None, state=None):
             p.sigc, p.flips, p.cp_uses = o.sigc, min(p.flips_max, o.flips), min(p.cp_max, o.cp_uses)
             p.sides, p.vigils = min(p.sides_max, o.sides), min(p.vigils_max, o.vigils)
             p.gold = list(o.gold)
+            p.pocket = o.pocket
     if D["FRONT_STAND"] and not any(p.rank == "front" for p in party):     # the sturdiest stands in front
         s = max(party, key=lambda p: (p.max_hp, -party.index(p)))
         s.rank = "front"
@@ -4891,6 +4948,8 @@ def wear(party, state):
         if p.hero:
             p.style = styles.get(seat)
             p.srank = ranks.get(seat, 1)
+            if D["LOOT"] and state.get("loot"):
+                L.hold(p, seat, state["loot"])
             if D["GROWTH"]:
                 G.grow(p, state.get("grown", {}).get(seat))
             elif D["CARDS"]:                  # the cards: the price stays paid across a level-up (CARDS only)
@@ -5165,6 +5224,8 @@ def cards_copy(state):
     if "grown" in state:                # (GROWTH) each seat's forms by spell and cards by step
         out["grown"] = {k: {"forms": dict(v["forms"]), "cards": dict(v["cards"]), "trophy": v.get("trophy")}
                         for k, v in state["grown"].items()}
+    if "loot" in state:                 # (LOOT) each seat's die, charm and weapon, and the pack
+        out["loot"] = L.copied(state["loot"])
     return out
 
 
@@ -5199,6 +5260,9 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
                  shrine=0, fight=0, trader=0, road=0, shown={k: 0 for k in DOORS2}, deals=0, notfirst=0,
                  ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
                  styles={st: 0 for st in STYLE_NAME}, style_at=[], deed_at={})
+
+    if D["LOOT"]:
+        L.begin(party, state)
 
     def snap(i):
         return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips, p.cp_uses, p.sides, p.vigils) for p in party],
@@ -5324,6 +5388,8 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
                 earn(state, int(each))
                 NOTE and NOTE("  pays %d gold%s%s" % (each, "" if D["PAY_SPLIT"] else " each",
                                                      ", and %s" % pay if pay in ("food", "potion") else ""))
+            if D["LOOT"]:
+                L.after_stage(st, door, res, party, state, rng)
         i += 1
         if i == len(stages):
             break
@@ -5358,6 +5424,8 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
             for p in party:
                 p.hp, p.flips, p.cp_uses, p.sides, p.vigils = p.max_hp, p.flips_max, p.cp_max, p.sides_max, p.vigils_max
                 p.gold = []
+            if D["LOOT"]:
+                L.camp(party, state, rng)
             new = min(K["POTIONS_MAX"], state["potions"] + int(D["GOLD_FREE_POTIONS"] if D["GOLD"] else K["POTION_BUY"]))
             state["bought"] += new - state["potions"]
             state["potions"] = new
@@ -5379,7 +5447,7 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
                 if p.hp <= 0 and D["ON_RAISES"]:
                     p.hp = int(K["GETUP"] * p.max_hp + 0.5)
         while state["potions"] > K["DRINK_KEEP"]:       # the living drink what they need before walking on
-            up = [p for p in party if p.hp > 0]
+            up = [p for p in party if p.hp > 0 and not p.gear.get("NO_POTION")]
             if not up:      # a fight won with nobody standing (the last enemy burned down after the last member fell)
                 break
             p = min(up, key=lambda p: (p.hp / float(p.max_hp), p.slot))
@@ -5582,8 +5650,8 @@ def cmd_trace(seed):
 def setting(key, val):
     """KEY=value or KIND.key=value: a number of D, or of rules_v0's K. SET=name: a named set of them (SETS)."""
     G.forget()
-    if key == "FORCE":                  # a word, not a number
-        D["FORCE"] = val
+    if key in ("FORCE", "LOOT_GEAR"):   # a word, not a number
+        D[key] = val
     elif key == "SET":
         for k, v in SETS[val].items():
             setting(k, v)
@@ -5612,6 +5680,8 @@ import growth as G                      # growth's second version (rules/growth.
 G.bind(sys.modules[__name__])
 import foes as F                        # (FOES) the enemies of three lands (rules/foes.py); it reads this file as M too
 F.bind(sys.modules[__name__])
+import loot as L                        # what a band finds (rules/loot.py); it reads both
+L.bind(sys.modules[__name__])
 
 if __name__ == "__main__":
     for a in sys.argv[1:]:

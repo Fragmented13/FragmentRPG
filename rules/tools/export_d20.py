@@ -56,6 +56,8 @@ HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
 # rules/content/growth.json as it is
 # the enemies of three lands (Dec 21; rules/foes.py, rules/content/foes.json): the model's alone until their Java twin
 HELD.update(FOES=0)
+# what a band finds (Dec 21; rules/loot.py, rules/content/loot.json): the model's alone until its Java twin
+HELD.update(LOOT=0, LOOT_BIRTH=1, LOOT_FINDS=1, LOOT_GEAR="")
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)

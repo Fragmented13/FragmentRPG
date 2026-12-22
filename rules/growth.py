@@ -29,6 +29,7 @@ import json
 import os
 
 M = D = K = SK = None               # rules_d20 and its tables, bound at the end of its import (bind)
+L = None                            # rules/loot.py, which binds itself here; asked only with LOOT=1
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "content", "growth.json")
 DATA, FORMS, CARDS, BASE, TROPHIES = {}, {}, {}, {}, {}
 OF_SPELL, OF_CLASS = {}, {}         # a spell's forms in the file's order; a class's cards and knots in the file's order
@@ -527,6 +528,8 @@ def regrow(u):
     for s in u.kit + [u.sig]:
         for r in s["ev"]:
             u.ev.setdefault(r.when, []).append(r)
+    if D["LOOT"]:
+        L.arm(u)
 
 
 def own(u, key):
@@ -541,6 +544,8 @@ def card_of(u, key):
 
 def strike_of(u):
     """The free action as this unit does it: a hero's own Strike, changed by its cards; anyone else's plain one."""
+    if D["LOOT"] and u.quick_strike is not None:
+        return u.quick_strike
     return u.kit[0] if u.hero and u.grown is not None else full(SK["Strike"])
 
 
@@ -558,6 +563,8 @@ class Field:
         self.gone = []              # the enemies that fell, in order
         self.wary = {}              # who was wary of the roll in hand, and who warned them
         self.nailed = 0             # how many have been nailed to the end of the order
+        self.turns = []             # (LOOT) who is still to come this round
+        self.lt = L.table() if D["LOOT"] else None      # ... and what the fight keeps of its runes
 
     def say(self, line):
         self.log and self.log(line)
@@ -793,6 +800,8 @@ def lower(t, n, by, f):
             t.gn["clung"] = t.gn.get("clung", 0) + 1
             f.count("caught")
             f.say("    %s clings on (1 left)" % t.name)
+        elif D["LOOT"] and L.catches(t, f):
+            f.count("caught")
     if ag is not None and took > 0:
         ag["took"] += took
         if ag["soak"] and t.hp > 0:
@@ -855,6 +864,8 @@ def fallen(t, by, f, b=None):
             ends(th)
         if t.at == "away":
             t.at = None
+        if D["LOOT"]:
+            L.member_fell(t, f)
         return
     f.gone.append(t)
     lit = ground_under(t, "fire")
@@ -1081,7 +1092,7 @@ def terms(att, tgt, skl, r, number, mode):
     """What growth changes of a roll's terms (rules_d20's rolled): the number to meet (plates off its Armour, plates on his),
     the reasons for two dice."""
     if att.side == 0:
-        return number - (tgt.gn.get("bared", 0) if r != "spell" else 0), mode + keen(att, skl)
+        return number - (tgt.gn.get("bared", 0) if r != "spell" else 0), mode + keen(att, skl) if not att.gear.get("LOWER") else -9
     if tgt.side == 0:
         number += tgt.gn.get("plates", 0) if r != "spell" else 0
         for h in tgt.team:                      # behind one who guards: his Armour, and his Ward (GUARD_PHALANX)
@@ -1165,6 +1176,8 @@ def reading(att, t, skl, kept, deg):
             times = 20 if low else kept
         if low or kept in gold_of(att) or (c is not None and (c.forced is not None or (kept in c.pairs and deg > MISS))):
             deg = CRIT
+        if D["LOOT"] and (L.called(att, kept) or (deg == HIT and att.gear.get("ALL_CRIT"))):
+            deg = CRIT
         return deg, times
     if "cracked" in att.worn and kept >= 11:
         deg = min(deg, GRAZE) if att.big or skl["omen"] else MISS
@@ -1172,6 +1185,8 @@ def reading(att, t, skl, kept, deg):
         deg = min(deg, GRAZE)
     if t.side == 0 and deg > MISS and shut_by(t, kept) is not None:
         deg = MISS
+    if deg == HIT and t.gear.get("ALL_CRIT"):
+        deg = CRIT
     return deg, times
 
 
@@ -1195,14 +1210,17 @@ def other_way(att, targets, skl, dice, chill, bless, buffs, terms):
 
 def odd(att, tgt, skl):
     """Is this roll read in a way the plain odds do not know? Then the key of what is odd about it, else None."""
+    x = L.odd(att, tgt) if D["LOOT"] else None
     if att.side == 0:
-        if att.fate is None and tgt.quarry <= 0 and not skl.get("read") and not any(h.gold for h in att.team or ()):
+        if att.fate is None and tgt.quarry <= 0 and not skl.get("read") and not any(h.gold for h in att.team or ()) and x is None:
             return None
         k = (skl.get("read"), tgt.side == 1 and tgt.quarry > 0 and tgt.gn.get("mark") == "low", gold_of(att))
     else:
         shut = tuple(k for k in range(1, 21) if shut_by(tgt, k) is not None) if tgt.side == 0 and any(
             h.things or "scars" in h.gn for h in tgt.team) else ()
         k = ("cracked" in att.worn and (1 + bool(att.big or skl["omen"])), "pinned" in att.worn, shut)
+    if x is not None:
+        k += (x,)
     if att.fate is None and not any(k):
         return None
     return (att.fate,) + k
@@ -1261,6 +1279,8 @@ def take_die(att, group, skl, c, f):
             f.count("die taken")
             f.tell(th.by, th.src, "%s takes the %d" % (att.name, th.n))
             return True
+    if D["LOOT"] and L.from_pocket(att, group[0], skl, f):
+        return True
     may = max(own(h, "HELD_DIE") if h.hp > 0 and (h is att or own(h, "HELD_DIE") >= 3) else 0 for h in att.team)
     if may >= 2:
         held = [e for e in att.opp if e.hp > 0 and e.fate is not None and e.gn.get("held")]
@@ -1483,7 +1503,7 @@ def targets_at(u, s, place):
     kind, x = place
     live = [e for e in u.opp if e.hp > 0]
     if not live or kind == "all":
-        return live
+        return live if not (live and D["LOOT"] and L.moved_reach(u, s)) else M.areas(u, s, u.opp)[0]
     if kind == "rank":
         return [e for e in live if standing(e) == x] or live
     pool = M.cands(u, s, u.opp)
@@ -1508,6 +1528,8 @@ def splashed(u, s, tg, j=0):
         rest = [e for e in rest if standing(e) == "back"] if standing(t) == "front" else []
     elif to == "ill":
         rest = [e for e in rest if ills(e)]
+    elif to == "aiming":
+        rest = L.aiming(u, rest)
     if s["spread"] == "sides" and to == "beside":
         return rest[j:j + 1]
     n = int(s["splash_n"]) or (1 if to in ("beside", "behind") else 0)
@@ -1809,6 +1831,8 @@ def contest(u, s, t, c, f):
                                                                "won" if won else "lost"))
     if won:
         c.die, c.forced = kept, CRIT
+    elif D["LOOT"]:
+        L.alone(u, kept, s, f)
     return won
 
 
@@ -2827,6 +2851,8 @@ def killed(att, b, f):
     if att.side == 0:
         b.cast.kills += 1
         att.gn["felled"] = att.gn.get("felled", 0) + (not b.cast.free)
+        if att.gear.get("LOADED"):               # (LOOT) a kill loads the crossbow
+            att.gn["loaded"] = True
         read(att, b, "kill", f)
         if b.skl["perch"] and b.main:
             f.todo.append(lambda: dive(att, perched(b.skl, b.share), b.tgt, f, b.skl["form"] or b.skl["name"]))
@@ -2881,6 +2907,8 @@ def after(att, b, f):
             if th.body is t and th.by is not att:
                 ends(th)
                 f.todo.append(lambda th=th: lightning(th, f))
+    if D["LOOT"]:
+        L.after(att, b, f)
 
 
 def last_straw_heals(u):
@@ -3293,6 +3321,8 @@ def turn_starts(u, f):
     if u.hero:
         seen = u.gn.get("seen", ({}, {}))
         u.gn["seen"] = (seen[1], {e.slot: e.hp for e in u.opp})     # their health at the start of his last turn, and of this one
+        if D["LOOT"]:
+            L.turn_starts(u, f)
         run_things(u, f)
         if u.hp > 0:
             event(u, "turn", Blow(u, None), f)
@@ -3376,6 +3406,8 @@ def turn_ends(u, f):
                 settle(u, p, f)
         p.gn.setdefault("struck by", {})[u.slot] = p.gn.get("struck", 0)
     u.gn["ended"] = M._CLOCK[1]
+    if D["LOOT"]:
+        L.turn_ends(u, f)
     whole(f)
 
 
@@ -3699,11 +3731,16 @@ def play(u, s, tgt, used, f):
     if s is u.sig:
         u.sigc = -K["SIG_PER_ACTION"]
     f.count("cast:" + (s["form"] or s["name"]))
+    if D["LOOT"]:
+        u.gn["shown"] = False                   # no number of this move's lies there yet
     paid = pay(u, s, f)
     if s["name"] == "Strike":
         u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * M.ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
     beats(u, s, M.sparam(u, s, "cost") > 0, f)
-    if s["kind"] == "attack":
+    used_up = bool(D["LOOT"]) and s["name"] == "Strike" and L.strikes(u, s, tgt, paid, f)      # (LOOT) a weapon that did something else
+    if used_up:
+        L.shape(u)
+    elif s["kind"] == "attack":
         t0 = tgt[0] if isinstance(tgt, list) else tgt
         if not used and u.cp == "Steady" and u.cp_uses > 0 and not s["later"] and M.steady_pays(u, s, t0):
             u.cp_uses -= 1                  # Steady: quick, this turn's shot keeps the higher of two
@@ -3718,8 +3755,12 @@ def play(u, s, tgt, used, f):
         if s["name"] == "Strike" and own(u, "BEATS") and u.gn.get("before") == "spell" and any(e.hp > 0 for e in u.opp):
             f.tell(u, card_of(u, "BEATS"), "the Strike swings again")
             roll(u, s, targets_at(u, s, ("body", t0)), 0.5, Cast(u, s, True), f)
+        if D["LOOT"]:
+            L.struck(u, s, tgt, c, paid, f)
     else:
         play_support(u, s, tgt, f, paid)
+    if D["LOOT"] and not u.gn["shown"] and (used_up or s["kind"] != "attack"):     # every move throws the die
+        L.threw(u, s, f)
     whole(f)
 
 
@@ -3853,7 +3894,7 @@ def throw_potion(u, party, foes, state, f):
     free = w >= 3 and not u.gn.get("threw")
     if not w or (state["potions"] <= 0 and not free):
         return False
-    low = [p for p in party if 0 < p.hp < K["QUICK_BELOW"] * p.max_hp and p is not u]
+    low = [p for p in party if 0 < p.hp < K["QUICK_BELOW"] * p.max_hp and p is not u and not p.gear.get("NO_POTION")]
     s = plain_move("Potion", stat="magic", element="light", mult=K["POTION"] * u.max_hp / u.magic / u.out)
     prey = [e for e in foes if e.hp > 0 and w >= 2 and M.blow(u, e, s)[1] >= 0.5]
     if not low and not prey:
@@ -3910,6 +3951,8 @@ def hopeful(u, s, p, f):
         kept = 21 - kept
     n = 0 if kept == 1 else max(1, min(20, kept + small))
     f.tell(u, s["form"], "a %d" % kept + (" for %d" % n if n != kept else ""))
+    if D["LOOT"]:
+        L.alone(u, kept, s, f)
     if n:
         if kept >= M.crit_from(u):
             for x in [x for x in u.team if x.hp > 0]:
@@ -4053,6 +4096,8 @@ def heals(u, s, tgt, f):
     if live and n > 0:
         x = plain_move(src, mult=n / float(len(live)) / u.magic / u.out, stat="magic", element="light", target="all", area="both")
         roll(u, x, live, 1.0, Cast(u, x, True), f)
+    if D["LOOT"]:
+        L.gives_back(u, s, tgt, f)
 
 
 def shut(u, s, f):
@@ -4068,6 +4113,8 @@ def shut(u, s, f):
             u.flips -= 1
             f.res["flips"] += 1
             n = 21 - min(ds)
+        if D["LOOT"]:
+            L.alone(u, n, s, f)
         if old is not None and s["shut_end"] == "beaten":
             n = max(n, old.n)
     elif n == "highest":
@@ -4127,6 +4174,8 @@ def leave(u, s, f):
             u.flips -= 1
             f.res["flips"] += 1
             th.n = 21 - th.n
+        if D["LOOT"]:
+            L.alone(u, th.n, s, f)
     lay(u, th, f)
     f.tell(u, src, {"beast": "%s stands beside the band" % th.name if th.s is not None else "the next that falls gets up", "wall": "a wall stands before your front rank", "banner":
                     "the banner lends a d%d" % th.n, "snare": "a pit opens before the band", "watch": "whoever moves is shot",
@@ -4201,6 +4250,8 @@ def daybreak(u, targets, f):
                                                              "it stands" if not held else "it cowers" if t.undead else "dazzled"))
     u.anthem = False
     M.spent(u, f.res)
+    if D["LOOT"] and out:
+        L.shows(u, [out[0][2]], f, out[0][0], c.s, HIT if out[0][1] else GRAZE)
     event(u, "power", Blow(u, None, c.s, cast=c), f)
     whole(f)
 
@@ -4597,6 +4648,8 @@ def support_worth(u, s, party, foes, inc=None, one=None):
         return inc[id(p)] >= p.hp + p.shield
     if k in ("heal", "revive"):
         return heal_worth(u, s, party, foes, inc)
+    if k == "load":                         # (LOOT) an empty crossbow
+        return L.load_worth(u, foes), None
     if k == "shield":
         amt = u.magic * s["mult"] * M.shield_more(u)
         if s["hold"]:
@@ -4732,6 +4785,10 @@ def choose(u, party, foes, state, worth_only=False):
 
     def gain(g):
         return 0.5 * best_locked * min(1.0, g / short) if short > 0 and g > 0 else 0.0
+    if D["LOOT"] and u.gear.get("TO_FRIEND"):        # (LOOT) a Strike held out to a friend
+        v, s, tgt = L.friend_strike(u, foes)
+        if tgt is not None:
+            consider(v + gain(K["STRIKE_FLOW"] * u.flow), "skill", s, tgt)
     if mine > 0 or not opts:
         doomed = mine >= u.hp + u.shield
         consider((mine - grd) * (2.5 if doomed and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow), "guard")
