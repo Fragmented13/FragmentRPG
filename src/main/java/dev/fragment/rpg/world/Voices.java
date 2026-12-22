@@ -180,10 +180,17 @@ final class Voices implements JourneyEar {
     /** Every tick of a fight: what is said comes and goes. */
     static void tick(Battle b, long now) {
         guarded("the caption in a fight", () -> {
-            Speech s = Speech.get(b.player.getUuid());
-            if (s != null) s.tick(b.store(), now, false);
+            Voices v = ALL.get(b.player.getUuid());
+            if (v == null) return;
+            if (b.state != Battle.State.CHOOSING) v.thinks = 0;
+            else if (v.thinks == 0) v.thinks = now;
+            else v.speech.lay(v.voice.idle(now - v.thinks, now));       // he takes his time: the keeper may say so
+            v.speech.tick(b.store(), now, false);
         });
     }
+
+    /** Since when the fight has waited for his order; 0 while it does not. */
+    private long thinks;
 
     /** A fight that is no journey's is over and everything is put back. */
     static void lets(Battle b, Store<EntityStore> store) {

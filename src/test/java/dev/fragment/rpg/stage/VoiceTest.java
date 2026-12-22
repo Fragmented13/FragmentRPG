@@ -288,6 +288,25 @@ class VoiceTest {
         assertEquals("Two.", s.at(t + 1500).text());
     }
 
+    @Test
+    void whoThinksLongIsToldSoNowAndThen() {
+        Journey j = journey();
+        Voice v = new Voice(Story.defaults(), new Memory(), 3);
+        v.band(j.party(), NELL);
+        int said = 0;
+        long last = 0;
+        for (long t = 0; t < 600_000; t += 50) {            // ten minutes over one order
+            Said s = v.idle(t, t);
+            if (s == null) continue;
+            assertTrue(t >= 28_000, "not before he has had time to think: " + t);
+            assertTrue(last == 0 || t - last >= 40_000, "and not again at once");
+            assertEquals("Tally", s.by());
+            last = t;
+            said++;
+        }
+        assertEquals(3, said, "three times a run at most");
+    }
+
     // ---- over the runs
 
     @Test
