@@ -713,6 +713,37 @@ class UiMarkupTest {
         assertTrue(commands > 1000, commands + " commands");
     }
 
+    /** The journey's picks (a card and its new draw, an evolution, a lesson's hero and card) are drawn as the road's questions are. */
+    @Test
+    void theJourneysPicksAreDrawn() throws Exception {
+        Kit kit = Kit.load();
+        Set<String> ids = ids();
+        Look look = Look.load();
+        Rules k = Rules.play();
+        RulesData d = RulesData.defaults();
+        java.util.Set<String> asked = new java.util.TreeSet<>();
+        for (long seed = 1; seed <= 8; seed++) {
+            dev.fragment.rpg.rules.sim.SimTraveller t = new dev.fragment.rpg.rules.sim.SimTraveller(k, d);
+            t.byRoad = true;
+            t.questions = road -> {
+                int n = road.choices().size();
+                asked.add(road.ask() + (road.choices().get(n - 1).name().equals("Draw again") ? " Draw again" : ""));
+                assertTrue(n >= 1 && n <= BattleHud.KEYS, road.ask() + ": " + n + " choices");
+                for (int raised = -1; raised < n; raised++) {
+                    UICommandBuilder cmd = new UICommandBuilder();
+                    Roadside.draw(cmd, kit, look, road, raised, null);
+                    check(cmd, ids, "the journey's picks, " + road.ask() + ", " + raised + " raised");
+                }
+                for (dev.fragment.rpg.stage.Road.Choice c : road.choices()) {
+                    assertTrue(c.lines().size() <= BattleHud.CARD_LINES, c.title() + ": " + c.lines().size() + " lines");
+                    assertTrue(kit.has(c.picture().startsWith(dev.fragment.rpg.stage.Road.SKILL) ? Roadside.piece(kit, look, c) : look.roadPiece(c.picture())), c.picture());
+                }
+            };
+            t.play(dev.fragment.rpg.rules.sim.JourneySim.journey(k, d, "coop", new dev.fragment.rpg.rules.Rng(seed), null));
+        }
+        assertTrue(asked.containsAll(Set.of("Pick a card", "Evolve?", "Who learns?", "Which card?")), asked.toString());
+    }
+
     /**
      * A click on an enemy's plate aims at it (0.1.43): the plates' places on the screen that Input reads a click against
      * (BattleHud.foeRects) are the places foes() gives them, for plates aimed and not, with and without a word under

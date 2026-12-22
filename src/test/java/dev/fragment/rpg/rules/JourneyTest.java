@@ -123,7 +123,7 @@ class JourneyTest {
         assertTrue(asked.keySet().containsAll(EnumSet.of(Road.Step.CARDS, Road.Step.EVOLVE, Road.Step.LESSON)), asked.toString());
     }
 
-    /** What the screens are given fits them: four lines of sixty letters at most from a call, and no record without its words. */
+    /** What the screens are given fits them: seven lines of sixty letters at most from a call (one or two as a rule), and no record without its words. */
     @Test
     void everyWordFitsTheScreen() {
         Rules k = Rules.play();
@@ -132,7 +132,7 @@ class JourneyTest {
             for (long seed = 101; seed <= 140; seed++) {
                 SimTraveller t = new SimTraveller(k, D);
                 t.told = told -> {
-                    assertTrue(told.lines().size() <= 4, told.lines().toString());
+                    assertTrue(told.lines().size() <= Journey.LINES, String.join(" | ", told.lines()));
                     for (String s : told.lines()) longest.put(s.length(), s);
                     for (Journey.Change c : told.changes()) assertTrue(c.from() != c.to(), c.toString());
                 };
@@ -147,8 +147,17 @@ class JourneyTest {
         assertTrue(longest.lastKey() <= Journey.LINE, longest.lastEntry().toString());
     }
 
+    /** A sentence that says what something does (Angel, Dec 21): whole sentences, no percentage, no longer than a friend would talk. */
+    private static void plain(String s, int most) {
+        assertFalse(s.isBlank() || s.contains("%") || s.contains("null") || s.contains("NaN"), s);
+        assertTrue(s.length() <= most, s.length() + ": " + s);
+        assertTrue(s.endsWith(".") && (Character.isUpperCase(s.charAt(0)) || Character.isDigit(s.charAt(0))), s);
+    }
+
     private static void look(Journey j, TreeMap<Integer, String> longest) {
         List<String> all = new ArrayList<>(List.of(j.where().line(), j.where().name()));
+        if (j.step() == Journey.Step.PLACE) all.add(j.todo());               // "One more chest, or go?"
+        else plain(j.todo(), 61);
         switch (j.step()) {
             case WALK -> {
                 Journey.Ahead a = j.ahead();
@@ -166,16 +175,21 @@ class JourneyTest {
                 for (Journey.Way w : f.ways()) {
                     assertTrue(kinds.add(w.kind()), "two ways of a kind");
                     all.addAll(List.of(w.sign(), w.mouth()));
-                    all.addAll(w.lines());
+                    if (w.kind() == Journey.Kind.EVENT && f.shown()) assertTrue(String.join(" ", w.lines()).length() <= 170, w.lines().toString());    // their own words
+                    else plain(String.join(" ", w.lines()), 170);
+                    if (w.pay() != null) all.add(w.pay());
+                    if (w.find() != null) all.add(w.find());
                     assertTrue(w.lines().size() <= 4 && w.lines().stream().allMatch(x -> x.length() <= Journey.TEXT), w.lines().toString());
                     assertEquals(f.shown() && w.kind().pack(), w.foes() != null);
                 }
             }
             case PLACE -> {
                 Journey.Place p = j.place();
-                all.addAll(List.of(p.name(), p.line(), p.ask()));
+                all.addAll(List.of(p.name(), p.ask()));
+                plain(p.line(), 125);
                 for (Journey.Thing t : p.things()) {
-                    all.addAll(List.of(t.name(), t.touch()));
+                    all.add(t.name());
+                    plain(t.touch(), 125);
                     if (!t.may()) all.add(t.why());
                 }
             }
@@ -186,6 +200,9 @@ class JourneyTest {
                 assertTrue(s.answers().stream().anyMatch(Journey.Answer::open), s.id());
                 for (Journey.Answer a : s.answers()) {
                     all.add(a.text());
+                    plain(a.does(), 210);
+                    assertEquals(a.rolls(), !a.more().isEmpty());
+                    for (String m : a.more()) plain(m, 210);
                     if (!a.open()) all.add(a.why());
                 }
             }
@@ -193,10 +210,17 @@ class JourneyTest {
                 Journey.Night n = j.night();
                 assertEquals(6, n.stations().size());
                 for (Journey.Station s : n.stations()) {
-                    all.addAll(List.of(s.name(), s.line()));
+                    all.add(s.name());
+                    plain(s.line(), 125);
                     if (!s.open()) all.add(s.why());
-                    for (Journey.Seat x : s.seats()) all.add(x.may() ? x.line() : x.why());
+                    for (Journey.Seat x : s.seats()) {
+                        if (x.may()) plain(x.line(), 125);
+                        else all.add(x.why());
+                    }
                 }
+                for (Journey.Sleeper x : n.free()) plain(x.line(), 125);
+                for (Journey.Good x : n.goods()) plain(x.line(), 125);
+                plain(n.way(), Journey.LINE);
             }
             default -> { }
         }
@@ -287,7 +311,7 @@ class JourneyTest {
         h.dice.d20(1);
         h.j.touch("far", TANK);
         assertEquals(Journey.Step.FIGHT, h.j.step());
-        assertTrue(gold(h) >= g + 12, "the chest in hand is taken all the same");
+        assertTrue(gold(h) >= g + 20, "the chest in hand is taken all the same");
         assertEquals(Met.CAUGHT, h.j.meeting().met());
         assertEquals(3, h.j.meeting().foes().size());
         for (Unit u : h.j.meeting().foes()) assertTrue(RoadBook.defaults().places.get("camp").foes().contains(u.name), u.name);
@@ -319,7 +343,7 @@ class JourneyTest {
         for (Unit u : f.foes) u.hp = u.maxHp = 1;
         f.play(new SimPlayer(h.j.k, D));
         h.j.fought(f);
-        assertTrue(gold(h) >= g + 12 + (int) h.j.n("PAY_FIGHT"), "the chief's chest and the fight's pay");
+        assertTrue(gold(h) >= g + 20 + (int) h.j.n("PAY_FIGHT"), "the chief's chest and the fight's pay");
     }
 
     @Test
@@ -453,9 +477,10 @@ class JourneyTest {
         assertEquals("Not enough gold", h.j.sells(Journey.Ware.POTION));
         h.j.word(Word.of("gold", 100), -1, -1);
         int before = gold(h);
-        assertEquals(15, h.j.price(Journey.Ware.POTION));
+        int cost = Stats.round(h.j.n("P_POTION") * 0.6);
+        assertEquals(cost, h.j.price(Journey.Ware.POTION));
         h.j.touch("potion", TANK);
-        assertEquals(before - 15, gold(h));
+        assertEquals(before - cost, gold(h));
         assertEquals(1, h.j.purse().potions());
         h.j.touch("redraw", TANK);
         assertEquals(1, h.j.purse().redraws());
@@ -468,13 +493,39 @@ class JourneyTest {
         Here h = way(Journey.Kind.SHRINE);
         p(h, TANK).hp = 30;
         int lack = p(h, TANK).maxHp - 30;
-        h.j.touch("kneel", TANK);
-        assertEquals(30 + Stats.round(h.j.n("SHRINE") * p(h, TANK).maxHp), p(h, TANK).hp, "a third of the whole, of " + lack);
+        String said = h.j.place().things().get(0).touch();
+        Journey.Told t = h.j.touch("kneel", TANK);
+        int got = t.changes().stream().filter(c -> c.what() == Journey.What.HEALTH).mapToInt(c -> c.to() - c.from()).sum();
+        assertEquals("You get " + got + " health back between you.", said);
+        assertEquals(List.of(said), t.lines());
+        assertEquals(30 + Math.min(lack, Stats.round(h.j.n("SHRINE") * p(h, TANK).maxHp)), p(h, TANK).hp);
         assertThrows(IllegalArgumentException.class, () -> h.j.touch("bowl", TANK));
         Here o = way(Journey.Kind.SHRINE);
         int g = gold(o), dice = o.j.purse().dice();
         o.j.touch("bowl", TANK);
         assertEquals(List.of(g + 20, dice + 1), List.of(gold(o), o.j.purse().dice()));
+    }
+
+    // ---- an event
+
+    /** What an answer says before it is taken is what it does, in this hero's own numbers. */
+    @Test
+    void anAnswerSaysWhatItDoes() {
+        Here h = find("coop", 1, 3, 1, j -> "cart".equals(j.ahead().id()));
+        h.j.arrive();
+        Journey.Answer heave = h.j.event().answers().get(0);
+        int best = heave.best(), lose = Stats.round(0.15 * p(h, best).maxHp), mage = Stats.round(0.15 * p(h, MAGE).maxHp);
+        assertTrue(heave.fits().contains(best), "one of the strong heaves");
+        assertEquals("Roll 10 or more: you get 30 gold. Lower: the " + p(h, best).name + " loses " + lose + " health. The next enemies lie in wait and strike first.", heave.does());
+        assertTrue(heave.more().contains("The Tank and the Warrior roll two dice and keep the better."), heave.more().toString());
+        assertTrue(h.j.does(0, MAGE).contains("the Mage loses " + mage + " health"), h.j.does(0, MAGE));
+        assertTrue(h.j.more(0, MAGE).get(3).startsWith("Somebody else may help: 1 to 4 more on the die"), h.j.more(0, MAGE).toString());
+        int was = p(h, MAGE).hp;
+        h.dice.d20(2);
+        Journey.Told t = h.j.answer(0, MAGE, -1);
+        assertEquals("miss", t.die().degree());
+        assertEquals(was - mage, p(h, MAGE).hp);
+        assertTrue(String.join(" ", t.lines()).startsWith("It goes badly. The Mage loses " + mage + " health. The next enemies lie in wait and strike first."), t.lines().toString());
     }
 
     // ---- the night
@@ -485,6 +536,24 @@ class JourneyTest {
         assertEquals(Journey.Step.NIGHT, h.j.step());
         assertEquals(6, h.j.night().stations().size());
         return h;
+    }
+
+    /** The day is over: the line says so and where to go; at the fire the next one says what a hero may do; then where dawn is. */
+    @Test
+    void theNightSaysWhereToGoAndWhatToDo() {
+        Here h = place("camp", "coop");
+        p(h, TANK).hp -= 20;
+        Journey.Told t = h.j.leave();
+        assertEquals("Night falls. The fire is lit up ahead: go to it.", t.lines().get(0));
+        assertEquals("It gives 10 health back between you. You reach level 2.", t.lines().get(1));
+        Journey j = picked(h.j);
+        assertEquals(t.lines().get(0), j.night().way());
+        assertEquals("Each hero does one thing before dawn: sleep, or one of these.", j.todo());
+        for (int s = 0; s < 4; s++) j.sleep(s);
+        assertEquals("Everyone has a task. Take the road out: it is dawn.", j.todo());
+        for (Journey.Station s : j.night().stations()) assertEquals("Everyone has a task tonight", s.why());
+        j.dawn();
+        assertTrue(j.todo().startsWith("Enemies ahead") || j.ahead().hidden(), j.todo());
     }
 
     @Test
@@ -529,19 +598,45 @@ class JourneyTest {
     }
 
     @Test
-    void theSoupIsAFoodAndAQuarterMoreMana() {
-        double[] mana = new double[2];
-        for (int cooks = 0; cooks < 2; cooks++) {
-            Here h = night();
-            int food = h.j.purse().food();
-            if (cooks == 1) h.j.send(HEALER, Journey.Task.COOK);
-            assertEquals(food - cooks, h.j.purse().food());
-            h.j.dawn();
-            h.j.arrive(Met.SEEN, -1, -1);
-            Fight f = h.j.fight(null);
-            mana[cooks] = f.party.get(MAGE).mana;
-            if (cooks == 1) assertEquals(0.25 * f.party.get(MAGE).maxMana, mana[1] - mana[0], 1e-9);
+    void theMealIsAFoodAndMendsAllAfterTheFirstWonFight() {
+        Here h = night();
+        int food = h.j.purse().food();
+        h.j.send(HEALER, Journey.Task.COOK);
+        assertEquals(food - 1, h.j.purse().food());
+        h.j.dawn();
+        for (int fight = 0; fight < 2; fight++) {
+            Journey j = fight == 0 ? h.j : to(picked(h.j), 5);
+            if (fight == 0) j.arrive(Met.SEEN, -1, -1);
+            Fight f = j.fight(null);
+            for (Unit u : f.foes) {
+                u.hp = u.maxHp = 1;
+                u.power = u.magic = 0;
+            }
+            f.play(new SimPlayer(j.k, D));
+            for (Unit u : j.party()) u.hp = 10;
+            j.fought(f);
+            Unit tank = j.party().get(TANK);
+            if (j.step() == Journey.Step.WALK) assertEquals(10 + (fight == 0 ? Stats.round(j.n("COOK") * tank.maxHp) : 0), tank.hp, "fight " + fight);
         }
+    }
+
+    @Test
+    void aBossLeavesAFeastAndTheMealKeeps() {
+        Here h = journey("coop", 6);
+        h.j.jumpNight(1, 3);
+        h.j.send(TANK, Journey.Task.COOK);
+        h.j.dawn();
+        h.j.arrive(Met.SEEN, -1, -1);
+        win(h.j);
+        Journey j = picked(h.j);
+        assertEquals(10, j.where().passed());
+        j = to(j, 11);
+        Fight f = j.fight(null);
+        for (Unit u : f.foes) u.hp = u.maxHp = 1;
+        f.play(new SimPlayer(j.k, D));
+        for (Unit u : j.party()) u.hp = 10;
+        j.fought(f);
+        assertEquals(10 + Stats.round(j.n("COOK") * j.party().get(TANK).maxHp), j.party().get(TANK).hp);
     }
 
     @Test
@@ -555,14 +650,13 @@ class JourneyTest {
     }
 
     @Test
-    void aSharpenedBladeKeepsTheHigherOfTwoOnItsFirstRollOfEveryFight() {
+    void sharpenedBladesKeepTheHigherOfTwoOnTheFirstRollOfEveryFightThatDay() {
         Here h = night();
         h.j.send(WARRIOR, Journey.Task.SHARPEN);
         h.j.dawn();
         h.j.arrive(Met.SEEN, -1, -1);
         Fight f = h.j.fight(null);
-        assertTrue(f.party.get(WARRIOR).anthem);
-        assertFalse(f.party.get(TANK).anthem);
+        assertTrue(f.party.stream().allMatch(u -> u.anthem), "every hero's, whoever sharpened");
         for (Unit u : f.foes) u.hp = u.maxHp = 1;
         f.play(new SimPlayer(h.j.k, D));
         h.j.fought(f);
@@ -594,18 +688,16 @@ class JourneyTest {
         assertEquals(1, h.j.bond(MAGE, HEALER));
         assertEquals(1, h.j.bond(HEALER, MAGE));
         h.j.dawn();
-        int mage = p(h, MAGE).flips, warrior = p(h, WARRIOR).flips;
+        int mage = p(h, MAGE).flips, warrior = p(h, WARRIOR).flips, more = (int) h.j.n("TALK");
         h.j.arrive(Met.SEEN, -1, -1);
         Fight f = h.j.fight(null);
-        assertEquals(mage + 1, f.party.get(MAGE).flips);
+        assertEquals(mage + more, f.party.get(MAGE).flips);
         assertEquals(warrior, f.party.get(WARRIOR).flips);
-        f.party.get(MAGE).flips--;                           // the friend's flip is spent first: none of its own is gone
         for (Unit u : f.foes) u.hp = u.maxHp = 1;
-        int left = f.party.get(MAGE).flips;
-        h.dice.d20();
         f.play(new SimPlayer(h.j.k, D));
+        int spent = mage + more - h.j.party().get(MAGE).flips;
         h.j.fought(f);
-        assertTrue(p(h, MAGE).flips <= mage && p(h, MAGE).flips <= left, "the friend's flip does not stay");
+        assertEquals(Math.min(mage, mage + more - spent), p(h, MAGE).flips, "the friend's flips go first, and do not stay");
     }
 
     @Test
@@ -627,6 +719,52 @@ class JourneyTest {
     }
 
     // ---- meeting a pack; losing
+
+    /** A mini-boss and a boss stand in sight and see the band come; what makes the next pack blind to it waits for a pack of the road. */
+    @Test
+    void aBossAlwaysStandsInSight() {
+        for (long seed = 1; seed <= 20; seed++) {
+            Journey mini = journey("coop", seed).j;
+            mini.jump(1, 2, 3);
+            mini.word(Word.of("caught", 0), -1, -1);
+            mini.sight();
+            Journey boss = journey("coop", seed).j;
+            boss.jumpNight(1, 3);
+            boss.send(TANK, Journey.Task.SCOUT);
+            boss.dawn();
+            for (Journey j : List.of(mini, boss)) {
+                assertEquals(j == mini ? Journey.Kind.MINI : Journey.Kind.BOSS, j.ahead().kind());
+                assertEquals(List.of(Met.SEEN), j.ahead().may());
+                assertFalse(j.ahead().hidden() || j.ahead().unseen() || j.ahead().foes().isEmpty());
+            }
+            if (seed > 3) continue;
+            boss.arrive(Met.SEEN, -1, -1);
+            win(boss);
+            boss = picked(boss);
+            assertEquals(Journey.Kind.FIGHT, boss.ahead().kind());
+            assertTrue(boss.ahead().unseen(), "the scout's word served the next land's first pack");
+        }
+    }
+
+    @Test
+    void anElitePaysAFindAndALesson() {
+        Here h = find("coop", 1, 2, 2, j -> {
+            j.arrive();
+            return j.fork().ways().stream().anyMatch(w -> w.kind() == Journey.Kind.ELITE) && !j.lessons().isEmpty();
+        });
+        int i = 0;
+        while (h.j.fork().ways().get(i).kind() != Journey.Kind.ELITE) i++;
+        int g = gold(h);
+        h.j.take(i);
+        assertTrue(h.j.ahead().foes().stream().anyMatch(u -> u.affix != null));
+        h.j.arrive(h.j.ahead().may().get(0), -1, -1);
+        win(h.j);
+        assertTrue(gold(h) >= g + (int) h.j.n("PAY_ELITE"));
+        assertEquals(Journey.Pick.LESSON, h.j.pick());
+        Journey.Lesson l = h.j.lessons().get(0);
+        h.j.learn(l.seat(), l.card());
+        assertEquals(l.to(), h.j.run().cards(l.seat()).get(l.card()));
+    }
 
     @Test
     void whoIsMetHowActsFirst() {
@@ -652,7 +790,7 @@ class JourneyTest {
         int food = h.j.purse().food();
         h.j.arrive(Met.SEEN, -1, -1);
         Journey.Told t = lose(h.j);
-        assertEquals("The band falls. You wake at your last fire.", t.lines().get(0));
+        assertEquals(List.of("The band falls. You wake at your last fire.", "Lose once more, and the run is over."), t.lines());
         assertEquals(Journey.Step.NIGHT, h.j.step());
         assertEquals(6, h.j.night().stations().stream().filter(s -> s.open() || s.task() == Journey.Task.TRAIN).count(), "every task is there to choose again");
         assertEquals(food, h.j.purse().food());
