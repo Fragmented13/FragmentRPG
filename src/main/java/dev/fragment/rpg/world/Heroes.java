@@ -1,0 +1,83 @@
+package dev.fragment.rpg.world;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * The band's people (rpg/heroes.json): who stands in a hero's seat that no player fills. Each has a role of ours, which
+ * wears the person's model and holds their weapon (tools/heroes_rpg.py makes both from the same file), a name of their own,
+ * and the clips, sounds and box of their class. A class of the rules that has nobody here (the Skald) keeps the stand-in of
+ * stage.json, and so does a seat whose person could not be brought in (Battle.setUp).
+ */
+final class Heroes {
+    static final String FILE = "rpg/heroes.json";
+
+    /** One of the band: their class in the rules, name, pronoun, what they look like in words, and how they are played. */
+    record Person(String cls, String name, String pronoun, String words, Look.UnitLook look) { }
+
+    private final Map<String, List<Person>> by = new LinkedHashMap<>();
+    /** 1: the player's own character is dressed as its class for a fight (heroes.json dress). Not built: 0. */
+    final int dress;
+
+    Heroes(JsonObject o) {
+        dress = o.has("dress") ? o.get("dress").getAsInt() : 0;
+        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("heroes").entrySet()) {
+            if (!e.getValue().isJsonObject()) continue;                 // an "about"
+            JsonObject c = e.getValue().getAsJsonObject();
+            Look.UnitLook of = Look.unit(c);
+            List<Person> who = new ArrayList<>();
+            for (JsonElement p : c.getAsJsonArray("people")) {
+                JsonObject j = p.getAsJsonObject();
+                String name = j.get("name").getAsString();
+                who.add(new Person(e.getKey(), name, j.get("pronoun").getAsString(), j.get("words").getAsString(),
+                        new Look.UnitLook(role(name), null, of.clips(), of.sounds(), of.downMs(), of.box())));
+            }
+            by.put(e.getKey(), List.copyOf(who));
+        }
+    }
+
+    /** The NPC role of a person, and the model it wears: one name for both (tools/heroes_rpg.py). */
+    static String role(String name) {
+        return "Rpg_Hero_" + name;
+    }
+
+    /** The classes that have people. */
+    java.util.Set<String> classes() {
+        return java.util.Collections.unmodifiableSet(by.keySet());
+    }
+
+    /** A class's people, in the file's order; none for a class that has nobody. */
+    List<Person> of(String cls) {
+        return by.getOrDefault(cls, List.of());
+    }
+
+    /** Everyone, class by class. */
+    List<Person> all() {
+        List<Person> out = new ArrayList<>();
+        for (List<Person> l : by.values()) out.addAll(l);
+        return out;
+    }
+
+    /** One of the band by name, whatever its capitals; null for nobody. */
+    Person named(String name) {
+        for (Person p : all()) if (name != null && p.name().toLowerCase(Locale.ROOT).equals(name.toLowerCase(Locale.ROOT))) return p;
+        return null;
+    }
+
+    /**
+     * Who of a class is in the band of a run with this seed: the same person in every fight of it and when it is gone on
+     * with, for a saved run keeps its seed. Null for a class that has nobody.
+     */
+    Person pick(String cls, long seed) {
+        List<Person> of = of(cls);
+        if (of.isEmpty()) return null;
+        long h = (seed ^ cls.hashCode()) * 0x9E3779B97F4A7C15L;
+        return of.get(Math.floorMod((int) (h >>> 33), of.size()));
+    }
+}

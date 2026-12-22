@@ -10,3 +10,17 @@ input.cell7.name = FragmentRPG: move 7
 input.cell8.name = FragmentRPG: move 8
 input.cell9.name = FragmentRPG: move 9
 input.cell.description = Picks that move of the skill bar in a FragmentRPG fight, even when its hotbar slot is already in hand.
+
+# the band's people (written by tools/heroes_rpg.py from rpg/heroes.json)
+hero.quince.name = Quince
+hero.yarrow.name = Yarrow
+hero.barnaby.name = Barnaby
+hero.hester.name = Hester
+hero.linnet.name = Linnet
+hero.cobb.name = Cobb
+hero.nell.name = Nell
+hero.otto.name = Otto
+hero.kit.name = Kit
+hero.amos.name = Amos
+item.rpg_shield_daisy.name = Nell's shield
+# end of the band's people

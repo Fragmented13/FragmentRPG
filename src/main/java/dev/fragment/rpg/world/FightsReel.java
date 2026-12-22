@@ -28,7 +28,7 @@ import java.util.Map;
  * wind-up and blow, a hurt, the next one, a hard one, then what is its own (a blow wound up and held, broken, up again; a
  * Zombie down and up), and its fall. A dummy stands between: it flashes white at the very moment the stage puts the hit, so
  * the film shows whether a blow's contact and its hit are one. The log has every beat with its clip and times. Names (a word
- * of each: wolf, brute, mage) play those alone; heroes plays the classes, on the stand-in's skeleton.
+ * of each: wolf, brute, mage) play those alone; heroes plays the classes, each as one of the band's people.
  */
 final class FightsReel {
     private FightsReel() { }
@@ -64,7 +64,8 @@ final class FightsReel {
     private static long one(Checks.Run r, Look look, Rules k, RulesData data, Unit u, Ref<?>[] dummy, long t) {
         Clips clips = Clips.defaults();
         Actions actions = Actions.defaults();
-        Look.UnitLook l = u.hero ? look.standInLook(u.name) : look.unit(u.name);
+        Heroes.Person person = u.hero ? look.heroes.pick(u.name, 0) : null;          // a class in one of its people; a class with none, the stand-in
+        Look.UnitLook l = person != null ? person.look() : u.hero ? look.standInLook(u.name) : look.unit(u.name);
         if (l == null || l.role() == null) return t;
         Ref<?>[] who = new Ref<?>[1];
         r.at(t, () -> who[0] = Checks.spawn(r, l.role(), Checks.front(r, 4.6, -0.4), r.arena.enemyYaw, u.name + ": comes in"));

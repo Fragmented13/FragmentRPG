@@ -219,6 +219,8 @@ class Files:
             e = self.item_set(s)[c]
             return [(e['ThirdPerson'], e.get('Speed') or 1, bool(e.get('Looping', False)), 'ThirdPersonMoving' in e)]
         m, c = name.split('/')
+        if m == 'Player' and c not in self.model(m)['AnimationSets'] and 'Rpg_Hero' in self.models:
+            m = 'Rpg_Hero'                          # a set our people's model adds to the player's (rpg/heroes.json)
         return [(e['Animation'], e.get('Speed') or 1, e.get('Looping', True), False) for e in self.model(m)['AnimationSets'][c]['Animations']]
 
 
