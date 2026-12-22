@@ -110,7 +110,7 @@ final class HomeCheck {
         StringBuilder first = new StringBuilder();
         for (Map.Entry<Long, HomeBlocks.Put> e : h.stands().entrySet()) {
             int x = HomeBlocks.x(e.getKey()), y = HomeBlocks.y(e.getKey()), z = HomeBlocks.z(e.getKey()), id = c.id(x, y, z);
-            if (id != e.getValue().id()) {
+            if (e.getValue().wet() ? id > 0 : id != e.getValue().id()) {
                 if (wrong++ < 6) first.append(' ').append(Cells.name(e.getValue().id())).append(" is '").append(Cells.name(id)).append("' at ").append(x).append(' ').append(y).append(' ').append(z).append(';');
             } else if (c.turn(x, y, z) != e.getValue().rotation()) {
                 turned++;
@@ -133,7 +133,7 @@ final class HomeCheck {
             int under = c.id((int) Math.floor(b.at.x), (int) Math.floor(b.at.y - 0.05), (int) Math.floor(b.at.z));
             who.append(' ').append(b.is.who()).append(at == null ? " (NOT HERE)" : String.format(" %.1f %.1f %.1f on '%s', %s steps from the gate;", at.x, at.y - HomeBlocks.GROUND, at.z, Cells.name(under), near == null ? "NO WAY, not" : near));
         }
-        say("stage %s: %d of %d people here, %d cut off, %d columns can be walked to:%s", name, h.people.all().size(), h.plan.people(h.stage()).size(), cut, reach.size(), who);
+        say("stage %s: %d of %d people here, %d cut off, %d columns can be walked to:%s", name, h.people.all().size(), h.plan.people(h.stage(), h.walked()).size(), cut, reach.size(), who);
         try {
             write(h, c, name);
         } catch (Exception e) {

@@ -12,29 +12,31 @@ import dev.fragment.rpg.home.HomePlan;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
- * Who is home: each of the band on a spot of their own with something to do, held where they stand (Frozen, as a fight
- * holds its people). Whoever a player walks up to turns round and says one line, over their head for as long as it takes to
- * read, then goes back to what they were doing.
+ * Who is home: whoever walked last sits round the fire, everybody else is on a spot of their own with something to do. They are
+ * held where they stand (Frozen, as a fight holds its people). Whoever a player walks up to turns round and says one line, in the
+ * caption the band speaks in everywhere (Speech), then goes back to what they were doing.
  */
 final class HomePeople {
-    /** How near one has to come to be spoken to, and how long until the same person speaks again. */
-    static final double NEAR = 3.4, GONE = 6;
-    static final long QUIET = 25_000;
+    /** How near one has to come to be spoken to, and how far away one is gone again; how long until the same person speaks again. */
+    static final double NEAR = 3.2, GONE = 5.5;
+    static final long QUIET = 20_000;
 
-    /** What someone does, in the order it is looked for: the clips of our own home sets, then the band's (heroes.json). */
+    /** What someone does, in the order it is looked for: the band's clips by their role (heroes.json). */
     private static final Map<String, String[]> DOES = Map.of(
             "guard", new String[]{"watch", "idle"},
             "watch", new String[]{"watch", "idle"},
-            "dice", new String[]{"HomeDice", "talk"},
-            "cook", new String[]{"HomeStir", "watch"},
-            "chop", new String[]{"HomeChop", "watch"},
-            "read", new String[]{"HomeRead", "talk"},
+            "dice", new String[]{"talk", "idle"},
+            "cook", new String[]{"stir", "watch"},
+            "chop", new String[]{"watch", "idle"},
+            "read", new String[]{"talk", "watch"},
             "sit", new String[]{"sit"},
             "talk", new String[]{"talk"});
 
@@ -45,27 +47,28 @@ final class HomePeople {
         final float yaw;
         Ref<EntityStore> ref;
         private int line;
-        private long spoke, until;
+        private long spoke;
         private boolean turned;
 
         Body(HomePlan.Person is) {
             this.is = is;
-            at = new Vector3d(is.x() + half(is.x()), is.y() + HomeBlocks.GROUND, is.z() + half(is.z()));
-            yaw = Realm.yaw(is.lookX() + 0.5 - at.x, is.lookZ() + 0.5 - at.z);
-        }
-
-        /** A whole number names a column: one stands in its middle. */
-        private static double half(double v) {
-            return v == Math.floor(v) ? 0.5 : 0;
+            at = new Vector3d(is.x(), is.y() + HomeBlocks.GROUND, is.z());
+            yaw = Realm.yaw(is.lookX() - is.x(), is.lookZ() - is.z());
         }
 
         boolean here() {
             return ref != null && ref.isValid();
         }
+
+        boolean sits() {
+            return is.does().equals("sit");
+        }
     }
 
     private final Look look;
     private final List<Body> bodies = new ArrayList<>();
+    /** What has just happened to whoever came home (won, lost, grown): what somebody says of it comes before anything else. */
+    private final Set<String> news = new HashSet<>();
 
     HomePeople(Look look) {
         this.look = look;
@@ -75,8 +78,13 @@ final class HomePeople {
         return List.copyOf(bodies);
     }
 
+    void news(String what) {
+        news.add(what);
+        for (Body b : bodies) b.spoke = 0;
+    }
+
     /** Brings in whoever the plan has now, and sends away whoever it has not, or has elsewhere. Later runs something on the world's thread after so many ms. */
-    void stand(Store<EntityStore> store, List<HomePlan.Person> now, java.util.function.BiConsumer<Long, Runnable> later) {
+    void stand(Store<EntityStore> store, List<HomePlan.Person> now, BiConsumer<Long, Runnable> later) {
         for (Iterator<Body> i = bodies.iterator(); i.hasNext(); ) {
             Body b = i.next();
             if (now.contains(b.is) && b.here()) continue;
@@ -110,70 +118,69 @@ final class HomePeople {
         }
         Battle.hold(store, b.ref);
         Battle.turn(store, b.ref, b.yaw);
-        name(store, b, b.is.who());
+        store.ensureAndGetComponent(b.ref, Nameplate.getComponentType()).setText(b.is.who());
         return true;
     }
 
-    private static void name(Store<EntityStore> store, Body b, String text) {
-        store.ensureAndGetComponent(b.ref, Nameplate.getComponentType()).setText(text);
+    private Look.Clip clip(Body b, String... names) {
+        Heroes.Person who = look.heroes.named(b.is.who());
+        if (who != null) for (String n : names) {
+            Look.Clip c = who.look().clips().get(n);
+            if (c != null) return c;
+        }
+        return null;
     }
 
     /** Back to what they do there. */
     private void busy(Store<EntityStore> store, Body b) {
-        Heroes.Person who = look.heroes.named(b.is.who());
-        if (who == null) return;
-        for (String c : DOES.getOrDefault(b.is.does(), new String[]{b.is.does()})) {
-            if (c.startsWith("Home")) {
-                if (!ClipCue.worn(store, b.ref, c)) continue;
-                ClipCue.play(store, b.ref, new Look.Clip(null, c));
-                return;
-            }
-            Look.Clip clip = who.look().clips().get(c);
-            if (clip == null) continue;
-            ClipCue.play(store, b.ref, clip);
-            return;
-        }
+        Look.Clip c = clip(b, DOES.getOrDefault(b.is.does(), new String[]{b.is.does()}));
+        if (c != null) ClipCue.play(store, b.ref, c);
     }
 
-    /** How long a line stays over a head: one second, and one more for every fifteen letters (the story's rule). */
-    static long reads(String line) {
-        return 1000 + line.length() * 1000L / 15;
+    /** What somebody says next: of what is new first, then everything else in turn. */
+    private String says(Body b) {
+        List<String> plain = new ArrayList<>();
+        for (HomePlan.Line l : b.is.lines()) {
+            if (l.when().isEmpty()) plain.add(l.text());
+            else if (news.contains(l.when()) && b.line == 0) {
+                b.line = 1;
+                return l.text();
+            }
+        }
+        if (plain.isEmpty()) return null;
+        return plain.get(Math.floorMod(Math.max(1, b.line++) - 1, plain.size()));
     }
 
     /** A look at who has come near whom. Heard gets each line as it is said. */
-    void tick(Store<EntityStore> store, List<PlayerRef> players, long now, Consumer<String> heard) {
+    void tick(Store<EntityStore> store, List<PlayerRef> players, long now, BiConsumer<PlayerRef, String[]> heard) {
         for (Body b : bodies) {
             if (!b.here()) continue;
             Vector3d near = null;
+            PlayerRef who = null;
             double best = GONE;
             for (PlayerRef p : players) {
                 Ref<EntityStore> ref = p.getReference();
-                TransformComponent tc = ref == null || !ref.isValid() ? null : store.getComponent(ref, TransformComponent.getComponentType());
+                TransformComponent tc = ref == null || !ref.isValid() || ref.getStore() != store ? null : store.getComponent(ref, TransformComponent.getComponentType());
                 if (tc == null) continue;
                 double d = tc.getPosition().distance(b.at);
                 if (d < best) {
                     best = d;
                     near = new Vector3d(tc.getPosition());
+                    who = p;
                 }
-            }
-            if (b.until > 0 && now >= b.until) {
-                b.until = 0;
-                name(store, b, b.is.who());
             }
             if (near != null && best < NEAR && !b.turned) {
                 b.turned = true;
-                Battle.turn(store, b.ref, Realm.yaw(near.x - b.at.x, near.z - b.at.z));
-                Look.Clip talk = look.heroes.named(b.is.who()).look().clips().get("talk");
-                if (!b.is.lines().isEmpty() && (b.spoke == 0 || now - b.spoke > QUIET)) {
-                    String line = b.is.lines().get(b.line++ % b.is.lines().size());
-                    b.spoke = now;
-                    b.until = now + reads(line);
-                    name(store, b, b.is.who() + ": " + line);
-                    heard.accept(b.is.who() + ": " + line);
-                    if (talk != null) ClipCue.play(store, b.ref, talk);
-                }
-            } else if (b.turned && near == null && b.until == 0) {
+                if (!b.sits()) Battle.turn(store, b.ref, Realm.yaw(near.x - b.at.x, near.z - b.at.z));
+                String line = b.spoke != 0 && now - b.spoke < QUIET ? null : says(b);
+                if (line == null) continue;
+                b.spoke = now;
+                heard.accept(who, new String[]{b.is.who(), line});
+                Look.Clip talk = b.sits() ? null : clip(b, "talk");
+                if (talk != null) ClipCue.play(store, b.ref, talk);
+            } else if (b.turned && near == null) {
                 b.turned = false;
+                if (b.sits()) continue;
                 Battle.turn(store, b.ref, b.yaw);
                 busy(store, b);
             }

@@ -48,8 +48,19 @@ public final class HomePlan {
         }
     }
 
-    /** One of the people on a spot: the feet, the column they look at, what they do there (clips by that name), and what they say. */
-    public record Person(String who, double x, double y, double z, double lookX, double lookZ, String does, boolean arms, int from, int to, List<String> lines) { }
+    /** What somebody says; when: only after this has happened (won, lost, grown), "" for any time. Written "won|It is quiet there now, is it?". */
+    public record Line(String when, String text) {
+        static Line of(String s) {
+            int k = s.indexOf('|');
+            return k < 0 ? new Line("", s) : new Line(s.substring(0, k), s.substring(k + 1));
+        }
+    }
+
+    /** One of the people on a spot: the feet, the place they look at, what they do there (clips by that name), and what they say. */
+    public record Person(String who, double x, double y, double z, double lookX, double lookZ, String does, boolean arms, int from, int to, List<Line> lines) { }
+
+    /** Where a run's stone lies; step: it is one of the stairs up to the gate. */
+    public record Stone(Cell at, boolean step) { }
 
     /** A place with a direction to look in. */
     public record Spot(double x, double y, double z, double lookX, double lookZ) { }
@@ -59,7 +70,11 @@ public final class HomePlan {
     private final List<Piece> pieces = new ArrayList<>();
     private final List<Person> people = new ArrayList<>();
     private final Map<String, Spot> spots = new LinkedHashMap<>();
-    private final List<Cell> path = new ArrayList<>(), shelf = new ArrayList<>();
+    private final List<Stone> path = new ArrayList<>();
+    private final List<Cell> shelf = new ArrayList<>();
+    private final List<Spot> seats = new ArrayList<>();
+    private final List<String> band = new ArrayList<>(), all = new ArrayList<>();
+    private final Map<String, Block> things = new LinkedHashMap<>();
 
     private HomePlan() { }
 
@@ -109,18 +124,28 @@ public final class HomePlan {
         for (JsonElement e : plan.getAsJsonArray("people")) {
             JsonObject o = e.getAsJsonObject();
             JsonArray at = o.getAsJsonArray("at"), looks = o.getAsJsonArray("looks");
-            List<String> lines = new ArrayList<>();
-            if (o.has("lines")) for (JsonElement l : o.getAsJsonArray("lines")) lines.add(l.getAsString());
+            List<Line> lines = new ArrayList<>();
+            if (o.has("lines")) for (JsonElement l : o.getAsJsonArray("lines")) lines.add(Line.of(l.getAsString()));
             h.people.add(new Person(o.get("who").getAsString(), at.get(0).getAsDouble(), at.get(1).getAsDouble(), at.get(2).getAsDouble(), looks.get(0).getAsDouble(), looks.get(1).getAsDouble(),
                     o.get("does").getAsString(), o.get("arms").getAsBoolean(), o.get("from").getAsInt(), o.get("to").getAsInt(), List.copyOf(lines)));
         }
         for (Map.Entry<String, JsonElement> e : plan.getAsJsonObject("spots").entrySet()) {
-            JsonArray a = e.getValue().getAsJsonArray();
-            h.spots.put(e.getKey(), new Spot(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), a.get(3).getAsDouble(), a.get(4).getAsDouble()));
+            h.spots.put(e.getKey(), spot(e.getValue().getAsJsonArray()));
         }
-        for (JsonElement e : plan.getAsJsonArray("path")) h.path.add(cell(e.getAsJsonArray()));
+        for (JsonElement e : plan.getAsJsonArray("path")) h.path.add(new Stone(cell(e.getAsJsonArray()), e.getAsJsonArray().size() > 3 && e.getAsJsonArray().get(3).getAsInt() == 1));
+        for (JsonElement e : plan.getAsJsonArray("seats")) h.seats.add(spot(e.getAsJsonArray()));
+        for (JsonElement e : plan.getAsJsonArray("band")) h.band.add(e.getAsString());
+        for (Map.Entry<String, JsonElement> e : plan.getAsJsonObject("things").entrySet()) {
+            JsonArray a = e.getValue().getAsJsonArray();
+            h.all.add(e.getKey());
+            h.things.put(e.getKey(), new Block(a.get(0).getAsString(), a.get(1).getAsInt()));
+        }
         for (JsonElement e : plan.getAsJsonArray("shelf")) h.shelf.add(cell(e.getAsJsonArray()));
         return h;
+    }
+
+    private static Spot spot(JsonArray a) {
+        return new Spot(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), a.get(3).getAsDouble(), a.get(4).getAsDouble());
     }
 
     private static Cell cell(JsonArray a) {
@@ -175,11 +200,44 @@ public final class HomePlan {
         return List.copyOf(pieces);
     }
 
-    /** Who is home at a stage. */
-    public List<Person> people(int stage) {
+    /**
+     * Who is home at a stage: the four who walked last sit round the fire (the plan's own four before anybody has), and
+     * everybody else who lives here by then is at what they do.
+     */
+    public List<Person> people(int stage, List<String> walked) {
         List<Person> out = new ArrayList<>();
-        for (Person p : people) if (stage >= p.from && stage <= p.to) out.add(p);
+        List<String> sit = walked.isEmpty() ? band : walked.subList(0, Math.min(walked.size(), seats.size()));
+        for (Person p : people) {
+            int k = sit.indexOf(p.who);
+            if (k >= 0 && out.stream().noneMatch(o -> o.who.equals(p.who))) {
+                Spot s = seats.get(k);
+                out.add(new Person(p.who, s.x, s.y, s.z, s.lookX, s.lookZ, "sit", false, 1, stages.size(), p.lines));
+            } else if (k < 0 && stage >= p.from && stage <= p.to) {
+                out.add(p);
+            }
+        }
         return out;
+    }
+
+    /** The four who sit at the fire before anybody has walked. */
+    public List<String> band() {
+        return List.copyOf(band);
+    }
+
+    /** Everybody somebody's thing can come home for, in the order of the shelf's places. */
+    public List<String> everybody() {
+        return List.copyOf(all);
+    }
+
+    /** What stands on the shelf for somebody whose thing came home. */
+    public Block thing(String who) {
+        return things.get(who);
+    }
+
+    /** The shelf's place of somebody's thing, or null. */
+    public Cell place(String who) {
+        int k = all.indexOf(who);
+        return k < 0 || k >= shelf.size() ? null : shelf.get(k);
     }
 
     public Spot spot(String name) {
@@ -188,8 +246,18 @@ public final class HomePlan {
         return s;
     }
 
+    /** A spot, or null if the plan has none of that name. */
+    public Spot maybe(String name) {
+        return spots.get(name);
+    }
+
+    /** Where a word hangs over something ("sign:" and its name), or null. */
+    public Spot sign(String name) {
+        return spots.get("sign:" + name);
+    }
+
     /** Where the stones of the runs lie, the first run's first. */
-    public List<Cell> path() {
+    public List<Stone> path() {
         return List.copyOf(path);
     }
 

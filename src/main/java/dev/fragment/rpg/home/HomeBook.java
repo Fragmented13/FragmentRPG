@@ -14,8 +14,15 @@ import java.util.List;
 public final class HomeBook {
     public static final int LOST = 1, WON = 2;
 
-    /** One run as the path remembers it: won or not, walked with a burden or not, and what was brought home ("" for nothing). */
-    public record Walked(boolean won, boolean burden, String brought) {
+    /**
+     * One run as the path remembers it: won or not, walked with a burden or not, whose thing was brought home ("" for nobody's), who
+     * walked, how many stops they came, and the run's own number, by which it is laid down once and no more.
+     */
+    public record Walked(boolean won, boolean burden, String brought, List<String> band, int stops, long run) {
+        public Walked(boolean won, boolean burden, String brought) {
+            this(won, burden, brought, List.of(), 0, 0);
+        }
+
         public int steps() {
             return won ? WON : LOST;
         }
@@ -29,8 +36,30 @@ public final class HomeBook {
         return List.copyOf(runs);
     }
 
-    public void add(Walked w) {
+    /** Lays a run down. False if it lies there already. */
+    public boolean add(Walked w) {
+        if (w.run != 0) for (Walked o : runs) if (o.run == w.run) return false;
         runs.add(w);
+        return true;
+    }
+
+    public int won() {
+        int n = 0;
+        for (Walked w : runs) if (w.won) n++;
+        return n;
+    }
+
+    /** Who walked last, or nobody. */
+    public List<String> band() {
+        return runs.isEmpty() ? List.of() : runs.getLast().band;
+    }
+
+    /** Whose thing a won run brings: of those who walked the first whose place on the shelf is empty, else the first of all; "" when the shelf is full. */
+    public String brings(List<String> band, List<String> all) {
+        List<String> there = brought();
+        for (String n : band) if (all.contains(n) && !there.contains(n)) return n;
+        for (String n : all) if (!there.contains(n)) return n;
+        return "";
     }
 
     public int steps() {
@@ -69,6 +98,9 @@ public final class HomeBook {
             r.addProperty("won", w.won);
             if (w.burden) r.addProperty("burden", true);
             if (!w.brought.isEmpty()) r.addProperty("brought", w.brought);
+            if (!w.band.isEmpty()) r.addProperty("band", String.join(" ", w.band));
+            if (w.stops > 0) r.addProperty("stops", w.stops);
+            if (w.run != 0) r.addProperty("run", w.run);
             a.add(r);
         }
         o.add("runs", a);
@@ -79,7 +111,8 @@ public final class HomeBook {
         HomeBook b = new HomeBook();
         if (o.has("runs")) for (JsonElement e : o.getAsJsonArray("runs")) {
             JsonObject r = e.getAsJsonObject();
-            b.runs.add(new Walked(r.has("won") && r.get("won").getAsBoolean(), r.has("burden") && r.get("burden").getAsBoolean(), r.has("brought") ? r.get("brought").getAsString() : ""));
+            b.runs.add(new Walked(r.has("won") && r.get("won").getAsBoolean(), r.has("burden") && r.get("burden").getAsBoolean(), r.has("brought") ? r.get("brought").getAsString() : "",
+                    r.has("band") ? List.of(r.get("band").getAsString().split(" ")) : List.of(), r.has("stops") ? r.get("stops").getAsInt() : 0, r.has("run") ? r.get("run").getAsLong() : 0));
         }
         b.seen = o.has("seen") ? o.get("seen").getAsInt() : 0;
         return b;

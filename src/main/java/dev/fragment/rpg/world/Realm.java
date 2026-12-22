@@ -338,8 +338,8 @@ final class Realm {
                 Store<EntityStore> store = ref.getStore();
                 TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
                 HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
-                // out of another land of ours: they come back to where this one was asked for from (spawn), not into the last one
-                Transform here = of(from) != null ? null : new Transform(new Vector3d(tc.getPosition()), new Rotation3f(head == null ? tc.getRotation() : head.getRotation()));
+                // out of another land of ours, or out of home: they come back to where this one was asked for from (spawn), not into the last one
+                Transform here = of(from) != null || Homes.of(from) != null ? null : new Transform(new Vector3d(tc.getPosition()), new Rotation3f(head == null ? tc.getRotation() : head.getRotation()));
                 ARRIVING.put(player.getUuid(), there);
                 InstancesPlugin.teleportPlayerToLoadingInstance(ref, store, CompletableFuture.completedFuture(world), here, arrival());
             } catch (RuntimeException e) {

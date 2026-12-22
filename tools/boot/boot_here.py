@@ -12,6 +12,9 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
          [--rules GROWTH=2,RD.FOE1=0.25]  rules for this start alone     [--limit 600]  seconds the robot has
          [--until 2.2]  goes home at that day and stop (3.1.1: a land too) [--stray]      walks past what waits first
          [--keep]       keeps the last boot's world and saves            [--speed 2]    how fast fights play
+  python3 tools/boot/boot_here.py home [1,2,3]          a whole boot; puts up the home of each stage, reads it back and turns it into the next
+  python3 tools/boot/boot_here.py homewalk [2]          a whole boot; a robot goes home, walks round, out through the gate, loses a journey and comes back;
+                                                        2: on the same world again (--keep), wins one, and sees what has grown
   python3 tools/boot/boot_here.py say [n] [words]       the last n lines of ours of the last boot, those with all the words
   common: --jar <file>  a built jar (else one is put together from target/classes, or the classes in --classes <dir>)
 
@@ -201,6 +204,7 @@ def base():
         [{"Id": k, "Gradients": {i: {"BaseColor": ["#888888"], "Texture": "TintGradients/Stand_In.png"} for i in sorted(v)}} for k, v in sorted(dyes.items())])
     stand_in("ParticleSpawner", "Stand_In")
     stand_in("Environment", ENV)
+    stand_in("Environment", "Default")                      # the void world of our home names it, as the server itself does where none is named
     for n in ("Opaque", "Fence"):
         stand_in("BlockSet", n, {"IncludeAll": False})
     for n in ("Physical", "Projectile", "Command", "Drowning", "Environment", "Fall", "OutOfWorld", "Suffocation"):
@@ -381,7 +385,7 @@ def told(log, n=40):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("pack", "forms", "journey", "start", "say"))
+    p.add_argument("what", choices=("pack", "forms", "journey", "start", "say", "home", "homewalk"))
     p.add_argument("words", nargs="*")
     p.add_argument("--jar")
     p.add_argument("--classes")
@@ -403,6 +407,13 @@ def main():
         code, log = whole(a, ["fragment.rpg.forms=1"], 400, "forms.log")
         print("\n".join(l[:300] for l in lines(log) if "FORMSCHECK DONE" in l or "FAILED" in l) or "it never came to its end")
         return 0 if "FORMSCHECK DONE" in log else 1
+    if a.what in ("home", "homewalk"):
+        ask = ["fragment.rpg.home=" + (a.words[0] if a.words else "1")] if a.what == "home" else ["fragment.rpg.homewalk=" + (a.words[0] if a.words else "1")]
+        code, log = whole(a, ask + ["fragment.rpg.out=" + HOME], a.limit, a.what + ".log")
+        print("\n".join(l[:420] for l in lines(log) if "HOMECHECK" in l or "home:" in l))
+        faults = [l for l in lines(log, True) if re.search(r"FAILED|Exception|\tat dev\.fragment", l)]
+        print(f"{len(faults)} lines that speak of a fault" + "".join("\n  " + l[:240] for l in faults[:20]), "\nexit", code)
+        return 0 if "HOMECHECK DONE" in log else 1
     if a.what == "start":
         code, log = whole(a, [], 300, "start.log")
         told(log, 12)

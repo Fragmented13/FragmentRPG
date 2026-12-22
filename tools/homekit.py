@@ -137,6 +137,71 @@ class Isle:
                     yield x, z, dx, dz
 
 
+class Land(Isle):
+    """An island of several ovals grown together, with floors, hills and ramps of its own."""
+
+    def __init__(self, ovals, deep, seed, wild=0.14):
+        x0, x1 = min(o[0] - o[2] for o in ovals), max(o[0] + o[2] for o in ovals)
+        z0, z1 = min(o[1] - o[3] for o in ovals), max(o[1] + o[3] for o in ovals)
+        super().__init__((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, deep, seed, wild=wild)
+        self.ovals = ovals
+        self.floors = []                         # (distance outside of it, height, over how many blocks it runs out)
+        self.lifts = []                          # what is added: a function of x, z
+        self.ramps = {}                          # column: height of a way that climbs
+        self.rolls = 1.1
+
+    def edge(self, x, z):
+        k, s = 5.0, self.seed
+        e = -math.log(sum(math.exp(-k * math.hypot((x + 0.5 - a) / rx, (z + 0.5 - b) / rz)) for a, b, rx, rz in self.ovals)) / k
+        return max(0.0, e + (noise(s + 9, x, z, 4.5) - 0.5) * self.wild + (noise(s + 8, x, z, 10) - 0.5) * self.wild)
+
+    def height(self, x, z):
+        h = (rough(self.seed + 20, x, z, 12) - 0.5) * 2 * self.rolls
+        for f in self.lifts:
+            h += f(x, z)
+        for d, level, soft in self.floors:
+            w = max(0.0, min(1.0, 1 - d(x, z) / soft))
+            w = w * w * (3 - 2 * w)
+            h = h * (1 - w) + level * w
+        return h
+
+    def top(self, x, z):
+        return self.base + round(self.ramps[(x, z)] - 0.49 if (x, z) in self.ramps else self.height(x, z))
+
+    def ramp(self, pts, half):
+        """A way that climbs: points (x, z, height), as wide as 2 * half + 1. Its columns get their heights by the way's own."""
+        line = [(p[0], p[1]) for p in pts]
+        run = [0.0]
+        for (a, b), (c, d) in zip(line, line[1:]):
+            run.append(run[-1] + math.hypot(c - a, d - b))
+        for x in range(int(min(p[0] for p in pts) - half) - 2, int(max(p[0] for p in pts) + half) + 3):
+            for z in range(int(min(p[1] for p in pts) - half) - 2, int(max(p[1] for p in pts) + half) + 3):
+                best = (1e9, 0)
+                for i, ((a, b), (c, d)) in enumerate(zip(line, line[1:])):
+                    dx, dz = c - a, d - b
+                    u = max(0.0, min(1.0, ((x - a) * dx + (z - b) * dz) / ((dx * dx + dz * dz) or 1)))
+                    q = math.hypot(x - a - u * dx, z - b - u * dz)
+                    if q < best[0]:
+                        best = (q, pts[i][2] + (pts[i + 1][2] - pts[i][2]) * u)
+                if best[0] <= half:
+                    self.ramps[(x, z)] = best[1]
+
+
+def oval(cx, cz, rx, rz):
+    """How far a column lies outside an oval, in blocks (0 inside)."""
+    r = min(rx, rz)
+    return lambda x, z: max(0.0, (math.hypot((x - cx) / rx, (z - cz) / rz) - 1) * r)
+
+
+def hump(cx, cz, flat, foot, high, steep=None):
+    """A hill: level on top as far as flat, down to nothing at foot; steep(x, z) makes a side nearer than it is."""
+    def f(x, z):
+        d = math.hypot(x - cx, z - cz) * (steep(x, z) if steep else 1)
+        u = max(0.0, min(1.0, 1 - (d - flat) / (foot - flat)))
+        return high * u * u * (3 - 2 * u)
+    return f
+
+
 def grow(p, isle, seed, plants, share, where=None, keep=()):
     """Plants on an island's turf. plants: (name, weight); share: of the free columns, thicker in patches."""
     for (x, z), t in sorted(isle.tops.items()):

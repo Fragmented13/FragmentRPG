@@ -2,6 +2,9 @@ package dev.fragment.rpg.world;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
+import com.hypixel.hytale.builtin.instances.config.InstanceEntityConfig;
+import com.hypixel.hytale.builtin.instances.config.InstanceWorldConfig;
+import com.hypixel.hytale.builtin.instances.config.WorldReturnPoint;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Transform;
@@ -23,9 +26,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** The homes that stand now, every player's record of runs on disk ({@code <data folder>/home/<uuid>.json}), and /rpg home. */
+/**
+ * The homes that stand now, every player's record of runs on disk ({@code <data folder>/home/<uuid>.json}), and /rpg home. While it
+ * is open (look.json, home.on; or what /rpg home on|off wrote down), a journey that ends leads here, and so does one that is put away
+ * after it began at the gate. Shut, nothing of it is met but by a tester's /rpg home.
+ */
 final class Homes {
     private Homes() { }
 
@@ -35,9 +43,69 @@ final class Homes {
     private static final Map<String, Home> OPEN = new ConcurrentHashMap<>();
     /** For whom one is being put up. */
     private static final Set<UUID> WAITING = ConcurrentHashMap.newKeySet();
+    /** Whose home is made ahead of them, while the last page of their journey is read. */
+    private static final Map<UUID, CompletableFuture<Home>> COMING = new ConcurrentHashMap<>();
+    /** Who set off through the gate: they come back to it. */
+    private static final Set<UUID> OUT = ConcurrentHashMap.newKeySet();
+    private static volatile Boolean open;
     private static volatile HomePlan plan;
-    private static final long EVERY = 200;
-    private static long next;
+
+    // ------------------------------------------------------------------------------------------ open or shut
+
+    private static Path key() {
+        return dir.resolve("home").resolve("open.txt");
+    }
+
+    /** Whether journeys lead here: what /rpg home on or off wrote down, else look.json. */
+    static boolean on() {
+        Boolean o = open;
+        if (o != null) return o;
+        boolean b = RpgPlugin.get() != null && RpgPlugin.get().look().home();
+        try {
+            if (dir != null && Files.exists(key())) b = Files.readString(key(), StandardCharsets.UTF_8).trim().equals("on");
+        } catch (Exception e) {
+            Quiet.once("reading whether home is open", e);
+        }
+        open = b;
+        return b;
+    }
+
+    private static void on(boolean b) {
+        open = b;
+        try {
+            Files.createDirectories(key().getParent());
+            Files.writeString(key(), b ? "on" : "off", StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            Quiet.once("keeping whether home is open", e);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ where one came from
+
+    /** The world and the place somebody goes back to from everything of ours. */
+    record Outside(World world, Transform at) { }
+
+    /** Where a player came from before any land or home of ours; where they stand, if they are in neither. */
+    static Outside outside(Store<EntityStore> store, Ref<EntityStore> ref) {
+        World w = store.getExternalData().getWorld();
+        if (Realm.of(w) == null && of(w) == null) return new Outside(w, new Transform(store.getComponent(ref, TransformComponent.getComponentType()).getTransform()));
+        InstanceEntityConfig c = store.getComponent(ref, InstanceEntityConfig.getComponentType());
+        WorldReturnPoint r = c == null ? null : c.getReturnPoint();
+        if (r == null || Universe.get().getWorld(r.getWorld()) == null) {
+            InstanceWorldConfig i = InstanceWorldConfig.get(w.getWorldConfig());
+            r = i == null ? null : i.getReturnPoint();
+        }
+        World back = r == null ? null : Universe.get().getWorld(r.getWorld());
+        if (back != null && r.getReturnPoint() != null) return new Outside(back, r.getReturnPoint());
+        World d = Universe.get().getDefaultWorld();
+        Transform at = null;
+        try {
+            at = d.getWorldConfig().getSpawnProvider().getSpawnPointAsync(d, new UUID(0x4652414752504731L, 1L)).getNow(null);
+        } catch (RuntimeException e) {
+            Quiet.once("the way back out of a home", e);
+        }
+        return new Outside(d, at == null ? new Transform(0.5, 120, 0.5) : at);
+    }
 
     static HomePlan plan() {
         HomePlan p = plan;
@@ -99,28 +167,88 @@ final class Homes {
 
     /**
      * A run of a player's has ended: it is laid on their path, and the next place comes nearer. Called once for everyone who
-     * walked it. Shown the next time they are home, or at once if they are.
+     * walked it (a second call for the same run does nothing). Shown the next time they are home, or at once if they are.
      */
-    static void ran(UUID player, boolean won, boolean burden, String brought) {
+    static void ran(UUID player, HomeBook.Walked w) {
         Home h = ownedBy(player);
         HomeBook b = h != null ? h.book : book(player);
-        b.add(new HomeBook.Walked(won, burden, brought == null ? "" : brought));
+        if (!b.add(w)) return;
         keep(player, b);
-        if (h != null) h.world.execute(() -> h.hour(won ? Home.WON_HOUR : Home.LOST_HOUR));
-        RpgPlugin.get().info("home: a %s run of %s: %d in all, %d steps", won ? "won" : "lost", player, b.runs().size(), b.steps());
+        RpgPlugin.get().info("home: a %s run of %s%s: %d in all, %d steps", w.won() ? "won" : "lost", player, w.brought().isEmpty() ? "" : " brings " + w.brought() + "'s", b.runs().size(), b.steps());
+        if (h != null && h.world.isAlive()) h.world.execute(() -> h.hour(w.won() ? Home.WON_HOUR : Home.LOST_HOUR));
+    }
+
+    /** A journey of a player's is over, on his land's thread: its stone is laid in his book, and his home is put up while he reads the last page. */
+    static void over(PlayerRef player, Store<EntityStore> store, boolean won, int stops, long run, List<String> band) {
+        if (!on()) return;
+        UUID id = player.getUuid();
+        Home h = ownedBy(id);
+        HomeBook b = h != null ? h.book : book(id);
+        ran(id, new HomeBook.Walked(won, false, won ? b.brings(band, plan().everybody()) : "", band, stops, run));
+        Ref<EntityStore> ref = player.getReference();
+        if (ref == null || !ref.isValid() || ref.getStore() != store || ownedBy(id) != null) return;
+        COMING.put(id, make(id, 0, outside(store, ref)));
+    }
+
+    private static CompletableFuture<Home> make(UUID id, int stage, Outside from) {
+        HomeBook b = book(id);
+        List<HomeBook.Walked> runs = b.runs();
+        double hour = runs.isEmpty() || runs.getLast().won() ? Home.WON_HOUR : Home.LOST_HOUR;
+        return Home.make(id, b, plan(), RpgPlugin.get().look(), stage, hour, from.world(), from.at()).thenApply(h -> {
+            open(h);
+            return h;
+        });
+    }
+
+    /** They walked out through the gate. */
+    static void out(UUID id) {
+        OUT.add(id);
+    }
+
+    /**
+     * Whoever leaves a land goes home, if home is open and their journey is over or began at its gate; back to where they came from
+     * otherwise, and also when home could not be put up. On the land's thread.
+     */
+    static void leave(PlayerRef player, Realm land, boolean over) {
+        UUID id = player.getUuid();
+        boolean gate = OUT.remove(id);
+        CompletableFuture<Home> coming = COMING.remove(id);
+        Ref<EntityStore> ref = player.getReference();
+        World w = land.world();
+        if (!on() || !(over || gate) || ref == null || !ref.isValid() || of(w) != null || ref.getStore() != w.getEntityStore().getStore()) {
+            back(player, land);
+            return;
+        }
+        Home there = ownedBy(id);
+        if (coming == null) coming = there != null ? CompletableFuture.completedFuture(there) : make(id, 0, outside(ref.getStore(), ref));
+        WAITING.add(id);
+        coming.thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
+            WAITING.remove(id);
+            if (ex == null) return;
+            Quiet.once("coming home from a journey", ex);
+            w.execute(() -> back(player, land));
+        });
+    }
+
+    private static void back(PlayerRef player, Realm land) {
+        land.leave(player).whenComplete((v, ex) -> {
+            if (ex != null) Quiet.once("going home from a journey", ex);
+        });
     }
 
     // ------------------------------------------------------------------------------------------ going there
 
     static final String USAGE = "/rpg home, /rpg home back.";
+    private static final String TESTS = "/rpg home [back | on | off | stage <n> [now] | day | dusk | night | won | lost | forget].";
 
-    /** /rpg home: there, or back. For testers: a stage, an hour, a run won or lost, everything forgotten. Gives why not, or null. */
+    /** /rpg home: there, or back. For testers: open or shut, a stage, an hour, a run won or lost, everything forgotten. Gives why not, or null. */
     static String go(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w, boolean tester) {
         UUID id = player.getUuid();
         String word = w.length == 0 ? "" : w[0].toLowerCase(Locale.ROOT);
         Home in = of(world);
         if (word.equals("back")) {
             if (in == null) return "You are not at home.";
+            OUT.remove(id);
             in.leave(player).whenComplete((v, ex) -> {
                 if (ex == null) return;
                 Quiet.once("leaving home", ex);
@@ -129,6 +257,7 @@ final class Homes {
             return null;
         }
         if (!word.isEmpty() && !tester) return USAGE;
+        if (!tester && !on()) return "Home is not open yet.";
         int stage = 0;
         switch (word) {
             case "" -> { }
@@ -145,14 +274,22 @@ final class Homes {
                     return null;
                 }
             }
+            case "on", "off" -> {
+                on(word.equals("on"));
+                tell(player, on() ? "Home is open: a journey that ends brings you here, and its gate begins the next." : "Home is shut: journeys end where they began, as before.", false);
+                return null;
+            }
             case "day", "dusk", "night" -> {
                 if (in == null) return "You are not at home.";
                 in.hour(word.equals("day") ? 11 : word.equals("dusk") ? Home.WON_HOUR : Home.LOST_HOUR);
                 return null;
             }
             case "won", "lost" -> {
-                ran(id, word.equals("won"), false, "");
+                boolean won = word.equals("won");
+                HomeBook b = in != null && in.owner.equals(id) ? in.book : book(id);
+                ran(id, new HomeBook.Walked(won, w.length > 1 && w[1].equals("burden"), won ? b.brings(plan().band(), plan().everybody()) : "", plan().band(), won ? 27 : 9, 0));
                 if (in != null && in.owner.equals(id) && !in.building()) in.settle(true);
+                else tell(player, "A " + word + " run is laid down: " + book(id).runs().size() + " in all.", false);
                 return null;
             }
             case "forget" -> {
@@ -163,7 +300,7 @@ final class Homes {
                 return null;
             }
             default -> {
-                return "/rpg home [back | stage <n> [now] | day | dusk | night | won | lost | forget].";
+                return TESTS;
             }
         }
         if (in != null) return "You are home already: /rpg home back.";
@@ -177,14 +314,7 @@ final class Homes {
             return null;
         }
         if (there != null) close(there);
-        HomeBook b = book(id);
-        List<HomeBook.Walked> runs = b.runs();
-        double hour = runs.isEmpty() || runs.getLast().won() ? Home.WON_HOUR : Home.LOST_HOUR;
-        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
-        Home.make(id, b, plan(), plugin.look(), stage, hour, world, new Transform(tc.getTransform())).thenCompose(h -> {
-            open(h);
-            return h.enter(player);
-        }).whenComplete((v, ex) -> {
+        make(id, stage, outside(store, ref)).thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
             WAITING.remove(id);
             if (ex == null) return;
             Quiet.once("going home", ex);
@@ -210,8 +340,6 @@ final class Homes {
     /** From the plugin's ticker: a look at every home with somebody in it. */
     static void tickAll() {
         long now = System.currentTimeMillis();
-        if (now < next) return;
-        next = now + EVERY;
         for (Home h : OPEN.values()) {
             if (!h.world.isAlive() || h.world.getPlayerCount() == 0 || !h.busy.compareAndSet(false, true)) continue;
             h.world.execute(() -> {
