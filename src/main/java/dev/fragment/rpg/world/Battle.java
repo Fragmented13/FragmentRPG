@@ -65,6 +65,7 @@ import dev.fragment.rpg.stage.Moments;
 import dev.fragment.rpg.stage.Pace;
 import dev.fragment.rpg.stage.Segment;
 import dev.fragment.rpg.stage.StagePlayer;
+import dev.fragment.rpg.stage.Takes;
 import it.unimi.dsi.fastutil.Pair;
 import org.joml.Vector3d;
 
@@ -332,6 +333,11 @@ final class Battle {
 
     private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
                                 Unit.Affix elite, Road road, String against, List<String> reelOf) {
+        return start(plugin, store, ref, player, world, seed, coop, elite, road, against, reelOf, null);
+    }
+
+    private static String start(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, boolean coop,
+                                Unit.Affix elite, Road road, String against, List<String> reelOf, List<Takes.Take> film) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         if (Journeys.get(player.getUuid()) != null) return "You are on a journey: /rpg journey back goes home first.";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
@@ -353,6 +359,10 @@ final class Battle {
         b.box = box;
         b.against = against;
         b.reelOf = reelOf;
+        if (film != null) {
+            b.film = new java.util.ArrayDeque<>(film);
+            b.k.set("GROWTH", 2);
+        }
         String why;
         try {
             why = b.setUp(store, ref);
@@ -490,7 +500,11 @@ final class Battle {
         startedAt = System.currentTimeMillis();
         List<Unit> heroes = new ArrayList<>();
         String[] foesNamed;
-        if (road != null) {   // a run: its own party, and no enemy until a door is taken
+        if (film != null) {         // evolutions on film: each take has its own band and its own enemies
+            take = film.removeFirst();
+            heroes.addAll(castOf(k, data, take, false));
+            foesNamed = new String[0];
+        } else if (road != null) {   // a run: its own party, and no enemy until a door is taken
             heroes.addAll(road.run().party);
             foesNamed = new String[0];
         } else if (coop) {         // the d20 rules' four classes, each power and reaction in play; the Mage is you
@@ -508,10 +522,11 @@ final class Battle {
         List<Unit> enemies = new ArrayList<>();
         dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
         for (String name : foesNamed) enemies.add(Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
+        if (take != null) enemies.addAll(castOf(k, data, take, true));
         if (elite != null) {            // one enemy an elite, as a run's door makes one: the affix, then whom, from the seed
             dev.fragment.rpg.rules.Run.affix(k, enemies, new dev.fragment.rpg.rules.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
         }
-        int mine = playerSeat(heroes);
+        int mine = take != null ? 0 : playerSeat(heroes);
         for (int i = 0; i < heroes.size(); i++) {
             Unit u = heroes.get(i);
             boolean me = i == mine;
@@ -611,6 +626,10 @@ final class Battle {
         String elites = "";
         for (BattleUnit u : foes) if (u.unit.affix != null) elites += ", " + BattleUnit.affix(u.unit.affix).toLowerCase(java.util.Locale.ROOT) + " " + u.unit.name;
         plugin.info("fight %s for %s: seed %d%s%s", Long.toHexString(startedAt), player.getUsername(), seed, coop ? ", coop" : "", elites);
+        if (take != null) {
+            rolls(System.currentTimeMillis() + 900);
+            return null;
+        }
         if (reelOf != null) {
             reel = new java.util.ArrayDeque<>(stage.reel(reelOf));
             if (reel.isEmpty()) return "Say which: enters, told, half, falls, won, lost, opens.";
@@ -1830,8 +1849,9 @@ final class Battle {
             return;
         }
         if (reel != null) {             // a reel of moments (/rpg check 25): the next one, then all is put back
-            if (reel.isEmpty()) stop(store(), null);
-            else play(reel.removeFirst(), now + 400);
+            if (!reel.isEmpty()) play(reel.removeFirst(), now + (take == null ? 400 : 200));
+            else if (take == null) stop(store(), null);
+            else nextTake(store(), now);
             return;
         }
         if (fight.over()) {
@@ -2318,6 +2338,18 @@ final class Battle {
      */
     private void afterFight(Store<EntityStore> store, long now) {
         road.done(fight);
+        clearStage(store, now);
+        rebind(store, now);
+        if (road.step() == Road.Step.OVER) {
+            for (String line : road.news()) say(line);
+            endRun(now);
+            return;
+        }
+        toRoad(now);
+    }
+
+    /** What still runs of a fight goes, and its enemies with it; the band stays. */
+    private void clearStage(Store<EntityStore> store, long now) {
         for (Runner r : runners) {
             try {
                 r.drop();
@@ -2341,13 +2373,139 @@ final class Battle {
             byUnit.remove(u.unit);
         }
         foes.clear();
-        rebind(store, now);
-        if (road.step() == Road.Step.OVER) {
-            for (String line : road.news()) say(line);
-            endRun(now);
+    }
+
+    // ---- the evolutions on film (/rpg check 26)
+
+    /** The takes that are still to come, and the one that plays; null for a fight. */
+    private java.util.ArrayDeque<Takes.Take> film;
+    private Takes.Take take;
+
+    /** /rpg check 26: these evolutions, each in a short take on bodies that stand there for it, one after another (stage.Takes). */
+    static String film(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, List<Takes.Take> which) {
+        return start(plugin, store, ref, player, world, 7, true, null, null, null, null, which);
+    }
+
+    /** The bodies of a take as the rules make them, with the health it begins with: its band, or its enemies. */
+    static List<Unit> castOf(Rules k, RulesData data, Takes.Take t, boolean enemies) {
+        List<Unit> out = new ArrayList<>();
+        dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
+        int first = enemies ? t.party().size() : 0, n = enemies ? t.foes().length() : t.party().size();
+        for (int i = 0; i < n; i++) {
+            Unit u = enemies ? Unit.enemy(k, data.enemy("Trork Warrior"), here, k.NORMAL, false, 1) : Unit.hero(k, data.hero(t.party().get(i)), LEVEL);
+            if (enemies) u.rank = t.foes().charAt(i) == 'b' ? UnitDef.Rank.BACK : UnitDef.Rank.FRONT;
+            u.maxHp = t.hp()[first + i][1];
+            u.hp = t.hp()[first + i][0];
+            out.add(u);
+        }
+        return out;
+    }
+
+    /** The take that is set up plays from here on; the chat says which it is. */
+    private void rolls(long at) {
+        List<Unit> mine = new ArrayList<>(), theirs = new ArrayList<>();
+        for (BattleUnit u : party) mine.add(u.unit);
+        for (BattleUnit u : foes) theirs.add(u.unit);
+        reel = new java.util.ArrayDeque<>(take.segments(mine, theirs, options.reduced));
+        player.sendMessage(Message.raw(take.form() + " (" + take.of() + "): " + take.tells() + (film.isEmpty() ? "" : " " + film.size() + " to come.")).color("#ffcf7a"));
+        Checks.log(26, "%s, %s of %s, %d ms: %s against %s, %d steps", take.form(), take.cls(), take.of(), take.ms(), take.party(), take.foes(), reel.size() - 1);
+        play(reel.removeFirst(), at);
+    }
+
+    /** The next evolution: what stood of the last one goes, its own band and enemies take their places, and it plays. After the last one all is put back. */
+    private void nextTake(Store<EntityStore> store, long now) {
+        if (film.isEmpty()) {
+            Checks.log(26, "the film is over");
+            stop(store, "The film is over.");
             return;
         }
-        toRoad(now);
+        if (!film.peekFirst().cls().equals(take.cls())) {           // the player's own character plays another class: all of it is laid out again
+            Ref<EntityStore> ref = player.getReference();
+            List<Takes.Take> rest = List.copyOf(film);
+            stop(store, null);
+            if (ref == null || !ref.isValid()) return;
+            String why = film(plugin, store, ref, player, world, rest);
+            if (why != null) player.sendMessage(Message.raw(why).color("#ff8a7a"));
+            return;
+        }
+        take = film.removeFirst();
+        clearStage(store, now);
+        List<Unit> band = castOf(k, data, take, false);
+        List<BattleUnit> was = new ArrayList<>(party);
+        party.clear();
+        for (Unit u : band) {
+            BattleUnit b = null;
+            for (BattleUnit x : was) if (b == null && x.unit.name.equals(u.name)) b = x;
+            if (b != null) was.remove(b);
+            else if ((b = joins(store, u)) == null) {
+                stop(store, "Could not bring in the " + u.name + ", so the film ends here.");
+                return;
+            }
+            party.add(b);
+        }
+        for (BattleUnit x : was) {
+            byUnit.remove(x.unit);
+            if (x.live()) store.removeEntity(x.ref, RemoveReason.REMOVE);
+            x.ref = null;
+        }
+        rebind(store, now, band);
+        for (Unit u : castOf(k, data, take, true)) {
+            BattleUnit b = new BattleUnit(u, false, look.unit(u.name), feet, (float) (facing + Math.PI));
+            if (!spawn(store, b)) {
+                stop(store, "Could not bring in the " + u.name + ", so the film ends here.");
+                return;
+            }
+            foes.add(b);
+            byUnit.put(u, b);
+        }
+        lay(store);
+        for (BattleUnit u : all()) {
+            u.pos.set(u.seat);
+            if (u.player) {
+                placeFacing(store, player.getReference(), u.seat, arena.partyYaw);
+                continue;
+            }
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(u.origin(u.seat));
+            if (u.unit.side == Unit.ENEMIES) enter(u, now + 200);
+            else {
+                face(store, u);
+                settleSoon(u);
+            }
+        }
+        startedAt = now;
+        segments = 0;
+        roundOrder = List.of();
+        acting = null;
+        aimed = null;
+        done.clear();
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (int i = party.size(); i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, null, false, look.pics());
+        drawParty(cmd);
+        drawRail(cmd);
+        drawFoes(cmd);
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        hud.send(cmd);
+        fight.close();
+        stage = new StagePlayer(k, actions, clips(), options);
+        List<Unit> theirs = new ArrayList<>();
+        for (BattleUnit u : foes) theirs.add(u.unit);
+        fight = new Fight(k, data, band, theirs, new Rng(seed), supplies, new Tee());
+        stage.watch(fight.party, fight.foes);
+        forms();
+        apart();
+        CameraCue.overview(this, look.camera().get("glide").getAsFloat());
+        rolls(now + 900);
+    }
+
+    /** One of the band who was not there for the take before; null if its body did not come. */
+    private BattleUnit joins(Store<EntityStore> store, Unit u) {
+        Heroes.Person who = look.heroes.pick(u.name, seed);
+        BattleUnit b = new BattleUnit(u, false, who != null ? who.look() : look.standInLook(u.name), feet, (float) facing);
+        b.person = who;
+        if (!bringInOr(look, store, b)) return null;
+        byUnit.put(u, b);
+        return b;
     }
 
     /**
@@ -2385,7 +2543,10 @@ final class Battle {
      * stood up stands, whoever is down lies. The party's plates are drawn again.
      */
     void rebind(Store<EntityStore> store, long now) {
-        List<Unit> now_ = foot != null ? foot.journey.party() : road.run().party;
+        rebind(store, now, foot != null ? foot.journey.party() : road.run().party);
+    }
+
+    private void rebind(Store<EntityStore> store, long now, List<Unit> now_) {
         for (int i = 0; i < party.size() && i < now_.size(); i++) {
             BattleUnit old = party.get(i);
             Unit u = now_.get(i);

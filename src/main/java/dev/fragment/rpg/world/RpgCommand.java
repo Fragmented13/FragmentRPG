@@ -171,9 +171,9 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 23 or 25 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 23, 25 or 26 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-23 or 25>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-23, 25 or 26>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             if (w[0].equalsIgnoreCase("forms")) {       // every evolution through a whole fight, with nobody looking (off the world's thread)
@@ -189,7 +189,7 @@ final class RpgCommand extends AbstractCommandCollection {
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 23 and 25; /rpg check forms plays every evolution.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 23, 25 and 26; /rpg check forms plays every evolution.").color("#ff8a7a"));
                 return;
             }
             if (n == 25) {                  // the moments round a fight, on a fight's own stage (moments.json)
@@ -198,6 +198,13 @@ final class RpgCommand extends AbstractCommandCollection {
                 words.remove("brute");
                 String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? List.of("enters", "told", "half", "falls", "won") : words);
                 if (said != null) ctx.sendMessage(Message.raw(said).color("#ff8a7a"));
+                return;
+            }
+            if (n == 26) {                  // the evolutions on film, each in a short take on bodies that stand there for it (takes.json)
+                List<dev.fragment.rpg.stage.Takes.Take> which = dev.fragment.rpg.stage.Takes.load().find(String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length)));
+                String said = which.isEmpty() ? "Say what to show: an evolution (/rpg check 26 Fire Hawk), a spell (Fireball), a class (Mage) or all." : Battle.film(plugin, store, ref, player, world, which);
+                ctx.sendMessage(Message.raw(said != null ? said : which.size() + (which.size() == 1 ? " evolution, " : " evolutions, ") + Math.max(1, which.stream().mapToInt(t -> t.ms() + 2100).sum() / 1000)
+                        + " seconds. /rpg stop ends it.").color(said != null ? "#ff8a7a" : "#9fe39a"));
                 return;
             }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)

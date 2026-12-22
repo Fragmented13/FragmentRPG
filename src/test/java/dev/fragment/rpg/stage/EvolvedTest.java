@@ -44,7 +44,11 @@ public class EvolvedTest {
         });
 
         void watch(Fight f, StagePlayer.Options opt) {
-            stage = new StagePlayer(f.k, A, opt);
+            watch(f, opt, Clips.defaults());
+        }
+
+        void watch(Fight f, StagePlayer.Options opt, Clips clips) {
+            stage = new StagePlayer(f.k, A, clips, opt);
             stage.watch(f.party, f.foes);
         }
     }
@@ -124,11 +128,16 @@ public class EvolvedTest {
 
     /** ... made: told the fight before its first step. */
     public static StagePlayer play(Scenes.One o, StagePlayer.Options opt, java.util.function.Consumer<Fight> made, BiConsumer<String, Segment> heard) {
+        return play(o, opt, Clips.defaults(), made, heard);
+    }
+
+    /** ... with clips of its own (the ones of a hero whose weapon the player holds). */
+    static StagePlayer play(Scenes.One o, StagePlayer.Options opt, Clips clips, java.util.function.Consumer<Fight> made, BiConsumer<String, Segment> heard) {
         Later l = new Later();
         String[] step = {null};
         o.play(l.log, x -> {
             made.accept(x);
-            l.watch(x, opt);
+            l.watch(x, opt, clips);
         }, s -> {
             if (step[0] != null) {
                 l.stage.evolved.whole();                    // in a fight the next turn says so

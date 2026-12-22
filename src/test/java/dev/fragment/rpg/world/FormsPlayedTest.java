@@ -79,4 +79,31 @@ class FormsPlayedTest {
         assertTrue(wrong.isEmpty(), wrong.size() + " scenes: " + String.join("\n", wrong.subList(0, Math.min(Integer.getInteger("evolved.show", 8), wrong.size()))));
         assertTrue(most <= MOST, "too many things at once: " + top);
     }
+
+    /** The film of /rpg check 26 on the bodies the battle makes for it: every take finds its bodies, and nobody jumps or sinks. */
+    @Test
+    void everyTakeOfTheFilmPlaysOnTheBodiesMadeForIt() {
+        Look look = Look.load();
+        dev.fragment.rpg.rules.Rules k = dev.fragment.rpg.rules.Rules.play();
+        k.set("GROWTH", 2);
+        dev.fragment.rpg.rules.RulesData data = dev.fragment.rpg.rules.RulesData.defaults();
+        int cues = 0;
+        for (dev.fragment.rpg.stage.Takes.Take t : dev.fragment.rpg.stage.Takes.load().all()) {
+            List<Unit> party = Battle.castOf(k, data, t, false), foes = Battle.castOf(k, data, t, true);
+            assertEquals(t.party(), party.stream().map(u -> u.name).toList());
+            for (Unit u : party) assertTrue(u.hp > 0 && u.hp <= u.maxHp, t.form());
+            Fight f = new Fight(k, data, party, foes, new dev.fragment.rpg.rules.Rng(7), new dev.fragment.rpg.rules.Supplies(2), new dev.fragment.rpg.rules.FightLog() { });
+            assertEquals(Fight.Ask.NONE, f.asks(), "a fight that was never begun asks for nothing: the film plays on");
+            f.close();
+            Board b = new Board(look, party, foes, false);
+            for (Segment s : t.segments(party, foes, false)) {
+                b.begin(s);
+                b.to(s.length + 200, x -> {
+                    for (Board.Body y : x.bodies.values()) assertTrue(y.gone || y.u > -3 && Math.abs(y.f) < 40 && Math.abs(y.r) < 40, t.form() + ": the " + y.unit.name + " is at " + y.f + " " + y.r + " " + y.u);
+                });
+                cues += s.cues.size();
+            }
+        }
+        assertTrue(cues > 5000, cues + " cues");
+    }
 }
