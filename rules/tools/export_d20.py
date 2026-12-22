@@ -52,6 +52,8 @@ HELD.update(GOLD=0, PAY_SPLIT=1, PAY_FIGHT=12, PAY_ELITE=24, PAY_MINI=36, PAY_BO
 # events on the road (E2, Dec 17): the keys below and rules/content/events.json are the model's alone (the file is not
 # copied to the Java data) until a Java step ports the road's events
 HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
+# growth, the second version (Dec 21; rules/growth.py, rules/content/growth.json): the model's alone until its Java twin
+HELD.update(GROWTH=0, GROW_FORMS=1, GROW_CARDS=1, GROW_PLAIN=1, FORCE="")
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
