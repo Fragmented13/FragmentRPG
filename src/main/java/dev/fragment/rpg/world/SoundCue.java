@@ -17,7 +17,7 @@ final class SoundCue {
 
     static void play(Battle b, Cue c) {
         String id = c.asset;
-        if (id == null && c.what.equals("hit")) id = b.look.landSound(b.look.landing(null, b.action(c), c.text));
+        if (id == null && c.what.equals("hit")) id = b.look.landSound(b.look.landing(null, b.action(c), c.text, false));
         if (id == null) id = b.look.sound(c.what, c.text);
         if (id == null) return;
         float pitch = Double.isNaN(c.to) ? 1f : (float) (1 + 0.06 * c.to);

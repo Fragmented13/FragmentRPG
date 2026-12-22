@@ -1083,16 +1083,16 @@ def export_flats(props):
         for twin in ((False, True) if spec["twin"] else (False,)):
             model, atlas, clip, n = build_flat(pid, twin)
             name, own = spec["model"] + ("_L" if twin else ""), pid + ("_L" if twin else "")
-            low, high = reach(model, clip, spec["ends"] // 2)
+            low, high = reach(model, clip, int(round(spec["ends"] * 1000 / 60)) * 60 // 2000)
             f = spec["flash"]
             frames, _ = book(spec["book"], range(1))
             fw = max(f["size"] * f["stretch"] if f else 0, max(fr.shape[1] for fr in frames) * spec["stretch"]) / PX
-            tall = max(high, CHEST / PX + fw / 2)
+            tall = max(high, CHEST / PX + fw / 2)               # its box: what it reaches at its largest
             write_model(name, own, model, None if twin else atlas, {"Play": clip}, spec["model"],
                         {"Min": {"X": round(-fw / 2, 2), "Y": 0.0, "Z": -0.9}, "Max": {"X": round(fw / 2, 2), "Y": round(tall + 0.1, 2), "Z": 0.9}})
             props[own] = {"what": spec["what"] if not twin else "The same from the other side: an enemy's.", "clip": "Play", "ms": int(round(spec["end"] * 1000 / 60)),
                           "breakMs": int(round(spec["ends"] * 1000 / 60)), "wide": round(fw, 2), "deep": round((spec["front"] - spec["back"]) / PX, 2),
-                          "tall": round(tall, 2), "ground": False, "fits": FITS, "front": round(spec["front"] / PX, 3), "lean": ink_lean(pid),
+                          "tall": round(high, 2), "ground": False, "fits": FITS, "front": round(spec["front"] / PX, 3), "lean": ink_lean(pid) * (-1 if twin else 1) + 0.0,
                           "chest": round(CHEST / PX, 3)}
             if spec["twin"] and not twin:
                 props[own]["twin"] = pid + "_L"

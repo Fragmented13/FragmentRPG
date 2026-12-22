@@ -102,7 +102,11 @@ class FxAssetsTest {
                 last = i;
                 shown++;
             }
-            assertEquals(frames, shown, id(p) + ": every frame of the sheet is played");
+            assertTrue(frames - shown < sheet.getWidth() / w, id(p) + ": " + shown + " of the sheet's " + frames + " frames are played");
+            for (int i = shown; i < frames; i++) {                  // the last row may have room left over: it is blank
+                int x = i % (sheet.getWidth() / w) * w, y = i / (sheet.getWidth() / w) * h;
+                for (int k = 0; k < w * h; k++) assertEquals(0, sheet.getRGB(x + k % w, y + k / w) >>> 24, id(p) + ": frame " + i + " is drawn and never played");
+            }
             assertEquals(1, o.getAsJsonObject("TotalParticles").get("Max").getAsInt(), id(p) + ": a flipbook is one particle");
         }
     }

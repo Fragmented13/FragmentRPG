@@ -112,7 +112,7 @@ class LookTest {
         assertNotNull(def, whose + " lands as " + id + ", which props.json does not have");
         assertTrue(!def.trial(), whose + " lands as a trial: " + id);
         assertTrue(!def.ground() && def.fits() > 0 && def.front() > 0, id + " is no hit: it stands on the ground or has no fit");
-        assertTrue(def.of() == null, whose + " lands as " + id + ", a higher copy: look.json names the prop, and a fight takes the copy that fits the unit");
+        assertTrue(!id.endsWith("_L"), whose + " lands as " + id + ", a twin: look.json names the prop, and a fight takes its twin for an enemy's blow");
     }
 
     private java.util.List<UnitDef> defs(String name) {
@@ -215,7 +215,7 @@ class LookTest {
             if (e.getKey().equals("about")) continue;
             Prop.Def def = Prop.def(e.getKey());
             assertNotNull(def, "sounds.lands names what is no prop: " + e.getKey());
-            assertTrue(!def.trial() && def.of() == null, e.getKey() + " is a trial or a copy");
+            assertTrue(!def.trial() && !def.id().endsWith("_L"), e.getKey() + " is a trial or a twin");
             assertTrue(HIT_SOUNDS.contains(e.getValue().getAsString()), "a sound not read in the game: " + e.getValue());
             seen++;
         }

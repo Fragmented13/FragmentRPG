@@ -60,10 +60,13 @@ final class EffectCue {
             case "land" -> {
                 if (u == null) return;
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
-                String id = b.look.landing(c.asset, b.action(c), key);
-                Prop.Def prop = Prop.def(id);
-                if (prop == null) particle(b, id, chest(u), 0f);
-                else stand(b, prop, u, now);
+                dev.fragment.rpg.stage.Beat act = b.action(c);
+                boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
+                land(b, b.look.landing(c.asset, act, key, aid), u, now);
+            }
+            // laid over a blow's own landing (a critical, the blow that ends a life), or in its place (a miss, a guard)
+            case "crit", "kill", "miss", "guard" -> {
+                if (u != null) land(b, b.look.effect(role, null), u, now);
             }
             case "shield" -> {
                 if (u != null) particle(b, b.look.effect("shield", null), chest(u), b.look.seconds("shield"));
@@ -76,6 +79,13 @@ final class EffectCue {
             }
             default -> Quiet.note("an effect cue with no system: " + role);
         }
+    }
+
+    /** What a name of look.json plays on a unit: a prop is stood for it, anything else is a particle system at its chest. */
+    static void land(Battle b, String id, BattleUnit u, long now) {
+        Prop.Def prop = Prop.def(id);
+        if (prop == null) particle(b, id, chest(u), 0f);
+        else stand(b, prop, u, now);
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */
