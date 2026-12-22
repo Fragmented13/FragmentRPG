@@ -21,6 +21,11 @@ final class Walk {
 
     private static final Set<UUID> WAITING = ConcurrentHashMap.newKeySet();
 
+    /** Whether a land is being made for him to walk in. */
+    static boolean waits(UUID player) {
+        return WAITING.contains(player);
+    }
+
     /** Starts what the words ask for: nothing, a land, a land and a seed, or back. Gives why not, or null. */
     static String go(Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w) {
         Realm in = Realm.of(world);
@@ -36,6 +41,7 @@ final class Walk {
         }
         if (in != null) return "You are in " + in.def.name() + ": /rpg walk back goes home first.";
         if (Battles.get(player.getUuid()) != null || Journeys.get(player.getUuid()) != null) return "Stop the fight or the journey first (/rpg stop).";
+        if (Journeys.waits(player.getUuid())) return Journeys.MAKING;
         if (Checks.running(player.getUuid())) return "A check is running: /rpg stop ends it first.";
         String land = w.length > 0 ? w[0] : Lands.keys().getFirst();
         long seed = System.nanoTime() & 0xffff;

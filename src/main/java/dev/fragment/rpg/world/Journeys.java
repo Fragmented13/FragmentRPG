@@ -39,6 +39,15 @@ final class Journeys {
         return WAITING.contains(player);
     }
 
+    static final String MAKING = "A land is being made for you already: a moment (/rpg journey back if you would rather stay here).";
+    /** Who has asked for a journey from home and waits for its land; and who of them has changed his mind meanwhile. */
+    private static final Set<UUID> ASKED = ConcurrentHashMap.newKeySet(), STAYS = ConcurrentHashMap.newKeySet();
+
+    /** He would rather stay at home: the land under way is taken away as soon as it stands. False if none is being made for him. */
+    static boolean stays(UUID player) {
+        return ASKED.contains(player) && STAYS.add(player);
+    }
+
     static void waits(UUID player, boolean on) {
         if (on) WAITING.add(player);
         else WAITING.remove(player);
@@ -96,7 +105,8 @@ final class Journeys {
         OnFoot on = get(id);
         String first = w.length == 0 ? "" : w[0].toLowerCase(java.util.Locale.ROOT);
         if (first.equals("back") || first.equals("home") || first.equals("stop")) {
-            if (on == null) return "You are on no journey.";
+            if (on == null && WAITING.contains(id) && !ASKED.contains(id)) return "A moment: the road goes on into the next land.";
+            if (on == null) return stays(id) ? "All right, you stay here." : Realm.of(world) != null ? Walk.go(store, ref, player, world, new String[]{"back"}) : "You are on no journey.";
             on.stop(store, "The journey is saved: /rpg journey goes on with it.");
             return null;
         }
@@ -121,7 +131,8 @@ final class Journeys {
         String land = Lands.keys().getFirst();
         long landSeed = seed & 0xffff;
         int mouth = -1, way = 0;
-        if (!fresh && FootSaves.any(id)) {
+        boolean saved = !fresh && FootSaves.any(id);
+        if (saved) {
             FootSaves.Saved s = FootSaves.read(id);
             if (s == null) return "The saved journey could not be read (the server's log says why): /rpg journey new begins another.";
             j = s.journey();
@@ -146,28 +157,39 @@ final class Journeys {
             }
             land = landOf(j);
         }
-        long of = seed;
+        long of = seed, seedOf = landSeed;
         int by = mouth, along = way;
+        String made = land;
         if (on != null && on.realm.land().equals(land)) {           // a tester's jump in the land he stands in: no new land for it
             on.hand(store, j, of);
             return null;
         }
         if (on != null) return "That is another land: /rpg journey back first.";
-        if (!WAITING.add(id)) return "A land is being made for you already.";
+        if (Walk.waits(id) || !WAITING.add(id)) return MAKING;
+        ASKED.add(id);
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         Lands.Def d = Lands.get(land);
         tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there. Your hotbar and your bag stay shut until you are home again.", false);
         long asked = System.nanoTime();
         Realm.make(land, landSeed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
             plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);
+            if (STAYS.remove(id)) {
+                r.remove();
+                throw new java.util.concurrent.CancellationException("he stays at home");
+            }
             return r.enter(player).whenComplete((v, ex) -> {
                 if (ex != null) r.remove();             // he is gone meanwhile: nobody will ever walk in it
             }).thenApply(v -> r);
         }).whenComplete((r, ex) -> {
+            ASKED.remove(id);
             WAITING.remove(id);
+            boolean stayed = STAYS.remove(id);
             if (ex != null) {
+                Throwable why = ex instanceof java.util.concurrent.CompletionException && ex.getCause() != null ? ex.getCause() : ex;
+                if (stayed || why instanceof java.util.concurrent.CancellationException) return;
                 Quiet.once("a journey into " + d.name(), ex);
-                tell(player, "That land could not be made; another seed may do. The server's log says why.", true);
+                if (saved && FootSaves.any(id)) FootSaves.write(id, j, of, made, seedOf * 31 + 7919 & 0xffff, by, along);       // the same land would fail again, and again
+                tell(player, "That land could not be made. /rpg journey tries another one.", true);
                 return;
             }
             r.world().execute(() -> new OnFoot(plugin, player, r, j, of).on(by, along).begin());
