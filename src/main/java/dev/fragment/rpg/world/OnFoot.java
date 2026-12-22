@@ -406,7 +406,7 @@ final class OnFoot implements Questions.Host {
 
     /** The guide is told what waits now: at every step, and whenever the same step has something new to say. A question or a fight has nobody walking. */
     private void follow() {
-        Next was = guide.next(), n = stall() ? null : Next.of(journey, realm.size(), atFire);
+        Next was = guide.next(), n = stall() ? null : Next.of(journey, realm.size(), atFire, SitePlans.mark(realm.land()));
         roads();
         guide.step(n, n == null || mouth < 0 ? 0 : mouthWay);
         if (n == null) {

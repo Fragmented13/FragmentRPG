@@ -61,8 +61,8 @@ public final class Lie {
             fixed[k] = others.on(x, z);
             if (fixed[k] || had[k] == LandMap.NONE || a < 0 || c < 0 || a >= inner || c > box[3] - box[1]) continue;
             int is = parts[c * inner + a];
-            if (is == NOT || is != 0 && t.open(x, z) && t.mark(x, z) != Shaper.Plan.FLOOR) continue;      // another stretch of the road stays a road
-            if (is != 0 && t.mark(x, z) == Shaper.Plan.FLOOR && Math.hypot(x - s.x(), z - s.z()) > t.half(stop) + 1) continue;     // nor another stop's floor
+            if (is == NOT || t.open(x, z) && t.mark(x, z) != Shaper.Plan.FLOOR) continue;                 // another stretch of the road stays a road
+            if (t.mark(x, z) == Shaper.Plan.FLOOR && Math.hypot(x - s.x(), z - s.z()) > t.half(stop) + 1) continue;     // nor another stop's floor
             part[k] = (byte) (is == FREE && t.mark(x, z) == Shaper.Plan.FLOOR ? 0 : is);
             rel[k] = over[c * inner + a];
         }

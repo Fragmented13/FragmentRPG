@@ -178,7 +178,7 @@ class DayTest {
         }
 
         private Next stand() {
-            Next n = Next.of(j, r.size(), atFire);
+            Next n = Next.of(j, r.size(), atFire, "lantern");
             assertNotNull(n, "nothing leads at " + j.step());
             g.step(n, way);
             return n;

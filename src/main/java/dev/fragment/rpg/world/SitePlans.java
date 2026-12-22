@@ -93,6 +93,16 @@ final class SitePlans {
         return null;
     }
 
+    /** What is raised over the camps of a land, as one calls it. */
+    private static final Map<String, String> MARKS = Map.of("treelight", "lantern", "beacon", "tower");
+
+    /** The name of what shows a land's camps from afar, for the line that sends him there; "fire" where nothing with a name is raised. */
+    static String mark(String land) {
+        Plan p = tall("camp", null, land);
+        if (p != null) for (Step s : p.steps()) if (s.what().equals("raise") && MARKS.containsKey(s.of())) return MARKS.get(s.of());
+        return "fire";
+    }
+
     /** What stands at a mouth to say what waits beyond it. */
     static Plan mouth(String kind) {
         return either("mouth.place", "mouth." + kind);

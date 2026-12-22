@@ -59,14 +59,22 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         return new Next(k, clearing, what, words(what) > 3 ? "It is" : what + " is", picture, far, near, close, hold, false);
     }
 
-    /** What the journey waits for now, in a land of so many clearings; atFire: he has come to tonight's fire. Null where nobody walks. */
+    /** The same where nothing is raised over the camp that has a name. */
     public static Next of(Journey j, int clearings, boolean atFire) {
+        return of(j, clearings, atFire, "fire");
+    }
+
+    /**
+     * What the journey waits for now, in a land of so many clearings; atFire: he has come to tonight's fire; mark: what is raised
+     * over the camp to be seen from afar ("lantern", "tower"), and that is what he is sent to. Null where nobody walks.
+     */
+    public static Next of(Journey j, int clearings, boolean atFire, String mark) {
         int i = j.where().passed() % Stops.LAND;
         return switch (j.step()) {
             case WALK -> ahead(j.ahead(), Stops.stop(i, clearings));
             case FORK -> of(Kind.FORK, Stops.before(i, clearings), "The fork", "sign", "Walk on: the road splits ahead.", "Walk into the way you choose.", 9, 2);
             case PLACE -> inside(j.place(), Stops.stop(i, clearings));
-            case NIGHT -> night(j.night(), Stops.night(i, clearings), atFire);
+            case NIGHT -> night(j.night(), Stops.night(i, clearings), atFire, mark);
             default -> null;
         };
     }
@@ -137,9 +145,9 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         return new Next(Kind.OUT, c, "The road on", "The road is", "road", now, now, 6, 1, left);
     }
 
-    private static Next night(Journey.Night n, int c, boolean atFire) {
+    private static Next night(Journey.Night n, int c, boolean atFire, String mark) {
         if (n.free().isEmpty()) return of(Kind.DAWN, c, "The road out", "road", "All have chosen. Take the road out.", "All have chosen. Take the road out.", 6, 1);
-        if (!atFire) return of(Kind.FIRE, c, "The fire", "fire", "Night falls. Go to the fire.", "Night falls. Go to the fire.", 9, 0);
+        if (!atFire) return of(Kind.FIRE, c, "The fire", "fire", "Night falls. Go to the " + mark + ".", "Night falls. Go to the fire.", 9, 0);
         return new Next(Kind.CAMP, c, "The fire", "The fire is", "fire", "Go back to the fire.", n.free().size() == 1 ? "One hero is still free tonight." : "Choose what each hero does tonight.", CAMP, 0, true);
     }
 

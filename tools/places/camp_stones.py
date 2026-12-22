@@ -14,7 +14,6 @@ R = 8.6                                       # the ring of stones round it
 def draw():
     p = Place("camp.stones", "The camp of the snow: a hollow in a ring of old stones roofed with hides, a stair up a leaning slab to the lintel, a frozen pool.", seed=29, sky=24)
     p.piece("0", lambda x, z: math.hypot(x + 0.5 - FX, z + 0.5 - FZ) <= 12.5)
-    p.piece("0", (-18, -13, -7, -8))                            # where the slab comes down
     p.free(lambda x, z: math.hypot(x + 0.5 - FX, z + 0.5 - FZ) <= 16.5 and z < -4)
     rng = random.Random(2)
     p.path([(-14, 0.5), (-8, 1.0), (-2, 1.6), (4, 1.6), (9, 0.6), (14, 0.5)], 3.0, core="Soil_Pebbles_Frozen", edge=("Soil_Pebbles_Frozen", "Soil_Gravel", None), fray=1.8)
@@ -30,9 +29,9 @@ def draw():
             for z in range(z0, z1 + 1):
                 p.top[(x, z)] = FUR
 
-    # ---- the stones: seven of them from the west round by the north to the east, each two thick, capped with snow
+    # ---- the stones: six of them from the north-west round by the north to the east, each two thick, capped with snow
     stones = []
-    for k, (deg, high) in enumerate([(192, 6), (222, 8), (252, 8), (282, 9), (312, 8), (342, 7), (12, 4)]):
+    for k, (deg, high) in enumerate([(222, 8), (252, 8), (282, 9), (312, 8), (342, 7), (12, 4)]):
         a = math.radians(deg)
         x, z = FX + R * math.cos(a), FZ + R * math.sin(a)
         cx, cz = round(x - 0.5), round(z - 0.5)
@@ -60,34 +59,32 @@ def draw():
                     p.put(SMOOTH if rng.random() < 0.8 else BRICK, *c)
                     if rng.random() < 0.0:
                         p.put(SNOWTOP, c[0], y + 1, c[2])
+    lintel(stones[0], stones[1], 9)
     lintel(stones[1], stones[2], 9)
     lintel(stones[2], stones[3], 9)
-    lintel(stones[3], stones[4], 9)
-    lintel(stones[4], stones[5], 9) if False else None
 
     # ---- hides: from the lintel down towards the fire over the beds, and in from either side; the smoke has its way out
     for x in range(-5, 7):
         p.put(HIDE + "_Shallow" if x % 5 else LEATHER + "_Shallow", x, 8, -10, S)
         p.put(HIDE + "_Shallow" if (x + 2) % 5 else LEATHER + "_Shallow", x, 7, -8, S)
     for z in range(-9, -4):
-        p.put(LEATHER + "_Shallow" if z == -7 else HIDE + "_Shallow", -7, 7, z, E) if z > -8 else None
         p.put(LEATHER + "_Shallow" if z == -6 else HIDE + "_Shallow", 8, 7, z, W) if z > -7 else None
     for (x, z, tall) in ((-5, -7, 6), (6, -7, 6), (-5, -10, 7), (6, -10, 7)):
         for y in range(1, tall + 1):
             p.put("Wood_Softwood_Beam", x, y, z) if ("0", x, y, z) not in p.cells else None
     for x in range(-5, 7):
         p.put("Wood_Softwood_Beam", x, 6, -7, 5)
-    # ---- a slab leant against the ring from the west, where the road is open behind one: the stair to the lintel
-    ex, ez, _ = stones[1]
+    # ---- a slab leant against the ring beside the way in: the stair to the lintel
+    ex, ez, _ = stones[0]
     for k in range(9):
-        x = ex - 1 - (9 - k)
-        for dz in (0, 1):
-            p.put(STAIR, x, k + 1, ez + dz, W)
+        z = ez + 8 - k
+        for x in (ex - 3, ex - 2):
+            p.put(STAIR, x, k + 1, z, S)
             for y in range(max(1, k - 1), k + 1):
-                p.put(ROCK, x, y, ez + dz)
+                p.put(ROCK, x, y, z)
     for z in (ez, ez + 1):
         p.put(SMOOTH, ex - 1, 9, z)
-    sx, sz, _ = stones[3]
+    sx, sz, _ = stones[2]
     p.put("Furniture_Flag_Orange", sx, 10, sz, S)
     p.put(LAMP, sx + 1, 10, sz)
 
@@ -111,13 +108,13 @@ def draw():
     p.on("Furniture_Lumberjack_Chair", 0, -9, S)
     p.on("Furniture_Crude_Chest_Large", -3, -8, S)
 
-    # ---- the kitchen by the western stone, the smith by the eastern
-    p.on("Fragment_Rpg_Pot", -7, -3, E)
-    p.on("Furniture_Crude_Table", -9, -5, W)
-    p.on("Food_Fish_Grilled", -9, -5, up=1)
-    p.on("Furniture_Tavern_Barrel", -9, -6)
-    p.on("Furniture_Ancient_Sack", -8, -6)
-    p.on(LAMP, -9, -6, up=1)
+    # ---- the kitchen in the lee of the slab, the smith by the eastern stone
+    p.on("Fragment_Rpg_Pot", -6, -4, E)
+    p.on("Furniture_Crude_Table", -7, -7, W)                 # in the lee of the slab
+    p.on("Food_Fish_Grilled", -7, -7, up=1)
+    p.on("Furniture_Tavern_Barrel", -7, -9)
+    p.on("Furniture_Ancient_Sack", -6, -9)
+    p.on(LAMP, -7, -9, up=1)
     p.on("Bench_Weapon", 8, -5, W)
     p.on("Bench_Furnace", 11, -8, W)
     p.on("Deco_Iron_Stack", 10, -6)
@@ -181,12 +178,12 @@ def draw():
     p.spot("stand", -9.5, 1.0, E)
     p.spot("fight", 0.5, -2.9, N)
     p.spot("talk", 0.5, -1.9, (0.5, -4.5), reach=1.9)
-    p.spot("cook", -5.3, -2.5, (-6.5, -2.5), block=(-7, 1, -3))
+    p.spot("cook", -5.4, -2.4, (-5.5, -3.5), block=(-6, 1, -4))
     p.spot("sleep", 3.0, -8.2, N, reach=2.2)
     p.spot("train", 8.7, 6.5, (11.5, 6.5), block=(11, 1, 6))
     p.spot("dummy", 8.5, 8.6, (8.5, 10.5), block=(8, 1, 10), reach=1.4)
     p.spot("sharpen", 6.6, -3.9, (8.5, -4.5), block=(8, 1, -5))
-    p.spot("scout", stones[3][0] + 0.5, stones[3][1] + 1.4, N, y=10, reach=2.4)
+    p.spot("scout", stones[2][0] + 0.5, stones[2][1] + 1.4, N, y=10, reach=2.4)
     p.spot("watch", 2.5, 10.8, N)
     p.spot("trader", -6.5, 3.6, (-6.5, 5.5), block=(-7, 1, 5) if False else (-6, 1, 5))
     p.spot("trader:stands", -6.5, 6.6, N)

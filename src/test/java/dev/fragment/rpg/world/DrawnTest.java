@@ -234,6 +234,14 @@ class DrawnTest {
         }
     }
 
+    /** The line that sends him to the camp at night names what he sees of it. */
+    @Test
+    void theCampsMarkHasAName() {
+        assertEquals("lantern", SitePlans.mark("woods"));
+        assertEquals("tower", SitePlans.mark("steppe"));
+        assertEquals("tower", SitePlans.mark("stones"));
+    }
+
     /** No name is written that the game does not have: read against the blocks and prefabs of the game where those are kept. */
     @Test
     void everyNameIsTheGames() {
