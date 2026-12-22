@@ -28,8 +28,16 @@ final class MoveCue {
             b.arrive(c.unit, c.other, c.lasts, now);
             return;
         }
+        if (c.what.equals("regroup")) {         // one of theirs has changed its row: the whole side stands as its rows are now
+            b.regroup(Math.max(1, c.lasts), now);
+            return;
+        }
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
+        if (c.what.equals("comes")) {           // a boss walks into its scene (moments.json)
+            b.runners.add(new SceneCue.Comes(b, u, now, c.lasts));
+            return;
+        }
         if (u.player && !c.what.equals("knockback") && !c.what.equals("sidestep")) {
             Quiet.note("the player's character is not moved: " + c.what);
             return;
@@ -72,8 +80,8 @@ final class MoveCue {
                 }
             }
             case "knockback" -> {
-                // how far: the stage's full shove times the hit's weight (a light hit a little, a critical further)
-                double d = b.look.num("knockback", 0.55) * (Double.isNaN(c.to) ? 1.0 : Math.max(0, c.to));
+                // how far: the stage's full shove times the hit's weight (a light hit a little, a critical further), less for a heavy body
+                double d = b.look.num("knockback", 0.55) * (Double.isNaN(c.to) ? 1.0 : Math.max(0, c.to)) * u.look.shove();
                 double s = u.unit.side == 0 ? -1 : 1;           // the party is knocked back toward its own side
                 Vector3d to = new Vector3d(u.seat).add(b.arena.fx * d * s, 0, b.arena.fz * d * s);
                 b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false, null));
@@ -83,9 +91,27 @@ final class MoveCue {
                 Vector3d to = new Vector3d(u.seat).add(b.arena.rx * d, 0, b.arena.rz * d);
                 b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false, null));
             }
+            // it digs in, body and all, or comes out again: what is under the floor is not seen
+            case "under", "up" -> {
+                if (u.under == c.what.equals("under")) return;
+                u.under = !u.under;
+                b.runners.add(new Slide(b, u, from, u.feet(u.pos, b.arena.middle.y), now, ms, false, true, null));
+            }
+            // it runs off behind its own side and is gone: no fall, nothing left lying
+            case "leave" -> {
+                double s = u.unit.side == 0 ? -1 : 1;
+                Vector3d to = new Vector3d(u.pos).add(b.arena.fx * AWAY * s, 0, b.arena.fz * AWAY * s);
+                Battle.turn(b.store(), u.ref, Battle.yawToward(from, to));
+                Battle.pose(b.store(), u.ref, true);
+                b.runners.add(new Slide(b, u, from, to, now, ms, false, false, null));
+                u.removeAt = now + ms;
+            }
             default -> Quiet.note("a move cue with no move: " + c.what);
         }
     }
+
+    /** How far one that leaves the fight runs before it is gone, blocks. */
+    private static final double AWAY = 6;
 
     /**
      * Moves a unit from one point to another over a time, eased; out and back for a knock-back. A dash or a walk home
@@ -105,7 +131,7 @@ final class MoveCue {
                 return p < 1;
             }
             TransformComponent tc = b.store().getComponent(u.ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(u.pos));
+            if (tc != null) tc.setPosition(u.origin(u.pos));
             if (p >= 1 && !outAndBack) Battle.pose(b.store(), u.ref, false);
             if (p >= 1 && home) Battle.face(b.store(), u);
             if (p >= 1 && then != null && then.distanceSquared(u.pos) > 0.01) Battle.turn(b.store(), u.ref, Battle.yawToward(u.pos, then));

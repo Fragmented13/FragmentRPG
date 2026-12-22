@@ -166,7 +166,7 @@ final class Checks {
             case StageCheck.N -> StageCheck.run(r, arg, more);
             case PageCheck.N -> PageCheck.run(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23 and 30.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23, 25 and 30.";
         };
     }
 
@@ -293,7 +293,9 @@ final class Checks {
     static Ref<EntityStore> spawn(Run r, String role, Vector3d at, float yaw, String label) {
         Store<EntityStore> store = r.store();
         // dressed as a fight dresses it (Battle.spawnAs: the Ghoul in its stand)
-        Ref<EntityStore> ref = Battle.spawnAs(store, role, RpgPlugin.get().look().modelOf(role), new Vector3d(at), new Rotation3f(0f, yaw, 0f));
+        Look.UnitLook worn = RpgPlugin.get().look().dressed(role);
+        Ref<EntityStore> ref = Battle.spawnAs(store, role, worn == null ? null : worn.model(), worn == null ? 0 : worn.scale(),
+                new Vector3d(at).add(0, worn == null ? 0 : worn.lift(), 0), new Rotation3f(0f, yaw, 0f));
         if (ref == null) {
             log(r.n, "could not spawn %s", role);
             return null;
@@ -2152,7 +2154,8 @@ final class Checks {
                 + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
-                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body"
+                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
+                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought"
                 + PageCheck.ABOUT;
     }
 

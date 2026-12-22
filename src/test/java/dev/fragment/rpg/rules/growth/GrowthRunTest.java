@@ -69,20 +69,23 @@ class GrowthRunTest {
         asInTheModel("growth_journeys.txt", "run_log_journey_d20.py GROWTH=2 rolls=1", (kind, seed, log) -> {
             List<String> all = new ArrayList<>();
             JourneySim.log(K, D, List.of(seed), List.of(kind), List.of("GROWTH=2"), true, all::add);
-            for (String x : all) if (!ofForms(x)) log.add(x);
-            for (String x : all) if (ofForms(x)) log.add(x);
+            log.addAll(formsLast(all));
         });
     }
 
-    private static boolean ofForms(String line) {
-        return line.matches("  [A-Z][\\w ]*(: .* becomes | wears ).*");
+    /** A log with what the forms and trophies say put last. */
+    static List<String> formsLast(List<String> all) {
+        List<String> out = new ArrayList<>(all.size()), last = new ArrayList<>();
+        for (String x : all) (x.matches("  [A-Z][\\w ]*(: .* becomes | wears ).*") ? last : out).add(x);
+        out.addAll(last);
+        return out;
     }
 
-    private interface Played {
+    interface Played {
         void play(String kind, long seed, List<String> log);
     }
 
-    private static void asInTheModel(String file, String tool, Played by) throws Exception {
+    static void asInTheModel(String file, String tool, Played by) throws Exception {
         List<String> bad = new ArrayList<>();
         int lines = 0;
         for (String want : Fixtures.lines("rules", "results", "d20", file)) {

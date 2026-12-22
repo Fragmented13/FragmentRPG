@@ -4068,3 +4068,39 @@ boot exit 0. Not seen in his game.
 failed. The merge is taken back out (`e9ef14a`, a revert). When that lane is finished, its merge needs the revert reverted first
 (`git revert e9ef14a`), or git will think its work is already in.
 
+## 2026-12-22, 06:12 to 09:08 Central: the lanes come home while he flies; his words on the first run on foot
+
+**His words.** 06:12: "Alright continue, but no pc so do what you can, how do you feel, think its going good? Need to do more research more references?
+Anything you need go ahead and do that. You can swarm am abou too take off in airplane so I wont be available". 08:04, after 0.7.0: "the map was great
+visualy and all that the path I think could be a few blocks wider and the areas that have events/fights could be more flat I've seen some where they are
+on a kind of hily area. The flights are also pretty hard like I did taunt and my guy was killed in 3 hits, the enemy archer also seemed kind if io
+always targeting my mage and healer and in like 2 shots they would die." 08:08: Claude Duet should help too (his tab "hytale rpg"): there is no way
+from here into Duet; he was given a text to paste, and the branch `duet/loot` holds a page for it (`docs/duet/README.md`): the loot's rules, Python only.
+
+**He is right about the fights, and it was measured**: on the journey as he played it one plain arrow took 77% of a Mage's full health in the first
+land, a Heavy Swing 90% of a Warrior's; the archer aimed at the Mage or the Healer three times out of four (`AIM_BACK`: the weakest of the back row).
+The clear rate (86% simulated) had hidden it, since the simulated player guards perfectly. **The target is new** (Claude's call): sizes first (a plain
+blow 28 to 33% of the Mage, 13 to 16% of the Tank; from full to down in one round in under 2% of fights; 4.5 to 6 rounds), then 85 to 90% of
+whole journeys for four heroes in the simulator. No enemy aims at the same hero twice running (`AIM_SPREAD`).
+
+**Research** (his question; two topics, one page in the design doc's "Tools and research"): what waits must be said by several cues at once, warm tall
+light means "this is next" and nothing else, a prompt has eight words at most.
+
+**Merged into `main`** (`ef6e4d1`, whole suite with TablesTest: 898 tests, 0 failures):
+
+| Lane | What came |
+|---|---|
+| `lane/c-road` | The journey's texts, a line that says what to do at every step (`Journey.todo()`); growth 2 on the journey in the model; **the enemies of three lands in Java** (`rules.foes`, `FOES=2`, off): 36 creatures, 30 tricks, 42 rooms, equal to the model on 68 scenes and 194,513 log lines |
+| `lane/b-cards` | Growth 2 closed: 92 evolutions, 50 cards, 15 pairs, 8 trophies; every sentence of `words.json` held to the data (`check_words.py`); 47 sentences shortened by the lead |
+| `lane/b-java` | **Growth 2 in Java**: all five classes in fights (410 scenes), whole runs (50 seeds) and journeys, equal to the model line for line; off (`GROWTH`) |
+| `lane/d-enemies` | The enemies' model (36 creatures, two sentences each, `docs/design/enemies.md`) |
+| `lane/e-voice` | Three strangers at the gate, first talks at the fire, a caption with a face in fights and on foot (`/rpg voice`) |
+| `lane/a3-hud` | **The new fight interface**: thinned kit, the ten faces drawn by us, the move card in plain sentences, marks over the enemies (what, how hard, at whom); 40 scenes at three sizes, 0 faults |
+
+Not merged yet: `lane/c-foot` (230f08b, done: a light, a mark with the steps to go, a line, the road held shut, the band leading; waits for the land),
+`lane/c-land` (wider road and flat stops in hand), `lane/a5-bosses`, `lane/a6-forms` (new: the evolutions' own looks), `lane/a3-hud-part2` (the picks).
+
+**The machine**: two cores for nine agents (load 17). `mvn` here serves first come, first served since 08:05, and leaves `TablesTest` (60% of the suite) to the
+lead (`RPG_FULL=1`). The old agents could not be resumed after the night; new ones were started from written prompts (`prompts/dec22/`). The usage window
+closed at 09:08; everything in hand was saved as wip commits; a check-in woke the session at 11:20 and the agents went on.
+

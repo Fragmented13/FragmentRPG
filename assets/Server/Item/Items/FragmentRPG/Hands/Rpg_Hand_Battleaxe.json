@@ -1,0 +1,11 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.hand.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Adamantite.png",
+ "Model": "Items/Weapons/Battleaxe/Adamantite.blockymodel",
+ "Texture": "Items/Weapons/Battleaxe/Adamantite_Texture.png",
+ "PlayerAnimationsId": "Battleaxe"
+}

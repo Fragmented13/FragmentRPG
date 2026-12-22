@@ -313,7 +313,7 @@ public final class Weigh {
 
     /** What a whole use of an attack is worth at a place: its rolls, extras, passes, spins and splash, its rows, what it leaves and how late it lands. */
     private double attack(Unit u, Move s, Place place, Per per) {
-        List<Unit> live = Dice.living(u.opp);
+        List<Unit> live = Bodies.above(u);
         int n = Math.max(1, s.dice);
         double v = 0.0;
         for (int i = 0; i <= (n == 1 ? s.extra.length : 0); i++) {
@@ -331,11 +331,11 @@ public final class Weigh {
                     double one = blows != 0 ? per.of(e, s.each) : 0.0;
                     v += Math.min(blows * one, Math.max(one, e.hp + 0.8 * strong(e)));
                 }
-                if (s.splash != 0 && !tg.isEmpty()) v += s.splash * sum(Throws.splashed(u, s, tg, 0), x -> per.of(x, s.each));
+                if (s.splash != 0 && !tg.isEmpty()) v += s.splash * sum(Throws.splashed(u.field, u, s, tg, 0), x -> per.of(x, s.each));
                 continue;
             }
             for (Unit e : tg) v += per.of(e, sh * (e.stands() == UnitDef.Rank.BACK ? s.back : 1.0)) * s.passes;
-            if (s.splash != 0 && !tg.isEmpty()) v += sum(Throws.splashed(u, s, tg, 0), x -> per.of(x, sh * s.splash) * 0.9);
+            if (s.splash != 0 && !tg.isEmpty()) v += sum(Throws.splashed(u.field, u, s, tg, 0), x -> per.of(x, sh * s.splash) * 0.9);
         }
         if (s.spin != 0) v += 0.65 * sum(live, e -> per.of(e, s.spinX));
         if (s.otherSide) v *= 1.1;
@@ -348,7 +348,7 @@ public final class Weigh {
         if (s.perch && at != null) v += (at.hp < 1.5 * damage(u, at, s) ? 0.6 : 0.3) * 0.75 * damage(u, at, s) * (live.size() > 1 ? 1 : 0);
         if (s.swell != null && s.swell.by() == Words.Swells.HITS) v *= 1.0 + s.swell.x() * Math.min(s.swell.max(), 0.7 * Bodies.count(u.team));
         if (s.ground != null) {
-            UnitDef.Rank r = at != null ? at.stands() : place.rank();
+            UnitDef.Rank r = at != null ? Bodies.row(at) : place.rank();
             List<Unit> on = where(live, e -> r == null || s.groundBoth || e.stands() == r);
             v += 0.8 * s.groundT * sum(on, e -> s.ground == Words.Ground.FIRE ? Math.min(e.hp, s.groundX * u.magic * u.out)
                     : (s.ground == Words.Ground.ICE ? s.groundX / 20.0 : 0.1) * turnWorth(e));
@@ -814,7 +814,7 @@ public final class Weigh {
         if (Grown.step(u, Own.THROW_POTION) < 2) return null;
         Move s = Band.potion(u, u.field);
         Unit best = null;
-        for (Unit e : Dice.living(f.foes)) {
+        for (Unit e : Dice.living(Dice.cands(k, u, s, f.foes))) {
             if (Worth.blow(k, u, e, s).kill() < 0.5) continue;
             if (best == null || e.power + e.magic > best.power + best.magic || e.power + e.magic == best.power + best.magic && e.slot < best.slot) best = e;
         }

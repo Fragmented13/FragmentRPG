@@ -11,19 +11,36 @@ public final class Shaper {
         public final LandMap m;
         public final short[] want;
         public final byte[] mark;
+        /** The columns a foot walks on along the middle of a road: no later road changes their height. */
+        final boolean[] walked;
+        /** What has been written into the world so far (the world side keeps it here): the height, and mark + 8 * worn + 1; 0 where nothing was. */
+        public final short[] wrote;
+        public final byte[] wroteAs;
         public static final byte NOTHING = 0, FLOOR = 1, EDGE = 2, ROAD = 3, BRIDGE = 4;
 
         public Plan(LandMap m) {
             this.m = m;
             want = new short[m.ground.length];
             mark = new byte[want.length];
+            walked = new boolean[want.length];
+            wrote = new short[want.length];
+            wroteAs = new byte[want.length];
             java.util.Arrays.fill(want, LandMap.NONE);
+        }
+
+        /** The same plan again, to try something on. */
+        Plan copy() {
+            Plan p = new Plan(m);
+            System.arraycopy(want, 0, p.want, 0, want.length);
+            System.arraycopy(mark, 0, p.mark, 0, mark.length);
+            System.arraycopy(walked, 0, p.walked, 0, walked.length);
+            return p;
         }
 
         void put(int x, int z, int y, byte k) {
             if (!m.in(x, z)) return;
             int i = m.i(x, z);
-            if (mark[i] == FLOOR || (mark[i] >= ROAD && k == EDGE)) return;
+            if (mark[i] == FLOOR || mark[i] >= ROAD && k == EDGE || walked[i]) return;
             want[i] = (short) y;
             mark[i] = k;
         }
@@ -47,7 +64,7 @@ public final class Shaper {
             for (int z = s.z() - r - ease; z <= s.z() + r + ease; z++) {
                 double d = Math.hypot(x - s.x(), z - s.z());
                 int y = p.m.y(x, z);
-                if (y == LandMap.NONE || d > r + ease) continue;
+                if (y == LandMap.NONE || d > r + ease || d > r + 0.5 && p.m.cover(x, z) == LandMap.WATER) continue;      // a bank stays a bank
                 if (d <= r + 0.5) p.put(x, z, s.y(), Plan.FLOOR);
                 else p.put(x, z, (int) Math.round(s.y() + (y - s.y()) * (d - r) / (ease + 1.0)), Plan.EDGE);
             }
@@ -58,7 +75,7 @@ public final class Shaper {
      * A road three wide along a leg: its heights follow the land but never step more than one block from a column to the
      * next, whatever the ground does; what is fixed (its ends, a floor, a road laid before) keeps its height as long as
      * the way between leaves room to climb. A wet column is a bridge. The middle of the way is written last, so that
-     * widening it never lifts the column a foot stands on.
+     * widening it never lifts the column a foot stands on; nor does it change the middle of a road laid before.
      */
     public static void road(Plan p, List<int[]> way, int startY, int endY) {
         int n = way.size();
@@ -79,6 +96,7 @@ public final class Shaper {
                 else for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (!mid.contains(key(x + d[0], z + d[1]))) lay(p, x + d[0], z + d[1], y[k]);
             }
         }
+        for (int[] c : way) p.walked[p.m.i(c[0], c[1])] = true;
     }
 
     private static long key(int x, int z) {
