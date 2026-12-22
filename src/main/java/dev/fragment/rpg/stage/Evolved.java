@@ -1099,6 +1099,12 @@ final class Evolved {
         if (n.fell) {
             p.down(u, at + 80);
             p.arrive(u, n.split, at + 80);
+        } else if (hp <= 0 && u.hp > 0) {                   // it did not stay down: it stands back up at 1, as a Zombie the die left does
+            int up = moves(u, Math.max(at + 60, Math.min(at + 350, bound)));
+            say(up, u, "Stands back up");
+            p.clip(up, "stand", u, null, 0);
+            p.put(up, Cue.Kind.PLATE, "hp", u, null, 0, sh.hp, 1, null);
+            sh.hp = 1;
         } else p.hurt(at + 60, "hurt", p.hurtRole(u, kind.equals("burn") ? "hurt-burn" : "hurt"), u);
     }
 
