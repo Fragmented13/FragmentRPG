@@ -131,7 +131,7 @@ public final class VoiceRun {
     }
 
     private void fight(Fight f, StagePlayer sp, Blows blows) {
-        clock += 1500 - 1500 % TICK;
+        pass(1500);
         fights++;
         round = 1;
         while (true) {
