@@ -222,7 +222,7 @@
    "holds": [{"while": "shut to him", "do": "worn", "look": "die", "on": "by", "count": "face"}], "on": {"COUNTS": [{"do": "hit", "look": "Rpg_Prop_Guard_Round", "on": "by"}]}},
   "Living Stone": {
    "of": "Bulwark", "tells": "Stone grows up his body, a row more each turn, until it is broken off.", "plan": {"effects": {"land": "none"}},
-   "holds": [{"while": "shield", "do": "worn", "look": "stoneskin", "count": "n"}], "on": {"SHIELD_GROWS": [{"do": "hit", "look": "Rpg_Prop_Earth_Hit"}]}},
+   "holds": [{"while": "shield", "do": "worn", "look": "stoneskin", "count": "n"}], "on": {"SHIELD_GROWS": [{"do": "jolt", "size": 0.8, "ms": 133}]}},
   "Wide Shield": {
    "of": "Bulwark", "tells": "One great shield of light stands before the whole band and cracks with each blow.", "plan": {"effects": {"land": "none"}},
    "holds": [{"while": "pool", "do": "guest", "look": "great shield", "on": "band", "where": "before", "count": "left"}], "on": {"COUNTS": [{"do": "jolt", "size": 1, "ms": 133}]}},

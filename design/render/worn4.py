@@ -465,13 +465,13 @@ def wounds(body):
     r = Rig("Wounds", steps=6)
     pal = S.pal(w0="24050d", w1="560b1b", w2="9c1b2e", w3="dc3a48", w4="ff8a80", w5="ffd9cf")
     mat = M3.painted(pal, ("w0", "w1", "w2", "w3", "w4", "w5"), contrast=1.2, bias=-0.42, rim="w4", rim_amt=0.45)
-    a, b = (body[0] + 0.34) * PX, (body[1] + 0.36) * PX
+    a, b = (body[0] + 0.52) * PX, (body[1] + 0.52) * PX
     for i in range(6):
         q = TAU * (0.08, 0.42, 0.22, 0.90, 0.60, 0.33)[i]
         y = (92, 70, 42, 58, 104, 108)[i] * (1 if body is PERSON else 0.86)
         x, z = a * math.cos(q), b * math.sin(q)
         aim = q_mul(q_axis("y", -math.degrees(q)), q_axis("z", (-16, 12, 8, -8, 14, -10)[i]))
-        p = r.blocks(many([((0, 0, 0), (22, 7, 7), mat, aim), (tuple(B.q_to_mat(aim) @ np.array([-15, 0, 0])), (12, 4, 4), mat, aim)]),
+        p = r.blocks(many([((0, 0, 0), (34, 11, 11), mat, aim), (tuple(B.q_to_mat(aim) @ np.array([-23, 0, 0])), (18, 6, 6), mat, aim)]),
                      lambda t, x=x, y=y, z=z, i=i: (x * (1 + 0.03 * math.sin(TAU * (3 * t + i / 6))), y + 1.5 * math.sin(TAU * (t + i / 6)), z), late=0.0, pop=1.4, goes=(0, -40, 0))
         p.least = i + 1
     return r
@@ -503,16 +503,16 @@ def stoneskin(body):
     """Stone that has grown up the body: two rows at first, a row more each turn, up to the shoulders."""
     r = Rig("Stoneskin", steps=4)
     mat = rock_mat(1.3, -0.22)
-    a, b = 0.32 * PX, 0.32 * PX
+    a, b = 0.46 * PX, 0.44 * PX                    # clear of a hero's arms and of what it holds
     moss = M3.painted(S.pal(m0="1c2a16", m1="33491f", m2="4f6d2c", m3="76953f", m4="a4bd62", m5="d3dfa0"), ("m0", "m1", "m2", "m3", "m4", "m5"), contrast=1.1, bias=-0.1, rim=None)
     for row in range(5):
         y = 10 + 18 * row
         parts = []
         for j in range(6):
             q = TAU * (j + 0.5 * (row % 2)) / 6
-            w = 21 + 3 * ((j + row) % 3)
+            w = 30 + 4 * ((j + row) % 3)
             face_ = q_axis("y", math.degrees(math.atan2(math.cos(q), math.sin(q))))
-            parts.append(((a * math.cos(q), (j % 2) * 2.5, b * math.sin(q)), (w, 17 + 2 * ((j + row) % 2), 9 + 2 * ((j + 2 * row) % 3)), mat, face_))
+            parts.append(((a * math.cos(q), (j % 2) * 2.5, b * math.sin(q)), (w, 17 + 2 * ((j + row) % 2), 12 + 3 * ((j + 2 * row) % 3)), mat, face_))
             if (3 * j + row) % 4 == 0:
                 parts.append(((a * 1.12 * math.cos(q), 9 + (j % 2) * 2.5, b * 1.12 * math.sin(q)), (w * 0.62, 4, 9), moss, face_))
         p = r.blocks(many(parts), still(0, y, 0), late=0.0, pop=1.12, comes=(0, -30, 0), goes=(0, -y, 0), step=LOOP)
