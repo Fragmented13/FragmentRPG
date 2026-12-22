@@ -342,7 +342,7 @@ public final class Run {
         for (int i = 0; i < grown.size(); i++) {
             Unit u = grown.get(i), old = party.get(i);
             u.carry(old);
-            if (growth != null && flipsStay) u.flips = old.flips;
+            if (flipsStay) u.flips = old.flips;
             if (!u.hero) continue;
             if (growth != null) {
                 for (Skill s : growth.learns(u, i, from)) asks.add(new Learn(u, s));
@@ -846,6 +846,21 @@ public final class Run {
     /** (GROWTH) The hero of {@link #evolving} takes this form for this spell, for the run. */
     public void takeForm(String spell, String form) {
         growth.become(spell, form);
+    }
+
+    /**
+     * (GROWTH) A run that came this far without growth and was read back with it: its heroes are asked for what the road behind them
+     * would have given, so many mini-bosses and bosses of it; and the band a lost fight comes back to, for what lay behind that.
+     */
+    void owed(int bigs, int marked) {
+        growth.owes(level, bigs);
+        savedGrowth.owes(savedLevel, marked);
+        growth.resume();
+    }
+
+    /** (GROWTH) What was just chosen for the road behind ({@link #owed}) is the band's too that a lost fight brings back, if it had come as far. */
+    void settled() {
+        if (growth != null && savedLevel == level) savedGrowth = growth.copy();
     }
 
     /** (GROWTH) Nothing goes on while one of the two questions is open. */
@@ -1365,7 +1380,10 @@ public final class Run {
             p.kit = skills(data, m.getAsJsonArray("kit"), p.name, notes);
             if (Json.has(m, "style")) p.style = style(p, Json.str(m, "style", null), notes);
             if (Json.has(m, "gold")) for (int face : Json.wholes(m.get("gold"), "gold")) p.gold.add(face);
-            if (r.growth != null && i < heroes.size()) r.growth.dress(p, i);      // (GROWTH) the bar growth keeps
+            if (r.growth != null && i < heroes.size()) {      // (GROWTH) the bar growth keeps
+                if (!Json.has(o, "growth")) r.growth.brings(i, p.kit);
+                r.growth.dress(p, i);
+            }
             else if (k.CARDS != 0 && i < heroes.size()) r.evolveKit(p);      // a saved bar names an evolved skill by its base's name
         }
         if (r.growth != null) {
@@ -1420,6 +1438,7 @@ public final class Run {
         for (int i = 0; i < carry.size(); i++) r.savedCarry[i] = Json.wholes(carry.get(i), "checkpoint carry");
         r.savedKits = new ArrayList<>();
         for (JsonElement e : cp.getAsJsonArray("kits")) r.savedKits.add(skills(data, e.getAsJsonArray(), "the checkpoint", notes));
+        if (r.growth != null && !Json.has(cp, "growth")) for (int i = 0; i < heroes.size(); i++) r.savedGrowth.brings(i, r.savedKits.get(i));
         r.savedPotions = Json.whole(cp, "potions", 0);
         r.savedFood = Json.whole(cp, "food", 0);
         r.savedDice = Json.whole(cp, "dice", 0);
@@ -1435,6 +1454,11 @@ public final class Run {
         r.savedCamps = Json.whole(cp, "camps", 0);
         r.savedKept = Json.has(cp, "kept") ? keptFrom(cp.getAsJsonObject("kept"), r.party.size()) : new java.util.TreeMap<>();
         r.savedCards = CardRun.fromJson(Json.has(cp, "cards") ? cp.getAsJsonObject("cards") : null, pool, new ArrayList<>());
+        if (r.growth == null && Json.has(o, "growth") && Json.whole(o, "rising", 0) != 0) {     // (GROWTH) turned off between two cards of a level: it is reached now
+            r.campWaits = Json.flag(o, "campWaits", false);
+            r.flipsStay = Json.flag(o, "flipsStay", false);
+            r.grow(Json.whole(o, "rising", 0));
+        }
         return r;
     }
 
@@ -1442,7 +1466,7 @@ public final class Run {
     private void growthFrom(JsonObject o, List<String> notes) {
         JsonObject cp = o.getAsJsonObject("checkpoint");
         if (Json.has(o, "growth")) growth.read(o.getAsJsonObject("growth"), notes);
-        else notes.add("this run began before the cards and evolutions of today: its heroes take them from their next level on");
+        else notes.add("this run began before the cards and evolutions of today: its heroes take them from their next level on, those it had are not worn");
         savedGrowth = new Picks(k, data.growth(), rng, () -> party);
         if (Json.has(cp, "growth")) savedGrowth.read(cp.getAsJsonObject("growth"), new ArrayList<>());
         rising = Json.whole(o, "rising", 0);

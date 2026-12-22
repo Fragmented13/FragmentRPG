@@ -250,6 +250,19 @@ offer and every evolution printed. The Java rules print the same, character for 
 `Sim runlog-cards`, given `Rules.play()`); the cards are `rules/content/cards.json`, copied by the exporter to
 `rpg/cards.json`, and the set is the model's `SETS[PLAY]`, written by the exporter to `rpg/play.json`.
 
+**Growth's second version, for the Java twin (`GROWTH=2`, Dec 22).** Four files, each written by a tool that also compares (`--check`);
+the Java rules (`rules.growth`) play them to the same result:
+
+| File | Written by | Holds | Java |
+|---|---|---|---|
+| `growth_scenes.jsonl` | `python3 rules/tools/growth_scenes_d20.py` | 412 scenes of the model's own checks (`check_growth_d20.py`), step by step: what was set by hand, the step, its dice, the log's lines, how every body stands after it | `GrowthScenesTest` |
+| `growth_runs.txt` | `python3 rules/tools/growth_runs_d20.py` | 160 whole runs, a line each: the party, the seed, how many lines the log has, the log's sha256 (16 digits), how it ended | `GrowthRunTest` |
+| `growth_journeys.txt` | the same | 80 whole journeys, roll by roll, in the same way (the lines of forms and trophies taken put last) | `GrowthRunTest` |
+| `growth_offers.jsonl` | the same | 600 offers of cards to heroes made by lot: the deal, two looks again, the wait for a knot, the simulated player's pick | `GrowthRunTest` |
+
+A run whose sum differs is read line by line: `python3 rules/tools/run_log_set_d20.py GROWTH=2 seeds=<n> parties=<party>` against
+`Sim runlog-set play GROWTH=2`; a journey with `run_log_journey_d20.py GROWTH=2 rolls=1` against `Sim journey log GROWTH=2 rolls=1`.
+
 **The enemies of three lands, scene by scene (`FOES=2`, Dec 22).** `foes_scenes.jsonl` is `python3 rules/tools/foes_scenes_d20.py`
 (`--check` compares): every scene of the model's own checks (`rules/tools/check_foes_d20.py`) written down step by step, on laid-out
 dice: what was set by hand, the step, its dice, the lines of the log, how every body stands after it with the state of its trick and the
