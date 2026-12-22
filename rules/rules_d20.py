@@ -505,7 +505,7 @@ D = dict(
         FOE=1.0, FOE1=0.85, FOE2=1.2, FOE3=1.8,         # the enemies' blows on a journey: one factor for all, and each land's own beside it
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
-        DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=2, DIE=1, FEAST=1.0,
+        DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
         # the trader (at every camp), his cart on the road, a shrine
         P_POTION=30, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=0.25, BOWL=20, BOWL_DIE=1,
         # the places

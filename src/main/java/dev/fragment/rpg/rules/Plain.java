@@ -39,7 +39,7 @@ final class Plain {
     }
 
     /** "17 to 29": a share of each one's whole health, from the smallest to the greatest. */
-    private String range(double share) {
+    String range(double share) {
         int low = Integer.MAX_VALUE, high = 0;
         for (Unit u : j.party()) {
             low = Math.min(low, Stats.round(share * u.maxHp));
@@ -96,24 +96,24 @@ final class Plain {
                 case "find" -> {
                     if (!done) gets.add(w.name() != null ? found(w.name()) : "something useful");
                 }
-                case "view" -> out.add("You see who waits at the next fork, and the next pack will not see you.");
+                case "view" -> out.add("You see who waits at the next fork, and the next enemies will not see you.");
                 case "heal" -> out.add(mends(w.share(), to));
                 case "hurt" -> out.add(hurts(w.share(), to, each));
                 case "mana" -> out.add(mana(w.share(), to, each));
                 case "flip" -> out.add(w.n() == 1 ? "Every hero gets a flip more, to turn a bad die over." : "Every hero gets " + w.n() + " more flips, to turn bad dice over.");
                 case "dice" -> out.add(w.n() > 0 ? dice(w.n()) : fewer(-w.n()));
-                case "ways" -> out.add("The next " + w.n() + " forks show one way more.");
-                case "caught" -> out.add("The next pack lies in wait and strikes first.");
-                case "unseen" -> out.add("The next pack will not see you, so you can strike first.");
+                case "ways" -> out.add("At the next " + w.n() + " forks you have one way more to choose from.");
+                case "caught" -> out.add("The next enemies lie in wait and strike first.");
+                case "unseen" -> out.add("The next enemies will not see you, so you can strike first.");
                 case "elite" -> out.add("One of your next enemies is stronger.");
                 case "join" -> joins.add("a " + w.name());
-                case "edge" -> out.add("In the next fight " + (each ? "everyone's" : the(to).replaceFirst("^The", "the") + "'s") + " first roll takes the better of two dice.");
+                case "edge" -> out.add((each ? "Everyone's" : the(to) + "'s") + " first roll next fight is the better of two dice.");
                 case "status" -> out.add(status("chill".equals(w.name()), to, each));
                 case "lesson" -> {
                     if (!j.lessons().isEmpty()) out.add("One hero takes a card a step further.");
                     else if (!done) out.add("Nobody holds a card that can grow yet, so you get a potion instead.");
                 }
-                case "price" -> out.add("At the next trader a potion costs " + Stats.round(j.n("P_POTION") * (1.0 - w.share())) + " gold, not " + (int) j.n("P_POTION") + ".");
+                case "price" -> out.add("The next trader sells cheaper: a potion is " + Stats.round(j.n("P_POTION") * (1.0 - w.share())) + " gold, not " + (int) j.n("P_POTION") + ".");
                 case "late" -> out.add("You reach tonight's fire late, so it mends you less.");
                 case "pay_or" -> {
                     if (done) continue;
@@ -129,9 +129,33 @@ final class Plain {
         return out;
     }
 
+    /** What is taken, added up in one sentence, each find by what it was: "You win 48 gold, 2 food and a potion." */
+    String takes(String verb, List<Word> words) {
+        List<Word> sum = new ArrayList<>();
+        for (String d : List.of("gold", "food", "potion", "redraw")) {
+            int n = 0;
+            for (Word w : words) for (Word x : w.d().equals("find") ? j.book.finds.get(w.name()).does() : List.of(w)) if (x.d().equals(d)) n += x.n();
+            if (n > 0) sum.add(Word.of(d, n));
+        }
+        return sum.isEmpty() ? null : String.join(" ", does(sum, -1, -1, true)).replaceFirst("^You get", "You " + verb);
+    }
+
     /** What a find is: "18 gold", "a torn page (it deals a card offer again)". */
     String found(String id) {
         return String.join(" ", does(j.book.finds.get(id).does(), -1, -1, false)).replaceFirst("^You get (.*)\\.$", "$1");
+    }
+
+    /** Whatever a find may be, for the second look: "Something useful is a potion, 1 food, 18 gold or a torn page (...)." */
+    private String finds() {
+        List<String> all = new ArrayList<>();
+        for (String id : j.book.finds.keySet()) all.add(found(id));
+        return "Something useful is " + all(all).replace(" and ", " or ") + ".";
+    }
+
+    /** What a fork's fight pays besides its gold: "35 gold", "2 food", "2 potions", "a lesson". */
+    String pay(String id) {
+        int n = (int) j.n("N_" + id.toUpperCase(java.util.Locale.ROOT));
+        return "lesson".equals(id) ? some(n, "a lesson", "lessons") : "potion".equals(id) ? some(n, "a potion", "potions") : n + " " + id;
     }
 
     private String hurts(double share, List<Integer> to, boolean each) {
@@ -152,18 +176,18 @@ final class Plain {
     }
 
     private String status(boolean chill, List<Integer> to, boolean each) {
-        if (!chill) return (each ? "Everyone's" : the(to) + "'s") + " first roll in the next fight is weak: the worse of two dice, minus 5.";
+        if (!chill) return (each ? "Everyone's" : the(to) + "'s") + " first roll next fight is the worse of two dice, minus " + j.k.STAGGER_OFF + ".";
         return (each ? "Everyone is" : the(to) + (to.size() == 1 ? " is" : " are")) + " cold in the next fight: 1 to 4 less on every roll for " + (int) j.n("CHILL") + " turns.";
     }
 
     private String fewer(int n) {
         int held = Math.min(n, j.purse().dice());
         if (held == 0) return "The road holds no dice now, so nothing changes.";
-        return held == 1 ? "The road loses a die: one enemy fewer ahead grows stronger." : "The road loses " + held + " dice: " + held + " enemies fewer ahead grow stronger.";
+        return held == 1 ? "The road loses a die, so one fewer enemy grows stronger." : "The road loses " + held + " dice, so " + held + " fewer enemies grow stronger.";
     }
 
     private static String after(List<String> sentences) {
-        if (sentences.isEmpty()) return "nothing is lost.";
+        if (sentences.isEmpty()) return "you lose nothing.";
         String s = String.join(" ", sentences);
         return Character.toLowerCase(s.charAt(0)) + s.substring(1);
     }
@@ -185,7 +209,7 @@ final class Plain {
         String cost = a.pay().isEmpty() ? "" : String.join(" ", does(costs(a), -1, -1, false)).replaceFirst("^You lose", "It costs you") + " ";
         if (a.check() == null) return cost + (a.does().isEmpty() ? "Nothing happens." : String.join(" ", does(a.does(), -1, -1, false)));
         String well = after(does(a.outcomes().get(Dice.HIT), roller, -1, false)), badly = after(does(a.outcomes().get(Dice.MISS), roller, -1, false));
-        return cost + (a.check().opposed() ? "You both roll a die. Yours is higher: " : "Roll " + need(a.check()) + " or more: ") + well + " Lower: " + badly;
+        return cost + (a.check().opposed() ? "You both roll a die. Yours is as high or higher: " : "Roll " + need(a.check()) + " or more: ") + well + " Lower: " + badly;
     }
 
     /** The second look at an answer that rolls: the best, a near miss, and who rolls two dice. */
@@ -199,6 +223,7 @@ final class Plain {
         List<String> good = new ArrayList<>();
         for (Unit u : j.party()) if (u.hp > 0 && Events.fits(u, a.check().fits())) good.add("the " + u.name);
         if (!good.isEmpty()) out.add(capital(all(good)) + (good.size() == 1 ? " rolls" : " roll") + " two dice and keep" + (good.size() == 1 ? "s" : "") + " the better.");
+        if (a.outcomes().stream().flatMap(List::stream).anyMatch(w -> w.d().equals("find") && w.name() == null)) out.add(finds());
         if (!Events.fits(unit(roller), a.check().fits())) {
             boolean shares = java.util.stream.Stream.of(Dice.GRAZE, Dice.MISS).flatMap(d -> a.outcomes().get(d).stream()).anyMatch(Word::cost);
             out.add("Somebody else may help: 1 to " + (int) j.n("HELP") + " more on the die" + (shares ? ", but the helper pays too if it goes wrong." : "."));
@@ -276,8 +301,8 @@ final class Plain {
             case COOK -> "It costs 1 food. After tomorrow's first won fight each of you gets " + range(j.n("COOK")) + " health back.";
             case TRAIN -> "One hero takes a card it holds a step further.";
             case SHARPEN -> "In every fight tomorrow each hero's first roll takes the better of two dice.";
-            case SCOUT -> "Tomorrow's signposts show who waits down each way. The next pack will not see you, so you can strike first.";
-            case WATCH -> "The road gains no die tonight, so one enemy fewer ahead grows stronger.";
+            case SCOUT -> "Tomorrow's signposts show who waits down each way. The next enemies will not see you, so you can strike first.";
+            case WATCH -> "The road gains no die tonight, so one fewer enemy grows stronger.";
             case TALK -> "Two heroes sit together. In every fight tomorrow each has " + some((int) j.n("TALK"), "a flip more, to turn a bad die over.", "more flips, to turn bad dice over.");
             default -> "Sleep mends all the hero lacks, and gives " + some((int) j.n("SLEEP_FLIP"), "a flip", "flips") + " more for tomorrow.";
         };
