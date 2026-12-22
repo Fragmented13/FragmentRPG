@@ -920,21 +920,21 @@ def settle(foes, party):
     if ring is None:
         return
     for e in list(foes):
-        if e.hp <= 0 or e.trk is None:
-            continue
         t = e.tk
+        if e.trk is None or e.gone or (e.hp <= 0 and e.trk != "fuse" and not (e.trk == "stone" and t.left <= 0)):
+            continue        # felled: but a lit bomb is dropped all the same, and a blade that is out sets it free
         if e.trk == "kneel" and t.n == 0 and e.enrage > 0 and e.hp <= e.enrage * e.max_hp:
             t.n, t.what = 1, set()
             e.intents, e.omen_state = [down(e)], {}
             ring.tell("falls to his knees", e)
         elif e.trk == "kneel" and t.n == 1:
             e.intents = [down(e)] if e.intents else []
-        elif e.trk == "feast" and not t.on and e.hp <= 0.5 * e.max_hp:
+        elif e.trk == "feast" and not t.on and e.hp <= (e.enrage or 0.5) * e.max_hp:
             t.on, t.n = True, 0
             ring.tell("enough", e)
         elif e.trk == "fuse":
             lit = next((it for it in e.intents if it[0]["name"] == "Lit Bomb"), None)
-            broken = lit is not None and e.omen_state.get(id(lit), {}).get("broken", False)
+            broken = lit is not None and (e.hp <= 0 or e.omen_state.get(id(lit), {}).get("broken", False))
             if broken and not t.on:
                 by = party[e.buffet_by] if e.buffet_by is not None and e.buffet_by < len(party) else None
                 ring.tell("drops it", e)

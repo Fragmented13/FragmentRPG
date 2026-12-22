@@ -515,6 +515,21 @@ def _():
     eq("a stone 0.7, a bomb 0.8 of 50", s.p[1].hp, 125)
 
 
+@check("fuse: felled with the bomb in its hand it drops it all the same, once; with no bomb lit nothing goes off")
+def _():
+    s = Scene("Warrior Mage", "Goblin Lobber, Skeleton Archer", 0, 0, ("pick", 0))
+    s.e[0].hp = 50
+    s.does(1, "Strike", 0, 10)
+    eq("its row loses a quarter", (s.e[0].hp, s.e[1].hp, s.log.count("    Goblin Lobber drops its bomb")), (0, 750, 1))
+    s.does(1, "Strike", 1, 10)
+    eq("once", s.e[1].hp, 690)
+    s = Scene("Warrior Mage", "Goblin Lobber, Skeleton Archer", 0, 0, ("pick", 0))
+    s.shows(0, "Stone Toss", 1)
+    s.e[0].hp = 50
+    s.does(1, "Strike", 0, 10)
+    eq("a stone in its hand", s.e[1].hp, 1000)
+
+
 @check("stuck: a Downstrike that does not hit sticks: two dice against it, its turn lost")
 def _():
     s = Scene("Warrior Mage", "Goblin Miner", 0, 0, ("pick", 0))
@@ -894,6 +909,15 @@ def _():
     s.does(0, "Strike", 0, 10)
     eq("who stands", [e.name for e in s.e if e.hp > 0], ["Great Void Eye", "Void Tentacle", "Void Tentacle"])
     eq("no help", (s.ring.giant, s.said("breaks to rubble")), (None, True))
+
+
+@check("stone: the hit that draws the blade out would have felled it: it is free all the same")
+def _():
+    s = Scene("Warrior Mage", "Void Guardian!", 0, 0, ("pick", 0))
+    s.e[0].tk.on, s.e[0].tk.left, s.e[0].hp = True, 1, 40
+    s.does(0, "Strike", 0, 10)
+    eq("free", (s.ring.giant is s.p[0], s.said("breaks to rubble"), s.ring.fallen), (True, False, []))
+    eq("who stands", [e.name for e in s.e if e.hp > 0], ["Great Void Eye", "Void Tentacle", "Void Tentacle"])
 
 
 @check("within: it calls a Tentacle while under two stand, else it looks at you once more")
