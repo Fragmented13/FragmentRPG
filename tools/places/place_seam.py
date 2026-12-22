@@ -131,7 +131,7 @@ def draw():
     p.put("Ore_Gold_Stone", 0, 2, -8)
     for (x, z, n, up) in ((3, -8, "@crate", 0), (4, -8, "@crate", 0), (3, -8, "@barrel", 1), (-10, -7, "@barrel", 0), (-10, -8, "@crate", 0)):
         p.on(n, x, z, up=up)
-    p.on("@lantern", -11, -6)
+    p.on("@lantern", -10, -9)
     p.spot("stand", -8.5, 0.5, E)
     p.spot("out", 12.2, 0.5, E)
 

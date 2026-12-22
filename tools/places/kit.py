@@ -226,6 +226,9 @@ class Place:
         for (x, z), q in self.part.items():             # a level piece meets what lies round it at its own height
             if self.h.get((x, z)) and any(self.part.get((x + a, z + b)) != q for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 raise ValueError("%s: column %d %d lies %d over its piece at that piece's edge" % (self.key, x, z, self.h[(x, z)]))
+        for (base, x, y, z), (name, _) in self.cells.items():       # the road's whole width stays free where it comes in and goes out, whichever way it bends there
+            if name and y in (1, 2, 3) and base in "0." and not name.startswith(("Plant_", "Rubble_", "@fern", "@bush", "@tuft", "@flower", "@rubble", "Fragment_Rpg_Gl")) and (abs(x) >= 10 and abs(z) <= 4 or abs(x) >= 12 and abs(z) <= 5):
+                raise ValueError("%s: %s at %d %d stands in the mouth of the road" % (self.key, name, x, z))
         groups = {}
         for (base, x, y, z), (name, turn) in sorted(self.cells.items(), key=lambda c: (c[0][0], c[1][0], c[1][1], c[0][2], c[0][3], c[0][1])):
             groups.setdefault(base, {}).setdefault(name + ("#%d" % turn if turn else ""), []).append((x, y, z))

@@ -189,6 +189,8 @@ site("frame", [put("@jamb", -7, -15), put("@jamb", 7, -16), put("@thicket", -6, 
 # ------------------------------------------------------------------------------------------------ what is seen of a stop from the one before it, over the wood
 FAR = lambda r, a, high, mast: {"sight": mast, "at": [r, a], "high": high}          # mast: what is raised beside it where a hill hides it
 site("tall.camp", [{"raise": "beacon", "at": [-8, -14], "n": 14, "high": 30}])
+site("tall.camp.steppe", [{"raise": "beacon", "at": [10, -14], "n": 14, "high": 30}])          # clear of the wagon and of what its box looks out on
+site("tall.camp.stones", [{"raise": "beacon", "at": [10, -14], "n": 14, "high": 30}])
 site("tall.camp.woods", [{"raise": "treelight", "at": [10, -14], "n": 12, "high": 30}])        # clear of the oak (tools/places/camp_woods.py)
 site("tall.fight", [FAR(-8, -13, 9, "warmast"), put("@warpost", -8, -13, "W")])
 site("tall.elite", [FAR(-9, -13, 11, "dreadmast"), put("@tower", -9, -13, "W")])

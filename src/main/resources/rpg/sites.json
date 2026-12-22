@@ -598,6 +598,16 @@
         {"raise": "beacon", "at": [-8, -14], "n": 14, "high": 30}
       ]
     },
+    "tall.camp.steppe": {
+      "steps": [
+        {"raise": "beacon", "at": [10, -14], "n": 14, "high": 30}
+      ]
+    },
+    "tall.camp.stones": {
+      "steps": [
+        {"raise": "beacon", "at": [10, -14], "n": 14, "high": 30}
+      ]
+    },
     "tall.camp.woods": {
       "steps": [
         {"raise": "treelight", "at": [10, -14], "n": 12, "high": 30}

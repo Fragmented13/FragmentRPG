@@ -80,6 +80,7 @@ class LandOnPaperTest {
         for (Map.Entry<String, Spot> e : all.entrySet()) {
             Vector3d at = e.getValue().at();
             int x = (int) Math.floor(at.x), y = (int) Math.floor(at.y + 0.01), z = (int) Math.floor(at.z);
+            if (e.getKey().startsWith("bed:")) continue;                    // one lies on it (DrawnTest has the drawn camps' beds)
             String where = what + e.getKey() + " at " + (z - m.z()) + " " + (x - m.x()) + (y - m.y() - 1 == 0 ? "" : " up " + (y - m.y() - 1));
             if (!p.b.stands(x, y, z)) out.add(where + (p.b.high(x, y - 1, z) <= 0.4 ? " has no ground under it" : " stands in " + (p.b.high(x, y, z) > Kept.LOW_THING ? p.b.called(p.b.id(x, y, z)) : p.b.called(p.b.id(x, y + 1, z)) + " at head height")));
             else if (y - m.y() - 1 <= 1 && !walked.containsKey(Patch.key(x, y, z))) out.add(where + " cannot be walked to");

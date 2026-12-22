@@ -96,12 +96,12 @@ def draw():
     p.on("Food_Bread", -9, -8, up=1)
     p.on("Food_Cheese", -8, -7, up=1)
     p.on("Deco_Plate", -8, -8, up=1)
-    p.on("Furniture_Tavern_Barrel", -10, -6)
+    p.on("Furniture_Tavern_Barrel", -10, -7)
     p.on("Furniture_Ancient_Sack", -10, -5)
     p.on("Furniture_Ancient_Sack", -9, -4)
     p.on("Furniture_Village_Crate", -7, -8)
     p.on("Deco_Bucket", -6, -7)
-    p.on("Furniture_Lumberjack_Lamp", -11, -4, S)
+    p.on("Furniture_Lumberjack_Lamp", -11, -6, S)
 
     # ---- the smithy: a floor of cobble under a roof of leather
     p.patch(["Rock_Stone_Cobble", "Rock_Stone_Cobble_Mossy", "Soil_Gravel"], 8.4, -6.4, 3.4, 3.0, full=0.75)
@@ -110,7 +110,7 @@ def draw():
     p.on("Deco_Iron_Stack", 7, -8)
     p.on("Furniture_Tavern_Barrel", 10, -5)
     p.on("Furniture_Village_Crate", 11, -6)
-    for (x, z, tall) in [(6, -9, 5), (11, -8, 5), (6, -6, 3), (11, -4, 3)]:
+    for (x, z, tall) in [(6, -9, 5), (11, -8, 5), (6, -6, 3), (11, -5, 3)]:
         for k in range(tall):
             p.on(BEAM, x, z, up=k)
     for x in range(6, 12):
@@ -145,7 +145,7 @@ def draw():
         p.on(FENCE, x, 11, S)
     for z in (8, 9):
         p.on(FENCE, 10, z, E)
-    p.on("Furniture_Lumberjack_Lamp", 11, 4, W)
+    p.on("Furniture_Lumberjack_Lamp", 10, 5, W)
 
     # ---- the pond, with the lamps of the crown in it
     pond = [(x, z) for x in range(-3, 4) for z in range(6, 11) if ((x - 0.2) / 3.2) ** 2 + ((z - 8.2) / 2.1) ** 2 <= 1]

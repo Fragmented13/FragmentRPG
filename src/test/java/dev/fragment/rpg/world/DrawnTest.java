@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DrawnTest {
     /** What was drawn: "camp.woods" and on. */
-    static final List<String> KEYS = List.of("camp.woods", "place.camp", "place.ruin", "place.seam");
+    static final List<String> KEYS = List.of("camp.woods", "camp.steppe", "camp.stones", "place.camp", "place.ruin", "place.seam");
 
     private static final List<double[]> FOES = List.of(new double[]{1.4}, new double[]{0.9}, new double[]{0.8}, new double[]{0.8});
 
