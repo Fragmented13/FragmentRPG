@@ -47,17 +47,17 @@ public final class Saying {
         return false;
     }
 
-    /** The player has read it: what shows goes, and what follows it comes so much earlier. False if nothing shows. */
-    public boolean next(long now) {
+    /** The player has read it: what shows goes, and what follows it comes so much earlier. How much, in ms; 0 if nothing shows. */
+    public long next(long now) {
         Voice.Said on = at(now);
-        if (on == null) return false;
+        if (on == null) return 0;
         long first = Long.MAX_VALUE;
         for (Voice.Said s : laid) if (s.kind() == Voice.Kind.TALK && s.at() > now) first = Math.min(first, s.at());
         read = on;
-        if (first == Long.MAX_VALUE) return true;
+        if (first == Long.MAX_VALUE) return Math.max(1, on.end() - now);
         long early = first - now;
         laid.replaceAll(s -> s.kind() == Voice.Kind.TALK && s.at() > now ? new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), s.ms(), s.trigger(), s.at() - early) : s);
-        return true;
+        return Math.max(1, early);
     }
 
     /** What is still to come of a talk comes so much later. */

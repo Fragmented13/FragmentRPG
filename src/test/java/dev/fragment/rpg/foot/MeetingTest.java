@@ -136,6 +136,27 @@ class MeetingTest {
     }
 
     @Test
+    void whoReadsOnIsNotKeptWaiting() {
+        Walk w = new Walk(BANDS.get(1), new Memory(), 2);
+        long began = w.now;
+        for (int seat : new int[]{0, 1, 3}) {
+            Place p = w.gate.place(seat);
+            w.to(p.on(), p.right(), 3);
+            for (int i = 0; i < 40 && !(w.joined.contains(seat) && w.now >= w.voice.busy()); i++) {     // F, half a second after every line
+                w.stand(500);
+                long ms = w.saying.next(w.now);
+                if (ms == 0) continue;
+                w.voice.sooner(w.now, ms);
+                w.gate.sooner(w.now, ms);
+            }
+            assertTrue(w.joined.contains(seat));
+        }
+        assertEquals(3, w.joined.size());
+        assertEquals(8, w.heard.size(), "every line came up all the same: " + w.heard);
+        assertTrue(w.now - began < 14_000, "and the three are met in " + (w.now - began) + " ms");
+    }
+
+    @Test
     void whoRunsStraightThroughIsFollowed() {
         for (int b = 0; b < BANDS.size(); b++) {
             Walk w = new Walk(BANDS.get(b), new Memory(), b);

@@ -684,6 +684,11 @@ public final class Voice implements FightLog {
         busy = Math.max(busy, now + ms);
     }
 
+    /** The player has read on ({@link Saying#next}): whoever waits for the one speaking waits so much less. */
+    public void sooner(long now, long ms) {
+        if (busy > now) busy = Math.max(now, busy - ms);
+    }
+
     /** From when on this one may speak again, null the keeper: for a scene somebody else directs. */
     public long rested(Unit by) {
         return spoke.getOrDefault(by == null ? story.keeper : names.get(by), LONG_AGO) + story.pace.speaker();

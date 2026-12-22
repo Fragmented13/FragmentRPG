@@ -211,6 +211,11 @@ public final class Meeting {
         voice.tells(ANSWER[part++]);
     }
 
+    /** The player has read on: who was to fall in when their word was said does so much sooner. */
+    public void sooner(long now, long ms) {
+        for (Other o : others) if (o.greeted && !o.joined) o.joins = Math.max(now, o.joins - ms);
+    }
+
     /** A fight begins: a question whose answer has not come is asked again at a quieter moment. */
     public void cut(long now) {
         if (answer != null && answer.at() <= now) had();

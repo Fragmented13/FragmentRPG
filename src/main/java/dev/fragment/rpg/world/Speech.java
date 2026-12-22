@@ -82,10 +82,10 @@ final class Speech {
         saying.clear();
     }
 
-    /** The player has read a line of a talk and wants the next: true if there was one to pass over. */
-    boolean next(long now) {
+    /** The player has read a line of a talk and wants the next: how much sooner that comes, in ms; 0 if there was none to pass over. */
+    long next(long now) {
         Voice.Said on = saying.at(now);
-        return on != null && on.kind() == Voice.Kind.TALK && saying.next(now);
+        return on == null || on.kind() != Voice.Kind.TALK ? 0 : saying.next(now);
     }
 
     /** Does somebody speak, or is a line to come? */

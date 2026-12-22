@@ -266,13 +266,13 @@ class VoiceTest {
         s.lay(List.of(new Said(Kind.TALK, "Nell", null, "One.", null, 2000, "talk", 0), new Said(Kind.TALK, "Otto", null, "Two.", null, 2000, "talk", 2250),
                 new Said(Kind.TALK, "Nell", null, "Three.", null, 2000, "talk", 4500)));
         assertEquals("One.", s.at(500).text());
-        assertTrue(s.next(500));
+        assertEquals(1750, s.next(500), "the second was to begin at 2250");
         assertEquals("Two.", s.at(500).text());
-        assertTrue(s.next(600));
+        assertTrue(s.next(600) > 0);
         assertEquals("Three.", s.at(650).text());
-        assertTrue(s.next(700));
+        assertTrue(s.next(700) > 0);
         assertNull(s.at(750));
-        assertFalse(s.next(800), "nothing to read");
+        assertEquals(0, s.next(800), "nothing to read");
         assertTrue(s.empty());
     }
 

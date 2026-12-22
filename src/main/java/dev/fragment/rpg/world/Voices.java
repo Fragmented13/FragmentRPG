@@ -224,6 +224,7 @@ final class Voices implements JourneyEar {
             band(o.band.members);
             boolean goneOn = o.journey.where().passed() > 0 || o.journey.step() != Journey.Step.WALK;
             voice.begins(o.journey, goneOn, now);
+            if (o.journey.step() == Journey.Step.NIGHT) talked.addAll(o.journey.night().done());       // come back to in the middle of a night: they have talked
             if (goneOn) return;
             gate = new Meeting(voice, o.journey.party(), o.band.mine, o.seed);
             Store<EntityStore> store = o.world.getEntityStore().getStore();
@@ -392,7 +393,13 @@ final class Voices implements JourneyEar {
 
     @Override
     public boolean use(OnFoot o) {
-        return guarded("reading on", () -> speech.next(System.currentTimeMillis()), false);
+        return guarded("reading on", () -> {
+            long now = System.currentTimeMillis(), ms = speech.next(now);
+            if (ms == 0) return false;
+            voice.sooner(now, ms);
+            if (gate != null) gate.sooner(now, ms);
+            return true;
+        }, false);
     }
 
     @Override
