@@ -1,0 +1,24 @@
+{
+ "Volume": -3.8,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Miss_1.ogg",
+    "Sounds/FragmentRPG/Miss_2.ogg",
+    "Sounds/FragmentRPG/Miss_3.ogg",
+    "Sounds/FragmentRPG/Miss_4.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -1.0,
+    "MaxPitch": 1.0
+   },
+   "RoundRobinHistorySize": 2
+  }
+ ]
+}

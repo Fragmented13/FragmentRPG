@@ -1,0 +1,36 @@
+{
+ "Volume": 0.2,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Arcane_Land_Light_1.ogg",
+    "Sounds/FragmentRPG/Arcane_Land_Light_2.ogg",
+    "Sounds/FragmentRPG/Arcane_Land_Light_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Crystal/Crystal_Magic_Sweetener_01.ogg",
+    "Sounds/Blocks/Crystal/Crystal_Magic_Sweetener_02.ogg",
+    "Sounds/Blocks/Crystal/Crystal_Magic_Sweetener_03.ogg",
+    "Sounds/Blocks/Crystal/Crystal_Magic_Sweetener_04.ogg",
+    "Sounds/Blocks/Crystal/Crystal_Magic_Sweetener_05.ogg"
+   ],
+   "Volume": -14.0,
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6
+   },
+   "RoundRobinHistorySize": 3
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "Volume": -8.0,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Shield_Broken_1.ogg",
+    "Sounds/FragmentRPG/Shield_Broken_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3
+   }
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Glass/Glass_Break_01.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_02.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_03.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_04.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_05.ogg"
+   ],
+   "Volume": -3.6,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3
+   },
+   "RoundRobinHistorySize": 3
+  }
+ ]
+}

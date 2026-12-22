@@ -1,0 +1,14 @@
+{
+ "Volume": -3.6,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Omen_Broken_1.ogg"
+   ]
+  }
+ ]
+}

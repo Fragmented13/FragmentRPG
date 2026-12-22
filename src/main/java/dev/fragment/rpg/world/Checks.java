@@ -163,10 +163,11 @@ final class Checks {
             case 20 -> twenty(r, store, ref);
             case 21 -> twentyOne(r, arg, more);
             case 22 -> twentyTwo(r, arg);
+            case 24 -> SoundCheck.start(r, store, ref, arg);
             case StageCheck.N -> StageCheck.run(r, arg, more);
             case PageCheck.N -> PageCheck.run(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 23, 25, 26 and 30.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 26 and 30.";
         };
     }
 
@@ -1395,7 +1396,7 @@ final class Checks {
         if (!look.bare(h.element())) TintCue.tint(r.store(), unit, h.element(), h.actions().tint / 1000f);
         if (cam != null) cam.shake(w.jolt(), look.camera().get("jolt").getAsDouble() * look.angleScale(), BattleCamera.beats(w.shake()));
         String base = look.landSound(h.own().id()) != null ? look.landSound(h.own().id()) : look.sound("hit", h.element());
-        if (base != null) SoundCue.sound(r.player, base, look.volume("hit"), 1f);
+        if (base != null) SoundCue.sound(r.player, base, look.ours() ? look.book().role(base, "hit", 1f).volume() : look.volume("hit"), 1f);
         if (w != h.actions().light) layer(r, look, "hit-heavy");
         if (w == h.actions().crit) layer(r, look, "hit-crit");
         if (w == h.actions().kill) layer(r, look, "hit-kill");
@@ -1674,8 +1675,7 @@ final class Checks {
 
     /** One of the layers under a hit's sound, at its own volume. */
     private static void layer(Run r, Look look, String role) {
-        String id = look.sound(role, null);
-        if (id != null) SoundCue.sound(r.player, id, look.volume(role), 1f);
+        SoundCue.role(r.player, look, role, null, 1f);
     }
 
     static void label(Run r, Ref<EntityStore> ref, String text) {
@@ -2155,6 +2155,7 @@ final class Checks {
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
                 + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
+                + "24 [hits | die | interface | another group; none: all of them]: the fight's sounds one after another, each one's name on the ribbon; "
                 + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
                 + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it"
                 + PageCheck.ABOUT;

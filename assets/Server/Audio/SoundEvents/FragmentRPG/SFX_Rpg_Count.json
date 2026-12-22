@@ -1,0 +1,23 @@
+{
+ "Volume": -11.0,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Ui_Count_1.ogg",
+    "Sounds/FragmentRPG/Ui_Count_2.ogg",
+    "Sounds/FragmentRPG/Ui_Count_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5,
+    "MinPitch": -0.3,
+    "MaxPitch": 0.3
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "Volume": -5.0,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Bite_Heavy_1.ogg",
+    "Sounds/FragmentRPG/Bite_Heavy_2.ogg",
+    "Sounds/FragmentRPG/Bite_Heavy_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Bone/Bone_Hit_01.ogg",
+    "Sounds/Blocks/Bone/Bone_Hit_02.ogg",
+    "Sounds/Blocks/Bone/Bone_Hit_03.ogg",
+    "Sounds/Blocks/Bone/Bone_Hit_04.ogg",
+    "Sounds/Blocks/Bone/Bone_Hit_05.ogg"
+   ],
+   "Volume": -2.6,
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 3
+  }
+ ]
+}

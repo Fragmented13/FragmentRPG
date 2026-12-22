@@ -134,6 +134,8 @@ final class Battle {
     final List<Runner> runners = new ArrayList<>();
     /** What stays round the bodies while a blow is wound up or broken. */
     final AuraCue auras = new AuraCue(this);
+    /** What the fight sounds like. */
+    final SoundDesk desk;
     private GroundCue ground;
     private WornCue worn;
     private MoteCue motes;
@@ -273,6 +275,7 @@ final class Battle {
         this.camera = foot != null ? foot.camera : new BattleCamera(player);
         this.options.speed = plugin.speed(player.getUuid());
         this.options.reduced = plugin.calm(player.getUuid());
+        this.desk = new SoundDesk(this);
     }
 
     // ================================================================================= starting
@@ -1547,6 +1550,15 @@ final class Battle {
         return world.getEntityStore().getStore();
     }
 
+    /** The segment that plays, and when one of its moments comes, by the server's clock. */
+    Segment segment() {
+        return playing;
+    }
+
+    long when(int at) {
+        return segmentStart + at;
+    }
+
     /** The hour of the player's sky while a scene holds one of its own; NaN: the fight's, the journey's or the world's. */
     private double sky = Double.NaN;
 
@@ -1662,6 +1674,7 @@ final class Battle {
         for (Cue c : schedule.due(scene.end() - 1)) if (!c.scene) play(c, now);
         SceneCue.cut(this);
         segmentStart = now - scene.end();
+        desk.cut(scene.end());
         Voices.skips(this, scene.end() - t);        // voice
         shown(scene);
         plugin.info("fight %s: %s cut short after %d ms", Long.toHexString(startedAt), scene.name, t - scene.start);
@@ -1698,6 +1711,7 @@ final class Battle {
         schedule = new CueSchedule(seg);
         if (take == null) Voices.plays(this, seg, at);      // voice
         segmentStart = at;
+        desk.begins(seg);
         segments++;
         state = State.PLAYING;
         if (marksEye != null && hud != null) {      // the moves play: nothing stands over the bodies any more
@@ -1741,6 +1755,7 @@ final class Battle {
         camera.tick(now);
         Voices.tick(this, now);                     // voice
         keepDown(store, me, now);
+        desk.tick(now);
         for (int i = runners.size() - 1; i >= 0; i--) {
             boolean more;
             try {
@@ -2098,6 +2113,7 @@ final class Battle {
     void flip(boolean turn) {
         if (state != State.CHOOSING || flipDie < 0 || fight.asks() != Fight.Ask.FLIP) return;
         int die = turn ? flipDie : -1;
+        if (turn) desk.flipped();
         flipDie = -1;
         fight.flip(die);
         fight.advance();

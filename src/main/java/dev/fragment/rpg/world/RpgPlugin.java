@@ -102,7 +102,7 @@ public final class RpgPlugin extends JavaPlugin {
         // a journey on foot: the first blow on a waiting enemy, F on a block of its sites
         getEntityStoreRegistry().registerSystem(new FirstStrike());
         getEntityStoreRegistry().registerSystem(new UseSpot());
-        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14, 16 to 23 and 25 try the engine, 26 shows the evolutions; %d kit pieces, portraits %s",
+        getLogger().atInfo().log("FragmentRPG %s: /rpg fight starts a fight, /rpg run a whole run, /rpg stage stands a formation, /rpg check 1 to 11, 14, 16 to 25 try the engine, 26 shows the evolutions; %d kit pieces, portraits %s",
                 VERSION, kit.size(), switch (look.pics()) {
                     case NONE -> "our marks";
                     case WHOLE -> "the game's own, whole";

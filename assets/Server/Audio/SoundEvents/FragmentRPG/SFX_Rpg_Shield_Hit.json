@@ -1,0 +1,23 @@
+{
+ "Volume": -2.6,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Shield_Hit_1.ogg",
+    "Sounds/FragmentRPG/Shield_Hit_2.ogg",
+    "Sounds/FragmentRPG/Shield_Hit_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6,
+    "MinPitch": -0.3,
+    "MaxPitch": 0.3
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

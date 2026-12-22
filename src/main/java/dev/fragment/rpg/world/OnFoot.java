@@ -94,6 +94,8 @@ final class OnFoot implements Questions.Host {
     final Guide guide = new Guide();
     final Leading lead = new Leading();
     final Beacon beacon;
+    /** What the way sounds like beside its fights. */
+    final SoundWalk heard;
     private WayHud way;
     private List<Clearing> known;
     /** The mouth of the fork he has gone into, on the way to the stop it leads to; -1 on any other way. And whether he has come to tonight's fire. */
@@ -133,6 +135,7 @@ final class OnFoot implements Questions.Host {
         this.seed = seed;
         this.look = plugin.look();
         this.beacon = new Beacon(look.walk("light"));
+        this.heard = new SoundWalk(player, look);
         this.kit = plugin.kit();
         this.camera = new BattleCamera(player);
         this.ear = Voices.on(player, seed);         // voice
@@ -1163,6 +1166,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void useStation(String s) {
+        heard.role("stations", s);
         switch (s) {
             case "sleep" -> ask(Questions.station(journey, this, Journey.Task.SLEEP));
             case "trader" -> ask(Questions.goods(journey, this));
@@ -1247,6 +1251,7 @@ final class OnFoot implements Questions.Host {
         band.lead(at, m == null || m.onGround);
         band.tick(store, now, dt);
         light(store, dt);
+        heard.tick(store, me, at, fire(), skyHour(), now);
         standDue(store, now);
         ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24));      // voice
         switch (state) {
@@ -1306,6 +1311,16 @@ final class OnFoot implements Questions.Host {
             default -> { }
         }
     }
+
+    /** Where the camp's fire burns: known once he is on his way to it, and kept while he is at the camp; null on the rest of the road. */
+    private Vector3d fire() {
+        dev.fragment.rpg.foot.Next.Kind k = guide.next() == null ? null : guide.next().kind();
+        if (k == dev.fragment.rpg.foot.Next.Kind.FIRE) burns = spot(guide.aim());
+        else if (k != null && k != dev.fragment.rpg.foot.Next.Kind.CAMP) burns = null;
+        return burns;
+    }
+
+    private Vector3d burns;
 
     static double flat(Vector3d a, Vector3d b) {
         return Math.hypot(a.x - b.x, a.z - b.z);
@@ -1376,6 +1391,7 @@ final class OnFoot implements Questions.Host {
     private void touch(Journey.Thing t) {
         if (!t.may()) {
             log("refused %s: %s", t.id(), t.why());
+            heard.role("no");
             say(t.name(), t.why());
             return;
         }
@@ -1637,6 +1653,7 @@ final class OnFoot implements Questions.Host {
     private long note(Journey.Told t) {
         long ms = 0;
         Telling big = hud.pages ? Telling.of(t, this::name, this::named) : null;
+        heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, System.currentTimeMillis());
         if (big != null && big.big()) {         // the die in sight, and what the band won, on the tablet (look.json kit.pages)
             if (t.die() != null) log("die: %s", t.die());
             for (String l : t.lines()) chat(named(l));
