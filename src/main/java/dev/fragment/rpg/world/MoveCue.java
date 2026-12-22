@@ -76,8 +76,8 @@ final class MoveCue {
                 }
             }
             case "knockback" -> {
-                // how far: the stage's full shove times the hit's weight (a light hit a little, a critical further)
-                double d = b.look.num("knockback", 0.55) * (Double.isNaN(c.to) ? 1.0 : Math.max(0, c.to));
+                // how far: the stage's full shove times the hit's weight (a light hit a little, a critical further), less for a heavy body
+                double d = b.look.num("knockback", 0.55) * (Double.isNaN(c.to) ? 1.0 : Math.max(0, c.to)) * u.look.shove();
                 double s = u.unit.side == 0 ? -1 : 1;           // the party is knocked back toward its own side
                 Vector3d to = new Vector3d(u.seat).add(b.arena.fx * d * s, 0, b.arena.fz * d * s);
                 b.runners.add(new Slide(b, u, new Vector3d(u.seat), to, now, ms, true, false, null));

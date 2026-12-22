@@ -85,6 +85,7 @@ class LandsTest {
             assertTrue(l.box().tall() * s > 0.4 && l.box().tall() * s < 4.2, n + " is " + l.box().tall() * s + " tall");
             assertTrue(2 * l.box().halfWide() * s < 4.4, n + " is " + 2 * l.box().halfWide() * s + " wide");
             assertTrue(l.lift() >= 0 && l.lift() < 1.5, n + " stands " + l.lift() + " over the floor");
+            assertTrue(l.weight() >= 1 && l.shove() <= 1 && l.shove() >= 0.1, n + " weighs " + l.weight());
             assertTrue(l.scale() == 0 || l.model() != null, n + ": a size of our choosing needs the model named (wears)");
             for (String role : List.of("hurt", "down")) {
                 assertNotNull(l.clips().get(role), n + " has no clip for " + role);
@@ -95,6 +96,17 @@ class LandsTest {
                 assertTrue(dressed.add(l.role()), n + " shares its role " + l.role() + " with another that is dressed");
                 assertEquals(l, LOOK.dressed(l.role()), n);
             }
+        }
+    }
+
+    /** A blow moves a heavy body less, and today's as far as it did. */
+    @Test
+    void aHeavyBodyGivesWayLess() {
+        assertEquals(0.5, LOOK.unit("Magma Toad").shove(), 1e-9);
+        assertTrue(LOOK.unit("Void Guardian").shove() < LOOK.unit("Firesteel Golem").shove() && LOOK.unit("Firesteel Golem").shove() < LOOK.unit("Goblin Mace").shove());
+        assertEquals(0.1, LOOK.unit("Void Tentacle").shove(), 1e-9, "it stands in the ground");
+        for (String n : List.of("Wolf", "Bear", "Skeleton Archer", "Trork Warrior", "Zombie", "Ghoul", "Trork Doctor Witch", "Aberrant Brute", "Trork Chieftain", "Goblin Scrapper", "Void Larva")) {
+            assertEquals(1, LOOK.unit(n).shove(), n);
         }
     }
 

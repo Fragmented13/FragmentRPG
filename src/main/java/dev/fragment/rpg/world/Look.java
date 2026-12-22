@@ -39,11 +39,16 @@ final class Look {
      * One unit's look: its NPC role, its clips and its own sounds by cue role, how long its Death clip lasts, and its
      * box at scale 1 (clips.json "boxes"). model: the model it is dressed in, ours or one of the game's, null for its role's
      * own; scale: how large that is drawn, 0 for as the game draws it; lift: how far its origin stands over the floor, in
-     * blocks, for a body that hangs below its own origin (the Void Eye).
+     * blocks, for a body that hangs below its own origin (the Void Eye); weight: beside a person's.
      */
-    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box, double scale, double lift) {
+    record UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box, double scale, double lift, double weight) {
         UnitLook(String role, String model, Map<String, Clip> clips, Map<String, String> sounds, int downMs, Stage.Size box) {
-            this(role, model, clips, sounds, downMs, box, 0, 0);
+            this(role, model, clips, sounds, downMs, box, 0, 0, 1);
+        }
+
+        /** How far a blow moves this body, beside a person: one of four times the weight goes half as far. */
+        double shove() {
+            return Math.min(1, 1 / Math.sqrt(weight));
         }
     }
 
@@ -101,7 +106,8 @@ final class Look {
         // a model of ours (model), or one of the game's (wears: at a size of our choosing, or on another creature's role)
         String model = o.has("model") ? o.get("model").getAsString() : o.has("wears") ? o.get("wears").getAsString() : null;
         return new UnitLook(o.has("role") ? o.get("role").getAsString() : null, model, c, s, o.has("downMs") ? o.get("downMs").getAsInt() : 1000, box,
-                o.has("scale") ? o.get("scale").getAsDouble() : 0, o.has("lift") ? o.get("lift").getAsDouble() : 0);
+                o.has("scale") ? o.get("scale").getAsDouble() : 0, o.has("lift") ? o.get("lift").getAsDouble() : 0,
+                o.has("weight") ? o.get("weight").getAsDouble() : 1);
     }
 
     static Look load() {
