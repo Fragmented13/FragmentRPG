@@ -97,20 +97,26 @@ class Facts(dict):
         return ", ".join("%g (%s)" % (v, w) for v, w in sorted(self.get(kind, {}).items())) or "none"
 
 
-# the engine's own numbers, by the word of the data that brings them
+# the numbers that stand in the engine itself, by the word of the data that brings them (engine() adds those that have a key)
 CODE = {
     "low": dict(face=(1, 2)), "halves": dict(face=(10, 11)), "crack": dict(face=(10, 11), count=(1,)), "barb": dict(count=3),
-    "stone": dict(count=3, share=0.5), "pairs": dict(count=2), "ablaze": dict(count=2), "ECHO_MORE": dict(count=2), "clumsy": {},
+    "stone": dict(count=3, share=0.5), "pairs": dict(count=2), "ablaze": dict(count=2), "ECHO_MORE": dict(count=2),
     "chill": dict(die=4), "buffet": dict(die=4), "GOLD": dict(count=2),
-    "Payback": dict(face=5, count=1), "Afterglow": dict(face=15, share=0.5), "Follow Shot": dict(share=0.2),
-    "Vigil": dict(magic=0.6, mana_=5, share=(0.5,)), "Step In": dict(count=1), "BOTH_DICE": dict(share=0.5),
+    "Step In": dict(count=1), "BOTH_DICE": dict(share=0.5),
     "OVERDRAW": dict(share=0.5), "BEATS": dict(share=0.5, count=(2, 4)), "LAST_STRAW": dict(share=(0.5, 0.2), count=2),
     "LAST_RUSH": dict(count=2), "HOT_BLOOD": dict(count=3), "FLIP_FREE": dict(count=1), "QUICK_SELF": dict(share=0.5),
-    "LUCKY": dict(magichit=0.8), "OVERHEAL_SHIELD": dict(turns=2, share=0.2), "STONE_BLOOD": dict(turns=2), "giant": dict(powerhit=1.5, count=2),
-    "ground": dict(turns=1), "FLIP_FATE": dict(face=(1, 10)), "THROW_POTION": dict(hp=0.4), "count": dict(count=(1, 20)), "pips": dict(count=2),
+    "OVERHEAL_SHIELD": dict(turns=2, share=0.2), "STONE_BLOOD": dict(turns=2), "giant": dict(powerhit=1.5, count=2),
+    "ground": dict(turns=1), "FLIP_FATE": dict(face=(1, 10)), "count": dict(count=(1, 20)), "pips": dict(count=2),
     "other_side": dict(face=(1, 20)), "passes": dict(face=(1, 20)), "CLING": dict(count=1), "ECHO_LOW": dict(face=(1, 2, 3)),
 }
 FLIP = dict(face=(3, 18))           # what a flip is, wherever a text explains it
+
+
+def engine():
+    """Those of the played set that have a key of their own."""
+    d = M.D
+    CODE.update({"Payback": dict(face=d["PAYBACK"], count=1), "Afterglow": dict(face=d["AFTERGLOW"], share=d["ECHO"]), "THROW_POTION": dict(hp=M.K["POTION"]),
+                 "Follow Shot": dict(share=d["FOLLOW_AT"]), "Vigil": dict(magic=d["VIGIL"], count=d["VIGIL_MANA"]), "LUCKY": dict(magichit=G.LUCKY_BOLT)})
 
 
 def code(f, word):
@@ -121,7 +127,6 @@ def code(f, word):
 def field(f, name, v, s):
     """One field of a move: the numbers it holds. s: the move it stands on."""
     hit = s["stat"] + "hit"
-    m = 1.0 if s["kind"] in ("watch", "snare") else s["mult"]
     if name in ("each", "splash", "back", "lasts_x", "shock", "spin_x", "share_shield", "burst", "soak", "wander"):
         f.put(name, own=v, share=v)
         if s["kind"] == "attack":
@@ -228,8 +233,8 @@ def rows(f, rs, s=None):
             verb(f, d, s)
 
 
-def of_move(s, plain=()):
-    """The numbers of a move as it is made. plain: fields that are as every move's."""
+def of_move(s):
+    """The numbers of a move as it is made."""
     f = Facts()
     hit = s["stat"] + "hit"
     if s["kind"] == "attack":
@@ -285,10 +290,11 @@ def of_card(c, step):
     return f
 
 
-def base_facts(f):
+def base_facts(f, text):
     """What every text may say of the rules at large: what the made-up words mean, a flip, a graze, once."""
     f.put("a Chill's or a Buffet's d4", die=4)
-    f.put("a flip", **FLIP)
+    if "becomes" in text:
+        f.put("a flip", **FLIP)
     f.put("a graze, a sidestep", share=0.5)
     f.put("a face", face=(1, 20))
     f.put("once", count=1)
@@ -303,6 +309,7 @@ def play():
     M.setting("SET", "play")
     M.setting("GROWTH", "2")
     G.forget()
+    engine()
 
 
 def who(name):
@@ -496,7 +503,7 @@ def check(path=WORDS, notes=None):
     for sec, name, step, text, f, s, u, rs in entries(w):
         n += 1
         at = "%s %s%s" % (sec, name, " %d" % step if sec == "cards" else "")
-        look(at, text, base_facts(f), s, u, err.append)
+        look(at, text, base_facts(f, text), s, u, err.append)
         if notes is not None and sec in ("forms", "bases"):
             gone = left_out(text, s, rs)
             if gone:
