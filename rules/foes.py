@@ -58,7 +58,7 @@ MOST = 5                            # so many enemies stand at once: what would 
 KINDS = ("attack", "kneel", "chants", "rest", "spores", "sprout", "rise", "pack", "flee", "bell", "serve", "hatch", "burrow",
          "drift", "call", "reach")
 MOVE_FIELDS = ("id", "kind", "stat", "mult", "target", "reach", "element", "area", "leap", "omen", "wind", "brace", "kw", "turns",
-               "firm")
+               "firm", "close")
 OWN = ("name", "land", "trick", "text", "old", "only", "w", "resolve", "armour", "ward", "rank", "speed", "hp", "dmg", "weak",
        "resist", "undead", "rooted", "enrage", "n")
 DAYS = ("1", "2", "3", "mini", "boss")
@@ -111,8 +111,9 @@ def load(data):
     for x in data["moves"]:
         s = M.S(x["id"], kind=x.get("kind", "attack"), stat=x.get("stat", "power"), mult=x.get("mult", 1.0), target=x.get("target", "one"),
                 kw=x.get("kw"), turns=x.get("turns", 2))
-        s.update(M.FIELDS, firm=False)
-        s.update({k: v for k, v in x.items() if k in ("reach", "element", "area", "leap", "omen", "wind", "brace", "firm")})
+        # firm: a told blow nothing breaks; close: a spell that is no shot, so its maker casts it from the front rank as well
+        s.update(M.FIELDS, firm=False, close=False)
+        s.update({k: v for k, v in x.items() if k in ("reach", "element", "area", "leap", "omen", "wind", "brace", "firm", "close")})
         MOVES[x["id"]] = s
     for x in data["creatures"]:
         T[x["name"]] = x
@@ -477,7 +478,7 @@ def held(e, res):
 
 
 def begins(e, s, tgt, k, party, foes, rng, res):
-    """What a trick makes of the move in hand: (at whom, the kind rules_d20 goes on with; None: it is done, or came to nothing)."""
+    """What a trick makes of the move in hand: (the move, at whom, the kind rules_d20 goes on with; None: done, or come to nothing)."""
     ring, t, n = ring_of(e), e.tk, s["name"]
     if k == "attack":
         t.read = {}
@@ -488,17 +489,19 @@ def begins(e, s, tgt, k, party, foes, rng, res):
             e.at, t.on = None, False
             if (tgt is None or tgt.hp <= 0) and taunter(party) is None:
                 ring.tell("finds nobody", e)
-                return None, None
+                return s, None, None
         elif n == "Goblin Toss":
             near = [x for x in others(e) if not x.big]
             near = [x for x in near if M.rank_of(x) == "front"] or near
             if not near:                # nobody left to throw: he looks round, and the turn is gone
                 e.buffet = max(e.buffet, 2)
                 ring.tell("looks round", e)
-                return None, None
+                return s, None, None
             t.who = near[0]
             ring.tell("tosses", e, t.who)
-        return tgt, k
+        elif n == "Rake" and e.at != "among":       # it was thrown out of there by something else than a hit
+            return MOVES["Claw"], None, k
+        return s, tgt, k
     if k == "kneel":
         t.on = e.aura = True
         ring.tell("kneels", e)
@@ -556,8 +559,8 @@ def begins(e, s, tgt, k, party, foes, rng, res):
         else:
             ring.tell("nobody to call", e)
     else:
-        return tgt, k                   # Dark Mend, Howl and the like: today's
-    return None, None
+        return s, tgt, k                # Dark Mend, Howl and the like: today's
+    return s, None, None
 
 
 def revive(ring, f, share):
@@ -609,7 +612,7 @@ def ends(e, s, party, foes):
     elif n == "Stampede" and t.on:
         t.on = False
         e.skip = max(e.skip, 1)
-        ring.tell("crashes", e, next(p for p in party if p.slot in t.read))
+        ring.tell("crashes", e, next((p for p in party if p.slot in t.read), None))
     elif n == "Light Fingers" and p is not None:
         if ring.state.get("potions", 0) > 0:
             ring.state["potions"] -= 1
@@ -650,8 +653,8 @@ def ends(e, s, party, foes):
         ring.tell("bends", e)
 
 
-def acted(e, s, did):
-    """A creature's action is over, whatever became of it (did: its move was made)."""
+def acted(e, s):
+    """A creature's action is over, whatever became of it."""
     if e.hp <= 0 or e.trk not in ("iron", "hatches"):
         return
     t = e.tk
@@ -730,8 +733,11 @@ def terms(att, tgt, s, r, mode):
             mode -= 1
         if tgt.trk == "stuck" and tgt.tk.on:
             mode += 1
-    elif tgt.side == 0 and stared(att, tgt):
-        mode += 1
+    elif tgt.side == 0:
+        if stared(att, tgt):
+            mode += 1
+        if s.get("close") and M.in_front(att):      # rules_d20 took one off for a spell from the front rank
+            mode += 1
     return mode
 
 

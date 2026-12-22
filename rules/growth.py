@@ -720,14 +720,14 @@ def walks(e):
     """A body moved out of its own rank spends its next action walking back, while another of its side stands in front (with
     nobody else there, back and front are one, and it fights from where it is). One that only holds a thrown body's place
     does not: it steps back for free when that one is home."""
-    return e.at is not None and "stands in" not in e.worn and front_holds(e)
+    return e.at is not None and e.at not in ("among", "under") and "stands in" not in e.worn and front_holds(e)     # (FOES) those two: by its own will
 
 
 RANK_WORD = {"back": "is thrown into the back rank", "front": "is dragged into the front rank"}
 
 
 def may_move(t):
-    return t.hp > 0 and not t.big and "braced" not in t.worn
+    return t.hp > 0 and not t.big and "braced" not in t.worn and t.at != "under" and not t.t.get("rooted")     # (FOES) the last two
 
 
 def put(u, t, rank, f, src):
