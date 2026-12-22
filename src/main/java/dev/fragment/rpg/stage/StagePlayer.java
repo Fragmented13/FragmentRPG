@@ -1128,7 +1128,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /**
-     * Moments of a fight one after another, each a segment, with nothing fought (/rpg check 24): enters or opens, second,
+     * Moments of a fight one after another, each a segment, with nothing fought (/rpg check 25): enters or opens, second,
      * falls, won, lost. Whoever a moment is about does what it does in a fight, by the same cues; the rules know nothing of it.
      */
     public List<Segment> reel(List<String> which) {

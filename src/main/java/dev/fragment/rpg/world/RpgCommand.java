@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14 and 16..18, stage (a formation without a fight; set, save), look (a stand-in by
+ * /rpg: fight [seed], run [coop] [seed] (a whole run, step 4), stop [hit], check 1..11, 14, 16..23 and 25, stage (a formation without a fight; set, save), look (a stand-in by
  * name), speed 1|1.5|2, calm on|off, quiet. Each "[word]" is a usage
  * variant with a positional word: Hytale's optional arguments are "--name=value", which nobody types (the fishing
  * plugin's finding). What a player needs to play is open to everyone (fight, run, walk, stop, speed, calm, quiet; speed and
@@ -144,6 +144,11 @@ final class RpgCommand extends AbstractCommandCollection {
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "stage"));
         addSubCommand(new Simple("stop", "End the fight or the check you are in, and put everything back (stop hit: a quarter second after the fight's next hit)", (ctx, store, ref, player, world, w) -> {
+            OnFoot walks = Journeys.get(player.getUuid());
+            if (walks != null && w.length == 0) {
+                walks.stop(store, "The journey is saved: /rpg journey goes on with it.");
+                return;
+            }
             Battle b = Battles.get(player.getUuid());
             if (w.length > 0 && w[0].equalsIgnoreCase("hit")) {
                 // a stop in the middle of a hit, for sure: the fight stops itself once its next hit's picture stands
@@ -164,19 +169,19 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 22 or 24 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 23 or 25 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14 or 16-22>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-23 or 25>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             int n;
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14 and 16 to 22.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 23 and 25.").color("#ff8a7a"));
                 return;
             }
-            if (n == 24) {                  // the moments round a fight, on a fight's own stage (moments.json)
+            if (n == 25) {                  // the moments round a fight, on a fight's own stage (moments.json)
                 List<String> words = new java.util.ArrayList<>(List.of(w).subList(1, w.length));
                 String boss = words.remove("chieftain") ? dev.fragment.rpg.rules.Unit.CHIEFTAIN : dev.fragment.rpg.rules.Unit.BRUTE;
                 words.remove("brute");
@@ -246,6 +251,10 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Walk.go(store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "land", "seed"));
+        addSubCommand(new Simple("journey", "A whole run on foot with your band: /rpg journey goes on with the saved one or begins, new begins another, back goes home; for testers jump <land> <day> <stop> and night <land> <day>", (ctx, store, ref, player, world, w) -> {
+            String why = Journeys.go(plugin, store, ref, player, world, w);
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "what", "land", "day", "stop", "seed"));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {

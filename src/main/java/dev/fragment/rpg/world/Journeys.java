@@ -1,0 +1,135 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.vector.Transform;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.rules.Journey;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.UnitDef;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** The journeys walked now, one a player, and /rpg journey, which begins them. */
+final class Journeys {
+    private Journeys() { }
+
+    private static final Map<UUID, OnFoot> ACTIVE = new ConcurrentHashMap<>();
+    /** For whom a land is being made. */
+    private static final Set<UUID> WAITING = ConcurrentHashMap.newKeySet();
+
+    static OnFoot get(UUID player) {
+        return player == null ? null : ACTIVE.get(player);
+    }
+
+    static void put(OnFoot o) {
+        ACTIVE.put(o.id, o);
+    }
+
+    static void remove(OnFoot o) {
+        ACTIVE.remove(o.id, o);
+    }
+
+    static Collection<OnFoot> all() {
+        return ACTIVE.values();
+    }
+
+    static final String USAGE = "/rpg journey [new] [seed], /rpg journey jump <land> <day> <stop>, /rpg journey night <land> <day>, /rpg journey back.";
+
+    /** /rpg journey: goes on with the saved one or begins another; jump and night put a fresh one at a stop or a camp; back goes home. Null, or why not. */
+    static String go(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w) {
+        UUID id = player.getUuid();
+        OnFoot on = get(id);
+        String first = w.length == 0 ? "" : w[0].toLowerCase(java.util.Locale.ROOT);
+        if (first.equals("back") || first.equals("home") || first.equals("stop")) {
+            if (on == null) return "You are on no journey.";
+            on.stop(store, "The journey is saved: /rpg journey goes on with it.");
+            return null;
+        }
+        boolean jump = first.equals("jump"), night = first.equals("night"), fresh = first.equals("new") || jump || night;
+        int[] at = new int[3];
+        long seed = System.nanoTime() & 0xffffffffL;
+        try {
+            if (jump || night) for (int i = 0; i < (jump ? 3 : 2); i++) at[i] = Integer.parseInt(w[i + 1]);
+            int s = jump ? 4 : night ? 3 : first.equals("new") ? 1 : 0;
+            if (w.length > s) {
+                seed = Long.parseLong(w[s]);
+                fresh = true;
+            }
+        } catch (RuntimeException e) {
+            return USAGE;
+        }
+        if (Battles.get(id) != null && on == null) return "Stop the fight first (/rpg stop).";
+        if (Checks.running(id)) return "A check is running: /rpg stop ends it first.";
+        if (on != null && !fresh) return "You are on a journey: /rpg journey back goes home, it is saved.";
+        if (on == null && Realm.of(world) != null) return "You are in a land already: /rpg walk back goes home first.";
+        Journey j;
+        String land = Lands.keys().getFirst();
+        long landSeed = seed & 0xffff;
+        if (!fresh && FootSaves.any(id)) {
+            FootSaves.Saved s = FootSaves.read(id);
+            if (s == null) return "The saved journey could not be read (the server's log says why): /rpg journey new begins another.";
+            j = s.journey();
+            seed = s.seed();
+            land = s.land();
+            landSeed = s.landSeed();
+        } else {
+            j = fresh(seed);
+            try {
+                if (jump) j.jump(at[0], at[1], at[2]);
+                if (night) j.jumpNight(at[0], at[1]);
+            } catch (RuntimeException e) {
+                return "No such place: " + e.getMessage() + ". " + USAGE;
+            }
+            land = Lands.keys().get(Math.min(Lands.keys().size(), Math.max(1, j.where().land())) - 1);
+        }
+        long of = seed;
+        if (on != null && on.realm.land().equals(land)) {           // a tester's jump in the land he stands in: no new land for it
+            on.hand(store, j, of);
+            return null;
+        }
+        if (on != null) return "That is another land: /rpg journey back first.";
+        if (!WAITING.add(id)) return "A land is being made for you already.";
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        Lands.Def d = Lands.get(land);
+        tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there.", false);
+        long asked = System.nanoTime();
+        Realm.make(land, landSeed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
+            plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);
+            return r.enter(player).thenApply(v -> r);
+        }).whenComplete((r, ex) -> {
+            WAITING.remove(id);
+            if (ex != null) {
+                Quiet.once("a journey into " + d.name(), ex);
+                tell(player, "That land could not be made; another seed may do. The server's log says why.", true);
+                return;
+            }
+            r.world().execute(() -> new OnFoot(plugin, player, r, j, of).begin());
+        });
+        return null;
+    }
+
+    /** The band of four, as /rpg run coop has it; the player is the Mage. */
+    static Journey fresh(long seed) {
+        RulesData data = RulesData.defaults();
+        List<UnitDef> heroes = new ArrayList<>();
+        for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
+        return new Journey(Rules.play(), data, heroes, List.of(), new Rng(seed), Battle.RUN_LOSSES);
+    }
+
+    private static void tell(PlayerRef player, String s, boolean bad) {
+        player.sendMessage(Message.raw(s).color(bad ? "#ff8a7a" : "#9fe39a"));
+    }
+}

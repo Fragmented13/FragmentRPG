@@ -162,7 +162,7 @@ class MomentsTest {
         }
     }
 
-    /** /rpg check 24: each moment is a segment of its own, for either boss. */
+    /** /rpg check 25: each moment is a segment of its own, for either boss. */
     @Test
     void theReelPlaysEachMomentAlone() {
         Rules k = Rules.play();

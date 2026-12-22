@@ -68,14 +68,12 @@ final class EffectCue {
             case "crit", "kill", "miss", "guard" -> {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
             }
-            case "shield" -> {
-                if (u != null) particle(b, b.look.effect("shield", null), chest(u), b.look.seconds("shield"));
+            case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
+            case "stay-unit" -> {                   // worn as well; what has nothing to wear plays as a system
+                if (u != null && b.worn().state.of(key) == null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
             }
-            case "stay-unit" -> {
-                if (u != null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
-            }
-            case "stay-ground" -> {
-                if (u != null) particle(b, b.look.effect("stay-ground", key), new Vector3d(u.pos).add(0, 0.05, 0), b.look.seconds("stay-ground"));
+            case "stay-ground" -> {                 // for as long as the status is worn (its PLATE keyword-off lifts it)
+                if (u != null) b.ground().left(b, u, key, now);
             }
             default -> Quiet.note("an effect cue with no system: " + role);
         }
