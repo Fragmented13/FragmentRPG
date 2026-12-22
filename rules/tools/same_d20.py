@@ -25,7 +25,7 @@ tools/run_log_set_d20.py %s seeds=1
 tools/run_log_set_d20.py SKALD=1 seeds=1 parties=Skald/Bear+Wolf+Owl
 tools/run_log_set_d20.py GOLD=1 DOORS=2 EVENTS=1 seeds=1
 rules_d20.py runs 10 coop solo SET=play ROAD=2
-tools/run_log_set_d20.py ROAD=2 seeds=1
+tools/run_log_journey_d20.py seeds=1
 rules_d20.py runs 12 coop solo SET=play GROWTH=2
 rules_d20.py trace 4 SET=play GROWTH=2
 tools/run_log_set_d20.py GROWTH=2 seeds=1""" % BOSSES
