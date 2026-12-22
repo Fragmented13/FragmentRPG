@@ -267,7 +267,7 @@ public final class SimPlayer implements Player {
         return switch (Dice.reach(k, u, s)) {
             case SPELL -> "spell";
             case ARROW -> "arrow";
-            case MELEE -> "blade";
+            case MELEE, THROWN -> "blade";
         };
     }
 
