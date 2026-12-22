@@ -231,7 +231,7 @@ class Place:
                 raise ValueError("%s: %s at %d %d stands in the mouth of the road" % (self.key, name, x, z))
         groups = {}
         for (base, x, y, z), (name, turn) in sorted(self.cells.items(), key=lambda c: (c[0][0], c[1][0], c[1][1], c[0][2], c[0][3], c[0][1])):
-            groups.setdefault(base, {}).setdefault(name + ("#%d" % turn if turn else ""), []).append((x, y, z))
+            groups.setdefault(base, {}).setdefault(name + ("@%d" % turn if turn else ""), []).append((x, y, z))
         return {
             "about": self.about, "box": [w, n, e, s], "sky": self.sky,
             "parts": row(lambda c: self.part.get(c, " ")), "over": row(lambda c: height(self.h[c]) if self.h.get(c) else " "),

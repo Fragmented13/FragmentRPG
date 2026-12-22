@@ -81,8 +81,8 @@ final class PlacePlan {
             else steps.add(new Prefab(a.get(0).getAsString(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(), a.get(4).getAsInt(), piece(a.get(5).getAsString().charAt(0))));
         }
         for (Map.Entry<String, JsonElement> g : o.getAsJsonObject("blocks").entrySet()) for (Map.Entry<String, JsonElement> e : g.getValue().getAsJsonObject().entrySet()) {
-            int cut = e.getKey().lastIndexOf('#');
-            blocks.add(new Blocks(cut < 0 ? e.getKey() : e.getKey().substring(0, cut), cut < 0 ? 0 : Integer.parseInt(e.getKey().substring(cut + 1)),
+            int cut = e.getKey().lastIndexOf('@');                       // "@role", "@role@2" and "Name@2" have their turn behind the last one
+            blocks.add(new Blocks(cut <= 0 ? e.getKey() : e.getKey().substring(0, cut), cut <= 0 ? 0 : Integer.parseInt(e.getKey().substring(cut + 1)),
                     Arrays.stream(e.getValue().getAsString().split("[ ,]")).mapToInt(Integer::parseInt).toArray(), piece(g.getKey().charAt(0))));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("spots").entrySet()) {
