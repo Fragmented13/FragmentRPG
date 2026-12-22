@@ -1,0 +1,271 @@
+package dev.fragment.rpg.world;
+
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import dev.fragment.rpg.foot.Questions;
+import dev.fragment.rpg.foot.Telling;
+import dev.fragment.rpg.rules.Journey;
+import dev.fragment.rpg.rules.Rng;
+import dev.fragment.rpg.rules.Rules;
+import dev.fragment.rpg.rules.RulesData;
+import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.growth.Growth;
+import dev.fragment.rpg.rules.sim.JourneySim;
+import dev.fragment.rpg.rules.sim.SimTraveller;
+import dev.fragment.rpg.stage.Asks;
+import dev.fragment.rpg.stage.Page;
+import dev.fragment.rpg.stage.Pages;
+import dev.fragment.rpg.stage.Words;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.IntFunction;
+
+/**
+ * The pages between the fights as the code sends them, for the proof's pictures and for {@link PageTest}: a hero's picks out of
+ * growth's own data, a journey's questions and what its calls told as whole journeys meet them, a night, the end of a run.
+ */
+final class PageScenes {
+    /** The band of a coop run, seat by seat, by the people who play those classes here. */
+    static final String[] BAND = {"Tank", "Warrior", "Mage", "Healer"};
+
+    final Kit kit = Kit.load();
+    final Look look = Look.load();
+    final RulesData data = RulesData.defaults();
+    final Rules k = played();
+    final Growth growth = Growth.defaults(data);
+    final Pages pages = new Pages(k, growth, Words.defaults());
+    private final Heroes heroes = look.heroes;
+
+    /** The played set with growth's second version on. */
+    static Rules played() {
+        Rules k = Rules.play().copy();
+        k.set("GROWTH", 2);
+        return k;
+    }
+
+    /** The first of the ten who is of a class. */
+    PageView.Seat seat(String cls) {
+        for (Heroes.Person p : heroes.all()) if (p.cls().equals(cls)) return new PageView.Seat(p.name(), cls, "Face_" + Kit.key(p.name()));
+        throw new IllegalArgumentException("nobody is a " + cls);
+    }
+
+    IntFunction<PageView.Seat> band() {
+        return i -> i >= 0 && i < BAND.length ? seat(BAND[i]) : null;
+    }
+
+    /** The whole HUD a page lies in, the band's four plates in it. */
+    UICommandBuilder start() {
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (String f : BattleHud.FILES) cmd.append(BattleHud.DIR + f);
+        for (String f : BattleHud.PAGES) cmd.append(BattleHud.DIR + f);
+        for (int i = 0; i < BAND.length; i++) {
+            Unit u = Unit.hero(k, data.hero(BAND[i]), 4);
+            PageView.Seat s = seat(BAND[i]);
+            BattleHud.partyRow(cmd, kit, i, BAND.length, true, false, s.name(), s.kind(), BattleHud.Face.piece(s.piece()), true, look.pics());
+            int hp = (int) (u.maxHp * new double[]{0.72, 0.41, 0.93, 1.0}[i]);
+            BattleHud.partyLoss(cmd, kit, i, hp, u.maxHp);
+            BattleHud.partyHp(cmd, kit, i, hp, u.maxHp);
+            BattleHud.partyMana(cmd, kit, i, u.mana, u.maxMana);
+            BattleHud.partyCharge(cmd, i, 20 * i);
+            BattleHud.partyStatuses(cmd, i, List.of());
+        }
+        return cmd;
+    }
+
+    UICommandBuilder page(Page p, int raised, String note, IntFunction<PageView.Seat> seats) {
+        UICommandBuilder cmd = start();
+        PageView.draw(cmd, kit, look, p, raised, note, seats);
+        return cmd;
+    }
+
+    // ------------------------------------------------------------------------------------------------- the picks
+
+    Unit hero(String cls, int level) {
+        return Unit.hero(k, data.hero(cls), level);
+    }
+
+    /** A pick of cards as it could stand on the table: steps of the cards held, and what else the class has. */
+    Page.Cards offer(String cls, int level, List<String> ids, Map<String, Integer> held, Map<String, String> forms) {
+        return pages.offer(hero(cls, level), 0, level, ids, held, forms, 1);
+    }
+
+    /** The forms of a hero's spells that have none yet. */
+    Page.Cards evolve(String cls, int level, String spell, Map<String, String> taken, Map<String, Integer> held) {
+        Unit u = hero(cls, level);
+        Map<String, List<String>> can = new LinkedHashMap<>();
+        List<String> spells = new ArrayList<>();
+        for (var l : u.def.kit) if (l.level <= level) spells.add(l.skill.name);
+        if (u.def.sig != null) spells.add(u.def.sig.name);
+        for (String s : spells) {
+            List<String> f = growth.formsOf(s).stream().map(x -> x.id).toList();
+            if (!f.isEmpty() && !taken.containsKey(s)) can.put(s, f);
+        }
+        return pages.evolve(u, 0, level, can, spell, taken, held);
+    }
+
+    private static Map<String, Integer> held(Object... o) {
+        Map<String, Integer> m = new LinkedHashMap<>();
+        for (int i = 0; i < o.length; i += 2) m.put((String) o[i], (Integer) o[i + 1]);
+        return m;
+    }
+
+    // ------------------------------------------------------------------------------------------------- a journey
+
+    /** A host that shows nothing: the next question a choice leads to is kept. */
+    static final class Silent implements Questions.Host {
+        Asks next;
+        Journey.Told told;
+
+        @Override
+        public void told(Journey.Told t) {
+            told = t;
+        }
+
+        @Override
+        public void ask(Asks q) {
+            next = q;
+        }
+
+        @Override
+        public void close() { }
+
+        @Override
+        public String name(int seat) {
+            return seat >= 0 && seat < NAMES.length ? NAMES[seat] : "Someone";
+        }
+    }
+
+    static final String[] NAMES = names();
+
+    private static String[] names() {
+        Heroes h = Look.load().heroes;
+        String[] out = new String[BAND.length];
+        for (int i = 0; i < out.length; i++) for (Heroes.Person p : h.all()) if (out[i] == null && p.cls().equals(BAND[i])) out[i] = p.name();
+        return out;
+    }
+
+    /** Every question on foot a journey stands at, step by step, before it is answered; and what each call told. */
+    static void walk(Rules k, RulesData d, long seed, BiConsumer<Journey, Asks> asked, Consumer<Telling> told) {
+        SimTraveller t = new SimTraveller(k, d);
+        Journey[] now = new Journey[1];
+        t.told = x -> {
+            Telling w = Telling.of(x, s -> NAMES[s], l -> Questions.named(now[0], s -> NAMES[s], l));
+            if (w != null) told.accept(w);
+        };
+        Journey j = now[0] = JourneySim.journey(k, d, "coop", new Rng(seed), null);
+        while (j.step() != Journey.Step.OVER) {
+            for (Asks a : at(j)) asked.accept(j, a);
+            j = now[0] = t.step(j);
+        }
+    }
+
+    /** The questions there are to ask where a journey stands. */
+    static List<Asks> at(Journey j) {
+        Silent h = new Silent();
+        List<Asks> out = new ArrayList<>();
+        switch (j.step()) {
+            case EVENT -> out.add(Questions.event(j, h));
+            case PLACE -> {
+                Journey.Place p = j.place();
+                if (p.choosesWay()) out.add(Questions.wayUp(j, h));
+                else if (p.id().equals("trader") || p.id().equals("shrine")) out.add(Questions.wares(j, h));
+            }
+            case NIGHT -> {
+                for (Journey.Task t : Journey.Task.values()) out.add(Questions.station(j, h, t));
+                out.add(Questions.goods(j, h));
+                out.add(Questions.pack(j, h));
+                out.add(Questions.dawn(j, h));
+                for (Journey.Sleeper s : j.night().free()) out.add(Questions.evening(j, h, s.seat()));
+            }
+            default -> { }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------------------------------------- the scenes
+
+    List<HudScenes.Named> all() {
+        List<HudScenes.Named> l = new ArrayList<>();
+        IntFunction<PageView.Seat> mage = i -> seat("Mage"), warrior = i -> seat("Warrior"), healer = i -> seat("Healer");
+        l.add(new HudScenes.Named("pick_mage", page(offer("Mage", 6, List.of("Twin Flame", "Overdraw", "Lucky Number"), held("Twin Flame", 1, "Long Burn", 2), Map.of()), -1, null, mage)));
+        l.add(new HudScenes.Named("pick_raised", page(offer("Warrior", 8, List.of("Painted Die", "Hot Blood", "Unbroken"), held("Last Straw", 3, "One-Two", 1, "Crowd Pleaser", 2), Map.of("Heavy Blow", "Avalanche")), 1, null, warrior)));
+        l.add(new HudScenes.Named("evolve_mage", page(evolve("Mage", 5, "Fireball", Map.of(), held("Twin Flame", 1)), -1, null, mage)));
+        l.add(new HudScenes.Named("evolve_raised", page(evolve("Healer", 9, "Smite", Map.of("Mend", "Undo"), held("Radiance", 1, "Prism", 1)), 6, null, healer)));
+        Asks[] found = new Asks[6];
+        int[] raise = {1, -1, 0, 1, -1, 0};
+        String[] names = {"event", "helper", "shrine", "station", "road_out", "trader"};
+        List<Telling> tells = new ArrayList<>();
+        PageView.Evening[][] eve = new PageView.Evening[1][];
+        for (long seed = 1; seed <= 40 && (java.util.Arrays.asList(found).contains(null) || tells.size() < 6); seed++) {
+            walk(Rules.play(), data, seed, (j, a) -> {
+                switch (j.step()) {
+                    case EVENT -> {
+                        if (found[0] == null && j.event().answers().stream().filter(Journey.Answer::rolls).count() >= 2) found[0] = a;
+                        if (found[1] == null) {
+                            Silent h = new Silent();
+                            var q = Questions.event(j, h);
+                            for (int i = 0; i < j.event().answers().size() && h.next == null; i++) if (j.event().answers().get(i).rolls() && j.event().answers().get(i).open() && !j.event().answers().get(i).canHelp().isEmpty()) q.pick(i);
+                            found[1] = h.next;
+                        }
+                    }
+                    case PLACE -> {
+                        if (found[2] == null && j.place().id().equals("shrine")) found[2] = a;
+                    }
+                    case NIGHT -> {
+                        String title = ((Page.Rows) a.page()).title();
+                        if (found[3] == null && title.equals("The training post") && a.choices().size() > 3) found[3] = a;
+                        if (found[4] == null && title.equals("The road out") && j.night().free().size() >= 1) {
+                            found[4] = a;
+                            eve[0] = PageView.evenings(kit, look, j.night(), BAND.length, s -> NAMES[s]).toArray(new PageView.Evening[0]);
+                        }
+                        if (found[5] == null && title.equals("The trader")) found[5] = a;
+                    }
+                    default -> { }
+                }
+            }, w -> {
+                if (w.faces().size() > 0 && w.sum() != null && tells.stream().noneMatch(x -> x.mood() == w.mood() && x.faces().size() == w.faces().size()) && w.chips().size() > 0) tells.add(w);
+            });
+        }
+        for (int i = 0; i < found.length; i++) {
+            if (found[i] == null) continue;
+            UICommandBuilder cmd = page(found[i].page(), raise[i], null, band());
+            if (names[i].equals("road_out")) PageView.evenings(cmd, kit, java.util.Arrays.asList(eve[0]));
+            l.add(new HudScenes.Named("page_" + names[i], cmd));
+        }
+        for (int i = 0; i < Math.min(5, tells.size()); i++) {
+            UICommandBuilder cmd = start();
+            PageView.tell(cmd, kit, tells.get(i), 0, band());
+            l.add(new HudScenes.Named("tell_" + tells.get(i).mood().name().toLowerCase(java.util.Locale.ROOT) + "_" + tells.get(i).faces().size(), cmd));
+        }
+        UICommandBuilder rolls = start();
+        PageView.tell(rolls, kit, tells.getFirst(), 13, band());
+        l.add(new HudScenes.Named("tell_rolling", rolls));
+        UICommandBuilder gold = start();
+        PageView.tell(gold, kit, new Telling(-1, List.of(), Telling.Mood.PLAIN, null, "The chief's chest", 0, null, List.of("You find 20 gold and a potion under his arm."),
+                List.of(new Telling.Chip("gold", -1, 20), new Telling.Chip("potions", -1, 1))), 0, band());
+        l.add(new HudScenes.Named("found", gold));
+        l.add(new HudScenes.Named("end_won", end(true)));
+        l.add(new HudScenes.Named("end_lost", end(false)));
+        return l;
+    }
+
+    /** The end of a run: four heroes with the forms and cards they could have by then. */
+    UICommandBuilder end(boolean won) {
+        String[][] took = {{"Shield Bash", "Battering Ram", "Slam", "Upheaval", "Bastion", "Giant"}, {"Heavy Blow", "Avalanche", "Execute", "Dread"},
+                {"Fireball", "Meteor", "Frost Bolt", "Ice Coffin", "Inferno", "Home Fire"}, {"Mend", "Undo", "Smite", "Lantern"}};
+        List<PageView.Walker> four = new ArrayList<>();
+        for (int i = 0; i < BAND.length; i++) {
+            List<PageView.Became> b = new ArrayList<>();
+            for (int f = 0; f < took[i].length && (won || f < 2); f += 2) b.add(new PageView.Became(Page.FORM + took[i][f + 1], took[i][f + 1], took[i][f]));
+            four.add(new PageView.Walker(seat(BAND[i]), won ? 15 : 6, won ? 7 : i == 3 ? 1 : 2, i == 3 && !won ? List.of() : b));
+        }
+        UICommandBuilder cmd = start();
+        PageView.end(cmd, kit, look, new PageView.Ending(won, won ? "The last of them fell, and the road lies open behind you." : "They found you at the edge of the light, and brought you back.", four,
+                List.of(new String[]{won ? "27" : "11", "stops behind you"}, new String[]{won ? "1" : "3", won ? "fight lost" : "fights lost"}, new String[]{won ? "94" : "38", "minutes on the road"}), "You go home in a moment"));
+        return cmd;
+    }
+}

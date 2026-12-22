@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.foot.Questions;
+import dev.fragment.rpg.foot.Telling;
 import dev.fragment.rpg.foot.Stops;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Met;
@@ -72,6 +73,7 @@ final class OnFoot implements Questions.Host {
     final BattleCamera camera;
     final Band band = new Band(this);
     final List<Runner> runners = new ArrayList<>();
+    private final Tablet tablet = new Tablet(this);
     final TickGate ticks = new TickGate();
     BattleHud hud;
     State state = State.WALK;
@@ -165,7 +167,7 @@ final class OnFoot implements Questions.Host {
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
         hm.hideHudComponents(player, HIDDEN);
-        hud = new BattleHud(player, kit);
+        hud = new BattleHud(player, kit, look.pages());
         hm.addCustomHud(player, hud);
         int at = startAt();
         Clearing c = realm.clearings().get(at);
@@ -329,6 +331,7 @@ final class OnFoot implements Questions.Host {
             nextLand();
             return;
         }
+        evenings();
         switch (journey.step()) {
             case WALK -> walk(store);
             case FORK -> fork(store);
@@ -668,6 +671,11 @@ final class OnFoot implements Questions.Host {
             }
 
             @Override
+            public dev.fragment.rpg.stage.Page page() {
+                return r.page();
+            }
+
+            @Override
             public String pick(int i) {
                 String why = r.pick(i);
                 if (why != null) return why;
@@ -722,6 +730,14 @@ final class OnFoot implements Questions.Host {
     private void word(String station, String text) {
         Spot s = site.stations().get(station);
         if (s != null) label(station, new Vector3d(s.at()).add(0, 1.9, 0), text);
+    }
+
+    /** What each does tonight, beside their plates; it goes with the night. */
+    private void evenings() {
+        if (!hud.pages) return;
+        UICommandBuilder cmd = new UICommandBuilder();
+        PageView.evenings(cmd, kit, journey.step() == Journey.Step.NIGHT ? PageView.evenings(kit, look, journey.night(), band.members.size(), this::name) : null);
+        hud.send(cmd);
     }
 
     /** Everyone where the night has them: at their station, asleep, or on a seat by the fire. */
@@ -801,6 +817,22 @@ final class OnFoot implements Questions.Host {
         shut();
         for (String l : e.lines()) chat(l);
         log("over: %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.stops(), e.losses(), e.minutes());
+        if (hud.pages) {
+            List<PageView.Walker> four = new ArrayList<>();
+            for (int i = 0; i < band.members.size(); i++) four.add(PageView.walker(PageView.seat(look, kit, band.members.get(i)), band.members.get(i).unit, journey.run().cards(i).size()));
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.ribbon(cmd, kit, null, null, null);
+            PageView.end(cmd, kit, look, new PageView.Ending(e.won(), e.lines().isEmpty() ? "" : e.lines().getFirst(), four, PageView.numbers(e), "You go home in a moment"));
+            hud.send(cmd);
+            shown = null;
+            long home = System.currentTimeMillis() + 15000;
+            runners.add(now -> {
+                if (now < home) return true;
+                stop(world.getEntityStore().getStore(), e.won() ? "The journey is won." : "The journey is over.");
+                return false;
+            });
+            return;
+        }
         say(e.won() ? "Victory" : "Defeat", e.lines().isEmpty() ? null : e.lines().getFirst());
         long at = System.currentTimeMillis() + 7000;
         runners.add(now -> {
@@ -1029,7 +1061,7 @@ final class OnFoot implements Questions.Host {
         state = State.TELL;
         asking = null;
         slideBar(false);
-        long at = System.currentTimeMillis() + Math.min(5200, ms);
+        long at = System.currentTimeMillis() + Math.min(hud.pages ? Tablet.ROLL + Tablet.MOST : 5200, ms);
         runners.add(now -> {
             if (now < at) return true;
             if (state == State.TELL) {
@@ -1182,6 +1214,14 @@ final class OnFoot implements Questions.Host {
     /** Shows what a call did: the die first, then its lines; the band's plates as they are now. How long that takes, ms. */
     private long note(Journey.Told t) {
         long ms = 0;
+        if (hud.pages) {                        // the die in sight, and what came of it, on the tablet (look.json kit.pages)
+            Telling told = Telling.of(t, this::name, l -> Questions.named(journey, this::name, l));
+            if (t.die() != null) log("die: %s", t.die());
+            for (String l : t.lines()) chat(Questions.named(journey, this::name, l));
+            if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
+            bind();
+            return told == null ? 0 : tablet.show(told, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
+        }
         if (t.die() != null) {
             Journey.Die d = t.die();
             String faces = String.join(" and ", d.faces().stream().map(String::valueOf).toList());
@@ -1239,6 +1279,7 @@ final class OnFoot implements Questions.Host {
         BattleHud.barAt(first, kit, a);
         if (in) BattleHud.barShown(first, true);
         BattleHud.cardShown(first, in);
+        if (!in && hud.pages) PageView.hide(first);
         hud.send(first);
         runners.add(new Runner() {
             int done;

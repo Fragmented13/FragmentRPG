@@ -15,7 +15,7 @@ Where a piece comes from:
     here         words and digits baked in the title face (the client draws only its own fonts), masks, the wheel of light
 
 A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
-third of its size crawls: Art_ (160 px and 320) for a pick, Skill_ (72) for the bar's cell, Mini_ (40)
+third of its size crawls: Art_ (320 px, one file) for a pick, under its Mat_, Skill_ (72) for the bar's cell, Mini_ (40)
 for a row, an enemy's shown move and the ribbon, St_ (28) for a status, El_ (24) for an element, Thing_ (72) for what a camp
 offers, Face_ (128), FaceS_ (48) and FaceR_ (34, round, in its ring) for one of the band or a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
 
@@ -83,11 +83,10 @@ HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (
                                             # can serve different purposes, so save both"). Hat_<Class> on A's ground, and
                                             # Hat_<Class>_Cut on nothing, as the game's own pictures of creatures and items are
 # a screen's title, baked large: Big_<Key>
-TITLES = {"PickACard": "Pick a card", "Evolve": "Evolve a spell", "Becomes": "What it becomes", "TheBand": "The band", "TheFire": "The fire", "TheTrader": "The trader",
-          "TheAnvil": "The anvil", "ThePot": "The pot", "TrainingPost": "The training post", "TheLookout": "The lookout", "NightWatch": "The night watch", "Victory": "Victory",
-          "Defeat": "Defeat", "PickAClass": "Who are you?", "TheFork": "The fork"}
+TITLES = {"PickACard": "Pick a card", "Evolve": "Evolve a spell", "Victory": "Victory", "Defeat": "Defeat", "RoadIsYours": "The road is yours", "CarriedHome": "Carried home"}
 
 
+MAT = {}                                    # a row's key: the mat its large picture lies under, filled in by pieces()
 FACE = {}                                   # piece: the square a face fills in it (x, y, side), filled in by pieces()
 
 
@@ -150,9 +149,43 @@ def art(im):
     return im.resize((160 * S, 160 * S), Image.LANCZOS)
 
 
+# A piece shown at one size alone, and large there, has one file, at twice its units: the client takes a texture without an @2x
+# beside it as it is (the fishing plugin's kit has 38 such).
+ONCE = ("Art", "Mat")
+
+
+def mat(tone):
+    """What lies over a painting in a card's head, so that a square picture fills a wide place: at its two sides the painting's own
+    ground goes on, dark, and in the middle there is nothing. 420 by 250 units, the picture's 250 in the middle."""
+    w, h, side, fade = 210 * S, 125 * S, 85 * S // 2, 44 * S // 2
+    _ramp, (lo, hi), edge, _glow = forms5.RAMPS[tone]
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    d = np.minimum(x, w - 1 - x)
+    out = np.clip((d - side) / fade, 0, 1)
+    alpha = 1 - out * out * (3 - 2 * out)
+    light = (0.20 + 0.36 * np.clip(d / (side + fade), 0, 1)) * (1 - 0.55 * np.abs(y / (h - 1) - 0.46) ** 1.4 * 2)       # darker to the card's edge, as the slabs are
+    lo, hi, edge = (np.asarray(c, np.float32) for c in (lo, hi, edge))
+    rgb = lo + (hi - lo) * light[..., None]
+    rim = np.clip(np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / (3.0 * S), 0, 1)[..., None]
+    rgb = edge * (1 - rim) + rgb * rim
+    return Image.fromarray(np.dstack([rgb, alpha * 255]).round().astype(np.uint8), "RGBA")
+
+
+def die(stops, px, front, lit=1.0):
+    """A d20 on nothing, its front face plain, for a number to stand on."""
+    import brush3 as B
+    p = B.Paint(np.zeros((B.N, B.N, 3), np.float32), seed=3)
+    paint4.d20(p, (0.5, 0.5), 0.45, stops, 5, face=front, lit=lit)
+    solid = (np.clip(p.a, 0, 1) > 0.5).astype(np.float32)
+    out = np.asarray(p.finish(edge=0.020, edge_col=(7, 6, 18), wob=0.0, shadow=None, bloom=0.25, tex=0.03).convert("RGB"))
+    w = 0.020 * B.N
+    alpha = np.maximum(solid, 1 - np.clip((B.dout(solid) - (w - 1.2)) / 2.4, 0, 1))
+    return Image.fromarray(np.dstack([out, (alpha * 255).round().astype(np.uint8)]), "RGBA").resize((px * S, px * S), Image.LANCZOS)
+
+
 # What is a painting is written in so many flat colours: under half the bytes, and nearer the game's own icons, which are flat
 # tones with firm edges. Everything else keeps every colour it has.
-FLAT = {"Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "FaceR": 0, "Hat": 200}
+FLAT = {"Heart": 96, "Cards": 96, "Star": 96, "Art": 128, "Mini": 96, "Skill": 160, "Class": 160, "Card": 160, "Thing": 160, "St": 96, "El": 96, "Face": 160, "FaceS": 96, "FaceR": 0, "Hat": 200}
 
 
 def indexed(im, n):
@@ -190,7 +223,15 @@ def indexed(im, n):
     return out
 
 
+# Letters and numbers cut on nothing: their soft edges need shades of see-through, so the 256 colours are shared out over colour and
+# clearness together. A quarter of the bytes, a shade in 255 off.
+SOFT = ("Word", "Big", "Digit", "NumHit", "NumCrit", "NumHeal", "NumHurt", "NumShield", "Pennant", "PennantBack", "FaceR", "Dice")
+
+
 def write(im, name, path):
+    if name.split("_")[0] in SOFT:
+        im.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(path, optimize=True)
+        return
     small = indexed(im.convert("RGBA"), FLAT.get(name.split("_")[0], 0))
     if small is None:
         im.save(path, optimize=True)
@@ -273,25 +314,29 @@ def pieces():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
         if name != "Lock":
             out["Mini_" + name] = (paint3.painted(pic, 40 * S), 0)
-    for name in hero_moves():
-        if key(name) in SKILLS and name != "Potion":
-            out["Art_" + key(name)] = (art(paint3.painted(SKILLS[key(name)], 160 * S)), 0)
     for name, pic in CLASSES.items():
         out["Class_" + name] = (icon(pic, 72, ST), 0)
-        out["Art_Class" + name] = (art(paint3.painted(pic, 160 * S)), 0)
     wanted = tags_wanted(rows)
     for name, pic in CARDS.items():
         out["Card_" + name] = (icon(pic, 72, ST), 0)
         if name in wanted:
             out["Mini_Card" + name] = (paint3.painted(pic, 40 * S), 0)
-            out["Art_Card" + name] = (art(paint3.painted(pic, 160 * S)), 0)
     for d in rows:
         im = forms5.painted(d)
         assert "Art_" + d["key"] not in out, "two pictures are called " + d["key"]
         out["Art_" + d["key"]] = (art(im), 0)
+        MAT[d["key"]] = "Mat_" + (d.get("ground") or d["ramp"]).capitalize()
         out["Mini_" + d["key"]] = (im.resize((40 * S, 40 * S), Image.LANCZOS), 0)
         if d["kind"] in ("form", "power"):
             out["Skill_" + d["key"]] = (cell_of(im), 0)
+    for tone in sorted({d.get("ground") or d["ramp"] for d in rows}):
+        out["Mat_" + tone.capitalize()] = (mat(tone), 0)
+    # ---- a die for a number to stand on: as it rolls, at its best, at its worst; the lower of two; and small, beside the number it needs
+    violet, amber, red, slate = forms5.VIOLET, forms5.AMBER, forms5.RIP, forms5.STEEL
+    deep = lambda st: [st[0], st[0], st[1], st[1], st[2], st[2], st[3]]
+    for name, stops, lit in (("Plain", violet, 1.0), ("Best", amber, 1.0), ("Worst", red, 0.92), ("Late", slate, 0.62)):
+        out["Dice_" + name] = (die(stops, 128, deep(stops), lit), 0)
+    out["Dice"] = (die(violet, 24, amber), 0)
     for d in forms5.rows("statuses"):
         out["St_" + d["key"]] = (forms5.status(d, 28 * S), 0)
     for d in forms5.rows("things"):
@@ -308,6 +353,8 @@ def pieces():
         out["FaceR_" + name] = (ringed(near), 0)
     for d in forms5.rows("elements"):
         out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
+    for name, motif, ramp in (("Heart", "heart", "blood"), ("Cards", "cards", "arcane"), ("Star", "star", "gold")):      # health, a look again, a level: beside a number
+        out[name] = (forms5.status({"key": name, "motif": motif, "ramp": ramp}, 24 * S), 0)
     import bust3
     for name, pic in HATS.items():
         out["Hat_" + name] = (paint3.painted(pic, 128 * S), 0)
@@ -376,13 +423,19 @@ def export(folder, only=None):
     if only:
         manifest = {n: v for n, v in json.load(open(manifest_of(folder))).items() if not n.startswith(only)}
     for name, (im, border) in ps.items():
-        write(im, name, os.path.join(folder, name + "@2x.png"))
+        once = name.split("_")[0] in ONCE
+        if not once:
+            write(im, name, os.path.join(folder, name + "@2x.png"))
         small = fin(im)
-        write(small, name, os.path.join(folder, name + ".png"))
+        write(im if once else small, name, os.path.join(folder, name + ".png"))
         pad = im.info.get("pad", 0)
         manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
         if pad:
             manifest[name]["pad"] = pad
+        if once:
+            manifest[name]["once"] = True
+        if name[4:] in MAT and name.startswith("Art_"):
+            manifest[name]["mat"] = MAT[name[4:]]
         if name in FACE:
             manifest[name]["face"] = list(FACE[name])
         if name in words:

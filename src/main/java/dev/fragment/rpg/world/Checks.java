@@ -737,7 +737,7 @@ final class Checks {
         if (p == null) return "Could not find you as a player.";
         Look look = RpgPlugin.get().look();
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         r.hud = CheckHud.battle(p, r.player, hud);
         Vector3d[] o = CameraCue.overviewShot(r.arena, look);
         r.eye = o[0];
@@ -850,7 +850,7 @@ final class Checks {
             if (u != null) units.add(u);
         }
         Kit kit = RpgPlugin.get().kit();
-        BattleHud hud = new BattleHud(r.player, kit);
+        BattleHud hud = new BattleHud(r.player, kit, false);
         p.getHudManager().addCustomHud(r.player, hud);
         r.hud = CheckHud.wrap(hud);
         // the pennants the rail turns over every tick: the Mage's mark and seven plain marks (no AssetImage here, so a
@@ -1924,7 +1924,7 @@ final class Checks {
         try {
             com.hypixel.hytale.server.core.entity.entities.Player p = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
             if (p != null) {
-                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit());
+                BattleHud hud = new BattleHud(r.player, RpgPlugin.get().kit(), false);
                 r.hud = CheckHud.battle(p, r.player, hud);
                 UICommandBuilder cmd = new UICommandBuilder();
                 StagePicture.turn(cmd, RpgPlugin.get().kit(), look, names, classes, hero);

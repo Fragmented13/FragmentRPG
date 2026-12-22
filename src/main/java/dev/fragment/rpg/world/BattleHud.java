@@ -23,6 +23,8 @@ final class BattleHud extends CustomUIHud {
     static final String KEY = "FragmentRPG:Battle";
     static final String DIR = "Hud/FragmentRPG/";
     static final String[] FILES = {"Marks.ui", "Rail.ui", "Party.ui", "Foes.ui", "Ribbon.ui", "Bar.ui", "Card.ui", "Pops.ui"};
+    /** What lies over all that between the fights: a pick, a page of rows, the die in sight, the end of a run (PageView). */
+    static final String[] PAGES = {"Panel.ui", "Tell.ui", "Pick.ui", "End.ui"};
     static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, CHARGES = 5, MORE = 7;
 
     /** Where the skill bar rests (its Bottom), and where it waits off the screen. */
@@ -124,15 +126,19 @@ final class BattleHud extends CustomUIHud {
     record Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown) { }
 
     final Kit kit;
+    /** Whether this one has the pages: a fight that is a stop of a journey has none, and is the lighter for it. */
+    final boolean pages;
 
-    BattleHud(PlayerRef player, Kit kit) {
+    BattleHud(PlayerRef player, Kit kit, boolean pages) {
         super(player, KEY);
         this.kit = kit;
+        this.pages = pages;
     }
 
     @Override
     protected void build(UICommandBuilder cmd) {
         for (String f : FILES) cmd.append(DIR + f);
+        if (pages) for (String f : PAGES) cmd.append(DIR + f);
     }
 
     void send(UICommandBuilder cmd) {
@@ -571,13 +577,7 @@ final class BattleHud extends CustomUIHud {
         // what it does: the first sentence large, what explains it calm under it
         String[] half = dev.fragment.rpg.stage.Words.halves(c.say() == null ? "" : c.say());
         Places.At line = p.at("RpgCardS0");
-        java.util.function.Function<dev.fragment.rpg.stage.Words.Amount, String> tint = a -> switch (a) {
-            case DAMAGE -> c.tint();
-            case BURN -> BURN;
-            case HEAL -> GREEN;
-            case SHIELD -> SHIELD;
-            case MANA -> BLUE;
-        };
+        java.util.function.Function<dev.fragment.rpg.stage.Words.Amount, String> tint = tints(c.tint());
         List<List<Lines.Run>> say = Lines.of(p, half[0], SAY_PX, line.w(), BRIGHT, tint), why = Lines.of(p, half[1], WHY_PX, line.w(), CALM, tint);
         y = Math.max(line.top(), under + 8);
         for (int i = 0; i < SAYS; i++) {
@@ -591,23 +591,7 @@ final class BattleHud extends CustomUIHud {
         }
         // the facts, then what to do now
         y += 10;
-        int x = p.at("RpgCardCost").left();
-        for (int i = 0; i < FACTS.length; i++) {
-            String id = "#RpgCard" + FACTS[i];
-            Fact f = i < c.facts().size() ? c.facts().get(i) : null;
-            show(cmd, id, f != null);
-            if (f == null) continue;
-            tex(cmd, id + "Pic", f.piece());
-            Kit.Piece piece = kit.get(f.piece());
-            Places.At at = p.at("RpgCardCost"), words = p.at("RpgCardCostText");
-            int side = Math.min(24, piece.h()), w = roomy(kit, f.text(), FACT_PX);
-            place(cmd, id, x, y, words.left() + w, at.h());
-            place(cmd, id + "Pic", (24 - side) / 2, (at.h() - side) / 2, side, side);
-            place(cmd, id + "Text", words.left(), words.top(), w, words.h());
-            text(cmd, id + "Text", f.text());
-            colour(cmd, id + "Text", f.colour());
-            x += words.left() + w + 18;
-        }
+        facts(cmd, kit, "#RpgCard", c.facts(), y);
         if (!c.facts().isEmpty()) y += p.at("RpgCardCost").h() + 9;
         Places.At rule = p.at("RpgCardRule"), foot = p.at("RpgCardDo"), end = p.at("RpgCardNote");
         place(cmd, "#RpgCardRule", rule.left(), y, rule.w(), rule.h());
@@ -625,8 +609,40 @@ final class BattleHud extends CustomUIHud {
         more(cmd, kit, open ? c.more() : List.of(), top);
     }
 
+    /** A row of facts at y of a card: each its picture and its words, one after the other. */
+    static void facts(UICommandBuilder cmd, Kit kit, String card, List<Fact> facts, int y) {
+        Places p = kit.places;
+        Places.At at = p.at(card.substring(1) + "Cost"), words = p.at(card.substring(1) + "CostText");
+        int x = at.left();
+        for (int i = 0; i < FACTS.length; i++) {
+            String id = card + FACTS[i];
+            Fact f = i < facts.size() ? facts.get(i) : null;
+            show(cmd, id, f != null);
+            if (f == null) continue;
+            tex(cmd, id + "Pic", f.piece());
+            int side = Math.min(24, kit.get(f.piece()).h()), w = roomy(kit, f.text(), FACT_PX);
+            place(cmd, id, x, y, words.left() + w, at.h());
+            place(cmd, id + "Pic", (24 - side) / 2, (at.h() - side) / 2, side, side);
+            place(cmd, id + "Text", words.left(), words.top(), w, words.h());
+            text(cmd, id + "Text", f.text());
+            colour(cmd, id + "Text", f.colour());
+            x += words.left() + w + 18;
+        }
+    }
+
+    /** The colour each kind of number has, in a text whose own numbers are this colour. */
+    static java.util.function.Function<dev.fragment.rpg.stage.Words.Amount, String> tints(String own) {
+        return a -> switch (a) {
+            case DAMAGE -> own;
+            case BURN -> BURN;
+            case HEAL -> GREEN;
+            case SHIELD -> SHIELD;
+            case MANA -> BLUE;
+        };
+    }
+
     /** A pill at x, y of its parent, its picture before its words, as wide as they are. */
-    private static void pill(UICommandBuilder cmd, Kit kit, String id, String s, int px, int x, int y) {
+    static void pill(UICommandBuilder cmd, Kit kit, String id, String s, int px, int x, int y) {
         Places.At at = kit.places.at(id.substring(1)), t = kit.places.at(id.substring(1) + "Text");
         int words = roomy(kit, s, px), w = t.left() + words + 8;
         place(cmd, id, x, y, w, at.h());

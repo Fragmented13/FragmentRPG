@@ -17,6 +17,7 @@ import dev.fragment.rpg.rules.UnitDef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 /**
@@ -995,6 +996,72 @@ public final class Road implements Asks {
         lines.add(new Line("Skill", evo.base() + " stays as it is"));
         lines.add(new Line("Asks again", "after the next mini-boss or boss"));
         return new Choice("on", "Not now", null, true, "Not now", run.party.get(e.seat()).name, lines, "Click anywhere to wait");
+    }
+
+    /** The picks as large cards, a lesson's cards as rows; null for what stays on the bar's cells. */
+    @Override
+    public Page page() {
+        return switch (step) {
+            case CARDS -> cardsPage();
+            case EVOLVE -> evolvePage();
+            case LESSON -> lessonPage();
+            default -> null;
+        };
+    }
+
+    private Page.Cards cardsPage() {
+        CardRun.Offer o = run.cardOffer();
+        Map<String, Integer> held = run.cards(o.seat());
+        List<Page.Big> cards = new ArrayList<>();
+        for (String id : o.slots()) {
+            Cards.Card c = Cards.defaults().card(id);
+            int has = held.getOrDefault(id, 0), step = Math.max(1, Math.min(c.text().size(), id.equals(o.taken()) ? has : has + 1));
+            List<Page.Step> others = new ArrayList<>();
+            if (!c.knot()) for (int i = 1; i <= c.text().size(); i++) if (i != step) others.add(new Page.Step(i, i < step, sentence(c.text().get(i - 1))));
+            cards.add(new Page.Big(cardPicture(c), id, c.knot() ? "From " + String.join(" and ", c.needs()) : null, sentence(c.text().get(step - 1)), null, List.of(),
+                    c.knot() ? 0 : step, c.knot() ? 0 : c.cap(), others, c.knot() ? "Pair" : step == 1 ? "New" : "Step " + step));
+        }
+        int looks = journey == null ? 0 : journey.purse().redraws();
+        return new Page.Cards(o.seat(), run.party.get(o.seat()).level, Pages.PICK, List.of(), -1, cards, looks > 0 ? Pages.again(looks) : null, held(o.seat()), Pages.CHOOSE);
+    }
+
+    private Page.Cards evolvePage() {
+        CardRun.Evolved e = run.evolution();
+        Cards.Evo evo = Cards.defaults().evo(e.evo());
+        Page.Big one = new Page.Big(SKILL + evo.base(), evo.id(), evo.base() + " becomes", sentence(String.join(" ", evo.text())), null, List.of(), 0, 0, List.of(), null);
+        return new Page.Cards(e.seat(), run.party.get(e.seat()).level, Pages.EVOLVE, List.of(), -1, List.of(one), "Not now", held(e.seat()), Pages.CHOOSE);
+    }
+
+    private Page.Rows lessonPage() {
+        List<Page.Row> rows = new ArrayList<>();
+        if (learner < 0) {
+            for (int s : learners()) {
+                int n = lessons(s).size();
+                rows.add(Page.Row.of(classPicture(run.party.get(s).name), run.party.get(s).name, n == 1 ? "One card can go a step further." : n + " cards can go a step further.").face(s));
+            }
+        } else {
+            for (Journey.Lesson l : lessons(learner)) {
+                Cards.Card c = Cards.defaults().card(l.card());
+                rows.add(Page.Row.of(cardPicture(c), l.card(), sentence(c.text().get(Math.min(l.to(), c.text().size()) - 1))).price(Page.Price.WORD, "Step " + l.to()));
+            }
+            if (learners().size() > 1) rows.add(Page.Row.of("walk", "Someone else", "Another hero learns."));
+        }
+        return new Page.Rows("A lesson", learner < 0 ? "Who learns?" : "Which card?", List.of("One card goes a step further."), null, rows, null, "Click again to choose");
+    }
+
+    /** What a hero holds of the cards, with how far each has come. */
+    private List<Page.Held> held(int seat) {
+        List<Page.Held> out = new ArrayList<>();
+        for (Map.Entry<String, Integer> e : run.cards(seat).entrySet()) {
+            Cards.Card c = Cards.defaults().card(e.getKey());
+            if (e.getValue() > 0) out.add(new Page.Held(cardPicture(c), c.id(), c.knot() ? 0 : e.getValue(), c.knot() ? 0 : c.cap()));
+        }
+        return out;
+    }
+
+    /** A line of the first cards' texts as a sentence: a full stop at its end. */
+    private static String sentence(String s) {
+        return s.isEmpty() || ".?!".indexOf(s.charAt(s.length() - 1)) >= 0 ? s : s + ".";
     }
 
     // ---- a journey's own

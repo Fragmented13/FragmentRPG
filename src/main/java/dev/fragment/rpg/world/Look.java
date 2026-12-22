@@ -430,6 +430,12 @@ final class Look {
         return kit == null || !kit.has("intents") || !"list".equals(kit.get("intents").getAsString());
     }
 
+    /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */
+    boolean pages() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("pages") || kit.get("pages").getAsBoolean();
+    }
+
     /** How the game's own pictures are shown: not at all, whole, or cut to the head where look.json names one. */
     BattleHud.Pics pics() {
         if (!portraits()) return BattleHud.Pics.NONE;
