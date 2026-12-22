@@ -1,0 +1,1524 @@
+{
+ "about": "Loot (LOOT=1; rules/loot.py): what a band finds. text is what a player reads first, more what a second look says; {best*x}, {hp*x}, {strike*x} and {land*x} in them are the hero's own numbers. Edited by hand from here on.",
+ "birth": {
+  "Tank": [
+   3,
+   "Tangle"
+  ],
+  "Warrior": [
+   2,
+   "Do-Over"
+  ],
+  "Mage": [
+   2,
+   "Call It"
+  ],
+  "Healer": [
+   3,
+   "Other Side"
+  ],
+  "Ranger": [
+   9,
+   "Pocket"
+  ],
+  "Skald": [
+   5,
+   "Drum"
+  ]
+ },
+ "runes": [
+  {
+   "id": "Do-Over",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "You take another turn right away.",
+   "more": "The extra turn has no potion and no class power of its own.",
+   "do": [
+    {
+     "verb": "act"
+    }
+   ],
+   "who": [
+    "Warrior",
+    "Ranger",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Other Side",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "The next friend to attack gets the other side of your number: your 3 is their 18, your 8 is their 13.",
+   "more": "Opposite sides of a die always add up to 21. They can still flip it.",
+   "do": [
+    {
+     "verb": "hand"
+    }
+   ],
+   "who": [
+    "Healer",
+    "Tank"
+   ]
+  },
+  {
+   "id": "Cheer",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "Everyone's big move fills up by a quarter.",
+   "more": "Never past full.",
+   "do": [
+    {
+     "verb": "cheer",
+     "n": 25
+    }
+   ],
+   "who": [
+    "Healer",
+    "Tank"
+   ]
+  },
+  {
+   "id": "Call It",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "Before your next roll, call it: high or low. If you're right, it's a critical hit, whatever the number is.",
+   "more": "High is 11 to 20, low is 1 to 10. You can still flip the die after you see it.",
+   "do": [
+    {
+     "verb": "call"
+    }
+   ],
+   "who": [
+    "Mage",
+    "Warrior",
+    "Ranger"
+   ]
+  },
+  {
+   "id": "Lucky Dip",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "You pull a random potion out of the pack and use it right away, for free.",
+   "more": "One of Red Draught, Blue Draught, Firepot and Fog Bottle. Smelling Salts too, when a friend is down.",
+   "do": [
+    {
+     "verb": "dip"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Fair's Fair",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "You and the enemy you hit share out your health, so you both end up equally hurt.",
+   "more": "Only if it is healthier than you. A boss loses just as much health as you gain.",
+   "do": [
+    {
+     "verb": "level"
+    }
+   ],
+   "who": [
+    "Tank",
+    "Warrior"
+   ]
+  },
+  {
+   "id": "Something Shiny",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "You spot something shiny in the grass: 12 gold for the band.",
+   "more": "You get it when the fight is won.",
+   "do": [
+    {
+     "verb": "gold",
+     "n": 12
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Dropped Torch",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "You drop a burning torch. That enemy's whole row catches fire: {best*0.45} damage a turn, for 2 turns.",
+   "more": "It works like any other fire: a Healer's Smite sets it all off at once.",
+   "do": [
+    {
+     "verb": "torch",
+     "x": 0.45,
+     "turns": 2
+    }
+   ],
+   "who": [
+    "Warrior",
+    "Ranger"
+   ]
+  },
+  {
+   "id": "Tangle",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "You trip and take the enemy down with you. It's staggered: its next attack will probably miss.",
+   "more": "It also stops a big attack the enemy was winding up.",
+   "do": [
+    {
+     "verb": "status",
+     "s": "stagger",
+     "turns": 1
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Short Straw",
+   "home": "low",
+   "at": [
+    2,
+    3,
+    4
+   ],
+   "text": "The enemies draw straws. One of them, picked at random, loses its next turn.",
+   "more": "A boss that draws it still acts, but its next hit is weaker.",
+   "do": [
+    {
+     "verb": "straw"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Chain Link",
+   "home": "any",
+   "at": [
+    3,
+    8,
+    4,
+    7,
+    5,
+    6
+   ],
+   "text": "The runes just below and just above this one go off too.",
+   "more": "Cut it between two good ones.",
+   "do": [
+    {
+     "verb": "beside"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Parrot",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    7,
+    4,
+    3,
+    8,
+    2,
+    9
+   ],
+   "text": "Does whatever the last rune to go off did, no matter whose die it was on.",
+   "more": "Nothing happens if no rune has gone off yet in this fight.",
+   "do": [
+    {
+     "verb": "parrot"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Pocket",
+   "home": "any",
+   "at": [
+    9,
+    2,
+    8,
+    3,
+    7,
+    4
+   ],
+   "text": "You keep this number. Once, before the next camp, you can use it as anyone's next roll: yours, a friend's or an enemy's.",
+   "more": "One number at a time: a new one takes its place.",
+   "do": [
+    {
+     "verb": "pocket"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Moss",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    4,
+    7,
+    3,
+    8
+   ],
+   "text": "You get {hp*0.12} health back. After each boss the moss grows onto the next two numbers as well.",
+   "more": "Upwards first, then downwards, where there is an empty place.",
+   "do": [
+    {
+     "verb": "mend",
+     "x": 0.12,
+     "of": "health",
+     "who": "self"
+    }
+   ],
+   "who": [
+    "Tank",
+    "Warrior"
+   ]
+  },
+  {
+   "id": "Drum",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    7,
+    4,
+    3,
+    8,
+    2,
+    9
+   ],
+   "text": "The next friend in line takes their turn right now, before any enemy can act.",
+   "more": "Nobody gets an extra turn. It only comes sooner.",
+   "do": [
+    {
+     "verb": "hurry"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Loan",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    7,
+    4,
+    3,
+    8,
+    2,
+    9
+   ],
+   "text": "You lend your die to the next friend who rolls. Their number sets off your runes as well as their own.",
+   "more": "For that one roll.",
+   "do": [
+    {
+     "verb": "lend"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Catching",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    7,
+    4,
+    3,
+    8,
+    2,
+    9
+   ],
+   "text": "Whatever is wrong with the enemy you hit (burning, chilled, staggered) jumps to the one next to it too.",
+   "more": "If it stands alone, each of its troubles lasts a turn longer.",
+   "do": [
+    {
+     "verb": "catching"
+    }
+   ],
+   "who": [
+    "Mage",
+    "Healer"
+   ]
+  },
+  {
+   "id": "Snowball",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    7,
+    4,
+    3,
+    8,
+    2,
+    9
+   ],
+   "text": "A snowball rolls through all the enemies and grows as it goes. The last one takes {best*0.8} damage.",
+   "more": "Each one before that takes a little less. It counts as ice.",
+   "do": [
+    {
+     "verb": "snowball",
+     "x": 0.8,
+     "less": 0.2
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Fireworks",
+   "home": "any",
+   "at": [
+    5,
+    6,
+    7,
+    4,
+    3,
+    8,
+    2,
+    9
+   ],
+   "text": "One rocket for every rune your band has set off this fight, up to six. Each hits a random enemy for {best*0.4} damage.",
+   "more": "This rune counts too, so there is always at least one.",
+   "do": [
+    {
+     "verb": "rockets",
+     "x": 0.4,
+     "max": 6
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Kinstone",
+   "home": "high",
+   "at": [
+    8,
+    7,
+    9
+   ],
+   "text": "Every other enemy of the same kind takes half of that hit too. If it's the only one, it takes that half itself.",
+   "more": "Your attack has to hit.",
+   "do": [
+    {
+     "verb": "kin",
+     "x": 0.5
+    }
+   ],
+   "who": [
+    "Warrior",
+    "Ranger",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Forget",
+   "home": "high",
+   "at": [
+    8,
+    7,
+    9
+   ],
+   "text": "The enemy forgets the move it was about to make, for the rest of the fight, and has to pick another.",
+   "more": "An enemy that has forgotten everything only bites.",
+   "do": [
+    {
+     "verb": "forget"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Heavy Number",
+   "home": "high",
+   "at": [
+    9,
+    8,
+    7
+   ],
+   "text": "The number you rolled drops out of the sky onto the enemy. An 18 does {land*18} damage.",
+   "more": "It does the number once in the first land, twice in the second, three times in the third.",
+   "do": [
+    {
+     "verb": "number",
+     "x": 1
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Raise the Bar",
+   "home": "high",
+   "at": [
+    7,
+    8,
+    9
+   ],
+   "text": "Until your next turn, any friend who rolls higher than your number lands a critical hit.",
+   "more": "Their attack still has to hit.",
+   "do": [
+    {
+     "verb": "bar"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Gap",
+   "home": "high",
+   "at": [
+    8,
+    7,
+    9
+   ],
+   "text": "The enemies' front row is pushed apart. Until your next turn everyone in the band can hit their back row.",
+   "more": "It is for swords and clubs: spells and arrows reach it anyway.",
+   "do": [
+    {
+     "verb": "gap"
+    }
+   ],
+   "who": [
+    "Healer",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Fresh Legs",
+   "home": "high",
+   "at": [
+    8,
+    7,
+    9
+   ],
+   "text": "You get back everything you've used up since camp: flips, dodges and your class power.",
+   "more": "Not health or mana.",
+   "do": [
+    {
+     "verb": "fresh"
+    }
+   ],
+   "who": [
+    "Warrior",
+    "Ranger",
+    "Tank"
+   ]
+  },
+  {
+   "id": "Doorstop",
+   "home": "high",
+   "at": [
+    9,
+    8,
+    7
+   ],
+   "text": "Your number lands in front of the friend in most danger. It soaks up damage for them: an 18 soaks up {land*18}.",
+   "more": "It stands for two of their turns. That friend can be you.",
+   "do": [
+    {
+     "verb": "doorstop",
+     "x": 1,
+     "turns": 2
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Wish",
+   "home": "fool",
+   "at": [
+    1
+   ],
+   "text": "Your big move goes off by itself, for free, even if it wasn't ready.",
+   "more": "It stays as full as it was.",
+   "do": [
+    {
+     "verb": "wish"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Chicken",
+   "home": "fool",
+   "at": [
+    1
+   ],
+   "text": "The enemy turns into a chicken for two turns. It can't do anything, but any hit turns it back.",
+   "more": "A boss only clucks: its next hit is weaker.",
+   "do": [
+    {
+     "verb": "chicken",
+     "turns": 2
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "Held Breath",
+   "home": "crown",
+   "at": [
+    10
+   ],
+   "text": "Every enemy that hasn't acted yet this round loses its turn.",
+   "more": "The moves they were about to make wait for the next round.",
+   "do": [
+    {
+     "verb": "breath"
+    }
+   ],
+   "who": []
+  },
+  {
+   "id": "All Bells",
+   "home": "crown",
+   "at": [
+    10
+   ],
+   "text": "Every other rune on your die goes off, one after the other.",
+   "more": "From the lowest number to the highest.",
+   "do": [
+    {
+     "verb": "bells"
+    }
+   ],
+   "who": []
+  }
+ ],
+ "charms": [
+  {
+   "id": "Spare Eye",
+   "text": "When you roll two dice, the one you don't use sets off its rune too.",
+   "more": "Each rune still goes off only once a turn.",
+   "has": {
+    "BOTH_WAKE": 1
+   },
+   "bargain": false,
+   "who": [
+    "Ranger",
+    "Warrior"
+   ]
+  },
+  {
+   "id": "Fool's Cap",
+   "text": "When you roll a 1 or a 2, you set off any one rune on your die. You choose which.",
+   "more": "A boss's heart on those numbers goes off as well.",
+   "has": {
+    "LOW_WAKES": 1
+   },
+   "bargain": false,
+   "who": [
+    "Warrior",
+    "Ranger",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Morning Bell",
+   "text": "Your first roll of every fight sets off the rune closest to your number.",
+   "more": "If there's a rune on that very number, the next closest goes off too.",
+   "has": {
+    "FIRST_WAKES": 1
+   },
+   "bargain": false,
+   "who": [
+    "Mage",
+    "Healer"
+   ]
+  },
+  {
+   "id": "Long Candle",
+   "text": "When a hit knocks you out, you take one more turn before you fall. Once a fight.",
+   "more": "If that turn wins the fight, you stay on your feet.",
+   "has": {
+    "LAST_ACT": 1
+   },
+   "bargain": false,
+   "who": [
+    "Tank",
+    "Warrior"
+   ]
+  },
+  {
+   "id": "Black Ribbon",
+   "text": "When a friend is knocked out, you take a turn right away.",
+   "more": "Once a round. Your own turn still comes.",
+   "has": {
+    "FRIEND_FALLS": 1
+   },
+   "bargain": false,
+   "who": [
+    "Healer",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Red Cord",
+   "text": "When you drink a potion, the most hurt friend in your row gets the same.",
+   "more": "Potions you throw are not doubled.",
+   "has": {
+    "SHARE_DRINK": 1
+   },
+   "bargain": false,
+   "who": [
+    "Tank",
+    "Warrior"
+   ]
+  },
+  {
+   "id": "Dancing Shoes",
+   "text": "On your turn you can change rows for free, before or after your move.",
+   "more": "Step up, hit, and step back out of reach.",
+   "has": {
+    "STEP": 1
+   },
+   "bargain": false,
+   "who": [
+    "Warrior"
+   ]
+  },
+  {
+   "id": "Grey Cloak",
+   "text": "At the start of a fight the enemies don't see you. They can't pick you until you attack one of them.",
+   "more": "Attacks on a whole row still hit you.",
+   "has": {
+    "UNSEEN": 1
+   },
+   "bargain": false,
+   "who": [
+    "Healer",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Cat Bell",
+   "text": "When you guard, you throw your die twice. Both numbers can set off a rune.",
+   "more": "Each rune still goes off only once a turn.",
+   "has": {
+    "GUARD_THROWS": 1
+   },
+   "bargain": false,
+   "who": [
+    "Tank"
+   ]
+  },
+  {
+   "id": "Sling",
+   "text": "Potions you throw hit both rows of enemies.",
+   "more": "Fog you throw lasts a round longer.",
+   "has": {
+    "BOTH_ROWS": 1
+   },
+   "bargain": false,
+   "who": [
+    "Ranger",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Glass Ring",
+   "text": "Every hit you land is a critical hit. Every hit on you is one too.",
+   "more": "Half hits stay half hits, yours and theirs.",
+   "has": {
+    "ALL_CRIT": 1
+   },
+   "bargain": true,
+   "who": [
+    "Ranger",
+    "Mage"
+   ]
+  },
+  {
+   "id": "Hollow Tooth",
+   "text": "You always roll two dice and keep the worse one. Both of them set off their runes.",
+   "more": "Moves that need no roll throw two dice too.",
+   "has": {
+    "LOWER": 1,
+    "BOTH_WAKE": 1
+   },
+   "bargain": true,
+   "who": [
+    "Healer",
+    "Tank"
+   ]
+  },
+  {
+   "id": "Short Wick",
+   "text": "In the first round you take two turns. In the second round you take none.",
+   "more": "The second turn has no potion and no class power of its own.",
+   "has": {
+    "RUSH": 1
+   },
+   "bargain": true,
+   "who": [
+    "Mage",
+    "Warrior"
+   ]
+  },
+  {
+   "id": "War Horn",
+   "text": "You go first in every fight. In the first round every enemy that can attacks you.",
+   "more": "Attacks on a whole row go where they always went.",
+   "has": {
+    "HORN": 1
+   },
+   "bargain": true,
+   "who": [
+    "Tank"
+   ]
+  },
+  {
+   "id": "Empty Cup",
+   "text": "You start every fight with your big move ready, but with no mana.",
+   "more": "The mana comes back turn by turn, as always.",
+   "has": {
+    "FULL": 1
+   },
+   "bargain": true,
+   "who": [
+    "Warrior",
+    "Healer"
+   ]
+  },
+  {
+   "id": "Owl's Lid",
+   "text": "At camp the fire heals you completely, so you never need to sleep. Potions don't work on you.",
+   "more": "Smelling Salts still do.",
+   "has": {
+    "WHOLE_NIGHT": 1,
+    "NO_POTION": 1
+   },
+   "bargain": true,
+   "who": [
+    "Tank"
+   ]
+  }
+ ],
+ "weapons": [
+  {
+   "id": "Iron Sword",
+   "cls": "Warrior",
+   "kind": "Sword",
+   "item": "Weapon_Sword_Iron",
+   "plain": true,
+   "text": "Your Strike hits one enemy in the front row for {strike} damage.",
+   "more": "It brings half again as much mana as other heroes' Strikes.",
+   "mods": [],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Battleaxe",
+   "cls": "Warrior",
+   "kind": "Battleaxe",
+   "item": "Weapon_Battleaxe_Iron",
+   "plain": false,
+   "text": "Your Strike does {strike} damage and also hits the enemy next to it for {strike*0.5}.",
+   "more": "Both read the same roll.",
+   "mods": [
+    {
+     "key": "splash",
+     "add": 0.5
+    }
+   ],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Twin Daggers",
+   "cls": "Warrior",
+   "kind": "Daggers",
+   "item": "Weapon_Daggers_Doomed",
+   "plain": false,
+   "text": "Your Strike is two quick stabs of {strike*0.6} damage. Each has its own roll and can hit a different enemy.",
+   "more": "Both rolls can set off runes.",
+   "mods": [
+    {
+     "key": "dice",
+     "add": 1
+    },
+    {
+     "key": "each",
+     "mul": 0.6
+    }
+   ],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Long Spear",
+   "cls": "Warrior",
+   "kind": "Spear",
+   "item": "Weapon_Spear_Bronze",
+   "plain": false,
+   "text": "Your Strike does {strike} damage and goes right through: the enemy behind takes {strike*0.7}.",
+   "more": "With nobody behind, it is a plain Strike.",
+   "mods": [
+    {
+     "key": "splash",
+     "add": 0.7
+    },
+    {
+     "key": "splash_to",
+     "set": "behind"
+    }
+   ],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Club and Shield",
+   "cls": "Tank",
+   "kind": "Club",
+   "item": "Weapon_Club_Crude",
+   "plain": true,
+   "text": "Your Strike hits one enemy in the front row for {strike} damage.",
+   "more": "It's a blunt hit: skeletons take double.",
+   "mods": [],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Great Mace",
+   "cls": "Tank",
+   "kind": "Mace",
+   "item": "Weapon_Mace_Crude",
+   "plain": false,
+   "text": "You lift it now, and at the start of your next turn it comes down for {strike*1.8} damage. You still get that turn.",
+   "more": "If the enemy is gone by then, it hits the next one. You roll when it comes down.",
+   "mods": [
+    {
+     "key": "mult",
+     "mul": 1.8
+    },
+    {
+     "key": "later",
+     "set": 1
+    }
+   ],
+   "rows": [],
+   "has": {},
+   "free": "plain"
+  },
+  {
+   "id": "Tower Shield",
+   "cls": "Tank",
+   "kind": "Shield",
+   "item": "Weapon_Shield_Praetorian",
+   "plain": false,
+   "text": "Your Strike does {strike*0.8} damage, and you get a shield that soaks up as much as you just did.",
+   "more": "The shield stands for two of your turns.",
+   "mods": [
+    {
+     "key": "mult",
+     "mul": 0.8
+    }
+   ],
+   "rows": [
+    {
+     "when": "lands",
+     "do": [
+      {
+       "verb": "behind_it",
+       "x": 1.0,
+       "turns": 2
+      }
+     ]
+    }
+   ],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Trork Club",
+   "cls": "Tank",
+   "kind": "Club",
+   "item": "Weapon_Club_Doomed",
+   "plain": false,
+   "text": "Your Strike hits every enemy that's about to attack you, for {strike*0.8} damage each.",
+   "more": "If nobody is, it hits one enemy in the front row.",
+   "mods": [
+    {
+     "key": "mult",
+     "mul": 0.8
+    },
+    {
+     "key": "splash",
+     "add": 1.0
+    },
+    {
+     "key": "splash_to",
+     "set": "aiming"
+    }
+   ],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Wooden Staff",
+   "cls": "Mage",
+   "kind": "Staff",
+   "item": "Weapon_Staff_Wizard",
+   "plain": true,
+   "text": "Your Strike is a bolt that hits any enemy for {strike} damage.",
+   "more": "A spell never misses completely: at worst it does half.",
+   "mods": [],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Quick Wand",
+   "cls": "Mage",
+   "kind": "Wand",
+   "item": "Weapon_Wand_Wood_Rotten",
+   "plain": false,
+   "text": "After every spell you pay for, a small bolt flies at the same enemy by itself for {strike*0.5} damage.",
+   "more": "The bolt has its own roll. Your Strike stays as it was.",
+   "mods": [],
+   "rows": [],
+   "has": {
+    "AFTER_SPELL": 0.5
+   },
+   "free": null
+  },
+  {
+   "id": "Spellbook",
+   "cls": "Mage",
+   "kind": "Spellbook",
+   "item": "Weapon_Spellbook_Fire",
+   "plain": false,
+   "text": "Every second Strike reads out a spell you know but don't carry, and casts it for free.",
+   "more": "If you carry every spell you know, it reads one of those.",
+   "mods": [],
+   "rows": [],
+   "has": {
+    "LEFT_BEHIND": 2
+   },
+   "free": null
+  },
+  {
+   "id": "Crystal Staff",
+   "cls": "Mage",
+   "kind": "Staff",
+   "item": "Weapon_Staff_Crystal_Fire_Trork",
+   "plain": false,
+   "text": "It gathers a spark every turn, up to four. Your Strike fires them all: {strike*0.5} damage each, with a roll each.",
+   "more": "It starts every fight with one spark.",
+   "mods": [],
+   "rows": [],
+   "has": {
+    "SPARKS": 4,
+    "SPARK": 0.5
+   },
+   "free": "plain"
+  },
+  {
+   "id": "Birch Staff",
+   "cls": "Healer",
+   "kind": "Staff",
+   "item": "Weapon_Staff_Bone",
+   "plain": true,
+   "text": "Your Strike is a bolt of light that hits any enemy for {strike} damage.",
+   "more": "A good roll dazzles it: critical hits on it come easier.",
+   "mods": [],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Friend's Wand",
+   "cls": "Healer",
+   "kind": "Wand",
+   "item": "Weapon_Wand_Wood_Rotten",
+   "plain": false,
+   "text": "You can point your Strike at a friend: their next hit does {strike} more damage, and sets off all the fire on a burning enemy at once.",
+   "more": "At an enemy it is a plain Strike.",
+   "mods": [],
+   "rows": [],
+   "has": {
+    "TO_FRIEND": 1.0
+   },
+   "free": null
+  },
+  {
+   "id": "Hymn Book",
+   "cls": "Healer",
+   "kind": "Spellbook",
+   "item": "Weapon_Spellbook_Grimoire_Purple",
+   "plain": false,
+   "text": "Your Strike does {strike} damage and heals the friend that enemy was about to attack for just as much.",
+   "more": "If it was after nobody or a whole row, it heals the most hurt.",
+   "mods": [],
+   "rows": [
+    {
+     "when": "lands",
+     "do": [
+      {
+       "verb": "mend_aimed",
+       "x": 1.0
+      }
+     ]
+    }
+   ],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Bell Mace",
+   "cls": "Healer",
+   "kind": "Mace",
+   "item": "Weapon_Mace_Crude",
+   "plain": false,
+   "text": "The damage your Strike does is saved up. Your next heal gives it back on top.",
+   "more": "It saves up to three Strikes' worth.",
+   "mods": [],
+   "rows": [
+    {
+     "when": "lands",
+     "do": [
+      {
+       "verb": "store",
+       "x": 1.0,
+       "max": 3.0
+      }
+     ]
+    }
+   ],
+   "has": {
+    "STORE": 1
+   },
+   "free": null
+  },
+  {
+   "id": "Short Bow",
+   "cls": "Ranger",
+   "kind": "Shortbow",
+   "item": "Weapon_Shortbow_Crude",
+   "plain": true,
+   "text": "Your Strike is an arrow that hits any enemy for {strike} damage.",
+   "more": "It reaches the back row.",
+   "mods": [],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Crossbow",
+   "cls": "Ranger",
+   "kind": "Crossbow",
+   "item": "Weapon_Crossbow_Iron",
+   "plain": false,
+   "text": "Your Strike shoots through two enemies for {strike*2} damage each. Your next Strike only loads it again.",
+   "more": "It's loaded when a fight starts, and again when one of your shots kills.",
+   "mods": [
+    {
+     "key": "mult",
+     "mul": 2.0
+    },
+    {
+     "key": "area",
+     "set": "line"
+    }
+   ],
+   "rows": [],
+   "has": {
+    "LOADED": 1
+   },
+   "free": "plain"
+  },
+  {
+   "id": "Throwing Knives",
+   "cls": "Ranger",
+   "kind": "Daggers",
+   "item": "Weapon_Daggers_Fang_Doomed",
+   "plain": false,
+   "text": "Your Strike throws three knives at up to three enemies, {strike*0.45} damage each. Each has its own roll.",
+   "more": "All three rolls can set off runes.",
+   "mods": [
+    {
+     "key": "dice",
+     "add": 2
+    },
+    {
+     "key": "each",
+     "mul": 0.45
+    }
+   ],
+   "rows": [],
+   "has": {},
+   "free": null
+  },
+  {
+   "id": "Old Rifle",
+   "cls": "Ranger",
+   "kind": "Gun",
+   "item": "to be read in Assets.zip",
+   "plain": false,
+   "text": "Your Strike does {strike*2} damage. It's so loud that every enemy attacks you until your next turn.",
+   "more": "Attacks on a whole row go where they always went.",
+   "mods": [
+    {
+     "key": "mult",
+     "mul": 2.0
+    }
+   ],
+   "rows": [],
+   "has": {
+    "LOUD": 1
+   },
+   "free": "plain"
+  }
+ ],
+ "potions": [
+  {
+   "id": "Red Draught",
+   "price": 25,
+   "thrown": false,
+   "dip": 1,
+   "look": "red",
+   "do": [
+    {
+     "verb": "gulp",
+     "x": 0.4
+    }
+   ],
+   "text": "Drink it and heal {hp*0.4} health.",
+   "more": "It doesn't use up your turn. One potion a turn."
+  },
+  {
+   "id": "Blue Draught",
+   "price": 25,
+   "thrown": false,
+   "dip": 1,
+   "look": "blue",
+   "do": [
+    {
+     "verb": "fill"
+    }
+   ],
+   "text": "Drink it and your mana is full again.",
+   "more": "It doesn't use up your turn. One potion a turn."
+  },
+  {
+   "id": "Firepot",
+   "price": 30,
+   "thrown": true,
+   "dip": 1,
+   "look": "orange",
+   "do": [
+    {
+     "verb": "scorch",
+     "x": 0.5,
+     "turns": 3
+    }
+   ],
+   "text": "Throw it at a row of enemies. The ground there burns for 3 turns: whoever stands on it takes {best*0.5} damage a turn.",
+   "more": "It doesn't use up your turn. It also burns anyone who is thrown into that row."
+  },
+  {
+   "id": "Fog Bottle",
+   "price": 25,
+   "thrown": true,
+   "dip": 1,
+   "look": "white",
+   "do": [
+    {
+     "verb": "fog",
+     "turns": 1
+    }
+   ],
+   "text": "Break it and fog rolls in. Until your next turn no arrow or spell reaches a back row, theirs or yours.",
+   "more": "Swords and clubs go on as before."
+  },
+  {
+   "id": "Smelling Salts",
+   "price": 40,
+   "thrown": false,
+   "dip": 1,
+   "look": "silver",
+   "do": [
+    {
+     "verb": "rouse",
+     "x": 0.25
+    }
+   ],
+   "text": "Wakes up a fallen friend. They stand up again with a quarter of their health.",
+   "more": "It also works on someone potions don't work on."
+  },
+  {
+   "id": "Turning Drop",
+   "price": 30,
+   "thrown": false,
+   "dip": 0,
+   "look": "gold",
+   "do": [
+    {
+     "verb": "turn_die"
+    }
+   ],
+   "text": "Turns over a die that was just rolled, anyone's. A 19 becomes a 2.",
+   "more": "Use it right after the roll, before the hit lands. It doesn't use up your turn."
+  }
+ ],
+ "foods": [
+  {
+   "id": "Bread",
+   "day": {
+    "mana": 0.5
+   },
+   "text": "Tomorrow you all start every fight with half your mana instead of a quarter."
+  },
+  {
+   "id": "Roast Meat",
+   "day": {
+    "side": 1
+   },
+   "text": "Tomorrow each of you can dodge one more big hit."
+  },
+  {
+   "id": "Berry Pie",
+   "day": {
+    "rise": 0.25
+   },
+   "text": "The first of you to be knocked out tomorrow gets straight back up with a quarter of their health."
+  },
+  {
+   "id": "Mushroom Stew",
+   "day": {
+    "dream": 1
+   },
+   "text": "You all have strange dreams. Tomorrow each of your dice has one more rune on it, picked at random."
+  },
+  {
+   "id": "Hard Cheese",
+   "day": {
+    "short": 1
+   },
+   "text": "Tomorrow nothing bad sticks to you for more than one turn: no burning, no chill, nothing."
+  }
+ ],
+ "things": [
+  {
+   "id": "Soft Soles",
+   "text": "When you walk, nobody hears you. When you run, everybody does.",
+   "more": "Running makes two noises where it made one.",
+   "has": {
+    "steps": 0
+   },
+   "bargain": true
+  },
+  {
+   "id": "Trork Mask",
+   "text": "Trorks think you are one of them until you hit one, so you can always hit first.",
+   "more": "It works on a group where most are Trorks. It doesn't fool their chief.",
+   "has": {
+    "passes": "Trork"
+   },
+   "bargain": false
+  },
+  {
+   "id": "Meat on a String",
+   "text": "Once a day, throw it. Beasts run after it, and you can hit them from behind.",
+   "more": "It works on a group with a beast in it.",
+   "has": {
+    "lure": "beast",
+    "a_day": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Hazel Fork",
+   "text": "It hums when something is buried nearby. Every place you explore has one more thing to find.",
+   "more": "The hum gets faster the closer you are.",
+   "has": {
+    "buried": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Moth Lantern",
+   "text": "Its light shows hidden doors, so there is more to find. It also lets enemies see you from further away.",
+   "more": "You can hardly ever hit first with it in your hand.",
+   "has": {
+    "buried": 2,
+    "seen": 0.4
+   },
+   "bargain": true
+  },
+  {
+   "id": "Cow Bell",
+   "text": "Once a day, ring it. One enemy walks over alone, and the others join the fight a round later.",
+   "more": "It doesn't work on a boss.",
+   "has": {
+    "apart": 1,
+    "a_day": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Brass Spyglass",
+   "text": "Look down every road before you pick one: you see who stands there and what they carry.",
+   "more": "At a fork, you see all that waits behind each way.",
+   "has": {
+    "shows": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Smoke Pot",
+   "text": "Once a day you can walk past a fight without being seen. You get nothing for it.",
+   "more": "Not past a boss.",
+   "has": {
+    "passes_by": 1,
+    "a_day": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Climbing Hook",
+   "text": "You can climb where others can't. In a place you never fall, and you can drop on whoever waits below.",
+   "more": "From up there you always hit first.",
+   "has": {
+    "climbs": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Fox Cub",
+   "text": "A fox cub follows you. Once a day it digs something up.",
+   "more": "A potion, some food, some gold, or now and then a rune stone.",
+   "has": {
+    "digs": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Thief's Key",
+   "text": "Every chest you open has one more thing in it. One in four also has an enemy in it.",
+   "more": "That enemy joins your next fight.",
+   "has": {
+    "locks": 1,
+    "bites": 0.25
+   },
+   "bargain": true
+  },
+  {
+   "id": "Torn Map",
+   "text": "In every place you see the best thing there and the quickest way to it. You don't see what guards it.",
+   "more": "It takes one noise less to wake them.",
+   "has": {
+    "best": 1,
+    "nerves": 1
+   },
+   "bargain": true
+  },
+  {
+   "id": "Field Hammer",
+   "text": "Once a day you can cut a rune into a die on the road, without the anvil.",
+   "more": "One stone a day.",
+   "has": {
+    "hammer": 1
+   },
+   "bargain": false
+  },
+  {
+   "id": "Tinder Box",
+   "text": "Once in each land you can stop by day and light a fire. You all heal a little and get your flips, dodges and class powers back.",
+   "more": "It gives back a quarter of the health each of you is missing.",
+   "has": {
+    "day_fire": 0.25
+   },
+   "bargain": false
+  }
+ ],
+ "finds": {
+  "weights": {
+   "stone": 40,
+   "charm": 14,
+   "thing": 12,
+   "bottle": 14,
+   "food": 8,
+   "purse": 12
+  },
+  "fight": {
+   "stone": 45,
+   "charm": 4,
+   "bottle": 16,
+   "food": 5,
+   "nothing": 30
+  },
+  "elite": [
+   "stone",
+   "charm",
+   "stone"
+  ],
+  "mini": [
+   "weapon",
+   "weapon",
+   "weapon"
+  ],
+  "hearts": 2,
+  "prices": {
+   "stone": 30,
+   "charm": 45,
+   "thing": 35,
+   "weapon": 60
+  },
+  "sells": {
+   "stone": 10,
+   "charm": 15,
+   "thing": 12,
+   "weapon": 20
+  },
+  "strokes": 3,
+  "belt": 2,
+  "pack": 8,
+  "bottles": 3
+ }
+}
