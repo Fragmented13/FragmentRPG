@@ -260,7 +260,7 @@ final class Dresser {
             int[] c = at.remove(Patch.key((int) p[0], (int) p[1], (int) p[2]));
             if (c == null) continue;
             cells.set((int) p[0], (int) p[1], (int) p[2], c[3], c[4]);
-            for (int d = 0; d < 27; d++) open.add(new long[]{p[0] + d % 3 - 1, p[1] + d / 3 % 3 - 1, p[2] + d / 9 - 1});
+            for (int[] d : Works.SIDES) open.add(new long[]{p[0] + d[0], p[1] + d[1], p[2] + d[2]});
         }
     }
 

@@ -64,11 +64,11 @@ final class Paper {
         Trail near = Trail.begin(m, m.part(m.x0, m.z0 + side, Realm.NEAR, m.d - 2 * side), Trail.LAND, Realm.FIRST, seed, true), whole = near == null ? null : near.goOn(Realm.STAND);
         if (whole == null) return null;
         Paper p = new Paper(name, b, whole, def, seed);
-        for (int i = 0; i < whole.stops.size(); i++) p.shape(i);
+        for (int i = 0; i < whole.stops.size(); i++) p.shape(i < Realm.STAND ? near : whole, i);           // the first of it is built before the rest is known
         return p;
     }
 
-    private void shape(int i) {
+    private void shape(Trail t, int i) {
         int[] x = t.box(i);
         b.lay(Works.road(b, t, def, seed, x[0], x[1], x[2], x[3]));
         if (i > 0) Standing.way(b, b, t, def, seed, i).way(lights, i);

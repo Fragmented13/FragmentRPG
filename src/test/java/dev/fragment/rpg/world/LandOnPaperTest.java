@@ -235,6 +235,58 @@ class LandOnPaperTest {
         assertTrue(out.isEmpty(), () -> name + ":\n" + String.join("\n", out.subList(0, Math.min(20, out.size()))));
     }
 
+    /**
+     * Cells that hang in the air: a clump of wood and leaves that touches nothing else, and anything else that touches
+     * nothing at all.
+     */
+    private static java.util.Set<Long> hanging(Kept b) {
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        java.util.BitSet seen = new java.util.BitSet();
+        int tree = Blocks.WOOD | Blocks.CROWN;
+        for (int x = b.x0 + 1; x < b.x0 + b.w - 1; x++) for (int z = b.z0 + 1; z < b.z0 + b.d - 1; z++) for (int y = b.y0 + 1; y < b.y0 + b.h - 1; y++) {
+            int id = b.id(x, y, z), k = id <= 0 ? 0 : b.kind(id);
+            if (id <= 0 || (k & Blocks.SOIL) != 0) continue;
+            if ((k & tree) == 0) {
+                boolean held = false;
+                for (int d = 0; d < 27; d++) held |= d != 13 && (b.id(x + d % 3 - 1, y + d / 3 % 3 - 1, z + d / 9 - 1) > 0 || b.wet(x + d % 3 - 1, y + d / 3 % 3 - 1, z + d / 9 - 1));
+                if (!held) out.add(Patch.key(x, y, z));
+                continue;
+            }
+            if (seen.get(b.at(x, y, z))) continue;
+            java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>(List.of(new int[]{x, y, z}));
+            seen.set(b.at(x, y, z));
+            List<Long> clump = new ArrayList<>();
+            boolean held = false;
+            while (!open.isEmpty()) {
+                int[] c = open.poll();
+                clump.add(Patch.key(c[0], c[1], c[2]));
+                for (int d = 0; d < 27; d++) {
+                    int a = c[0] + d % 3 - 1, u = c[1] + d / 3 % 3 - 1, e = c[2] + d / 9 - 1, is = b.id(a, u, e), what = is <= 0 ? 0 : b.kind(is);
+                    if (!b.in(a, u, e)) held = true;
+                    else if ((what & tree) == 0) held |= (what & Blocks.BODY) != 0;
+                    else if (!seen.get(b.at(a, u, e))) {
+                        seen.set(b.at(a, u, e));
+                        open.add(new int[]{a, u, e});
+                    }
+                }
+            }
+            if (!held) out.addAll(clump);
+        }
+        return out;
+    }
+
+    /** No tree is left without its foot, no flame without its tree, no lantern without its post. */
+    @ParameterizedTest
+    @MethodSource("lands")
+    void nothingHangsInTheAir(String name) throws java.io.IOException {
+        org.junit.jupiter.api.Assumptions.assumeFalse(name.startsWith("by hand"), "the game's prefabs, and so what lies on them, are not there");
+        java.util.Set<Long> before = hanging(Kept.read(Kept.folder().resolve("raw-" + name + ".gz"), Kept.folder()));
+        Kept b = land(name).show().b;
+        java.util.Set<Long> after = hanging(b);
+        after.removeAll(before);
+        assertTrue(after.isEmpty(), () -> name + ": " + after.size() + " cells hang in the air: " + after.stream().limit(8).map(k -> b.called(b.id(Patch.x(k), Patch.y(k), Patch.z(k))) + " " + Patch.x(k) + " " + Patch.y(k) + " " + Patch.z(k)).toList());
+    }
+
     /** Cells that water stands beside or over and could run into. */
     private static java.util.Set<Long> leaks(Kept b) {
         java.util.Set<Long> out = new java.util.HashSet<>();
