@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Worn_Copper.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Worn_Copper_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.42,
+      "Y": -0.5,
+      "Z": -1.42
+    },
+    "Max": {
+      "X": 1.42,
+      "Y": 2.6,
+      "Z": 1.42
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Copper/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Copper/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Copper/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

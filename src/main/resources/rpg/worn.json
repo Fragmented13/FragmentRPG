@@ -150,6 +150,176 @@
    "loop": 2000,
    "off": 333,
    "steps": 0
+  },
+  "ash": {
+   "what": "Ash: grey flakes come down past the body and lie in heaps round its feet.",
+   "model": "Rpg_Worn_Ash",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "slabs": {
+   "what": "A shield of earth in broad slabs: they stand upright round the body and go slowly round it.",
+   "model": "Rpg_Worn_Slabs",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "fists": {
+   "what": "Fists of rough stone twice their size, one before the body and one behind it, that swing as it breathes.",
+   "model": "Rpg_Worn_Fists",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "dizzy": {
+   "what": "Dizzy: a spiral turns over its head and two stars reel round it.",
+   "model": "Rpg_Worn_Dizzy",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "die": {
+   "what": "A die of twenty that lies open over his head, its number up; there is a picture of it for each of the twenty.",
+   "model": "Rpg_Worn_Die",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 20
+  },
+  "cracked die": {
+   "what": "A die with a crack through it and a corner gone turns slowly over its head.",
+   "model": "Rpg_Worn_Cracked_Die",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "plates": {
+   "what": "Slabs of torn off armour on his shoulders, one more for each, up to four.",
+   "model": "Rpg_Worn_Plates",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 4
+  },
+  "bared": {
+   "what": "Where its armour was: up to three torn places on its body, bright at the edge and dark within.",
+   "model": "Rpg_Worn_Bared",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 3
+  },
+  "turned": {
+   "what": "A gold arrow over its head that turns round and points back at its own side.",
+   "model": "Rpg_Worn_Turned",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "wounds": {
+   "what": "Blows that were stopped: dark red splinters hang round the body and point at it, one for each, up to six.",
+   "model": "Rpg_Worn_Wounds",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 6
+  },
+  "face": {
+   "what": "A small golden face on a shield looks out before the one it shields.",
+   "model": "Rpg_Worn_Face",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "mist": {
+   "what": "Mist: pale banks of it drift round the body at every height, until little more than its outline is seen.",
+   "model": "Rpg_Worn_Mist",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "stoneskin": {
+   "what": "Stone that has grown up the body, a row more each turn, up to five.",
+   "model": "Rpg_Worn_Stoneskin",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 5
+  },
+  "ribbon": {
+   "what": "A red ribbon tied round the body, its bow toward the eye, its two ends in the wind.",
+   "model": "Rpg_Worn_Ribbon",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "trail": {
+   "what": "It drips: red drops fall from the body, and spots of them lie round its feet.",
+   "model": "Rpg_Worn_Trail",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "nail": {
+   "what": "An arrow stands in the ground through its foot and holds it there.",
+   "model": "Rpg_Worn_Nail",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "copper": {
+   "what": "A shaft of copper stands in its body, a coil round it, and crackles.",
+   "model": "Rpg_Worn_Copper",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
   }
  },
  "same": {

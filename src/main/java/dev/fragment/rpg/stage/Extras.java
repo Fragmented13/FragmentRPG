@@ -358,7 +358,7 @@ public final class Extras {
     }
 
     /** The most beads a line has. */
-    static final int MOST = 12;
+    static final int MOST = 20;
 
     // ---- how a body looks
 

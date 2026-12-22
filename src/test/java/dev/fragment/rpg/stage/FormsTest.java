@@ -106,7 +106,7 @@ class FormsTest {
                     case "guest" -> (l.look() == null || F.guest(l.look()) != null) && SEATS.contains(l.where());
                     case "move" -> Paths.WAYS.contains(l.where());
                     case "body" -> l.where().equals("grow") ? l.size() > 0 : l.where().equals("tint")
-                            && Files.exists(Path.of("assets/Server/Entity/Effects/FragmentRPG/FragmentRPG_Tint_" + Character.toUpperCase(l.look().charAt(0)) + l.look().substring(1) + ".json"));
+                            && Files.exists(Path.of("assets/Server/Entity/Effects/FragmentRPG/FragmentRPG_Look_" + Character.toUpperCase(l.look().charAt(0)) + l.look().substring(1) + ".json"));
                     case "hit" -> SYSTEMS.contains(l.look());
                     case "sky" -> l.look().equals("beat") || l.look().equals("hour") && l.size() >= 0 && l.size() <= 24;
                     default -> true;

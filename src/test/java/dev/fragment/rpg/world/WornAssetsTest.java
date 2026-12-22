@@ -92,6 +92,58 @@ class WornAssetsTest {
         }
     }
 
+    /** Our own guests, shots and lines (rpg/forms.json; design/render/worn4.py): the same, and as long in coming and going as their rows say. */
+    @Test
+    void everythingAFormBringsIsInThePack() throws IOException {
+        dev.fragment.rpg.stage.Forms forms = dev.fragment.rpg.stage.Forms.defaults();
+        Map<String, List<String>> plays = new java.util.LinkedHashMap<>();
+        for (dev.fragment.rpg.stage.Forms.Shot x : forms.shots()) if (x.model().startsWith("Rpg_Shot_")) plays.put(x.model(), List.of(x.clip()));
+        for (dev.fragment.rpg.stage.Forms.Rope x : forms.ropes()) plays.put(x.model(), List.of(x.clip()));
+        for (dev.fragment.rpg.stage.Forms.Guest g : forms.guests()) {
+            if (!g.model().startsWith("Rpg_")) continue;
+            List<String> loops = new ArrayList<>();
+            if (g.steps() == 0) loops.add(g.clips().get("idle"));
+            for (int i = 1; i <= g.steps(); i++) loops.add(g.clips().get("idle") + i);
+            plays.put(g.model(), loops);
+            JsonObject asset = PropAssetsTest.read(PropAssetsTest.MODELS.resolve(g.model() + ".json"));
+            JsonObject model = PropAssetsTest.read(PropAssetsTest.COMMON.resolve(asset.get("Model").getAsString()));
+            JsonObject on = clip(asset, g.clips().get("comes")), off = clip(asset, g.clips().get("goes"));
+            assertEquals(g.comes(), Math.round(on.get("duration").getAsInt() * 1000 / 60.0), g.word());
+            assertEquals(g.goes(), Math.round(off.get("duration").getAsInt() * 1000 / 60.0), g.word());
+            assertTrue(PropAssetsTest.pose(model, off, off.get("duration").getAsInt()).isEmpty(), g.word() + ": something still shows when it has gone");
+        }
+        assertTrue(plays.size() >= 14, "the forms bring only " + plays.keySet());
+        for (Map.Entry<String, List<String>> e : plays.entrySet()) {
+            String id = e.getKey();
+            JsonObject asset = PropAssetsTest.read(PropAssetsTest.MODELS.resolve(id + ".json"));
+            JsonObject model = PropAssetsTest.read(PropAssetsTest.COMMON.resolve(asset.get("Model").getAsString()));
+            int nodes = 0;
+            for (JsonElement n : model.getAsJsonArray("nodes")) nodes += PropAssetsTest.count(n.getAsJsonObject());
+            assertTrue(nodes <= 64, id + " has " + nodes + " nodes");
+            BufferedImage tex = ImageIO.read(PropAssetsTest.COMMON.resolve(asset.get("Texture").getAsString()).toFile());
+            assertTrue(tex.getWidth() <= 512 && tex.getHeight() <= 512, id);
+            for (int y = 0; y < tex.getHeight(); y++) for (int x = 0; x < tex.getWidth(); x++) assertTrue(tex.getRGB(x, y) >>> 24 == 0 || tex.getRGB(x, y) >>> 24 == 255, id);
+            for (PropAssetsTest.Reach r : PropAssetsTest.pose(model, null, 0)) assertTrue(r.high() < -200, id + ": " + r.name() + " waits at " + r.high());
+            for (String name : e.getValue()) {
+                JsonObject loop = clip(asset, name);
+                closes(loop, id + " " + name);
+                assertFalse(PropAssetsTest.pose(model, loop, 0).isEmpty(), id + " " + name + " shows nothing");
+            }
+        }
+    }
+
+    /** The colours a body wears for as long as a state holds: written as the tints are, and out by themselves in a few seconds. */
+    @Test
+    void theColoursOfABodyRunOutByThemselves() throws IOException {
+        for (String c : List.of("Fire", "Light", "Earth", "Plain", "Wind")) {
+            java.nio.file.Path at = java.nio.file.Path.of("assets/Server/Entity/Effects/FragmentRPG");
+            JsonObject look = PropAssetsTest.read(at.resolve("FragmentRPG_Look_" + c + ".json")), tint = PropAssetsTest.read(at.resolve("FragmentRPG_Tint_" + c + ".json"));
+            assertEquals(tint.keySet(), look.keySet(), c + " has a key no tint of ours has");
+            assertEquals(tint.getAsJsonObject("ApplicationEffects").keySet(), look.getAsJsonObject("ApplicationEffects").keySet(), c);
+            assertEquals(tint.get("OverlapBehavior"), look.get("OverlapBehavior"), c);
+        }
+    }
+
     /** A loop's last key is its first: a place, a size, and a turn (which may come back as its own opposite, the same turn). */
     private static void closes(JsonObject clip, String id) {
         for (Map.Entry<String, JsonElement> node : clip.getAsJsonObject("nodeAnimations").entrySet()) {
