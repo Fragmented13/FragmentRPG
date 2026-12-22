@@ -267,7 +267,7 @@ public final class Shaper {
             if (e.getValue()[0] > 0 || m.ground[i] == LandMap.NONE || firm(p, i)) continue;
             own.add(i);
             int x = m.x0 + i % m.w, z = m.z0 + i / m.w, wet = Math.max(m.cover[i] == LandMap.WATER ? m.ground[i] : LandMap.NONE, water(m, i));
-            if (wet != LandMap.NONE) h.hold(k, wet, Heights.FAR);                    // over water, and not lower than what stands beside it
+            if (wet != LandMap.NONE) h.over(k, wet);                    // over water, and not lower than what stands beside it
             for (Field f : fields) {                                          // near a field a road lies no higher or lower than the land beside it can follow
                 double off = f.over(x, z);
                 if (off <= SOFT) h.hold(k, f.y - (int) Math.ceil(off), f.y + (int) Math.ceil(off));
