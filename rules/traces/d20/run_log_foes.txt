@@ -3378,45 +3378,30 @@ round 2
   Goblin Lobber burns (43 left)
   Goblin Lobber Stone Toss Healer: rolls 18, needs 7: hit for 44 (12 left)
 round 3
-  Mage Frost Bolt Goblin Lobber: rolls 7, needs 7: hit for 30 (13 left)
+  Mage Frost Bolt Goblin Lobber: rolls 18, flips a 3, needs 7: hit for 30 (13 left)
     Goblin Lobber: chill
-  Warrior Shatter Firesteel Golem: rolls 7 +4, needs 9: crit for 24 (204 left)
+    Mage: Afterglow, 15 more on Goblin Lobber (0 left)
+    Goblin Lobber drops its bomb
+  Warrior Shatter Firesteel Golem: rolls 19 +2, needs 9: crit for 24 (204 left)
     Icebreak: Mage then Warrior
     Firesteel Golem: stagger
-  Tank Strike Firesteel Golem: rolls 2 +3, needs 9: graze for 4 (200 left)
+  Tank Strike Firesteel Golem: rolls 4 +4, needs 9: graze for 4 (200 left)
   Healer drinks a potion (43)
-  Healer guards
-  Firesteel Golem burns (192 left)
-  Firesteel Golem Iron Fist Tank: rolls 20/18 -5, needs 11: hit for 72 (72 left)
-    Firesteel Golem grows hotter (1)
-  Goblin Lobber burns (5 left)
-  Goblin Lobber Lit Bomb Mage: rolls 2/16 -3, needs 11: graze for 42 (24 left)
-  Goblin Lobber Lit Bomb Healer: rolls 2/16 -3, needs 12: graze for 21 (22 left)
-round 4
-  Mage drinks a potion (50)
-  Mage Lava Wave Firesteel Golem: rolls 20, flips a 1, needs 8: crit for 21 (171 left)
-    Firesteel Golem grows hotter (2)
-    Firesteel Golem: burn
-  Mage Lava Wave Goblin Lobber: rolls 20, flips a 1, needs 7: crit for 36 (0 left)
-    Mage: a weakness, 11 mana back
-    Mage: Afterglow, 11 more on Firesteel Golem (160 left)
-  Warrior Strike Firesteel Golem: rolls 3, needs 9: a miss
-  Tank: Grit (98)
-  Tank Bulwark
-  Healer drinks a potion (53)
-  Healer Smite Firesteel Golem: rolls 20, needs 8: crit for 78 (82 left)
+  Healer Smite Firesteel Golem: rolls 11 +1, needs 8: hit for 16 (184 left)
     Sunburst: Mage then Healer
-    Firesteel Golem burns for 24 at once (58 left)
-  Firesteel Golem Iron Fist Tank: rolls 14, needs 11: hit for 72 (79 left)
-    Firesteel Golem grows hotter (3)
-round 5
-  Mage Frost Bolt Firesteel Golem: rolls 10, needs 8: hit for 55 (3 left)
-    Firesteel Golem cracks
+    Firesteel Golem burns for 8 at once (176 left)
+  Firesteel Golem Iron Fist Tank: rolls 16/11 -5, needs 11: a miss
+    Firesteel Golem grows hotter (1)
+  Firesteel Golem Iron Fist Warrior: rolls 6/1, needs 9: a miss
+  Warrior: Payback
+  Warrior Strike Firesteel Golem: rolls 1, needs 9: a miss
+    Firesteel Golem grows hotter (2)
+round 4
+  Mage Frost Bolt Firesteel Golem: rolls 4, needs 8: graze for 23 (153 left)
     Firesteel Golem: chill
     Mage: a weakness, 6 mana back
-  Warrior Shatter Firesteel Golem: rolls 18 +4, needs 9: crit for 24 (0 left)
-    Icebreak: Mage then Warrior
--> won in 5 rounds, flips 3, downs 0, potions 1, health 79/54/50/53; cracks 2, heats 5, pulls free 1, scared 1, sticks 1
+  Warrior Execute Firesteel Golem: rolls 20, needs 9: crit for 186 (0 left)
+-> won in 4 rounds, flips 3, downs 0, potions 3, health 91/54/66/43; cracks 1, drops it 1, heats 4, pulls free 1, scared 1, sticks 1
 room 2-mini-1, solo, seed 1
 order: Wolf 29, Goblin Scrapper 26, Goblin Miner 22, Bear 19, Goblin Scrapper 19, Mage 17, Owl 15, Firesteel Golem 12, Goblin Lobber 12
 round 1
@@ -3468,7 +3453,7 @@ round 2
   Goblin Lobber burns (33 left)
   Goblin Lobber Stone Toss Mage: rolls 3, needs 6: graze for 13 (53 left)
 round 3
-  Wolf Rend Goblin Miner: rolls 8/2, needs 8: hit for 30 (2 left)
+  Wolf Rend Goblin Miner: rolls 2/13, needs 8: hit for 30 (2 left)
     Goblin Miner's Downstrike is broken
   Goblin Scrapper burns (0 left)
     Goblin Scrapper loses its nerve
@@ -3476,39 +3461,48 @@ round 3
   Bear drinks a potion (74)
   Bear Bulwark
   Goblin Scrapper burns (28 left)
-  Goblin Scrapper Club Wolf: rolls 4, needs 8: graze for 13 (28 left)
-  Mage Frost Bolt Firesteel Golem: rolls 11, needs 8: hit for 55 (184 left)
+  Goblin Scrapper Club Wolf: rolls 20, needs 8: crit, sidestepped: a graze for 13 (28 left)
+  Mage Frost Bolt Firesteel Golem: rolls 19, flips a 2, needs 8: crit for 85 (154 left)
     Firesteel Golem cracks
     Firesteel Golem: chill
     Mage: a weakness, 6 mana back
-  Owl Strike Goblin Lobber: rolls 11, needs 7: hit for 11 (22 left)
-  Firesteel Golem burns (176 left)
+    Mage: Afterglow, 43 more on Firesteel Golem (111 left)
+  Owl Soothe (17 each)
+  Firesteel Golem burns (103 left)
   Firesteel Golem loses its action
-  Goblin Lobber burns (14 left)
-  Goblin Lobber Stone Toss Mage: rolls 15, needs 6: hit, sidestepped: a graze for 13 (40 left)
-round 4
-  Wolf Strike Firesteel Golem: rolls 12/3 +1, needs 9: hit for 11 (165 left)
-  Bear Maul Goblin Scrapper: rolls 20, needs 7: crit for 58 (0 left)
-  Mage Lava Wave Firesteel Golem: rolls 12 +2, needs 8: hit for 7 (158 left)
+  Goblin Lobber burns (25 left)
+  Goblin Lobber Stone Toss Mage: rolls 11, needs 6: hit, sidestepped: a graze for 13 (40 left)
+  Firesteel Golem Iron Fist Bear: rolls 6 -1, needs 9: graze for 22 (74 left)
     Firesteel Golem grows hotter (1)
-    Firesteel Golem: burn
-  Mage Lava Wave Goblin Lobber: rolls 12, needs 7: hit for 18 (0 left)
-    Mage: a weakness, 11 mana back
-  Owl Circle (10 each)
-  Firesteel Golem burns (150 left)
-  Firesteel Golem Iron Fist Bear: rolls 18, needs 9: hit for 44 (84 left)
+round 4
+  Wolf guards
+  Bear Maul Firesteel Golem: rolls 4 +4, needs 9: graze for 13 (90 left)
+  Goblin Scrapper burns (20 left)
+  Goblin Scrapper Club Wolf: rolls 20/14, needs 8: hit for 13 (32 left)
+  Mage Lava Wave Firesteel Golem: rolls 13 +4, needs 8: hit for 11 (79 left)
     Firesteel Golem grows hotter (2)
+    Firesteel Golem: burn
+  Mage Lava Wave Goblin Scrapper: rolls 13, needs 5: hit for 15 (5 left)
+    Goblin Scrapper: burn
+  Mage Lava Wave Goblin Lobber: rolls 13, needs 7: hit for 18 (7 left)
+    Goblin Lobber: burn
+    Mage: a weakness, 11 mana back
+  Owl Gust Goblin Lobber: rolls 3, needs 7: graze for 10 (0 left)
+  Firesteel Golem burns (71 left)
+  Firesteel Golem Iron Fist Wolf: rolls 13/5, needs 8: graze for 11 (21 left)
+    Firesteel Golem grows hotter (3)
+  Firesteel Golem Iron Fist Bear: rolls 9, needs 9: hit for 44 (66 left)
 round 5
-  Wolf Rend Firesteel Golem: rolls 5/9, needs 9: hit for 37 (113 left)
-  Bear Bulwark
-  Mage Frost Bolt Firesteel Golem: rolls 19, needs 8: crit for 71 (42 left)
+  Wolf drinks a potion (47)
+  Wolf guards
+  Bear guards
+  Goblin Scrapper burns (0 left)
+  Mage Frost Bolt Firesteel Golem: rolls 16, needs 8: hit for 55 (16 left)
     Firesteel Golem cracks
     Firesteel Golem: chill
     Mage: a weakness, 6 mana back
-    Mage: Afterglow, 36 more on Firesteel Golem (6 left)
-  Owl Gust Firesteel Golem: rolls 3 +1, needs 8: graze for 5 (1 left)
-  Firesteel Golem burns (0 left)
--> won in 5 rounds, flips 1, downs 0, potions 2, health 50/84/38/66; cracks 2, heats 5, scared 1
+    Mage: Afterglow, 28 more on Firesteel Golem (0 left)
+-> won in 5 rounds, flips 2, downs 0, potions 1, health 40/66/47/62; cracks 2, heats 6, scared 1
 room 2-boss-1, coop, seed 1
 order: Goblin Scrapper 26, Mage 25, Warrior 21, Goblin Guardian 19, Goblin Scrapper 19, Tank 16, Healer 14, Feastmaster 13, Goblin Lobber 12
 round 1
@@ -3537,6 +3531,7 @@ round 1
   Warrior Cleave Goblin Scrapper: rolls 18, needs 7: crit for 43 (16 left)
   Warrior Cleave Goblin Scrapper: rolls 18, needs 7: crit for 43 (16 left)
   Warrior Strike Feastmaster: rolls 10, needs 8: hit for 26 (401 left)
+    Feastmaster has had enough
   Goblin Guardian burns (158 left)
   Goblin Guardian loses its action
   Goblin Scrapper burns (6 left)
@@ -3562,57 +3557,64 @@ round 2
     Goblin Lobber: burn
     Mage: a weakness, 11 mana back
   Warrior: Onrush
-  Warrior Sunder Feastmaster: rolls 17, needs 8: hit for 49 (324 left)
+  Warrior Shatter Feastmaster: rolls 14, needs 8: hit for 34 (339 left)
+    Feastmaster: stagger
+    Feastmaster's Belly Quake is broken
+  Warrior Execute Feastmaster: rolls 15 +1, needs 8: hit for 83 (256 left)
+  Goblin Guardian burns (125 left)
+  Goblin Guardian Door Shove Warrior: rolls 14/18, needs 9: hit, sidestepped: a graze for 22 (34 left)
+  Tank Hold the Line
+  Healer Smite Goblin Lobber: rolls 19 +2, needs 7: crit for 55 (0 left)
+    Sunburst: Mage then Healer
+  Feastmaster burns (246 left)
+  Feastmaster picks up Goblin Guardian
+  Feastmaster Goblin Toss Mage: rolls 3/7 -5, needs 6: a miss
+    Goblin Guardian loses 103 (22 left)
+  Feastmaster's Belly Quake breaks: nothing
+round 3
+  Mage Frost Bolt Feastmaster: rolls 19, flips a 2 +3, needs 9: crit for 56 (190 left)
+    Feastmaster: chill
+    Mage: Afterglow, 28 more on Feastmaster (162 left)
+  Warrior drinks a potion (72)
+  Warrior guards
+  Goblin Guardian burns (12 left)
+  Goblin Guardian Door Slam Tank: rolls 20/18 -5, needs 11: hit for 42 (86 left)
+  Tank Bastion
+  Healer Smite Goblin Guardian: rolls 15, needs 8: hit for 36 (0 left)
+    Sunburst: Mage then Healer
+  Feastmaster burns (152 left)
+  Feastmaster Big Fist Tank: rolls 6 -1, needs 11: a miss
+  Feastmaster Belly Quake Tank: rolls 1/12 -1, needs 9: graze for 23 (63 left)
+  Feastmaster Belly Quake Warrior: rolls 1/12 -1, needs 8: graze for 11 (61 left)
+  Feastmaster Belly Quake Mage: rolls 1/12 -1, needs 11: graze for 23 (49 left)
+  Feastmaster Belly Quake Healer: rolls 1/12 -1, needs 12: graze for 45 (39 left)
+  Warrior: Payback
+  Warrior Strike Feastmaster: rolls 4, needs 8: graze for 13 (139 left)
+round 4
+  Mage Earth Armor on Healer
+  Warrior Sunder Feastmaster: rolls 14, needs 8: hit for 49 (90 left)
     Wildfire: Mage then Warrior
     Feastmaster: buffet
     Warrior: a weakness, 5 mana back
-  Warrior Execute Feastmaster: rolls 18 +3, needs 8: crit for 151 (173 left)
-    Feastmaster has had enough
-  Goblin Guardian burns (125 left)
-  Goblin Guardian Door Shove Warrior: rolls 5/14, needs 9: graze for 22 (34 left)
-  Warrior: Payback
-  Warrior Strike Goblin Guardian: rolls 18, needs 8: crit for 47 (78 left)
-  Tank Slam Feastmaster: rolls 18 +4, needs 8: hit for 10 (163 left)
-    Feastmaster: stagger
-  Tank Slam Goblin Guardian: rolls 18, needs 8: hit for 10 (68 left)
-    Goblin Guardian: stagger
-  Healer Smite Goblin Lobber: rolls 3 +2, needs 7: graze for 18 (0 left)
-  Feastmaster burns (153 left)
-  Feastmaster rings for his dinner
-  Feastmaster brings Goblin Food Bearer
-round 3
-  Mage Lava Wave Feastmaster: rolls 19, flips a 2 +3, needs 9: crit for 28 (125 left)
-    Feastmaster: burn
-  Mage Lava Wave Goblin Guardian: rolls 19, flips a 2, needs 8: crit for 35 (33 left)
-    Goblin Guardian: burn
-  Mage Lava Wave Goblin Food Bearer: rolls 19, flips a 2, needs 5: crit for 28 (42 left)
-    Goblin Food Bearer: burn
-    Mage: a weakness, 11 mana back
-    Mage: Afterglow, 14 more on Feastmaster (111 left)
-    Mage: Afterglow, 18 more on Goblin Guardian (15 left)
-    Mage: Afterglow, 14 more on Goblin Food Bearer (28 left)
-  Warrior drinks a potion (72)
-  Warrior Cleave Feastmaster: rolls 20 +4, needs 8: crit for 53 (58 left)
-  Warrior Cleave Goblin Guardian: rolls 20, needs 8: crit for 53 (0 left)
+  Tank: Grit (93)
   Tank Hold the Line
-  Healer Strike Goblin Food Bearer: rolls 11, needs 5: hit for 13 (15 left)
-    Goblin Food Bearer: dazzled
-  Feastmaster burns (48 left)
-  Feastmaster picks up Goblin Food Bearer
-  Feastmaster Goblin Toss Healer: rolls 15/6 -5, needs 7: a miss
-    Goblin Food Bearer loses 35 (0 left)
-    the band eats what Goblin Food Bearer carried
-  Feastmaster Belly Quake Tank: rolls 1/12, needs 9: graze for 30 (116 left)
-  Feastmaster Belly Quake Warrior: rolls 1/12, needs 8: graze for 30 (54 left)
-  Feastmaster Belly Quake Mage: rolls 1/12, needs 11: graze for 30 (42 left)
-  Feastmaster Belly Quake Healer: rolls 1/12, needs 12: graze for 45 (39 left)
-  Warrior: Payback
-  Warrior Strike Feastmaster: rolls 3, needs 8: a miss
-round 4
-  Mage Frost Bolt Feastmaster: rolls 17, needs 9: hit for 36 (12 left)
-    Feastmaster: chill
-    Mage: Afterglow, 18 more on Feastmaster (0 left)
--> won in 4 rounds, flips 1, downs 0, potions 4, health 116/54/42/39; door 1, door breaks 1, drops it 1, enough 1, joins 1, own hurt 2, rings 1, scared 1, the band eats 1, tosses 1
+  Healer Revival (27 each)
+  Feastmaster burns (80 left)
+  Feastmaster looks for a goblin to throw
+  Feastmaster Belly Quake Tank: rolls 18/17, needs 9: hit, sidestepped: a graze for 30 (90 left)
+  Feastmaster Belly Quake Warrior: rolls 18/17, needs 8: hit for 59 (29 left)
+    Healer: Vigil, Warrior mended (39)
+  Feastmaster Belly Quake Mage: rolls 18/17, needs 11: hit, sidestepped: a graze for 30 (42 left)
+  Feastmaster Belly Quake Healer: rolls 18/17, needs 12: hit, sidestepped: a graze for 45 (61 left)
+round 5
+  Mage: Draw Deep (51 mana)
+  Mage guards
+  Warrior Shatter Feastmaster: rolls 16, flips a 5 +2, needs 8: hit for 34 (46 left)
+    Feastmaster: stagger
+    Feastmaster's Belly Quake is broken
+  Tank Strike Feastmaster: rolls 14 +4, needs 8: hit for 17 (29 left)
+  Healer Smite Feastmaster: rolls 18, flips a 3 +1, needs 9: hit for 29 (0 left)
+-> won in 5 rounds, flips 3, downs 0, potions 4, health 90/39/42/61; door 1, door breaks 1, drops it 1, enough 1, looks round 1, own hurt 2, scared 1, tosses 1
 room 2-boss-1, solo, seed 1
 order: Wolf 29, Goblin Scrapper 26, Bear 19, Goblin Guardian 19, Goblin Scrapper 19, Mage 17, Owl 15, Feastmaster 13, Goblin Lobber 12
 round 1
@@ -3649,88 +3651,105 @@ round 2
   Owl Gust Feastmaster: rolls 7, needs 9: graze for 15 (351 left)
     Feastmaster: buffet
     Owl: a weakness, 4 mana back
+    Feastmaster has had enough
   Feastmaster burns (341 left)
   Feastmaster Big Fist Bear: rolls 4, needs 9: a miss
   Goblin Lobber burns (54 left)
-  Goblin Lobber Stone Toss Mage: rolls 18, needs 6: hit, sidestepped: a graze for 13 (34 left)
+  Goblin Lobber Stone Toss Mage: rolls 19, needs 6: hit, sidestepped: a graze for 13 (34 left)
 round 3
-  Wolf Rend Goblin Scrapper: rolls 3/7, needs 7: hit for 35 (0 left)
+  Wolf Rend Goblin Scrapper: rolls 7/19, needs 7: crit for 64 (0 left)
   Bear Bulwark
   Goblin Guardian burns (148 left)
-  Goblin Guardian Door Slam Bear: rolls 8, needs 9: graze for 20 (129 left)
-  Mage Inferno Feastmaster: rolls 20 +4, needs 9: crit for 80 (261 left)
+  Goblin Guardian Door Slam Bear: rolls 2, needs 9: a miss
+  Mage Inferno Feastmaster: rolls 18 +3, needs 9: hit for 42 (299 left)
     Feastmaster: burn
-  Mage Inferno Goblin Guardian: rolls 20, needs 8: crit for 50 (98 left)
+  Mage Inferno Goblin Guardian: rolls 18, needs 8: hit for 26 (122 left)
+    Goblin Guardian's door: 1 left
+    Goblin Guardian: burn
+  Mage Inferno Goblin Lobber: rolls 18, needs 7: hit for 52 (2 left)
+    Goblin Lobber: burn
+  Owl Strike Goblin Guardian: rolls 11, needs 8: hit for 7 (115 left)
     Goblin Guardian's door breaks
-    Goblin Guardian: burn
-  Mage Inferno Goblin Lobber: rolls 20, needs 7: crit for 100 (0 left)
-  Owl Soothe (19 each)
-  Feastmaster burns (251 left)
-  Feastmaster Belly Quake Mage: rolls 2, needs 11: graze for 26 (27 left)
-  Feastmaster Belly Quake Bear: rolls 2, needs 7: graze for 28 (129 left)
-  Feastmaster Belly Quake Wolf: rolls 2, needs 6: graze for 28 (19 left)
-  Feastmaster Belly Quake Owl: rolls 2, needs 10: graze for 28 (17 left)
+  Feastmaster burns (289 left)
+  Feastmaster picks up Goblin Guardian
+  Feastmaster Goblin Toss Owl: rolls 15, needs 7: hit, sidestepped: a graze for 21 (24 left)
+    Goblin Guardian loses 88 (27 left)
+  Goblin Lobber burns (0 left)
+    Goblin Lobber drops its bomb
+  Feastmaster Big Fist Bear: rolls 1, needs 9: a miss
 round 4
-  Wolf drinks a potion (48)
-  Wolf Rend Feastmaster: rolls 15/6, needs 8: hit for 35 (216 left)
-  Bear Strike Feastmaster: rolls 12, needs 8: hit for 19 (197 left)
-    Feastmaster has had enough
-  Goblin Guardian burns (88 left)
-  Goblin Guardian loses its action
-  Mage drinks a potion (56)
-  Mage Explosion Feastmaster: rolls 17, flips a 4, needs 9: hit for 21 (176 left)
-    Feastmaster: burn
-  Mage Explosion Goblin Guardian: rolls 17, flips a 4, needs 8: hit for 26 (62 left)
-    Goblin Guardian: burn
-    Mage: a weakness, 8 mana back
-    Mage: Afterglow, 11 more on Feastmaster (165 left)
-    Mage: Afterglow, 13 more on Goblin Guardian (49 left)
-  Owl drinks a potion (46)
-  Owl Gust Feastmaster: rolls 20, needs 9: crit for 58 (107 left)
+  Wolf Strike Goblin Guardian: rolls 3/4, needs 8: graze for 12 (15 left)
+  Bear Maul Goblin Guardian: rolls 20, needs 8: crit for 66 (0 left)
+  Mage Earth Armor on Mage
+  Owl drinks a potion (53)
+  Owl Gust Feastmaster: rolls 10, needs 9: hit for 31 (258 left)
     Wildfire: Mage then Owl
     Feastmaster: buffet
     Owl: a weakness, 4 mana back
-  Feastmaster burns (97 left)
-  Feastmaster Big Fist Wolf: rolls 14, needs 8: hit, sidestepped: a graze for 25 (23 left)
+  Feastmaster burns (248 left)
+  Feastmaster Big Fist Bear: rolls 13, needs 9: hit for 49 (129 left)
+  Feastmaster Belly Quake Mage: rolls 17, needs 11: hit for 51 (23 left)
+  Feastmaster Belly Quake Bear: rolls 17, needs 7: hit for 56 (86 left)
+  Feastmaster Belly Quake Wolf: rolls 17, needs 6: hit, sidestepped: a graze for 28 (19 left)
+  Feastmaster Belly Quake Owl: rolls 17, needs 10: hit, sidestepped: a graze for 28 (25 left)
 round 5
-  Wolf drinks a potion (52)
-  Wolf Strike Goblin Guardian: rolls 13/18, needs 8: hit for 25 (24 left)
-  Bear Bulwark
-  Goblin Guardian burns (14 left)
-  Goblin Guardian Door Shove Bear: rolls 3, needs 9: a miss
+  Wolf drinks a potion (48)
+  Wolf Rend Feastmaster: rolls 13/5 +2, needs 8: hit for 35 (213 left)
+  Bear Roar
+  Mage drinks a potion (52)
   Mage Earth Armor on Owl
-  Owl Gust Goblin Guardian: rolls 14, needs 8: hit for 25 (0 left)
-    Wildfire: Mage then Owl
-  Feastmaster burns (87 left)
+  Owl drinks a potion (54)
+  Owl Gust Feastmaster: rolls 16 +1, needs 9: hit for 31 (182 left)
+    Feastmaster: buffet
+    Owl: a weakness, 4 mana back
   Feastmaster looks for a goblin to throw
-  Feastmaster Belly Quake Mage: rolls 16, needs 11: hit for 51 (5 left)
-  Feastmaster Belly Quake Bear: rolls 16, needs 7: hit for 56 (129 left)
-  Feastmaster Belly Quake Wolf: rolls 16, needs 6: hit, sidestepped: a graze for 28 (24 left)
-  Feastmaster Belly Quake Owl: rolls 16, needs 10: hit for 56 (30 left)
+  Feastmaster Belly Quake Mage: rolls 4, needs 11: graze for 26 (26 left)
+  Feastmaster Belly Quake Bear: rolls 4, needs 7: graze for 28 (58 left)
+  Feastmaster Belly Quake Wolf: rolls 4, needs 6: graze for 28 (20 left)
+  Feastmaster Belly Quake Owl: rolls 4, needs 10: graze for 28 (54 left)
 round 6
-  Wolf drinks a potion (53)
-  Wolf guards
-  Bear Maul Feastmaster: rolls 15 +4, needs 8: hit for 30 (57 left)
+  Wolf drinks a potion (49)
+  Wolf Rend Feastmaster: rolls 16/8 +1, needs 8: hit for 35 (147 left)
+  Bear Bulwark
   Mage Earth Armor on Mage
-  Owl Strike Feastmaster: rolls 12 +1, needs 9: hit for 13 (44 left)
-  Feastmaster Big Fist Wolf: rolls 18/17, needs 8: hit, guarded: a graze for 12 (41 left)
-  Feastmaster Belly Quake Mage: rolls 7/15, needs 11: graze for 26 (5 left)
-  Feastmaster Belly Quake Bear: rolls 7/15, needs 7: hit for 56 (79 left)
-  Feastmaster Belly Quake Wolf: rolls 7/15, needs 6: hit, guarded: a graze for 14 (27 left)
-  Feastmaster Belly Quake Owl: rolls 7/15, needs 10: graze for 28 (2 left)
+  Owl Strike Feastmaster: rolls 17 +1, needs 9: hit for 13 (134 left)
+  Feastmaster Big Fist Bear: rolls 7, needs 9: graze for 25 (58 left)
+  Feastmaster Belly Quake Mage: rolls 12, needs 11: hit for 51 (15 left)
+  Feastmaster Belly Quake Bear: rolls 12, needs 7: hit for 56 (39 left)
+  Feastmaster Belly Quake Wolf: rolls 12, needs 6: hit, sidestepped: a graze for 28 (21 left)
+  Feastmaster Belly Quake Owl: rolls 12, needs 10: hit for 56 (10 left)
 round 7
   Wolf guards
   Bear Roar
-  Mage guards
+  Mage Earth Armor on Mage
   Owl Circle (11 each)
   Feastmaster looks for a goblin to throw
-  Feastmaster Belly Quake Mage: rolls 20/13, needs 11: hit, guarded: a graze for 13 (16 left)
-  Feastmaster Belly Quake Bear: rolls 20/13, needs 7: crit, sidestepped: a graze for 28 (62 left)
-  Feastmaster Belly Quake Wolf: rolls 20/13, needs 6: hit, guarded: a graze for 14 (24 left)
-  Feastmaster Belly Quake Owl: rolls 20/13, needs 10: crit, sidestepped: a graze for 28 (0 left)
+  Feastmaster Belly Quake Mage: rolls 13/1, needs 11: hit for 51 (15 left)
+  Feastmaster Belly Quake Bear: rolls 13/1, needs 7: hit, sidestepped: a graze for 28 (22 left)
+  Feastmaster Belly Quake Wolf: rolls 13/1, needs 6: graze for 14 (18 left)
+  Feastmaster Belly Quake Owl: rolls 13/1, needs 10: hit for 56 (0 left)
 round 8
-  Wolf Strike Feastmaster: rolls 19/8 +1, needs 8: crit for 46 (0 left)
--> won in 8 rounds, flips 1, downs 1, potions 0, health 16/62/24/0; door 1, door breaks 1, enough 1, looks round 2, scared 1
+  Wolf guards
+  Bear guards
+  Mage Earth Armor on Mage
+  Feastmaster Big Fist Bear: rolls 3/13, needs 9: a miss
+  Feastmaster Belly Quake Mage: rolls 4/3, needs 11: graze for 26 (15 left)
+  Feastmaster Belly Quake Bear: rolls 4/3, needs 7: graze for 14 (8 left)
+  Feastmaster Belly Quake Wolf: rolls 4/3, needs 6: graze for 14 (4 left)
+round 9
+  Wolf Rend Feastmaster: rolls 9/10 +3, needs 8: hit for 35 (99 left)
+  Bear Bulwark
+  Mage guards
+  Feastmaster looks for a goblin to throw
+  Feastmaster Belly Quake Mage: rolls 10/5, needs 11: graze for 13 (15 left)
+  Feastmaster Belly Quake Bear: rolls 10/5, needs 7: hit for 56 (8 left)
+  Feastmaster Belly Quake Wolf: rolls 10/5, needs 6: hit for 56 (0 left)
+round 10
+  Bear guards
+  Mage Strike Feastmaster: rolls 5 +2, needs 9: graze for 8 (91 left)
+  Feastmaster Big Fist Bear: rolls 11/12, needs 9: hit for 25 (0 left)
+  Feastmaster Belly Quake Mage: rolls 10, needs 11: graze for 26 (0 left)
+-> lost in 10 rounds, flips 0, downs 4, potions 0, health 0/0/0/0; door 2, door breaks 1, drops it 1, enough 1, looks round 3, own hurt 1, scared 1, tosses 1
 room 3-1-1, coop, seed 1
 order: Mage 25, Void Larva 24, Void Larva 22, Warrior 21, Voidtaken Goblin 18, Tank 16, Void Larva 15, Healer 14, Voidtaken Goblin 13
 round 1
@@ -5724,38 +5743,33 @@ round 4
   Bear Maul Voidtaken Bear: rolls 1, needs 8: a miss
   Mage Strike Voidtaken Bear: rolls 3, needs 8: graze for 9 (187 left)
     Voidtaken Bear's hide knows spell
-  Owl Circle (13 each)
-  Voidtaken Bear Swipe Bear: rolls 17, needs 9: hit for 52 (84 left)
+  Owl guards
+  Voidtaken Bear Swipe Bear: rolls 17, needs 9: hit for 52 (71 left)
+  Voidtaken Bear Rift Roar Mage: rolls 20/14, needs 11: crit for 124 (0 left)
+  Voidtaken Bear Rift Roar Bear: rolls 20/14, needs 7: crit, sidestepped: a graze for 29 (42 left)
+  Voidtaken Bear Rift Roar Wolf: rolls 20/14, needs 6: crit, sidestepped: a graze for 29 (8 left)
+  Voidtaken Bear Rift Roar Owl: rolls 20/14, needs 10: hit, guarded: a graze for 14 (23 left)
 round 5
-  Wolf Rend Voidtaken Bear: rolls 14/12, needs 8: hit for 42 (145 left)
+  Wolf drinks a potion (39)
+  Wolf Rend Voidtaken Bear: rolls 13/18, needs 8: crit for 79 (108 left)
     Voidtaken Bear's hide knows blade
+  Bear drinks a potion (114)
   Bear Bulwark
-  Mage Lava Wave Voidtaken Bear: rolls 18, needs 8: hit for 21 (124 left)
-    Voidtaken Bear's hide knows fire
-    Voidtaken Bear: burn
-    Mage: Afterglow, 11 more on Voidtaken Bear (113 left)
-  Owl Gust Voidtaken Bear: rolls 3, needs 8: graze for 14 (99 left)
+  Owl drinks a potion (57)
+  Owl Gust Voidtaken Bear: rolls 13, needs 8: hit for 29 (79 left)
     Voidtaken Bear's hide knows storm
-  Voidtaken Bear burns (87 left)
-  Voidtaken Bear Rift Roar Mage: rolls 13, needs 11: hit for 52 (13 left)
-  Voidtaken Bear Rift Roar Bear: rolls 13, needs 7: hit for 58 (84 left)
-  Voidtaken Bear Rift Roar Wolf: rolls 13, needs 6: hit, sidestepped: a graze for 29 (21 left)
-  Voidtaken Bear Rift Roar Owl: rolls 13, needs 10: hit for 58 (0 left)
-  Voidtaken Bear Stomp Bear: rolls 9, needs 9: hit for 34 (64 left)
-  Voidtaken Bear Stomp Wolf: rolls 9, needs 8: hit for 34 (0 left)
+    Voidtaken Bear: buffet
+  Voidtaken Bear Stomp Bear: rolls 5, needs 9: graze for 17 (114 left)
+  Voidtaken Bear Stomp Wolf: rolls 5, needs 8: graze for 17 (22 left)
+  Voidtaken Bear Swipe Bear: rolls 9, needs 9: hit for 52 (114 left)
 round 6
-  Bear drinks a potion (136)
-  Bear Bulwark
-  Mage drinks a potion (44)
-  Mage Frost Bolt Voidtaken Bear: rolls 19, needs 8: crit for 65 (22 left)
-    Voidtaken Bear's hide knows ice
-    Voidtaken Bear: chill
-    Mage: Afterglow, 33 more on Voidtaken Bear (0 left)
--> won in 6 rounds, flips 1, downs 2, potions 1, health 44/136/0/0; joins 1, learns 9, stares 3
+  Wolf Rend Voidtaken Bear: rolls 14/19 +4, needs 8: crit for 79 (0 left)
+    Voidtaken Bear's hide knows blade
+-> won in 6 rounds, flips 1, downs 1, potions 0, health 0/114/22/57; joins 1, learns 8, stares 3
 room 3-boss-1, coop, seed 1
 order: Mage 25, Voidtaken Goblin 25, Void Spectre 23, Warrior 21, Void Larva 17, Tank 16, Healer 14, Void Guardian 12, Void Eye 12
 round 1
-  Mage Lava Wave Void Guardian: rolls 9, needs 8: hit for 12 (779 left)
+  Mage Lava Wave Void Guardian: rolls 9, needs 8: hit for 12 (754 left)
     Void Guardian: burn
   Mage Lava Wave Void Spectre: rolls 9, needs 7: hit for 24 (161 left)
     Void Spectre: burn
@@ -5776,7 +5790,7 @@ round 1
     Void Spectre is solid
   Warrior: Onrush
   Warrior Strike Void Spectre: rolls 3, needs 6: graze for 17 (130 left)
-  Warrior Cleave Void Guardian: rolls 20, flips a 1, needs 8: crit for 36 (743 left)
+  Warrior Cleave Void Guardian: rolls 20, flips a 1, needs 8: crit for 36 (718 left)
   Warrior Cleave Void Spectre: rolls 20, flips a 1, needs 6: crit for 73 (57 left)
   Warrior Cleave Voidtaken Goblin: rolls 20, flips a 1, needs 7: crit for 73 (0 left)
   Warrior Cleave Void Larva: rolls 20, flips a 1, needs 5: crit for 73 (49 left)
@@ -5785,7 +5799,7 @@ round 1
   Tank Strike Void Larva: rolls 12, needs 5: hit for 23 (12 left)
   Healer Smite Void Larva: rolls 8, needs 5: hit for 48 (0 left)
     Sunburst: Mage then Healer
-  Void Guardian burns (729 left)
+  Void Guardian burns (704 left)
   Void Guardian Stone Fist Warrior: rolls 9, needs 9: hit, sidestepped: a graze for 43 (71 left)
   Void Eye burns (130 left)
   Void Eye Void Ray Mage: rolls 6/11, needs 11: hit for 59 (0 left)
@@ -5795,7 +5809,7 @@ round 2
   Void Spectre burns (43 left)
   Void Spectre: Drift
   Warrior: Onrush
-  Warrior Sunder Void Guardian: rolls 17, needs 8: crit for 49 (680 left)
+  Warrior Sunder Void Guardian: rolls 17, needs 8: crit for 49 (655 left)
     Wildfire: Mage then Warrior
     Void Guardian: buffet
   Warrior Execute Void Spectre: rolls 18, needs 6: graze for 55 (0 left)
@@ -5804,7 +5818,7 @@ round 2
     Void Eye stares at Healer
     Sunburst: Mage then Healer
     Void Eye burns for 28 at once (54 left)
-  Void Guardian burns (666 left)
+  Void Guardian burns (641 left)
   Void Guardian Mountain Slam Tank: rolls 18/17, needs 9: hit, sidestepped: a graze for 34 (103 left)
   Void Guardian Mountain Slam Warrior: rolls 18/17, needs 8: hit, sidestepped: a graze for 34 (37 left)
     Healer: Vigil, Warrior mended (50)
@@ -5816,19 +5830,19 @@ round 3
   Warrior guards
   Tank guards
   Void Guardian straightens up
-  Void Guardian burns (652 left)
+  Void Guardian burns (627 left)
   Void Guardian Stone Fist Tank: rolls 3, needs 11: a miss
   Void Eye Great Stare Tank: rolls 19/8, needs 9: hit, guarded: a graze for 24 (79 left)
   Void Eye Great Stare Warrior: rolls 19/8, needs 8: hit, guarded: a graze for 24 (26 left)
 round 4
   Warrior drinks a potion (72)
-  Warrior Strike Void Guardian: rolls 4, needs 8: graze for 9 (643 left)
+  Warrior Strike Void Guardian: rolls 4, needs 8: graze for 9 (618 left)
   Tank: Grit (116)
   Tank guards
   Void Guardian Stone Fist Tank: rolls 18, needs 11: hit for 43 (73 left)
   Void Eye Void Ray Tank: rolls 2, needs 9: graze for 15 (58 left)
 round 5
-  Warrior Sunder Void Guardian: rolls 11, needs 8: hit for 26 (617 left)
+  Warrior Sunder Void Guardian: rolls 11, needs 8: hit for 26 (592 left)
   Tank: Grit (95)
   Tank guards
   Void Guardian Stone Fist Tank: rolls 6, needs 11: a miss
@@ -5885,8 +5899,8 @@ round 1
   Voidtaken Goblin Club Bear: rolls 13/17, needs 9: hit for 33 (171 left)
   Void Spectre Cold Hand Mage: rolls 18, needs 11: hit, sidestepped: a graze for 19 (65 left)
     Void Spectre is solid
-  Bear Strike Void Guardian: rolls 10, needs 8: hit for 13 (660 left)
-  Mage Lava Wave Void Guardian: rolls 15, flips a 6, needs 8: hit for 12 (648 left)
+  Bear Strike Void Guardian: rolls 10, needs 8: hit for 13 (638 left)
+  Mage Lava Wave Void Guardian: rolls 15, flips a 6, needs 8: hit for 12 (626 left)
     Void Guardian: burn
   Mage Lava Wave Void Spectre: rolls 15, flips a 6, needs 7: hit for 24 (134 left)
     Void Spectre: burn
@@ -5898,7 +5912,7 @@ round 1
     Void Eye stares at Mage
     Void Eye: burn
     Mage: a weakness, 11 mana back
-    Mage: Afterglow, 6 more on Void Guardian (642 left)
+    Mage: Afterglow, 6 more on Void Guardian (620 left)
     Mage: Afterglow, 12 more on Void Spectre (122 left)
     Mage: Afterglow, 12 more on Voidtaken Goblin (92 left)
     Mage: Afterglow, 15 more on Void Larva (37 left)
@@ -5906,7 +5920,7 @@ round 1
   Void Larva burns (23 left)
   Void Larva Nip Bear: rolls 1, needs 9: a miss
   Owl Gust Void Larva: rolls 1, needs 5: graze for 16 (7 left)
-  Void Guardian burns (628 left)
+  Void Guardian burns (606 left)
   Void Guardian Stone Fist Wolf: rolls 20, needs 8: crit, sidestepped: a graze for 27 (63 left)
   Void Eye burns (93 left)
   Void Eye Void Ray Mage: rolls 12/12, needs 11: hit for 33 (32 left)
@@ -5919,17 +5933,17 @@ round 2
   Void Spectre: Drift
   Bear Bulwark
   Mage drinks a potion (66)
-  Mage Black Hole Void Guardian: rolls 18, needs 8: crit for 40 (588 left)
+  Mage Black Hole Void Guardian: rolls 18, needs 8: crit for 40 (566 left)
     Void Guardian: buffet
   Mage Black Hole Void Spectre: rolls 18, needs 7: crit for 80 (28 left)
     Void Spectre: buffet
   Mage Black Hole Voidtaken Goblin: rolls 18, needs 6: crit for 80 (0 left)
   Mage Black Hole Void Eye: rolls 18, needs 8: crit for 100 (0 left)
     Mage: a weakness, 15 mana back
-    Mage: Afterglow, 20 more on Void Guardian (568 left)
+    Mage: Afterglow, 20 more on Void Guardian (546 left)
     Mage: Afterglow, 40 more on Void Spectre (0 left)
   Owl Circle (14 each)
-  Void Guardian burns (554 left)
+  Void Guardian burns (532 left)
   Void Guardian Mountain Slam Mage: rolls 5, needs 11: graze for 30 (50 left)
   Void Guardian Mountain Slam Bear: rolls 5, needs 7: graze for 33 (185 left)
   Void Guardian Mountain Slam Wolf: rolls 5, needs 6: graze for 33 (27 left)
@@ -5937,21 +5951,21 @@ round 2
     Void Guardian stays bent: the blade is in reach
 round 3
   Wolf drinks a potion (63)
-  Wolf Rend Void Guardian: rolls 17/7 +1, needs 8: hit for 47 (507 left)
+  Wolf Rend Void Guardian: rolls 17/7 +1, needs 8: hit for 47 (485 left)
     the blade in Void Guardian's chest comes loose (4 left)
-  Bear Maul Void Guardian: rolls 19 +2, needs 8: crit for 76 (431 left)
+  Bear Maul Void Guardian: rolls 19 +2, needs 8: crit for 76 (409 left)
     the blade in Void Guardian's chest comes loose (2 left)
-  Mage Frost Bolt Void Guardian: rolls 7 +4, needs 8: hit for 48 (383 left)
+  Mage Frost Bolt Void Guardian: rolls 7 +4, needs 8: hit for 48 (361 left)
     the blade in Void Guardian's chest comes loose (1 left)
     Void Guardian: chill
-  Owl Gust Void Guardian: rolls 2 +3, needs 8: graze for 16 (367 left)
+  Owl Gust Void Guardian: rolls 2 +3, needs 8: graze for 16 (345 left)
   Void Guardian straightens up
-  Void Guardian burns (353 left)
+  Void Guardian burns (331 left)
   Void Guardian Stone Fist Bear: rolls 4 -4, needs 9: a miss
 round 4
   Wolf Rally
   Bear Bulwark
-  Mage Strike Void Guardian: rolls 11, needs 8: hit for 12 (341 left)
+  Mage Strike Void Guardian: rolls 11, needs 8: hit for 12 (319 left)
   Owl Circle (14 each)
   Void Guardian Mountain Slam Mage: rolls 6, needs 11: graze for 30 (34 left)
   Void Guardian Mountain Slam Bear: rolls 6, needs 7: graze for 33 (199 left)
@@ -5959,15 +5973,15 @@ round 4
   Void Guardian Mountain Slam Owl: rolls 6, needs 10: graze for 33 (32 left)
     Void Guardian stays bent: the blade is in reach
 round 5
-  Wolf Strike Void Guardian: rolls 3/4, needs 8: graze for 20 (321 left)
-  Bear Maul Void Guardian: rolls 20, needs 8: crit for 95 (226 left)
+  Wolf Strike Void Guardian: rolls 3/4, needs 8: graze for 20 (299 left)
+  Bear Maul Void Guardian: rolls 20, needs 8: crit for 95 (204 left)
     the blade in Void Guardian's chest comes loose (0 left)
     Bear draws the blade: Void Guardian is free
     Great Void Eye stares at Bear
   Void Guardian brings Great Void Eye
   Great Void Eye brings Void Tentacle
   Great Void Eye brings Void Tentacle
-  Mage Inferno Great Void Eye: rolls 12, needs 9: hit for 55 (437 left)
+  Mage Inferno Great Void Eye: rolls 12, needs 9: hit for 55 (369 left)
     Great Void Eye stares at Mage
     Great Void Eye: burn
   Mage Inferno Void Tentacle: rolls 12, needs 7: hit for 68 (197 left)
@@ -5981,14 +5995,14 @@ round 6
   the giant tears at Void Tentacle: 53 (144 left)
   Wolf Rend Void Tentacle: rolls 3/13, needs 6: hit for 47 (97 left)
   Bear Maul Void Tentacle: rolls 9, needs 6: hit for 42 (55 left)
-  Mage Black Hole Great Void Eye: rolls 14, needs 9: hit for 51 (386 left)
+  Mage Black Hole Great Void Eye: rolls 14, needs 9: hit for 51 (318 left)
     Great Void Eye: buffet
   Mage Black Hole Void Tentacle: rolls 14, needs 7: hit for 51 (4 left)
     Void Tentacle: buffet
   Mage Black Hole Void Tentacle: rolls 14, needs 7: hit for 51 (93 left)
     Void Tentacle: buffet
   Owl Strike Void Tentacle: rolls 16 +1, needs 7: hit for 18 (0 left)
-  Great Void Eye burns (372 left)
+  Great Void Eye burns (304 left)
   Great Void Eye Void Ray Mage: rolls 4/15, needs 11: hit for 37 (11 left)
   Void Tentacle burns (79 left)
   Void Tentacle Lash Wolf: rolls 16, needs 8: hit, sidestepped: a graze for 18 (40 left)
@@ -5997,21 +6011,21 @@ round 7
   Wolf Strike Void Tentacle: rolls 12/2 +4, needs 6: hit for 34 (0 left)
   Bear Bulwark
   Mage drinks a potion (45)
-  Mage Strike Great Void Eye: rolls 15 +3, needs 9: hit for 20 (352 left)
+  Mage Strike Great Void Eye: rolls 15 +3, needs 9: hit for 20 (284 left)
   Owl Circle (14 each)
-  Great Void Eye burns (338 left)
+  Great Void Eye burns (270 left)
   Great Void Eye Great Stare Mage: rolls 10/10, needs 11: graze for 30 (29 left)
   Great Void Eye Great Stare Bear: rolls 10/10, needs 7: hit for 66 (204 left)
   Great Void Eye Great Stare Wolf: rolls 10/10, needs 6: hit for 66 (0 left)
   Great Void Eye Great Stare Owl: rolls 10/10, needs 10: hit, sidestepped: a graze for 33 (51 left)
 round 8
-  the giant tears at Great Void Eye: 98 (240 left)
-  Bear Maul Great Void Eye: rolls 13, needs 7: hit for 42 (198 left)
+  the giant tears at Great Void Eye: 85 (185 left)
+  Bear Maul Great Void Eye: rolls 13, needs 7: hit for 42 (143 left)
     Great Void Eye stares at Bear
   Mage drinks a potion (63)
-  Mage Strike Great Void Eye: rolls 19, needs 9: crit for 32 (166 left)
+  Mage Strike Great Void Eye: rolls 19, needs 9: crit for 32 (111 left)
     Great Void Eye stares at Mage
-  Owl Gust Great Void Eye: rolls 3, needs 9: graze for 16 (150 left)
+  Owl Gust Great Void Eye: rolls 3, needs 9: graze for 16 (95 left)
     Great Void Eye stares at Owl
   Great Void Eye brings Void Tentacle
   Great Void Eye Great Stare Mage: rolls 13/12, needs 11: hit for 59 (4 left)
@@ -6020,14 +6034,14 @@ round 8
 round 9
   the giant tears at Void Tentacle: 53 (212 left)
   Bear Bulwark
-  Mage Lava Wave Great Void Eye: rolls 9, needs 9: hit for 24 (126 left)
+  Mage Lava Wave Great Void Eye: rolls 9, needs 9: hit for 24 (71 left)
     Great Void Eye stares at Mage
     Great Void Eye: burn
   Mage Lava Wave Void Tentacle: rolls 9, needs 7: hit for 30 (182 left)
     Void Tentacle: burn
     Mage: a weakness, 11 mana back
   Owl guards
-  Great Void Eye burns (112 left)
+  Great Void Eye burns (57 left)
   Great Void Eye Void Ray Mage: rolls 12/14, needs 11: hit for 37 (0 left)
     Great Void Eye stares at Bear
   Void Tentacle burns (168 left)
@@ -6038,7 +6052,7 @@ round 10
   the giant tears at Void Tentacle: 53 (115 left)
   Bear Strike Void Tentacle: rolls 5, needs 6: graze for 13 (102 left)
   Owl Soothe (23 each)
-  Great Void Eye burns (98 left)
+  Great Void Eye burns (43 left)
   Great Void Eye brings Void Tentacle
   Void Tentacle burns (88 left)
   Void Tentacle Lash Bear: rolls 5/11, needs 9: hit for 36 (79 left)
@@ -6048,7 +6062,7 @@ round 11
   the giant tears at Void Tentacle: 53 (35 left)
   the giant tears at Void Tentacle: 53 (212 left)
   Bear Bulwark
-  Great Void Eye burns (84 left)
+  Great Void Eye burns (29 left)
   Great Void Eye Void Ray Bear: rolls 1/2, needs 7: graze for 21 (13 left)
   Void Tentacle burns (21 left)
   Void Tentacle Lash Bear: rolls 8/14, needs 9: hit for 36 (13 left)

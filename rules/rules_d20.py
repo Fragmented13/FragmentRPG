@@ -939,8 +939,8 @@ SETS = {
     # of journeys for four heroes). The readings are in rules/results/d20/README.md.
     "lands": {"GROWTH": 2, "FOES": 2, "AIM_SPREAD": 1, "WOUNDS": 1,
               "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
-              "RD.FOE_Tank": 0.18, "RD.FOE_Warrior": -0.04, "RD.FOE_Mage": -0.16, "RD.FOE_Healer": 0.02,
-              "RD.FOE_Ranger": -0.03,
+              "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04,
+              "RD.FOE_Ranger": -0.05,
               "RD.FOEHP_Tank": -0.11, "RD.FOEHP_Warrior": 0.01, "RD.FOEHP_Mage": 0.14, "RD.FOEHP_Healer": -0.06,
               "RD.FOEHP_Ranger": -0.04},
 }
