@@ -446,6 +446,45 @@ class UiMarkupTest {
         }
     }
 
+    /**
+     * Every evolution there is, on the hero who took it (growth 2): its cell and its card go by the form's own name and words, say which
+     * spell it came from, and have the numbers of the form's own move; its picture is its own where the kit has one, else the spell's.
+     */
+    @Test
+    void everyEvolutionSaysItself() throws IOException {
+        Rules k = Rules.play().copy();
+        k.set("GROWTH", 2);
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        Set<String> ids = ids(BattleHud.FILES), unpainted = new TreeSet<>();
+        dev.fragment.rpg.rules.growth.Growth growth = dev.fragment.rpg.rules.growth.Growth.defaults(data);
+        int n = 0;
+        for (dev.fragment.rpg.rules.growth.Growth.Form f : growth.forms()) {
+            Unit u = Unit.hero(k, data.hero(f.cls), 15);
+            dev.fragment.rpg.rules.growth.Grown.Taken taken = new dev.fragment.rpg.rules.growth.Grown.Taken();
+            taken.forms.put(f.base, f.id);
+            dev.fragment.rpg.rules.growth.Grown.put(k, growth, u, taken);
+            u.mana = u.maxMana;
+            int slot = u.sig.name.equals(f.base) ? Deck.SIGNATURE : -1;
+            for (int i = 0; i < u.kit.size(); i++) if (u.kit.get(i).name.equals(f.base)) slot = i;
+            assertTrue(slot >= 0, f.id + ": a " + f.cls + " of level 15 does not carry " + f.base);
+            BattleHud.Cell cell = deck.cell(u, slot, 1);
+            BattleHud.Card c = deck.card(u, f.cls, slot, 1, null);
+            assertEquals(f.id, cell.name());
+            assertEquals(f.id, c.title());
+            assertEquals("Evolved from " + f.base, c.from());
+            assertEquals(dev.fragment.rpg.stage.Words.defaults().fill(k, u, Deck.skillAt(u, slot), dev.fragment.rpg.stage.Words.defaults().form(f.id).say()), dev.fragment.rpg.stage.Words.plain(c.say()));
+            if (!c.piece().equals("Skill_" + Kit.key(f.id))) unpainted.add(f.id);
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.cell(cmd, kit, slot, cell, true);
+            card(cmd, c, f.id);
+            check(cmd, ids, f.id);
+            n++;
+        }
+        assertEquals(92, n, "evolutions");
+        System.out.println("UiMarkupTest: evolutions that still show the spell they came from: " + unpainted.size() + " of " + n);
+    }
+
     /** Every enemy's card: what it does next, what it is weak to; and whom a move is good against, by name while the names fit. */
     @Test
     void everyEnemysCardHitsTheMarkup() throws IOException {

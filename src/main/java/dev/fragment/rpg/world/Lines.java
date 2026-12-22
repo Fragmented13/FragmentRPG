@@ -26,8 +26,30 @@ final class Lines {
         return Math.max(3, (int) Math.round(0.26 * px));
     }
 
-    /** A marked text (Words.marked) broken into lines that fit w. ink: the colour of its words; tint: of each kind of number. */
+    /**
+     * A marked text (Words.marked) broken into lines that fit w. ink: the colour of its words; tint: of each kind of number. A last
+     * line that would hold a word or two is shared out with the ones before it: "Hits one enemy with ice / for 24 damage."
+     */
     static List<List<Run>> of(Places p, String marked, int px, int w, String ink, Function<Words.Amount, String> tint) {
+        List<List<Run>> best = broken(p, marked, px, w, ink, tint);
+        if (best.size() < 2 || wide(p, best.get(best.size() - 1), px) >= 0.42 * w) return best;
+        for (int narrower = w - 6; narrower > w / 2; narrower -= 6) {
+            List<List<Run>> next = broken(p, marked, px, narrower, ink, tint);
+            if (next.size() > best.size() || next.stream().anyMatch(l -> wide(p, l, px) > w)) break;
+            best = next;
+            if (wide(p, best.get(best.size() - 1), px) >= 0.62 * narrower) break;
+        }
+        return best;
+    }
+
+    /** How wide a line of runs is. */
+    private static int wide(Places p, List<Run> line, int px) {
+        int w = (line.size() - 1) * gap(px);
+        for (Run r : line) w += p.width(r.text(), px);
+        return w;
+    }
+
+    private static List<List<Run>> broken(Places p, String marked, int px, int w, String ink, Function<Words.Amount, String> tint) {
         List<List<Run>> out = new ArrayList<>();
         List<Run> line = new ArrayList<>();
         int wide = 0, gap = gap(px);

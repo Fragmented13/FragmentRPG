@@ -558,15 +558,15 @@ final class BattleHud extends CustomUIHud {
         tex(cmd, "#RpgCardPic", c.piece());
         // beside the picture, about its middle: the name, the spell it came from, whom it is good against
         boolean from = c.from() != null, good = c.good() != null;
-        int block = t.h() + (from ? 20 : 0) + (good ? 34 : 0), y = Math.max(6, pic.top() + pic.h() / 2 - block / 2);
+        int block = t.h() + (from ? 22 : 0) + (good ? 34 : 0), y = Math.max(10, pic.top() + pic.h() / 2 - block / 2), under = y + block;
         nameAt(cmd, kit, "#RpgCard", c.title(), t.left(), y, t.w(), t.h());
         y += t.h();
         show(cmd, "#RpgCardFrom", from);
         if (from) {
             Places.At f = p.at("RpgCardFrom");
-            place(cmd, "#RpgCardFrom", f.left(), y - 4, f.w(), f.h());
+            place(cmd, "#RpgCardFrom", f.left(), y - 2, f.w(), f.h());
             text(cmd, "#RpgCardFrom", c.from());
-            y += 20;
+            y += 22;
         }
         show(cmd, "#RpgCardGood", good);
         if (good) pill(cmd, kit, "#RpgCardGood", c.good(), CHIP_PX, p.at("RpgCardGood").left(), y + 4);
@@ -581,7 +581,7 @@ final class BattleHud extends CustomUIHud {
             case MANA -> BLUE;
         };
         List<List<Lines.Run>> say = Lines.of(p, half[0], SAY_PX, line.w(), BRIGHT, tint), why = Lines.of(p, half[1], WHY_PX, line.w(), CALM, tint);
-        y = line.top();
+        y = Math.max(line.top(), under + 8);
         for (int i = 0; i < SAYS; i++) {
             Lines.draw(cmd, "#RpgCardS" + i, i < say.size() ? say.get(i) : null, line.left(), y, line.w(), SAY_LINE);
             if (i < say.size()) y += SAY_LINE;
@@ -620,7 +620,7 @@ final class BattleHud extends CustomUIHud {
         colour(cmd, "#RpgCardDo", c.stuck() ? RED : GOLD);
         place(cmd, "#RpgCardNote", end.left(), y, end.w(), end.h());
         text(cmd, "#RpgCardNote", c.note());
-        y += foot.h() + 5;
+        y += foot.h() + 7;
         int top = all.top() + all.h() - y;
         place(cmd, "#RpgCardAll", all.left(), top, all.w(), y);
         slab(cmd, kit, "#RpgCardPanel", "Slab", 0, 0, all.w(), y);

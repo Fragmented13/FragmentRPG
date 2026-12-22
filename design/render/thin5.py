@@ -241,19 +241,20 @@ def reach(kind, w=24, h=24):
     im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
 
     def man(cx, base, k, tones):
-        p = poly_mark(w, h, [[(cx - 3.0 * k, base - 10.4 * k), (cx + 3.0 * k, base - 10.4 * k), (cx + 3.0 * k, base - 5.2 * k), (cx - 3.0 * k, base - 5.2 * k)],
-                             [(cx - 4.7 * k, base - 4.4 * k), (cx + 4.7 * k, base - 4.4 * k), (cx + 4.7 * k, base), (cx - 4.7 * k, base)]], *tones, fat=0.9)
+        pt = lambda *xy: [(cx + x * k, base - y * k) for x, y in xy]                  # a square head, shoulders, arms that end above the feet
+        p = poly_mark(w, h, [pt((-2.5, 11.6), (2.5, 11.6), (2.5, 7.4), (-2.5, 7.4)),
+                             pt((-4.3, 6.7), (4.3, 6.7), (4.3, 2.4), (2.6, 2.4), (2.6, 0), (-2.6, 0), (-2.6, 2.4), (-4.3, 2.4))], *tones, fat=0.9)
         im.alpha_composite(p)
     four = ((6.6, 11.6), (6.6, 22.4), (17.4, 11.6), (17.4, 22.4))
     lit = {"all": (1, 1, 1, 1), "front": (1, 1, 0, 0), "back": (0, 0, 1, 1), "row": (1, 1, 0, 0), "friends": (1, 1, 1, 1)}
     if kind in lit:
         for (cx, b), on in zip(four, lit[kind]):
-            man(cx, b, 0.80, (GREEN_ if kind == "friends" else RED) if on else DIMM)
+            man(cx, b, 0.78, (GREEN_ if kind == "friends" else RED) if on else DIMM)
     elif kind == "line":
         man(6.6, 18.0, 1.0, RED)
         man(17.6, 18.0, 1.0, RED)
     else:
-        man(12, 21.4, 1.72, {"one": RED, "friend": GREEN_, "self": ((255, 236, 170), (226, 166, 62))}[kind])
+        man(12, 22.2, 1.66, {"one": RED, "friend": GREEN_, "self": ((255, 236, 170), (226, 166, 62))}[kind])
     return im
 
 

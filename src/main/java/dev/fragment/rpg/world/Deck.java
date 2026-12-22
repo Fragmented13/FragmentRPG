@@ -66,9 +66,14 @@ final class Deck {
         return key != null && kit.has(size + key) ? size + key : size + "Strike";
     }
 
+    /** The form a spell has evolved into, by its name; null for a plain one (growth's moves say it themselves, the first cards' skills by evo). */
+    static String form(Skill s) {
+        return s instanceof dev.fragment.rpg.rules.growth.Move m && m.form != null ? m.form : s.evo;
+    }
+
     /** A move's picture as it is now: an evolved spell shows its form's, if the kit has it, else the spell's it came from. */
     String now(String size, Unit u, Skill s) {
-        String form = s.evo == null ? null : size + Kit.key(s.evo);
+        String form = form(s) == null ? null : size + Kit.key(form(s));
         return form != null && kit.has(form) ? form : piece(size, look.moveKey(u == null ? null : u.def.name, shown(u, s)));
     }
 
@@ -79,7 +84,7 @@ final class Deck {
 
     /** What a move is called now: an evolved spell by its form's name. */
     String title(Unit u, Skill s) {
-        return s.evo != null ? s.evo : shown(u, s);
+        return form(s) != null ? form(s) : shown(u, s);
     }
 
     static Skill skillAt(Unit u, int slot) {
@@ -183,14 +188,23 @@ final class Deck {
         facts.add(reach(s));
         Skill.Element e = Dice.element(k, u, s);
         if (e != null) facts.add(new BattleHud.Fact("El_" + cap(e.word()), cap(e.word()), BattleHud.tint(e)));
-        return new BattleHud.Card(now("Skill_", u, s), title(u, s), said(u, s), BattleHud.tint(e), facts, good(u, s, foes), s.evo != null ? "Evolved from " + shown(u, s) : null, more(u, s), todo,
+        return new BattleHud.Card(now("Skill_", u, s), title(u, s), said(u, s), BattleHud.tint(e), facts, good(u, s, foes), form(s) != null ? "Evolved from " + shown(u, s) : null, more(u, s), todo,
                 poor || sig && u.sigc < 100, note);
     }
 
     private static final BattleHud.Fact FREE = new BattleHud.Fact("Drop", "Free", BattleHud.INK);
 
-    /** Whom a move reaches, as figures and in two words. */
+    /** Whom a move reaches, as figures and in two words; an evolved one that is aimed at one and reaches more says so. */
     static BattleHud.Fact reach(Skill s) {
+        if (s instanceof dev.fragment.rpg.rules.growth.Move m && m.kind == Skill.Kind.ATTACK && m.target == Skill.Target.ONE && m.splash > 0 && m.splashTo != null) {
+            switch (m.splashTo) {
+                case RANK: return reach("Row");
+                case BEHIND: return reach("Line");
+                case BESIDE: return reach("Two");
+                case OTHER, ALL: return reach("All");
+                default: break;
+            }
+        }
         return switch (s.target) {
             case ONE, ENEMY -> reach(s.area == Skill.Area.LINE ? "Line" : "One");
             case ALL -> reach(s.area == Skill.Area.FRONT ? "Front" : s.area == Skill.Area.BACK ? "Back" : s.area == Skill.Area.RANK ? "Row" : "All");
@@ -201,8 +215,9 @@ final class Deck {
     }
 
     static BattleHud.Fact reach(String kind) {
-        return new BattleHud.Fact("Reach_" + kind, switch (kind) {
+        return new BattleHud.Fact("Reach_" + (kind.equals("Two") ? "Line" : kind), switch (kind) {
             case "One" -> "One enemy";
+            case "Two" -> "Two enemies";
             case "Line" -> "Two in line";
             case "Row" -> "One row";
             case "Front" -> "Front row";
@@ -220,7 +235,7 @@ final class Deck {
 
     /** What a move does, in sentences with this unit's numbers, marked: its form's words, or its own, or a plain line made from the rules. */
     String said(Unit u, Skill s) {
-        String form = s.evo == null ? "" : words.marked(k, u, s, words.form(s.evo).say());
+        String form = form(s) == null ? "" : words.marked(k, u, s, words.form(form(s)).say());
         if (!form.isEmpty()) return form;
         return say(u, s, words.move(s.name, growth()).say(), plain(u, s));
     }
@@ -232,7 +247,7 @@ final class Deck {
 
     /** The small print of a move: its own lines, and what the word it brings means. */
     List<String> more(Unit u, Skill s) {
-        List<String> out = new ArrayList<>(words.fill(k, u, s, (s.evo != null && !words.form(s.evo).say().isEmpty() ? words.form(s.evo) : words.move(s.name, growth())).more()));
+        List<String> out = new ArrayList<>(words.fill(k, u, s, (form(s) != null && !words.form(form(s)).say().isEmpty() ? words.form(form(s)) : words.move(s.name, growth())).more()));
         if (s.kw != null) {
             String w = words.word(cap(s.kw.word));
             if (w != null && !out.contains(w)) out.add(w);

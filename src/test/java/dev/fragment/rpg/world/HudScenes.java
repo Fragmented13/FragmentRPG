@@ -69,7 +69,7 @@ public final class HudScenes {
         l.add(new Named("turn_four", four()));
         l.add(new Named("card_plain", spell(null, true)));
         l.add(new Named("card_poor", spell(null, false)));
-        for (String[] f : new String[][]{{"Mage", "Fireball", "Meteor"}, {"Mage", "Frost Bolt", "Avalanche"}, {"Ranger", "Piercing Shot", "Stormshaft"}}) l.add(new Named("card_" + f[2].toLowerCase(java.util.Locale.ROOT), evolved(f[0], f[1], f[2])));
+        for (String form : new String[]{"Meteor", "Avalanche", "Stormshaft"}) l.add(new Named("card_" + form.toLowerCase(java.util.Locale.ROOT), evolved(form)));
         l.add(new Named("small_print", turn("small_print", band, four, 9, "Mage", 3, true)));
         l.add(new Named("turn_high", turn("turn_high", band, new String[]{"Aberrant Brute", "Trork Chieftain", "Trork Doctor Witch", "Skeleton Archer", "Wolf"}, 13, "Warrior", 2, false)));
         l.add(new Named("refused", refused()));
@@ -274,10 +274,10 @@ public final class HudScenes {
         m.foes.get(2).marks.add("stagger");
         m.foes.get(2).marks.add("chill");
         UICommandBuilder cmd = start();
-        m.raised = Deck.skillAt(m.acting, 1);
+        m.raised = Deck.skillAt(m.acting, 2);
         m.panels(cmd, null);
         m.over(cmd);
-        m.choose(cmd, 1, false, null);
+        m.choose(cmd, 2, false, null);
         BattleHud.ribbon(cmd, kit, null, null, null);
         return cmd;
     }
@@ -291,17 +291,18 @@ public final class HudScenes {
     }
 
     /** A spell evolved: its form's picture, name and words, with the numbers of the form's own move (growth 2, as Growth makes it). */
-    private UICommandBuilder evolved(String cls, String spell, String form) {
+    private UICommandBuilder evolved(String form) {
         Rules k = Rules.play().copy();
         k.set("GROWTH", 2);
-        if (cls.equals("Ranger")) k.set("RANGER", 1);
-        Unit u = Unit.hero(k, data.hero(cls), 9);
+        dev.fragment.rpg.rules.growth.Growth growth = dev.fragment.rpg.rules.growth.Growth.defaults(data);
+        dev.fragment.rpg.rules.growth.Growth.Form f = growth.form(form);
+        Unit u = Unit.hero(k, data.hero(f.cls), 9);
         dev.fragment.rpg.rules.growth.Grown.Taken taken = new dev.fragment.rpg.rules.growth.Grown.Taken();
-        taken.forms.put(spell, form);
-        dev.fragment.rpg.rules.growth.Grown.put(k, dev.fragment.rpg.rules.growth.Growth.defaults(data), u, taken);
+        taken.forms.put(f.base, f.id);
+        dev.fragment.rpg.rules.growth.Grown.put(k, growth, u, taken);
         u.mana = u.maxMana;
-        for (int i = 0; i < u.kit.size(); i++) if (u.kit.get(i).name.equals(spell)) return raised(k, u, i);
-        throw new IllegalStateException(cls + " has no " + spell);
+        for (int i = 0; i < u.kit.size(); i++) if (u.kit.get(i).name.equals(f.base)) return raised(k, u, i);
+        throw new IllegalStateException(f.cls + " has no " + f.base);
     }
 
     private UICommandBuilder raised(Rules k, Unit u, int cell) {
