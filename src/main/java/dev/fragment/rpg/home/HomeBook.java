@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,6 +36,8 @@ public final class HomeBook {
     private int seen;
     /** Whose homecoming at the shelf was listened to. */
     private final Set<String> heard = new LinkedHashSet<>();
+    /** Who was asked along on the next journey. */
+    private final Set<String> asked = new LinkedHashSet<>();
 
     public List<Walked> runs() {
         return List.copyOf(runs);
@@ -96,6 +99,17 @@ public final class HomeBook {
         heard.add(who);
     }
 
+    public List<String> asked() {
+        return List.copyOf(asked);
+    }
+
+    /** Somebody comes along on the next journey, in the place of whoever else was asked for the same seat; or not after all. */
+    public void ask(String who, boolean comes, Collection<String> sameSeat) {
+        asked.removeAll(sameSeat);
+        asked.remove(who);
+        if (comes) asked.add(who);
+    }
+
     /** What stands on the shelf, in the order it came. */
     public List<String> brought() {
         List<String> out = new ArrayList<>();
@@ -120,6 +134,7 @@ public final class HomeBook {
         }
         o.add("runs", a);
         if (!heard.isEmpty()) o.addProperty("heard", String.join(" ", heard));
+        if (!asked.isEmpty()) o.addProperty("asked", String.join(" ", asked));
         return o;
     }
 
@@ -132,6 +147,7 @@ public final class HomeBook {
         }
         b.seen = o.has("seen") ? o.get("seen").getAsInt() : 0;
         if (o.has("heard")) b.heard.addAll(List.of(o.get("heard").getAsString().split(" ")));
+        if (o.has("asked")) b.asked.addAll(List.of(o.get("asked").getAsString().split(" ")));
         return b;
     }
 }

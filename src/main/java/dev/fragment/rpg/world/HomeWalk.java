@@ -192,7 +192,9 @@ final class HomeWalk {
                 if (walk(me)) {
                     reached++;
                     busy = now + (goal.startsWith("person:") ? 1500 : 600);
+                    HomePeople.Body b = goal.startsWith("person:") ? in.people.of(goal.substring(7)) : null;
                     goal = null;
+                    if (b != null && (b.is.who().equals("Cobb") || b.is.who().equals("Barnaby"))) ask(in, b, me);
                 }
             }
             case 3 -> {                                         // it fell: is it back at the gate?
@@ -234,6 +236,28 @@ final class HomeWalk {
             case 6 -> {                                         // the second time: near the last stop at once, and won
                 OnFoot o = Journeys.get(bot.id);
                 if (o == null && in != null && !sent) {
+                    if (!met) {                                 // somebody who only stands about is asked along: they walk to the fire and sit down
+                        HomePeople.Body b = asks == null ? null : in.people.of(asks);
+                        if (b == null) for (HomePeople.Body x : in.people.all()) if (!x.still() && !x.walks() && HomePeople.line(x.is, "asked") != null) b = x;
+                        if (b == null) {
+                            say("nobody stands about to be asked along");
+                            met = true;
+                            return;
+                        }
+                        if (asks == null) {
+                            asks = b.is.who();
+                            way = HomeCheck.way(in, new Cells(w), me, place(in, "person:" + asks));
+                            wayAt = 0;
+                        }
+                        if (now - since > 90_000) fail("%s was asked along and never sat down: %s at %s, walks %s", asks, b.is.does(), b.at, b.walks());
+                        if (!said && walk(me)) {
+                            said = true;
+                            ask(in, b, me);
+                        }
+                        if (!said || b.walks() || !b.is.does().equals("sit")) return;
+                        say("%s was asked along and sits at the fire at %.1f %.1f after %.1f s; %d people here, the four: %s", asks, b.at.x, b.at.z, (now - since) / 1000.0, in.people.all().size(), in.people.all().stream().filter(x -> x.is.does().equals("sit")).map(x -> x.is.who()).toList());
+                        met = true;
+                    }
                     sent = true;
                     String why = Journeys.go(plugin, store, ref, bot.ref, w, new String[]{"jump", "3", "3", "3"});
                     if (why != null) {
@@ -278,9 +302,10 @@ final class HomeWalk {
                     say("%s was listened to at the shelf", whose);
                     whose = null;
                 }
+                if (!second) say("walked: %s, asked were %s", book.band(), book.asked());
                 say("settled: stage %d, %d steps to go, %d stones, on the shelf %s, hour %.1f, %d people", in.stage(), in.left(), in.laid(), book.brought(), in.hour(), in.people.all().size());
                 HomeCheck.look(in, second ? "won" : "lost");
-                boolean right = second ? in.stage() == 2 && in.laid() == 2 && book.brought().size() == 1 : in.stage() == 1 && in.left() == 1 && in.laid() == 1 && !book.runs().getFirst().won();
+                boolean right = second ? in.stage() == 2 && in.laid() == 2 && book.brought().size() == 1 : in.stage() == 1 && in.left() == 1 && in.laid() == 1 && !book.runs().getFirst().won() && book.band().containsAll(book.asked()) && book.asked().size() == 2;
                 if (!right) {
                     fail("that is not what one run %s should leave", second ? "lost and one won" : "lost");
                     return;
@@ -320,8 +345,19 @@ final class HomeWalk {
     /** Since when it is on its way to the shelf, and who stands there with something. */
     private long shelf;
     private String whose;
-    /** The second journey was asked for: once, however long a look at everything took. */
-    private boolean sent;
+    /** The second journey was asked for: once, however long a look at everything took; and before it somebody was asked along. */
+    private boolean sent, met, said;
+    private String asks;
+
+    /** Turns to somebody and presses F. */
+    private void ask(Home in, HomePeople.Body b, Vector3d me) {
+        bot.yaw = Realm.yaw(b.at.x - me.x, b.at.z - me.z);
+        bot.move(new MovementStates(), null);
+        in.later(700, () -> {
+            in.use(bot.ref);
+            say("F before %s: asked along are now %s", b.is.who(), in.book.asked());
+        });
+    }
 
     /** One step along its way; true at its end. */
     private boolean walk(Vector3d me) {

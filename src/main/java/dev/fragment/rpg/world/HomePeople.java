@@ -8,21 +8,22 @@ import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.home.HomePlan;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 
 /**
  * Who is home: whoever walked last sits round the fire, everybody else is on a spot of their own with something to do. They are
- * held where they stand (Frozen, as a fight holds its people). Whoever a player walks up to turns round and says one line, in the
+ * held where they stand (Frozen, as a fight holds its people); when their place is another they walk there. Whoever a player walks up to turns round and says one line, in the
  * caption the band speaks in everywhere (Speech), then goes back to what they were doing.
  */
 final class HomePeople {
@@ -47,10 +48,14 @@ final class HomePeople {
 
     /** One of them, as they stand in the world. */
     static final class Body {
-        final HomePlan.Person is;
+        HomePlan.Person is;
+        /** Where they are now: on their spot, or on the way to it. */
         final Vector3d at;
-        final float yaw;
+        float yaw;
         Ref<EntityStore> ref;
+        private List<Vector3d> way = List.of();
+        private int wayAt;
+        private boolean leaves;
         private int line, turn;
         private final Set<String> told = new HashSet<>();
         private long spoke, next;
@@ -58,8 +63,20 @@ final class HomePeople {
 
         Body(HomePlan.Person is) {
             this.is = is;
-            at = new Vector3d(is.x(), is.y() + HomeBlocks.GROUND, is.z());
-            yaw = Realm.yaw(is.lookX() - is.x(), is.lookZ() - is.z());
+            at = spot(is);
+            yaw = looks(is);
+        }
+
+        static Vector3d spot(HomePlan.Person p) {
+            return new Vector3d(p.x(), p.y() + HomeBlocks.GROUND, p.z());
+        }
+
+        static float looks(HomePlan.Person p) {
+            return Realm.yaw(p.lookX() - p.x(), p.lookZ() - p.z());
+        }
+
+        boolean walks() {
+            return wayAt < way.size();
         }
 
         boolean here() {
@@ -91,13 +108,43 @@ final class HomePeople {
         for (Body b : bodies) b.spoke = 0;
     }
 
-    /** Brings in whoever the plan has now, and sends away whoever it has not, or has elsewhere. Later runs something on the world's thread after so many ms. */
-    void stand(Store<EntityStore> store, List<HomePlan.Person> now, BiConsumer<Long, Runnable> later) {
-        for (Iterator<Body> i = bodies.iterator(); i.hasNext(); ) {
-            Body b = i.next();
-            if (now.contains(b.is) && b.here()) continue;
-            away(store, b);
-            i.remove();
+    /**
+     * Brings in whoever the plan has now. Whoever is here and has their place elsewhere walks there; whoever has none any more walks out
+     * through the gate. ways: a way on foot between two places, or none (then they are simply there); later runs something on the world's
+     * thread after so many ms.
+     */
+    void stand(Store<EntityStore> store, List<HomePlan.Person> now, BiConsumer<Long, Runnable> later, BiFunction<Vector3d, Vector3d, List<Vector3d>> ways, Vector3d gate) {
+        for (Body b : List.copyOf(bodies)) {
+            HomePlan.Person p = now.stream().filter(q -> q.who().equals(b.is.who())).findFirst().orElse(null);
+            if (b.here() && b.is.equals(p)) continue;
+            Vector3d to = p == null ? gate : Body.spot(p);
+            if (b.here() && p != null) {
+                if (!p.lines().equals(b.is.lines())) b.line = 0;
+                b.is = p;
+                b.leaves = false;
+                store.ensureAndGetComponent(b.ref, Nameplate.getComponentType()).setText(p.plate());
+                if (b.at.distance(to) < 0.1) {                        // only what they do or say is another now
+                    b.yaw = Body.looks(p);
+                    b.way = List.of();
+                    if (!b.turned || b.still()) {
+                        Battle.turn(store, b.ref, b.yaw);
+                        busy(store, b);
+                    }
+                    continue;
+                }
+            }
+            List<Vector3d> way = b.here() ? new ArrayList<>(ways.apply(new Vector3d(b.at), to)) : List.of();
+            if (way.isEmpty()) {
+                away(store, b);
+                bodies.remove(b);
+                continue;
+            }
+            way.add(new Vector3d(to));
+            b.way = way;
+            b.wayAt = 0;
+            b.leaves = p == null;
+            b.turned = false;
+            ClipCue.release(store, b.ref);
         }
         for (HomePlan.Person p : now) {
             if (bodies.stream().anyMatch(b -> b.is.equals(p))) continue;
@@ -110,6 +157,83 @@ final class HomePeople {
                 busy(store, b);
             });
         }
+    }
+
+    /** Blocks a second on foot, and when it is far. */
+    private static final double WALKS = 2.6, RUNS = 5.4;
+
+    /** Every tick: whoever is on the way to their place goes on. */
+    void walk(Store<EntityStore> store, World world, double dt) {
+        for (Body b : List.copyOf(bodies)) {
+            if (!b.walks() || !b.here()) continue;
+            boolean runs = b.way.size() - b.wayAt > 14;
+            double go = (runs ? RUNS : WALKS) * dt, x = b.at.x, z = b.at.z;
+            while (go > 0 && b.walks()) {
+                Vector3d to = b.way.get(b.wayAt);
+                double dx = to.x - b.at.x, dz = to.z - b.at.z, d = Math.hypot(dx, dz);
+                if (d <= go) {
+                    b.at.x = to.x;
+                    b.at.z = to.z;
+                    b.wayAt++;
+                } else {
+                    b.at.x += dx / d * go;
+                    b.at.z += dz / d * go;
+                }
+                go -= d;
+            }
+            if (!b.walks()) {
+                b.way = List.of();
+                b.wayAt = 0;
+                Band.gait(store, b.ref, 0);
+                if (b.leaves) {
+                    away(store, b);
+                    bodies.remove(b);
+                    continue;
+                }
+                b.at.set(Body.spot(b.is));
+                b.yaw = Body.looks(b.is);
+                move(store, b, b.yaw);
+                busy(store, b);
+                continue;
+            }
+            double y = Feet.floor(world, b.at.x, b.at.y, b.at.z, 1.3, 2.6);
+            if (!Double.isNaN(y)) b.at.y += Math.max(-9 * dt, Math.min(9 * dt, y - b.at.y));
+            b.yaw = Band.turn(b.yaw, Realm.yaw(b.at.x - x, b.at.z - z), (float) (9 * dt));
+            Band.gait(store, b.ref, runs ? 2 : 1);
+            move(store, b, b.yaw);
+        }
+    }
+
+    private static void move(Store<EntityStore> store, Body b, float yaw) {
+        TransformComponent tc = store.getComponent(b.ref, TransformComponent.getComponentType());
+        if (tc != null) tc.setPosition(new Vector3d(b.at));
+        Battle.turn(store, b.ref, yaw);
+    }
+
+    /** Whoever is nearest to a place, within reach, standing or sitting there; looking: only somebody one looks at (a yaw), or null for all round. */
+    Body before(Vector3d at, Float looking) {
+        Body best = null;
+        double least = NEAR;
+        for (Body b : bodies) {
+            double d = b.at.distance(at);
+            if (!b.here() || b.walks() || d >= least) continue;
+            if (looking != null && Math.abs(Band.turn(0, Realm.yaw(b.at.x - at.x, b.at.z - at.z) - looking, 9)) > 0.95) continue;
+            least = d;
+            best = b;
+        }
+        return best;
+    }
+
+    /** Somebody by name, or null if they are not here. */
+    Body of(String who) {
+        for (Body b : bodies) if (b.is.who().equals(who) && b.here()) return b;
+        return null;
+    }
+
+    /** What somebody says when this has just happened, or null. */
+    static String line(HomePlan.Person p, String when) {
+        for (HomePlan.Line l : p.lines()) if (l.when().equals(when)) return l.text();
+        return null;
     }
 
     private boolean bring(Store<EntityStore> store, Body b) {
@@ -159,7 +283,7 @@ final class HomePeople {
     /** A look at who has come near whom. Heard gets each line as it is said. */
     void tick(Store<EntityStore> store, List<PlayerRef> players, long now, BiConsumer<PlayerRef, String[]> heard) {
         for (Body b : bodies) {
-            if (!b.here()) continue;
+            if (!b.here() || b.walks()) continue;
             Vector3d near = null;
             PlayerRef who = null;
             double best = GONE;

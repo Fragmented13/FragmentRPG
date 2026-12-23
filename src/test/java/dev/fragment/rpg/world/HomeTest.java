@@ -143,6 +143,32 @@ class HomeTest {
         return Math.hypot(a.x() - b.x(), a.z() - b.z());
     }
 
+    @Test
+    void whoIsAskedAlongWalksAndNobodyElseOfTheirSeat() {
+        Heroes heroes = Look.load().heroes;
+        for (String who : PLAN.everybody()) {
+            Heroes.Person p = heroes.named(who);
+            assertNotNull(p, who + " has no body");
+            boolean seat = Journeys.BAND.contains(p.cls()) && !p.cls().equals(Journeys.PLAYS);
+            HomePlan.Person at = person(5, List.of(), who);
+            assertEquals(seat, HomePeople.line(at, "asked") != null, who + " says they come along, and has" + (seat ? "" : " no") + " seat");
+            assertNotNull(HomePeople.line(at, "stays"), who);
+        }
+        for (List<String> asked : List.of(List.of("Nell"), List.of("Otto", "Hester"), List.of("Nell", "Barnaby", "Linnet"), List.of("Cobb", "Hester", "Nell"))) {
+            for (int i = 0; i < 20; i++) {
+                long seed = Journeys.seedWith(heroes, asked);
+                for (String who : asked) assertEquals(who, heroes.pick(heroes.named(who).cls(), seed).name(), "on the journey of seed " + seed);
+            }
+        }
+        HomeBook b = new HomeBook();
+        b.ask("Otto", true, List.of());
+        b.ask("Hester", true, List.of());
+        b.ask("Nell", true, List.of("Otto"));
+        assertEquals(List.of("Hester", "Nell"), HomeBook.read(b.write()).asked(), "one for a seat, kept with the record");
+        b.ask("Hester", false, List.of("Hester"));
+        assertEquals(List.of("Nell"), b.asked());
+    }
+
     // ---- the place
 
     @Test
@@ -262,7 +288,7 @@ class HomeTest {
             assertTrue(p.lines().stream().filter(l -> l.when().isEmpty()).count() >= 2, p.who() + " has too little to say");
             for (HomePlan.Line l : p.lines()) {
                 assertTrue(l.text().length() <= 60, p.who() + ": " + l.text());
-                assertTrue(Set.of("", "won", "lost", "grown", "first").contains(l.when()), p.who() + ": " + l.when());
+                assertTrue(Set.of("", "won", "lost", "grown", "first", "asked", "stays").contains(l.when()), p.who() + ": " + l.when());
             }
         }
     }

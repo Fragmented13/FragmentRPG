@@ -233,6 +233,7 @@ public final class RpgPlugin extends JavaPlugin {
             });
             return;
         }
+        if (b == null && id.equals(INPUT + "Use")) Homes.use(pref);
         if (b == null || cell < 0) return;
         b.world.execute(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the key waited (F6)

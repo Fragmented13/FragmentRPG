@@ -355,6 +355,13 @@ final class Homes {
         return true;
     }
 
+    /** F: at home, whoever stands before the player is asked along. */
+    static void use(PlayerRef player) {
+        Ref<EntityStore> ref = player.getReference();
+        Home h = ref == null || !ref.isValid() ? null : of(ref.getStore().getExternalData().getWorld());
+        if (h != null) h.world.execute(() -> h.use(player));
+    }
+
     /** From the plugin's ticker: a look at every home with somebody in it. */
     static void tickAll() {
         long now = System.currentTimeMillis();

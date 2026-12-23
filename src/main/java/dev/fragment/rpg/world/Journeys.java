@@ -167,10 +167,26 @@ final class Journeys {
     }
 
     /** The band of four, as /rpg run coop has it; the player is the Mage. */
+    static final List<String> BAND = List.of("Tank", "Warrior", "Mage", "Healer");
+    static final String PLAYS = "Mage";
+
+    /**
+     * A seed for a journey on which these people walk along: who is in a band is drawn by its seed (Heroes.pick), so one is looked for that
+     * draws them. A saved journey needs no more than its seed, as ever.
+     */
+    static long seedWith(Heroes heroes, java.util.Collection<String> asked) {
+        java.util.Random r = new java.util.Random();
+        for (int i = 0; i < 5000; i++) {
+            long s = r.nextInt() & 0xffffffffL;
+            if (asked.stream().map(heroes::named).allMatch(p -> p == null || p.equals(heroes.pick(p.cls(), s)))) return s;
+        }
+        return System.nanoTime() & 0xffffffffL;
+    }
+
     static Journey fresh(long seed) {
         RulesData data = RulesData.defaults();
         List<UnitDef> heroes = new ArrayList<>();
-        for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
+        for (String n : BAND) heroes.add(data.hero(n));
         return new Journey(Rules.play(), data, heroes, List.of(), new Rng(seed), Battle.RUN_LOSSES);
     }
 

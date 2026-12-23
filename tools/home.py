@@ -764,29 +764,41 @@ SPOTS = {'arrive': [0.5, HIGH + 1, -13.5, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE 
          'sign:gate': [0.5, HIGH + 3.4, GATE + 0.5, 0.5, 0], 'sign:shelf': [10.0, 7.2, 2.0, 10, -4], 'sign:quay': [-21.5, 2.8, 1.5, -30, 1.5]}
 
 # What somebody says to whoever walks up to them, in turn; "won|", "lost|", "grown|", "first|" before a line: once, when that has just happened
-# (a run was won or lost, something large has moored, nobody has walked yet). 60 letters at most, as a talk's line (docs/design/voice.md).
+# (a run was won or lost, something large has moored, nobody has walked yet); "asked|", "stays|": when one asks them along on the next
+# journey, and when they are not to come after all or have no seat in a band of four with the player for its mage. 60 letters at most, as a talk's line (docs/design/voice.md).
 SAYS = {
-    'Tally': ["first|There you are. Go through the gate when you're ready.", 'won|A white stone. I keep a box of those. Small box.', 'lost|A dark stone. Most of any road is dark stones.', 'grown|Somebody lost that once. It found its own way here.',
+    'Tally': ["stays|I can't. I'm the one you're playing against.",
+             "first|There you are. Go through the gate when you're ready.", 'won|A white stone. I keep a box of those. Small box.', 'lost|A dark stone. Most of any road is dark stones.', 'grown|Somebody lost that once. It found its own way here.',
               'There you are. Somebody has to be here when you get back.', 'I played both sides while you were out. I lost.', 'The road goes out through there. It comes back, too.'],
-    'Otto': ['first|You came in by the gate. Good. People should.', 'won|You walked in standing up. I noticed.', "lost|You went out by the gate and came back by it. That'll do.", 'grown|It came in from the dark. It had an honest look.',
+    'Otto': ["asked|I'll bring the door.", 'stays|Somebody has to mind the gate. Good.',
+             'first|You came in by the gate. Good. People should.', 'won|You walked in standing up. I noticed.', "lost|You went out by the gate and came back by it. That'll do.", 'grown|It came in from the dark. It had an honest look.',
              'Nothing came through while you were gone.', 'I like this gate. I brought my own door.', "Go on. I'll keep an eye on it."],
-    'Cobb': ["won|Not a scratch? Show me. ...That's a scratch.", "lost|Sit. Where does it hurt? 'Everywhere' isn't an answer.", 'grown|Bigger. Good. More floor to keep clean.',
+    'Cobb': ['asked|Somebody has to carry the bandages.', 'stays|Come back with all your fingers.',
+             "won|Not a scratch? Show me. ...That's a scratch.", "lost|Sit. Where does it hurt? 'Everywhere' isn't an answer.", 'grown|Bigger. Good. More floor to keep clean.',
              "It's been about to boil since noon.", "Sit. Not on that one, that one's mine.", "You're bleeding on my floor. It's grass. It was clean."],
-    'Barnaby': ["won|Very well done! I'd have cheered. I said 'how nice'.", 'lost|It was a splendid try. I told the log all about it.', "grown|Do wipe your feet when you go in. It was somebody's.",
+    'Barnaby': ['asked|With the greatest pleasure.', 'stays|Not at all. Do have a lovely time.',
+             "won|Very well done! I'd have cheered. I said 'how nice'.", 'lost|It was a splendid try. I told the log all about it.', "grown|Do wipe your feet when you go in. It was somebody's.",
                 'I do beg its pardon, but we need the wood.', 'Would you stand back a little? Thank you so much.', "That's enough for a year. I say sorry and start again."],
-    'Quince': ["won|A win! I'll write it all down. It starts... it starts well.", 'lost|Good story, up to there. The best ones stop too soon.', "grown|I looked up and there it was! I'd been after a word.",
+    'Quince': ["stays|You be the mage this time. I've got a page to finish.",
+             "won|A win! I'll write it all down. It starts... it starts well.", 'lost|Good story, up to there. The best ones stop too soon.', "grown|I looked up and there it was! I'd been after a word.",
                'Ah! I was just about to say. It was about... no.', 'This page starts very well. Same page as yesterday.', "Eleven places. One's for the end of this sentence."],
-    'Kit': ["won|Straight there, straight back! Don't look at the map!", "lost|That wasn't the end! That was a wrong turn! I know them!", 'grown|I waved it in! It came from the other side! But it CAME!',
+    'Kit': ["stays|No room for a scout? I'll get there first, then!",
+             "won|Straight there, straight back! Don't look at the map!", "lost|That wasn't the end! That was a wrong turn! I know them!", 'grown|I waved it in! It came from the other side! But it CAME!',
             'One sign says left! One says right! Both feel good!', "She steers fine! She's tied up, that's all!", "Next stop's over there! Or there! Give me a minute!"],
-    'Hester': ['won|I said it could be done. Nobody argued. It was awful.', "lost|That doesn't count as losing. I've got four reasons.",
+    'Hester': ['asked|I was going anyway.', 'stays|I disagree. But fine.',
+             'won|I said it could be done. Nobody argued. It was awful.', "lost|That doesn't count as losing. I've got four reasons.",
                "Sit there if you like. My sister isn't using it.", "I had the better argument. I've got it written down.", "She'll come. She never could leave a thing unsaid."],
-    'Yarrow': ['won|I saw your lights from far off. In a straight line. New.', 'lost|I saw you go down. Then I saw you get up. Go to bed.',
+    'Yarrow': ["stays|You be the mage. I'll keep the light on.",
+             'won|I saw your lights from far off. In a straight line. New.', 'lost|I saw you go down. Then I saw you get up. Go to bed.',
                'I was up anyway.', "It went out once. I'd shut my eyes. Never again.", 'You can see everything from here. Mostly the dark.'],
-    'Amos': ["won|One more white stone. I've got the number, if you want it.", "lost|Four went out. Four came back. That's the count.",
+    'Amos': ["stays|I'll count you out. And I'll count you in.",
+             "won|One more white stone. I've got the number, if you want it.", "lost|Four went out. Four came back. That's the count.",
              "My brother's ship's late. Not very late.", "I count the days on a stick. I'm on the second stick.", "Sit. It's a good place for it."],
-    'Nell': ["won|You won? Was it awful? I'd have had my eyes shut.", "lost|I ran from one, once. You didn't. I saw that.",
+    'Nell': ['asked|Me? In front? ...All right.', 'stays|Oh. Good. I mean: are you sure?',
+             "won|You won? Was it awful? I'd have had my eyes shut.", "lost|I ran from one, once. You didn't. I saw that.",
              'This is the middle. I measured it.', "I can see all the edges from here. That's close enough.", "If something comes, I'm in front. Just not near the drop."],
-    'Linnet': ['won|[rings it three times]', 'lost|I rang. You came.', 'I ring it for you.', '[draws a bell with ears]', 'It hums. Not me. Yet.'],
+    'Linnet': ['asked|Yes. [underlines it twice]', 'stays|[draws a very small ship, leaving]',
+             'won|[rings it three times]', 'lost|I rang. You came.', 'I ring it for you.', '[draws a bell with ears]', 'It hums. Not me. Yet.'],
 }
 
 
