@@ -1178,11 +1178,11 @@ final class OnFoot implements Questions.Host {
 
     // ---- the end
 
-    /** Who walked, by name: a person for every class of the band, in its order. */
+    /** Who walked with the player, by name, in the band's order. */
     private List<String> walked() {
         List<String> out = new ArrayList<>();
         for (BattleUnit u : band.members) {
-            Heroes.Person p = look.heroes.pick(u.unit.name, seed);
+            Heroes.Person p = u.player ? null : look.heroes.pick(u.unit.name, seed);
             if (p != null) out.add(p.name());
         }
         return out;

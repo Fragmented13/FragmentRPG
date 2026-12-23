@@ -873,7 +873,7 @@ def found(hs):
     of('Linnet', 5, ["Hello.", "I can't stop saying it. Hello.", "There's a second verse. Stay till it's dark."],
        put=[(bx - 1, BELL[1] + FLOOR + 1, bz + 2, 'Rock_Slate_Brick_Half', 0)])
     # Tally: his plate says so
-    of('Tally', 1, ["Ned. You'd think there'd be more of it.", "Tally'll do, on the road. Here it's Ned.", "The shelf's full. I never thought I'd run out of shelf."], plate='Ned')
+    of('Tally', 1, ["Ned. You'd think there'd be more of it.", "You can still say Tally. I answer to both.", "The shelf's full. I never thought I'd run out of shelf."], plate='Ned')
     return out
 
 

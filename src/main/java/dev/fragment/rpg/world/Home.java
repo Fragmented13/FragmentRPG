@@ -230,7 +230,7 @@ final class Home {
         return p == null || !Journeys.BAND.contains(p.cls()) || p.cls().equals(Journeys.PLAYS) ? null : p.cls();
     }
 
-    /** The four at the fire: whoever walked last, and whoever was asked along in the seat of theirs. */
+    /** Who sits at the fire: whoever walked with the player last (the fourth blanket is the player's own), and whoever was asked along in the seat of theirs. */
     private List<String> sits() {
         List<String> out = new ArrayList<>(walked().isEmpty() ? plan.band() : walked());
         for (String who : book.asked()) {
