@@ -82,7 +82,7 @@ final class Hotbars {
         inv.clear();
         // his bag is shut for as long: what he moved into a hotbar that is not his would be gone with it (the game's own lock, 0.8.3: its
         // server refuses every move of an item, its client does not open the page; it is never saved with him)
-        store.putComponent(ref, PreventInventoryAccess.getComponentType(), PreventInventoryAccess.INSTANCE);
+        if (RpgPlugin.get().look().walk("bag")) store.putComponent(ref, PreventInventoryAccess.getComponentType(), PreventInventoryAccess.INSTANCE);
         return true;
     }
 

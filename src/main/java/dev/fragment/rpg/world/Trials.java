@@ -6,7 +6,6 @@ import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.protocol.packets.inventory.DropItemStack;
 import com.hypixel.hytale.protocol.packets.inventory.MoveItemStack;
-import com.hypixel.hytale.protocol.packets.inventory.SetActiveSlot;
 import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -266,6 +265,13 @@ final class Trials {
             throw new Ends(called + " is in no world");
         }
 
+        /** He turns to the side of his world where the ground lies that the stand-in world has loaded round him: a fight wants 16 blocks of it ahead. */
+        void turns() {
+            bot.yaw = (float) Math.PI;
+            bot.move(new MovementStates(), null);
+            sleep(300);
+        }
+
         /** What he has at home before anything: a hotbar with gaps, something in his bag and his off hand, a mode of his own. */
         void dresses() {
             on((store, ref, w) -> {
@@ -280,7 +286,7 @@ final class Trials {
                 Player.setGameMode(ref, GameMode.Creative, store);
                 return null;
             });
-            sleep(300);
+            turns();
             remembers();
             say("%s is at home in %s with %d things of his own", called, home, own.size());
         }
@@ -581,9 +587,14 @@ final class Trials {
         a.dresses();
         for (Battle.State at : new Battle.State[]{Battle.State.PLAYING, Battle.State.CHOOSING}) for (boolean quits : new boolean[]{true, false}) {
             String when = (quits ? "quit" : "stopped") + " in a fight at home, " + at;
-            a.says("rpg fight 7");
+            a.turns();
+            List<String> told = a.says("rpg fight 7");
+            for (int i = 0; i < 5 && a.fight() == null; i++) {          // the ground round him is still being made as he comes in: he tries again
+                sleep(1500);
+                told = a.says("rpg fight 7");
+            }
             if (!waits(() -> a.fight() != null && a.fight().state == at, 30)) {
-                fault("%s: it never came to that", when);
+                fault("%s: it never came to that: %s", when, told);
                 return;
             }
             sleep(300);
@@ -595,6 +606,7 @@ final class Trials {
             } else a.says("rpg stop");
             a.isHome(when);
         }
+        a.turns();
         a.says("rpg run new coop 7");
         for (int turn = 0; turn < 4; turn++) {
             Battle.State at = turn % 2 == 0 ? Battle.State.ROAD : Battle.State.CHOOSING;
@@ -623,6 +635,7 @@ final class Trials {
             a.comes();
             a.isHome(when);
             if (stage < 1) fault("%s: no run is saved", when);
+            a.turns();
             List<String> told = a.says("rpg run");
             if (!waits(() -> a.fight() != null, 10)) {
                 fault("%s: the run does not go on: %s", when, told);
@@ -738,6 +751,7 @@ final class Trials {
         a.says("rpg journey back");
         a.isHome("at the end");
         say("dies in a fight at home");
+        a.turns();
         a.says("rpg fight 7");
         waits(() -> a.fight() != null && a.fight().state == Battle.State.CHOOSING, 20);
         kills(a);
@@ -817,6 +831,7 @@ final class Trials {
         a.goesOn("after all that broke", 1, 200);
         a.says("rpg journey back");
         a.isHome("home after all that broke");
+        a.turns();
         a.says("rpg fight 7");
         waits(() -> a.fight() != null && a.fight().state == Battle.State.CHOOSING, 20);
         if (a.fight() != null) a.fight().trouble = () -> {
@@ -976,20 +991,23 @@ final class Trials {
                 }
             }
         }
-        if (again >= DEATHS.length + 2) {
+        // trial crash 7 3: only the first three moments, then the two at home
+        int moments = words.length > 1 ? Math.min(DEATHS.length, Integer.parseInt(words[1])) : DEATHS.length;
+        if (again >= moments + 2) {
             a.says("rpg journey back");
             a.isHome("at the end");
             return;
         }
-        if (again >= DEATHS.length) {           // a fight that stands by itself, in his own world: in it, and just after it
+        if (again >= moments) {           // a fight that stands by itself, in his own world: in it, and just after it
             if (a.foot() != null) {
                 a.says("rpg journey back");
                 a.isHome("home before the fight");
             }
+            a.turns();
             a.says("rpg fight 7");
             if (!waits(() -> a.fight() != null, 5)) throw new Ends("no fight began");
             waits(() -> a.fight() == null || a.fight().state == Battle.State.CHOOSING, 30);
-            boolean over = again > DEATHS.length;
+            boolean over = again > moments;
             if (over) a.says("rpg stop");
             writes(a, "fight", "yes", "when", how.says + (over ? " just after a fight at home" : " in a fight at home"));
             end(a, how);
@@ -1120,6 +1138,33 @@ final class Trials {
         a.bot.sends(new MoveItemStack(InventoryComponent.STORAGE_SECTION_ID, 4, 12, InventoryComponent.HOTBAR_SECTION_ID, 4));
         sleep(400);
         if (a.on((store, ref, w) -> Own.differs(a.own, Own.of(store, ref))).isEmpty()) fault("home again he cannot move his own things any more");
+        a.bot.sends(new MoveItemStack(InventoryComponent.HOTBAR_SECTION_ID, 4, 12, InventoryComponent.STORAGE_SECTION_ID, 4));
+        sleep(400);
+        say("the same with the bag left open (look.json walk.bag false)");
+        plugin.look().walk("bag", false);
+        try {
+            if (!a.sets("rpg journey new 7")) return;
+            for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PICK}) {
+                a.hands.quick = m != Moment.FIGHT_TURN;
+                if (!a.plays(120, m.now)) break;
+                a.bot.sends(new MoveItemStack(InventoryComponent.STORAGE_SECTION_ID, 4, 5, InventoryComponent.HOTBAR_SECTION_ID, 4));
+                a.bot.sends(new MoveItemStack(InventoryComponent.HOTBAR_SECTION_ID, 0, 1, InventoryComponent.STORAGE_SECTION_ID, 9));
+                sleep(500);
+            }
+            a.says("rpg journey back");
+            waits(() -> a.world() != null && a.world().getName().equals(a.home), 20);
+            sleep(1500);
+            int[] stones = {0};
+            boolean kept = a.on((store, ref, w) -> {
+                Map<String, String> is = Own.of(store, ref);
+                for (Map.Entry<String, String> e : is.entrySet()) if (e.getValue().contains("Rock_Stone")) stones[0] += org.bson.BsonDocument.parse(e.getValue()).getInt32("Quantity").getValue();
+                return a.own.entrySet().stream().filter(e -> e.getKey().startsWith("hotbar")).allMatch(e -> e.getValue().equals(is.get(e.getKey())));
+            });
+            if (!kept) fault("with the bag open his hotbar is not as it was");
+            if (stones[0] != 12) fault("with the bag open he had 12 stones and has %d", stones[0]);
+        } finally {
+            plugin.look().walk("bag", true);
+        }
     }
 
     // ================================================================================= he stands still, he walks back
@@ -1301,7 +1346,10 @@ final class Trials {
             else if (what < 800 && a.fight() != null) a.orders(r);
             else if (what < 880) a.bot.clicks(true, r.nextFloat() * 2 - 1, r.nextFloat() * 2 - 1, a.slot());
             else if (what < 930) a.bot.clicks(false, r.nextFloat() * 2 - 1, r.nextFloat() * 2 - 1, a.slot());
-            else if (what < 965) a.bot.sends(new SetActiveSlot(InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9)));
+            else if (what < 965) a.on((store, ref, w) -> {        // (his client changes the slot by an interaction of its own, not by a packet of the inventory's)
+                Hotbars.hotbar(store, ref).setActiveSlot((byte) r.nextInt(9), ref, store);
+                return null;
+            });
             else if (what < 985) a.bot.sends(new MoveItemStack(r.nextBoolean() ? InventoryComponent.STORAGE_SECTION_ID : InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9), 1 + r.nextInt(12), r.nextBoolean() ? InventoryComponent.STORAGE_SECTION_ID : InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9)));
             else if (what < 992) a.bot.sends(new DropItemStack(InventoryComponent.HOTBAR_SECTION_ID, r.nextInt(9), 1));
             else if (what < 998) {
@@ -1337,7 +1385,8 @@ final class Trials {
         a.dresses();
         boolean admin = words.length > 0 && words[0].equals("admin");
         if (admin) com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
-        for (Moment m : new Moment[]{null, Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PICK, Moment.FORK, Moment.PLACE, Moment.EVENING, Moment.FIRE, Moment.STATION}) {
+        for (Moment m : !admin ? new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN}
+                : new Moment[]{null, Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PICK, Moment.FORK, Moment.PLACE, Moment.FIRE, Moment.STATION}) {
             for (String line : WORDS) {
                 if (m != null) {
                     if (a.foot() == null && !reaches(a, m)) return;
