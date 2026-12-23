@@ -454,12 +454,16 @@ final class JourneyCheck {
     /** One step toward a point, along the road where that is far. */
     private void go(OnFoot o, Store<EntityStore> store, Vector3d me, Vector3d to, double speed, boolean crouch) {
         Vector3d next = to;
-        // straight ahead once he is in the clearing, to its edge and the few steps past it where he leaves: a pack on its far side would send him back to the
-        // road again, and to and fro for ever at whatever line this is drawn inside of it (at 10 blocks from its middle he stood so, Dec 22)
+        // once he is in the clearing the road that led there lies behind him: straight ahead from then on, also past its edge as he leaves. (A line drawn
+        // anywhere, straight inside and by the road outside, had him stand to and fro on it: at 10 blocks from the middle, then at the edge. Dec 22)
         Clearing here = o.at() == null ? null : o.realm.clearings().get(o.atClearing());
-        boolean in = here != null && OnFoot.flat(me, here.middle()) < here.half() + 5.5;
-        if (!in && OnFoot.flat(me, to) > 11) {
-            String key = o.realm.land() + " " + o.atClearing();
+        String key = o.realm.land() + " " + o.atClearing();
+        if (here != null && OnFoot.flat(me, here.middle()) < here.half()) {
+            wayTo = key;
+            way = List.of();
+            wayAt = 0;
+        }
+        if (OnFoot.flat(me, to) > 11) {
             if (!key.equals(wayTo)) {
                 wayTo = key;
                 List<Vector3d> all = new ArrayList<>();
