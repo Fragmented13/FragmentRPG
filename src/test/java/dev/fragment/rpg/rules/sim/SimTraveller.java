@@ -9,6 +9,7 @@ import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.JourneyLog;
 import dev.fragment.rpg.rules.Met;
+import dev.fragment.rpg.rules.Player;
 import dev.fragment.rpg.rules.RoadBook;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
@@ -41,6 +42,8 @@ public final class SimTraveller {
     /** The run's log (the model's lines), or null; every roll's listener, a new one a fight, or null. */
     public Consumer<String> log;
     public Supplier<FightLog> rolls;
+    /** To measure: who sits in the player's place for the fight that is met, given the player; or null. */
+    public java.util.function.BiFunction<Journey.Meeting, Player, Player> seat;
     /** Laid on the journey after every single call, for the tests: what it gives back is played on (a journey saved and read back, say). */
     public UnaryOperator<Journey> each;
     /** To measure what things are worth: stations it never uses itself, and what is laid on the journey every night for nothing ({@link #given}). */
@@ -78,8 +81,9 @@ public final class SimTraveller {
             }
             case FORK -> did(j.take(pickWay()));
             case FIGHT -> {
+                Player p = seat == null ? fights : seat.apply(j.meeting(), fights);
                 Fight f = j.fight(rolls == null ? null : rolls.get());
-                f.play(fights);
+                f.play(p);
                 did(j.fought(f));
             }
             case PLACE -> place();
