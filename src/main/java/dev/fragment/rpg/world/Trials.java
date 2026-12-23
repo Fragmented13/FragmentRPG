@@ -815,7 +815,15 @@ final class Trials {
         Guest a = new Guest(15, "Unlucky");
         a.comes();
         a.dresses();
+        say("the ground at the gate takes nobody at all");
+        Battle.refused = 100_000;
+        a.says("rpg journey new 7");
+        waits(() -> a.world() != null && !a.world().getName().equals(a.home), 60);
+        a.isHome("nobody could be brought in");
+        say("the ground at the gate takes nobody yet");
+        Battle.refused = 8;
         if (!a.sets("rpg journey new 7")) return;
+        if (a.on((store, ref, w) -> a.foot().band.members.stream().filter(BattleUnit::live).count()) != 4) fault("the band is not whole at the gate: %s", a.where());
         for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PICK}) {
             String when = "broken at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;
@@ -1433,8 +1441,10 @@ final class Trials {
         a.dresses();
         boolean admin = words.length > 0 && words[0].equals("admin");
         if (admin) com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
+        int most = words.length > 1 ? Integer.parseInt(words[1]) : 99;           // trial words admin 5: only at home and at the first four moments
         for (Moment m : !admin ? new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN}
-                : new Moment[]{null, Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PICK, Moment.FORK, Moment.PLACE, Moment.FIRE, Moment.STATION}) {
+                : new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FIRE, Moment.FIGHT_BEGINS, Moment.PLACE, Moment.FORK, Moment.STATION}) {
+            if (--most < 0) break;
             for (String line : WORDS) {
                 if (m != null) {
                     if (a.foot() == null && !reaches(a, m)) return;
@@ -1528,7 +1538,7 @@ final class Trials {
         a.dresses();
         a.hands.pace = 3;
         Map<String, long[]> where = new TreeMap<>();
-        for (long seed = 1; seed < 400; seed++) for (int land = 1; land <= 3; land++) for (int[] at : new int[][]{{3, 1}, {1, 3}}) {
+        for (long seed = 1; seed < 400 && where.size() < 18; seed++) for (int land = 1; land <= 3; land++) for (int[] at : new int[][]{{3, 1}, {1, 3}}) {       // fifteen events, three places
             try {
                 Journey j = Journeys.fresh(seed);
                 j.jump(land, at[0], at[1]);

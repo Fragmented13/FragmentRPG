@@ -206,6 +206,7 @@ final class OnFoot implements Questions.Host {
             }));
             return;
         }
+        if (!bandComes(store, me, from)) return;
         Journeys.put(this);
         String why;
         try {
@@ -260,6 +261,34 @@ final class OnFoot implements Questions.Host {
         }
     }
 
+    /** So often the band is asked in again, every half second, where the ground would not take it yet. */
+    private static final int ASKED_IN = 20;
+    private int askedIn;
+
+    /**
+     * The band stands round him where the journey begins or goes on, before anything is taken from him. The world takes no body on ground
+     * that does not live yet, and on a slow machine he can be there before it does: then they are asked in again, and he is not sent home.
+     * False: not now (begin() is called again), or not at all, and he is on his way home.
+     */
+    private boolean bandComes(Store<EntityStore> store, Ref<EntityStore> me, int at) {
+        try {
+            Clearing c = realm.clearings().get(at);
+            realm.live(c.middle());
+            Vector3d feet = at != 0 ? takeTo(store, me, at) : new Vector3d(store.getComponent(me, TransformComponent.getComponentType()).getPosition());
+            if (band.stand(store, feet, c.yawOut())) return true;
+        } catch (RuntimeException e) {
+            Quiet.once("bringing the band in", e);
+        }
+        piece("the band goes again", () -> band.remove(store));
+        if (++askedIn > ASKED_IN) {
+            stop(store, "Your band could not be brought in, so you are home. /rpg journey tries it again.");
+            return false;
+        }
+        if (askedIn == 1) log("the ground at clearing %d takes nobody yet: the band is asked in again", at);
+        Compat.after(world, this::begin, 500);
+        return false;
+    }
+
     private String setUp(Store<EntityStore> store, Ref<EntityStore> me) {
         Player p = store.getComponent(me, Player.getComponentType());
         if (p == null) return "Could not find you as a player.";
@@ -274,15 +303,6 @@ final class OnFoot implements Questions.Host {
         hm.addCustomHud(player, hud);
         way = new WayHud(player, look.walk("screen"));
         if (look.walk("screen")) hm.addCustomHud(player, way);
-        int at = startAt();
-        Clearing c = realm.clearings().get(at);
-        Vector3d feet = new Vector3d(store.getComponent(me, TransformComponent.getComponentType()).getPosition());
-        float yaw = c.yawOut();
-        if (at != 0) {
-            realm.live(c.middle());
-            feet = takeTo(store, me, at);
-        }
-        if (!band.stand(store, feet, yaw)) return "The band could not be brought in.";
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             if (i >= band.members.size()) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
