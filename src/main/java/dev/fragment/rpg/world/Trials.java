@@ -1433,8 +1433,10 @@ final class Trials {
         a.dresses();
         boolean admin = words.length > 0 && words[0].equals("admin");
         if (admin) com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
+        int most = words.length > 1 ? Integer.parseInt(words[1]) : 99;           // trial words admin 5: only at home and at the first four moments
         for (Moment m : !admin ? new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN}
-                : new Moment[]{null, Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PICK, Moment.FORK, Moment.PLACE, Moment.FIRE, Moment.STATION}) {
+                : new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FIRE, Moment.FIGHT_BEGINS, Moment.PLACE, Moment.FORK, Moment.STATION}) {
+            if (--most < 0) break;
             for (String line : WORDS) {
                 if (m != null) {
                     if (a.foot() == null && !reaches(a, m)) return;
