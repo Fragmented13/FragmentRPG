@@ -4140,7 +4140,7 @@ missing: 75 in 252 fights stood there unseen).
 |---|---|
 | Whole suite with `TablesTest` on ed00e10 | 1,094 tests, 0 failures |
 | Whole suite without it on 0e72a54 (no rule changed between the two) | 1,070 tests, 0 failures |
-| The jar's own boots here | `pack` 301 names of the game's stood in for, 0 faults, exit 0; `forms` 92 of 92, 0 fights left open; `journey`: see below |
+| The jar's own boots here | `pack` 301 names of the game's stood in for, 0 faults, exit 0; `forms` 92 of 92, 0 fights left open; `journey --until 2.2` with the numbers the game plays: gate, a place, three fights of three won (8, 9 and 6 rounds, by a robot that casts its moves in turn without thinking), the first night, home with its own hotbar, 419 s, 0 lines that speak of a fault |
 
 `target/classes` still held 190 files of older builds (Evolve.ui, 75 pictures of the first pick screen); the jar is made from a clean folder, and the 141 interface and asset tests pass without them. The skill `ship-build` says "always" now.
 
