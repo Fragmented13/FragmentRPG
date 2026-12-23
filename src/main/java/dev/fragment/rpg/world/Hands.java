@@ -109,20 +109,20 @@ final class Hands {
         int slot = restore(off, id);
         if (slot >= -1 && off != null) {
             off.setActiveSlot((byte) slot, ref, store);
-            Kept.given(file(id), store, ref);
+            Owed.given(file(id), store, ref);
         }
         for (ComponentType<EntityStore, ? extends InventoryComponent> t : InventoryComponent.EVERYTHING) sweep(store.getComponent(ref, t));
     }
 
     /** The same for a player on their way out of the world. */
     static void giveBack(Holder<EntityStore> holder, UUID id) {
-        if (restore(holder.getComponent(InventoryComponent.Utility.getComponentType()), id) >= -1) Kept.given(file(id));
+        if (restore(holder.getComponent(InventoryComponent.Utility.getComponentType()), id) >= -1) Owed.given(file(id));
         for (ComponentType<EntityStore, ? extends InventoryComponent> t : InventoryComponent.EVERYTHING) sweep(holder.getComponent(t));
     }
 
     /** Puts what is on disk back; the slot that was in use, or -2 if nothing was kept. */
     private static int restore(InventoryComponent.Utility off, UUID id) {
-        Path f = off == null || Hotbars.dir == null ? null : Kept.due(file(id));
+        Path f = off == null || Hotbars.dir == null ? null : Owed.due(file(id));
         if (f == null) return -2;
         try {
             BsonDocument d = BsonDocument.parse(Files.readString(f, StandardCharsets.UTF_8));

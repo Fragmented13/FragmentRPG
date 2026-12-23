@@ -90,13 +90,13 @@ final class Hotbars {
     static boolean giveBack(Store<EntityStore> store, Ref<EntityStore> ref, UUID id) {
         if (ref == null || !ref.isValid()) return false;
         store.tryRemoveComponent(ref, PreventInventoryAccess.getComponentType());
-        Path f = Kept.due(file(id));
+        Path f = Owed.due(file(id));
         ItemStack[] saved = f == null ? null : read(f);
         if (saved == null) return false;
         InventoryComponent.Hotbar hb = hotbar(store, ref);
         if (hb == null) return false;
         fill(hb, saved, store.getComponent(ref, InventoryComponent.Storage.getComponentType()));
-        Kept.given(file(id), store, ref);
+        Owed.given(file(id), store, ref);
         return true;
     }
 
@@ -107,7 +107,7 @@ final class Hotbars {
         ItemStack[] saved = load(id);
         if (hb == null || saved == null) return false;
         fill(hb, saved, holder.getComponent(InventoryComponent.Storage.getComponentType()));
-        Kept.given(file(id));
+        Owed.given(file(id));
         return true;
     }
 

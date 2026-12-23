@@ -22,8 +22,8 @@ import java.util.concurrent.TimeUnit;
  * game writes him down every ten seconds, and one that died in between would have had neither the file nor his things. What still lies aside at
  * his next login is given back again.
  */
-final class Kept {
-    private Kept() { }
+final class Owed {
+    private Owed() { }
 
     private static Path aside(Path f) {
         return f.resolveSibling(f.getFileName() + ".given");

@@ -589,7 +589,7 @@ final class Trials {
             String when = (quits ? "quit" : "stopped") + " in a fight at home, " + at;
             a.turns();
             List<String> told = a.says("rpg fight 7");
-            for (int i = 0; i < 5 && a.fight() == null; i++) {          // the ground round him is still being made as he comes in: he tries again
+            for (int i = 0; i < 40 && a.fight() == null; i++) {          // the ground round him is still being made as he comes in: he tries again
                 sleep(1500);
                 told = a.says("rpg fight 7");
             }
@@ -1004,8 +1004,11 @@ final class Trials {
                 a.isHome("home before the fight");
             }
             a.turns();
-            a.says("rpg fight 7");
-            if (!waits(() -> a.fight() != null, 5)) throw new Ends("no fight began");
+            for (int i = 0; i < 40 && a.fight() == null; i++) {
+                a.says("rpg fight 7");
+                sleep(1500);
+            }
+            if (a.fight() == null) throw new Ends("no fight began");
             waits(() -> a.fight() == null || a.fight().state == Battle.State.CHOOSING, 30);
             boolean over = again > moments;
             if (over) a.says("rpg stop");
@@ -1315,8 +1318,9 @@ final class Trials {
                     continue;
                 }
                 homes++;
-                if (a.fight() != null) a.says("rpg stop");
-                if (!a.world().getName().equals(a.home)) a.says("rpg walk back");
+                if (Checks.running(a.id) || a.fight() != null) a.says("rpg stop");
+                waits(() -> a.world() != null, 15);
+                if (a.world() != null && !a.world().getName().equals(a.home)) a.says("rpg walk back");
                 a.isHome("home for the " + homes + ". time");
                 if (!a.sets("rpg journey")) return;
                 continue;

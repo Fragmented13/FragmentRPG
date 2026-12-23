@@ -42,12 +42,12 @@ final class Modes {
 
     /** Gives the mode on disk back and forgets it. False if there was none. */
     static boolean giveBack(Store<EntityStore> store, Ref<EntityStore> ref, UUID id) {
-        Path f = dir == null ? null : Kept.due(file(id));
+        Path f = dir == null ? null : Owed.due(file(id));
         if (f == null) return false;
         try {
             GameMode old = GameMode.valueOf(Files.readString(f, StandardCharsets.UTF_8).trim());
             Player.setGameMode(ref, old, store);
-            Kept.given(file(id), store, ref);
+            Owed.given(file(id), store, ref);
             return true;
         } catch (Exception e) {
             Quiet.once("giving back the game mode of " + id, e);
