@@ -9,8 +9,8 @@ Last written: 2026-12-22, 20:30 Central. His last word: 08:08 Central (from the 
 
 ## Held, ready for his PC
 - **0.8.2** (`main`). Tested here, booted here on stand-ins, **never on his PC and never seen in his game**. It changes what the client reads (new `.ui` files, models, sounds, a world
-  instance and a weather of ours): boots in the VM first, then install with him there. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a and 0.8.1-a are older; do not install them.
-- **The jar**: `FragmentRPG-0.8.2-a.jar`, 21,451,453 bytes, sha256 `ffae3c72f93f1a62e12b2a66ba0f61ace9f2cee21cf2c982ae5f17cfefc3f363`, built from 869caeb, in the workspace's
+  instance and a weather of ours): boots in the VM first, then install with him there. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a, 0.8.1-a and 0.8.2-a are older; do not install them.
+- **The jar**: `FragmentRPG-0.8.2-b.jar`, 21,452,476 bytes, sha256 `758241e522ab02d7530d2d3dbd5496ec2318cad9c8f3cbca7ea9a23ee6a86488`, built from 2f09b53, in the workspace's
   `/mnt/user-data/outputs/` (gone with the workspace: then build `main`). Over 16 MB: it goes to his PC in parts (`split -b 6m`).
 - What is new over 0.7.1:
 
@@ -29,11 +29,12 @@ Last written: 2026-12-22, 20:30 Central. His last word: 08:08 Central (from the 
 | The new enemies | 36 creatures of three lands, each trick seen and told; off until they have been seen | `/rpg check 21 foes 1`, then `/rpg rules foes on` |
 | What a robot broke | Quits, crashes, losses, wrong words, old saves: his hotbar, bag, mode and journey come back every time | `boot_here.py trial` |
 
-- **Proof**: PROOF
+- **Proof**: 1,126 tests, 0 failures on 649f142 (after it only the test robot's step changed), `TablesTest` 25 of 25 beside them; the jar's boots here: `pack` 318 names stood in for, 0 faults; `film` (the enemies' 29 takes) 0 faults;
+  `trial meet place` (all five places, played well, badly, left at once) 0 faults. The other trials: see the log's last entry.
 
 ## A real server without his PC
-`python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). The jar of 0.8.0: `pack` 0 faults, `forms` 92 of 92,
-`journey` to the second day with the numbers the game plays, 0 faults. A build of the same afternoon was walked from the gate to the last boss with easy numbers. It proves nothing about looks, the client, or whether a name of the game's is right.
+`python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). 0.8.1: `forms` 92 of 92,
+`homewalk` twice (a journey lost, a journey won, the server started again between them), 0 faults. A build of the afternoon was walked from the gate to the last boss with easy numbers. It proves nothing about looks, the client, or whether a name of the game's is right.
 
 ## Angel's word: Claude leads
 Dec 21, 16:30 to 16:39: "do what you think is best. Swarm all areas"; "2-3 evolutions per spell"; "changing a rule, removing a rule go ahead your in charge now". The same day: the look

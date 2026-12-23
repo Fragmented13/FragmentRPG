@@ -4178,3 +4178,13 @@ nothing of the stage or the world.
 **0.8.2** joins `lane/g-foes` 71179a0 (the new enemies finished on the stage: deep wounds as a hatched end of the bar, each trick's word on the plate and a sentence on the card, moves in among the band and out again, fourteen drawn things, four boss scenes, `/rpg check 21 foes` as a
 film of 29 takes) and the robot's last mends (nothing else begins while the island is put up).
 
+`lane/h-places` f01535a came in as well: **five places to walk into**. The Singing Stones sing a tune of 3, 4, 5, then 6 notes, each stone with its colour, light and note, and it is walked back over five plates; the second wrong note wakes the dead. The
+Lantern Fox runs a hollow in four legs and digs up a gift at the end of each for whoever keeps up; the last lies in a den of wolves, by choice. Dealt behind `RD.PLACES` (2 in both sets); a journey shows each of the five once before any comes again. `/rpg check 27` throws the
+player straight up four times: what it shows decides whether the Kite Field can be built.
+
+**0.8.2 is made** (20:44; `FragmentRPG-0.8.2-b.jar`, 21,452,476 bytes, sha256 `758241e5...6a86488`, built from 2f09b53): 1,126 tests, 0 failures; `TablesTest` 25 of 25; `check_d20.py` 4,197 pass (the places' lane, on its merged tree); `pack` 0 faults, `film` 29 takes 0 faults,
+`trial meet place` 0 faults. `-a` was the same game with a robot that stood to and fro at a line ten blocks from the middle of a clearing (its own last mend, dcd88de); two of my walks hung on it before I saw that the robot, and not the place, was at fault.
+
+**The machine.** The session's environment was restarted at 20:21 with everything on disk; nothing was lost. Between 18:30 and 20:00 five lanes with their own servers and suites drove two cores to a load of 28 and ran the memory full twice (the kernel killed a test run each time). What
+helped: one suite for all at the join, the tests in small batches (`all.sh`: eight JVMs one after another instead of one large one), and telling the lanes to stop theirs.
+
