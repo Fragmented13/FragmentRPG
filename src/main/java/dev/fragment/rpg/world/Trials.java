@@ -362,9 +362,9 @@ final class Trials {
             return true;
         }
 
-        /** What of his is not his on the island; his mode is the island's. */
+        /** What of his is not his on the island; his mode is the island's (and a creative player's body, that nothing hurts, is of his mode). */
         private List<String> strange() {
-            return on((store, ref, w) -> Own.differs(own, Own.of(store, ref))).stream().filter(s -> !s.startsWith("mode")).toList();
+            return on((store, ref, w) -> Own.differs(own, Own.of(store, ref))).stream().filter(s -> !s.startsWith("mode") && !s.startsWith("part Invulnerable")).toList();
         }
 
         /** /rpg home, until he is there. */
@@ -1204,6 +1204,12 @@ final class Trials {
         a.says("rpg home back");
     }
 
+    /** The server lets him go, and the world he was in goes with him: nobody's client is back sooner, and the game sends away whoever comes while it shuts that world. */
+    private void letGo(Guest a, String when) {
+        if (!waits(() -> Universe.get().getPlayer(a.id) == null, 10)) fault("%s: the server keeps him", when);
+        if (!waits(() -> Universe.get().getWorlds().keySet().stream().noneMatch(n -> n.startsWith("instance-")), 30)) say("%s: a world of ours still stands", when);
+    }
+
     // ================================================================================= home, the island between two journeys
 
     /** He goes there and back, quits there, fights there, falls off it, asks for two things at once, walks out through its gate and comes back to it: each time everything is his again. */
@@ -1222,7 +1228,7 @@ final class Trials {
         for (int again = 0; again < 2; again++) {
             if (!a.goesHome("there to quit")) return;
             a.goes();
-            if (!waits(() -> Universe.get().getPlayer(a.id) == null, 10)) fault("quit on the island: the server keeps him");
+            letGo(a, "quit on the island");
             a.comes();
             a.isHome("quit on the island");
         }
@@ -1265,7 +1271,7 @@ final class Trials {
         waits(() -> a.foot() != null && a.foot().band.members.size() == 4, 120);
         String before = a.save();
         a.goes();
-        waits(() -> Universe.get().getPlayer(a.id) == null, 10);
+        letGo(a, "quit on a journey begun at the gate");
         a.comes();
         a.isHome("quit on a journey begun at the gate");
         if (before == null || !same(before).equals(same(a.save()))) fault("quit on a journey begun at the gate: it is not saved as it was");
@@ -1274,7 +1280,7 @@ final class Trials {
         if (!a.goesHome("there to quit while a land is made") || !a.walksOut("the gate a third time")) return;
         sleep(800);
         a.goes();
-        waits(() -> Universe.get().getPlayer(a.id) == null, 10);
+        letGo(a, "quit on the island while the land was being made");
         a.comes();
         a.isHome("quit on the island while the land was being made");
         waits(() -> !Journeys.waits(a.id), 60);
