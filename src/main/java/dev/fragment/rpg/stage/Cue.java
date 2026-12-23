@@ -59,6 +59,9 @@ import dev.fragment.rpg.rules.Unit;
  * {@link #to}, and there until it drops), drops, sinks (into the ground and out), slips, out and back (behind the enemies and home
  * again), flees, swallowed (into the ground where {@link #other} stands; both are gone after), held (before {@link #other}, until it is
  * free and walks back), spins ({@link Paths} has the way of each).
+ * <li>MOVE, of the lands' creatures (FOES): among (a hop over their shoulders, and it stands behind the band's front line),
+ * pulled (to the free place at the front line's middle), aloft (held up over {@link #other}), tossed (thrown at it), crosses
+ * (over to the other side, for good), erupts (out of the ground before {@link #other}).
  * <li>SHOT: something flies whole from {@link #unit} to {@link #other}: the way it goes is its name (straight, arc, sky, curve,
  * low, through, over, up, back), what it is stands in {@link #text} ({@link Forms#shot}), its size in {@link #to}, its time in {@link #lasts}.
  * <li>BODY: how a body looks, under the key in {@link #asset}: grow (to so many times its size in {@link #to}, over

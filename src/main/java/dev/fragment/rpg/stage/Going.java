@@ -44,7 +44,8 @@ public final class Going {
     }
 
     public static boolean stays(String way) {
-        return way.equals("lifted") || way.equals("held") || way.equals("behind") || way.equals("out");
+        return way.equals("lifted") || way.equals("held") || way.equals("behind") || way.equals("out")
+                || way.equals("among") || way.equals("pulled") || way.equals("aloft") || way.equals("crosses");
     }
 
     /**

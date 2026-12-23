@@ -92,6 +92,18 @@ Group #RpgParty {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackHp.png", Border: 3);
 
+      Group #RpgP0HpWound {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: "Kit/WoundHp.png";
+        Visible: false;
+      }
+
+      Group #RpgP0HpRoom {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: (TexturePath: "Kit/FillRoom.png", Border: 2);
+        Visible: false;
+      }
+
       Group #RpgP0HpLoss {
         Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
         Background: (TexturePath: "Kit/FillLost.png", Border: 2);
@@ -336,6 +348,18 @@ Group #RpgParty {
       Anchor: (Left: 76, Top: 31, Width: 134, Height: 12);
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackHp.png", Border: 3);
+
+      Group #RpgP1HpWound {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: "Kit/WoundHp.png";
+        Visible: false;
+      }
+
+      Group #RpgP1HpRoom {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: (TexturePath: "Kit/FillRoom.png", Border: 2);
+        Visible: false;
+      }
 
       Group #RpgP1HpLoss {
         Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
@@ -582,6 +606,18 @@ Group #RpgParty {
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackHp.png", Border: 3);
 
+      Group #RpgP2HpWound {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: "Kit/WoundHp.png";
+        Visible: false;
+      }
+
+      Group #RpgP2HpRoom {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: (TexturePath: "Kit/FillRoom.png", Border: 2);
+        Visible: false;
+      }
+
       Group #RpgP2HpLoss {
         Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
         Background: (TexturePath: "Kit/FillLost.png", Border: 2);
@@ -826,6 +862,18 @@ Group #RpgParty {
       Anchor: (Left: 76, Top: 31, Width: 134, Height: 12);
       LayoutMode: Full;
       Background: (TexturePath: "Kit/TrackHp.png", Border: 3);
+
+      Group #RpgP3HpWound {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: "Kit/WoundHp.png";
+        Visible: false;
+      }
+
+      Group #RpgP3HpRoom {
+        Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);
+        Background: (TexturePath: "Kit/FillRoom.png", Border: 2);
+        Visible: false;
+      }
 
       Group #RpgP3HpLoss {
         Anchor: (Left: 1, Top: 1, Width: 132, Height: 10);

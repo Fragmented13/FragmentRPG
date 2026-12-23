@@ -39,7 +39,7 @@ class MomentsTest {
     private static final int TICK = 33;
 
     /** The sounds the scenes name: each was read in Assets.zip 0.8.3 on Dec 21 and measured (swarm folder, sound/events_measured.json); none of them loops. */
-    private static final Set<String> READ = Set.of("SFX_Gobliterator_Arena_Horn_Local", "SFX_Golem_Earth_Slam_Impact", "SFX_Gobliterator_Intro_Impact_Local", "SFX_Ability_Ground_Slam_Spike_Erupt",
+    private static final Set<String> READ = Set.of("SFX_Eye_Void_Alerted", "SFX_Gobliterator_Arena_Horn_Local", "SFX_Golem_Earth_Slam_Impact", "SFX_Gobliterator_Intro_Impact_Local", "SFX_Ability_Ground_Slam_Spike_Erupt",
             "SFX_Bear_Voidtaken_Growl", "SFX_Goblin_Mace_Club_Slam_Impact", "SFX_Goblin_Feastmaster_Vomit_Splash", "SFX_Trork_Chieftain_Alerted", "SFX_Hedera_Scream", "SFX_Golem_Firesteel_Alerted_01",
             "SFX_Goblin_Feastmaster_VO_Rally", "SFX_Goblin_Feastmaster_Slam", "SFX_Bear_Voidtaken_Roar", "SFX_Golem_Earth_Wake");
 

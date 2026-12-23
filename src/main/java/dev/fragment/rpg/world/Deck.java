@@ -6,6 +6,8 @@ import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Trick;
+import dev.fragment.rpg.rules.foes.Tricks;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Words;
 
@@ -301,6 +303,11 @@ final class Deck {
         }
         String told = told(e), say = next(e, it, at) + (told == null ? "" : " " + told);
         List<String> more = new ArrayList<>();
+        if (k.FOES != 0) {                                  // (FOES) what this creature does and what to do about it
+            String trick = Tricks.says(k, data(), e, false), small = Tricks.says(k, data(), e, true);
+            if (trick != null) say += " " + trick;
+            if (small != null) more.add(small);
+        }
         if (it != null && it.skill.kw != null && words.word(cap(it.skill.kw.word)) != null) more.add(shown(e, it.skill) + " can leave you " + left(it.skill.kw) + ".");
         more.add("Weapons need " + e.armour + " or more on the die to hit it, spells " + e.ward + " or more.");
         if (k.ELEMENTS != 0 && !e.resist.isEmpty()) more.add("Shrugs off " + words(e.resist) + ".");
@@ -324,6 +331,54 @@ final class Deck {
         };
     }
 
+    private dev.fragment.rpg.rules.RulesData data;
+
+    private dev.fragment.rpg.rules.RulesData data() {
+        if (data == null) data = dev.fragment.rpg.rules.RulesData.defaults();
+        return data;
+    }
+
+    /** (FOES) Why this enemy cannot be aimed at with that move, where a trick is the reason, and what to do instead; null: no trick is. */
+    String outOfReach(Unit u, Skill s, Unit t) {
+        if (u == null || s == null || t == null || t.side != Unit.ENEMIES || t.hp <= 0) return null;
+        Unit spider = Tricks.tied(u);
+        if (spider != null && t != spider) return "Tied up: only the " + spider.name + " is in reach";
+        if (!Tricks.stands(t)) return "It is under the ground: nobody can hit it";
+        boolean melee = Dice.reach(k, u, s) == Dice.Reach.MELEE;
+        for (Unit f : t.team) {
+            if (f == t || f.hp <= 0 || f.trk == null) continue;
+            if (melee && f.trk == Trick.WAY) return "The Tentacle is in the way of your swords";
+            if (f.trk == Trick.DOOR && f.tk.left > 0 && f.stands() == UnitDef.Rank.FRONT && t.stands() == UnitDef.Rank.BACK) return "Behind the door: break the door first";
+        }
+        return null;
+    }
+
+    /** What is on a member, in one sentence each, in the order of its icons: what its card says when its plate is clicked and nothing is to be aimed at it. */
+    BattleHud.Card mateCard(BattleUnit u) {
+        List<String> on = new ArrayList<>();
+        int wound = u.wound();
+        if (wound > 0) on.add("Deep wound: " + wound + " health can't come back until this fight is over.");
+        if (k.FOES != 0) {
+            Unit spider = Tricks.tied(u.unit);
+            if (spider != null) on.add("Tied up: can only attack the " + spider.name + " until a hit on it cuts the thread.");
+            if (Tricks.stared(u.unit)) on.add("Stared at: every enemy rolls two dice against this hero and keeps the better one.");
+            if (Tricks.crowded(u.unit)) on.add("Crowded: shots and spells from the back row keep the worse of two dice.");
+            if (Tricks.inSpores(u.unit)) on.add("In the spores: no mana comes in here.");
+        }
+        for (String m : u.marks) {
+            String w = words.word(ON.getOrDefault(Statuses.parts(m)[0], ""));
+            if (w != null && !on.contains(w)) on.add(w);
+        }
+        if (u.shownShield >= 1) on.add("A shield soaks up the next " + Math.round(u.shownShield) + " damage.");
+        String say = on.isEmpty() ? "Nothing is wrong and nothing is helping." : String.join(" ", on);
+        boolean front = u.unit.rank == UnitDef.Rank.FRONT;
+        return new BattleHud.Card(skillPiece(u.unit, "Strike"), u.shown(), say, BattleHud.BLOW,
+                List.of(new BattleHud.Fact(front ? "Reach_Front" : "Reach_Back", front ? "Front row" : "Back row", BattleHud.INK)), null, u.calling(), List.of(), "Pick a move first", false, "");
+    }
+
+    /** The stage's word for what is on a member, and the word its sentence stands under in words.json. */
+    private static final Map<String, String> ON = Map.of("burn", "Burn", "chill", "Chill", "buffet", "Buffet", "stagger", "Stagger", "dazzled", "Dazzle", "numb", "Numb", "clumsy", "Clumsy");
+
     private static String left(Skill.Keyword w) {
         return switch (w) {
             case BURN -> "burning";
@@ -342,6 +397,7 @@ final class Deck {
             int pips = Math.max(0, it.pips);
             return it.brace <= 0 ? "Stagger it to stop it." : pips == 1 ? "One more hit stops it, or a stagger." : pips + " more hits stop it, or a stagger.";
         }
+        if (k.FOES != 0) return null;                       // (FOES) its own two sentences say the rest
         if (k.BLOAT != 0 && e.name.equals(Unit.BRUTE)) {
             return e.burstDue ? "It is swollen up: it bursts next." : "Every weapon hit swells it. After " + k.BLOAT + " it bursts (" + e.bloat + " so far).";
         }

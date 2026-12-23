@@ -492,6 +492,11 @@
   "thread": {"model": "Rpg_Line_Thread", "clip": "Loop", "size": 1.3, "gap": 0.61},
   "red thread": {"model": "Rpg_Line_Red_Thread", "clip": "Loop", "size": 1.3, "gap": 0.61, "sag": 0.15},
   "rope": {"model": "Rpg_Line_Rope", "clip": "Loop", "size": 1.25, "gap": 0.62, "sag": 0.3},
-  "shaft": {"model": "Rpg_Line_Shaft", "clip": "Loop", "size": 1.25, "gap": 0.62, "past": 0.9}
+  "shaft": {"model": "Rpg_Line_Shaft", "clip": "Loop", "size": 1.25, "gap": 0.62, "past": 0.9},
+  "silk": {"model": "Rpg_Line_Silk", "clip": "Loop", "size": 1.2, "gap": 0.62, "sag": 0.18},
+  "gaze": {"model": "Rpg_Line_Gaze", "clip": "Loop", "size": 1.15, "gap": 0.75},
+  "void": {"model": "Rpg_Line_Void", "clip": "Loop", "size": 1.2, "gap": 0.66},
+  "root": {"model": "Rpg_Line_Root", "clip": "Loop", "size": 1.25, "gap": 0.66, "sag": 0.35},
+  "tongue": {"model": "Rpg_Line_Tongue", "clip": "Loop", "size": 1.25, "gap": 0.66, "sag": 0.1}
  }
 }

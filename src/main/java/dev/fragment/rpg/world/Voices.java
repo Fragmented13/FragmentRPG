@@ -143,8 +143,8 @@ final class Voices implements JourneyEar {
             List<String> spent = new ArrayList<>();
             boolean elite = run != null && b.road.door() == Run.Door.ELITE;
             for (Unit f : b.fight.foes) {
-                if (f.def.role == UnitDef.Role.BOSS) kind = dev.fragment.rpg.rules.Stage.Kind.BOSS;
-                else if (f.def.role == UnitDef.Role.MINI && kind != dev.fragment.rpg.rules.Stage.Kind.BOSS) kind = dev.fragment.rpg.rules.Stage.Kind.MINI;
+                if (dev.fragment.rpg.stage.Moments.role(f) == UnitDef.Role.BOSS) kind = dev.fragment.rpg.rules.Stage.Kind.BOSS;
+                else if (dev.fragment.rpg.stage.Moments.role(f) == UnitDef.Role.MINI && kind != dev.fragment.rpg.rules.Stage.Kind.BOSS) kind = dev.fragment.rpg.rules.Stage.Kind.MINI;
                 if (f.affix != null && !elite) spent.add(f.affix.name().toLowerCase(java.util.Locale.ROOT));
             }
             if (b.fight.ambush) spent.add("ambush");

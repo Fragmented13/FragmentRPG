@@ -327,6 +327,17 @@ def m_heart(p, at, ramp):
     p.light(B.mask(at.pts((-0.74, -0.42), (-0.54, -0.64), (-0.30, -0.62), (-0.50, -0.46), (-0.62, -0.18)), 0.002, at.seed + 2), ramp[6], 0.85, clip=m)
 
 
+def m_wound(p, at, ramp):
+    """A heart split down its middle and stitched up again: health that does not come back in this fight."""
+    m_heart(p, at, ramp)
+    zig = [(0.06, -0.62), (-0.14, -0.26), (0.12, 0.04), (-0.10, 0.36), (0.02, 0.86)]
+    split = B.mask(at.pts(*([(x - 0.13, y) for x, y in zig[:-1]] + [zig[-1]] + [(x + 0.13, y) for x, y in zig[:-1][::-1]])), 0.001, at.seed + 5)
+    p.lay(split, np.array((14, 6, 14), np.float32) / 255)
+    for y, k in ((-0.30, 1), (0.04, -1), (0.38, 1)):
+        p.under(B.mask(at.pts((-0.46, y - 0.10 * k - 0.07), (0.46, y + 0.10 * k - 0.07), (0.46, y + 0.10 * k + 0.09), (-0.46, y - 0.10 * k + 0.09)), 0.001, at.seed + 7), 0.4)
+        p.lay(B.mask(at.pts((-0.44, y - 0.10 * k - 0.06), (0.44, y + 0.10 * k - 0.06), (0.44, y + 0.10 * k + 0.06), (-0.44, y - 0.10 * k + 0.06)), 0.001, at.seed + 8), np.array((226, 214, 190), np.float32) / 255)
+
+
 def m_glass(p, at, ramp):
     """A sandglass in a gold frame, its sand the ramp's own light: a thing that waits, or lasts."""
     q = at
@@ -839,7 +850,7 @@ def m_anchor(p, at, ramp):
         p.form(B.mask(q.pts((sx * 0.92, 0.00), (sx * 0.40, 0.18), (sx * 0.74, 0.46)), 0.002, q.seed + 5 + k), STEEL, "chisel", r=0.05 * q.r, lo=0.20, hi=1.0, seam=4.0, under=0.45, edge=(0.012, 0.22, -0.14))
 
 
-MOTIFS = {"flame": m_flame, "ball": m_ball, "lance": m_lance, "orb": m_orb, "bolt": m_bolt, "arrow": m_arrow, "sword": m_sword, "hammer": m_hammer,
+MOTIFS = {"flame": m_flame, "wound": m_wound, "ball": m_ball, "lance": m_lance, "orb": m_orb, "bolt": m_bolt, "arrow": m_arrow, "sword": m_sword, "hammer": m_hammer,
           "axe": m_axe, "shield": m_shield, "sprig": m_sprig, "sun": m_sun, "drop": m_drop, "rock": m_rock, "spikes": m_spikes, "star": m_star,
           "heart": m_heart, "glass": m_glass, "bell": m_bell, "eye": m_eye, "die": m_die, "claw": m_claw, "banner": m_banner, "wall": m_wall,
           "skull": m_skull, "cut": m_cut, "fist": m_fist, "snow": m_snow, "gust": m_gust, "stars": m_stars, "target": m_target, "daze": m_daze,

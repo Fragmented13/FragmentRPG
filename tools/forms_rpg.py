@@ -333,7 +333,11 @@ GUESTS = [("ember wolf", G("Emberwulf", 0.9, [("comes", "Spawn"), ("idle", "Idle
         ("firefly", G("Rpg_Guest_Firefly", 1.3, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
         ("great shield", G("Rpg_Guest_Great_Shield", 1.15, OURS, painted=True, steps=3)), ("standing arrows", G("Rpg_Guest_Standing_Arrows", 1, OURS, painted=True, steps=6))]
 LINKS = [("thread", D([("model", "Rpg_Line_Thread"), ("clip", "Loop"), ("size", 1.3), ("gap", 0.61)])), ("red thread", D([("model", "Rpg_Line_Red_Thread"), ("clip", "Loop"), ("size", 1.3), ("gap", 0.61), ("sag", 0.15)])),
-       ("rope", D([("model", "Rpg_Line_Rope"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("sag", 0.3)])), ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("past", 0.9)]))]
+       ("rope", D([("model", "Rpg_Line_Rope"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("sag", 0.3)])), ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("past", 0.9)])),
+       # (the lands' creatures, design/render/worn5.py: the Spider's thread, an Eye's stare and its ray, what feeds Hedera, the Toad's tongue)
+       ("silk", D([("model", "Rpg_Line_Silk"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.62), ("sag", 0.18)])), ("gaze", D([("model", "Rpg_Line_Gaze"), ("clip", "Loop"), ("size", 1.15), ("gap", 0.75)])),
+       ("void", D([("model", "Rpg_Line_Void"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.66)])), ("root", D([("model", "Rpg_Line_Root"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.66), ("sag", 0.35)])),
+       ("tongue", D([("model", "Rpg_Line_Tongue"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.66), ("sag", 0.1)]))]
 base["forms"] = rows; base["cards"] = cards
 base["shots"] = D([("about", "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way. The game's own flights are look.json's flight.")]+SHOTS)
 base["guests"] = D([("about", "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs. One whose look is = and a creature's name is that creature.")]+GUESTS)

@@ -158,7 +158,13 @@ final class Lineup {
 
     /** The overview when some of the units are not as they were laid: was, their seats in the formation; now, the place each has (lying, or behind the enemies). */
     Stage.Shot shot(Look look, List<Stage.Seat> was, List<Stage.Seat> now) {
+        return shot(look, was, now, List.of());
+    }
+
+    /** ... with others in the picture who have no seat in the formation: a giant that has come over to the band. */
+    Stage.Shot shot(Look look, List<Stage.Seat> was, List<Stage.Seat> now, List<Stage.Seat> more) {
         List<Stage.Seat> held = all();
+        held.addAll(more);
         for (int k = 0; k < was.size(); k++) {
             int i = held.indexOf(was.get(k));
             if (i >= 0) held.set(i, now.get(k));

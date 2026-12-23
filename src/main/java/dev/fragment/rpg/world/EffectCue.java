@@ -19,7 +19,6 @@ import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
-import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
@@ -107,7 +106,7 @@ final class EffectCue {
      */
     static void stand(Battle b, Prop.Def def, BattleUnit u, long now) {
         Stage.Size box = u.place != null ? u.place.size() : u.look != null ? u.look.box() : Look.PERSON;
-        boolean special = u.unit.def.role != UnitDef.Role.NORMAL;
+        boolean special = dev.fragment.rpg.stage.Moments.star(u.unit);
         Prop.Def own = def.from(u.unit.side != Unit.ENEMIES);
         Prop.Def lit = b.options.reduced ? own.withLamp(List.of()) : own;
         Prop.Standing s;

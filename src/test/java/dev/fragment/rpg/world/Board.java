@@ -312,8 +312,9 @@ public final class Board implements Extras.Where {
     }
 
     private double[] stance(Body b, Body t) {
+        if (t.away() && t.way.way.equals("among")) return Paths.atAmong(b.place, t.place, look.clear());
         double[] st = Stage.stance(b.place, t.place, new double[]{eye[0], eye[1]}, look.clear());
-        if (b.away()) st[0] = t.place.f0() + t.place.f1() - st[0];
+        if (b.away() && !b.way.way.equals("pulled")) st[0] = t.place.f0() + t.place.f1() - st[0];
         return st;
     }
 
@@ -321,6 +322,30 @@ public final class Board implements Extras.Where {
         int ms = Math.max(1, c.lasts);
         Body t = c.other == null ? null : bodies.get(c.other);
         switch (c.what) {
+            case "regroup" -> {
+                regroup(ms, null);
+                return;
+            }
+            case "under", "up" -> {
+                b.u = c.what.equals("under") ? -b.place.size().tall() - 0.2 : 0;
+                return;
+            }
+            case "erupts" -> {
+                if (t == null) return;
+                double[] st = stance(b, t);
+                b.f = st[0];
+                b.r = st[1];
+                b.u = 0;
+                b.struckOut = true;
+                return;
+            }
+            case "leave" -> {
+                b.gone = true;
+                return;
+            }
+            case "comes" -> {               // a boss walks into its scene, and stands in its seat at the end
+                return;
+            }
             case "dash" -> {
                 if (t == null) return;
                 if (b.way != null && !b.way.stays()) b.way = b.then;
@@ -397,10 +422,15 @@ public final class Board implements Extras.Where {
                 }
                 b.stand = r0 > r1 ? null : Paths.before(nose, r0, r1, b.place.r(), c.what.equals("pit") ? 0 : 0.6 + b.place.size().nose());
             }
+            if (c.what.equals("tossed")) {
+                if (t == null) return;
+                b.stand = stance(b, t);
+            }
+            if (java.util.Set.of("among", "pulled", "crosses").contains(c.what)) b.stand = spot(b, t, c.what);
             if (!Paths.returns(c.what)) b.struckOut = false;
         }
         Going was = b.way;
-        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.to, b.unit.side == Unit.ENEMIES, now, ms);
+        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.what.equals("aloft") && t != null ? t.place.size().tall() + 0.05 : c.to, b.unit.side == Unit.ENEMIES, now, ms);
         b.then = was != null && was.stays() && Paths.returns(c.what) ? was : null;
         if (b.away() && b.then == null && !(way.stays() && !c.what.equals("lifted"))) b.stands(null, b.grown);
         b.way = way;
@@ -410,14 +440,43 @@ public final class Board implements Extras.Where {
         b.sliding = false;
     }
 
+    /** Where a trick of the lands' creatures leaves a body standing (world/MoveCue.spot). */
+    private double[] spot(Body b, Body t, String way) {
+        double edge = 0;
+        List<double[]> near = new ArrayList<>(), taken = new ArrayList<>();
+        for (Unit o : party) {
+            Body x = bodies.get(o);
+            if (x == b || x.away()) continue;
+            edge = Math.max(edge, x.laid.outer());
+            if (!x.down && x.row() == UnitDef.Rank.FRONT) near.add(new double[]{x.laid.f(), x.laid.r()});
+        }
+        for (Unit o : foes) {
+            Body x = bodies.get(o);
+            if (x != b && x.way != null && x.way.way.equals("among")) taken.add(new double[]{x.place.f(), x.place.r()});
+        }
+        return way.equals("among") ? Paths.among(t == null ? 0 : t.place.r(), edge, b.place.size().nose(), taken)
+                : way.equals("pulled") ? Paths.pulled(b.place.f(), b.place.r(), near) : Paths.crosses(edge, b.place.size().nose());
+    }
+
     private void arrive(Cue c) {
-        Body from = bodies.get(c.other), b = new Body(c.unit);
-        b.laid = b.place = new Stage.Seat(from.place.f(), from.place.r(), size(c.unit), true);
-        b.f = from.f;
-        b.r = from.r;
+        Body from = bodies.get(c.other), b = new Body(c.unit), lay = bodies.get(c.unit);
+        if (lay != null) {
+            if (!lay.down) return;
+            from = lay;
+            foes.remove(c.unit);
+        }
+        b.laid = b.place = new Stage.Seat(from == null ? 0 : from.place.f(), from == null ? 0 : from.place.r(), size(c.unit), true);
+        b.f = from == null ? 0 : from.f;
+        b.r = from == null ? 0 : from.r;
         bodies.put(c.unit, b);
         foes.add(c.unit);
         regroup(Math.max(1, c.lasts), null);
+        if (c.text != null) {                           // it is there in its seat, or runs in from behind its side
+            b.sliding = false;
+            b.f = b.laid.f() + (c.text.equals("runs") ? 5 : 0);
+            b.r = b.laid.r();
+            if (c.text.equals("runs")) slide(b, new double[]{b.laid.f(), b.laid.r()}, Math.max(1, c.lasts), false, true);
+        }
     }
 
     private void regroup(int ms, Body own) {
@@ -472,7 +531,7 @@ public final class Board implements Extras.Where {
         b.f = p[0];
         b.r = p[1];
         b.u = p[2];
-        b.turns += b.way.way.equals("behind") && b.way.over(now) ? 0.5 : p[3];
+        b.turns += Paths.turned(b.way.way) && b.way.over(now) ? 0.5 : p[3];
         if (!b.way.over(now)) return;
         if (b.away() && b.elsewhere == null) b.stands(new double[]{p[0], p[1]}, b.grown);
         if (b.way.stays()) return;

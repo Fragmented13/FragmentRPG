@@ -60,6 +60,13 @@ Group #RpgFoes {
       }
     }
 
+    Label #RpgF0Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
     Group #RpgF0St0 {
       Anchor: (Left: 276, Top: 12, Width: 28, Height: 28);
       LayoutMode: Full;
@@ -183,6 +190,13 @@ Group #RpgFoes {
         Anchor: (Left: 1, Top: 1, Width: 286, Height: 7);
         Background: (TexturePath: "Kit/FillFoeHp.png", Border: 2);
       }
+    }
+
+    Label #RpgF1Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
     }
 
     Group #RpgF1St0 {
@@ -310,6 +324,13 @@ Group #RpgFoes {
       }
     }
 
+    Label #RpgF2Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
     Group #RpgF2St0 {
       Anchor: (Left: 276, Top: 12, Width: 28, Height: 28);
       LayoutMode: Full;
@@ -433,6 +454,13 @@ Group #RpgFoes {
         Anchor: (Left: 1, Top: 1, Width: 286, Height: 7);
         Background: (TexturePath: "Kit/FillFoeHp.png", Border: 2);
       }
+    }
+
+    Label #RpgF3Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
     }
 
     Group #RpgF3St0 {
@@ -560,6 +588,13 @@ Group #RpgFoes {
       }
     }
 
+    Label #RpgF4Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
     Group #RpgF4St0 {
       Anchor: (Left: 276, Top: 12, Width: 28, Height: 28);
       LayoutMode: Full;
@@ -683,6 +718,13 @@ Group #RpgFoes {
         Anchor: (Left: 1, Top: 1, Width: 286, Height: 7);
         Background: (TexturePath: "Kit/FillFoeHp.png", Border: 2);
       }
+    }
+
+    Label #RpgF5Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
     }
 
     Group #RpgF5St0 {
@@ -810,6 +852,13 @@ Group #RpgFoes {
       }
     }
 
+    Label #RpgF6Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
     Group #RpgF6St0 {
       Anchor: (Left: 276, Top: 12, Width: 28, Height: 28);
       LayoutMode: Full;
@@ -935,6 +984,13 @@ Group #RpgFoes {
       }
     }
 
+    Label #RpgF7Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
     Group #RpgF7St0 {
       Anchor: (Left: 276, Top: 12, Width: 28, Height: 28);
       LayoutMode: Full;
@@ -1058,6 +1114,13 @@ Group #RpgFoes {
         Anchor: (Left: 1, Top: 1, Width: 286, Height: 7);
         Background: (TexturePath: "Kit/FillFoeHp.png", Border: 2);
       }
+    }
+
+    Label #RpgF8Trick {
+      Anchor: (Left: 14, Top: 44, Width: 288, Height: 22);
+      Style: (FontSize: 17, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
     }
 
     Group #RpgF8St0 {

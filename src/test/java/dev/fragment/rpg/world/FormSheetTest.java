@@ -276,7 +276,7 @@ class FormSheetTest {
 
     // ---- a moment as data: everything in the lane's own measure (along, across, up)
 
-    private static Map<String, Object> frame(Board b, String title) {
+    static Map<String, Object> frame(Board b, String title) {
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("title", title);
         f.put("eye", b.shot.eye());

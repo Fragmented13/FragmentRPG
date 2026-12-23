@@ -31,6 +31,29 @@
     {"at": 950, "do": "lay", "look": "cracked", "where": "around", "keep": true}, {"at": 950, "do": "sound", "as": "blow", "loud": 0.6}, {"at": 950, "do": "shake", "jolt": 1.8, "ms": 266}, {"at": 1000, "do": "company", "role": "hail", "gap": 150, "ms": 1400},
     {"at": 1900, "do": "light-back", "ms": 600}, {"at": 1900, "do": "overview", "speed": 0.08}, {"at": 2310, "do": "panels", "show": true}]},
 
+  "chieftain-kneels": {"length": 2700, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 800}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.1},
+    {"at": 200, "do": "sound", "as": "half"}, {"at": 300, "do": "company", "role": "dread", "gap": 130}, {"at": 500, "do": "title", "ms": 1600}, {"at": 1900, "do": "light-back", "ms": 600},
+    {"at": 1900, "do": "overview", "speed": 0.08}, {"at": 2320, "do": "panels", "show": true}]},
+
+  "feastmaster-enough": {"length": 2800, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.16}, {"at": 150, "do": "sound", "as": "half"},
+    {"at": 250, "do": "clip", "role": "rages"}, {"at": 400, "do": "sound", "as": "voice"}, {"at": 500, "do": "title", "ms": 1600}, {"at": 900, "do": "company", "role": "cower", "gap": 140, "ms": 1500},
+    {"at": 1000, "do": "shake", "jolt": 1.3, "ms": 233}, {"at": 1000, "do": "sound", "loud": 0.8, "as": "step"}, {"at": 2000, "do": "light-back", "ms": 600}, {"at": 2000, "do": "overview", "speed": 0.08},
+    {"at": 2420, "do": "panels", "show": true}]},
+
+  "guardian-freed": {"length": 4600, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.2, "ms": 900}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06},
+    {"at": 200, "do": "sound", "as": "half"}, {"at": 300, "do": "clip", "role": "rages"}, {"at": 600, "do": "title", "ms": 2200}, {"at": 1300, "do": "sound", "loud": 0.7, "as": "step"},
+    {"at": 1300, "do": "shake", "jolt": 0.7, "ms": 133}, {"at": 1500, "do": "overview", "speed": 0.05}, {"at": 1900, "do": "sound", "loud": 0.8, "as": "step"}, {"at": 1900, "do": "shake", "jolt": 0.7, "ms": 133},
+    {"at": 2500, "do": "sound", "loud": 0.9, "as": "step"}, {"at": 2500, "do": "shake", "jolt": 0.8, "ms": 133}, {"at": 3100, "do": "sound", "loud": 1.0, "as": "step"}, {"at": 3100, "do": "shake", "jolt": 1.0, "ms": 166},
+    {"at": 3200, "do": "band", "who": "all", "role": "ready", "gap": 90, "ms": 1100}, {"at": 3500, "do": "light-back", "ms": 900}, {"at": 4200, "do": "panels", "show": true}]},
+
+  "guardian-rubble": {"length": 3000, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1000}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
+    {"at": 500, "do": "title", "ms": 1700}, {"at": 1200, "do": "sound", "as": "blow"}, {"at": 1200, "do": "sound", "as": "crack"}, {"at": 1200, "do": "shake", "jolt": 1.6, "ms": 266},
+    {"at": 1200, "do": "lay", "look": "stones", "where": "spot", "keep": true}, {"at": 1800, "do": "light-back", "ms": 1000}, {"at": 2100, "do": "overview", "speed": 0.06}, {"at": 2650, "do": "panels", "show": true}]},
+
   "chieftain-falls": {"length": 3400, "beats": [
     {"at": 1350, "do": "sound", "as": "falls"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
     {"at": 1350, "do": "sound", "as": "blow"}, {"at": 1350, "do": "shake", "jolt": 1.5, "ms": 266}, {"at": 1350, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1500, "do": "company", "role": "dread", "gap": 120},
@@ -83,21 +106,22 @@
  },
 
  "bosses": {
-  "about": "By the unit's name in the rules: its scenes by moment (enters; told: the first blow it winds up; half: half its health; falls), the line under its name in each (eight words at the most; {bloat}: the sword hits that fill the Brute, {pips}: the hits that break the blow it shows, both from the rules), its sounds (voice, step, blow; else those of all). Its clips are clips.json's roles enters, glares and rages; its company's are hail and dread. The five below the first two are the bosses of docs/design/enemies.md and wait for them: until they have scenes of their own they come in by their rank's.",
+  "about": "By the unit's name in the rules: its scenes by moment (enters; told: the first blow it winds up; half: half its health; falls; and of the lands' bosses, told by their tricks: kneels, rises, enough, freed), the line under its name in each (eight words at the most; {bloat}: the sword hits that fill the Brute, {pips}: the hits that break the blow it shows, both from the rules), its sounds (voice, step, blow; else those of all); as: mini or boss, for the lands' creatures, whose rules do not say it. Its clips are clips.json's roles enters, glares and rages; its company's are hail and dread. The five below the first two are the bosses of docs/design/enemies.md and wait for them: until they have scenes of their own they come in by their rank's.",
   "Aberrant Brute": {
    "scenes": {"enters": "brute-comes", "told": "brute-fills", "falls": "brute-falls"},
    "lines": {"enters": "{bloat} sword hits and he bursts over you", "told": "His belly is full. {pips} hits stop it"},
    "sounds": {"voice": "SFX_Bear_Voidtaken_Growl", "step": "SFX_Goblin_Mace_Club_Slam_Impact", "blow": "SFX_Goblin_Feastmaster_Vomit_Splash"}},
   "Trork Chieftain": {
-   "scenes": {"enters": "chieftain-comes", "half": "chieftain-rages", "falls": "chieftain-falls"},
-   "lines": {"enters": "His axe hits your whole front row", "half": "He attacks twice a turn now"},
+   "scenes": {"enters": "chieftain-comes", "half": "chieftain-rages", "kneels": "chieftain-kneels", "rises": "chieftain-rages", "falls": "chieftain-falls"},
+   "lines": {"enters": "His axe hits your whole front row", "half": "He attacks twice a turn now", "kneels": "Every hit on him is critical now", "rises": "He attacks twice a turn now"},
    "sounds": {"voice": "SFX_Trork_Chieftain_Alerted"}},
 
-  "Hedera": {"lines": {"enters": "Kill her root spirits first, or burn her"}, "sounds": {"voice": "SFX_Hedera_Scream"}},
-  "Firesteel Golem": {"lines": {"enters": "Hit it while it glows. Ice cracks it"}, "sounds": {"voice": "SFX_Golem_Firesteel_Alerted_01"}},
-  "Feastmaster": {"lines": {"enters": "Stop every dish before it reaches him", "half": "Now he throws the goblins beside him"}, "sounds": {"voice": "SFX_Goblin_Feastmaster_VO_Rally", "step": "SFX_Goblin_Feastmaster_Slam"}},
-  "Voidtaken Bear": {"lines": {"enters": "Never hit it the same way twice"}, "sounds": {"voice": "SFX_Bear_Voidtaken_Roar"}},
-  "Void Guardian": {"lines": {"enters": "When it bends, strike the blade in it", "half": "The giant is free and fights for you"}, "sounds": {"voice": "SFX_Golem_Earth_Wake"}}
+  "Hedera": {"as": "mini", "lines": {"enters": "Kill her root spirits first, or burn her"}, "sounds": {"voice": "SFX_Hedera_Scream"}},
+  "Firesteel Golem": {"as": "mini", "lines": {"enters": "Hit it while it glows. Ice cracks it"}, "sounds": {"voice": "SFX_Golem_Firesteel_Alerted_01"}},
+  "Feastmaster": {"as": "boss", "scenes": {"enough": "feastmaster-enough"}, "lines": {"enters": "Stop every dish before it reaches him", "enough": "Now he throws the goblins beside him"}, "sounds": {"voice": "SFX_Goblin_Feastmaster_VO_Rally", "step": "SFX_Goblin_Feastmaster_Slam"}},
+  "Voidtaken Bear": {"as": "mini", "lines": {"enters": "Never hit it the same way twice"}, "sounds": {"voice": "SFX_Bear_Voidtaken_Roar"}},
+  "Void Guardian": {"as": "boss", "scenes": {"freed": "guardian-freed", "falls": "guardian-rubble"}, "lines": {"enters": "When it bends, strike the blade in it", "freed": "The giant is free and fights for you", "falls": "The sword stayed in. The Eye is loose"}, "sounds": {"voice": "SFX_Golem_Earth_Wake"}},
+  "Great Void Eye": {"as": "boss", "lines": {"enters": "It sat in the giant's chest"}, "sounds": {"voice": "SFX_Eye_Void_Alerted"}}
  },
 
  "sounds": {

@@ -186,6 +186,7 @@
   {"key": "Bloodrage", "word": "bloodrage", "motif": "claw", "ramp": "blood"},
   {"key": "Chant", "word": "chanting", "motif": "flame", "ramp": "arcane"},
   {"key": "Shield", "word": "shield", "motif": "orb", "ramp": "mana"},
+  {"key": "Wound", "word": "wound", "motif": "wound", "ramp": "blood"},
   {"key": "Armoured", "word": "armoured", "motif": "shield", "ramp": "steel"},
   {"key": "Swift", "word": "swift", "motif": "chevrons", "ramp": "storm"},
   {"key": "Regenerating", "word": "regenerating", "motif": "plus", "ramp": "nature"},

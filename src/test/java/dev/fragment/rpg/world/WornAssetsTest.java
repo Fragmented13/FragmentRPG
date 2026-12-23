@@ -135,9 +135,9 @@ class WornAssetsTest {
     /** The colours a body wears for as long as a state holds: written as the tints are, and out by themselves in a few seconds. */
     @Test
     void theColoursOfABodyRunOutByThemselves() throws IOException {
-        for (String c : List.of("Fire", "Light", "Earth", "Plain", "Wind")) {
+        for (String c : List.of("Fire", "Light", "Earth", "Plain", "Wind", "Heat1", "Heat2", "Heat3", "Cold", "Ice", "Storm", "Steel", "Arrow", "Spell")) {
             java.nio.file.Path at = java.nio.file.Path.of("assets/Server/Entity/Effects/FragmentRPG");
-            JsonObject look = PropAssetsTest.read(at.resolve("FragmentRPG_Look_" + c + ".json")), tint = PropAssetsTest.read(at.resolve("FragmentRPG_Tint_" + c + ".json"));
+            JsonObject look = PropAssetsTest.read(at.resolve("FragmentRPG_Look_" + c + ".json")), tint = PropAssetsTest.read(at.resolve("FragmentRPG_Tint_" + (List.of("Fire", "Light", "Earth", "Plain", "Wind").contains(c) ? c : "Fire") + ".json"));
             assertEquals(tint.keySet(), look.keySet(), c + " has a key no tint of ours has");
             assertEquals(tint.getAsJsonObject("ApplicationEffects").keySet(), look.getAsJsonObject("ApplicationEffects").keySet(), c);
             assertEquals(tint.get("OverlapBehavior"), look.get("OverlapBehavior"), c);

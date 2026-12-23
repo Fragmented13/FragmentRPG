@@ -29,7 +29,10 @@ H = W * 9 // 16
 FONT = "/usr/share/fonts/opentype/inter/Inter-%s.otf"
 KEPT = P.OUT + "forms/"
 LIGHT = np.array((-0.45, 0.85, 0.5)) / np.linalg.norm((-0.45, 0.85, 0.5))
-TINT = {"fire": (1.5, .62, .42), "light": (1.5, 1.28, .62), "earth": (.92, .78, .62), "plain": (.72, .72, .74), "wind": (.78, 1.12, 1.02)}
+TINT = {"fire": (1.5, .62, .42), "light": (1.5, 1.28, .62), "earth": (.92, .78, .62), "plain": (.72, .72, .74), "wind": (.78, 1.12, 1.02),
+        # what the lands' creatures wear (worn5.COLOURS)
+        "cold": (.46, .48, .54), "heat1": (1.35, .55, .40), "heat2": (1.7, .86, .40), "heat3": (2.0, 1.55, .90), "ice": (.60, .98, 1.45), "storm": (.86, .76, 1.5), "steel": (1.05, 1.1, 1.22),
+        "arrow": (.82, 1.08, .60), "spell": (1.18, .60, 1.5)}
 # a stand-in for each creature of the scenes; any other body is a dark block of its size
 KIND = {"Trork Warrior": "tusker", "Trork Chieftain": "tusker", "Zombie": "rotter", "Ghoul": "wailer", "Skeleton Archer": "archer", "Trork Doctor Witch": "wailer"}
 # the colour of a block by the beginning of its name, the longest that fits; "same" is the lawn
@@ -368,4 +371,4 @@ if __name__ == "__main__":
         if not asked or r["cls"] in asked or r["form"] in asked:
             by.setdefault(r["cls"] if not asked or r["cls"] in asked else "Some", []).append(r)
     for cls, forms in by.items():
-        sheet(f"{cls}: {len(forms)} evolutions, each in its moments", forms, folder + cls.lower() + ".png")
+        sheet(f"{cls}: {len(forms)} {'tricks' if forms[0]['cls'].startswith('Land') else 'evolutions'}, each in its moments", forms, folder + cls.lower().replace(" ", "_") + ".png")

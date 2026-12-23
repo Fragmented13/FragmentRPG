@@ -98,6 +98,12 @@ final class Input {
      * move's card again. True if it did.
      */
     static boolean foeCard(Battle b, BattleUnit plate) {
+        if (plate != null && plate.unit.side == Unit.PARTY && plate.unit.hp > 0 && b.k.WOUNDS != 0) {      // (WOUNDS, FOES) a member's: what is on it
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.card(cmd, b.kit, b.deck.mateCard(plate), true);
+            b.hud.send(cmd);
+            return true;
+        }
         if (plate == null || plate.unit.side != Unit.ENEMIES || plate.unit.hp <= 0) return false;
         String at = null;
         for (BattleUnit p : b.party) if (plate.intentAt != null && p.unit.name.equals(plate.intentAt)) at = p.shown();

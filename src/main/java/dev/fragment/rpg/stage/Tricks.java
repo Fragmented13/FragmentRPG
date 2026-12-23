@@ -27,8 +27,8 @@ import java.util.Objects;
  *
  * <p>{@link #moment}: what is seen and heard once, as the rules tell of it: the thread snaps, the door breaks.
  *
- * <p>Plain: units and words in, cues out. Nothing calls it yet, since the rules do not play these creatures: where the stage is to
- * call it, and what the stage cannot do yet, is docs/design/enemies-stage.md, which is made from the same file.
+ * <p>Plain: units and words in, cues out. {@link StagePlayer#tricked} calls it: with the blow an event answers, or in a beat of its own.
+ * The page made from the same file is docs/design/enemies-stage.md.
  */
 public final class Tricks {
     public static final String FILE = "rpg/tricks.json";
@@ -46,22 +46,34 @@ public final class Tricks {
     /** One event's lines, those that come besides for one creature, and over whom its word stands. */
     record Moment(String over, List<Line> lines, Map<String, List<Line>> by) { }
 
-    /** Something that stands: its line, whom it is on, how many there are, the far end of a line. */
-    private record Held(Line line, Unit on, int count, Unit to) { }
+    /** Something that stands: its line, whom it is on, how many there are, the far end of a line, the step of a colour or a size it is at. */
+    private record Held(Line line, Unit on, int count, Unit to, String step) { }
 
-    private static final List<String> DOES = List.of("worn", "ground", "body", "fly", "show", "stay", "sound", "clip", "move", "jolt", "number");
+    /** What a move's line looks like from the one who makes it to whom it hits, and how long it stays after the blow, ms. */
+    record Shoot(String line, int ms) { }
+
+    private static final List<String> DOES = List.of("worn", "ground", "body", "line", "tint", "grow", "fly", "show", "stay", "sound", "clip", "move", "jolt", "number");
     private static final double NONE = Double.NaN;
 
     final Map<String, List<Line>> holds;
     final Map<String, Moment> moments;
+    /** How a creature that joins comes in, by its name: seat, it is there in its own seat; runs, it runs in from behind its side. */
+    final Map<String, String> comes;
+    /** The steps of a colour or a size, by name: what each value of the state means ("heat": 1 is heat1). */
+    final Map<String, Map<String, String>> steps = new LinkedHashMap<>();
+    /** The moves that come out of the ground beneath whom they strike. */
+    final List<String> erupts = new ArrayList<>();
+    /** The moves that are a line between two bodies as they land. */
+    final Map<String, Shoot> shoots = new LinkedHashMap<>();
     private final Clips clips;
     private final Map<Unit, Map<String, Held>> standing = new IdentityHashMap<>();
     /** A number for each creature, for the keys of what it lays. */
     private final Map<Unit, Integer> numbers = new IdentityHashMap<>();
 
-    private Tricks(Map<String, List<Line>> holds, Map<String, Moment> moments, Clips clips) {
+    private Tricks(Map<String, List<Line>> holds, Map<String, Moment> moments, Map<String, String> comes, Clips clips) {
         this.holds = holds;
         this.moments = moments;
+        this.comes = comes;
         this.clips = clips;
     }
 
@@ -81,7 +93,20 @@ public final class Tricks {
                 if (o.has("by")) for (Map.Entry<String, JsonElement> b : o.getAsJsonObject("by").entrySet()) by.put(b.getKey(), lines(b.getValue(), e.getKey()));
                 moments.put(e.getKey(), new Moment(str(o, "over", "it"), lines(o.get("do"), e.getKey()), by));
             }
-            return new Tricks(holds, moments, Clips.defaults());
+            Map<String, String> comes = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("comes").entrySet()) comes.put(e.getKey(), e.getValue().getAsString());
+            Tricks t = new Tricks(holds, moments, comes, Clips.defaults());
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("steps").entrySet()) {
+                Map<String, String> of = new LinkedHashMap<>();
+                for (Map.Entry<String, JsonElement> x : e.getValue().getAsJsonObject().entrySet()) of.put(x.getKey(), x.getValue().getAsString());
+                t.steps.put(e.getKey(), of);
+            }
+            for (JsonElement e : root.getAsJsonArray("erupts")) t.erupts.add(e.getAsString());
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("shoots").entrySet()) {
+                JsonObject x = e.getValue().getAsJsonObject();
+                t.shoots.put(e.getKey(), new Shoot(x.get("line").getAsString(), x.get("ms").getAsInt()));
+            }
+            return t;
         } catch (IOException e) {
             throw new IllegalStateException("cannot read " + FILE, e);
         }
@@ -104,6 +129,16 @@ public final class Tricks {
         return o.has(key) ? o.get(key).getAsString() : def;
     }
 
+    /** Whether whoever makes this move goes under the ground to whom it strikes, and breaks out there. */
+    public boolean erupts(String move) {
+        return erupts.contains(move);
+    }
+
+    /** How this one comes in: seat, runs; null: from the place of whoever brought it. */
+    public String comes(Unit u) {
+        return comes.get(u.name);
+    }
+
     // ---- what stands
 
     /** The cues that bring what stands of a creature's trick to its state now (null: it has none, or has left the fight). */
@@ -116,8 +151,10 @@ public final class Tricks {
                 if (on.isEmpty() && l.orElse != null) on = whom(l.orElse, it, null, s, s.what, party, foes);
                 Unit to = l.to == null ? null : one(whom(l.to, it, null, s, s.what, party, foes));
                 if (l.to != null && to == null) continue;
-                int count = l.count.equals("n") ? s.n : l.count.equals("left") ? s.left : Integer.parseInt(l.count);
-                for (Unit u : l.does.equals("worn") ? on : on.subList(0, Math.min(1, on.size()))) now.put(l.does.equals("worn") ? l.key + "@" + number(u) : l.does + l.key, new Held(l, u, count, to));
+                int count = l.count.equals("n") ? s.n : l.count.equals("left") ? s.left : l.count.equals("what") ? 0 : Integer.parseInt(l.count);
+                String step = l.does.equals("tint") || l.does.equals("grow") ? steps.get(l.what).get(l.count.equals("what") ? s.what : String.valueOf(count)) : null;
+                if (step == null && (l.does.equals("tint") || l.does.equals("grow"))) continue;         // its own colour, its own size
+                for (Unit u : l.does.equals("worn") ? on : on.subList(0, Math.min(1, on.size()))) now.put(l.does.equals("worn") ? l.key + "@" + number(u) : l.does + l.key, new Held(l, u, count, to, step));
             }
         }
         Map<String, Held> was = standing.getOrDefault(it, Map.of());
@@ -125,7 +162,7 @@ public final class Tricks {
         for (Map.Entry<String, Held> e : was.entrySet()) if (!now.containsKey(e.getKey())) gone(out, it, e.getValue(), at);
         for (Map.Entry<String, Held> e : now.entrySet()) {
             Held h = e.getValue(), old = was.get(e.getKey());
-            if (old == null || h.line.does.equals("ground") && moved(old, h)) come(out, it, h, at);
+            if (old == null || h.line.does.equals("ground") && moved(old, h) || h.line.does.equals("line") && old.to != h.to || !Objects.equals(old.step, h.step)) come(out, it, h, at);
             else if (h.line.does.equals("worn") && old.count != h.count) out.add(Cue.count(at, h.on, key(it, h.line), h.count));
         }
         if (now.isEmpty()) standing.remove(it);
@@ -143,16 +180,19 @@ public final class Tricks {
             case "worn" -> out.add(Cue.worn(at, h.on, key(it, h.line), h.line.what, h.count));
             case "ground" -> out.add(Cue.lay(at, key(it, h.line), h.line.what, h.line.where, h.on, h.to, 0));
             case "body" -> out.add(move(at, h.line.what, h.on, null, UNDER_MS));
+            case "line" -> out.add(Cue.link(at, key(it, h.line), h.line.what, h.on, h.to));
+            case "tint" -> out.add(Cue.body(at, "tint", h.on, key(it, h.line), h.step, NONE, 0));
+            case "grow" -> out.add(Cue.body(at, "grow", h.on, key(it, h.line), null, Double.parseDouble(h.step), 400));
             default -> throw new IllegalStateException(FILE + ": " + h.line.does + " does not stand");
         }
     }
 
     private void gone(List<Cue> out, Unit it, Held h, int at) {
         switch (h.line.does) {
-            case "worn" -> {
-                if (h.on.hp > 0) out.add(Cue.worn(at, h.on, key(it, h.line), null, 0));     // what a fallen body wore went with it
-            }
+            case "worn" -> out.add(Cue.worn(at, h.on, key(it, h.line), null, 0));          // off a fallen body too: it may be stood up again
             case "ground" -> out.add(Cue.rows(at, key(it, h.line), 0));
+            case "line" -> out.add(Cue.link(at, key(it, h.line), null, h.on, h.to));
+            case "tint", "grow" -> out.add(Cue.body(at, "off", h.on, key(it, h.line), null, NONE, 300));
             default -> {
                 if (h.on.hp > 0) out.add(move(at, "up", h.on, null, UNDER_MS));
             }
@@ -171,7 +211,7 @@ public final class Tricks {
             case "left" -> s.left > 0;
             case "n" -> s.n > 0;
             case "what" -> s.what != null;
-            default -> when.startsWith("shows ") && when.substring(6).equals(s.shows);
+            default -> when.startsWith("shows ") && when.substring(6).equals(s.shows) || when.startsWith("what ") && when.substring(5).equals(s.what);
         };
     }
 
@@ -212,6 +252,10 @@ public final class Tricks {
             case "ground" -> {
                 if (u != null) out.add(Cue.lay(at, key(t.it, l), l.what, l.where, u, null, 0));
             }
+            case "line" -> {                                    // it is there for a moment, and gone
+                Unit a = one(whom(l.from, t.it, t.other, null, row(t), party, foes)), b = one(whom(l.to, t.it, t.other, null, row(t), party, foes));
+                if (a != null && b != null && a != b) line(out, at, at + l.ms, l.what, a, b);
+            }
             case "stay" -> {
                 for (Unit x : on) out.add(new Cue(at, Cue.Kind.EFFECT, "stay-unit", x, null, 0, NONE, NONE, l.what, null));
             }
@@ -232,6 +276,21 @@ public final class Tricks {
             }
             default -> throw new IllegalStateException(FILE + ": " + l.does + " is no moment");
         }
+    }
+
+    private void line(List<Cue> out, int from, int to, String look, Unit a, Unit b) {
+        String key = look + " " + number(a) + ">" + number(b);
+        out.add(Cue.link(from, key, look, a, b));
+        out.add(Cue.link(to, key, null, a, b));
+    }
+
+    /** A move that is a line between two bodies as it lands (a tongue, a ray): from as it sets out till a little after the blow; nothing for any other. */
+    public List<Cue> shoots(String move, Unit from, List<Unit> to, int sets, int lands) {
+        Shoot s = shoots.get(move);
+        if (s == null) return List.of();
+        List<Cue> out = new ArrayList<>();
+        for (Unit u : to) if (u != from) line(out, sets, lands + s.ms, s.line, from, u);
+        return out;
     }
 
     /** The row an event means: the one it names, else the one its creature has something on. */

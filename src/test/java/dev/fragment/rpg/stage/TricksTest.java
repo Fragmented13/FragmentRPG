@@ -43,7 +43,7 @@ class TricksTest {
             "SFX_Skeleton_Mage_Spellbook_Charge", "SFX_Skeleton_Spawn_1", "SFX_Spider_Alerted_Web", "SFX_Spirit_Root_Spawn", "SFX_Stone_Break", "SFX_Stone_Hit",
             "SFX_Tentacle_Void_Spawn", "SFX_Toad_Rhino_Magma_Tongue_Impact", "SFX_Trork_Chieftain_Alerted", "SFX_Trork_Exertion", "SFX_Wood_Break", "SFX_Wood_Hit");
     /** What world/MoveCue does with a body. */
-    private static final Set<String> MOVES = Set.of("dash", "home", "knockback", "sidestep", "arrive", "regroup", "under", "up", "leave");
+    private static final Set<String> MOVES = Set.of("dash", "home", "knockback", "sidestep", "arrive", "regroup", "under", "up", "leave", "thrown", "pulled", "steps", "crosses");
     private static final Set<String> WHOM = Set.of("it", "other", "who", "aim", "mates", "party", "row"), WHERE = Set.of("spot", "around", "rank", "side", "before", "line");
 
     private static final JsonObject FOES = read("rules/content/foes.json"), FILE = read("src/main/resources/rpg/tricks.json");
@@ -107,7 +107,7 @@ class TricksTest {
         for (Map.Entry<String, List<Tricks.Line>> h : t.holds.entrySet()) {
             for (Tricks.Line l : h.getValue()) {
                 String at = h.getKey() + ": " + l;
-                assertTrue(Set.of("worn", "ground", "body").contains(l.does()), at + " does not stand");
+                assertTrue(Set.of("worn", "ground", "body", "line", "tint", "grow").contains(l.does()), at + " does not stand");
                 assertTrue(l.does().equals("body") || l.key() != null, at + " has no key");
                 check(l, tricks().get(h.getKey()), at);
                 if (l.when() != null && l.when().startsWith("shows ")) {
@@ -119,7 +119,7 @@ class TricksTest {
                     }
                     assertTrue(shown, at + ": nobody with that trick shows " + move);
                 } else {
-                    assertTrue(l.when() == null || Set.of("on", "off", "who", "left", "n", "what").contains(l.when()), at);
+                    assertTrue(l.when() == null || Set.of("on", "off", "who", "left", "n", "what", "what potion", "what mana").contains(l.when()), at);
                 }
             }
         }
@@ -143,7 +143,7 @@ class TricksTest {
 
     private static void check(Tricks.Line l, List<String> whose, String at) {
         assertTrue(WHOM.contains(l.on()) && WHOM.contains(l.from()) && (l.to() == null || WHOM.contains(l.to())), at);
-        assertTrue(l.at() >= 0 && l.at() <= 900 && l.ms() >= 0 && l.ms() <= 1000, at + " takes too long");
+        assertTrue(l.at() >= 0 && l.at() <= 900 && l.ms() >= 0 && l.ms() <= ("crosses".equals(l.what()) ? 2400 : 1000), at + " takes too long");
         switch (l.does()) {
             case "worn" -> {
                 Wear.Look look = Wear.load(false).looks().get(l.what());
@@ -182,6 +182,18 @@ class TricksTest {
                 assertTrue(l.ms() > 0, at + ": how long?");
             }
             case "body" -> assertEquals("under", l.what(), at);
+            case "line" -> {
+                assertNotNull(Forms.defaults().rope(l.what()), at + ": no such line");
+                assertNotNull(l.to(), at + ": a line has two ends");
+            }
+            case "tint", "grow" -> {
+                Map<String, String> steps = Tricks.load().steps.get(l.what());
+                assertNotNull(steps, at + ": nothing says which step means what");
+                for (String step : steps.values()) {
+                    if (l.does().equals("grow")) assertTrue(Double.parseDouble(step) > 1 && Double.parseDouble(step) <= 1.5, at);
+                    else assertTrue(Files.exists(Path.of("assets/Server/Entity/Effects/FragmentRPG/FragmentRPG_Look_" + Character.toUpperCase(step.charAt(0)) + step.substring(1) + ".json")), at + ": no colour " + step);
+                }
+            }
             case "jolt" -> assertTrue(l.hard() > 0 && l.hard() <= 2, at);
             case "number" -> assertTrue(l.what().equals("heal") || l.what().equals("damage"), at);
             default -> throw new AssertionError(at);
@@ -244,23 +256,22 @@ class TricksTest {
         Unit a = foe(), b = foe(), c = foe();
         // an Eye's mark goes from one hero to the next, and with the Eye
         assertEquals("", said(t.holds(a, state("stare", false, 0, 0, null, null), party, foes, 0)));
-        assertEquals("WORN on Mage marked 1", said(t.holds(a, state("stare", false, 0, 0, null, mage), party, foes, 0)));
+        assertEquals("LINK on Trork Warrior gaze", said(t.holds(a, state("stare", false, 0, 0, null, mage), party, foes, 0)));
         assertEquals("", said(t.holds(a, state("stare", false, 0, 0, null, mage), party, foes, 0)), "as it was");
-        assertEquals("WORN off Mage | WORN on Healer marked 1", said(t.holds(a, state("stare", false, 0, 0, null, healer), party, foes, 0)));
-        // two that look at one hero: each has a mark of its own on them
+        assertEquals("LINK on Trork Warrior gaze", said(t.holds(a, state("stare", false, 0, 0, null, healer), party, foes, 0)));
+        // two that hold one hero: each has a line of its own to them
         List<Cue> second = t.holds(b, state("stare", false, 0, 0, null, healer), party, foes, 0);
-        Wear w = Wear.load(false);
-        assertTrue(w.cue(healer, t.holds(c, state("thread", false, 0, 0, null, healer), party, foes, 0).get(0), 0) && w.cue(healer, second.get(0), 0));
-        assertEquals(2, w.keys(healer).size());
+        Cue thread = t.holds(c, state("thread", false, 0, 0, null, healer), party, foes, 0).get(0);
+        assertTrue(thread.other == healer && second.get(0).other == healer && !thread.asset.equals(second.get(0).asset), "each line has a key of its own");
         a.hp = 0;
-        assertEquals("WORN off Healer", said(t.holds(a, state("stare", false, 0, 0, null, healer), party, foes, 0)));
+        assertEquals("LINK off Trork Warrior", said(t.holds(a, state("stare", false, 0, 0, null, healer), party, foes, 0)));
         assertEquals("", said(t.holds(a, null, party, foes, 0)));
         // a door loses its planks, and is gone
-        assertEquals("WORN on Trork Warrior target 3", said(t.holds(b, state("door", false, 0, 3, null, null), party, foes, 0)).replace("WORN off Healer | ", ""));
+        assertEquals("WORN on Trork Warrior door 3", said(t.holds(b, state("door", false, 0, 3, null, null), party, foes, 0)).replace("LINK off Trork Warrior | ", ""));
         assertEquals("WORN count Trork Warrior 2", said(t.holds(b, state("door", false, 0, 2, null, null), party, foes, 0)));
         assertEquals("WORN off Trork Warrior", said(t.holds(b, state("door", false, 0, 0, null, null), party, foes, 0)));
         // she chants: a light on each of the others who stand; one hit and they are gone
-        assertEquals("WORN on Trork Warrior lantern 1", said(t.holds(c, state("chant", true, 0, 0, null, null), party, foes, 0)).replace("WORN off Healer | ", ""));
+        assertEquals("WORN on Trork Warrior lantern 1", said(t.holds(c, state("chant", true, 0, 0, null, null), party, foes, 0)).replace("LINK off Trork Warrior | ", ""));
         assertEquals("WORN off Trork Warrior", said(t.holds(c, state("chant", false, 0, 0, null, null), party, foes, 0)));
     }
 
@@ -278,17 +289,48 @@ class TricksTest {
         // spores lie on a row, under whoever of it stands first
         Unit root = foe();
         List<Cue> cloud = t.holds(root, state("spores", false, 0, 2, "back", null), party, foes, 0);
-        assertEquals("GROUND lay Healer spores", said(cloud));
+        assertEquals("GROUND lay Healer spores | WORN on Healer cloud 1 | WORN on Mage cloud 1", said(cloud));
         assertEquals("rank", cloud.get(0).word);
         assertEquals("", said(t.holds(root, state("spores", false, 0, 1, "back", null), party, foes, 0)));
         healer.hp = 0;
-        assertEquals("", said(t.holds(root, state("spores", false, 0, 1, "back", null), party, foes, 0)), "it lies on the row, not on one hero");
-        assertEquals("GROUND lay Tank spores", said(t.holds(root, state("spores", false, 0, 2, "front", null), party, foes, 0)));
-        assertEquals("GROUND lift", said(t.holds(root, state("spores", false, 0, 0, null, null), party, foes, 0)));
+        assertEquals("WORN off Healer", said(t.holds(root, state("spores", false, 0, 1, "back", null), party, foes, 0)), "it lies on the row, not on one hero");
+        assertEquals("WORN off Mage | GROUND lay Tank spores | WORN on Tank cloud 1 | WORN on Warrior cloud 1", said(t.holds(root, state("spores", false, 0, 2, "front", null), party, foes, 0)));
+        assertEquals("GROUND lift | WORN off Tank | WORN off Warrior", said(t.holds(root, state("spores", false, 0, 0, null, null), party, foes, 0)));
         // the line it will run down is there while it shows the run
         Unit ox = foe();
         assertEquals("GROUND lay Trork Warrior track", said(t.holds(ox, new Tricks.State("line", false, 0, 0, null, null, "Stampede", tank), party, foes, 0)));
         assertEquals("GROUND lift", said(t.holds(ox, new Tricks.State("line", false, 0, 0, null, null, "Horn Toss", tank), party, foes, 0)));
+    }
+
+    /** The iron glows in its steps, a hide takes the colour of what it learnt, a larva swells: each is told once, when it changes. */
+    @Test
+    void aBodyWearsItsState() {
+        Tricks t = Tricks.load();
+        Unit it = foe();
+        assertEquals("BODY tint Trork Warrior cold", said(t.holds(it, state("iron", false, 0, 0, null, null), party, foes, 0)));
+        assertEquals("BODY tint Trork Warrior heat2", said(t.holds(it, state("iron", false, 2, 0, null, null), party, foes, 0)));
+        assertEquals("", said(t.holds(it, state("iron", false, 2, 0, null, null), party, foes, 0)));
+        assertEquals("BODY off Trork Warrior", said(t.holds(it, null, party, foes, 0)));
+        assertEquals("", said(t.holds(it, state("learns", false, 0, 0, null, null), party, foes, 0)));
+        assertEquals("BODY tint Trork Warrior steel", said(t.holds(it, state("learns", false, 0, 0, "blade", null), party, foes, 0)));
+        assertEquals("BODY tint Trork Warrior fire", said(t.holds(it, state("learns", false, 0, 0, "fire", null), party, foes, 0)));
+        Unit larva = foe();
+        assertEquals("", said(t.holds(larva, state("hatches", false, 0, 3, null, null), party, foes, 0)), "its own size at first");
+        assertEquals("BODY grow Trork Warrior 1", said(t.holds(larva, state("hatches", false, 0, 1, null, null), party, foes, 0)));
+        // what a thief has on its back says what it took
+        Unit thief = foe();
+        assertEquals("WORN on Trork Warrior flask 1", said(t.holds(thief, state("loot", false, 1, 2, "potion", null), party, foes, 0)));
+        // a tongue is there from as it sets out till a little after the blow
+        List<Cue> tongue = t.shoots("Long Tongue", it, List.of(mage), 200, 400);
+        assertEquals("LINK on Trork Warrior tongue | LINK off Trork Warrior", said(tongue));
+        assertTrue(tongue.get(0).at == 200 && tongue.get(1).at > 400);
+        assertTrue(t.shoots("Bite", it, List.of(mage), 0, 0).isEmpty());
+        for (String move : t.shoots.keySet()) {
+            assertNotNull(Forms.defaults().rope(t.shoots.get(move).line()), move);
+            boolean known = false;
+            for (JsonElement m : FOES.getAsJsonArray("moves")) known |= m.getAsJsonObject().get("id").getAsString().equals(move);
+            assertTrue(known, "nobody makes " + move);
+        }
     }
 
     /** Every event, told of a creature that has the trick: its cues are ones the parts take, its word is said once, and a number says itself. */

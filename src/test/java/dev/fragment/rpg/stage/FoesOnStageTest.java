@@ -35,7 +35,9 @@ class FoesOnStageTest {
         k.lay("foes");
         Actions actions = Actions.defaults();
         TreeMap<String, Integer> cues = new TreeMap<>();
-        int came = 0, left = 0;
+        int came = 0, left = 0, wounds = 0, words = 0, nets = 0;
+        String net = null;
+        TreeMap<String, Integer> late = new TreeMap<>();
         for (Foes.Room r : k.foes().rooms()) {
             for (long seed = 1; seed <= 3; seed++) {
                 dev.fragment.rpg.rules.Stage st = null;
@@ -54,8 +56,12 @@ class FoesOnStageTest {
                 SimPlayer player = new SimPlayer(k, d);
                 while (true) {
                     Unit u = f.advance();
-                    for (Cue c : stage.take().cues) {
+                    int before = stage.nets();
+                    Segment seg = stage.take();
+                    if (stage.nets() > before) late.merge(stage.netted.replaceAll("[0-9.]+", "#").trim(), 1, Integer::sum);
+                    for (Cue c : seg.cues) {
                         cues.merge(c.kind + " " + c.what, 1, Integer::sum);
+                        if (c.kind == Cue.Kind.MARK && c.what.equals("threat") && c.unit.side == c.other.side) cues.merge("MARK own", 1, Integer::sum);
                         if (c.kind == Cue.Kind.MOVE && c.what.equals("arrive")) {
                             seen.add(c.unit);
                             came++;
@@ -65,12 +71,32 @@ class FoesOnStageTest {
                     }
                     for (Unit e : f.foes) if (e.hp > 0) assertTrue(seen.contains(e) && plates.contains(e), where + e.name + " stands there and is not seen");
                     if (u == null) break;
+                    // what a plate says of a deep wound and of a trick is what the rules have, whenever an order is asked for
+                    for (Unit p : f.party) if (p.hp > 0) {
+                        assertEquals(p.wound > 0 ? StagePlayer.WOUND + p.wound : null, word(stage, p, w -> w.startsWith(StagePlayer.WOUND)), where + p.name);
+                        wounds += p.wound > 0 ? 1 : 0;
+                    }
+                    for (Unit e : f.foes) if (e.hp > 0) {
+                        String w = dev.fragment.rpg.rules.foes.Tricks.word(e);
+                        assertEquals(w, word(stage, e, x -> Character.isUpperCase(x.charAt(0))), where + e.name);
+                        words += w != null ? 1 : 0;
+                    }
                     Plays.answer(f, player, u);
                 }
+                nets += stage.nets();
+                if (stage.netted != null) net = where + stage.netted;
             }
         }
         assertTrue(came > 40 && left > 0, came + " came in, " + left + " left");
+        assertTrue(wounds > 200 && words > 500, wounds + " wounds, " + words + " words");
+        assertTrue(cues.getOrDefault("MARK own", 0) > 5, "a Great Mace marks those beside it: " + cues);
+        assertTrue(nets < 40, nets + " plates were put right late, the last: " + net + " " + late);
         assertTrue(cues.getOrDefault("NUMBER word", 0) > 500, cues.toString());
         assertEquals(k.foes().rooms().size() * 3, 126);
+    }
+
+    private static String word(StagePlayer stage, Unit u, java.util.function.Predicate<String> of) {
+        for (String w : stage.see(u).words) if (of.test(w)) return w;
+        return null;
     }
 }

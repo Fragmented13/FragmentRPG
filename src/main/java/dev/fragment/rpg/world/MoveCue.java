@@ -36,7 +36,7 @@ final class MoveCue {
 
     static void play(Battle b, Cue c, long now) {
         if (c.what.equals("arrive")) {          // what a splitting elite left: it is not in the fight's picture yet
-            b.arrive(c.unit, c.other, c.lasts, now);
+            b.arrive(c.unit, c.other, c.lasts, now, c.text);
             return;
         }
         if (c.what.equals("regroup")) {         // one of theirs has changed its row: the whole side stands as its rows are now
@@ -63,6 +63,9 @@ final class MoveCue {
                 b.regroup(Math.max(400, ms), now);
             } else if (c.what.equals("leap") && !u.player) {
                 dash(b, u, b.of(c.other), ms, now);
+            } else if ((c.what.equals("thrown") || c.what.equals("steps")) && !u.player && from.distanceSquared(u.seat) > 0.04) {     // (FOES) what was to stay among us goes home
+                Battle.pose(b.store(), u.ref, true);
+                slide(b, new Slide(b, u, from, new Vector3d(u.seat), now, ms, false, true, null));
             }
             return;
         }
@@ -116,6 +119,18 @@ final class MoveCue {
                 Vector3d at = u.struckOut ? from : new Vector3d(u.seat), to = new Vector3d(at).add(b.arena.rx * d, 0, b.arena.rz * d);
                 slide(b, new Slide(b, u, at, to, now, ms, true, false, null));
             }
+            // (FOES) out of the ground before whom it strikes: where it went while it was under it nobody saw
+            case "erupts" -> {
+                BattleUnit t = b.of(c.other);
+                if (t == null || t.place == null || u.place == null || u.player) return;
+                double[] st = stance(b, u, t);
+                Vector3d to = b.arena.at(st[0], st[1], 0), below = new Vector3d(to.x, to.y - u.place.size().tall() - 0.2, to.z);
+                u.under = false;
+                u.struckOut = true;
+                u.pos.set(below);
+                Battle.turn(b.store(), u.ref, Battle.yawToward(to, t.pos));
+                slide(b, new Slide(b, u, below, to, now, ms, false, false, new Vector3d(t.pos)));
+            }
             // it digs in, body and all, or comes out again: what is under the floor is not seen
             case "under", "up" -> {
                 if (u.under == c.what.equals("under")) return;
@@ -165,8 +180,9 @@ final class MoveCue {
 
     /** Where one strikes another from: before it, as the stage has it; whoever stands behind the enemies strikes from there. */
     private static double[] stance(Battle b, BattleUnit u, BattleUnit t) {
+        if (t.way != null && t.way.elsewhere() && t.way.going.way.equals("among")) return Paths.atAmong(u.place, t.place, b.look.clear());
         double[] st = Stage.stance(u.place, t.place, b.eyeLane, b.look.clear());
-        if (u.way != null && u.way.elsewhere()) st[0] = t.place.f0() + t.place.f1() - st[0];
+        if (u.way != null && u.way.elsewhere() && !u.way.going.way.equals("pulled")) st[0] = t.place.f0() + t.place.f1() - st[0];       // one who is pulled forward is still on his own side
         return st;
     }
 
@@ -259,13 +275,24 @@ final class MoveCue {
             if (n > 0) stand = new double[]{f / n, r / n};
         } else if (c.what.equals("charges") || c.what.equals("pit")) {
             stand = before(b, u, c.what.equals("pit"));
+        } else if (c.what.equals("tossed")) {
+            if (t == null || t.place == null) return;
+            stand = stance(b, u, t);
+        } else if (c.what.equals("among") || c.what.equals("pulled") || c.what.equals("crosses")) {
+            stand = spot(b, u, t, c.what);
+            if (stand == null) return;
+            for (BattleUnit o : b.all()) {                      // whoever stood back for its leap stands again
+                if (!o.madeWay || c.what.equals("crosses")) continue;
+                o.madeWay = false;
+                if (o.live() && !o.player) slide(b, new Slide(b, o, new Vector3d(o.pos), new Vector3d(o.seat), now, ms, false, false, null));
+            }
         }
         Way was = u.way;
         Way w = new Way(b, u, t, c, stand, ms, now);
         if (was != null && was.going.stays() && Paths.returns(c.what)) w.then = was;        // it hung there before, and does again
         if (was != null && was.elsewhere() && !w.elsewhere() && w.then == null) {       // from here on it is where it belongs again
             u.stands(null, u.grown);
-            if (u.unit.side == Unit.PARTY) b.reframe();
+            if (u.unit.side == Unit.PARTY || was.going.way.equals("among")) b.reframe();
         }
         if (was != null && was.going.way.equals("behind") && w.then == null) b.turnFoes(null);
         u.way = w;
@@ -273,6 +300,27 @@ final class MoveCue {
         if (u.slide != null) b.runners.remove(u.slide);
         u.slide = null;
         b.runners.add(w);
+    }
+
+    /** Where a trick of the lands' creatures leaves a body standing: one of theirs at the band's backs, a hero in the front line, a giant on our side. */
+    private static double[] spot(Battle b, BattleUnit u, BattleUnit t, String way) {
+        double edge = 0;
+        List<double[]> near = new ArrayList<>();
+        for (BattleUnit o : b.party) {
+            if (o == u || !o.live() || o.place == null || o.way != null && o.way.elsewhere()) continue;
+            Stage.Seat s = o.laid != null ? o.laid : o.place;
+            edge = Math.max(edge, s.outer());
+            if (!o.down && o.row() == UnitDef.Rank.FRONT) near.add(new double[]{s.f(), s.r()});
+        }
+        return switch (way) {
+            case "among" -> {
+                List<double[]> taken = new ArrayList<>();
+                for (BattleUnit o : b.foes) if (o != u && o.way != null && o.way.going.way.equals("among") && o.place != null) taken.add(new double[]{o.place.f(), o.place.r()});
+                yield Paths.among(t == null || t.place == null ? 0 : t.place.r(), edge, u.place.size().nose(), taken);
+            }
+            case "pulled" -> Paths.pulled(u.place.f(), u.place.r(), near);
+            default -> Paths.crosses(edge, u.place.size().nose());
+        };
     }
 
     /** Where one of theirs that charges the band is stopped: at the wall before it, or in the pit there. */
@@ -316,12 +364,13 @@ final class MoveCue {
             this.other = other;
             this.stand = stand;
             double[] l = b.arena.lane(u.pos);
-            this.going = new Going(c.what, new double[]{l[0], l[1], u.pos.y - b.arena.middle.y}, c.to, u.unit.side == Unit.ENEMIES, now, ms);
+            double size = c.what.equals("aloft") && other != null && other.place != null ? other.place.size().tall() + 0.05 : c.to;
+            this.going = new Going(c.what, new double[]{l[0], l[1], u.pos.y - b.arena.middle.y}, size, u.unit.side == Unit.ENEMIES, now, ms);
             double far = 0;
             for (BattleUnit o : b.all()) if (o.unit.side != u.unit.side && o.live() && o.place != null) far = Math.max(far, o.place.outer());
             this.edge = far;
             this.yaw = u.yaw;
-            boolean runs = Set.of("steps", "walks", "back", "free", "flees").contains(c.what);
+            boolean runs = Set.of("steps", "walks", "back", "free", "flees", "crosses").contains(c.what);
             if (!u.player) Battle.pose(b.store(), u.ref, runs);
         }
 
@@ -354,7 +403,7 @@ final class MoveCue {
             boolean moved = where.distanceSquared(u.pos) > 1e-6;
             u.pos.set(where);
             float turn = yaw + (float) (2 * Math.PI * p[3]);
-            if (going.way.equals("behind") && going.over(now)) turn = (float) (yaw + Math.PI);      // it faces their backs
+            if (Paths.turned(going.way) && going.over(now)) turn = (float) (yaw + Math.PI);         // it faces their backs, or those it has left
             boolean turns = p[3] != 0 || over && !there;
             if (u.player) {
                 if (turns) Battle.placeFacing(b.store(), u.ref, u.pos, turn);
@@ -371,7 +420,7 @@ final class MoveCue {
                 if (going.way.equals("behind")) b.turnFoes(u);
                 if (elsewhere()) {
                     u.stands(new double[]{p[0], p[1]}, u.grown);
-                    if (u.unit.side == Unit.PARTY) b.reframe();
+                    if (u.unit.side == Unit.PARTY || Paths.turned(going.way)) b.reframe();
                     String why = b.arena.floor(b.arena.at(p[0], p[1], 0));
                     if (why != null) Quiet.note("where the " + u.unit.name + " went (" + going.way + ") " + why);
                 }
