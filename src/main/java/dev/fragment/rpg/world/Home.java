@@ -345,7 +345,9 @@ final class Home {
         walkers.put(player.getUuid(), new Walker(new SoundWalk(player, RpgPlugin.get().look())));
         boolean his = player.getUuid().equals(owner), news = his && book.seen() < book.runs().size();
         later(1200, () -> {
-            if (ref.isValid()) EventTitleUtil.showEventTitleToPlayer(player, Message.raw("The Near End"), Message.raw(his ? plan.stage(stage).line() : "Somebody else's home. Look all you like."), true, null, 4.5f, 1.2f, 1.2f);
+            if (!ref.isValid()) return;
+            player.sendMessage(Message.raw("Out through the gate begins a journey. /rpg home back goes to your own world.").color("#9fe39a"));
+            EventTitleUtil.showEventTitleToPlayer(player, Message.raw("The Near End"), Message.raw(his ? plan.stage(stage).line() : "Somebody else's home. Look all you like."), true, null, 4.5f, 1.2f, 1.2f);
         });
         info("%s is home: stage %d, %d of %d runs on the path", player.getUsername(), stage, path.size(), book.runs().size());
         if (news) {
@@ -354,6 +356,11 @@ final class Home {
         } else if (his && book.runs().isEmpty()) {
             people.news("first");
         }
+    }
+
+    /** Whether a player's game is ready here. */
+    boolean has(UUID player) {
+        return walkers.containsKey(player);
     }
 
     /** Sends a player back to where they came from. */
