@@ -9,7 +9,11 @@ import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * A formation laid out in the world (P3.1): the seats Stage works out for the units that are there, the arena they
@@ -53,6 +57,55 @@ final class Lineup {
         return lay(look, world, feet, yaw, party, null, threat, hero, enemies, null, Stage.Ranks.ECHELON);
     }
 
+    /** The party by threat, the highest first (the order it was given in breaks a tie). */
+    private static List<Integer> order(List<Double> threat) {
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < threat.size(); i++) order.add(i);
+        order.sort((a, b) -> Double.compare(threat.get(b), threat.get(a)));
+        return order;
+    }
+
+    /** All that two columns are worked out from, by value: the same question has the same answer. */
+    private record Asked(List<Stage.Size> party, List<Boolean> partyBack, List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Numbers n, Stage.RankNumbers rn, Stage.Lens lens) { }
+
+    /**
+     * The last formations worked out. One takes longer than a tick, and the world's thread asked for it twice at the beginning of
+     * every fight on foot (Battle.lay): now it is worked out beside it while the enemies stand in sight (ahead), and asked for again it is there.
+     */
+    private static final Map<Asked, CompletableFuture<Stage.Columns>> KNOWN = Collections.synchronizedMap(new LinkedHashMap<>(32, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Asked, CompletableFuture<Stage.Columns>> e) {
+            return size() > 24;
+        }
+    });
+
+    private static Stage.Columns columns(Asked a) {
+        CompletableFuture<Stage.Columns> mine = new CompletableFuture<>(), was = KNOWN.putIfAbsent(a, mine);
+        if (was != null) return was.join();             // done, or nearly: whoever began it is quicker than beginning again
+        try {
+            mine.complete(Stage.columns(a.party, a.partyBack, a.enemies, a.enemyBack, a.n, a.rn, a.lens, ASPECT));
+        } catch (RuntimeException e) {
+            KNOWN.remove(a);
+            mine.completeExceptionally(e);
+        }
+        return mine.join();
+    }
+
+    /** These will meet: their formation is worked out beside the world's thread, so that it is there when the fight begins. */
+    static void ahead(Look look, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, List<Stage.Size> enemies, List<Boolean> enemyBack) {
+        if (look.ranks() != Stage.Ranks.COLUMNS || party.isEmpty() || enemies.isEmpty()) return;
+        List<Stage.Size> front = new ArrayList<>();
+        List<Boolean> frontBack = new ArrayList<>();
+        for (int i : order(threat)) {
+            front.add(party.get(i));
+            frontBack.add(partyBack.get(i));
+        }
+        Asked a = new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS));
+        CompletableFuture.runAsync(() -> columns(a)).whenComplete((v, ex) -> {
+            if (ex != null) Quiet.once("working out a formation ahead", ex);
+        });
+    }
+
     /**
      * The same for a formation whose units have a rank (the d20 rules' front and back), stood one of the three ways
      * (Stage.Ranks): a trial behind /rpg stage. partyBack and enemyBack say of each unit whether it is of the back
@@ -60,9 +113,7 @@ final class Lineup {
      */
     static Lineup lay(Look look, World world, Vector3d feet, double yaw, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, int hero,
                       List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Ranks ranks) {
-        List<Integer> order = new ArrayList<>();
-        for (int i = 0; i < party.size(); i++) order.add(i);
-        order.sort((a, b) -> Double.compare(threat.get(b), threat.get(a)));
+        List<Integer> order = order(threat);
         List<Stage.Size> front = new ArrayList<>();
         List<Boolean> frontBack = new ArrayList<>();
         for (int i : order) {
@@ -74,7 +125,7 @@ final class Lineup {
         Stage.Shot shot;
         double partySpread = 0, enemySpread = 0;
         if (ranks == Stage.Ranks.COLUMNS) {
-            Stage.Columns c = Stage.columns(front, frontBack, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ASPECT);
+            Stage.Columns c = columns(new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), lens));
             seats = c.seats();
             shot = c.shot();
             partySpread = c.partySpread();

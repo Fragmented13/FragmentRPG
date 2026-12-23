@@ -1028,25 +1028,37 @@ final class Battle {
         return middleAt;
     }
 
+    private static List<Stage.Size> sizes(Store<EntityStore> store, List<BattleUnit> units) {
+        List<Stage.Size> out = new ArrayList<>();
+        for (BattleUnit u : units) out.add(u.look.box().scaled(u.player ? 1 : Lineup.scale(store, u.ref)));
+        return out;
+    }
+
+    private static List<Boolean> backs(List<BattleUnit> units) {
+        List<Boolean> out = new ArrayList<>();
+        for (BattleUnit u : units) out.add(u.unit.rank == UnitDef.Rank.BACK);
+        return out;
+    }
+
+    /** A band and those who wait for it on the road: how they will stand is worked out before they meet. */
+    static void foresee(Look look, Store<EntityStore> store, List<BattleUnit> band, List<BattleUnit> foes) {
+        List<Double> threat = new ArrayList<>();
+        for (BattleUnit u : band) threat.add(u.unit.def.threat);
+        Lineup.ahead(look, sizes(store, band), backs(band), threat, sizes(store, foes), backs(foes));
+    }
+
     /**
      * Works the formation out for the units that are there, each at the size the game gave it, and gives every unit
      * its seat; the arena and the overview shot come with it (Lineup, Stage). The player is not moved.
      */
     private void lay(Store<EntityStore> store) {
-        List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
-        List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>();
+        List<Stage.Size> mine = sizes(store, party), theirs = sizes(store, foes);
+        List<Boolean> mineBack = backs(party), theirsBack = backs(foes);
         List<Double> threat = new ArrayList<>();
         int hero = 0;
         for (int i = 0; i < party.size(); i++) {
-            BattleUnit u = party.get(i);
-            mine.add(u.look.box().scaled(u.player ? 1 : Lineup.scale(store, u.ref)));
-            mineBack.add(u.unit.rank == UnitDef.Rank.BACK);
-            threat.add(u.unit.def.threat);
-            if (u.player) hero = i;
-        }
-        for (BattleUnit u : foes) {
-            theirs.add(u.look.box().scaled(Lineup.scale(store, u.ref)));
-            theirsBack.add(u.unit.rank == UnitDef.Rank.BACK);
+            threat.add(party.get(i).unit.def.threat);
+            if (party.get(i).player) hero = i;
         }
         if (middleAt != null) {         // on foot the middle is given: the hero's seat, which the lane is laid from, follows from it
             Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks());
