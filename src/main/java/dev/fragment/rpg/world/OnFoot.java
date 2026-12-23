@@ -217,7 +217,7 @@ final class OnFoot implements Questions.Host {
         }
         log("begins for %s in %s (seed %d), %s, step %s", player.getUsername(), realm.land(), realm.seed(), where(), journey.step());
         carefully("the journey's beginning", () -> {
-            ear.begins(this);                       // voice
+            piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();
         });
     }
@@ -452,8 +452,8 @@ final class OnFoot implements Questions.Host {
         if (journey.step() != Journey.Step.NIGHT) atFire = false;
         hint(null, null, true);
         follow();
-        ear.step(this);                             // voice
-        evenings();
+        piece("the voices at a step", () -> ear.step(this));               // voice
+        piece("the evening's plates", this::evenings);
         switch (journey.step()) {
             case WALK -> walk(store);
             case FORK -> fork(store);
@@ -1321,12 +1321,15 @@ final class OnFoot implements Questions.Host {
         MovementStates m = mc == null ? null : mc.getMovementStates();
         Vector3d at = new Vector3d(tc.getPosition());
         boolean moving = m == null || !m.horizontalIdle;
-        band.lead(at, m == null || m.onGround);
-        band.tick(store, now, dt);
-        light(store, dt);
-        heard.tick(store, me, at, fire(), skyHour(), now);
+        // what only adorns the road may break without holding him up: the rest of the tick is his way on
+        piece("the band's steps", () -> {
+            band.lead(at, m == null || m.onGround);
+            band.tick(store, now, dt);
+        });
+        piece("the evening's light", () -> light(store, dt));
+        piece("the road's sounds", () -> heard.tick(store, me, at, fire(), skyHour(), now));
         standDue(store, now);
-        ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24));      // voice
+        piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
         switch (state) {
             case WALK -> {
                 if (!crossing && !out && led(store, me, at, moving, now, dt) && state == State.WALK && !out && site != null) {
@@ -1339,11 +1342,29 @@ final class OnFoot implements Questions.Host {
             default -> { }
         }
         if (state == State.DONE || state == State.FIGHT) return;
+        nobodyAsks(now);
         if (state != State.WALK || out) way.hide();
         else way.hand(hintA, hintB, hintKey);
         if (state != State.ASK) tell(now);
         way.send();
         if (!look.walk("screen") && state != State.ASK) plainly(way.now());
+    }
+
+    private long alone;
+
+    /** A step that asks or fights has nobody walking about in it. Should it ever be so (something broke between two steps), he is not left there: it is begun again. */
+    private void nobodyAsks(long now) {
+        Journey.Step s = journey.step();
+        boolean asks = s == Journey.Step.PICK || s == Journey.Step.EVENT;
+        if (state != State.WALK || crossing || !asks && s != Journey.Step.FIGHT && !stall()) {
+            alone = 0;
+            return;
+        }
+        if (alone == 0) alone = now;
+        if (now - alone < (asks ? 5000 : 25_000)) return;           // (a fight's or a stall's clearing may still have to be dressed)
+        alone = 0;
+        log("nothing is asked at %s, step %s: it is begun again", where(), s);
+        onward();
     }
 
     private String plain;
@@ -1551,7 +1572,7 @@ final class OnFoot implements Questions.Host {
             if (now < tablet.until()) return true;
             if (state == State.TELL) {
                 state = State.WALK;
-                then.run();
+                carefully("what is asked after it was read", then);
             }
             return false;
         });

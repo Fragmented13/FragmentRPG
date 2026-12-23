@@ -1833,9 +1833,10 @@ final class Battle {
             return;
         }
         camera.tick(now);
-        Voices.tick(this, now);                     // voice
-        keepDown(store, me, now);
-        desk.tick(now);
+        // what only adorns the fight may break without holding it up
+        OnFoot.piece("the voices in a fight", () -> Voices.tick(this, now));                     // voice
+        OnFoot.piece("a fallen hero's pose", () -> keepDown(store, me, now));
+        OnFoot.piece("a fight's sounds", () -> desk.tick(now));
         for (int i = runners.size() - 1; i >= 0; i--) {
             boolean more;
             try {
@@ -1858,8 +1859,8 @@ final class Battle {
             }
             case CHOOSING -> {
                 Input.poll(this, store);
-                followMarks(now);
-                if (state == State.CHOOSING) stirs(now);
+                OnFoot.piece("the marks over the enemies", () -> followMarks(now));
+                if (state == State.CHOOSING) OnFoot.piece("a body that stirs", () -> stirs(now));
             }
             case ROAD -> Roadside.poll(this, store);
             case ENDING -> {

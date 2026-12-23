@@ -823,6 +823,14 @@ final class Trials {
                 fault("never came to %s: %s", m, a.where());
                 break;
             }
+            if (m == Moment.PICK) {
+                a.on((store, ref, w) -> {               // the question is lost between two steps
+                    a.foot().asking = null;
+                    a.foot().state = OnFoot.State.WALK;
+                    return null;
+                });
+                if (!waits(() -> a.foot() != null && a.foot().state == OnFoot.State.ASK && a.foot().asking != null, 12)) fault("a question that is lost is never asked again: %s", a.where());
+            }
             String before = a.save();
             Runnable breaks = () -> {
                 throw new IllegalStateException("(a trial)");
