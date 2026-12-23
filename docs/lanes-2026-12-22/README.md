@@ -20,3 +20,4 @@ they name hold the game's textures and are not here.
 | folk | The people and creatures of the events, the trader, Tally | report, tech |
 | home | The island between journeys | report, spec, tech |
 | robot | What broke when a robot quit, crashed, lost and pressed everything, and what mended it | report, tech |
+| places2 | Two more places to walk into: the Singing Stones, the Lantern Fox | report, tech |

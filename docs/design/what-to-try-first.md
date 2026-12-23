@@ -2,7 +2,7 @@
 
 2026-12-22
 
-Build 0.8.1 is the big one: three lands on foot, evolutions, new screens, voices, sounds, people on the road and a home. It goes into your game when your PC is on and the world is closed; until then you have 0.7.1. Tick a line when you have seen it, and comment on anything that looks wrong.
+Build 0.8.2 is the big one: three lands on foot, evolutions, new screens, voices, sounds, people on the road and a home. It goes into your game when your PC is on and the world is closed; until then you have 0.7.1. Tick a line when you have seen it, and comment on anything that looks wrong.
 
 ## Start here: one journey, the first 15 minutes show most of it
 
@@ -24,6 +24,9 @@ Build 0.8.1 is the big one: three lands on foot, evolutions, new screens, voices
 | /rpg check 30 | The pick screens, an event with its die, the night, the end | 1 minute |
 | /rpg check 24 | The new sounds, one after another. For one group, add its name: /rpg check 24 hits | 4 minutes for all |
 | /rpg home | The island. Then /rpg home stage 5: how it looks after many runs | 3 minutes |
+| /rpg journey jump 1 1 3 16 | The Singing Stones: hear the tune, then walk it back over the plates. It begins a new journey there, and a saved one is gone | 2 minutes |
+| /rpg journey jump 1 1 3 10 | The Lantern Fox: keep up with it and it digs up gifts. The same goes for a saved journey | 2 minutes |
+| /rpg check 21 foes 1 | The new enemies of the first land: each trick in a short scene with one line over it. Also foes 2 and foes 3 | 1.5 minutes a land |
 
 ## Switches, if something bothers you or you want more
 

@@ -1,4 +1,4 @@
-# The first boot of 0.8.1: what is new to his game, and in what order to look
+# The first boot of 0.8.2: what is new to his game, and in what order to look
 
 Written Dec 22, 2026, while his PC was off. 0.7.1 is what he has; nothing merged since has run in his client. This page is for whoever sits at
 the PC first. The story of each part is its lane's report in `docs/lanes-2026-12-22/`.
@@ -37,11 +37,13 @@ A wrong part is switched off by a word or a line, never by a new build. `/rpg ca
 | 5b | The camps and the three places | walk to the first camp; `/rpg journey night 1 1`, `night 2 1`, `night 3 1` | A fire with the four round it, beds, a stair to the lookout; still water a block deep; chests that open; the leap from the tail to the spine can be made | `-Dfragment.rpg.plainsites=true`, or one file of `rpg/sites/` deleted |
 | 5c | The people of the road | walk a journey; without a player: `-Dfragment.rpg.land=woods:21:folk` | Tally sits in his chair and does not float or sink; the smith hammers in time; heads turn after him; the rope hangs across the bridge | `look.json` `walk` `folk` false |
 | 5d | Home | a journey ends there, or `/rpg home`; then `/rpg home stage 5`, `/rpg home found`, `/rpg home night` | No cube with a question mark; the ship rises in eight seconds; a frame rate he can bear with every lamp lit; `/rpg home back` brings his own world, hotbar and mode | `/rpg home off` |
+| 5f | The two new places | `/rpg journey jump 1 1 3 16` (the Singing Stones), `1 1 3 10` (the Lantern Fox) | The marks light up for as long as their note, told apart at dusk; the fox runs without gliding, its lantern hangs at the tail, a person can keep up | `RD.PLACES=1` (`-Dfragment.rpg.rules=`) |
 | 5e | His bag is shut | Tab on the road and in a fight | the inventory page does not open; at home again it does | `look.json` `walk` `bag` false |
 | 6 | A boss's moments | `/rpg check 25`, then `25 chieftain` | Own weapon in the hand, the name in the game's style, the hotbar back afterwards | `heroes.json` hands `"on": 0`; a line of `moments.json` taken out |
 | 7 | The evolutions | `/rpg check 26 Mage` (then the others, or `all`: twelve minutes) | Bodies coloured, lifted, thrown and set back; nobody sinks | `/rpg stage set forms.extras 0`, `forms.ways 0`, `forms.hero 0`, `forms.grow 0` |
 | 7b | The sounds | `/rpg check 24 hits`, then a fight | A light hit, a heavy one, a crit, a miss and a kill are told apart with closed eyes; nothing loops on | `look.json` `sounds.ours` false |
-| 7c | The new enemies | in the VM first: `foes/TO_READ.md`; then `/rpg check 21 reel foes1`, `foes2`, `foes3` | Each stands on the floor at its size and moves like itself | they are off until `/rpg rules foes on` |
+| 7c | The new enemies | in the VM first: `foes/TO_READ.md`; then `/rpg check 21 foes 1`, `2`, `3` (each trick in a short take, 1.5 minutes a land) and `/rpg check 21 reel foes1` for the moves | Each stands on the floor at its size and moves like itself; colours sit on the body, the sword in the chest, the door before the goblin | they are off until `/rpg rules foes on`; `docs/lanes-2026-12-22/foes3-report.md` has a switch for each part |
+| 7d | Does the wind throw him? | `/rpg check 27` | four pushes straight up, each higher; then the Kite Field can be built | nothing uses it yet |
 | 8 | A whole journey with evolutions | `/rpg journey new` | Picks read easily, a fight takes 4 to 6 rounds | `/rpg rules growth off` |
 
 What to ask of each while looking: does the light show by day and by night; does the mark lag on a fast turn; does the band outrun him; do the
