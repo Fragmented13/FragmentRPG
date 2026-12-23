@@ -71,7 +71,7 @@
   "ring":        "Rings_Rings",
   "target":      "Indicator_Arrow"
  },
- "seconds": {"gather": 0.6, "travel": 0.5, "ground": 1.0, "stay-unit": 1.4, "stay-ground": 1.6, "ring": 1.2, "target": 0.6, "shield": 0.8},
+ "seconds": {"gather": 0.6, "travel": 0.5, "ground": 1.0, "land": 1.1, "stay-unit": 1.4, "stay-ground": 1.6, "ring": 1.2, "target": 0.6, "shield": 0.8},
 
  "soundsBefore": {
   "about": "The game's own sounds, one for a role, as every build played them until Dec 22, 2026. They are heard again where sounds.ours is false, and by themselves where the server has not taken our events in.",

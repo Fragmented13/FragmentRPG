@@ -65,7 +65,6 @@ final class NumberCue {
         } catch (RuntimeException e) {
             Quiet.once("a damage number", e);
         }
-        if (c.what.equals("crit")) EffectCue.particle(b, b.look.effect("crit", null), EffectCue.chest(u), 0f);
     }
 
     /**
@@ -104,7 +103,6 @@ final class NumberCue {
         } catch (RuntimeException e) {
             Quiet.once("a blow on a body", e);
         }
-        if (c.what.equals("crit")) EffectCue.particle(b, b.look.effect("crit", null), EffectCue.chest(u), 0f);
     }
 
     /** The damage's source: the player, so that he sees the number; no source if he is gone. */

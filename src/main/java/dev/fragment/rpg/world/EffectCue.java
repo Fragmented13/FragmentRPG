@@ -82,7 +82,7 @@ final class EffectCue {
     static void land(Battle b, String id, BattleUnit u, long now) {
         if (Look.NOTHING.equals(id)) return;            // what comes of it shows by itself (a wall, a shield of slabs)
         Prop.Def prop = Prop.def(id);
-        if (prop == null) particle(b, id, chest(u), 0f);
+        if (prop == null) particle(b, id, chest(u), b.look.seconds("land"));
         else stand(b, prop, u, now);
     }
 
@@ -265,11 +265,17 @@ final class EffectCue {
         }
     }
 
-    /** One system at a point; seconds caps how long it plays (0: as authored). */
+    /**
+     * So long a system plays that is given no time of its own, s. Many of the game's never end by themselves: a Mend's crosses
+     * (Effect_Heal) stood on the road for good, and in his eyes when he was given them back (Angel's play of Dec 23).
+     */
+    static final float MOST = 2.5f;
+
+    /** One system at a point, for so many seconds (0: as authored, but never longer than MOST). */
     static void particle(Battle b, String id, Vector3d at, float seconds) {
         if (id == null) return;
         try {
-            ParticleUtil.spawnParticleEffect(id, at, 0f, 0f, 0f, 1f, seconds, b.store());
+            ParticleUtil.spawnParticleEffect(id, at, 0f, 0f, 0f, 1f, seconds > 0 ? seconds : MOST, b.store());
         } catch (RuntimeException e) {
             Quiet.once("particle " + id, e);
         }

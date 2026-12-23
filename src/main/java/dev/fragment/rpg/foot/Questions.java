@@ -129,7 +129,7 @@ public final class Questions {
                 name = st.name();
                 for (Journey.Seat s : st.seats()) {
                     all.add(option(face(j, s.seat()), h.name(s.seat()), null, s.may(), h.name(s.seat()), st.name(), wrap("Does", s.line(), 3),
-                            s.may() ? "Click anywhere to send" : s.why(), Page.Row.of(face(j, s.seat()), h.name(s.seat()), s.line()).face(s.seat()).unless(s.may() ? null : s.why()), () -> send(j, h, task, s)));
+                            s.may() ? "Click anywhere to send" : s.why(), Page.Row.of(face(j, s.seat()), h.name(s.seat()), stays(j, night, s)).face(s.seat()).unless(s.may() ? null : s.why()), () -> send(j, h, task, s)));
                 }
             }
         }
@@ -138,6 +138,21 @@ public final class Questions {
         String does = night.stations().stream().filter(x -> x.task() == task).map(Journey.Station::line).findFirst().orElse("Whoever sleeps gets health back, and flips.");
         return named(j, h, new Question(sleep ? "The beds" : name, sleep ? "Who sleeps?" : "Who does this tonight?", carried(j), cap(all), "Tonight", List.of(does), sleep ? "Who sleeps until dawn?" : "Who does this tonight?",
                 purse(j), "Click again to choose"));
+    }
+
+    /**
+     * What tells one hero from another before a task: what they would do there of their own, and the sleep they would go without. What the task
+     * itself does stands once, over them all (on Dec 23 each of them said it again, word for word).
+     */
+    static String stays(Journey j, Journey.Night night, Journey.Seat seat) {
+        String own = seat.cards().size() == 1 ? "Trains " + seat.cards().getFirst() + ". " : seat.cards().size() > 1 ? "Has " + seat.cards().size() + " cards to train. " : "";
+        for (Journey.Sleeper s : night.free()) {
+            if (s.seat() != seat.seat()) continue;
+            int health = s.mended() - s.health(), flips = s.flips() - j.party().get(s.seat()).flips;
+            String sleep = (health > 0 ? health + " health" : "") + (health > 0 && flips > 0 ? " and " : "") + (flips > 0 ? flips + (flips == 1 ? " flip" : " flips") : "");
+            return own + (sleep.isEmpty() ? "Is rested: sleep would give nothing back." : "Sleep would give back " + sleep + ".");
+        }
+        return own.isEmpty() ? seat.line() : own.strip();
     }
 
     private static Page.Row asleep(Journey j, Host h, Journey.Sleeper s) {

@@ -9,8 +9,8 @@ import java.util.Arrays;
  * place he goes alone: the band waits at its near side, and does not tread among sleepers.
  */
 public final class Leading {
-    /** How many steps before him each goes, and how far to the road's right. */
-    static final double[] AHEAD = {7.5, 5.9, 4.4, 3.2}, SIDE = {-1.1, 1.2, -0.4, 1.5};
+    /** How many steps before him each goes, and how far to the road's right: along its two sides, so that its middle, where he walks and looks, stays free. */
+    static final double[] AHEAD = {8.4, 7.0, 5.7, 4.6}, SIDE = {-2.0, 2.0, -2.3, 2.4};
     /** So many steps behind the one who waits, they come back for him. */
     static final double COME = 17;
     /** So near the fire, they go on by themselves and sit down round it. */

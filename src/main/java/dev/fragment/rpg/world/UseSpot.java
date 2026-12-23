@@ -11,8 +11,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.joml.Vector3i;
 
 /**
- * F on a block of a journey's site (a chest, an anvil, the pot): what the game would do with it does not happen, and the journey answers.
- * At home it is so with everything but seats and doors: a home is put up anew each time, so nothing may be laid into a chest there.
+ * F on a block while on a journey or at home: what the game would do with it does not happen (a chest, an anvil, a furnace), and the journey or
+ * the home answers. Left to the game are a seat and a door, and on a journey a lamp ({@link BlockUse}).
  */
 final class UseSpot extends EntityEventSystem<EntityStore, UseBlockEvent.Pre> {
     UseSpot() {
@@ -37,7 +37,7 @@ final class UseSpot extends EntityEventSystem<EntityStore, UseBlockEvent.Pre> {
         }
         OnFoot o = p == null ? null : Journeys.get(p.getUuid());
         Vector3i at = new Vector3i(event.getTargetBlock());
-        if (o == null || !o.owns(at)) return;       // a stool, a door: the game's own use of it
+        if (o == null || o.world != store.getExternalData().getWorld() || !o.owns(at) && BlockUse.leaves(o.world, at, true)) return;
         event.setCancelled(true);
         o.world.execute(() -> o.hands(() -> o.used(at)));
     }

@@ -11,6 +11,7 @@ import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import dev.fragment.rpg.foot.Room;
 import dev.fragment.rpg.foot.Route;
 import dev.fragment.rpg.foot.Trailing;
 import dev.fragment.rpg.rules.Unit;
@@ -39,6 +40,8 @@ final class Band {
         float yaw;
         int gait = -1;
         long lookNext;
+        /** Whether it stands before his eyes, and where it goes then. */
+        final Room room = new Room();
 
         Walker(Vector3d at, float yaw) {
             feet = new Trailing.Follower(at.x, at.y, at.z);
@@ -289,6 +292,10 @@ final class Band {
     void tick(Store<EntityStore> store, long now, double dt) {
         int k = 0;
         boolean ahead = o.state == OnFoot.State.WALK && o.lead.leads(o.guide);
+        Ref<EntityStore> his = o.player.getReference();
+        boolean eyes = o.state == OnFoot.State.WALK && !o.cursor() && his != null && his.isValid();         // he looks with his own
+        double yaw = eyes ? OnFoot.headYaw(store, his) : 0, lx = -Math.sin(yaw), lz = -Math.cos(yaw);
+        Vector3d him = members.get(mine).pos;
         for (int i = 0; i < members.size(); i++) {
             if (i == mine) continue;
             int place = k;
@@ -300,6 +307,11 @@ final class Band {
             Trailing.Point to = w.sent != null ? new Trailing.Point(w.sent.at().x, w.sent.at().y, w.sent.at().z)
                     : goes != null ? new Trailing.Point(goes.x(), goes.y(), goes.z()) : trail.place(p[0], p[1]);
             if (to == null) continue;
+            if (w.sent != null || !eyes) w.room.clear();
+            else {
+                double[] aside = w.room.tick(dt, him.x, him.z, lx, lz, w.feet.x, w.feet.z, to.x(), to.z(), (ax, az) -> !Double.isNaN(Feet.floor(o.world, ax, w.feet.y, az, 1.3, 1.6)));
+                if (aside != null) to = new Trailing.Point(aside[0], w.feet.y, aside[1]);
+            }
             double x = w.feet.x, z = w.feet.z;
             boolean on = w.feet.toward(to, dt);
             if (on) {

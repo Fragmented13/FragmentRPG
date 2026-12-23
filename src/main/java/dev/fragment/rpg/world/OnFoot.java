@@ -1631,6 +1631,20 @@ final class OnFoot implements Questions.Host {
         return spot(b) != null;
     }
 
+    /** The thing or station nearest a block, no farther than a corner of the same room. */
+    private Spot beside(Vector3i b) {
+        if (site == null) return null;
+        Spot best = null;
+        double most = 3.6;
+        for (var all : List.of(site.things().values(), site.stations().values())) for (Spot s : all) {
+            double d = s.at().distance(b.x + 0.5, b.y, b.z + 0.5);
+            if (d >= most) continue;
+            most = d;
+            best = s;
+        }
+        return best;
+    }
+
     private Spot spot(Vector3i b) {
         if (site == null) return null;
         for (Spot s : site.things().values()) if (b.equals(s.block())) return s;
@@ -1638,9 +1652,10 @@ final class OnFoot implements Questions.Host {
         return null;
     }
 
-    /** F on a block of the site: as walking up to it and using it, whichever side he stands on. */
+    /** F on a block: on one of the site's as walking up to it and using it, whichever side he stands on; on a furnace, a bed or a chest that only stands there as on the nearest of the site's, if one is near. */
     void used(Vector3i b) {
         Spot s = spot(b);
+        if (s == null) s = beside(b);
         if (s == null || state != State.WALK || out || !pressed()) return;
         if (journey.step() == Journey.Step.NIGHT && site.stations().containsKey(s.id())) useStation(s.id());
         else if (journey.step() == Journey.Step.PLACE) {
@@ -1797,7 +1812,7 @@ final class OnFoot implements Questions.Host {
         return new Vector3d(store.getComponent(me, TransformComponent.getComponentType()).getPosition()).add(0, 1.6, 0);
     }
 
-    private double headYaw(Store<EntityStore> store, Ref<EntityStore> me) {
+    static double headYaw(Store<EntityStore> store, Ref<EntityStore> me) {
         HeadRotation h = store.getComponent(me, HeadRotation.getComponentType());
         return h != null ? h.getRotation().yaw() : store.getComponent(me, TransformComponent.getComponentType()).getRotation().yaw();
     }
@@ -1878,7 +1893,7 @@ final class OnFoot implements Questions.Host {
     }
 
     /** Something has happened: it is told for a moment, in its own place under what to do. */
-    private void say(String a, String b) {
+    void say(String a, String b) {
         String s = a == null ? b : b == null ? a : a + ": " + b;
         if (s != null && !s.isBlank()) says.add(new Say(s, 1400 + 48L * s.length()));
     }

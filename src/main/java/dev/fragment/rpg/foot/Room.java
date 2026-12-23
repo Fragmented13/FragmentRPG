@@ -1,0 +1,60 @@
+package dev.fragment.rpg.foot;
+
+/**
+ * Room before his eyes: one of the band who stands right before him steps aside, out of the middle of what he sees, and comes back
+ * once it is free. A back and a name that fill the screen are no company (Angel's play of Dec 23: he turned round and stood face
+ * to face with the Healer, and walked up to the Tank until there was nothing but his hair). One of these for each who follows.
+ */
+public final class Room {
+    /** So near before him, and so near the line he looks along, somebody is in his way; so long, s, before they notice. */
+    public static final double NEAR = 3.4, WIDE = 1.2, NOTICE = 0.2;
+    /** So far to the side of that line they go; so long, s, their own place has to be free before they come back to it; and so long until they step aside again. */
+    public static final double ASIDE = 2.4, FREE = 0.7, AGAIN = 1.1;
+
+    /** Whether somebody can stand at a point of the ground. */
+    public interface Ground {
+        boolean stands(double x, double z);
+    }
+
+    private double before, free, since = AGAIN;
+    private boolean aside;
+    private double x, z;
+
+    /** Whether a point is in the way of who looks from (mx, mz) along (lx, lz), a vector of length one. */
+    static boolean inWay(double mx, double mz, double lx, double lz, double x, double z) {
+        double along = (x - mx) * lx + (z - mz) * lz, side = (z - mz) * lx - (x - mx) * lz;
+        return along > -0.3 && along < NEAR && Math.abs(side) < WIDE;
+    }
+
+    /**
+     * One tick of dt seconds. He is at (mx, mz) and looks along (lx, lz); the one who follows stands at (hx, hz) and would go to (tx, tz).
+     * Where it goes now: null for where it would.
+     */
+    public double[] tick(double dt, double mx, double mz, double lx, double lz, double hx, double hz, double tx, double tz, Ground g) {
+        since += dt;
+        before = inWay(mx, mz, lx, lz, hx, hz) ? before + dt : 0;
+        free = inWay(mx, mz, lx, lz, tx, tz) ? 0 : free + dt;
+        if (before >= NOTICE && since >= AGAIN) {
+            double along = Math.max(1.2, (hx - mx) * lx + (hz - mz) * lz), side = (hz - mz) * lx - (hx - mx) * lz;
+            for (double s : side >= 0 ? new double[]{1, -1} : new double[]{-1, 1}) {
+                double ax = mx + lx * along - lz * s * ASIDE, az = mz + lz * along + lx * s * ASIDE;
+                if (!g.stands(ax, az)) continue;
+                x = ax;
+                z = az;
+                aside = true;
+                since = 0;
+                break;
+            }
+        } else if (aside && free >= FREE && before == 0) {
+            aside = false;
+        }
+        return aside ? new double[]{x, z} : null;
+    }
+
+    /** Somebody has sent it somewhere, or he was taken away: it is nobody's way any more. */
+    public void clear() {
+        aside = false;
+        before = 0;
+        since = AGAIN;
+    }
+}

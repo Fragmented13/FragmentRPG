@@ -635,15 +635,9 @@ final class Home {
         words.clear();
     }
 
-    /** What the game itself may do with a block here: one sits on a chair and opens a door. Anything else would keep something in a place that is not kept (a chest, a bench, a bed). */
-    private static final java.util.Set<String> LEFT = java.util.Set.of("Block_Seat", "Door", "Door_Horizontal");
-
+    /** What the game itself may do with a block here: anything but sitting and a door would keep something in a place that is not kept (a chest, a bench, a bed). */
     boolean leaves(Vector3i at) {
-        int id = new Cells(world).id(at.x, at.y, at.z);
-        BlockType t = id <= 0 ? null : BlockType.getAssetMap().getAsset(id);
-        if (t == null) return true;
-        String use = t.getInteractions().get(InteractionType.Use);
-        return use == null || LEFT.contains(use);
+        return BlockUse.leaves(world, at, false);
     }
 
     /** F on something that is only looked at here: whose it is, the keeper knows. */

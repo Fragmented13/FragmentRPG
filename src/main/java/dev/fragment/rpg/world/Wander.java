@@ -235,6 +235,11 @@ final class Wander {
     private static void tell(PlayerRef p, Walk k, long now, String line, String more) {
         if (now > 0 && now - k.toldAt < 6000) return;
         k.toldAt = System.currentTimeMillis();
+        OnFoot o = Journeys.get(p.getUuid());
+        if (o != null) {                                    // on a journey the road has a line of its own for it: a title lay right over that one (Dec 23)
+            o.say(line, more);
+            return;
+        }
         EventTitleUtil.showEventTitleToPlayer(p, Message.raw(line), more == null ? Message.empty() : Message.raw(more), EventTitleStyle.Default, null, 2.5f, 0.4f, 0.8f);
     }
 
