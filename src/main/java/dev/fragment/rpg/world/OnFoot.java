@@ -393,6 +393,7 @@ final class OnFoot implements Questions.Host {
         if (state == State.DONE) return;
         state = State.DONE;
         Journeys.remove(this);
+        waitsNoMore();
         Battle b = Battles.get(id);
         if (b != null && b.foot == this) piece("letting go of a journey's fight", () -> b.drop(store));
         piece("clearing a journey away", () -> clear(store));
@@ -439,6 +440,7 @@ final class OnFoot implements Questions.Host {
         if (state == State.DONE) return;
         state = State.DONE;
         Journeys.remove(this);
+        waitsNoMore();
         piece("giving the hotbar back", () -> Hotbars.giveBack(holder, id));       // first of all: whatever breaks after this, his things are his
         piece("giving the hands back", () -> Hands.giveBack(holder, id));
         Battle b = Battles.get(id);
@@ -705,12 +707,20 @@ final class OnFoot implements Questions.Host {
         beyond.whenComplete((r, ex) -> world.execute(() -> cross(r, ex)));
     }
 
+    /**
+     * He leaves while the next land is still being made for him: nobody waits for it any more. Said here and not when that land stands, for this one may
+     * have closed behind him by then and does nothing more: he was refused every other journey for ever (seen in a trial, Dec 22).
+     */
+    private void waitsNoMore() {
+        if (crossing) Journeys.waits(id, false);
+    }
+
     private void cross(Realm r, Throwable ex) {
-        Journeys.waits(id, false);
         if (state == State.DONE) {                      // he has gone home meanwhile, or quit: the journey is saved at the next land's gate
             if (r != null) r.remove();
             return;
         }
+        Journeys.waits(id, false);
         Store<EntityStore> store = world.getEntityStore().getStore();
         if (ex != null) {
             Quiet.once("making the next land", ex);
@@ -734,7 +744,16 @@ final class OnFoot implements Questions.Host {
                 return;
             }
             realm.remove();
-            r.world().execute(() -> new OnFoot(plugin, player, r, journey, seed).begin());
+            r.world().execute(() -> {
+                if (!Journeys.homeward(id)) {
+                    new OnFoot(plugin, player, r, journey, seed).begin();
+                    return;
+                }
+                log("he asked to go home on the way over");           // (the journey is saved at this land's gate already, and his things are his)
+                player.sendMessage(Message.raw("The journey is saved: /rpg journey goes on with it.").color("#ffcf7a"));
+                Journeys.told(id);
+                Homes.leave(player, r, false);
+            });
         });
     }
 

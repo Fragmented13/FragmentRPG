@@ -399,7 +399,8 @@ def trial(a, name, words):
         code, log = whole(a, props, a.limit + 240, "trial.log", "KILL AND START AGAIN")
         all_of_it += log
         ours = lines(log, True)
-        found = [l for l in ours if "FAULT:" in l or re.search(r"\tat dev\.fragment|FragmentRPG: .*(Exception|Error)", l) and "(a trial)" not in l and "TRIAL" not in l]
+        found = [l for l in ours if "FAULT:" in l or re.search(r"\tat dev\.fragment|FragmentRPG: .*(Exception|Error)", l) and "(a trial)" not in l and "TRIAL" not in l
+                 and not re.search(r"he has quit on the way|the player is gone", l)]           # (said once of whoever quits on the way into a land: nothing is wrong)
         faults += len(found)
         print("\n".join(l[:400] for l in ours if "TRIAL" in l and "quiet:" not in l or l in found), flush=True)
         if "START AGAIN" not in log:

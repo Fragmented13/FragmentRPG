@@ -784,6 +784,24 @@ final class Trials {
             a.says("rpg journey back");
             a.isHome(when + ", home again");
         }
+        String when = "asks to go home between two lands";              // (he stands in the next land, and its journey has not begun yet: about a second)
+        a.hands.quick = true;
+        if (!a.sets("rpg journey jump 1 4 1 7")) return;
+        a.hands.pace = 2;
+        String old = a.world().getName();
+        if (!a.plays(200, (o, b) -> Journeys.waits(a.id) || o == null)) {
+            fault("%s: never came to the end of the first land: %s", when, a.where());
+            return;
+        }
+        if (!waits(() -> a.foot() == null && Journeys.waits(a.id) && a.world() != null && !a.world().getName().equals(old), 60)) fault("%s: that moment never came", when);
+        say("%s: %s", when, a.says("rpg journey back"));
+        a.isHome(when);
+        landsGone(when);
+        if (!a.sets("rpg journey")) return;
+        if (a.foot().journey.where().land() != 2) fault("%s: he should stand in the second land: %s", when, a.where());
+        a.goesOn(when, 1, 90);
+        a.says("rpg journey back");
+        a.isHome(when + ", home again");
         landsGone("at the end");
     }
 

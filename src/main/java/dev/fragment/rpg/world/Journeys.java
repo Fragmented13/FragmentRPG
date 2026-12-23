@@ -53,8 +53,17 @@ final class Journeys {
     }
 
     static void waits(UUID player, boolean on) {
+        if (on) HOMEWARD.remove(player);
         if (on) WAITING.add(player);
         else WAITING.remove(player);
+    }
+
+    /** Who asked to go home in the moment the road took him over into the next land: he goes as soon as that land has let him in. */
+    private static final Set<UUID> HOMEWARD = ConcurrentHashMap.newKeySet();
+
+    /** Whether he asked for that on the way over. Told once, then forgotten. */
+    static boolean homeward(UUID player) {
+        return HOMEWARD.remove(player);
     }
 
     /** The land a journey stands in, by its place in rpg/lands.json. */
@@ -109,7 +118,10 @@ final class Journeys {
         OnFoot on = get(id);
         String first = w.length == 0 ? "" : w[0].toLowerCase(java.util.Locale.ROOT);
         if (first.equals("back") || first.equals("home") || first.equals("stop")) {
-            if (on == null && WAITING.contains(id) && !ASKED.contains(id)) return "A moment: the road goes on into the next land.";
+            if (on == null && WAITING.contains(id) && !ASKED.contains(id)) {
+                HOMEWARD.add(id);
+                return "A moment: the next land is opening. You go home as soon as it lets you in.";
+            }
             if (on == null) return stays(id) ? "All right, you stay here." : Realm.of(world) != null ? Walk.go(store, ref, player, world, new String[]{"back"}) : "You are on no journey.";
             on.stop(store, "The journey is saved: /rpg journey goes on with it.");
             return null;
