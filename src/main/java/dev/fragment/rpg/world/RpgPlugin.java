@@ -265,6 +265,7 @@ public final class RpgPlugin extends JavaPlugin {
         if (now != null && now != pref) return;
         Checks.stop(pref.getUuid());
         Journeys.left(pref.getUuid());
+        Homes.left(pref.getUuid());
         Realm.lost(pref.getUuid(), "he has quit on the way");
         Battle b = Battles.get(pref.getUuid());
         if (b != null && b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), null));

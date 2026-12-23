@@ -2,9 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -41,7 +39,8 @@ final class Walk {
         }
         if (in != null) return "You are in " + in.def.name() + ": /rpg walk back goes home first.";
         if (Battles.get(player.getUuid()) != null || Journeys.get(player.getUuid()) != null) return "Stop the fight or the journey first (/rpg stop).";
-        if (Journeys.waits(player.getUuid())) return Journeys.MAKING;
+        String away = Journeys.away(player.getUuid());
+        if (away != null) return away;
         if (Checks.running(player.getUuid())) return "A check is running: /rpg stop ends it first.";
         String land = w.length > 0 ? w[0] : Lands.keys().getFirst();
         long seed = System.nanoTime() & 0xffff;
@@ -57,11 +56,11 @@ final class Walk {
         }
         if (Lands.get(land) == null) return "The lands are " + String.join(", ", Lands.keys()) + ". /rpg walk back goes home.";
         if (!WAITING.add(player.getUuid())) return "A land is being made for you already.";
-        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        Homes.Outside out = Homes.outside(store, ref);              // where he stands; from home, where he came home from (an empty home does not stay)
         String name = Lands.get(land).name();
         long asked = System.nanoTime(), of = seed;
         tell(player, name + " is being made (seed " + of + "): some ten seconds. /rpg walk back brings you home again.", false);
-        Realm.make(land, seed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
+        Realm.make(land, seed, out.world(), out.at(), s -> tell(player, s, false)).thenCompose(r -> {
             RpgPlugin.get().info("land: made for %s in %.1f s", player.getUsername(), (System.nanoTime() - asked) / 1e9);
             show(r);
             return r.enter(player);

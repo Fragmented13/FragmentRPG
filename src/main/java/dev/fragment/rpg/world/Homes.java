@@ -214,6 +214,17 @@ final class Homes {
         });
     }
 
+    /** Whether the way home is opening for somebody. */
+    static boolean waits(UUID id) {
+        return WAITING.contains(id);
+    }
+
+    /** They have left the game: whoever comes back stands in their own world, and what they begin there ends there. */
+    static void left(UUID id) {
+        OUT.remove(id);
+        COMING.remove(id);
+    }
+
     /** They walked out through the gate. */
     static void out(UUID id) {
         OUT.add(id);
@@ -262,6 +273,7 @@ final class Homes {
         if (word.equals("back")) {
             if (in == null) return "You are not at home.";
             OUT.remove(id);
+            Journeys.stays(id);                                     // (walked out through the gate, and thought better of it: no land is entered)
             in.leave(player).whenComplete((v, ex) -> {
                 if (ex == null) return;
                 Quiet.once("leaving home", ex);
@@ -328,6 +340,8 @@ final class Homes {
         if (Realm.of(world) != null) return "You are on the road: /rpg walk back first.";
         if (Battles.get(id) != null) return "Stop the fight first (/rpg stop).";
         if (Checks.running(id)) return "A check is running: /rpg stop ends it first.";
+        String away = Journeys.away(id);
+        if (away != null) return away;
         if (!WAITING.add(id)) return "The way home is opening already.";
         Home there = ownedBy(id);
         if (there != null && stage > 0) close(there);           // a tester wants another stage: this one goes
