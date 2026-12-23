@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -251,7 +252,7 @@ final class Homes {
     // ------------------------------------------------------------------------------------------ going there
 
     static final String USAGE = "/rpg home, /rpg home back.";
-    private static final String TESTS = "/rpg home [back | on | off | stage <n> [now] | day | dusk | night | won | lost | forget].";
+    private static final String TESTS = "/rpg home [back | on | off | stage <n> [now] | found | day | dusk | night | won | lost | forget].";
 
     /** /rpg home: there, or back. For testers: open or shut, a stage, an hour, a run won or lost, everything forgotten. Gives why not, or null. */
     static String go(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w, boolean tester) {
@@ -302,6 +303,14 @@ final class Homes {
                 ran(id, new HomeBook.Walked(won, w.length > 1 && w[1].equals("burden"), won ? b.brings(plan().band(), plan().everybody()) : "", plan().band(), won ? 27 : 9, 0));
                 if (in != null && in.owner.equals(id) && !in.building()) in.settle(true);
                 else tell(player, "A " + word + " run is laid down: " + book(id).runs().size() + " in all.", false);
+                return null;
+            }
+            case "found" -> {                                       // the whole shelf, to look at: the record is not touched, the next visit has its own again
+                if (in == null) return "Go home first: /rpg home.";
+                if (in.building()) return "Something is being put up: a moment.";
+                List<HomeBook.Walked> runs = new ArrayList<>(in.book.runs());
+                for (String who : plan().everybody()) if (!in.book.brought().contains(who)) runs.add(new HomeBook.Walked(true, false, who));
+                in.become(in.stage(), in.left(), runs, true);
                 return null;
             }
             case "forget" -> {

@@ -233,13 +233,14 @@ final class HomeWalk {
             }
             case 6 -> {                                         // the second time: near the last stop at once, and won
                 OnFoot o = Journeys.get(bot.id);
-                if (o == null && in != null && now - since < 1000) {
+                if (o == null && in != null && !sent) {
+                    sent = true;
                     String why = Journeys.go(plugin, store, ref, bot.ref, w, new String[]{"jump", "3", "3", "3"});
                     if (why != null) {
                         fail("refused: %s", why);
                         return;
                     }
-                    since = now - 1000;
+                    since = now;
                     return;
                 }
                 if (o != null) {
@@ -319,6 +320,8 @@ final class HomeWalk {
     /** Since when it is on its way to the shelf, and who stands there with something. */
     private long shelf;
     private String whose;
+    /** The second journey was asked for: once, however long a look at everything took. */
+    private boolean sent;
 
     /** One step along its way; true at its end. */
     private boolean walk(Vector3d me) {
