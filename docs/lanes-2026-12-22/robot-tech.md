@@ -15,3 +15,8 @@
 - **A task that throws** on a world's thread is logged ("Failed to run task!") and passed over; the next one runs. An `Error` stops the world.
 - **Death in a land**: `DisablePlayerIncomingDamage` keeps him from harm; killed all the same (`DeathComponent.tryAddComponent`), he stands up at the land's spawn point after `DeathComponent.respawn`, and the journey goes on.
 - The point of a click (`MouseInteraction.screenPoint`) runs from -1 to 1 on both axes, 0 0 the middle.
+- **A body on ground that does not live yet**: `store.addEntity` refuses it (the log: "Unable to handle non-spawned entity: <role>!") and `NPCPlugin.spawnEntity` gives null, with no exception. He can stand at a land's gate
+  before its chunks tick. `ChunkStore.getChunkReferenceAsync(index, GetChunkFlags.SET_TICKING)` makes them live, at once where the chunk is loaded (`Realm.live`); after that the same spawn is taken.
+- **Coming back while the world he quit in is still being shut** (within the same second): the game lets him in, takes him out again with that world and sends him away ("server.general.disconnect.playerRemovedFromWorld").
+  The next try is right. A real client is slower than that; a trial waits until the instance is gone.
+- **An instance with `WorldEmptyCondition`** goes the moment its last player has left it, whatever its number of seconds (that is how long it waits for the first one).

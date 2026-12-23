@@ -65,7 +65,7 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
   -Dexec.args="runs 1000"`; also `lines n`, `runlog n`, `cues N`, `pace n`.
 - `mvn -q -DskipTests package` builds `target/FragmentRPG-<version>.jar` against the server artifact from
   maven.hytale.com. The version lives in `pom.xml`, `src/main/resources/manifest.json` and `RpgPlugin.VERSION`.
-- `python3 tools/boot/boot_here.py pack | forms | journey` boots the real server here, on stand-ins of ours for the
+- `python3 tools/boot/boot_here.py pack | forms | film | journey | trial | homewalk` boots the real server here, on stand-ins of ours for the
   game's files: it reads every asset of the pack, plays every evolution, or lets a robot walk a journey. Run `pack`
   and a `journey` before a build is called ready; how anything looks still needs his game.
 - `grep` is a shell function here: use `command grep`. Two cores: a long job runs in the background and is waited
@@ -79,7 +79,8 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
   number changes in the order the `change-rule` skill gives, starting in the design doc.
 - **Generated files are never edited by hand**: `src/main/resources/rpg/{rules,skills,classes,creatures}.json`, the
   fixtures under `rules/results` and `rules/traces`, the HUD markup, the kit's textures and `kit.json`, the particle
-  assets, the props and `props.json`, `forms.json` and `takes.json`. Change the generator and run it.
+  assets, the props and `props.json`, `forms.json`, `takes.json`
+  and `foe_takes.json`, `home.json` and `home_cells.json`. Change the generator and run it.
 - **A number is read off its tool in this session before it is said or written.** A mock or a doc takes a rule's
   number from the model, never from memory.
 - **Never guess a Hytale name.** Read it (the `hytale-facts` skill) and note it in `docs/tech-notes.md` with the

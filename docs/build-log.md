@@ -4159,3 +4159,22 @@ their land's): 3.2, 3.9, 4.3 rounds in the first land, 4.7 to 5.1 after it; the 
 the first fire, after 11 (7 to 15): each hero has two moves that can change by then, the first spell and the big one. The mini-boss leaves the card that level would have brought, so a hero still ends with five evolutions and seven cards or more
 (`RD.FIRST_FORM`; model, Java, `check_road_d20.py`, both sets' 36 journeys; a journey saved without growth is owed them in the same rhythm).
 
+**0.8.1 is made** (19:47; `FragmentRPG-0.8.1-a.jar`, 21,036,560 bytes, sha256 `517dd309...c25195`, built from e828c9d, `main` since 20:02). Over 0.8.0: the first day's short fights, the first night's evolution, and three lanes:
+
+| Lane | What came |
+|---|---|
+| `lane/c-folk` 469cdfa | Somebody stands there: Tally in his chair at every camp, the trader Pockets, eight people and seven kinds of creature at the fifteen events. They look up as he comes, listen, and do something about the answer. 23 clips of our own for the player's body |
+| `lane/e-home` bced9c1 | **Home**: a journey ends, won or lost, on an island, and the next one begins at its gate. It grows in five stages (gate and fire, a ship, a lighthouse, a street, a village), keeps a stone for every run and a shelf of eleven lost things. Open by default (`/rpg home off`) |
+| `lane/t-robot` 0a5e5e0 | A robot that quits, is killed, loses, strays and presses everything (`boot_here.py trial`). Mended: a hotbar lost when the game died within ten seconds after a fight; a quit on the way into a land that blocked the next journey until a restart; a creature the game does not know that ended a journey for good; a voice or a light that broke and stopped the way on; what he moved into a hotbar that is ours (his bag is locked now, by the game's own lock) |
+
+Checked: 1,095 tests, 0 failures (every class but `TablesTest`, in eight small batches: Maven's one large JVM was killed for lack of memory with three servers beside it); the jar's boots: `pack` 318 names stood in for, 0 faults, `forms` 92 of 92, `homewalk 1` (a
+visit, a lost journey, home again, his own world and hotbar back) and `homewalk 2 --keep` (the server started again, a journey won), 0 faults each. The architecture test is red in my own runner alone (it takes the simulator's test classes for the plugin's); the sources of `rules` name
+nothing of the stage or the world.
+
+**One Tally**: two lanes had drawn him; the one with the lantern on his stick stands on the road and at home.
+
+**A wrong number of mine**: "What to try first" said 25 minutes for the first land. The model's own clock says 46 (40 to 54 in 40 journeys), 13 to the first camp and 28 to the first mini-boss. Corrected in the tab.
+
+**0.8.2** joins `lane/g-foes` 71179a0 (the new enemies finished on the stage: deep wounds as a hatched end of the bar, each trick's word on the plate and a sentence on the card, moves in among the band and out again, fourteen drawn things, four boss scenes, `/rpg check 21 foes` as a
+film of 29 takes) and the robot's last mends (nothing else begins while the island is put up).
+

@@ -15,7 +15,8 @@ that fails and mend its cause, never the check. `reference.md` beside this file 
    would have gone out with 0.8.0).
    `mvn -q -DskipTests package` writes `target/FragmentRPG-<version>.jar`. Note its sha256.
    Then boot it here: `python3 tools/boot/boot_here.py pack --jar target/FragmentRPG-<version>.jar` must say 0 faults and
-   exit 0, `forms` 92 of 92, and `journey --until 3.1.1 --limit 2400` must end with 0 lines that speak of a fault. These boots stand
+   exit 0, `forms` 92 of 92, `film` (the enemies' takes) and `journey --until 3.1.1 --limit 2400` must end with 0 lines that speak of a fault;
+   when the road, the saves or what is given back to a player changed, `trial` as well (all of them take about two hours; `trial crash+quit` the first). These boots stand
    ours on stand-ins: a wrong name of the game's passes them, so steps 7 and 8 stay.
 4. **Is the PC there?** `get_device_info`. No answer: stop, say the build is not staged, and write that into
    `docs/status.md`.
