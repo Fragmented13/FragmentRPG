@@ -52,9 +52,13 @@ Folder `/home/claude/swarm-2026-12-21/` (`STATE.md` first), worktrees `/home/cla
 2. Folk, home and the robot's mended faults into 0.8.1.
 3. Loot; more events; the numbers by what he says after playing.
 
-## Measured (Dec 22, simulated journeys, 200 to 250 a band)
-Today's enemies at the played sizes: a plain blow 29 to 33% of the Mage, 14 to 16% of the Tank by land; from full to down in one round 0%; rounds 4 to 5, bosses 8 to 9; the five bands clear 99.8 to 100% (1,000 each).
-The new enemies: 85.4 to 88.1% (2,000 each); plain blow 28 to 36% and 15%; full to down 1 to 3%; bosses 10 to 13 rounds; a journey takes 144 to 160 minutes. The target is Claude's call (sizes first, then 85 to 90%).
+## Measured (Dec 22, simulated journeys; the brisk rule of 17:50 in)
+| Four heroes | Cleared | Minutes | A plain blow, by land | Rounds: a plain fight | Bosses |
+|---|---|---|---|---|---|
+| Today's enemies (`play`) | 99.9 to 100% (1,000 a band) | 124 to 144 | 29/31/33% of the Mage, 14 to 16% of the Tank | 3.2 on the first day, 3.9 to 4.3 to the end of land 1, 4.7 to 5.1 after it | 7 to 11 |
+| The new enemies (`foes`) | 84.0 to 88.4% (500 a band) | 140 to 154 | 28/31/34% of the Mage | 3.5, then 4.4, then 5 to 5.6 | 8 to 12 |
+
+The targets are Claude's call: the size of a hit first, then 85 to 90%. `play` is easy on purpose while he looks at the picture. From full health to down in one round: 1.2% of fights at most.
 
 ## Parked, behind keys, not to be started without his word
 - **The Skald**: rules and stage on main behind `SKALD=0`; her cards on `night/m7` (`/home/claude/wt/m7`), unread.
