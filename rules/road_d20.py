@@ -100,6 +100,7 @@ PAYS = ("gold", "food", "potion", "lesson")
 PACKS = ("fight", "elite", "mini", "boss")
 TASKS = ("cook", "train", "sharpen", "scout", "watch", "talk")
 LANDS = 3
+FIRST = 2       # (GROWTH) the level the band reaches at the first night's fire: with FIRST_FORM a spell evolves there, and the first mini-boss leaves its card
 
 
 def n(key):
@@ -539,7 +540,12 @@ class Journey:
         if M.D["GROWTH"]:
             stood = self._stood()
             M.G.after_fight(self.party, self.state)
-            if a["kind"] in ("mini", "boss") and self.at < LANDS * len(LAND) - 1:       # not after the last boss: the run is won
+            if a["kind"] == "mini" and self.at < len(LAND) and n("FIRST_FORM"):          # its evolution came at the first night's fire: here is that level's card
+                self._cards(self.level)
+                M.wear(self.party, self.state)
+                for p in self.party:
+                    p.hp = min(p.hp, p.max_hp)
+            elif a["kind"] in ("mini", "boss") and self.at < LANDS * len(LAND) - 1:     # not after the last boss: the run is won
                 M.G.evolve(self.party, self.state, self.rng)
                 self.mins += n("T_EVOLVE")
             self._stand(stood)
@@ -617,23 +623,33 @@ class Journey:
         for p, f in zip(self.party, flips):
             p.flips = f
         self.mins += M.K["MIN_LEVELUP"]
+        if M.D["GROWTH"] and n("FIRST_FORM") and level == FIRST:        # the first night's fire: a spell of each evolves
+            stood = self._stood()
+            M.G.evolve(self.party, self.state, self.rng)
+            self.mins += n("T_EVOLVE")
+            self._stand(stood)
         for seat, name, lv, slots, dead in list(self.state.get("offers", ()))[first:]:
             took = next((c for c in slots if cards[seat].get(c, 0) > had[seat].get(c, 0)), None)
             if took and self.r["redraws"] > 0 and self.player.redraws(self, seat, slots, took):
                 self._redraw(seat, lv, took)
 
     def _offers(self, level):
-        """(GROWTH) A card for each hero at each even level on the way to this one: three are dealt, the band may look again, one is taken."""
+        """(GROWTH) A card for each hero at each even level on the way to this one, but for the first with FIRST_FORM: a spell evolves there."""
         for lv in range(self.level + 1, level + 1):
-            for seat in self.heroes() if lv % 2 == 0 else ():
-                u = self.party[seat]
-                slots = M.G.deal(u, seat, lv, self.state, self.rng)
-                while slots and self.looks() and self.player.looks_again(self, seat, slots):
-                    self.r["looks" if self.r["looks"] > 0 else "redraws"] -= 1
-                    say("  %s at level %d: %s, looks again", u.name, lv, " | ".join(slots))
-                    slots = M.G.deal(u, seat, lv, self.state, self.rng, slots)
-                if slots:
-                    M.G.take(u, seat, lv, slots, self.state, self.rng)
+            if lv % 2 == 0 and not (n("FIRST_FORM") and lv == FIRST):
+                self._cards(lv)
+
+    def _cards(self, lv):
+        """(GROWTH) A card of this level for each hero: three are dealt, the band may look again, one is taken."""
+        for seat in self.heroes():
+            u = self.party[seat]
+            slots = M.G.deal(u, seat, lv, self.state, self.rng)
+            while slots and self.looks() and self.player.looks_again(self, seat, slots):
+                self.r["looks" if self.r["looks"] > 0 else "redraws"] -= 1
+                say("  %s at level %d: %s, looks again", u.name, lv, " | ".join(slots))
+                slots = M.G.deal(u, seat, lv, self.state, self.rng, slots)
+            if slots:
+                M.G.take(u, seat, lv, slots, self.state, self.rng)
 
     def looks(self):
         """(GROWTH) How often the band may still turn an offer over: this land's own looks, then its torn pages."""

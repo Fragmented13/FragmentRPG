@@ -85,6 +85,32 @@ class GrowthUnderWayTest {
         assertTrue(from.size() > 5 && asked > 20, from.toString());
     }
 
+    /** The first night evolves a spell and the first mini-boss leaves that level's card (RD.FIRST_FORM): the road behind a journey owes them so. */
+    @Test
+    void theFirstNightIsOwedAsAForm() {
+        int asked = 0;
+        for (long seed = 1; seed <= 24; seed++) {
+            Rules was = rules(0), now = rules(2);
+            now.set("RD.FIRST_FORM", 1);
+            Journey j = JourneySim.journey(was, D, "coop", new Rng(seed), null);
+            SimTraveller t = new SimTraveller(was, D);
+            for (int i = 0; i < 6 * seed && j.step() != Journey.Step.OVER; i++) j = t.step(j);
+            if (j.step() == Journey.Step.OVER || j.step() == Journey.Step.PICK) continue;
+            Journey k = turned(j, now, new ArrayList<>());
+            SimTraveller u = new SimTraveller(now, D);
+            while (k.step() == Journey.Step.PICK) k = turned(u.step(k), now, new ArrayList<>());
+            int level = j.run().level(), passed = j.where().passed(), bigs = 0;
+            for (int i = 0; i < passed; i++) if (i % 10 == 5 || i % 10 == 9) bigs++;            // stops 6 and 10 of a land
+            String at = "seed " + seed + ", level " + level + ", " + passed + " stops behind: ";
+            assertEquals(j.step(), k.step(), at + "on from where it stood");
+            assertEquals(level < 2 ? 0 : level / 2 - 1 + (bigs > 0 ? 1 : 0), k.run().cards(0).values().stream().mapToInt(x -> x).sum(), at + "a card an even level but the first, and the first mini-boss's");
+            assertEquals(Math.min(5, level < 2 ? 0 : 1 + Math.max(0, bigs - 1)), k.run().growth().forms(0).size(), at + "the first night's form, and one for each big one but the first");
+            if (level > 1) asked++;
+            assertEquals(Journey.Step.OVER, u.play(k).step(), at);
+        }
+        assertTrue(asked > 10, asked + " asked");
+    }
+
     /** Saved at the very question after a mini-boss or a boss: that one counts too; after the last boss there is no form to take. */
     @Test
     void theOneJustBeatenCounts() {

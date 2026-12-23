@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.growth.Picks;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -344,6 +345,7 @@ public final class Journey {
         this.recent = Set.copyOf(recent);
         this.log = log;
         scale = Run.scale(k, run.heroes, run.allies);
+        run.firstForm(firstForm());
     }
 
     /** One of the journey's numbers; a name rules.json does not have is a fault, never a 0. */
@@ -1088,7 +1090,10 @@ public final class Journey {
                 if (log != null) say("  the meal: " + health());
             }
             boolean forms = big && (k.grows() ? at < stops() - 1 : k.CARDS != 0 && k.EVOLVE != 0);      // (GROWTH) none after the last boss: the run is won
+            boolean card = firstForm() && p.kind == Kind.MINI && at < book.stops.size();      // its evolution came at the first night's fire: here is that level's card
+            if (card) forms = false;
             run.teach(f, k.grows() ? forms : big);
+            if (card) run.growth().firstCard(run.level());
             notes();
             if (forms) minutes += n("T_EVOLVE");
             int pay = (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT");
@@ -1292,8 +1297,17 @@ public final class Journey {
         run.levelTo(level);
         for (int s = 0; s < flips.length; s++) party().get(s).flips = flips[s];
         minutes += k.MIN_LEVELUP;
+        if (firstForm() && level == Picks.FIRST) {         // the first night's fire: a spell of each evolves
+            run.growth().big();
+            minutes += n("T_EVOLVE");
+        }
         notes();
         tail("You reach level " + level + ".");
+    }
+
+    /** (GROWTH) Does the first night evolve a spell of each, and the first mini-boss leave the card of that level (RD.FIRST_FORM)? */
+    private boolean firstForm() {
+        return k.grows() && n("FIRST_FORM") > 0;
     }
 
     // ================================================================================= the picks
