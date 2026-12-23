@@ -815,7 +815,15 @@ final class Trials {
         Guest a = new Guest(15, "Unlucky");
         a.comes();
         a.dresses();
+        say("the ground at the gate takes nobody at all");
+        Battle.refused = 100_000;
+        a.says("rpg journey new 7");
+        waits(() -> a.world() != null && !a.world().getName().equals(a.home), 60);
+        a.isHome("nobody could be brought in");
+        say("the ground at the gate takes nobody yet");
+        Battle.refused = 8;
         if (!a.sets("rpg journey new 7")) return;
+        if (a.on((store, ref, w) -> a.foot().band.members.stream().filter(BattleUnit::live).count()) != 4) fault("the band is not whole at the gate: %s", a.where());
         for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PICK}) {
             String when = "broken at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;

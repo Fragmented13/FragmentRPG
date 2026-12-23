@@ -57,11 +57,13 @@ final class Band {
         this.o = o;
     }
 
-    /** Brings the others in round a point. False if one could not be. */
+    /** Brings the others in round a point. False if one could not be: then those who came are to be taken away again (remove). */
     boolean stand(Store<EntityStore> store, Vector3d at, float yaw) {
         List<Unit> party = o.journey.party();
         mine = Battle.playerSeat(party);
         trail.clear();
+        members.clear();
+        walkers.clear();
         int k = 0;
         for (int i = 0; i < party.size(); i++) {
             BattleUnit u = Battle.member(o.look, party.get(i), i == mine, o.seed, at, yaw);
