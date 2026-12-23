@@ -94,7 +94,7 @@ it stands where that is not the creature itself. Times are ms after the moment. 
 | `OUT` | smoke | - | `Goblin_Flamethrower_Extinguish` | Fire out |
 | `FED` | a green root from it to her | line `root` from the other to itself, for 1000 ms; motes 5 `leaf` from the other to itself; number `heal` at 520 | `Bramble_Break` | +{n} |
 | `DRY` | the root turns brown and falls | clip `hurt` | `Branch_Break` | Dry |
-| `OWN_HURT` | a number like any other | clip `hurt`; number `damage` | - | -{n} |
+| `OWN_HURT` | a number like any other | at the body `Rpg_Prop_Blunt_Blow`; clip `hurt`; number `damage` | - | -{n} |
 | `SERVES` | he eats | motes 3 `light` from itself to the other; number `heal` on the other at 520; *what stands* | `Health_Potion_Drink_Gulps at 400` | +{n} (over the other) |
 | `THE_BAND_EATS` | the dish rolls to the band | motes 3 `light` from itself to each hero; *what stands* | `Health_Potion_Drink_Gulps at 400` | You eat it (over the first of the band) |
 | `KNEELS` | a ring round her, a light on each of the others | motes 1 `light` from itself to each of the others; *what stands* | `Skeleton_Mage_Spellbook_Charge` | Chants |

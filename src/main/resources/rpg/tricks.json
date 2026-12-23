@@ -73,7 +73,7 @@
     "out": {"of": "fire", "do": [{"sound": "SFX_Goblin_Flamethrower_Extinguish"}]},
     "fed": {"of": "fed", "do": [{"line": "root", "from": "other", "to": "it", "ms": 1000}, {"fly": "leaf", "from": "other", "to": "it", "n": 5}, {"number": "heal", "at": 520}, {"sound": "SFX_Bramble_Break"}]},
     "dry": {"of": "fed", "do": [{"clip": "hurt"}, {"sound": "SFX_Branch_Break"}]},
-    "own hurt": {"do": [{"clip": "hurt"}, {"number": "damage"}]},
+    "own hurt": {"do": [{"show": "Rpg_Prop_Blunt_Blow"}, {"clip": "hurt"}, {"number": "damage"}]},
     "serves": {"of": "dish", "over": "other", "do": [{"fly": "light", "from": "it", "to": "other", "n": 3}, {"number": "heal", "on": "other", "at": 520}, {"sound": "SFX_Health_Potion_Drink_Gulps", "at": 400}]},
     "the band eats": {"of": "dish", "over": "party", "do": [{"fly": "light", "from": "it", "to": "party", "n": 3}, {"sound": "SFX_Health_Potion_Drink_Gulps", "at": 400}]},
     "kneels": {"of": "chant", "do": [{"fly": "light", "from": "it", "to": "mates", "n": 1}, {"sound": "SFX_Skeleton_Mage_Spellbook_Charge"}]},

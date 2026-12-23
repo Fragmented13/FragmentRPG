@@ -54,13 +54,17 @@ final class FoeSheet {
                 List<Map<String, Object>> frames = new ArrayList<>();
                 List<Segment> steps = t.segments(party, foes, false);
                 // every step's most telling moments: at the most four, a fifth of a second apart
-                List<long[]> all = new ArrayList<>();
+                List<long[]> all = new ArrayList<>(), blows = new ArrayList<>();
                 for (int i = 0; i < steps.size(); i++) {
                     for (Cue c : steps.get(i).cues) {
                         int[] m = tells(c);
                         if (m != null && !(i == 0 && c.at < 50)) all.add(new long[]{i, Math.min(c.at + m[1], steps.get(i).length + 180), m[0]});
                     }
                 }
+                for (int i = 0; all.isEmpty() && i < steps.size(); i++) {           // a trick that shows in nothing of its own (a blow on its own friends too, a crash): as its blows land
+                    for (Cue c : steps.get(i).cues) if (c.kind == Cue.Kind.NUMBER && c.at > 50) blows.add(new long[]{i, Math.min(c.at + 130, steps.get(i).length + 180), c.unit != null && c.unit.side == Unit.ENEMIES ? 2 : 1});
+                }
+                all.addAll(blows);
                 all.sort((x, y) -> Long.compare(y[2], x[2]));
                 List<long[]> picked = new ArrayList<>();
                 for (long[] m : all) if (picked.size() < 4 && picked.stream().noneMatch(x -> x[0] == m[0] && Math.abs(x[1] - m[1]) < 420)) picked.add(m);
