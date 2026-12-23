@@ -442,8 +442,9 @@ public final class StagePlayer implements FightLog {
             case OWN_HURT, HELPS, FED, SERVES -> e.left();
             default -> -1;
         };
-        if (act == null && t.it() == onTurn && DEEDS.contains(t.event())) {
-            deed(t.it());
+        Unit by = t.event().equals("joins") && t.other() != null && t.other().hp > 0 ? t.other() : t.it();      // who brought it, where one of them did
+        if (act == null && by == onTurn && DEEDS.contains(t.event())) {
+            deed(by);
         }
         Act open = queued.isEmpty() || queued.get(queued.size() - 1).hits.isEmpty() ? act : queued.get(queued.size() - 1);
         if (open == null) tricked.add(new Trick(t, left, 0));
@@ -462,7 +463,11 @@ public final class StagePlayer implements FightLog {
         String shown = see(e).intent;
         if (shown == null) return;
         dev.fragment.rpg.rules.Skill s = k.foes().move(shown.contains(" > ") ? shown.substring(0, shown.indexOf(" > ")) : shown);
-        if (s != null && s.kind != Skill.Kind.ATTACK) action(e, s, null);
+        if (s != null && s.kind == Skill.Kind.ATTACK) {         // one that shows two moves: the other is this one
+            s = null;
+            for (Intent i : e.intents) if (i.skill.kind != Skill.Kind.ATTACK) s = i.skill;
+        }
+        if (s != null) action(e, s, null);
     }
 
     /** Whom this event brings in: who joins, what a larva becomes, a fallen one that is called back; null for none. */

@@ -3,10 +3,13 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.HytaleServer;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.events.AllWorldsLoadedEvent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.stage.Takes;
+
+import org.joml.Vector3d;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +24,7 @@ import java.util.concurrent.TimeUnit;
 final class FilmCheck {
     static final String ASK = "fragment.rpg.film";
     private static final long LIMIT_MS = Long.getLong("fragment.rpg.limit", 600_000);
+    private static final long GROUND_MS = 60_000;
 
     private final RpgPlugin plugin;
     private final Robot bot = new Robot(new UUID(0x4652414752504700L, 9L), "Robot");
@@ -84,13 +88,24 @@ final class FilmCheck {
         });
     }
 
+    /** No client falls for it: it is put on the ground under it before anything else. */
+    private boolean fell(Store<EntityStore> store, Ref<EntityStore> ref, World w) {
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (tc == null) return true;
+        Vector3d from = new Vector3d(tc.getPosition()), to = Arena.around(from, bot.yaw, plugin.look(), w).grounded(from);
+        if (Math.abs(to.y - from.y) < 0.01) return false;
+        Wander.stand(store, ref, to, bot.yaw);
+        return true;
+    }
+
     private void act(Store<EntityStore> store, Ref<EntityStore> ref, World w) {
         if (!asked) {
-            asked = true;
+            if (fell(store, ref, w)) return;
             List<Takes.Take> which = Takes.load(Takes.FOES).find(System.getProperty(ASK));
             takes = which.size();
             String why = which.isEmpty() ? "nothing on film is called " + System.getProperty(ASK) : Battle.film(plugin, store, ref, bot.ref, w, which);
-            if (why == null) return;
+            asked = why == null || which.isEmpty() || System.currentTimeMillis() - began > GROUND_MS;
+            if (!asked || why == null) return;          // the ground about it may not be there yet: asked again next turn
             say("FAILED: refused: %s", why);
             finish();
             return;

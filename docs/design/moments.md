@@ -98,3 +98,29 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
 | 0.8 | TRORK CHIEFTAIN, "On his knees. Every hit is critical now" | His breath |
 | 1.6 | The camera goes back over the band: it is their round | |
 | then | As he rises (`KnockedoutWake`): the scene above, "He attacks twice a turn now" | |
+
+## The Feastmaster has had enough (two of his dishes were stopped): 2.8 s
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The move that did it is over. The panels go, the light sinks, the camera is close to his face | |
+| 0.3 | He roars. FEASTMASTER, "Now he throws the goblins beside him" | His own voice |
+| 0.9 | The goblins beside him cower, one after another; his fist comes down and the picture jumps | The slam |
+| 2 | The day comes back and the camera goes over the band; the panels follow at 2.4 | |
+
+## The giant is freed (the swords are struck out of it): 4.6 s
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The panels go, everything slows. The camera is wide before the giant | |
+| 0.3 | It rises to its height. VOID GUARDIAN, "The giant is free and fights for you" | The stone wakes |
+| 1.1 | It walks over the field to the band's side (`MOVE crosses`, 2.4 s), the ground shaking at each of four steps, and turns round | Four steps, louder each time |
+| 3.2 | The band raises its weapons with it; then the Eye that sat in its chest comes up on the far side | |
+| 3.5 | The day comes back; the panels at 4.2. From here it swings once a round, before the enemies move | |
+
+## The giant falls with the swords in it: 3 s
+| s | He sees | He hears |
+|---|---|---|
+| 0 | His last blow, slowed to a third. The camera is wide before the giant. VOID GUARDIAN, "The sword stayed in. The Eye is loose" | |
+| 1.2 | It is rubble: stones lie where it stood, and stay | A heavy break |
+| 1.8 | The day comes back, the camera goes over the band, the panels at 2.7: the Eye is there, and the fight goes on | |
+
+A boss of a land has no rank of a boss in the rules (it is a creature like any other), so `moments.json` says which kind of scenes it has: `as` (`boss`, `mini`).
