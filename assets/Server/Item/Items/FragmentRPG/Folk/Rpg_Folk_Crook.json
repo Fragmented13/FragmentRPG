@@ -1,0 +1,11 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.item.rpg_folk_crook.name"
+  },
+  "Quality": "Common",
+  "MaxStack": 1,
+  "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+  "Model": "Items/FragmentRPG/Folk/Crook.blockymodel",
+  "Texture": "Items/FragmentRPG/Folk/Crook.png",
+  "PlayerAnimationsId": "Staff"
+}

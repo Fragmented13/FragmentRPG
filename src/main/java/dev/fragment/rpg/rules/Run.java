@@ -821,8 +821,16 @@ public final class Run {
 
     /** (GROWTH) The card in this slot of {@link #growthOffer} is taken. With the last of a level's the party is a level up. */
     public void takeCard(int slot) {
+        Picks.Offer o = growth.offer();
         growth.take(slot);
+        if (rising == 0 && o != null) growth.worn(o.seat());        // no level-up makes it anew
         risen();
+    }
+
+    /** (GROWTH) A journey whose first night evolves a spell, and whose first mini-boss leaves that level's card (RD.FIRST_FORM). */
+    void firstForm(boolean on) {
+        if (growth != null) growth.firstForm(on);
+        if (savedGrowth != null) savedGrowth.firstForm(on);
     }
 
     /** (GROWTH) The cards on the table are turned over for others, while the band has a look left ({@link Picks#looks}). */

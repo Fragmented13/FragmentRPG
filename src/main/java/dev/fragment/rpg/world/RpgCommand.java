@@ -167,6 +167,10 @@ final class RpgCommand extends AbstractCommandCollection {
                 b.stop(store, b.road == null ? "The fight is stopped."
                         : saved > 0 ? "The run is stopped. It is saved at stage " + saved + ": /rpg run goes on with it." : "The run is stopped.");
             }
+            if (b == null && w.length == 0 && Journeys.stays(player.getUuid())) {
+                ctx.sendMessage(Message.raw("All right, you stay here.").color("#9fe39a"));
+                return;
+            }
             boolean check = Checks.running(player.getUuid());
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
@@ -277,6 +281,10 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Walk.go(store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "land", "seed"));
+        addSubCommand(new Simple("home", "Go home, to the island between two journeys: /rpg home takes you there, /rpg home back brings you where you were", (ctx, store, ref, player, world, w) -> {
+            String why = Homes.go(plugin, store, ref, player, world, w, player.hasPermission(ADMIN));
+            if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
+        }, "what", "which", "how"));
         addSubCommand(new Simple("journey", "A whole run on foot with your band: /rpg journey goes on with the saved one or begins, new begins another, back goes home; for testers jump <land> <day> <stop> and night <land> <day>", (ctx, store, ref, player, world, w) -> {
             String why = Journeys.go(plugin, store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));

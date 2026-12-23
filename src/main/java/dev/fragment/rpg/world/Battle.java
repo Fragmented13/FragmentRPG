@@ -349,6 +349,7 @@ final class Battle {
                                 Unit.Affix elite, Road road, String against, List<String> reelOf, List<Takes.Take> film) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         if (Journeys.get(player.getUuid()) != null) return "You are on a journey: /rpg journey back goes home first.";
+        if (Journeys.waits(player.getUuid()) || Walk.waits(player.getUuid())) return Journeys.MAKING;         // it would be torn away from under it
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
         Look look = plugin.look();
@@ -437,8 +438,8 @@ final class Battle {
             }
         }
         runners.clear();
-        SceneCue.handOver(this);
-        timeRuns(System.currentTimeMillis());
+        OnFoot.piece("a scene's end", () -> SceneCue.handOver(this));
+        OnFoot.piece("giving the time back", () -> timeRuns(System.currentTimeMillis()));
         for (BattleUnit u : foes) {
             if (u.live()) {
                 try {
@@ -1028,25 +1029,37 @@ final class Battle {
         return middleAt;
     }
 
+    private static List<Stage.Size> sizes(Store<EntityStore> store, List<BattleUnit> units) {
+        List<Stage.Size> out = new ArrayList<>();
+        for (BattleUnit u : units) out.add(u.look.box().scaled(u.player ? 1 : Lineup.scale(store, u.ref)));
+        return out;
+    }
+
+    private static List<Boolean> backs(List<BattleUnit> units) {
+        List<Boolean> out = new ArrayList<>();
+        for (BattleUnit u : units) out.add(u.unit.rank == UnitDef.Rank.BACK);
+        return out;
+    }
+
+    /** A band and those who wait for it on the road: how they will stand is worked out before they meet. */
+    static void foresee(Look look, Store<EntityStore> store, List<BattleUnit> band, List<BattleUnit> foes) {
+        List<Double> threat = new ArrayList<>();
+        for (BattleUnit u : band) threat.add(u.unit.def.threat);
+        Lineup.ahead(look, sizes(store, band), backs(band), threat, sizes(store, foes), backs(foes));
+    }
+
     /**
      * Works the formation out for the units that are there, each at the size the game gave it, and gives every unit
      * its seat; the arena and the overview shot come with it (Lineup, Stage). The player is not moved.
      */
     private void lay(Store<EntityStore> store) {
-        List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
-        List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>();
+        List<Stage.Size> mine = sizes(store, party), theirs = sizes(store, foes);
+        List<Boolean> mineBack = backs(party), theirsBack = backs(foes);
         List<Double> threat = new ArrayList<>();
         int hero = 0;
         for (int i = 0; i < party.size(); i++) {
-            BattleUnit u = party.get(i);
-            mine.add(u.look.box().scaled(u.player ? 1 : Lineup.scale(store, u.ref)));
-            mineBack.add(u.unit.rank == UnitDef.Rank.BACK);
-            threat.add(u.unit.def.threat);
-            if (u.player) hero = i;
-        }
-        for (BattleUnit u : foes) {
-            theirs.add(u.look.box().scaled(Lineup.scale(store, u.ref)));
-            theirsBack.add(u.unit.rank == UnitDef.Rank.BACK);
+            threat.add(party.get(i).unit.def.threat);
+            if (party.get(i).player) hero = i;
         }
         if (middleAt != null) {         // on foot the middle is given: the hero's seat, which the lane is laid from, follows from it
             Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks());
@@ -1092,20 +1105,15 @@ final class Battle {
             foes.remove(known);
             byUnit.remove(child);
         }
-        Look.UnitLook l = look.unit(child.name);
-        if (l == null) {
-            Quiet.note("clips.json has no look for " + child.name + ": what the elite left does not show");
-            return;
-        }
         BattleUnit elite = of(from);
         Vector3d at = lay != null ? lay : elite != null ? new Vector3d(elite.pos) : new Vector3d(arena.middle);
         if (how != null) at.y = arena.middle.y - 8;                 // until its seat is known, a tick from now, it is nowhere to be seen
-        BattleUnit bu = new BattleUnit(child, false, l, at, (float) (facing + Math.PI));
+        BattleUnit bu = new BattleUnit(child, false, lookOf(look, child), at, (float) (facing + Math.PI));
         bu.place = elite != null ? elite.place : null;
         bu.comes = how;
         bu.plateShown = false;
-        if (!spawn(store(), bu)) {
-            Quiet.note("could not bring in " + child.name + " (its role " + l.role() + " did not spawn)");
+        if (!bringInAny(look, store(), bu)) {           // without a body nobody could aim at it, and the fight would wait for its fall for ever
+            Quiet.note("could not bring in " + child.name + " (its role " + bu.look.role() + " did not spawn)");
             return;
         }
         foes.add(bu);
@@ -1293,6 +1301,29 @@ final class Battle {
         u.person = null;
         u.look = look.standInLook(u.unit.name);
         return bringIn(store, u);
+    }
+
+    /** How a creature looks; one that nobody has given a look has the stand-in's. */
+    static Look.UnitLook lookOf(Look look, Unit u) {
+        Look.UnitLook l = look.unit(u.name);
+        if (l != null) return l;
+        Quiet.note("clips.json has no look for " + u.name + ": a stand-in takes its place");
+        return look.standInLook();
+    }
+
+    /** One of the enemies comes in as what it is. Where the game does not know it, somebody else's body takes its place, and the log names it: the fight, and the journey behind it, go on. */
+    static boolean bringInAny(Look look, Store<EntityStore> store, BattleUnit u) {
+        if (bringIn(store, u)) return true;
+        String role = u.look.role();
+        Heroes.Person one = look.heroes.pick("Warrior", 0);
+        for (Look.UnitLook l : new Look.UnitLook[]{look.standInLook(), one == null ? null : one.look()}) {        // the last a body of our own, which no update of the game can take away
+            if (l == null) continue;
+            u.look = l;
+            if (!bringIn(store, u)) continue;
+            Quiet.note("no " + u.unit.name + " (role " + role + ") could be brought in: a stand-in (" + l.role() + ") takes its place");
+            return true;
+        }
+        return false;
     }
 
     /** Spawns a unit's NPC at its seat and holds it: no AI, no saving, and health the shown numbers cannot use up. */
@@ -1769,10 +1800,45 @@ final class Battle {
         hud.send(cmd);
     }
 
-    /** Every tick, on the world thread. */
+    /** (Trials) What breaks in its next ticks. */
+    Runnable trouble;
+    private int broken;
+
+    /** Every tick, on the world thread. One that breaks is passed over; when they break for two seconds on end the fight is stopped, and nobody sits before a picture that does nothing. */
     void tick() {
         ticks.release();
+        try {
+            looks();
+            broken = 0;
+        } catch (RuntimeException e) {
+            Quiet.once("a fight's tick", e);
+            if (state == State.DONE || ++broken < OnFoot.BROKEN) return;
+            plugin.info("fight %s: %d ticks have broken one after another: %s", Long.toHexString(startedAt), broken, e);
+            stop(store(), foot != null ? OnFoot.BROKE : BROKE);
+        }
+    }
+
+    /**
+     * A key or a click of his does something. What breaks at it is passed over as long as the rules still wait for his answer; a fight whose
+     * rules broke off would take no order ever again: it is stopped, and says so.
+     */
+    void hands(Runnable what) {
         if (state == State.DONE) return;
+        try {
+            what.run();
+        } catch (RuntimeException e) {
+            Quiet.once("a key or a click in a fight", e);
+            if (state != State.CHOOSING || fight == null || fight.asks() != Fight.Ask.NONE) return;
+            plugin.info("fight %s: its rules broke off at an order: %s", Long.toHexString(startedAt), e);
+            stop(store(), foot != null ? OnFoot.BROKE : BROKE);
+        }
+    }
+
+    private static final String BROKE = "Something in this fight is broken, so it is stopped. Everything of yours is back.";
+
+    private void looks() {
+        if (state == State.DONE) return;
+        if (trouble != null) trouble.run();
         Store<EntityStore> store = store();
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid()) {
@@ -1789,9 +1855,10 @@ final class Battle {
             return;
         }
         camera.tick(now);
-        Voices.tick(this, now);                     // voice
-        keepDown(store, me, now);
-        desk.tick(now);
+        // what only adorns the fight may break without holding it up
+        OnFoot.piece("the voices in a fight", () -> Voices.tick(this, now));                     // voice
+        OnFoot.piece("a fallen hero's pose", () -> keepDown(store, me, now));
+        OnFoot.piece("a fight's sounds", () -> desk.tick(now));
         for (int i = runners.size() - 1; i >= 0; i--) {
             boolean more;
             try {
@@ -1814,8 +1881,8 @@ final class Battle {
             }
             case CHOOSING -> {
                 Input.poll(this, store);
-                followMarks(now);
-                if (state == State.CHOOSING) stirs(now);
+                OnFoot.piece("the marks over the enemies", () -> followMarks(now));
+                if (state == State.CHOOSING) OnFoot.piece("a body that stirs", () -> stirs(now));
             }
             case ROAD -> Roadside.poll(this, store);
             case ENDING -> {
@@ -2278,14 +2345,9 @@ final class Battle {
                 store.ensureAndGetComponent(there.ref, Nameplate.getComponentType()).setText(there.plate());
                 continue;
             }
-            Look.UnitLook l = look.unit(u.name);
-            if (l == null) {
-                stop(store, "clips.json has no look for " + u.name + ", so the run cannot go on.");
-                return;
-            }
-            BattleUnit bu = new BattleUnit(u, false, l, feet, (float) (facing + Math.PI));
-            if (!spawn(store, bu)) {
-                stop(store, "Could not bring in " + u.name + " (its role " + l.role() + " did not spawn); the run is stopped.");
+            BattleUnit bu = new BattleUnit(u, false, lookOf(look, u), feet, (float) (facing + Math.PI));
+            if (!bringInAny(look, store, bu)) {
+                stop(store, "Could not bring in " + u.name + " (its role " + bu.look.role() + " did not spawn); the run is stopped.");
                 return;
             }
             foes.add(bu);
@@ -2809,7 +2871,17 @@ final class Battle {
 
     private void tearDown(Store<EntityStore> store) {
         state = State.DONE;
-        Voices.lets(this, store);                   // voice
+        Ref<EntityStore> his = player.getReference();
+        if (hotbarTaken && his != null && his.isValid()) {      // first of all: whatever breaks after this, his things are his
+            hotbarTaken = false;
+            OnFoot.piece("giving the hotbar back", () -> Hotbars.giveBack(store, his, id));
+            OnFoot.piece("giving the hands back", () -> Hands.giveBack(store, his, id));
+        }
+        OnFoot.piece("taking a fight away", () -> takeAway(store));
+    }
+
+    private void takeAway(Store<EntityStore> store) {
+        OnFoot.piece("the voices' end", () -> Voices.lets(this, store));       // voice
         for (Runner r : runners) {                  // a prop with its lamp lit, a bolt on its way: gone with the fight
             try {
                 r.drop();
@@ -2818,8 +2890,8 @@ final class Battle {
             }
         }
         runners.clear();
-        SceneCue.leave(this);                       // a title on the screen, a scene's sky
-        timeRuns(System.currentTimeMillis());       // whatever a stop was doing: the player's time runs
+        OnFoot.piece("a scene's end", () -> SceneCue.leave(this));             // a title on the screen, a scene's sky
+        OnFoot.piece("giving the time back", () -> timeRuns(System.currentTimeMillis()));      // whatever a stop was doing: the player's time runs
         for (BattleUnit u : all()) {
             if (u.player || !u.live()) continue;
             try {
@@ -2836,7 +2908,7 @@ final class Battle {
             u.pos.set(u.seat);
             place(store, me, u.seat);
         }
-        ClipCue.release(store, me);                 // a hero that fell stands up again
+        OnFoot.piece("letting his body go", () -> ClipCue.release(store, me));                 // a hero that fell stands up again
         if (lit) {
             lit = false;
             try {
@@ -2859,11 +2931,6 @@ final class Battle {
             } catch (RuntimeException e) {
                 Quiet.once("putting Hytale's HUD back", e);
             }
-        }
-        if (hotbarTaken) {
-            Hotbars.giveBack(store, me, id);
-            Hands.giveBack(store, me, id);
-            hotbarTaken = false;
         }
     }
 
@@ -2889,20 +2956,11 @@ final class Battle {
     void leftWorld(Holder<EntityStore> holder) {
         if (state == State.DONE) return;
         state = State.DONE;
+        OnFoot.piece("giving the hotbar back", () -> Hotbars.giveBack(holder, id));        // first of all: whatever breaks after this, his things are his
+        OnFoot.piece("giving the hands back", () -> Hands.giveBack(holder, id));
         if (fight != null) fight.close();       // (GROWTH)
         Battles.remove(this);
-        gone();
-        InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
-        ItemStack[] saved = Hotbars.load(id);
-        if (hb != null && saved != null) {
-            ItemContainer inv = hb.getInventory();
-            inv.clear();
-            for (short i = 0; i < saved.length && i < inv.getCapacity(); i++) {
-                if (saved[i] != null && !saved[i].isEmpty()) inv.setItemStackForSlot(i, saved[i]);
-            }
-            Hotbars.delete(id);
-        }
-        Hands.giveBack(holder, id);
+        OnFoot.piece("letting a leaving player go", this::gone);
         world.execute(() -> {
             Store<EntityStore> store = store();
             for (BattleUnit u : all()) {

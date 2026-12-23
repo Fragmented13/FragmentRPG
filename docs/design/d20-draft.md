@@ -1352,7 +1352,8 @@ The size of a hit is set first and the clear rate second. This answers your word
 | --- | --- | --- |
 | Never the same hero twice running | An enemy that went at one hero goes at another next time, while its move can reach one. A Taunt still wins | Yes |
 | The size of a plain hit | It takes 28 to 33% of the Mage and 13 to 16% of the Tank, depending on the land | Yes |
-| Enemy health | 1.8, 2.3 and 2.4 times what it was, land by land. A plain fight lasts four to five rounds | Yes |
+| Enemy health | 1.8, 2.3 and 2.4 times what it was, land by land. Each day has its own share of that, and the first day’s is 0.6, so a journey begins brisk: plain fights last about 3 rounds on day one, 4 for the rest of the first land, and 5 after it. Before, the first day had the longest fights, when your heroes know the least | Yes |
+| The first evolution | At the first night’s fire each hero’s first spell or big move evolves, about 11 minutes in. It used to come after the first mini-boss, about 26 minutes in. That mini-boss leaves a card instead, so a journey still brings five evolutions and seven cards a hero | Yes |
 | Deep wounds | What a told blow takes of a hero’s health cannot be healed before the fight is over | With the new enemies |
 | One told blow at a time | While one enemy winds up a told blow, the others do something else | With the new enemies |
 | What each hero brings | With a Tank in the band, blows are larger and enemies have less health; with a Mage it is the other way round | With the new enemies |

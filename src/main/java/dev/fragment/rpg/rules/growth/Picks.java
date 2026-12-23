@@ -60,6 +60,10 @@ public final class Picks {
     private final Map<Integer, Integer> knotWait = new TreeMap<>();
     /** How often the band may still look again in this land. */
     private int looks;
+    /** The level a journey's band reaches at its first night's fire. */
+    public static final int FIRST = 2;
+    /** (RD.FIRST_FORM) A journey's: a spell of each evolves at that level, and the first mini-boss leaves the card it would have brought. */
+    private boolean first;
 
     private final ArrayDeque<Due> cardsDue = new ArrayDeque<>();
     private final ArrayDeque<Integer> formsDue = new ArrayDeque<>();
@@ -87,6 +91,7 @@ public final class Picks {
         for (Map.Entry<Integer, Grown.Taken> e : taken.entrySet()) c.taken.put(e.getKey(), e.getValue().copy());
         c.knotWait.putAll(knotWait);
         c.looks = looks;
+        c.first = first;
         c.cardsDue.addAll(cardsDue);
         c.formsDue.addAll(formsDue);
         c.offer = offer;
@@ -153,12 +158,29 @@ public final class Picks {
     }
 
     private void cardsFor(int from, int to) {
+        for (int lv = from + 1; lv <= to; lv++) if (lv % 2 == 0 && !(first && lv == FIRST)) cardsOf(lv);
+    }
+
+    private void cardsOf(int lv) {
         if (k.GROW_CARDS == 0) return;
         List<Unit> p = party.get();
-        for (int lv = from + 1; lv <= to; lv++) {
-            if (lv % 2 != 0) continue;
-            for (int seat = 0; seat < p.size(); seat++) if (p.get(seat).hero) cardsDue.add(new Due(seat, lv));
-        }
+        for (int seat = 0; seat < p.size(); seat++) if (p.get(seat).hero) cardsDue.add(new Due(seat, lv));
+    }
+
+    /** This band walks a journey whose first night evolves a spell (RD.FIRST_FORM), or it does not. */
+    public void firstForm(boolean on) {
+        first = on;
+    }
+
+    /** With {@link #firstForm}: the first mini-boss is down, and leaves the card the first night did not bring, dealt at the level the heroes have. They stand, so each is dressed as it takes one ({@link #worn}). */
+    public void firstCard(int level) {
+        cardsOf(level);
+        if (offer == null) nextCard();
+    }
+
+    /** A card was taken by a hero who stays as it is (no level-up makes it anew): its numbers follow. */
+    public void worn(int seat) {
+        dress(party.get().get(seat), seat);
     }
 
     /**
@@ -166,8 +188,10 @@ public final class Picks {
      * each mini-boss and boss it beat are due, and this land's look. {@link #resume} asks for them.
      */
     public void owes(int level, int bigs) {
-        for (int i = 0; i < bigs; i++) formsForAll();
+        int forms = !first ? bigs : bigs - (bigs > 0 ? 1 : 0) + (level >= FIRST ? 1 : 0);
+        for (int i = 0; i < forms; i++) formsForAll();
         cardsFor(1, level);
+        if (first && bigs > 0) cardsOf(level);
         land();
     }
 

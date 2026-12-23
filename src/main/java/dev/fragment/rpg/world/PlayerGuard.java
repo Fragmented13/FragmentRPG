@@ -42,9 +42,9 @@ final class PlayerGuard extends HolderSystem<EntityStore> {
             PlayerRef pref = holder.getComponent(PlayerRef.getComponentType());
             if (pref == null) return;
             OnFoot o = Journeys.get(pref.getUuid());
-            if (o != null && store == o.world.getEntityStore().getStore()) o.leftWorld(holder);
+            if (o != null && o.player == pref && store == o.world.getEntityStore().getStore()) o.leftWorld(holder);
             Battle b = Battles.get(pref.getUuid());
-            if (b != null) b.leftWorld(holder);
+            if (b != null && b.player == pref && store == b.world.getEntityStore().getStore()) b.leftWorld(holder);       // (an older connection's body may go while he plays again)
         } catch (RuntimeException e) {
             Quiet.once("a player leaving during a fight", e);
         }

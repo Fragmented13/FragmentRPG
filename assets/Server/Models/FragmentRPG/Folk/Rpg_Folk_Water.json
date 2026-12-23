@@ -1,0 +1,75 @@
+{
+  "Parent": "Rpg_Hero",
+  "Model": "Characters/Player.blockymodel",
+  "Texture": "Characters/Player_Textures/Player_Greyscale.png",
+  "GradientSet": "Skin",
+  "GradientId": "16",
+  "MinScale": 1,
+  "MaxScale": 1,
+  "DefaultAttachments": [
+    {
+      "Model": "Characters/Body_Attachments/Faces/Player_Face_Detached.blockymodel",
+      "Texture": "Characters/Body_Attachments/Faces/Faces_Detached_Textures/MakeUp_Face10.png",
+      "GradientSet": "Skin",
+      "GradientId": "16"
+    },
+    {
+      "Model": "Characters/Body_Attachments/Ears/Ears1.blockymodel",
+      "Texture": "Characters/Body_Attachments/Ears/Ears.png",
+      "GradientSet": "Skin",
+      "GradientId": "16"
+    },
+    {
+      "Model": "Characters/Body_Attachments/Mouths/Mouth1.blockymodel",
+      "Texture": "Characters/Body_Attachments/Mouths/Mouth1_Textures/Soft_Smile.png",
+      "GradientSet": "Skin",
+      "GradientId": "16"
+    },
+    {
+      "Model": "Characters/Body_Attachments/Eyes/Eyes.blockymodel",
+      "Texture": "Characters/Body_Attachments/Eyes/Eyes_Textures/Greyscale.png",
+      "GradientSet": "Eyes_Gradient",
+      "GradientId": "Honey"
+    },
+    {
+      "Model": "Characters/Body_Attachments/Eyebrows/Eyebrows_Medium.blockymodel",
+      "Texture": "Characters/Body_Attachments/Eyebrows/Thin_Greyscale.png",
+      "GradientSet": "Hair",
+      "GradientId": "Black"
+    },
+    {
+      "Model": "Characters/Haircuts/Viking_TopKnot.blockymodel",
+      "Texture": "Characters/Haircuts/Viking_Topknot_Greyscale.png",
+      "GradientSet": "Hair",
+      "GradientId": "Black"
+    },
+    {
+      "Model": "Cosmetics/Undertops/LongSleeveShirt.blockymodel",
+      "Texture": "Cosmetics/Undertops/LongSleeveShirt_Textures/Peasant_Long_Greyscale.png",
+      "GradientSet": "Colored_Cotton",
+      "GradientId": "White"
+    },
+    {
+      "Model": "Cosmetics/Overpants/Dress.blockymodel",
+      "Texture": "Cosmetics/Overpants/Dress_Textures/Tribal_Dress_Greyscale.png",
+      "GradientSet": "Fantasy_Cotton",
+      "GradientId": "Blue"
+    },
+    {
+      "Model": "Cosmetics/Shoes/Boots_Leather.blockymodel",
+      "Texture": "Cosmetics/Shoes/Boots_Leather_Textures/Leather_Greyscale.png",
+      "GradientSet": "Faded_Leather",
+      "GradientId": "Brown"
+    },
+    {
+      "Model": "Cosmetics/Overtops/Overtops_Mini_Jacket.blockymodel",
+      "Texture": "Cosmetics/Overtops/Overtops_Short_Sleeve_Textures/Royal_Robe_Greyscale.png",
+      "GradientSet": "Colored_Cotton",
+      "GradientId": "Blue"
+    },
+    {
+      "Model": "NPC/FragmentRPG/Folk/Yoke.blockymodel",
+      "Texture": "NPC/FragmentRPG/Folk/Yoke.png"
+    }
+  ]
+}

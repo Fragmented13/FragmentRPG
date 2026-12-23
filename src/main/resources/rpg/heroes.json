@@ -159,5 +159,13 @@
               "haircut": "Cornrows.Black", "facialHair": "Goatee.Black", "undertop": "LongSleeveShirt.Cream", "overtop": "TrenchCoat.Brown", "pants": "LeatherPants.Green", "shoes": "Boots_Long.BrownDark"},
      "ours": ["Quiver"], "right": "Weapon_Shortbow_Combat"}
    ]}
+ },
+ "othersAbout": "People of ours who are of no class and stand in no fight: they are met in the world. Written as the band's are; their model, role and name are made by the same script. named() in world/Heroes.java knows them, all() and classes() do not.",
+ "others": {
+  "Keeper": {"box": [0.23, 0.2, 0.39, 1.89], "downMs": 500, "clips": {"idle": "HeroWatch", "talk": "HeroTalk", "watch": "HeroWatch", "sit": "HeroSit"}, "people": [
+    {"name": "Tally", "pronoun": "he", "age": 0, "scale": 1.0, "words": "the keeper of the road: a grey hood and a long grey cape, a white beard, two eyes like lamps, a night-blue robe",
+     "skin": {"bodyCharacteristic": "Muscular.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "undertop": "LongSleeveShirt_GoldTrim.BlueDark", "overtop": "GoldtrimJacket.BlueDark", "pants": "DesertDress.Blue", "shoes": "Boots_Long.BrownDark"},
+     "ours": ["KeeperHood", {"on": "Cape_Long", "paint": "KeeperCape"}]}
+  ]}
  }
 }

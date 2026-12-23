@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPOutputStream;
@@ -61,7 +62,7 @@ final class LandCheck {
             return r;
         }, r.world())).thenCompose(r -> r.ready(r.size() - 1).thenApply(v -> r)).thenCompose(r -> dressed(r, p.length > 2 ? p[2] : "walk").thenApplyAsync(v -> {
             say("%s seed %s: the whole road stands and is dressed after %.1f s", p[0], p[1], (System.nanoTime() - t) / 1e9);
-            if (p.length < 3 || !p[2].equals("ground") && !p[2].equals("sites")) look(r, p[0] + "-" + p[1] + (p.length > 2 ? "-" + p[2] : ""));
+            if (p.length < 3 || !Set.of("ground", "sites", "folk").contains(p[2])) look(r, p[0] + "-" + p[1] + (p.length > 2 ? "-" + p[2] : ""));
             return r;
         }, r.world())).thenCompose(r -> {
             String name = r.world().getName();
@@ -73,10 +74,11 @@ final class LandCheck {
         });
     }
 
-    /** "walk": as /rpg walk shows a land. "all1", "all2"...: every plan of sites.json, thirteen a land, one line each. "ground": the road alone, for many lands in one boot. "sites": the drawn camp and places, each laid, walked and taken away (SitesCheck). */
+    /** "walk": as /rpg walk shows a land. "all1", "all2"...: every plan of sites.json, thirteen a land, one line each. "ground": the road alone, for many lands in one boot. "sites": the drawn camp and places, each laid, walked and taken away (SitesCheck). "folk": everybody who stands at a stop, met, asked and answered (FolkCheck). */
     private static CompletableFuture<Void> dressed(Realm r, String how) {
         if (how.equals("ground")) return CompletableFuture.completedFuture(null);
         if (how.equals("sites")) return SitesCheck.all(r);
+        if (how.equals("folk")) return FolkCheck.all(r);
         if (!how.startsWith("all")) return Walk.show(r);
         List<String[]> stops = new ArrayList<>();
         for (String k : SitePlans.keys()) {

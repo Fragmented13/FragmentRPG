@@ -68,13 +68,8 @@ final class Waiting {
         Waiting w = new Waiting(o, Notice.Doing.of(doing), may, unseen);
         for (int i = 0; i < units.size(); i++) {
             Spot s = i < site.foes().size() ? site.foes().get(i) : new Spot("foe" + i, new Vector3d(site.fightAt()), (float) (site.fightYaw() + Math.PI), 0, null);
-            Look.UnitLook l = o.look.unit(units.get(i).name);
-            if (l == null) {
-                Quiet.note("clips.json has no look for " + units.get(i).name);
-                continue;
-            }
-            BattleUnit u = new BattleUnit(units.get(i), false, l, s.at(), s.yaw());
-            if (!Battle.bringIn(store, u)) continue;
+            BattleUnit u = new BattleUnit(units.get(i), false, Battle.lookOf(o.look, units.get(i)), s.at(), s.yaw());
+            if (!Battle.bringInAny(o.look, store, u)) continue;
             store.tryRemoveComponent(u.ref, Intangible.getComponentType());                 // a blow must find it
             store.tryRemoveComponent(u.ref, ProjectilePassthrough.getComponentType());      // and an arrow
             BODIES.put(u.ref, o);

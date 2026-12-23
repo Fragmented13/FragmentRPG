@@ -21,6 +21,8 @@ final class Cells implements Blocks {
     private final Map<Long, FluidSection> fluids = new HashMap<>();
     private long at = Long.MIN_VALUE;
     private BlockSection here;
+    private long wetAt = Long.MIN_VALUE;
+    private FluidSection water;
 
     Cells(World w) {
         chunks = w.getChunkStore();
@@ -67,11 +69,16 @@ final class Cells implements Blocks {
     public boolean wet(int x, int y, int z) {
         if (y < 0 || y > 319) return false;
         long k = key(x, y, z);
-        FluidSection f = fluids.computeIfAbsent(k, q -> {
-            Ref<ChunkStore> r = chunks.getChunkSectionReference(x >> 5, y >> 5, z >> 5);
-            return r == null || !r.isValid() ? null : store.getComponent(r, FluidSection.getComponentType());
-        });
-        return f != null && f.getFluidId(x, y, z) != 0;
+        if (k != wetAt) {               // looked up once a section, also where there is no water in it: that was the longest work of a land's making (Dec 22)
+            wetAt = k;
+            water = fluids.get(k);
+            if (water == null && !fluids.containsKey(k)) {
+                Ref<ChunkStore> r = chunks.getChunkSectionReference(x >> 5, y >> 5, z >> 5);
+                water = r == null || !r.isValid() ? null : store.getComponent(r, FluidSection.getComponentType());
+                fluids.put(k, water);
+            }
+        }
+        return water != null && water.getFluidId(x, y, z) != 0;
     }
 
     String name(int x, int y, int z) {

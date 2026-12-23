@@ -95,6 +95,18 @@ final class SoundWalk {
         }
     }
 
+    /** Something of ours that is heard from where it is, and falls off with the way as the event itself says: a hammer, a pick, a rope that goes down (rpg/folk.json, "heard"). */
+    void at(Store<EntityStore> store, Ref<EntityStore> me, String id, Vector3d at, double volume) {
+        if (!ours) return;
+        try {
+            int i = SoundEvent.getAssetMap().getIndex(id);
+            if (i == Integer.MIN_VALUE || i == 0 || SoundCue.loops(SoundEvent.getAssetMap().getAsset(id))) return;
+            SoundUtil.playSoundEvent3dToPlayer(me, i, SoundCategory.SFX, at.x, at.y, at.z, (float) volume, 0.95f + 0.1f * chance.nextFloat(), store);
+        } catch (RuntimeException e) {
+            Quiet.once("a sound of the road's people", e);
+        }
+    }
+
     /** A thing of the interface or of the camp, by its role in look.json. */
     void role(String role) {
         role(role, null);

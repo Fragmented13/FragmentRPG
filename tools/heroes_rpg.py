@@ -55,8 +55,8 @@ def load(path):
 
 
 def people(data):
-    """(class, person) in the file's order."""
-    for cls, h in data['heroes'].items():
+    """(class, person) in the file's order: the band, then those who are met in the world and are of no class."""
+    for cls, h in list(data['heroes'].items()) + list(data.get('others', {}).items()):
         for p in h['people']:
             yield cls, p
 
@@ -199,7 +199,9 @@ def role(person):
     """A role that does nothing of its own: a fight holds it and moves it. Its hands are what the client dresses it by."""
     r = {'Type': 'Generic', 'Appearance': 'Rpg_Hero_' + person['name'], 'NameTranslationKey': 'fragmentrpg.hero.%s.name' % person['name'].lower(),
          'MaxHealth': 100, 'AttitudeGroup': 'Empty', 'DefaultPlayerAttitude': 'Ignore', 'DefaultNPCAttitude': 'Ignore',
-         'DropList': 'Empty', 'KnockbackScale': 0.0, 'IsMemory': False, 'BreathesInWater': True, 'HotbarItems': [person['right']]}
+         'DropList': 'Empty', 'KnockbackScale': 0.0, 'IsMemory': False, 'BreathesInWater': True}
+    if 'right' in person:
+        r['HotbarItems'] = [person['right']]
     if 'left' in person:
         r.update({'OffHandItems': [person['left']], 'OffHandSlots': 1, 'DefaultOffHandSlot': 0})
     r['MotionControllerList'] = [{'Type': 'Walk', 'MaxWalkSpeed': 5, 'Gravity': 10, 'MaxFallSpeed': 8, 'Acceleration': 10}]
@@ -255,10 +257,11 @@ def main():
         return
     made = files(data, load(WARDROBE))
     stray = []
-    for folder in (MODELS, ROLES, ITEMS):
+    for folder in (MODELS, ROLES):                  # (what lies with the items is other scripts' too)
         full = os.path.join(ROOT, folder)
         if os.path.isdir(full):
-            stray += ['%s/%s' % (folder, n) for n in sorted(os.listdir(full)) if '%s/%s' % (folder, n) not in made]
+            stray += ['%s/%s' % (folder, n) for n in sorted(os.listdir(full)) if '%s/%s' % (folder, n) not in made
+                      and n.endswith('.json') and (folder != ITEMS or n.startswith('Rpg_'))]          # the props and the Folk and Hands folders are others'
     if sys.argv[1:2] == ['check']:
         wrong = ['not made by this: ' + s for s in stray]
         for path, text in made.items():

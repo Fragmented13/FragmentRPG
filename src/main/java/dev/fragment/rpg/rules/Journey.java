@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.growth.Picks;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -344,6 +345,7 @@ public final class Journey {
         this.recent = Set.copyOf(recent);
         this.log = log;
         scale = Run.scale(k, run.heroes, run.allies);
+        run.firstForm(firstForm());
     }
 
     /** One of the journey's numbers; a name rules.json does not have is a fault, never a 0. */
@@ -1088,7 +1090,10 @@ public final class Journey {
                 if (log != null) say("  the meal: " + health());
             }
             boolean forms = big && (k.grows() ? at < stops() - 1 : k.CARDS != 0 && k.EVOLVE != 0);      // (GROWTH) none after the last boss: the run is won
+            boolean card = firstForm() && p.kind == Kind.MINI && at < book.stops.size();      // its evolution came at the first night's fire: here is that level's card
+            if (card) forms = false;
             run.teach(f, k.grows() ? forms : big);
+            if (card) run.growth().firstCard(run.level());
             notes();
             if (forms) minutes += n("T_EVOLVE");
             int pay = (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT");
@@ -1292,8 +1297,17 @@ public final class Journey {
         run.levelTo(level);
         for (int s = 0; s < flips.length; s++) party().get(s).flips = flips[s];
         minutes += k.MIN_LEVELUP;
+        if (firstForm() && level == Picks.FIRST) {         // the first night's fire: a spell of each evolves
+            run.growth().big();
+            minutes += n("T_EVOLVE");
+        }
         notes();
         tail("You reach level " + level + ".");
+    }
+
+    /** (GROWTH) Does the first night evolve a spell of each, and the first mini-boss leave the card of that level (RD.FIRST_FORM)? */
+    private boolean firstForm() {
+        return k.grows() && n("FIRST_FORM") > 0;
     }
 
     // ================================================================================= the picks
@@ -1796,6 +1810,16 @@ public final class Journey {
 
     // ================================================================================= an event
 
+    /** An answer as it was given: its event, its own id, and how its die went (null: it rolled none). For whoever stands there and hears it (foot/Folks). */
+    public record Answered(String event, String answer, String degree) { }
+
+    private Answered answered;
+
+    /** The last answer of this sitting; null before the first. Not saved: it changes nothing. */
+    public Answered answered() {
+        return answered;
+    }
+
     /** EVENT: an answer; for one that rolls, who rolls and who helps (-1: nobody). */
     public Told answer(int answer, int roller, int helper) {
         at(Step.EVENT);
@@ -1809,6 +1833,7 @@ public final class Journey {
         if (c != null && helper >= 0 && (two || helper == roller || party().get(helper).hp <= 0)) throw new IllegalArgumentException("no help here");
         return tell(() -> {
             for (Map.Entry<String, Integer> x : a.pay().entrySet()) word(Word.of(x.getKey(), -x.getValue()), -1, -1);
+            answered = new Answered(e.id(), a.id(), null);
             if (c == null) {
                 say("  " + e.id() + ": " + a.id() + " -> " + Word.told(a.does()));
                 plain.does(a.does(), -1, -1, true).forEach(this::line);
@@ -1822,6 +1847,7 @@ public final class Journey {
             int small = helper >= 0 ? rng.die((int) n("HELP")) : 0, need = c.opposed() ? their : c.dc() - k.BONUS, kept = java.util.Collections.max(faces);
             int deg = Dice.degree(k, kept, kept + small, need, false, Dice.critFrom(k, party().get(roller)));
             List<Word> words = a.outcomes().get(deg);
+            answered = new Answered(e.id(), a.id(), Events.DEGREES.get(deg));
             say("  " + e.id() + ": " + a.id() + ", " + party().get(roller).name + " rolls " + faces.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining("/"))
                     + (helper >= 0 ? " +" + small + " (" + party().get(helper).name + ")" : "") + ", needs " + need + ": " + Events.DEGREES.get(deg) + " -> " + Word.told(words));
             die = new Die(roller, List.copyOf(faces), kept, k.BONUS, small, need + k.BONUS, Events.DEGREES.get(deg));
@@ -1934,9 +1960,11 @@ public final class Journey {
         return a;
     }
 
-    /** The journey's own factors on an enemy, as it is made: on its blows (FOE) and on its health (FOEHP). */
+    /** The journey's own factors on an enemy, as it is made: on its blows (FOE) and on its health (FOEHP); in a plain stop's fight the day's own on its health besides (FOEHP1D1 to FOEHP3D3). */
     private Unit harder(Unit u) {
         double f = factor("FOE"), h = factor("FOEHP");
+        Stage st = stage();
+        if (st.kind == Stage.Kind.NORMAL) h *= n("FOEHP" + st.act + "D" + stop().day());
         u.power *= f;
         u.magic *= f;
         if (h != 1.0) u.sturdier(h);

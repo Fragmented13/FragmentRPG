@@ -31,13 +31,16 @@ RUNS = (("coop", 50), ("solo", 50), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger
 JOURNEYS = (("coop", 50), ("solo", 10), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger/Bear+Wolf+Owl", 10))
 OFFERS = 600
 TAKEN = re.compile(r"^  [A-Z][\w ]*(: .* becomes | wears )")
+CARDS = r"|  [A-Z][\w ]* at level \d+: .*, (takes .* \d|looks again)$"
 
 
 OLD = ("SET=play070", "GROWTH=2")        # growth over what the game played before it, with today's enemies
 
 
 def runs(tool="run_log_set_d20.py", of=RUNS, *keys, last=False):
-    """keys: the set and what is laid over it, as the tool takes them. last: the lines of forms and trophies taken go to the end."""
+    """keys: the set and what is laid over it, as the tool takes them. last: the lines of forms and trophies taken go to the end; "cards": those of
+    the cards too (with FIRST_FORM the first mini-boss leaves cards: the game asks for them after the pay as well)."""
+    late = re.compile(TAKEN.pattern + CARDS) if last == "cards" else TAKEN
     out = []
     for kind, n in of:
         log = subprocess.run([sys.executable, os.path.join(HERE, tool), "parties=" + kind,
@@ -48,7 +51,7 @@ def runs(tool="run_log_set_d20.py", of=RUNS, *keys, last=False):
             if line.startswith("run %s: " % kind):
                 seed = int(re.search(r"seed (\d+)", one[0]).group(1))
                 if last:
-                    one = [x for x in one if not TAKEN.match(x)] + [x for x in one if TAKEN.match(x)]
+                    one = [x for x in one if not late.match(x)] + [x for x in one if late.match(x)]
                 out.append("%s %d %d %s %s" % (kind, seed, len(one), hashlib.sha256("\n".join(one).encode()).hexdigest()[:16],
                                                line.split(": ", 1)[1]))
                 one = []
