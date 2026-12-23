@@ -135,8 +135,8 @@ SLUMP2 = on(SLUMP, body((0, -15.9, -4), (6, 0, 0), (22, 0, 0), (25, 0, 0), (21, 
 RAISED = on(SLUMP, body((0, -15, -4), (4, 0, 0), (13, 0, 0), (13, 0, 0), (-20, 0, 0)))
 
 # on the ground, his legs crossed under him, his hands on his knees
-CROSS = on({}, body((0, -44, -4), (-4, 0, 0), (8, 0, 0), (8, 0, 0), (-8, 0, 0)), arms('R', -36, 4, 12, 34, (10, 0, 0)), arms('L', -36, 4, 12, 34, (10, 0, 0)), crossed('R', -86, 50, 128), crossed('L', -78, 50, 128),
-           {'Front_Cloth_1': (-70, 0, 0), 'L_Side_Cloth_1': (0, 0, 40), 'R_Side_Cloth_1': (0, 0, -40), 'Back_Cloth_1': (40, 0, 0)})
+CROSS = on({}, body((0, -44, -4), (-4, 0, 0), (8, 0, 0), (8, 0, 0), (-8, 0, 0)), arms('R', -20, 0, 10, 60, (10, 0, 0), 40), arms('L', -20, 0, 10, 60, (10, 0, 0), 40),       # the hands in the lap,
+           crossed('R', -86, 74, 140), crossed('L', -78, 74, 140))                                                                                                # the knees well out
 CROSS2 = on(CROSS, body((0, -44.4, -4), (-4, 0, 0), (10, 0, 0), (11, 0, 0), (-9, 0, 0)))
 FINGER = on(CROSS, body((0, -44, -4), (-4, 0, 0), (9, 3, 0), (10, 6, 0), (-12, -2, 0)), arms('L', -98, -6, 14, 78, (-10, 0, 0)))
 SHOO = on(CROSS, body((0, -44, -4), (-4, 0, 0), (4, -4, 0), (2, -10, 0), (-2, 22, 0)), arms('L', -66, 20, 8, 70, (30, 0, 0)))
@@ -228,3 +228,59 @@ def tumble(high, a, b, far):
 
 
 DICE = {'Idle': Clip(1000, [(0, {'DieA': (0, 0, 0)}), (1000, {'DieA': (0, 0, 0)})], loop=True, blend=0.02), 'Roll': tumble(30, (360, 0, 360), (-360, 0, 360), 3)}
+
+
+# ---------------------------------------------------------------- the bridge keeper's rope (toll_rope)
+HUNG, LONG, TIED = (-12, -9.3, -6.7, -4, -1.3, 1.3, 4, 6.7, 9.3, 12), 37.4, 86.0           # how each length hangs, how long it is, how high it is tied
+RAGS = ('Rag2', 'Rag4', 'Rag7', 'Rag8')
+
+
+def hung(turns, rags=0.0, bell=(0, 0, 0), swing=0.0):
+    """The rope as its lengths point (degrees above level): each is hung from the last, and a key is what changed since it was tied."""
+    pose, was, rest = {}, 0.0, 0.0
+    for i, a in enumerate(turns):
+        pose['Seg%d' % i] = (0, 0, round((a - was) - (HUNG[i] - rest), 2))
+        was, rest = a, HUNG[i]
+    pose['Root'] = (0, 0, 0)
+    pose.update({r: (rags * (1 if i % 2 else 0.9) + swing * (1 + 0.3 * i), 0, 0) for i, r in enumerate(RAGS)})
+    pose['Bell'] = bell
+    return pose
+
+
+def fall(ms=1300, step=100):
+    """What the rope does when its far end is let go: eleven points on ten lengths, their weight, the road under them."""
+    down, dt = -627.0, 1 / 480
+    p = [[0.0, TIED]]
+    for a in HUNG:
+        p.append([p[-1][0] + LONG * math.cos(math.radians(a)), p[-1][1] + LONG * math.sin(math.radians(a))])
+    was = [list(q) for q in p]
+    out = [(0, HUNG)]
+    for n in range(1, int(ms / 1000 / dt) + 1):
+        for i in range(1, len(p)):
+            x, y = p[i]
+            grip = 0.90 if y < 3.2 else 0.9985
+            p[i] = [x + (x - was[i][0]) * grip, max(2.6, y + (y - was[i][1]) * 0.9985 + down * dt * dt)]
+            was[i] = [x, y]
+        for _ in range(40):
+            for i in range(len(p) - 1):
+                (ax, ay), (bx, by) = p[i], p[i + 1]
+                far = math.hypot(bx - ax, by - ay)
+                k = (far - LONG) / far
+                a = 0.0 if i == 0 else 0.5
+                p[i] = [ax + (bx - ax) * k * a, max(2.6, ay + (by - ay) * k * a)] if i else p[0]
+                p[i + 1] = [bx - (bx - ax) * k * (1 - a), max(2.6, by - (by - ay) * k * (1 - a))]
+        t = n * dt * 1000
+        if t >= out[-1][0] + step - 0.01 and t <= ms + 0.01:
+            out.append((int(round(t)), tuple(math.degrees(math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0])) for i in range(10))))
+    return out
+
+
+FALL = fall()
+LIES = hung(FALL[-1][1], 88, (0, 0, 78))
+ROPE = {
+    'Idle': Clip(4000, [(0, hung(HUNG)), (1000, hung(HUNG, swing=5)), (2000, hung(HUNG)), (3000, hung(HUNG, swing=-5)), (4000, hung(HUNG))], loop=True, blend=0.1),
+    'Shake': Clip(900, [(0, hung(HUNG)), (110, hung([a - 7 + 1.4 * i for i, a in enumerate(HUNG)], swing=9, bell=(24, 0, 10))), (260, hung([a + 5 - i for i, a in enumerate(HUNG)], swing=-9, bell=(-20, 0, -8))),
+                        (430, hung([a - 3 + 0.6 * i for i, a in enumerate(HUNG)], swing=6, bell=(14, 0, 4))), (640, hung(HUNG, swing=-3, bell=(-7, 0, 0))), (900, hung(HUNG))], blend=0.05),
+    'Drop': Clip(1300, [(t, hung(a, 88 * min(1, (t / 600) ** 2), (0, 0, 78 * min(1, t / 700))), 'snap') for t, a in FALL], blend=0.02),
+    'Down': Clip(1000, [(0, LIES), (1000, LIES)], loop=True, blend=0.02),
+}

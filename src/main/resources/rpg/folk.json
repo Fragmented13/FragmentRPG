@@ -10,8 +10,8 @@
   "Smith": {"pronoun": "he", "age": 61, "scale": 1.06, "words": "bald and broad, an iron-grey beard, a white shirt with the sleeves off, a scorched leather apron, a hammer",
    "skin": {"bodyCharacteristic": "Muscular.04", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "undertop": "Short_Sleeves_Shirt.White", "pants": "LeatherPants.Brown", "shoes": "LeatherBoots.Brown"},
    "ours": ["SmithBeard", "SmithApron"], "right": "Rpg_Folk_Hammer"},
-  "Hermit": {"pronoun": "he", "age": 78, "scale": 0.97, "words": "thin, long white hair, a white beard to his belt with a mushroom grown in it, a green shirt, a pale robe, bare feet",
-   "skin": {"bodyCharacteristic": "Default.02", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "haircut": "LongStrand.White", "undertop": "LongSleeveShirt.Green", "pants": "DesertDress.White"},
+  "Hermit": {"pronoun": "he", "age": 78, "scale": 0.97, "words": "thin, long white hair, a white beard to his belt with a mushroom grown in it, a green shirt, brown trousers, bare feet",
+   "skin": {"bodyCharacteristic": "Default.02", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "haircut": "LongStrand.White", "undertop": "LongSleeveShirt.Green", "pants": "LeatherPants.Brown"},
    "also": ["overtop Scarf.Cream"], "ours": ["HermitBeard"]},
   "Carter": {"pronoun": "he", "age": 44, "scale": 1.06, "words": "sandy hair and beard, a blue cap, rolled sleeves, a green vest, mud to the knees",
    "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Thin.BlondSand", "haircut": "GenericShort.BlondSand", "facialHair": "Short_Trimmed.BlondSand", "undertop": "Short_Sleeves_Shirt.White", "overtop": "LeatherVest.Green", "pants": "LeatherPants.Brown", "shoes": "Boots_Long.BrownDark"},
@@ -49,7 +49,8 @@
   "Frog": {"model": "Frog_Green", "words": "whoever tasted it last"},
   "Wolf": {"model": "Wolf_Black", "words": "asleep across the path"},
   "Hand": {"ours": "BoneHand", "scale": 1.5, "clips": "HAND", "box": [0.35, 0.35, 1.0], "words": "what twitches under the heap, a brass ring on it"},
-  "Dice": {"ours": "BoneDice", "clips": "DICE", "box": [0.3, 0.3, 0.25], "words": "the Trorks' pair of bones"}
+  "Dice": {"ours": "BoneDice", "clips": "DICE", "box": [0.3, 0.3, 0.25], "words": "the Trorks' pair of bones"},
+  "Rope": {"ours": "TollRope", "clips": "ROPE", "box": [0.3, 2.9, 1.4], "words": "the bridge keeper's, from post to post"}
  },
  "stops": {
   "event cart": {
@@ -60,7 +61,9 @@
   "event toll": {
    "who": [
     {"who": "Toll", "at": "speaker",
-     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"], "ask": ["Rpg_Folk:Lean"], "glad": ["Rpg_Folk:Nod 1500", "to -2.2 1.6", "face S", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Scold 1900", "to -2.2 1.6", "face S", "Rpg_Folk:Scold 1900", "Rpg_Folk:Lean"]}}],
+     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"], "ask": ["Rpg_Folk:Lean"], "glad": ["Rpg_Folk:Nod 1500", "to -2.2 1.6", "face S", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Scold 1900", "to -2.2 1.6", "face S", "Rpg_Folk:Scold 1900", "Rpg_Folk:Lean"]}},
+    {"who": "Rope", "at": [0, 3], "on": true, "face": "W", "turns": "none",
+     "does": {"wait": ["Idle"], "near": ["- 700", "Shake 900", "Idle"], "glad": ["- 1000", "Drop 1300", "Down"], "angry": ["- 1900", "Shake 900", "Drop 1300", "Down"]}}],
    "ends": {"pay": "glad", "bluff": "glad glad glad angry", "ford": "angry angry glad glad"}},
   "event saint": {
    "who": [],

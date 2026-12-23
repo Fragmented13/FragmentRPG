@@ -698,8 +698,6 @@
         {"shot": ""},
         {"put": "#post", "at": [-3, 3]},
         {"put": "#post", "at": [3, 3]},
-        {"put": "Deco_Rope@4", "at": [-2, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@4", "at": [2, 3], "up": 1, "over": true},
         {"put": "#hut", "at": [-8, 3]},
         {"put": "@barrel", "at": [-4, 0]},
         {"put": "@stool", "at": [-4, 1], "face": "S"},

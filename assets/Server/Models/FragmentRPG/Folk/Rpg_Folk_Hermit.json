@@ -44,10 +44,10 @@
       "GradientId": "Green"
     },
     {
-      "Model": "Cosmetics/Overpants/Dress.blockymodel",
-      "Texture": "Cosmetics/Overpants/Dress_Textures/Tribal_Dress_Greyscale.png",
-      "GradientSet": "Fantasy_Cotton",
-      "GradientId": "White"
+      "Model": "Cosmetics/Pants/Pants_Straight.blockymodel",
+      "Texture": "Cosmetics/Pants/Pants_Straight_Textures/Leather_Greyscale.png",
+      "GradientSet": "Faded_Leather",
+      "GradientId": "Brown"
     },
     {
       "Model": "Cosmetics/Overtops/Scarf.blockymodel",

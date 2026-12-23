@@ -4,7 +4,7 @@ The people of the road as the game's own assets, made from rpg/folk.json (Dec 22
 
 A person is made as the band's are (heroes_rpg.py): a model asset whose Parent is Rpg_Hero, which is the player's body with the
 clips of talk and rest added, dressed in the game's pieces and ours, and a role that has no mind of its own. A creature is a role
-of the same kind that wears a model of the game's, or one of ours (the hand under the Bone Heap, the Trorks' dice).
+of the same kind that wears a model of the game's, or one of ours (the hand under the Bone Heap, the Trorks' dice, the bridge keeper's rope).
 
 Writes, and nothing else in these folders is anybody else's:
   assets/Server/Models/FragmentRPG/Folk/Rpg_Folk_<Who>.json           a person's model, a creature's of ours
@@ -148,7 +148,7 @@ def clip_set():
 
 TITLE = {'Tally': 'Tally', 'Pockets': 'Pockets', 'Smith': 'An old smith', 'Hermit': 'A hermit', 'Carter': 'A carter', 'Toll': 'A bridge keeper', 'Miner': 'A miner', 'Shepherd': 'A shepherd', 'Water': 'A water seller',
          'Climber': 'A climber', 'Dicer1': 'A Trork dicer', 'Dicer2': 'A Trork dicer', 'Dicer3': 'A Trork dicer', 'Runaway': 'A Trork runaway', 'Owl': 'A caged owl', 'Raven': "A climber's raven", 'Frog': 'A frog',
-         'Wolf': 'A sleeping wolf', 'Hand': 'A hand', 'Dice': 'A pair of dice'}
+         'Wolf': 'A sleeping wolf', 'Hand': 'A hand', 'Dice': 'A pair of dice', 'Rope': 'A rope'}
 
 
 def lang(data, old):

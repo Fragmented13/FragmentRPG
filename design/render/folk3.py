@@ -709,12 +709,31 @@ def bone_dice():
     return k.done()
 
 
+def toll_rope():
+    """The bridge keeper's rope: ten lengths from one post to the other, 5.8 blocks, each hung from the last so that the whole can fall
+    (tools/folk_clips.py: ROPE has the same length and turns), with rags of two colours on it and a brass bell in the middle."""
+    k = Kit("Root", 29)
+    parent, x, was = k.root, -185.0, 0.0
+    for i, a in enumerate((-12, -9.3, -6.7, -4, -1.3, 1.3, 4, 6.7, 9.3, 12)):
+        s = k.add(parent, (x, 86.0 if i == 0 else 0, 0), (39, 5, 5), mat("rope", 1.4, (0.05, -0.03, 0.02)[i % 3], [mottle(4.0, 0.08, 3 + i)], [twist]), offset=(18.7, 0, 0), rot=q_axis("z", a - was), p=3.4, name="Seg%d" % i)
+        if i in (2, 4, 7, 8):
+            red = i in (2, 7)
+            k.add(s, (26 if i in (2, 4) else 12, -1, 0), (10, 17, 2), cloth("red" if red else "mustard", 0.02, 7 + i), offset=(0, -8, 0), p=3.4, name="Rag%d" % i)
+        if i == 5:
+            bell = k.add(s, (0, -2, 0), (9, 9, 9), metal("brass", 0.10, 5), offset=(0, -6, 0), p=3.4, name="Bell")
+            k.add(bell, (0, -10, 0), (12, 3, 12), metal("brass", 0.02, 6), p=3.4)
+            k.add(bell, (0, -12.5, 0), (4, 4, 4), metal("iron", 0.05, 7), p=3.4)
+        parent, x, was = s, 37.4, a
+    k.add(k.root, (-186, 86, 0), (9, 13, 11), mat("rope", 1.4, -0.06, [mottle(4.0, 0.08, 21)], [twist]), p=3.4)           # the knot that stays
+    return k.done()
+
+
 MODELS = {
     "TallyHood": tally_hood, "TallyFace": tally_face, "TallyMantle": tally_mantle, "TallyBelt": tally_belt, "TallyGlove": tally_glove,
     "PocketsHat": wide_hat("plum", "mustard", 31, ticket=True), "PocketsPack": pockets_pack,
     "SmithBeard": smith_beard, "SmithApron": smith_apron, "HermitBeard": hermit_beard, "MinerHelm": miner_helm,
     "StrawHat": wide_hat("straw", "red", 41, brim=47, crown=30, tall=10), "Yoke": yoke, "RopeCoil": rope_coil, "KeyRing": key_ring,
-    "CarterCap": carter_cap, "HatOverFace": hat_over_face, "BoneHand": bone_hand, "BoneDice": bone_dice,
+    "CarterCap": carter_cap, "HatOverFace": hat_over_face, "BoneHand": bone_hand, "BoneDice": bone_dice, "TollRope": toll_rope,
 }
 ITEMS = {"TallyStick": stick, "SmithHammer": hammer, "MinerPick": pick, "Crook": crook, "BoatHook": boat_hook}
 PAINTS = {"TallyCape": lambda: cape()}
@@ -731,7 +750,7 @@ def build(name):
     area = sum(1 for r in roots for _ in walk(r))
     atlas, _w, _h = B.pack_atlas(roots, width=256 if area > 26 or name in ("PocketsHat", "StrawHat", "TallyHood", "TallyMantle", "HatOverFace", "Yoke") else 128)
     model = B.to_json(roots)
-    if name not in ("BoneHand", "BoneDice"):
+    if name not in ("BoneHand", "BoneDice", "TollRope"):
         for n in model["nodes"]:
             n["shape"]["settings"] = {"isPiece": True}
     return model, atlas

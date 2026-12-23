@@ -256,7 +256,7 @@ class FolkTest {
                     else if (Math.abs(y - middle.y) > 1.01 && !s.key().equals("camp")) wrong.add(at + "stands " + (y - middle.y) + " off the level");
                     else if (!r.on() && (solid(p, x, by, z) || solid(p, x, by + 1, z))) wrong.add(at + "stands in " + p.b.called(p.b.id(x, solid(p, x, by, z) ? by : by + 1, z)));
                     if (Math.hypot(q[0] - middle.x, q[2] - middle.z) > p.t.half(i)) wrong.add(at + "stands off the clearing");
-                    for (double[] o : here) if (Math.hypot(o[0] - q[0], o[1] - q[2]) < 0.9 && !r.who().equals("Dice")) wrong.add(at + "stands in somebody");
+                    for (double[] o : here) if (Math.hypot(o[0] - q[0], o[1] - q[2]) < 0.9 && !List.of("Dice", "Rope").contains(r.who())) wrong.add(at + "stands in somebody");
                     here.add(new double[]{q[0], q[2]});
                     for (Folks.Step to : every(s, s.rows().indexOf(r))) {
                         if (to.is() != Folks.Do.TO) continue;

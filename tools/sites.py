@@ -208,8 +208,7 @@ ROADSIDE = {"shot": ""}
 site("event", [ROADSIDE, put(FIRE, -5, 2), put("@log", -7, 2, "S"), put("@lantern", -4, -2), scatter("@fern|@flower|@tuft", 12, 5, 10)], stand=[0, -1, "N"], thing__speaker=[[-3.6, 3.6, [0, 0]]])
 site("event.cart", [ROADSIDE, put("Halloween_Wagon", -4, 2, "S"), {"ground": "Soil_Mud|@dirt", "at": [-6, 0, -2, 6], "n": 70}, put("@barrel", -2, 5), put("@barrel", -6, 6), put("@crate", -5, 0), put("@crate", -5, 0, up=1), put("@sack", -6, 3), put("@lantern", -2, -3),
                     scatter("@reed|@fern", 10, 4, 9, -4, 3, -3)], stand=[0, -1, "N"], thing__speaker=[[-3.4, -0.7, "E"]])
-site("event.toll", [ROADSIDE, put("#post", -3, 3), put("#post", 3, 3), put("Deco_Rope@4", -2, 3, up=1, over=True), put("Deco_Rope@4", 2, 3, up=1, over=True),
-                    put("#hut", -8, 3), put("@barrel", -4, 0), put("@stool", -4, 1, "S"), {"water": "", "at": [-12, 6, -4, 9], "as": "@reed"}], stand=[0, -2, "E"], thing__speaker=[[0, 2.6, "W"]])
+site("event.toll", [ROADSIDE, put("#post", -3, 3), put("#post", 3, 3), put("#hut", -8, 3), put("@barrel", -4, 0), put("@stool", -4, 1, "S"), {"water": "", "at": [-12, 6, -4, 9], "as": "@reed"}], stand=[0, -2, "E"], thing__speaker=[[0, 2.6, "W"]])
 site("event.saint", [ROADSIDE, put("@arch", -10, 0, "S"), put("@statue", -6, 0, "S"), put("@candle", -5, -2), put("@candle", -5, 2), put("@candle", -4, -1), put("Furniture_Human_Ruins_Pot", -5, 0), scatter("@flower|@moss|@flower", 16, 2, 6, -6, 0, -2)],
      stand=[0, 0, "N"], thing__speaker=[[-4, 0, "S"]])
 site("event.dicers", [ROADSIDE, put("@stool", -5, 1), put("Deco_Mug", -7, 2), put("Deco_Treasure", -6, 0), put(FIRE, -7, 5), put("@barrel", -7, -2), put("@foetent", -11, 1, "S"), put("@lantern", -3, -2)],
