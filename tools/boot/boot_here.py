@@ -377,6 +377,8 @@ def whole(a, props, limit, log, dies=None):
         put(FULL + "/universe/worlds/default/config.json", world)
     if a.rules:
         props = props + ["fragment.rpg.rules=" + a.rules]
+    if a.slowland:
+        props = props + [f"fragment.rpg.slowland={a.slowland}"]
     options = ["--auth-mode", "offline", "--bind", f"localhost:{a.port}"] + ([] if props else ["--boot-command", "stop"])
     code, text = boot(FULL, props, options, limit, log, dies)
     if code == 6:                                               # names of the game's that have no stand-in yet: "pack" finds them all, then once more
@@ -444,6 +446,7 @@ def main():
     p.add_argument("--plays", choices=("well", "badly", "leave"))
     p.add_argument("--quick", action="store_true")
     p.add_argument("--slow", action="store_true")
+    p.add_argument("--slowland", type=int, help="so many ms a column of a land, as the game's own generator takes them (Dec 21: about 90; a slow hour: 250)")
     p.add_argument("--port", type=int, default=int(os.environ.get("BOOT_PORT", 5599)))
     a = p.parse_args()
     if a.what == "trial":

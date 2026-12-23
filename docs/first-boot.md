@@ -15,15 +15,14 @@ the PC first. The story of each part is its lane's report in `docs/lanes-2026-12
 | `home 1,2,3,4,5`, `homewalk` | The island is put up block by block and grows; a robot visits it, loses a journey, comes back | How it looks |
 
 ## 2. At the PC, before he plays
-1. The VM's boots, as the `ship-build` skill says (validation, then a full boot on a copy of RPGTEST). New to the server since 0.7.1: six items
-   `Rpg_Hand_*`, five clip sets `Rpg_*`, blocks `Fragment_Rpg_{Coldfire,Smoke,Mist}`, particles under `Way/` and `Land/`, 48 models and five
-   effects of the evolutions; since 0.8.1 the folk's 33 clips and their things, the eleven blocks `Fragment_Rpg_Lost_*`, and two kinds of
-   asset that are new to his client: a world instance and a weather, `Fragment_Rpg_Home`.
-2. In the VM, for the names only: `tools/game_names.py`; then the enemies' list (`foes/TO_READ.md`: `read_rest.py`, then `tools/clip_times.py`).
-3. The robot on the true land: `-Dfragment.rpg.journey=new -Dfragment.rpg.stray=true -Dfragment.rpg.until=2.2 -Dfragment.rpg.limit=400000`.
-   Right: `strayed past ...: never more than` 10 blocks, no `FAILED`, `DONE`.
+**1 to 3 are done** (Dec 22, 23:00 to 23:17, 0.8.2-e; the commands are in the tech notes, "Proving a build on the true files without him"). Left: 4.
+
+1. Done. The validation boot: no FAIL, and not one warning that 0.7.1 did not have. A full boot on a copy of RPGTEST: exit 0.
+2. Done. `tools/game_names.py`: 980 names found; all 318 names a boot here had to stand in for are in the game. The enemies' list is read: `docs/lanes-2026-12-22/foes3-read.md`.
+3. Done as far as 172 seconds a run allow: the robot's journey begins on true ground (gate, greetings, the first enemies in sight); `-Dfragment.rpg.land=<land>:<seed>:sites` lays the camp and every place on all three lands; `home=1,3,5`; `film=1`, `2`, `3`.
+   Not walked on true ground: the road past the first clearing (the PC's own robot run of Dec 21 did, with 0.7.0).
 4. Install only with him there: his client reads the `.ui` files, models, clips and sounds by itself, and one word it refuses in a `.ui` file drops him from the world.
-   `python3 tools/new_to_client.py` holds this build beside the one he has seen and beside the fishing game, which runs in the same client. On 0.8.2-d it says: **the interface has
+   `python3 tools/new_to_client.py` holds this build beside the one he has seen and beside the fishing game, which runs in the same client. On 0.8.2-e it says: **the interface has
    no word his client has not read before**, nor has what is set in it at run time, nor the models, clips, particles or sounds' format. New to it are three things, all of them read by
    the server first and sent on: our sound groups (one of them quiets the others: `AudioCat_Rpg_Big`), the weather and the world `Fragment_Rpg_Home`, and blocks and items with keys we
    never used (a block with an on and an off state and a sound of its own; a hand's `Utility`). If he is thrown out, look there first, in this order: sounds off (`look.json` `sounds.ours`

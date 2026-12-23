@@ -1,17 +1,17 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-22, 22:30 Central. His last word: 08:08 Central (from the plane).
+Last written: 2026-12-22, 23:20 Central. His last word: 08:08 Central (from the plane); his PC has been on since about 22:28.
 
 ## Installed in Angel's game
 - **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
   He has played 0.7.0: gate, one fight, the fork, a place, the first night. The game is Hytale 0.8.3.
 - Seen by his client: `c4034aa` (0.7.1). `tools/new_to_client.py` reads this line and says what in a build is new to it.
 
-## Held, ready for his PC
-- **0.8.2** (`main`). Tested here, booted here on stand-ins, **never on his PC and never seen in his game**. It changes what the client reads (new `.ui` files, models, sounds, a world
-  instance and a weather of ours): boots in the VM first, then install with him there. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a, 0.8.1-a and 0.8.2-a, -b, -c are older; do not install them.
-- **The jar**: `FragmentRPG-0.8.2-d.jar`, 21,456,243 bytes, sha256 `4c2a5903d7adf6539af7d7258e92953294369fd0d945c4180fc472bd07b54af5`, built from ec9f136, in the workspace's
+## On his PC, not installed: waits for his "go"
+- **0.8.2** (`main`): the jar lies in `UserData/FragmentDev/`, its hash checked there. Tested here, booted here on stand-ins, and since 23:00 **proven in the VM on the game's true files** (below); **never installed and never seen
+  in his game**. It changes what the client reads (new `.ui` files, models, sounds, a world instance and a weather of ours), so it is installed with him there; he was asked at 23:05. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a, 0.8.1-a and 0.8.2-a to -d are older; do not install them.
+- **The jar**: `FragmentRPG-0.8.2-e.jar`, 21,456,360 bytes, sha256 `09d5c2d8790f99a50ba2d410aa30eca556ada2eb060dda0024415e37e27c7a35`, built from 2825360, in the workspace's
   `/mnt/user-data/outputs/` (gone with the workspace: then build `main`). Over 16 MB: it goes to his PC in parts (`split -b 6m`).
 - What is new over 0.7.1:
 
@@ -30,8 +30,11 @@ Last written: 2026-12-22, 22:30 Central. His last word: 08:08 Central (from the 
 | The new enemies | 36 creatures of three lands, each trick seen and told; off until they have been seen | `/rpg check 21 foes 1`, then `/rpg rules foes on` |
 | What a robot broke | Quits, crashes, losses, wrong words, old saves, a door that is not ours: his hotbar, bag, mode, screen, camera and journey come back every time | `boot_here.py trial` |
 
-- **Proof**: 1,126 tests, 0 failures on ec9f136 (`TablesTest` 25 of 25 on 649f142, no rule changed since); the jar's boots here: `pack` 318 names stood in for, 0 faults; the robot's trials: @@TRIALS@@
-  A robot's journey from the gate into the second land (stop 2.1.2), 0 faults, on d11ba8b. **In the interface there is no word his client has not read before**; what is new to it is listed in `docs/first-boot.md`, 2.4.
+- **Proof, here**: 1,126 tests, 0 failures on 2825360 (`TablesTest` 25 of 25 on 649f142, no rule changed since); `pack` 318 names stood in for, `film` 29 takes; every one of the robot's trials at 0 faults (the log's last entry has the list);
+  a robot's journey from the gate into the second land (stop 2.1.2) at 0 faults on d11ba8b.
+- **Proof, on his PC's true files** (23:00 to 23:17, in the VM, no client): the validation boot with no FAIL and not one warning that 0.7.1 did not have; a full boot on a copy of RPGTEST, exit 0; all 318 names of the game's are there; the robot's journey begins on
+  true ground; every camp and place laid on a true Waking Wood, Golden Reach and Standing Stones; home in five stages, 0 of 38,079 cells wrong; the 29 takes of the new enemies with their real bodies and clips: "Nothing has failed".
+- **In the interface there is no word his client has not read before**; what is new to it is listed in `docs/first-boot.md`, 2.4.
 
 ## A real server without his PC
 `python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). 0.8.1: `forms` 92 of 92,
@@ -42,15 +45,16 @@ Dec 21, 16:30 to 16:39: "do what you think is best. Swarm all areas"; "2-3 evolu
 first, large checks, no small percentages, more than "battle --> battle", heroes and enemies first, quality over the engine's defaults, "no need to ask me". Dec 22, 08:04: a wider path,
 flatter stops, fights less hard; 08:08: use Claude Duet too (there is no way into it from here; the branch `duet/loot` waits for his paste).
 
-## In hand (Dec 22, 22:30)
+## In hand (Dec 22, 23:20)
 Nothing runs. The lanes of the day are merged (their reports: `docs/lanes-2026-12-22/`); their worktrees are under `/home/claude/wt/`, the pages they were given under `/home/claude/swarm-2026-12-21/prompts/dec22/`.
 `duet/loot` waits for Claude Duet: the loot's rules (page `docs/duet/README.md` on that branch). Nobody else has begun them.
 
 ## Next, in order
-1. His PC back: the page `docs/first-boot.md`, then a film of the fights, then the new enemies by eye (`foes/TO_READ.md`) and on by default.
-2. What he says after playing: hard or easy (`RD.FOE1` to `FOE3`, or `foes on`), too long or too short, which evolution looks wrong, which sound annoys.
-3. Loot. The Kite Field, if `/rpg check 27` shows that wind can throw a player (its rules are written: `docs/lanes-2026-12-22/places2-report.md`). Home's open ends (`home-report.md`, "Of the design, not built").
-4. A second player on the same journey: never tried on foot (two on journeys of their own: `trial two`).
+1. His "go": install 0.8.2-e (every world closed; 0.7.1 goes to `old_versions/`), then `docs/first-boot.md` part 3 with him, then a film of the fights, then the new enemies by eye and on by default.
+2. The enemies' open questions are answered (`docs/lanes-2026-12-22/foes3-read.md`): two hurt voices of their own, four poses that can be held. Small changes to `clips.json`, for the next build.
+3. What he says after playing: hard or easy (`RD.FOE1` to `FOE3`, or `foes on`), too long or too short, which evolution looks wrong, which sound annoys.
+4. Loot. The Kite Field, if `/rpg check 27` shows that wind can throw a player (its rules are written: `docs/lanes-2026-12-22/places2-report.md`). Home's open ends (`home-report.md`, "Of the design, not built").
+5. A second player on the same journey: never tried on foot (two on journeys of their own: `trial two`).
 
 ## Measured (Dec 22, 21:15, simulated journeys; every rule of 0.8.2 in: the brisk first day, the first night's evolution, five places)
 | Four heroes | Cleared | Minutes | A plain blow, by land | Rounds: a plain fight | Bosses |
@@ -73,4 +77,4 @@ The result is in the design doc's tabs "The art pass" and "Tools and research".
 A class twice in a party; the Healer alone is slow; a JDK 27 in the VM before Update 9. Left on his PC: five proof jars in `Hytale/_claude_scratch/swarm/walk/`.
 
 ## Waiting on Angel
-Nothing: he said not to ask. His PC, when it is back.
+His "go" for the install (asked Dec 22, 23:05): the build changes what his client reads, so he should be there.

@@ -232,11 +232,13 @@ class Rig:
 
         def visit(n, parent):
             off = (n.get('shape') or {}).get('offset') or {}
-            p, o = n['position'], n['orientation']
-            self.nodes[n['name']] = (parent, (p['x'], p['y'], p['z']), (o['w'], o['x'], o['y'], o['z']),
-                                     (off.get('x', 0), off.get('y', 0), off.get('z', 0)))
+            p, o, name = n['position'], n['orientation'], n['name']
+            while name in self.nodes:       # two nodes of one name (a creature of the third land has one within the other): the second stands still under a name of its own
+                name += "'"
+            self.nodes[name] = (parent, (p['x'], p['y'], p['z']), (o['w'], o['x'], o['y'], o['z']),
+                                (off.get('x', 0), off.get('y', 0), off.get('z', 0)))
             for c in n.get('children') or []:
-                visit(c, n['name'])
+                visit(c, name)
         for n in geometry['nodes']:
             visit(n, None)
 

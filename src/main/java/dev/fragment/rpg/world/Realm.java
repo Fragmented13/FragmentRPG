@@ -36,6 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
@@ -77,6 +78,8 @@ final class Realm {
     /** Read by anybody: grows once, when the rest of the road is found. */
     private volatile List<Clearing> clearings = List.of();
     private final List<CompletableFuture<Void>> stands = new ArrayList<>();
+    /** What is still being made of it. */
+    private volatile Beyond beyond;
     /** The land seen from its road, for whoever leaves it; made anew when the road has grown. */
     volatile Corridor corridor;
     /** Which way is open and lit (Sites.next); on the land's thread. */
@@ -143,7 +146,13 @@ final class Realm {
 
     /** Clearing i and the leg before it are shaped and can be stood on. Fails where the land ran out of road. */
     CompletableFuture<Void> ready(int i) {
+        if (!stands(i) && beyond != null) beyond.all();
         return stands.get(i).copy();
+    }
+
+    /** Whether clearing i stands already, so that nobody has to wait for it. */
+    boolean stands(int i) {
+        return stands.get(i).isDone();
     }
 
     /** The ground points of the path from clearing i to i + 1, about a block apart: where feet stand. */
@@ -227,11 +236,13 @@ final class Realm {
             int cz0 = fixed ? d.from().getLast() >> 5 : ChunkUtil.chunkCoordinate((int) (s.z - d.width() / 2.0));
             int nx = d.length() / 32, nz = d.width() / 32, all = Math.max(nz, d.wide() / 32), near = NEAR / 32, side = (all - nz) / 2;
             LandMap m = new LandMap(cx0 << 5, cz0 - side << 5, nx << 5, all << 5);
-            List<int[]> begin = new ArrayList<>(), beyond = new ArrayList<>();          // asked for in order, made in order: the beginning, then on along the land
+            List<int[]> begin = new ArrayList<>(), beyond = new ArrayList<>();          // the beginning, then on along the land
             for (int cx = cx0; cx < cx0 + nx; cx++) for (int cz = cz0 - side; cz < cz0 - side + all; cz++) (cx < cx0 + near && cz >= cz0 && cz < cz0 + nz ? begin : beyond).add(new int[]{cx, cz});
-            CompletableFuture<Void> first = read(w, m, begin, says), rest = read(w, m, beyond, null);
-            return first.thenApplyAsync(v -> {
-                info("the first %d chunks made and read after %.0f ms", near * nz, ms(t0));
+            // The beginning alone, and the rest only once there is a road (Beyond): the game makes what it is asked for in any order, so with all 196 columns asked for
+            // at once he stood before the gate until nearly the last was made: 35 to 51 s, where 0.7.1 took 27 and this takes 12 to 24 (his PC's files, one slow hour, Dec 22).
+            AtomicLong took = new AtomicLong();
+            return read(w, m, begin, says, took).thenApplyAsync(v -> {
+                info("the first %d chunks made and read after %.0f ms, %.0f of them our own reading", near * nz, ms(t0), took.get() / 1e6);
                 long t = System.nanoTime();
                 Trail trail = Trail.begin(m, m.part(cx0 << 5, cz0 << 5, NEAR, nz << 5), Trail.LAND, FIRST, seed, last);
                 info("the road's beginning was searched in %.0f ms: %s", ms(t), trail == null ? "none" : trail.stops.size() + " clearings");
@@ -242,11 +253,14 @@ final class Realm {
                 for (int i = 0; i < STAND; i++) r.shape(i);
                 w.getWorldConfig().setSpawnProvider(new GlobalSpawnProvider(r.arrival()));
                 OPEN.put(w.getName(), r);
-                rest.thenApplyAsync(v -> {
+                Beyond rest = new Beyond(w, m, beyond, took);
+                r.beyond = rest;
+                Compat.after(w, rest::all, CALM_MS);
+                rest.made.thenApplyAsync(v -> {
                     long t = System.nanoTime();
                     LandCheck.keep(m, d.key() + "-" + seed);
                     Trail whole = endless ? trail.goOn(STAND) : null;
-                    info("the rest of the land made after %.0f ms, its road searched in %.0f ms: %s", ms(t0), ms(t), whole == null ? "none" : whole.stops.size() + " clearings");
+                    info("the rest of the land made after %.0f ms (%.0f our own reading), its road searched in %.0f ms: %s", (t - t0) / 1e6, took.get() / 1e6, ms(t), whole == null ? "none" : whole.stops.size() + " clearings");
                     if (whole == null) throw new IllegalStateException("the land ran out of road");
                     return new Whole(whole, new Corridor(whole));
                 }, SEARCH).thenAcceptAsync(r::goOn, w).whenComplete((v, ex) -> {
@@ -260,13 +274,13 @@ final class Realm {
     }
 
     /** Chunks into the map, each read on the land's thread as it comes. */
-    private static CompletableFuture<Void> read(World w, LandMap m, List<int[]> chunks, Consumer<String> says) {
+    private static CompletableFuture<Void> read(World w, LandMap m, List<int[]> chunks, Consumer<String> says, AtomicLong took) {
         List<CompletableFuture<?>> all = new ArrayList<>();
         AtomicInteger done = new AtomicInteger();
         int of = chunks.size();
         for (int[] c : chunks) {
             all.add(load(w, c[0], c[1]).thenRunAsync(() -> {
-                Ground.read(w, m, c[0], c[1]);
+                look(w, m, c, took);
                 int n = done.incrementAndGet();
                 if (says != null && (n == of / 3 || n == 2 * of / 3)) says.accept(n == of / 3 ? "The land takes shape..." : "Hills, trees, a way through...");
             }, w));
@@ -274,8 +288,67 @@ final class Realm {
         return CompletableFuture.allOf(all.toArray(new CompletableFuture[0]));
     }
 
+    /** So many columns of the land beyond are asked for at once while he looks round at the gate, and for how long: his own surroundings are being made too. */
+    private static final int CALMLY = 8;
+    private static final long CALM_MS = 15_000;
+
+    /** The land beyond its beginning: asked for calmly at first, all that is left after a while, or as soon as somebody waits for it. */
+    private static final class Beyond {
+        final CompletableFuture<Void> made = new CompletableFuture<>();
+        private final World w;
+        private final LandMap m;
+        private final List<int[]> columns;
+        private final AtomicLong took;
+        private final AtomicInteger next = new AtomicInteger(), done = new AtomicInteger();
+
+        Beyond(World w, LandMap m, List<int[]> columns, AtomicLong took) {
+            this.w = w;
+            this.m = m;
+            this.columns = columns;
+            this.took = took;
+            if (columns.isEmpty()) made.complete(null);
+            for (int i = 0; i < CALMLY; i++) ask();
+        }
+
+        /** Everything that is left, at once. */
+        void all() {
+            while (next.get() < columns.size() && !made.isDone()) ask();
+        }
+
+        private void ask() {
+            int i = next.getAndIncrement();
+            if (i >= columns.size() || made.isDone()) return;
+            int[] c = columns.get(i);
+            load(w, c[0], c[1]).thenRunAsync(() -> look(w, m, c, took), w).whenComplete((v, ex) -> {
+                if (ex != null) made.completeExceptionally(ex);
+                else if (done.incrementAndGet() == columns.size()) made.complete(null);
+                else ask();
+            });
+        }
+    }
+
+    /** One column is read into the map; what that takes of the land's own thread is added up. */
+    private static void look(World w, LandMap m, int[] c, AtomicLong took) {
+        long t = System.nanoTime();
+        Ground.read(w, m, c[0], c[1]);
+        took.addAndGet(System.nanoTime() - t);
+    }
+
+    /** (Trials) The game's own generator is quick where there is nothing to make: so many ms a column, one after another, are what a true land costs. */
+    private static final int SLOW = Integer.getInteger("fragment.rpg.slowland", 0);
+    private static CompletableFuture<Void> maker = CompletableFuture.completedFuture(null);
+
+    private static synchronized CompletableFuture<Void> slowly() {
+        if (SLOW > 0) maker = maker.thenRunAsync(() -> { }, CompletableFuture.delayedExecutor(SLOW, java.util.concurrent.TimeUnit.MILLISECONDS));
+        return maker;
+    }
+
     /** One column with all its sections, which come one by one. */
     private static CompletableFuture<Void> load(World w, int cx, int cz) {
+        return slowly().thenCompose(z -> column(w, cx, cz));
+    }
+
+    private static CompletableFuture<Void> column(World w, int cx, int cz) {
         return w.getChunkStore().getChunkReferenceAsync(ChunkUtil.indexChunk(cx, cz), GetChunkFlags.NONE).thenComposeAsync(r -> {
             CompletableFuture<?>[] s = new CompletableFuture[10];
             for (int y = 0; y < 10; y++) s[y] = w.getChunkStore().getChunkSectionReferenceAsync(cx, y, cz, GetChunkFlags.NONE);
