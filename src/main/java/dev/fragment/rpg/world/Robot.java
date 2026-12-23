@@ -99,9 +99,11 @@ final class Robot implements ChannelConnection {
         });
     }
 
+    /** He quits as a client does: the line goes dead, and its handler closes: he is off the list of open connections and out of the universe. */
     void leave() {
-        if (ref != null) Universe.get().removePlayer(ref);
         open = false;
+        if (handler instanceof com.hypixel.hytale.server.core.io.PacketHandler h) h.closed(null);
+        else if (ref != null) Universe.get().removePlayer(ref);
         hands.shutdown();
     }
 

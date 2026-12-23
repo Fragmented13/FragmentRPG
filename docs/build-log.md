@@ -4182,10 +4182,26 @@ film of 29 takes) and the robot's last mends (nothing else begins while the isla
 Lantern Fox runs a hollow in four legs and digs up a gift at the end of each for whoever keeps up; the last lies in a den of wolves, by choice. Dealt behind `RD.PLACES` (2 in both sets); a journey shows each of the five once before any comes again. `/rpg check 27` throws the
 player straight up four times: what it shows decides whether the Kite Field can be built.
 
-**0.8.2 is made** (21:01; `FragmentRPG-0.8.2-c.jar`, 21,452,470 bytes, sha256 `e6c60cdf...9905b48`, built from d11ba8b): 1,126 tests, 0 failures; `TablesTest` 25 of 25; `check_d20.py` 4,197 pass (the places' lane, on its merged tree); `pack` 0 faults, `film` 29 takes 0 faults,
-`trial meet place` and `trial two` 0 faults. `-a` and `-b` were the same game with a test robot that stood to and fro on a line in every clearing (its own last mend, dcd88de, and my first try at mending that); the walks and trials that hung on it showed that the robot, and not the
-place, was at fault. Now the road that led into a clearing lies behind it once it is in.
+**0.8.2 is made** (21:01, `-c`, from d11ba8b; mended once more at 21:58, `-d`, see below). `-a` and `-b` were the same game with a test robot that stood to and fro on a line in every clearing (its own last mend, dcd88de, and my first
+try at mending that); the walks and trials that hung on it showed that the robot, and not the place, was at fault. Now the road that led into a clearing lies behind it once it is in: it walked from the gate into the second land (stop 2.1.2) in 16.5 minutes of its own time, seven fights, 0 faults, and at the first
+fire each of the four evolved a spell.
 
 **The machine.** The session's environment was restarted at 20:21 with everything on disk; nothing was lost. Between 18:30 and 20:00 five lanes with their own servers and suites drove two cores to a load of 28 and ran the memory full twice (the kernel killed a test run each time). What
 helped: one suite for all at the join, the tests in small batches (`all.sh`: eight JVMs one after another instead of one large one), and telling the lanes to stop theirs.
 
+**What the last trials found** (21:00 to 22:30: the robot lane's list, the part it never finished). Three faults of the game, all of them about leaving:
+
+| What | How it showed | What was wrong | Mended |
+|---|---|---|---|
+| He quits while the next land is still being made: no journey ever again, until the server starts anew | `onway`: "a land is being made for him for ever" | The old land closes behind him before the answer comes, and the task that would have said "he waits no more" was queued in it | fbf9aa9: said as he leaves (`OnFoot.waitsNoMore`) |
+| `/rpg walk back` typed on a journey: home, with our screens up, the game's own parts hidden, at a pick the camera held | `words`: 70 lines, all of this one cause and the next (`/rpg home` on the road even told him to type it) | It went past the journey, straight out of the land | ec9f136: through the journey's own door (`Walk.go`); and whoever is taken out by a door that is not ours gets his screen, camera and light back where he turns up (`Screens`) |
+| He goes home in the tenth of a second after a question opens: the camera stays out | `words`, at a pick | The second half of the camera's way out was sent after it had been given back | ec9f136: not to whoever is gone (`OnFoot.frame`) |
+
+And one wish that was lost: `/rpg journey back` typed in the second in which the next land takes him in is remembered now, and done there (`switch` found it, `Journeys.turnsBack`).
+
+Results: @@RESULTS@@
+
+**What is new to his client.** `tools/new_to_client.py` (new) holds a build beside the one his game has read (0.7.1) and beside the fishing game's pack, construct by construct. The interface: 57 constructs, one of them new (hiding a sprite, on the pick page); the sprite stands in a group now, so none is. Run time: the same seven
+properties as ever. Models, clips, particles, the sounds' format: nothing new. New are our sound groups, a weather and a world of ours, and blocks and items with 20 keys we never used; all of these the server reads first. It is a step of the `ship-build` skill now, and `docs/first-boot.md` 2.4 says what to switch off first.
+
+**The clear rates with every rule in** (Java simulator, 21:07 to 21:15): `play` 99.9 to 100% (1,000 a band, 122 to 143 minutes), `foes` 84.0 to 90.4% (500 a band, 139 to 152 minutes; Tank, Ranger, Mage and Healer the lowest, the four without a healer the highest). The first night's evolution and the two places move nothing that would ask for new numbers.

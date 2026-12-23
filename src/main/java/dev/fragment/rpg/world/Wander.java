@@ -183,7 +183,7 @@ final class Wander {
     private static void tell(PlayerRef p, Walk k, long now, String line, String more) {
         if (now > 0 && now - k.toldAt < 6000) return;
         k.toldAt = System.currentTimeMillis();
-        EventTitleUtil.showEventTitleToPlayer(p, Message.raw(line), more == null ? null : Message.raw(more), EventTitleStyle.Default, null, 2.5f, 0.4f, 0.8f);
+        EventTitleUtil.showEventTitleToPlayer(p, Message.raw(line), more == null ? Message.empty() : Message.raw(more), EventTitleStyle.Default, null, 2.5f, 0.4f, 0.8f);
     }
 
     static String wind(double dx, double dz) {
