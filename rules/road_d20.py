@@ -34,8 +34,14 @@ Places      The Sleeping Camp: three chests; each opening is a d20 (a light-foot
             the seam gives one (a strong hero two), and one more from RICH; a seam pays when it is freed. The Watch Ruin:
             the short way up (each climb a fall at SHORT) or the long one (LONG, and the band is late at its fire); a fall
             takes FALL of the climber's health and is heard; the third noise brings the patrol. From the top the next
-            fork shows all, the next pack is met unseen, and the patrol below can be struck first. In every place the
+            fork shows all, the next pack is met unseen, and the patrol below can be struck first. In these three the
             band may go, or strike first: they start as an unseen pack does. A won fight there opens what is left (box).
+            PLACES=2 deals two more, whose things come one after the other, each step with its own odds of a slip (the thing's "slip").
+            The Singing Stones: a tune of three notes, then four, five and six, sung by five stones and walked back on their plates; the
+            second wrong note wakes the dead under the ring: they act first. The Lantern Fox: it runs ahead in four legs and digs something
+            up at the end of three; who falls behind once has lost it ("gone": nobody wakes, nothing more is shown); the fourth ends at a den
+            of wolves who are awake: who goes in rolls for order with them, and what lies there is the winner's ("den"). In both the band may go
+            after every step, and has nobody to strike first ("strike": false).
 Events      One of fifteen, never twice a run. An answer is sure, or a check: d20 + BONUS against its DC, or against the other
             side's roll. A roller who fits keeps the higher of two dice; a roller who does not may be helped (a d4 more,
             the cost shared). No flip on an event's die. Crit, hit, graze and miss each have their words (word()).
@@ -64,13 +70,14 @@ dice (rules_d20.dungeon); what they are doing, one weighted pick (no mini-boss, 
 encounter, an elite its affix and its find, and its doing at the deal. A fork's deal, way by way: its kind (weighted, with
 PITY); then for a fight its pay, its encounter, its doing; for an elite its encounter, its affix, its find, its doing;
 for a place or an event which one; a trader and a shrine nothing. A place, as it is entered: each find, thing by thing,
-the box's, then its enemies, one pick each. A chest: a d20, a second if the hero is light-footed. A swing: a d20. An
-event: the other side's d20 if opposed, the roller's, a second if it fits, the helper's d4. A dusk: two d20 for each
+the box's, then its enemies, one pick each. A chest: a d20, a second if the hero is light-footed. A swing: a d20. A tune, a leg of
+the fox's: nothing (the player's own ears and feet). An event: the other side's d20 if opposed, the roller's, a second if it fits, the helper's d4. A dusk: two d20 for each
 Seer; then the level's card offers. A redraw: the offer's draws again, after all the level's offers. With GROWTH, hero by hero: the
 deal (growth.deal), each look again (its draws again), the taker's pick (growth.take); after a mini-boss and a boss is beaten, before its
 pay: growth.evolve. A fight: rules_d20.fight.
 The simulated player's own draws (its hands, no rule): before a pack it creeps up on, one unit for unseen, and if it was
-not, one for caught; before each chest one unit for a careless step; at each climb one unit for a fall.
+not, one for caught; before each chest one unit for a careless step; at each climb one unit for a fall; at each tune and each leg one
+unit for a wrong note, or for falling behind.
 """
 import copy
 import json
@@ -118,6 +125,8 @@ WORDS = {"gold": ("n",), "food": ("n",), "potion": ("n",), "find": ("n",), "view
          "caught": (), "unseen": (), "elite": (), "join": ("name",), "edge": ("who",), "status": ("s", "who"),
          "redraw": ("n",), "lesson": ("n",), "price": ("share",), "late": (), "pay_or": ("n", "else")}
 LINE = 48                               # the longest line of an event's or a place's text, for a phone
+PLACE_KEYS = {"id", "set", "name", "look", "line", "ask", "meter", "at", "slips", "gone", "strike", "swings", "foes", "light", "strong", "things", "box"}
+THING_KEYS = {"id", "name", "where", "slip", "notes", "need", "den", "holds"}
 
 
 def word_errors(at, ws):
@@ -254,6 +263,8 @@ def road_errors(book):
         for x in p["foes"]:
             if x not in M.ENEMIES:
                 err.append("%s: creature %r" % (at, x))
+        if set(p) - PLACE_KEYS or any(set(t) - THING_KEYS for t in p["things"]):
+            err.append("%s: fields" % at)
         if not 2 <= len(p["things"]) <= 4 or p["at"] < 1:
             err.append("%s: things or meter" % at)
         for t in p["things"]:
@@ -426,10 +437,10 @@ class Journey:
         return dict(kind=kind, foes=foes, doing=doing, pay=pay, find=find, unseen=unseen, caught=caught, weak=weak, spent=len(got))
 
     def _which_place(self):
-        """One pick among the places met least often in this run; it counts as met once the band goes there."""
-        met = {p: self.r["places"].count(p) for p in PLACE}
+        """One pick among the places met least often in this run (of those PLACES deals); it counts as met once the band goes there."""
+        met = {p: self.r["places"].count(p) for p in PLACE if PLACE[p].get("set", 1) <= n("PLACES")}
         low = min(met.values())
-        pool = [p for p in PLACE if met[p] == low]
+        pool = [p for p in met if met[p] == low]
         return pool[self.rng.pick([1] * len(pool))]
 
     def _events_left(self):
@@ -927,13 +938,15 @@ class Journey:
         return next(t for t in self.place["things"] if t["id"] == tid)
 
     def _heard(self, why):
-        """One noise more (the roof's answer, in the mine). True when it was the last one: they are up, and act first."""
-        pl = self.place
+        """One noise more (the roof's answer, in the mine; a wrong note). True when it was the last one: they are up, and act first; or
+        what was followed is gone, and the band may only go."""
+        pl, book = self.place, PLACE[self.place["id"]]
         pl["meter"] += 1
-        say("    %s: %s %d of %d", why, PLACE[pl["id"]]["meter"], pl["meter"], PLACE[pl["id"]]["at"])
-        if pl["meter"] < PLACE[pl["id"]]["at"]:
+        say("    %s: %s %d of %d", why, book["meter"], pl["meter"], book["at"])
+        if pl["meter"] < book["at"]:
             return False
-        self._place_fight("caught")
+        if not book.get("gone"):
+            self._place_fight("caught")
         return True
 
     def way_up(self, long):
@@ -944,16 +957,16 @@ class Journey:
         say("    the %s way up", "long" if long else "short")
 
     def slip(self, seat):
-        """A careless step in the camp; a fall from the ruin (FALL of the climber's health). It is heard."""
+        """A careless step in the camp; a fall from the ruin (FALL of the climber's health); a wrong note; the fox lost. It is heard."""
         if self.place["id"] == "ruin":
             p = self.party[seat]
             p.hp = max(1, p.hp - int(n("FALL") * p.max_hp + 0.5))
             say("    %s falls (%d/%d)", p.name, p.hp, p.max_hp)
-        return self._heard("a fall" if self.place["id"] == "ruin" else "a careless step")
+        return self._heard(PLACE[self.place["id"]].get("slips", "a fall" if self.place["id"] == "ruin" else "a careless step"))
 
     def touch(self, tid, seat):
-        """A hero puts a hand on a thing: a chest is opened, a seam is struck once, a ledge is reached, a ware is bought, a
-        shrine is knelt at or robbed."""
+        """A hero puts a hand on a thing: a chest is opened, a seam is struck once, a ledge is reached, a tune is sung back, a hole of the
+        fox's is come to, a den is gone into, a ware is bought, a shrine is knelt at or robbed."""
         pl = self.place
         if self.step != "PLACE":
             raise ValueError("no place here")
@@ -992,11 +1005,17 @@ class Journey:
             if t["dug"] >= need:
                 self._opened(t)
         else:
-            if pl["long"] is None:
+            if pl["id"] == "ruin" and pl["long"] is None:
                 raise ValueError("no way up was chosen")
+            if pl["meter"] >= book["at"]:
+                raise ValueError("there is nobody left to follow")
             below = [x for x in pl["things"][:pl["things"].index(t)] if not x["open"]]
             if below:
                 raise ValueError("%s is higher than %s" % (tid, below[0]["id"]))
+            if next(x for x in book["things"] if x["id"] == tid).get("den"):        # somebody lives there, and is awake
+                say("    %s goes into %s", name, tid)
+                self._place_fight("seen", None, t["holds"])
+                return
             self._opened(t)
 
     def _opened(self, t):
@@ -1029,9 +1048,9 @@ class Journey:
         self._passed()
 
     def strikes(self):
-        """May the band strike first here? In a place with enemies; in the ruin only from the top."""
+        """May the band strike first here? In a place with enemies one can come up to; in the ruin only from the top."""
         pl = self.place
-        return self.step == "PLACE" and pl.get("foes") is not None and (pl["id"] != "ruin" or self.thing("top")["open"])
+        return self.step == "PLACE" and pl.get("foes") is not None and PLACE[pl["id"]].get("strike", True) and (pl["id"] != "ruin" or self.thing("top")["open"])
 
     def strike(self, struck=None):
         """The band strikes the place's enemies first: they start as an unseen pack does."""
@@ -1039,13 +1058,13 @@ class Journey:
             raise ValueError("nobody to strike here")
         self._place_fight("ambush", struck)
 
-    def _place_fight(self, met, struck=None):
+    def _place_fight(self, met, struck=None, den=()):
         """A place's enemies, up or struck: a fight that pays as any, and what is left there besides: the chests of a camp that
-        nobody guards any more, the box of a mine or a ruin."""
+        nobody guards any more, the box of a mine or a ruin, what lies in a den."""
         pl = self.place
         left = [w for t in pl["things"] if not t["open"] for w in t["holds"]] if pl["id"] == "camp" else []
         self._fight(dict(kind="place", foes=pl["foes"], doing=None, pay=None, find=None, unseen=False, caught=False, weak=False,
-                         spoils=left + pl["box"]), met, struck)
+                         spoils=left + list(den) + pl["box"]), met, struck)
 
     # ---- an event
 
@@ -1464,6 +1483,7 @@ class Plan:
         self.memo = {}
         base = gold_worth(j, n("PAY_FIGHT")) + words_worth(j, self.book["box"])
         self.first = base - fight_cost(j, "fight", "ambush")
+        self.seen = base - fight_cost(j, "fight", "seen")
         self.caught = base - fight_cost(j, "fight", "caught")
         self.hand = climber(j, pid) if pid != "seam" else digger(j)
         self.name = j.party[self.hand].name
@@ -1535,12 +1555,29 @@ class Plan:
         fell = self.caught if m + 1 >= self.book["at"] else self.ruin(i, m + 1, fall)
         return 0.0, -9.0, fall * (fell - hurt) + (1.0 - fall) * (self.gains[i] + self.ruin(i + 1, m, fall))
 
+    # the stones, the fox: i tunes sung back (legs run), m slips
+    def on(self, i, m):
+        if (i, m) not in self.memo:
+            self.memo[(i, m)] = max(self.on_ways(i, m))
+        return self.memo[(i, m)]
+
+    def on_ways(self, i, m):
+        """(go, nobody to strike, one more)."""
+        if i >= len(self.things) or m >= self.book["at"]:
+            return 0.0, -9.0, -9.0
+        t = self.things[i]
+        well = self.seen + self.gains[i] if t.get("den") else self.gains[i] + self.on(i + 1, m)
+        badly = self.on(i, m + 1) if m + 1 < self.book["at"] or self.book.get("gone") else self.caught
+        return 0.0, -9.0, t["slip"] * badly + (1.0 - t["slip"]) * well
+
     def start(self):
         """What the whole place is worth as it is entered."""
         if self.pid == "camp":
             return self.camp(0, 0)
         if self.pid == "seam":
             return self.seam(self.book["swings"], 0, (0,) * len(self.things))
+        if self.pid != "ruin":
+            return self.on(0, 0)
         return max(self.ruin(0, 0, n("SHORT")), self.ruin(0, 0, n("LONG")) - late_cost(self.j))
 
 
@@ -1549,7 +1586,7 @@ def place_worth(j, pid):
 
 
 def in_place(j):
-    """One stay in a place, thing by thing, by its plan; a slip is its feet's (one unit before each chest and each climb)."""
+    """One stay in a place, thing by thing, by its plan; a slip is its feet's (one unit before each chest, each climb, each tune, each leg)."""
     pl = j.place
     if pl["id"] == "trader":
         shop(j)
@@ -1573,7 +1610,7 @@ def in_place(j):
             ways = plan.seam_ways(pl["swings"], pl["meter"], tuple(min(t["dug"], b["need"]) for t, b in zip(pl["things"], book["things"])))
         else:
             i = [t["open"] for t in pl["things"]].count(True)
-            ways = plan.ruin_ways(i, pl["meter"], fall)
+            ways = plan.ruin_ways(i, pl["meter"], fall) if pl["id"] == "ruin" else plan.on_ways(i, pl["meter"])
         k = list(ways).index(max(ways))
         if k == 0:
             j.leave()
@@ -1585,7 +1622,7 @@ def in_place(j):
             j.touch(pl["things"][i]["id"], hand)
         elif pl["id"] == "seam":
             j.touch(pl["things"][k - 2]["id"], hand)
-        elif j.rng.unit() < fall:
+        elif j.rng.unit() < (fall if pl["id"] == "ruin" else book["things"][i]["slip"]):
             j.slip(hand)
         else:
             j.touch(pl["things"][i]["id"], hand)

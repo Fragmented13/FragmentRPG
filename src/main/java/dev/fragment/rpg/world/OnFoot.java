@@ -114,6 +114,8 @@ final class OnFoot implements Questions.Host {
     private final Set<String> changed = new java.util.HashSet<>();
     private int siteAt = -1;
     private Waiting waiting;
+    /** The game this place has of its own (the Singing Stones, the Lantern Fox), or null. */
+    private PlaceGame game;
     private long standNext;
     private int asked;
     private final Map<String, Ref<EntityStore>> labels = new HashMap<>();
@@ -152,6 +154,11 @@ final class OnFoot implements Questions.Host {
 
     boolean waits() {
         return waiting != null;
+    }
+
+    /** The game of the place he is in, or null (JourneyCheck). */
+    PlaceGame game() {
+        return game;
     }
 
     /** The body of the i-th enemy that waits (JourneyCheck). */
@@ -327,6 +334,7 @@ final class OnFoot implements Questions.Host {
         beacon.stand(null);
         if (waiting != null) waiting.remove(store);
         waiting = null;
+        play(store, null);
         band.remove(store);
         unlabel(store);
     }
@@ -498,6 +506,7 @@ final class OnFoot implements Questions.Host {
         if (g.wisp() != null) beacon.wisp(store, me, spot(g.wisp()));
         if (g.chime() > 0) beacon.call(store, me, at, spot(guide.aim()), g.chime());
         String scene = ear.goal(this);              // voice: the meeting at the gate says what to do while it lasts
+        if (scene == null && game != null && journey.step() == Journey.Step.PLACE) scene = game.line(journey.place());
         way.line(scene != null ? scene : g.line(), now);
         way.mark(g.mark());
         if (g.call() != null && scene == null) {
@@ -702,7 +711,15 @@ final class OnFoot implements Questions.Host {
         guide.alarm(false);
         if (waiting != null) waiting.remove(store);
         waiting = null;
+        play(store, null);
         unlabel(store);
+    }
+
+    /** The place's own game begins, or the one that was is put away. */
+    private void play(Store<EntityStore> store, PlaceGame next) {
+        PlaceGame was = game;
+        game = next;
+        if (was != null && was != next) was.remove(store);
     }
 
     /** Has a clearing dressed and says so when it stands. What was asked for later wins over what comes late. */
@@ -802,6 +819,7 @@ final class OnFoot implements Questions.Host {
         }
         dueFoes = List.of();
         Ref<EntityStore> me = player.getReference();
+        play(store, null);
         if (waiting != null) waiting.release(store);
         unlabel(store);
         asking = null;
@@ -933,8 +951,10 @@ final class OnFoot implements Questions.Host {
             label("long", new Vector3d(), "");
         }
         shut();
+        if (game == null) play(store, PlaceGame.of(this, store, p, site, raw));
+        if (game != null) game.step(store, p);
         if (site.things().containsKey("out") && guide.next().kind() == Next.Kind.OUT) aim(site.things().get("out").at());
-        if (waiting == null && dueFoes.isEmpty() && !p.id().equals("seam") && !p.foes().isEmpty()) stand(p.foes(), "asleep", List.of(Met.SEEN), true);
+        if (waiting == null && dueFoes.isEmpty() && game == null && !p.id().equals("seam") && !p.foes().isEmpty()) stand(p.foes(), "asleep", List.of(Met.SEEN), true);
         for (Journey.Thing t : p.things()) {
             Spot s = site.things().get(t.id());
             if (s != null) label(t.id(), new Vector3d(s.at()).add(0, 1.4, 0), t.open() ? "" : t.name() + (t.need() > 0 ? " " + t.have() + "/" + t.need() : ""));
@@ -970,8 +990,35 @@ final class OnFoot implements Questions.Host {
         return sprinting && waiting != null && waiting.within(at, 6.5) >= 0 ? "running past sleepers" : null;
     }
 
-    private void inPlace(Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
+    /** (A place's game) The next thing here is his. */
+    void takes(String thing) {
+        told(journey.touch(thing, band.mine));
+    }
+
+    /** (A place's game) It went wrong: the rules count it. */
+    void slips() {
+        told(journey.slip(band.mine));
+    }
+
+    /** (A place's game) Those who live here stand at their places from now on, awake, and leave him alone until he goes in to them. */
+    void lair(Journey.Place p) {
+        if (waiting == null && dueFoes.isEmpty()) stand(p.foes(), "watching", List.of(Met.SEEN), true);
+    }
+
+    private void inPlace(Store<EntityStore> store, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
         Journey.Place p = journey.place();
+        if (game != null) {
+            PlaceGame g = game;
+            g.tick(store, player.getReference(), p, now, dt, at);
+            if (g != game || state != State.WALK || out || journey.step() != Journey.Step.PLACE) return;         // it has moved the journey on
+            p = journey.place();
+            String[] h = game.hint(p, at);
+            Journey.Thing near = h != null ? null : thing(p, at);
+            if (h != null) hint(h[0], h[1], false);
+            else if (near != null) hint(near.name(), near.may() ? near.touch() : near.why(), near.may());
+            else hint(null, null, true);
+            return;
+        }
         if (p.choosesWay()) {
             for (String way : new String[]{"short", "long"}) {
                 Spot s = site.things().get(way);
@@ -1310,7 +1357,7 @@ final class OnFoot implements Questions.Host {
                 else hint(null, null, true);
             }
             case FORK -> atFork(at);
-            case PLACE -> inPlace(at, crouched, sprinting, ground, now);
+            case PLACE -> inPlace(store, dt, at, crouched, sprinting, ground, now);
             case NIGHT -> atCamp(at);
             default -> { }
         }
@@ -1645,7 +1692,7 @@ final class OnFoot implements Questions.Host {
         if (now < saidUntil) return;
         Say s = says.poll();
         if (s != null) saidUntil = now + s.ms();
-        way.told(s != null ? s.text() : state == State.WALK && !out ? Questions.status(journey) : null);
+        way.told(s != null ? s.text() : state != State.WALK || out ? null : game != null && journey.step() == Journey.Step.PLACE ? game.status(journey.place()) : Questions.status(journey));
     }
 
     private void chat(String s) {

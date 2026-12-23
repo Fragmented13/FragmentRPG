@@ -75,6 +75,24 @@
     {"id": "ledge", "name": "The first ledge", "where": "a satchel", "holds": [{"do": "gold", "n": 8}]},
     {"id": "loft", "name": "The loft", "where": "a locked chest", "holds": [{"do": "find"}]},
     {"id": "top", "name": "The top", "where": "the whole road", "holds": [{"do": "view"}]}
-   ], "box": [{"do": "gold", "n": 12}, {"do": "find"}]}
+   ], "box": [{"do": "gold", "n": 12}, {"do": "find"}]},
+  {"id": "stones", "set": 2, "name": "The Singing Stones", "look": "five tall stones that hum",
+   "line": "The stones sing a tune. Step on their plates in the same order. The second wrong note wakes the dead, and they strike first.",
+   "ask": "One more tune, or go?", "meter": "wrong notes", "at": 2, "slips": "a wrong note", "strike": false, "foes": ["Zombie", "Zombie", "Skeleton Archer"], "light": [],
+   "things": [
+    {"id": "three", "name": "The first tune", "where": "three notes", "notes": 3, "slip": 0.05, "holds": [{"do": "gold", "n": 8}]},
+    {"id": "four", "name": "The second tune", "where": "four notes", "notes": 4, "slip": 0.12, "holds": [{"do": "gold", "n": 10}]},
+    {"id": "five", "name": "The third tune", "where": "five notes", "notes": 5, "slip": 0.22, "holds": [{"do": "find"}]},
+    {"id": "six", "name": "The last tune", "where": "six notes", "notes": 6, "slip": 0.35, "holds": [{"do": "gold", "n": 15}, {"do": "find"}]}
+   ], "box": [{"do": "gold", "n": 8}]},
+  {"id": "fox", "set": 2, "name": "The Lantern Fox", "look": "a small light that looks back at you",
+   "line": "A fox with a lantern digs up gifts for whoever keeps up. Fall behind and it is gone. The last gift lies in a den of wolves.",
+   "ask": "Follow it on, or go?", "meter": "lost", "at": 1, "slips": "the fox is gone", "gone": true, "strike": false, "foes": ["Wolf"], "light": ["Ranger"],
+   "things": [
+    {"id": "root", "name": "Under the roots", "where": "the first hole", "slip": 0.05, "holds": [{"do": "gold", "n": 8}]},
+    {"id": "log", "name": "Behind the log", "where": "over the bridge", "slip": 0.1, "holds": [{"do": "gold", "n": 10}]},
+    {"id": "bush", "name": "In the thicket", "where": "under the leaves", "slip": 0.15, "holds": [{"do": "find"}]},
+    {"id": "den", "name": "The den", "where": "where it lived once", "slip": 0.2, "den": true, "holds": [{"do": "gold", "n": 20}, {"do": "find"}]}
+   ], "box": []}
  ]
 }

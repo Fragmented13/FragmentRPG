@@ -69,6 +69,7 @@ class JourneyTest {
     private static Rules grown() {
         Rules k = Rules.before();
         k.set("GROWTH", 2);
+        k.set("RD.PLACES", 2);
         return k;
     }
 
@@ -288,8 +289,12 @@ class JourneyTest {
     private record Here(Journey j, Loaded dice) { }
 
     private static Here journey(String kind, long seed) {
+        return journey(Rules.before(), kind, seed);
+    }
+
+    private static Here journey(Rules k, String kind, long seed) {
         Loaded dice = new Loaded(seed);
-        return new Here(new Journey(Rules.before(), D, Parties.heroes(D, kind), Parties.allies(D, kind), dice, 2), dice);
+        return new Here(new Journey(k, D, Parties.heroes(D, kind), Parties.allies(D, kind), dice, 2), dice);
     }
 
     /** The first seed whose journey, set down at a stop, is as wanted. */
@@ -307,6 +312,20 @@ class JourneyTest {
         h.j.arrive();
         assertEquals(id, h.j.place().id());
         return h;
+    }
+
+    /** One of the places that came on Dec 22 (RD.PLACES=2). */
+    private static Here since(String id) {
+        Rules k = Rules.before();
+        k.set("RD.PLACES", 2);
+        for (long seed = 1; seed < 4000; seed++) {
+            Here h = journey(k, "coop", seed);
+            h.j.jump(1, 1, 3);
+            if (!id.equals(h.j.ahead().id())) continue;
+            h.j.arrive();
+            return h;
+        }
+        throw new IllegalStateException("no such journey");
     }
 
     private static Unit p(Here h, int seat) {
@@ -498,6 +517,70 @@ class JourneyTest {
         Journey ja = picked(a.j), jb = picked(b.j);
         assertEquals(Journey.Step.NIGHT, ja.step());
         assertTrue(ja.party().get(TANK).hp > jb.party().get(TANK).hp, ja.party().get(TANK).hp + " against " + jb.party().get(TANK).hp);
+    }
+
+    // ---- the Singing Stones, the Lantern Fox
+
+    @Test
+    void onlyTheThreeOldPlacesAreDealtWithoutTheKey() {
+        for (long seed = 1; seed < 60; seed++) {
+            Here h = journey("coop", seed);
+            h.j.jump(1, 1, 3);
+            if (h.j.ahead().kind() == Journey.Kind.PLACE) assertTrue(List.of("camp", "seam", "ruin").contains(h.j.ahead().id()), h.j.ahead().id());
+        }
+    }
+
+    @Test
+    void theStonesAreSungBackOneTuneAfterTheOther() {
+        Here h = since("stones");
+        assertFalse(h.j.place().mayStrike(), "the dead lie under the ring");
+        assertFalse(h.j.place().choosesWay());
+        assertThrows(IllegalArgumentException.class, () -> h.j.touch("four", MAGE), "one tune after the other");
+        int g = gold(h);
+        h.j.touch("three", MAGE);
+        assertEquals(g + 8, gold(h));
+        List<Integer> hp = h.j.party().stream().map(u -> u.hp).toList();
+        Journey.Told t = h.j.slip(MAGE);
+        assertEquals(1, h.j.place().meter());
+        assertEquals(hp, h.j.party().stream().map(u -> u.hp).toList(), "a wrong note costs nothing but the hum");
+        assertEquals(List.of("That was the wrong stone. One more wakes the dead."), t.lines());
+        h.j.touch("four", MAGE);
+        g = gold(h);
+        h.j.slip(MAGE);
+        assertEquals(Met.CAUGHT, h.j.meeting().met());
+        for (Unit u : h.j.meeting().foes()) assertTrue(List.of("Zombie", "Skeleton Archer").contains(u.name), u.name);
+        win(h.j);
+        assertEquals(g + 18, gold(h), "a fight's pay and the gold under the ring; the two tunes that were not sung stay silent");
+    }
+
+    @Test
+    void whoFallsBehindHasLostTheFox() {
+        Here h = since("fox");
+        int g = gold(h);
+        h.j.touch("root", MAGE);
+        h.j.slip(MAGE);
+        assertEquals(Journey.Step.PLACE, h.j.step(), "nobody wakes for it");
+        assertEquals(g + 8, gold(h), "what it has shown him so far is his");
+        assertFalse(h.j.place().things().get(1).may());
+        assertThrows(IllegalArgumentException.class, () -> h.j.touch("log", MAGE));
+        assertThrows(IllegalStateException.class, () -> h.j.slip(MAGE));
+        h.j.leave();
+        assertEquals(Journey.Step.NIGHT, picked(h.j).step());
+    }
+
+    @Test
+    void theDenIsWonNotFound() {
+        Here h = since("fox");
+        for (String t : List.of("root", "log", "bush")) h.j.touch(t, MAGE);
+        assertFalse(h.j.place().mayStrike());
+        assertTrue(h.j.place().things().get(3).touch().startsWith("Wolves live in here, and they are awake."), h.j.place().things().get(3).touch());
+        int g = gold(h);
+        h.j.touch("den", MAGE);
+        assertEquals(Met.SEEN, h.j.meeting().met(), "they are awake, and see him come");
+        assertEquals(List.of("Wolf", "Wolf", "Wolf"), h.j.meeting().foes().stream().map(u -> u.name).toList());
+        read(h.j.k, h.j);                               // saved at the mouth of the den it is the same fight
+        win(h.j);
+        assertTrue(gold(h) >= g + 30, "a fight's pay and what lay there: " + gold(h) + " after " + g);
     }
 
     /** Past any pick, by the simulated player. */

@@ -74,12 +74,79 @@ def content():
             ("line is longer", lambda b: b["places"][0].update(line="x" * 126)),
             ("stops: a land ends at its boss", lambda b: b["stops"].append(dict(b["stops"][0], day=4))),
             ("pays", lambda b: b["pays"].pop()),
-            ("word 'treasure'", lambda b: b["places"][1]["things"][0]["holds"].append({"do": "treasure"}))):
+            ("word 'treasure'", lambda b: b["places"][1]["things"][0]["holds"].append({"do": "treasure"})),
+            ("place stones: fields", lambda b: b["places"][3].update(slip="a wrong note"))):
         check("the checker finds " + what, what in broken(change), True)
     for name, args in (("run_log_journey.txt", ["seeds=1-50"]), ("run_log_journey_rolls.txt", ["seeds=1,2", "rolls=1"])):
         out = subprocess.run([sys.executable, os.path.join(HERE, "run_log_journey_d20.py"), "SET=play070"] + args, capture_output=True, text=True).stdout
         with open(os.path.join(HERE, "..", "traces", "d20", name), encoding="utf-8") as f:
             check("%s is what the model writes (python3 rules/tools/run_log_journey_d20.py SET=play070 %s)" % (name, " ".join(args)), out == f.read(), True)
+
+
+# ================================================================================= the places of Dec 22 (RD.PLACES=2)
+
+def places():
+    """The Singing Stones and the Lantern Fox, by hand: who is dealt when, one thing after another, what a slip does, whose the den's find is."""
+    def dealt(key, visits=5):
+        M.D["RD"]["PLACES"] = key
+        j, out = journey(rng=Dice(seed=4)), []
+        for _ in range(visits):
+            out.append(j._which_place())
+            j.r["places"].append(out[-1])
+        return out
+    check("PLACES=1 deals the three of 0.7.0", sorted(set(dealt(1, 40))), ["camp", "ruin", "seam"])
+    five = dealt(2, 10)
+    check("PLACES=2 deals five, each once before any comes again", (sorted(five[:5]), sorted(five[5:])), (["camp", "fox", "ruin", "seam", "stones"],) * 2)
+
+    def inside(pid):
+        j = journey(rng=Dice(seed=9))
+        j.at = 2                                # land 1, day 1's last stop
+        j._enter(pid)
+        j._fight = lambda a, met, struck=None: met_.append((met, [f.name for f in a["foes"]], [w["do"] for w in a["spoils"]]))
+        met_ = []
+        return j, met_
+
+    def refuses(f):
+        try:
+            f()
+        except ValueError:
+            return True
+        return False
+
+    j, met = inside("stones")
+    check("the stones: nobody to strike first", j.strikes(), False)
+    check("... and no tune before the one before it", refuses(lambda: j.touch("four", 0)), True)
+    gold = j.r["gold"]
+    j.touch("three", 0)
+    check("the first tune sung back pays its gold", j.r["gold"] - gold, 8)
+    hp = [p.hp for p in j.party]
+    check("one wrong note wakes nobody and costs nothing", (j.slip(0), j.place["meter"], met, [p.hp for p in j.party]), (False, 1, [], hp))
+    j.touch("four", 0)
+    check("the second wakes the dead, who act first; what was not sung stays silent", (j.slip(0), met[0][0], set(met[0][1]) <= {"Zombie", "Skeleton Archer"}, met[0][2]), (True, "caught", True, ["gold"]))
+
+    j, met = inside("fox")
+    check("the fox: nobody to strike first", j.strikes(), False)
+    for tid in ("root", "log", "bush"):
+        j.touch(tid, 0)
+    j.touch("den", 0)
+    check("who goes into the den rolls for order with wolves, and what lies there is the winner's", met, [("seen", ["Wolf"] * 3, ["gold", "find"])])
+    j, met = inside("fox")
+    j.touch("root", 0)
+    check("who falls behind has lost it: no fight", (j.slip(0), met, j.step), (True, [], "PLACE"))
+    check("... nothing more is shown, and what was shown stays his", (refuses(lambda: j.touch("log", 0)), j.r["gold"]), (True, 8))
+    j.leave()
+    check("... and he may walk on", j.step != "PLACE", True)
+
+    # the simulated player's plan, worked by hand
+    M.D["RD"]["PLACES"] = 2
+    j = journey(rng=Dice(seed=9))
+    p = R.Plan(j, "stones")
+    six = 0.35 * p.caught + 0.65 * p.gains[3]
+    check("the last tune with one wrong note behind it", abs(p.on_ways(3, 1)[2] - six) < 1e-12, True)
+    check("... and with none", abs(p.on_ways(3, 0)[2] - (0.35 * max(0.0, six) + 0.65 * p.gains[3])) < 1e-12, True)
+    p = R.Plan(j, "fox")
+    check("a leg of the fox's: lost, it is worth nothing more", abs(p.on_ways(3, 0)[2] - 0.8 * (p.seen + p.gains[3])) < 1e-12, True)
+    M.D["RD"]["PLACES"] = 1
 
 
 # ================================================================================= growth on the road
@@ -258,6 +325,7 @@ if __name__ == "__main__":
     M.setting("SET", M.BEFORE)
     M.setting("ROAD", 2)
     content()
+    places()
     M.setting("GROWTH", 2)
     M.setting("RANGER", 1)
     offers()

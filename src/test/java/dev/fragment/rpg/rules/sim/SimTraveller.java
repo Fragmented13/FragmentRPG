@@ -421,7 +421,7 @@ public final class SimTraveller {
     private final class Plan {
         final RoadBook.Place p;
         final double[] gains;
-        final double first, caught;
+        final double first, seen, caught;
         final int hand;
         final String name;
         final Map<String, Double> memo = new HashMap<>();
@@ -432,6 +432,7 @@ public final class SimTraveller {
             for (int i = 0; i < gains.length; i++) gains[i] = worth(p.things().get(i).holds(), -1, -1);
             double base = gold(n("PAY_FIGHT")) + worth(p.box(), -1, -1);
             first = base - fightCost(false, Met.AMBUSH);
+            seen = base - fightCost(false, Met.SEEN);
             caught = base - fightCost(false, Met.CAUGHT);
             hand = hand(id.equals("seam") ? p.strong() : p.light());
             name = j.party().get(hand).name;
@@ -516,9 +517,26 @@ public final class SimTraveller {
             return new double[]{0.0, -9.0, fall * (fell - hurt) + (1.0 - fall) * (gains[i] + ruin(i + 1, m, fall))};
         }
 
+        /** The stones, the fox: i tunes sung back (legs run), m slips. */
+        double on(int i, int m) {
+            String key = i + "," + m;
+            Double got = memo.get(key);
+            if (got == null) memo.put(key, got = max(onWays(i, m)));
+            return got;
+        }
+
+        double[] onWays(int i, int m) {
+            if (i >= gains.length || m >= p.at()) return new double[]{0.0, -9.0, -9.0};
+            RoadBook.Thing t = p.things().get(i);
+            double well = t.den() ? seen + gains[i] : gains[i] + on(i + 1, m);
+            double badly = m + 1 < p.at() || p.gone() ? on(i, m + 1) : caught;
+            return new double[]{0.0, -9.0, t.slip() * badly + (1.0 - t.slip()) * well};
+        }
+
         double start() {
             if (p.id().equals("camp")) return camp(0, 0);
             if (p.id().equals("seam")) return seam(p.swings(), 0, new int[gains.length]);
+            if (!p.id().equals("ruin")) return on(0, 0);
             return Math.max(ruin(0, 0, n("SHORT")), ruin(0, 0, n("LONG")) - late());
         }
     }
@@ -549,6 +567,7 @@ public final class SimTraveller {
             double[] ways;
             if (pl.id().equals("camp")) ways = plan.campWays(open, pl.meter());
             else if (pl.id().equals("ruin")) ways = plan.ruinWays(open, pl.meter(), fall);
+            else if (!pl.id().equals("seam")) ways = plan.onWays(open, pl.meter());
             else ways = plan.seamWays(pl.swings(), pl.meter(), pl.things().stream().mapToInt(Journey.Thing::have).toArray());
             int c = 0;
             for (int i = 1; i < ways.length; i++) if (ways[i] > ways[c]) c = i;
@@ -561,7 +580,7 @@ public final class SimTraveller {
                 }
                 did(j.touch(pl.things().get(open).id(), plan.hand));
             } else if (pl.id().equals("seam")) did(j.touch(pl.things().get(c - 2).id(), plan.hand));
-            else if (j.rng.unit() < fall) did(j.slip(plan.hand));
+            else if (j.rng.unit() < (pl.id().equals("ruin") ? fall : book.places.get(pl.id()).things().get(open).slip())) did(j.slip(plan.hand));
             else did(j.touch(pl.things().get(open).id(), plan.hand));
         }
     }
