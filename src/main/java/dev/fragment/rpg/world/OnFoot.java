@@ -1542,6 +1542,7 @@ final class OnFoot implements Questions.Host {
 
     /** Whoever it was about hears what was done: the answer of an event, something bought of the trader. */
     private void hears() {
+        if (atFire && journey.step() != Journey.Step.NIGHT) folk.does("Tally", "thumps", null, 0);        // dawn: his stick on the ground, up with all of them
         Journey.Answered a = journey.answered();
         if (a != null && a != heardAnswer) {
             heardAnswer = a;
