@@ -63,7 +63,9 @@ final class Walk {
         Realm.make(land, seed, out.world(), out.at(), s -> tell(player, s, false)).thenCompose(r -> {
             RpgPlugin.get().info("land: made for %s in %.1f s", player.getUsername(), (System.nanoTime() - asked) / 1e9);
             show(r);
-            return r.enter(player);
+            return r.enter(player).whenComplete((v, ex) -> {
+                if (ex != null) r.remove();             // he is elsewhere by now: nobody will ever walk in it
+            });
         }).whenComplete((v, ex) -> {
             WAITING.remove(player.getUuid());
             if (ex == null) return;
