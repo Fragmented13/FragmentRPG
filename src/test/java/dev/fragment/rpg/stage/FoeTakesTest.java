@@ -3,6 +3,7 @@ package dev.fragment.rpg.stage;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -370,11 +371,31 @@ class FoeTakesTest {
         return b.append(" }\n}\n").toString();
     }
 
+    /** What happens to two bodies at the same moment has no order of its own (the stage goes through them as its maps hand them out): a step's cues by their time, then by what they say. */
+    private static JsonElement ordered(JsonElement e) {
+        if (e.isJsonObject()) {
+            JsonObject o = new JsonObject();
+            for (java.util.Map.Entry<String, JsonElement> x : e.getAsJsonObject().entrySet()) o.add(x.getKey(), ordered(x.getValue()));
+            return o;
+        }
+        if (!e.isJsonArray()) return e;
+        List<JsonElement> cues = new ArrayList<>();
+        JsonArray out = new JsonArray();
+        for (JsonElement x : e.getAsJsonArray()) {
+            boolean cue = x.isJsonArray() && x.getAsJsonArray().size() > 1 && x.getAsJsonArray().get(1).isJsonPrimitive() && x.getAsJsonArray().get(1).getAsJsonPrimitive().isString();
+            if (cue) cues.add(x);
+            else out.add(ordered(x));
+        }
+        cues.sort(java.util.Comparator.comparingInt((JsonElement x) -> x.getAsJsonArray().get(0).getAsInt()).thenComparing(JsonElement::toString));
+        cues.forEach(out::add);
+        return out;
+    }
+
     @Test
     void everyTrickHasItsTakeAndItShowsWhatTheStageShowsNow() throws Exception {
         String now = fresh();
         if (Boolean.getBoolean("takes.write")) Files.writeString(FILE, now, StandardCharsets.UTF_8);
-        assertEquals(JsonParser.parseString(now), JsonParser.parseString(Files.readString(FILE)), "a trick shows something else now: FoeTakesTest with -Dtakes.write=true writes the file anew");
+        assertEquals(ordered(JsonParser.parseString(now)), ordered(JsonParser.parseString(Files.readString(FILE))), "a trick shows something else now: FoeTakesTest with -Dtakes.write=true writes the file anew");
         Takes takes = Takes.parse(JsonParser.parseString(now).getAsJsonObject());
         assertEquals(SCRIPTS.size(), takes.all().size());
         Set<String> shown = new TreeSet<>();
