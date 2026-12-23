@@ -250,7 +250,7 @@ final class Voices implements JourneyEar {
                     default -> (float) (g.yawOut() + Math.PI);
                 };
                 o.band.wait(store, i, new Spot("gate:" + i, at, yaw, 0, null), o.band.clip(i, does, "watch"));
-                if (!voice.knows(o.band.members.get(i).unit)) named(store, o.band.members.get(i), "?");
+                if (!voice.knows(o.band.members.get(i).unit)) o.band.members.get(i).sign = "?";
             }
             o.log("the gate: %s", gate.goal());
         });
@@ -343,11 +343,11 @@ final class Voices implements JourneyEar {
             switch (a.what()) {
                 case TURN -> {
                     BattleUnit u = o.band.members.get(a.seat());
-                    named(store, u, u.plate());
+                    u.sign = u.shown();
                     o.band.turn(store, a.seat(), Battle.yawToward(u.pos, at), o.band.clip(a.seat(), "talk"));
                 }
                 case JOIN -> {
-                    named(store, o.band.members.get(a.seat()), o.band.members.get(a.seat()).plate());
+                    o.band.members.get(a.seat()).sign = o.band.members.get(a.seat()).shown();
                     o.band.call(store, a.seat());
                     o.log("%s walks with you", o.band.members.get(a.seat()).shown());
                 }
@@ -355,11 +355,6 @@ final class Voices implements JourneyEar {
                 case SAY -> speech.lay(a.said());
             }
         }
-    }
-
-    /** What stands over somebody's head: nobody knows a stranger's name before they have met. */
-    private static void named(Store<EntityStore> store, BattleUnit u, String name) {
-        if (u.live()) store.ensureAndGetComponent(u.ref, Nameplate.getComponentType()).setText(name);
     }
 
     /** By the fire: whoever he comes up to has a word for him, and those who sit there fall to talking. */

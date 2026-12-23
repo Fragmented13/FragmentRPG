@@ -95,7 +95,7 @@ final class Battle {
     /** Hytale's own HUD parts hidden during a fight (and shown again after). */
     static final HudComponent[] HIDDEN = {HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.Stamina,
             HudComponent.Reticle, HudComponent.Compass, HudComponent.StatusIcons, HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator,
-            HudComponent.Oxygen, HudComponent.InputBindings};
+            HudComponent.Oxygen, HudComponent.InputBindings, HudComponent.Abilities};
 
     final RpgPlugin plugin;
     final World world;
@@ -419,6 +419,23 @@ final class Battle {
             return "The fight could not start (" + e.getClass().getSimpleName() + ")";
         }
         return b.state == State.DONE ? "The fight could not start" : null;
+    }
+
+    /** The first words of a fight met on the road, on its own ribbon: who strikes first, and what that did. Not where somebody makes an entrance, who has a title of their own. */
+    void opens(String said) {
+        if (said == null || said.isBlank() || hud == null) return;
+        String[] s = said.trim().split("(?<=[.!?])\\s+", 2);
+        long now = System.currentTimeMillis(), from = now + 250;
+        runners.add(t -> {
+            if (t < from) return true;
+            if (state != State.DONE && !entrance()) PanelCue.ribbon(this, null, s[0], s.length > 1 ? s[1] : null, t, 2600);
+            return false;
+        });
+    }
+
+    /** Whether somebody makes an entrance in the beginning of this fight. */
+    private boolean entrance() {
+        return fight != null && fight.foes.stream().anyMatch(u -> u.def.role != dev.fragment.rpg.rules.UnitDef.Role.NORMAL);
     }
 
     /** The journey ends while this fight of it still plays. */

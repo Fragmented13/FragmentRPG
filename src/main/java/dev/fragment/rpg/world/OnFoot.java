@@ -61,10 +61,10 @@ final class OnFoot implements Questions.Host {
 
     /** Hytale's own HUD parts that go while a journey is walked: his health is the band's plate, his hotbar one weapon, and one mark leads him, not a compass beside it. */
     static final HudComponent[] HIDDEN = {HudComponent.Compass, HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.StatusIcons,
-            HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator, HudComponent.InputBindings};
+            HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator, HudComponent.InputBindings, HudComponent.Abilities};
     /** What the class's hand carries on the road, so that a first blow can be struck; the first that the game has. */
     private static final Map<String, List<String>> WEAPONS = Map.of(
-            "Mage", List.of("Weapon_Staff_Crystal_Flame", "Weapon_Staff_Mithril"), "Healer", List.of("Weapon_Staff_Mithril"),
+            "Mage", List.of("Rpg_Road_Staff_Flame", "Weapon_Staff_Mithril"), "Healer", List.of("Weapon_Staff_Mithril"),
             "Tank", List.of("Weapon_Sword_Steel"), "Warrior", List.of("Weapon_Longsword_Iron"), "Ranger", List.of("Weapon_Shortbow_Combat"));
     /** The lens of a player's own eyes as measured on Angel's PC (check 10): the camera leaves with it and comes back to it. */
     private static final double EYES_LENS = 96;
@@ -595,6 +595,7 @@ final class OnFoot implements Questions.Host {
         if (scene == null && game != null && journey.step() == Journey.Step.PLACE) scene = game.line(journey.place());
         way.line(scene != null ? scene : g.line(), now);
         way.mark(g.mark());
+        way.ways(g.ways());
         if (g.call() != null && scene == null) {
             int s = band.calls(store, g.call(), now);
             if (s >= 0) ear.calls(this, s, g.call());       // voice
@@ -929,6 +930,7 @@ final class OnFoot implements Questions.Host {
         play(store, null);
         if (waiting != null) waiting.release(store);
         unlabel(store);
+        signs(store, null);
         asking = null;
         cameraOut(store, me);
         easeAt = -1;
@@ -941,8 +943,12 @@ final class OnFoot implements Questions.Host {
         if (p != null) p.getHudManager().hideHudComponents(player, Battle.HIDDEN);
         band.call(store);
         state = State.FIGHT;
-        String why = Battle.onFoot(this, store, site.fightAt(), site.fightYaw());
+        says.clear();                                   // what was still to be told on the road is old by the time he walks again
+        saidUntil = 0;
+        String why = Battle.onFoot(this, store, site.fightAt(), site.fightYaw()), opens = opening;
+        opening = "";
         if (why != null) stop(store, why + "; the journey is saved before it.");
+        else piece("a fight's first words", () -> Battles.get(id).opens(opens));
     }
 
     /** The Battle is over and has let go: the rules take the fight back, and the journey goes on from where everyone stands. */
@@ -1003,7 +1009,7 @@ final class OnFoot implements Questions.Host {
             }
             List<Trailing.Point> mouths = new ArrayList<>();
             for (int i = 0; i < fork.ways().size() && i < s.ways().size(); i++) mouths.add(new Trailing.Point(s.ways().get(i).at().x, s.ways().get(i).at().y, s.ways().get(i).at().z));
-            if (!mouths.isEmpty()) guide.mouths(mouths);
+            if (!mouths.isEmpty()) guide.mouths(mouths, fork.ways().stream().map(Journey.Way::sign).toList(), fork.ways().stream().map(w -> Next.picture(w.kind())).toList());
             Opens.next(realm, Math.min(realm.size() - 1, c + 1), -1);
         });
     }
@@ -1457,6 +1463,7 @@ final class OnFoot implements Questions.Host {
             default -> { }
         }
         if (state == State.DONE || state == State.FIGHT) return;
+        piece("the names in the world", () -> signs(store, state == State.WALK && !out && !crossing ? at : null));
         nobodyAsks(now);
         if (state != State.WALK || out) way.hide();
         else way.hand(hintA, hintB, hintKey);
@@ -1876,6 +1883,9 @@ final class OnFoot implements Questions.Host {
         if (s != null && !s.isBlank()) says.add(new Say(s, 1400 + 48L * s.length()));
     }
 
+    /** What led into the fight that begins now ("You strike first. ..."), or empty. */
+    private String opening = "";
+
     /** What has happened, one thing after another, then nothing. */
     private void tell(long now) {
         if (now < saidUntil) return;
@@ -1910,7 +1920,9 @@ final class OnFoot implements Questions.Host {
             log("die: %s", d);
         }
         if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));       // the rules cut their lines for the screen; the chat has them whole
-        for (String told : t.lines()) say(named(told), null);
+        String all = t.lines().isEmpty() ? "" : named(String.join(" ", t.lines()));
+        if (journey.step() == Journey.Step.FIGHT) opening = all;                  // it opens the fight, on the fight's own ribbon
+        else for (String told : Telling.sentences(all)) say(told, null);
         for (Say s : says) ms += s.ms();
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
@@ -1987,20 +1999,37 @@ final class OnFoot implements Questions.Host {
 
     // ---- words in the world
 
+    /** A word that hangs at a place of the site: shown from some steps off (Signs). */
     private void label(String key, Vector3d at, String text) {
         Store<EntityStore> store = world.getEntityStore().getStore();
         Ref<EntityStore> old = labels.get(key);
         if (old != null && old.isValid()) {
-            Label.say(store, old, text);
+            words.put(key, text);
             return;
         }
         if (text == null || text.isEmpty()) return;
-        Ref<EntityStore> r = Label.hang(store, at, text);
-        if (r != null) labels.put(key, r);
+        Ref<EntityStore> r = Label.hang(store, at, "");
+        if (r == null) return;
+        labels.put(key, r);
+        words.put(key, text);
+        hung.put(key, new Vector3d(at));
     }
 
     private void unlabel(Store<EntityStore> store) {
         for (Ref<EntityStore> r : labels.values()) Label.take(store, r);
         labels.clear();
+        words.clear();
+        hung.clear();
+    }
+
+    /** What the words over the things say, and where they hang. */
+    private final Map<String, String> words = new HashMap<>();
+    private final Map<String, Vector3d> hung = new HashMap<>();
+
+    /** Every name in the world as it is seen from here; eye null: he looks through another camera, and there is none. */
+    private void signs(Store<EntityStore> store, Vector3d eye) {
+        for (Map.Entry<String, Ref<EntityStore>> e : labels.entrySet()) Signs.put(store, e.getValue(), hung.get(e.getKey()), words.get(e.getKey()), eye);
+        for (BattleUnit u : band.members) if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, u.sign, eye);
+        for (Folk.Group g : folk.groups) for (Folk.One w : g.who) if (w.live()) Signs.put(store, w.ref, w.pos, w.row.plate(), eye);
     }
 }

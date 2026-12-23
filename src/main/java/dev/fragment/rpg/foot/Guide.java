@@ -49,9 +49,10 @@ public final class Guide {
      * One tick's word. there: he has come to it (walked up to it, into an ambush, to the fire, out of the camp at dawn, out of a
      * place). way: the mouth of the fork he has gone into, or -1. carried: he is far from everything of this step. call: what the
      * nearest of the band says now, or null. chime: how loud the call of what waits sounds now, or 0. wisp: where on the road a
-     * small light wakes now, or null. light: whether the tall light stands over it.
+     * small light wakes now, or null. light: whether the tall light stands over it. ways: before a fork, a mark over the mouth of
+     * each of its ways, in their order; else empty.
      */
-    public record Out(String line, Mark mark, Turn turn, boolean there, int way, boolean carried, String call, double chime, Trailing.Point wisp, boolean light) { }
+    public record Out(String line, Mark mark, Turn turn, boolean there, int way, boolean carried, String call, double chime, Trailing.Point wisp, boolean light, List<Mark> ways) { }
 
     private Route route;
     private Next next;
@@ -100,6 +101,7 @@ public final class Guide {
         told = false;
         alarmed = false;
         mouths = List.of();
+        signs = List.of();
         best = Double.NaN;
         idle = 0;
         why = null;
@@ -131,6 +133,39 @@ public final class Guide {
     public void mouths(List<Trailing.Point> m) {
         mouths = List.copyOf(m);
         lay();
+    }
+
+    /** The same, and what each way is called and what waits there (foot.Next's pictures): marks stand over them as he comes near. */
+    public void mouths(List<Trailing.Point> m, List<String> signs, List<String> pictures) {
+        this.signs = List.copyOf(signs);
+        this.pictures = List.copyOf(pictures);
+        mouths(m);
+    }
+
+    private List<String> signs = List.of(), pictures = List.of();
+    /** So near a fork its ways have a mark each, and the fork itself none; and so far apart two marks stand at least, px. */
+    static final double SPLIT = 20, ROOM = 250;
+
+    /** A mark over each mouth, by where he looks; those that would stand on one another, or at the same end of the row, stand side by side. */
+    private List<Mark> ways(double x, double z, double yaw, double pitch) {
+        int n = Math.min(3, Math.min(mouths.size(), Math.min(signs.size(), pictures.size())));
+        double[] b = new double[n], px = new double[n];
+        List<Integer> row = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            b[i] = bearing(x, z, yaw, mouths.get(i).x(), mouths.get(i).z());
+            px[i] = across(b[i], pitch);
+            row.add(i);
+        }
+        row.sort(java.util.Comparator.comparingDouble(i -> b[i]));
+        double[] at = new double[n];
+        for (int k = 0; k < n; k++) at[k] = k == 0 ? px[row.get(k)] : Math.max(px[row.get(k)], at[k - 1] + ROOM);
+        for (int k = n - 1; k >= 0; k--) at[k] = Math.min(at[k], (k == n - 1 ? WIDE - EDGE : at[k + 1] - ROOM));
+        Mark[] out = new Mark[n];
+        for (int k = 0; k < n; k++) {
+            int i = row.get(k), side = px[i] <= EDGE + 0.5 ? -1 : px[i] >= WIDE - EDGE - 0.5 ? 1 : 0;
+            out[i] = new Mark(at[k], side, (int) Math.round(Math.hypot(mouths.get(i).x() - x, mouths.get(i).z() - z)), signs.get(i), pictures.get(i));
+        }
+        return List.of(out);
     }
 
     public List<Trailing.Point> mouths() {
@@ -232,7 +267,7 @@ public final class Guide {
      * while there is a step.
      */
     public Out tick(double x, double y, double z, double yaw, double pitch, boolean moving, double dt) {
-        if (route == null || next == null) return new Out(null, null, null, false, -1, false, null, 0, null, false);
+        if (route == null || next == null) return new Out(null, null, null, false, -1, false, null, 0, null, false, List.of());
         since += dt;
         pushed += dt;
         saidWhy += dt;
@@ -248,7 +283,7 @@ public final class Guide {
 
         double gone = Math.hypot(first.x() - x, first.z() - z);
         if (on.off() > AWAY || on.steps() < lo - AWAY && gone > ROUND + 2 * FIRM || on.steps() > hi + AWAY) {
-            return new Out(line(in), mark(x, z, yaw, pitch, dist), null, false, -1, true, null, 0, null, true);
+            return new Out(line(in), mark(x, z, yaw, pitch, dist), null, false, -1, true, null, 0, null, true, List.of());
         }
         boolean there = false;
         int into = -1;
@@ -271,8 +306,9 @@ public final class Guide {
         }
         boolean shown = !in || !ground && straight > 4 && k != Next.Kind.FORK;
         boolean lit = !unknown && (!ground || !in), calls = lit && !next.patient();
-        return new Out(why != null ? why : line(in), shown || unknown ? mark(x, z, yaw, pitch, dist) : null, turn, there, into, false, call,
-                chime(dist, calls && !in, moving, dt), wisp(on, calls, dt), lit);
+        boolean split = k == Next.Kind.FORK && !unknown && !signs.isEmpty() && !mouths.isEmpty() && straight <= SPLIT;
+        return new Out(why != null ? why : line(in || split), !split && (shown || unknown) ? mark(x, z, yaw, pitch, dist) : null, turn, there, into, false, call,
+                chime(dist, calls && !in, moving, dt), wisp(on, calls, dt), lit, split ? ways(x, z, yaw, pitch) : List.of());
     }
 
     private String line(boolean in) {

@@ -24,7 +24,7 @@ import java.util.List;
 final class WayHud extends CustomUIHud {
     static final String KEY = "FragmentRPG:Way", DIR = "Hud/FragmentRPG/Way/";
     /** One root a file, as in every panel the client has been seen to take. */
-    static final String[] FILES = {"Mark.ui", "Line.ui", "Told.ui", "Hand.ui"};
+    static final String[] FILES = {"Mark.ui", "MarkA.ui", "MarkB.ui", "MarkC.ui", "Line.ui", "Told.ui", "Hand.ui"};
     /** The client draws its text this much wider than the face's own measure (the interface lane, measured on five labels). */
     private static final double WIDER = 1.02;
     /** How long a new line's plate is lit, ms. */
@@ -52,9 +52,8 @@ final class WayHud extends CustomUIHud {
     }
 
     private UICommandBuilder cmd = new UICommandBuilder();
-    private int markX = Integer.MIN_VALUE, markSide = 9;
-    private String markText, markPicture, line, said, handName, handDoes;
-    private boolean markOn, lineOn, toldOn, handOn, handKey = true;
+    private String line, said, handName, handDoes;
+    private boolean lineOn, toldOn, handOn, handKey = true;
     private long lit = -1;
 
     private final boolean sent;
@@ -100,33 +99,57 @@ final class WayHud extends CustomUIHud {
         cmd.set(id + ".Visible", on);
     }
 
+    /** One mark on the row along the top: what waits, or one way of a fork. */
+    private final class Pin {
+        private final String id;
+        private int at = Integer.MIN_VALUE, side = 9;
+        private String text, picture;
+        private boolean on;
+
+        Pin(String id) {
+            this.id = id;
+        }
+
+        void put(Guide.Mark m) {
+            if (m == null) {
+                if (on) show(id + "Mark", false);
+                on = false;
+                return;
+            }
+            int w = n("mark", "w"), x = (int) Math.round(m.x()) - w / 2;
+            if (x != at) anchor(cmd, id + "Mark", x, n("mark", "top"), w, n("mark", "h"));
+            at = x;
+            if (m.side() != side) {
+                show(id + "Left", m.side() < 0);
+                show(id + "Right", m.side() > 0);
+                side = m.side();
+            }
+            if (!m.picture().equals(picture)) {
+                cmd.set(id + "Picture.Background", DIR + WayHud.picture(m.picture()) + ".png");
+                picture = m.picture();
+            }
+            if (!m.text().equals(text)) {
+                int t = plate("tag", m.text()), pad = n("tag", "pad");
+                cmd.set(id + "Text.Text", m.text());
+                if (text == null || t != plate("tag", text)) anchor(cmd, id + "Tag", (w - t) / 2 - pad, n("tag", "top"), t + 2 * pad, n("tag", "h"));
+                text = m.text();
+            }
+            if (!on) show(id + "Mark", true);
+            on = true;
+        }
+    }
+
+    private final Pin mark = new Pin("#RpgWay");
+    private final Pin[] ways = {new Pin("#RpgWayA"), new Pin("#RpgWayB"), new Pin("#RpgWayC")};
+
     /** The mark as the guide has it, or none. */
     void mark(Guide.Mark m) {
-        if (m == null) {
-            if (markOn) show("#RpgWayMark", false);
-            markOn = false;
-            return;
-        }
-        int w = n("mark", "w"), x = (int) Math.round(m.x()) - w / 2;
-        if (x != markX) anchor(cmd, "#RpgWayMark", x, n("mark", "top"), w, n("mark", "h"));
-        markX = x;
-        if (m.side() != markSide) {
-            show("#RpgWayLeft", m.side() < 0);
-            show("#RpgWayRight", m.side() > 0);
-            markSide = m.side();
-        }
-        if (!m.picture().equals(markPicture)) {
-            cmd.set("#RpgWayPicture.Background", DIR + picture(m.picture()) + ".png");
-            markPicture = m.picture();
-        }
-        if (!m.text().equals(markText)) {
-            int t = plate("tag", m.text()), pad = n("tag", "pad");
-            cmd.set("#RpgWayText.Text", m.text());
-            if (markText == null || t != plate("tag", markText)) anchor(cmd, "#RpgWayTag", (w - t) / 2 - pad, n("tag", "top"), t + 2 * pad, n("tag", "h"));
-            markText = m.text();
-        }
-        if (!markOn) show("#RpgWayMark", true);
-        markOn = true;
+        mark.put(m);
+    }
+
+    /** The marks of a fork's ways, each over its mouth; none for none. */
+    void ways(List<Guide.Mark> m) {
+        for (int i = 0; i < ways.length; i++) ways[i].put(i < m.size() ? m.get(i) : null);
     }
 
     /** The texture of one of foot.Next's pictures. */
@@ -225,6 +248,7 @@ final class WayHud extends CustomUIHud {
     /** What leads him goes: a question, a fight, the camera out. What is told stays the caller's. */
     void hide() {
         mark(null);
+        ways(List.of());
         line(null, 0);
         hand(null, null, true);
     }

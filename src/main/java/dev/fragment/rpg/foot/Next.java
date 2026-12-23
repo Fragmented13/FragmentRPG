@@ -84,6 +84,19 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         };
     }
 
+    /** The picture that stands for a kind of stop on the marks' row. */
+    public static String picture(Journey.Kind k) {
+        return switch (k) {
+            case BOSS, MINI -> "skull";
+            case FIGHT, ELITE -> "blades";
+            case PLACE -> "place";
+            case EVENT -> "voice";
+            case TRADER -> "cart";
+            case SHRINE -> "candle";
+            case FORK -> "sign";
+        };
+    }
+
     private static Next ahead(Journey.Ahead a, int c) {
         if (a.hidden()) return of(Kind.QUIET, c, "The road", "quiet", "Walk on. The road is too quiet.", "Walk on. The road is too quiet.", 20, 12);
         switch (a.kind()) {

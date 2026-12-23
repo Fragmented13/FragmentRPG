@@ -185,7 +185,6 @@ final class Folk {
             }
             Battle.hold(store, w.ref);
             store.putComponent(w.ref, Intangible.getComponentType(), Intangible.INSTANCE);
-            if (w.row.plate() != null) store.ensureAndGetComponent(w.ref, Nameplate.getComponentType()).setText(w.row.plate());
             look(store, w);
         }
         g.scene = now;

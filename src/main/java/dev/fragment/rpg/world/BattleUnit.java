@@ -154,9 +154,13 @@ final class BattleUnit {
     /** A clip of the fight has been played on it: its slots are the fight's (Battle.settleSoon). */
     boolean clipped;
 
+    /** What hangs over it in a fight: a word for a moment, never its name, which stands on its plate at the screen's side (Dec 23). */
     String plate() {
-        return !plateShown || down ? "" : word != null ? word : shown();
+        return !plateShown || down || word == null ? "" : word;
     }
+
+    /** What hangs over it on the road, seen from some steps off (Signs): its name once they have met, a stranger's "?". */
+    String sign;
 
     /** What it is called where the player reads it: a hero of the band by their own name, everyone else by the rules'. */
     String shown() {

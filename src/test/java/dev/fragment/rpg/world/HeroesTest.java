@@ -210,17 +210,21 @@ class HeroesTest {
         Unit tank = Unit.hero(k, RulesData.defaults().hero("Tank"), 3);
         Heroes.Person otto = BAND.named("Otto");
         BattleUnit u = new BattleUnit(tank, false, otto.look(), new Vector3d(), 0f);
-        assertEquals("Tank", u.plate());
+        assertEquals("Tank", u.shown());
         assertEquals("Hero", u.calling());
         u.person = otto;
-        assertEquals("Otto", u.plate());
+        assertEquals("Otto", u.shown());
         assertEquals("Tank", u.calling());
+        assertEquals("", u.plate(), "in a fight no name hangs over anybody");
+        u.word = "Miss";
+        assertEquals("Miss", u.plate(), "a word does, for a moment");
         u.down = true;
-        assertEquals("", u.plate(), "a plate goes with its bearer's fall");
+        assertEquals("", u.plate(), "and it goes with its bearer's fall");
         u.down = false;
+        u.word = null;
         u.person = null;                                        // what Battle.stoodIn leaves
         u.look = LOOK.standInLook("Tank");
-        assertEquals("Tank", u.plate());
+        assertEquals("Tank", u.shown());
         assertEquals(LOOK.standIn("Tank"), u.look.role());
         assertNotNull(u.look.clips().get("lie"), "a stand-in that falls lies, as it did");
     }

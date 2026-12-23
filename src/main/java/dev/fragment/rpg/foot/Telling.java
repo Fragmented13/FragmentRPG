@@ -45,6 +45,23 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         }
     }
 
+    /** So many letters stand on the walk's news line at once. */
+    static final int LINE = 72;
+
+    /**
+     * A text cut for the news line where its sentences end and nowhere else, short ones side by side. The rules cut their lines at a
+     * width, in the middle of a sentence: on Dec 23 the stones' own rule went by in three torn pieces, and Angel opened the chat to read it.
+     */
+    public static List<String> sentences(String text) {
+        List<String> out = new ArrayList<>();
+        for (String s : text.trim().split("(?<=[.!?])\\s+")) {
+            if (s.isBlank()) continue;
+            if (!out.isEmpty() && out.getLast().length() + 1 + s.length() <= LINE) out.set(out.size() - 1, out.getLast() + " " + s);
+            else out.add(s);
+        }
+        return out;
+    }
+
     /** The number that counts; 0 where no die fell. */
     public int kept() {
         return faces.isEmpty() ? 0 : faces.getFirst();

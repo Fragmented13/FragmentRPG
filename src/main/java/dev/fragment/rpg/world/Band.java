@@ -117,7 +117,7 @@ final class Band {
         Ref<EntityStore> ref = u.player ? o.player.getReference() : u.ref;
         if (ref == null || !ref.isValid()) return;
         ClipCue.release(store, ref);
-        if (!u.player) store.ensureAndGetComponent(ref, Nameplate.getComponentType()).setText(u.plate());
+        if (u.sign == null) u.sign = u.shown();
     }
 
     /** After a fight: its bodies, where they stand now, and the trail begins anew. */
@@ -253,7 +253,7 @@ final class Band {
     /** How long a call stands over the head of whoever calls, ms. */
     private static final long CALL = 4200;
 
-    /** The nearest of the others says something: it turns to him and beckons, and its words stand over its head. Its seat, or -1 for nobody. */
+    /** The nearest of the others says something: it turns to him and beckons (what it says is the voice's to show). Its seat, or -1 for nobody. */
     int calls(Store<EntityStore> store, String text, long now) {
         int best = -1;
         double d = Double.MAX_VALUE;
@@ -267,7 +267,6 @@ final class Band {
         if (best < 0) return -1;
         BattleUnit u = members.get(best);
         Walker w = walkers.get(best);
-        store.ensureAndGetComponent(u.ref, Nameplate.getComponentType()).setText(text);
         Look.Clip beckons = clip(best, "wave", "talk");
         boolean stands = !w.feet.walking && w.sent == null;
         if (stands) {
@@ -281,7 +280,6 @@ final class Band {
             if (t < now + CALL) return true;
             BattleUnit v = seat < members.size() ? members.get(seat) : null;
             if (v == null || !v.live()) return false;
-            store.ensureAndGetComponent(v.ref, Nameplate.getComponentType()).setText(v.plate());
             if (stands && beckons != null && walkers.get(seat).sent == null) ClipCue.release(store, v.ref);
             return false;
         });
