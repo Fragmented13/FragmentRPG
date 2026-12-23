@@ -59,6 +59,18 @@ final class Speech {
         if (v != null) v.voice.takes(who, now, ms > 0 ? ms : reads(line));
     }
 
+    /** A talk of the story's outside a journey, one line after another from now on: how long it takes, ms. What was still to be said makes way; "you" is the player. */
+    long talk(List<Story.Speech> lines, String you) {
+        long now = System.currentTimeMillis(), at = now + 150;
+        saying.cut(now);
+        for (Story.Speech l : lines) {
+            int ms = reads(l.text());
+            saying.lay(new Voice.Said(Voice.Kind.TALK, l.who().equals("you") ? you : l.who(), null, l.text(), null, ms, "talk", at));
+            at += ms + 250;
+        }
+        return at - now;
+    }
+
     private static int reads(String line) {
         Story.Pace p = Story.defaults().pace;
         return p.read() + p.letter() * line.length();

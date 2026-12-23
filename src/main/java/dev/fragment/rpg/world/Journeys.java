@@ -2,9 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -94,7 +92,7 @@ final class Journeys {
         Long t = TOLD.get(id);
         if (t != null && System.currentTimeMillis() - t < 60_000) return;
         told(id);
-        tell(player, "Your journey is saved where you left it: /rpg journey goes on with it.", false);
+        tell(player, Homes.of(world) != null ? "Your journey is saved where you left it: walk out through the gate to go on with it." : "Your journey is saved where you left it: /rpg journey goes on with it.", false);
     }
 
     static final String USAGE = "/rpg journey [new] [seed], /rpg journey jump <land> <day> <stop>, /rpg journey night <land> <day>, /rpg journey back.";
@@ -167,11 +165,11 @@ final class Journeys {
         if (on != null) return "That is another land: /rpg journey back first.";
         if (Walk.waits(id) || !WAITING.add(id)) return MAKING;
         ASKED.add(id);
-        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        Homes.Outside out = Homes.outside(store, ref);              // where he stands; from home, where he came home from
         Lands.Def d = Lands.get(land);
         tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there. Your hotbar and your bag stay shut until you are home again.", false);
         long asked = System.nanoTime();
-        Realm.make(land, landSeed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
+        Realm.make(land, landSeed, out.world(), out.at(), s -> tell(player, s, false)).thenCompose(r -> {
             plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);
             if (STAYS.remove(id)) {
                 r.remove();
@@ -198,10 +196,26 @@ final class Journeys {
     }
 
     /** The band of four, as /rpg run coop has it; the player is the Mage. */
+    static final List<String> BAND = List.of("Tank", "Warrior", "Mage", "Healer");
+    static final String PLAYS = "Mage";
+
+    /**
+     * A seed for a journey on which these people walk along: who is in a band is drawn by its seed (Heroes.pick), so one is looked for that
+     * draws them. A saved journey needs no more than its seed, as ever.
+     */
+    static long seedWith(Heroes heroes, java.util.Collection<String> asked) {
+        java.util.Random r = new java.util.Random();
+        for (int i = 0; i < 5000; i++) {
+            long s = r.nextInt() & 0xffffffffL;
+            if (asked.stream().map(heroes::named).allMatch(p -> p == null || p.equals(heroes.pick(p.cls(), s)))) return s;
+        }
+        return System.nanoTime() & 0xffffffffL;
+    }
+
     static Journey fresh(long seed) {
         RulesData data = RulesData.defaults();
         List<UnitDef> heroes = new ArrayList<>();
-        for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
+        for (String n : BAND) heroes.add(data.hero(n));
         return new Journey(Rules.play(), data, heroes, List.of(), new Rng(seed), Battle.RUN_LOSSES);
     }
 

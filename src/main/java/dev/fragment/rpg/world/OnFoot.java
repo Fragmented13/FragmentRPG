@@ -1,7 +1,5 @@
 package dev.fragment.rpg.world;
 
-import com.hypixel.hytale.builtin.instances.config.InstanceEntityConfig;
-import com.hypixel.hytale.builtin.instances.config.WorldReturnPoint;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -107,6 +105,8 @@ final class OnFoot implements Questions.Host {
     State state = State.WALK;
     private Set<HudComponent> savedHud;
     private boolean hotbarTaken;
+    /** The journey has come to its end, won or lost: it does not go on from where it stands. */
+    private boolean ended;
 
     /** What the rules show ahead (WALK), its site and clearing, and who waits there. */
     private Journey.Ahead ahead;
@@ -375,9 +375,7 @@ final class OnFoot implements Questions.Host {
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
         if (reason != null && reason.contains("saved")) Journeys.told(id);
         if (beyond != null) beyond.thenAccept(Realm::remove);       // (the next land, made for nobody now)
-        realm.leave(player).whenComplete((v, ex) -> {
-            if (ex != null) Quiet.once("going home from a journey", ex);
-        });
+        Homes.leave(player, realm, ended);
     }
 
     private void clear(Store<EntityStore> store) {
@@ -650,20 +648,13 @@ final class OnFoot implements Questions.Host {
     /** Begins to make the next land, with the way home this one has: leaving it leads to where the player came from, not back into this one. */
     private void beyond() {
         if (beyond != null) return;
-        World home = null;
+        World home = Universe.get().getDefaultWorld();
         Transform back = null;
         Ref<EntityStore> me = player.getReference();
         if (me != null && me.isValid() && me.getStore() == world.getEntityStore().getStore()) {
-            InstanceEntityConfig c = me.getStore().getComponent(me, InstanceEntityConfig.getComponentType());
-            WorldReturnPoint r = c == null ? null : c.getReturnPoint();
-            if (r != null) {
-                home = Universe.get().getWorld(r.getWorld());
-                back = r.getReturnPoint();
-            }
-        }
-        if (home == null) {
-            home = Universe.get().getDefaultWorld();
-            back = null;
+            Homes.Outside o = Homes.outside(me.getStore(), me);
+            home = o.world();
+            back = o.at();
         }
         String land = Journeys.landOf(journey);
         long asked = System.nanoTime();
@@ -1248,9 +1239,21 @@ final class OnFoot implements Questions.Host {
 
     // ---- the end
 
+    /** Who walked with the player, by name, in the band's order. */
+    private List<String> walked() {
+        List<String> out = new ArrayList<>();
+        for (BattleUnit u : band.members) {
+            Heroes.Person p = u.player ? null : look.heroes.pick(u.unit.name, seed);
+            if (p != null) out.add(p.name());
+        }
+        return out;
+    }
+
     private void over() {
         if (readFirst(this::over)) return;
         Journey.End e = journey.end();
+        ended = true;
+        Homes.over(player, world.getEntityStore().getStore(), e.won(), e.stops(), seed, walked());
         shut();
         for (String l : e.lines()) chat(l);
         log("over: %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.stops(), e.losses(), e.minutes());
