@@ -354,8 +354,9 @@ final class Deck {
     }
 
     /** What is on a member, in one sentence each, in the order of its icons: what its card says when its plate is clicked and nothing is to be aimed at it. */
-    BattleHud.Card mateCard(BattleUnit u) {
+    BattleHud.Card mateCard(BattleUnit u, int coming) {
         List<String> on = new ArrayList<>();
+        if (coming > 0) on.add("The enemies aim " + coming + " damage at " + u.shown() + " this round (the red number).");
         int wound = u.wound();
         if (wound > 0) on.add("Deep wound: " + wound + " health can't come back until this fight is over.");
         if (k.FOES != 0) {
@@ -377,7 +378,9 @@ final class Deck {
     }
 
     /** The stage's word for what is on a member, and the word its sentence stands under in words.json. */
-    private static final Map<String, String> ON = Map.of("burn", "Burn", "chill", "Chill", "buffet", "Buffet", "stagger", "Stagger", "dazzled", "Dazzle", "numb", "Numb", "clumsy", "Clumsy");
+    static final Map<String, String> ON = Map.ofEntries(Map.entry("burn", "Burn"), Map.entry("chill", "Chill"), Map.entry("buffet", "Buffet"), Map.entry("stagger", "Stagger"),
+            Map.entry("dazzled", "Dazzle"), Map.entry("numb", "Numb"), Map.entry("clumsy", "Clumsy"), Map.entry("anthem", "Sharp"), Map.entry("guard", "OnGuard"), Map.entry("cover", "Covered"),
+            Map.entry("taunt", "Taunting"), Map.entry("rally", "Rallied"), Map.entry("cowers", "Cowers"));
 
     private static String left(Skill.Keyword w) {
         return switch (w) {

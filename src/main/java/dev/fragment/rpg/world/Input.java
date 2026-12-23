@@ -98,9 +98,9 @@ final class Input {
      * move's card again. True if it did.
      */
     static boolean foeCard(Battle b, BattleUnit plate) {
-        if (plate != null && plate.unit.side == Unit.PARTY && plate.unit.hp > 0 && b.k.WOUNDS != 0) {      // (WOUNDS, FOES) a member's: what is on it
+        if (plate != null && plate.unit.side == Unit.PARTY && plate.unit.hp > 0) {      // a member's: what comes at it and what is on it
             UICommandBuilder cmd = new UICommandBuilder();
-            BattleHud.card(cmd, b.kit, b.deck.mateCard(plate), true);
+            BattleHud.card(cmd, b.kit, b.deck.mateCard(plate, Marks.incoming(b.k, b.party, b.foes)[b.party.indexOf(plate)]), true);
             b.hud.send(cmd);
             return true;
         }
@@ -281,26 +281,70 @@ final class Input {
                         clicked == null ? "nothing" : clicked.unit.name);
                 if (skill.target == Skill.Target.ONE || skill.target == Skill.Target.ENEMY) {     // (R3) Quarry is aimed as an attack is
                     if (clicked == null || clicked.unit.side != Unit.ENEMIES || clicked.unit.hp <= 0) {
-                        note(b, m, "Click an enemy to use it");
-                        return;
+                        if (plate != null && plate.unit.side == Unit.PARTY && foeCard(b, plate)) return;      // a look at a friend's plate is no order
+                        BattleUnit only = alone(b);         // the last enemy that stands need not be found
+                        if (only == null || clicked != null && clicked.unit.side == Unit.PARTY) {
+                            no(b, m, "Click an enemy to use it", skill.label() + " is for an enemy", "Click one, or its row on the right.");
+                            return;
+                        }
+                        clicked = only;
                     }
                     aim = clicked.unit;
                 } else if (skill.target == Skill.Target.ALLY) {
-                    BattleUnit pick = clicked != null ? clicked : m;          // a click on nothing means yourself
-                    if (pick.unit.side != Unit.PARTY || pick.unit.hp <= 0) {
+                    // a click on nothing is nobody: on Dec 23 a second click on the move's own cell spent the Healer's turn on herself
+                    BattleUnit pick = clicked != null ? clicked : b.party.stream().filter(p -> p.unit.hp > 0).count() == 1 ? m : null;
+                    if (pick == null || pick.unit.side != Unit.PARTY) {
                         if (foeCard(b, plate)) return;
-                        note(b, m, "Click a friend to use it");
+                        no(b, m, "Click a friend to use it", "Who gets " + skill.label() + "?", "Click a friend, or their row on the left.");
                         return;
                     }
-                    aim = pick.unit;
+                    aim = pick.unit;        // one who has fallen too: the rules know which move lifts whom (Undo does, and was never asked: Dec 23)
                 } else if (skill.target == Skill.Target.ALL && skill.kind == Skill.Kind.ATTACK && clicked != null
                         && clicked.unit.side == Unit.ENEMIES && clicked.unit.hp > 0) {
                     aim = clicked.unit;     // a move on one rank: the rank of the enemy clicked
                 }
                 problem = b.order(Order.skill(skill, aim));
+                if (problem != null) {
+                    String[] why = refusal(b, w, skill, aim, problem);
+                    no(b, m, problem, why[0], why[1]);
+                    return;
+                }
             }
         }
         if (problem != null) note(b, m, problem);
+    }
+
+    /** The one enemy that still stands, or null where there are more. */
+    private static BattleUnit alone(Battle b) {
+        BattleUnit one = null;
+        for (BattleUnit f : b.foes) {
+            if (f.fallen || f.unit.hp <= 0) continue;
+            if (one != null) return null;
+            one = f;
+        }
+        return one;
+    }
+
+    /** Why a move was not taken, in two lines as one would tell a friend: what is in the way, and what does work. */
+    static String[] refusal(Battle b, Unit u, Skill s, Unit t, String problem) {
+        String move = s.label();
+        if (t != null && t.side == Unit.PARTY && t.hp <= 0) return new String[]{shownAs(b, t) + " is down", lifts(b, s)};
+        if (problem.contains("behind the front rank")) return new String[]{move + " only reaches the front row", "The " + shownAs(b, t) + " stands behind it. Shots and spells get there."};
+        if (problem.startsWith("not enough mana")) {
+            return new String[]{"Not enough mana for " + move, "It costs " + (int) dev.fragment.rpg.rules.Dice.costOf(b.k, u, s) + ", " + shownAs(b, u) + " has " + (int) u.mana + ". Strike or Guard gives some back."};
+        }
+        return new String[]{Character.toUpperCase(problem.charAt(0)) + problem.substring(1), null};
+    }
+
+    /** What gets a fallen friend up, now that this move does not. */
+    private static String lifts(Battle b, Skill s) {
+        if (s instanceof dev.fragment.rpg.rules.growth.Move g && g.undo) return s.label() + " only takes back a hit since your last turn.";
+        for (BattleUnit p : b.party) {
+            Skill sig = p.unit.sig;
+            if (p.unit.hp <= 0 || sig == null || sig.kind != Skill.Kind.REVIVE) continue;
+            return p.unit.sigc >= 100 ? sig.label() + " gets everyone up again, and it is ready." : sig.label() + " gets everyone up again, once it is full.";
+        }
+        return "They get up again when the fight is won.";
     }
 
     /**
@@ -424,6 +468,12 @@ final class Input {
     /** An order that was not taken, and why, in the log: on Dec 17 eight clicks for a move did nothing and nothing said why. */
     private static void refused(Battle b, BattleUnit m, String why) {
         RpgPlugin.get().info("fight %s: an order%s was not taken: %s", Long.toHexString(b.startedAt), m == null ? "" : " for " + m.unit.name, why);
+    }
+
+    /** An order that was not taken, said where he looks: two lines on the ribbon over the fight, and short on the card. */
+    private static void no(Battle b, BattleUnit m, String brief, String what, String how) {
+        note(b, m, brief);
+        PanelCue.ribbon(b, null, what, how, System.currentTimeMillis(), 2800);
     }
 
     private static void note(Battle b, BattleUnit m, String text) {

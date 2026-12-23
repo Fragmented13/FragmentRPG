@@ -81,12 +81,12 @@ class FoesHudTest {
     void aMembersCardSaysWhatIsOnIt() {
         FoeScenes.Fought f = s.fought(1, List.of("Spider", "Root Spirit"));
         BattleUnit u = f.party().get(1);
-        assertTrue(s.deck.mateCard(u).say().startsWith("Nothing"), s.deck.mateCard(u).say());
+        assertTrue(s.deck.mateCard(u, 0).say().startsWith("Nothing"), s.deck.mateCard(u, 0).say());
         u.marks.add("wound 12");
         u.marks.add("chill");
         u.unit.tied = f.foes().get(0).unit;
         f.foes().get(0).unit.tk.who = u.unit;
-        String say = s.deck.mateCard(u).say();
+        String say = s.deck.mateCard(u, 0).say();
         assertTrue(say.startsWith("Deep wound: 12 health") && say.contains("Spider") && say.contains("Chilled"), say);
         assertEquals(12, u.wound());
         // and an enemy out of reach says which trick is the reason

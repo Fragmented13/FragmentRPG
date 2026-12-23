@@ -806,10 +806,13 @@ final class BattleHud extends CustomUIHud {
         return out;
     }
 
-    /** Where party row i of n stands on the screen (1920 by 1080), with room for the acting one's step out. */
+    /** How far to the right of a member's plate its icons and the hits that come at it reach: they are the plate's too, for a click. */
+    static final int BESIDE = 130;
+
+    /** Where party row i of n stands on the screen (1920 by 1080), with room for the acting one's step out and for what stands beside it. */
     static int[] partyRect(Kit kit, int i, int n) {
         int[] r = kit.places.screen(row(i, n));
-        return new int[]{r[0], r[1], r[2] + PLATE_STEP, r[3]};
+        return new int[]{r[0], r[1], r[2] + PLATE_STEP + BESIDE, r[3]};
     }
 
     /**

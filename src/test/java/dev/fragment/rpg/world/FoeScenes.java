@@ -136,7 +136,7 @@ final class FoeScenes {
         u.marks.add("burn");
         u.unit.tied = f.foes.get(0).unit;
         f.foes.get(0).unit.tk.who = u.unit;
-        BattleHud.card(cmd, kit, deck.mateCard(u), true);
+        BattleHud.card(cmd, kit, deck.mateCard(u, 0), true);
         return cmd;
     }
 
