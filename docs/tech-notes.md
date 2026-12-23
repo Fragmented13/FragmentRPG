@@ -3537,3 +3537,28 @@ They stand in the lanes' own notes, `docs/lanes-2026-12-22/<lane>-tech.md`; each
 | `hud-tech.md`, `onfoot-tech.md` | What the client is known to take in a HUD, the camera on foot, marks in the world, pushes |
 | `heroes-tech.md`, `foes-tech.md` | Players' wardrobe parts on a body of ours; creatures of a chosen size, lifted, wearing another role |
 
+## Proving a build on the true files without him (2026-12-22, Hytale 0.8.3, his PC on, the game closed)
+The VM on his PC has the server jar and the true `Assets.zip`. A call there lasts 180 seconds at most and takes everything it started with it, so each run is cut to 172 (`timeout 172`), with `-Xmx3000M`: without it Java takes a quarter of the VM's
+4 GB, and with a view of 768 blocks the server then cleans up more than it plays. Jar in `~/val/ext/`. All of it needs no client and does not touch his worlds:
+
+| Run | Where | What it proves |
+|---|---|---|
+| the validation boot, and the full boot on a copy of RPGTEST | `ship-build`, steps 7 and 8 | every asset; compare the warnings with the last build's log, there should be no new line |
+| `-Dfragment.rpg.home=1,3,5` | the copy | the island block by block: "0 are something else" |
+| `-Dfragment.rpg.land=woods:21:sites` (`steppe:22`, `stones:23`) | either | a true land, its road, the camp and the five places laid on it, every spot stood on. "8 wrong" at the Sleeping Camp are its twigs (`Wood_Sticks`: solid, but low rubble) |
+| `-Dfragment.rpg.land=woods:21:folk` | either | everybody of the road on true bodies; needs more than 172 s, the first ten come |
+| `-Dfragment.rpg.film=1` (`2`, `3`) | a flat world (`~/val/flat`: the test server's `config.json` and `universe/worlds/default/config.json`; the spawn of RPGTEST has trees) | the enemies' takes with true bodies and clips; "quiet: Nothing has failed" means no clip, body or sound is missing |
+| `"-Dfragment.rpg.journey=new 7437" -Dfragment.rpg.until=1.2.2 -Dfragment.rpg.limit=122000` | the flat world | how long he waits for a land, and the first stops on true ground |
+
+`~/val/landtime.sh <mods folder> <log> <options>` prints the times of a land; `~/val/patch.py <tgz> <jar>` puts single classes into a copy of the jar, so a try needs 13 KB over the bridge and not 21 MB.
+
+**What a true land costs.** 196 columns (896 by 224 blocks). Our own reading is 0.5 s of the first 40; all the rest is the game's generator, about 90 ms a column on Dec 21 and 250 in the slow hour of Dec 22, on his 24 cores and on the VM's four alike.
+Always measure the installed build beside the new one in the same hour: 0.7.1 took 10 s for a land on Dec 21 and 27 s on Dec 22. The game makes the columns it is asked for in any order, so what is needed first is asked for alone
+(`Realm.survey`, `Realm.Beyond`). A Standing Stones land finds its road only at the fourth seed or so: each try costs its first 40 columns. `boot_here.py --slowland 90` (or 250) gives the test server a generator of that pace; without it a land is there
+at once and nothing that waits for one is ever seen.
+
+**Marks on a player that stay for ever.** Three faults of one kind were found in one evening. A task queued in a world is lost when that world closes, and a land closes as soon as its last player has gone: whatever says "he waits no more" is said as he
+leaves, never by a task of the world he may leave (`OnFoot.waitsNoMore`). Whatever is sent a moment later (`Compat.after`) asks first whether he is still there (`state != DONE`). And there is always a way out of a land that is not ours: what was
+taken from a player is kept by his id (`Hotbars`, `Modes`, `Screens`) and given back wherever he turns up.
+
+**`EventTitleUtil.showEventTitleToPlayer`** says its second line may be null and fails when it is: send `Message.empty()`.

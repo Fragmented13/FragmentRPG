@@ -10,7 +10,7 @@ they name hold the game's textures and are not here.
 | walk | The first trials of lands, roads and walking on the real server | report, tech |
 | hits, clips, heroes, creatures | The art pass's parts: hits, the clips of every move, the ten heroes, what the game's 357 models can do | report, tech |
 | story, growth | Who the band and Tally are; the rules of evolutions, cards and trophies | report, spec, tech |
-| foes, foes3 | The 36 new enemies: rules, stage, what must be read at his PC | report, spec, tech |
+| foes, foes3 | The 36 new enemies: rules, stage, what must be read at his PC and what was read there | report, spec, tech, read |
 | land, sites | The road, its stops, the camps and the walk-in places | report, tech |
 | onfoot | The way on foot: what leads, what holds him, what is told | report, tech |
 | hud | The fight's screen and the pages between fights | report, tech |

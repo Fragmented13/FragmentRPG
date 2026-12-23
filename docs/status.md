@@ -1,17 +1,18 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-22, 23:20 Central. His last word: 08:08 Central (from the plane); his PC has been on since about 22:28.
+Last written: 2026-12-23, 00:10 Central. His last word: Dec 22, 08:08 Central (from the plane). His PC was on from about 22:28 to 23:43 without a word of his.
 
 ## Installed in Angel's game
 - **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
   He has played 0.7.0: gate, one fight, the fork, a place, the first night. The game is Hytale 0.8.3.
 - Seen by his client: `c4034aa` (0.7.1). `tools/new_to_client.py` reads this line and says what in a build is new to it.
 
-## On his PC, not installed: waits for his "go"
-- **0.8.2** (`main`): the jar lies in `UserData/FragmentDev/`, its hash checked there. Tested here, booted here on stand-ins, and since 23:00 **proven in the VM on the game's true files** (below); **never installed and never seen
-  in his game**. It changes what the client reads (new `.ui` files, models, sounds, a world instance and a weather of ours), so it is installed with him there; he was asked at 23:05. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a, 0.8.1-a and 0.8.2-a to -d are older; do not install them.
-- **The jar**: `FragmentRPG-0.8.2-e.jar`, 21,456,360 bytes, sha256 `09d5c2d8790f99a50ba2d410aa30eca556ada2eb060dda0024415e37e27c7a35`, built from 2825360, in the workspace's
+## Held: waits for his PC and his "go"
+- **0.8.2** (`main`), jar **-f**. Tested here, booted here on stand-ins; its sister -e was **proven in the VM on the game's true files** (below), and that is where the wait for a land was found and mended (-f). **Never installed, never seen in
+  his game.** It changes what the client reads (new `.ui` files, models, sounds, a world instance and a weather of ours), so it is installed with him there; he was asked at 23:05. **`docs/first-boot.md` is the page for that moment.**
+  In `UserData/FragmentDev/` lies -e: **take -f over first** (in parts, then the hash). -a to -e, 0.8.0-a and 0.8.1-a are older; do not install them.
+- **The jar**: `FragmentRPG-0.8.2-f.jar`, 21,459,306 bytes, sha256 `0e5b37942fcf83b76f0afeec3a83f2b7f60af128896ab96839c1a16fe38ba11c`, built from 3d0eedd, in the workspace's
   `/mnt/user-data/outputs/` (gone with the workspace: then build `main`). Over 16 MB: it goes to his PC in parts (`split -b 6m`).
 - What is new over 0.7.1:
 
@@ -30,8 +31,8 @@ Last written: 2026-12-22, 23:20 Central. His last word: 08:08 Central (from the 
 | The new enemies | 36 creatures of three lands, each trick seen and told; off until they have been seen | `/rpg check 21 foes 1`, then `/rpg rules foes on` |
 | What a robot broke | Quits, crashes, losses, wrong words, old saves, a door that is not ours: his hotbar, bag, mode, screen, camera and journey come back every time | `boot_here.py trial` |
 
-- **Proof, here**: 1,126 tests, 0 failures on 2825360 (`TablesTest` 25 of 25 on 649f142, no rule changed since); `pack` 318 names stood in for, `film` 29 takes; every one of the robot's trials at 0 faults (the log's last entry has the list);
-  a robot's journey from the gate into the second land (stop 2.1.2) at 0 faults on d11ba8b.
+- **Proof, here**: 1,126 tests, 0 failures on 3d0eedd (`TablesTest` 25 of 25 on 649f142, no rule changed since); `pack` 318 names stood in for, 0 faults; `film` 29 takes; every one of the robot's trials at 0 faults (the log's last entry has
+  the list), `two`, `quit` and `onway` once more with lands that take their time; a robot's journey from the gate into the second land (stop 2.1.2) at 0 faults on d11ba8b.
 - **Proof, on his PC's true files** (23:00 to 23:17, in the VM, no client): the validation boot with no FAIL and not one warning that 0.7.1 did not have; a full boot on a copy of RPGTEST, exit 0; all 318 names of the game's are there; the robot's journey begins on
   true ground; every camp and place laid on a true Waking Wood, Golden Reach and Standing Stones; home in five stages, 0 of 38,079 cells wrong; the 29 takes of the new enemies with their real bodies and clips: "Nothing has failed".
 - **In the interface there is no word his client has not read before**; what is new to it is listed in `docs/first-boot.md`, 2.4.
@@ -50,7 +51,7 @@ Nothing runs. The lanes of the day are merged (their reports: `docs/lanes-2026-1
 `duet/loot` waits for Claude Duet: the loot's rules (page `docs/duet/README.md` on that branch). Nobody else has begun them.
 
 ## Next, in order
-1. His "go": install 0.8.2-e (every world closed; 0.7.1 goes to `old_versions/`), then `docs/first-boot.md` part 3 with him, then a film of the fights, then the new enemies by eye and on by default.
+1. His PC on and his "go": take 0.8.2-f over, one land timed in the VM (`~/val/landtime.sh`, beside 0.7.1), install it (every world closed; 0.7.1 goes to `old_versions/`), then `docs/first-boot.md` part 3 with him, then a film of the fights, then the new enemies by eye and on by default.
 2. The enemies' open questions are answered (`docs/lanes-2026-12-22/foes3-read.md`): two hurt voices of their own, four poses that can be held. Small changes to `clips.json`, for the next build.
 3. What he says after playing: hard or easy (`RD.FOE1` to `FOE3`, or `foes on`), too long or too short, which evolution looks wrong, which sound annoys.
 4. Loot. The Kite Field, if `/rpg check 27` shows that wind can throw a player (its rules are written: `docs/lanes-2026-12-22/places2-report.md`). Home's open ends (`home-report.md`, "Of the design, not built").

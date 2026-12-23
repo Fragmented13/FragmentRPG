@@ -15,7 +15,8 @@ the PC first. The story of each part is its lane's report in `docs/lanes-2026-12
 | `home 1,2,3,4,5`, `homewalk` | The island is put up block by block and grows; a robot visits it, loses a journey, comes back | How it looks |
 
 ## 2. At the PC, before he plays
-**1 to 3 are done** (Dec 22, 23:00 to 23:17, 0.8.2-e; the commands are in the tech notes, "Proving a build on the true files without him"). Left: 4.
+**1 to 3 are done** with 0.8.2-e (Dec 22, 23:00 to 23:43; the commands are in the tech notes, "Proving a build on the true files without him"). The jar to install is **-f**: the same game, but a land lets him in after its first 40 columns and
+not after nearly all 196 (`Realm`, one class; tried there as a patch, 12 to 24 s where -e took 35 to 51 and 0.7.1 took 27 in the same slow hour). Left: take -f over, one land timed again, then 4.
 
 1. Done. The validation boot: no FAIL, and not one warning that 0.7.1 did not have. A full boot on a copy of RPGTEST: exit 0.
 2. Done. `tools/game_names.py`: 980 names found; all 318 names a boot here had to stand in for are in the game. The enemies' list is read: `docs/lanes-2026-12-22/foes3-read.md`.

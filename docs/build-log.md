@@ -4199,9 +4199,22 @@ helped: one suite for all at the join, the tests in small batches (`all.sh`: eig
 
 And one wish that was lost: `/rpg journey back` typed in the second in which the next land takes him in is remembered now, and done there (`switch` found it, `Journeys.turnsBack`).
 
-Results: @@RESULTS@@
+Results, each on the build of its hour: `two`, `stop` (nine starts), `still`, `home`, `walk`, `meet` (41 answers at 18 places and events) and the first `back` and `switch` on d11ba8b; `words` (every command at home and at five moments of a journey: 70 lines before, 0 after), `foes` (six fights, five won), `pairs`
+(30 pairs of commands, one typed on the heels of the other) and `elsewhere` (new: taken out of the land at five moments) on ec9f136; `onway`, `switch` and `quit` on the jar of it; `back` and `quit` again on 2825360. All at 0 faults at the end. `back` had found a small one: a title without a second line fails in the game's
+own code, so "You find the road again." and "The land ends here." had never been shown (2825360). `quit` ran out of memory at its thirteenth land: a picture of the memory (`jcmd GC.heap_dump`, read with a small program of ours) showed the game's list of open connections holding on to every land the robot had quit in,
+because the robot, unlike a client, never closed its line. It does now, and 13 lands leave one behind: the present one.
 
 **What is new to his client.** `tools/new_to_client.py` (new) holds a build beside the one his game has read (0.7.1) and beside the fishing game's pack, construct by construct. The interface: 57 constructs, one of them new (hiding a sprite, on the pick page); the sprite stands in a group now, so none is. Run time: the same seven
 properties as ever. Models, clips, particles, the sounds' format: nothing new. New are our sound groups, a weather and a world of ours, and blocks and items with 20 keys we never used; all of these the server reads first. It is a step of the `ship-build` skill now, and `docs/first-boot.md` 2.4 says what to switch off first.
 
 **The clear rates with every rule in** (Java simulator, 21:07 to 21:15): `play` 99.9 to 100% (1,000 a band, 122 to 143 minutes), `foes` 84.0 to 90.4% (500 a band, 139 to 152 minutes; Tank, Ranger, Mage and Healer the lowest, the four without a healer the highest). The first night's evolution and the two places move nothing that would ask for new numbers.
+
+**His PC was there** (22:28 to 23:43; he closed the game at 22:28 and wrote nothing). 0.8.2-e went over in four parts, its hash right, and was proven in the VM on the game's true files, for the first time since 0.7.1: no FAIL and no new warning in the validation boot, exit 0 on a copy of RPGTEST, all 318 names there, the three lands
+with camps and places, home in five stages (0 of 38,079 cells wrong), the 29 takes of the new enemies with their real bodies ("Nothing has failed"). How: the tech notes, "Proving a build on the true files without him". What was read about the enemies: `docs/lanes-2026-12-22/foes3-read.md`. He was asked at 23:05 whether to install.
+
+**What only the true files could show: the wait at the gate.** The robot's first land took 84 s, where Dec 21's log said 10. Two things were in it. The machine was slow that hour (the installed 0.7.1 took 27 s for the same land). And we had made it worse: since the road was made longer, all 196 columns of a land were asked for at once,
+the beginning first, in the belief that the game makes them in that order. It makes them in any order, so the 40 he waits for came nearly last: 35 to 51 s until he could go in; and a Standing Stones land without a road, of which there are three or so before one is found, was made whole each time (99 s). Now the beginning is asked for alone and the
+rest once there is a road, eight at a time while he looks round and all of it after 15 s, or at once when a stop waits for it: 12 to 24 s for the first land, 34 s for the third, in the same slow hour (`Realm.Beyond`, 3d0eedd). Whoever is quicker than the game is told that the road ahead is still being laid.
+The stand-ins could not show it, because their generator has nothing to make; `boot_here.py --slowland 90 | 250 | 1200` gives them its pace: in after 4, 10 and 48 s, the rest done in the first fight at 90 and 250, and at 1,200 he waits at the end of the finished land and walks on when it stands.
+
+**0.8.2-f** (00:00; 21,459,306 bytes, sha256 `0e5b3794...8ba11c`, built from 3d0eedd): 1,126 tests, 0 failures; `pack` 0 faults; `two` (four minutes, two journeys) and `quit` (thirteen moments) with lands made at 90 ms a column, and `onway` at 100: 0 faults each. It is not on his PC yet: that had dropped off the line at 23:43.
