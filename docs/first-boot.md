@@ -22,7 +22,12 @@ the PC first. The story of each part is its lane's report in `docs/lanes-2026-12
 2. In the VM, for the names only: `tools/game_names.py`; then the enemies' list (`foes/TO_READ.md`: `read_rest.py`, then `tools/clip_times.py`).
 3. The robot on the true land: `-Dfragment.rpg.journey=new -Dfragment.rpg.stray=true -Dfragment.rpg.until=2.2 -Dfragment.rpg.limit=400000`.
    Right: `strayed past ...: never more than` 10 blocks, no `FAILED`, `DONE`.
-4. Install only with him there: new `.ui` files are read by the client, and a client that refuses one drops him from the world.
+4. Install only with him there: his client reads the `.ui` files, models, clips and sounds by itself, and one word it refuses in a `.ui` file drops him from the world.
+   `python3 tools/new_to_client.py` holds this build beside the one he has seen and beside the fishing game, which runs in the same client. On 0.8.2-d it says: **the interface has
+   no word his client has not read before**, nor has what is set in it at run time, nor the models, clips, particles or sounds' format. New to it are three things, all of them read by
+   the server first and sent on: our sound groups (one of them quiets the others: `AudioCat_Rpg_Big`), the weather and the world `Fragment_Rpg_Home`, and blocks and items with keys we
+   never used (a block with an on and an off state and a sound of its own; a hand's `Utility`). If he is thrown out, look there first, in this order: sounds off (`look.json` `sounds.ours`
+   false takes our events out of play; to take the files out, the three folders the sound report names), then `/rpg home off`.
 
 ## 3. What only his client can show, in this order
 A wrong part is switched off by a word or a line, never by a new build. `/rpg calm on` takes away shake, slow time, orbits and the changing sky at once.

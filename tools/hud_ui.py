@@ -473,8 +473,10 @@ def pick():
         held.append(group(h, at(160 + 136 * i, 6, 132, 66), flat(h + "Pic", "Mini_Fireball", 43, 0, 40, 40),
                           *[group("%sP%d" % (h, k), at(88, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
                           label(h + "Name", at(0, 43, 132, 20), 16, DIM, "", "Center", shade=None, bold=False), visible=False))
-    halo = El("Sprite", "RpgHalo", at(W // 2 - 560, 566 - 560, 1120, 1120), ['TexturePath: %s;' % tex("Halo"), "Frame: (Width: %d, Height: %d, PerRow: %d, Count: %d);" % tuple(sheet),
-                                                                              "FramesPerSecond: 12;", "Visible: false;"])
+    # (the picture that moves stands in a group, and the group is what is shown and hidden: his client has never read a word about hiding a sprite)
+    halo = group("RpgHalo", at(W // 2 - 560, 566 - 560, 1120, 1120),
+                 El("Sprite", "RpgHaloSheet", at(0, 0, 1120, 1120), ['TexturePath: %s;' % tex("Halo"), "Frame: (Width: %d, Height: %d, PerRow: %d, Count: %d);" % tuple(sheet), "FramesPerSecond: 12;"]),
+                 visible=False)
     return group("RpgPick", at(0, 0, right=0, bottom=0), *dims("RpgDim"),
                  group("RpgPickAll", at(top=0, w=W, h=H), halo, whose("RpgHead", 44), *tabs, *[big(i) for i in range(PICKS)],
                        group("RpgSide", at(800, 820, 320, 46), sliced("RpgSidePlate", "Slab", 0, 0, 320, 46), sliced("RpgSideOn", "SlabGold", 0, 0, 320, 46, visible=False),

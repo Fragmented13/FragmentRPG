@@ -61,6 +61,13 @@ final class Journeys {
     /** Who asked to go home in the moment the road took him over into the next land: he goes as soon as that land has let him in. */
     private static final Set<UUID> HOMEWARD = ConcurrentHashMap.newKeySet();
 
+    /** He asks to go home. On the way over he is told that it will be done, and it is remembered; null if he is not on the way over. */
+    static String turnsBack(UUID player) {
+        if (get(player) != null || !WAITING.contains(player) || ASKED.contains(player)) return null;
+        HOMEWARD.add(player);
+        return "A moment: the next land is opening. You go home as soon as it lets you in.";
+    }
+
     /** Whether he asked for that on the way over. Told once, then forgotten. */
     static boolean homeward(UUID player) {
         return HOMEWARD.remove(player);
@@ -118,10 +125,8 @@ final class Journeys {
         OnFoot on = get(id);
         String first = w.length == 0 ? "" : w[0].toLowerCase(java.util.Locale.ROOT);
         if (first.equals("back") || first.equals("home") || first.equals("stop")) {
-            if (on == null && WAITING.contains(id) && !ASKED.contains(id)) {
-                HOMEWARD.add(id);
-                return "A moment: the next land is opening. You go home as soon as it lets you in.";
-            }
+            String over = turnsBack(id);
+            if (over != null) return over;
             if (on == null) return stays(id) ? "All right, you stay here." : Realm.of(world) != null ? Walk.go(store, ref, player, world, new String[]{"back"}) : "You are on no journey.";
             on.stop(store, "The journey is saved: /rpg journey goes on with it.");
             return null;

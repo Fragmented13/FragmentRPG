@@ -90,6 +90,7 @@ final class Trials {
         TRIALS.put("walk", Trials::walks);
         TRIALS.put("foes", Trials::foes);
         TRIALS.put("switch", Trials::switches);
+        TRIALS.put("elsewhere", Trials::elsewhere);
     }
 
     private final RpgPlugin plugin;
@@ -803,6 +804,37 @@ final class Trials {
         a.says("rpg journey back");
         a.isHome(when + ", home again");
         landsGone("at the end");
+    }
+
+    // ================================================================================= he leaves by a door that is not ours
+
+    /** The game itself takes him out of the land, as a command of its own or another mod would: his screen, camera, hotbar and mode are his where he turns up. */
+    private void elsewhere() {
+        Guest a = new Guest(22, "Strayer");
+        a.comes();
+        a.dresses();
+        if (!a.sets("rpg journey new 7")) return;
+        for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FIRE, Moment.STATION}) {
+            String when = "taken out at " + m;
+            a.hands.quick = m != Moment.FIGHT_TURN;
+            a.hands.pace = 2;
+            if (!a.plays(300, (o, b) -> o == null || m.now.is(o, b)) || a.foot() == null) {
+                fault("%s: never came there: %s", when, a.where());
+                if (a.foot() == null && !a.sets("rpg journey")) return;
+                continue;
+            }
+            say("%s: %s", when, a.where());
+            a.on((store, ref, w) -> {
+                com.hypixel.hytale.builtin.instances.InstancesPlugin.exitInstance(ref, store);
+                return null;
+            });
+            a.isHome(when);
+            landsGone(when);
+            if (!a.sets("rpg journey")) return;
+            if (!a.goesOn(when, 1, 240)) return;
+        }
+        a.says("rpg journey back");
+        a.isHome("at the end");
     }
 
     // ================================================================================= he dies in the world

@@ -266,6 +266,7 @@ public final class RpgPlugin extends JavaPlugin {
         if (now != null && now != pref) return;
         Checks.stop(pref.getUuid());
         Journeys.left(pref.getUuid());
+        Screens.free(pref.getUuid());
         Homes.left(pref.getUuid());
         Realm.lost(pref.getUuid(), "he has quit on the way");
         Battle b = Battles.get(pref.getUuid());
@@ -288,6 +289,7 @@ public final class RpgPlugin extends JavaPlugin {
             boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());
             Hands.giveBack(ref.getStore(), ref, pref.getUuid());        // and nothing a fight had put in their hand is left about them
             FormCue.mend(ref.getStore(), ref);                          // nor a size an evolution had given them
+            if (Screens.tidy(ref.getStore(), ref, pref)) info("%s left by a door that is not ours: the screen, the camera and the light are their own again", pref.getUsername());
             if (back) {
                 pref.sendMessage(Message.raw("FragmentRPG: your hotbar from a fight that never ended is back.").color("#ffcf7a"));
                 info("gave %s back the hotbar from a fight that never ended", pref.getUsername());

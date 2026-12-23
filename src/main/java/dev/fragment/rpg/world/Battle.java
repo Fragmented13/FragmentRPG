@@ -595,6 +595,7 @@ final class Battle {
         HudManager hm = p.getHudManager();
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
+        Screens.taken(id, savedHud);
         hm.hideHudComponents(player, HIDDEN);
         hud = new BattleHud(player, kit, road != null && look.pages());        // the pages are the road's: a single fight has none (one on foot plays on the journey's HUD)
         hm.addCustomHud(player, hud);
@@ -2935,7 +2936,10 @@ final class Battle {
             HudManager hm = p.getHudManager();
             try {
                 if (hud != null) hm.removeCustomHud(player, BattleHud.KEY);
-                if (savedHud != null) hm.setVisibleHudComponents(player, savedHud);
+                if (savedHud != null) {
+                    hm.setVisibleHudComponents(player, savedHud);
+                    Screens.free(id);
+                }
             } catch (RuntimeException e) {
                 Quiet.once("putting Hytale's HUD back", e);
             }

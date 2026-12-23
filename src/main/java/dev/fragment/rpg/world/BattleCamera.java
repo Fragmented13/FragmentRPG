@@ -238,9 +238,14 @@ final class BattleCamera {
         send(goal, 1f, 0, 0);
     }
 
+    /** A player's camera is the game's own again, whoever held it. */
+    static void free(PlayerRef player) {
+        player.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, false, null));
+    }
+
     /** Back to Hytale's own camera. */
     void reset() {
-        player.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, false, null));
+        free(player);
         eye = null;
         shownAt = -1;
         shakeStart = -1;

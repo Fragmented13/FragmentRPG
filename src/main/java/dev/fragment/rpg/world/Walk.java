@@ -28,7 +28,16 @@ final class Walk {
     static String go(Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w) {
         Realm in = Realm.of(world);
         if (w.length > 0 && (w[0].equalsIgnoreCase("back") || w[0].equalsIgnoreCase("home"))) {
+            OnFoot on = Journeys.get(player.getUuid());
+            if (on != null) {                       // a journey goes home by its own door: his screen, his hotbar and his camera go through it with him
+                on.stop(store, "The journey is saved: /rpg journey goes on with it.");
+                return null;
+            }
+            String over = Journeys.turnsBack(player.getUuid());
+            if (over != null) return over;
             if (in == null) return "You are not in one of our lands.";
+            Battle b = Battles.get(player.getUuid());
+            if (b != null) b.stop(store, "The fight is stopped.");
             in.leave(player).whenComplete((v, ex) -> {
                 if (ex != null) {
                     Quiet.once("going home", ex);

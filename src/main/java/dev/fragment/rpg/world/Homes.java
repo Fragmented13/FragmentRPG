@@ -337,6 +337,7 @@ final class Homes {
             }
         }
         if (in != null) return "You are home already: /rpg home back.";
+        if (Journeys.get(id) != null) return "You are on a journey: /rpg journey back first.";
         if (Realm.of(world) != null) return "You are on the road: /rpg walk back first.";
         if (Battles.get(id) != null) return "Stop the fight first (/rpg stop).";
         if (Checks.running(id)) return "A check is running: /rpg stop ends it first.";

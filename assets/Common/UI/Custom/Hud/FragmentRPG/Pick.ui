@@ -27,12 +27,17 @@ Group #RpgPick {
     Anchor: (Top: 0, Width: 1920, Height: 1080);
     LayoutMode: Full;
 
-    Sprite #RpgHalo {
+    Group #RpgHalo {
       Anchor: (Left: 400, Top: 6, Width: 1120, Height: 1120);
-      TexturePath: "Kit/Halo.png";
-      Frame: (Width: 320, Height: 320, PerRow: 6, Count: 24);
-      FramesPerSecond: 12;
+      LayoutMode: Full;
       Visible: false;
+
+      Sprite #RpgHaloSheet {
+        Anchor: (Left: 0, Top: 0, Width: 1120, Height: 1120);
+        TexturePath: "Kit/Halo.png";
+        Frame: (Width: 320, Height: 320, PerRow: 6, Count: 24);
+        FramesPerSecond: 12;
+      }
     }
 
     Group #RpgHead {

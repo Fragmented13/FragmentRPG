@@ -11,6 +11,8 @@ that fails and mend its cause, never the check. `reference.md` beside this file 
 1. **Version.** Bump it in `pom.xml`, `src/main/resources/manifest.json` and `RpgPlugin.VERSION` together.
 2. **Tests.** `mvn -q test` (all of them, about a minute). If a rule or a number changed: `python3 tools/check_d20.py`
    from `rules/`. Both read green from their own output in this session.
+   `python3 tools/new_to_client.py` lists what in the pack his client has never read from us (beside the build he has seen, named in `docs/status.md`,
+   and beside the fishing game). In the `.ui` files that must be nothing, or a construct tried in his game first; the rest goes into the first-boot page.
 3. **Package.** Move `target/classes` aside first, always (Maven keeps what was there: on Dec 22, 190 files of older builds
    would have gone out with 0.8.0).
    `mvn -q -DskipTests package` writes `target/FragmentRPG-<version>.jar`. Note its sha256.

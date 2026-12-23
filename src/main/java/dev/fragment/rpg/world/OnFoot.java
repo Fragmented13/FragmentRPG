@@ -305,6 +305,7 @@ final class OnFoot implements Questions.Host {
         HudManager hm = p.getHudManager();
         savedHud = EnumSet.noneOf(HudComponent.class);
         savedHud.addAll(hm.getVisibleHudComponents());
+        Screens.taken(id, savedHud);
         hm.hideHudComponents(player, HIDDEN);
         hud = new BattleHud(player, kit, look.pages());
         hm.addCustomHud(player, hud);
@@ -431,7 +432,9 @@ final class OnFoot implements Questions.Host {
             if (p == null) return;
             if (hud != null) p.getHudManager().removeCustomHud(player, BattleHud.KEY);
             if (way != null) p.getHudManager().removeCustomHud(player, WayHud.KEY);
-            if (savedHud != null) p.getHudManager().setVisibleHudComponents(player, savedHud);
+            if (savedHud == null) return;
+            p.getHudManager().setVisibleHudComponents(player, savedHud);
+            Screens.free(id);
         });
     }
 
@@ -1805,7 +1808,7 @@ final class OnFoot implements Questions.Host {
         Vector3d e = eye;
         if (was) camera.shot(e, at, 0.1f);
         else Compat.after(world, () -> {
-            if (out && state != State.FIGHT) camera.shot(e, at, 0.1f);
+            if (out && state != State.FIGHT && state != State.DONE) camera.shot(e, at, 0.1f);       // (gone home in between, he has his own eyes back)
         }, 100);
     }
 
