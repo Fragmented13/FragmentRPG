@@ -200,7 +200,7 @@ site("tall.place.camp", [{"raise": "warmast", "at": [-10, -15], "n": 10, "high":
 site("tall.place.seam", [{"raise": "mast", "at": [-9, -13], "n": 8, "high": 18}])
 site("tall.place.ruin", [{"raise": "needle", "at": [10, -14], "n": 10, "high": 28}])                # the tower itself is higher, but may lie behind a hill
 site("tall.place.stones", [{"raise": "needle", "at": [9, -13], "n": 10, "high": 26}])              # across the road from the ring (tools/places/place_stones.py)
-site("tall.place.fox", [{"raise": "mast", "at": [9, -12], "n": 8, "high": 18}])                     # across the road from the hollow (tools/places/place_fox.py)
+site("tall.place.fox", [{"raise": "mast", "at": [9, -15], "n": 8, "high": 18}])                     # across the road from the hollow (tools/places/place_fox.py), and west of the fox's way where it must stand on this side
 site("tall.event", [{"raise": "pole", "at": [-5, -9], "n": 6, "high": 14}])
 site("tall.trader", [{"raise": "mast", "at": [-7, -8], "n": 8, "high": 18}])
 site("tall.shrine", [{"raise": "needle", "at": [-8, -9], "n": 8, "high": 18}])
@@ -267,10 +267,10 @@ site("place.stones", [OPEN, {"open": "", "at": [-14, -11, 1, 11], "high": 12}] +
 # the Fox's Hollow where there is no room for the one that was drawn (tools/places/place_fox.py): the fox runs a loop round the clearing's north side between logs,
 # bushes and a stump, and its den is a dolmen by the road out. Its four legs: (r, a) from place to place
 _RUN = [[(-4, -8), (-7, -9), (-10, -7), (-11, -4), (-9, -2), (-7, -4)], [(-5, -1), (-8, 1), (-11, 1), (-11, 4), (-8, 5), (-6, 3)],
-        [(-4, 5), (-6, 7), (-9, 8), (-10, 6), (-7, 9), (-5, 9)], [(-3, 7), (-4, 4), (-7, 2), (-9, 5), (-8, 8), (-6, 10)]]
+        [(-4, 4), (-6, 6), (-8, 6), (-10, 5), (-7, 3), (-5, 6)], [(-3, 6), (-4, 3), (-7, 1), (-9, 4), (-7, 6), (-5, 8)]]
 site("place.fox", [OPEN, {"open": "", "at": [-14, -11, 1, 11], "high": 8}, put("@stump", -9, -5), put("@log", -8, -1, "E"), put("@log", -4, 2, "S"), put("@thicket", -9, 3), put("@thicket", -8, 7), put("#dolmen", -9, 11), put("@bones", -5, 11), put("@bones", -7, 8),
                    {"ground": "@worn|@dirt", "at": [-11, -9, -4, 10], "n": 26}, scatter("@fern|@bush", 14, 3, 9, -7, 0, -3), scatter("@mushroom|@tuft", 12, 4, 11, -5, 0)],
-     stand=[0, -8, "E"], foe=[[-3, 9, "W"], [-5, 7, "W"], [-2, 6, "W"]], thing__den=[[-6, 9.6, "N"]], **{"thing__run__%d__%02d" % (l + 1, k + 1): [[r, a, "N"]] for l, way in enumerate(_RUN) for k, (r, a) in enumerate(way)})
+     stand=[0, -8, "E"], foe=[[-3, 9, "W"], [-5, 7, "W"], [-2, 6, "W"]], thing__den=[[-5, 9, "N"]], **{"thing__run__%d__%02d" % (l + 1, k + 1): [[r, a, "N"]] for l, way in enumerate(_RUN) for k, (r, a) in enumerate(way)})
 
 # ------------------------------------------------------------------------------------------------ the night
 site("camp", [{"open": "", "at": [-13, -13, 13, 13], "high": 12},

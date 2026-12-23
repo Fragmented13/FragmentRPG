@@ -707,7 +707,7 @@
     },
     "tall.place.fox": {
       "steps": [
-        {"raise": "mast", "at": [9, -12], "n": 8, "high": 18}
+        {"raise": "mast", "at": [9, -15], "n": 8, "high": 18}
       ]
     },
     "tall.event": {
@@ -1144,7 +1144,7 @@
         {"scatter": "@fern|@bush", "n": 14, "at": [-7, 0], "use": [3, 9], "high": -3},
         {"scatter": "@mushroom|@tuft", "n": 12, "at": [-5, 0], "use": [4, 11]}
       ],
-      "places": {"foe": [[-3, 9, "W"], [-5, 7, "W"], [-2, 6, "W"]], "thing:den": [[-6, 9.6, "N"]], "thing:run:1:01": [[-4, -8, "N"]], "thing:run:1:02": [[-7, -9, "N"]], "thing:run:1:03": [[-10, -7, "N"]], "thing:run:1:04": [[-11, -4, "N"]], "thing:run:1:05": [[-9, -2, "N"]], "thing:run:1:06": [[-7, -4, "N"]], "thing:run:2:01": [[-5, -1, "N"]], "thing:run:2:02": [[-8, 1, "N"]], "thing:run:2:03": [[-11, 1, "N"]], "thing:run:2:04": [[-11, 4, "N"]], "thing:run:2:05": [[-8, 5, "N"]], "thing:run:2:06": [[-6, 3, "N"]], "thing:run:3:01": [[-4, 5, "N"]], "thing:run:3:02": [[-6, 7, "N"]], "thing:run:3:03": [[-9, 8, "N"]], "thing:run:3:04": [[-10, 6, "N"]], "thing:run:3:05": [[-7, 9, "N"]], "thing:run:3:06": [[-5, 9, "N"]], "thing:run:4:01": [[-3, 7, "N"]], "thing:run:4:02": [[-4, 4, "N"]], "thing:run:4:03": [[-7, 2, "N"]], "thing:run:4:04": [[-9, 5, "N"]], "thing:run:4:05": [[-8, 8, "N"]], "thing:run:4:06": [[-6, 10, "N"]]}
+      "places": {"foe": [[-3, 9, "W"], [-5, 7, "W"], [-2, 6, "W"]], "thing:den": [[-5, 9, "N"]], "thing:run:1:01": [[-4, -8, "N"]], "thing:run:1:02": [[-7, -9, "N"]], "thing:run:1:03": [[-10, -7, "N"]], "thing:run:1:04": [[-11, -4, "N"]], "thing:run:1:05": [[-9, -2, "N"]], "thing:run:1:06": [[-7, -4, "N"]], "thing:run:2:01": [[-5, -1, "N"]], "thing:run:2:02": [[-8, 1, "N"]], "thing:run:2:03": [[-11, 1, "N"]], "thing:run:2:04": [[-11, 4, "N"]], "thing:run:2:05": [[-8, 5, "N"]], "thing:run:2:06": [[-6, 3, "N"]], "thing:run:3:01": [[-4, 4, "N"]], "thing:run:3:02": [[-6, 6, "N"]], "thing:run:3:03": [[-8, 6, "N"]], "thing:run:3:04": [[-10, 5, "N"]], "thing:run:3:05": [[-7, 3, "N"]], "thing:run:3:06": [[-5, 6, "N"]], "thing:run:4:01": [[-3, 6, "N"]], "thing:run:4:02": [[-4, 3, "N"]], "thing:run:4:03": [[-7, 1, "N"]], "thing:run:4:04": [[-9, 4, "N"]], "thing:run:4:05": [[-7, 6, "N"]], "thing:run:4:06": [[-5, 8, "N"]]}
     },
     "camp": {
       "stand": [0, -7, "E"],

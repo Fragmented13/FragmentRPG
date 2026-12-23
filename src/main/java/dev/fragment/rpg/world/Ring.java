@@ -27,7 +27,7 @@ final class Ring extends PlaceGame {
             HUM = "Rpg_Stone_Hum", GIFT = "Rpg_Stone_Gift", CHEST = "Furniture_Human_Ruins_Chest_Small";
     /** Half a plate, blocks. How long a note burns, and all of them at once, ms. From a tune's last note to the answer, and from that to what it was worth. */
     private static final double HALF = 1.5;
-    private static final long BURNS = 620, TOGETHER = 1500, ANSWER = 520, GIVES = 1250, LIES = 4200;
+    private static final long BURNS = 620, TOGETHER = 1500, ANSWER = 520, GIVES = 1250, LIES = 4200, CALLS = 1700;
 
     final Song song;
     private final Spot round, gift;
@@ -38,7 +38,7 @@ final class Ring extends PlaceGame {
     private final boolean[] burns = new boolean[Song.STONES], under = new boolean[Song.STONES];
     private int verse = -1;
     /** Something is on its way (the answer, the hum): nothing is asked of him until then. */
-    private long busy;
+    private long busy, calls;
     private boolean wrong, high;
     private Runner lies;
 
@@ -80,6 +80,10 @@ final class Ring extends PlaceGame {
     void tick(Store<EntityStore> store, Ref<EntityStore> me, Journey.Place p, long now, double dt, Vector3d at) {
         for (int i = 0; i < burns.length; i++) if (burns[i] && now >= until[i]) burn(i, false);
         if (now < busy) return;
+        if (song.state() == Song.State.REST && verse < p.things().size() && round != null && now >= calls && !over(at, round, 1.9)) {
+            calls = now + CALLS;                                    // a ring runs out over the round plate: this is where one stands
+            shows(store, me, STEP[4], round.at().x, round.at().y + 0.03, round.at().z);
+        }
         int plate = -1;
         for (int i = 0; i < plates.length; i++) if (over(at, plates[i], HALF)) plate = i;
         int was = song.on();
@@ -202,7 +206,8 @@ final class Ring extends PlaceGame {
 
             @Override
             public boolean run(long now) {
-                if (gone) return false;
+                if (gone || !high) return false;
+                if (done < 2 && OnFoot.flat(o.band.members.get(o.band.mine).pos, gift.at()) < 1.3) return true;       // not under his feet
                 int step = (int) Math.min(3, (now - from) / 260);
                 while (done < step) {
                     done++;

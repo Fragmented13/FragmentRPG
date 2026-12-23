@@ -55,6 +55,11 @@ abstract class PlaceGame {
         return null;
     }
 
+    /** Whether a hand may be put on this thing now: by its own rules nothing here is taken by hand. */
+    boolean may(Journey.Thing t) {
+        return false;
+    }
+
     /** Where one who plays it goes now (the robot): well, or, badly, as one who gets it wrong. Null: he stands still. */
     abstract Vector3d goes(Journey.Place p, Vector3d at, boolean well);
 

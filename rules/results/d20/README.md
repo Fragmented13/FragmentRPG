@@ -279,4 +279,5 @@ table on six journeys (what a plain and a told blow takes of each class, rounds,
 table the enemies' numbers are set by is held to them. That table, for the five bands of four different classes, with the clear rate, the
 minutes and where journeys end:
 `mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 SET=foes short"` (without `short`: land by land; `moves`: each move;
-`from=6000`: other journeys).
+`from=6000`: other journeys). Both sets deal five places since the evening of Dec 22 (`RD.PLACES` 2: the Singing Stones and the Lantern Fox
+beside the three of 0.7.0); every older set deals the three, and its fixtures stand as they were.

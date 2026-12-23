@@ -45,7 +45,7 @@ final class FoxRun extends PlaceGame {
     private float yaw;
     private int gait = -1, told = -1;
     private double left;
-    private long standNext, clock;
+    private long standNext, clock, calls;
     private int tried;
     /** It stands: its body and its lantern, or, where the game would not give it a body, its light alone. */
     private boolean stands;
@@ -112,6 +112,10 @@ final class FoxRun extends PlaceGame {
         if (chase.state() == Chase.State.RUNS && chase.run - left > EACH) {
             left = chase.run;
             shows(store, me, CRUMB, chase.x, chase.y + 0.35, chase.z);
+        } else if (chase.state() == Chase.State.SITS && now >= calls) {           // the light on its tail is seen from the road, by day too
+            calls = now + 2600;
+            Vector3d l = hangs();
+            shows(store, me, CRUMB, l.x, chase.y + 1.0, l.z);
         }
         switch (said) {
             case OFF -> {
@@ -253,10 +257,16 @@ final class FoxRun extends PlaceGame {
         return new String[]{"The fox", told == p.things().size() - 1 ? "It runs to its den now. Somebody else lives there." : p.things().get(told).touch()};
     }
 
+    /** The den, once the fox is in it and he has seen whose it is. */
+    @Override
+    boolean may(Journey.Thing t) {
+        return lair && t.may();
+    }
+
     @Override
     Vector3d goes(Journey.Place p, Vector3d at, boolean well) {
         if (lair) return den == null ? null : den.at();
-        if (gone || !well && told > 0) return null;                 // who plays it badly stands still once it runs the second time
+        if (gone || !well && told > 0 && chase.state() != Chase.State.SITS) return null;       // who plays it badly stands still once it runs the second time
         return switch (chase.state()) {
             case DIGS, TROTS -> null;
             default -> new Vector3d(chase.x, chase.y, chase.z);

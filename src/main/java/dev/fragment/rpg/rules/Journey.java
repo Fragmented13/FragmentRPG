@@ -510,7 +510,10 @@ public final class Journey {
             case FORK -> "The road forks ahead. Walk up to the signpost.";
             case TRADER -> "A trader's cart is ahead. Go and see what it sells.";
             case SHRINE -> "A shrine is ahead. Go up to it.";
-            case PLACE -> book.places.get(sight.id()).name() + " is ahead. Go in and look around.";
+            case PLACE -> {
+                String n = book.places.get(sight.id()).name();
+                yield n + (n.endsWith("s") ? " are ahead." : " is ahead.") + (sight.id().equals("fox") ? " Follow it, if you can keep up." : " Go in and look around.");
+            }
             default -> events.event(sight.id()).name() + " is ahead. Go and see.";
         };
     }

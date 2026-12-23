@@ -56,7 +56,12 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
 
     private static Next of(Kind k, int clearing, String what, String picture, String far, String near, double close, double hold) {
         // a long name at the head of a sentence would push it over eight words: then it is "it"
-        return new Next(k, clearing, what, words(what) > 3 ? "It is" : what + " is", picture, far, near, close, hold, false);
+        return new Next(k, clearing, what, words(what) > 3 ? "It is" : is(what), picture, far, near, close, hold, false);
+    }
+
+    /** A name at the head of a sentence: "The fire is", "The Singing Stones are". */
+    static String is(String name) {
+        return name + (name.endsWith("s") ? " are" : " is");
     }
 
     /** The same where nothing is raised over the camp that has a name. */
@@ -145,7 +150,7 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
             case "fox" -> "Follow the light, wherever it runs.";
             default -> "Look round. Then walk on.";
         };
-        if (!touched && left || p.choosesWay()) return new Next(Kind.INSIDE, c, p.name(), p.name() + " is", "place", "Go back, or walk on.", now, PLACE, 0, true);
+        if (!touched && left || p.choosesWay()) return new Next(Kind.INSIDE, c, p.name(), is(p.name()), "place", "Go back, or walk on.", now, PLACE, 0, true);
         return new Next(Kind.OUT, c, "The road on", "The road is", "road", now, now, 6, 1, left);
     }
 

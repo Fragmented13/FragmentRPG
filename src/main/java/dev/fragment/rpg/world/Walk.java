@@ -70,8 +70,8 @@ final class Walk {
 
     /** What /rpg walk shows, stop by stop: every kind once, in the order a land has them. {kind, id, what the enemies are at}. */
     static String[][] stops(long seed) {
-        String[] events = {"cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber"}, places = {"camp", "seam", "ruin"};
-        String event = events[(int) Math.floorMod(seed, (long) events.length)], place = places[(int) Math.floorMod(seed, 3L)], other = places[(int) Math.floorMod(seed + 1, 3L)];
+        String[] events = {"cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber"}, places = {"camp", "seam", "ruin", "stones", "fox"};
+        String event = events[(int) Math.floorMod(seed, (long) events.length)], place = places[(int) Math.floorMod(seed, (long) places.length)], other = places[(int) Math.floorMod(seed + 1, (long) places.length)];
         return new String[][]{{"fight", null, "eating"}, {"elite", null, "asleep"}, {"place", place, null}, {"camp", null, null}, {"event", event, null}, {"trader", null, null}, {"mini", null, null}, {"camp", null, null},
                 {"place", other, null}, {"fight", null, "sharpening"}, {"shrine", null, null}, {"camp", null, null}, {"boss", null, null}};
     }

@@ -955,7 +955,7 @@ final class OnFoot implements Questions.Host {
         if (game != null) game.step(store, p);
         if (site.things().containsKey("out") && guide.next().kind() == Next.Kind.OUT) aim(site.things().get("out").at());
         if (waiting == null && dueFoes.isEmpty() && game == null && !p.id().equals("seam") && !p.foes().isEmpty()) stand(p.foes(), "asleep", List.of(Met.SEEN), true);
-        for (Journey.Thing t : p.things()) {
+        if (game == null) for (Journey.Thing t : p.things()) {
             Spot s = site.things().get(t.id());
             if (s != null) label(t.id(), new Vector3d(s.at()).add(0, 1.4, 0), t.open() ? "" : t.name() + (t.need() > 0 ? " " + t.have() + "/" + t.need() : ""));
         }
@@ -1003,6 +1003,10 @@ final class OnFoot implements Questions.Host {
     /** (A place's game) Those who live here stand at their places from now on, awake, and leave him alone until he goes in to them. */
     void lair(Journey.Place p) {
         if (waiting == null && dueFoes.isEmpty()) stand(p.foes(), "watching", List.of(Met.SEEN), true);
+        for (Journey.Thing t : p.things()) {
+            Spot s = t.open() ? null : site.things().get(t.id());
+            if (s != null) label(t.id(), new Vector3d(s.at()).add(0, 1.9, 0), t.name());
+        }
     }
 
     private void inPlace(Store<EntityStore> store, double dt, Vector3d at, boolean crouched, boolean sprinting, boolean ground, long now) {
@@ -1015,7 +1019,7 @@ final class OnFoot implements Questions.Host {
             String[] h = game.hint(p, at);
             Journey.Thing near = h != null ? null : thing(p, at);
             if (h != null) hint(h[0], h[1], false);
-            else if (near != null) hint(near.name(), near.may() ? near.touch() : near.why(), near.may());
+            else if (near != null && game.may(near)) hint(near.name(), near.touch(), true);
             else hint(null, null, true);
             return;
         }
@@ -1425,6 +1429,7 @@ final class OnFoot implements Questions.Host {
                     }
                 }
                 Journey.Thing t = thing(p, at);
+                if (t != null && game != null && !game.may(t)) return;
                 if (t != null) touch(t);
                 else {
                     int foe = p.mayStrike() && waiting != null ? waiting.within(at, 3.0) : -1;
