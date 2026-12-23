@@ -1,0 +1,178 @@
+package dev.fragment.rpg.world;
+
+import dev.fragment.rpg.world.Shot.Box;
+import dev.fragment.rpg.world.Shot.Land;
+import dev.fragment.rpg.world.Shot.Part;
+import dev.fragment.rpg.world.Shot.Scene;
+import org.joml.Vector3d;
+import org.joml.Vector3i;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What the picture of a question is of: whoever asks it, the statue and the bowl of a shrine, the station of a camp, the fire with
+ * everyone who sits round it, the band itself. Read off the site and off where everybody stands, and handed to {@link Shot}, which
+ * finds the eye for it. Plain, as Shot is.
+ */
+final class Motif {
+    private Motif() { }
+
+    /**
+     * Somebody who stands there. who: their name in folk.json, or a hero's; goes: where they are on the way to (at, if nowhere); yaw:
+     * which way they look; turns: whether they look at him while he is asked; asks: whether the question is about them; on: they
+     * stand in or on a thing.
+     */
+    record Who(String who, Vector3d at, Vector3d goes, double half, double tall, double yaw, boolean turns, boolean asks, boolean on) {
+        Box box() {
+            return Box.body(at, half, tall);
+        }
+    }
+
+    /** How tall one is who sits, and how wide with their knees; how high a small fire burns. */
+    private static final double SITS = 1.35, KNEES = 0.5, FLAME = 1.1;
+    /** Whoever sits or stands so near the fire belongs to it, blocks. */
+    static final double ROUND = 6.5;
+
+    /**
+     * What a question at a stop is about. station: the camp's where he stands, or null at any other stop; him, his: his feet and the way
+     * he looks; folk: who belongs to the stop; band: the others of the band.
+     */
+    static Scene of(Land land, Site site, String station, Vector3d him, double his, List<Who> folk, List<Who> band) {
+        Box main = null, own = null;
+        double face = Double.NaN;
+        String what = station != null ? station : site == null ? "the road" : site.id() == null ? site.kind() : site.id();
+        List<Part> also = new ArrayList<>();
+        Who asks = null;
+        Spot at = station == null || site == null ? null : site.stations().get(station);
+        if (at == null) {
+            for (Who w : folk) if (asks == null && w.asks) asks = w;
+            for (Who w : folk) if (w != asks) also.add(new Part(w.box(), asks != null && w.tall >= 0.45 ? 1 : 0.3));
+        } else if (station.equals("trader")) {
+            Spot stands = site.stations().getOrDefault("trader:stands", site.things().get("trader:stands"));
+            for (Who w : folk) if (stands != null && flat(w.at, stands.at()) < 1.6) asks = w;
+        }
+        if (asks != null) {
+            what = asks.who;
+            main = Box.body(asks.at, Math.max(0.45, asks.half), Math.max(0.95, asks.tall + 0.2));
+            own = main.wider(asks.on ? 1.1 : 0.2);
+            face = asks.turns ? yaw(asks.at, him) : asks.yaw;
+            wares(site, at, also);
+        } else if (at != null && station.equals("talk")) {
+            Vector3d f = fire(site, at);
+            main = Box.body(f, 0.55, FLAME);
+            own = main.wider(0.7);
+            for (Who w : List.copyOf(band)) if (flat(w.goes, f) < ROUND) also.add(new Part(seated(site, w), 2.5));
+            for (Who w : folk) if (flat(w.at, f) < ROUND) also.add(new Part(w.on ? Box.body(w.at, KNEES, w.tall * 0.82) : w.box(), 2.5));
+        } else if (at != null && station.equals("sleep")) {
+            for (Map.Entry<String, Spot> e : site.things().entrySet()) if (e.getKey().startsWith("bed:") && flat(e.getValue().at(), at.at()) < 14) main = Box.body(e.getValue().at(), 0.8, 0.7).with(main);
+        } else if (at != null && at.block() != null) {
+            main = thing(land, at.block());
+        } else if (at == null && site != null) {
+            for (Spot s : site.things().values()) if (s.block() != null && flat(new Vector3d(s.block().x + 0.5, s.block().y, s.block().z + 0.5), him) < 16) main = thing(land, s.block()).with(main);
+            Spot speaker = site.things().get("speaker");
+            if (main == null && speaker != null) main = behind(land, speaker);
+            if (main != null && !site.things().isEmpty()) face = yaw(new Vector3d((main.x0() + main.x1()) / 2, 0, (main.z0() + main.z1()) / 2), site.things().values().iterator().next().at());
+        }
+        if (main == null) {                                 // a place to look out from, or nothing at all: what lies before one there
+            Vector3d p = at != null ? at.at() : him;
+            double w = at != null ? at.yaw() : his;
+            main = ahead(land, p, w);
+            face = w + Math.PI;
+        } else if (Double.isNaN(face) && at != null && !station.equals("talk")) {
+            face = yaw(new Vector3d((main.x0() + main.x1()) / 2, 0, (main.z0() + main.z1()) / 2), at.at());
+        }
+        if (own == null) own = main.wider(0.6);
+        List<Box> near = new ArrayList<>();
+        boolean fire = "talk".equals(station);
+        for (Who w : band) if (!fire || flat(w.goes, new Vector3d(main.mid()[0], 0, main.mid()[2])) >= ROUND) near.addAll(way(w));
+        if (at != null && !fire) for (Who w : folk) if (w != asks) near.add(w.box());
+        return new Scene(what, main, own, List.copyOf(also), List.copyOf(near), Box.body(him, 0.45, 1.9), face, new double[]{him.x, him.y + 1.6, him.z});
+    }
+
+    /** What a pick is about: he and whoever stands near him, their faces before the lens; whoever stands farther off as well, if there is room. */
+    static Scene band(Vector3d him, double his, List<Who> band) {
+        Box main = Box.body(him, 0.45, 1.9);
+        List<Part> also = new ArrayList<>();
+        for (Who w : band) {
+            if (flat(w.goes, him) < 3.6 && Math.abs(w.goes.y - him.y) < 2) main = main.with(Box.body(w.goes, w.half, w.tall));
+            else also.add(new Part(Box.body(w.goes, w.half, w.tall), 0.4));
+        }
+        return new Scene("the band", main, main.wider(0.3), also, List.of(), null, his, new double[]{him.x, him.y + 1.6, him.z});
+    }
+
+    // ---- parts
+
+    /** Everywhere somebody is while they walk to where they are going. */
+    private static List<Box> way(Who w) {
+        List<Box> out = new ArrayList<>();
+        int n = (int) Math.min(6, Math.ceil(flat(w.at, w.goes) / 1.1));
+        for (int i = 0; i <= n; i++) out.add(Box.body(new Vector3d(w.at).lerp(w.goes, n == 0 ? 0 : i / (double) n), w.half, w.tall));
+        return out;
+    }
+
+    /** One of the band by the fire: lower, if they have a seat there. */
+    private static Box seated(Site site, Who w) {
+        for (Spot s : site.seats()) if (flat(s.at(), w.goes) < 0.7) return Box.body(w.goes, KNEES, SITS);
+        return Box.body(w.goes, w.half, w.tall);
+    }
+
+    /** The wares of a cart, each on its crate. */
+    private static void wares(Site site, Spot station, List<Part> also) {
+        if (site == null) return;
+        for (String k : List.of("potion", "food", "redraw")) {
+            Spot s = site.things().get(k);
+            if (s != null && s.block() != null) also.add(new Part(new Box(s.block().x + 0.2, s.block().y, s.block().z + 0.2, s.block().x + 0.8, s.block().y + 0.5, s.block().z + 0.8), 0.3));
+        }
+        if (station != null && station.block() != null) also.add(new Part(new Box(station.block().x + 0.2, station.block().y, station.block().z + 0.2, station.block().x + 0.8, station.block().y + 0.5, station.block().z + 0.8), 0.3));
+    }
+
+    /** Where the fire of a camp burns: between the keeper's chair and where one stands to talk. */
+    static Vector3d fire(Site site, Spot talk) {
+        Spot keeper = site.stations().getOrDefault("keeper", site.things().get("keeper"));
+        if (keeper != null && flat(keeper.at(), talk.at()) < 9) return new Vector3d((keeper.at().x + talk.at().x) / 2, talk.at().y, (keeper.at().z + talk.at().z) / 2);
+        return new Vector3d(talk.at().x - Math.sin(talk.yaw()) * 2.7, talk.at().y, talk.at().z - Math.cos(talk.yaw()) * 2.7);
+    }
+
+    /** A thing one uses: its block, and what stands on it as high as four. */
+    private static Box thing(Land land, Vector3i b) {
+        double top = 0;
+        for (int k = 0; k < 4; k++) {
+            int f = land.fill(b.x, b.y + k, b.z);
+            if (f == Land.CLEAR || k > 0 && f == Land.THIN) break;
+            top = k + land.high(b.x, b.y + k, b.z);
+            if (land.high(b.x, b.y + k, b.z) < 0.95) break;
+        }
+        return new Box(b.x - 0.1, b.y, b.z - 0.1, b.x + 1.1, b.y + Math.max(0.7, top), b.z + 1.1);
+    }
+
+    /** What stands at the back of who would speak here if anybody did: a statue. Else as much room as one takes. */
+    private static Box behind(Land land, Spot s) {
+        for (double d = 1; d <= 3.6; d += 0.5) {
+            int x = (int) Math.floor(s.at().x + Math.sin(s.yaw()) * d), y = (int) Math.floor(s.at().y + 0.01), z = (int) Math.floor(s.at().z + Math.cos(s.yaw()) * d);
+            if (land.fill(x, y, z) != Land.SOLID || land.fill(x, y + 1, z) != Land.SOLID) continue;
+            return thing(land, new Vector3i(x, y, z)).wider(0.35);
+        }
+        return Box.body(s.at(), 0.5, 1.9);
+    }
+
+    /** What lies before one who looks out from a place, as large as somebody who stood there. */
+    private static Box ahead(Land land, Vector3d p, double yaw) {
+        for (double d : new double[]{2.4, 1.6, 0.9}) {
+            Vector3d q = new Vector3d(p.x - Math.sin(yaw) * d, p.y, p.z - Math.cos(yaw) * d);
+            int x = (int) Math.floor(q.x), y = (int) Math.floor(q.y + 0.01), z = (int) Math.floor(q.z);
+            if (land.fill(x, y, z) != Land.SOLID && land.fill(x, y + 1, z) != Land.SOLID) return Box.body(q, 0.5, 1.9);
+        }
+        return Box.body(p, 0.5, 1.9);
+    }
+
+    private static double flat(Vector3d a, Vector3d b) {
+        return Math.hypot(a.x - b.x, a.z - b.z);
+    }
+
+    /** The yaw that looks from one place to another. */
+    private static double yaw(Vector3d from, Vector3d to) {
+        return Math.atan2(from.x - to.x, from.z - to.z);
+    }
+}

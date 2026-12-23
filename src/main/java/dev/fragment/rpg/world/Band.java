@@ -27,7 +27,7 @@ import java.util.List;
  */
 final class Band {
     /** Each follower's place on the march: how far behind along the way, how far to its right. */
-    private static final double[][] PLACES = {{2.1, -1.0}, {3.3, 1.1}, {4.7, -0.7}, {5.9, 0.9}};
+    static final double[][] PLACES = {{2.1, -1.0}, {3.3, 1.1}, {4.7, -0.7}, {5.9, 0.9}};
 
     /** One of the band on its feet. */
     private static final class Walker {
@@ -216,6 +216,16 @@ final class Band {
         w.there = null;
         w.arrived = false;
         if (members.get(seat).live()) ClipCue.release(store, members.get(seat).ref);
+    }
+
+    /** Where one of them is on the way to while he is asked something: the place it was sent to, or its own behind him. */
+    Vector3d goes(int seat) {
+        Walker w = walkers.get(seat);
+        if (w.sent != null) return new Vector3d(w.sent.at());
+        double[] p = PLACES[Math.min(seat < mine ? seat : seat - 1, PLACES.length - 1)];
+        Trailing.Point to = trail.place(p[0], p[1]);
+        if (to == null || Math.hypot(to.x() - w.feet.x, to.z() - w.feet.z) <= Trailing.SET_OUT && !w.feet.walking) return new Vector3d(w.feet.x, w.feet.y, w.feet.z);
+        return new Vector3d(to.x(), to.y(), to.z());
     }
 
     /** The player stands here now, on the ground or in the air. */
