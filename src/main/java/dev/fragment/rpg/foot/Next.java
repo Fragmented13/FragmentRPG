@@ -56,7 +56,12 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
 
     private static Next of(Kind k, int clearing, String what, String picture, String far, String near, double close, double hold) {
         // a long name at the head of a sentence would push it over eight words: then it is "it"
-        return new Next(k, clearing, what, words(what) > 3 ? "It is" : what + " is", picture, far, near, close, hold, false);
+        return new Next(k, clearing, what, words(what) > 3 ? "It is" : is(what), picture, far, near, close, hold, false);
+    }
+
+    /** A name at the head of a sentence: "The fire is", "The Singing Stones are". */
+    static String is(String name) {
+        return name + (name.endsWith("s") ? " are" : " is");
     }
 
     /** The same where nothing is raised over the camp that has a name. */
@@ -102,6 +107,8 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
                     case "camp" -> "somebody snores ahead.";
                     case "seam" -> "an old mine lies ahead.";
                     case "ruin" -> "a broken tower stands ahead.";
+                    case "stones" -> "five tall stones hum ahead.";
+                    case "fox" -> "a small light looks back ahead.";
                     default -> "something stands ahead.";
                 };
                 return of(Kind.MEET, c, a.name(), "place", "Walk on: " + look, "Go in and look round.", 16, 5);
@@ -139,9 +146,11 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
             case "camp" -> "Three chests among sleepers. Creep, never run.";
             case "seam" -> "Three seams, five swings. Choose where to dig.";
             case "ruin" -> "Climb, and take what lies up there.";
+            case "stones" -> "Stand on the round plate: they will sing.";
+            case "fox" -> "Follow the light, wherever it runs.";
             default -> "Look round. Then walk on.";
         };
-        if (!touched && left || p.choosesWay()) return new Next(Kind.INSIDE, c, p.name(), p.name() + " is", "place", "Go back, or walk on.", now, PLACE, 0, true);
+        if (!touched && left || p.choosesWay()) return new Next(Kind.INSIDE, c, p.name(), is(p.name()), "place", "Go back, or walk on.", now, PLACE, 0, true);
         return new Next(Kind.OUT, c, "The road on", "The road is", "road", now, now, 6, 1, left);
     }
 

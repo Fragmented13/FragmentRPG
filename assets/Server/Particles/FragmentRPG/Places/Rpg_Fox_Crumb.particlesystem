@@ -1,0 +1,26 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Fox_Crumb_Glow",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Fox_Crumb_Heart",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 4.2,
+ "CullDistance": 90,
+ "BoundingRadius": 3.0,
+ "IsImportant": true
+}

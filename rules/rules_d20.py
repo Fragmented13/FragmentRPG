@@ -531,7 +531,8 @@ D = dict(
         LOOKS=1,        # (GROWTH) how often a land lets the band turn an offer of cards over for three others
         # the trader (at every camp), his cart on the road, a shrine
         P_POTION=30, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=0.25, BOWL=20, BOWL_DIE=1,
-        # the places
+        # the places. PLACES: 1, the three of 0.7.0; 2, with the Singing Stones and the Lantern Fox (Dec 22; road.json's "set")
+        PLACES=1,
         QUIET=15, ROOF=5, RICH=15, STONES=0.1, SHORT=0.35, LONG=0.08, FALL=0.15,
         # events
         HELP=4, RECENT=0.25, CHILL=2,
@@ -943,7 +944,7 @@ SETS = {
 # what the game plays since 0.8.0 (Dec 22), over play070: growth, no enemy at the same hero twice running, and today's enemies at fair
 # sizes on a journey (after Angel's play, "pretty hard": killed in three hits, his Mage and Healer down in two shots)
 SETS["play"] = dict(SETS["play070"], **{
-    "GROWTH": 2, "AIM_SPREAD": 1, "RD.FIRST_FORM": 1,
+    "GROWTH": 2, "AIM_SPREAD": 1, "RD.FIRST_FORM": 1, "RD.PLACES": 2,
     "RD.FOE1": 0.35, "RD.FOE2": 0.38, "RD.FOE3": 0.41, "RD.FOEHP1": 1.8, "RD.FOEHP2": 2.3, "RD.FOEHP3": 2.4,
     # a journey begins brisk: a plain fight takes 3.2 rounds on the first day, 4 to 4.3 on the next two, 4.7 to 5.1 in lands 2 and 3
     # (without these 5.3 on the first day and 3.1 on the third: rounds of the simulated player, 48 journeys)

@@ -1,0 +1,35 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Stone_Step_Green_Glow",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.03,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Stone_Step_Green_Ring",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.06,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Stone_Step_Green_Motes",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.15,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 1.2,
+ "CullDistance": 90,
+ "BoundingRadius": 5.0,
+ "IsImportant": true
+}

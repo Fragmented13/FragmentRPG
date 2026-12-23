@@ -512,7 +512,10 @@ public final class Journey {
             case FORK -> "The road forks ahead. Walk up to the signpost.";
             case TRADER -> "A trader's cart is ahead. Go and see what it sells.";
             case SHRINE -> "A shrine is ahead. Go up to it.";
-            case PLACE -> book.places.get(sight.id()).name() + " is ahead. Go in and look around.";
+            case PLACE -> {
+                String n = book.places.get(sight.id()).name();
+                yield n + (n.endsWith("s") ? " are ahead." : " is ahead.") + (sight.id().equals("fox") ? " Follow it, if you can keep up." : " Go in and look around.");
+            }
             default -> events.event(sight.id()).name() + " is ahead. Go and see.";
         };
     }
@@ -613,7 +616,7 @@ public final class Journey {
             Item it = stay.items.get(i);
             RoadBook.Thing t = p.things().get(i);
             String why = touchable(i);
-            String touch = plain.thing(stay.id, t.holds(), Math.max(1, t.need() - it.dug));
+            String touch = t.den() ? plain.den(t.holds()) : plain.thing(stay.id, t.holds(), Math.max(1, t.need() - it.dug));
             things.add(new Thing(it.id, t.name(), t.where(), it.open, why == null, why, touch, Math.min(it.dug, t.need()), stay.id.equals("seam") ? t.need() : 0, 0));
         }
         return new Place(p.id(), p.name(), p.line(), p.ask(), p.meter(), stay.meter, p.at(), stay.swings, List.copyOf(things), List.copyOf(stay.foes),
@@ -625,15 +628,16 @@ public final class Journey {
         Item it = stay.items.get(i);
         if (it.open) return "It is empty";
         if (stay.id.equals("seam") && stay.swings <= 0) return "No swing is left";
-        if (stay.id.equals("ruin")) {
-            if (stay.up == null) return "Choose a way up first";
-            for (int j = 0; j < i; j++) if (!stay.items.get(j).open) return "Climb what is below it first";
-        }
+        if (stay.id.equals("camp") || stay.id.equals("seam")) return null;
+        boolean ruin = stay.id.equals("ruin");                          // in all others one thing comes after the other
+        if (ruin && stay.up == null) return "Choose a way up first";
+        if (stay.meter >= book.places.get(stay.id).at()) return "It is gone";
+        for (int j = 0; j < i; j++) if (!stay.items.get(j).open) return ruin ? "Climb what is below it first" : "One after the other";
         return null;
     }
 
     private boolean mayStrike() {
-        return stay.foes != null && (!stay.id.equals("ruin") || stay.items.get(stay.items.size() - 1).open);
+        return stay.foes != null && book.places.get(stay.id).strike() && (!stay.id.equals("ruin") || stay.items.get(stay.items.size() - 1).open);
     }
 
     public Scene event() {
@@ -944,12 +948,13 @@ public final class Journey {
         return p;
     }
 
-    /** One pick among the places met least often in this run. */
+    /** One pick among the places met least often in this run, of those PLACES deals. */
     private String whichPlace() {
         int low = Integer.MAX_VALUE;
-        for (String p : book.places.keySet()) low = Math.min(low, java.util.Collections.frequency(r.places, p));
-        List<String> pool = new ArrayList<>();
-        for (String p : book.places.keySet()) if (java.util.Collections.frequency(r.places, p) == low) pool.add(p);
+        List<String> dealt = new ArrayList<>(), pool = new ArrayList<>();
+        for (RoadBook.Place p : book.places.values()) if (p.set() <= n("PLACES")) dealt.add(p.id());
+        for (String p : dealt) low = Math.min(low, java.util.Collections.frequency(r.places, p));
+        for (String p : dealt) if (java.util.Collections.frequency(r.places, p) == low) pool.add(p);
         return pool.get(rng.pick(pool.size()));
     }
 
@@ -1031,7 +1036,7 @@ public final class Journey {
         step = Step.FIGHT;
         if (how == Met.AMBUSH) line("You strike first." + (foe >= 0 ? " The " + p.foes.get(foe).name + " reels: its next roll is weak." : ""));
         else if (how == Met.SEEN) line("They see you. Everyone rolls for who goes first.");
-        else if (p.kind == Kind.PLACE) line(stay.id.equals("ruin") ? "The patrol heard you, and strikes first." : "They are awake, and strike first.");
+        else if (p.kind == Kind.PLACE) line(stay.id.equals("ruin") ? "The patrol heard you, and strikes first." : stay.id.equals("stones") ? "The dead under the ring wake, and strike first." : "They are awake, and strike first.");
         else line(p.caught ? "They were lying in wait. They strike first." : "They saw you come, and strike first.");
     }
 
@@ -1657,13 +1662,13 @@ public final class Journey {
         }
     }
 
-    /** One noise more (the roof's answer, in the mine). True when it was the last one: they are up, and act first. */
+    /** One noise more (the roof's answer, in the mine; a wrong note). True when it was the last one: they are up, and act first; or what was followed is gone, and the band may only go. */
     private boolean heard(String why) {
         RoadBook.Place p = book.places.get(stay.id);
         stay.meter++;
         say("    " + why + ": " + p.meter() + " " + stay.meter + " of " + p.at());
         if (stay.meter < p.at()) return false;
-        placeFight(Met.CAUGHT, -1, -1);
+        if (!p.gone()) placeFight(Met.CAUGHT, -1, -1, List.of());
         return true;
     }
 
@@ -1679,20 +1684,26 @@ public final class Journey {
         });
     }
 
-    /** PLACE: a careless step in the camp, a fall in the ruin: it is heard. */
+    /** PLACE: a careless step in the camp, a fall in the ruin: it is heard. A wrong note, the fox lost: the same word. */
     public Told slip(int seat) {
         at(Step.PLACE);
         if (stay.foes == null || stay.id.equals("seam")) throw new IllegalStateException("nobody listens here");
         return tell(() -> {
             boolean ruin = stay.id.equals("ruin");
+            RoadBook.Place b = book.places.get(stay.id);
+            if (stay.meter >= b.at()) throw new IllegalStateException("it is gone already");
             Unit p = party().get(seat);
             int was = p.hp;
             if (ruin) {
                 p.hp = Math.max(1, p.hp - Stats.round(n("FALL") * p.maxHp));
                 say("    " + p.name + " falls (" + p.hp + "/" + p.maxHp + ")");
             }
-            line(the(seat) + (ruin ? " falls and loses " + (was - p.hp) + " health." : " steps on a branch.") + noise());
-            heard(ruin ? "a fall" : "a careless step");
+            line(switch (stay.id) {
+                case "stones" -> stay.meter + 1 < b.at() ? "That was the wrong stone. One more wakes the dead." : "That was the wrong stone again.";
+                case "fox" -> "The fox is out of sight, and its light is gone.";
+                default -> the(seat) + (ruin ? " falls and loses " + (was - p.hp) + " health." : " steps on a branch.") + noise();
+            });
+            heard(b.slips());
         });
     }
 
@@ -1749,7 +1760,12 @@ public final class Journey {
                 if (it.dug >= need) opened(it);
                 else line("The rock gives. " + stay.swings + (stay.swings == 1 ? " swing" : " swings") + " left.");
             }
-            default -> opened(it);
+            default -> {
+                if (p.things().get(i).den()) {                          // somebody lives there, and is awake
+                    say("    " + u.name + " goes into " + it.id);
+                    placeFight(Met.SEEN, -1, -1, it.holds);
+                } else opened(it);
+            }
         }
     }
 
@@ -1793,16 +1809,17 @@ public final class Journey {
     public Told strike(int foe, int seat) {
         at(Step.PLACE);
         if (!mayStrike() || foe >= stay.foes.size()) throw new IllegalStateException("nobody to strike here");
-        return tell(() -> placeFight(Met.AMBUSH, foe, seat));
+        return tell(() -> placeFight(Met.AMBUSH, foe, seat, List.of()));
     }
 
-    /** A place's enemies, up or struck: a fight that pays as any, and opens what is left: the camp's chests, the box. */
-    private void placeFight(Met how, int foe, int seat) {
+    /** A place's enemies, up or struck: a fight that pays as any, and opens what is left: the camp's chests, the box, what lies in a den. */
+    private void placeFight(Met how, int foe, int seat, List<Word> den) {
         Pack p = new Pack();
         p.kind = Kind.PLACE;
         p.foes = stay.foes;
         List<Word> spoils = new ArrayList<>();
         if (stay.id.equals("camp")) for (Item it : stay.items) if (!it.open) spoils.addAll(it.holds);
+        spoils.addAll(den);
         spoils.addAll(stay.box);
         p.spoils = List.copyOf(spoils);
         meet(p, how, foe, seat);

@@ -175,9 +175,9 @@ final class RpgCommand extends AbstractCommandCollection {
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));
         }, "when"));
-        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 26 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(Simple.admin("check", "Run engine check 1 to 11, 14, 16 to 27 (each logs lines starting [FragmentRPG check N])", (ctx, store, ref, player, world, w) -> {
             if (w.length == 0) {
-                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-26>: " + Checks.list()).color("#9fc4ff"));
+                ctx.sendMessage(Message.raw("/rpg check <1-11, 14, 16-27>: " + Checks.list()).color("#9fc4ff"));
                 return;
             }
             if (w[0].equalsIgnoreCase("forms")) {       // every evolution through a whole fight, with nobody looking (off the world's thread)
@@ -193,7 +193,7 @@ final class RpgCommand extends AbstractCommandCollection {
             try {
                 n = Integer.parseInt(w[0]);
             } catch (NumberFormatException e) {
-                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 26; /rpg check forms plays every evolution.").color("#ff8a7a"));
+                ctx.sendMessage(Message.raw("The checks are numbered 1 to 11, 14, 16 to 27; /rpg check forms plays every evolution.").color("#ff8a7a"));
                 return;
             }
             if (n == 25) {                  // the moments round a fight, on a fight's own stage (moments.json)

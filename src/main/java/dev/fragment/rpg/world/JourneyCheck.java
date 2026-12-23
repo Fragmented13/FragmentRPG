@@ -36,6 +36,8 @@ import java.util.concurrent.TimeUnit;
  */
 final class JourneyCheck {
     static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until", WHOLE = "fragment.rpg.whole";
+    /** -Dfragment.rpg.plays=well, badly, or leave: how it plays a place with a game of its own (the stones, the fox); leave: it walks out at once. */
+    private static final String PLAYS = System.getProperty("fragment.rpg.plays", "well");
     /** -Dfragment.rpg.stray=true: at every step the robot first walks on past what waits for so long, as a player does who has missed it. */
     private static final boolean STRAYS = Boolean.getBoolean("fragment.rpg.stray");
     /** Where it goes home: a day and a stop (2.2) of the first land, or a land, a day and a stop (3.1.1). */
@@ -362,6 +364,10 @@ final class JourneyCheck {
             case FORK -> go(o, store, me, s.ways().get(o.journey.where().passed() % s.ways().size()).at(), 5, false);
             case PLACE -> {
                 Journey.Place p = o.journey.place();
+                if (o.game() != null) {
+                    plays(o, store, me, p, s, now);
+                    return;
+                }
                 Journey.Thing next = null;
                 if (p.meter() < Math.max(1, p.meterMax() - 1)) for (Journey.Thing t : p.things()) if (next == null && !t.open() && t.may()) next = t;
                 if (next == null) {
@@ -407,6 +413,40 @@ final class JourneyCheck {
             }
             default -> { }
         }
+    }
+
+    private String said = "";
+    private long idle;
+
+    /** How it plays a place with a game of its own: a trial's first answer is well, its second badly, its third to leave at once. */
+    private String how() {
+        return answer < 0 ? PLAYS : HOW.get(answer % HOW.size());
+    }
+
+    static final List<String> HOW = List.of("well", "badly", "leave");
+
+    /** A place with a game of its own: it goes where the game says one goes who plays it well, or badly, until nothing is left there for it. */
+    private void plays(OnFoot o, Store<EntityStore> store, Vector3d me, Journey.Place p, Site s, long now) {
+        String line = o.game().line(p), how = how();
+        if (line != null && !line.equals(said)) say("%s, wrong %d, at %.1f %.1f %.1f: \"%s\"", p.id(), p.meter(), me.x - s.fightAt().x, me.y - s.fightAt().y, me.z - s.fightAt().z, line);
+        said = line == null ? "" : line;
+        boolean left = false;
+        for (Journey.Thing t : p.things()) left |= t.may() && !t.open();
+        Vector3d to = how.equals("leave") || !left ? null : o.game().goes(p, me, how.equals("well"));
+        if (to != null || idle == 0) idle = now;
+        if (how.equals("leave") || !left || now - idle > 30_000) {
+            Clearing c = o.realm.clearings().get(o.atClearing());
+            double out = c.half() + 5;
+            go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * out, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * out), 5, false);
+            return;
+        }
+        if (to == null) return;                             // it listens, or waits
+        Spot den = s.things().get("den");
+        if (den != null && to.equals(den.at()) && OnFoot.flat(me, to) < den.reach() - 0.3) {
+            say("goes into the den (F)");
+            o.use();
+            busy = now + 1200;
+        } else if (OnFoot.flat(me, to) > 0.3) go(o, store, me, to, 5.4, false);
     }
 
     /** One step toward a point, along the road where that is far. */

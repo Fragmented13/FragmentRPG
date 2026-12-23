@@ -32,7 +32,7 @@ final class SitesCheck {
         int i = 0;
         List<Integer> free = new ArrayList<>();
         for (int k = 1; k < r.size() - 1; k++) if (!Trail.CAMPS.contains(k)) free.add(k);
-        for (String[] s : new String[][]{{"camp", null}, {"place", "camp"}, {"place", "ruin"}, {"place", "seam"}}) {
+        for (String[] s : new String[][]{{"camp", null}, {"place", "camp"}, {"place", "ruin"}, {"place", "seam"}, {"place", "stones"}, {"place", "fox"}}) {
             int at = s[0].equals("camp") ? Trail.CAMPS.getFirst() : free.get(i++);
             all = all.thenCompose(v -> one(r, at, s[0], s[1]));
         }
@@ -50,11 +50,34 @@ final class SitesCheck {
         return CompletableFuture.supplyAsync(() -> cells(r, i), r.world()).thenCompose(before -> Sites.dress(r, i, kind, id, "asleep", kind.equals("camp") ? List.of() : List.of(new double[]{1.4}, new double[]{0.9}, new double[]{0.8})).thenComposeAsync(site -> {
             int[] now = cells(r, i);
             say("%s: laid in %.0f ms, %d cells are others; %s", what, (System.nanoTime() - t) / 1e6, other(before, now), spots(r, i, site));
+            played(r, site);
             return Sites.clear(r, i).thenRunAsync(() -> {
                 int[] after = cells(r, i);
                 say("%s: taken away again, %d cells are not as they were%s", what, other(before, after), other(before, after) == 0 ? "" : ": " + first(r, i, before, after));
             }, r.world());
         }, r.world()));
+    }
+
+    /** What a game of a place changes while it is played: the marks of the stones that sing, the plinth and its chest. All of it must go with the place. */
+    private static void played(Realm r, Site site) {
+        if (!"stones".equals(site.id())) return;
+        Cells c = new Cells(r.world());
+        Vector3d g = site.things().get("gift").at();
+        int x0 = (int) Math.floor(g.x), y0 = (int) Math.floor(g.y + 0.01), z0 = (int) Math.floor(g.z), n = 0;
+        for (int k = 0; k < Ring.SILENT.length; k++) {
+            List<int[]> cells = new ArrayList<>();
+            int id = Cells.find(Ring.SILENT[k]);
+            for (int x = x0 - 14; x <= x0 + 14; x++) for (int z = z0 - 14; z <= z0 + 14; z++) for (int y = y0 - 1; y < y0 + 12; y++) if (c.id(x, y, z) == id) cells.add(new int[]{x, y, z});
+            n += cells.size();
+            for (int again = 0; again < 3; again++) {
+                Sites.put(r, site, cells, Ring.SINGING[k], null);
+                Sites.put(r, site, cells, Ring.SILENT[k], null);
+            }
+            Sites.put(r, site, cells, Ring.SINGING[k], null);
+        }
+        Sites.put(r, site, List.of(new int[]{x0, y0, z0}), Ring.SINGING[0], null);
+        Sites.put(r, site, List.of(new int[]{x0, y0 + 1, z0}), Ring.CHEST, null);
+        say("place stones: %d marks sing, a chest stands on its plinth", n);
     }
 
     /** Every cell round a clearing as one number: its block, how it is turned, whether it is wet. */

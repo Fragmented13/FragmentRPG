@@ -259,6 +259,56 @@
       ["bPPPb", "P   P", "P   P", "P   P", "bPPPb"],
       ["RRRRR", "RRRRR", "RRRRR", "RRRRR", "RRRRR"],
       ["     ", " RRR ", " RRR ", " RRR ", "     "]
+    ]},
+    "sing1": {"middle": [0, 0], "low": 1, "keys": {"b": "Rock_Shale_Brick_Ornate", "c": "Soil_Clay_Red", "s": "Rock_Slate_Brick_Smooth", "t": "Rock_Shale_Brick_Decorative", "g": "@turf"}, "layers": [
+      ["b"],
+      ["c"],
+      ["s"],
+      ["s"],
+      ["s"],
+      ["s"],
+      ["t"],
+      ["g"]
+    ]},
+    "sing2": {"middle": [0, 0], "low": 1, "keys": {"b": "Rock_Shale_Brick_Ornate", "c": "Soil_Clay_Green", "s": "Rock_Slate_Brick_Smooth", "t": "Rock_Shale_Brick_Decorative", "g": "@turf"}, "layers": [
+      ["b"],
+      ["c"],
+      ["c"],
+      ["s"],
+      ["s"],
+      ["s"],
+      ["t"],
+      ["g"]
+    ]},
+    "sing3": {"middle": [0, 0], "low": 1, "keys": {"b": "Rock_Shale_Brick_Ornate", "c": "Rock_Runic_Blue_Brick", "s": "Rock_Slate_Brick_Smooth", "t": "Rock_Shale_Brick_Decorative", "g": "@turf"}, "layers": [
+      ["b"],
+      ["c"],
+      ["c"],
+      ["c"],
+      ["s"],
+      ["s"],
+      ["t"],
+      ["g"]
+    ]},
+    "sing4": {"middle": [0, 0], "low": 1, "keys": {"b": "Rock_Shale_Brick_Ornate", "c": "Soil_Clay_Pink", "s": "Rock_Slate_Brick_Smooth", "t": "Rock_Shale_Brick_Decorative", "g": "@turf"}, "layers": [
+      ["b"],
+      ["c"],
+      ["c"],
+      ["c"],
+      ["c"],
+      ["s"],
+      ["t"],
+      ["g"]
+    ]},
+    "sing5": {"middle": [0, 0], "low": 1, "keys": {"b": "Rock_Shale_Brick_Ornate", "c": "Soil_Clay_White", "s": "Rock_Slate_Brick_Smooth", "t": "Rock_Shale_Brick_Decorative", "g": "@turf"}, "layers": [
+      ["b"],
+      ["c"],
+      ["c"],
+      ["c"],
+      ["c"],
+      ["c"],
+      ["t"],
+      ["g"]
     ]}
   },
   "sites": {
@@ -650,6 +700,16 @@
         {"raise": "needle", "at": [10, -14], "n": 10, "high": 28}
       ]
     },
+    "tall.place.stones": {
+      "steps": [
+        {"raise": "needle", "at": [9, -13], "n": 10, "high": 26}
+      ]
+    },
+    "tall.place.fox": {
+      "steps": [
+        {"raise": "mast", "at": [9, -15], "n": 8, "high": 18}
+      ]
+    },
     "tall.event": {
       "steps": [
         {"raise": "pole", "at": [-5, -9], "n": 6, "high": 14}
@@ -1028,6 +1088,58 @@
         {"scatter": "@fern|@tuft", "n": 12, "at": [0, 0], "use": [6, 11]}
       ],
       "places": {"foe": [[-3, 2.6, "S"], [-2.6, 5, "W"], [-3.4, -1.6, "W"]], "thing:ledge": [[-11, 0.5, "S", 4]], "thing:loft": [[-6.5, 0, "N", 8]], "thing:top": [[-11.5, 1, "E", 12]], "thing:long": [[-3.6, 0.5, "N"]], "thing:short": [[-3, 6.4, "N"]]}
+    },
+    "place.stones": {
+      "stand": [0, -8, "E"],
+      "steps": [
+        {"shot": ""},
+        {"open": "", "at": [-14, -11, 1, 11], "high": 12},
+        {"ground": "Rock_Shale_Brick_Smooth", "at": [-5, -8, -3, -6], "n": 100},
+        {"ground": "Rock_Shale_Brick_Smooth", "at": [-10, -5, -8, -3], "n": 100},
+        {"ground": "Rock_Shale_Brick_Smooth", "at": [-11, -1, -9, 1], "n": 100},
+        {"ground": "Rock_Shale_Brick_Smooth", "at": [-10, 3, -8, 5], "n": 100},
+        {"ground": "Rock_Shale_Brick_Smooth", "at": [-5, 6, -3, 8], "n": 100},
+        {"ground": "Soil_Clay_Red", "at": [-4, -7, -4, -7], "n": 100},
+        {"ground": "Soil_Clay_Green", "at": [-9, -4, -9, -4], "n": 100},
+        {"ground": "Rock_Runic_Blue_Brick", "at": [-10, 0, -10, 0], "n": 100},
+        {"ground": "Soil_Clay_Pink", "at": [-9, 4, -9, 4], "n": 100},
+        {"ground": "Soil_Clay_White", "at": [-4, 7, -4, 7], "n": 100},
+        {"ground": "Rock_Shale_Brick_Decorative", "at": [-4, -1, -2, 1], "n": 100},
+        {"ground": "Rock_Shale_Brick_Ornate", "at": [-3, 0, -3, 0], "n": 100},
+        {"ground": "Rock_Shale_Brick_Smooth", "at": [-7, -1, -6, 1], "n": 100},
+        {"put": "#sing1", "at": [-4, -10]},
+        {"put": "#sing2", "at": [-12, -5]},
+        {"put": "#sing3", "at": [-13, 0]},
+        {"put": "#sing4", "at": [-12, 5]},
+        {"put": "#sing5", "at": [-4, 10]},
+        {"put": "@candle", "at": [-11, -3]},
+        {"put": "@candle", "at": [-11, 3]},
+        {"put": "@lantern", "at": [-5, -4]},
+        {"put": "@lantern", "at": [-5, 4]},
+        {"put": "@bones", "at": [-12, -8]},
+        {"put": "@bones", "at": [-12, 8]},
+        {"scatter": "@tuft|@fern", "n": 10, "at": [0, 0], "use": [7, 12]}
+      ],
+      "places": {"foe": [[-7, -3, "S"], [-7, 3, "S"], [-8, 0, "S"]], "thing:round": [[-3, 0, "N"]], "thing:gift": [[-7, 0, "S"]], "thing:plate:1": [[-4, -7, [-4, -10]]], "thing:plate:2": [[-9, -4, [-12, -5]]], "thing:plate:3": [[-10, 0, [-13, 0]]], "thing:plate:4": [[-9, 4, [-12, 5]]], "thing:plate:5": [[-4, 7, [-4, 10]]]}
+    },
+    "place.fox": {
+      "stand": [0, -8, "E"],
+      "steps": [
+        {"shot": ""},
+        {"open": "", "at": [-14, -11, 1, 11], "high": 8},
+        {"put": "@stump", "at": [-9, -5]},
+        {"put": "@log", "at": [-8, -1], "face": "E"},
+        {"put": "@log", "at": [-4, 2], "face": "S"},
+        {"put": "@thicket", "at": [-9, 3]},
+        {"put": "@thicket", "at": [-8, 7]},
+        {"put": "#dolmen", "at": [-9, 11]},
+        {"put": "@bones", "at": [-5, 11]},
+        {"put": "@bones", "at": [-7, 8]},
+        {"ground": "@worn|@dirt", "at": [-11, -9, -4, 10], "n": 26},
+        {"scatter": "@fern|@bush", "n": 14, "at": [-7, 0], "use": [3, 9], "high": -3},
+        {"scatter": "@mushroom|@tuft", "n": 12, "at": [-5, 0], "use": [4, 11]}
+      ],
+      "places": {"foe": [[-3, 9, "W"], [-5, 7, "W"], [-2, 6, "W"]], "thing:den": [[-5, 9, "N"]], "thing:run:1:01": [[-4, -8, "N"]], "thing:run:1:02": [[-7, -9, "N"]], "thing:run:1:03": [[-10, -7, "N"]], "thing:run:1:04": [[-11, -4, "N"]], "thing:run:1:05": [[-9, -2, "N"]], "thing:run:1:06": [[-7, -4, "N"]], "thing:run:2:01": [[-5, -1, "N"]], "thing:run:2:02": [[-8, 1, "N"]], "thing:run:2:03": [[-11, 1, "N"]], "thing:run:2:04": [[-11, 4, "N"]], "thing:run:2:05": [[-8, 5, "N"]], "thing:run:2:06": [[-6, 3, "N"]], "thing:run:3:01": [[-4, 4, "N"]], "thing:run:3:02": [[-6, 6, "N"]], "thing:run:3:03": [[-8, 6, "N"]], "thing:run:3:04": [[-10, 5, "N"]], "thing:run:3:05": [[-7, 3, "N"]], "thing:run:3:06": [[-5, 6, "N"]], "thing:run:4:01": [[-3, 6, "N"]], "thing:run:4:02": [[-4, 3, "N"]], "thing:run:4:03": [[-7, 1, "N"]], "thing:run:4:04": [[-9, 4, "N"]], "thing:run:4:05": [[-7, 6, "N"]], "thing:run:4:06": [[-5, 8, "N"]]}
     },
     "camp": {
       "stand": [0, -7, "E"],

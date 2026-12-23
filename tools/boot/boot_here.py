@@ -13,6 +13,8 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
          [--rules GROWTH=2,RD.FOE1=0.25]  rules for this start alone     [--limit 600]  seconds the robot has
          [--until 2.2]  goes home at that day and stop (3.1.1: a land too) [--stray]      walks past what waits first
          [--keep]       keeps the last boot's world and saves            [--speed 2]    how fast fights play
+         [--plays well|badly|leave]  the places with a game of their own (words "jump 1 1 3 <seed>" set it down at one)
+         [--quick]      wins its fights after two orders
   python3 tools/boot/boot_here.py trial <name> [words]  a journey as people play it (world/Trials): quit, crash, stop, ...; without a name: all of them, one
                                                         after another. A line for each thing that is not as it must be; exit 0: none (--rules, --limit, --keep as above;
                                                         --slow: what of ours takes longer than a tick)
@@ -235,6 +237,8 @@ def base():
             for v in o:
                 role(v)
     role(clips)
+    for f in glob.glob(ROOT + "/src/main/java/dev/fragment/rpg/world/*.java"):         # a creature the code stands by itself (world/FoxRun)
+        roles |= set(re.findall(r' ROLE = "(\w+)"', open(f, encoding="utf-8").read()))
     stage = json.load(open(RPG + "/stage.json", encoding="utf-8"))
     for v in [stage.get("standIn")] + [r for k, r in stage.get("standInBy", {}).items() if k != "about"]:
         if v:
@@ -383,7 +387,7 @@ def whole(a, props, limit, log, dies=None):
     return code, text
 
 
-TRIALS = ("quit", "onway", "home", "crash", "stop", "leave", "lose", "won", "broken", "dies", "bag", "still", "back", "switch", "words", "pairs", "meet", "hands", "foes", "two", "monkey")
+TRIALS = ("quit", "onway", "home", "crash", "stop", "leave", "lose", "won", "broken", "dies", "bag", "still", "back", "switch", "words", "pairs", "meet", "games", "hands", "foes", "two", "monkey")
 
 
 def trial(a, name, words):
@@ -436,6 +440,8 @@ def main():
     p.add_argument("--until")
     p.add_argument("--stray", action="store_true")
     p.add_argument("--keep", action="store_true")
+    p.add_argument("--plays", choices=("well", "badly", "leave"))
+    p.add_argument("--quick", action="store_true")
     p.add_argument("--slow", action="store_true")
     p.add_argument("--port", type=int, default=int(os.environ.get("BOOT_PORT", 5599)))
     a = p.parse_args()
@@ -470,7 +476,9 @@ def main():
         told(log, 12)
         print("exit", code)
         return code
-    props = ["fragment.rpg.journey=" + (",".join(a.words) or "1"), "fragment.rpg.whole=1", f"fragment.rpg.limit={a.limit * 1000}"]
+    props = ["fragment.rpg.journey=" + (",".join(a.words) or "1"), f"fragment.rpg.limit={a.limit * 1000}"] + ([] if a.quick else ["fragment.rpg.whole=1"])
+    if a.plays:
+        props.append("fragment.rpg.plays=" + a.plays)
     if a.until:
         props.append("fragment.rpg.until=" + a.until)
     if a.stray:

@@ -168,9 +168,10 @@ final class Checks {
             case 22 -> twentyTwo(r, arg);
             case 24 -> SoundCheck.start(r, store, ref, arg);
             case StageCheck.N -> StageCheck.run(r, arg, more);
+            case 27 -> twentySeven(r);
             case PageCheck.N -> PageCheck.run(r, store, ref);
             case STAGE -> stage(r, store, ref, arg, more);
-            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 26 and 30.";
+            default -> "The checks are 1 to 11 (12 and 13 are not built), 14, 16 to 27 and 30.";
         };
     }
 
@@ -523,6 +524,43 @@ final class Checks {
         });
         r.until = 9000;
         return null;
+    }
+
+    // ---- 27. how high a push throws the player's own character
+
+    /**
+     * What a place with spouts of wind stands on, and nothing here has shown yet: the road's soft hand pushes a player back with 3 up beside it (Wander.push), and how
+     * high a stronger one throws him, how smoothly, and whether the fall costs him anything is only seen in the game.
+     */
+    private static String twentySeven(Run r) {
+        double[] up = {8, 12, 16, 22};
+        for (int i = 0; i < up.length; i++) {
+            double v = up[i];
+            r.at(500 + i * 5000L, () -> {
+                double from = height(r);
+                double[] top = {from, 0};
+                Wander.push(r.store(), r.player.getReference(), 0, v, 0);
+                for (int k = 1; k <= 90; k++) {
+                    int ms = 50 * k;
+                    r.after(ms, () -> {
+                        double y = height(r);
+                        if (y > top[0]) {
+                            top[0] = y;
+                            top[1] = ms;
+                        }
+                    });
+                }
+                r.after(4600, () -> ask(r, String.format("a push of %.0f blocks a second threw you %.1f blocks high, the top after %.1f s", v, top[0] - from, top[1] / 1000)));
+            });
+        }
+        r.at(21_000, () -> ask(r, "Was each throw smooth? Did a landing cost you health?"));
+        return null;
+    }
+
+    private static double height(Run r) {
+        Ref<EntityStore> me = r.player.getReference();
+        TransformComponent t = me == null || !me.isValid() ? null : r.store().getComponent(me, TransformComponent.getComponentType());
+        return t == null ? 0 : t.getPosition().y;
     }
 
     // ---- 3. the same run at three speeds, side by side
@@ -2160,7 +2198,8 @@ final class Checks {
                 + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
                 + "24 [hits | die | interface | another group; none: all of them]: the fight's sounds one after another, each one's name on the ribbon; "
                 + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
-                + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it"
+                + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it; "
+                + "27 four pushes straight up, each stronger than the last: how high they throw you (under an open sky)"
                 + PageCheck.ABOUT;
     }
 

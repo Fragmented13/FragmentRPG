@@ -1,0 +1,26 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Fox_Gift_Glow",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.5,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Fox_Gift_Sparks",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.3,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 2.2,
+ "CullDistance": 90,
+ "BoundingRadius": 6.0,
+ "IsImportant": true
+}

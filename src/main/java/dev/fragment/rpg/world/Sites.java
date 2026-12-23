@@ -210,6 +210,28 @@ final class Sites {
         });
     }
 
+    /**
+     * Cells of a site that are another block from now on (a stone that sings, a plinth that comes up): {x, y, z} each, whole blocks or things of one cell;
+     * "" clears them; state: one of the block's own, or null. At once, on the land's own thread; when the site is taken away it goes with it.
+     */
+    static void put(Realm r, Site site, List<int[]> cells, String block, String state) {
+        Dressed d = of(r, site);
+        if (d == null) return;
+        BlockType t = block.isEmpty() ? null : BlockType.getAssetMap().getAsset(block);
+        if (t != null && state != null) t = t.getBlockForState(state);
+        if (t == null && !block.isEmpty()) {
+            Quiet.note("no block named " + block + (state == null ? "" : " with a state " + state));
+            return;
+        }
+        BlockSelection b = new BlockSelection();
+        for (int[] c : cells) {
+            Holder<ChunkStore> own = t == null ? null : t.getBlockEntity();
+            b.addBlockAtWorldPos(c[0], c[1], c[2], t == null ? 0 : BlockType.getAssetMap().getIndex(t.getId()), 0, 0, 0, own == null ? null : own.clone());
+        }
+        b.tryFixFiller(true);
+        d.before.add(b.place(null, r.world(), null, null));
+    }
+
     /** Shows that a thing was used: a chest open, a seam broken, a notice torn, a pot on the fire. state: one of the block's own states. */
     static void changed(Realm r, Site site, String id, String state) {
         r.world().execute(() -> {

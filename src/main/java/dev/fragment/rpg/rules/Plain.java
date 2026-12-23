@@ -285,8 +285,16 @@ final class Plain {
         return switch (place) {
             case "camp" -> holding + " Roll under " + (int) j.n("QUIET") + " and they hear you" + good(j.book.places.get(place).light(), "", " rolls two dice", " roll two dice") + ".";
             case "seam" -> holding + " It takes " + some(need, "one more good swing", "more good swings") + good(j.book.places.get(place).strong(), "'s", " counts twice", " count twice") + ".";
+            case "stones" -> what.startsWith("You get ") ? "Sing it back and you get " + what.substring(8) : what;
+            case "fox" -> what.startsWith("You get ") ? "Keep up with the fox and you get " + what.substring(8) : what;
             default -> what.startsWith("You get ") ? "Climb here and you get " + what.substring(8) : what;
         };
+    }
+
+    /** What lies where somebody lives who is awake. */
+    String den(List<Word> holds) {
+        String what = String.join(" ", does(holds, -1, -1, false));
+        return "Wolves live in here, and they are awake." + (what.startsWith("You get ") ? " Beat them and you get " + what.substring(8) : " " + what);
     }
 
     /** "; the Tank's and the Warrior's count twice": those of the band whose class a place names, if any is here. */

@@ -79,6 +79,7 @@ final class Trials {
         TRIALS.put("words", Trials::commands);
         TRIALS.put("pairs", Trials::pairs);
         TRIALS.put("meet", Trials::meets);
+        TRIALS.put("games", Trials::games);
         TRIALS.put("two", Trials::two);
         TRIALS.put("onway", Trials::onTheWay);
         TRIALS.put("home", Trials::atHome);
@@ -1710,12 +1711,13 @@ final class Trials {
                 sleep(600);
                 int[] n = {1};
                 boolean event = e.getKey().startsWith("event");
-                boolean is = a.plays(120, (o, b) -> {
+                boolean is = a.plays(event ? 120 : 300, (o, b) -> {         // (four tunes sung back take a robot two minutes)
                     if (o == null) return true;
+                    if (o.game() != null) n[0] = JourneyCheck.HOW.size();
                     if (event && o.state == OnFoot.State.ASK && o.journey.step() == Journey.Step.EVENT) n[0] = o.journey.event().answers().size();
                     return o.journey.where().passed() > (w[0] - 1) * 10 + stops(w[1]) + w[2] - 1 && o.state == OnFoot.State.WALK && o.at() != null;
                 });
-                answers = Math.max(answers, event ? n[0] : 2);
+                answers = Math.max(answers, event ? n[0] : Math.max(2, n[0]));
                 if (!is) {
                     fault("%s (/%s): it does not go on: %s", when, line, a.where());
                     a.says("rpg journey back");
@@ -1728,6 +1730,59 @@ final class Trials {
         }
         if (a.foot() != null) a.says("rpg journey back");
         a.isHome("at the end");
+    }
+
+    // ================================================================================= a place with a game of its own, left in the middle
+
+    /**
+     * The Singing Stones and the Lantern Fox: when the first tune is sung back, or the first gift dug up, and the next has begun, he quits, or goes home by
+     * the command. He finds his own things, comes back to the same place with the first thing open, and plays it to its end.
+     */
+    private void games() {
+        Guest a = new Guest(22, "Listener");
+        a.comes();
+        a.dresses();
+        for (String seed : new String[]{"16", "10"}) for (boolean quits : new boolean[]{true, false}) {
+            a.hands.answer = 0;
+            a.hands.quick = true;
+            a.hands.pace = 1;
+            if (!a.sets("rpg journey jump 1 1 3 " + seed)) return;
+            String[] what = {"?"};
+            boolean came = a.plays(200, (o, b) -> {
+                if (o == null || o.game() == null || o.state != OnFoot.State.WALK || o.journey.step() != Journey.Step.PLACE) return false;
+                what[0] = o.journey.place().id();
+                return o.journey.place().things().get(0).open();
+            });
+            String when = (quits ? "quit" : "home by the command") + " in the middle of " + what[0];
+            if (!came) {
+                fault("%s: it never came to that: %s", when, a.where());
+                return;
+            }
+            sleep(1700);
+            say("%s: %s", when, a.where());
+            String before = a.save();
+            if (quits) {
+                a.goes();
+                if (!waits(() -> Universe.get().getPlayer(a.id) == null, 10)) fault("%s: the server keeps him", when);
+                if (!waits(() -> a.foot() == null, 5)) fault("%s: his journey goes on without him", when);
+                landsGone(when);
+                a.comes();
+            } else a.says("rpg journey back");
+            a.isHome(when);
+            if (!a.sets("rpg journey")) return;
+            if (before == null || !waits(() -> same(before).equals(same(a.save())), 3)) fault("%s: it does not go on where it was: %s, now %s", when, before, a.save());
+            boolean[] open = {false};
+            if (!a.plays(240, (o, b) -> {
+                if (o != null && o.game() != null && o.journey.step() == Journey.Step.PLACE) open[0] |= o.journey.place().things().get(0).open() && !o.journey.place().things().get(2).open();
+                return o != null && o.journey.where().passed() > 2 && o.state == OnFoot.State.WALK && o.at() != null;
+            })) fault("%s: it does not go on to its end: %s", when, a.where());
+            if (!open[0]) fault("%s: what was open is shut again", when);
+            a.sane(when);
+            say("%s: played on, now %s", when, a.where());
+            a.says("rpg journey back");
+            a.isHome(when + ", done");
+        }
+        landsGone("at the end");
     }
 
     private static long stops(long day) {

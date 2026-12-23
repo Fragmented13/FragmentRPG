@@ -34,12 +34,16 @@ public final class RoadBook {
 
     public record Find(String id, double w, String name, List<Word> does) { }
 
-    /** A thing in a place. slip: how often the simulated player steps carelessly on its way there; need: a seam's. */
-    public record Thing(String id, String name, String where, double slip, int need, List<Word> holds) { }
+    /** A thing in a place. slip: how often the simulated player steps carelessly on its way there; need: a seam's; notes: a tune's; den: somebody lives there, and what it holds is the winner's. */
+    public record Thing(String id, String name, String where, double slip, int need, int notes, boolean den, List<Word> holds) { }
 
-    /** A place. at: the noises (or the roof's answers) that wake its enemies; light, strong: the classes good at it; box: what a won fight opens. */
-    public record Place(String id, String name, String look, String line, String ask, String meter, int at, int swings, List<String> foes,
-                        List<String> light, List<String> strong, List<Thing> things, List<Word> box) { }
+    /**
+     * A place. set: dealt from this RD.PLACES on; at: the noises (or the roof's answers, or the wrong notes) that wake its enemies; slips: what a slip is
+     * called in the log; gone: at the last slip nobody wakes, what was followed is gone; strike: whether its enemies can be struck first;
+     * light, strong: the classes good at it; box: what a won fight opens.
+     */
+    public record Place(String id, int set, String name, String look, String line, String ask, String meter, int at, String slips, boolean gone, boolean strike, int swings,
+                        List<String> foes, List<String> light, List<String> strong, List<Thing> things, List<Word> box) { }
 
     public final List<Land> lands = new ArrayList<>();
     public final List<Stop> stops = new ArrayList<>();
@@ -91,10 +95,12 @@ public final class RoadBook {
             List<Thing> things = new ArrayList<>();
             for (JsonObject t : objects(x, "things")) {
                 things.add(new Thing(Json.str(t, "id", null), Json.str(t, "name", ""), Json.str(t, "where", ""), Json.num(t, "slip", 0),
-                        Json.whole(t, "need", 1), Word.list(t.getAsJsonArray("holds"))));
+                        Json.whole(t, "need", 1), Json.whole(t, "notes", 0), Json.flag(t, "den", false), Word.list(t.getAsJsonArray("holds"))));
             }
-            Place p = new Place(Json.str(x, "id", null), Json.str(x, "name", ""), Json.str(x, "look", ""), Json.str(x, "line", ""), Json.str(x, "ask", ""),
-                    Json.str(x, "meter", ""), Json.whole(x, "at", 3), Json.whole(x, "swings", 0), strings(x, "foes"), strings(x, "light"),
+            String id = Json.str(x, "id", null);
+            Place p = new Place(id, Json.whole(x, "set", 1), Json.str(x, "name", ""), Json.str(x, "look", ""), Json.str(x, "line", ""), Json.str(x, "ask", ""),
+                    Json.str(x, "meter", ""), Json.whole(x, "at", 3), Json.str(x, "slips", id.equals("ruin") ? "a fall" : "a careless step"), Json.flag(x, "gone", false),
+                    Json.flag(x, "strike", true), Json.whole(x, "swings", 0), strings(x, "foes"), strings(x, "light"),
                     strings(x, "strong"), List.copyOf(things), Word.list(x.getAsJsonArray("box")));
             places.put(p.id(), p);
         }
