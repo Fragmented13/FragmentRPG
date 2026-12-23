@@ -114,6 +114,7 @@ final class Journeys {
             on.stop(store, "The journey is saved: /rpg journey goes on with it.");
             return null;
         }
+        if (first.isEmpty() && waits(id) && STAYS.remove(id)) return "All right, you go after all: your land is still being made, a moment.";
         boolean jump = first.equals("jump"), night = first.equals("night"), fresh = first.equals("new") || jump || night;
         int[] at = new int[3];
         long seed = System.nanoTime() & 0xffffffffL;

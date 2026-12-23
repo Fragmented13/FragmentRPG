@@ -1299,6 +1299,9 @@ final class Trials {
             if (a.foot() != null) a.sane(when);
             puts(a);
         }
+        say("he thinks better of it, twice: %s | %s | %s", a.says("rpg journey"), a.says("rpg journey back"), a.says("rpg journey"));
+        if (!waits(() -> a.foot() != null, 90)) fault("he goes after all, and no land comes");
+        puts(a);
         landsGone("at the end");
     }
 
