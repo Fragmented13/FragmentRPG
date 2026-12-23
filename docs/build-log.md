@@ -4182,8 +4182,9 @@ film of 29 takes) and the robot's last mends (nothing else begins while the isla
 Lantern Fox runs a hollow in four legs and digs up a gift at the end of each for whoever keeps up; the last lies in a den of wolves, by choice. Dealt behind `RD.PLACES` (2 in both sets); a journey shows each of the five once before any comes again. `/rpg check 27` throws the
 player straight up four times: what it shows decides whether the Kite Field can be built.
 
-**0.8.2 is made** (20:44; `FragmentRPG-0.8.2-b.jar`, 21,452,476 bytes, sha256 `758241e5...6a86488`, built from 2f09b53): 1,126 tests, 0 failures; `TablesTest` 25 of 25; `check_d20.py` 4,197 pass (the places' lane, on its merged tree); `pack` 0 faults, `film` 29 takes 0 faults,
-`trial meet place` 0 faults. `-a` was the same game with a robot that stood to and fro at a line ten blocks from the middle of a clearing (its own last mend, dcd88de); two of my walks hung on it before I saw that the robot, and not the place, was at fault.
+**0.8.2 is made** (21:01; `FragmentRPG-0.8.2-c.jar`, 21,452,470 bytes, sha256 `e6c60cdf...9905b48`, built from d11ba8b): 1,126 tests, 0 failures; `TablesTest` 25 of 25; `check_d20.py` 4,197 pass (the places' lane, on its merged tree); `pack` 0 faults, `film` 29 takes 0 faults,
+`trial meet place` and `trial two` 0 faults. `-a` and `-b` were the same game with a test robot that stood to and fro on a line in every clearing (its own last mend, dcd88de, and my first try at mending that); the walks and trials that hung on it showed that the robot, and not the
+place, was at fault. Now the road that led into a clearing lies behind it once it is in.
 
 **The machine.** The session's environment was restarted at 20:21 with everything on disk; nothing was lost. Between 18:30 and 20:00 five lanes with their own servers and suites drove two cores to a load of 28 and ran the memory full twice (the kernel killed a test run each time). What
 helped: one suite for all at the join, the tests in small batches (`all.sh`: eight JVMs one after another instead of one large one), and telling the lanes to stop theirs.

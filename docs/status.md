@@ -9,8 +9,8 @@ Last written: 2026-12-22, 20:30 Central. His last word: 08:08 Central (from the 
 
 ## Held, ready for his PC
 - **0.8.2** (`main`). Tested here, booted here on stand-ins, **never on his PC and never seen in his game**. It changes what the client reads (new `.ui` files, models, sounds, a world
-  instance and a weather of ours): boots in the VM first, then install with him there. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a, 0.8.1-a and 0.8.2-a are older; do not install them.
-- **The jar**: `FragmentRPG-0.8.2-b.jar`, 21,452,476 bytes, sha256 `758241e522ab02d7530d2d3dbd5496ec2318cad9c8f3cbca7ea9a23ee6a86488`, built from 2f09b53, in the workspace's
+  instance and a weather of ours): boots in the VM first, then install with him there. **`docs/first-boot.md` is the page for that moment.** 0.8.0-a, 0.8.1-a, 0.8.2-a and -b are older; do not install them.
+- **The jar**: `FragmentRPG-0.8.2-c.jar`, 21,452,470 bytes, sha256 `e6c60cdf1bc34d78a7db72cd2cbe27dfefbdbb10707a4102976c947519905b48`, built from d11ba8b, in the workspace's
   `/mnt/user-data/outputs/` (gone with the workspace: then build `main`). Over 16 MB: it goes to his PC in parts (`split -b 6m`).
 - What is new over 0.7.1:
 
@@ -30,7 +30,7 @@ Last written: 2026-12-22, 20:30 Central. His last word: 08:08 Central (from the 
 | What a robot broke | Quits, crashes, losses, wrong words, old saves: his hotbar, bag, mode and journey come back every time | `boot_here.py trial` |
 
 - **Proof**: 1,126 tests, 0 failures on 649f142 (after it only the test robot's step changed), `TablesTest` 25 of 25 beside them; the jar's boots here: `pack` 318 names stood in for, 0 faults; `film` (the enemies' 29 takes) 0 faults;
-  `trial meet place` (all five places, played well, badly, left at once) 0 faults. The other trials: see the log's last entry.
+  `trial meet place` (all five places, played well, badly, left at once) and `trial two` (two players on journeys of their own) 0 faults. The other trials: see the log's last entry.
 
 ## A real server without his PC
 `python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). 0.8.1: `forms` 92 of 92,
