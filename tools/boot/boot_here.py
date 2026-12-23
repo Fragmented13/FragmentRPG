@@ -14,8 +14,16 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
          [--keep]       keeps the last boot's world and saves            [--speed 2]    how fast fights play
          [--plays well|badly|leave]  the places with a game of their own (words "jump 1 1 3 <seed>" set it down at one)
          [--quick]      wins its fights after two orders
+  python3 tools/boot/boot_here.py trial <name> [words]  a journey as people play it (world/Trials): quit, crash, stop, ...; without a name: all of them, one
+                                                        after another. A line for each thing that is not as it must be; exit 0: none (--rules, --limit, --keep as above;
+                                                        --slow: what of ours takes longer than a tick)
+  python3 tools/boot/boot_here.py home [1,2,3]          a whole boot; puts up the home of each stage, reads it back and turns it into the next
+  python3 tools/boot/boot_here.py homewalk [2]          a whole boot; a robot goes home, walks round, out through the gate, loses a journey and comes back;
+                                                        2: on the same world again (--keep), wins one, and sees what has grown
   python3 tools/boot/boot_here.py say [n] [words]       the last n lines of ours of the last boot, those with all the words
   common: --jar <file>  a built jar (else one is put together from target/classes, or the classes in --classes <dir>)
+          --port <n>    the port the server binds on localhost (5599, or $BOOT_PORT): one of your own when two servers run, with a $BOOT_HERE of your own;
+                        $BOOT_HEAP=1300m is enough memory for one player where others need the machine too (and the server then starts from classes read before)
 
 What it cannot show: how anything looks, sounds or feels, what the client accepts, and whether a name of the game's is right: a wrong name gets
 a stand-in like any other. "pack" writes the names it had to stand in for to names.txt: read them against docs/tech-notes.md.
@@ -203,6 +211,7 @@ def base():
         [{"Id": k, "Gradients": {i: {"BaseColor": ["#888888"], "Texture": "TintGradients/Stand_In.png"} for i in sorted(v)}} for k, v in sorted(dyes.items())])
     stand_in("ParticleSpawner", "Stand_In")
     stand_in("Environment", ENV)
+    stand_in("Environment", "Default")                      # the void world of our home names it, as the server itself does where none is named
     for n in ("Opaque", "Fence"):
         stand_in("BlockSet", n, {"IncludeAll": False})
     for n in ("Physical", "Projectile", "Command", "Drowning", "Environment", "Fall", "OutOfWorld", "Suffocation"):
@@ -229,6 +238,10 @@ def base():
     role(clips)
     for f in glob.glob(ROOT + "/src/main/java/dev/fragment/rpg/world/*.java"):         # a creature the code stands by itself (world/FoxRun)
         roles |= set(re.findall(r' ROLE = "(\w+)"', open(f, encoding="utf-8").read()))
+    stage = json.load(open(RPG + "/stage.json", encoding="utf-8"))
+    for v in [stage.get("standIn")] + [r for k, r in stage.get("standInBy", {}).items() if k != "about"]:
+        if v:
+            roles.add(v)
     hero = json.load(open(glob.glob(ROOT + "/assets/Server/NPC/Roles/FragmentRPG/Heroes/*.json")[0], encoding="utf-8"))
     for k in ("HotbarItems", "OffHandItems", "OffHandSlots", "DefaultOffHandSlot"):
         hero.pop(k, None)
@@ -256,6 +269,8 @@ def base():
              "SpawnProvider": {"Type": "Global", "SpawnPoint": {"X": 8.5, "Y": 121, "Z": 8.5}}}
     for v in json.load(open(RPG + "/lands.json", encoding="utf-8"))["lands"].values():
         put(f"{BASE}/Server/Instances/{v['instance']}/instance.bson", world)
+        if v.get("weather"):                                # a land left standing by a crash is read again at the next start, its weather too
+            stand_in("Weather", v["weather"])
     # what the pack leans on, found by booting (names.txt of the last "pack")
     for line in filter(None, open(HOME + "/names.txt").read().splitlines() if os.path.exists(HOME + "/names.txt") else []):
         kind, name = line.split(" ", 1)
@@ -292,15 +307,20 @@ def jar(a):
     return out
 
 
-def boot(folder, props, options, limit, log):
-    """Starts the server in a folder of its own and waits for its end; returns its exit code (124: the limit)."""
+def boot(folder, props, options, limit, log, dies=None):
+    """Starts the server in a folder of its own and waits for its end; returns its exit code (124: the limit; -9: it was killed as its log asked, by the words of dies)."""
     os.makedirs(folder, exist_ok=True)
-    cmd = [JAVA, "-Xms512m", "-Xmx2200m"] + ["-D" + p for p in props] + ["-jar", server(), "--assets", BASE, "--mods", EXT, "--disable-sentry", "--disable-file-watcher"] + options
+    cmd = [JAVA, "-Xms300m", "-Xmx" + os.environ.get("BOOT_HEAP", "2200m")] + (["-XX:+UseSerialGC", "-XX:+AutoCreateSharedArchive", f"-XX:SharedArchiveFile={HOME}/classes.jsa", "-Xlog:cds=off", "-Xlog:cds+dynamic=off"]
+                                                                                             + ([] if "fragment.rpg.slow=true" in props else ["-XX:TieredStopAtLevel=1"]) if "BOOT_HEAP" in os.environ else []) + ["-D" + p for p in props] + ["-jar", server(), "--assets", BASE, "--mods", EXT, "--disable-sentry", "--disable-file-watcher"] + options
     with open(HOME + "/raw.log", "wb") as f:
         p = subprocess.Popen(cmd, cwd=folder, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         end, code = time.time() + limit, None
         while code is None:
             code = p.poll()
+            if code is None and dies and dies in open(HOME + "/raw.log", encoding="utf-8", errors="replace").read():
+                p.kill()                                    # as a crash or the task manager ends it: nothing is saved, nothing said
+                p.wait(20)
+                code = -9
             if code is None and time.time() > end:
                 p.terminate()
                 try:
@@ -347,7 +367,7 @@ def pack(a):
     return 1 if bad else 0
 
 
-def whole(a, props, limit, log):
+def whole(a, props, limit, log, dies=None):
     if not a.keep:
         shutil.rmtree(FULL, ignore_errors=True)
     world = base()
@@ -356,14 +376,39 @@ def whole(a, props, limit, log):
         put(FULL + "/universe/worlds/default/config.json", world)
     if a.rules:
         props = props + ["fragment.rpg.rules=" + a.rules]
-    options = ["--auth-mode", "offline", "--bind", "localhost:5599"] + ([] if props else ["--boot-command", "stop"])
-    code, text = boot(FULL, props, options, limit, log)
+    options = ["--auth-mode", "offline", "--bind", f"localhost:{a.port}"] + ([] if props else ["--boot-command", "stop"])
+    code, text = boot(FULL, props, options, limit, log, dies)
     if code == 6:                                               # names of the game's that have no stand-in yet: "pack" finds them all, then once more
         print("the pack has names without a stand-in: booting for those first")
         if pack(a):
             return code, text
-        return whole(a, [p for p in props if not p.startswith("fragment.rpg.rules=")], limit, log)
+        return whole(a, [p for p in props if not p.startswith("fragment.rpg.rules=")], limit, log, dies)
     return code, text
+
+
+TRIALS = ("quit", "onway", "home", "crash", "stop", "leave", "lose", "won", "broken", "dies", "bag", "still", "back", "switch", "words", "meet", "games", "foes", "two", "monkey")
+
+
+def trial(a, name, words):
+    """One trial, its server started again on the same world as often as the trial asks for it. Returns how many faults it found."""
+    keep, all_of_it, faults, again = a.keep, "", 0, 0
+    while True:
+        a.keep = keep or again > 0
+        props = ["fragment.rpg.trial=" + ",".join([name] + words), f"fragment.rpg.again={again}", f"fragment.rpg.limit.s={a.limit}"] + (["fragment.rpg.slow=true"] if a.slow else [])
+        code, log = whole(a, props, a.limit + 240, "trial.log", "KILL AND START AGAIN")
+        all_of_it += log
+        ours = lines(log, True)
+        found = [l for l in ours if "FAULT:" in l or re.search(r"\tat dev\.fragment|FragmentRPG: .*(Exception|Error)", l) and "(a trial)" not in l and "TRIAL" not in l]
+        faults += len(found)
+        print("\n".join(l[:400] for l in ours if "TRIAL" in l and "quiet:" not in l or l in found), flush=True)
+        if "START AGAIN" not in log:
+            break
+        again += 1
+    a.keep = keep
+    put(HOME + f"/trial-{name}.log", all_of_it)
+    done = "DONE:" in log
+    print(f"== trial {name}: {faults} faults, {again + 1} starts, " + ("done" if done else "it never came to its end"), flush=True)
+    return faults + (0 if done else 1)
 
 
 LACK = re.compile(r"no sound named|no model named|no item-anim|JOURNEYCHECK .* casts |JOURNEYCHECK at |formation \(f r\)| may flip ")
@@ -385,7 +430,7 @@ def told(log, n=40):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("pack", "forms", "journey", "start", "say"))
+    p.add_argument("what", choices=("pack", "forms", "journey", "start", "say", "trial", "home", "homewalk"))
     p.add_argument("words", nargs="*")
     p.add_argument("--jar")
     p.add_argument("--classes")
@@ -396,7 +441,11 @@ def main():
     p.add_argument("--keep", action="store_true")
     p.add_argument("--plays", choices=("well", "badly", "leave"))
     p.add_argument("--quick", action="store_true")
+    p.add_argument("--slow", action="store_true")
+    p.add_argument("--port", type=int, default=int(os.environ.get("BOOT_PORT", 5599)))
     a = p.parse_args()
+    if a.what == "trial":
+        return min(100, sum(trial(a, n, a.words[1:]) for n in (a.words[:1] or TRIALS)))
     if a.what == "say":
         n = int(a.words[0]) if a.words and a.words[0].isdigit() else 40
         raw = re.sub(r"\x1b\[[0-9;]*m", "", open(HOME + "/raw.log", encoding="utf-8", errors="replace").read())
@@ -409,6 +458,13 @@ def main():
         code, log = whole(a, ["fragment.rpg.forms=1"], 400, "forms.log")
         print("\n".join(l[:300] for l in lines(log) if "FORMSCHECK DONE" in l or "FAILED" in l) or "it never came to its end")
         return 0 if "FORMSCHECK DONE" in log else 1
+    if a.what in ("home", "homewalk"):
+        ask = ["fragment.rpg.home=" + (a.words[0] if a.words else "1")] if a.what == "home" else ["fragment.rpg.homewalk=" + (a.words[0] if a.words else "1"), "fragment.rpg.homeempty=15", f"fragment.rpg.limit={a.limit * 1000}"]
+        code, log = whole(a, ask + ["fragment.rpg.out=" + HOME], a.limit + 120, a.what + ".log")
+        print("\n".join(l[:420] for l in lines(log) if "HOMECHECK" in l or "home:" in l))
+        faults = [l for l in lines(log, True) if re.search(r"FAILED|Exception|\tat dev\.fragment", l)]
+        print(f"{len(faults)} lines that speak of a fault" + "".join("\n  " + l[:240] for l in faults[:20]), "\nexit", code)
+        return 0 if "HOMECHECK DONE" in log else 1
     if a.what == "start":
         code, log = whole(a, [], 300, "start.log")
         told(log, 12)

@@ -524,6 +524,8 @@ D = dict(
         # while the heroes know the least; a mini-boss and a boss keep their land's)
         FOEHP1D1=1.0, FOEHP1D2=1.0, FOEHP1D3=1.0, FOEHP2D1=1.0, FOEHP2D2=1.0, FOEHP2D3=1.0, FOEHP3D1=1.0, FOEHP3D2=1.0, FOEHP3D3=1.0,
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
+        FIRST_FORM=0,                   # (GROWTH) 1: the first level-up, at the first night's fire, evolves a spell of each hero, and the first
+                                        # mini-boss leaves the card that level would have brought (Dec 22)
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
         LOOKS=1,        # (GROWTH) how often a land lets the band turn an offer of cards over for three others
@@ -942,7 +944,7 @@ SETS = {
 # what the game plays since 0.8.0 (Dec 22), over play070: growth, no enemy at the same hero twice running, and today's enemies at fair
 # sizes on a journey (after Angel's play, "pretty hard": killed in three hits, his Mage and Healer down in two shots)
 SETS["play"] = dict(SETS["play070"], **{
-    "GROWTH": 2, "AIM_SPREAD": 1, "RD.PLACES": 2,
+    "GROWTH": 2, "AIM_SPREAD": 1, "RD.FIRST_FORM": 1, "RD.PLACES": 2,
     "RD.FOE1": 0.35, "RD.FOE2": 0.38, "RD.FOE3": 0.41, "RD.FOEHP1": 1.8, "RD.FOEHP2": 2.3, "RD.FOEHP3": 2.4,
     # a journey begins brisk: a plain fight takes 3.2 rounds on the first day, 4 to 4.3 on the next two, 4.7 to 5.1 in lands 2 and 3
     # (without these 5.3 on the first day and 3.1 on the third: rounds of the simulated player, 48 journeys)

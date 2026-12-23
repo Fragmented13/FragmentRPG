@@ -72,7 +72,7 @@ class SitesTest {
         ids("place.fox", "thing:", "den", "run:1:01", "run:2:01", "run:3:01", "run:4:01", "run:4:06");
         ids("trader", "thing:", "potion", "food", "redraw");
         ids("shrine", "thing:", "kneel", "bowl");
-        for (String e : List.of("cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber")) ids("event." + e, "thing:", "speaker");
+        for (String e : List.of("cart", "toll", "saint", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber")) ids("event." + e, "thing:", "speaker");
         assertEquals(14, Trail.LAND.size());
     }
 

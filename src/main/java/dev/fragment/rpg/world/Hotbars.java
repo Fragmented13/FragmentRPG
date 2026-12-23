@@ -1,11 +1,13 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
+import com.hypixel.hytale.server.core.modules.entity.component.PreventInventoryAccess;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.bson.BsonArray;
@@ -16,6 +18,8 @@ import org.bson.BsonValue;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -76,22 +80,54 @@ final class Hotbars {
             if (!save(player.getUuid(), saved)) return false;     // never empty a hotbar that is not safe on disk
         }
         inv.clear();
+        // his bag is shut for as long: what he moved into a hotbar that is not his would be gone with it (the game's own lock, 0.8.3: its
+        // server refuses every move of an item, its client does not open the page; it is never saved with him)
+        if (RpgPlugin.get().look().walk("bag")) store.putComponent(ref, PreventInventoryAccess.getComponentType(), PreventInventoryAccess.INSTANCE);
         return true;
     }
 
-    /** Gives the hotbar on disk back and deletes the file. False if there was none. */
+    /** Gives the hotbar on disk back, and the bag with it. False if there was none. */
     static boolean giveBack(Store<EntityStore> store, Ref<EntityStore> ref, UUID id) {
-        ItemStack[] saved = load(id);
+        if (ref == null || !ref.isValid()) return false;
+        store.tryRemoveComponent(ref, PreventInventoryAccess.getComponentType());
+        Path f = Owed.due(file(id));
+        ItemStack[] saved = f == null ? null : read(f);
         if (saved == null) return false;
         InventoryComponent.Hotbar hb = hotbar(store, ref);
         if (hb == null) return false;
+        fill(hb, saved, store.getComponent(ref, InventoryComponent.Storage.getComponentType()));
+        Owed.given(file(id), store, ref);
+        return true;
+    }
+
+    /** The same for a player on their way out of the world, before the game writes them down. */
+    static boolean giveBack(Holder<EntityStore> holder, UUID id) {
+        holder.tryRemoveComponent(PreventInventoryAccess.getComponentType());
+        InventoryComponent.Hotbar hb = holder.getComponent(InventoryComponent.Hotbar.getComponentType());
+        ItemStack[] saved = load(id);
+        if (hb == null || saved == null) return false;
+        fill(hb, saved, holder.getComponent(InventoryComponent.Storage.getComponentType()));
+        Owed.given(file(id));
+        return true;
+    }
+
+    /** The saved hotbar in its slots again. What lies there meanwhile that is neither ours nor the saved one (something was given to him) goes into the bag. */
+    private static void fill(InventoryComponent.Hotbar hb, ItemStack[] saved, InventoryComponent.Storage bag) {
         ItemContainer inv = hb.getInventory();
+        List<ItemStack> more = new ArrayList<>();
+        for (short i = 0; i < inv.getCapacity(); i++) {
+            ItemStack s = inv.getItemStack(i);
+            if (s != null && !s.isEmpty() && !Hands.ours(s) && !OnFoot.carries(s) && !java.util.Arrays.asList(saved).contains(s)) more.add(s);        // (after a crash his last writing down may still have his own there)
+        }
         inv.clear();
         for (short i = 0; i < saved.length && i < inv.getCapacity(); i++) {
             if (saved[i] != null && !saved[i].isEmpty()) inv.setItemStackForSlot(i, saved[i]);
         }
-        delete(id);
-        return true;
+        for (ItemStack s : more) {
+            ItemStack rest = bag == null ? s : bag.getInventory().addItemStack(s).getRemainder();
+            if (rest != null && !rest.isEmpty()) rest = inv.addItemStack(rest).getRemainder();
+            if (rest != null && !rest.isEmpty()) Quiet.note("no room for " + rest.getItemId() + " that was given to a player in the middle of a fight");
+        }
     }
 
     static boolean save(UUID id, ItemStack[] items) {
@@ -100,7 +136,9 @@ final class Hotbars {
             for (ItemStack s : items) arr.add(s == null || s.isEmpty() ? BsonNull.VALUE : ItemStack.CODEC.encode(s));
             Path f = file(id);
             Files.createDirectories(f.getParent());
-            Files.writeString(f, new BsonDocument("Hotbar", arr).toJson(), StandardCharsets.UTF_8);
+            Path tmp = f.resolveSibling(f.getFileName() + ".tmp");             // whole or not at all: a game that dies in the middle leaves no half of it
+            Files.writeString(tmp, new BsonDocument("Hotbar", arr).toJson(), StandardCharsets.UTF_8);
+            Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
             return true;
         } catch (Exception e) {
             Quiet.once("saving the hotbar of " + id, e);
@@ -109,8 +147,10 @@ final class Hotbars {
     }
 
     static ItemStack[] load(UUID id) {
-        Path f = file(id);
-        if (!Files.exists(f)) return null;
+        return Files.exists(file(id)) ? read(file(id)) : null;
+    }
+
+    private static ItemStack[] read(Path f) {
         try {
             BsonArray arr = BsonDocument.parse(Files.readString(f, StandardCharsets.UTF_8)).getArray("Hotbar");
             ItemStack[] out = new ItemStack[arr.size()];
@@ -122,14 +162,6 @@ final class Hotbars {
         } catch (Exception e) {
             Quiet.once("reading " + f, e);
             return null;
-        }
-    }
-
-    static void delete(UUID id) {
-        try {
-            Files.deleteIfExists(file(id));
-        } catch (Exception e) {
-            Quiet.once("deleting the saved hotbar of " + id, e);
         }
     }
 }

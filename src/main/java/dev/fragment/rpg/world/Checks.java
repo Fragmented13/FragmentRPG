@@ -116,6 +116,8 @@ final class Checks {
     /** Starts check n for the player. Returns why it could not, or null. */
     static String start(int n, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String arg, String more) {
         if (Battles.get(player.getUuid()) != null) return "Stop the fight first (/rpg stop).";
+        if (Journeys.get(player.getUuid()) != null) return "You are on a journey: /rpg journey back goes home first.";
+        if (Journeys.waits(player.getUuid()) || Walk.waits(player.getUuid())) return Journeys.MAKING;
         if (RUNNING.containsKey(player.getUuid())) return "A check is running already (/rpg stop ends it).";
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";

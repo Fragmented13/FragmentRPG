@@ -746,11 +746,11 @@
         {"put": "@barrel", "at": [-6, 6]},
         {"put": "@crate", "at": [-5, 0]},
         {"put": "@crate", "at": [-5, 0], "up": 1},
-        {"put": "@sack", "at": [-3, 0]},
-        {"put": "@lantern", "at": [-2, -2]},
+        {"put": "@sack", "at": [-6, 3]},
+        {"put": "@lantern", "at": [-2, -3]},
         {"scatter": "@reed|@fern", "n": 10, "at": [-4, 3], "use": [4, 9], "high": -3}
       ],
-      "places": {"thing:speaker": [[-2.4, 0.4, [0, -1]]]}
+      "places": {"thing:speaker": [[-3.4, -0.7, "E"]]}
     },
     "event.toll": {
       "stand": [0, -2, "E"],
@@ -758,19 +758,14 @@
         {"shot": ""},
         {"put": "#post", "at": [-3, 3]},
         {"put": "#post", "at": [3, 3]},
-        {"put": "Deco_Rope@1", "at": [-2, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [-1, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [0, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [1, 3], "up": 1, "over": true},
-        {"put": "Deco_Rope@1", "at": [2, 3], "up": 1, "over": true},
         {"put": "#hut", "at": [-8, 3]},
         {"put": "@barrel", "at": [-4, 0]},
         {"put": "@stool", "at": [-4, 1], "face": "S"},
         {"water": "", "at": [-12, 6, -4, 9], "as": "@reed"}
       ],
-      "places": {"thing:speaker": [[-1.6, 1.4, "W"]]}
+      "places": {"thing:speaker": [[0, 2.6, "W"]]}
     },
-    "event.shrine": {
+    "event.saint": {
       "stand": [0, 0, "N"],
       "steps": [
         {"shot": ""},
@@ -788,17 +783,15 @@
       "stand": [-1.6, 1, "N"],
       "steps": [
         {"shot": ""},
-        {"put": "@table", "at": [-5, 1]},
-        {"put": "@stool", "at": [-6, 0], "face": "S"},
-        {"put": "@stool", "at": [-3, 2], "face": "N"},
-        {"put": "Deco_Mug", "at": [-5, 1], "up": 1},
-        {"put": "Deco_Treasure", "at": [-4, 2], "up": 1},
+        {"put": "@stool", "at": [-5, 1]},
+        {"put": "Deco_Mug", "at": [-7, 2]},
+        {"put": "Deco_Treasure", "at": [-6, 0]},
         {"put": "Fragment_Rpg_Fire>Deco_Campfire_Off", "at": [-7, 5]},
         {"put": "@barrel", "at": [-7, -2]},
         {"put": "@foetent", "at": [-11, 1], "face": "S"},
         {"put": "@lantern", "at": [-3, -2]}
       ],
-      "places": {"thing:speaker": [[-6, 2.2, "S"]]}
+      "places": {"thing:speaker": [[-6.2, 1, "S"]]}
     },
     "event.owl": {
       "stand": [0, 0.5, "N"],
@@ -818,6 +811,7 @@
       "steps": [
         {"shot": ""},
         {"put": "Bench_Furnace", "at": [-7, 1], "face": "S"},
+        {"put": "@stool", "at": [-5, 1]},
         {"put": "Bench_Weapon", "at": [-5, 4], "face": "S"},
         {"put": "@ruin", "at": [-11, 0], "face": "S"},
         {"put": "Deco_Iron_Stack", "at": [-6, -1]},
@@ -825,7 +819,7 @@
         {"put": "@crate", "at": [-7, 5]},
         {"put": "@lantern", "at": [-4, 6]}
       ],
-      "places": {"thing:speaker": [[-3.4, 2, "S"]]}
+      "places": {"thing:speaker": [[-3.6, 1, "S"]]}
     },
     "event.bones": {
       "stand": [0, 1, "N"],
@@ -850,14 +844,14 @@
       "steps": [
         {"shot": ""},
         {"put": "@tent.0", "at": [-10, 1], "face": "S"},
-        {"put": "Fragment_Rpg_Fire>Deco_Campfire_Off", "at": [-4, 1]},
-        {"put": "Fragment_Rpg_Pot", "at": [-4, 3]},
-        {"put": "@log", "at": [-6, -2], "face": "S"},
-        {"put": "Deco_Book_Pile_Small", "at": [-6, 4]},
-        {"put": "@stool", "at": [-5, 4], "face": "S"},
+        {"put": "Fragment_Rpg_Fire>Deco_Campfire_Off", "at": [-5, 3]},
+        {"put": "Fragment_Rpg_Pot", "at": [-4, 4]},
+        {"put": "@log", "at": [-7, -3], "face": "S"},
+        {"put": "Deco_Book_Pile_Small", "at": [-5, -1]},
+        {"put": "@stool", "at": [-3, 6], "face": "S"},
         {"scatter": "@mushroom|@fern", "n": 12, "at": [-7, 1], "use": [3, 8], "high": -3}
       ],
-      "places": {"thing:speaker": [[-5.6, 1, "S"]]}
+      "places": {"thing:speaker": [[-4.8, 0.8, "S"]]}
     },
     "event.tunnel": {
       "stand": [0, 0, "N"],
@@ -866,14 +860,15 @@
         {"mound": "@wild", "as": "@turf", "at": [-13, 0], "use": [8, 9], "high": 7},
         {"carve": "", "at": [-10, -1, -5, 1], "high": 3, "as": "@dirt"},
         {"put": "#mineframe", "at": [-6, 0]},
-        {"put": "@rubble", "at": [-8, 0]},
-        {"put": "@wild", "at": [-9, 0]},
-        {"put": "@wild", "at": [-9, 1]},
-        {"put": "@wild", "at": [-9, 0], "up": 1},
+        {"put": "@rubble", "at": [-8, -1]},
+        {"put": "@wild", "at": [-7, 0]},
+        {"put": "@wild", "at": [-7, 1]},
+        {"put": "@wild", "at": [-7, 1], "up": 1},
+        {"put": "@wild", "at": [-8, 0]},
         {"put": "Rail_Kart", "at": [-4, 3], "face": "E"},
         {"put": "@crate", "at": [-4, -3]}
       ],
-      "places": {"thing:speaker": [[-3.4, 0, "S"]]}
+      "places": {"thing:speaker": [[-5.4, 0.4, "N"]]}
     },
     "event.den": {
       "stand": [0, 0, "N"],
@@ -885,7 +880,7 @@
         {"put": "@bones", "at": [-4, 3]},
         {"scatter": "@fern|@bush|@rubble", "n": 12, "at": [-8, 0], "use": [3, 8], "high": -3}
       ],
-      "places": {"thing:speaker": [[-2.4, -2, "E"]]}
+      "places": {"thing:speaker": [[-1.4, 1, "E"]]}
     },
     "event.spring": {
       "stand": [0, 1, "N"],
@@ -923,7 +918,7 @@
         {"put": "@candle", "at": [-4, 6], "up": 1},
         {"scatter": "@mushroom|@fern", "n": 16, "at": [-7, 1], "use": [2, 8], "high": -3}
       ],
-      "places": {"thing:speaker": [[-3, 2.4, "N"]]}
+      "places": {"thing:speaker": [[-2.8, 2.4, "S"]]}
     },
     "event.keeper": {
       "stand": [0, 1, "N"],
@@ -947,11 +942,11 @@
         {"put": "@mossrock", "at": [-13, -4]},
         {"put": "Deco_Rope", "at": [-5, 2]},
         {"put": "@sack", "at": [-4, 3]},
-        {"put": "@bones", "at": [-5, 0]},
+        {"put": "@bones", "at": [-7, -1]},
         {"put": "Deco_Nest", "at": [-4, -2]},
-        {"scatter": "@rubble|@fern", "n": 12, "at": [-7, 1], "use": [2, 7], "high": -3}
+        {"scatter": "@rubble|@fern", "n": 12, "at": [-8, 1], "use": [3, 7], "high": -3}
       ],
-      "places": {"thing:speaker": [[-3.4, 1, "S"]]}
+      "places": {"thing:speaker": [[-3, 2.4, "S"]]}
     },
     "trader": {
       "stand": [-1.4, 0, "N"],

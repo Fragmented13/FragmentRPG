@@ -2,9 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -37,6 +35,15 @@ final class Journeys {
     /** Whether a land is being made for him: before a journey, or the next one of a journey under way. */
     static boolean waits(UUID player) {
         return WAITING.contains(player);
+    }
+
+    static final String MAKING = "A land is being made for you already: a moment (/rpg journey back if you would rather stay here).";
+    /** Who has asked for a journey from home and waits for its land; and who of them has changed his mind meanwhile. */
+    private static final Set<UUID> ASKED = ConcurrentHashMap.newKeySet(), STAYS = ConcurrentHashMap.newKeySet();
+
+    /** He would rather stay at home: the land under way is taken away as soon as it stands. False if none is being made for him. */
+    static boolean stays(UUID player) {
+        return ASKED.contains(player) && STAYS.add(player);
     }
 
     static void waits(UUID player, boolean on) {
@@ -73,6 +80,11 @@ final class Journeys {
         TOLD.put(player, System.currentTimeMillis());
     }
 
+    /** He has left the game: whoever comes back is told again, his chat is empty. */
+    static void left(UUID player) {
+        TOLD.remove(player);
+    }
+
     /** Whoever comes home, or logs in there, with a journey saved is told how to go on with it: quitting in the middle of one looks like losing it. */
     static void remind(PlayerRef player, World world) {
         UUID id = player.getUuid();
@@ -80,7 +92,7 @@ final class Journeys {
         Long t = TOLD.get(id);
         if (t != null && System.currentTimeMillis() - t < 60_000) return;
         told(id);
-        tell(player, "Your journey is saved where you left it: /rpg journey goes on with it.", false);
+        tell(player, Homes.of(world) != null ? "Your journey is saved where you left it: walk out through the gate to go on with it." : "Your journey is saved where you left it: /rpg journey goes on with it.", false);
     }
 
     static final String USAGE = "/rpg journey [new] [seed], /rpg journey jump <land> <day> <stop>, /rpg journey night <land> <day>, /rpg journey back.";
@@ -91,7 +103,8 @@ final class Journeys {
         OnFoot on = get(id);
         String first = w.length == 0 ? "" : w[0].toLowerCase(java.util.Locale.ROOT);
         if (first.equals("back") || first.equals("home") || first.equals("stop")) {
-            if (on == null) return "You are on no journey.";
+            if (on == null && WAITING.contains(id) && !ASKED.contains(id)) return "A moment: the road goes on into the next land.";
+            if (on == null) return stays(id) ? "All right, you stay here." : Realm.of(world) != null ? Walk.go(store, ref, player, world, new String[]{"back"}) : "You are on no journey.";
             on.stop(store, "The journey is saved: /rpg journey goes on with it.");
             return null;
         }
@@ -116,7 +129,8 @@ final class Journeys {
         String land = Lands.keys().getFirst();
         long landSeed = seed & 0xffff;
         int mouth = -1, way = 0;
-        if (!fresh && FootSaves.any(id)) {
+        boolean saved = !fresh && FootSaves.any(id);
+        if (saved) {
             FootSaves.Saved s = FootSaves.read(id);
             if (s == null) return "The saved journey could not be read (the server's log says why): /rpg journey new begins another.";
             j = s.journey();
@@ -141,26 +155,39 @@ final class Journeys {
             }
             land = landOf(j);
         }
-        long of = seed;
+        long of = seed, seedOf = landSeed;
         int by = mouth, along = way;
+        String made = land;
         if (on != null && on.realm.land().equals(land)) {           // a tester's jump in the land he stands in: no new land for it
             on.hand(store, j, of);
             return null;
         }
         if (on != null) return "That is another land: /rpg journey back first.";
-        if (!WAITING.add(id)) return "A land is being made for you already.";
-        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (Walk.waits(id) || !WAITING.add(id)) return MAKING;
+        ASKED.add(id);
+        Homes.Outside out = Homes.outside(store, ref);              // where he stands; from home, where he came home from
         Lands.Def d = Lands.get(land);
-        tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there.", false);
+        tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there. Your hotbar and your bag stay shut until you are home again.", false);
         long asked = System.nanoTime();
-        Realm.make(land, landSeed, world, new Transform(tc.getTransform()), s -> tell(player, s, false)).thenCompose(r -> {
+        Realm.make(land, landSeed, out.world(), out.at(), s -> tell(player, s, false)).thenCompose(r -> {
             plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);
-            return r.enter(player).thenApply(v -> r);
+            if (STAYS.remove(id)) {
+                r.remove();
+                throw new java.util.concurrent.CancellationException("he stays at home");
+            }
+            return r.enter(player).whenComplete((v, ex) -> {
+                if (ex != null) r.remove();             // he is gone meanwhile: nobody will ever walk in it
+            }).thenApply(v -> r);
         }).whenComplete((r, ex) -> {
+            ASKED.remove(id);
             WAITING.remove(id);
+            boolean stayed = STAYS.remove(id);
             if (ex != null) {
+                Throwable why = ex instanceof java.util.concurrent.CompletionException && ex.getCause() != null ? ex.getCause() : ex;
+                if (stayed || why instanceof java.util.concurrent.CancellationException) return;
                 Quiet.once("a journey into " + d.name(), ex);
-                tell(player, "That land could not be made; another seed may do. The server's log says why.", true);
+                if (saved && FootSaves.any(id)) FootSaves.write(id, j, of, made, seedOf * 31 + 7919 & 0xffff, by, along);       // the same land would fail again, and again
+                tell(player, "That land could not be made. /rpg journey tries another one.", true);
                 return;
             }
             r.world().execute(() -> new OnFoot(plugin, player, r, j, of).on(by, along).begin());
@@ -169,10 +196,26 @@ final class Journeys {
     }
 
     /** The band of four, as /rpg run coop has it; the player is the Mage. */
+    static final List<String> BAND = List.of("Tank", "Warrior", "Mage", "Healer");
+    static final String PLAYS = "Mage";
+
+    /**
+     * A seed for a journey on which these people walk along: who is in a band is drawn by its seed (Heroes.pick), so one is looked for that
+     * draws them. A saved journey needs no more than its seed, as ever.
+     */
+    static long seedWith(Heroes heroes, java.util.Collection<String> asked) {
+        java.util.Random r = new java.util.Random();
+        for (int i = 0; i < 5000; i++) {
+            long s = r.nextInt() & 0xffffffffL;
+            if (asked.stream().map(heroes::named).allMatch(p -> p == null || p.equals(heroes.pick(p.cls(), s)))) return s;
+        }
+        return System.nanoTime() & 0xffffffffL;
+    }
+
     static Journey fresh(long seed) {
         RulesData data = RulesData.defaults();
         List<UnitDef> heroes = new ArrayList<>();
-        for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
+        for (String n : BAND) heroes.add(data.hero(n));
         return new Journey(Rules.play(), data, heroes, List.of(), new Rng(seed), Battle.RUN_LOSSES);
     }
 

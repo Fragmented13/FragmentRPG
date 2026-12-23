@@ -50,6 +50,11 @@ short table; this is the long one. A new doc or section gets its row here.
 | The handover (Dec 21): Angel's words on handing the project on, the seven standing instructions read from them, four lanes of work each delivered as one large group, the first session's plan | `docs/handover-2026-12-21.md` |
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
+| The lanes of Dec 21 and 22 (lands, road, camps, places, evolutions' looks, sounds, bosses, enemies, folk, home, the robot): what each made, how it was checked, what only the game can show, engine facts met on the way | `docs/lanes-2026-12-22/README.md`, then the lane's `-report.md` and `-tech.md` |
+| The first boot of a build that has not been seen in his game: in what order to look, what is right, what switches each part off | `docs/first-boot.md` |
+| A real server without his PC, and the robot's trials (quit, crash, loss, commands, old saves) | `tools/boot/boot_here.py` (its own description), `docs/lanes-2026-12-22/robot-report.md` |
+| The people of the road (who stands at which stop and what each does) | `src/main/resources/rpg/folk.json`, `tools/folk_rpg.py`, `tools/folk_clips.py`, `docs/lanes-2026-12-22/folk-report.md` |
+| Home, the island between journeys (five stages, the record of runs) | `docs/lanes-2026-12-22/home-report.md`, `tools/home.py` and its neighbours, `src/main/java/dev/fragment/rpg/home` |
 
 `docs/design/*.md` are copies of the claude.ai doc, taken on the date the build log gives. The doc is the original:
 when it changes, copy it again (the `sync-design-doc` skill).

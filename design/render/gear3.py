@@ -4,7 +4,7 @@ A worn piece is a .blockymodel whose root carries a node name of the player's bo
 hangs it from that node (Head, Chest, L-Attachment for what the left hand holds) and it follows every clip. A cloth piece
 names its joints as the game's capes do (Cape1, Cape2, Cape3), because 543 of the game's clips move those.
 
-Five are here, each somebody's (rpg/heroes.json):
+Seven are here, each somebody's (rpg/heroes.json):
   StarHat      Quince's: the Mage's own mark (bust3.hat), worn. A brim cut in steps, a cone that crooks over, a gold
                band with a star, a moon and a patch sewn on.
   Quiver       the Rangers': leather, a brass lip and five arrows in cream and red at the right shoulder. From the
@@ -13,7 +13,10 @@ Five are here, each somebody's (rpg/heroes.json):
                The fight's camera stands on her right and looks at the inside.
   WatchCape    Otto's: a long navy cape with a gold hem and the two gold chevrons of the Tank's mark.
   ShortCape    Kit's: orange, to the small of the back.
-The two capes are paint alone: they are worn on the game's own long cape (Items/Back/Cape_Long.blockymodel, named, not
+  KeeperHood   Tally's: the grey hood of his portrait (tally5.py) with the face in it, the beard, the brows and the two eyes like
+               lamps, which shine in the dark. It goes over the whole head.
+  KeeperCape   Tally's: long and grey, its hem worn to threads.
+The three capes are paint alone: they are worn on the game's own long cape (Items/Back/Cape_Long.blockymodel, named, not
 copied), whose faces take their texels from the places CAPE_UV gives.
 
   python3 gear3.py                  a sheet to look at: out/p3/gear3.png
@@ -48,6 +51,8 @@ P = S.pal(
     # Nell's shield: oak, steel, a daisy
     d0="24141a", d1="46281e", d2="704626", d3="9a6a38", d4="c49556", d5="e6c486",
     m0="20222e", m1="444a58", m2="737c88", m3="a6aeb6", m4="d6dcde", m5="fbfffa",
+    # the keeper's cloth (tally5.py's ash) and its worn hem
+    k0="0a0b14", k1="171a28", k2="2a3044", k3="434c64", k4="667189", k5="97a2b4", w0="20222f", w1="4a505f", w2="7d8494", w3="aab0ba",
     p0="a89cb8", p1="e4def0", p2="ffffff", y0="a85c10", y1="eca01e", y2="ffd84a",
 )
 LEATHER = ("a0", "a1", "a2", "a3", "a4", "a5")
@@ -66,6 +71,23 @@ def star_hat():
     root.name = "Head"
     brim = root.children[0]
     brim.pivot = (0, 9.5, 0)
+    return root
+
+
+# ---------------------------------------------------------------------------------------------- the keeper's hood
+
+def keeper_hood():
+    """The head of the keeper's portrait, taken off its shoulders: the skull with the face on it, the beard, the hood. Its own box is
+    31 tall from the neck up, the game's 28 about its middle, so it sits over that and hides it."""
+    import faces5
+    import tally5
+    b = tally5.tally(faces5.PEOPLE["Tally"])
+    light = np.array((-0.12, 0.88, 0.30), np.float32)           # it is seen from every side here, not only from the painter's
+    b.sc.L, b.sc.amb, b.sc.dif = light / np.linalg.norm(light), 0.76, 0.34
+    b.sc.finalize([b.root])
+    root = Node("Head")
+    b.head.pivot = (0.0, -15.5, 0.0)
+    root.add(b.head)
     return root
 
 
@@ -284,8 +306,9 @@ def chevrons(x, y):
 
 
 PAINTS = {"WatchCape": lambda: cape(("t0", "t1", "t2", "t3", "t4", "t5"), BRASS, chevrons, 6, 21),
+          "KeeperCape": lambda: cape(("k0", "k1", "k2", "k3", "k4", "k5"), ("w0", "w1", "w2", "w3"), lambda x, y: None, 11, 33),
           "ShortCape": lambda: cape(("o0", "o1", "o2", "o3", "o4", "o5"), ("h0", "h1", "h2", "h3"), lambda x, y: None, 5, 9, foot=58)}
-MODELS = {"StarHat": star_hat, "Quiver": quiver, "DaisyShield": daisy_shield}
+MODELS = {"StarHat": star_hat, "Quiver": quiver, "DaisyShield": daisy_shield, "KeeperHood": keeper_hood}
 # what is worn lies with the people's own models, what is held with the items
 FOLDERS = {"DaisyShield": "Items/FragmentRPG/Heroes"}
 WORN = "NPC/FragmentRPG/Heroes"
@@ -293,7 +316,7 @@ WORN = "NPC/FragmentRPG/Heroes"
 
 def build(name):
     root = MODELS[name]()
-    atlas, _w, _h = B.pack_atlas([root], width=256 if name == "StarHat" else 128)
+    atlas, _w, _h = B.pack_atlas([root], width=256 if name in ("StarHat", "KeeperHood") else 128)
     model = B.to_json([root])
     model["nodes"][0]["shape"]["settings"] = {"isPiece": True}
     return model, atlas

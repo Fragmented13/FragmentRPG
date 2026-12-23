@@ -75,8 +75,18 @@ class GrowthRunTest {
 
     /** A log with what the forms and trophies say put last. */
     static List<String> formsLast(List<String> all) {
+        return last(all, "  [A-Z][\\w ]*(: .* becomes | wears ).*");
+    }
+
+    /** The same, and with it what is said of the cards: with FIRST_FORM the first mini-boss leaves some, and the game asks for them after the pay as well. */
+    static List<String> picksLast(List<String> all) {
+        return last(all, "  [A-Z][\\w ]*(: .* becomes | wears ).*|  [A-Z][\\w ]* at level \\d+: .*, (takes .* \\d|looks again)");
+    }
+
+    private static List<String> last(List<String> all, String what) {
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile(what);
         List<String> out = new ArrayList<>(all.size()), last = new ArrayList<>();
-        for (String x : all) (x.matches("  [A-Z][\\w ]*(: .* becomes | wears ).*") ? last : out).add(x);
+        for (String x : all) (p.matcher(x).matches() ? last : out).add(x);
         out.addAll(last);
         return out;
     }

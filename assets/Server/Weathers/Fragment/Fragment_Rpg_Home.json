@@ -1,0 +1,336 @@
+{
+  "Stars": "Sky/Stars.png",
+  "Moons": [
+    {
+      "Day": 0,
+      "Texture": "Sky/MoonCycle/Moon_Full.png"
+    },
+    {
+      "Day": 1,
+      "Texture": "Sky/MoonCycle/Moon_Gibbous.png"
+    },
+    {
+      "Day": 2,
+      "Texture": "Sky/MoonCycle/Moon_Half.png"
+    },
+    {
+      "Day": 3,
+      "Texture": "Sky/MoonCycle/Moon_Crescent.png"
+    },
+    {
+      "Day": 4,
+      "Texture": "Sky/MoonCycle/Moon_New.png"
+    }
+  ],
+  "Clouds": [
+    {
+      "Texture": "Sky/Clouds/Fluffy_Base.png",
+      "Colors": [
+        {
+          "Hour": 4,
+          "Color": "#1b2546b0"
+        },
+        {
+          "Hour": 6,
+          "Color": "#d98f8a90"
+        },
+        {
+          "Hour": 8,
+          "Color": "#ffffffc8"
+        },
+        {
+          "Hour": 16,
+          "Color": "#fff4e6c8"
+        },
+        {
+          "Hour": 18,
+          "Color": "#ffb08ec0"
+        },
+        {
+          "Hour": 20,
+          "Color": "#5a3f6cb0"
+        },
+        {
+          "Hour": 22,
+          "Color": "#1b2546b0"
+        }
+      ],
+      "Speeds": [
+        {
+          "Hour": 0,
+          "Value": 0.6
+        }
+      ]
+    },
+    {
+      "Texture": "Sky/Clouds/Fluffy_Highlights.png",
+      "Colors": [
+        {
+          "Hour": 4,
+          "Color": "#2b3a6a90"
+        },
+        {
+          "Hour": 6,
+          "Color": "#ffc9a8c0"
+        },
+        {
+          "Hour": 8,
+          "Color": "#ffffffe0"
+        },
+        {
+          "Hour": 16,
+          "Color": "#fffaf0e0"
+        },
+        {
+          "Hour": 18,
+          "Color": "#ffd9a8e0"
+        },
+        {
+          "Hour": 20,
+          "Color": "#8a5f8490"
+        },
+        {
+          "Hour": 22,
+          "Color": "#2b3a6a90"
+        }
+      ],
+      "Speeds": [
+        {
+          "Hour": 0,
+          "Value": 0.6
+        }
+      ]
+    }
+  ],
+  "SkyTopColors": [
+    {
+      "Hour": 4,
+      "Color": "#070d24ff"
+    },
+    {
+      "Hour": 6,
+      "Color": "#4a5a98ff"
+    },
+    {
+      "Hour": 8,
+      "Color": "#2f74c4ff"
+    },
+    {
+      "Hour": 16,
+      "Color": "#3d7cc6ff"
+    },
+    {
+      "Hour": 18,
+      "Color": "#565f9eff"
+    },
+    {
+      "Hour": 20,
+      "Color": "#1a2050ff"
+    },
+    {
+      "Hour": 22,
+      "Color": "#070d24ff"
+    }
+  ],
+  "SkyBottomColors": [
+    {
+      "Hour": 4,
+      "Color": "#1a2a55ff"
+    },
+    {
+      "Hour": 6,
+      "Color": "#e0a49aff"
+    },
+    {
+      "Hour": 8,
+      "Color": "#a9d2eaff"
+    },
+    {
+      "Hour": 16,
+      "Color": "#c4d6e4ff"
+    },
+    {
+      "Hour": 18,
+      "Color": "#f0ad8cff"
+    },
+    {
+      "Hour": 20,
+      "Color": "#4a3f72ff"
+    },
+    {
+      "Hour": 22,
+      "Color": "#1a2a55ff"
+    }
+  ],
+  "SkySunsetColors": [
+    {
+      "Hour": 4,
+      "Color": "#e0705000"
+    },
+    {
+      "Hour": 6,
+      "Color": "#ff8d62ff"
+    },
+    {
+      "Hour": 8,
+      "Color": "#ffb95100"
+    },
+    {
+      "Hour": 16,
+      "Color": "#ffb95100"
+    },
+    {
+      "Hour": 18,
+      "Color": "#ff8d5aff"
+    },
+    {
+      "Hour": 20,
+      "Color": "#c0506080"
+    },
+    {
+      "Hour": 22,
+      "Color": "#e0705000"
+    }
+  ],
+  "FogColors": [
+    {
+      "Hour": 4,
+      "Color": "#16244a"
+    },
+    {
+      "Hour": 6,
+      "Color": "#cf9a98"
+    },
+    {
+      "Hour": 8,
+      "Color": "#a4cde6"
+    },
+    {
+      "Hour": 16,
+      "Color": "#bcd0e0"
+    },
+    {
+      "Hour": 18,
+      "Color": "#dba090"
+    },
+    {
+      "Hour": 20,
+      "Color": "#40386a"
+    },
+    {
+      "Hour": 22,
+      "Color": "#16244a"
+    }
+  ],
+  "SunlightColors": [
+    {
+      "Hour": 4,
+      "Color": "#6d86c4"
+    },
+    {
+      "Hour": 6,
+      "Color": "#ffc9a0"
+    },
+    {
+      "Hour": 8,
+      "Color": "#fffaf2"
+    },
+    {
+      "Hour": 16,
+      "Color": "#fff2dc"
+    },
+    {
+      "Hour": 18,
+      "Color": "#ffc48e"
+    },
+    {
+      "Hour": 20,
+      "Color": "#8a7cb4"
+    },
+    {
+      "Hour": 22,
+      "Color": "#6d86c4"
+    }
+  ],
+  "SunColors": [
+    {
+      "Hour": 6,
+      "Color": "#ffd9a8"
+    },
+    {
+      "Hour": 8,
+      "Color": "#ffffff"
+    },
+    {
+      "Hour": 18,
+      "Color": "#ffd08a"
+    }
+  ],
+  "SunGlowColors": [
+    {
+      "Hour": 6,
+      "Color": "#ff9a62ff"
+    },
+    {
+      "Hour": 8,
+      "Color": "#fff3c8ff"
+    },
+    {
+      "Hour": 16,
+      "Color": "#ffe9b8ff"
+    },
+    {
+      "Hour": 18,
+      "Color": "#ff9a58ff"
+    }
+  ],
+  "MoonColors": [
+    {
+      "Hour": 20,
+      "Color": "#fff0d0ff"
+    }
+  ],
+  "MoonGlowColors": [
+    {
+      "Hour": 20,
+      "Color": "#9fb4ffc0"
+    }
+  ],
+  "SunScales": [
+    {
+      "Hour": 0,
+      "Value": 1.2
+    }
+  ],
+  "MoonScales": [
+    {
+      "Hour": 0,
+      "Value": 2.2
+    }
+  ],
+  "FogDistance": [
+    -6,
+    170
+  ],
+  "FogDensities": [
+    {
+      "Hour": 0,
+      "Value": 0.55
+    }
+  ],
+  "FogHeightFalloffs": [
+    {
+      "Hour": 0,
+      "Value": 2.5
+    }
+  ],
+  "FogOptions": {
+    "IgnoreFogLimits": true,
+    "FogHeightCameraFixed": 0.04
+  },
+  "Particle": {
+    "SystemId": "Fireflies_GS",
+    "OvergroundOnly": true,
+    "Color": "#ffc64a"
+  }
+}

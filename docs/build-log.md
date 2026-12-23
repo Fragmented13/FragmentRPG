@@ -4151,3 +4151,11 @@ picture; the first lever if he finds it dull is `RD.FOE1` to `FOE3`, the real on
 tricks finished on the stage). The robot's first faults, mended on its branch and **not in 0.8.0-a**: a game killed within ten seconds after a fight lost his hotbar; quitting on the way into a land blocked the next one until a restart; a creature
 the game does not know ended the journey for good. So 0.8.1 with these is what should go into his game, not 0.8.0.
 
+**A journey begins brisk** (17:50; Claude's call, a rule of both sets). The robot's first two fights took 8 and 9 rounds, and a table by day showed why: the first day had the longest plain fights of the whole journey (5.3 rounds, 21 orders of the
+simulated player, 13 before the retune), while the heroes know the least, and the third day the shortest (3.1). Each day now has its own share of the enemies' health (`RD.FOEHP1D1` to `RD.FOEHP3D3`, 0.6 on the first day; mini-bosses and bosses keep
+their land's): 3.2, 3.9, 4.3 rounds in the first land, 4.7 to 5.1 after it; the new enemies 3.5, 4.4, 4.5, then 5 to 5.6. The minutes and the clear rates stay (`play` 99.9 to 100%, `foes` 84.0 to 88.4%).
+
+**The first night evolves a spell** (18:55; Claude's call, in both sets). He called the evolutions "the grand design", and a journey showed the first one after 26 minutes (21 to 35 in 60 simulated journeys), behind the first mini-boss. Now it comes at
+the first fire, after 11 (7 to 15): each hero has two moves that can change by then, the first spell and the big one. The mini-boss leaves the card that level would have brought, so a hero still ends with five evolutions and seven cards or more
+(`RD.FIRST_FORM`; model, Java, `check_road_d20.py`, both sets' 36 journeys; a journey saved without growth is owed them in the same rhythm).
+

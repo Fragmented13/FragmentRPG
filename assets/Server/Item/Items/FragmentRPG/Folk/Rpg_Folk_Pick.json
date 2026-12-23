@@ -1,0 +1,11 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.item.rpg_folk_pick.name"
+  },
+  "Quality": "Common",
+  "MaxStack": 1,
+  "Icon": "Icons/ItemsGenerated/Weapon_Club_Cobalt.png",
+  "Model": "Items/FragmentRPG/Folk/MinerPick.blockymodel",
+  "Texture": "Items/FragmentRPG/Folk/MinerPick.png",
+  "PlayerAnimationsId": "Club"
+}

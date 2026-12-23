@@ -1,0 +1,75 @@
+{
+  "Model": "NPC/FragmentRPG/Folk/BoneHand.blockymodel",
+  "Texture": "NPC/FragmentRPG/Folk/BoneHand.png",
+  "EyeHeight": 0.8,
+  "MinScale": 1.5,
+  "MaxScale": 1.5,
+  "HitBox": {
+    "Min": {
+      "X": -0.35,
+      "Y": 0.0,
+      "Z": -0.35
+    },
+    "Max": {
+      "X": 0.35,
+      "Y": 1.0,
+      "Z": 0.35
+    }
+  },
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Hand_Idle.blockyanim",
+          "BlendingDuration": 0.2,
+          "Looping": true
+        }
+      ]
+    },
+    "Hark": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Hand_Hark.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false
+        }
+      ]
+    },
+    "Listen": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Hand_Listen.blockyanim",
+          "BlendingDuration": 0.2,
+          "Looping": true
+        }
+      ]
+    },
+    "Snatch": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Hand_Snatch.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false
+        }
+      ]
+    },
+    "Thumb": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Hand_Thumb.blockyanim",
+          "BlendingDuration": 0.15,
+          "Looping": false
+        }
+      ]
+    },
+    "Under": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Hand_Under.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": false
+        }
+      ]
+    }
+  }
+}

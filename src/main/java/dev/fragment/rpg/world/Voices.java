@@ -326,6 +326,7 @@ final class Voices implements JourneyEar {
             speech.tick(store, now, o.state != OnFoot.State.ASK);
             Voice.Said s = speech.speaks(now);
             if (s != null && s != said && s.unit() != null) o.band.speaks(store, o.journey.party().indexOf(s.unit()), now, s.ms());
+            else if (s != null && s != said) o.folk.does("Tally", "speaks", null, 0);       // the keeper, where he is there in person
             said = s;
         });
     }
@@ -464,6 +465,15 @@ final class Voices implements JourneyEar {
         } catch (IOException | RuntimeException e) {
             Quiet.once("keeping what a player has heard", e);
         }
+    }
+
+    /** The keeper's name has been found: from now on his plate says it everywhere. */
+    static void named(UUID player) {
+        Voices v = ALL.get(player);
+        Voice.Memory m = v != null ? v.memory : load(player);
+        if (m.ned) return;
+        m.ned = true;
+        save(player, m);
     }
 
     // ================================================================================= /rpg voice

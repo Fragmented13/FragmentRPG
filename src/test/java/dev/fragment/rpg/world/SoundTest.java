@@ -227,8 +227,9 @@ class SoundTest {
     // ---- the names
 
     /** What a sound of ours may last, ms, by its group in the list: longer, and it lies over what comes after it. */
-    private static final Map<String, Integer> LASTS = Map.of("hits", 1000, "die", 1400, "interface", 1000, "spells", 1800, "status", 1300, "shields", 1700,
-            "moments", 4800, "evolutions", 2700, "cards", 1600, "camp", 3500);
+    private static final Map<String, Integer> LASTS = Map.ofEntries(Map.entry("hits", 1000), Map.entry("die", 1400), Map.entry("interface", 1000),
+            Map.entry("spells", 1800), Map.entry("status", 1300), Map.entry("shields", 1700), Map.entry("moments", 4800), Map.entry("evolutions", 2700),
+            Map.entry("cards", 1600), Map.entry("camp", 3500), Map.entry("places", 2400));
     /** The way's own are played again and again while they are wanted, so they must outlast the time between two, and not by much. */
     private static final Map<String, Long> AGAIN = Map.of("SFX_Rpg_Fire_Far", SoundWalk.FIRE, "SFX_Rpg_Night", SoundWalk.NIGHT, "SFX_Rpg_Night_Call", 0L);
     /** What a creature's cry may last, by the beat it cries out on: the next one may be hurt a second later, and one falls once. */

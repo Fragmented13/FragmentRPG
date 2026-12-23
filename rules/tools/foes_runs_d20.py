@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The game as it is played, in whole runs and whole journeys, written down for the Java twin (rules.growth.FoesRunTest) as growth_runs_d20.py
 writes growth's: a line a run with the party, its seed, how many lines its log has, the log's sha256 (its first 16 digits) and how it ended; the
-lines of forms and trophies taken are put last. Twice: with the set the game plays (SET=play) and with the new enemies of the three lands in it
+lines of forms and trophies taken are put last (a journey's: those of the cards too). Twice: with the set the game plays (SET=play) and with the new enemies of the three lands in it
 (SET=foes). The five bands are every four of the five classes.
 
   rules/results/d20/play_runs.txt, foes_runs.txt            whole runs, fight by fight, every roll (run_log_set_d20.py)
@@ -34,7 +34,7 @@ def hits(name):
 FILES = {}
 for S in ("play", "foes"):
     FILES[S + "_runs.txt"] = lambda S=S: R.runs("run_log_set_d20.py", RUNS, "SET=" + S, last=True)
-    FILES[S + "_journeys.txt"] = lambda S=S: R.runs("run_log_journey_d20.py", JOURNEYS, "SET=" + S, "rolls=1", last=True)
+    FILES[S + "_journeys.txt"] = lambda S=S: R.runs("run_log_journey_d20.py", JOURNEYS, "SET=" + S, "rolls=1", last="cards")
     FILES[S + "_hits.txt"] = lambda S=S: hits(S)
 
 if __name__ == "__main__":

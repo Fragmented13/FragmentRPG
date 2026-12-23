@@ -226,12 +226,12 @@ event("Fire_Far", "way", "a fire, some way off", -36.0, PLACE, [("Fire_Far", 0)]
 event("Night", "way", "the night round a camp", -40.0, PLACE, [("Night", 0)], (0.5, 0.3), most=3)
 event("Night_Call", "way", "something calls, far off", -38.0, PLACE, [("Night_Call", 0)], (1.0, 0.8), most=1)
 for _k in range(1, 6):                  # the Singing Stones: a tune is remembered by these, so none of them wanders
-    event("Stone_Note_%d" % _k, "way", "the %s stone sings" % ("first", "second", "third", "fourth", "fifth")[_k - 1], -27.0, PLACE, [("Stone_Note_%d" % _k, 0)], (0, 0), most=4)
-event("Stone_All", "way", "the tune was right: all five sing", -24.0, PLACE, [("Stone_All", 0)], (0, 0), most=2)
-event("Stone_Wrong", "way", "the wrong stone: a low hum", -25.0, PLACE, [("Stone_Wrong", 0)], (0, 0), most=2)
-event("Stone_Rise", "way", "something comes up out of the ground", -29.0, PLACE, [("Stone_Rise", 0)], (0, 0), most=2)
-event("Fox_Dig", "way", "the fox digs", -32.0, PLACE, [("Fox_Dig", 0)], (0.5, 0.6), most=2)
-event("Fox_Gone", "way", "the fox's light goes out", -29.0, PLACE, [("Fox_Gone", 0)], (0, 0), most=1)
+    event("Stone_Note_%d" % _k, "places", "the %s stone sings" % ("first", "second", "third", "fourth", "fifth")[_k - 1], -27.0, PLACE, [("Stone_Note_%d" % _k, 0)], (0, 0), most=4)
+event("Stone_All", "places", "the tune was right: all five sing", -24.0, PLACE, [("Stone_All", 0)], (0, 0), most=2)
+event("Stone_Wrong", "places", "the wrong stone: a low hum", -25.0, PLACE, [("Stone_Wrong", 0)], (0, 0), most=2)
+event("Stone_Rise", "places", "something comes up out of the ground", -29.0, PLACE, [("Stone_Rise", 0)], (0, 0), most=2)
+event("Fox_Dig", "places", "the fox digs", -32.0, PLACE, [("Fox_Dig", 0)], (0.5, 0.6), most=2)
+event("Fox_Gone", "places", "the fox's light goes out", -29.0, PLACE, [("Fox_Gone", 0)], (0, 0), most=1)
 
 # ------------------------------------------------------------------------------------------------ 3. the mix
 # Channels of our own under the game's, so that the player's sliders hold and one number moves a whole group.

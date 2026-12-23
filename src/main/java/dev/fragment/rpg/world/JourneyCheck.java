@@ -46,11 +46,20 @@ final class JourneyCheck {
     private static final long STRAY_MS = 7000;
     private static final long TICK = 50, LIMIT_MS = Long.getLong("fragment.rpg.limit", 140_000);
 
+    static final UUID ROBOT = new UUID(0x4652414752504700L, 7L);
+
     private final RpgPlugin plugin;
-    private final Robot bot = new Robot(new UUID(0x4652414752504700L, 7L), "Robot");
+    private final Robot bot;
+    /** How it fights: whole (an evolved spell first), or two orders of its own and then the fight is won at once; quick: won at the first turn; loses: it only guards, its band at one health. */
+    boolean whole = Boolean.getBoolean(WHOLE) || "1".equals(System.getProperty(WHOLE)), quick, loses;
+    /** Which answer it gives an event, and which way it goes at a place (Trials); -1: the first that may be taken. */
+    int answer = -1;
+    /** How much faster than a player it goes where nothing is near (Trials). */
+    double pace = 1;
     private final long began = System.currentTimeMillis();
     private OnFoot was;
     private boolean asked, leaving, done;
+    private boolean back;
     private long busy, told;
     private int orders, meets, picks;
     private final Set<String> stations = new HashSet<>();
@@ -64,7 +73,13 @@ final class JourneyCheck {
     private double strayFar;
 
     private JourneyCheck(RpgPlugin plugin) {
+        this(plugin, new Robot(ROBOT, "Robot"));
+    }
+
+    /** The one who plays a journey for this robot, a step at a call (drive): what the trials walk with. */
+    JourneyCheck(RpgPlugin plugin, Robot bot) {
         this.plugin = plugin;
+        this.bot = bot;
     }
 
     private static void say(String f, Object... a) {
@@ -151,6 +166,11 @@ final class JourneyCheck {
             return;
         }
         if (leaving) {
+            Home end = Homes.of(w);                 // with home open a journey ends there: from there the robot asks the way back
+            if (end != null && !back && end.has(bot.id)) {
+                back = true;
+                say("the journey ended at the Near End; asks /rpg home back: %s", Homes.go(plugin, store, ref, bot.ref, w, new String[]{"back"}, true));
+            }
             if (w != home) return;
             leaving = false;
             busy = now + 1500;
@@ -181,6 +201,12 @@ final class JourneyCheck {
             o.stop(store, "The robot goes home.");
             return;
         }
+        drive(o, store, ref, now);
+    }
+
+    /** One look at the journey and what a player would do now: a step on the road, an order, a choice. On the land's thread. */
+    void drive(OnFoot o, Store<EntityStore> store, Ref<EntityStore> ref, long now) {
+        if (now < busy) return;
         switch (o.state) {
             case FIGHT -> fights(now);
             case ASK -> chooses(o, now);
@@ -206,11 +232,17 @@ final class JourneyCheck {
             return;
         }
         busy = now + 150;
-        if (Boolean.getBoolean(WHOLE) || "1".equals(System.getProperty(WHOLE))) {
+        if (loses) {
+            for (Unit u : b.fight.party) if (u.hp > 1) u.hp = 1;
+            if (b.fight.asks() == Fight.Ask.ONRUSH) b.fight.onrush(false);
+            b.order(Order.guard());
+            return;
+        }
+        if (whole && !quick) {
             whole(b);
             return;
         }
-        if (++orders % 3 == 0) {
+        if (++orders % 3 == 0 || quick) {
             String why = b.winNow();
             if (why != null) say("could not win now: %s", why);
             return;
@@ -262,7 +294,9 @@ final class JourneyCheck {
         busy = now + 450;
         picks++;
         boolean page = Roadside.page(o.look, o.asking.what) != null;
-        o.key(first(o.asking.what));
+        int n = o.asking.what.choices().size(), c = first(o.asking.what);
+        if (answer >= 0 && o.journey.step() == Journey.Step.EVENT && o.asking.what.choices().get(answer % n).open()) c = answer % n;
+        o.key(c);
         if (!page) o.click(true, null);         // on the bar a click takes what is raised; on a page the same key does, the next time round
     }
 
@@ -344,6 +378,14 @@ final class JourneyCheck {
                 }
                 Spot t = s.things().get(next.id());
                 if (OnFoot.flat(me, t.at()) < t.reach() - 0.3) {
+                    if (Math.abs(t.at().y - me.y) > 2) {            // on another storey, up a stair or a ladder: a robot does not climb, its client says that it stands there
+                        synchronized (bot.at) {
+                            bot.at.set(t.at());
+                        }
+                        bot.move(new MovementStates(), null);
+                        busy = now + 400;
+                        return;
+                    }
                     say("uses %s (F)", next.id());
                     o.use();
                     busy = now + 1200;
@@ -376,16 +418,23 @@ final class JourneyCheck {
     private String said = "";
     private long idle;
 
+    /** How it plays a place with a game of its own: a trial's first answer is well, its second badly, its third to leave at once. */
+    private String how() {
+        return answer < 0 ? PLAYS : HOW.get(answer % HOW.size());
+    }
+
+    static final List<String> HOW = List.of("well", "badly", "leave");
+
     /** A place with a game of its own: it goes where the game says one goes who plays it well, or badly, until nothing is left there for it. */
     private void plays(OnFoot o, Store<EntityStore> store, Vector3d me, Journey.Place p, Site s, long now) {
-        String line = o.game().line(p);
+        String line = o.game().line(p), how = how();
         if (line != null && !line.equals(said)) say("%s, wrong %d, at %.1f %.1f %.1f: \"%s\"", p.id(), p.meter(), me.x - s.fightAt().x, me.y - s.fightAt().y, me.z - s.fightAt().z, line);
         said = line == null ? "" : line;
         boolean left = false;
         for (Journey.Thing t : p.things()) left |= t.may() && !t.open();
-        Vector3d to = PLAYS.equals("leave") || !left ? null : o.game().goes(p, me, PLAYS.equals("well"));
+        Vector3d to = how.equals("leave") || !left ? null : o.game().goes(p, me, how.equals("well"));
         if (to != null || idle == 0) idle = now;
-        if (PLAYS.equals("leave") || !left || now - idle > 30_000) {
+        if (how.equals("leave") || !left || now - idle > 30_000) {
             Clearing c = o.realm.clearings().get(o.atClearing());
             double out = c.half() + 5;
             go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * out, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * out), 5, false);
@@ -428,7 +477,7 @@ final class JourneyCheck {
             while (wayAt < way.size() && OnFoot.flat(me, way.get(wayAt)) < 1.2) wayAt++;
             if (wayAt < way.size()) next = way.get(wayAt);
         }
-        double dx = next.x - me.x, dz = next.z - me.z, d = Math.hypot(dx, dz), step = Math.min(d, speed * TICK / 1000.0);
+        double dx = next.x - me.x, dz = next.z - me.z, d = Math.hypot(dx, dz), step = Math.min(d, speed * (crouch ? 1 : pace) * TICK / 1000.0);
         if (d < 1e-6) return;
         double x = me.x + dx / d * step, z = me.z + dz / d * step, y = Feet.floor(o.world, x, me.y, z, 1.6, 4);
         synchronized (bot.at) {

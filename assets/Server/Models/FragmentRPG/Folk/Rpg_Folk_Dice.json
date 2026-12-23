@@ -1,0 +1,39 @@
+{
+  "Model": "NPC/FragmentRPG/Folk/BoneDice.blockymodel",
+  "Texture": "NPC/FragmentRPG/Folk/BoneDice.png",
+  "EyeHeight": 0.2,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.3,
+      "Y": 0.0,
+      "Z": -0.3
+    },
+    "Max": {
+      "X": 0.3,
+      "Y": 0.25,
+      "Z": 0.3
+    }
+  },
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Dice_Idle.blockyanim",
+          "BlendingDuration": 0.02,
+          "Looping": true
+        }
+      ]
+    },
+    "Roll": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Dice_Roll.blockyanim",
+          "BlendingDuration": 0.02,
+          "Looping": false
+        }
+      ]
+    }
+  }
+}
