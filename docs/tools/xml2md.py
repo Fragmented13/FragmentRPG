@@ -13,6 +13,8 @@ def load(path):
         if t.lstrip().startswith("{"):
             obj, _ = json.JSONDecoder().raw_decode(t.lstrip())
             if "data" in obj and "xml" in obj["data"]:
+                if obj["data"].get("complete") is False:        # a long tab comes in parts: a copy made of the first would lose the rest
+                    raise SystemExit("only a part of the tab was read; go on with " + json.dumps(obj["data"].get("next")) + ", or make the same edits in the copy")
                 return obj["data"]["xml"], obj["data"]["rev"]
     raise SystemExit("no xml in " + path)
 

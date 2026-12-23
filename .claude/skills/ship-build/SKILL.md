@@ -11,7 +11,8 @@ that fails and mend its cause, never the check. `reference.md` beside this file 
 1. **Version.** Bump it in `pom.xml`, `src/main/resources/manifest.json` and `RpgPlugin.VERSION` together.
 2. **Tests.** `mvn -q test` (all of them, about a minute). If a rule or a number changed: `python3 tools/check_d20.py`
    from `rules/`. Both read green from their own output in this session.
-3. **Package.** If a resource was deleted, move `target/classes` aside first (Maven keeps what was there).
+3. **Package.** Move `target/classes` aside first, always (Maven keeps what was there: on Dec 22, 190 files of older builds
+   would have gone out with 0.8.0).
    `mvn -q -DskipTests package` writes `target/FragmentRPG-<version>.jar`. Note its sha256.
    Then boot it here: `python3 tools/boot/boot_here.py pack --jar target/FragmentRPG-<version>.jar` must say 0 faults and
    exit 0, `forms` 92 of 92, and `journey --until 3.1.1 --limit 2400` must end with 0 lines that speak of a fault. These boots stand

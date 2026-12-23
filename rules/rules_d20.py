@@ -520,6 +520,9 @@ D = dict(
         FOE_Tank=0.0, FOE_Warrior=0.0, FOE_Mage=0.0, FOE_Healer=0.0, FOE_Ranger=0.0, FOE_Skald=0.0,
         FOEHP_Tank=0.0, FOEHP_Warrior=0.0, FOEHP_Mage=0.0, FOEHP_Healer=0.0, FOEHP_Ranger=0.0, FOEHP_Skald=0.0,
         FOE_ally=0.0, FOEHP_ally=0.0,   # ... and each ally: a hero alone with three of them meets smaller ones
+        # ... and a land's day its own on the health of its plain fights and elites (Dec 22: the first day of a journey had its longest fights,
+        # while the heroes know the least; a mini-boss and a boss keep their land's)
+        FOEHP1D1=1.0, FOEHP1D2=1.0, FOEHP1D3=1.0, FOEHP2D1=1.0, FOEHP2D2=1.0, FOEHP2D3=1.0, FOEHP3D1=1.0, FOEHP3D2=1.0, FOEHP3D3=1.0,
         SCATTER=0, SCATTER_PAY=0.5,     # a weak pack met unseen scatters: SCATTER is how weak (0: none does), its pay
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
@@ -939,13 +942,19 @@ SETS = {
 # sizes on a journey (after Angel's play, "pretty hard": killed in three hits, his Mage and Healer down in two shots)
 SETS["play"] = dict(SETS["play070"], **{
     "GROWTH": 2, "AIM_SPREAD": 1,
-    "RD.FOE1": 0.35, "RD.FOE2": 0.38, "RD.FOE3": 0.41, "RD.FOEHP1": 1.8, "RD.FOEHP2": 2.3, "RD.FOEHP3": 2.4})
+    "RD.FOE1": 0.35, "RD.FOE2": 0.38, "RD.FOE3": 0.41, "RD.FOEHP1": 1.8, "RD.FOEHP2": 2.3, "RD.FOEHP3": 2.4,
+    # a journey begins brisk: a plain fight takes 3.2 rounds on the first day, 4 to 4.3 on the next two, 4.7 to 5.1 in lands 2 and 3
+    # (without these 5.3 on the first day and 3.1 on the third: rounds of the simulated player, 48 journeys)
+    "RD.FOEHP1D1": 0.6, "RD.FOEHP1D2": 0.95, "RD.FOEHP1D3": 1.4, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.95, "RD.FOEHP2D3": 1.2,
+    "RD.FOEHP3D1": 1.1, "RD.FOEHP3D2": 1.2, "RD.FOEHP3D3": 1.35})
 # ... and with the enemies of three lands in their place ("/rpg rules foes on"): their numbers were set for sizes first (a plain blow
 # takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then for the rate (85 to 90% of
 # journeys for four heroes). The readings are in rules/results/d20/README.md
 SETS["foes"] = dict(SETS["play"], **{
     "FOES": 2, "WOUNDS": 1,
     "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
+    "RD.FOEHP1D1": 0.7, "RD.FOEHP1D2": 1.05, "RD.FOEHP1D3": 1.35, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.85, "RD.FOEHP2D3": 0.85,
+    "RD.FOEHP3D1": 0.85, "RD.FOEHP3D2": 0.85, "RD.FOEHP3D3": 0.9,       # 3.5, 4.4, 4.5 rounds in land 1, 5 to 5.6 after it
     "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04, "RD.FOE_Ranger": -0.05,
     "RD.FOEHP_Tank": -0.11, "RD.FOEHP_Warrior": 0.01, "RD.FOEHP_Mage": 0.14, "RD.FOEHP_Healer": -0.06, "RD.FOEHP_Ranger": -0.04,
     "RD.FOE_ally": -0.09, "RD.FOEHP_ally": -0.152})         # without these a hero alone with three allies cleared 0 to 6%

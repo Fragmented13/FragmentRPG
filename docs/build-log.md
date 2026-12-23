@@ -4131,3 +4131,27 @@ the one into the other.
 
 **How hard the enemies hit** (Dec 22, simulated journeys of 200 to 250 a band): with today's enemies and FOE .35/.38/.41, FOEHP 1.8/2.3/2.4 by land and AIM_SPREAD a plain blow takes 29 to 33% of the Mage and 14 to 16% of the Tank, nobody goes
 from full to down in one round, and every band clears; with the new enemies (`FOES=2`) the five bands clear 85 to 89%.
+
+**0.8.0 is made** (17:18 Central; `FragmentRPG-0.8.0-a.jar`, 20,211,309 bytes, sha256 `8f559b9f...bb56a3`, built from 0e72a54). Joined for it since 8607b26: the sites' last commit (9801941: 19 of 177 stops on six lands, where another road
+or the land's end would cut a place, get the small plan) and the journey lane whole (af22e37 the set the game plays and the new enemies one word away; f32f1b3 with them on, who joins a fight has a body and a plate, which nobody had seen
+missing: 75 in 252 fights stood there unseen).
+
+| Checked | What came out |
+|---|---|
+| Whole suite with `TablesTest` on ed00e10 | 1,094 tests, 0 failures |
+| Whole suite without it on 0e72a54 (no rule changed between the two) | 1,070 tests, 0 failures |
+| The jar's own boots here | `pack` 301 names of the game's stood in for, 0 faults, exit 0; `forms` 92 of 92, 0 fights left open; `journey --until 2.2` with the numbers the game plays: gate, a place, three fights of three won (8, 9 and 6 rounds, by a robot that casts its moves in turn without thinking), the first night, home with its own hotbar, 419 s, 0 lines that speak of a fault |
+
+`target/classes` still held 190 files of older builds (Evolve.ui, 75 pictures of the first pick screen); the jar is made from a clean folder, and the 141 interface and asset tests pass without them. The skill `ship-build` says "always" now.
+
+**What a whole journey is like by the numbers** (simulated player, four heroes): today's enemies 99.8 to 100% of 1,000 journeys for each of five bands; the new ones 85.4 to 88.1% of 2,000. The easy side is Claude's call for as long as he looks at the
+picture; the first lever if he finds it dull is `RD.FOE1` to `FOE3`, the real one is `/rpg rules foes on`.
+
+**Lanes begun at 16:45 and 17:14, for 0.8.1**: `lane/c-folk` (bodies for the people of the road), `lane/t-robot` (a robot that quits, crashes, loses and presses everything), `lane/e-home` (the island between journeys), `lane/g-foes` (the new enemies'
+tricks finished on the stage). The robot's first faults, mended on its branch and **not in 0.8.0-a**: a game killed within ten seconds after a fight lost his hotbar; quitting on the way into a land blocked the next one until a restart; a creature
+the game does not know ended the journey for good. So 0.8.1 with these is what should go into his game, not 0.8.0.
+
+**A journey begins brisk** (17:50; Claude's call, a rule of both sets). The robot's first two fights took 8 and 9 rounds, and a table by day showed why: the first day had the longest plain fights of the whole journey (5.3 rounds, 21 orders of the
+simulated player, 13 before the retune), while the heroes know the least, and the third day the shortest (3.1). Each day now has its own share of the enemies' health (`RD.FOEHP1D1` to `RD.FOEHP3D3`, 0.6 on the first day; mini-bosses and bosses keep
+their land's): 3.2, 3.9, 4.3 rounds in the first land, 4.7 to 5.1 after it; the new enemies 3.5, 4.4, 4.5, then 5 to 5.6. The minutes and the clear rates stay (`play` 99.9 to 100%, `foes` 84.0 to 88.4%).
+

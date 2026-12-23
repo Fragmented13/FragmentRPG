@@ -1934,9 +1934,11 @@ public final class Journey {
         return a;
     }
 
-    /** The journey's own factors on an enemy, as it is made: on its blows (FOE) and on its health (FOEHP). */
+    /** The journey's own factors on an enemy, as it is made: on its blows (FOE) and on its health (FOEHP); in a plain stop's fight the day's own on its health besides (FOEHP1D1 to FOEHP3D3). */
     private Unit harder(Unit u) {
         double f = factor("FOE"), h = factor("FOEHP");
+        Stage st = stage();
+        if (st.kind == Stage.Kind.NORMAL) h *= n("FOEHP" + st.act + "D" + stop().day());
         u.power *= f;
         u.magic *= f;
         if (h != 1.0) u.sturdier(h);

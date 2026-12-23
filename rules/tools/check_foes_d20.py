@@ -1239,11 +1239,11 @@ def _():
     import road_d20 as R
 
     class On:
-        def __init__(self, act, kind="coop"):
-            self.act, self.kind = act, kind
+        def __init__(self, act, kind="coop", stop="boss", day=4):
+            self.act, self.kind, self.stop, self.day = act, kind, stop, day
 
         def stage(self):
-            return dict(act=self.act)
+            return dict(act=self.act, kind=self.stop, day=self.day)
     s = Scene("Tank Mage", "Feastmaster!, Goblin Miner", 0, 0, ("pick", 0), ("pick", 0))
     was = dict(D["RD"])
     try:
@@ -1262,6 +1262,12 @@ def _():
         was_hp, power = one.max_hp, one.power
         R.Journey._harder(On(2, "solo"), [one])
         eq("a Mage alone with three allies", (one.max_hp, round(one.power / power, 6)), (was_hp, 0.25))
+        D["RD"].update(FOE_Mage=0.0, FOE_ally=0.0, FOEHP_Mage=0.0, FOEHP_ally=0.0, FOEHP1D1=0.5, FOEHP1D2=1.0, FOEHP2D1=3.0)
+        for stop, act, day, x in (("normal", 1, 1, 0.5), ("normal", 1, 2, 1.0), ("normal", 2, 1, 3.0), ("mini", 1, 1, 1.0), ("boss", 1, 4, 1.0)):
+            one = M.foe("Goblin Miner", *big.made)
+            was_hp, power = one.max_hp, one.power * D["RD"]["FOE%d" % act]
+            R.Journey._harder(On(act, "coop", stop, day), [one])
+            eq("a day's own share of health: %s, land %d day %d" % (stop, act, day), (one.max_hp, round(one.power, 6)), (int(was_hp * x + 0.5), round(power, 6)))
     finally:
         D["RD"].clear()
         D["RD"].update(was)
