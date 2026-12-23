@@ -1,0 +1,26 @@
+{
+ "Spawners": [
+  {
+   "SpawnerId": "Rpg_Stone_Hum_Dark",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 0.4,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  },
+  {
+   "SpawnerId": "Rpg_Stone_Hum_Slide",
+   "PositionOffset": {
+    "X": 0.0,
+    "Y": 1.0,
+    "Z": 0.0
+   },
+   "FixedRotation": true
+  }
+ ],
+ "LifeSpan": 2.2,
+ "CullDistance": 90,
+ "BoundingRadius": 9.0,
+ "IsImportant": true
+}

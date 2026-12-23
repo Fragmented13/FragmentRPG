@@ -1,0 +1,91 @@
+{
+ "Shape": "Sphere",
+ "TotalParticles": {
+  "Min": 1,
+  "Max": 1
+ },
+ "LifeSpan": 0.1,
+ "MaxConcurrentParticles": 2,
+ "ParticleLifeSpan": {
+  "Min": 0.85,
+  "Max": 0.85
+ },
+ "SpawnRate": {
+  "Min": 1.0,
+  "Max": 1.0
+ },
+ "SpawnBurst": true,
+ "WaveDelay": {
+  "Min": 1.0,
+  "Max": 1.0
+ },
+ "InitialVelocity": {
+  "Yaw": {
+   "Min": 0.0,
+   "Max": 360.0
+  },
+  "Pitch": {
+   "Min": 0.0,
+   "Max": 0.0
+  },
+  "Speed": {
+   "Min": 0.0,
+   "Max": 0.0
+  }
+ },
+ "ParticleRotationInfluence": "None",
+ "RenderMode": "BlendLinear",
+ "LightInfluence": 0.0,
+ "LinearFiltering": true,
+ "Particle": {
+  "Texture": "Particles/FragmentRPG/Way_Glow.png",
+  "SoftParticles": "Disable",
+  "UVOption": "RandomFlipU",
+  "ScaleRatioConstraint": "OneToOne",
+  "InitialAnimationFrame": {
+   "Scale": {
+    "X": {
+     "Min": 1.5,
+     "Max": 1.5
+    }
+   },
+   "Rotation": {
+    "X": {
+     "Min": 90.0,
+     "Max": 90.0
+    }
+   },
+   "Color": "#ff5a24",
+   "Opacity": 1.0
+  },
+  "Animation": {
+   "0": {
+    "Scale": {
+     "X": {
+      "Min": 0.6,
+      "Max": 0.6
+     }
+    },
+    "Opacity": 0.0
+   },
+   "18": {
+    "Scale": {
+     "X": {
+      "Min": 1.0,
+      "Max": 1.0
+     }
+    },
+    "Opacity": 0.85
+   },
+   "100": {
+    "Scale": {
+     "X": {
+      "Min": 1.05,
+      "Max": 1.05
+     }
+    },
+    "Opacity": 0.0
+   }
+  }
+ }
+}

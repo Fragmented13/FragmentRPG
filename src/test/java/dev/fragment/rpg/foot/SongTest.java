@@ -11,17 +11,17 @@ import static org.junit.jupiter.api.Assertions.*;
 class SongTest {
     private static final double DT = 1 / 30.0;
 
-    /** Stands still for so long on a plate (or none, or the white one) and gives what came of it. */
-    private static List<Song.Out> stand(Song s, double seconds, int plate, boolean white) {
+    /** Stands still for so long on a plate (or none, or the round one) and gives what came of it. */
+    private static List<Song.Out> stand(Song s, double seconds, int plate, boolean round) {
         List<Song.Out> out = new ArrayList<>();
         for (int i = 0; i < Math.round(seconds / DT); i++) {
-            Song.Out o = s.tick(DT, plate, white);
+            Song.Out o = s.tick(DT, plate, round);
             if (o != Song.Out.NOTHING) out.add(o);
         }
         return out;
     }
 
-    /** Hears the tune from the white plate: the stones in their order. */
+    /** Hears the tune from the round plate: the stones in their order. */
     private static List<Integer> hear(Song s) {
         List<Integer> sung = new ArrayList<>();
         for (Song.Out o : stand(s, 9, -1, true)) if (o.sings() >= 0) sung.add(o.sings());
@@ -45,7 +45,7 @@ class SongTest {
             for (int n = 3; n <= 6; n++) {
                 s.of(n);
                 assertEquals(Song.State.REST, s.state());
-                assertTrue(stand(s, 3, -1, false).isEmpty(), "nobody stands on the white plate, nobody sings");
+                assertTrue(stand(s, 3, -1, false).isEmpty(), "nobody stands on the round plate, nobody sings");
                 List<Integer> sung = hear(s);
                 assertEquals(n, sung.size());
                 assertEquals(before, sung.subList(0, before.size()), "the same tune, a note longer");
@@ -110,7 +110,7 @@ class SongTest {
     }
 
     @Test
-    void theWhitePlateSingsAgainWheneverHeComesBackToIt() {
+    void theRoundPlateSingsAgainWheneverHeComesBackToIt() {
         Song s = new Song(11);
         s.of(4);
         List<Integer> sung = hear(s);

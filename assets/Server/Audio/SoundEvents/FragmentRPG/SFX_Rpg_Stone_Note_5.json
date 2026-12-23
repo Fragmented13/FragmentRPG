@@ -1,0 +1,14 @@
+{
+ "Volume": -12.8,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Stone_Note_5_1.ogg"
+   ]
+  }
+ ]
+}

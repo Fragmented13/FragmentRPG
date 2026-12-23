@@ -199,6 +199,7 @@ site("tall.boss", [FAR(-14, -9, 9, "dreadmast")])
 site("tall.place.camp", [{"raise": "warmast", "at": [-10, -15], "n": 10, "high": 28}])              # beside the tail of the beast (tools/places/place_camp.py)
 site("tall.place.seam", [{"raise": "mast", "at": [-9, -13], "n": 8, "high": 18}])
 site("tall.place.ruin", [{"raise": "needle", "at": [10, -14], "n": 10, "high": 28}])                # the tower itself is higher, but may lie behind a hill
+site("tall.place.stones", [{"raise": "needle", "at": [9, -13], "n": 10, "high": 26}])              # across the road from the ring (tools/places/place_stones.py)
 site("tall.event", [{"raise": "pole", "at": [-5, -9], "n": 6, "high": 14}])
 site("tall.trader", [{"raise": "mast", "at": [-7, -8], "n": 8, "high": 18}])
 site("tall.shrine", [{"raise": "needle", "at": [-8, -9], "n": 8, "high": 18}])
@@ -249,6 +250,18 @@ site("place.seam", [OPEN, {"open": "", "at": [-22, -12, 6, 12], "high": 16}, {"m
                     scatter("@fern|@bush", 8, 3, 8, -3, 0, -2)], stand=[0, 0, "N"], foe=[[-14.5, 3, "S"], [-14.5, -4.5, "S"], [-12.6, 4.6, "W"]], roof=[[-10, 0, "N"], [-12, -4, "N"], [-13, 2, "N"], [-9, 4, "N"]])
 site("place.ruin", [OPEN, {"open": "", "at": [-18, -10, 6, 14], "high": 18}, put("#tower", -9, 1), scatter("@rubble", 12, 5, 9, -8, 1), put("@small.0", -4, -8, "S"), put("@lantern", -3, 4), scatter("@fern|@tuft", 12, 6, 11)],
      stand=[0, -5, "E"], foe=[[-3, 2.6, "S"], [-2.6, 5, "W"], [-3.4, -1.6, "W"]], thing__ledge=[[-11, 0.5, "S", 4]], thing__loft=[[-6.5, 0, "N", 8]], thing__top=[[-11.5, 1, "E", 12]], thing__long=[[-3.6, 0.5, "N"]], thing__short=[[-3, 6.4, "N"]])
+
+# the Singing Stones where there is no room for the ring that was drawn (tools/places/place_stones.py): five posts of the same blue stone, a mark of its colour
+# for each place in the row, one on top of the other, and a plate before each; world/Ring finds both by their colour. The round plate lies in the road
+SING = ["Soil_Clay_Red", "Soil_Clay_Green", "Rock_Runic_Blue_Brick", "Soil_Clay_Pink", "Soil_Clay_White"]
+for _n, _c in enumerate(SING):
+    build("sing%d" % (_n + 1), [0, 0], {"b": "Rock_Shale_Brick_Ornate", "c": _c, "s": "Rock_Slate_Brick_Smooth", "t": "Rock_Shale_Brick_Decorative", "g": "@turf"}, [["b"]] + [["c"] if k < _n + 1 else ["s"] for k in range(5)] + [["t"], ["g"]])
+_PLATES = [(-4, -7, -4, -10), (-9, -4, -12, -5), (-10, 0, -13, 0), (-9, 4, -12, 5), (-4, 7, -4, 10)]        # a plate's middle, its post
+site("place.stones", [OPEN, {"open": "", "at": [-14, -11, 1, 11], "high": 12}] +
+     [{"ground": "Rock_Shale_Brick_Smooth", "at": [r - 1, a - 1, r + 1, a + 1], "n": 100} for r, a, _, _ in _PLATES] + [{"ground": c, "at": [r, a, r, a], "n": 100} for c, (r, a, _, _) in zip(SING, _PLATES)] +
+     [{"ground": "Rock_Shale_Brick_Decorative", "at": [-4, -1, -2, 1], "n": 100}, {"ground": "Rock_Shale_Brick_Ornate", "at": [-3, 0, -3, 0], "n": 100}, {"ground": "Rock_Shale_Brick_Smooth", "at": [-7, -1, -6, 1], "n": 100}] +
+     [put("#sing%d" % (k + 1), q[2], q[3]) for k, q in enumerate(_PLATES)] + [put("@candle", -11, -3), put("@candle", -11, 3), put("@lantern", -5, -4), put("@lantern", -5, 4), put("@bones", -12, -8), put("@bones", -12, 8), scatter("@tuft|@fern", 10, 7, 12)],
+     stand=[0, -8, "E"], foe=[[-7, -3, "S"], [-7, 3, "S"], [-8, 0, "S"]], thing__round=[[-3, 0, "N"]], thing__gift=[[-7, 0, "S"]], **{"thing__plate__%d" % (k + 1): [[q[0], q[1], [q[2], q[3]]]] for k, q in enumerate(_PLATES)})
 
 # ------------------------------------------------------------------------------------------------ the night
 site("camp", [{"open": "", "at": [-13, -13, 13, 13], "high": 12},

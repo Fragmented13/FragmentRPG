@@ -1007,6 +1007,59 @@ def ui_count():
     return y
 
 
+# ------------------------------------------------------------------------------------------------ the places with a game of their own (world/Ring, world/FoxRun)
+STONES = ("D4", "F4", "G4", "A4", "C5")          # five that sound well in any order; the lowest is the first stone's
+
+
+def _stone(f, dur, knock=0.0):
+    """A tall stone sings: a mouth of stone on one note, an octave of it far down, and the knock that woke it."""
+    t = tt(dur)
+    hum = voice(f, dur, rise=.05, off=dur * .55, vowel=(420, 900, 2300), breath=-20.0, waver=.003, thick=3)
+    low_ = voice(f / 2, dur, rise=.09, off=dur * .5, vowel=(300, 700, 1900), breath=-30.0, waver=.002, thick=2)
+    bar = strike(dur, [f, f * 2.0, f * 2.76, f * 5.40], [0, -9, -10, -20], [.34, .2, .11, .03], contact=.0006)      # as a bar of slate rings
+    return mix(dur, (hum, 0, 0), (low_, 0, -7), (bar, 0, 1), (thump(.12, f * 1.4, f * .7, .012, .02, .001, 1.4), 0, -8 + knock)) * np.clip((dur - t) / .06, 0, 1)
+
+
+def stone_note(k):
+    """The k-th stone's note (1 to 5)."""
+    return room(_stone(note(STONES[k - 1]), 1.05), wet=-11, long=.9)
+
+
+def stone_all():
+    """The tune was right: all five at once, from the lowest up, and they hold it."""
+    y = mix(2.3, *[(_stone(note(n), 1.9 - .05 * i), .07 * i, -5 - (1 if i in (1, 3) else 0)) for i, n in enumerate(STONES)],
+            (voice(note("D3"), 2.0, .2, 1.0, (300, 700, 1900), -26, .002, 3), .05, -6), (glass(note("D6"), 1.2, .4, -30), .42, -16), (glass(note("A5"), 1.2, .4, -30), .5, -15))
+    return room(y, wet=-9, long=1.3)
+
+
+def stone_wrong():
+    """The wrong stone: a low hum of two notes that rub, and what lay on the stones slides down."""
+    y = mix(1.7, (voice(note("D3"), 1.3, .03, .8, (260, 620, 1500), -26, .006, 3), 0, 0), (voice(note("D3") * 1.061, 1.3, .05, .8, (260, 620, 1500), -26, .006, 3), 0, -1),
+            (thump(.7, 92, 44, .06, .2, .004, 2.0), 0, -3), (air(1.2, lines(1.2, (0, 700), (.5, 1500), (1.2, 480)), .8) * hump(1.2, .45), .25, -9),
+            (grains(1.1, lines(1.1, (0, 30), (.35, 170), (1.1, 12)), 500, 3800, (5, 14), 2.4), .3, -11))
+    return room(y, wet=-13, long=.7)
+
+
+def stone_rise():
+    """A plinth comes up out of the ground: stone on stone, earth running off it, and it stands."""
+    y = mix(1.25, (unit(band(white(.75), 70, 420)) * hump(.75, .5) * rough(.75, 34, .8), 0, 0), (grains(.9, lines(.9, (0, 60), (.5, 220), (.9, 20)), 700, 5200, (4, 12), 2.2), .05, -8),
+            (hit(.4, touches(6, .03, .03, .0012), matter(130, 2300, 80, -3, (.10, .010), ((290, 4, .4), (720, 3, .4)))), .76, 1), (thump(.4, 130, 44, .022, .10, .0015, 2.4), .76, 0))
+    return room(y, wet=-15, long=.5)
+
+
+def fox_dig():
+    """Small quick paws in earth."""
+    y = mix(1.35, *[(mix(.13, (grains(.12, lines(.12, (0, 380), (.12, 60)), 600, 5200, (4, 10), 2.3), 0, 0), (thump(.08, 150, 80, .01, .016, .001, 1.6), 0, -9)), .13 * i + .012 * (i % 3), -2 * (i % 2)) for i in range(9)])
+    return room(y, wet=-19, long=.25)
+
+
+def fox_gone():
+    """Its light goes out: three small notes down, and a breath."""
+    y = mix(1.5, (glass(note("A5"), .9, .26, -30), 0, 0), (glass(note("F5"), .9, .26, -30), .13, -1), (glass(note("D5"), 1.1, .34, -30), .28, -1),
+            (air(.7, lines(.7, (0, 2400), (.7, 500)), .9) * hump(.7, .2), .05, -11))
+    return room(y, wet=-11, long=.8)
+
+
 def find():
     """Something worth having lies there: a lid, and what shines in it."""
     y = mix(1.15, (strike(.2, [168, 268, 420, 655], [0, -2, -6, -10], [.04, .03, .02, .012], .001, .02), 0, -4), (snap(.05, 700, 3600, .005), 0, -10),

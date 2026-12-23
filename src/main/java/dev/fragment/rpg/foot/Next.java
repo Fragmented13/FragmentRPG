@@ -141,7 +141,7 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
             case "camp" -> "Three chests among sleepers. Creep, never run.";
             case "seam" -> "Three seams, five swings. Choose where to dig.";
             case "ruin" -> "Climb, and take what lies up there.";
-            case "stones" -> "Stand on the white plate: they will sing.";
+            case "stones" -> "Stand on the round plate: they will sing.";
             case "fox" -> "Follow the light, wherever it runs.";
             default -> "Look round. Then walk on.";
         };

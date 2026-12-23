@@ -19,17 +19,18 @@ import java.util.List;
  */
 final class Ring extends PlaceGame {
     /** The colours, stone by stone: how its marks look while it is silent and while it sings (both whole blocks of the game's), its light and its note. */
-    static final String[] SILENT = {"Soil_Clay_Red", "Soil_Clay_Green", "Soil_Clay_Cyan", "Soil_Clay_Purple", "Soil_Clay_White"},
-            SINGING = {"Rock_Crystal_Red_Block", "Rock_Crystal_Green_Block", "Rock_Crystal_Cyan_Block", "Rock_Crystal_Purple_Block", "Rock_Crystal_White_Block"},
-            LIGHT = {"Rpg_Stone_Red", "Rpg_Stone_Green", "Rpg_Stone_Cyan", "Rpg_Stone_Purple", "Rpg_Stone_White"};
+    static final String[] SILENT = {"Soil_Clay_Red", "Soil_Clay_Green", "Rock_Runic_Blue_Brick", "Soil_Clay_Pink", "Soil_Clay_White"},
+            SINGING = {"Rock_Crystal_Red_Block", "Rock_Crystal_Green_Block", "Rock_Crystal_Cyan_Block", "Rock_Crystal_Pink_Block", "Rock_Crystal_White_Block"},
+            LIGHT = {"Rpg_Stone_Red", "Rpg_Stone_Green", "Rpg_Stone_Blue", "Rpg_Stone_Pink", "Rpg_Stone_White"},
+            STEP = {"Rpg_Stone_Step_Red", "Rpg_Stone_Step_Green", "Rpg_Stone_Step_Blue", "Rpg_Stone_Step_Pink", "Rpg_Stone_Step_White"};
     static final String NOTE = "SFX_Rpg_Stone_Note_", ALL = "SFX_Rpg_Stone_All", WRONG = "SFX_Rpg_Stone_Wrong", RISE = "SFX_Rpg_Stone_Rise",
-            HUM = "Rpg_Stone_Hum", GIFT = "Rpg_Stone_Gift", STEP = "Rpg_Stone_Step", CHEST = "Furniture_Human_Ruins_Chest_Small";
+            HUM = "Rpg_Stone_Hum", GIFT = "Rpg_Stone_Gift", CHEST = "Furniture_Human_Ruins_Chest_Small";
     /** Half a plate, blocks. How long a note burns, and all of them at once, ms. From a tune's last note to the answer, and from that to what it was worth. */
     private static final double HALF = 1.5;
     private static final long BURNS = 620, TOGETHER = 1500, ANSWER = 520, GIVES = 1250, LIES = 4200;
 
     final Song song;
-    private final Spot white, gift;
+    private final Spot round, gift;
     private final Spot[] plates = new Spot[Song.STONES];
     /** The marks in each stone, and the middle of each plate: {x, y, z} each. */
     private final List<List<int[]>> marks = new ArrayList<>();
@@ -44,7 +45,7 @@ final class Ring extends PlaceGame {
     Ring(OnFoot o, Site site, Site raw) {
         super(o, site, raw);
         song = new Song(o.seed * 31 + o.journey.where().passed());
-        white = site.things().get("white");
+        round = site.things().get("round");
         gift = site.things().get("gift");
         Cells c = new Cells(o.world);
         for (int i = 0; i < plates.length; i++) {
@@ -82,7 +83,7 @@ final class Ring extends PlaceGame {
         int plate = -1;
         for (int i = 0; i < plates.length; i++) if (over(at, plates[i], HALF)) plate = i;
         int was = song.on();
-        Song.Out out = song.tick(dt, plate, over(at, white, HALF));
+        Song.Out out = song.tick(dt, plate, over(at, round, 1.9));
         if (song.on() != was) {                                     // the plate he stands on burns, whatever is asked of him
             if (was >= 0) under(was, false);
             if (song.on() >= 0) under(song.on(), true);
@@ -92,7 +93,7 @@ final class Ring extends PlaceGame {
             sing(store, me, out.sings(), now);
         }
         if (out.turn()) {
-            for (int i = 0; i < plates.length; i++) if (plates[i] != null) shows(store, me, STEP, plates[i].at().x, plates[i].at().y + 0.06, plates[i].at().z);
+            for (int i = 0; i < plates.length; i++) ring(store, me, i);
             o.heard.role("raise");
             o.log("the stones have sung %d notes: his turn", song.notes());
         }
@@ -107,8 +108,13 @@ final class Ring extends PlaceGame {
         until[i] = now + BURNS;
         Vector3d head = head(i);
         shows(store, me, LIGHT[i], head.x, plates[i] == null ? head.y : plates[i].at().y, head.z);
-        if (plates[i] != null) shows(store, me, STEP, plates[i].at().x, plates[i].at().y + 0.06, plates[i].at().z);
+        ring(store, me, i);
         sounds(store, me, NOTE + (i + 1), head.x, head.y, head.z, 1f);
+    }
+
+    /** Its colour runs out over its plate. */
+    private void ring(Store<EntityStore> store, Ref<EntityStore> me, int i) {
+        if (plates[i] != null) shows(store, me, STEP[i], plates[i].at().x, plates[i].at().y + 0.03, plates[i].at().z);
     }
 
     /** The middle of a stone's marks, or over its plate where it has none. */
@@ -152,6 +158,7 @@ final class Ring extends PlaceGame {
                 until[k] = then + TOGETHER;
                 Vector3d h = head(k);
                 shows(store, me, LIGHT[k], h.x, plates[k] == null ? h.y : plates[k].at().y, h.z);
+                ring(store, me, k);
             }
             sounds(store, me, ALL, mid.x, mid.y + 1.5, mid.z, 1f);
             sounds(store, me, RISE, mid.x, mid.y + 0.5, mid.z, 1f);
@@ -241,7 +248,7 @@ final class Ring extends PlaceGame {
         return switch (song.state()) {
             case SINGS -> "Listen and look: the stones sing.";
             case HIS -> "Your turn: walk the tune. " + song.walked() + " of " + song.notes();
-            case REST -> wrong ? "The white plate sings it to you again." : verse == 0 ? "Stand on the white plate: they will sing." : p.ask();
+            case REST -> wrong ? "The round plate sings it to you again." : verse == 0 ? "Stand on the round plate: they will sing." : p.ask();
         };
     }
 
@@ -253,7 +260,7 @@ final class Ring extends PlaceGame {
 
     @Override
     String[] hint(Journey.Place p, Vector3d at) {
-        if (verse >= p.things().size() || song.state() != Song.State.REST || white == null || OnFoot.flat(at, white.at()) > 5) return null;
+        if (verse >= p.things().size() || song.state() != Song.State.REST || round == null || OnFoot.flat(at, round.at()) > 5) return null;
         Journey.Thing t = p.things().get(verse);
         return new String[]{t.name() + ", " + song.notes() + " notes", t.touch()};
     }
@@ -261,7 +268,7 @@ final class Ring extends PlaceGame {
     @Override
     Vector3d goes(Journey.Place p, Vector3d at, boolean well) {
         if (System.currentTimeMillis() < busy) return null;
-        if (song.state() == Song.State.REST) return white == null ? null : white.at();
+        if (song.state() == Song.State.REST) return round == null ? null : round.at();
         if (song.state() != Song.State.HIS) return null;
         int to = song.wants();
         if (!well) to = (to + 1) % plates.length == song.on() ? (to + 2) % plates.length : (to + 1) % plates.length;

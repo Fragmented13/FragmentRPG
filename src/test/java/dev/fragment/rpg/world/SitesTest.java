@@ -68,6 +68,7 @@ class SitesTest {
         ids("place.camp", "thing:", "near", "middle", "far");
         ids("place.seam", "thing:", "thin", "thick", "deep");
         ids("place.ruin", "thing:", "ledge", "loft", "top", "short", "long");
+        ids("place.stones", "thing:", "round", "gift", "plate:1", "plate:2", "plate:3", "plate:4", "plate:5");
         ids("trader", "thing:", "potion", "food", "redraw");
         ids("shrine", "thing:", "kneel", "bowl");
         for (String e : List.of("cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber")) ids("event." + e, "thing:", "speaker");

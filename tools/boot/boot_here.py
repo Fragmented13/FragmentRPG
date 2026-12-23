@@ -12,6 +12,8 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
          [--rules GROWTH=2,RD.FOE1=0.25]  rules for this start alone     [--limit 600]  seconds the robot has
          [--until 2.2]  goes home at that day and stop (3.1.1: a land too) [--stray]      walks past what waits first
          [--keep]       keeps the last boot's world and saves            [--speed 2]    how fast fights play
+         [--plays well|badly|leave]  the places with a game of their own (words "jump 1 1 3 <seed>" set it down at one)
+         [--quick]      wins its fights after two orders
   python3 tools/boot/boot_here.py say [n] [words]       the last n lines of ours of the last boot, those with all the words
   common: --jar <file>  a built jar (else one is put together from target/classes, or the classes in --classes <dir>)
 
@@ -390,6 +392,8 @@ def main():
     p.add_argument("--until")
     p.add_argument("--stray", action="store_true")
     p.add_argument("--keep", action="store_true")
+    p.add_argument("--plays", choices=("well", "badly", "leave"))
+    p.add_argument("--quick", action="store_true")
     a = p.parse_args()
     if a.what == "say":
         n = int(a.words[0]) if a.words and a.words[0].isdigit() else 40
@@ -408,7 +412,9 @@ def main():
         told(log, 12)
         print("exit", code)
         return code
-    props = ["fragment.rpg.journey=" + (",".join(a.words) or "1"), "fragment.rpg.whole=1", f"fragment.rpg.limit={a.limit * 1000}"]
+    props = ["fragment.rpg.journey=" + (",".join(a.words) or "1"), f"fragment.rpg.limit={a.limit * 1000}"] + ([] if a.quick else ["fragment.rpg.whole=1"])
+    if a.plays:
+        props.append("fragment.rpg.plays=" + a.plays)
     if a.until:
         props.append("fragment.rpg.until=" + a.until)
     if a.stray:

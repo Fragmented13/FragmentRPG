@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The game of the Singing Stones without a world: whoever stands on the white plate hears and sees a tune, stone after stone, and
+ * The game of the Singing Stones without a world: whoever stands on the round plate hears and sees a tune, stone after stone, and
  * walks it back over the five plates. The next tune is the same one, a note longer; so nobody has to learn a new one. He may
- * go back to the white plate and hear it again as often as he likes. What a wrong note costs is the rules' ({@code road.json}).
+ * go back to the round plate and hear it again as often as he likes. What a wrong note costs is the rules' ({@code road.json}).
  */
 public final class Song {
     /** So many stones, each with a note of its own. */
@@ -28,7 +28,7 @@ public final class Song {
         }
     }
 
-    /** Seconds: from the white plate to the first note; from note to note at three notes, and how much quicker for each more; from the last one to his turn. */
+    /** Seconds: from the round plate to the first note; from note to note at three notes, and how much quicker for each more; from the last one to his turn. */
     public static final double FIRST = 0.8, EACH = 0.78, QUICKER = 0.03, LAST = 0.55;
     /** So long his feet are on a plate before it counts: who runs over a corner of one has not stepped on it. */
     public static final double DWELL = 0.13;
@@ -94,8 +94,8 @@ public final class Song {
         walked = 0;
     }
 
-    /** One tick of dt seconds. plate: the plate his feet are over, 0 to 4, or -1; white: whether he stands on the white one. */
-    public Out tick(double dt, int plate, boolean white) {
+    /** One tick of dt seconds. plate: the plate his feet are over, 0 to 4, or -1; round: whether he stands on the round one. */
+    public Out tick(double dt, int plate, boolean round) {
         int stepped = -1;
         if (plate != over) {
             over = plate;
@@ -107,7 +107,7 @@ public final class Song {
             stepped = on;
         }
         if (notes == 0) return stepped < 0 ? Out.NOTHING : Out.step(stepped);
-        if (white && (state == State.REST || state == State.HIS && walked > 0 || state == State.HIS && time > 1.5)) {
+        if (round && (state == State.REST || state == State.HIS && walked > 0 || state == State.HIS && time > 1.5)) {
             state = State.SINGS;
             sung = walked = 0;
             time = -FIRST;
@@ -123,7 +123,7 @@ public final class Song {
             time = 0;
             return new Out(-1, stepped, false, false, false, true);
         }
-        if (white && state == State.HIS) time = 0;          // he has not left it since: it does not begin again by itself
+        if (round && state == State.HIS) time = 0;          // he has not left it since: it does not begin again by itself
         if (state != State.HIS || stepped < 0) return stepped < 0 ? Out.NOTHING : Out.step(stepped);
         if (walked > 0 && tune.get(walked - 1) == stepped) return Out.step(stepped);        // off it and on again: that one he has had
         boolean right = tune.get(walked) == stepped;

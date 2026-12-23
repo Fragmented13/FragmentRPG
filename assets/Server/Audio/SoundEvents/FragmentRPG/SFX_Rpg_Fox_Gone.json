@@ -1,0 +1,14 @@
+{
+ "Volume": -17.7,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 1,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Fox_Gone_1.ogg"
+   ]
+  }
+ ]
+}

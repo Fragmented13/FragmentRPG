@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class DrawnTest {
     /** What was drawn: "camp.woods" and on. */
-    static final List<String> KEYS = List.of("camp.woods", "camp.steppe", "camp.stones", "place.camp", "place.ruin", "place.seam");
+    static final List<String> KEYS = List.of("camp.woods", "camp.steppe", "camp.stones", "place.camp", "place.ruin", "place.seam", "place.stones");
 
     private static final List<double[]> FOES = List.of(new double[]{1.4}, new double[]{0.9}, new double[]{0.8}, new double[]{0.8});
 
@@ -229,6 +229,7 @@ class DrawnTest {
             if (key.startsWith("place.camp")) want.addAll(List.of("near", "middle", "far", "noise:1", "noise:2"));
             if (key.startsWith("place.seam")) want.addAll(List.of("thin", "thick", "deep"));
             if (key.startsWith("place.ruin")) want.addAll(List.of("ledge", "loft", "top", "short", "long"));
+            if (key.startsWith("place.stones")) want.addAll(List.of("round", "gift", "plate:1", "plate:2", "plate:3", "plate:4", "plate:5", "wait:1", "wait:2", "wait:3"));
             want.removeAll(has);
             assertTrue(want.isEmpty(), key + " does not say where these are: " + want);
         }
