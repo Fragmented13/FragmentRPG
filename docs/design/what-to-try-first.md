@@ -2,17 +2,18 @@
 
 2026-12-22
 
-Build 0.8.0 is the big one: the road, the evolutions, the new screens, voices and sounds in one. It goes into your game when your PC is on and the world is closed; until then you have 0.7.1. Tick a line when you have seen it, and comment on anything that looks wrong.
+Build 0.8.1 is the big one: three lands on foot, evolutions, new screens, voices, sounds, people on the road and a home. It goes into your game when your PC is on and the world is closed; until then you have 0.7.1. Tick a line when you have seen it, and comment on anything that looks wrong.
 
-## Start here: one journey, about 25 minutes for the first land
+## Start here: one journey, the first 15 minutes show most of it
 
 - [ ] **/rpg journey new**. Three strangers wait at the gate. Walk up to them: they talk, then they walk with you.
 - [ ] Walk past a fight or the camp on purpose. A light stands over the place you missed and your band calls you back.
-- [ ] The road is 7 blocks wide, and every fight and event stands on flat ground.
+- [ ] The road is 7 blocks wide, and every fight and event stands on flat ground. Somebody stands at each event now: a smith asleep on his stool, a shepherd, Trorks playing dice.
 - [ ] A fight: one normal hit takes about a sixth of the Tank and under a third of the Mage. No enemy aims at the same hero twice in a row.
-- [ ] A level: large cards show what a spell can become, each with its own painting. Pick one, then use it in the next fight.
-- [ ] Night: a fire tower shows over the trees. Cook, talk, keep watch, then take the road out.
-- [ ] The Chieftain at the last dawn. After him the road goes on into a second land, The Golden Reach, and later a third.
+- [ ] The first night, about 11 minutes in: one spell of each hero evolves. Large cards show what it can become, each with its own painting. Use it in the next fight.
+- [ ] The camp: a fire tower shows over the trees. Cook, talk, keep watch, then take the road out.
+- [ ] The Chieftain at the last dawn, about 45 minutes in. After him the road goes on into a second land, The Golden Reach, and later a third.
+- [ ] When the journey ends, won or lost, you come home: an island where your band sits at the fire. Walk around and talk to them. Every run brings something new to it, first a ship. Type /rpg home back to go to your own world.
 
 ## Short looks without a journey
 
@@ -22,6 +23,7 @@ Build 0.8.0 is the big one: the road, the evolutions, the new screens, voices an
 | /rpg check 25 chieftain | A boss coming in, winding up, breaking, falling | 1 minute |
 | /rpg check 30 | The pick screens, an event with its die, the night, the end | 1 minute |
 | /rpg check 24 | The new sounds, one after another. For one group, add its name: /rpg check 24 hits | 4 minutes for all |
+| /rpg home | The island. Then /rpg home stage 5: how it looks after many runs | 3 minutes |
 
 ## Switches, if something bothers you or you want more
 
@@ -31,6 +33,7 @@ Build 0.8.0 is the big one: the road, the evolutions, the new screens, voices an
 | /rpg rules growth off | No evolutions and no new cards |
 | /rpg voice off | Nobody talks |
 | /rpg calm on | No shaking, no slow motion, no changing sky |
+| /rpg home off | A journey ends in your own world again, not on the island |
 | /rpg journey back | Goes home; the journey is saved |
 | /rpg stop | Ends whatever runs |
 

@@ -240,7 +240,8 @@ final class HomePeople {
         Heroes.Person who = look.heroes.named(b.is.who());
         if (who == null) return false;                                // someone this build has no body for yet: their place stays empty
         try {
-            b.ref = Battle.spawnAs(store, who.look().role(), null, new Vector3d(b.at), new Rotation3f(0f, b.yaw, 0f));
+            var road = Folk.BOOK.body(b.is.who());           // who stands at the road's stops too (Tally) is one and the same here
+            b.ref = Battle.spawnAs(store, road != null ? road.role() : who.look().role(), null, new Vector3d(b.at), new Rotation3f(0f, b.yaw, 0f));
         } catch (RuntimeException e) {
             Quiet.once("bringing " + b.is.who() + " home", e);
         }
