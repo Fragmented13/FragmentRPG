@@ -34,7 +34,7 @@ class HomeTest {
     private static final HomePlan PLAN = HomePlan.load();
     /** What has no body that would stop a foot, by its name: the same guess the boot here makes of the game's blocks. */
     private static final Pattern OPEN = Pattern.compile("^(Empty|water)$|Plant|Grass_|Flower|Torch|Candle|Lamp|Lantern|Rubble|Deco|Fire|Smoke|Vine|Bush|Banner|Fence|Sign|Fragment_Rpg_Gl|Food|_Flap");
-    private static final List<List<String>> BANDS = List.of(List.of(), List.of("Otto", "Hester", "Quince", "Cobb"), List.of("Nell", "Barnaby", "Yarrow", "Linnet"), List.of("Kit", "Amos", "Otto", "Cobb"));
+    private static final List<List<String>> BANDS = List.of(List.of(), List.of("Otto", "Hester", "Quince", "Cobb"), List.of("Nell", "Barnaby", "Yarrow", "Linnet"), List.of("Kit", "Amos", "Otto", "Cobb"), List.of("Otto", "Hester", "Cobb"));
 
     /** Everything of ours at a stage, the game's own prefabs left out: a cell that was cleared is not in it. */
     private static Map<HomePlan.Cell, HomePlan.Block> cells(int stage) {

@@ -49,6 +49,7 @@ final class JourneyCheck {
     private final long began = System.currentTimeMillis();
     private OnFoot was;
     private boolean asked, leaving, done;
+    private boolean back;
     private long busy, told;
     private int orders, meets, picks;
     private final Set<String> stations = new HashSet<>();
@@ -155,6 +156,11 @@ final class JourneyCheck {
             return;
         }
         if (leaving) {
+            Home end = Homes.of(w);                 // with home open a journey ends there: from there the robot asks the way back
+            if (end != null && !back && end.has(bot.id)) {
+                back = true;
+                say("the journey ended at the Near End; asks /rpg home back: %s", Homes.go(plugin, store, ref, bot.ref, w, new String[]{"back"}, true));
+            }
             if (w != home) return;
             leaving = false;
             busy = now + 1500;
