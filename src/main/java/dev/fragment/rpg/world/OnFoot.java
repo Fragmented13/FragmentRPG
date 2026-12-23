@@ -388,7 +388,7 @@ final class OnFoot implements Questions.Host {
             if (waiting != null) waiting.remove(store);
         });
         waiting = null;
-        piece("taking the road's people away", () -> folk.remove(store));
+        piece("taking the folk away", () -> folk.remove(store));
         piece("taking the band away", () -> band.remove(store));
         piece("taking the words away", () -> unlabel(store));
     }
@@ -786,7 +786,7 @@ final class OnFoot implements Questions.Host {
             raw = ex != null ? null : s;
             site = SiteGaps.fill(realm, realm.clearings().get(clearing), raw != null ? raw : SiteGaps.bare(realm, realm.clearings().get(clearing), kind, id, sizes.size(), guide.mouths()));
             siteAt = clearing;
-            piece("who stands at a clearing", () -> folk.stand(site, clearing));          // (they adorn the stop: it is played without them if need be)
+            piece("the folk at a stop", () -> folk.stand(site, clearing));
             carefully("what stands at clearing " + clearing, () -> then.accept(site));
         }));
     }
@@ -1331,7 +1331,7 @@ final class OnFoot implements Questions.Host {
             band.lead(at, m == null || m.onGround);
             band.tick(store, now, dt);
         });
-        piece("the road's people", () -> folk.tick(store, now, dt, at, state == State.ASK ? subject() : null, (id, from, loud) -> heard.at(store, me, id, from, loud)));
+        piece("the folk's steps", () -> folk.tick(store, now, dt, at, state == State.ASK ? subject() : null, (id, from, loud) -> heard.at(store, me, id, from, loud)));
         piece("the evening's light", () -> light(store, dt));
         piece("the road's sounds", () -> heard.tick(store, me, at, fire(), skyHour(), now));
         standDue(store, now);
