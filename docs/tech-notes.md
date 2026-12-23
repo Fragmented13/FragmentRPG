@@ -3521,3 +3521,19 @@ Bone_Hit_01..05, Metal_Hit_01..03, Stone_Hit_01..15 and Stone_Hit_Debris_01..04,
 - **From one land into the next** (`OnFoot.beyond`, `cross`): the next one is made while the band still picks after the boss. `InstancesPlugin.teleportPlayerToLoadingInstance` with no return of its own takes the
   land's return point, which `spawnInstance` was given: the player's own from the first land (`InstanceEntityConfig.getReturnPoint`: a world's uuid and a place). With a return of its own he would come "home" into the last land.
   The last land goes when he has left it (`safeRemoveInstance`).
+
+## Engine facts met by the lanes of Dec 21 and 22 (0.8.3)
+
+They stand in the lanes' own notes, `docs/lanes-2026-12-22/<lane>-tech.md`; each was read in the server's sources or seen on the real server here. Look there before a name or a behaviour is searched again.
+
+| File | What it answers |
+|---|---|
+| `home-tech.md` | A world of our own (instance, its two layers of the way back, when it is taken away), chunks that tick, a block's rotation index, stairs and ropes, still water, what a block's Use does, models of ours as blocks, people who walk by our own hand |
+| `robot-tech.md` | When a player is written down, the lock on an inventory (`PreventInventoryAccess`), slots and clicks the server refuses, quitting in the loading picture or in an instance, death in a land, tasks that throw |
+| `folk-tech.md` | Clips of our own on the player's body, seats, items in hands, eyes that glow, what turns a head |
+| `sites-tech.md`, `land-tech.md`, `walk-tech.md` | Laying and taking away blocks, prefabs, the game's own lands as instances, roads through them, what lies over a stop |
+| `sound-tech.md` | Sound events of ours: format, loudness, distance, loops, how one is played at a place or on a body |
+| `forms-tech.md`, `hits-tech.md`, `clips-tech.md` | Bodies coloured, grown, thrown; display entities; particles; clips and their contact times |
+| `hud-tech.md`, `onfoot-tech.md` | What the client is known to take in a HUD, the camera on foot, marks in the world, pushes |
+| `heroes-tech.md`, `foes-tech.md` | Players' wardrobe parts on a body of ours; creatures of a chosen size, lifted, wearing another role |
+
