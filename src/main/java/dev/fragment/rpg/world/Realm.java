@@ -50,6 +50,8 @@ final class Realm {
      * from one after it, on all of it.
      */
     static final int NEAR = 256, FIRST = 4, STAND = 3;
+    /** (Trials) The next lands have no road beyond their beginning. */
+    static volatile boolean endless = true;
     /** How many seeds are tried before a land is given up. */
     static final int TRIES = 4;
 
@@ -57,6 +59,7 @@ final class Realm {
     private static final Map<String, Realm> OPEN = new ConcurrentHashMap<>();
     /** Who is on the way into a land, and what waits for their arrival. */
     private static final Map<UUID, CompletableFuture<Void>> ARRIVING = new ConcurrentHashMap<>();
+    private static final Map<UUID, Realm> BOUND = new ConcurrentHashMap<>();
     private static final ExecutorService SEARCH = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "FragmentRPG road");
         t.setDaemon(true);
@@ -242,13 +245,13 @@ final class Realm {
                 rest.thenApplyAsync(v -> {
                     long t = System.nanoTime();
                     LandCheck.keep(m, d.key() + "-" + seed);
-                    Trail whole = trail.goOn(STAND);
+                    Trail whole = endless ? trail.goOn(STAND) : null;
                     info("the rest of the land made after %.0f ms, its road searched in %.0f ms: %s", ms(t0), ms(t), whole == null ? "none" : whole.stops.size() + " clearings");
                     if (whole == null) throw new IllegalStateException("the land ran out of road");
                     return new Whole(whole, new Corridor(whole));
                 }, SEARCH).thenAcceptAsync(r::goOn, w).whenComplete((v, ex) -> {
                     if (ex == null) return;
-                    Quiet.once("the rest of the road", ex);
+                    if (w.isAlive()) Quiet.once("the rest of the road", ex);        // (left again before it was found: nothing went wrong)
                     for (CompletableFuture<Void> f : r.stands) f.completeExceptionally(ex);
                 });
                 return r;
@@ -340,10 +343,11 @@ final class Realm {
                 HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
                 // out of another land of ours: they come back to where this one was asked for from (spawn), not into the last one
                 Transform here = of(from) != null ? null : new Transform(new Vector3d(tc.getPosition()), new Rotation3f(head == null ? tc.getRotation() : head.getRotation()));
+                BOUND.put(player.getUuid(), this);
                 ARRIVING.put(player.getUuid(), there);
                 InstancesPlugin.teleportPlayerToLoadingInstance(ref, store, CompletableFuture.completedFuture(world), here, arrival());
             } catch (RuntimeException e) {
-                ARRIVING.remove(player.getUuid());
+                lost(player.getUuid(), "the way did not open");
                 there.completeExceptionally(e);
             }
         });
@@ -353,6 +357,8 @@ final class Realm {
     /** Every player's game that is ready in a world (PlayerReadyEvent), on that world's thread: in a land of ours the walk begins; at home what was kept is given back. */
     static void ready(Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player) {
         Realm r = of(store.getExternalData().getWorld());
+        CompletableFuture<Void> there = ARRIVING.get(player.getUuid());
+        if (there != null && (r == null || r != BOUND.get(player.getUuid()))) lost(player.getUuid(), "the game brought him elsewhere");
         if (r == null) {
             if (Modes.giveBack(store, ref, player.getUuid())) info("%s is home, in their own game mode", player.getUsername());
             return;
@@ -364,8 +370,16 @@ final class Realm {
         }, 1200);
         Wander.begin(player);
         info("%s has arrived in %s (%s, seed %d)", player.getUsername(), r.def.name(), r.def.instance(), r.seed);
-        CompletableFuture<Void> there = ARRIVING.remove(player.getUuid());
+        there = ARRIVING.remove(player.getUuid());
+        BOUND.remove(player.getUuid());
         if (there != null) there.complete(null);
+    }
+
+    /** Whoever is on the way into a land and will not come: he quit on the way, or the game put him down somewhere else. Whoever waits for him hears it. */
+    static void lost(UUID player, String why) {
+        CompletableFuture<Void> there = ARRIVING.remove(player);
+        BOUND.remove(player);
+        if (there != null) there.completeExceptionally(new IllegalStateException(why));
     }
 
     /** Sends a player home, to where they came from; the land goes when the last has left. */
@@ -374,7 +388,11 @@ final class Realm {
         world.execute(() -> {
             try {
                 Ref<EntityStore> ref = player.getReference();
-                if (ref == null || !ref.isValid() || of(ref.getStore().getExternalData().getWorld()) != this) throw new IllegalStateException("not in this land");
+                if (ref == null || !ref.isValid()) {            // he has quit: the game itself brings him home when he comes back
+                    gone.complete(null);
+                    return;
+                }
+                if (of(ref.getStore().getExternalData().getWorld()) != this) throw new IllegalStateException("not in this land");
                 Modes.giveBack(ref.getStore(), ref, player.getUuid());
                 InstancesPlugin.exitInstance(ref, ref.getStore()).whenComplete((v, ex) -> {
                     if (ex != null) gone.completeExceptionally(ex);

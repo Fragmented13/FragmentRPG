@@ -121,6 +121,7 @@ public final class RpgPlugin extends JavaPlugin {
         ticker.scheduleAtFixedRate(Realm::sweep, 10, 10, TimeUnit.SECONDS);
         if (System.getProperty(LandCheck.ASK) != null) LandCheck.start(this);
         if (System.getProperty(JourneyCheck.ASK) != null) JourneyCheck.start(this);
+        if (System.getProperty(Trials.ASK) != null) Trials.start(this);
         if (System.getProperty(FormsCheck.ASK) != null) FormsCheck.start(this);
     }
 
@@ -184,13 +185,13 @@ public final class RpgPlugin extends JavaPlugin {
         OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
         if (o != null && o.cursor()) {                  // a question of a journey has the cursor; on the road the click is the game's
             event.setCancelled(true);
-            if (pressed) o.world.execute(() -> o.click(left, point));
+            if (pressed) o.world.execute(() -> o.hands(() -> o.click(left, point)));
             return;
         }
         if (b == null) return;
         event.setCancelled(true);
         if (!pressed) return;
-        b.world.execute(() -> {
+        b.world.execute(() -> b.hands(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the click waited (F6)
             // every click a fight is sent, while clicks on far creatures go missing (0.1.45): which ones reach us
             BattleUnit on = b.at(target);
@@ -198,7 +199,7 @@ public final class RpgPlugin extends JavaPlugin {
                     point == null ? "no point" : String.format("%.3f %.3f", point[0], point[1]), on != null ? on.unit.name : target == null ? "nothing" : "another entity",
                     Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
             Input.click(b, left, target, b.store(), point);
-        });
+        }));
     }
 
     /**
@@ -218,18 +219,18 @@ public final class RpgPlugin extends JavaPlugin {
         Battle b = Battles.get(pref.getUuid());
         OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
         if (o != null) {
-            o.world.execute(() -> {
+            o.world.execute(() -> o.hands(() -> {
                 if (id.equals(INPUT + "Use")) o.use();
                 else if (cell >= 0) o.key(cell);
-            });
+            }));
             return;
         }
         if (b == null || cell < 0) return;
-        b.world.execute(() -> {
+        b.world.execute(() -> b.hands(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the key waited (F6)
             info("fight %s: key %d, slot %d in hand, %s", Long.toHexString(b.startedAt), cell + 1, Hotbars.activeSlot(b.store(), pref.getReference()), b.state);
             Input.key(b, cell, b.store());
-        });
+        }));
     }
 
     /** The prefix of our key bindings' ids. */
@@ -249,7 +250,12 @@ public final class RpgPlugin extends JavaPlugin {
     private void onDisconnect(PlayerDisconnectEvent event) {
         PlayerRef pref = event.getPlayerRef();
         if (pref == null) return;
+        // whoever quits in the loading picture is let go of by the game only 30 s later (0.8.3: World.addPlayer); he may be back and play by then
+        PlayerRef now = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(pref.getUuid());
+        if (now != null && now != pref) return;
         Checks.stop(pref.getUuid());
+        Journeys.left(pref.getUuid());
+        Realm.lost(pref.getUuid(), "he has quit on the way");
         Battle b = Battles.get(pref.getUuid());
         if (b != null && b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), null));
     }
@@ -266,7 +272,7 @@ public final class RpgPlugin extends JavaPlugin {
                 Realm.ready(ref.getStore(), ref, pref);
                 Journeys.remind(pref, world);
             }
-            if (pref == null || Battles.get(pref.getUuid()) != null) return;
+            if (pref == null || Battles.get(pref.getUuid()) != null || Journeys.get(pref.getUuid()) != null) return;      // (never in the middle of one: what lies on disk is owed at its end)
             boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());
             Hands.giveBack(ref.getStore(), ref, pref.getUuid());        // and nothing a fight had put in their hand is left about them
             FormCue.mend(ref.getStore(), ref);                          // nor a size an evolution had given them

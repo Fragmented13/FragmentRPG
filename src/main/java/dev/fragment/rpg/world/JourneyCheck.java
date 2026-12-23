@@ -44,8 +44,16 @@ final class JourneyCheck {
     private static final long STRAY_MS = 7000;
     private static final long TICK = 50, LIMIT_MS = Long.getLong("fragment.rpg.limit", 140_000);
 
+    static final UUID ROBOT = new UUID(0x4652414752504700L, 7L);
+
     private final RpgPlugin plugin;
-    private final Robot bot = new Robot(new UUID(0x4652414752504700L, 7L), "Robot");
+    private final Robot bot;
+    /** How it fights: whole (an evolved spell first), or two orders of its own and then the fight is won at once; quick: won at the first turn; loses: it only guards, its band at one health. */
+    boolean whole = Boolean.getBoolean(WHOLE) || "1".equals(System.getProperty(WHOLE)), quick, loses;
+    /** Which answer it gives an event, and which way it goes at a place (Trials); -1: the first that may be taken. */
+    int answer = -1;
+    /** How much faster than a player it goes where nothing is near (Trials). */
+    double pace = 1;
     private final long began = System.currentTimeMillis();
     private OnFoot was;
     private boolean asked, leaving, done;
@@ -62,7 +70,13 @@ final class JourneyCheck {
     private double strayFar;
 
     private JourneyCheck(RpgPlugin plugin) {
+        this(plugin, new Robot(ROBOT, "Robot"));
+    }
+
+    /** The one who plays a journey for this robot, a step at a call (drive): what the trials walk with. */
+    JourneyCheck(RpgPlugin plugin, Robot bot) {
         this.plugin = plugin;
+        this.bot = bot;
     }
 
     private static void say(String f, Object... a) {
@@ -179,6 +193,12 @@ final class JourneyCheck {
             o.stop(store, "The robot goes home.");
             return;
         }
+        drive(o, store, ref, now);
+    }
+
+    /** One look at the journey and what a player would do now: a step on the road, an order, a choice. On the land's thread. */
+    void drive(OnFoot o, Store<EntityStore> store, Ref<EntityStore> ref, long now) {
+        if (now < busy) return;
         switch (o.state) {
             case FIGHT -> fights(now);
             case ASK -> chooses(o, now);
@@ -204,11 +224,17 @@ final class JourneyCheck {
             return;
         }
         busy = now + 150;
-        if (Boolean.getBoolean(WHOLE) || "1".equals(System.getProperty(WHOLE))) {
+        if (loses) {
+            for (Unit u : b.fight.party) if (u.hp > 1) u.hp = 1;
+            if (b.fight.asks() == Fight.Ask.ONRUSH) b.fight.onrush(false);
+            b.order(Order.guard());
+            return;
+        }
+        if (whole && !quick) {
             whole(b);
             return;
         }
-        if (++orders % 3 == 0) {
+        if (++orders % 3 == 0 || quick) {
             String why = b.winNow();
             if (why != null) say("could not win now: %s", why);
             return;
@@ -260,7 +286,9 @@ final class JourneyCheck {
         busy = now + 450;
         picks++;
         boolean page = Roadside.page(o.look, o.asking.what) != null;
-        o.key(first(o.asking.what));
+        int n = o.asking.what.choices().size(), c = first(o.asking.what);
+        if (answer >= 0 && o.journey.step() == Journey.Step.EVENT && o.asking.what.choices().get(answer % n).open()) c = answer % n;
+        o.key(c);
         if (!page) o.click(true, null);         // on the bar a click takes what is raised; on a page the same key does, the next time round
     }
 
@@ -395,7 +423,7 @@ final class JourneyCheck {
             while (wayAt < way.size() && OnFoot.flat(me, way.get(wayAt)) < 1.2) wayAt++;
             if (wayAt < way.size()) next = way.get(wayAt);
         }
-        double dx = next.x - me.x, dz = next.z - me.z, d = Math.hypot(dx, dz), step = Math.min(d, speed * TICK / 1000.0);
+        double dx = next.x - me.x, dz = next.z - me.z, d = Math.hypot(dx, dz), step = Math.min(d, speed * (crouch ? 1 : pace) * TICK / 1000.0);
         if (d < 1e-6) return;
         double x = me.x + dx / d * step, z = me.z + dz / d * step, y = Feet.floor(o.world, x, me.y, z, 1.6, 4);
         synchronized (bot.at) {

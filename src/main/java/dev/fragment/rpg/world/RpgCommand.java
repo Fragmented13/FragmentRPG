@@ -167,6 +167,10 @@ final class RpgCommand extends AbstractCommandCollection {
                 b.stop(store, b.road == null ? "The fight is stopped."
                         : saved > 0 ? "The run is stopped. It is saved at stage " + saved + ": /rpg run goes on with it." : "The run is stopped.");
             }
+            if (b == null && w.length == 0 && Journeys.stays(player.getUuid())) {
+                ctx.sendMessage(Message.raw("All right, you stay here.").color("#9fe39a"));
+                return;
+            }
             boolean check = Checks.running(player.getUuid());
             Checks.stop(player.getUuid());
             if (b == null && !check) ctx.sendMessage(Message.raw("You are not in a fight or a check.").color("#9fc4ff"));

@@ -28,6 +28,6 @@ final class UseSpot extends EntityEventSystem<EntityStore, UseBlockEvent.Pre> {
         Vector3i at = new Vector3i(event.getTargetBlock());
         if (o == null || !o.owns(at)) return;       // a stool, a door: the game's own use of it
         event.setCancelled(true);
-        o.world.execute(() -> o.used(at));
+        o.world.execute(() -> o.hands(() -> o.used(at)));
     }
 }

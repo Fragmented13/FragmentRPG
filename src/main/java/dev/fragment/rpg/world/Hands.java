@@ -107,21 +107,25 @@ final class Hands {
         if (ref == null || !ref.isValid()) return;
         InventoryComponent.Utility off = store.getComponent(ref, InventoryComponent.Utility.getComponentType());
         int slot = restore(off, id);
-        if (slot >= -1 && off != null) off.setActiveSlot((byte) slot, ref, store);
+        if (slot >= -1 && off != null) {
+            off.setActiveSlot((byte) slot, ref, store);
+            Owed.given(file(id), store, ref);
+        }
         for (ComponentType<EntityStore, ? extends InventoryComponent> t : InventoryComponent.EVERYTHING) sweep(store.getComponent(ref, t));
     }
 
     /** The same for a player on their way out of the world. */
     static void giveBack(Holder<EntityStore> holder, UUID id) {
-        restore(holder.getComponent(InventoryComponent.Utility.getComponentType()), id);
+        if (restore(holder.getComponent(InventoryComponent.Utility.getComponentType()), id) >= -1) Owed.given(file(id));
         for (ComponentType<EntityStore, ? extends InventoryComponent> t : InventoryComponent.EVERYTHING) sweep(holder.getComponent(t));
     }
 
-    /** Puts what is on disk back and forgets it; the slot that was in use, or -2 if nothing was kept. */
+    /** Puts what is on disk back; the slot that was in use, or -2 if nothing was kept. */
     private static int restore(InventoryComponent.Utility off, UUID id) {
-        if (off == null || Hotbars.dir == null || !Files.exists(file(id))) return -2;
+        Path f = off == null || Hotbars.dir == null ? null : Owed.due(file(id));
+        if (f == null) return -2;
         try {
-            BsonDocument d = BsonDocument.parse(Files.readString(file(id), StandardCharsets.UTF_8));
+            BsonDocument d = BsonDocument.parse(Files.readString(f, StandardCharsets.UTF_8));
             BsonArray arr = d.getArray("Off");
             ItemContainer inv = off.getInventory();
             inv.clear();
@@ -129,7 +133,6 @@ final class Hands {
                 BsonValue v = arr.get(i);
                 if (v != null && !v.isNull()) inv.setItemStackForSlot(i, ItemStack.CODEC.decode(v));
             }
-            Files.deleteIfExists(file(id));
             return d.getInt32("Slot").getValue();
         } catch (Exception e) {
             Quiet.once("giving back the off hand of " + id, e);
