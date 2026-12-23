@@ -144,6 +144,7 @@ final class OnFoot implements Questions.Host {
         this.camera = new BattleCamera(player);
         this.ear = Voices.on(player, seed);         // voice
         this.folk = new Folk(world, realm, look.walk("folk"), s -> log("folk: %s", s));
+        guide.ground((c, x, z) -> grounds.containsKey(c) && grounds.get(c).own(realm.trail, c, x, z));
     }
 
     /** The site in hand, or null while it is made; its clearing; whether its enemies stand. */
@@ -525,6 +526,8 @@ final class OnFoot implements Questions.Host {
 
     /** The way of the route that the mouth he went into opens to. */
     private int mouthWay;
+    /** The camps and places that stand, by their clearing: what ground they have beyond it. */
+    private final java.util.Map<Integer, PlacePlan> grounds = new java.util.HashMap<>();
 
     /** Come back to on the way of a fork that was taken before. */
     OnFoot on(int mouth, int way) {
@@ -565,6 +568,11 @@ final class OnFoot implements Questions.Host {
     /** One tick of being led: the line and the mark, the light and its call, the road's end, and what coming there does. False when the step has moved on. */
     private boolean led(Store<EntityStore> store, Ref<EntityStore> me, Vector3d at, boolean moving, long now, double dt) {
         roads();
+        Vector3d from = Wander.thrown(id, at, now);
+        if (from != null) {                                 // a hand that threw him: back where it took him
+            Wander.stand(store, me, from, (float) headYaw(store, me));
+            return true;
+        }
         if (guide.next() == null) {
             way.hide();
             return true;
@@ -839,6 +847,8 @@ final class OnFoot implements Questions.Host {
             raw = ex != null ? null : s;
             site = SiteGaps.fill(realm, realm.clearings().get(clearing), raw != null ? raw : SiteGaps.bare(realm, realm.clearings().get(clearing), kind, id, sizes.size(), guide.mouths()));
             siteAt = clearing;
+            PlacePlan drawn = PlacePlan.of(realm.land(), kind, id);          // the ground it has beyond the clearing is his to walk on (a fork's signs later stand beside it)
+            if (raw != null && drawn != null && drawn.fits(realm.trail, clearing)) grounds.put(clearing, drawn);
             piece("the folk at a stop", () -> folk.stand(site, clearing));
             carefully("what stands at clearing " + clearing, () -> then.accept(site));
         }));

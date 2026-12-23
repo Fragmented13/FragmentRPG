@@ -22,8 +22,12 @@ public final class Guide {
     // ---- the road's ends
     /** Open beyond a clearing's edge; from here on a hand turns him round; from here on he is set back. All less than ten blocks past the edge. */
     static final double OPEN = 2, SOFT = 0.8, FIRM = 6.5;
-    /** Open behind the clearing a step began at. */
-    static final double BACK = 10;
+    /**
+     * Round the clearing a step began at he goes where he likes, so far from its middle: a place's and a camp's own ground reaches this far
+     * (rpg/sites), and the road he came by may run past it (Dec 23: beside the Singing Stones Angel was turned round seven times on
+     * his way to their plates, and once in every camp as he came to the fire).
+     */
+    static final double ROUND = 35;
     /** So far from the stretch of road a step is on, he was taken there by something else (a death, a command): the band finds him. */
     static final double AWAY = 60;
     /** Past the middle of a parting by so much, he has chosen the way he is on. */
@@ -61,6 +65,13 @@ public final class Guide {
     private List<Trailing.Point> mouths = List.of();
     private final List<Integer> mouthWays = new ArrayList<>();
     private Route.On at;
+
+    /** Whether a spot is a clearing's own ground beyond its level floor: the glade behind a camp, a ring of stones at the side. */
+    public interface Ground {
+        boolean own(int clearing, double x, double z);
+    }
+
+    private Ground ground = (c, x, z) -> false;
 
     private double best, idle, pushed, saidWhy, chimeIn, wispIn, wispAt;
     /** Seconds since the band last called, through all steps. */
@@ -109,6 +120,11 @@ public final class Guide {
         aim = new Trailing.Point(x, y, z);
         told = true;
         lay();
+    }
+
+    /** What ground each clearing has of its own, as it was dressed. */
+    public void ground(Ground g) {
+        ground = g;
     }
 
     /** The mouths of a fork's ways, left to right. */
@@ -163,7 +179,7 @@ public final class Guide {
         to = Math.min(last, c + 1);
         Route.Stop s = route.stop(c);
         double edge = route.steps(c) + s.half();
-        lo = began == 0 ? Double.NEGATIVE_INFINITY : route.steps(began) - route.stop(began).half() - (k == Next.Kind.INSIDE || k == Next.Kind.OUT ? BACK + 4 : BACK);
+        lo = began == 0 ? Double.NEGATIVE_INFINITY : route.steps(began) - ROUND;
         hi = !unknown && (k == Next.Kind.INSIDE || k == Next.Kind.FORK || k.out()) ? Double.POSITIVE_INFINITY : edge + OPEN;
         mouthWays.clear();
         if (k == Next.Kind.FORK && !unknown) {
@@ -224,12 +240,14 @@ public final class Guide {
         at = on;
         Route.Stop stop = route.stop(Math.min(next.clearing(), route.size() - 1)), first = route.stop(began);
         double straight = Math.hypot(aim.x() - x, aim.z() - z), middle = Math.hypot(stop.x() - x, stop.z() - z);
+        boolean own = !unknown && middle > stop.half() && ground.own(next.clearing(), x, z);
         double dist = straight < 14 ? straight : Math.max(straight, Math.abs(aimSteps - on.steps()) + on.off());
         Next.Kind k = next.kind();
         // a place and the camp are where they are for all their ground; everything else is one spot
         boolean ground = k.ground(), in = ground ? middle <= next.close() : dist <= next.close();
 
-        if (on.off() > AWAY || on.steps() < lo - AWAY || on.steps() > hi + AWAY) {
+        double gone = Math.hypot(first.x() - x, first.z() - z);
+        if (on.off() > AWAY || on.steps() < lo - AWAY && gone > ROUND + 2 * FIRM || on.steps() > hi + AWAY) {
             return new Out(line(in), mark(x, z, yaw, pitch, dist), null, false, -1, true, null, 0, null, true);
         }
         boolean there = false;
@@ -239,11 +257,11 @@ public final class Guide {
             case QUIET -> there = straight < 6.5 || on.steps() >= aimSteps - 1;
             case FIRE -> there = straight < 9 || on.steps() >= aimSteps - 1 && straight < 16;
             // out by the road alone: a place's own ground reaches farther than its clearing (a mine, a tower at the side)
-            case INSIDE, OUT, DAWN -> there = middle > stop.half() + 1.5 && on.steps() > route.steps(next.clearing()) + stop.half() + 1.5 && (on.off() < 4 || middle > Next.PLACE + 4);
+            case INSIDE, OUT, DAWN -> there = !own && middle > stop.half() + 1.5 && on.steps() > route.steps(next.clearing()) + stop.half() + 1.5 && (on.off() < 4 || middle > Next.PLACE + 4);
             case FORK -> into = into(x, z, on);
             default -> { }
         }
-        Turn turn = there || into >= 0 ? null : turn(x, y, z, on, stop, first);
+        Turn turn = there || into >= 0 ? null : turn(x, y, z, on, own || middle <= stop.half() + OPEN, gone);
         if (turn != null && turn.why() != null) why = turn.why();
         if (saidWhy > 3) why = null;
         String call = lost(dist, next.patient() && (in || !ground), moving, x, z, yaw, dt);
@@ -270,16 +288,16 @@ public final class Guide {
         return mouthWays.indexOf(on.way());
     }
 
-    /** What holds him: beyond the open stretch of road he is pushed back, and soon set back, looking at what waits. */
-    private Turn turn(double x, double y, double z, Route.On on, Route.Stop stop, Route.Stop first) {
+    /** What holds him: beyond the open stretch of road he is pushed back, and soon set back, looking at what waits. in: he is on the ground of what waits; off: how far from the middle of the clearing the step began at. */
+    private Turn turn(double x, double y, double z, Route.On on, boolean in, double off) {
         double end = hi;
         String not = null;
         if (next.kind() == Next.Kind.FORK && !unknown && on.leg() == next.clearing()) {       // a way that is none of this fork's
             end = route.parting(on.leg()) + CHOSEN;
             not = "No way through there. Choose another.";
         }
-        double beyond = Math.hypot(stop.x() - x, stop.z() - z) <= stop.half() + OPEN ? 0 : on.steps() - end;
-        double behind = Math.hypot(first.x() - x, first.z() - z) <= first.half() + OPEN ? 0 : lo - on.steps();
+        double beyond = in ? 0 : on.steps() - end;
+        double behind = Math.min(lo - on.steps(), off - ROUND);          // the road he came by may bend round the clearing: only who is really away from it is behind it
         double d = Math.max(beyond, behind);
         if (d <= 0) return null;
         boolean past = beyond > 0;
@@ -297,7 +315,8 @@ public final class Guide {
         }
         if (d < SOFT || pushed < 0.45) return said == null ? null : new Turn(false, x, y, z, 0, 0, said);
         pushed = 0;
-        Route.Pose p = route.at(past ? open - 4 : open + 4, past && not != null ? on.way() : 0);
+        // behind, along the road from where he is; beyond, to the end of what is open
+        Route.Pose p = past ? route.at(open - 4, not != null ? on.way() : 0) : route.at(on.steps() + 4, on.way());
         double dx = p.x() - x, dz = p.z() - z, l = Math.max(1e-6, Math.hypot(dx, dz));
         return new Turn(false, x, y, z, dx / l, dz / l, said);
     }

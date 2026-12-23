@@ -4,11 +4,13 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Transform;
 import com.hypixel.hytale.protocol.ChangeVelocityType;
+import com.hypixel.hytale.protocol.VelocityThresholdStyle;
 import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.knockback.KnockbackComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
+import com.hypixel.hytale.server.core.modules.splitvelocity.VelocityConfig;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -83,7 +85,12 @@ final class Wander {
         Store<EntityStore> store = ref.getStore();
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return;
-        Vector3d at = new Vector3d(tc.getPosition());
+        Vector3d at = new Vector3d(tc.getPosition()), from = thrown(p.getUuid(), at, now);
+        if (from != null) {
+            turn(store, ref, from, null);
+            k.last = null;
+            return;
+        }
         int x = (int) Math.floor(at.x), z = (int) Math.floor(at.z), under = under(r, x, (int) Math.floor(at.y + 0.1), z), brink = r.trail.map.brink(x, z);
         double away = r.corridor.away(at.x, at.z);
         int[] back = r.corridor.back(at.x, at.z);
@@ -170,14 +177,59 @@ final class Wander {
         store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(new Transform(to.x, to.y, to.z, 0f, yaw, 0f)));
     }
 
+    /**
+     * How a shove dies away: the numbers the game's own blows carry (Assets, Common_Melee_Damage, 0.8.3). Sent without them, a hand of six
+     * blocks a second threw Angel sixty blocks in less than half a second, off the Singing Stones and past every camp's fire (Dec 23).
+     */
+    private static final VelocityConfig DIES = new VelocityConfig();
+
+    static {
+        DIES.setAirResistance(0.97f);
+        DIES.setAirResistanceMax(0.96f);
+        DIES.setGroundResistance(0.94f);
+        DIES.setGroundResistanceMax(0.3f);
+        DIES.setThreshold(3f);
+        DIES.setStyle(VelocityThresholdStyle.Exp);
+    }
+
+    /** Who was shoved, from where and when; and whether anybody is shoved at all: never again once a shove has thrown somebody. */
+    private record Shove(Vector3d from, long at) { }
+
+    private static final Map<UUID, Shove> SHOVED = new ConcurrentHashMap<>();
+    private static volatile boolean shoves = true;
+    /** In so many milliseconds a shove and his own legs together take nobody farther than this. */
+    private static final long SHOVE = 900;
+    private static final double THROWN = 12;
+
     /** A soft hand: he is set going this way at these speeds (the walk's own shut road uses it too). */
     static void push(Store<EntityStore> store, Ref<EntityStore> ref, double vx, double vy, double vz) {
+        if (!shoves) return;
+        PlayerRef p = store.getComponent(ref, PlayerRef.getComponentType());
+        TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+        if (p != null && tc != null) SHOVED.put(p.getUuid(), new Shove(new Vector3d(tc.getPosition()), System.currentTimeMillis()));
         KnockbackComponent k = store.ensureAndGetComponent(ref, KnockbackComponent.getComponentType());
         k.setVelocity(new Vector3d(vx, vy, vz));
         k.setVelocityType(ChangeVelocityType.Set);
-        k.setVelocityConfig(null);
+        k.setVelocityConfig(DIES);
         k.setDuration(0);
         k.setTimer(0);
+    }
+
+    /**
+     * Where he stood before a shove that has thrown him farther than a hand may, or null: he is put back there, and from then on nobody is
+     * shoved any more (the road's end still sets back by itself).
+     */
+    static Vector3d thrown(UUID id, Vector3d at, long now) {
+        Shove s = SHOVED.get(id);
+        if (s == null) return null;
+        if (Math.hypot(at.x - s.from.x, at.z - s.from.z) > THROWN && now - s.at <= SHOVE) {
+            SHOVED.remove(id);
+            shoves = false;
+            RpgPlugin.get().info("walk: a shove threw somebody %.0f blocks in %d ms: he is put back, and nobody is shoved any more", Math.hypot(at.x - s.from.x, at.z - s.from.z), now - s.at);
+            return s.from;
+        }
+        if (now - s.at > SHOVE) SHOVED.remove(id);
+        return null;
     }
 
     private static void tell(PlayerRef p, Walk k, long now, String line, String more) {

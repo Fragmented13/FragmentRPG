@@ -306,8 +306,9 @@ class DayTest {
                     }
                 }
                 case BACK -> {
-                    for (double s = from.steps(); time - t0 < 50; s -= SPEED * DT) {
-                        Route.Pose p = r.at(s - 2, 0);
+                    while (time - t0 < 50) {            // back along the road from wherever he has been put, again and again
+                        Route.On here = r.on(x, z, Math.max(0, n.clearing() - 3), Math.min(r.size() - 1, n.clearing() + 1));
+                        Route.Pose p = r.at(here.steps() - 3, 0);
                         look(p.x(), p.z());
                         if (!tick(SPEED, at)) return false;
                     }

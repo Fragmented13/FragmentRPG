@@ -154,6 +154,15 @@ final class PlacePlan {
         return t.floor(wx, wz) == LandMap.NONE || (floor ? Math.hypot(x, z) > t.half(stop) + 1 : t.open(wx, wz));
     }
 
+    /** Whether a spot of the land is this place's own ground at a stop, or one step beside it; a road that runs through it stays a road. */
+    boolean own(Trail t, int stop, double x, double z) {
+        LandMap.Spot s = t.stops.get(stop);
+        int wx = (int) Math.floor(x), wz = (int) Math.floor(z);
+        if (t.open(wx, wz) && t.mark(wx, wz) != dev.fragment.rpg.land.Shaper.Plan.FLOOR) return false;
+        for (int a = -1; a <= 1; a++) for (int c = -1; c <= 1; c++) if (part(wx + a - s.x(), wz + c - s.z()) != Lie.NOT) return true;
+        return false;
+    }
+
     /** What a column was drawn as (Lie). */
     int part(int x, int z) {
         return x < box[0] || x > box[2] || z < box[1] || z > box[3] ? Lie.NOT : parts[(z - box[1]) * (box[2] - box[0] + 1) + x - box[0]];
