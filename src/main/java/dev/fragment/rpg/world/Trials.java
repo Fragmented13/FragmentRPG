@@ -86,6 +86,7 @@ final class Trials {
         TRIALS.put("dies", Trials::dies);
         TRIALS.put("broken", Trials::broken);
         TRIALS.put("old", Trials::old);
+        TRIALS.put("walk", Trials::walks);
         TRIALS.put("foes", Trials::foes);
         TRIALS.put("switch", Trials::switches);
     }
@@ -1303,6 +1304,37 @@ final class Trials {
         if (!waits(() -> a.foot() != null, 90)) fault("he goes after all, and no land comes");
         puts(a);
         landsGone("at the end");
+    }
+
+    /** The beginning of a journey from a seed (trial walk 33980 3: three steps of it), for a land somebody did not get on in: where he stood and where they waited. */
+    private void walks() {
+        Guest a = new Guest(22, "Walker");
+        a.comes();
+        a.dresses();
+        a.hands.pace = 2;
+        long seed = words.length > 0 ? Long.parseLong(words[0]) : 7;
+        if (words.length > 2) {                         // trial walk 33980 3 eating bold: the same land (its seed is the low 16 bits), and the first ones are found at just that
+            long from = seed;
+            for (int k = 0; k < 4000 && !words[2].equals(Journeys.fresh(seed).ahead().doing()); k++) seed = from + 65536L * k;
+        }
+        if (words.length > 3 && words[3].equals("bold")) a.hands.meets = 1;
+        if (!a.sets("rpg journey new " + seed)) return;
+        for (int i = 1, n = words.length > 1 ? Integer.parseInt(words[1]) : 3; i <= n && a.foot() != null; i++) {
+            if (a.goesOn("step " + i, 1, 90)) say("step %d: %s", i, a.where());
+            else {
+                say("%s", a.<String>on((store, ref, w) -> {
+                    OnFoot o = a.foot();
+                    Site s = o.at();
+                    StringBuilder b = new StringBuilder((o.waits() ? "they stand; " : "nobody stands there; ") + (o.cursor() ? "a page is open; " : "") + "he stands at " + store.getComponent(ref, TransformComponent.getComponentType()).getPosition());
+                    if (s != null) b.append(", the fight's middle ").append(s.fightAt());
+                    if (s != null) for (Spot f : s.foes()) b.append(", one waits at ").append(f.at());
+                    return b.toString();
+                }));
+                break;
+            }
+        }
+        a.says("rpg journey back");
+        a.isHome("at the end");
     }
 
     // ================================================================================= he looks into his bag

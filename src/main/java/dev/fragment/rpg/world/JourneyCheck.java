@@ -59,7 +59,9 @@ final class JourneyCheck {
     private boolean asked, leaving, done;
     private boolean back;
     private long busy, told;
-    private int orders, meets, picks;
+    private int orders, picks;
+    /** Every second pack is crept up to, beginning with the first (Trials set it to have the next one walked into). */
+    int meets;
     private final Set<String> stations = new HashSet<>();
     private String touched;
     private List<Vector3d> way = List.of();
@@ -412,7 +414,9 @@ final class JourneyCheck {
     /** One step toward a point, along the road where that is far. */
     private void go(OnFoot o, Store<EntityStore> store, Vector3d me, Vector3d to, double speed, boolean crouch) {
         Vector3d next = to;
-        if (OnFoot.flat(me, to) > 11) {
+        // straight ahead once he is in the clearing: a pack that stands on its far side would send him back to the road again, and to and fro at its edge for ever
+        boolean in = o.at() != null && o.at().fightAt() != null && OnFoot.flat(me, o.at().fightAt()) < 10;
+        if (!in && OnFoot.flat(me, to) > 11) {
             String key = o.realm.land() + " " + o.atClearing();
             if (!key.equals(wayTo)) {
                 wayTo = key;
