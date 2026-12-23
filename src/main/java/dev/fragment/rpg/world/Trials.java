@@ -893,18 +893,23 @@ final class Trials {
             a.isHome("home from another land");
         }
         say("creatures the game does not know");
-        dev.fragment.rpg.world.Look look = plugin.look();
-        for (String n : new ArrayList<>(look.unitNames())) {
-            dev.fragment.rpg.world.Look.UnitLook l = look.unit(n);
-            if (n.hashCode() % 2 == 0) look.looks(n, null);
-            else look.looks(n, new dev.fragment.rpg.world.Look.UnitLook("Nobody_Knows_This", null, l.clips(), l.sounds(), l.downMs(), l.box()));
-        }
+        nobodyKnows();
         if (!a.sets("rpg journey new 9")) return;
         a.hands.quick = false;
         for (int i = 0; i < 3; i++) a.goesOn("among creatures the game does not know", 1, 200);
         a.says("rpg journey back");
         a.isHome("at the end");
         landsGone("at the end");
+    }
+
+    /** From now on the game knows none of our enemies: half of them have no look, the others a role that is not there. */
+    private void nobodyKnows() {
+        dev.fragment.rpg.world.Look look = plugin.look();
+        for (String n : new ArrayList<>(look.unitNames())) {
+            dev.fragment.rpg.world.Look.UnitLook l = look.unit(n);
+            if (n.hashCode() % 2 == 0) look.looks(n, null);
+            else look.looks(n, new dev.fragment.rpg.world.Look.UnitLook("Nobody_Knows_This", null, l.clips(), l.sounds(), l.downMs(), l.box()));
+        }
     }
 
     private static long landSeed(String save) {
@@ -1577,9 +1582,14 @@ final class Trials {
 
     // ================================================================================= every enemy
 
-    /** Every enemy of the three lands in a fight played to its end by all the band can do: trial foes (the new ones, /rpg rules foes on), trial foes off (today's). */
+    /**
+     * Every enemy of the three lands in a fight played to its end by all the band can do: trial foes (the new ones, /rpg rules foes on), trial foes off
+     * (today's), trial foes unknown 6 (six fights in a game that knows none of them: every one, and whoever joins them, wears a stand-in's body).
+     */
     private void foes() {
         boolean on = words.length == 0 || !words[0].equals("off");
+        int most = words.length > 1 ? Integer.parseInt(words[1]) : 1000;
+        if (words.length > 0 && words[0].equals("unknown")) nobodyKnows();
         String why = Switches.set("foes", on);
         if (why != null) throw new Ends(why);
         Guest a = new Guest(17, "Fighter");
@@ -1607,7 +1617,7 @@ final class Trials {
             int in = land;
             Map.Entry<Set<String>, long[]> best = packs.entrySet().stream().filter(e -> e.getValue()[0] == in)
                     .max(java.util.Comparator.comparingLong(e -> e.getKey().stream().filter(left::contains).count())).orElse(null);
-            if (best == null || best.getKey().stream().noneMatch(left::contains)) break;
+            if (best == null || best.getKey().stream().noneMatch(left::contains) || won + lost >= most) break;
             left.removeAll(best.getKey());
             long[] w = best.getValue();
             String line = "rpg journey jump " + w[0] + " " + w[1] + " " + w[2] + " " + w[3], when = best.getKey() + " (/" + line + ")";

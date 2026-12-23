@@ -366,6 +366,14 @@ final class JourneyCheck {
                 }
                 Spot t = s.things().get(next.id());
                 if (OnFoot.flat(me, t.at()) < t.reach() - 0.3) {
+                    if (Math.abs(t.at().y - me.y) > 2) {            // on another storey, up a stair or a ladder: a robot does not climb, its client says that it stands there
+                        synchronized (bot.at) {
+                            bot.at.set(t.at());
+                        }
+                        bot.move(new MovementStates(), null);
+                        busy = now + 400;
+                        return;
+                    }
                     say("uses %s (F)", next.id());
                     o.use();
                     busy = now + 1200;
