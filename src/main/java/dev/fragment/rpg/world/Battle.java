@@ -1331,7 +1331,14 @@ final class Battle {
         return bringIn(store, u);
     }
 
+    /** (Trials) So many bodies more are not taken by the world, as on ground that does not live yet. */
+    static volatile int refused;
+
     static boolean bringIn(Store<EntityStore> store, BattleUnit u) {
+        if (refused > 0) {
+            refused--;
+            return false;
+        }
         Ref<EntityStore> ref;
         try {
             ref = spawnAs(store, u.look.role(), u.look.model(), u.look.scale(), u.origin(u.seat), new Rotation3f(0f, u.yaw, 0f));
