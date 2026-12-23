@@ -129,6 +129,11 @@ final class Look {
 
     private Boolean ours;
 
+    /** Whether journeys end at home and begin at its gate (look.json, home.on): Homes.on() asks the data folder first. */
+    boolean home() {
+        return look.has("home") && look.getAsJsonObject("home").get("on").getAsBoolean();
+    }
+
     /** The server has not taken our events in: the game's own are played as before. */
     void before() {
         ours = false;

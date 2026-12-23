@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
  * checks (the Motion tab's eight, and 11: what that interface is built from). /rpg fight, /rpg check.
  */
 public final class RpgPlugin extends JavaPlugin {
-    public static final String VERSION = "0.8.0";
+    public static final String VERSION = "0.8.1";
     /** About 30 a second, the server's own tick rate. */
     static final long TICK_MS = 33;
 
@@ -82,6 +82,7 @@ public final class RpgPlugin extends JavaPlugin {
         Compat.init(this);
         Hotbars.dir = getDataDirectory();
         Modes.dir = getDataDirectory();
+        Homes.dir = getDataDirectory();
         Switches.dir = getDataDirectory();
         Switches.load();
         for (String s : Switches.told()) info("rules: %s", s);
@@ -119,7 +120,10 @@ public final class RpgPlugin extends JavaPlugin {
         });
         ticker.scheduleAtFixedRate(this::tickAll, TICK_MS, TICK_MS, TimeUnit.MILLISECONDS);
         ticker.scheduleAtFixedRate(Realm::sweep, 10, 10, TimeUnit.SECONDS);
+        ticker.scheduleAtFixedRate(Homes::sweep, 10, 10, TimeUnit.SECONDS);
         if (System.getProperty(LandCheck.ASK) != null) LandCheck.start(this);
+        if (System.getProperty(HomeCheck.ASK) != null) HomeCheck.start(this);
+        if (System.getProperty(HomeWalk.ASK) != null) HomeWalk.start(this);
         if (System.getProperty(JourneyCheck.ASK) != null) JourneyCheck.start(this);
         if (System.getProperty(Trials.ASK) != null) Trials.start(this);
         if (System.getProperty(FormsCheck.ASK) != null) FormsCheck.start(this);
@@ -158,6 +162,11 @@ public final class RpgPlugin extends JavaPlugin {
             Wander.tickAll();
         } catch (RuntimeException e) {
             Quiet.once("a walk's tick", e);
+        }
+        try {
+            Homes.tickAll();
+        } catch (RuntimeException e) {
+            Quiet.once("a tick at home", e);
         }
         try {
             Checks.tickAll();
@@ -225,6 +234,7 @@ public final class RpgPlugin extends JavaPlugin {
             }));
             return;
         }
+        if (b == null && id.equals(INPUT + "Use")) Homes.use(pref);
         if (b == null || cell < 0) return;
         b.world.execute(() -> b.hands(() -> {
             if (!Input.listens(b.state)) return;            // the fight stopped while the key waited (F6)
@@ -269,7 +279,7 @@ public final class RpgPlugin extends JavaPlugin {
             if (!ref.isValid()) return;
             PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
             if (pref != null) {
-                Realm.ready(ref.getStore(), ref, pref);
+                if (!Homes.ready(ref.getStore(), ref, pref)) Realm.ready(ref.getStore(), ref, pref);
                 Journeys.remind(pref, world);
             }
             if (pref == null || Battles.get(pref.getUuid()) != null || Journeys.get(pref.getUuid()) != null) return;      // (never in the middle of one: what lies on disk is owed at its end)

@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -25,6 +24,8 @@ final class Heroes {
     record Person(String cls, String name, String pronoun, String words, Look.UnitLook look, String idle) { }
 
     private final Map<String, List<Person>> by = new LinkedHashMap<>();
+    /** Who is of no class and stands in no fight (heroes.json others): the keeper of the road. */
+    private final List<Person> others = new ArrayList<>();
     /** 1: the player's own character is dressed as its class for a fight (heroes.json dress). Not built: 0. */
     final int dress;
 
@@ -42,19 +43,20 @@ final class Heroes {
             }
         }
         dress = o.has("dress") ? o.get("dress").getAsInt() : 0;
-        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("heroes").entrySet()) {
-            if (!e.getValue().isJsonObject()) continue;                 // an "about"
-            JsonObject c = e.getValue().getAsJsonObject();
-            Look.UnitLook of = Look.unit(c);
-            List<Person> who = new ArrayList<>();
-            for (JsonElement p : c.getAsJsonArray("people")) {
-                JsonObject j = p.getAsJsonObject();
-                String name = j.get("name").getAsString();
-                who.add(new Person(e.getKey(), name, j.get("pronoun").getAsString(), j.get("words").getAsString(),
-                        new Look.UnitLook(role(name), null, of.clips(), of.sounds(), of.downMs(), of.box()), idle(j.get("right").getAsString())));
-            }
-            by.put(e.getKey(), List.copyOf(who));
+        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("heroes").entrySet()) if (e.getValue().isJsonObject()) by.put(e.getKey(), people(e.getKey(), e.getValue().getAsJsonObject()));       // (not an "about")
+        if (o.has("others")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("others").entrySet()) others.addAll(people(e.getKey(), e.getValue().getAsJsonObject()));
+    }
+
+    private static List<Person> people(String cls, JsonObject c) {
+        Look.UnitLook of = Look.unit(c);
+        List<Person> who = new ArrayList<>();
+        for (JsonElement p : c.getAsJsonArray("people")) {
+            JsonObject j = p.getAsJsonObject();
+            String name = j.get("name").getAsString();
+            who.add(new Person(cls, name, j.get("pronoun").getAsString(), j.get("words").getAsString(),
+                    new Look.UnitLook(role(name), null, of.clips(), of.sounds(), of.downMs(), of.box()), j.has("right") ? idle(j.get("right").getAsString()) : null));
         }
+        return List.copyOf(who);
     }
 
     /** The idle an item has whoever holds it stand in: its set is named after its kind, the word after the first (Weapon_Longsword_Iron, 0.8.3). */
@@ -85,9 +87,11 @@ final class Heroes {
         return out;
     }
 
-    /** One of the band by name, whatever its capitals; null for nobody. */
+    /** One of the band, or one of the others who are met in the world, by name, whatever its capitals; null for nobody. */
     Person named(String name) {
-        for (Person p : all()) if (name != null && p.name().toLowerCase(Locale.ROOT).equals(name.toLowerCase(Locale.ROOT))) return p;
+        if (name == null) return null;
+        for (Person p : all()) if (p.name().equalsIgnoreCase(name)) return p;
+        for (Person p : others) if (p.name().equalsIgnoreCase(name)) return p;
         return null;
     }
 

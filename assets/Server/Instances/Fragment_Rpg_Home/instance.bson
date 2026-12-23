@@ -1,0 +1,41 @@
+{
+  "Version": 4,
+  "DisplayName": "fragmentrpg.home.name",
+  "RequiredPlugins": {},
+  "ChunkStorage": {
+    "Type": "Empty"
+  },
+  "WorldGen": {
+    "Type": "Void",
+    "Tint": "#6b9c36",
+    "Environment": "Default"
+  },
+  "SpawnProvider": {
+    "Id": "Global",
+    "SpawnPoint": {
+      "X": 0.5,
+      "Y": 101,
+      "Z": -14.5,
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    }
+  },
+  "GameMode": "Adventure",
+  "GameplayConfig": "Fragment_Rpg_Land",
+  "GameTime": "0001-01-01T17:40:00Z",
+  "IsGameTimePaused": true,
+  "ForcedWeather": "Fragment_Rpg_Home",
+  "IsPvpEnabled": false,
+  "IsFallDamageEnabled": false,
+  "IsSpawningNPC": false,
+  "IsSpawnMarkersEnabled": false,
+  "IsObjectiveMarkersEnabled": false,
+  "IsBlockTicking": false,
+  "IsCompassUpdating": false,
+  "IsSavingPlayers": true,
+  "IsSavingChunks": false,
+  "SaveNewChunks": false,
+  "DeleteOnUniverseStart": true,
+  "DeleteOnRemove": true
+}
