@@ -371,6 +371,7 @@ final class Battle {
         if (film != null) {
             b.film = new java.util.ArrayDeque<>(film);
             b.k.set("GROWTH", 2);
+            if (film.get(0).names() != null) b.k.lay("foes");       // (/rpg check 21 foes) the plates say tricks and wounds
         }
         String why;
         try {
@@ -531,7 +532,7 @@ final class Battle {
         List<Unit> enemies = new ArrayList<>();
         dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
         for (String name : foesNamed) enemies.add(Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
-        if (take != null) enemies.addAll(castOf(k, data, take, true));
+        if (take != null) enemies.addAll(there(castOf(k, data, take, true)));
         if (elite != null) {            // one enemy an elite, as a run's door makes one: the affix, then whom, from the seed
             dev.fragment.rpg.rules.Run.affix(k, enemies, new dev.fragment.rpg.rules.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
         }
@@ -2454,7 +2455,7 @@ final class Battle {
         dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
         int first = enemies ? t.party().size() : 0, n = enemies ? t.foes().length() : t.party().size();
         for (int i = 0; i < n; i++) {
-            Unit u = enemies ? Unit.enemy(k, data.enemy("Trork Warrior"), here, k.NORMAL, false, 1) : Unit.hero(k, data.hero(t.party().get(i)), LEVEL);
+            Unit u = enemies ? Unit.enemy(k, data.enemy(t.names() == null ? "Trork Warrior" : t.names().get(i)), here, k.NORMAL, false, 1) : Unit.hero(k, data.hero(t.party().get(i)), LEVEL);
             if (enemies) u.rank = t.foes().charAt(i) == 'b' ? UnitDef.Rank.BACK : UnitDef.Rank.FRONT;
             u.maxHp = t.hp()[first + i][1];
             u.hp = t.hp()[first + i][0];
@@ -2463,13 +2464,32 @@ final class Battle {
         return out;
     }
 
-    /** The take that is set up plays from here on; the chat says which it is. */
+    /** Those of a take's enemies who are not there as it begins: its cues bring them in. */
+    private List<Unit> later = List.of();
+
+    /** The enemies of a take that stand there as it begins; the rest are kept for its cues. */
+    private List<Unit> there(List<Unit> cast) {
+        int n = cast.size() - take.later();
+        later = List.copyOf(cast.subList(n, cast.size()));
+        return cast.subList(0, n);
+    }
+
+    /** How long a creature's line is read before its take plays, ms. */
+    private static final int READS = 1500;
+
+    /** The take that is set up plays from here on; the chat says which it is, and of a creature's trick the ribbon too. */
     private void rolls(long at) {
         List<Unit> mine = new ArrayList<>(), theirs = new ArrayList<>();
         for (BattleUnit u : party) mine.add(u.unit);
         for (BattleUnit u : foes) theirs.add(u.unit);
+        theirs.addAll(later);
         reel = new java.util.ArrayDeque<>(take.segments(mine, theirs, options.reduced));
-        player.sendMessage(Message.raw(take.form() + " (" + take.of() + "): " + take.tells() + (film.isEmpty() ? "" : " " + film.size() + " to come.")).color("#ffcf7a"));
+        boolean creature = take.names() != null;
+        player.sendMessage(Message.raw(take.form() + (creature ? "" : " (" + take.of() + ")") + ": " + take.tells() + (film.isEmpty() ? "" : " " + film.size() + " to come.")).color("#ffcf7a"));
+        if (creature) {
+            PanelCue.ribbon(this, null, take.form(), take.tells(), at, 3200);
+            at += READS;
+        }
         Checks.log(26, "%s, %s of %s, %d ms: %s against %s, %d steps", take.form(), take.cls(), take.of(), take.ms(), take.party(), take.foes(), reel.size() - 1);
         play(reel.removeFirst(), at);
     }
@@ -2481,7 +2501,7 @@ final class Battle {
             stop(store, "The film is over.");
             return;
         }
-        if (!film.peekFirst().cls().equals(take.cls())) {           // the player's own character plays another class: all of it is laid out again
+        if (!film.peekFirst().party().get(0).equals(take.party().get(0))) {           // the player's own character plays another class: all of it is laid out again
             Ref<EntityStore> ref = player.getReference();
             List<Takes.Take> rest = List.copyOf(film);
             stop(store, null);
@@ -2512,7 +2532,7 @@ final class Battle {
             x.ref = null;
         }
         rebind(store, now, band);
-        for (Unit u : castOf(k, data, take, true)) {
+        for (Unit u : there(castOf(k, data, take, true))) {
             BattleUnit b = new BattleUnit(u, false, look.unit(u.name), feet, (float) (facing + Math.PI));
             if (!spawn(store, b)) {
                 stop(store, "Could not bring in the " + u.name + ", so the film ends here.");

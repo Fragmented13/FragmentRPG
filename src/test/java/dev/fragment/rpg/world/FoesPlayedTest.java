@@ -43,6 +43,7 @@ class FoesPlayedTest {
         k.lay("foes");
         Actions actions = Actions.defaults();
         Map<String, Integer> seen = new TreeMap<>(), wrong = new TreeMap<>();
+        java.util.Set<String> looks = new java.util.TreeSet<>();
         for (Foes.Room r : k.foes().rooms()) {
             for (long seed = 1; seed <= 3; seed++) {
                 dev.fragment.rpg.rules.Stage st = null;
@@ -61,6 +62,7 @@ class FoesPlayedTest {
                 while (true) {
                     Unit u = f.advance();
                     Segment seg = stage.take();
+                    for (dev.fragment.rpg.stage.Beat x : seg.beats) if (x.scene() && x.once != null) looks.add("scene " + x.once);
                     for (Cue c : seg.cues) if (c.kind == Cue.Kind.MOVE) {
                         seen.merge(c.what, 1, Integer::sum);
                         if (c.what.equals("arrive")) was.remove(c.unit);
@@ -77,7 +79,16 @@ class FoesPlayedTest {
                             if (far > most) wrong.merge(where + y.unit.name + " jumps " + Math.round(far * 10) / 10.0 + " on its way " + (y.way == null ? "run" : y.way.way) + " in " + y.ms, 1, Integer::sum);
                         }
                     });
-                    if (u == null) break;
+                    for (dev.fragment.rpg.stage.Extras.Shown x : b.extras.shown(b.now, b)) looks.add(x.model());
+                    for (dev.fragment.rpg.stage.Wear.Worn x : b.wear.worn(b.now)) looks.add(x.look.word());
+                    for (Unit x : f.foes) if (b.extras.tint(x) != null) looks.add("tint " + b.extras.tint(x));
+                    if (u == null) {
+                        if (f.over() && f.party.stream().anyMatch(p -> p.hp > 0)) {
+                            b.to(seg.length + 7000, x -> x.motes.at(x.now, x::middleOf));
+                            for (String l : b.left()) if (!l.contains("Void Guardian")) wrong.merge(where + "after the fight: " + l, 1, Integer::sum);
+                        }
+                        break;
+                    }
                     for (Board.Body y : b.bodies.values()) {
                         if (y.down || y.gone || y.unit.hp <= 0) continue;
                         boolean among = y.unit.at == UnitDef.Rank.AMONG, pulled = y.unit.side == Unit.PARTY && y.unit.pulled;
@@ -94,8 +105,36 @@ class FoesPlayedTest {
                 }
             }
         }
-        System.out.println("FoesPlayedTest: " + seen);
+        System.out.println("FoesPlayedTest: " + seen + " " + looks);
         assertTrue(wrong.isEmpty(), wrong.size() + ": " + String.join(" | ", new ArrayList<>(wrong.keySet()).subList(0, Math.min(12, wrong.size()))));
         for (String way : List.of("among", "thrown", "pulled", "steps", "aloft", "tossed", "crosses")) assertTrue(seen.getOrDefault(way, 0) > 0, "nobody went " + way + ": " + seen);
+        for (String l : List.of("Rpg_Line_Silk", "Rpg_Line_Gaze", "door", "sword", "sword lit", "cloud", "spear", "dish", "flask", "bump", "mist", "tint heat2", "tint cold", "scene Trork Chieftain/kneels", "scene Trork Chieftain/rises", "scene Feastmaster/enough", "scene Void Guardian/freed")) assertTrue(looks.contains(l), l + " was never seen: " + looks);
+    }
+
+    /** The film of /rpg check 21 foes on the bodies the battle makes for it: every take finds its bodies, nobody sinks or is lost, and who comes later is not there before. */
+    @Test
+    void everyTakeOfTheFilmPlaysOnTheBodiesMadeForIt() {
+        Look look = Look.load();
+        Rules k = Rules.play();
+        k.lay("foes");
+        RulesData data = RulesData.defaults();
+        int cues = 0;
+        for (dev.fragment.rpg.stage.Takes.Take t : dev.fragment.rpg.stage.Takes.load(dev.fragment.rpg.stage.Takes.FOES).all()) {
+            List<Unit> party = Battle.castOf(k, data, t, false), foes = Battle.castOf(k, data, t, true);
+            assertTrue(t.names().equals(foes.stream().map(u -> u.name).toList()), t.form());
+            for (Unit u : foes) assertTrue(look.unit(u.name) != null, u.name + " has no look");
+            Board b = new Board(look, party, foes.subList(0, foes.size() - t.later()), false);
+            for (Segment s : t.segments(party, foes, false)) {
+                b.begin(s);
+                b.to(s.length + 200, x -> {
+                    for (Board.Body y : x.bodies.values()) {
+                        assertTrue(y.gone || y.u > -6 && Math.abs(y.f) < 40 && Math.abs(y.r) < 40, t.form() + ": the " + y.unit.name + " is at " + y.f + " " + y.r + " " + y.u);
+                    }
+                });
+                cues += s.cues.size();
+            }
+            assertTrue(b.bodies.size() == party.size() + foes.size(), t.form() + ": " + b.bodies.size() + " bodies came, of " + (party.size() + foes.size()));
+        }
+        assertTrue(cues > 1000, cues + " cues");
     }
 }

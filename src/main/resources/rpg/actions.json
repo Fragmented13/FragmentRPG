@@ -113,7 +113,7 @@
   "Furnace Spin": {"template": "omen", "element": "fire"},
   "Belly Quake": {"template": "omen", "element": "earth"},
   "Dinner Bell": {"template": "rite"},
-  "Goblin Toss": {"reach": "drop", "travel": 400},
+  "Goblin Toss": {"reach": "none", "travel": 520},
   "Serves": {"template": "rite"},
   "Hatches": {"template": "rite"},
   "Burrow": {"template": "rite"},

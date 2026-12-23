@@ -63,6 +63,9 @@ final class MoveCue {
                 b.regroup(Math.max(400, ms), now);
             } else if (c.what.equals("leap") && !u.player) {
                 dash(b, u, b.of(c.other), ms, now);
+            } else if ((c.what.equals("thrown") || c.what.equals("steps")) && !u.player && from.distanceSquared(u.seat) > 0.04) {     // (FOES) what was to stay among us goes home
+                Battle.pose(b.store(), u.ref, true);
+                slide(b, new Slide(b, u, from, new Vector3d(u.seat), now, ms, false, true, null));
             }
             return;
         }

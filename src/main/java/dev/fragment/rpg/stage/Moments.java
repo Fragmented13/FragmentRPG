@@ -32,6 +32,8 @@ public final class Moments {
 
     /** A boss comes in; it shows a blow that winds up, for the first time; it is at half its health; it falls. */
     public static final String ENTERS = "enters", TOLD = "told", HALF = "half", FALLS = "falls";
+    /** (FOES) What the lands' bosses have in place of a half: he drops to his knees, he rises raging, he has had enough, the giant is free. */
+    public static final String KNEELS = "kneels", RISES = "rises", ENOUGH = "enough", FREED = "freed";
 
     /** One thing a scene does: when, what (the file's do), and whatever else it says. */
     public record Beat(int at, String does, JsonObject says) {
@@ -77,9 +79,9 @@ public final class Moments {
     public record Shot(double ahead, double side, double up, double look, boolean over) { }
 
     /** What one boss says of itself: a scene of its own by moment, the line that stands under its name in it, its sounds. */
-    public record Star(Map<String, String> scenes, Map<String, String> lines, Map<String, String> sounds) { }
+    public record Star(Map<String, String> scenes, Map<String, String> lines, Map<String, String> sounds, UnitDef.Role as) { }
 
-    private static final Star NOBODY = new Star(Map.of(), Map.of(), Map.of());
+    private static final Star NOBODY = new Star(Map.of(), Map.of(), Map.of(), UnitDef.Role.NORMAL);
 
     /** What the key of a look on the ground begins with: laid by a scene, to go with it; or kept until the fight is over. */
     public static final String OURS = "scene/", KEPT = "kept/";
@@ -113,7 +115,7 @@ public final class Moments {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("bosses").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
-            stars.put(e.getKey(), new Star(words(s, "scenes"), words(s, "lines"), words(s, "sounds")));
+            stars.put(e.getKey(), new Star(words(s, "scenes"), words(s, "lines"), words(s, "sounds"), Json.has(s, "as") ? Json.word(UnitDef.Role.class, Json.str(s, "as", null), FILE + ", " + e.getKey()) : UnitDef.Role.NORMAL));
         }
         sounds = words(o, "sounds");
     }
@@ -149,12 +151,17 @@ public final class Moments {
     public Scene of(Unit u, String moment) {
         if (!star(u)) return null;
         String own = about(u).scenes.get(moment);
-        return scenes.get(own != null ? own : moment + (u.def.role == UnitDef.Role.BOSS ? "-boss" : "-mini"));
+        return scenes.get(own != null ? own : moment + (role(u) == UnitDef.Role.BOSS ? "-boss" : "-mini"));
     }
 
     /** Is this one of the enemies that have moments of their own: a mini-boss or a boss of the rules? */
     public static boolean star(Unit u) {
-        return u != null && u.side == Unit.ENEMIES && u.def.role != UnitDef.Role.NORMAL;
+        return u != null && u.side == Unit.ENEMIES && role(u) != UnitDef.Role.NORMAL;
+    }
+
+    /** What it stands in the rules as; of the lands' creatures the rules do not say it, and the file does ("as"). */
+    public static UnitDef.Role role(Unit u) {
+        return u.def.role != UnitDef.Role.NORMAL ? u.def.role : defaults().about(u).as;
     }
 
     /** What a run remembers of a boss's moment, so that it is not shown twice: "Trork Chieftain/enters". */
@@ -174,7 +181,7 @@ public final class Moments {
     /** The fight's boss, or its mini-boss, or null. */
     public static Unit starOf(Collection<Unit> foes) {
         Unit s = null;
-        for (Unit f : foes) if (star(f) && (s == null || f.def.role == UnitDef.Role.BOSS)) s = f;
+        for (Unit f : foes) if (star(f) && (s == null || role(f) == UnitDef.Role.BOSS)) s = f;
         return s;
     }
 

@@ -8,6 +8,7 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
 
   python3 tools/boot/boot_here.py pack                  the validation boot: the server reads the whole pack; prints what it refuses
   python3 tools/boot/boot_here.py forms                 a whole boot; every evolution through a fight (/rpg check forms)
+  python3 tools/boot/boot_here.py film [1 | Spider]     a whole boot; a robot is shown the tricks of the lands' creatures (/rpg check 21 foes)
   python3 tools/boot/boot_here.py journey [words]       a whole boot; a robot walks a journey, fights, chooses, spends the night
          [--rules GROWTH=2,RD.FOE1=0.25]  rules for this start alone     [--limit 600]  seconds the robot has
          [--until 2.2]  goes home at that day and stop (3.1.1: a land too) [--stray]      walks past what waits first
@@ -352,7 +353,7 @@ def whole(a, props, limit, log):
         put(FULL + "/universe/worlds/default/config.json", world)
     if a.rules:
         props = props + ["fragment.rpg.rules=" + a.rules]
-    options = ["--auth-mode", "offline", "--bind", "localhost:5599"] + ([] if props else ["--boot-command", "stop"])
+    options = ["--auth-mode", "offline", "--bind", "localhost:" + os.environ.get("BOOT_PORT", "5599")] + ([] if props else ["--boot-command", "stop"])
     code, text = boot(FULL, props, options, limit, log)
     if code == 6:                                               # names of the game's that have no stand-in yet: "pack" finds them all, then once more
         print("the pack has names without a stand-in: booting for those first")
@@ -381,7 +382,7 @@ def told(log, n=40):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("what", choices=("pack", "forms", "journey", "start", "say"))
+    p.add_argument("what", choices=("pack", "forms", "film", "journey", "start", "say"))
     p.add_argument("words", nargs="*")
     p.add_argument("--jar")
     p.add_argument("--classes")
@@ -403,6 +404,11 @@ def main():
         code, log = whole(a, ["fragment.rpg.forms=1"], 400, "forms.log")
         print("\n".join(l[:300] for l in lines(log) if "FORMSCHECK DONE" in l or "FAILED" in l) or "it never came to its end")
         return 0 if "FORMSCHECK DONE" in log else 1
+    if a.what == "film":
+        code, log = whole(a, ["fragment.rpg.film=" + (" ".join(a.words) or "all"), f"fragment.rpg.limit={a.limit * 1000}"], a.limit + 120, "film.log")
+        told(log)
+        print("\n".join(l[:400] for l in lines(log) if "FILMCHECK" in l) or "it never came to its end")
+        return 0 if "FILMCHECK DONE" in log else 1
     if a.what == "start":
         code, log = whole(a, [], 300, "start.log")
         told(log, 12)

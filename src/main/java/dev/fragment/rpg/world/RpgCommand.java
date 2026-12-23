@@ -207,6 +207,14 @@ final class RpgCommand extends AbstractCommandCollection {
                         + " seconds. /rpg stop ends it.").color(said != null ? "#ff8a7a" : "#9fe39a"));
                 return;
             }
+            if (n == 21 && w.length > 1 && w[1].equalsIgnoreCase("foes")) {      // the tricks of the lands' creatures on film, a land's, one creature's, or all (foe_takes.json)
+                String of = String.join(" ", java.util.Arrays.copyOfRange(w, 2, w.length));
+                List<dev.fragment.rpg.stage.Takes.Take> which = dev.fragment.rpg.stage.Takes.load(dev.fragment.rpg.stage.Takes.FOES).find(of.isBlank() ? "all" : of);
+                String said = which.isEmpty() ? "Say which: a land (/rpg check 21 foes 1), a creature (/rpg check 21 foes Spider), or nothing for all of them." : Battle.film(plugin, store, ref, player, world, which);
+                ctx.sendMessage(Message.raw(said != null ? said : which.size() + (which.size() == 1 ? " trick, " : " tricks, ") + Math.max(1, which.stream().mapToInt(t -> t.ms() + 4200).sum() / 1000)
+                        + " seconds. /rpg stop ends it.").color(said != null ? "#ff8a7a" : "#9fe39a"));
+                return;
+            }
             // a check's own words: the first, and whatever follows it as one string (check 17 takes up to three)
             String why = Checks.start(n, store, ref, player, world, w.length > 1 ? w[1] : null,
                     w.length > 2 ? String.join(" ", java.util.Arrays.copyOfRange(w, 2, w.length)) : null);

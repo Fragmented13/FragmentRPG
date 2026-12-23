@@ -122,6 +122,7 @@ public final class RpgPlugin extends JavaPlugin {
         if (System.getProperty(LandCheck.ASK) != null) LandCheck.start(this);
         if (System.getProperty(JourneyCheck.ASK) != null) JourneyCheck.start(this);
         if (System.getProperty(FormsCheck.ASK) != null) FormsCheck.start(this);
+        if (System.getProperty(FilmCheck.ASK) != null) FilmCheck.start(this);
     }
 
     @Override

@@ -27,6 +27,8 @@ import java.util.Map;
  */
 public final class Takes {
     private static final String FILE = "rpg/takes.json";
+    /** The tricks of the lands' creatures on film (/rpg check 21 foes): the same, from scenes of our own (FoeTakesTest writes it). */
+    public static final String FOES = "rpg/foe_takes.json";
 
     /** How long what is left of a form is looked at before the next one, ms. */
     static final int REST = 1000;
@@ -42,8 +44,10 @@ public final class Takes {
      * @param party the classes of the band, the caster first
      * @param foes  a letter for each enemy: f stands in front, b behind
      * @param hp    health as it begins, and the most, of each: the band, then the enemies
+     * @param names who the enemies are, by the rules' names; null: Trork Warriors all
+     * @param later how many of them, the last ones, are not there as it begins: they come in with it
      */
-    public record Take(String form, String cls, String of, String tells, String scene, List<String> party, String foes, int[][] hp, List<Step> steps) {
+    public record Take(String form, String cls, String of, String tells, String scene, List<String> party, String foes, int[][] hp, List<Step> steps, List<String> names, int later) {
         /** What plays, one step after another, for these bodies, and a moment at the end to look at what is left. calm: without the shaking and the dark. */
         public List<Segment> segments(List<Unit> party, List<Unit> foes, boolean calm) {
             if (party.size() != this.party.size() || foes.size() != this.foes.length()) throw new IllegalArgumentException(form + " is for " + this.party + " against " + this.foes);
@@ -79,11 +83,15 @@ public final class Takes {
     }
 
     public static Takes load() {
-        try (InputStream in = Takes.class.getClassLoader().getResourceAsStream(FILE)) {
-            if (in == null) throw new IllegalStateException(FILE + " is not in the jar");
+        return load(FILE);
+    }
+
+    public static Takes load(String file) {
+        try (InputStream in = Takes.class.getClassLoader().getResourceAsStream(file)) {
+            if (in == null) throw new IllegalStateException(file + " is not in the jar");
             return parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
         } catch (IOException e) {
-            throw new IllegalStateException("cannot read " + FILE, e);
+            throw new IllegalStateException("cannot read " + file, e);
         }
     }
 
@@ -101,7 +109,9 @@ public final class Takes {
                 JsonObject x = s.getAsJsonObject();
                 steps.add(new Step(x.get("ms").getAsInt(), x.getAsJsonArray("beats"), x.getAsJsonArray("cues")));
             }
-            out.add(new Take(e.getKey(), o.get("cls").getAsString(), o.get("of").getAsString(), o.get("tells").getAsString(), o.get("scene").getAsString(), party, o.get("foes").getAsString(), hp, steps));
+            List<String> names = o.has("names") ? new ArrayList<>() : null;
+            if (names != null) for (JsonElement n : o.getAsJsonArray("names")) names.add(n.getAsString());
+            out.add(new Take(e.getKey(), o.get("cls").getAsString(), o.get("of").getAsString(), o.get("tells").getAsString(), o.get("scene").getAsString(), party, o.get("foes").getAsString(), hp, steps, names, o.has("later") ? o.get("later").getAsInt() : 0));
         }
         return new Takes(out);
     }

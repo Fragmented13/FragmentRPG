@@ -57,18 +57,25 @@ public final class Paths {
         return new double[]{target.f() + target.size().nose() + clear + attacker.size().nose(), target.r() - 0.35};
     }
 
-    /** Where a hero who is pulled out of the back row stands: in the line of those in front ({f, r} of each), at the free place nearest his own; f, r: his own. */
+    /**
+     * Where a hero who is pulled out of the back row stands: a step before the line of those in front ({f, r} of each), at the free place
+     * nearest to its middle, where the eye has nobody before him; f, r: his own.
+     */
     public static double[] pulled(double f, double r, java.util.List<double[]> front) {
-        if (front.isEmpty()) return new double[]{f / 2, r};
-        double line = 0;
-        for (double[] x : front) line += x[0] / front.size();
+        if (front.isEmpty()) return new double[]{f / 2, r / 2};
+        double line = 0, middle = 0;
+        for (double[] x : front) {
+            line += x[0] / front.size();
+            middle += x[1] / front.size();
+        }
+        if (front.size() == 1) middle = -middle;                // beside the one who stands there, toward the other half of the lane
         for (int k = 0; k < 120; k++) {
-            double at = r + (k % 2 == 1 ? -0.1 : 0.1) * ((k + 1) / 2);
+            double at = middle + (k % 2 == 1 ? 0.1 : -0.1) * ((k + 1) / 2);      // toward the eye first
             boolean free = true;
             for (double[] x : front) free &= Math.abs(x[1] - at) >= 1.2;
-            if (free) return new double[]{line, at};
+            if (free) return new double[]{line + 0.45, at};
         }
-        return new double[]{line + 0.9, r};
+        return new double[]{line + 1.0, r};
     }
 
     /** Where a giant that changes sides stands: behind the band, on the side away from the camera, so that it covers none of them. */
@@ -223,7 +230,7 @@ public final class Paths {
             }
             case "tossed" -> {                      // from over his head in an arc, head over heels, and down before whom it hits
                 double[] at = along(a, b, p);
-                at[2] = Math.max(0, a[2] * (1 - p * p) + (0.8 + 0.1 * far) * Math.sin(Math.PI * p));
+                at[2] = Math.max(0, a[2] * (1 - p * p) + (0.3 + 0.05 * far) * Math.sin(Math.PI * p));
                 return new double[]{at[0], at[1], at[2], p < 1 ? 2 * p : 0};
             }
             case "dragged", "held", "pulled" -> {   // a jerk, then along the floor

@@ -360,6 +360,96 @@
    "loop": 2000,
    "off": 333,
    "steps": 3
+  },
+  "sword": {
+   "what": "A sword in its chest, in to the hilt; each notch draws it further out, five of them and it is free.",
+   "model": "Rpg_Worn_Sword",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 5
+  },
+  "sword lit": {
+   "what": "The sword in its chest is in reach: it burns with light, and rays go out from it.",
+   "model": "Rpg_Worn_Sword_Lit",
+   "beast": false,
+   "at": "body",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "door": {
+   "what": "A door off its hinges, held before the body: three planks and two bars of iron; each hit takes a plank.",
+   "model": "Rpg_Worn_Door",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 3
+  },
+  "spear": {
+   "what": "Its spear stands in the ground before it, where it can be picked up again.",
+   "model": "Rpg_Worn_Spear",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "dish": {
+   "what": "A roast on a dish, held high over its head, steam rising from it.",
+   "model": "Rpg_Worn_Dish",
+   "beast": false,
+   "at": "head",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "flask": {
+   "what": "Your potion, tied to its back.",
+   "model": "Rpg_Worn_Flask",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "blue drop": {
+   "what": "Your mana, in a drop of light that hangs at its back.",
+   "model": "Rpg_Worn_Blue_Drop",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "bump": {
+   "what": "Something moves under the skin of its back, and two small lights look out.",
+   "model": "Rpg_Worn_Bump",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
+  "cloud": {
+   "what": "Green spores lie low round the feet and drift; where one stands beside another they are one cloud.",
+   "model": "Rpg_Worn_Cloud",
+   "beast": false,
+   "at": "feet",
+   "on": 533,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
   }
  },
  "same": {

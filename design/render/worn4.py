@@ -988,10 +988,12 @@ def picture(path, words, table):
 
 
 def export():
+    import worn5                        # the lands' creatures' things: lines, worn looks, colours
     W.WORN.update(WORN)
+    W.WORN.update(worn5.WORN)
     W.MOTES.update(MOTES)
     W.export()
-    for word, fn in OTHERS.items():
+    for word, fn in {**OTHERS, **worn5.LINES}.items():
         rig = fn(PERSON)
         model, atlas, clip, n = rig.build()
         wide, high = BOUNDS.get(word, (0.5, 0.5))
@@ -1002,7 +1004,7 @@ def export():
         P.write_model(rig.name, "Rpg_" + rig.name, model, atlas, clip, rig.name, {"Min": {"X": -wide, "Y": low, "Z": -wide}, "Max": {"X": wide, "Y": high, "Z": wide}}, loops=[k for k in clip if k.startswith("Loop")])
         print("%-15s Rpg_%s, %d nodes, texture %s" % (word, rig.name, n, atlas.shape[1::-1]))
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
-    for name, (top, bottom) in COLOURS.items():
+    for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:
             json.dump({"ApplicationEffects": {"EntityTopTint": top, "EntityBottomTint": bottom}, "Duration": 3.0, "RemovalBehavior": "Duration", "OverlapBehavior": "Overwrite"}, f, indent=2)
             f.write("\n")
