@@ -1,0 +1,173 @@
+{
+ "about": "Who stands at the stops of the road and is no enemy (Dec 22, 2026; Claude's call). Written by hand; tools/folk_rpg.py makes the models, roles, held things and clips from it, foot/Folks.java reads it and world/Folk.java plays it. people: dressed as the band is (heroes.json says how a person is written); only pieces of the game's whose files were read on Dec 21, and pieces of ours (design/render/folk3.py). creatures: a model of the game's, or one of ours, on a role of ours that has no mind of its own. stops: by kind and id, a row for everybody there. at: a spot of the site, or [right, ahead] from its middle as sites.json has it, with up and back where that is not enough; on: they stand in or on a thing; plate: a name over their head; face: a letter, [right, ahead], or the spot's own way; turns: body, head or none, toward him; see: how near he is noticed. does: what they do, by what is going on: wait, near (he has come near), ask (the question is open), and the moods a stop's ends name for each answer: one for an answer without a roll, else for the best, the good, the bare and the bad one. A step is a clip that goes on, a clip and its ms, '- ms' (stands), 'to right ahead [run]', 'face him|N|E|S|W', 'road [clip]' (off ahead along the road), 'up [clip]' (flies on ahead), 'off [clip]' (off into the land beside the road), 'sink ms', 'gone'. After the last step they wait on. stir: what they do now and then while they wait. loop: a small scene that plays while nobody is near: [ms, whose row, step]. heard: what is heard of a clip, from where they are: [a sound of ours, when in the clip, ms, how loud beside its own level]; every: how long a turn is where the clip goes round.",
+ "people": {
+  "Tally": {"pronoun": "he", "age": 71, "scale": 1.13, "words": "tall, a grey hood and cape, dark skin, a white beard, eyes like lamps, a jar of bone dice at his belt, one mustard mitten, a long notched stick with a lantern hung from it",
+   "skin": {"bodyCharacteristic": "Muscular.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Honey", "undertop": "LongSleeveShirt.Cream", "overtop": "TrenchCoat.Black", "pants": "LeatherPants.Black", "shoes": "Boots_Long.BrownDark"},
+   "ours": ["TallyHood", "TallyFace", {"paint": "TallyCape", "on": "Cape_Long"}, "TallyMantle", "TallyBelt", "TallyGlove"], "right": "Rpg_Folk_Stick", "light": {"Color": "#c83", "Radius": 7}},
+  "Pockets": {"pronoun": "she", "age": 48, "scale": 0.98, "words": "round spectacles, grey braids, a wide plum hat with a claim ticket in its band, a green coat, and a pack bigger than she is: a blanket, a stopped clock, one boot, an umbrella, a kettle, a lit lantern",
+   "skin": {"bodyCharacteristic": "Default.02", "face": "Face_MakeUp_Freckles", "ears": "Default", "mouth": "Mouth_Soft_Smile", "eyes": "Large_Eyes.Green", "eyebrows": "Thin.GreyAsh", "haircut": "BraidDouble.GreyAsh", "undertop": "LongSleeveShirt.White", "overtop": "TrenchCoat.Green", "pants": "LeatherPants.Brown", "shoes": "LeatherBoots.Brown", "faceAccessory": "RoundGlasses.Brown"},
+   "also": ["overtop Scarf.Yellow"], "ours": ["PocketsHat", "PocketsPack"], "light": {"Color": "#a73", "Radius": 6}},
+  "Smith": {"pronoun": "he", "age": 61, "scale": 1.06, "words": "bald and broad, an iron-grey beard, a white shirt with the sleeves off, a scorched leather apron, a hammer",
+   "skin": {"bodyCharacteristic": "Muscular.04", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "undertop": "Short_Sleeves_Shirt.White", "pants": "LeatherPants.Brown", "shoes": "LeatherBoots.Brown"},
+   "ours": ["SmithBeard", "SmithApron"], "right": "Rpg_Folk_Hammer"},
+  "Hermit": {"pronoun": "he", "age": 78, "scale": 0.97, "words": "thin, long white hair, a white beard to his belt with a mushroom grown in it, a green shirt, brown trousers, bare feet",
+   "skin": {"bodyCharacteristic": "Default.02", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Blue", "haircut": "LongStrand.White", "undertop": "LongSleeveShirt.Green", "pants": "LeatherPants.Brown"},
+   "also": ["overtop Scarf.Cream"], "ours": ["HermitBeard"]},
+  "Carter": {"pronoun": "he", "age": 44, "scale": 1.06, "words": "sandy hair and beard, a blue cap, rolled sleeves, a green vest, mud to the knees",
+   "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Thin.BlondSand", "haircut": "GenericShort.BlondSand", "facialHair": "Short_Trimmed.BlondSand", "undertop": "Short_Sleeves_Shirt.White", "overtop": "LeatherVest.Green", "pants": "LeatherPants.Brown", "shoes": "Boots_Long.BrownDark"},
+   "ours": ["CarterCap"]},
+  "Toll": {"pronoun": "she", "age": 52, "scale": 1.05, "words": "dark skin, a grey ponytail, a blue shirt under black leather, a coil of rope across her, a ring of keys, a boat hook with a red flag",
+   "skin": {"bodyCharacteristic": "Default.06", "face": "Face_MakeUp_Mascara", "ears": "Default", "mouth": "Mouth_PronouncedLips", "eyes": "Medium_Eyes.Brown", "eyebrows": "Thin.GreyAsh", "haircut": "PonyTail.GreyAsh", "undertop": "LongSleeveShirt.Blue", "overtop": "LeatherVest.Black", "pants": "LeatherPants.Black", "shoes": "TallHeeledBoots.Brown"},
+   "ours": ["KeyRing", "RopeCoil"], "right": "Rpg_Folk_Hook"},
+  "Miner": {"pronoun": "she", "age": 34, "scale": 0.96, "words": "freckles, black braids under a brass helmet with a candle on it, a yellow shirt, a leather vest, a pick",
+   "skin": {"bodyCharacteristic": "Default.03", "face": "Face_MakeUp_Freckles", "ears": "Default", "mouth": "Mouth_Soft_Smile", "eyes": "Medium_Eyes.Brown", "eyebrows": "Medium.Black", "haircut": "BraidDouble.Black", "undertop": "LongSleeveShirt.Yellow", "overtop": "LeatherVest.Brown", "pants": "LeatherPants.Brown", "shoes": "LeatherBoots.Brown"},
+   "ours": ["MinerHelm"], "right": "Rpg_Folk_Pick", "light": {"Color": "#a72", "Radius": 5}},
+  "Shepherd": {"pronoun": "he", "age": 29, "scale": 1.01, "words": "dark skin, long brown curls under a straw hat, an orange shawl, green trousers, a crook",
+   "skin": {"bodyCharacteristic": "Default.06", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Honey", "eyebrows": "Medium.BrownDark", "haircut": "WavyLong.BrownSemiDark", "undertop": "LongSleeveShirt.White", "overtop": "FantasyShawl.Orange", "pants": "LeatherPants.Green", "shoes": "LeatherBoots.Brown"},
+   "ours": ["StrawHat"], "right": "Rpg_Folk_Crook"},
+  "Water": {"pronoun": "she", "age": 40, "words": "dark skin, black hair in a knot, a blue robe, a yoke with a bucket at each end",
+   "skin": {"bodyCharacteristic": "Default.16", "face": "Face_MakeUp_Mascara", "ears": "Default", "mouth": "Mouth_Soft_Smile", "eyes": "Medium_Eyes.Honey", "eyebrows": "Thin.Black", "haircut": "VikinManBun.Black", "undertop": "LongSleeveShirt.White", "overtop": "BulkyShirt_RoyalRobe.Blue", "pants": "DesertDress.Blue", "shoes": "LeatherBoots.Brown"},
+   "ours": ["Yoke"]},
+  "Climber": {"pronoun": "he", "age": 31, "scale": 1.02, "words": "on his back, his hat laid over his face, a red vest, a coil of rope still on his shoulder",
+   "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Medium.Black", "haircut": "FrontFlick.Black", "undertop": "LongSleeveShirt.Blue", "overtop": "LeatherVest.Red", "pants": "LeatherPants.Black", "shoes": "Boots_Long.BrownDark"},
+   "ours": ["RopeCoil", "HatOverFace"]}
+ },
+ "held": {
+  "Rpg_Folk_Stick": {"model": "TallyStick", "moves": "Staff", "like": "Weapon_Staff_Mithril", "name": "Tally's stick"},
+  "Rpg_Folk_Hammer": {"model": "SmithHammer", "moves": "Club", "like": "Weapon_Club_Cobalt", "name": "A hammer"},
+  "Rpg_Folk_Pick": {"model": "MinerPick", "moves": "Club", "like": "Weapon_Club_Cobalt", "name": "A pick"},
+  "Rpg_Folk_Crook": {"model": "Crook", "moves": "Staff", "like": "Weapon_Staff_Mithril", "name": "A crook"},
+  "Rpg_Folk_Hook": {"model": "BoatHook", "moves": "Staff", "like": "Weapon_Staff_Mithril", "name": "A boat hook"}
+ },
+ "creatures": {
+  "Dicer1": {"model": "Trork_Brawler", "words": "the one who asks"},
+  "Dicer2": {"model": "Trork_Mauler", "words": "the one who wins"},
+  "Dicer3": {"model": "Trork_Hunter", "words": "the one who loses"},
+  "Runaway": {"model": "Trork_Hunter", "words": "a deserter with a sack of other people's things"},
+  "Owl": {"model": "Owl_Brown", "words": "the owl in the cage"},
+  "Raven": {"model": "Raven", "words": "the climber's raven"},
+  "Frog": {"model": "Frog_Green", "words": "whoever tasted it last"},
+  "Wolf": {"model": "Wolf_Black", "words": "asleep across the path"},
+  "Hand": {"ours": "BoneHand", "scale": 1.5, "clips": "HAND", "box": [0.35, 0.35, 1.0], "words": "what twitches under the heap, a brass ring on it"},
+  "Dice": {"ours": "BoneDice", "clips": "DICE", "box": [0.3, 0.3, 0.25], "words": "the Trorks' pair of bones"},
+  "Rope": {"ours": "TollRope", "clips": "ROPE", "box": [0.3, 2.9, 1.4], "words": "the bridge keeper's, from post to post"}
+ },
+ "heard": {
+  "Rpg_Folk:Hammer": {"every": 1500, "is": [["SFX_Rpg_Anvil", 460, 0.9]]},
+  "Rpg_Folk:Pick": {"every": 1900, "is": [["SFX_Rpg_Stuff_Stone", 460, 0.45]]},
+  "Rpg_Folk:Push": {"every": 2200, "is": [["SFX_Rpg_Stuff_Wood", 500, 0.35]]},
+  "Rpg_Folk:Thump": {"is": [["SFX_Rpg_Stuff_Wood", 590, 0.55]]},
+  "Rpg_Folk:KeepThump": {"is": [["SFX_Rpg_Stuff_Wood", 560, 0.55]]},
+  "Rope:Shake": {"is": [["SFX_Rpg_Coin", 110, 0.8], ["SFX_Rpg_Coin", 430, 0.4]]},
+  "Rope:Drop": {"is": [["SFX_Rpg_Form_Rope", 0, 0.7], ["SFX_Rpg_Swing_Small", 420, 0.4]]},
+  "Dice:Roll": {"is": [["SFX_Rpg_Die_Roll", 0, 1.0], ["SFX_Rpg_Die_Land", 620, 0.8], ["SFX_Rpg_Die_Land", 900, 0.5]]},
+  "Hand:Snatch": {"is": [["SFX_Rpg_Swing_Small", 300, 0.6], ["SFX_Rpg_Stuff_Bone", 480, 0.6]]}
+ },
+ "stops": {
+  "event cart": {
+   "who": [
+    {"who": "Carter", "at": "speaker",
+     "does": {"wait": ["Rpg_Folk:Push"], "near": ["Rpg_Folk:Wave 2100"], "ask": ["HeroTalk"], "glad": ["HeroCheer 3000", "Rpg_Folk:Nod 1500"], "gives": ["Rpg_Folk:Give 1900", "face him", "Rpg_Folk:Cross"], "angry": ["Rpg_Folk:Sigh 2300", "face E", "Rpg_Folk:Push"]}}],
+   "ends": {"heave": "glad glad glad angry", "dig": "glad glad glad angry", "bread": "gives"}},
+  "event toll": {
+   "who": [
+    {"who": "Toll", "at": "speaker",
+     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"], "ask": ["Rpg_Folk:Lean"], "glad": ["Rpg_Folk:Nod 1500", "to -2.2 1.6", "face S", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Scold 1900", "to -2.2 1.6", "face S", "Rpg_Folk:Scold 1900", "Rpg_Folk:Lean"]}},
+    {"who": "Rope", "at": [0, 3], "on": true, "face": "W", "turns": "none",
+     "does": {"wait": ["Idle"], "near": ["- 700", "Shake 900", "Idle"], "glad": ["- 1000", "Drop 1300", "Down"], "angry": ["- 1900", "Shake 900", "Drop 1300", "Down"]}}],
+   "ends": {"pay": "glad", "bluff": "glad glad glad angry", "ford": "angry angry glad glad"}},
+  "event saint": {
+   "who": [],
+   "nobody": "The saint is a statue; it is the statue that is asked."},
+  "event dicers": {
+   "who": [
+    {"who": "Dicer1", "at": "speaker",
+     "does": {"wait": ["Kneel"], "near": ["Alerted 1000", "Kneel"], "ask": ["Kneel"], "glad": ["BrawlCheer 4000", "Kneel"], "again": ["Acknowledge 500", "Kneel"], "angry": ["Enraged 2000", "Kneel"]}},
+    {"who": "Dicer2", "at": [-5, -0.6], "face": "E",
+     "does": {"wait": ["SitGround"], "ask": ["SitGround"], "glad": ["Cheer 4000", "SitGround"], "again": ["Growl 2000", "SitGround"], "angry": ["Growl 2000", "SitGround"]}},
+    {"who": "Dicer3", "at": [-5, 2.6], "face": "W",
+     "does": {"wait": ["SitGround2"], "ask": ["SitGround2"], "glad": ["Taunt 1666", "SitGround2"], "again": ["Taunt 1666", "SitGround2"], "angry": ["Cheer 4000", "SitGround2"]}},
+    {"who": "Dice", "at": [-5, 1], "up": 0.5, "on": true, "face": "S", "turns": "none",
+     "does": {"glad": ["Roll 1100"], "again": ["Roll 1100"], "angry": ["Roll 1100"]}}],
+   "loop": {"ms": 11000, "beats": [[600, 0, "Item:Throw 416"], [800, 3, "Roll 1100"], [2100, 1, "Cheer 2000"], [2100, 2, "Growl 2000"], [6000, 2, "Item:Throw 416"], [6200, 3, "Roll 1100"], [7500, 0, "Taunt 1666"], [7500, 2, "Enraged 2000"]]},
+   "ends": {"stake": "angry angry again glad", "walk": ""}},
+  "event owl": {
+   "who": [
+    {"who": "Owl", "at": [-5, 1], "up": 1.1, "on": true, "face": "S", "turns": "head", "stir": ["FlyIdle 2000", "LookAround 1333", "FlyIdle 1000"],
+     "does": {"near": ["FlyIdle 2000", "LookAround 1333"], "ask": ["Curious"], "gone": ["FlyIdle 1000", "up Fly"], "angry": ["Alerted 500", "FlyIdle 2000"]}}],
+   "ends": {"free": "gone gone gone angry", "snares": "angry"}},
+  "event forge": {
+   "who": [
+    {"who": "Smith", "at": [-5, 1], "on": true, "face": "S", "turns": "head",
+     "does": {"wait": ["Rpg_Folk:Slump"], "near": ["Rpg_Folk:SlumpUp 2600", "Rpg_Folk:Sit"], "ask": ["Rpg_Folk:Sit"], "glad": ["to -3.6 3.5", "face N", "Rpg_Folk:Hammer"], "gives": ["Rpg_Folk:Sit"], "angry": ["Rpg_Folk:Slump"]}}],
+   "ends": {"whet": "glad glad glad angry", "rest": "gives"}},
+  "event bones": {
+   "who": [
+    {"who": "Hand", "at": "speaker",
+     "does": {"near": ["Hark 1500", "Listen"], "ask": ["Listen"], "glad": ["Thumb 1800", "Under 700", "gone"], "angry": ["Snatch 900", "Under 700", "gone"], "gone": ["Under 700", "gone"]}}],
+   "ends": {"search": "glad glad angry angry", "burn": "gone"}},
+  "event hermit": {
+   "who": [
+    {"who": "Hermit", "at": "speaker", "turns": "head",
+     "does": {"wait": ["Rpg_Folk:Cross"], "near": ["Rpg_Folk:CrossNod 1700", "Rpg_Folk:Cross"], "ask": ["Rpg_Folk:Cross"], "glad": ["Rpg_Folk:CrossTell 6400", "Rpg_Folk:Cross"], "gives": ["Rpg_Folk:CrossNod 1700", "Rpg_Folk:Cross"], "angry": ["Rpg_Folk:CrossShoo 2000", "Rpg_Folk:Cross"]}}],
+   "ends": {"listen": "glad glad glad angry", "sit": "gives"}},
+  "event tunnel": {
+   "who": [
+    {"who": "Miner", "at": "speaker",
+     "does": {"wait": ["Rpg_Folk:Pick"], "near": ["Rpg_Folk:Wave 2100"], "ask": ["HeroTalk"], "glad": ["HeroCheer 3000", "face N", "Rpg_Folk:Pick"], "gives": ["Rpg_Folk:Nod 1500", "face N", "Rpg_Folk:Pick"], "angry": ["Rpg_Folk:Sigh 2300", "face N", "Rpg_Folk:Pick"]}}],
+   "ends": {"dig": "glad glad gives angry", "round": "gives"}},
+  "event den": {
+   "who": [
+    {"who": "Shepherd", "at": [-2.6, -0.8], "face": "E",
+     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Wave 2100"], "ask": ["HeroTalk"], "glad": ["Rpg_Folk:Nod 1500", "Rpg_Folk:Give 1900", "Rpg_Folk:Lean"], "one": ["Rpg_Folk:Give 1900", "Rpg_Folk:Lean"], "angry": ["Rpg_Folk:Sigh 2300", "Rpg_Folk:Lean"], "woke": ["HeroCheer 3000", "Rpg_Folk:Lean"]}},
+    {"who": "Wolf", "at": [-1.4, 3.0], "face": "W", "turns": "none",
+     "does": {"wait": ["Sleep"], "one": ["Wake 1000", "Alerted 1000", "road"], "angry": ["Wake 1000", "Alerted 1000", "road"], "woke": ["Wake 1000", "Alerted 1000", "road"]}},
+    {"who": "Wolf", "at": [1.8, 3.4], "face": "N", "turns": "none",
+     "does": {"wait": ["Sleep"], "angry": ["Wake 1000", "road"], "woke": ["Wake 1000", "Howl 2333", "road"]}},
+    {"who": "Wolf", "at": [-3.4, 4.9], "face": "S", "turns": "none",
+     "does": {"wait": ["Sleep"], "angry": ["Wake 1000", "SniffAir 1167", "road"], "woke": ["Wake 1000", "road"]}}],
+   "ends": {"slip": "glad glad one angry", "wake": "woke"}},
+  "event spring": {
+   "who": [
+    {"who": "Water", "at": "speaker", "stir": ["Rpg_Folk:Nod 1500", "HeroWatch 3000"],
+     "does": {"near": ["Rpg_Folk:Wave 2100"], "ask": ["HeroTalk"], "glad": ["Rpg_Folk:Clap 2160"], "gives": ["Rpg_Folk:Give 1900", "Rpg_Folk:Nod 1500"], "angry": ["Rpg_Folk:Scold 1900"]}}],
+   "ends": {"drink": "gives", "bottle": "glad glad gives angry"}},
+  "event runaway": {
+   "who": [
+    {"who": "Runaway", "at": "speaker", "stir": ["Search 2000", "ScratchBack 2333"],
+     "does": {"wait": ["Kneel"], "near": ["Alerted 1000", "Acknowledge 500", "Kneel"], "ask": ["Kneel"], "gives": ["KneelFeed 1000", "Greet 2000", "off"], "angry": ["Growl 2000", "road"], "gone": ["Alerted 1000", "off"]}}],
+   "ends": {"bargain": "gives gives gives angry", "drive": "gone"}},
+  "event pot": {
+   "who": [
+    {"who": "Frog", "at": "speaker", "stir": ["Croak 2000"],
+     "does": {"near": ["Curious 1250", "Croak 2000"], "ask": ["Curious"], "glad": ["Greet 2000"], "angry": ["Tongue 1000", "Alerted 1000"], "gone": ["Alerted 1000", "off"]}}],
+   "ends": {"taste": "glad glad glad angry", "tip": "gone"}},
+  "event keeper": {
+   "who": [
+    {"who": "Tally", "plate": "Tally", "at": "speaker",
+     "does": {"wait": ["Rpg_Folk:Lean"], "near": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"], "ask": ["Rpg_Folk:Lean"], "glad": ["Rpg_Folk:Nod 1500", "Rpg_Folk:Give 1900", "Rpg_Folk:Lean"], "loses": ["Rpg_Folk:Sigh 2300", "Rpg_Folk:Give 1900", "Rpg_Folk:Lean"], "wins": ["Rpg_Folk:Thump 1700", "Rpg_Folk:Lean"]}}],
+   "ends": {"feed": "glad", "dice": "loses loses loses wins", "walk": ""}},
+  "event climber": {
+   "who": [
+    {"who": "Raven", "at": [-4, 3], "up": 0.69, "on": true, "face": "S", "stir": ["Alerted 1000", "IdlePassive 1000"],
+     "does": {"near": ["Alerted 1000"], "ask": [], "angry": ["Alerted 1000", "- 700", "Alerted 1000"], "gone": ["Alerted 1000", "up FlyFast"], "mourns": ["- 1800", "up Fly"]}},
+    {"who": "Climber", "at": [-4.2, 1], "face": "S", "turns": "none",
+     "does": {"wait": ["Rpg_Folk:Laid"], "mourns": ["sink 2600", "gone"]}}],
+   "ends": {"search": "angry angry angry gone", "bury": "mourns"}},
+  "trader": {
+   "who": [
+    {"who": "Pockets", "plate": "Pockets", "at": "speaker", "stir": ["Rpg_Folk:Nod 1500", "HeroTalk 3000"],
+     "does": {"near": ["Rpg_Folk:Wave 2100"], "ask": [], "gives": ["Rpg_Folk:Give 1900"]}}],
+   "ends": {"*": "gives"}},
+  "shrine": {
+   "who": [],
+   "nobody": "A shrine is kept by candles."},
+  "camp": {
+   "who": [
+    {"who": "Tally", "plate": "Tally", "at": "keeper", "back": 1.0, "on": true, "turns": "head", "see": 9,
+     "does": {"wait": ["Rpg_Folk:Keep"], "near": ["Rpg_Folk:KeepHail 1900", "Rpg_Folk:Keep"], "speaks": ["Rpg_Folk:KeepOut 2000", "Rpg_Folk:Keep"], "thumps": ["Rpg_Folk:KeepThump 1500", "Rpg_Folk:Keep"]}},
+    {"who": "Pockets", "plate": "Pockets", "at": "trader:stands", "see": 8, "stir": ["Rpg_Folk:Nod 1500", "HeroTalk 3000"],
+     "does": {"near": ["Rpg_Folk:Wave 2100"], "ask": [], "gives": ["Rpg_Folk:Give 1900"]}}],
+   "ends": {"*": "gives"}}
+ }
+}

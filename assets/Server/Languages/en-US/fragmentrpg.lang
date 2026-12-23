@@ -36,3 +36,32 @@ items.Fragment_Rpg_Glint.name = A glint
 items.Fragment_Rpg_Coldfire.name = Cold fire
 items.Fragment_Rpg_Smoke.name = Smoke
 items.Fragment_Rpg_Mist.name = Mist
+
+# the people of the road (written by tools/folk_rpg.py from rpg/folk.json)
+folk.tally.name = Tally
+folk.pockets.name = Pockets
+folk.smith.name = An old smith
+folk.hermit.name = A hermit
+folk.carter.name = A carter
+folk.toll.name = A bridge keeper
+folk.miner.name = A miner
+folk.shepherd.name = A shepherd
+folk.water.name = A water seller
+folk.climber.name = A climber
+folk.dicer1.name = A Trork dicer
+folk.dicer2.name = A Trork dicer
+folk.dicer3.name = A Trork dicer
+folk.runaway.name = A Trork runaway
+folk.owl.name = A caged owl
+folk.raven.name = A climber's raven
+folk.frog.name = A frog
+folk.wolf.name = A sleeping wolf
+folk.hand.name = A hand
+folk.dice.name = A pair of dice
+folk.rope.name = A rope
+item.rpg_folk_stick.name = Tally's stick
+item.rpg_folk_hammer.name = A hammer
+item.rpg_folk_pick.name = A pick
+item.rpg_folk_crook.name = A crook
+item.rpg_folk_hook.name = A boat hook
+# end of the people of the road

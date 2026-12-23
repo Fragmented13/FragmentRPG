@@ -1,0 +1,57 @@
+{
+  "Model": "NPC/FragmentRPG/Folk/TollRope.blockymodel",
+  "Texture": "NPC/FragmentRPG/Folk/TollRope.png",
+  "EyeHeight": 1.12,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.9,
+      "Y": 0.0,
+      "Z": -0.3
+    },
+    "Max": {
+      "X": 2.9,
+      "Y": 1.4,
+      "Z": 0.3
+    }
+  },
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Rope_Idle.blockyanim",
+          "BlendingDuration": 0.1,
+          "Looping": true
+        }
+      ]
+    },
+    "Shake": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Rope_Shake.blockyanim",
+          "BlendingDuration": 0.05,
+          "Looping": false
+        }
+      ]
+    },
+    "Drop": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Rope_Drop.blockyanim",
+          "BlendingDuration": 0.02,
+          "Looping": false
+        }
+      ]
+    },
+    "Down": {
+      "Animations": [
+        {
+          "Animation": "NPC/FragmentRPG/Folk/Clips/Rope_Down.blockyanim",
+          "BlendingDuration": 0.02,
+          "Looping": true
+        }
+      ]
+    }
+  }
+}

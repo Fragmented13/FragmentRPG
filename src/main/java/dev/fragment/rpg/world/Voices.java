@@ -326,6 +326,7 @@ final class Voices implements JourneyEar {
             speech.tick(store, now, o.state != OnFoot.State.ASK);
             Voice.Said s = speech.speaks(now);
             if (s != null && s != said && s.unit() != null) o.band.speaks(store, o.journey.party().indexOf(s.unit()), now, s.ms());
+            else if (s != null && s != said) o.folk.does("Tally", "speaks", null, 0);       // the keeper, where he is there in person
             said = s;
         });
     }
