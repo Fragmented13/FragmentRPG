@@ -46,6 +46,12 @@ final class Journeys {
         return ASKED.contains(player) && STAYS.add(player);
     }
 
+    /** Why nothing else may begin for him now: a land is being made for him, or the way home opens, and he would be torn out of it. Null: it may. */
+    static String away(UUID player) {
+        if (waits(player) || Walk.waits(player)) return MAKING;
+        return Homes.waits(player) ? "The way home is opening: a moment." : null;
+    }
+
     static void waits(UUID player, boolean on) {
         if (on) WAITING.add(player);
         else WAITING.remove(player);
@@ -163,7 +169,9 @@ final class Journeys {
             return null;
         }
         if (on != null) return "That is another land: /rpg journey back first.";
-        if (Walk.waits(id) || !WAITING.add(id)) return MAKING;
+        String away = away(id);
+        if (away != null) return away;
+        if (!WAITING.add(id)) return MAKING;
         ASKED.add(id);
         Homes.Outside out = Homes.outside(store, ref);              // where he stands; from home, where he came home from
         Lands.Def d = Lands.get(land);

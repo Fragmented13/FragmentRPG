@@ -349,7 +349,8 @@ final class Battle {
                                 Unit.Affix elite, Road road, String against, List<String> reelOf, List<Takes.Take> film) {
         if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
         if (Journeys.get(player.getUuid()) != null) return "You are on a journey: /rpg journey back goes home first.";
-        if (Journeys.waits(player.getUuid()) || Walk.waits(player.getUuid())) return Journeys.MAKING;         // it would be torn away from under it
+        String away = Journeys.away(player.getUuid());
+        if (away != null) return away;
         TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null) return "Could not find where you stand.";
         Look look = plugin.look();

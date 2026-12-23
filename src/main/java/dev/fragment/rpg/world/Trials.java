@@ -82,6 +82,7 @@ final class Trials {
         TRIALS.put("two", Trials::two);
         TRIALS.put("onway", Trials::onTheWay);
         TRIALS.put("home", Trials::atHome);
+        TRIALS.put("island", Trials::island);
         TRIALS.put("dies", Trials::dies);
         TRIALS.put("broken", Trials::broken);
         TRIALS.put("old", Trials::old);
@@ -348,6 +349,39 @@ final class Trials {
             if (OnFoot.flat(at, stood) > 1.5 || Math.abs(at.y - stood.y) > 2) fault("%s: he stands at %.1f %.1f %.1f, not where he stood (%.1f %.1f %.1f)", when, at.x, at.y, at.z, stood.x, stood.y, stood.z);
         }
 
+        /** On the island between two journeys: he has his own things there, and nothing of a fight's or a journey's on his screen. */
+        boolean onIsland(String when) {
+            if (!waits(() -> Homes.of(world()) != null && Homes.of(world()).has(id), 60)) {
+                fault("%s: he does not come to the island: he is in %s and was told %s", when, world() == null ? "no world" : world().getName(), bot.chat);
+                return false;
+            }
+            sleep(300);
+            lands();
+            if (!waits(() -> strange().isEmpty(), 6)) for (String s : strange()) fault("%s: on the island: %s", when, s);
+            for (String s : screen()) fault("%s: on the island: %s", when, s);
+            return true;
+        }
+
+        /** What of his is not his on the island; his mode is the island's (and a creative player's body, that nothing hurts, is of his mode). */
+        private List<String> strange() {
+            return on((store, ref, w) -> Own.differs(own, Own.of(store, ref))).stream().filter(s -> !s.startsWith("mode") && !s.startsWith("part Invulnerable")).toList();
+        }
+
+        /** /rpg home, until he is there. */
+        boolean goesHome(String why) {
+            List<String> told = says("rpg home");
+            if (!told.isEmpty() && Homes.of(world()) == null && !waits(() -> Homes.of(world()) != null, 60)) say("/rpg home (%s): %s", why, told);
+            return onIsland(why);
+        }
+
+        /** Out through the island's gate, on his feet. */
+        boolean walksOut(String when) {
+            for (int i = 0; i < 200 && steps(new Vector3d(0.5, 0, -22), 5, false, false); i++) sleep(50);
+            if (waits(() -> Journeys.waits(id) || foot() != null, 6)) return true;
+            fault("%s: he walked out through the gate and nothing began: %s", when, bot.chat);
+            return false;
+        }
+
         /** What is not free of his screen. */
         List<String> screen() {
             List<String> out = new ArrayList<>();
@@ -522,7 +556,8 @@ final class Trials {
     }
 
     private boolean landsGone(String when) {
-        if (waits(() -> Realm.all().isEmpty() && Universe.get().getWorlds().keySet().stream().noneMatch(n -> n.startsWith("instance-")), 20)) return true;
+        // (an empty home stays for some minutes: whoever comes back soon finds it standing)
+        if (waits(() -> Realm.all().isEmpty() && Universe.get().getWorlds().entrySet().stream().noneMatch(e -> e.getKey().startsWith("instance-") && Homes.of(e.getValue()) == null), 20)) return true;
         fault("%s: a land still stands: %s", when, Universe.get().getWorlds().keySet());
         return false;
     }
@@ -858,7 +893,7 @@ final class Trials {
         if (a.plays(200, Moment.FIGHT_TURN.now)) {
             say("the rules of a fight break at his order");
             a.on((store, ref, w) -> {
-                for (dev.fragment.rpg.rules.Unit u : a.fight().fight.foes) u.kit = null;
+                for (BattleUnit u : a.fight().all()) u.unit.kit = null;
                 return null;
             });
             for (int i = 0; i < 60 && a.fight() != null; i++) {
@@ -1136,6 +1171,7 @@ final class Trials {
         lost(a, "lost for the second time");
         if (a.foot() == null || a.foot().journey.step() != Journey.Step.OVER) fault("two fights are lost and the journey is not over: %s", a.where());
         if (!waits(() -> a.foot() == null, 40)) fault("the page of the end never goes: %s", a.where());
+        fromIsland(a, "home after the lost journey");
         a.isHome("home after the lost journey");
         if (a.save() != null) fault("a journey that is over is still saved");
         landsGone("home after the lost journey");
@@ -1156,9 +1192,114 @@ final class Trials {
         if (!a.plays(300, (o, b) -> o == null || o.journey.step() == Journey.Step.OVER)) fault("the last fight never ended the journey: %s", a.where());
         else if (a.foot() != null && !a.foot().journey.end().won()) fault("the last boss fell and the journey is not won");
         if (!waits(() -> a.foot() == null, 60)) fault("the page of the end never goes: %s", a.where());
+        fromIsland(a, "home after the won journey");
         a.isHome("home after the won journey");
         if (a.save() != null) fault("a journey that is won is still saved");
         landsGone("home after the won journey");
+    }
+
+    /** A journey that has come to its end leads to the island, where home is open; from there he asks his way back. */
+    private void fromIsland(Guest a, String when) {
+        if (!Homes.on() || !a.onIsland(when)) return;
+        a.says("rpg home back");
+    }
+
+    /** The server lets him go, and the world he was in goes with him: nobody's client is back sooner, and the game sends away whoever comes while it shuts that world. */
+    private void letGo(Guest a, String when) {
+        if (!waits(() -> Universe.get().getPlayer(a.id) == null, 10)) fault("%s: the server keeps him", when);
+        if (!waits(() -> Universe.get().getWorlds().keySet().stream().noneMatch(n -> n.startsWith("instance-")), 30)) say("%s: a world of ours still stands", when);
+    }
+
+    // ================================================================================= home, the island between two journeys
+
+    /** He goes there and back, quits there, fights there, falls off it, asks for two things at once, walks out through its gate and comes back to it: each time everything is his again. */
+    private void island() {
+        Guest a = new Guest(21, "Islander");
+        a.comes();
+        a.dresses();
+        com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
+        a.hands.quick = true;
+        a.hands.pace = 2;
+        if (!a.goesHome("there")) return;
+        a.says("rpg home back");
+        a.isHome("back from the island");
+
+        say("he quits there");
+        for (int again = 0; again < 2; again++) {
+            if (!a.goesHome("there to quit")) return;
+            a.goes();
+            letGo(a, "quit on the island");
+            a.comes();
+            a.isHome("quit on the island");
+        }
+
+        say("he falls off it, and presses everything there");
+        if (!a.goesHome("there to fall")) return;
+        synchronized (a.bot.at) {
+            a.bot.at.set(40, HomeBlocks.GROUND - Home.DEEP - 10, 40);
+        }
+        a.bot.move(new MovementStates(), null);
+        if (!waits(() -> a.on((store, ref, w) -> store.getComponent(ref, TransformComponent.getComponentType()).getPosition().y > HomeBlocks.GROUND - 2), 8)) fault("he fell off the island and falls for ever");
+        for (String key : new String[]{"Use", "Cell1", "Cell6", "Skip"}) {
+            a.bot.presses(RpgPlugin.INPUT + key);
+            sleep(150);
+        }
+        a.bot.clicks(true, 0f, 0f, a.slot());
+        sleep(500);
+        a.onIsland("after a fall");
+
+        say("a fight there: %s", a.says("rpg fight 7"));
+        waits(() -> a.fight() != null && a.fight().state == Battle.State.CHOOSING, 15);
+        say("he goes back in the middle of it (%s): %s", a.where(), a.says("rpg home back"));
+        if (!waits(() -> a.fight() == null, 12)) fault("a fight begun on the island goes on without him: %s", a.where());
+        a.isHome("left the island in the middle of a fight");
+
+        say("out through its gate, and back");
+        if (!a.goesHome("there to set off") || !a.walksOut("the gate")) return;
+        if (!waits(() -> a.foot() != null && a.foot().band.members.size() == 4, 120)) {
+            fault("out through the gate and no journey began: he is in %s and was told %s", a.world() == null ? "no world" : a.world().getName(), a.bot.chat);
+            return;
+        }
+        a.goesOn("a journey begun at the gate", 1, 150);
+        a.says("rpg journey back");
+        a.onIsland("back from a journey begun at the gate");
+        a.says("rpg home back");
+        a.isHome("home from the island after a journey");
+
+        say("he quits on a journey begun at the gate");
+        if (!a.goesHome("there to go on") || !a.walksOut("the gate again")) return;
+        waits(() -> a.foot() != null && a.foot().band.members.size() == 4, 120);
+        String before = a.save();
+        a.goes();
+        letGo(a, "quit on a journey begun at the gate");
+        a.comes();
+        a.isHome("quit on a journey begun at the gate");
+        if (before == null || !same(before).equals(same(a.save()))) fault("quit on a journey begun at the gate: it is not saved as it was");
+
+        say("he quits on the island while the land is being made");
+        if (!a.goesHome("there to quit while a land is made") || !a.walksOut("the gate a third time")) return;
+        sleep(800);
+        a.goes();
+        letGo(a, "quit on the island while the land was being made");
+        a.comes();
+        a.isHome("quit on the island while the land was being made");
+        waits(() -> !Journeys.waits(a.id), 60);
+        landsGone("quit on the island while the land was being made");
+
+        say("two things at once");
+        String[][] two = {{"rpg home", "rpg home"}, {"rpg home", "rpg journey"}, {"rpg journey", "rpg home"}, {"rpg home", "rpg fight 7"}, {"rpg fight 7", "rpg home"}, {"rpg home", "rpg walk"}, {"rpg walk", "rpg home"}, {"rpg home", "rpg run new"}, {"rpg home", "rpg stop"}};
+        for (String[] t : two) for (double after : new double[]{0, 2}) {
+            String when = "/" + t[0] + ", then /" + t[1] + (after > 0 ? " " + after + " s later" : "");
+            List<String> one = a.says(t[0]);
+            sleep((long) (after * 1000));
+            List<String> other = a.says(t[1]);
+            waits(() -> !Journeys.waits(a.id), 60);
+            sleep(5000);
+            say("%s: %s | %s | then %s in %s", when, one, other, a.where(), a.world() == null ? "no world" : a.world().getName().replaceAll("-[0-9a-f-]{36}$", ""));
+            if (a.foot() != null) a.sane(when);
+            puts(a);
+        }
+        landsGone("at the end");
     }
 
     // ================================================================================= he looks into his bag
@@ -1432,7 +1573,7 @@ final class Trials {
     // ================================================================================= every word in the wrong place
 
     private static final String[] WORDS = {"rpg", "rpg fight", "rpg run", "rpg voice", "rpg win", "rpg skip 3", "rpg stop hit", "rpg check", "rpg check 5", "rpg check 7", "rpg check forms Fire Hawk", "rpg check 26 Fire Hawk", "rpg stage", "rpg stage solo",
-            "rpg look", "rpg walk", "rpg walk nowhere", "rpg speed 3", "rpg speed 2", "rpg calm", "rpg calm off", "rpg rules", "rpg quiet", "rpg journey", "rpg journey jump 9 9 9", "rpg journey jump 2 1 1", "rpg journey nonsense", "rpg walk back", "rpg stop", "rpg journey back"};
+            "rpg look", "rpg walk", "rpg walk nowhere", "rpg speed 3", "rpg speed 2", "rpg calm", "rpg calm off", "rpg rules", "rpg quiet", "rpg journey", "rpg journey jump 9 9 9", "rpg journey jump 2 1 1", "rpg journey nonsense", "rpg walk back", "rpg home", "rpg home back", "rpg home nonsense", "rpg stop", "rpg journey back"};
 
     /** Every word of /rpg, twice in a row, at home, on the road, in a question, in a fight and at the fire; by a player who is no tester, or (trial words admin) by one. */
     private void commands() {
@@ -1513,7 +1654,7 @@ final class Trials {
             if (a.foot() != null) a.says("rpg journey back");
             if (a.fight() != null || Checks.running(a.id)) a.says("rpg stop");
             if (a.world() != null && !a.world().getName().equals(a.home)) {
-                a.says("rpg walk back");
+                a.says(Homes.of(a.world()) != null ? "rpg home back" : "rpg walk back");
                 waits(() -> a.world() != null && a.world().getName().equals(a.home), 10);
             }
         }
