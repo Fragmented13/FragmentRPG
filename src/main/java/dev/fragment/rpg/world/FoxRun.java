@@ -45,7 +45,10 @@ final class FoxRun extends PlaceGame {
     private float yaw;
     private int gait = -1, told = -1;
     private double left;
-    private long standNext, clock, busy;
+    private long standNext, clock;
+    private int tried;
+    /** It stands: its body and its lantern, or, where the game would not give it a body, its light alone. */
+    private boolean stands;
     private boolean gone, lair;
 
     FoxRun(OnFoot o, Store<EntityStore> store, Site site, Site raw) {
@@ -95,14 +98,14 @@ final class FoxRun extends PlaceGame {
     @Override
     void tick(Store<EntityStore> store, Ref<EntityStore> me, Journey.Place p, long now, double dt, Vector3d at) {
         if (gone) return;
-        if (body == null || !body.isValid()) {
+        if (!stands) {
             if (now < standNext) return;
             standNext = now + 1000;
             stand(store);
-            if (body == null) return;
+            if (!stands) return;
         }
         Chase.State was = chase.state();
-        Chase.Said said = now < busy ? Chase.Said.NOTHING : chase.tick(dt, at.x, at.y, at.z);
+        Chase.Said said = chase.tick(dt, at.x, at.y, at.z);
         yaw = Band.turn(yaw, Realm.yaw(chase.dx, chase.dz), (float) (11 * dt));
         gait(store, chase.state() == Chase.State.RUNS ? 2 : chase.state() == Chase.State.TROTS ? 1 : 0);
         place(store, now);
@@ -113,7 +116,7 @@ final class FoxRun extends PlaceGame {
         switch (said) {
             case OFF -> {
                 left = chase.run;
-                ClipCue.release(store, body);
+                clip(store, null);
                 sounds(store, me, BARK, chase.x, chase.y + 0.6, chase.z, 0.8f);
                 o.log("the fox runs, leg %d", chase.leg() + 1);
             }
@@ -123,7 +126,7 @@ final class FoxRun extends PlaceGame {
                 sounds(store, me, DIG, chase.x, chase.y + 0.3, chase.z, 1f);
             }
             case GIVES -> {
-                ClipCue.release(store, body);
+                clip(store, null);
                 shows(store, me, GIFT, chase.x + 0.4 * Math.signum(chase.dx), chase.y + 0.1, chase.z + 0.4 * Math.signum(chase.dz));
                 o.log("the fox has dug something up (%s)", p.things().get(told).id());
                 o.takes(p.things().get(told).id());
@@ -157,13 +160,17 @@ final class FoxRun extends PlaceGame {
             Quiet.once("spawning the fox", e);
             body = null;
         }
-        if (body == null) return;
-        Battle.hold(store, body);
-        store.putComponent(body, Intangible.getComponentType(), Intangible.INSTANCE);
+        if (body == null && ++tried < 4) return;                    // the ground there may not live yet
+        if (body == null) Quiet.note("no " + ROLE + " could be stood: its light runs alone");
+        else {
+            Battle.hold(store, body);
+            store.putComponent(body, Intangible.getComponentType(), Intangible.INSTANCE);
+        }
+        stands = true;
         ModelAsset a = ModelAsset.getAssetMap().getAsset(LAMP);
         if (a == null) Quiet.note("no model named " + LAMP + ": the fox's tail carries a light and no lantern");
         else lamp = WornCue.stand(store, Model.createScaledModel(a, (float) SIZE), "Loop", hangs(), new Rotation3f(0f, yaw, 0f));
-        store.putComponent(lamp != null ? lamp : body, DynamicLight.getComponentType(), new DynamicLight(LIGHT));
+        if (lamp != null || body != null) store.putComponent(lamp != null ? lamp : body, DynamicLight.getComponentType(), new DynamicLight(LIGHT));
         gait = -1;
         o.log("the fox sits before leg %d", chase.leg() + 1);
     }
@@ -174,9 +181,11 @@ final class FoxRun extends PlaceGame {
     }
 
     private void place(Store<EntityStore> store, long now) {
-        TransformComponent t = store.getComponent(body, TransformComponent.getComponentType());
-        if (t != null) t.setPosition(new Vector3d(chase.x, chase.y, chase.z));
-        Battle.turn(store, body, yaw);
+        if (body != null && body.isValid()) {
+            TransformComponent t = store.getComponent(body, TransformComponent.getComponentType());
+            if (t != null) t.setPosition(new Vector3d(chase.x, chase.y, chase.z));
+            Battle.turn(store, body, yaw);
+        }
         if (lamp == null || !lamp.isValid()) return;
         TransformComponent l = store.getComponent(lamp, TransformComponent.getComponentType());
         if (l != null) l.setPosition(hangs());
@@ -192,8 +201,11 @@ final class FoxRun extends PlaceGame {
         Band.gait(store, body, g);
     }
 
+    /** One of its own clips, or (null) none any more. */
     private void clip(Store<EntityStore> store, String set) {
-        ClipCue.play(store, body, new Look.Clip(null, set));
+        if (body == null || !body.isValid()) return;
+        if (set == null) ClipCue.release(store, body);
+        else ClipCue.play(store, body, new Look.Clip(null, set));
     }
 
     private void vanish(Store<EntityStore> store, Ref<EntityStore> me) {

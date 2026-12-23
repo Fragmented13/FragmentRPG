@@ -227,6 +227,8 @@ def base():
             for v in o:
                 role(v)
     role(clips)
+    for f in glob.glob(ROOT + "/src/main/java/dev/fragment/rpg/world/*.java"):         # a creature the code stands by itself (world/FoxRun)
+        roles |= set(re.findall(r' ROLE = "(\w+)"', open(f, encoding="utf-8").read()))
     hero = json.load(open(glob.glob(ROOT + "/assets/Server/NPC/Roles/FragmentRPG/Heroes/*.json")[0], encoding="utf-8"))
     for k in ("HotbarItems", "OffHandItems", "OffHandSlots", "DefaultOffHandSlot"):
         hero.pop(k, None)
