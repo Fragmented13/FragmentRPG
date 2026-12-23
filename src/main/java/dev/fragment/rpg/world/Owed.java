@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -92,8 +91,8 @@ final class Owed {
         if (RpgPlugin.get() == null) return;            // (a test: no server)
         try {
             RpgPlugin.get().getTaskRegistry().schedule(() -> forget(f), 15, TimeUnit.SECONDS);
-        } catch (RejectedExecutionException ignored) {
-            // the server is stopping: his next login gives him the same once more
+        } catch (RuntimeException ignored) {
+            // the server is stopping and takes no more tasks: his next login gives him the same once more
         }
     }
 }
