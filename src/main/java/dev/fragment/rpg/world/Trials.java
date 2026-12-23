@@ -1528,7 +1528,7 @@ final class Trials {
         a.dresses();
         a.hands.pace = 3;
         Map<String, long[]> where = new TreeMap<>();
-        for (long seed = 1; seed < 400; seed++) for (int land = 1; land <= 3; land++) for (int[] at : new int[][]{{3, 1}, {1, 3}}) {
+        for (long seed = 1; seed < 400 && where.size() < 18; seed++) for (int land = 1; land <= 3; land++) for (int[] at : new int[][]{{3, 1}, {1, 3}}) {       // fifteen events, three places
             try {
                 Journey j = Journeys.fresh(seed);
                 j.jump(land, at[0], at[1]);
