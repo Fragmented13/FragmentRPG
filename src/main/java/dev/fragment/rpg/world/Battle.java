@@ -1097,18 +1097,13 @@ final class Battle {
             foes.remove(known);
             byUnit.remove(child);
         }
-        Look.UnitLook l = look.unit(child.name);
-        if (l == null) {
-            Quiet.note("clips.json has no look for " + child.name + ": what the elite left does not show");
-            return;
-        }
         BattleUnit elite = of(from);
         Vector3d at = elite != null ? new Vector3d(elite.pos) : new Vector3d(arena.middle);
-        BattleUnit bu = new BattleUnit(child, false, l, at, (float) (facing + Math.PI));
+        BattleUnit bu = new BattleUnit(child, false, lookOf(look, child), at, (float) (facing + Math.PI));
         bu.place = elite != null ? elite.place : null;
         bu.plateShown = false;
-        if (!spawn(store(), bu)) {
-            Quiet.note("could not bring in " + child.name + " (its role " + l.role() + " did not spawn)");
+        if (!bringInAny(look, store(), bu)) {           // without a body nobody could aim at it, and the fight would wait for its fall for ever
+            Quiet.note("could not bring in " + child.name + " (its role " + bu.look.role() + " did not spawn)");
             return;
         }
         foes.add(bu);
