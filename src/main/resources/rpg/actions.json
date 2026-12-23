@@ -117,7 +117,7 @@
   "Serves": {"template": "rite"},
   "Hatches": {"template": "rite"},
   "Burrow": {"template": "rite"},
-  "From Below": {"reach": "none", "element": "earth", "travel": 200},
+  "From Below": {"reach": "dash", "element": "earth"},
   "Cold Hand": {"reach": "dash", "element": "ice"},
   "Drift": {"template": "rite"},
   "Void Ray": {"reach": "shot", "element": "arcane"},

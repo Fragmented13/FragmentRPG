@@ -330,6 +330,15 @@ public final class Board implements Extras.Where {
                 b.u = c.what.equals("under") ? -b.place.size().tall() - 0.2 : 0;
                 return;
             }
+            case "erupts" -> {
+                if (t == null) return;
+                double[] st = stance(b, t);
+                b.f = st[0];
+                b.r = st[1];
+                b.u = 0;
+                b.struckOut = true;
+                return;
+            }
             case "leave" -> {
                 b.gone = true;
                 return;

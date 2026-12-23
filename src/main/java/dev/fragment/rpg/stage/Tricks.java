@@ -61,6 +61,8 @@ public final class Tricks {
     final Map<String, String> comes;
     /** The steps of a colour or a size, by name: what each value of the state means ("heat": 1 is heat1). */
     final Map<String, Map<String, String>> steps = new LinkedHashMap<>();
+    /** The moves that come out of the ground beneath whom they strike. */
+    final List<String> erupts = new ArrayList<>();
     /** The moves that are a line between two bodies as they land. */
     final Map<String, Shoot> shoots = new LinkedHashMap<>();
     private final Clips clips;
@@ -99,6 +101,7 @@ public final class Tricks {
                 for (Map.Entry<String, JsonElement> x : e.getValue().getAsJsonObject().entrySet()) of.put(x.getKey(), x.getValue().getAsString());
                 t.steps.put(e.getKey(), of);
             }
+            for (JsonElement e : root.getAsJsonArray("erupts")) t.erupts.add(e.getAsString());
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("shoots").entrySet()) {
                 JsonObject x = e.getValue().getAsJsonObject();
                 t.shoots.put(e.getKey(), new Shoot(x.get("line").getAsString(), x.get("ms").getAsInt()));
@@ -124,6 +127,11 @@ public final class Tricks {
 
     private static String str(JsonObject o, String key, String def) {
         return o.has(key) ? o.get(key).getAsString() : def;
+    }
+
+    /** Whether whoever makes this move goes under the ground to whom it strikes, and breaks out there. */
+    public boolean erupts(String move) {
+        return erupts.contains(move);
     }
 
     /** How this one comes in: seat, runs; null: from the place of whoever brought it. */

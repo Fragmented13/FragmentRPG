@@ -119,6 +119,18 @@ final class MoveCue {
                 Vector3d at = u.struckOut ? from : new Vector3d(u.seat), to = new Vector3d(at).add(b.arena.rx * d, 0, b.arena.rz * d);
                 slide(b, new Slide(b, u, at, to, now, ms, true, false, null));
             }
+            // (FOES) out of the ground before whom it strikes: where it went while it was under it nobody saw
+            case "erupts" -> {
+                BattleUnit t = b.of(c.other);
+                if (t == null || t.place == null || u.place == null || u.player) return;
+                double[] st = stance(b, u, t);
+                Vector3d to = b.arena.at(st[0], st[1], 0), below = new Vector3d(to.x, to.y - u.place.size().tall() - 0.2, to.z);
+                u.under = false;
+                u.struckOut = true;
+                u.pos.set(below);
+                Battle.turn(b.store(), u.ref, Battle.yawToward(to, t.pos));
+                slide(b, new Slide(b, u, below, to, now, ms, false, false, new Vector3d(t.pos)));
+            }
             // it digs in, body and all, or comes out again: what is under the floor is not seen
             case "under", "up" -> {
                 if (u.under == c.what.equals("under")) return;

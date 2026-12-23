@@ -443,9 +443,7 @@ public final class StagePlayer implements FightLog {
             default -> -1;
         };
         if (act == null && t.it() == onTurn && DEEDS.contains(t.event())) {
-            telling = t.it();                   // the rules have changed its trick already: what stands of it waits until the action lands
             deed(t.it());
-            telling = null;
         }
         Act open = queued.isEmpty() || queued.get(queued.size() - 1).hits.isEmpty() ? act : queued.get(queued.size() - 1);
         if (open == null) tricked.add(new Trick(t, left, 0));
@@ -491,11 +489,15 @@ public final class StagePlayer implements FightLog {
             t = Math.max(t, over);
         }
         swung = -1;
+        if (freed != null) tag(freed, t, Set.of(), false);
         for (Unit e : foes) stands(e, from);
         if (tricked.isEmpty()) return;
         tricked.clear();
         end("tricks", null, null, from, t - from, -1);
     }
+
+    /** How long one that strikes out of the ground takes to come up, ms. */
+    static final int ERUPTS = 240;
 
     /** How long into its scene the freed giant sets out, ms. */
     static final int CROSSES = 1100;
@@ -550,7 +552,6 @@ public final class StagePlayer implements FightLog {
                 Shown sh = see(freed);
                 put(at, Cue.Kind.PLATE, "hp", freed, null, 0, sh.hp, 0, null);
                 put(at + 60, Cue.Kind.PLATE, "hide", freed, null, 0, NONE, NONE, null);
-                tag(freed, at, Set.of(), false);
                 sh.hp = 0;
                 sh.plate = false;
                 sh.down = true;
@@ -968,9 +969,11 @@ public final class StagePlayer implements FightLog {
     @Override
     public void action(Unit actor, Skill skill, Unit target) {
         if (evolved != null && evolved.within(actor, skill, target)) return;       // (GROWTH) an enemy called out, inside his move
+        telling = tricks != null ? actor : null;        // (FOES) what the action has changed of its trick is seen as it lands, not before
         closeTurn();
         List<Evolved.Note> foreword = evolved == null ? null : evolved.foreword(actor);
         closeActs();                    // an Onrush's first action, told before its second
+        telling = null;
         act = new Act();
         act.actor = actor;
         act.skill = skill;
@@ -1698,7 +1701,7 @@ public final class StagePlayer implements FightLog {
                 if (!x.payback && !x.free && x.power == null) buildGuard(x);
             } else build(x);
             tricked.addAll(x.tricks);           // what no blow of it could tell has a beat of its own
-            if (freed != null) tag(freed, cursor, Set.of(), false);        // what that last blow laid on the giant goes with its fight
+            if (freed != null) tag(freed, cursor, Set.of(), false);        // what was on the giant, that last blow's too, goes with its fight
             if (recent != null && (x.hits.contains(recent) || x.grown != null && x.grown.has(recent))) recent = null;      // (R5) told
         }
         if (act == null) {
@@ -1900,7 +1903,11 @@ public final class StagePlayer implements FightLog {
 
         // travel
         boolean flown = evolved != null && evolved.flies(x, p, tTravel, tHit);
-        if (dash) {
+        if (dash && tricks != null && tricks.erupts(s.name)) {      // (FOES) it goes under the ground to him, and breaks out as it strikes
+            put(Math.max(tTravel, tHit - ERUPTS), Cue.Kind.MOVE, "erupts", u, involved.size() > 1 ? involved.get(1) : null, ERUPTS, NONE, NONE, null);
+            stands(u, Math.max(tTravel, tHit - ERUPTS / 2));
+            put(tStrike, Cue.Kind.CLIP, "attack", u, null, 0, NONE, NONE, strike);
+        } else if (dash) {
             put(tTravel, Cue.Kind.MOVE, p.reach, u, involved.size() > 1 ? involved.get(1) : null, p.travel, NONE, NONE, null);
             // its wind-up would hold its legs still while it runs: it lets go of it, unless the legs run under it
             if (body.run()) put(tTravel, Cue.Kind.CLIP, "run", u, null, 0, NONE, NONE, "");
