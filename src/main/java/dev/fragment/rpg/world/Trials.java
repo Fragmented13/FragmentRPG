@@ -90,7 +90,7 @@ final class Trials {
     }
 
     private final RpgPlugin plugin;
-    private final String name;
+    private String name;
     private final String[] words;
     /** How often this trial's server has been started again on the same world: 0 the first time. */
     private final int again = Integer.getInteger(AGAIN, 0);
@@ -119,18 +119,26 @@ final class Trials {
 
     private void whole() {
         long began = System.currentTimeMillis();
-        try {
-            sleep(1500);
-            Script s = TRIALS.get(name);
-            if (s == null) throw new Ends("there is no trial of that name: " + TRIALS.keySet());
-            say("begins%s", again == 0 ? "" : ", the server started again (" + again + ")");
-            s.run(this);
-        } catch (Ends e) {
-            fault("it cannot go on: %s", e.getMessage());
-        } catch (Throwable e) {
-            fault("it broke: %s", e);
-            e.printStackTrace();
+        sleep(1500);
+        String all = name;
+        for (String one : all.split("\\+")) {               // home+bag+two: one after another on the same server
+            name = one;
+            try {
+                Script s = TRIALS.get(name);
+                if (s == null) throw new Ends("there is no trial of that name: " + TRIALS.keySet());
+                say("begins%s", again == 0 ? "" : ", the server started again (" + again + ")");
+                s.run(this);
+                say("ends");
+            } catch (Ends e) {
+                fault("it cannot go on: %s", e.getMessage());
+            } catch (Throwable e) {
+                fault("it broke: %s", e);
+                e.printStackTrace();
+            }
+            for (Guest g : guests) g.isGone();
+            guests.clear();
         }
+        name = all;
         say("quiet: %s", Quiet.report().replace('\n', ';'));
         for (String l : Slow.told(12)) say("slow: %s", l);
         say("DONE: %d faults, %.0f s", faults, (System.currentTimeMillis() - began) / 1000.0);
@@ -164,6 +172,8 @@ final class Trials {
         return true;
     }
 
+    private final List<Guest> guests = new ArrayList<>();
+
     // ================================================================================= somebody who plays
 
     interface Look<T> {
@@ -188,6 +198,12 @@ final class Trials {
         Guest(int n, String called) {
             this.id = new UUID(0x4652414752504700L, 100L + n);
             this.called = called;
+            guests.add(this);
+        }
+
+        /** The trial is over: whoever is still there goes. */
+        void isGone() {
+            if (bot != null) goes();
         }
 
         /** He starts the game: a new connection, let in, his client ready. */
@@ -206,6 +222,21 @@ final class Trials {
             hands.quick = true;
             plugin.speed(id, 2);
             ready(before);
+            lands();
+        }
+
+        /** His client knows where he stands, and he stands on the ground there (a robot does not fall by itself). */
+        void lands() {
+            on((store, ref, w) -> {
+                Vector3d at = new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition());
+                double y = Feet.floor(w, at.x, at.y, at.z, 1, 4);
+                synchronized (bot.at) {
+                    bot.at.set(at.x, Double.isNaN(y) ? at.y : y, at.z);
+                }
+                bot.move(new MovementStates(), null);
+                return null;
+            });
+            sleep(200);
         }
 
         /** Waits for his client to be ready in a world once more than before. */

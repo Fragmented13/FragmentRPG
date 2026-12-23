@@ -18,7 +18,7 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
   python3 tools/boot/boot_here.py say [n] [words]       the last n lines of ours of the last boot, those with all the words
   common: --jar <file>  a built jar (else one is put together from target/classes, or the classes in --classes <dir>)
           --port <n>    the port the server binds on localhost (5599, or $BOOT_PORT): one of your own when two servers run, with a $BOOT_HERE of your own;
-                        $BOOT_HEAP=1300m is enough memory for one player where others need the machine too
+                        $BOOT_HEAP=1300m is enough memory for one player where others need the machine too (and the server then starts from classes read before)
 
 What it cannot show: how anything looks, sounds or feels, what the client accepts, and whether a name of the game's is right: a wrong name gets
 a stand-in like any other. "pack" writes the names it had to stand in for to names.txt: read them against docs/tech-notes.md.
@@ -302,7 +302,8 @@ def jar(a):
 def boot(folder, props, options, limit, log, dies=None):
     """Starts the server in a folder of its own and waits for its end; returns its exit code (124: the limit; -9: it was killed as its log asked, by the words of dies)."""
     os.makedirs(folder, exist_ok=True)
-    cmd = [JAVA, "-Xms300m", "-Xmx" + os.environ.get("BOOT_HEAP", "2200m")] + (["-XX:+UseSerialGC"] if "BOOT_HEAP" in os.environ else []) + ["-D" + p for p in props] + ["-jar", server(), "--assets", BASE, "--mods", EXT, "--disable-sentry", "--disable-file-watcher"] + options
+    cmd = [JAVA, "-Xms300m", "-Xmx" + os.environ.get("BOOT_HEAP", "2200m")] + (["-XX:+UseSerialGC", "-XX:+AutoCreateSharedArchive", f"-XX:SharedArchiveFile={HOME}/classes.jsa", "-Xlog:cds=off", "-Xlog:cds+dynamic=off"]
+                                                                                             + ([] if "fragment.rpg.slow=true" in props else ["-XX:TieredStopAtLevel=1"]) if "BOOT_HEAP" in os.environ else []) + ["-D" + p for p in props] + ["-jar", server(), "--assets", BASE, "--mods", EXT, "--disable-sentry", "--disable-file-watcher"] + options
     with open(HOME + "/raw.log", "wb") as f:
         p = subprocess.Popen(cmd, cwd=folder, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         end, code = time.time() + limit, None
