@@ -1,99 +1,105 @@
 Tank+Warrior+Mage+Healer, 3 runs: 100.0% cleared, 0.00 fights lost a run
-  land 1   22 fights
-    a plain blow takes   Tank 16% (23)  Warrior 19% (40)  Mage 29% (33)  Healer 26% (28)   the most 47%
-    a told blow takes    Tank -  Warrior -  Mage -  Healer -   the most 21%
-    a fight              day 4.0 rounds, 0.00 down, 100% won;  mini-boss 10.0 rounds, 0.00 down, 100% won;  boss 8.7 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 34% of blows at one hero;   from range at Tank 58%, Mage 29%, Healer 13%
-      Trork Chieftain      Crush                  Tank 32%  Warrior 40%
+  land 1   23 fights
+    a plain blow takes   Tank 15% (27)  Warrior 19% (34)  Mage 32% (33)  Healer 26% (34)   the most 47%
+    a told blow takes    Tank -  Warrior -  Mage -  Healer -   the most 0%
+    a fight              day 4.2 rounds, 0.00 down, 100% won;  mini-boss 8.3 rounds, 0.00 down, 100% won;  boss 9.0 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 29% of blows at one hero;   from range at Tank 47%, Mage 29%, Healer 24%
+      Trork Chieftain      Crush                  Tank 27%  Warrior 47%
+      Aberrant Brute       Heavy Swing            Tank 23%  Warrior 34%
+      Trork Doctor Witch   Hex                    Tank 16%  Mage 33%  Healer 26%
+      Skeleton Archer      Shot                   Tank 16%  Mage 32%  Healer 26%
+      Trork Warrior        Heavy Swing            Tank 22%  Warrior 32%
       Trork Chieftain      Heavy Swing            Tank 21%  Warrior 32%
-      Skeleton Archer      Shot                   Tank 16%  Mage 31%  Healer 26%
-      Trork Warrior        Heavy Swing            Tank 21%  Warrior 31%
-      Trork Doctor Witch   Hex                    Tank 16%  Mage 29%  Healer 28%
-      Wolf                 Pounce                 Tank 16%  Mage 28%  Healer 21%
+      Wolf                 Pounce                 Mage 28%  Healer 21%
       Ghoul                Rend                   Tank 17%  Warrior 24%
-      Aberrant Brute       Heavy Swing            Tank 23%
       Aberrant Brute       Bite                   Tank 15%  Warrior 21%
-      Aberrant Brute       Burst            told  Tank 12%  Warrior 17%  Mage 21%  Healer 19%
-      Trork Warrior        Bite                   Tank 14%  Warrior 20%
+      Wolf                 Bite                   Tank 13%  Warrior 20%
       Aberrant Brute       Sweep                  Tank 13%  Warrior 19%
-      Wolf                 Bite                   Tank 13%  Warrior 19%
+      Trork Warrior        Bite                   Tank 13%  Warrior 19%
       Trork Chieftain      Sweep                  Tank 12%  Warrior 18%
-      Zombie               Bite                   Tank 12%  Warrior 17%
+      Zombie               Bite                   Tank 11%  Warrior 17%
       Ghoul                Bite                   Tank 12%  Warrior 17%
   land 2   17 fights
-    a plain blow takes   Tank 16% (29)  Warrior 21% (45)  Mage 25% (34)  Healer 17% (27)   the most 47%
-    a told blow takes    Tank -  Warrior -  Mage -  Healer -   the most 39%
-    a fight              day 4.5 rounds, 0.00 down, 100% won;  mini-boss 8.7 rounds, 0.00 down, 100% won;  boss 8.7 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 37% of blows at one hero;   from range at Tank 85%, Mage 13%, Healer 2%
+    a plain blow takes   Tank 14% (29)  Warrior 20% (35)  Mage 32% (36)  Healer 27% (30)   the most 56%
+    a told blow takes    Tank 21% (25)  Warrior 33% (39)  Mage -  Healer -   the most 39%
+    a fight              day 5.2 rounds, 0.00 down, 100% won;  mini-boss 8.7 rounds, 0.00 down, 100% won;  boss 9.0 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 26% of blows at one hero;   from range at Tank 51%, Mage 28%, Healer 22%
       Trork Chieftain      Crush                  Tank 29%  Warrior 47%
       Trork Chieftain      Earthsplitter    told  Tank 25%  Warrior 39%
-      Trork Chieftain      Heavy Swing            Tank 23%  Warrior 37%
-      Trork Warrior        Heavy Swing            Tank 22%  Warrior 35%
+      Skeleton Archer      Shot                   Tank 16%  Mage 36%  Healer 27%
+      Trork Warrior        Heavy Swing            Tank 23%  Warrior 34%
+      Trork Doctor Witch   Hex                    Tank 16%  Mage 34%  Healer 29%
       Aberrant Brute       Heavy Swing            Tank 22%  Warrior 32%
-      Skeleton Archer      Shot                   Tank 16%  Mage 32%
-      Trork Doctor Witch   Hex                    Tank 16%  Mage 32%  Healer 27%
-      Wolf                 Pounce                 Tank 16%  Mage 27%  Healer 27%
-      Ghoul                Rend                   Tank 17%  Warrior 27%
-      Wolf                 Bite                   Tank 14%  Warrior 24%
+      Wolf                 Pounce                 Tank 14%  Mage 30%  Healer 25%
+      Trork Chieftain      Heavy Swing            Tank 23%  Warrior 26%
+      Ghoul                Rend                   Tank 17%  Warrior 25%
       Aberrant Brute       Burst            told  Tank 11%  Warrior 16%  Mage 22%  Healer 19%
-      Zombie               Bite                   Tank 12%  Warrior 22%
+      Trork Warrior        Bite                   Tank 14%  Warrior 21%
       Trork Chieftain      Sweep                  Tank 13%  Warrior 21%
-      Skeleton Archer      Volley                 Mage 20%  Healer 17%
-      Trork Warrior        Bite                   Tank 14%  Warrior 20%
+      Skeleton Archer      Volley                 Tank 10%  Mage 21%  Healer 17%
+      Aberrant Brute       Bite                   Tank 14%  Warrior 20%
+      Ghoul                Bite                   Tank 12%  Warrior 19%
+      Zombie               Bite                   Tank 12%  Warrior 19%
       Aberrant Brute       Sweep                  Tank 12%  Warrior 18%
-      Ghoul                Bite                   Tank 12%  Warrior 18%
-      Aberrant Brute       Bite                   Tank 14%
+      Wolf                 Bite                   Tank 14%
   land 3   15 fights
-    a plain blow takes   Tank 14% (29)  Warrior 21% (48)  Mage 32% (35)  Healer 29% (35)   the most 57%
-    a told blow takes    Tank -  Warrior -  Mage -  Healer -   the most 40%
-    a fight              day 4.2 rounds, 0.00 down, 100% won;  mini-boss 8.7 rounds, 0.00 down, 100% won;  boss 9.3 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 23% of blows at one hero;   from range at Tank 40%, Mage 34%, Healer 26%
+    a plain blow takes   Tank 14% (29)  Warrior 21% (38)  Mage 34% (35)  Healer 27% (29)   the most 48%
+    a told blow takes    Tank -  Warrior -  Mage -  Healer -   the most 22%
+    a fight              day 4.7 rounds, 0.00 down, 100% won;  mini-boss 9.3 rounds, 0.00 down, 100% won;  boss 9.7 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 25% of blows at one hero;   from range at Tank 18%, Mage 59%, Healer 23%
       Trork Chieftain      Crush                  Tank 29%  Warrior 48%
-      Trork Chieftain      Earthsplitter    told  Tank 24%  Warrior 40%
-      Trork Warrior        Heavy Swing            Tank 22%  Warrior 38%
       Trork Chieftain      Heavy Swing            Tank 23%  Warrior 38%
-      Skeleton Archer      Shot                   Tank 15%  Mage 34%  Healer 29%
-      Trork Doctor Witch   Hex                    Tank 14%  Mage 33%  Healer 33%
-      Wolf                 Pounce                 Tank 13%  Mage 28%  Healer 28%
+      Trork Doctor Witch   Hex                    Tank 16%  Mage 35%  Healer 29%
+      Trork Warrior        Heavy Swing            Tank 21%  Warrior 34%
+      Skeleton Archer      Shot                   Tank 15%  Mage 34%  Healer 28%
+      Aberrant Brute       Heavy Swing            Tank 20%  Warrior 33%
+      Wolf                 Pounce                 Tank 14%  Mage 29%  Healer 23%
       Ghoul                Rend                   Tank 16%  Warrior 25%
-      Wolf                 Bite                   Tank 14%  Warrior 25%
-      Aberrant Brute       Heavy Swing            Tank 20%  Warrior 23%
+      Wolf                 Bite                   Tank 14%  Warrior 23%
       Aberrant Brute       Burst            told  Tank 10%  Warrior 16%  Mage 22%  Healer 20%
       Trork Chieftain      Sweep                  Tank 13%  Warrior 21%
-      Trork Warrior        Bite                   Tank 13%  Warrior 21%
+      Trork Warrior        Bite                   Tank 14%  Warrior 21%
       Skeleton Archer      Volley                 Mage 20%  Healer 17%
       Aberrant Brute       Sweep                  Tank 11%  Warrior 19%
       Zombie               Bite                   Tank 12%  Warrior 18%
-      Ghoul                Bite                   Tank 12%  Warrior 18%
+      Ghoul                Bite                   Tank 11%  Warrior 18%
       Aberrant Brute       Bite                   Tank 13%
 Ranger/Bear+Wolf+Owl, 3 runs: 100.0% cleared, 0.33 fights lost a run
   land 1   20 fights
-    a plain blow takes   Ranger 16% (19)   the most 20%
+    a plain blow takes   Ranger 16% (20)   the most 21%
     a told blow takes    Ranger -   the most 12%
-    a fight              day 4.7 rounds, 0.00 down, 100% won;  mini-boss 12.0 rounds, 0.00 down, 100% won;  boss 11.0 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 0% of blows at one hero;   from range at Ranger 52%
-      Wolf                 Pounce                 Ranger 18%
-      Trork Doctor Witch   Hex                    Ranger 17%
-      Skeleton Archer      Shot                   Ranger 16%
-      Aberrant Brute       Burst            told  Ranger 12%
-  land 2   17 fights
-    a plain blow takes   Ranger 17% (19)   the most 19%
-    a told blow takes    Ranger -   the most 0%
-    a fight              day 6.7 rounds, 0.00 down, 100% won;  mini-boss 12.7 rounds, 0.00 down, 100% won;  boss 13.7 rounds, 0.33 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 3% of blows at one hero;   from range at Ranger 53%
-      Trork Doctor Witch   Hex                    Ranger 18%
+    a fight              day 4.4 rounds, 0.00 down, 100% won;  mini-boss 11.0 rounds, 0.00 down, 100% won;  boss 12.0 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 0% of blows at one hero;   from range at Ranger 50%
       Skeleton Archer      Shot                   Ranger 18%
-      Wolf                 Pounce                 Ranger 16%
-      Skeleton Archer      Volley                 Ranger 10%
-  land 3   20 fights
-    a plain blow takes   Ranger 18% (19)   the most 26%
+      Trork Doctor Witch   Hex                    Ranger 16%
+      Wolf                 Pounce                 Ranger 15%
+      Aberrant Brute       Burst            told  Ranger 12%
+  land 2   18 fights
+    a plain blow takes   Ranger 18% (19)   the most 22%
     a told blow takes    Ranger -   the most 12%
-    a fight              day 8.9 rounds, 0.43 down, 93% won;  mini-boss 14.7 rounds, 0.00 down, 100% won;  boss 14.3 rounds, 0.33 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 11% of blows at one hero;   from range at Ranger 48%
-      Trork Warrior        Heavy Swing            Ranger 26%
-      Skeleton Archer      Shot                   Ranger 19%
-      Trork Doctor Witch   Hex                    Ranger 19%
-      Trork Warrior        Bite                   Ranger 16%
+    a fight              day 7.6 rounds, 0.17 down, 100% won;  mini-boss 13.0 rounds, 0.33 down, 100% won;  boss 14.0 rounds, 0.33 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 9% of blows at one hero;   from range at Ranger 55%
+      Skeleton Archer      Shot                   Ranger 18%
+      Trork Doctor Witch   Hex                    Ranger 18%
       Wolf                 Pounce                 Ranger 16%
+      Aberrant Brute       Burst            told  Ranger 12%
+      Skeleton Archer      Volley                 Ranger 10%
+  land 3   22 fights
+    a plain blow takes   Ranger 18% (23)   the most 35%
+    a told blow takes    Ranger -   the most 25%
+    a fight              day 10.2 rounds, 0.53 down, 100% won;  mini-boss 12.0 rounds, 1.00 down, 75% won;  boss 15.0 rounds, 0.67 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 19% of blows at one hero;   from range at Ranger 52%
+      Trork Chieftain      Crush                  Ranger 35%
+      Aberrant Brute       Heavy Swing            Ranger 25%
+      Trork Chieftain      Earthsplitter    told  Ranger 25%
+      Ghoul                Rend                   Ranger 19%
+      Trork Doctor Witch   Hex                    Ranger 19%
+      Skeleton Archer      Shot                   Ranger 19%
+      Trork Chieftain      Sweep                  Ranger 16%
+      Wolf                 Pounce                 Ranger 15%
+      Wolf                 Bite                   Ranger 15%
+      Aberrant Brute       Sweep                  Ranger 14%
+      Ghoul                Bite                   Ranger 14%
+      Zombie               Bite                   Ranger 13%
       Aberrant Brute       Burst            told  Ranger 12%
       Skeleton Archer      Volley                 Ranger 11%

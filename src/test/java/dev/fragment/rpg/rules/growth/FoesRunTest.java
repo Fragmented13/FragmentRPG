@@ -57,7 +57,7 @@ class FoesRunTest {
         GrowthRunTest.asInTheModel(set + "_journeys.txt", "run_log_journey_d20.py rolls=1 SET=" + set, (kind, seed, log) -> {
             List<String> all = new ArrayList<>();
             JourneySim.log(k, D, List.of(seed), List.of(kind), List.of(), true, all::add);
-            log.addAll(GrowthRunTest.formsLast(all));
+            log.addAll(GrowthRunTest.picksLast(all));
         });
     }
 }

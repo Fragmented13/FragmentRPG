@@ -70,7 +70,7 @@ class SitesTest {
         ids("place.ruin", "thing:", "ledge", "loft", "top", "short", "long");
         ids("trader", "thing:", "potion", "food", "redraw");
         ids("shrine", "thing:", "kneel", "bowl");
-        for (String e : List.of("cart", "toll", "shrine", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber")) ids("event." + e, "thing:", "speaker");
+        for (String e : List.of("cart", "toll", "saint", "dicers", "owl", "forge", "bones", "hermit", "tunnel", "den", "spring", "runaway", "pot", "keeper", "climber")) ids("event." + e, "thing:", "speaker");
         assertEquals(14, Trail.LAND.size());
     }
 

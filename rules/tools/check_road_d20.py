@@ -236,6 +236,47 @@ def rests():
     check("the Armour of whoever had to stand in front stays", (len(front), more, j._stood()[front[0]]), (1, int(M.D["FRONT_ARMOUR"]), more))
 
 
+def first_night():
+    """FIRST_FORM: a spell of each evolves at the first night's fire, and the first mini-boss leaves the card of that level."""
+    def grown(j):
+        g = j.state["grown"]
+        return [len(g.get(s, {}).get("forms", {})) for s in range(4)], [sum(g.get(s, {}).get("cards", {}).values()) for s in range(4)]
+
+    def beats(j, at, kind):
+        j.at = at
+        a = dict(kind=kind, pay=None, find=None, foes=[M.foe("Wolf", j.stage(), 1)])
+        a["foes"][0].hp = a["foes"][0].max_hp = 1
+        j._fight(a, "seen")
+
+    M.setting("RD.FIRST_FORM", 1)
+    try:
+        j = journey()
+        j.at = 3                                # the stop after the first night
+        j._grow()
+        check("the first night: a form each and no card", (j.level, grown(j)), (R.FIRST, ([1] * 4, [0] * 4)))
+        check("... one of the two spells each hero has by then", all(len(j.party[s].kit) == 2 and set(j.state["grown"][s]["forms"]) <= {j.party[s].kit[1]["name"], j.party[s].sig["name"]} for s in range(4)), True)
+        check("... and it is in hand", all(any(x.get("form") or x.get("shown") or x["name"] in j.state["grown"][i]["forms"] for x in p.kit + [p.sig]) for i, p in enumerate(j.party)), True)
+        hurt = [p.hp for p in j.party]
+        j.at = 5
+        j._grow()
+        check("level 3 brings neither", (j.level, grown(j)), (3, ([1] * 4, [0] * 4)))
+        beats(j, 5, "mini")                     # (the band goes on to the second night, where level 4 brings its card as before)
+        check("the first mini-boss: a card each and no form, then level 4's card", (j.level, grown(j)), (4, ([1] * 4, [2] * 4)))
+        check("... in play at once: the hero's rows know them", all(p.grown["cards"] == j.state["grown"][i]["cards"] for i, p in enumerate(j.party)), True)
+        check("nobody is over its most", all(p.hp <= p.max_hp for p in j.party) and len(hurt) == 4, True)
+        beats(j, 9, "boss")
+        check("the land's boss: a form", grown(j)[0], [2] * 4)
+        j.level = 7
+        beats(j, 15, "mini")
+        check("the second land's mini-boss: a form", grown(j)[0], [3] * 4)
+        j = R.play(journey("coop", Dice(seed=3)))
+        while not j.won:
+            j = R.play(journey("coop", Dice(seed=j.rng.drawn)))
+        check("a won journey: five forms a hero all the same, and seven cards or more", ([len(j.state["grown"][s]["forms"]) for s in range(4)], all(sum(j.held(s).values()) >= 7 for s in range(4))), ([5] * 4, True))
+    finally:
+        M.setting("RD.FIRST_FORM", 0)
+
+
 def whole(count):
     """Whole journeys: they end by themselves, and nobody holds what the rules do not give."""
     for kind in ("coop", "solo", "Tank+Warrior+Ranger+Healer", "Ranger/Bear+Wolf+Owl", "Healer/Bear+Wolf+Owl"):
@@ -264,6 +305,7 @@ if __name__ == "__main__":
     forms()
     steps()
     rests()
+    first_night()
     whole(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
     print("road: %d checks pass, %d fail" % tuple(ok))
     sys.exit(bool(ok[1]))

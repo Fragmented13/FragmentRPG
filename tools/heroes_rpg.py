@@ -258,7 +258,8 @@ def main():
     for folder in (MODELS, ROLES, ITEMS):
         full = os.path.join(ROOT, folder)
         if os.path.isdir(full):
-            stray += ['%s/%s' % (folder, n) for n in sorted(os.listdir(full)) if '%s/%s' % (folder, n) not in made]
+            stray += ['%s/%s' % (folder, n) for n in sorted(os.listdir(full)) if '%s/%s' % (folder, n) not in made
+                      and n.endswith('.json') and (folder != ITEMS or n.startswith('Rpg_'))]          # the props and the Folk and Hands folders are others'
     if sys.argv[1:2] == ['check']:
         wrong = ['not made by this: ' + s for s in stray]
         for path, text in made.items():

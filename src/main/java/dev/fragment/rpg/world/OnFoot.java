@@ -86,6 +86,8 @@ final class OnFoot implements Questions.Host {
     /** Who listens to the journey (the band and the keeper speak). */
     final JourneyEar ear;
     final Band band = new Band(this);
+    /** Who stands at the stops and is no enemy: the carter, the trader, the keeper in his chair. */
+    final Folk folk;
     final List<Runner> runners = new ArrayList<>();
     private final Tablet tablet = new Tablet(this);
     final TickGate ticks = new TickGate();
@@ -139,6 +141,7 @@ final class OnFoot implements Questions.Host {
         this.kit = plugin.kit();
         this.camera = new BattleCamera(player);
         this.ear = Voices.on(player, seed);         // voice
+        this.folk = new Folk(world, realm, look.walk("folk"), s -> log("folk: %s", s));
     }
 
     /** The site in hand, or null while it is made; its clearing; whether its enemies stand. */
@@ -385,6 +388,7 @@ final class OnFoot implements Questions.Host {
             if (waiting != null) waiting.remove(store);
         });
         waiting = null;
+        piece("taking the folk away", () -> folk.remove(store));
         piece("taking the band away", () -> band.remove(store));
         piece("taking the words away", () -> unlabel(store));
     }
@@ -782,6 +786,7 @@ final class OnFoot implements Questions.Host {
             raw = ex != null ? null : s;
             site = SiteGaps.fill(realm, realm.clearings().get(clearing), raw != null ? raw : SiteGaps.bare(realm, realm.clearings().get(clearing), kind, id, sizes.size(), guide.mouths()));
             siteAt = clearing;
+            piece("the folk at a stop", () -> folk.stand(site, clearing));
             carefully("what stands at clearing " + clearing, () -> then.accept(site));
         }));
     }
@@ -1326,6 +1331,7 @@ final class OnFoot implements Questions.Host {
             band.lead(at, m == null || m.onGround);
             band.tick(store, now, dt);
         });
+        piece("the folk's steps", () -> folk.tick(store, now, dt, at, state == State.ASK ? subject() : null, (id, from, loud) -> heard.at(store, me, id, from, loud)));
         piece("the evening's light", () -> light(store, dt));
         piece("the road's sounds", () -> heard.tick(store, me, at, fire(), skyHour(), now));
         standDue(store, now);
@@ -1614,6 +1620,7 @@ final class OnFoot implements Questions.Host {
     /** What a call did is told, the die first; if the bar had asked, the camera stays for it, then the journey goes on. */
     @Override
     public void told(Journey.Told t) {
+        hears();
         long ms = note(t);
         if (state != State.ASK || ms == 0) {
             onward();
@@ -1634,6 +1641,19 @@ final class OnFoot implements Questions.Host {
             }
             return false;
         });
+    }
+
+    /** The last answer that whoever stands there has heard. */
+    private Journey.Answered heardAnswer;
+
+    /** Whoever it was about hears what was done: the answer of an event, something bought of the trader. */
+    private void hears() {
+        if (atFire && journey.step() != Journey.Step.NIGHT) folk.does("Tally", "thumps", null, 0);        // dawn: his stick on the ground, up with all of them
+        Journey.Answered a = journey.answered();
+        if (a != null && a != heardAnswer) {
+            heardAnswer = a;
+            folk.ends("event " + a.event(), a.answer(), a.degree());
+        } else if (state == State.ASK && (journey.step() == Journey.Step.PLACE || journey.step() == Journey.Step.NIGHT)) folk.does(null, "gives", subject(), 4.5);
     }
 
     /** The question's words go from the ribbon. */
