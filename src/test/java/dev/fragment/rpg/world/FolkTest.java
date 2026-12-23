@@ -160,6 +160,32 @@ class FolkTest {
         assertEquals(List.of(), wrong);
     }
 
+    @Test
+    void whatIsHeardLiesInItsClipAndIsASoundOfOurs() {
+        Set<String> played = new LinkedHashSet<>();
+        List<String> wrong = new ArrayList<>();
+        for (Folks.Stop s : BOOK.stops()) {
+            for (int i = 0; i < s.rows().size(); i++) {
+                String who = s.rows().get(i).who();
+                for (Folks.Step q : every(s, i)) {
+                    List<Folks.Heard> l = BOOK.heard(who, q.clip());
+                    if (l.isEmpty()) continue;
+                    String at = q.clip().contains(":") ? q.clip() : who + ":" + q.clip();
+                    played.add(at);
+                    int[] t = (int[]) length(BOOK.body(who), q.clip());
+                    for (Folks.Heard h : l) {
+                        if (h.at() < 0 || h.at() >= t[0]) wrong.add(at + " is over at " + t[0] + ", and is heard at " + h.at());
+                        if (Math.abs(h.every() - (t[1] == 1 ? t[0] : 0)) > 20) wrong.add(at + " goes round in " + t[0] + ", and is heard every " + h.every());
+                        if (!(h.loud() > 0 && h.loud() <= 1)) wrong.add(at + " is as loud as " + h.loud());
+                        if (!Files.exists(Path.of("assets/Server/Audio/SoundEvents/FragmentRPG/" + h.sound() + ".json"))) wrong.add(at + ": no sound of ours " + h.sound());
+                    }
+                }
+            }
+        }
+        assertEquals(new java.util.TreeSet<>(BOOK.heard().keySet()), new java.util.TreeSet<>(played), "every one of them is played somewhere");
+        assertEquals(List.of(), wrong);
+    }
+
     // ---- the pack
 
     @Test

@@ -88,7 +88,11 @@ public final class Folks {
     /** Somebody's looks: their NPC role (tools/folk_rpg.py makes one for each), and what they are in words. */
     public record Body(String who, String role, String words, boolean person) { }
 
+    /** What is heard of a clip: a sound of ours, when in the clip, ms, how loud beside its own level; every: how long a turn of a clip is that goes round, or 0. */
+    public record Heard(String sound, int at, double loud, int every) { }
+
     private final Map<String, Stop> stops = new LinkedHashMap<>();
+    private final Map<String, List<Heard>> heard = new LinkedHashMap<>();
     private final Map<String, Body> bodies = new LinkedHashMap<>();
 
     public static Folks load() {
@@ -105,6 +109,15 @@ public final class Folks {
                 bodies.put(e.getKey(), new Body(e.getKey(), "Rpg_Folk_" + e.getKey(), e.getValue().getAsJsonObject().get("words").getAsString(), kind.equals("people")));
             }
         }
+        for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("heard").entrySet()) {
+            JsonObject h = e.getValue().getAsJsonObject();
+            List<Heard> l = new ArrayList<>();
+            for (JsonElement q : h.getAsJsonArray("is")) {
+                JsonArray a = q.getAsJsonArray();
+                l.add(new Heard(a.get(0).getAsString(), a.get(1).getAsInt(), a.get(2).getAsDouble(), (int) number(h, "every", 0)));
+            }
+            heard.put(e.getKey(), List.copyOf(l));
+        }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("stops").entrySet()) stops.put(e.getKey(), stop(e.getKey(), e.getValue().getAsJsonObject()));
     }
 
@@ -120,6 +133,16 @@ public final class Folks {
 
     public Body body(String who) {
         return bodies.get(who);
+    }
+
+    /** What is heard while one of them plays a clip. It is written under the clip as a step names it ("Rpg_Folk:Hammer"), or under whose own it is ("Rope:Drop"). */
+    public List<Heard> heard(String who, String clip) {
+        return clip == null ? List.of() : heard.getOrDefault(clip.contains(":") ? clip : who + ":" + clip, List.of());
+    }
+
+    /** Every clip that is heard. */
+    public Map<String, List<Heard>> heard() {
+        return heard;
     }
 
     public Iterable<Body> bodies() {

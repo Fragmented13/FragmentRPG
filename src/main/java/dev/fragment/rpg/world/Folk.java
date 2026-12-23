@@ -40,7 +40,15 @@ final class Folk {
     /** Whom a question at a camp's trader is about: whoever stands so near it. */
     private static final double ABOUT = 4.5;
 
+    /** So far a hammer or a pick is heard, blocks: the events' own falling off ends there. */
+    private static final double HEARD = 48;
+
     static final Folks BOOK = Folks.load();
+
+    /** The ears of him who walks there: a sound of ours, where it is made, how loud beside its own level. */
+    interface Ears {
+        void hear(String sound, Vector3d at, double loud);
+    }
 
     /** One of them on their feet. */
     static final class One {
@@ -57,6 +65,9 @@ final class Folk {
         private List<Vector3d> path = List.of();
         private int next;
         private double sunk;
+        /** What is heard of the clip they play, and when each is next. */
+        private List<Folks.Heard> heard = List.of();
+        private long[] sounds = {};
 
         One(Folks.Row row, Vector3d at, float yaw, long now) {
             this.row = row;
@@ -210,8 +221,8 @@ final class Folk {
 
     // ---- every tick
 
-    /** him: where he stands; about: what an open question is about, or null while none is. */
-    void tick(Store<EntityStore> store, long now, double dt, Vector3d him, Vector3d about) {
+    /** him: where he stands; about: what an open question is about, or null while none is; ears: what plays him a sound. */
+    void tick(Store<EntityStore> store, long now, double dt, Vector3d him, Vector3d about, Ears ears) {
         for (int i = groups.size() - 1; i >= 0; i--) {
             Group g = groups.get(i);
             double far = OnFoot.flat(him, g.middle);
@@ -237,7 +248,21 @@ final class Folk {
                 continue;
             }
             scene(g, now, him);
-            for (One w : g.who) if (w.live()) one(store, g, w, now, dt, him, about);
+            for (One w : g.who) {
+                if (!w.live()) continue;
+                one(store, g, w, now, dt, him, about);
+                hear(w, now, OnFoot.flat(him, w.pos) < HEARD ? ears : null);
+            }
+        }
+    }
+
+    /** A hammer comes down, a pick, a stick; a rope goes: he hears it from where it is. */
+    private static void hear(One w, long now, Ears ears) {
+        for (int i = 0; i < w.heard.size(); i++) {
+            if (now < w.sounds[i]) continue;
+            Folks.Heard h = w.heard.get(i);
+            if (ears != null) ears.hear(h.sound(), new Vector3d(w.pos).add(0, 1, 0), h.loud());
+            do w.sounds[i] = h.every() > 0 ? w.sounds[i] + h.every() : Long.MAX_VALUE; while (w.sounds[i] <= now);
         }
     }
 
@@ -275,6 +300,7 @@ final class Folk {
 
     /** A step begins: its clip plays, or its way is found. */
     private void begin(Store<EntityStore> store, Group g, One w, Step s) {
+        w.heard = List.of();
         if (s == null || !s.is().moves()) gait(store, w, 0);
         if (s == null) {
             if (w.does.heeds()) w.held = Double.NaN;
@@ -322,7 +348,7 @@ final class Folk {
         Band.gait(store, w.ref, g);
     }
 
-    private static void play(Store<EntityStore> store, One w, String clip) {
+    private void play(Store<EntityStore> store, One w, String clip) {
         Look.Clip c = Look.Clip.parse(clip);
         if (c.set() == null && !ClipCue.worn(store, w.ref, c.name())) {
             Quiet.note(w.row.who() + " has no clip " + clip);
@@ -330,6 +356,9 @@ final class Folk {
             return;
         }
         ClipCue.play(store, w.ref, c);
+        w.heard = BOOK.heard(w.row.who(), clip);
+        w.sounds = new long[w.heard.size()];
+        for (int i = 0; i < w.sounds.length; i++) w.sounds[i] = clock.getAsLong() + w.heard.get(i).at();
     }
 
     /** The road ahead from where one stands: the way to the next clearing, thirty steps of it. */

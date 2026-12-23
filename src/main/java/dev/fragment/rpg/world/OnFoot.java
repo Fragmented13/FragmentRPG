@@ -1259,7 +1259,7 @@ final class OnFoot implements Questions.Host {
         boolean moving = m == null || !m.horizontalIdle;
         band.lead(at, m == null || m.onGround);
         band.tick(store, now, dt);
-        folk.tick(store, now, dt, at, state == State.ASK ? subject() : null);
+        folk.tick(store, now, dt, at, state == State.ASK ? subject() : null, (id, from, loud) -> heard.at(store, me, id, from, loud));
         light(store, dt);
         heard.tick(store, me, at, fire(), skyHour(), now);
         standDue(store, now);

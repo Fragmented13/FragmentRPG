@@ -59,6 +59,7 @@ final class FolkCheck {
         final Folks.Stop stop;
         final int at;
         final List<String> said = new ArrayList<>(), wrong = new ArrayList<>();
+        final Map<String, Integer> sounds = new java.util.TreeMap<>();
         long now = 1_000_000;
         Folk folk;
         Site site;
@@ -86,6 +87,7 @@ final class FolkCheck {
                 for (Folk.Group g : folk.groups) were.addAll(g.who);
                 folk.leave(at);
                 for (Folk.One w : were) if (w.live()) wrong.add(w.row.who() + " is left behind");
+                if (!sounds.isEmpty()) said.add("heard: " + sounds);
                 say("%s: %s%s", stop.key(), String.join("; ", said), wrong.isEmpty() ? "" : " ! " + String.join(" ! ", wrong));
                 return Sites.clear(r, at);
             }, r.world()).exceptionally(ex -> {
@@ -174,7 +176,7 @@ final class FolkCheck {
                         return;
                     }
                     now += STEP;
-                    folk.tick(r.world().getEntityStore().getStore(), now, STEP / 1000.0, him, about);
+                    folk.tick(r.world().getEntityStore().getStore(), now, STEP / 1000.0, him, about, (id, from, loud) -> sounds.merge(id.replace("SFX_Rpg_", ""), 1, Integer::sum));
                     tick(holds, most - 1, out);
                 } catch (RuntimeException e) {
                     out.completeExceptionally(e);
