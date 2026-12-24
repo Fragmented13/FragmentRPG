@@ -70,9 +70,9 @@ public final class Board implements Extras.Where {
     }
 
     /** Something that was struck a moment ago: which picture lands on whom. */
-    public record Landed(String what, String look, String element, Unit on, long at, double[] where) {
+    public record Landed(String what, String look, String element, Unit on, long at, double[] where, double size) {
         Landed(String what, String look, String element, Unit on, long at) {
-            this(what, look, element, on, at, null);
+            this(what, look, element, on, at, null, 1);
         }
     }
 
@@ -246,7 +246,7 @@ public final class Board implements Extras.Where {
                 if (b != null && c.what.equals("scene")) {
                     Grounds.Place p = place(c);
                     if (Prop.def(c.asset) == null || p == null) throw new IllegalStateException("a piece of a great move that is not there: " + c);
-                    landed.add(new Landed("scene", c.asset, null, c.unit, now, new double[]{p.f(), p.r(), 0}));
+                    landed.add(new Landed("scene", c.asset, null, c.unit, now, new double[]{p.f(), p.r(), 0}, EffectCue.gathers(c, c.unit)));
                 }
                 if (b != null && c.what.equals("travel")) {
                     flying.add(c);

@@ -284,7 +284,7 @@ public final class Reel {
             o.put("box", new double[]{box.nose(), box.tail(), box.halfWide(), box.tall()});
             o.put("foe", x.unit.side == Unit.ENEMIES);
             o.put("yaw", ground ? 0.0 : Math.toDegrees(Math.atan2(p.toF(), p.toR())));
-            o.put("scale", ground ? 1.0 : Stage.scale(box, false, 1.76, LOOK.hit()));
+            o.put("scale", ground ? l.size() : Stage.scale(box, false, 1.76, LOOK.hit()));
             hits.add(o);
         }
         f.put("hits", hits);

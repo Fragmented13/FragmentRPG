@@ -339,7 +339,7 @@ class FormSheetTest {
             o.put("ms", b.now - l.at());
             o.put("at", lies ? l.where() != null ? l.where() : new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
             o.put("yaw", lies ? 0.0 : Math.toDegrees(Math.atan2(p.toF(), p.toR())));
-            o.put("scale", lies ? 1.0 : Stage.scale(x.place.size(), false, 1.76, LOOK.hit()));
+            o.put("scale", lies ? l.size() : Stage.scale(x.place.size(), false, 1.76, LOOK.hit()));
             hits.add(o);
         }
         f.put("bolts", bolts(b));

@@ -95,16 +95,16 @@ def lifted(name, ramp=ROCK, light=HOT, last="fall", n=16, big=1.0, strikes=84, s
     for i, t in enumerate(times):
         a = Art(4.3 * big, 4.3 * big, 32)
         d, ang = a.polar()
-        p = 0.18 + 0.82 * min(1.0, t / 62.0)
+        p = 0.22 + 0.78 * min(1.0, t / 48.0)
         well = big * (0.55 + 0.75 * p) * (1 + 0.12 * np.sin(7 * ang + 0.5 * i) + 0.07 * np.sin(11 * ang - i))
         a.lay((d < well) & (noise(a.px, a.py, 2.0, seed + 2) > 0.30 + 0.72 * d / np.maximum(well, 0.01)), 0.34 + 0.20 * p - 0.12 * d, light)          # the light that wells up through the grass
-        glowing(a, cr, p, min(0.86, 0.50 + 0.26 * t / 80.0 + (0.08 if i % 2 else -0.05)), ramp, light, 0.7 + 0.45 * p)
+        glowing(a, cr, p, min(0.76, 0.46 + 0.22 * t / 80.0 + (0.08 if i % 2 else -0.05)), ramp, light, 0.7 + 0.45 * p)
         pics.append(a)
     r.draw(pics, times, strikes + 8, name="Cracks", flat=True, dense=32, y=1.0)
     r.breaks = strikes + 6
     sizes = sizes or ((25, 18, 21), (15, 13, 16), (10, 9, 11), (19, 22, 17), (12, 11, 9))
     for i in range(n):
-        ang, size, t0 = spread(n, (i * 5) % n, seed + 3, 0.4), tuple(int(round(v * big)) for v in sizes[i % len(sizes)]), 2 + int(54 * ((i * 7) % n) / n)
+        ang, size, t0 = spread(n, (i * 5) % n, seed + 3, 0.4), tuple(int(round(v * big)) for v in sizes[i % len(sizes)]), 1 + int(34 * ((i * 7) % n) / n)
         R = rnd(i, seed + 4, *reach) * big
         h = rnd(i, seed + 5, *high) * big * (0.55 if math.sin(ang) > 0.35 else 1.0)            # low before it, high behind it: it stays seen
         axis, spin = (rnd(i, seed + 6, -1, 1), rnd(i, seed + 7, -1, 1), rnd(i, seed + 8, -1, 1)), rnd(i, seed + 9, -1.7, 1.7)
@@ -113,7 +113,7 @@ def lifted(name, ramp=ROCK, light=HOT, last="fall", n=16, big=1.0, strikes=84, s
             g = f - t0
             if g < 0:
                 return None
-            k = ease(0, 30, g)
+            k = ease(0, 24, g)
             shake = 2.6 * big * min(1.0, f / strikes) ** 2
             b, far = ang + 0.0045 * f, R * (1 - 0.10 * k)
             y = -size[1] * 0.45 + (h + size[1] * 0.45) * k + 4.5 * big * k * math.sin(0.13 * f + 2.1 * i) + shake * math.sin(2.9 * f + 1.7 * i)
@@ -657,10 +657,11 @@ def root_tangle(name="Root_Tangle", seed=1141, end=122):
         pics.append(a)
     r.draw(pics, times, end - 8, name="Cracks", flat=True, dense=30, y=1.0)
     r.breaks = end - 14
-    hoops = [(-140, -30, -78, -62, 66), (-96, 30, -40, 58, 34), (-52, -70, 12, -92, 84), (-16, 8, 44, -26, 52), (30, 62, 92, 40, 36), (62, -78, 122, -44, 78), (104, 6, 156, 34, 44), (-150, 44, -104, 84, 30)]
-    for i, (x0, z0, x1, z1, h) in enumerate(hoops):
-        arch(r, "Hoop%d" % (i + 1), (x0, z0), (x1, z1), h, 16 - i % 3, 1 + int(abs(x0 + x1) / 22), 74 + 4 * (i % 4), 14, 5, seed + 9 * i, 1)
-    leaves(r, 8, seed + 60, (0, 0, 0), 4, 70, "up", big=1.2)
+    # great bows of it behind them and to both sides, taller than they are; low ones before them, so that they are seen
+    hoops = [(-168, -30, -96, -106, 112, 6), (-84, -112, 26, -122, 158, 6), (44, -118, 136, -80, 128, 6), (150, -56, 182, 34, 74, 5), (-182, 8, -136, 86, 56, 5), (-70, 104, 14, 108, 30, 4), (62, 104, 138, 72, 42, 5)]
+    for i, (x0, z0, x1, z1, h, n) in enumerate(hoops):
+        arch(r, "Hoop%d" % (i + 1), (x0, z0), (x1, z1), h, 21 - 2 * (i % 3), 1 + int(abs(x0 + x1) / 26), 72 + 4 * (i % 4), 15, n, seed + 9 * i, 2 if i < 3 else 1)
+    leaves(r, 8, seed + 60, (0, 0, 0), 4, 70, "up", big=1.35)
     return r
 
 
@@ -1151,7 +1152,7 @@ def rubble(name="Rubble_Row", ramp=ROCK, light=SOUL, seed=1341, end=112):
 # ------------------------------------------------------------------------------------------------ the pack's files
 ALL = {
     # the Trork Chieftain's Earthsplitter
-    "Rift_Rises": lambda: lifted("Rift_Rises"), "Rift_Hit": lambda: upheaval("Rift_Hit"), "Rift": rift,
+    "Rift_Rises": lambda: lifted("Rift_Rises", n=19, big=1.22, reach=(56, 112), high=(30, 128)), "Rift_Hit": lambda: upheaval("Rift_Hit"), "Rift": rift,
     # the Aberrant Brute's Burst
     "Bile_Gathers": swells, "Bile_Splash": bile_splash, "Bile_Pool": lambda: bog("Bile_Pool", MOSS, 1.85, 18),
     # Hedera's Shriek

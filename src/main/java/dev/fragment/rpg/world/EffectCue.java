@@ -102,8 +102,13 @@ final class EffectCue {
         }
         Vector3d floor = b.arena.at(at.f(), at.r(), 0);
         Prop.Placed p = Prop.place(def, b.arena, new Vector3d(floor.x, u.pos.y, floor.z), u.place.size(), u.unit.side == Unit.ENEMIES, false, null, b.look.hit());
-        Prop.Standing s = Prop.stand(b.store(), def, p.floor(), p.yaw(), 1, true, now);
+        Prop.Standing s = Prop.stand(b.store(), def, p.floor(), p.yaw(), gathers(c, u.unit), true, now);
         if (s != null) b.runners.add(s);
+    }
+
+    /** How large a piece of a great move is: what gathers round a mini-boss or a boss is larger, as they are; what lies among those it struck is as it was built. */
+    static double gathers(Cue c, Unit u) {
+        return "it".equals(c.word) && dev.fragment.rpg.stage.Moments.star(u) ? 1.3 : 1;
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */

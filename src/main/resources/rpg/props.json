@@ -984,9 +984,9 @@
   "clip": "Play",
   "ms": 1600,
   "breakMs": 1500,
-  "wide": 3.25,
-  "deep": 3.37,
-  "tall": 1.94,
+  "wide": 3.94,
+  "deep": 4.15,
+  "tall": 2.28,
   "ground": true
  },
  "Rpg_Prop_Rift_Hit": {
@@ -1077,8 +1077,8 @@
   "ms": 2033,
   "breakMs": 1800,
   "wide": 5.07,
-  "deep": 3.89,
-  "tall": 1.61,
+  "deep": 4.35,
+  "tall": 2.58,
   "ground": true
  },
  "Rpg_Prop_Furnace_Gathers": {
@@ -1189,7 +1189,7 @@
   "ms": 1600,
   "breakMs": 1500,
   "wide": 4.12,
-  "deep": 4.86,
+  "deep": 4.81,
   "tall": 2.81,
   "ground": true
  },

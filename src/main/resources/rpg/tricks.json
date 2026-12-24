@@ -39,11 +39,11 @@
   },
   "shoots": {"Long Tongue": {"line": "tongue", "ms": 480}, "Void Ray": {"line": "void", "ms": 260}, "Great Stare": {"line": "void", "ms": 320}, "Silk Thread": {"line": "silk", "ms": 160}},
   "great": {
-  "Earthsplitter": [{"prop": "Rpg_Prop_Rift_Rises", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Rift", "where": "rank", "at": -50}],
+  "Earthsplitter": [{"prop": "Rpg_Prop_Rift_Rises", "where": "it", "at": -1800}, {"prop": "Rpg_Prop_Rift", "where": "rank", "at": -50}],
   "Burst":         [{"prop": "Rpg_Prop_Bile_Gathers", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Bile_Pool", "where": "side", "at": 0}],
   "Shriek":        [{"prop": "Rpg_Prop_Roots_Gather", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Root_Tangle", "where": "side", "at": -50}],
-  "Furnace Spin":  [{"prop": "Rpg_Prop_Furnace_Gathers", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Furnace_Wheel", "where": "side", "at": -100}],
-  "Belly Quake":   [{"prop": "Rpg_Prop_Belly_Gathers", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Quake_Row", "where": "side", "at": -50}],
+  "Furnace Spin":  [{"prop": "Rpg_Prop_Furnace_Gathers", "where": "it", "at": -1800}, {"prop": "Rpg_Prop_Furnace_Wheel", "where": "side", "at": -100}],
+  "Belly Quake":   [{"prop": "Rpg_Prop_Belly_Gathers", "where": "it", "at": -1800}, {"prop": "Rpg_Prop_Quake_Row", "where": "side", "at": -50}],
   "Rift Roar":     [{"prop": "Rpg_Prop_Rift_Gathers", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Rift_Row", "where": "side", "at": -100}],
   "Mountain Slam": [{"prop": "Rpg_Prop_Slam_Rises", "where": "it", "at": -1550}, {"prop": "Rpg_Prop_Rubble_Row", "where": "side", "at": 0}],
   "Great Stare":   [{"prop": "Rpg_Prop_Stare_Gathers", "where": "it", "at": -1450}, {"prop": "Rpg_Prop_Stare_Row", "where": "side", "at": -100}]
