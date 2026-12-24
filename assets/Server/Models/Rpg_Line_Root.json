@@ -17,24 +17,6 @@
     }
   },
   "AnimationSets": {
-    "On": {
-      "Animations": [
-        {
-          "Animation": "Items/FragmentRPG/Props/Animations/Line_Root/On.blockyanim",
-          "Looping": false,
-          "BlendingDuration": 0
-        }
-      ]
-    },
-    "Off": {
-      "Animations": [
-        {
-          "Animation": "Items/FragmentRPG/Props/Animations/Line_Root/Off.blockyanim",
-          "Looping": false,
-          "BlendingDuration": 0
-        }
-      ]
-    },
     "Loop": {
       "Animations": [
         {

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Ram_Head.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Ram_Head_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.69,
+      "Y": 0.0,
+      "Z": -2.51
+    },
+    "Max": {
+      "X": 3.69,
+      "Y": 2.42,
+      "Z": 2.51
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Ram_Head/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

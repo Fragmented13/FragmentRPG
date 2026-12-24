@@ -90,8 +90,8 @@ public final class Forms {
         }
     }
 
-    /** A line between two bodies (a LINK cue): beads of one model gap blocks apart, hanging down sag blocks in its middle and standing out past blocks beyond each of the two; clip and painted as a shot's. first, last: the models at its two ends where they are others, or null; near: how far toward the eye it lies, blocks, so that the bodies do not hide it. */
-    public record Rope(String word, String model, String clip, boolean painted, double size, double gap, double sag, double past, String first, String last, double near) {
+    /** A line between two bodies (a LINK cue): beads of one model gap blocks apart, hanging down sag blocks in its middle and standing out past blocks beyond each of the two; clip and painted as a shot's. first, last: the models at its two ends where they are others, or null; near: how far toward the eye it lies, blocks, so that the bodies do not hide it. fits: its pieces are laid end to end: each is made a little longer or shorter (and as much thicker), so that they fill the way, and turned as the line hangs there. */
+    public record Rope(String word, String model, String clip, boolean painted, double size, double gap, double sag, double past, String first, String last, double near, boolean fits) {
         /** The model of its bead i of n. */
         String bead(int i, int n) {
             return i == 0 && first != null ? first : i == n - 1 && last != null ? last : model;
@@ -169,7 +169,7 @@ public final class Forms {
                 if (e.getKey().equals("about")) continue;
                 JsonObject o = e.getValue().getAsJsonObject();
                 between.put(e.getKey(), new Rope(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Math.max(0.1, Json.num(o, "gap", 0.5)), Json.num(o, "sag", 0), Math.max(0, Json.num(o, "past", 0)),
-                        Json.str(o, "first", null), Json.str(o, "last", null), Json.num(o, "near", 0)));
+                        Json.str(o, "first", null), Json.str(o, "last", null), Json.num(o, "near", 0), Json.flag(o, "fits", false)));
             }
         }
         ropes = Collections.unmodifiableMap(between);

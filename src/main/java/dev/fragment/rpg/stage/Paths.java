@@ -15,8 +15,10 @@ public final class Paths {
      * How something shot goes (Cue SHOT). straight; arc: lobbed; low: a flat hop; curve: swung out to a side; sky: down onto it;
      * up: away over whoever sent it; through: on past the one it hits; over: past its head and into the ground behind; back: on
      * round behind the one it comes from and home.
+     * <p>(Dec 24) slants: down out of the far sky across the whole picture, as a meteor comes; weaves: as a wasp flies, every one of a swarm its
+     * own way; bounds: along the ground, as a boulder rolls.
      */
-    public static final Set<String> SHOTS = Set.of("straight", "arc", "low", "curve", "sky", "up", "through", "over", "back");
+    public static final Set<String> SHOTS = Set.of("straight", "arc", "low", "curve", "sky", "up", "through", "over", "back", "slants", "weaves", "bounds");
 
     /**
      * How a body goes (Cue MOVE), beside the runs and shoves of old. thrown: high over its side, turning; dragged: along the floor;
@@ -135,6 +137,26 @@ public final class Paths {
                 double q = Math.pow(p, 1.7);
                 double[] from = {b[0] - ff * 2.2 + nf * fan, b[1] - fr * 2.2 + nr * fan, SKY + 0.4 * nth};
                 return along(from, new double[]{b[0] + nf * fan, b[1] + nr * fan, b[2]}, q);
+            }
+            case "slants" -> {                      // from high behind whoever sends it, on the far side from the eye: the picture sees it come for as long as it may
+                double[] from = {b[0] - ff * 8.5, b[1] - 3.2, SKY - 1.6};
+                return along(from, b, Math.pow(p, 1.2));
+            }
+            case "weaves" -> {
+                double[] at = along(a, b, p);
+                double bow = Math.sin(Math.PI * Math.min(1, p)), turn = 2 * Math.PI * (1.4 * p + 0.38 * nth);
+                double wide = (0.75 + 0.12 * (nth % 3)) * bow, lies = (nth % 5 - 2) * 0.34 * bow;
+                return new double[]{at[0] + nf * (lies + wide * Math.sin(turn)), at[1] + nr * (lies + wide * Math.sin(turn)), at[2] + bow * (0.75 + 0.35 * Math.cos(turn) + 0.12 * (nth % 2))};
+            }
+            case "bounds" -> {
+                double[] at = along(a, b, p);
+                double low = Math.min(0.55, Math.min(a[2], b[2])), bow = Math.sin(Math.PI * Math.min(1, p)), x;
+                if (p < 0.24) at[2] = low + (a[2] - low) * (1 - (p / 0.24) * (p / 0.24));
+                else if (p < 0.64) {
+                    x = (p - 0.24) / 0.40;
+                    at[2] = low + (0.85 - 0.12 * (nth % 3)) * 4 * x * (1 - x);
+                } else at[2] = low + (b[2] - low) * Math.sin(Math.PI / 2 * Math.min(1, (p - 0.64) / 0.36));
+                return new double[]{at[0] + nf * 1.6 * fan * bow, at[1] + nr * 1.6 * fan * bow, at[2]};
             }
             case "up" -> {
                 double q = 1 - (1 - p) * (1 - p);

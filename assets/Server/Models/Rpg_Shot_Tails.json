@@ -1,0 +1,34 @@
+{
+  "Model": "Items/FragmentRPG/Props/Shot_Tails.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Shot_Tails_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.0,
+      "Y": -1.0,
+      "Z": -1.0
+    },
+    "Max": {
+      "X": 1.0,
+      "Y": 1.0,
+      "Z": 1.0
+    }
+  },
+  "AnimationSets": {
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Shot_Tails/Fly.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#26a",
+    "Radius": 3
+  }
+}

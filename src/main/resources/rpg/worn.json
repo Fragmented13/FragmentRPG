@@ -112,14 +112,14 @@
    "steps": 3
   },
   "pins": {
-   "what": "Arrows that stay: one more for each that struck, up to six.",
+   "what": "Arrows that stay in it: ash and steel, red vanes and white, each at the slant it came at, one for each, up to nine; they quiver as it breathes.",
    "model": "Rpg_Worn_Pins",
    "beast": false,
    "at": "body",
-   "on": 533,
+   "on": 333,
    "loop": 2000,
    "off": 333,
-   "steps": 6
+   "steps": 9
   },
   "coin": {
    "what": "A gold coin turns over its head: whoever fells it is paid.",
@@ -132,11 +132,11 @@
    "steps": 0
   },
   "lantern": {
-   "what": "A small lantern of light that hangs over it and swings.",
+   "what": "A lantern on a crook over its head: iron, four panes, a flame that lights them; it swings, and whoever strikes knocks a drop of light out of it.",
    "model": "Rpg_Worn_Lantern",
    "beast": false,
    "at": "head",
-   "on": 533,
+   "on": 500,
    "loop": 2000,
    "off": 333,
    "steps": 0
@@ -162,7 +162,7 @@
    "steps": 0
   },
   "die": {
-   "what": "A die of twenty that lies open over his head, its number up; there is a picture of it for each of the twenty.",
+   "what": "A die of twenty hangs open over his head, a body of amber with a pale face, its number up; there is one of it for each of the twenty.",
    "model": "Rpg_Worn_Die",
    "beast": false,
    "at": "head",
@@ -172,13 +172,13 @@
    "steps": 20
   },
   "cracked die": {
-   "what": "A die with a crack through it and a corner gone turns slowly over its head.",
+   "what": "Its die is broken: a die of slate with a pale face hangs over its head, split down the middle through its twenty, red light in the gap; splinters fall out of it.",
    "model": "Rpg_Worn_Cracked_Die",
    "beast": false,
    "at": "head",
-   "on": 533,
+   "on": 500,
    "loop": 2000,
-   "off": 333,
+   "off": 367,
    "steps": 0
   },
   "plates": {
@@ -202,13 +202,13 @@
    "steps": 3
   },
   "turned": {
-   "what": "Turned against its own: an arrow of gold bent back on itself goes round over its head.",
-   "model": "Rpg_Worn_Turned",
+   "what": "A change of heart: a heart as large as its head turns over it; one side is black and cracked, the other gold and rose, and beats. When it has struck its own it bursts into small ones.",
+   "model": "Rpg_Worn_Heart",
    "beast": false,
    "at": "head",
-   "on": 400,
-   "loop": 2000,
-   "off": 350,
+   "on": 500,
+   "loop": 2500,
+   "off": 367,
    "steps": 0
   },
   "wounds": {
@@ -292,12 +292,12 @@
    "steps": 0
   },
   "hearth": {
-   "what": "A hearth's small flame in a ring of light over its head: it warms whoever stands on the other side.",
+   "what": "A home fire: a cottage no larger than a head stands in the air over whoever burns, its windows lit, smoke from its chimney; whenever the fire bites, a flame of its hearth goes to a friend.",
    "model": "Rpg_Worn_Hearth",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
+   "on": 500,
+   "loop": 2200,
    "off": 333,
    "steps": 0
   },
@@ -312,13 +312,13 @@
    "steps": 0
   },
   "bomb": {
-   "what": "A round black bomb that sits on a head, in three sizes: the more it was struck, the larger, and the redder its seams.",
+   "what": "A slow fuse: an iron bomb sits on its head, black and round, rivets on it, fire in its seams, its fuse spitting; in three sizes: the more it was struck, the larger and the hotter.",
    "model": "Rpg_Worn_Bomb",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 500,
+   "loop": 1600,
+   "off": 267,
    "steps": 3
   },
   "sword": {
@@ -531,6 +531,86 @@
    "off": 400,
    "steps": 0
   },
+  "hourglass": {
+   "what": "Not yet: a great hourglass hangs over whoever it keeps, brass and pale glass; it is empty at first; every blow that was put off lies in it as a layer of red sand, up to six. When its time is out it tips and bursts.",
+   "model": "Rpg_Worn_Hourglass",
+   "beast": false,
+   "at": "head",
+   "on": 550,
+   "loop": 2000,
+   "off": 400,
+   "steps": 7
+  },
+  "captured bolt": {
+   "what": "The blow he stole: a bolt of lightning as long as his arm hangs at his shoulder, caught and not let go of; it flickers, crackles, and strains to be let go.",
+   "model": "Rpg_Worn_Captured_Bolt",
+   "beast": false,
+   "at": "feet",
+   "on": 450,
+   "loop": 1200,
+   "off": 300,
+   "steps": 0
+  },
+  "snail": {
+   "what": "Dead last: a fat snail has settled on its head and is in no hurry; its shell a great spiral of amber, its eyes on stalks, one looking back.",
+   "model": "Rpg_Worn_Snail",
+   "beast": false,
+   "at": "head",
+   "on": 500,
+   "loop": 3000,
+   "off": 400,
+   "steps": 0
+  },
+  "jester": {
+   "what": "A laughing stock: a jester's cap on his head, three horns of red, violet and gold with bells that ring as he wags it, a ruff of points under it.",
+   "model": "Rpg_Worn_Jester_Cap",
+   "beast": false,
+   "at": "head",
+   "on": 450,
+   "loop": 1000,
+   "off": 333,
+   "steps": 0
+  },
+  "red rag": {
+   "what": "A red rag: a cape as wide as he is tall, red as a wound, gold at its hem, held out before him on a staff and swung in their faces.",
+   "model": "Rpg_Worn_Red_Rag",
+   "beast": false,
+   "at": "feet",
+   "on": 450,
+   "loop": 1200,
+   "off": 333,
+   "steps": 0
+  },
+  "magnet": {
+   "what": "Through me: a great horseshoe magnet hangs over him, red as a warning, its poles down; splinters of blades fly up into it, and lightning runs from one pole to the other: every blow bends in to him.",
+   "model": "Rpg_Worn_Magnet",
+   "beast": false,
+   "at": "head",
+   "on": 500,
+   "loop": 1500,
+   "off": 367,
+   "steps": 0
+  },
+  "menhir": {
+   "what": "A standing stone as high as his shoulder has come up out of the ground before him, moss on its head, a spiral cut into it that glows and dims.",
+   "model": "Rpg_Worn_Menhir",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2500,
+   "off": 400,
+   "steps": 0
+  },
+  "lion": {
+   "what": "A brave face: a lion's mane of gold stands about his head, brow and ears over it, two fangs; it shivers as if it growled.",
+   "model": "Rpg_Worn_Lion",
+   "beast": false,
+   "at": "head",
+   "on": 500,
+   "loop": 2000,
+   "off": 333,
+   "steps": 0
+  },
   "ward": {
    "what": "A shield of light: three golden heater shields stand round the body, open toward the eye, and sway.",
    "model": "Rpg_Worn_Ward",
@@ -599,6 +679,19 @@
   "face": {
    "what": "Brave Face: the shields of light have a face, brows drawn together and a brave mouth; cracked, they clench their teeth.",
    "model": "Rpg_Worn_Face",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
+  },
+  "soak": {
+   "what": "Soak: the shield is water in bronze, deep green, a drop on each plate; what strikes it is drunk up and runs into him as light.",
+   "model": "Rpg_Worn_Soak",
    "beast": true,
    "at": "feet",
    "on": 533,

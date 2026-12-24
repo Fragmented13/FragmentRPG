@@ -2159,6 +2159,8 @@ LAID = {"Earth Armor": "rock", "Bulwark": "iron", "Shield Bash": "iron", "Guard"
 
 def export():
     """The shields' models, their clips, and their rows of rpg/worn.json (worn4.export has written the rest of it)."""
+    import last6
+    SHIELDS.update(last6.SHIELDS)                            # (the evolutions' own: Soak's shield of water)
     path = os.path.join(RPG, "worn.json")
     data = json.load(open(path))
     ms = lambda f: int(round(f * 1000 / 60))

@@ -169,6 +169,7 @@ final class Evolved {
     // ---- hearing
 
     void begin() {
+        down.clear();
         holds.clear();
         silent.clear();
         carried = null;
@@ -435,6 +436,7 @@ final class Evolved {
 
     /** What was told is a segment now, and the next one's clock starts at 0. */
     void taken() {
+        down.clear();
         clock = 0;
         flashes.clear();
         said.clear();
@@ -945,16 +947,24 @@ final class Evolved {
         bound = Integer.MAX_VALUE;
     }
 
+    /** The way the pieces of a swarm fly: they are all in the air at once, each let go of before the one ahead of it has struck. */
+    private static final String SWARMS = "weaves";
+
+    private static boolean swarms(Forms.Row row) {
+        if (row != null) for (Forms.Line l : row.slot("fly")) if (l.does().equals("shot") && SWARMS.equals(l.where())) return true;
+        return false;
+    }
+
     /** One throw after the first of a move, or one of a loose one. gap: how long there is for its way; alone: it opens a loose move, and is waited for. */
     private void leg(Act x, Act l, int hit, int next, int gap, boolean alone) {
         Unit u = l.actor;
         Skill s = l.skill;
         Told lg = of(l);
         What call = lg.call == null ? null : lg.call.e.what();
-        Actions.Plan own = own(u, s, true, false);
+        Actions.Plan own = call == What.LIGHTNING ? p.actions.plan(p.k, u, s, true, p.opt.speed, STORM) : own(u, s, true, false);
         boolean guest = call == What.STRIKES, sky = call == What.LIGHTNING || call == What.ILL_BREAKS;
         boolean dash = runs(own) && !guest && !sky;
-        int way = Math.max(CLOSE, Math.min(gap - 20, dash ? Math.min(own.travel, 420) : Math.max(140, own.travel))), launch = hit - way;
+        int way = swarms(row(s)) ? own.travel : Math.max(CLOSE, Math.min(gap - 20, dash ? Math.min(own.travel, 420) : Math.max(140, own.travel))), launch = hit - way;
         Unit first = l.hits.isEmpty() ? l.target != null ? l.target : lg.call == null ? null : lg.call.e.on() : l.hits.get(0).target;
         if (guest) strikes(lg.call, launch, hit, first);
         if (lg.call != null) moment(lg.call, launch - (alone ? Math.min(200, Math.max(0, gap - way)) : 0), x);
@@ -986,11 +996,33 @@ final class Evolved {
             Hit h = l.hits.get(i);
             before(x, l, h, hit, nextOn(x, l, i, hit));
             p.land(h, own, 1, hit, i == firstLanded ? hold : 0, room, i == firstLanded ? stop : 0, i, 0, u);
+            if (lg.call != null && !h.miss) falls(lg.call, h.target, u, hit, i);
             after(x, l, h, hit, hit + p.actions.answer(hold, p.actions.weight(1, h.crit, h.kills()), room), next, l.hits.subList(i + 1, l.hits.size()));
         }
         if (dash && u != x.actor || dash && alone) p.put(hit + 120, Cue.Kind.MOVE, "home", u, null, p.actions.knockback, NONE, NONE, null);
         slot(l, "whole", first, hit);
         inner.add(new Beat(s.label() + ": " + u.name, u, s.name, launch, Math.max(200, Math.min(500, room)) + way, -1));
+    }
+
+    /** What a throw that an event called strikes with is lightning, whoever sent for it. */
+    private static final com.google.gson.JsonObject STORM = new com.google.gson.JsonObject();
+
+    static {
+        STORM.addProperty("element", "storm");
+    }
+
+    /** The body a throw that an event called strikes just now: whom that event's lines on "hits" are about. */
+    private Unit falls;
+
+    /** What is seen of an event at each body that the throw it called strikes: its lines on "hits". */
+    private void falls(Note call, Unit on, Unit by, int hit, int nth) {
+        Forms.Row r = forms.of(call.e.src());
+        if (r == null) return;
+        falls = on;
+        for (Forms.Line l : r.told(call.e.what().name())) {
+            if ("hits".equals(l.on())) line(l, r.id() + ".hits", new Whom(by, on, null, call.e.n(), call.e), Math.max(opened, hit + l.at() + nth * l.each()), l.ms());
+        }
+        falls = null;
     }
 
     /** Whoever stands beside the band strikes: it sets out in time for its blow to fall on the hit. */
@@ -1560,7 +1592,7 @@ final class Evolved {
     /**
      * Whom a line is about: target (whom its moment is about), by (whose move or card), other (the event's second body), band,
      * allies (the band but for him), guard (its foremost), foes, rank (the target's), rest (of it), ranks (one of each of theirs), front (one of their
-     * front rank), bodies (the event's), struck (the last one struck), first (the first of this throw), turn (whose turn it is).
+     * front rank), behind (one of their back rank), bodies (the event's), hits (each the throw it called strikes), struck (the last one struck), first (the first of this throw), turn (whose turn it is).
      */
     private List<Unit> whom(String word, Whom w) {
         List<Unit> out = new ArrayList<>();
@@ -1601,6 +1633,9 @@ final class Evolved {
                 for (Unit u : up(p.foes)) if (out.isEmpty() && u.stands() != dev.fragment.rpg.rules.UnitDef.Rank.BACK) out.add(u);
                 if (out.isEmpty()) out.addAll(up(p.foes).stream().limit(1).toList());
             }
+            case "behind" -> {                              // one of their back rank; nobody where they have none
+                for (Unit u : up(p.foes)) if (out.isEmpty() && u.stands() == dev.fragment.rpg.rules.UnitDef.Rank.BACK) out.add(u);
+            }
             case "struck" -> {                              // the last one struck; before anybody was, whoever strikes
                 if (struck != null) out.add(struck);
                 else if (w.by != null) out.add(w.by);
@@ -1610,6 +1645,9 @@ final class Evolved {
             }
             case "turn" -> {
                 if (turn != null) out.add(turn);
+            }
+            case "hits" -> {                                // each body that the throw this event called strikes, as it does
+                if (falls != null) out.add(falls);
             }
             case "bodies" -> {
                 if (w.e != null && w.e.bodies() != null) out.addAll(w.e.bodies());
@@ -1647,12 +1685,16 @@ final class Evolved {
                 }
                 case "shot" -> {
                     Unit from = l.from() == null ? w.by : one(whom(l.from(), w));
-                    for (int k = 0; k < count; k++) p.cues.add(Cue.shot(t + k * 40, l.look(), l.where() == null ? "straight" : l.where(), from == null ? u : from, u, l.size(), Math.max(60, time - k * 40), k));
+                    int swarm = SWARMS.equals(l.where()) ? Math.max(0, thrown - 1) : 0;            // each of a swarm goes its own way
+                    for (int k = 0; k < count; k++) p.cues.add(Cue.shot(t + k * 40, l.look(), l.where() == null ? "straight" : l.where(), from == null ? u : from, u, l.size(), Math.max(60, time - k * 40), k + swarm));
                 }
                 case "move" -> p.cues.add(new Cue(t, Cue.Kind.MOVE, l.where(), u, l.from() == null ? w.other : one(whom(l.from(), w)), time > 0 ? time : 400, NONE, l.size(),
                         w.e != null && w.e.rank() != null ? w.e.rank().word : null, null));
                 case "body" -> holds.leave(key + "." + l.where() + "/" + u.slot, l, u, null, 0, l.size(), round, t, p.cues);
-                case "hit" -> p.cues.add(new Cue(t, Cue.Kind.EFFECT, "land", u, null, 0, NONE, NONE, "plain", l.look()));
+                case "hit" -> {
+                    if (l.on() != null && again(l.look() + "/" + (u.side == Unit.ENEMIES ? "e" : "p") + u.slot, t)) continue;
+                    p.cues.add(new Cue(t, Cue.Kind.EFFECT, "land", u, null, 0, NONE, NONE, "plain", l.look()));
+                }
                 case "clip" -> p.clip(t, l.look(), u, null, time);
                 case "sound" -> p.sound(t, l.look(), l.n() - 1, null, l.where());
                 case "jolt" -> {
@@ -1667,6 +1709,17 @@ final class Evolved {
                 default -> throw new IllegalArgumentException("forms.json: " + l.does());
             }
         }
+    }
+
+    /** What a line puts under a body it names (a wall that comes down on a rank) and when: once, however many bodies its moment has. */
+    private final Map<String, Integer> down = new java.util.HashMap<>();
+    private static final int ONCE = 400;
+
+    private boolean again(String what, int at) {
+        Integer was = down.get(what);
+        if (was != null && Math.abs(at - was) < ONCE) return true;
+        down.put(what, at);
+        return false;
     }
 
     private static Unit one(List<Unit> of) {

@@ -1,0 +1,40 @@
+{
+  "Model": "Items/FragmentRPG/Props/Shot_Heads.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Shot_Heads_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.0,
+      "Y": -1.0,
+      "Z": -1.0
+    },
+    "Max": {
+      "X": 1.0,
+      "Y": 1.0,
+      "Z": 1.0
+    }
+  },
+  "AnimationSets": {
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Shot_Heads/Fly.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#c62",
+    "Radius": 3
+  },
+  "Particles": [
+    {
+      "SystemId": "Rpg_Cast_Embers",
+      "TargetNodeName": "G1"
+    }
+  ]
+}

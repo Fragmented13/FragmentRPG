@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Steel_Whirl.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Steel_Whirl_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.91,
+      "Y": 0.0,
+      "Z": -2.93
+    },
+    "Max": {
+      "X": 2.91,
+      "Y": 2.12,
+      "Z": 2.93
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Steel_Whirl/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

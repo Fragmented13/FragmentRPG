@@ -332,6 +332,7 @@ public final class Extras {
         }
         if (g.by == null) return null;
         double dir = g.by.side == Unit.ENEMIES ? -1 : 1;
+        if (g.where.equals("near")) return by == null ? null : new double[]{by[0] + 0.3 * dir, by[1] + w.box(g.by).halfWide() + 0.85, up};      // at that body's side, on the eye's
         List<Unit> side = new ArrayList<>(w.side(g.by.side)), rank = new ArrayList<>();
         if (g.where.equals("beside")) {
             List<Stage.Seat> seats = new ArrayList<>();
@@ -343,7 +344,7 @@ public final class Extras {
             double[] at = beside(seats);
             return new double[]{at[0], at[1], up};
         }
-        boolean back = g.where.equals("rank") ? w.back(g.by) : false;
+        boolean back = g.where.equals("rank") && w.back(g.by);
         for (Unit u : side) if (w.back(u) == back) rank.add(u);
         if (rank.isEmpty()) rank = side;
         double nose = -1e9, r0 = 1e9, r1 = -1e9, f = 0;
@@ -419,7 +420,8 @@ public final class Extras {
             dr *= 1 + 2 * past;
             du *= 1 + 2 * past;
             far *= 1 + 2 * past;
-            int n = Math.max(2, Math.min(MOST, (int) Math.round(far / look.gap())));
+            int n = Math.max(look.fits() ? 1 : 2, Math.min(MOST, (int) Math.round(far / look.gap())));
+            double size = look.size() * (look.fits() ? Math.max(0.4, Math.round(100 * far / n / look.gap()) / 100.0) : 1);   // (in steps: every other size is told to the game)
             double there = Math.min(1, (now - born) / 200.0 + 0.001);       // it runs from the one to the other as it is made
             while (beads.size() < n) beads.add(new Object());
             for (int i = 0; i < n; i++) {
@@ -427,7 +429,7 @@ public final class Extras {
                 if (p > there) break;
                 double sag = look.sag() * 4 * p * (1 - p);
                 out.add(new Shown(beads.get(i), look.bead(i, n), look.clip(), born, new double[]{from[0] + df * p, from[1] + dr * p + look.near(), Math.max(0.05, from[2] + du * p - sag)},
-                        look.painted() ? null : new double[]{df, dr, du}, 0, look.size()));
+                        look.painted() ? null : new double[]{df, dr, du - (look.fits() ? look.sag() * 4 * (1 - 2 * p) : 0)}, 0, size));
             }
         }
     }

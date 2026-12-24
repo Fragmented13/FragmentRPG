@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Sun_Falls.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Sun_Falls_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.27,
+      "Y": 0.0,
+      "Z": -2.33
+    },
+    "Max": {
+      "X": 2.27,
+      "Y": 6.78,
+      "Z": 2.33
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Sun_Falls/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

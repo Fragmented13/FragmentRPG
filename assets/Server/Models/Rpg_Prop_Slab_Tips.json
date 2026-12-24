@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Slab_Tips.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Slab_Tips_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.96,
+      "Y": 0.0,
+      "Z": -1.35
+    },
+    "Max": {
+      "X": 1.96,
+      "Y": 1.67,
+      "Z": 1.35
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Slab_Tips/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
