@@ -38,15 +38,17 @@ final class SpeechScenes {
         Story story = Story.defaults();
         Story.Hero h = story.hero(who);
         boolean his = h == null;
-        return new SpeechHud.Line(who, his ? story.colour : h.colour(), Speech.face(who, h, his, kit, look), tag, text, his, who.equals(Speech.SLATE), more);
+        return new SpeechHud.Line(who, his ? story.colour : h.colour(), h == null ? null : h.cls(), Speech.face(who, h, his, kit, look), tag, text, his, who.equals(Speech.SLATE), more);
     }
 
-    static UICommandBuilder shown(SpeechHud.Line l) {
+    static UICommandBuilder shown(SpeechHud.Line l, boolean foot) {
         UICommandBuilder cmd = new UICommandBuilder();
         cmd.append(SpeechHud.FILE);
-        SpeechHud.line(cmd, l);
-        SpeechHud.at(cmd, false, 0);
-        SpeechHud.shown(cmd, true);
+        cmd.append(SpeechHud.ROAD);
+        if (foot) SpeechHud.onRoad(cmd, l);
+        else SpeechHud.line(cmd, l);
+        SpeechHud.at(cmd, foot, 0);
+        SpeechHud.shown(cmd, true, foot);
         return cmd;
     }
 
@@ -65,9 +67,9 @@ final class SpeechScenes {
                 lines.add(line(kit, look, w[0], w[1].isEmpty() ? null : w[1], more ? w[2].substring(0, w[2].length() - 1) : w[2], more));
             }
         }
-        for (SpeechHud.Line l : lines) {
+        for (boolean foot : new boolean[]{false, true}) for (SpeechHud.Line l : lines) {
             JsonArray a = new JsonArray();
-            for (CustomUICommand c : shown(l).getCommands()) {
+            for (CustomUICommand c : shown(l, foot).getCommands()) {
                 JsonObject o = new JsonObject();
                 o.addProperty("type", c.type.name());
                 if (c.selector != null) o.addProperty("selector", c.selector);
@@ -75,7 +77,7 @@ final class SpeechScenes {
                 if (c.text != null) o.addProperty("text", c.text);
                 a.add(o);
             }
-            Files.writeString(out.resolve("say_" + i++ + ".json"), new GsonBuilder().create().toJson(a), StandardCharsets.UTF_8);
+            Files.writeString(out.resolve((foot ? "road_" + (i++ - lines.size()) : "say_" + i++) + ".json"), new GsonBuilder().create().toJson(a), StandardCharsets.UTF_8);
         }
         System.out.println(i + " captions in " + out);
     }

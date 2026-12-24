@@ -289,6 +289,11 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Journeys.go(plugin, store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "what", "land", "day", "stop", "seed"));
+        addSubCommand(new Simple("map", "The map of the journey you are on: what lies behind, where you are, how far the land goes (key 2 on the road does the same)", (ctx, store, ref, player, world, w) -> {
+            OnFoot o = Journeys.get(player.getUuid());
+            if (o == null) ctx.sendMessage(Message.raw("The map is of a journey: /rpg journey begins one."));
+            else o.world.execute(() -> o.hands(o::map));
+        }));
         addSubCommand(new Simple("speed", "How fast fights play: 1, 1.5 or 2 (hits never get shorter)", (ctx, store, ref, player, world, w) -> {
             double s = w.length == 0 ? 1 : parse(w[0]);
             if (s != 1 && s != 1.5 && s != 2) {
