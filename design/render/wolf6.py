@@ -73,6 +73,7 @@ def pool(r=27, frames=4):
 def wolf():
     """Its nodes: everything hangs on Body, which hangs on casts6's Lift."""
     m = C.Model(NAME)
+    m.under = 0                                                                   # whatever the client shows before a clip has reached it is a wolf that stands
     m.add("Body", (0, HIGH, 0))
     # the trunk: a chest and hips of plates on a waist of lava
     molten(m, "Waist", (16, 17, 34), (0, -1, -6), seed=2, heat=0.50)
@@ -119,7 +120,7 @@ def wolf():
     m.pair("FireB", C.comet(24, 32, 4, 9), (0, 21, 5), 0.72, "Body", roll=52)                  # over the shoulders
     m.pair("FireC", C.comet(24, 40, 4, 15), (0, 1, -27), 0.95, "Tail2", roll=82)               # the tail
     m.pair("FireD", C.comet(20, 26, 4, 21), (0, 17, -24), 0.66, "Body", roll=50)               # the rump
-    m.flat("Pool", pool(), (0, 1.0, 2), q_axis("x", -90), 2.2)
+    m.flat("Pool", pool(), (0, -4.0, 2), q_axis("x", -90), 2.2)                     # (it waits under the floor)
     return m
 
 
@@ -156,7 +157,7 @@ def stands(c, f, y=0.0, z=0.0, pitch=0.0, roll=0.0, yaw=0.0, feet=None, neck=0.0
         c.by("Ear%d" % i, f, q_axis("x", ears))
     for i, n in enumerate(FIRES):
         for s in c.both(n):
-            c.big(s, f, max(0.03, fire * (1 + 0.10 * math.sin(TAU * f / 13 + 1.9 * i))))
+            c.big(s, f, max(0.03, fire * (1 + 0.10 * math.sin(TAU * round(c.length / 13) * f / c.length + 1.9 * i))))
 
 
 def _burns(c, every=5):
@@ -254,7 +255,7 @@ def comes(m):
     _burns(c)
     c.flick("Pool", 5)
     for f, k in ((0, 0.10), (9, 0.92), (30, 1.0), (44, 0.80), (57, 0.10)):
-        c.big("Pool", f, k)
+        c.big("Pool", f, k), c.at("Pool", f, 0, 5.0, 0)
     c.show("Pool", 0), c.show("Pool", 57, False)
     return c
 
@@ -275,7 +276,7 @@ def goes(m):
             c.show(s, 0), c.show(s, 38, False)
     c.flick("Pool", 5)
     for f, k in ((16, 0.10), (28, 0.85), (44, 1.0), (54, 0.08)):
-        c.big("Pool", f, k)
+        c.big("Pool", f, k), c.at("Pool", f, 0, 5.0, 0)
     c.show("Pool", 0, False), c.show("Pool", 16), c.show("Pool", 53, False)
     for name, node in m.nodes.items():                                         # under the floor by now: and gone
         if node.shape is not None and name != "Pool" and not name.startswith("Fire"):

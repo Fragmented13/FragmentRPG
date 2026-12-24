@@ -156,6 +156,7 @@ class Model:
         self.root.add(self.lift), self.root.add(self.wake)
         self.nodes, self.above, self.stands = {"Root": self.root, "Lift": self.lift, "Wake": self.wake}, {"Lift": "Root", "Wake": "Root"}, {"Root": B.QI, "Lift": B.QI, "Wake": B.QI}
         self.like, self.flip = {}, set()
+        self.under = UNDER                                                           # how deep it waits; 0: it stands there as it rests (a creature)
 
     def add(self, name, at=(0, 0, 0), turn=B.QI, shape=None, of="Lift", like=None, flip=False):
         """like: the node whose texture this one shows too (flip: the other way round)."""
@@ -210,7 +211,7 @@ class Model:
         self.frames = {n: s.frames for n, s in shapes.items()}
         n = B.count_nodes([self.root])
         assert n <= 64, "%s: %d nodes" % (self.name, n)
-        self.lift.pivot = self.wake.pivot = (0, -UNDER, 0)                           # painted where it will be, it waits under that
+        self.lift.pivot = self.wake.pivot = (0, -self.under, 0)                           # painted where it will be, it waits under that
         return B.to_json([self.root]), atlas, n
 
 
@@ -282,8 +283,8 @@ class Clip:
 
     def write(self):
         a = B.AbsAnim(self.length, [self.m.root], hold_last=not self.loops)
-        a.pos("Lift", 0, (0, UNDER, 0), smooth=False)
-        a.pos("Lift", self.length, (0, UNDER, 0), smooth=False)
+        a.pos("Lift", 0, (0, self.m.under, 0), smooth=False)
+        a.pos("Lift", self.length, (0, self.m.under, 0), smooth=False)
         if self.wake is not None:
             a.pos("Wake", 0, (0, UNDER, self.wake), smooth=False), a.pos("Wake", self.length, (0, UNDER, self.wake), smooth=False)
         for (node, kind), keys in self.tracks.items():
@@ -295,7 +296,7 @@ class Clip:
             if still and max(abs(x - y) for x, y in zip(track[0][1], rest)) < 1e-6:
                 continue
             write = {"rot": a.rot, "pos": a.pos, "big": a.stretch}[kind]
-            for f, v in [track[0]] if still else H.fewer(track, self.NEAR[kind]):
+            for f, v in ([track[0]] + ([(self.length, track[0][1])] if self.loops else [])) if still else H.fewer(track, self.NEAR[kind]):
                 write(node, f, v, smooth=False)
         for node, keys in self.on.items():
             last = None
@@ -2285,7 +2286,7 @@ def _about(c, kind, f, k, turn=0.0):
             a = TAU * (i / 4) + math.radians(turn)
             c.at("Chip%d" % (i + 1), f, 13 * k * math.sin(a), 13 * k * math.cos(a), 5 * math.sin(2 * a)), c.by("Chip%d" % (i + 1), f, q_axis("x", 3 * turn)), c.big("Chip%d" % (i + 1), f, max(0.03, k))
     elif about:
-        spin = {"sun": 0.5, "marks": 1.0, "hole": -2.0}.get(about, 0.0)
+        spin = {"sun": 1.0, "marks": 1.0, "hole": -2.0}.get(about, 0.0)
         for s, way in (("About", 1), ("About_o", -1)):
             c.big(s, f, max(0.03, k))
             if spin:
@@ -2799,9 +2800,10 @@ def trophy(name):
     """One of them: (model, texture, clips, how many nodes)."""
     word, make = trophies()[name]
     m = Model("Mote_" + word)
-    m.add("All")
+    m.add("Face", (0, 0, 0), q_axis("y", 90))                                    # what flies from body to body is turned to the eye: the side it was made to be seen from looks there
+    m.add("All", of="Face")
     make(m)
-    m.pair("Glow", star(17, 4, D.LIGHT), (0, 0, 0), 1.5)
+    m.pair("Glow", star(17, 4, D.LIGHT), (0, 0, 0), 1.5, of="Face")
     flat = q_axis("y", 74 if word in ("Grip", "Claw", "Hide") else 0)                  # its broad side to the eye
     model, atlas, n = m.finish()
     loop = Clip(m, TUMBLES, True)
@@ -2924,7 +2926,7 @@ def _guest(m, moves, steps=0, turns=0.0):
         for f in range(0, STANDS + 1, 3):
             moves(c, f, f / STANDS, step)
             if foot:
-                c.by("Foot", f, q_axis("z", 90 * f / STANDS)), c.big("Foot", f, 1.0 + 0.03 * math.sin(TAU * 2 * f / STANDS))
+                c.by("Foot", f, q_axis("z", 26 * math.sin(TAU * f / STANDS))), c.big("Foot", f, 1.0 + 0.03 * math.sin(TAU * 2 * f / STANDS))
         clips["Loop%d" % step if steps else "Loop"] = c.write()
     c = Clip(m, COMES)
     for f in range(0, COMES + 1):
@@ -2939,6 +2941,11 @@ def _guest(m, moves, steps=0, turns=0.0):
         moves(c, f, 0.0, 1 if steps else 0, off=g)
         if foot:
             c.big("Foot", f, max(0.03, (1 + 0.5 * g) * (1 - ease(0.4, 1, g))))
+    for n, node in m.nodes.items():                                                # and nothing of it is left
+        if node.shape is not None and node.shape.kind != "none":
+            if n not in c.on:
+                c.show(n, 0)
+            c.show(n, GOES - 1, False)
     clips["Off"] = c.write()
     return clips
 
@@ -3537,7 +3544,7 @@ if __name__ == "__main__":
             th.ground.put(sc, [], (-9, 2, -5, 5))
             mdl = F.Model(model, atlas, clips)
             for j, f in enumerate((3, 24)):
-                sc.add(mdl, mdl.pose("Loop", f * 1000 / 60.0, loops=True), F.turned(90), 1.0, (-3.9 + 1.05 * j, 1.2, 0.0))
+                sc.add(mdl, mdl.pose("Loop", f * 1000 / 60.0, loops=True), F.turned(12), 1.0, (-3.9 + 1.05 * j, 1.2, 0.0))
             fov = 2 * math.degrees(math.atan(300 / 150.0 / 2 / math.dist((-1.2, 7.62, 10.15), (-3.4, 1.2, 0.0))))
             board.paste(Image.fromarray(sc.picture((-1.2, 7.62, 10.15), (-3.4, 1.2, 0.0), fov, (330, 300), 2, F.light(12))), (330 * (i % 4), 300 * (i // 4)))
             P.label(board, (330 * (i % 4) + 6, 300 * (i // 4) + 4), "%s, %d nodes" % (name, n))
