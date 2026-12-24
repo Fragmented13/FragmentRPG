@@ -67,7 +67,7 @@ Spare: Goblin Duke (not built; his flasks are the idea).
 hero who draws the blade out of the stone and the giant turning round to stand with you.
 
 **The last one standing** (`LAST`, Dec 23; Claude's call, Angel's to overrule): when the others of the band have fallen, the one who is left hits twice as hard and is hit
-twice as hard, from the next action on, until somebody stands beside him again. Every fight that ran to the limit of 30 rounds was a Tank left alone, who shielded
+twice as hard, from the next action on, until somebody stands beside him again. Nearly every fight that ran to the limit of 30 rounds was a Tank left alone, who shielded
 himself every second turn and hit for 17. Now such a fight is over within a few rounds, one way or the other.
 
 Visitors in any land, as today: **Zombie** (stands up), **Ghoul** (numbs), **Skeleton Archer** (brittle).

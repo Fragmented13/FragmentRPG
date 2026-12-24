@@ -496,7 +496,7 @@ D = dict(
     FOES=0,             # 2: the enemies of three lands (Claude's call, Dec 21; rules/foes.py and rules/content/foes.json): each
                         # with a trick of its own, in rooms by land and day; 0: today's enemies, roll for roll
     LAST=1.0,           # (FOES) the last of the band still standing does this many times the damage, and takes this many times as much (1: nothing
-                        # new). Claude's call, Dec 23: every fight that ran to the limit of rounds was a Tank left alone, who shielded himself every
+                        # new). Claude's call, Dec 23: nearly every fight that ran to the limit of rounds was a Tank left alone, who shielded himself every
                         # second turn and hit for 17: nobody could end it
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
     # the simulated player between fights
