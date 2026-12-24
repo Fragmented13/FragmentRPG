@@ -39,6 +39,9 @@ SOUL = ["#1d2036", "#3d4570", "#7480b4", "#aebbe6", "#d6def8", "#f1f5ff", "#ffff
 MINT = ["#0d3b3a", "#14706a", "#2cb08f", "#74dcae", "#bff5cf", "#effff0", "#ffffff"]          # a mend: a green that is not a lawn's
 DUSK = ["#170c2c", "#37195c", "#6a2b93", "#a355c4", "#d59ae4", "#f6dcf8", "#ffffff"]          # a mend that costs somebody
 AIR = ["#41506a", "#7d90ac", "#b4c4d8", "#d8e3ee", "#eef4fa", "#fbfdff", "#ffffff"]           # a miss: nothing but air
+VOID = ["#07040f", "#1c0b33", "#43147a", "#7d2bd0", "#c069ff", "#f0c8ff", "#ffffff"]          # the void: a hole with a lit rim
+MOSS = ["#0e1f0c", "#24461a", "#4c7d22", "#8fb82f", "#cfe05a", "#f3f7b0", "#ffffff"]          # poison and spores: sour, never a lawn's green
+SILK = ["#2c2632", "#5d5661", "#958e97", "#c9c6cf", "#e8ebf3", "#f9fbff", "#ffffff"]          # a web: steel's lights over a warm grey
 
 
 # ---------------------------------------------------------------------------------------------------- chance
