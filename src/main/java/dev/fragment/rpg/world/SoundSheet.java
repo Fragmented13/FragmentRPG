@@ -81,8 +81,20 @@ final class SoundSheet {
     static final int BLAZES = 45, CRACKS = 30;
     /** From so long before it lands a die is heard in the air the long way, ms; else the short one. */
     static final int FAR = 380;
+    /** A die that has less than this to be in the air only lands, ms. */
+    static final int HOP = 130;
     /** Rows of a wave that set out within so long are one, ms; and no wave is more than so many sounds. */
     static final int ROW = 45, ROWS = 11;
+    /** Rows of a wave this far apart are as loud as the table has them; closer ones are softer each, so that a quick wave is no louder than a slow one, ms. */
+    static final int APIECE = 240;
+    /** A blow that goes through a row is one blow: who is struck within so long after another is heard the softer, but where he is struck harder than any before him, ms. */
+    static final int THROUGH = 250;
+    /** How loud those are, the first of them first; and how loud a blow is under a great move's own strike, which is the contact. */
+    static final float[] RUNS = {1f, 0.71f, 0.56f};
+    static final float UNDER_GREAT = 0.63f;
+    /** What was heard less than so long ago is heard again at half its loudness, ms: fire that catches on three in a row. */
+    static final int AGAIN = 300;
+    static final float ECHO = 0.56f;
     /** Dice thrown together land this far apart, ms. */
     static final int DICE = 55;
     /** At most so many loud sounds begin within so long, ms (how loud is loud: look.json, sounds.mix.loud), and at most so many cries. */
@@ -115,6 +127,13 @@ final class SoundSheet {
     private final Map<Unit, Integer> given = new IdentityHashMap<>();
     /** The action whose giver has been heard. */
     private Beat gave;
+    /** When each event was heard last, ms. */
+    private final Map<String, Integer> last = new HashMap<>();
+    /** The blow that goes through a row: when it struck last, how many it has struck, and how hard the hardest. */
+    private int struck = -1000, through;
+    /** When the last die was down. */
+    private int fallen = -1000;
+    private Blow.Result hardest = Blow.Result.MISS;
 
     SoundSheet(SoundBook book, Ask ask) {
         this.book = book;
@@ -133,6 +152,9 @@ final class SoundSheet {
         said.clear();
         given.clear();
         gave = null;
+        last.clear();
+        struck = -1000;
+        fallen = -1000;
         int swung = -1000;
         for (Cue c : s.cues) {
             switch (c.kind) {
@@ -187,10 +209,17 @@ final class SoundSheet {
             case "keyword-on", "keyword-off" -> {
                 if (gone.contains(c.unit)) return;
                 SoundBook.Part p = book.word(c.text, c.what.equals("keyword-on") ? "on" : "off");
-                if (p != null && said.add(c.at + " " + p.event())) add(c, c.at, p, c.text + (c.what.endsWith("on") ? " comes" : " goes"));
+                if (p != null && said.add(c.at + " " + p.event())) add(c, c.at, again(p, c.at), c.text + (c.what.endsWith("on") ? " comes" : " goes"));
             }
             default -> { }
         }
+    }
+
+    /** A sound of what comes over several in a row: whole the first time, softer where it was heard a moment ago. */
+    private SoundBook.Part again(SoundBook.Part p, int at) {
+        if (p == null) return null;
+        Integer was = last.put(p.event(), at);
+        return was != null && at - was < AGAIN && at > was ? p.times(ECHO) : p;
     }
 
     /** A blow lands or goes past: its swing before it, then what it is made of. Returns when the last swing was. */
@@ -203,7 +232,8 @@ final class SoundSheet {
             return swung;
         }
         SoundBook.Make by = ask.make(x.by, x.move);
-        SoundBook.Part swing = act == null ? null : book.swing(x, by);
+        boolean great = great(act);
+        SoundBook.Part swing = act == null || great ? null : book.swing(x, by);         // (a great move's own strike has it)
         if (swing != null && x.at - swung >= APART) {
             add(c, Math.max(act.start, x.at - book.lead(swing.event())), swing, "swing " + name(x));
             swung = x.at;
@@ -213,9 +243,17 @@ final class SoundSheet {
             if (c.what.equals("miss") && p != null) add(c, Math.max(act == null ? 0 : act.start, x.at - book.lead(p.event())), p, "miss " + name(x));
         } else if (c.what.equals("hit")) {
             String landing = landing(x, act);
-            for (SoundBook.Part p : book.hit(x, by, ask.make(x.first(), null), landing, made.get(x.first()), bent(c))) add(c, c.at, p, "hit " + name(x) + " " + x.result);
+            through = x.at - struck < THROUGH ? through + 1 : 0;
+            if (through == 0) hardest = Blow.Result.MISS;
+            float soft = (great ? UNDER_GREAT : 1f) * (x.result.ordinal() > hardest.ordinal() ? 1f : RUNS[Math.min(through, RUNS.length - 1)]);
+            if (x.result.ordinal() > hardest.ordinal()) hardest = x.result;
+            struck = x.at;
+            for (SoundBook.Part p : book.hit(x, by, ask.make(x.first(), null), landing, made.get(x.first()), bent(c))) add(c, c.at, p.times(soft), "hit " + name(x) + " " + x.result);
             String under = book.event("ground", ask.look().under(landing, x), null);
-            if (under != null && !great(act) && said.add(c.at + " " + under)) add(c, c.at, book.alone(under), "under " + name(x));
+            if (under != null && !great) {
+                Integer was = last.put(under, c.at);
+                if (was == null || c.at - was >= AGAIN) add(c, c.at, book.alone(under), "under " + name(x));      // the ground under a row breaks once
+            }
         }
         return swung;
     }
@@ -390,7 +428,7 @@ final class SoundSheet {
         Integer was = given.get(on);
         if (was != null && was != c.at && c.at - was < Look.APART) return true;         // nor is it seen
         given.put(on, c.at);
-        if (said.add(c.at + " " + e)) add(c, c.at, book.alone(e), "look " + prop);
+        if (said.add(c.at + " " + e)) add(c, c.at, again(book.alone(e), c.at), "look " + prop);
         return true;
     }
 
@@ -455,12 +493,13 @@ final class SoundSheet {
         List<Integer> rows = ask.rows(seg, c);
         if (rows == null) rows = rows(first, last);
         double[] steps = book.steps(w.word());
-        int n = 0, was = -1000;
+        int n = 0, was = -1000, gap = rows.size() < 2 ? APIECE : Math.max(ROW, (rows.get(rows.size() - 1) - rows.get(0)) / (rows.size() - 1));
+        float each = (float) Math.sqrt(Math.min(1.0, gap / (double) APIECE));
         for (int t : rows) {
             if (t - was < ROW || n >= ROWS) continue;
             was = t;
             double near = Math.min(1, t / (double) Math.max(1, first)), step = steps.length == 0 ? 0 : steps[Math.min(n, steps.length - 1)];
-            add(c, c.at + t, book.role(row, null, (float) Math.pow(2, step / 12)).times((float) (0.38 + 0.62 * near * near)), "wave " + w.word() + " row " + n);
+            add(c, c.at + t, book.role(row, null, (float) Math.pow(2, step / 12)).times((float) (0.38 + 0.62 * near * near) * each), "wave " + w.word() + " row " + n);
             n++;
         }
     }
@@ -514,7 +553,7 @@ final class SoundSheet {
         else if (c.what.equals("off")) mine.remove(key);
         if (word == null || gone.contains(c.unit)) return;
         SoundBook.Part p = book.alone(book.event("worn", word, c.what));
-        if (p != null && said.add(c.at + " " + p.event())) add(c, c.at, p, word + (c.what.equals("on") ? " comes" : " goes"));
+        if (p != null && said.add(c.at + " " + p.event())) add(c, c.at, again(p, c.at), word + (c.what.equals("on") ? " comes" : " goes"));
     }
 
     /** The rim under those a told blow will reach: a tooth tighter with a turn that begins, and white in the last half second. */
@@ -605,9 +644,12 @@ final class SoundSheet {
     private void thrown(Cue c, int n) {
         Beat of = null;                                         // it is in the air from the moment its move is named
         for (Beat b : seg.beats) if (b.start <= c.at && c.at < b.end()) of = b;
-        SoundBook.Part air = book.die(of != null && c.at - of.start >= FAR ? "far" : "roll");
+        int since = Math.max(of == null ? 0 : of.start, fallen + DICE);                       // and no second one is up before the first is down
+        SoundBook.Part air = book.die(of != null && c.at - since >= FAR ? "far" : "roll");
         SoundBook.Known k = air == null ? null : book.known(air.event());
-        if (k != null) add(c, Math.max(of == null ? 0 : of.start, c.at - k.go()), air, "die in the air");
+        int from = k == null ? c.at : Math.max(since, c.at - k.go());
+        fallen = c.at + (n - 1) * DICE;
+        if (c.at - from >= HOP) add(c, from, new SoundBook.Part(air.event(), air.volume(), (float) Math.min(1.35, k.go() / (double) (c.at - from))), "die in the air");      // it is down as it lands, or it was never up
         for (int i = 0; i < n; i++) add(c, c.at + i * DICE, book.die("land"), "die lands");
     }
 

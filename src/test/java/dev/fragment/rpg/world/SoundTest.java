@@ -694,8 +694,13 @@ class SoundTest {
             List<SoundBook.Part> at = new ArrayList<>();
             for (int j = i; j < notes.size() && notes.get(j).at() < n.at() + SoundSheet.WINDOW; j++) at.add(notes.get(j).part());
             assertTrue(BOOK.sum(at) < -14.5, where + " at " + n.at() + ": " + BOOK.sum(at) + " LUFS begin at once: " + at);
-            if (!n.why().startsWith("gathers ")) continue;
             double whole = n.at() + BOOK.known(n.part().event()).go() / n.part().pitch();
+            if (n.why().equals("die in the air")) {
+                int lands = -1;
+                for (int j = i; j < notes.size() && lands < 0; j++) if (notes.get(j).why().equals("die lands")) lands = notes.get(j).at();
+                assertTrue(lands >= 0 && Math.abs(lands - whole) <= 12, where + ": a die in the air from " + n.at() + " to " + whole + " lands at " + lands);
+            }
+            if (!n.why().startsWith("gathers ")) continue;
             int go = -1;
             for (Cue c : seg.cues) if (c.at > n.at() && c.kind == Cue.Kind.SOUND && (c.what.equals("travel") || c.what.equals("hit") || c.what.equals("miss"))) {
                 go = c.at;
