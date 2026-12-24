@@ -41,8 +41,21 @@ final class Learners {
     /** Those who were told to stay where they are. */
     private final java.util.Set<Integer> stay = new java.util.HashSet<>();
 
+    /** Who still has something to pick, as the rules say it: asked for many times a tick, and another only after an answer ({@link #changed}). */
+    private List<Integer> left;
+
     Learners(OnFoot o) {
         this.o = o;
+    }
+
+    private List<Integer> left() {
+        if (left == null) left = o.journey.waiting();
+        return left;
+    }
+
+    /** The journey has moved: a question was answered, somebody was put first, another step has come. */
+    void changed() {
+        left = null;
     }
 
     /** Whether the picks go so: by look.json's switch, and only growth's have a hero each. */
@@ -52,7 +65,7 @@ final class Learners {
 
     /** The journey is at such a step: somebody of the band still has something to pick. (A lesson is the whole band's, and is asked at once as ever.) */
     boolean here() {
-        return on() && o.journey.step() == Journey.Step.PICK && o.journey.pick() != Journey.Pick.LESSON && !o.journey.waiting().isEmpty();
+        return on() && o.journey.step() == Journey.Step.PICK && o.journey.pick() != Journey.Pick.LESSON && !left().isEmpty();
     }
 
     /** They wait at tonight's fire. */
@@ -76,14 +89,16 @@ final class Learners {
      * what the next level brings is due as well. A journey come back to has all that in its save.
      */
     void begins() {
+        changed();
         if (!here()) {
             over();
             return;
         }
         if (o.journey.byHero()) return;
         over();
-        List<Integer> who = o.journey.waiting();
+        List<Integer> who = left();
         o.tells(o.journey.first(who.contains(mine()) ? mine() : who.getFirst()));
+        changed();
     }
 
     /** The picks are done, or a new round of them begins: whoever stayed comes along again (at the fire they keep their seats). */
@@ -99,7 +114,7 @@ final class Learners {
 
     /** What the guide is told of it. at: the clearing they wait at. */
     Next next(int at, String mark) {
-        List<Integer> left = o.journey.waiting();
+        List<Integer> left = left();
         List<String> who = left.contains(mine()) ? List.of() : left.stream().map(o::name).toList();
         return Next.learn(at, who, who.isEmpty() ? null : her(left.getFirst()), night(), o.byFire(), mark);
     }
@@ -114,7 +129,7 @@ final class Learners {
     void stand(Store<EntityStore> store) {
         open = -1;
         if (rest) {
-            asks(o.journey.waiting().getFirst());
+            asks(left().getFirst());
             return;
         }
         o.shut();
@@ -127,7 +142,7 @@ final class Learners {
         if (night() || !stay.isEmpty()) return;
         Vector3d him = o.band.members.get(mine()).pos;
         int k = 0;
-        for (int s : o.journey.waiting()) {
+        for (int s : left()) {
             if (s == mine() || !o.band.members.get(s).live()) continue;
             Vector3d at = o.band.members.get(s).pos;
             double dx = at.x - him.x, dz = at.z - him.z, d = Math.hypot(dx, dz), side = (k++ - 1) * 1.9;
@@ -147,7 +162,7 @@ final class Learners {
 
     /** One tick in which he walks about, or stands a moment before his own page opens. */
     void tick(Store<EntityStore> store, long now, double dt, Vector3d at) {
-        List<Integer> who = o.journey.waiting();
+        List<Integer> who = left();
         if (stood == 0) stood = since = now;
         boolean there = !night() || o.byFire();
         if (there && who.contains(mine())) {
@@ -191,7 +206,7 @@ final class Learners {
     private int nearest(Vector3d at) {
         int best = -1;
         double d = Double.MAX_VALUE;
-        for (int s : o.journey.waiting()) {
+        for (int s : left()) {
             BattleUnit u = o.band.members.get(s);
             double x = u.live() && !u.player ? u.pos.distance(at) : 1e6;
             if (best >= 0 && x >= d) continue;
@@ -205,7 +220,7 @@ final class Learners {
     void use(Vector3d at) {
         if (!free()) return;
         if (night() && !o.byFire()) return;
-        List<Integer> who = o.journey.waiting();
+        List<Integer> who = left();
         int s = who.contains(mine()) ? mine() : nearest(at);
         o.log("F: %s, %.1f blocks off", o.name(s), o.band.members.get(s).live() ? o.band.members.get(s).pos.distance(at) : -1);
         asks(s);
@@ -214,7 +229,7 @@ final class Learners {
     /** He goes on along the road: what is left is asked now, one after another. False: he was not free yet to do that. */
     boolean walksOn() {
         if (from == null) return false;
-        o.log("walks on; still to pick: %s", o.journey.waiting().stream().map(o::name).toList());
+        o.log("walks on; still to pick: %s", left().stream().map(o::name).toList());
         rest = true;
         o.onward();
         return true;
@@ -224,6 +239,7 @@ final class Learners {
 
     private void asks(int seat) {
         o.tells(o.journey.first(seat));
+        changed();
         o.save();                               // (cards may have been dealt: whoever comes back finds these)
         if (o.journey.step() != Journey.Step.PICK) {
             o.onward();
@@ -245,7 +261,8 @@ final class Learners {
 
     /** The one whose page was open has picked everything: a moment's joy, a word, and the mark is gone. form: a spell of theirs has become another. */
     void through(Store<EntityStore> store, int seat, boolean form) {
-        o.log("%s is through; still to pick: %s", o.name(seat), o.journey.waiting().stream().map(o::name).toList());
+        changed();
+        o.log("%s is through; still to pick: %s", o.name(seat), left().stream().map(o::name).toList());
         open = -1;
         if (seat == mine() || !o.band.members.get(seat).live()) return;
         o.band.rejoices(store, seat, JOY);
@@ -254,7 +271,7 @@ final class Learners {
 
     /** Whether one of the others still has something to show him: a mark hangs over them then, in their name's place. */
     boolean waits(int seat) {
-        return seat != mine() && here() && o.journey.waiting().contains(seat);
+        return seat != mine() && here() && left().contains(seat);
     }
 
     /** What the road says of one hero, by the name he knows them by: "Tank takes Goad I" is "Nell takes Goad I". */

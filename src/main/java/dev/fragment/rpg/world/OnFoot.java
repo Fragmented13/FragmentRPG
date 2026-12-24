@@ -1226,6 +1226,7 @@ final class OnFoot implements Questions.Host {
                 String why = r.pick(i);
                 if (why != null || turns) return why;
                 form[0] |= evolves;
+                learners.changed();
                 for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
