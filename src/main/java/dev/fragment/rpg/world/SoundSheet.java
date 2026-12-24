@@ -94,6 +94,8 @@ final class SoundSheet {
     static final float UNDER_GREAT = 0.63f;
     /** What was heard less than so long ago is heard again at half its loudness, ms: fire that catches on three in a row. */
     static final int AGAIN = 300;
+    /** What begins within so long is one moment, ms. */
+    static final int ONCE = 60;
     static final float ECHO = 0.56f;
     /** Dice thrown together land this far apart, ms. */
     static final int DICE = 55;
@@ -180,6 +182,10 @@ final class SoundSheet {
             }
         }
         lay = false;
+        out.removeIf(n -> {
+            for (Note o : out) if (o != n && Math.abs(o.at() - n.at()) < WINDOW && book.beside(n.part().event(), o.part().event())) return true;
+            return false;
+        });
         return thin(book, out);
     }
 
@@ -215,11 +221,19 @@ final class SoundSheet {
         }
     }
 
-    /** A sound of what comes over several in a row: whole the first time, softer where it was heard a moment ago. */
+    /** A sound of what comes over several in a row: whole the first time, softer where it was heard a moment ago, and once where it is one moment. */
     private SoundBook.Part again(SoundBook.Part p, int at) {
         if (p == null) return null;
-        Integer was = last.put(p.event(), at);
+        Integer was = last.get(p.event());
+        if (was != null && Math.abs(at - was) < ONCE) return null;
+        last.put(p.event(), at);
         return was != null && at - was < AGAIN && at > was ? p.times(ECHO) : p;
+    }
+
+    /** Whether a word of an evolution's own is heard at a moment: a picture that everybody has lies under it. */
+    private boolean formed(int at) {
+        for (Cue o : seg.cues) if (o.kind == Cue.Kind.SOUND && o.asset == null && Math.abs(o.at - at) <= ONCE && book.event("forms", o.what, null) != null) return true;
+        return false;
     }
 
     /** A blow lands or goes past: its swing before it, then what it is made of. Returns when the last swing was. */
@@ -283,7 +297,10 @@ final class SoundSheet {
                 if (act != null) for (Blow x : Blow.of(seg, act)) heavy |= x.heavy;
                 role(c, heavy ? "announceHeavy" : "announce", null, 1f);
             }
-            case "turn" -> role(c, "turn", null, book.seat(whose(c.at)));
+            case "turn" -> {
+                for (Cue o : seg.cues) if (o.at == c.at && o.kind == Cue.Kind.PANEL && o.what.equals("dice")) return;       // the dice an evolution throws say themselves what they do
+                role(c, "turn", null, book.seat(whose(c.at)));
+            }
             case "fall" -> add(c, c.at + FALLS, book.role(ask.sound("fall", null), "fall", 1f), "a body on the ground");
             case "won" -> role(c, "won", c.text != null ? c.text : against == UnitDef.Role.BOSS ? "boss" : against == UnitDef.Role.MINI ? "mini" : null, 1f);
             default -> {
@@ -298,6 +315,7 @@ final class SoundSheet {
 
     /** A cue that names its event itself: a boss's moment, a creature's trick. */
     private void own(Cue c) {
+        if (!said.add(c.at + " " + c.asset)) return;
         SoundBook.Part p = book.scene(c.asset, c.what, Double.isNaN(c.from) ? 1 : c.from, bent(c));
         add(c, c.at, p, (c.scene ? "scene " : "") + c.what);
     }
@@ -337,9 +355,8 @@ final class SoundSheet {
     private void shot(Cue c) {
         Forms.Shot shot = Forms.defaults().shot(c.text);
         SoundBook.Part p = shot == null ? null : book.flies(shot.model(), false);
-        if (p == null || !said.add("shot " + c.text + " " + c.at / 90)) return;
-        for (Cue o : seg.cues) if (o.kind == Cue.Kind.SOUND && Math.abs(o.at - c.at) <= 60 && book.event("forms", o.what, null) != null) return;
-        add(c, c.at, p, "flies " + c.text);
+        if (p == null || formed(c.at)) return;
+        add(c, c.at, again(p, c.at), "flies " + c.text);
     }
 
     /** What a hand gathers is whole as it is let go of: at its flight, or where nothing flies, as the move lands. */
@@ -408,6 +425,7 @@ final class SoundSheet {
         if (aid || Blow.at(seg, c.at) != null) return;
         // an evolution, a card or a rite lays a blow's picture on somebody with no blow under it: it is heard, softly
         String e = book.event("landings", prop, "light");
+        for (Cue o : seg.cues) if (o.at == c.at && o.kind == Cue.Kind.SOUND && o.asset != null && !o.scene) return;           // (a creature's trick that names its own says it)
         if (e != null && said.add(c.at + " echo")) add(c, c.at, book.role(e, "echo", 1f), "look " + prop);
     }
 
@@ -428,7 +446,10 @@ final class SoundSheet {
         Integer was = given.get(on);
         if (was != null && was != c.at && c.at - was < Look.APART) return true;         // nor is it seen
         given.put(on, c.at);
-        if (said.add(c.at + " " + e)) add(c, c.at, again(book.alone(e), c.at), "look " + prop);
+        if (said.add(c.at + " " + e)) {
+            SoundBook.Part p = again(book.alone(e), c.at);
+            add(c, c.at, p == null || !formed(c.at) ? p : p.times(ECHO), "look " + prop);
+        }
         return true;
     }
 
@@ -534,7 +555,7 @@ final class SoundSheet {
             return;
         }
         double most = held.getOrDefault(u, c.from);
-        String does = !(c.to > 0) ? blow ? "broken" : "off" : blow && Wear.left(c.to, most) == 1 && Wear.left(c.from, most) > 1 ? "cracks" : null;
+        String does = !(c.to > 0) ? blow ? "broken" : held.containsKey(u) ? "off" : null : blow && Wear.left(c.to, most) == 1 && Wear.left(c.from, most) > 1 ? "cracks" : null;
         String e = does == null ? null : book.shield(made.get(u), does);
         if (e != null && !gone.contains(u) && said.add(c.at + " " + e)) add(c, c.at, book.alone(e), "shield " + made.get(u) + " " + does);
         if (!(c.to > 0)) {

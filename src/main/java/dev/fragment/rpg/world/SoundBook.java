@@ -65,6 +65,15 @@ final class SoundBook {
         return new SoundBook(look.ourSounds(), Look.json(FILE));
     }
 
+    /** Whether a sound is left out where another begins with it that says the same (look.json sounds.mix.beside). */
+    boolean beside(String event, String other) {
+        if (!mix.has("beside")) return false;
+        JsonElement e = mix.getAsJsonObject("beside").get(event);
+        if (e == null || !e.isJsonArray()) return false;
+        for (JsonElement x : e.getAsJsonArray()) if (x.getAsString().equals(other)) return true;
+        return false;
+    }
+
     /** The events of ours, in the list's order. */
     List<String> order() {
         return order;

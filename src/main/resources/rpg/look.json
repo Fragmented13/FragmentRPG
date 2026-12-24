@@ -338,6 +338,14 @@
    "about": "How loud, in LUFS as played (the loudest 0.4 s, before the player's own sliders; the game's own weapons play between -31 and -20). A hit's parts are brought to one sum by how it came out, two apart from step to step, so a dull result is never louder than a strong one; share: how much of that sum each part has. early: ms before the contact that a swing is loudest. loud: from here on a sound counts as loud, and no more than three such begin within a tenth of a second (world/SoundSheet turns the rest down to under).",
    "graze": -28, "light": -26, "heavy": -24, "crit": -22, "kill": -20,
    "miss": -31, "swing": -32, "swingHeavy": -30, "loose": -30, "run": -35, "down": -30,
+   "beside": {
+    "about": "What is not said where something that begins with it (within a tenth of a second) says the same: the sound, then beside which.",
+    "SFX_Rpg_Gift_Guard": ["SFX_Rpg_Shield_Ward_Up", "SFX_Rpg_Shield_Iron_Up", "SFX_Rpg_Shield_Rock_Up", "SFX_Rpg_Stones_On", "SFX_Rpg_Gift_Line", "SFX_Rpg_Gift_Bastion", "SFX_Rpg_Gift_Sanctuary"],
+    "SFX_Rpg_Stones_On": ["SFX_Rpg_Shield_Iron_Up", "SFX_Rpg_Shield_Rock_Up"],
+    "SFX_Rpg_Mark": ["SFX_Rpg_Gift_Aim"], "SFX_Rpg_Mend_Small": ["SFX_Rpg_Rises"], "SFX_Rpg_Mend": ["SFX_Rpg_Rises"],
+    "SFX_Rpg_Frozen_Off": ["SFX_Rpg_Form_Ice_Down"], "SFX_Rpg_Frozen_On": ["SFX_Rpg_Form_Ice_Up"], "SFX_Rpg_Chill_On": ["SFX_Rpg_Frozen_On", "SFX_Rpg_Form_Ice_Up"], "SFX_Rpg_Chill_Off": ["SFX_Rpg_Frozen_Off", "SFX_Rpg_Form_Ice_Down"],
+    "SFX_Rpg_Shield_Ward_Off": ["SFX_Rpg_Shield_Ward_Broken"], "SFX_Rpg_Shield_Iron_Off": ["SFX_Rpg_Shield_Iron_Broken"], "SFX_Rpg_Shield_Rock_Off": ["SFX_Rpg_Shield_Rock_Broken", "SFX_Rpg_Form_Wall_Down"]
+   },
    "early": 25,
    "loud": -27, "under": -31,
    "share": {"contact": 0.45, "weight": 0.30, "stuff": 0.25, "crit": 0.40, "kill": 0.50},
