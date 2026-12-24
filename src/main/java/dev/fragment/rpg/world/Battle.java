@@ -2089,7 +2089,7 @@ final class Battle {
         }
         if (fight.over()) {
             state = State.ENDING;
-            endAt = now + (foot != null && fight.result.win ? 0 : 200);          // the stage's last scene was the moment to see it (moments.json won, lost)
+            endAt = now + 200;          // the stage's last scene was the moment to see it (moments.json won, lost)
             boolean won = fight.result.win;
             player.sendMessage(Message.raw(won ? "The fight is won." : "The fight is lost.").color(won ? "#9fe39a" : "#ff8a7a"));
             plugin.info("fight %s for %s: %s in %d rounds, %d segments, %d s", Long.toHexString(startedAt), player.getUsername(),

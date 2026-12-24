@@ -65,7 +65,9 @@ On the road he is his own again as the scene ends (`Options.walks`): the crest s
 where the last of them lay and flies to the band**, coin by coin (`stage/Spoils`, `world/SpoilsCue`).
 
 ## Beaten: 3.4 s
-Time runs slowly, the light sinks to dusk. Over each who lies there their stone burns on. The band's standard shivers, leans, and goes down in the grass. "Carried back" stands over it.
+Time runs slowly, the light sinks to dusk. Over each who lies there their stone burns on. The band's standard shivers, leans, and goes down in the grass. "Carried back" stands over it. On the road it goes on where they
+were carried to, last night's fire or the gate: the fire leaps up, the others are **on one knee round it**, each one's stone over them; from 1.5 s on, half a second apart, the
+stones go up and open, and they get up. It keeps him from nothing: when he walks on they rise and come.
 
 ## On the road (no scenes of a fight: `world/Between`, `Grows`, `Fallen`)
 | When | He sees |
@@ -75,7 +77,7 @@ Time runs slowly, the light sinks to dusk. Over each who lies there their stone 
 | A level | As its crest lands a ring of light in their own colour runs up each of the band, one after another, signs turning round it; he goes on walking |
 | A spell evolves | As the page closes the camera is on that hero: the element gathers in the air round them, breaks over them, and what the spell is now stands there as it will in a fight (92 of them, `pieces.json` `grows`). About 2.6 s, or a click |
 | A hero falls, in a fight | When the body is down a cut stone of their colour comes up over them and turns, a ring of light on the ground: they can be found, and raised. As they stand up it rises and opens |
-| The journey is won | The band before the last gate, which opens; their standard comes down among them; ten lights come up round them, one for each who walks these roads. 5.2 s or a click, and it all stands on behind the page |
+| The journey is won | The band before the last gate, which opens; their standard comes down among them; ten lights come up round them, one for each who walks these roads; and at 2.6 s, out of a sun in the grass, **what one of them had lost** (Barnaby's temper in its jar, Kit's compass ...): the very thing that then stands on the shelf at home, one a journey. 6 s or a click, and it all stands on behind the page. The run is written down before the scene begins |
 
 ## The Brute is full (the first time he shows Burst, after the move that filled him): 2.3 s
 

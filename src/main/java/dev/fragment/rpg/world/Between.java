@@ -191,6 +191,8 @@ final class Between {
     /** Carried back: where the three others are round the fire, ahead of him and to his right; how long the first stays low, and how long after one the next gets up, ms. */
     private static final double[][] CARRIED = {{3.3, -2.3}, {3.3, 2.3}, {5.9, 1.3}, {5.9, -1.3}};
     static final int LOW = 1500, RISE = 520;
+    /** How large their stone is there: it hangs at 1.3 blocks for one who lies, and has to clear the head of one who kneels. */
+    private static final double OVER_LOW = 1.4;
 
     /**
      * A lost fight: they have been carried to last night's fire, or to the gate. They are low on the ground there, round the fire, the stone of each still over them; one after
@@ -218,7 +220,7 @@ final class Between {
             long up = LOW + (long) n++ * RISE;
             o.band.getsUp(store, seat, new Spot("carried:" + seat, p, Realm.yaw(mid.x - p.x, mid.z - p.z), 0, null), up);
             String word = Fallen.word(u.unit.name);
-            PieceCue s = word == null ? null : PieceCue.stand(store, word, p, PieceCue.toward(p, him), 1, (int) up, false, now);
+            PieceCue s = word == null ? null : PieceCue.stand(store, word, p, PieceCue.toward(p, him), OVER_LOW, (int) up, false, now);
             if (s != null) o.runners.add(s);
         }
         o.log("carried back: %d of them get up, %s", n, ember == null ? "no fire near" : "by the fire");
@@ -242,12 +244,15 @@ final class Between {
 
     // ================================================================================= the end
 
-    /** The journey is won: the band before the last gate, and what stands up round them; then comes what is asked after it. False: it has been shown, or cannot be. */
-    boolean ends(Runnable then) {
+    /**
+     * The journey is won: the band before the last gate, and what stands up round them; then comes what is asked after it. who: whose lost thing they bring home, as
+     * {@link Homes#brings} says it, "" for none. False: it has been shown, or cannot be.
+     */
+    boolean ends(String who, Runnable then) {
         if (ending != null) return false;
         Vector3d eye = o.looksAtAll();
         if (eye == null) return false;
-        ending = new Ending(eye, then);
+        ending = new Ending(eye, who, then);
         o.runners.add(ending);
         o.log("the journey's end is shown, %d ms", ENDS);
         return true;
@@ -272,8 +277,9 @@ final class Between {
         private long until;
         private boolean over;
 
-        Ending(Vector3d eye, Runnable then) {
+        Ending(Vector3d eye, String who, Runnable then) {
             this.eye = eye;
+            this.who = who;
             this.then = then;
             long now = System.currentTimeMillis();
             until = now + ENDS;
@@ -291,7 +297,7 @@ final class Between {
                 double x = r * (Math.cos(a) * dx - Math.sin(a) * dz), z = r * (Math.cos(a) * dz + Math.sin(a) * dx);
                 add(now + LIGHT + (long) i * EACH, "Spark_" + TEN.get(i), mid, x, z, 1.3);
             }
-            who = Homes.brings(o.id, o.walked());                // (one thing a journey, as the keeper has it: it stands before them, and then on the shelf at home)
+            // one thing a journey, as the keeper has it: it stands before them, and then on the shelf at home
             if (!who.isEmpty() && Pieces.defaults().look("Lost_" + who) != null) {
                 add(now + GIVEN - 80, "Sun_Opens", mid, -dx * 1.9, -dz * 1.9, 0.8);
                 add(now + GIVEN, "Lost_" + who, mid, -dx * 1.9, -dz * 1.9, 2.3);

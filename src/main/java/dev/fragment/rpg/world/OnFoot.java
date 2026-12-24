@@ -1537,20 +1537,21 @@ final class OnFoot implements Questions.Host {
 
     private void over() {
         if (readFirst(this::over)) return;
-        if (journey.end().won()) {
-            boolean[] shown = {false};
-            piece("the journey's end", () -> shown[0] = between.ends(this::over));
-            if (shown[0]) {                                     // it is looked at first; then the page comes over it
-                tells();
-                return;
-            }
-        }
         Journey.End e = journey.end();
         ended = true;
+        String gives = e.won() ? Homes.brings(id, walked()) : "";                       // (asked before it is written down: after that it is on the shelf)
         Homes.over(player, world.getEntityStore().getStore(), e.won(), e.stops(), seed, walked());
-        if (!e.won() || !out) shut();                           // (won: the band before the last gate goes on standing behind the page)
         for (String l : e.lines()) chat(l);
         log("over: %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.stops(), e.losses(), e.minutes());
+        boolean[] shown = {false};
+        if (e.won()) piece("the journey's end", () -> shown[0] = between.ends(gives, () -> lastPage(e)));
+        if (shown[0]) tells();                                  // it is looked at first, then the page comes over it; the run is written down already, whoever leaves in the middle of it
+        else lastPage(e);
+    }
+
+    /** The page at the end of a journey; from there he goes home by himself. */
+    private void lastPage(Journey.End e) {
+        if (!e.won() || !out) shut();                           // (won: the band before the last gate goes on standing behind the page)
         if (hud.pages) {
             List<PageView.Walker> four = new ArrayList<>();
             for (int i = 0; i < band.members.size(); i++) four.add(PageView.walker(PageView.seat(look, kit, band.members.get(i)), band.members.get(i).unit, journey.run().cards(i).size()));
