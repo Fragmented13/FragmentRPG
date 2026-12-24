@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Glows;
 import dev.fragment.rpg.stage.Stage;
 import dev.fragment.rpg.stage.Wear;
 import org.joml.Vector3d;
@@ -117,6 +118,36 @@ final class WornCue implements Runner {
         };
     }
 
+    /** A place on the ground as a body: what lives over it stands there (stage.Glows). */
+    private Body body(Glows.Spot s) {
+        return new Body() {
+            @Override
+            public Vector3d feet() {
+                return arena.get().at(s.f(), s.r(), s.up());
+            }
+
+            @Override
+            public boolean enemy() {
+                return false;
+            }
+
+            @Override
+            public Stage.Size box() {
+                return s.box();
+            }
+
+            @Override
+            public String name() {
+                return "the ground";
+            }
+
+            @Override
+            public boolean there() {
+                return arena.get() != null;
+            }
+        };
+    }
+
     // ---- told by the fight
 
     /** A plate's cue: a word that is worn, or a shield. */
@@ -133,6 +164,12 @@ final class WornCue implements Runner {
         if (!state.cue(u, c, now)) Quiet.note("a worn cue nobody knows: " + c);
     }
 
+    /** A fighter this class may be told to dress by others (stage.Marked); as itself. */
+    BattleUnit known(BattleUnit u) {
+        if (u != null) bodies.computeIfAbsent(u, k -> body(u));
+        return u;
+    }
+
     /** A check dresses a creature of its own. */
     void dress(Object who, Body body) {
         bodies.put(who, body);
@@ -147,9 +184,11 @@ final class WornCue implements Runner {
         things.entrySet().removeIf(e -> {
             if (seen.contains(e.getKey())) return false;
             take(e.getValue());
+            if (e.getKey().who instanceof Glows.Spot) bodies.remove(e.getKey().who);
             return true;
         });
         for (Wear.Worn w : worn) {
+            if (w.who instanceof Glows.Spot s) bodies.computeIfAbsent(s, k -> body(s));
             Body b = bodies.get(w.who);
             if (b == null || !b.there() && !w.leaving()) {
                 state.off(w.who, w.key, now);

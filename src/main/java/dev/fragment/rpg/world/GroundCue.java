@@ -49,6 +49,8 @@ final class GroundCue implements Runner, Grounds.Floor {
     private Cells cells;
     private long again;
     private boolean changed;
+    /** Told every tick, before the ground is shown: what lives over it comes and goes with it (stage.Glows). */
+    java.util.function.LongConsumer over;
 
     GroundCue(World world, Arena a, Grounds state, Supplier<List<PlayerRef>> viewers) {
         this.arena = a;
@@ -177,6 +179,7 @@ final class GroundCue implements Runner, Grounds.Floor {
 
     @Override
     public boolean run(long now) {
+        if (over != null) over.accept(now);
         boolean all = now >= again;
         if (!changed && !all && !state.moving(now)) return true;
         changed = false;

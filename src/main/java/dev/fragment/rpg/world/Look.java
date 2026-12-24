@@ -397,12 +397,6 @@ final class Look {
         return u != null && u.has("enter") ? u.get("enter").getAsString() : null;
     }
 
-    /** What stays round a body in one of the auras (look.json auras: told, now, broken, threat); null for none. */
-    JsonObject aura(String name) {
-        JsonObject a = look.has("auras") ? look.getAsJsonObject("auras") : null;
-        return a != null && a.has(name) && a.get(name).isJsonObject() ? a.getAsJsonObject(name) : null;
-    }
-
     /** The entity effect that shows a hit's white flash (look.json flash.effect); null: a hit has its colour only. */
     String flash() {
         JsonObject f = look.has("flash") ? look.getAsJsonObject("flash") : null;

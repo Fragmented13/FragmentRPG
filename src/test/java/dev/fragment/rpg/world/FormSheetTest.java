@@ -287,7 +287,7 @@ class FormSheetTest {
         List<Object> bodies = new ArrayList<>(), things = new ArrayList<>(), ground = new ArrayList<>(), hits = new ArrayList<>();
         for (Board.Body x : b.bodies.values()) {
             boolean enemy = x.unit.side == Unit.ENEMIES;
-            if (x.gone || enemy && x.down && b.now - x.clipAt > 900) continue;
+            if (x.gone || enemy && x.down && b.now - x.clipAt > dev.fragment.rpg.stage.Waves.LIES) continue;
             Map<String, Object> o = new LinkedHashMap<>();
             Stage.Size s = x.place.size();
             o.put("name", x.unit.name);
@@ -300,6 +300,11 @@ class FormSheetTest {
             bodies.add(o);
         }
         for (Wear.Worn w : b.wear.worn(b.now)) {
+            if (w.who instanceof dev.fragment.rpg.stage.Glows.Spot s) {              // what lives over the ground
+                double[] at = {s.f(), s.r(), s.up()};
+                things.add(thing(w.look.model(s.box()), b.wear.clip(w, b.now), b.now - b.wear.began(w, b.now), at, b.wear.anchor(w.look, "", s.box()).scale(), toEye(b, at), null));
+                continue;
+            }
             Unit u = (Unit) w.who;
             Board.Body x = b.bodies.get(u);
             if (x == null || x.gone) continue;
@@ -326,6 +331,9 @@ class FormSheetTest {
             things.add(thing(s.mote().look.model(), s.landed() ? "Off" : "Loop", b.now - (s.landed() ? s.mote().lands : s.mote().start), s.at(), s.size(), toEye(b, s.at()), null));
         }
         for (Extras.Shown s : b.extras.shown(b.now, b)) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
+        for (dev.fragment.rpg.stage.Waves.Cell c : b.cells) {                  // what runs along the ground: turned as the lane lies, not to the eye
+            if (b.now >= c.at() && b.now < c.until()) things.add(thing(c.model(), dev.fragment.rpg.stage.Waves.CLIP, b.now - c.at(), new double[]{c.where(b.now)[0], c.where(b.now)[1], 0.02}, c.size(), 0, null));
+        }
         for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());

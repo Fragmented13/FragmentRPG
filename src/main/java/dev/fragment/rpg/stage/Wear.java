@@ -45,6 +45,8 @@ public final class Wear {
         int count;
         long came;
         long left = -1;
+        /** When it goes by itself; 0: it stays until it is taken off. */
+        long until;
 
         Worn(Object who, String key, Look look, int count, long now) {
             this.who = who;
@@ -166,6 +168,13 @@ public final class Wear {
 
     // ---- put on, counted, taken off
 
+    /** ... for so long, ms: it goes by itself (whom a move is aimed at). */
+    public boolean on(Object who, String key, String word, int count, long now, int lasts) {
+        if (!on(who, key, word, count, now)) return false;
+        get(who, key).until = now + lasts;
+        return true;
+    }
+
     /** Puts a thing on a body under a key, or, if it wears that already, has it come again. False if there is no such thing. */
     public boolean on(Object who, String key, String word, int count, long now) {
         Look look = looks.get(word);
@@ -175,6 +184,7 @@ public final class Wear {
         if (w != null && w.left < 0 && w.look == look) {
             w.count = count(look, count);
             w.came = now;
+            w.until = 0;
             return true;
         }
         if (w != null) all.remove(w);
@@ -190,6 +200,17 @@ public final class Wear {
         if (w == null || w.look.steps == 0) return;
         if (count <= 0) off(who, key, now);
         else w.count = count(w.look, count);
+    }
+
+    /** How many of it a body wears; 0 where it does not, or where its look has no counts. */
+    public int count(Object who, String key) {
+        Worn w = get(who, key);
+        return w == null ? 0 : w.count;
+    }
+
+    /** Everybody who wears something. */
+    public List<Object> wearers() {
+        return List.copyOf(worn.keySet());
     }
 
     /** What is worn answers: it comes again for a moment, as it is (a shield that is struck and holds). */
@@ -227,10 +248,12 @@ public final class Wear {
 
     /** Everything worn, what is on its way off with it, in the order it was put on. What has gone by this moment is forgotten. */
     public List<Worn> worn(long now) {
+        for (Worn w : all) if (w.until > 0 && w.left < 0 && now >= w.until) w.left = w.until;
         all.removeIf(w -> {
             if (w.left < 0 || now < w.left + w.look.off) return false;
             Map<String, Worn> mine = worn.get(w.who);
             if (mine != null && mine.get(w.key) == w) mine.remove(w.key);
+            if (mine != null && mine.isEmpty()) worn.remove(w.who);
             return true;
         });
         return List.copyOf(all);

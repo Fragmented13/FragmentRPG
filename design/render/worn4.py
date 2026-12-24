@@ -989,8 +989,10 @@ def picture(path, words, table):
 
 def export():
     import worn5                        # the lands' creatures' things: lines, worn looks, colours
+    import marks6                       # the statuses and the marks as they are since Dec 24, in place of the ones of the same name
     W.WORN.update(WORN)
     W.WORN.update(worn5.WORN)
+    W.WORN.update(marks6.WORN)
     W.MOTES.update(MOTES)
     W.export()
     for word, fn in {**OTHERS, **worn5.LINES}.items():
@@ -1005,6 +1007,7 @@ def export():
         print("%-15s Rpg_%s, %d nodes, texture %s" % (word, rig.name, n, atlas.shape[1::-1]))
     import hawk5                        # the one of them that is a creature
     hawk5.export()
+    marks6.export_waves()               # what runs along the ground, and rpg/waves.json
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

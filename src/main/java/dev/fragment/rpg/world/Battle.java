@@ -132,16 +132,16 @@ final class Battle {
     BattleHud hud;
     private Set<HudComponent> savedHud;
     final List<Runner> runners = new ArrayList<>();
-    /** What stays round the bodies while a blow is wound up or broken. */
-    final AuraCue auras = new AuraCue(this);
     /** What the fight sounds like. */
     final SoundDesk desk;
     private GroundCue ground;
     private WornCue worn;
+    private dev.fragment.rpg.stage.Marked marks;
     private MoteCue motes;
+    private dev.fragment.rpg.stage.Waves waves;
     private FormCue forms;
     private CueSchedule schedule;
-    private Segment playing;
+    Segment playing;
     private long segmentStart;
     State state = State.PLAYING;
     /** One tick at most waits on the world's thread (RpgPlugin.tickAll). */
@@ -1129,6 +1129,7 @@ final class Battle {
             if (known.live()) store().removeEntity(known.ref, RemoveReason.REMOVE);         // (FOES) one that fell is called back: a new body for the old
             known.ref = null;
             known.removeAt = -1;
+            known.dies = false;
             foes.remove(known);
             byUnit.remove(child);
         }
@@ -1620,7 +1621,8 @@ final class Battle {
             if (ref.isValid()) kill(store, ref);
             return false;
         });
-        u.removeAt = now + BODY_MS;
+        u.dies = true;
+        u.removeAt = now + (dev.fragment.rpg.stage.Moments.star(u.unit) ? BODY_MS : dev.fragment.rpg.stage.Waves.LIES);
     }
 
     /** A death with no loot (see die). */
@@ -2020,8 +2022,9 @@ final class Battle {
     private void removeIfDue(Store<EntityStore> store, BattleUnit u, long now) {
         if (u.removeAt < 0 || now < u.removeAt) return;
         u.removeAt = -1;
+        if (u.dies) WaveCue.goes(this, u, now);             // it breaks into what it was made of
+        u.dies = false;
         if (u.player || !u.live()) return;
-        EffectCue.particle(this, look.effect("down", null), new Vector3d(u.pos).add(0, 0.8, 0), 0f);
         store.removeEntity(u.ref, RemoveReason.REMOVE);
         u.ref = null;
     }
@@ -2899,6 +2902,13 @@ final class Battle {
         return worn;
     }
 
+    /** Whose turn it is, whom a move is aimed at, whom a told blow will reach: worn, as a status is. */
+    dev.fragment.rpg.stage.Marked marks() {
+        WornCue w = worn();
+        if (marks == null) marks = new dev.fragment.rpg.stage.Marked(w.state, u -> w.known(of(u)), options.reduced);
+        return marks;
+    }
+
     /** What flies from body to body: made when it is first asked for, run and dropped with the fight's runners. */
     MoteCue motes() {
         if (motes == null) {
@@ -2914,6 +2924,12 @@ final class Battle {
         return motes;
     }
 
+    /** What runs along the ground: which looks there are, and how a wave of one is laid out. */
+    dev.fragment.rpg.stage.Waves waves() {
+        if (waves == null) waves = dev.fragment.rpg.stage.Waves.load();
+        return waves;
+    }
+
     /** What the forms bring onto the stage: made when it is first asked for, run and dropped with the fight's runners. */
     FormCue forms() {
         if (forms == null) forms = new FormCue(this);
@@ -2923,7 +2939,11 @@ final class Battle {
 
     /** What the ground of this arena is shown as: made when it is first asked for (a run's next fight has its own), run and dropped with the fight's runners. */
     GroundCue ground() {
-        if (ground == null || ground.arena != arena) ground = new GroundCue(world, arena, dev.fragment.rpg.stage.Grounds.load(), () -> List.of(player));
+        if (ground == null || ground.arena != arena) {
+            GroundCue g = ground = new GroundCue(world, arena, dev.fragment.rpg.stage.Grounds.load(), () -> List.of(player));
+            dev.fragment.rpg.stage.Glows glows = dev.fragment.rpg.stage.Glows.load();
+            g.over = now -> glows.tick(g.state, worn().state, now);
+        }
         if (!runners.contains(ground)) runners.add(ground);
         return ground;
     }

@@ -47,7 +47,7 @@ final class ClipCue {
             if (!u.player) Battle.pose(b.store(), u.ref, false);
         }
         if (u.down) return;                                  // a unit that lies down plays nothing over its lying pose
-        b.auras.saw(u, c.what, now);
+        MarkCue.saw(b, u, c.what, now);
         Look.Clip clip;
         if (c.text != null) {                                // the stage has picked it (stage.Clips), to land on its moment
             clip = Look.Clip.parse(c.text);
