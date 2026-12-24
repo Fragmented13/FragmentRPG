@@ -6,6 +6,7 @@ and drawn with the pack's own models as the fight's camera sees it, so that a lo
     python3 reel6.py film  /tmp/a.jsonl out.gif  [--size 640x360] [--ground meadow|earth|sand|snow] [--from ms] [--to ms] [--whole] [--hour 12] [--slow 1]
     python3 reel6.py strip /tmp/a.jsonl out.png  [--n 12] [--cols 4] [...]        the same moments as a sheet, to look at
     python3 reel6.py one   /tmp/a.jsonl out.png  --at 1200                        one moment, large (1280 x 720)
+    python3 reel6.py cost  /tmp/a.jsonl [more.jsonl ...]                          how much stands at once: models and their nodes, at the worst moment
 
 A .gif or an .mp4. --whole: the fight's whole picture as his screen shows it; else the part where something is. The bodies are stand-ins of
 ours (stand5.py) with a few poses of their own, so what is right here is the place, the size and the time of things, never how a creature of
@@ -471,7 +472,27 @@ def part(frames, tight=1.0):
     return x, y, h * tight
 
 
+def cost(paths):
+    """What the client is given at once: every model of ours (each is an entity) and its nodes, at the moment there is most. Bodies are not counted."""
+    for p in paths:
+        row = json.loads(open(p).readline())
+        worst, busy = (0, 0, 0, ""), 0
+        for f in row["frames"]:
+            names = [d.get("model") or d.get("look") for v in f.values() if isinstance(v, list) for d in v if isinstance(d, dict) and (d.get("model") or d.get("look"))]
+            names = [n for n in names if n and os.path.exists(f"{F.REPO}/assets/Server/Models/{n}.json")]
+            nodes = sum(len(F.Model.pack(n).names) for n in names)
+            busy += nodes
+            if nodes > worst[0]:
+                top = {}
+                for n in names:
+                    top[n] = top.get(n, 0) + len(F.Model.pack(n).names)
+                worst = (nodes, len(names), f.get("ms", 0), ", ".join(f"{n.replace('Rpg_', '')} {k}" for n, k in sorted(top.items(), key=lambda x: -x[1])[:4]))
+        print(f"{row.get('title', p)[:44]:44} at most {worst[1]:3} models, {worst[0]:5} nodes (at {worst[2]} ms: {worst[3]}); {busy / max(1, len(row['frames'])):.0f} nodes on average")
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "cost":
+        return cost(sys.argv[2:])
     a = argparse.ArgumentParser()
     a.add_argument("do", choices=["film", "strip", "one"])
     a.add_argument("data")
