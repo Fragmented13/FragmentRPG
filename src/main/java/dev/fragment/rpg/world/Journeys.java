@@ -150,6 +150,7 @@ final class Journeys {
         if (on != null && !fresh) return "You are on a journey: /rpg journey back goes home, it is saved.";
         if (on == null && Realm.of(world) != null) return "You are in a land already: /rpg walk back goes home first.";
         Journey j;
+        dev.fragment.rpg.foot.Chart chart = new dev.fragment.rpg.foot.Chart();
         String land = Lands.keys().getFirst();
         long landSeed = seed & 0xffff;
         int mouth = -1, way = 0;
@@ -158,6 +159,7 @@ final class Journeys {
             FootSaves.Saved s = FootSaves.read(id);
             if (s == null) return "The saved journey could not be read (the server's log says why): /rpg journey new begins another.";
             j = s.journey();
+            chart = s.chart();
             seed = s.seed();
             if (landOf(j).equals(s.land())) {
                 land = s.land();
@@ -180,6 +182,7 @@ final class Journeys {
             land = landOf(j);
         }
         long of = seed, seedOf = landSeed;
+        dev.fragment.rpg.foot.Chart map = chart;
         int by = mouth, along = way;
         String made = land;
         if (on != null && on.realm.land().equals(land)) {           // a tester's jump in the land he stands in: no new land for it
@@ -212,11 +215,11 @@ final class Journeys {
                 Throwable why = ex instanceof java.util.concurrent.CompletionException && ex.getCause() != null ? ex.getCause() : ex;
                 if (stayed || why instanceof java.util.concurrent.CancellationException) return;
                 Quiet.once("a journey into " + d.name(), ex);
-                if (saved && FootSaves.any(id)) FootSaves.write(id, j, of, made, seedOf * 31 + 7919 & 0xffff, by, along);       // the same land would fail again, and again
+                if (saved && FootSaves.any(id)) FootSaves.write(id, j, map, of, made, seedOf * 31 + 7919 & 0xffff, by, along);       // the same land would fail again, and again
                 tell(player, "That land could not be made. /rpg journey tries another one.", true);
                 return;
             }
-            r.world().execute(() -> new OnFoot(plugin, player, r, j, of).on(by, along).begin());
+            r.world().execute(() -> new OnFoot(plugin, player, r, j, of).on(by, along).with(map).begin());
         });
         return null;
     }

@@ -16,7 +16,7 @@ public final class Guide {
     /** The lens of the player's own eyes, the picture's height in degrees (measured on Angel's PC, check 10), and the interface's own size. */
     public static final double LENS = 96, WIDE = 1920, HIGH = 1080;
     /** The height of the marks' row on the screen, and how near its sides a mark comes. */
-    public static final double ROW = 40, EDGE = 150;
+    public static final double ROW = 50, EDGE = 190;
     private static final double HALF = Math.tan(Math.toRadians(LENS / 2)), UNIT = HIGH / 2 / HALF, UP = Math.atan((HIGH / 2 - ROW) / UNIT);
 
     // ---- the road's ends
@@ -39,8 +39,11 @@ public final class Guide {
     /** So many blocks nearer count as coming nearer. */
     private static final double NEARER = 2, OFFWARD = 6;
 
-    /** The mark: where it stands on the screen (its middle), at which side's end (-1, 0, 1), how many steps to go, its words and its picture. */
-    public record Mark(double x, int side, int steps, String text, String picture) { }
+    /**
+     * The mark: where it stands on the screen (its middle), at which side's end (-1, 0, 1), how far he would have to turn to walk straight at it
+     * (degrees, right above 0), how many steps to go, its words and its picture.
+     */
+    public record Mark(double x, int side, double turn, int steps, String text, String picture) { }
 
     /** He is turned round: a push along (dx, dz), or, set back, a place to stand at looking along (dx, dz). why: said now, or null as it was just said. */
     public record Turn(boolean back, double x, double y, double z, double dx, double dz, String why) { }
@@ -146,12 +149,12 @@ public final class Guide {
     public void people(List<Trailing.Point> at, List<String> names) {
         mouths = List.copyOf(at);
         signs = List.copyOf(names);
-        pictures = java.util.Collections.nCopies(names.size(), "voice");
+        pictures = java.util.Collections.nCopies(names.size(), "band");
     }
 
     private List<String> signs = List.of(), pictures = List.of();
     /** So near a fork its ways have a mark each, and the fork itself none; and so far apart two marks stand at least, px. */
-    static final double SPLIT = 20, ROOM = 250;
+    static final double SPLIT = 20, ROOM = 270;
 
     /** A mark over each mouth, by where he looks; those that would stand on one another, or at the same end of the row, stand side by side. */
     private List<Mark> ways(double x, double z, double yaw, double pitch) {
@@ -170,7 +173,7 @@ public final class Guide {
         Mark[] out = new Mark[n];
         for (int k = 0; k < n; k++) {
             int i = row.get(k), side = px[i] <= EDGE + 0.5 ? -1 : px[i] >= WIDE - EDGE - 0.5 ? 1 : 0;
-            out[i] = new Mark(at[k], side, (int) Math.round(Math.hypot(mouths.get(i).x() - x, mouths.get(i).z() - z)), signs.get(i), pictures.get(i));
+            out[i] = new Mark(at[k], side, Math.toDegrees(b[i]), (int) Math.round(Math.hypot(mouths.get(i).x() - x, mouths.get(i).z() - z)), signs.get(i), pictures.get(i));
         }
         return List.of(out);
     }
@@ -266,7 +269,7 @@ public final class Guide {
         if (now != 0) px = now < 0 ? EDGE : WIDE - EDGE;
         int n = Math.max(1, (int) Math.round(dist));
         String what = unknown ? "The road" : next.what();
-        return new Mark(px, now, n, what + ": " + n + (n == 1 ? " step" : " steps"), unknown ? "road" : next.picture());
+        return new Mark(px, now, Math.toDegrees(b), n, what + ": " + n + (n == 1 ? " step" : " steps"), unknown ? "road" : next.picture());
     }
 
     /**
