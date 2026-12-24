@@ -40,7 +40,7 @@ final class ShotScenes {
     static final Shot.Frame FRAME = Shot.Frame.beside(FOV, TABLET);
 
     /** One question. kind: what it is by its sort ("event dicers", "camp talk"); where: the stop and the place he stands at. */
-    record Asked(String kind, String where, Paper p, Shot.Scene scene, Vector3d him, double yaw, List<Who> folk, List<Who> band, Vector3d old) { }
+    record Asked(String kind, String where, Paper p, Shot.Scene scene, Vector3d him, double yaw, List<Who> folk, List<Who> band, Vector3d old, Shot.Frame frame) { }
 
     static Shot.Land land(Kept b) {
         return new Shot.Land() {
@@ -86,6 +86,7 @@ final class ShotScenes {
             int n = turn++;
             for (int i : few ? List.of(free.get(n % free.size())) : List.of(free.get(n % free.size()), free.get((n + 3) % free.size()), free.get((n + 6) % free.size()))) laid(p, i, s[0], s[1], site -> to.accept(stop(p, i, s, site)));
         }
+        for (int i : few ? free.subList(0, 2) : free) laid(p, i, "fight", null, site -> to.accept(pick(p, i, site)));
         for (int i : Trail.CAMPS) laid(p, i, "camp", null, site -> {
             for (String k : site.stations().keySet()) {
                 if (k.equals("dummy") || k.equals("keeper") || k.equals("trader:stands")) continue;
@@ -165,7 +166,7 @@ final class ShotScenes {
         }
         List<Who> folk = folk(p, i, site);
         Vector3d on = site.things().isEmpty() ? him : site.things().values().iterator().next().at();
-        return new Asked(s[0] + (s[1] == null ? "" : " " + s[1]), p.name + " " + i, p, Motif.of(land(p.b), site, null, him, yaw, folk, others), him, yaw, folk, others, on);
+        return new Asked(s[0] + (s[1] == null ? "" : " " + s[1]), p.name + " " + i, p, Motif.of(land(p.b), site, null, him, yaw, folk, others), him, yaw, folk, others, on, FRAME);
     }
 
     /** A station of a camp: he at it, or beside it, the band on its seats by the fire, the keeper in his chair. */
@@ -175,11 +176,25 @@ final class ShotScenes {
             Spot s = site.seats().get(k);
             others.add(new Who("band " + k, s.at(), s.at(), 0.39, 1.89, s.yaw(), false, false, false, true));
         }
-        return new Asked("camp " + station, p.name + " " + i + ", " + where, p, Motif.of(land(p.b), site, station, him, yaw, folk, others), him, yaw, folk, others, site.stations().get(station).at());
+        return new Asked("camp " + station, p.name + " " + i + ", " + where, p, Motif.of(land(p.b), site, station, him, yaw, folk, others), him, yaw, folk, others, site.stations().get(station).at(), FRAME);
+    }
+
+    /** A page of cards after a fight: he where the band stood, the others round him (Band.gather). */
+    private static Asked pick(Paper p, int i, Site site) {
+        double yaw = site.fightYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+        Vector3d him = new Vector3d(site.fightAt().x - 4 * fx, site.fightAt().y, site.fightAt().z - 4 * fz);
+        him.y = floor(p, him.x, him.y, him.z);
+        List<Who> others = new ArrayList<>();
+        for (int k = 0; k < 3; k++) {
+            double side = k % 2 == 0 ? -1.6 : 1.6, back = 1.2 + k * 0.8, x = him.x - fx * back - fz * side, z = him.z - fz * back + fx * side;
+            Vector3d at = new Vector3d(x, floor(p, x, him.y, z), z);
+            others.add(Who.hero("band " + k, at, at));
+        }
+        return new Asked("pick", p.name + " " + i, p, Motif.band(him, yaw, others), him, yaw, List.of(), others, him, Shot.Frame.open(FOV));
     }
 
     static Shot.View view(Asked a) {
-        return Shot.best(land(a.p.b), a.scene, FRAME);
+        return Shot.best(land(a.p.b), a.scene, a.frame);
     }
 
     // ================================================================================= looked through again
@@ -210,8 +225,9 @@ final class ShotScenes {
             }
         }
         double[][] basis = Shot.basis(way);
-        double[] r = Shot.span(FRAME, eye, basis, s.main());
-        if (r == null || r[0] < -1.7 || r[1] > (TABLET - 960) / 540 || r[2] < -1 || r[3] > 1) out.add("it is not whole beside the tablet");
+        double[] r = Shot.span(a.frame, eye, basis, s.main());
+        double end = a.frame == FRAME ? (TABLET - 960) / 540 : 1.7;
+        if (r == null || r[0] < -1.7 || r[1] > end || r[2] < -1 || r[3] > 1) out.add("it is not whole beside the tablet");
         double w = wall(a, eye, way, 64, 36);
         if (w > Shot.WALL) out.add("a wall over " + Math.round(100 * w) + " of 100");
         double[] q = s.him() == null ? null : Shot.span(FRAME, eye, basis, s.him());
@@ -335,7 +351,7 @@ final class ShotScenes {
         double unit = h / 1080.0;
         g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.62f));
         g.setColor(new Color(0x16203a));
-        g.fillRect((int) (TABLET * unit), (int) (220 * unit), (int) (632 * unit), (int) (560 * unit));
+        if (a.frame == FRAME) g.fillRect((int) (TABLET * unit), (int) (220 * unit), (int) (632 * unit), (int) (560 * unit));
         g.fillRect((int) (14 * unit), (int) (775 * unit), (int) (312 * unit), (int) (296 * unit));
         g.setComposite(AlphaComposite.SrcOver);
         double[] r = Shot.span(FRAME, eye, b, a.scene.main());

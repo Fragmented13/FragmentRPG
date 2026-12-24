@@ -89,10 +89,9 @@ final class Motif {
             if (main != null && !site.things().isEmpty()) face = yaw(new Vector3d((main.x0() + main.x1()) / 2, 0, (main.z0() + main.z1()) / 2), site.things().values().iterator().next().at());
         }
         boolean out = main == null;
-        if (out) {                                          // a place to look out from, or nothing at all: what lies before one there
-            Vector3d p = at != null ? at.at() : him;
+        if (out) {                                          // a place to look out from, or nothing at all: what lies before him there
             double w = at != null ? at.yaw() : his;
-            main = ahead(land, p, w);
+            main = ahead(land, him, w);
             face = w + Math.PI;
         } else if (Double.isNaN(face) && at != null && !station.equals("talk")) {
             face = yaw(new Vector3d((main.x0() + main.x1()) / 2, 0, (main.z0() + main.z1()) / 2), at.at());
