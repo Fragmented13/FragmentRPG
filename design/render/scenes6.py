@@ -269,7 +269,7 @@ def boulder_falls(name="Boulder_Falls", ramp=ROCK, light=SOUL, seed=971):
     parts = [((56, 46, 48), (0, 0, 0), 0), ((38, 32, 40), (26, 14, 6), 1), ((34, 38, 34), (-28, 8, -4), 2), ((30, 24, 30), (4, 30, 4), 3)]
     for i, (size, off, k) in enumerate(parts):
         q0 = q_mul(q_axis("y", 17 * i), q_axis("z", (6, -14, 12, 20)[i]))
-        burst = thrown((off[0] * 0.9, CHEST - 4 + off[1], 6 + off[2]), ((off[0] or 3) * 0.09, 2.2 + 0.05 * off[1], 1.6 + 0.05 * off[2]), seed + 5 + i, 15, 48, (3, 8), None, 14, half=size[1] * 0.4, turn0=q0)
+        burst = thrown((off[0] * 0.9, CHEST - 4 + off[1], 6 + off[2]), ((off[0] or 3) * 0.09, 2.2 + 0.05 * off[1], 1.6 + 0.05 * off[2]), seed + 5 + i, 15, 48, (3, 8), None, 14, floor=FLOOR + 22, half=size[1] * 0.4, turn0=q0)
 
         def way(f, off=off, q0=q0, burst=burst):
             if f >= 15:

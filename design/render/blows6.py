@@ -1694,10 +1694,10 @@ def crit(foe=False, name="Crit"):
     times = [0, 2, 4, 6, 9, 13, 18, 24, 31]
     pics = []
     for i, t in enumerate(times):
-        a = Art(4.9, 2.5, 40)
+        a = Art(3.95, 2.5, 40)
         q = min(1.0, t / 36.0)
         go = out(min(1.0, 0.35 + t / 7.0), 2.4)
-        for ang, long, fat, cx, cy in ((0.40, 2.05, 0.165, 0.0, 0.0), (0.62, 1.30, 0.090, -0.16, 0.42), (0.27, 1.15, 0.080, 0.22, -0.46)):
+        for ang, long, fat, cx, cy in ((0.42, 1.70, 0.165, 0.0, 0.0), (0.64, 1.25, 0.090, -0.16, 0.42), (0.28, 1.10, 0.080, 0.22, -0.46)):
             X, Y = a.X - cx, a.Y - cy
             for sd in (0, math.pi):
                 b = ang + sd
