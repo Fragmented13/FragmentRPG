@@ -290,5 +290,6 @@ beside the three of 0.7.0); every older set deals the three, and its fixtures st
 table; `moves`: the fights of 20 rounds or more, with the seed and who still stood; `SLIP=0.5`: a hasty player, who only strikes at random on half of its turns).
 `SET=foes` has the five numbers too since the same evening (its Chieftain keeps his half: `enrage` in `foes.json`), and three more changes: the last boss's
 Tentacles wither once a third of its health is gone, the last of the band still standing counts double (`LAST` 2.0, both ways; 1.0 in every other set), and a big
-one's helpers have the health of the same day's plain fights (`RD.FOEHP2`, `FOEHP3` lower, their days' factors higher by as much). The blows were set again for 90
+one's helpers are at most 9% sturdier than in the land's plain fights, not 18 (`RD.FOEHP2`, `FOEHP3` lower, their days' factors higher by as much). The Feastmaster rings
+first, and one Scrapper less stands with him. The blows were set again for 90
 to 95% of journeys. `foes_scenes.jsonl`, `foes_runs.txt`, `foes_journeys.txt` and `foes_hits.txt` were made again.

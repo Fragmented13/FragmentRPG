@@ -963,7 +963,7 @@ SETS["play"].update({"MINIBOSS.hp": 1.1, "MINIBOSS.enrage": 0.667, "BOSS.hp": 2.
 # ... and with the enemies of three lands in their place ("/rpg rules foes on"): their numbers were set for sizes first (a plain blow
 # takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then for the rate (85 to 90% of
 # journeys for four heroes; since Dec 23, when they became the game's own enemies, 90 to 95%, with the shorter fights against the big ones of
-# "play": the lands' health is lower and their days' factors higher by as much, so that a big one's helpers are no sturdier than on the road).
+# "play": the lands' health is lower and their days' factors higher by as much, so that a big one's helpers are hardly sturdier than on the road).
 # The readings are in rules/results/d20/README.md
 SETS["foes"] = dict(SETS["play"], **{
     "FOES": 2, "WOUNDS": 1, "LAST": 2.0,
