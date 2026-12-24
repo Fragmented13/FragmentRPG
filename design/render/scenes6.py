@@ -387,8 +387,8 @@ def wheel(name="Furnace_Wheel", light=HOT, ash=SOOT, big=1.0, end=112, seed=1021
                 return None
             turn_ = 9.0 * f - 0.040 * f * f                                     # degrees: fast at first, then slower
             s = 0.45 + 0.55 * out(min(1.0, (f + 2) / 7.0), 2.2)
-            return np.array((0, 1.4 + 0.2 * k, 0)), q_mul(q_axis("y", turn_), q_axis("x", -90)), (s, s, 1.0)
-        r.card("Blades%d" % (k + 1), a, way, dense=a.d)
+            return np.array((0, 1.4 + 0.2 * k, 0)), turn_, (s, s, 1.0)
+        r.sprite("Blades%d" % (k + 1), [a], way, lambda f: 0, glow=True, dense=a.d, tilt=90)
     pics, times = [], [6, 24, 48, 72, 92]
     for i, t in enumerate(times):                                               # what it burns into the ground
         a = Art(5.2 * big, 5.2 * big, 26)

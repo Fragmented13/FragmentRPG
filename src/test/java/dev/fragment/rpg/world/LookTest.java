@@ -77,7 +77,7 @@ class LookTest {
         assertEquals("Rpg_Prop_Arcane_Hit", look.lands("Mage", "Strike"));
         assertEquals("Rpg_Prop_Fire_Burst", look.effect("land", "fire"));
         assertEquals("Rpg_Prop_Rot_Fist", look.lands("Aberrant Brute", "Heavy Swing"), "a fist is no blade");
-        assertNull(look.lands("Zombie", "Bite"));
+        assertEquals("Rpg_Prop_Rot_Bite", look.lands("Zombie", "Bite"), "the dead bite with teeth gone brown (Dec 24)");
         assertNull(look.lands("Wolf", "Howl"));
         assertNull(look.lands("Bear", null));
         assertNull(look.lands(null, "Bite"));
@@ -99,6 +99,7 @@ class LookTest {
                 kinds++;
                 moves.addAll(LandsTest.creatures().get(unit.getKey()));
             }
+            if (unit.getKey().equals(dev.fragment.rpg.rules.Unit.BRUTE)) moves.add(dev.fragment.rpg.rules.Intent.BURST);      // what a filled one does next (Rules.BLOAT)
             assertTrue(kinds > 0, "look.json lands names a unit the rules do not have: " + unit.getKey());
             for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
                 assertTrue(moves.contains(move.getKey()), unit.getKey() + " has no move named " + move.getKey());
