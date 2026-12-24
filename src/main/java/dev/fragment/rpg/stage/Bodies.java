@@ -45,6 +45,8 @@ final class Bodies {
 
     private static final class Body {
         final Set<String> words = new LinkedHashSet<>();
+        /** The poses a form holds it in while something of its waits (a BODY cue, pose: the clip role; Dec 24, the Coiled Blow), by the key of what is held. */
+        final Map<String, String> kept = new java.util.LinkedHashMap<>();
         /** The pose its words mean, or null; whether the blow it was wound up for has begun. */
         String pose;
         boolean spent, down;
@@ -144,6 +146,11 @@ final class Bodies {
     /** The pose it is in with these words: the one they mean, else its own stance, else null. */
     private String now(Unit u, Set<String> words) {
         String p = pose(u, words);
+        if (p != null) return p;
+        for (String role : of(u).kept.values()) {
+            Clips.Clip c = clips.of(u, role, null, 0);
+            if (c != null && c.loops()) p = role;                   // the last one told
+        }
         return p != null ? p : stands.containsKey(u) ? STAND : null;
     }
 
@@ -151,7 +158,7 @@ final class Bodies {
     List<Cue> pass(List<Cue> cues, int length) {
         List<Cue> more = new ArrayList<>();
         for (Cue c : cues) {
-            if (c.unit == null || c.kind != Cue.Kind.CLIP && c.kind != Cue.Kind.PLATE && c.kind != Cue.Kind.MOVE) continue;
+            if (c.unit == null || c.kind != Cue.Kind.CLIP && c.kind != Cue.Kind.PLATE && c.kind != Cue.Kind.MOVE && c.kind != Cue.Kind.BODY) continue;
             Body b = of(c.unit);
             if (b.changed >= 0 && c.at > b.changed) words(c.unit, b, b.changed, more);
             switch (c.kind) {
@@ -160,6 +167,11 @@ final class Bodies {
                     if (STAND.equals(b.pose) && (c.what.equals("dash") || c.what.equals("home"))) walks(c, b, more);
                 }
                 case CLIP -> clip(c, b, more);
+                case BODY -> {
+                    if (c.what.equals("pose")) b.kept.put(c.asset, c.text);
+                    else if (!c.what.equals("off") || b.kept.remove(c.asset) == null) break;
+                    b.changed = c.at;
+                }
                 case PLATE -> {
                     if (c.what.equals("intent") && b.spent) {
                         b.next = true;

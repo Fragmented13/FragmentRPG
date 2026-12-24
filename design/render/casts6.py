@@ -1980,7 +1980,7 @@ def web_flies(m):
 
 
 # ================================================================================================ steel
-def star(r=19, frames=4):
+def star(r=19, frames=4, ramp=None):
     """A glint on an edge: a long cross and a short one, opening and shutting."""
     out, w = [], 2 * r + 3
     c = w / 2
@@ -1994,7 +1994,7 @@ def star(r=19, frames=4):
             m |= d.spindle(c, c, TAU * (q + 0.5) / 4, r * 0.44 * k, 1.1 * k + 0.5, 0.5)
         d.contour(1, 0, over=m)
         d.lay(m, 3), d.lay(m & d.disc(c, c, r * 0.62 * k), 4), d.lay(m & d.disc(c, c, r * 0.34 * k), 5), d.lay(d.disc(c, c, 2.2 * k + 0.5), 6)
-        out.append(np.array(d.image([D.STEEL])))
+        out.append(np.array(d.image([ramp or D.STEEL])))
     return out
 
 
@@ -2404,10 +2404,8 @@ def _plumes(c, f, blown):
 
 
 def rot3(q, v):
-    """A point turned by a quaternion (x, y, z, w)."""
-    x, y, z, w = q
-    u = np.array((x, y, z))
-    return 2 * np.dot(u, v) * u + (w * w - np.dot(u, u)) * v + 2 * w * np.cross(u, v)
+    """A point turned."""
+    return B.q_to_mat(q)[:3, :3] @ np.asarray(v, float)
 
 
 def spear_gathers(m, ms):
@@ -2692,6 +2690,388 @@ def a_rain(kind):
     return make
 
 
+# ================================================================================================ something of the one he felled
+GREY = tones(["#1a1c17", "#363b30", "#5a6350", "#838e74", "#aeb898", "#d5dcc0", "#f2f5e4"])
+HIDES = tones(["#1d1226", "#3a2347", "#5f3c6d", "#865b93", "#b186b8", "#dab6da", "#f8ebf6"])
+
+
+def trophies():
+    """What a Trophy takes from whom it fells, by the name the rules give it: a thing in blocks that tumbles over to his hand, and goes with a glint."""
+    def bent(m, sizes, ramp, tone, lean, seed=3, **k):
+        """Blocks one on another, each leaning a little further: a tooth, a claw, a tusk."""
+        at, q = np.array((0.0, -0.45 * sum(h for _w, h, _d in sizes), -5.0)), B.QI
+        for i, (w, h, d) in enumerate(sizes):
+            q = q_mul(q, q_axis("x", lean if i else 0))
+            up = B.q_to_mat(q)[:3, :3] @ np.array((0.0, h / 2.0, 0.0))
+            m.block("Part%d" % (i + 1), (w, h + 2, d), tuple(at + up), q, "All", ramp=ramp, tone=lambda p, i=i: tone + 0.07 * i, form=0.30, rough=0.05, edge=0.26, planes=0.05, wide=8, seed=seed + i, glows=False, **k)
+            at = at + 2 * up
+
+    def fang(m):
+        bent(m, [(16, 13, 17), (14, 13, 14), (11, 13, 11), (7, 11, 7), (4, 8, 4)], BONE, 0.42, 17)
+        m.block("Gum", (18, 7, 19), (0, -28, -5), B.QI, "All", ramp=CLOTH, tone=lambda p: 0.22, form=0.28, edge=0.2, seed=9, glows=False)
+
+    def tusk(m):
+        bent(m, [(17, 14, 17), (15, 14, 15), (13, 14, 13), (10, 13, 10), (6, 11, 6)], BONE, 0.38, 24, seed=5)
+        for i, y in enumerate((-31, -12)):
+            m.block("Ring%d" % (i + 1), (20 - 2 * i, 5, 20 - 2 * i), (0, y, -5 + 2 * i), B.QI, "All", ramp=BRONZE, tone=lambda p: 0.44, form=0.32, edge=0.3, seed=9, glows=False)
+
+    def claw(m):
+        m.block("Paw", (30, 15, 15), (0, -17, 0), q_axis("x", 10), "All", ramp=GREY, tone=lambda p: 0.36, form=0.32, rough=0.07, edge=0.2, planes=0.06, seed=3, glows=False)
+        for i, x in enumerate((-11, 0, 11)):
+            m.block("Claw%da" % i, (7, 17, 9), (x, -2, 3), q_mul(q_axis("z", -9 * (i - 1)), q_axis("x", 16)), "All", ramp=BONE, tone=lambda p: 0.36, form=0.30, edge=0.26, seed=5, glows=False, like="Claw0a" if i else None)
+            m.block("Claw%db" % i, (4, 15, 6), (x * 1.22, 12, 10), q_mul(q_axis("z", -9 * (i - 1)), q_axis("x", 38)), "All", ramp=BONE, tone=lambda p: 0.60, form=0.28, edge=0.26, seed=6, glows=False, like="Claw0b" if i else None)
+
+    def grip(m):
+        how = dict(of="All", ramp=GREY, form=0.32, rough=0.07, edge=0.22, glows=False)
+        m.block("Palm", (24, 22, 11), (0, -8, 0), B.QI, tone=lambda p: 0.44, seed=3, **how)
+        m.block("Wrist", (15, 11, 10), (0, -23, 0), B.QI, tone=lambda p: 0.26, seed=4, **how)
+        for i, x in enumerate((-9, -3, 3, 9)):
+            m.block("Finger%da" % i, (5, 13, 7), (x, 8, 2), q_axis("x", 24), tone=lambda p: 0.46, seed=5, like="Finger0a" if i else None, **how)
+            m.block("Finger%db" % i, (5, 11, 6), (x, 15, 9.5), q_axis("x", 82), tone=lambda p: 0.54, seed=6, like="Finger0b" if i else None, **how)
+        m.block("Thumb", (6, 15, 7), (14, -4, 6), q_mul(q_axis("z", -28), q_axis("x", 34)), tone=lambda p: 0.46, seed=7, **how)
+
+    def bone(m):
+        for i, a in enumerate((28, -28)):
+            q = q_mul(q_axis("x", a), B.QI)
+            up = B.q_to_mat(q)[:3, :3] @ np.array((0.0, 1.0, 0.0))
+            m.block("Shaft%d" % i, (8, 46, 8), (4 * i - 2, 0, 0), q, "All", ramp=BONE, tone=lambda p: 0.44 - 0.10 * (np.abs(p[..., 1]) < 9), form=0.30, rough=0.06, edge=0.22, seed=3, glows=False, like="Shaft0" if i else None)
+            for j, s in enumerate((25, -25)):
+                for k, z in enumerate((4.5, -4.5)):
+                    at = up * s + B.q_to_mat(q)[:3, :3] @ np.array((0, 0, z)) + np.array((4 * i - 2, 0, 0))
+                    m.block("Knob%d%d%d" % (i, j, k), (10, 9, 9), tuple(at), q_mul(q, q_axis("x", 45)), "All", ramp=BONE, tone=lambda p: 0.52, form=0.30, edge=0.22, seed=5, glows=False, like="Knob000" if (i or j or k) else None)
+        m.block("Strap", (15, 12, 18), (0, 0, 0), B.QI, "All", ramp=HIDE, tone=lambda p: 0.36 + 0.16 * (np.floor(p[..., 1] / 3) % 2), form=0.3, edge=0.2, seed=7, glows=False)
+
+    def rattle(m):
+        m.block("Stick", (5, 34, 5), (0, -15, 0), q_axis("y", 45), "All", ramp=ASH, tone=lambda p: 0.38, form=0.3, edge=0.16, seed=3, glows=False)
+        for i, (size, y, a) in enumerate((((22, 20, 22), 12, 10), ((17, 25, 17), 13, 50))):
+            m.block("Gourd%d" % i, size, (0, y, 0), q_axis("y", a), "All", ramp=CLOTH, tone=lambda p: 0.32 + 0.38 * (np.abs(np.sin(p[..., 1] * 0.42 + 1.2 * np.abs(np.sin(p[..., 0] * 0.35 + p[..., 2] * 0.35)))) > 0.80), form=0.32, edge=0.22, seed=5 + i, glows=False)
+        m.block("Cord", (9, 6, 9), (0, 0, 0), q_axis("y", 20), "All", ramp=BRONZE, tone=lambda p: 0.44, form=0.3, edge=0.24, seed=8, glows=False)
+        for i in range(3):
+            cut, tone = fletching((1, 11, 24), [(-40, 5, 0.44), (5, 9, 0.82), (9, 40, 0.44)])
+            m.block("Feather%d" % i, (1, 11, 24), (4 * (i - 1), -10, -9 - 2 * i), q_mul(q_axis("y", 28 * (i - 1)), q_axis("x", 48)), "All", ramp=CREAM if i == 1 else CLOTH, tone=tone, form=0.10, edge=0.0, seed=31 + i, cut=cut, faces=["left", "right"], glows=False)
+
+    def hide(m):
+        for i, (y, z, a) in enumerate(((-17, 0, -22), (0, 4, 4), (16, 0, 30))):
+            m.block("Fold%d" % i, (34 - 4 * i, 20, 7), (0, y, z), q_axis("x", a), "All", ramp=HIDES, tone=lambda p: 0.36, form=0.34, rough=0.08, edge=0.24, planes=0.07, wide=7, seed=3 + i, glows=False)
+        for i, (x, y, z) in enumerate(((-9, -12, 6), (8, -4, 9), (-5, 7, 9), (9, 14, 6))):
+            m.block("Spike%d" % i, (6, 6, 13), (x, y, z + 3), q_mul(q_axis("x", -12 + 8 * i), q_axis("z", 45)), "All", ramp=BONE, tone=lambda p: 0.44 + 0.02 * p[..., 2], form=0.28, edge=0.26, seed=9, glows=False, like="Spike0" if i else None)
+
+    def crown(m):
+        for i in range(6):
+            a = 60 * i
+            r = 15.0
+            at = (r * math.sin(math.radians(a)), -6, r * math.cos(math.radians(a)))
+            m.block("Band%d" % i, (18, 10, 5), at, q_axis("y", a), "All", ramp=BRONZE, tone=lambda p: 0.42 + 0.16 * (np.abs(p[..., 1]) > 3.4), form=0.34, edge=0.28, seed=3, glows=False, like="Band0" if i else None)
+            m.block("Tooth%d" % i, (8, 21 if i % 2 == 0 else 15, 7), (at[0] * 1.10, 8 if i % 2 == 0 else 5, at[2] * 1.10), q_mul(q_axis("y", a), q_axis("x", 14)), "All", ramp=BONE, tone=lambda p: 0.44 + 0.012 * p[..., 1], form=0.30, edge=0.26, seed=5 + i % 2, glows=False, like="Tooth%d" % (i % 2) if i > 1 else None)
+        m.block("Stone", (9, 9, 5), (0, -6, 18.5), q_axis("z", 45), "All", ramp=CLOTH, tone=lambda p: 0.56, form=0.3, edge=0.3, seed=9)
+    return {"Grave Grip": ("Grip", grip), "Numbing Claw": ("Claw", claw), "Pack Fang": ("Fang", fang), "Wild Tusk": ("Tusk", tusk), "Bone Quiver": ("Bone", bone), "Witch's Rattle": ("Rattle", rattle),
+            "Bursting Hide": ("Hide", hide), "Chief's Rage": ("Crown", crown)}
+
+
+TUMBLES = 120                                                                      # as every mote's Loop (worn3.py)
+
+
+def trophy(name):
+    """One of them: (model, texture, clips, how many nodes)."""
+    word, make = trophies()[name]
+    m = Model("Mote_" + word)
+    m.add("All")
+    make(m)
+    m.pair("Glow", star(17, 4, D.LIGHT), (0, 0, 0), 1.5)
+    flat = q_axis("y", 74 if word in ("Grip", "Claw", "Hide") else 0)                  # its broad side to the eye
+    model, atlas, n = m.finish()
+    loop = Clip(m, TUMBLES, True)
+    for f in range(0, TUMBLES + 1, 3):
+        a = TAU * f / TUMBLES
+        loop.turn("All", f, q_mul(q_axis("x", 360 * f / TUMBLES), q_mul(q_axis("y", 24 * math.sin(2 * a)), flat)))
+        for s, way in (("Glow", 1), ("Glow_o", -1)):
+            loop.by(s, f, q_axis("z", way * 90 * f / TUMBLES)), loop.big(s, f, 1.25 + 0.25 * math.sin(6 * a)), loop.at(s, f, 0, 0, 0)
+    loop.pic("Glow", 0, 1), loop.pic("Glow", TUMBLES, 1)
+    off = Clip(m, 20)
+    for f in range(0, 21, 2):
+        g = f / 20
+        off.turn("All", f, q_mul(q_axis("x", 60 * g), flat)), off.grow("All", f, max(0.03, (1 + 0.35 * share(0, 0.25, g)) * (1 - ease(0.3, 0.8, g))))
+        for s, way in (("Glow", 1), ("Glow_o", -1)):
+            off.by(s, f, q_axis("z", way * 100 * g)), off.big(s, f, max(0.03, (1.3 + 0.9 * share(0, 0.4, g)) * (1 - ease(0.5, 1, g))))
+    off.pic("Glow", 0, 1), off.show("All", 0), off.show("All", 17, False)
+    for s in off.both("Glow"):
+        off.show(s, 0), off.show(s, 19, False)
+    return model, atlas, {"Loop": loop.write(), "Off": off.write()}, n
+
+
+def motes():
+    """The pack's files for them and their rows of rpg/motes.json (worn3.py's export takes them in with its own)."""
+    out = {}
+    for name in trophies():
+        word = trophies()[name][0]
+        model, atlas, clips, n = trophy(name)
+        P.write_model("Mote_" + word, "Rpg_Mote_" + word, model, atlas, clips, "Mote_" + word, {"Min": {"X": -0.4, "Y": -0.4, "Z": -0.4}, "Max": {"X": 0.4, "Y": 0.4, "Z": 0.4}}, loops=["Loop"])
+        out[word.lower()] = {"model": "Rpg_Mote_" + word, "ms": 900, "gap": 110, "arc": 1.5, "stray": 0.3, "tail": 0, "off": 333}
+        print("%-7s Rpg_Mote_%s, %d nodes" % (word.lower(), word, n))
+    return out
+
+
+# ================================================================================================ the large things that stand beside the band
+GLASS = tones(["#3a1606", "#74320a", "#b45c10", "#e58c1c", "#fbbd48", "#ffe59a", "#fffbe6"])
+COMES, GOES, STANDS = 32, 20, 120                                                  # as every guest's On, Off and Loop (worn3.py)
+
+
+def shield():
+    """A round shield, thrown: planks bound in iron, a boss, a painted sun; it spins as it flies and the air is cut round it."""
+    m = Model("Cast_Shield")
+    m.add("Disc", (0, 0, 0))
+
+    def board(p):
+        far, a = np.hypot(p[..., 0], p[..., 2]), np.arctan2(p[..., 2], p[..., 0])
+        ray = far < 15.5 + 5.0 * (np.cos(8 * a) > 0.2)
+        return np.where(ray & (far > 8), 0.80, 0.40 + 0.08 * (np.floor(p[..., 0] / 6.0) % 2))
+    for i, a in enumerate((0, 30, 60)):
+        m.block("Board%d" % (i + 1), (47, 6, 27), (0, 0.02 * i, 0), q_axis("y", a * 2), "Disc", ramp=CLOTH, tone=lambda p, a=math.radians(a * 2): board(np.stack([p[..., 0] * math.cos(a) + p[..., 2] * math.sin(a), p[..., 1], -p[..., 0] * math.sin(a) + p[..., 2] * math.cos(a)], -1)), form=0.26, edge=0.0, seed=3 + i, glows=False)
+    for i in range(6):
+        a = 60 * i
+        m.block("Rim%d" % (i + 1), (30, 9, 6), (24.5 * math.sin(math.radians(a)), 0, 24.5 * math.cos(math.radians(a))), q_axis("y", a), "Disc", ramp=IRON, tone=lambda p: 0.42 + 0.14 * (np.abs(np.abs(p[..., 0]) - 9) < 1.6), form=0.32, edge=0.30, seed=9, glows=False, like="Rim1" if i else None)
+    for i, a in enumerate((0, 45)):
+        m.block("Boss%d" % (i + 1), (13, 12, 13), (0, 1.5, 0), q_axis("y", a), "Disc", ramp=IRON, tone=lambda p: 0.46, form=0.34, planes=0.06, wide=7, edge=0.30, seed=13, glows=False, like="Boss1" if i else None)
+    m.flat("Wind", wind_ring(), (0, 0, 0), q_axis("x", -90), 1.35, both=True)
+    return m
+
+
+def wind_ring(r=25, frames=3):
+    """The air a spinning thing cuts: three blades of it on a ring."""
+    out, w = [], 2 * r + 5
+    c = w / 2
+    for f in range(frames):
+        d = D.Ink(w, w)
+        q = (d.turn(c, c) * 3 + f / frames) % 1.0
+        far = np.hypot(d.X - c, d.Y - c)
+        m = (q < 0.62) & (far <= r) & (far > r - 1.2 - 3.8 * np.clip(q / 0.62, 0, 1))
+        d.contour(1, 0, over=m)
+        d.lay(m, 3), d.lay(m & (far > r - 1.8), 5)
+        out.append(np.array(d.image([D.AIR])))
+    return out
+
+
+def shield_flies(m):
+    c = Clip(m, 24, True, wake=-10)
+    for f in range(0, 25):
+        a = TAU * f / 24
+        c.turn("Disc", f, q_mul(q_mul(q_axis("x", -14 + 5 * math.sin(a)), q_axis("z", 12 + 4 * math.cos(a))), q_axis("y", 720 * f / 24)))
+        c.turn("Wind", f, q_mul(q_mul(q_axis("x", -14 + 5 * math.sin(a)), q_axis("z", 12 + 4 * math.cos(a))), q_axis("x", -90))), c.big("Wind", f, 1.0 + 0.05 * math.sin(3 * a))
+    c.flick("Wind", 3)
+    return c
+
+
+def _ring(m):
+    """The light round the foot of what stands there."""
+    import worn4 as W4
+    m.flat("Foot", W4.W.ground_ring(D.LIGHT, 24, 3.0, 8, 4), (0, 1.5, 0), q_axis("x", -90), 2.4, both=True)
+
+
+def great_die():
+    """A die as large as a man's chest, of amber: a body of blocks that has as many faces as a die has, its number on the one that looks at you."""
+    import worn4 as W4
+    m = Model("Guest_Great_Die")
+    m.add("All", (0, 46, 0))
+    for i, (k, q) in enumerate(((58, CORNER), (55, q_mul(q_axis("y", 45), q_axis("x", 45))), (56, q_mul(q_axis("y", 20), q_axis("x", 70))), (54, q_mul(q_axis("z", 45), q_axis("y", 25))))):
+        m.block("Body%d" % (i + 1), (k, k, k), turn=q, of="All", ramp=GLASS, tone=lambda p: 0.27 + 0.12 * (np.abs(p[..., 0] + p[..., 1] + p[..., 2]) % 23 < 2.0), form=0.34, planes=0.07, wide=17, edge=0.34, seed=3 + 5 * i)
+    m.flat("Face", die_face(), (0, 23, 39.5), q_axis("x", -32), 1.75, "All")
+    m.flat("Number", W4.number_pics(), (0, 20, 43.5), q_axis("x", -32), 3.0, "All")
+    _ring(m)
+    return m
+
+
+def die_face(r=25):
+    """The face with the number: a triangle of pale amber with a cut edge."""
+    w = 2 * r + 3
+    c = w / 2
+    d = D.Ink(w, w)
+    u, v = d.X - c, d.Y - c
+    side = lambda k: (v < k * 0.5) & (v > -k + np.abs(u) * 1.732)
+    d.lay(side(r), 1), d.lay(side(r - 2.2), 3), d.lay(side(r - 4.6), 5), d.lay(side(r - 4.6) & (u - v * 0.4 < -4), 4)
+    return np.array(d.image([D.LIGHT]))
+
+
+def _guest(m, moves, steps=0, turns=0.0):
+    """The clips of one that stands there: On (it drops in and settles), Loop or Loop1 ... (moves(clip, frame, time, step)), Off (it goes up in its own light)."""
+    foot = "Foot" in m.nodes
+    clips = {}
+    for step in range(1, steps + 1) if steps else [0]:
+        c = Clip(m, STANDS, True)
+        for f in range(0, STANDS + 1, 3):
+            moves(c, f, f / STANDS, step)
+            if foot:
+                c.by("Foot", f, q_axis("z", 90 * f / STANDS)), c.big("Foot", f, 1.0 + 0.03 * math.sin(TAU * 2 * f / STANDS))
+        clips["Loop%d" % step if steps else "Loop"] = c.write()
+    c = Clip(m, COMES)
+    for f in range(0, COMES + 1):
+        g = f / COMES
+        moves(c, f, 0.0, 1 if steps else 0, on=g)
+        if foot:
+            c.big("Foot", f, max(0.03, pop(share(0.35, 0.7, g), 1.35)))
+    clips["On"] = c.write()
+    c = Clip(m, GOES)
+    for f in range(0, GOES + 1):
+        g = f / GOES
+        moves(c, f, 0.0, 1 if steps else 0, off=g)
+        if foot:
+            c.big("Foot", f, max(0.03, (1 + 0.5 * g) * (1 - ease(0.4, 1, g))))
+    clips["Off"] = c.write()
+    return clips
+
+
+def die_moves(c, f, t, step, on=None, off=None):
+    if on is not None:                                                             # thrown: two turns and a hop, then it lies
+        k = ease(0.0, 0.62, on)
+        hop = 60 * (1 - k) + 14 * abs(math.sin(math.pi * share(0.55, 0.95, on))) * (1 - share(0.55, 1, on))
+        c.at("All", f, -70 * (1 - k), hop, 0), c.turn("All", f, q_mul(q_axis("z", -720 * (1 - k)), q_axis("y", 200 * (1 - k))))
+        c.grow("All", f, max(0.03, min(1.0, 0.5 + 2 * on)))
+        c.pic("Number", f, int(on * 24) * 7 % 20 if on < 0.9 else 0)
+        return
+    if off is not None:
+        c.at("All", f, 0, 22 * ease(0, 1, off), 0), c.turn("All", f, q_axis("y", 90 * ease(0, 1, off))), c.grow("All", f, max(0.03, (1 + 0.25 * share(0, 0.3, off)) * (1 - ease(0.35, 1, off))))
+        return
+    c.at("All", f, 0, 1.6 * math.sin(TAU * t), 0), c.turn("All", f, q_mul(q_axis("y", 5 * math.sin(TAU * t)), q_axis("z", 2 * math.sin(TAU * t + 1)))), c.pic("Number", f, step - 1)
+
+
+PLATES = [((-27, 112), (27, 34), 0), ((0, 116), (27, 38), 0), ((27, 112), (27, 34), 0), ((-26, 80), (26, 30), 0), ((0, 80), (27, 32), 0), ((26, 80), (26, 30), 0), ((-14, 50), (26, 28), 14), ((14, 50), (26, 28), -14), ((0, 28), (22, 22), 45)]
+
+
+def great_shield():
+    """A shield of light twice a man's width: nine plates of it in a gold rim, a sun on the middle one. Struck, its plates part; at its last they hang in the air."""
+    m = Model("Guest_Great_Shield")
+    for i, ((x, y), (w, h), a) in enumerate(PLATES):
+        m.block("Plate%d" % (i + 1), (w - 1, h - 1, 9), (x, y, 0 if i in (1, 4) else -2.5), q_mul(q_axis("y", (x > 8) * 16 - (x < -8) * 16), q_axis("z", a)), ramp=tones(["#5a3208", "#a8691a", "#e0a636", "#f8d06a", "#ffe9a6", "#fff8dc", "#ffffff"]),
+                tone=lambda p: 0.30 + 0.08 * np.sin(0.16 * (p[..., 0] + 1.6 * p[..., 1])), form=0.20, planes=0.09, wide=12, edge=0.30, seed=3 + i)
+    rim = [((-42, 112), 40, 0), ((42, 112), 40, 0), ((-40, 78), 32, -5), ((40, 78), 32, 5), ((-27, 45), 40, -30), ((27, 45), 40, 30), ((-21, 133), 42, 97), ((21, 133), 42, 83)]
+    for i, ((x, y), h, a) in enumerate(rim):
+        m.block("Rim%d" % (i + 1), (8, h, 13), (x, y, 0), q_axis("z", -a), ramp=BRONZE, tone=lambda p: 0.24 + 0.12 * (np.floor(p[..., 1] / 7) % 2), form=0.26, edge=0.34, seed=21 + i)
+    m.flat("Sun", sun_disc(17, 3, 12)[0], (0, 92, 7.5), q_axis("x", -8), 2.1)
+    m.block("Boss", (15, 15, 9), (0, 92, 8), q_axis("z", 45), ramp=BRASS, tone=lambda p: 0.30, form=0.30, planes=0.08, wide=7, edge=0.34, seed=31)
+    _ring(m)
+    return m
+
+
+def shield_moves(c, f, t, step, on=None, off=None):
+    hurt = {0: 0.0, 1: 0.0, 2: 0.45, 3: 1.0}[step]
+    bits = ["Plate%d" % (i + 1) for i in range(9)] + ["Rim%d" % (i + 1) for i in range(8)] + ["Sun", "Boss"]
+    for i, n in enumerate(bits):
+        at = np.array(c.m.nodes[n].pivot)
+        way = np.array((at[0], at[1] - 82, 0)) / 60.0
+        gone = hurt >= 1.0 and (i % 3 == 1 or n.startswith("Rim") and i % 2 == 0)
+        loose = hurt * np.array((way[0] * 15 + 4 * math.sin(3.1 * i), way[1] * 11 + 3 * math.cos(2.3 * i), 5 * math.sin(1.7 * i)))
+        drift = (0.6 + 2.4 * hurt) * math.sin(TAU * t + 0.9 * i * hurt)
+        tilt = hurt * 13 * math.sin(2.1 * i + 0.4) + hurt * 3 * math.sin(TAU * t + i)
+        k = 0.03 if gone else 1.0
+        rise = 0.0
+        if on is not None:                                                         # it comes up out of the ground plate by plate, the lowest first
+            g = share(0.05 + 0.45 * at[1] / 140, 0.45 + 0.45 * at[1] / 140, on)
+            rise, k = -58 * (1 - D.out(g, 2)), max(0.03, pop(g, 1.15))
+        if off is not None:
+            g = ease(0, 1, off)
+            loose = np.array((way[0] * 46 * g, way[1] * 34 * g + 12 * g, 14 * g * math.sin(1.7 * i)))
+            tilt, k = 80 * g * math.sin(2.1 * i), max(0.03, 1 - ease(0.35, 1, off))
+        c.at(n, f, loose[0], loose[1] + drift + rise, loose[2]), c.by(n, f, q_axis("z", tilt)), c.big(n, f, k)
+
+
+def banner():
+    """The band's banner: a pole of ash driven in, bound with bronze, a sun on its top, a red cloth with gold at its hem and a sun on it, that goes in the wind."""
+    m = Model("Guest_Banner")
+    m.add("Pole", (-14, 0, 0))
+    grain = lambda p: 0.27 + 0.10 * (np.floor((p[..., 0] + p[..., 2] + 0.3 * np.sin(p[..., 1] * 0.2)) / 2.0) % 2)
+    for i, y in enumerate((26, 78, 128)):
+        m.block("Wood%d" % (i + 1), (8, 53, 8), (0, y, 0), q_axis("y", 12), "Pole", ramp=ASH, tone=grain, form=0.32, rough=0.06, edge=0.18, seed=3 + i, glows=False)
+        m.block("Hoop%d" % (i + 1), (11, 6, 11), (0, (4, 53, 104)[i], 0), q_axis("y", 12), "Pole", ramp=BRONZE, tone=lambda p: 0.27, form=0.34, edge=0.30, seed=8, glows=False, like="Hoop1" if i else None)
+    m.block("Yard", (74, 6, 6), (29, 142, 0), B.QI, "Pole", ramp=ASH, tone=lambda p: 0.29 + 0.08 * (np.floor(p[..., 1] / 2) % 2), form=0.32, edge=0.18, seed=9, glows=False)
+    m.block("Knob", (9, 10, 10), (68, 142, 0), q_axis("x", 45), "Pole", ramp=BRONZE, tone=lambda p: 0.32, form=0.34, edge=0.30, seed=10, glows=False)
+    for i, a in enumerate((0, 45)):
+        m.block("Sun%d" % (i + 1), (18, 18, 7), (0, 164, 0), q_axis("z", a), "Pole", ramp=BRASS, tone=lambda p: 0.28, form=0.34, planes=0.06, wide=8, edge=0.34, seed=11, like="Sun1" if i else None)
+    for i in range(6):                                                             # the cloth, in six strips that hang from the yard
+        x0 = 10.0 * i - 25.0
+
+        def paint(p, x0=x0):
+            x, y = p[..., 0] + x0, p[..., 1]
+            far, a = np.hypot(x, y - 4), np.arctan2(y - 4, x)
+            t = 0.33 + 0.05 * np.sin(0.5 * x) + 0.004 * y
+            return np.where((far < 11) | ((far < 20) & (np.cos(8 * a) > 0.35) & (far > 13)), 0.80, t)
+
+        def hem(p, x0=x0):                                                          # two points at its foot
+            x = p[..., 0] + x0
+            return p[..., 1] < -44 + 0.0 * x + 15 - np.abs(np.abs(x) - 15) * 1.05
+        m.add("Strip%d" % (i + 1), (10.0 * i + 4.0, 139, 0), of="Pole")
+        m.block("Cloth%d" % (i + 1), (10.3, 88, 3), (0, -44, 0), B.QI, "Strip%d" % (i + 1), ramp=CLOTH, tone=paint, form=0.16, rough=0.04, edge=0.0, seed=21, cut=hem, glows=False)
+        m.block("Hem%d" % (i + 1), (10.3, 7, 4.4), (0, -5, 0), B.QI, "Strip%d" % (i + 1), ramp=BRONZE, tone=lambda p: 0.30 + 0.20 * (np.floor(p[..., 0] / 3) % 2), form=0.26, edge=0.2, seed=27, glows=False, like="Hem1" if i else None)
+    m.flat("Dust", dust_ring(18, 5), (-14, 1.2, 0), q_axis("x", -90), 1.4, glows=False)
+    return m
+
+
+def banner_moves(c, f, t, step, on=None, off=None):
+    lift = 0.0
+    if on is not None:                                                             # driven in, and it shivers
+        g = share(0, 0.42, on)
+        lift = 110 * (1 - g ** 2)
+        c.turn("Pole", f, q_axis("z", 5 * math.exp(-6 * max(0, on - 0.42)) * math.sin(40 * (on - 0.42)) if on > 0.42 else 0))
+        c.at("Pole", f, 0, lift, 0)
+        for k in range(5):
+            c.pic("Dust", int(COMES * (0.42 + 0.11 * k)), k)
+        c.show("Dust", 0, False), c.show("Dust", int(COMES * 0.42)), c.show("Dust", COMES, False), c.big("Dust", f, 0.7 + 0.8 * share(0.42, 1, on))
+    elif off is not None:
+        c.at("Pole", f, 0, -30 * ease(0, 1, off), 0), c.turn("Pole", f, q_axis("z", -14 * ease(0, 1, off))), c.show("Dust", 0, False)
+        for n in c.m.nodes:
+            if c.m.nodes[n].shape is not None and n != "Dust":
+                c.big(n, f, max(0.03, 1 - ease(0.45, 1, off)))
+    else:
+        c.at("Pole", f, 0, 0, 0), c.turn("Pole", f, q_axis("z", 0.8 * math.sin(TAU * t))), c.show("Dust", 0, False)
+    for i in range(6):
+        a = TAU * (3 * t - 0.17 * i) if on is None and off is None else 9 * (on or off or 0) - i
+        blown = 0.35 + 0.13 * i
+        c.at("Strip%d" % (i + 1), f, 0, 0, 5.5 * blown * math.sin(a)), c.turn("Strip%d" % (i + 1), f, q_mul(q_axis("y", -20 * blown * math.cos(a)), q_axis("x", 7 * blown * math.sin(a - 0.8))))
+
+
+def standing_arrows():
+    """The arrows of a rain that goes on: two more for each turn, up to twelve, each as it fell."""
+    m = Model("Guest_Standing_Arrows")
+    of = ARROWS[""]
+    grain = lambda p: 0.44 + 0.10 * (np.floor((p[..., 0] + p[..., 1] + 0.22 * np.sin(p[..., 2] * 0.35)) / 1.6) % 2)
+    for i in range(12):
+        x, z = 78 * D.rnd(i, 201, -1, 1), 104 * (2 * ((i * 0.618) % 1.0) - 1)
+        n, L = "Arrow%d" % (i + 1), "Arrow1" if i else None
+        m.add(n, (x, 0, z), q_mul(q_mul(q_axis("y", 70 + 40 * D.rnd(i, 202, -1, 1)), q_axis("x", D.rnd(i, 203, 56, 78))), q_axis("z", 90 * i)))
+        m.block(n + "a", (6, 6, 66), (0, 0, -30), q_axis("z", 45), n, ramp=of["wood"], tone=grain, form=0.30, rough=0.06, edge=0.16, seed=3, glows=False, like=L and L + "a")
+        for v in range(3):
+            cut, tone = fletching((1, 16, 28), [(-20, -9, 0.44), (-9, -4, 0.78), (-4, 3, 0.44), (3, 7, 0.78), (7, 30, 0.44)])
+            a = math.radians(120 * v + 90)
+            m.block(n + "v%d" % (v + 1), (1, 16, 28), (10.4 * math.cos(a), 10.4 * math.sin(a), -47), q_axis("z", 120 * v), n, ramp=of["vanes"][v], tone=tone, form=0.10, edge=0.0, rough=0.03, seed=17 + v, cut=cut, faces=["left", "right"], glows=False, like=L and L + "v%d" % (v + 1))
+    return m
+
+
+def arrows_moves(c, f, t, step, on=None, off=None):
+    for i in range(12):
+        n = "Arrow%d" % (i + 1)
+        there = i < 2 * max(1, step)
+        way = B.q_to_mat(c.m.nodes[n].rot)[:3, :3] @ np.array((0.0, 0.0, 1.0))
+        if on is not None:
+            g = share(0.0 + 0.3 * i, 0.4 + 0.3 * i, on)
+            c.at(n, f, *(-way * 260 * (1 - g))), c.by(n, f, q_axis("x", 6 * math.exp(-9 * max(0, on - 0.4 - 0.3 * i)) * math.sin(50 * on) if g >= 1 else 0)), c.show(n, 0, False), c.show(n, max(1, int(0.3 * i * COMES)) , there)
+            continue
+        if off is not None:
+            c.at(n, f, 0, -70 * ease(0.1, 1, off), 0)
+            c.show(n, 0, i < 12), c.show(n, GOES - 1, False)
+            continue
+        c.at(n, f, 0, 0, 0), c.by(n, f, q_axis("x", 0.6 * math.sin(TAU * t + i))), c.show(n, 0, there)
+
+
+GREAT = {"great die": (great_die, die_moves, 20), "great shield": (great_shield, shield_moves, 3), "banner": (banner, banner_moves, 0), "standing arrows": (standing_arrows, arrows_moves, 6)}
+
+
+def great(word):
+    if word not in _BUILT:
+        make, moves, steps = GREAT[word]
+        m = make()
+        model, atlas, n = m.finish()
+        _BUILT[word] = (model, atlas, _guest(m, moves, steps), n, m)
+    return _BUILT[word]
+
+
 # ------------------------------------------------------------------------------------------------ all of them
 # word -> who builds it; how it gathers, for so many ms; how it flies; how it is let go of in the hand
 THINGS = {
@@ -2710,6 +3090,7 @@ THINGS = {
     "web": (web, web_gathers, web_flies, None),
     "steel": (steel, steel_gathers, None, None),
     "dig": (dig, dig_gathers, None, dig_goes),
+    "shield": (shield, None, shield_flies, None),
     "spear": (spear, spear_gathers, spear_flies, None),
     "bomb": (bomb, bomb_gathers, bomb_flies, None),
     "rain": (a_rain(""), None, None, None),
@@ -2909,6 +3290,7 @@ TOLD = {
     "rain": dict(at="feet"),
     "rain-bone": dict(at="feet"),
     "spear": dict(),
+    "shield": dict(),
     "bomb": dict(lamp=("#c62", 2), leaves=(("Rpg_Cast_Embers", "Neck"),)),
     "arrow-fire": dict(lamp=("#a42", 2), leaves=(("Rpg_Cast_Embers", "HeadB"),)),
     "arrow-ice": dict(lamp=("#138", 1), leaves=(("Rpg_Cast_Frost", "HeadB"),)),
@@ -3059,6 +3441,41 @@ if __name__ == "__main__":
         export()
     elif args[:1] == ["puffs"]:
         puffs(P.OUT + "casts_puffs.png")
+    elif args[:1] == ["great"]:
+        import fast3 as F
+        when = {"great die": (("On", 8), ("On", 22), ("Loop17", 20), ("Loop4", 60), ("Off", 10)), "great shield": (("On", 14), ("Loop1", 0), ("Loop2", 20), ("Loop3", 60), ("Off", 9)),
+                "banner": (("On", 8), ("On", 20), ("Loop", 0), ("Loop", 16), ("Off", 12)), "standing arrows": (("On", 7), ("Loop1", 0), ("Loop3", 0), ("Loop6", 0), ("Off", 9))}
+        words = [a for a in args[1:] if a in GREAT] or list(GREAT)
+        board = Image.new("RGB", (5 * 330, 330 * len(words)), (16, 18, 24))
+        for r, word in enumerate(words):
+            model, atlas, clips, n, _m = great(word)
+            for i, (clip, f) in enumerate(when[word]):
+                sc, th, at = F.Scene(), theatre("meadow"), (-2.8, 0.0, 0.0)
+                th.ground.put(sc, [], (-9, 3, -5, 5))
+                eye = (-1.2, 7.62, 10.15)
+                mdl = F.Model(model, atlas, clips)
+                sc.add(mdl, mdl.pose(clip, f * 1000 / 60.0, loops=clip.startswith("Loop")), F.turned(math.degrees(math.atan2(eye[0] - at[0], eye[2] - at[2]))), 1.0, at)
+                lk = (at[0], 1.05, 0.0)
+                board.paste(Image.fromarray(sc.picture(eye, lk, 2 * math.degrees(math.atan(330 / 110.0 / 2 / math.dist(eye, lk))), (330, 330), 2, F.light(12))), (330 * i, 330 * r))
+                P.label(board, (330 * i + 6, 330 * r + 4), "%s %s %.2f s" % (word, clip, f / 60.0))
+            print(word, n, "nodes", atlas.shape[1::-1], sum(len(json.dumps(v)) for v in clips.values()) // 1024, "KB")
+        board.save(P.OUT + "great.png")
+        print(P.OUT + "great.png")
+    elif args[:1] == ["trophies"]:
+        import fast3 as F
+        board = Image.new("RGB", (4 * 330, 2 * 300), (16, 18, 24))
+        for i, name in enumerate(trophies()):
+            model, atlas, clips, n = trophy(name)
+            sc, th = F.Scene(), theatre("meadow")
+            th.ground.put(sc, [], (-9, 2, -5, 5))
+            mdl = F.Model(model, atlas, clips)
+            for j, f in enumerate((3, 24)):
+                sc.add(mdl, mdl.pose("Loop", f * 1000 / 60.0, loops=True), F.turned(90), 1.0, (-3.9 + 1.05 * j, 1.2, 0.0))
+            fov = 2 * math.degrees(math.atan(300 / 150.0 / 2 / math.dist((-1.2, 7.62, 10.15), (-3.4, 1.2, 0.0))))
+            board.paste(Image.fromarray(sc.picture((-1.2, 7.62, 10.15), (-3.4, 1.2, 0.0), fov, (330, 300), 2, F.light(12))), (330 * (i % 4), 300 * (i // 4)))
+            P.label(board, (330 * (i % 4) + 6, 300 * (i // 4) + 4), "%s, %d nodes" % (name, n))
+        board.save(P.OUT + "trophies.png")
+        print(P.OUT + "trophies.png")
     elif args[:1] == ["close"]:                                                    # close <names> [G400:23 Fly:6 ...]
         when = [(a.split(":")[0], int(a.split(":")[1])) for a in args if ":" in a]
         close(P.OUT + "casts_close.png", [a for a in args if a in THINGS], *([when] if when else []), foe="foe" in args, **({"cell": (380, 230), "block": 190.0} if when else {}))

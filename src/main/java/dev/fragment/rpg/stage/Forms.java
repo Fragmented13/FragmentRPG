@@ -43,7 +43,8 @@ public final class Forms {
      * each: how much later for every further body; ms: how long it takes, or 0. n: how many; count: "n" when as many as the
      * event or what stands says, "m" for the event's second number, "throws" for a look on the ground that is wider with each throw of its move. size: 1 as it was made. stays: how long what is laid or put on stays: "fight", "round",
      * "turn" (until its bearer's turn starts), or null: a hold's stays for as long as it holds. holds: what of the rules
-     * it stands for, for a hold ({@link Holds}). kin: only for this word of the event, or null.
+     * it stands for, for a hold ({@link Holds}). kin: only for this word of the event, or in a moment of the move only
+     * where its element is this one (plain for none), or null.
      */
     public record Line(String does, String look, String on, String from, String where, int at, int each, int ms, int n, String count, double size, String stays,
                        String holds, String kin) { }

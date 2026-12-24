@@ -378,6 +378,7 @@ public final class Board implements Extras.Where {
                     b.homeMs = ms;
                     return;
                 }
+                if (b.way != null && b.way.way.equals("mounts")) b.way = null;
                 slide(b, b.away() ? b.elsewhere != null ? b.elsewhere : new double[]{b.f, b.r} : new double[]{b.laid.f(), b.laid.r()}, ms, false, true);
                 return;
             }
@@ -396,7 +397,7 @@ public final class Board implements Extras.Where {
             default -> { }
         }
         if (!Paths.WAYS.contains(c.what)) throw new IllegalStateException("a move cue with no move: " + c);
-        if (c.what.equals("leap") && b.away()) {
+        if (Paths.leaps(c.what) && b.away()) {
             b.struckOut = true;
             slide(b, stance(b, t), ms, false, false);
             return;
@@ -410,7 +411,7 @@ public final class Board implements Extras.Where {
             regroup(Math.max(400, ms), b);
         }
         b.stand = null;
-        if (c.what.equals("leap")) {
+        if (Paths.leaps(c.what)) {
             if (t == null) return;
             b.stand = stance(b, t);
             b.struckOut = true;
@@ -443,7 +444,7 @@ public final class Board implements Extras.Where {
             if (!Paths.returns(c.what)) b.struckOut = false;
         }
         Going was = b.way;
-        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.what.equals("aloft") && t != null ? t.place.size().tall() + 0.05 : c.to, b.unit.side == Unit.ENEMIES, now, ms);
+        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.what.equals("mounts") && t != null ? Forms.defaults().perch(t.unit.name, t.place.size())[2] : c.what.equals("aloft") && t != null ? t.place.size().tall() + 0.05 : c.to, b.unit.side == Unit.ENEMIES, now, ms);
         b.then = was != null && was.stays() && Paths.returns(c.what) ? was : null;
         if (b.away() && b.then == null && !(way.stays() && !c.what.equals("lifted"))) b.stands(null, b.grown);
         b.way = way;
@@ -525,6 +526,7 @@ public final class Board implements Extras.Where {
             double p = Math.max(0, Math.min(1, (now - b.start) / (double) b.ms)), w = b.back ? Math.sin(Math.PI * p) : 1 - (1 - p) * (1 - p);
             b.f = b.from[0] + (b.to[0] - b.from[0]) * w;
             b.r = b.from[1] + (b.to[1] - b.from[1]) * w;
+            if (!b.back && b.from.length > 2 && b.from[2] > 0 && !b.away()) b.u = b.from[2] * (1 - w);       // down from whoever it sat on
             if (p >= 1) {
                 b.sliding = false;
                 if (b.home) b.struckOut = false;
@@ -538,6 +540,11 @@ public final class Board implements Extras.Where {
             if (b.u == 0) b.way = null;
             return;
         }
+        if (b.way.way.equals("mounts") && b.other != null && bodies.get(b.other) != null) {        // it goes where the one under it goes
+            Body under = bodies.get(b.other);
+            double[] perch = Forms.defaults().perch(b.other.name, under.place.size());
+            b.stand = new double[]{under.f + (b.other.side == Unit.ENEMIES ? -1 : 1) * perch[0], under.r + perch[1]};
+        }
         double[] seat = Paths.returns(b.way.way) && (b.struckOut || b.then != null) ? null : new double[]{b.laid.f(), b.laid.r()}, to = b.stand;
         if (to == null && b.other != null && bodies.containsKey(b.other) && !bodies.get(b.other).gone) to = new double[]{bodies.get(b.other).f, bodies.get(b.other).r};
         double[] p = b.way.at(now, seat, to, b.edge);
@@ -547,7 +554,7 @@ public final class Board implements Extras.Where {
         b.turns += Paths.turned(b.way.way) && b.way.over(now) ? 0.5 : p[3];
         if (!b.way.over(now)) return;
         if (b.away() && b.elsewhere == null) b.stands(new double[]{p[0], p[1]}, b.grown);
-        if (b.way.stays()) return;
+        if (b.way.stays() || b.way.way.equals("mounts") && b.struckOut && !b.sliding) return;
         if (Paths.leaves(b.way.way)) b.gone = true;
         b.turns = 0;
         b.way = b.then;

@@ -1007,6 +1007,8 @@ def export():
     hawk5.export()
     import casts6                       # what is gathered in the hand and what flies (Dec 24)
     casts6.export()
+    import wolf6
+    wolf6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

@@ -143,7 +143,7 @@ public final class Reel {
     private void move(String unit, String move, int land, List<String> named) {
         Rules k = Rules.play();
         k.lay("foes");
-        boolean hero = DATA.heroes().stream().anyMatch(h -> h.name.equals(unit));
+        boolean hero = List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald").contains(unit);
         List<String> foes = new ArrayList<>();
         if (hero) foes.addAll(named != null ? named : List.of(THERE[Math.max(1, land) - 1]));
         else {
@@ -158,7 +158,7 @@ public final class Reel {
         }
         for (long seed = 1; seed < 400; seed++) {
             StagePlayer stage = new StagePlayer(k, Actions.defaults(), null);
-            Fight f = set(k, stage, seed, Math.max(1, land), foes, unit.equals("Ranger") ? "Ranger" : "Mage", level);
+            Fight f = set(k, stage, seed, Math.max(1, land), foes, unit.equals("Ranger") || unit.equals("Skald") ? unit : "Mage", level);
             stage.watch(f.party, f.foes);
             Board b = new Board(LOOK, f.party, f.foes, false);
             SimPlayer sim = new SimPlayer(k, DATA);
