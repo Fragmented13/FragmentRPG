@@ -297,7 +297,7 @@ class Theatre:
         if clip is None or h["ms"] * 60 / 1000 > m.clips[clip]["duration"]:
             return
         f, r, u = h["at"]
-        s.add(m, m.pose(clip, h["ms"], loops=False), turned(h["yaw"]), h["scale"], (f, u - P.CHEST / PX * h["scale"], r))
+        s.add(m, m.pose(clip, h["ms"], loops=False), turned(h["yaw"]), h["scale"], (f, u if h.get("ground") else u - P.CHEST / PX * h["scale"], r))
 
     # ---- particles of ours that hang on a model, by their own files
 

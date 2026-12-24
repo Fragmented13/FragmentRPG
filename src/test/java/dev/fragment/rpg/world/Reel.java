@@ -269,19 +269,22 @@ public final class Reel {
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());
             if (x == null || b.now - l.at() > 2600) continue;
+            Prop.Def def = Prop.def(l.look());
+            boolean ground = def != null && def.ground();
             Stage.Size box = x.place.size();
             Stage.HitPlace p = Stage.hit(box, x.unit.side == Unit.ENEMIES, false, new double[]{x.f, x.r}, new double[]{b.eye[0], b.eye[1], b.eye[2] - x.u}, new Stage.Picture(box.tall(), 0, 0, 0), LOOK.hit());
             Map<String, Object> o = new LinkedHashMap<>();
-            o.put("look", l.look());
+            o.put("look", def == null ? l.look() : def.from(x.unit.side != Unit.ENEMIES).id());
+            o.put("ground", ground);
             o.put("what", l.what());
             o.put("element", l.element());
             o.put("ms", b.now - l.at());
-            o.put("at", new double[]{p.f(), p.r(), x.u + p.up()});
+            o.put("at", ground ? new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
             o.put("feet", new double[]{x.f, x.r, x.u});
             o.put("box", new double[]{box.nose(), box.tail(), box.halfWide(), box.tall()});
             o.put("foe", x.unit.side == Unit.ENEMIES);
-            o.put("yaw", Math.toDegrees(Math.atan2(p.toF(), p.toR())));
-            o.put("scale", Stage.scale(box, false, 1.76, LOOK.hit()));
+            o.put("yaw", ground ? 0.0 : Math.toDegrees(Math.atan2(p.toF(), p.toR())));
+            o.put("scale", ground ? 1.0 : Stage.scale(box, false, 1.76, LOOK.hit()));
             hits.add(o);
         }
         f.put("hits", hits);

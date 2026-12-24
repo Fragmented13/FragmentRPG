@@ -72,11 +72,11 @@ class LookTest {
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Rend"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Maul"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Strike"));
-        assertEquals("Rpg_Prop_Blade_Slash", look.lands("Trork Warrior", "Bite"), "a chop is no claw: a battleaxe's cut since 0.1.27");
+        assertEquals("Rpg_Prop_Axe_Chop", look.lands("Trork Warrior", "Bite"), "a chop is an axe's (Dec 24)");
         assertEquals("Rpg_Prop_Arrow_Hit", look.lands("Skeleton Archer", "Shot"));
         assertEquals("Rpg_Prop_Arcane_Hit", look.lands("Mage", "Strike"));
         assertEquals("Rpg_Prop_Fire_Burst", look.effect("land", "fire"));
-        assertNull(look.lands("Aberrant Brute", "Heavy Swing"), "a fist is no blade");
+        assertEquals("Rpg_Prop_Rot_Fist", look.lands("Aberrant Brute", "Heavy Swing"), "a fist is no blade");
         assertNull(look.lands("Zombie", "Bite"));
         assertNull(look.lands("Wolf", "Howl"));
         assertNull(look.lands("Bear", null));

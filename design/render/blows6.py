@@ -1000,12 +1000,12 @@ def bubble(ramp, seed=1, up=0.0):
     return paint
 
 
-def drops(r, n, at, seed, ramp, t0=4, sizes=(9, 7, 6), speed=(2.0, 4.0), up=(1.6, 4.4), life=40, name="Drop", ahead=0.4):
+def drops(r, n, at, seed, ramp, t0=4, sizes=(9, 7, 6), speed=(2.0, 4.0), up=(1.6, 4.4), life=40, name="Drop", ahead=0.4, floor=FLOOR):
     """Wet drops: round, with a light on them."""
     for i in range(n):
         ang = spread(n, i, seed)
         v, z = rnd(i, seed + 1, *speed), sizes[i % len(sizes)]
-        r.block("%s%d" % (name, i + 1), (z, z, z), bubble(ramp, i % len(sizes)), thrown(at, (v * math.cos(ang) + ahead, rnd(i, seed + 2, *up), v * math.sin(ang) * 0.55 + 0.9), seed + 3 + i, t0 + i % 3, life, (3, 9), (0.5, 1.0, 3), 10, half=z * 0.5),
+        r.block("%s%d" % (name, i + 1), (z, z, z), bubble(ramp, i % len(sizes)), thrown(at, (v * math.cos(ang) + ahead, rnd(i, seed + 2, *up), v * math.sin(ang) * 0.55 + 0.9), seed + 3 + i, t0 + i % 3, life, (3, 9), (0.5, 1.0, 3), 10, half=z * 0.5, floor=floor),
                 like="%s%d" % (name, i % len(sizes) + 1) if i >= len(sizes) else None, glow=True)
 
 
@@ -1930,7 +1930,7 @@ def bog(name="Bog", ramp=MOSS, big=1.0, bubbles=13):
             return (np.array((R * math.cos(ang), z * (0.55 * k - 0.35) + 5 * k, R * math.sin(ang))), q_axis("y", 40.0 * i),
                     (max(0.05, k * (1 + 0.45 * pop)), max(0.05, k * (1.05 - 0.75 * pop)), max(0.05, k * (1 + 0.45 * pop))))
         r.block("Bubble%d" % (i + 1), (z, z, z), bubble(ramp, i % 3, 0.10), way, like="Bubble%d" % (i % 3 + 1) if i > 2 else None, glow=True)
-    drops(r, 9, (0, 10, 0), 791, ramp, t0=late, speed=(2.4, 4.0), up=(2.4, 4.8), life=38)
+    drops(r, 9, (0, 10, 0), 791, ramp, t0=late, speed=(2.4, 4.0), up=(2.4, 4.8), life=38, floor=0)
     return r
 
 

@@ -72,6 +72,20 @@
   "Great Void Eye": {"Void Ray": "Rpg_Prop_Void_Tear"}
  },
 
+ "under": {
+  "about": "What a heavy blow does to the ground under whom it strikes, beside its landing (Dec 24; world/EffectCue, design/render/blows6.py): heavy by its weight (actions.json weights) or by how it came out, a critical or the blow that ends a life. By the landing; one that is not named does nothing, and with motion reduced none does.",
+  "Rpg_Prop_Blunt_Blow": "Rpg_Prop_Quake", "Rpg_Prop_Earth_Hit": "Rpg_Prop_Quake", "Rpg_Prop_Stone_Hit": "Rpg_Prop_Quake", "Rpg_Prop_Iron_Blow": "Rpg_Prop_Quake", "Rpg_Prop_Iron_Fist": "Rpg_Prop_Quake", "Rpg_Prop_Big_Fist": "Rpg_Prop_Quake", "Rpg_Prop_Stone_Fist": "Rpg_Prop_Quake", "Rpg_Prop_Ram": "Rpg_Prop_Quake", "Rpg_Prop_Door_Slam": "Rpg_Prop_Quake", "Rpg_Prop_Pick_Point": "Rpg_Prop_Quake", "Rpg_Prop_Shield_Blow": "Rpg_Prop_Quake",
+  "Rpg_Prop_Blade_Slash": "Rpg_Prop_Furrow", "Rpg_Prop_Great_Slash": "Rpg_Prop_Furrow", "Rpg_Prop_Axe_Chop": "Rpg_Prop_Furrow", "Rpg_Prop_Great_Blade": "Rpg_Prop_Furrow", "Rpg_Prop_Claw_Swipe": "Rpg_Prop_Furrow",
+  "Rpg_Prop_Fire_Burst": "Rpg_Prop_Blaze", "Rpg_Prop_Fire_Spray": "Rpg_Prop_Blaze", "Rpg_Prop_Bomb_Blast": "Rpg_Prop_Blaze",
+  "Rpg_Prop_Ice_Impact": "Rpg_Prop_Rime_Ring", "Rpg_Prop_Cold_Hand": "Rpg_Prop_Rime_Ring", "Rpg_Prop_Numb_Claw": "Rpg_Prop_Rime_Ring",
+  "Rpg_Prop_Void_Tear": "Rpg_Prop_Void_Ring", "Rpg_Prop_Void_Claw": "Rpg_Prop_Void_Ring", "Rpg_Prop_Void_Nip": "Rpg_Prop_Void_Ring", "Rpg_Prop_Void_Lash": "Rpg_Prop_Void_Ring", "Rpg_Prop_Void_Club": "Rpg_Prop_Void_Ring", "Rpg_Prop_Void_Stomp": "Rpg_Prop_Void_Ring", "Rpg_Prop_Eruption": "Rpg_Prop_Void_Ring", "Rpg_Prop_Grave_Hand": "Rpg_Prop_Void_Ring", "Rpg_Prop_Fiend_Slash": "Rpg_Prop_Void_Ring", "Rpg_Prop_Green_Blade": "Rpg_Prop_Void_Ring",
+  "Rpg_Prop_Venom_Bite": "Rpg_Prop_Bog", "Rpg_Prop_Spore_Pop": "Rpg_Prop_Bog", "Rpg_Prop_Rot_Bite": "Rpg_Prop_Bog", "Rpg_Prop_Rot_Fist": "Rpg_Prop_Bog", "Rpg_Prop_Root_Lash": "Rpg_Prop_Bog",
+  "Rpg_Prop_Light_Hit": "Rpg_Prop_Halo", "Rpg_Prop_Light_Touch": "Rpg_Prop_Halo",
+  "Rpg_Prop_Arcane_Hit": "Rpg_Prop_Signs",
+  "Rpg_Prop_Storm_Hit": "Rpg_Prop_Forks",
+  "Rpg_Prop_Bite": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Boot": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Arrow_Hit": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Spear_Hit": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Tongue_Lash": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Thorn_Rake": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Sand_Burst": "Rpg_Prop_Dust_Ring", "Rpg_Prop_Web_Snare": "Rpg_Prop_Dust_Ring"
+ },
+
  "effects": {
   "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ability_ChargedShot_Projectile", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
   "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Forks.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Forks_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.6,
+      "Y": 0.0,
+      "Z": -1.54
+    },
+    "Max": {
+      "X": 1.6,
+      "Y": 1.1,
+      "Z": 1.54
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Forks/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

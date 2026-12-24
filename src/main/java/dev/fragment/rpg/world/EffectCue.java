@@ -61,7 +61,10 @@ final class EffectCue {
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
                 dev.fragment.rpg.stage.Beat act = b.action(c);
                 boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
-                land(b, b.look.landing(c.asset, act, key, aid), u, now);
+                String landing = b.look.landing(c.asset, act, key, aid);
+                land(b, landing, u, now);
+                String under = aid || b.options.reduced || b.segment() == null ? null : b.look.under(landing, dev.fragment.rpg.stage.Blow.at(b.segment(), c.at));
+                if (under != null) land(b, under, u, now);          // a heavy one, to the ground beneath him
             }
             // laid over a blow's own landing (a critical, the blow that ends a life), or in its place (a miss, a guard)
             case "crit", "kill", "miss", "guard" -> {

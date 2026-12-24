@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Rot_Fist.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Rot_Fist_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.49,
+      "Y": 0.0,
+      "Z": -1.16
+    },
+    "Max": {
+      "X": 2.49,
+      "Y": 1.8,
+      "Z": 1.16
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Rot_Fist/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

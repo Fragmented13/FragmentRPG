@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Signs.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Signs_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.62,
+      "Y": 0.0,
+      "Z": -1.5
+    },
+    "Max": {
+      "X": 1.62,
+      "Y": 1.13,
+      "Z": 1.5
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Signs/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

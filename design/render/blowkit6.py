@@ -797,6 +797,11 @@ def write(rig, what, props, twin=False):
     deep = [abs(x) for f in range(0, rig.end, 6) for q in B.flatten(model, pose=B.sample_anim(clip, f)) for x in np.asarray(q["verts"])[:, 2]]
     fw, fd = round(2 * max(wide) / PX, 2), round(2 * max(deep) / PX, 2)
     box = {"Min": {"X": -round(fw / 2, 2), "Y": 0.0, "Z": -round(fd / 2, 2)}, "Max": {"X": round(fw / 2, 2), "Y": round(max(high, 1.0) + 0.1, 2), "Z": round(fd / 2, 2)}}
+    # how wide the row says it is: its drawings', not how far its splinters fly
+    drawn = {d["name"] for d in rig.draws}
+    edge = [abs(n.pivot[0]) + n.shape.size[0] * n.shape.stretch[0] / 2 for n in rig.root.children if n.name in drawn]
+    if edge:
+        fw = round(2 * max(edge) / PX, 2)
     for t in ((False, True) if twin else (False,)):
         m, c = B.mirrored(model, clip) if t else (model, clip)
         name, own = rig.name + ("_L" if t else ""), pid + ("_L" if t else "")
