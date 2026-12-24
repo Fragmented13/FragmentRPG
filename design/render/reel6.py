@@ -511,7 +511,7 @@ def cost(paths):
 
 
 def gif(path, pics, ms, colours=250):
-    """A GIF in which what does not change is not written again: a fifth of what Pillow makes of the same pictures."""
+    """A GIF in which what does not change is not written again: far smaller than what Pillow makes of the same pictures."""
     import subprocess
     import tempfile
     pics = [np.asarray(p) for p in pics]
