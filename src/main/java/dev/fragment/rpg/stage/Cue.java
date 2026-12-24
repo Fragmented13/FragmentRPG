@@ -102,6 +102,8 @@ public final class Cue {
     public final String word;
     /** One of a scene's own (rpg/moments.json): it goes with the scene when that is cut short; what the fight did itself does not. */
     public final boolean scene;
+    /** The dice of a PANEL roll or dice cue as the screen draws them; null: only its words tell of them. It is no part of the cue's line ({@link #toString}). */
+    public final Throw thrown;
 
     Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset) {
         this(at, kind, what, unit, other, lasts, from, to, text, asset, null);
@@ -112,6 +114,10 @@ public final class Cue {
     }
 
     private Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset, String word, boolean scene) {
+        this(at, kind, what, unit, other, lasts, from, to, text, asset, word, scene, null);
+    }
+
+    private Cue(int at, Kind kind, String what, Unit unit, Unit other, int lasts, double from, double to, String text, String asset, String word, boolean scene, Throw thrown) {
         this.at = at;
         this.kind = kind;
         this.what = what;
@@ -124,11 +130,12 @@ public final class Cue {
         this.asset = asset;
         this.word = word;
         this.scene = scene;
+        this.thrown = thrown;
     }
 
     /** The same cue as one of a scene's own. */
     Cue ofScene() {
-        return new Cue(at, kind, what, unit, other, lasts, from, to, text, asset, word, true);
+        return new Cue(at, kind, what, unit, other, lasts, from, to, text, asset, word, true, thrown);
     }
 
     /** A look laid on the ground: see GROUND. rows: 0 for the look's own, or for one with none. */
@@ -193,13 +200,18 @@ public final class Cue {
 
     /** The dice of a throw: see PANEL dice. */
     public static Cue dice(int at, Unit over, String name, DiceShow show, int ms) {
-        return new Cue(at, Kind.PANEL, "dice", over, null, ms, Double.NaN, Double.NaN, name, null, show.write());
+        return new Cue(at, Kind.PANEL, "dice", over, null, ms, Double.NaN, Double.NaN, name, null, show.write(), false, Throw.of(show, over != null && over.side == Unit.ENEMIES));
+    }
+
+    /** A move's roll: see PANEL roll. said: its dice in words; thrown: as the screen draws them. */
+    public static Cue roll(int at, Unit over, String name, String said, int ms, Throw thrown) {
+        return new Cue(at, Kind.PANEL, "roll", over, null, ms, Double.NaN, Double.NaN, name, null, said, false, thrown);
     }
 
     /** A PANEL dice cue as a roll's: its dice in words ({@link DiceShow#plain}), for a ribbon that has no picture of them. */
     public Cue said() {
         DiceShow d = DiceShow.read(word);
-        return new Cue(at, Kind.PANEL, "roll", unit, null, lasts, Double.NaN, Double.NaN, text, null, d == null ? null : d.plain());
+        return new Cue(at, Kind.PANEL, "roll", unit, null, lasts, Double.NaN, Double.NaN, text, null, d == null ? null : d.plain(), scene, thrown);
     }
 
     /**

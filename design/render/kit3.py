@@ -42,6 +42,7 @@ import forms5                               # a picture from a row of data (Dec 
 import thin5                                # the thinned frames, the keys, the pips, the numbers (Dec 21)
 import faces5                               # the ten of the band (Dec 22)
 import creatures5                           # the creatures of the road (Dec 23)
+import kit6                                 # the die in its dish, the bosses, the moments (Dec 24)
 from hud3 import S, HEWN, OUT, bar, token, icon, font, fin
 
 ST = HEWN
@@ -154,7 +155,7 @@ def art(im):
 
 # A piece shown at one size alone, and large there, has one file, at twice its units: the client takes a texture without an @2x
 # beside it as it is (the fishing plugin's kit has 38 such).
-ONCE = ("Art", "Mat")
+ONCE = ("Art", "Mat") + kit6.ONCE
 
 
 def mat(tone):
@@ -232,6 +233,10 @@ SOFT = ("Word", "Big", "Digit", "NumHit", "NumCrit", "NumHeal", "NumHurt", "NumS
 
 
 def write(im, name, path):
+    if name.split("_")[0] in kit6.SOFT:
+        q = kit6.indexed(im)
+        q.save(path, optimize=True, transparency=q.info["transparency"])
+        return
     if name.split("_")[0] in SOFT:
         im.convert("RGBA").quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(path, optimize=True)
         return
@@ -434,6 +439,28 @@ def head_masks():
     return out
 
 
+def put(name, im, border, folder, manifest):
+    """One piece into a folder, and its row into the manifest; how many bytes it takes."""
+    once, path = name.split("_")[0] in ONCE, os.path.join(folder, name + ".png")
+    sheet, pad = im.info.get("sheet"), im.info.get("pad", 0)
+    size = 0
+    if not once:
+        write(im, name, path[:-4] + "@2x.png")
+        size += os.path.getsize(path[:-4] + "@2x.png")
+    elif os.path.exists(path[:-4] + "@2x.png"):
+        os.remove(path[:-4] + "@2x.png")
+    small = im if sheet else fin(im)
+    write(im if once else small, name, path)
+    manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
+    if pad:
+        manifest[name]["pad"] = pad
+    if once:
+        manifest[name]["once"] = True
+    if sheet:
+        manifest[name]["sheet"] = list(sheet)
+    return size + os.path.getsize(path)
+
+
 def export(folder, only=None):
     """The whole kit; or, with only, the pieces whose names begin so, the rest of the folder and of the manifest left as they are."""
     os.makedirs(folder, exist_ok=True)
@@ -447,17 +474,7 @@ def export(folder, only=None):
     if only:
         manifest = {n: v for n, v in json.load(open(manifest_of(folder))).items() if not n.startswith(only)}
     for name, (im, border) in ps.items():
-        once = name.split("_")[0] in ONCE
-        if not once:
-            write(im, name, os.path.join(folder, name + "@2x.png"))
-        small = fin(im)
-        write(im if once else small, name, os.path.join(folder, name + ".png"))
-        pad = im.info.get("pad", 0)
-        manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
-        if pad:
-            manifest[name]["pad"] = pad
-        if once:
-            manifest[name]["once"] = True
+        put(name, im, border, folder, manifest)
         if name[4:] in MAT and name.startswith("Art_"):
             manifest[name]["mat"] = MAT[name[4:]]
         if name in FACE:

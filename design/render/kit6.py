@@ -1,0 +1,887 @@
+"""The interface's third layer of paint (Dec 24, 2026; the art pass, look 5): what moves, and what a moment deserves.
+
+kit3.py takes pieces() from here into the kit beside thin5's frames and forms5's paintings:
+
+    the die        a d20 in three dimensions, cut like a stone: it tumbles (Tumble_, a strip a Sprite plays), it lands (Die_), a ring of
+                   twenty notches round it says what it needed (Ring_), a 20 bursts (Gold_), a 1 breaks (Crack_)
+    the boss       ...
+
+python3 kit6.py look <name> <out.png>      one of the sheets below, to look at
+"""
+import math
+import os
+import sys
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+import brush3 as B
+import paint3 as P
+import paint4 as Q
+from brush3 import N
+
+S = 2
+HERE = os.path.dirname(os.path.abspath(__file__))
+CACHE = os.environ.get("RPG_PAINT_CACHE", "/home/claude/.cache/fragment-rpg/paint")
+_SRC = {}
+
+
+def kept(make):
+    """A picture or a list of them, kept on disk by the code that paints it (this file's functions it names, and the brush) and what it was asked for."""
+    import functools
+    import hashlib
+    import inspect
+    import json
+    import re
+
+    def code(fn, seen):
+        """The source of a function and of every function of this file it names."""
+        src = inspect.getsource(fn)
+        seen[fn.__name__] = src
+        for w in set(re.findall(r"[A-Za-z_]\w+", src)):
+            o = globals().get(w)
+            f = getattr(o, "__wrapped__", o)
+            if w in seen or f is None:
+                continue
+            if inspect.isfunction(f) and f.__module__ == fn.__module__:
+                code(f, seen)
+            elif inspect.isclass(f) and f.__module__ == fn.__module__:
+                seen[w] = inspect.getsource(f)
+            elif isinstance(o, (int, float, tuple, list, dict, str)) and w.isupper() and w not in ("CACHE",):
+                seen[w] = repr(o)
+        return seen
+
+    @functools.wraps(make)
+    def asked(*a, **k):
+        if make.__name__ not in _SRC:
+            brush = hashlib.sha1(open(os.path.join(HERE, "brush3.py"), "rb").read()).hexdigest()
+            _SRC[make.__name__] = hashlib.sha1((brush + json.dumps(code(make, {}), sort_keys=True)).encode()).hexdigest()
+        name = "k6-%s-%s" % (make.__name__, hashlib.sha1((_SRC[make.__name__] + repr(a) + repr(sorted(k.items()))).encode()).hexdigest()[:18])
+        many = os.path.join(CACHE, name + ".n")
+        if os.path.exists(many):
+            n = int(open(many).read())
+            return [Image.open(os.path.join(CACHE, "%s-%d.png" % (name, i))).convert("RGBA") for i in range(n)]
+        one = os.path.join(CACHE, name + ".png")
+        if os.path.exists(one):
+            return Image.open(one).convert("RGBA")
+        got = make(*a, **k)
+        os.makedirs(CACHE, exist_ok=True)
+        if isinstance(got, list):
+            for i, im in enumerate(got):
+                im.save(os.path.join(CACHE, "%s-%d.png" % (name, i)))
+            open(many, "w").write(str(len(got)))
+        else:
+            got.save(one)
+        return got
+    return asked
+
+NUNITO = "/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-ExtraBold.ttf"
+
+# ------------------------------------------------------------------------------------------------------------------ the die
+G = (1 + 5 ** 0.5) / 2
+VERTS = np.array([(s * a, t * b, 0) for a, b in ((1, G),) for s in (-1, 1) for t in (-1, 1)] + [(0, s * 1, t * G) for s in (-1, 1) for t in (-1, 1)] + [(t * G, 0, s * 1) for s in (-1, 1) for t in (-1, 1)], np.float64)
+VERTS /= np.linalg.norm(VERTS[0])
+
+
+def faces():
+    d = np.linalg.norm(VERTS[:, None] - VERTS[None], axis=2)
+    e = d[d > 0.01].min()
+    near = lambda i, j: abs(d[i, j] - e) < 1e-6
+    out = []
+    for i in range(12):
+        for j in range(i + 1, 12):
+            for k in range(j + 1, 12):
+                if near(i, j) and near(j, k) and near(i, k):
+                    a, b, c = VERTS[[i, j, k]]
+                    out.append((i, j, k) if np.dot(np.cross(b - a, c - a), a) > 0 else (i, k, j))
+    return out
+
+
+FACES = faces()
+# the numbers of a d20: a face and the one across from it make 21
+NUMBER = {}
+for _i, _f in enumerate(FACES):
+    if _i in NUMBER:
+        continue
+    _c = VERTS[list(_f)].mean(0)
+    _o = next(j for j, g in enumerate(FACES) if np.allclose(VERTS[list(g)].mean(0), -_c, atol=1e-6))
+    _n = [20, 14, 8, 17, 5, 11, 3, 18, 12, 9][len(NUMBER) // 2]
+    NUMBER[_i], NUMBER[_o] = _n, 21 - _n
+
+
+def rot(axis, deg):
+    a = np.asarray(axis, np.float64)
+    a = a / np.linalg.norm(a)
+    t = math.radians(deg)
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K
+
+
+def front(face=0, spin=0.0):
+    """The turn that brings a face square to the eye, a point of it up. The picture's y grows downward; z comes at the eye."""
+    f = FACES[face]
+    n = VERTS[list(f)].mean(0)
+    n /= np.linalg.norm(n)
+    up = VERTS[f[0]] - n * np.dot(VERTS[f[0]], n)
+    up /= np.linalg.norm(up)
+    right = np.cross(up, n)
+    M = np.stack([right, -up, n])                      # rows: the picture's x, y (down), toward the eye
+    return rot((0, 0, 1), spin) @ M
+
+
+def number_mask(text, tri, k=0.40, px=300):
+    """A number cut into a facet: written on a triangle that stands square, then laid on the facet as it lies."""
+    f = ImageFont.truetype(NUNITO, px)
+    im = Image.new("L", (1024, 1024), 0)
+    d = ImageDraw.Draw(im)
+    d.text((512, 512 + 60), text, font=f, fill=255, anchor="mm")
+    if text in ("6", "9"):
+        d.rectangle([512 - 70, 512 + 60 + 150, 512 + 70, 512 + 60 + 176], fill=255)
+    src = np.float32([(512, 512 - 512), (512 + 443.4, 512 + 256), (512 - 443.4, 512 + 256)])
+    (ax, ay), (bx, by), (cx, cy) = tri
+    if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0:                       # its points run the other way round here: else it would stand in a mirror
+        tri = [tri[0], tri[2], tri[1]]
+    dst = np.float32([(x * N, y * N) for x, y in tri])
+    M = cv2.getAffineTransform(src, dst)
+    return cv2.warpAffine(np.asarray(im), M, (N, N), flags=cv2.INTER_AREA).astype(np.float32) / 255.0
+
+
+def stone(p, M, stops, R=0.44, c=(0.5, 0.5), glow=None, numbers=0.0, lit=1.0, metal=None, wire=0.0085, blank=None, ink=None):
+    """A d20 turned by M: its facets cut and lit one by one, a light in its middle, its numbers cut in. blank: the facet that is left plain."""
+    W = VERTS @ M.T
+    todo = []
+    for i, f in enumerate(FACES):
+        q = W[list(f)]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        n /= np.linalg.norm(n)
+        if np.dot(n, q.mean(0)) < 0:
+            n = -n
+        if n[2] > 0.03:
+            todo.append((n[2], i, q, n))
+    todo.sort(key=lambda t: t[0])
+    whole = B.masks([[(c[0] + R * x, c[1] + R * y) for x, y, _z in q] for _z, _i, q, _n in todo], 0.0)
+    whole = np.clip(cv2.dilate(whole, np.ones((3, 3))), 0, 1)
+    p.lay(whole, np.broadcast_to(np.asarray(stops[1], np.float32) / 255.0, (N, N, 3)))
+    for nz, i, q, n in todo:
+        pts = [(c[0] + R * x, c[1] + R * y) for x, y, _z in q]
+        # the light from the upper left, a second soft one from below on the right, and the depth of the facet
+        v = 0.30 + 0.46 * max(0.0, float(np.dot(n, B.LIGHT / np.linalg.norm(B.LIGHT)))) + 0.10 * max(0.0, float(np.dot(n, (0.55, 0.62, 0.35)))) - 0.12 * (1 - nz)
+        v = (v + (0.05 if (i * 7) % 3 == 0 else -0.03)) * lit
+        m = B.mask(pts, 0.0)
+        cx, cy = sum(x for x, _ in pts) / 3, sum(y for _, y in pts) / 3
+        # a wash across it, from the side the light comes from; its rim cut on a slant
+        wash = B.sweep(m, 0.11, -0.13, 48 + (i * 53) % 40 - 20)
+        r = B.relief(m, "chisel", 0.020, 1.2)
+        e = (r @ (B.LIGHT / np.linalg.norm(B.LIGHT))) - float(B.LIGHT[2] / np.linalg.norm(B.LIGHT))
+        val = v + wash + np.clip(e, -0.5, 0.6) * 0.62
+        inner = B.smooth(2.0, 7.0, B.din(m))
+        val = B.band(np.clip(val, 0, 1), 11, 0.55) * 0.6 + val * 0.4
+        p.lay(m, B.ramp(np.clip(val, 0.02, 1), stops), 0.0)
+        if numbers and i != blank and nz > 0.18:
+            nm = number_mask(str(NUMBER[i]), [pts[k] for k in range(3)])
+            deep = np.clip(B.shift(nm, 0.004, 0.005) - nm, 0, 1)
+            if ink:                                     # inlaid with metal
+                p.shade(np.clip(cv2.dilate(nm, np.ones((5, 5))), 0, 1), 0.6 * numbers, clip=m, tint=(0.10, 0.06, 0.2))
+                p.light(nm, ink[4 if nz > 0.6 else 3], 0.95 * numbers, clip=m, hot=0.0)
+            else:
+                p.shade(nm, 0.62 * numbers, clip=m, tint=(0.10, 0.06, 0.2))
+                p.light(deep, stops[5], 0.65 * numbers, clip=m, hot=0.1)
+    if glow:                                            # a heart of light: strongest at its middle, seen through every facet
+        col, k = glow
+        r = np.sqrt((B.UX - c[0]) ** 2 + (B.UY - c[1]) ** 2) / R
+        h = np.clip(1 - r / 0.86, 0, 1) ** 1.5
+        p.light(h, col, k, clip=whole, hot=0.35)
+    if metal:                                           # a wire of metal laid along its edges, brighter where the light meets it
+        done = set()
+        for nz, i, q, n in todo:
+            f = FACES[i]
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                key = (min(f[a], f[b]), max(f[a], f[b]))
+                if key in done:
+                    continue
+                done.add(key)
+                (x0, y0, z0), (x1, y1, z1) = q[a], q[b]
+                near_ = (z0 + z1) / 2
+                w = wire * (0.62 + 0.55 * max(0.0, near_))
+                P0, P1 = (c[0] + R * x0, c[1] + R * y0), (c[0] + R * x1, c[1] + R * y1)
+                ln = math.hypot(P1[0] - P0[0], P1[1] - P0[1])
+                if ln < 1e-4:
+                    continue
+                m = B.mask([B.along(P0, P1, -w / ln * 0.3, w), B.along(P0, P1, 1 + w / ln * 0.3, w), B.along(P0, P1, 1 + w / ln * 0.3, -w), B.along(P0, P1, -w / ln * 0.3, -w)], 0.0) * whole
+                p.seam(m, 1.6, (6, 3, 14), 0.75)
+                t = 0.42 + 0.34 * max(0.0, near_) - 0.34 * ((P0[0] + P1[0]) / 2 - c[0] + (P0[1] + P1[1]) / 2 - c[1]) / R
+                p.form(m, metal, "pillow", r=w, lo=max(0.05, t - 0.24), hi=min(1.0, t + 0.30), soften=0.8)
+        for j, (x, y, z) in enumerate(W):
+            if z > 0.02:
+                r = wire * (1.2 + 0.7 * z)
+                m = B.mask(B.blob(c[0] + R * x, c[1] + R * y, r, 8, 0.02, j), 0.0) * whole
+                p.form(m, metal, "pillow", r=r, lo=0.25, hi=1.0, soften=0.8)
+    return whole
+
+
+def paint_die(M, stops, px, edge_col=(8, 5, 20), seed=3, **o):
+    """A die on nothing, px units square, its dark rim round it."""
+    p = B.Paint(np.zeros((N, N, 3), np.float32), seed=seed)
+    stone(p, M, stops, **o)
+    return cut_out(p, px, edge_col, tex=0.05, bloom=0.28)
+
+
+def cut_out(p, px, edge_col=(8, 5, 20), edge=0.018, tex=0.04, bloom=0.3):
+    """A painted subject on nothing: the brush's own rim round it, and nothing outside."""
+    solid = (np.clip(p.a, 0, 1) > 0.5).astype(np.float32)
+    out = np.asarray(p.finish(edge=edge, edge_col=edge_col, wob=0.0, shadow=None, bloom=bloom, tex=tex).convert("RGB"))
+    w = edge * N
+    alpha = np.maximum(solid, 1 - np.clip((B.dout(solid) - (w - 1.2)) / 2.4, 0, 1))
+    return Image.fromarray(np.dstack([out, (alpha * 255).round().astype(np.uint8)]), "RGBA").resize((px * S, px * S), Image.LANCZOS)
+
+
+# ours: a violet stone; theirs: blood; at its best gold; broken: ash
+VIOLET = [(16, 6, 44), (42, 16, 92), (78, 34, 150), (122, 62, 206), (170, 112, 244), (214, 176, 255), (250, 240, 255)]
+BLOOD = [(34, 4, 16), (78, 10, 24), (134, 20, 32), (190, 38, 42), (236, 84, 66), (255, 158, 122), (255, 232, 214)]
+GOLD = [(62, 24, 8), (124, 58, 10), (188, 104, 16), (236, 160, 38), (255, 208, 92), (255, 236, 164), (255, 253, 232)]
+ASH = [(16, 13, 22), (36, 30, 44), (60, 52, 70), (90, 80, 98), (126, 114, 130), (168, 156, 168), (222, 214, 220)]
+STONES = {"Ours": (VIOLET, (236, 196, 255)), "Foe": (BLOOD, (255, 190, 130)), "Best": (GOLD, (255, 250, 214)), "Worst": (ASH, (190, 60, 70))}
+
+
+
+
+DIE, SMALL, DISH = 114, 52, 156                         # units: a die as it lies in the dish, one beside it, the dish
+WIRES = {"Ours": (P.GOLD, P.GOLD), "Foe": (P.STEEL, P.BONE), "Best": ([(96, 40, 10), (150, 78, 14), (206, 128, 30), (246, 190, 76), (255, 232, 150), (255, 248, 214), (255, 255, 250)], [(96, 30, 8)] * 7),
+         "Worst": ([(20, 14, 20), (44, 34, 40), (76, 62, 68), (112, 96, 100), (146, 130, 132), (184, 170, 170), (226, 216, 214)], [(150, 132, 136)] * 7)}
+
+
+@kept
+def lying(kind, px=DIE, numbers=0.42):
+    """A die that lies: its front face is plain, for the number that came up."""
+    stops, heart = STONES[kind]
+    metal, ink = WIRES[kind]
+    return paint_die(front(0), stops, px, glow=(heart, 0.44 if kind != "Worst" else 0.10), numbers=numbers, blank=0, metal=metal, ink=ink, wire=0.0085 if px > 80 else 0.012)
+
+
+@kept
+def cracks(px=DIE):
+    """What a 1 does to the stone: a break across it from edge to edge, red heat in it. Lies over a die."""
+    p = B.Paint(np.zeros((N, N, 3), np.float32), seed=9)
+    whole = B.mask([(0.5 + 0.44 * 0.934 / 0.951 * math.cos(math.radians(a)), 0.5 + 0.44 * 0.934 / 0.951 * math.sin(math.radians(a))) for a in range(-90, 270, 60)], 0)
+    runs = [[(0.30, 0.10), (0.36, 0.22), (0.33, 0.33), (0.43, 0.44), (0.40, 0.55), (0.52, 0.66), (0.50, 0.78), (0.58, 0.93)], [(0.43, 0.44), (0.56, 0.40), (0.62, 0.30), (0.74, 0.27), (0.90, 0.20)],
+            [(0.40, 0.55), (0.27, 0.59), (0.22, 0.68), (0.10, 0.70)], [(0.52, 0.66), (0.64, 0.63), (0.72, 0.70), (0.86, 0.72)], [(0.62, 0.30), (0.60, 0.20), (0.66, 0.12)]]
+    m = np.zeros((N, N), np.float32)
+    for k, r in enumerate(runs):
+        w = 0.013 if k == 0 else 0.009
+        up = [(x + w * math.sin(1.7 * i + k), y - w * (0.4 + 0.6 * math.sin(math.pi * i / (len(r) - 1)))) for i, (x, y) in enumerate(r)]
+        dn = [(x - w * math.sin(1.3 * i + k), y + w * (0.4 + 0.6 * math.sin(math.pi * i / (len(r) - 1)))) for i, (x, y) in enumerate(r)]
+        m = np.maximum(m, B.mask(up + dn[::-1], 0.0))
+    m *= whole
+    dark = np.clip(cv2.dilate(m, np.ones((9, 9))), 0, 1) * whole
+    heat = np.clip(B.blur(m, 1.4) * 1.4, 0, 1) * m
+    lip = np.clip(B.shift(dark, 0.006, 0.007) - dark, 0, 1) * whole
+    rgb = np.zeros((N, N, 3), np.float32) + np.array((14, 6, 12), np.float32)
+    rgb = rgb * (1 - heat[..., None]) + np.array((255, 96, 58), np.float32) * heat[..., None]
+    a = np.maximum(dark * 0.96, lip * 0.55)
+    rgb = np.where(((lip > 0.05) & (dark < 0.5))[..., None], np.array((236, 220, 226), np.float32), rgb)
+    glow = B.blur(m, 9.0) * whole * 0.9
+    a2 = np.clip(a + glow * (1 - a) * 0.7, 0, 1)
+    rgb = np.where((a2 > 0)[..., None], (rgb * a[..., None] + np.array((226, 40, 40), np.float32) * (glow * (1 - a) * 0.7)[..., None]) / np.maximum(a2, 1e-4)[..., None], rgb)
+    return Image.fromarray(np.dstack([rgb, a2 * 255]).round().clip(0, 255).astype(np.uint8), "RGBA").resize((px * S, px * S), Image.LANCZOS)
+
+
+# ------------------------------------------------------------------------------------------------- the ring of twenty round it
+RING_R, NOTCH = 66.0, (8.6, 10.4)                       # the middle of the notches from the die's middle, and a notch: how wide, how long (units)
+SWEEP = (126.0, 288.0)                                  # the first notch's angle and how far the twenty reach: a gap at the foot (degrees, 0 right, 90 down)
+SLATE = [(9, 12, 20), (18, 25, 38), (30, 42, 60), (46, 62, 86), (72, 92, 124), (118, 142, 178), (190, 208, 232)]
+
+
+def angle(face_):
+    """Where a face's notch lies on the ring, degrees."""
+    return SWEEP[0] + SWEEP[1] * (face_ - 1) / 19.0
+
+
+@kept
+def dish(foe=False, px=DISH):
+    """What the die lies in: a dish hewn of slate in twenty cuts, its rim lit from above, its well dark, the die's own light in it."""
+    p = B.Paint(np.zeros((N, N, 3), np.float32), seed=21)
+    u = 1.0 / px
+    poly = lambda r, n=20, o=9: [(0.5 + r * u * math.cos(math.radians(o + 360 / n * i)), 0.5 + r * u * math.sin(math.radians(o + 360 / n * i))) for i in range(n)]
+    outer, well = B.mask(poly(75), 0.0015, 1), B.mask(poly(56.5), 0.0015, 2)
+    iron = SLATE if not foe else [(16, 6, 12), (34, 12, 20), (58, 20, 28), (86, 32, 38), (126, 54, 54), (178, 96, 88), (238, 188, 172)]
+    p.form(outer, iron, "chisel", r=0.018, lo=0.10, hi=0.74, edge=(0.010, 0.30, -0.18), soften=1.2)
+    # the rim is laid of blocks: a joint between every two notches
+    for i in range(20):
+        a = math.radians(angle(i + 1) - SWEEP[1] / 38)
+        a0, a1 = (0.5 + 57 * u * math.cos(a), 0.5 + 57 * u * math.sin(a)), (0.5 + 75 * u * math.cos(a), 0.5 + 75 * u * math.sin(a))
+        m = B.mask([B.along(a0, a1, 0, 0.0016), B.along(a0, a1, 1, 0.0016), B.along(a0, a1, 1, -0.0016), B.along(a0, a1, 0, -0.0016)], 0)
+        p.shade(m, 0.55)
+    p.seam(well, 3.0, (4, 4, 10), 0.9)
+    r = np.sqrt((B.UX - 0.5) ** 2 + (B.UY - 0.5) ** 2) / (56.5 * u)
+    dark, mid = (np.array((10, 8, 24), np.float32), np.array((64, 34, 122), np.float32)) if not foe else (np.array((18, 4, 10), np.float32), np.array((122, 22, 28), np.float32))
+    t = np.clip(1.12 - r, 0, 1)[..., None] ** 1.2
+    p.lay(well, (dark + (mid - dark) * t) / 255.0)
+    # the shade the rim throws into the well
+    sh = np.clip(well - B.shift(well, 0.016, 0.024), 0, 1)
+    p.shade(B.blur(sh, 4.0), 0.85, clip=well, tint=(0.05, 0.04, 0.12))
+    im = cut_out(p, px, (5, 5, 12), edge=0.010, tex=0.10, bloom=0.0)
+    return im
+
+
+STATES = ("Shut", "Half", "Lit", "Gold")               # what a face does: nothing, half, a hit, a critical hit
+SEG = 28                                                # units: the box one notch is cut out in, its middle on the ring
+
+
+def _band(d, c, u, a0, a1, r0, r1, col):
+    m = max(2, int(abs(a1 - a0) / 2) + 1)
+    P_ = lambda r, a: (c + r * u * math.cos(math.radians(a)), c + r * u * math.sin(math.radians(a)))
+    d.polygon([P_(r1, a0 + (a1 - a0) * i / m) for i in range(m + 1)] + [P_(r0, a1 - (a1 - a0) * i / m) for i in range(m + 1)], fill=tuple(int(v) for v in col) + (255,))
+
+
+@kept
+def ring_all(state, foe=False, px=DISH):
+    """The ring of twenty, every face of it doing the same: the lit ones are one arc, cut only by hair lines, so that it reads at 90 px. (The notches are cut
+    out of it one by one: segments.)"""
+    k = 4
+    n = px * S * k
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u, c, step = S * k, n / 2, SWEEP[1] / 19.0
+    R0, R1 = RING_R - 6.6, RING_R + 6.6
+    _band(d, c, u, angle(1) - step / 2 - 1.6, angle(20) + step / 2 + 1.6, R0 - 1.6, R1 + 1.6, (4, 4, 10))       # the groove they lie in
+    tones = {"Shut": ((34, 46, 68), (20, 28, 44)), "Half": ((186, 138, 74), (126, 84, 44)), "Lit": ((255, 238, 160), (250, 178, 52)), "Gold": ((255, 255, 240), (255, 208, 84))} if not foe else \
+        {"Shut": ((62, 28, 36), (36, 14, 22)), "Half": ((168, 78, 64), (116, 40, 42)), "Lit": ((255, 158, 116), (232, 52, 40)), "Gold": ((255, 240, 190), (252, 132, 42))}
+    r0, r1, gap = {"Shut": (R0 + 2.0, R1 - 2.0, 1.7), "Half": (R0 + 2.2, R1 - 2.2, 0.9), "Lit": (R0, R1, 0.7), "Gold": (R0 - 0.6, R1 + 1.4, 0.7)}[state]
+    if state in ("Lit", "Gold"):
+        _band(d, c, u, angle(1) - step / 2, angle(20) + step / 2, R0, R1, [v * 0.86 for v in tones[state][1]])   # their own ground: at a small size the hair lines are bright too
+    for f in range(1, 21):
+        hi, lo = tones[state]
+        if f == 1 and state == "Shut":
+            hi, lo = ((255, 122, 104), (190, 26, 40)) if not foe else ((168, 164, 178), (100, 96, 112))
+        a0, a1 = angle(f) - step / 2 + gap, angle(f) + step / 2 - gap
+        q0, q1 = (R0, R1) if f == 1 and state == "Shut" else (r0, r1)
+        _band(d, c, u, a0, a1, q0, q1, lo)
+        _band(d, c, u, a0, a1, q0 + (q1 - q0) * 0.44, q1, hi)
+        _band(d, c, u, a0, a1, q1 - 1.3, q1, [min(255, v + 46) for v in hi])
+    out = im.resize((px * S, px * S), Image.LANCZOS)
+    if state in ("Lit", "Gold"):                                                 # the lit ones give light
+        a = np.asarray(out).astype(np.float32)
+        lum = np.clip((a[..., :3].max(-1) - 176) / 60, 0, 1) * a[..., 3] / 255
+        g = np.clip(cv2.GaussianBlur(lum, (0, 0), (2.6 if state == "Lit" else 3.6) * S) * 0.85, 0, 1)
+        col = np.array((255, 190, 70) if not foe else (255, 84, 44), np.float32)
+        al = np.maximum(a[..., 3] / 255, g)
+        rgb = np.where((a[..., 3:4] > 250), a[..., :3], (a[..., :3] * a[..., 3:4] / 255 + col * (g * (1 - a[..., 3] / 255))[..., None]) / np.maximum(al, 1e-3)[..., None])
+        out = Image.fromarray(np.dstack([rgb.clip(0, 255), al * 255]).round().astype(np.uint8), "RGBA")
+    return out
+
+
+def middle(f):
+    """Where a face's notch lies in the dish, units from its upper left corner."""
+    a = math.radians(angle(f))
+    return DISH / 2 + RING_R * math.cos(a), DISH / 2 + RING_R * math.sin(a)
+
+
+def segment(state, f, foe=False):
+    """One notch of the ring, cut out by its two joints, in a box round its own middle."""
+    full = ring_all(state, foe)
+    n, step = full.width, SWEEP[1] / 19.0
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    deg = (np.degrees(np.arctan2(yy + 0.5 - n / 2, xx + 0.5 - n / 2)) - angle(f) + 540) % 360 - 180
+    r = np.sqrt((yy + 0.5 - n / 2) ** 2 + (xx + 0.5 - n / 2) ** 2)
+    lo, hi = -step / 2 - (1.7 if f == 1 else 0), step / 2 + (1.7 if f == 20 else 0)
+    px_ = np.radians(1.0) * r                                                    # a degree in px here: a soft joint of one px
+    m = np.clip((deg - lo) * px_ + 0.5, 0, 1) * np.clip((hi - deg) * px_ + 0.5, 0, 1)
+    a = np.asarray(full).copy()
+    a[..., 3] = (a[..., 3] * m).round().astype(np.uint8)
+    x, y = middle(f)
+    x0, y0 = int(round(x - SEG / 2)) * S, int(round(y - SEG / 2)) * S
+    return Image.fromarray(a, "RGBA").crop((x0, y0, x0 + SEG * S, y0 + SEG * S))
+
+
+def gate(need):
+    """Where "needed" begins: a white post across the rim, taller than all of it, in the box of that face's notch."""
+    k, n = 4, DISH * S * 4
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    u, c, step = S * k, n / 2, SWEEP[1] / 19.0
+    R0, R1, a, t = RING_R - 6.6, RING_R + 6.6, angle(need) - step / 2, math.degrees(2.4 / RING_R)
+    _band(d, c, u, a - t * 1.75, a + t * 1.75, R0 - 4.6, R1 + 6.4, (4, 4, 10))
+    _band(d, c, u, a - t, a + t, R0 - 3.0, R1 + 4.8, (255, 255, 255))
+    _band(d, c, u, a, a + t, R0 - 3.0, R1 + 4.8, (206, 214, 232))
+    out = im.resize((DISH * S, DISH * S), Image.LANCZOS)
+    x, y = middle(need)
+    x0, y0 = int(round(x - GATE / 2)) * S, int(round(y - GATE / 2)) * S
+    return out.crop((x0, y0, x0 + GATE * S, y0 + GATE * S))
+
+
+GATE = 44
+
+
+def whole_ring(letters, foe=False):
+    """The ring as the screen puts it together, for a look at it: a letter a face (stage.Throw)."""
+    out = Image.new("RGBA", (DISH * S, DISH * S), (0, 0, 0, 0))
+    of = {".": "Shut", "x": "Shut", "h": "Half", "l": "Lit", "g": "Gold"}
+    for f in range(1, 21):
+        x, y = middle(f)
+        out.alpha_composite(segment(of[letters[f - 1]], f, foe), (int(round(x - SEG / 2)) * S, int(round(y - SEG / 2)) * S))
+    need = next((f for f in range(1, 21) if letters[f - 1] in "lg"), 0)
+    if need > 1:
+        x, y = middle(need)
+        g = gate(need)
+        big = Image.new("RGBA", (DISH * S + 40 * S, DISH * S + 40 * S), (0, 0, 0, 0))
+        big.alpha_composite(g, (int(round(x - GATE / 2)) * S + 20 * S, int(round(y - GATE / 2)) * S + 20 * S))
+        out.alpha_composite(big.crop((20 * S, 20 * S, 20 * S + DISH * S, 20 * S + DISH * S)))
+    return out
+
+
+def sheet_of(frames, per):
+    w, h = frames[0].size
+    out = Image.new("RGBA", (w * per, h * (-(-len(frames) // per))), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        out.paste(f, ((i % per) * w, (i // per) * h))
+    return out
+
+
+@kept
+def tumble(kind, count=12, px=DIE):
+    """A die in the air, its frames: one whole turn about an axis that leans, streaks of light round it."""
+    stops, heart = STONES[kind]
+    metal, ink = WIRES[kind]
+    out = []
+    for i in range(count):
+        t = 360.0 * i / count
+        M = rot((0.86, 0.42, 0.30), t) @ rot((0, 0, 1), 20) @ front(3)
+        out.append(paint_die(M, stops, px, glow=(heart, 0.40), numbers=0.9, metal=metal, ink=ink, wire=0.0085))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------- light: drawn, in one ramp, with a dark rim
+HOTGOLD = [(58, 20, 6), (142, 62, 10), (222, 128, 22), (255, 190, 60), (255, 228, 128), (255, 248, 206), (255, 255, 255)]
+EMBER = [(38, 4, 10), (104, 10, 16), (190, 30, 22), (246, 86, 32), (255, 150, 66), (255, 214, 140), (255, 252, 232)]
+LILAC = [(24, 8, 56), (66, 26, 128), (118, 62, 208), (166, 116, 250), (208, 174, 255), (236, 220, 255), (255, 255, 255)]
+MINT = [(6, 40, 26), (14, 84, 48), (34, 142, 76), (86, 200, 104), (156, 236, 140), (216, 255, 196), (255, 255, 244)]
+
+
+class Light:
+    """A drawing of light on nothing, w by h units: polygons laid one over another in a ramp's tones, their dark rim and the glow round them made at the end."""
+
+    def __init__(self, w, h=None, ss=2):
+        self.w, self.h, self.k = w, h or w, S * ss
+        self.ss = ss
+        self.c = np.zeros((self.h * self.k, self.w * self.k, 3), np.float32)
+        self.a = np.zeros((self.h * self.k, self.w * self.k), np.float32)
+
+    def mask(self, pts):
+        m = np.zeros(self.a.shape, np.uint8)
+        cv2.fillPoly(m, [np.round(np.asarray(pts, np.float32) * self.k * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+        return m.astype(np.float32) / 255.0
+
+    def lay(self, pts, col, a=1.0):
+        m = self.mask(pts) * a
+        self.c = self.c * (1 - m[..., None]) + np.asarray(col, np.float32) * m[..., None]
+        self.a = self.a * (1 - m) + m
+
+    def cut(self, pts, a=1.0):
+        m = 1 - self.mask(pts) * a
+        self.c *= m[..., None]
+        self.a *= m
+
+    def kite(self, x, y, deg, r0, r1, w, ramp, v=1.0, at=0.35):
+        """A ray: a long thin kite from r0 to r1 of a middle, in three skins."""
+        a = math.radians(deg)
+        ux, uy = math.cos(a), math.sin(a)
+        P_ = lambda r, s_: (x + ux * r - uy * s_, y + uy * r + ux * s_)
+        for k, (sk, tone) in enumerate(((1.0, 2), (0.66, 4), (0.32, 6))):
+            m = r0 + (r1 - r0) * at
+            e0, e1 = r0 + (r1 - r0) * 0.06 * k, r1 - (r1 - r0) * 0.16 * k
+            self.lay([P_(e0, 0), P_(m, w * sk / 2), P_(e1, 0), P_(m, -w * sk / 2)], ramp[max(0, min(6, int(round(tone * v))))])
+
+    def gem(self, x, y, r, ramp, v=1.0):
+        """A chip: a square on its corner, its upper half lit."""
+        for k, tone in ((1.0, 2), (0.62, 5)):
+            self.lay([(x, y - r * k), (x + r * k, y), (x, y + r * k), (x - r * k, y)], ramp[int(round(tone * v))])
+        self.lay([(x, y - r * 0.62), (x + r * 0.62, y), (x - r * 0.62, y)], ramp[6 if v > 0.8 else 5])
+
+    def hoop(self, x, y, r, w, ramp, v=1.0, n=40, gaps=(), ry=1.0):
+        """A ring of light, thinner to its inside."""
+        for sk, tone in ((1.0, 2), (0.6, 4), (0.26, 6)):
+            out = [(x + (r + w * sk / 2) * math.cos(2 * math.pi * i / n), y + ry * (r + w * sk / 2) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+            inn = [(x + max(0, r - w * sk / 2) * math.cos(2 * math.pi * i / n), y + ry * max(0, r - w * sk / 2) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+            m = np.clip(self.mask(out) - self.mask(inn), 0, 1)
+            col = np.asarray(ramp[int(round(tone * v))], np.float32)
+            self.c = self.c * (1 - m[..., None]) + col * m[..., None]
+            self.a = self.a * (1 - m) + m
+
+    def crescent(self, x, y, r, w, a0, a1, ramp, v=1.0, n=18, tones=(2, 4, 6), skins=(1.0, 0.62, 0.28)):
+        """A piece of a ring: thick in its middle, run out to a point at both ends."""
+        for sk, tone in zip(skins, tones):
+            pts = []
+            for side in (1, -1):
+                for i in range(n + 1):
+                    t = i / n if side > 0 else 1 - i / n
+                    a = math.radians(a0 + (a1 - a0) * t)
+                    q = r + side * w * sk / 2 * math.sin(math.pi * t) ** 0.7 + (1 - sk) * w * 0.18
+                    pts.append((x + q * math.cos(a), y + q * math.sin(a)))
+            self.lay(pts, ramp[max(0, min(6, int(round(tone * v))))])
+
+    def sun(self, x, y, spikes, r0, ramp, tones=(2, 4, 6), skins=(1.0, 0.80, 0.56)):
+        """A star of many points of unlike lengths, cut as one shape. spikes: (degrees, reach); r0: the valleys between them."""
+        spikes = sorted(spikes)
+        for sk, tone in zip(skins, tones):
+            pts = []
+            for i, (a, r) in enumerate(spikes):
+                b = spikes[(i + 1) % len(spikes)][0] + (360 if i == len(spikes) - 1 else 0)
+                m = (a + b) / 2
+                q = r0 + (r - r0) * sk
+                pts.append((x + q * math.cos(math.radians(a)), y + q * math.sin(math.radians(a))))
+                pts.append((x + r0 * (0.7 + 0.3 * sk) * math.cos(math.radians(m)), y + r0 * (0.7 + 0.3 * sk) * math.sin(math.radians(m))))
+            self.lay(pts, ramp[tone])
+
+    def star(self, x, y, r, ramp, v=1.0, n=4, thin=0.17, rot_=0.0):
+        """A twinkle."""
+        pts = lambda R, k: [(x + (R if i % 2 == 0 else R * k) * math.sin(rot_ + math.pi * i / n), y - (R if i % 2 == 0 else R * k) * math.cos(rot_ + math.pi * i / n)) for i in range(2 * n)]
+        self.lay(pts(r, thin * 1.5), ramp[int(round(3 * v))])
+        self.lay(pts(r * 0.86, thin), ramp[6])
+
+    def done(self, rim=1.6, rim_col=None, glow=None, gk=0.8, gr=9.0, fade=1.0):
+        """The picture at S px a unit. rim: the dark edge's width (units); glow: a colour of light round it."""
+        H, W = self.h * S, self.w * S
+        a = cv2.resize(self.a, (W, H), interpolation=cv2.INTER_AREA)
+        c = cv2.resize(self.c, (W, H), interpolation=cv2.INTER_AREA)
+        out_c, out_a = np.zeros_like(c), np.zeros_like(a)
+        if glow is not None:
+            g = np.clip(cv2.GaussianBlur(a, (0, 0), gr * S) * 1.5, 0, 1) * gk
+            out_c, out_a = np.asarray(glow, np.float32) * g[..., None], g
+        if rim:
+            r = max(1, int(round(rim * S)))
+            fat = cv2.dilate(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+            fat = cv2.GaussianBlur(fat, (0, 0), 0.6)
+            fat = fat * 0.86
+            out_c = out_c * (1 - fat[..., None]) + np.asarray(rim_col, np.float32) * fat[..., None]
+            out_a = out_a * (1 - fat) + fat
+        out_c = out_c * (1 - a[..., None]) + c
+        out_a = out_a * (1 - a) + a
+        rgb = np.where(out_a[..., None] > 0.002, out_c / np.maximum(out_a[..., None], 1e-3), 0)
+        return Image.fromarray(np.dstack([rgb.clip(0, 255), out_a * 255 * fade]).round().clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def ease_out(t, p=3):
+    return 1 - (1 - t) ** p
+
+
+LANDS = 230                                             # units: the landing's picture, the dish in its middle
+
+
+@kept
+def land(foe=False, frames=4, size=LANDS):
+    """The die meets the dish: the rim throws light off in short wedges and broken arcs, chips jump out of it."""
+    ramp, c = (LILAC if not foe else EMBER), size / 2
+    rng = np.random.default_rng(5)
+    wedge = [(360 / 11 * i + rng.uniform(-9, 9), rng.uniform(0.7, 1.15), rng.uniform(9, 15)) for i in range(11)]
+    chips_ = [(rng.uniform(0, 360), rng.uniform(0.6, 1.1), rng.uniform(3.4, 6.4)) for i in range(13)]
+    out = []
+    for i in range(frames):
+        t = (i + 0.35) / frames
+        L = Light(size)
+        e = ease_out(t)
+        for k, (a0, ln) in enumerate(((-150, 88), (-40, 74), (52, 96), (150, 58))):
+            L.crescent(c, c, 74 + 22 * e, 17 * (1 - t) ** 0.8 + 1.5, a0 + 10 * t, a0 + ln * (1 - 0.45 * t), ramp)
+        for a, k, w in wedge:
+            r1 = 80 + 33 * e * k
+            r0 = 76 + (r1 - 76) * max(0.0, (t - 0.2) / 0.8)
+            if r1 - r0 > 4:
+                L.kite(c, c, a, r0, r1, w * (1.05 - 0.7 * t), ramp, at=0.25)
+        for a, k, z in chips_:
+            q = 76 + 38 * e * k
+            L.gem(c + q * math.cos(math.radians(a)), c + q * math.sin(math.radians(a)) + 14 * t * t, z * (1.1 - 0.75 * t), ramp)
+        out.append(L.done(1.8, ramp[0], ramp[3], 0.8 * (1 - 0.8 * t), 8.0))
+    return out
+
+
+BURST = 420                                             # units: a 20's burst, the dish in its middle
+
+
+@kept
+def twenty(foe=False, frames=8, size=BURST):
+    """A 20: the dish blazes up as one star, the star breaks into rays that run out, thick arcs after them, and sparks fly and fall."""
+    ramp, c = (HOTGOLD if not foe else EMBER), size / 2
+    rng = np.random.default_rng(12)
+    spikes = [(360 / 18 * i + rng.uniform(-5, 5), (rng.uniform(0.60, 0.78) if i % 2 else rng.uniform(0.86, 1.0))) for i in range(18)]
+    sparks = [(rng.uniform(0, 360), rng.uniform(0.45, 1.05), rng.uniform(6, 12.5), rng.uniform(0.0, 0.22), i % 4 == 0) for i in range(30)]
+    arcs = [(-168, 92), (-66, 70), (18, 86), (112, 66)]
+    reach = c - 10
+    out = []
+    for i in range(frames):
+        t = (i + 0.3) / frames
+        L = Light(size)
+        e = ease_out(min(1.0, t * 1.35), 2.4)
+        if i < 3:                                       # one star, white in its middle
+            L.sun(c, c, [(a, 78 + (reach * k - 78) * (0.42 + 0.58 * e)) for a, k in spikes], 84 + 26 * e, ramp, skins=(1.0, 0.76, 0.46), tones=(2, 4, 6))
+            if i > 0:                                   # it opens from its middle
+                hole = 70 + 30 * (i - 1)
+                L.cut([(c + hole * math.cos(2 * math.pi * q / 18 + 0.2) * (1 + 0.10 * (q % 2)), c + hole * math.sin(2 * math.pi * q / 18 + 0.2) * (1 + 0.10 * (q % 2))) for q in range(18)])
+        else:
+            for a, k in spikes:
+                r1 = 78 + (reach - 78) * k * min(1.0, 0.86 + 0.2 * e)
+                r0 = 96 + (r1 - 96) * ((t - 0.3) / 0.7) ** 0.8
+                if r1 - r0 > 6:
+                    L.kite(c, c, a + 3 * t, r0, r1, 36 * (1.10 - t) * (0.6 + 0.5 * k), ramp, at=0.30)
+        if 0 < i < frames - 3:
+            for a0, ln in arcs:
+                u = (t - 0.1) / 0.66
+                L.crescent(c, c, 92 + (reach - 112) * ease_out(u, 2.0), 24 * (1 - u) ** 0.9 + 2.0, a0 + 24 * u, a0 + ln * (1 - 0.35 * u) + 24 * u, ramp)
+        for a, k, z, d, tw in sparks:
+            u = (t - d) / (1 - d)
+            if u <= 0:
+                continue
+            q = 74 + (reach - 80) * ease_out(u, 2.2) * k
+            x, y = c + q * math.cos(math.radians(a)), min(size - 9, c + q * math.sin(math.radians(a)) + 40 * u * u)
+            z1 = z * (1.12 - 0.85 * u)
+            (L.star(x, y, z1 * 1.7, ramp) if tw else L.gem(x, y, z1, ramp))
+        out.append(L.done(2.2, ramp[0], ramp[3], 0.62 * (1 - 0.8 * t), 13.0))
+    return out
+
+
+@kept
+def shine(foe=False, frames=12, size=300, n=12):
+    """What stays behind the dish after a 20: a wheel of rays that turns, twinkles among them. It comes round to its start after one ray's step."""
+    ramp, c = (HOTGOLD if not foe else EMBER), size / 2
+    rng = np.random.default_rng(3)
+    tw = [(rng.uniform(0, 360), rng.uniform(92, 138), rng.uniform(5, 9), rng.uniform(0, 1)) for _ in range(9)]
+    out = []
+    for i in range(frames):
+        t = i / frames
+        L = Light(size)
+        for j in range(n):
+            a = 360 / n * (j + t)
+            breathe = 0.5 + 0.5 * math.sin(2 * math.pi * (t + (0.5 if j % 2 else 0)))
+            r1 = (c - 8) * (0.80 if j % 2 else 0.97) * (0.94 + 0.06 * breathe)
+            L.kite(c, c, a if n % 2 == 0 else a, 40, r1, 27 if j % 2 == 0 else 17, ramp, 0.86, at=0.46)
+        for a, r, z, d in tw:
+            u = (t + d) % 1.0
+            z1 = z * math.sin(math.pi * min(1, u * 1.6)) if u < 0.62 else 0
+            if z1 > 1.5:
+                L.star(c + r * math.cos(math.radians(a)), c + r * math.sin(math.radians(a)), z1, ramp)
+        im = L.done(1.5, ramp[0], ramp[3], 0.55, 12.0)
+        # the wheel fades to its rim, so that no ray has a cut foot
+        yy, xx = np.mgrid[0:im.height, 0:im.width].astype(np.float32)
+        rr = np.sqrt((xx - im.width / 2) ** 2 + (yy - im.height / 2) ** 2) / (im.width / 2)
+        al = np.asarray(im.getchannel("A"), np.float32) * np.clip((1.0 - rr) / 0.34, 0, 1) ** 0.8
+        im.putalpha(Image.fromarray(al.round().astype(np.uint8)))
+        out.append(im)
+    # n rays of two kinds: after one step of a ray the two have changed places, so the turn runs over two
+    return out
+
+
+@kept
+def shatter(frames=6, size=260):
+    """A 1: pieces of the stone break off and fall, a dull red light goes out."""
+    c = size / 2
+    rng = np.random.default_rng(8)
+    st = WIRES["Worst"][0]
+    bits = [(rng.uniform(-170, -10) if i % 3 else rng.uniform(0, 360), rng.uniform(40, 104), rng.uniform(7, 14), rng.uniform(0, 6.3), rng.uniform(-3, 3)) for i in range(17)]
+    out = []
+    for i in range(frames):
+        t = (i + 0.4) / frames
+        L = Light(size)
+        if t < 0.6:
+            for a0, ln in ((-160, 80), (-50, 60), (40, 92), (150, 44)):
+                L.crescent(c, c, 72 + 26 * ease_out(t / 0.6), 15 * (1 - t / 0.6) + 1.2, a0, a0 + ln * (1 - 0.5 * t), EMBER, 0.8)
+        for a, v, z, r0, w in bits:
+            x = c + math.cos(math.radians(a)) * (30 + v * ease_out(t, 2))
+            y = c + math.sin(math.radians(a)) * (30 + v * ease_out(t, 2)) + 130 * t * t
+            z1 = z * (1 - 0.35 * t)
+            if y > size - 8:
+                continue
+            q = [(x + z1 * k * math.cos(r0 + w * t + b), y + z1 * k * math.sin(r0 + w * t + b)) for b, k in ((0.2, 1.0), (1.9, 0.8), (3.4, 1.05), (4.9, 0.6))]
+            L.lay(q, (74, 62, 84))
+            L.lay([(x, y)] + q[2:4] + [q[0]], (138, 124, 146))
+            L.lay([q[2], q[3], (x + (q[3][0] - x) * 0.5, y + (q[3][1] - y) * 0.5)], (206, 194, 208))
+        out.append(L.done(1.7, (12, 8, 16), (170, 30, 36), 0.5 * max(0.0, 1 - 1.6 * t), 9.0))
+    return out
+
+
+@kept
+def notch(f, foe=False, px=40):
+    """The notch a throw came to: larger than its fellows, white-hot, a light round it."""
+    ramp = HOTGOLD if not foe else EMBER
+    if f == 1:
+        ramp = [(40, 4, 12), (110, 12, 24), (190, 30, 40), (240, 80, 76), (255, 140, 126), (255, 206, 194), (255, 250, 246)]
+    L = Light(px)
+    c, a = px / 2, math.radians(angle(f))
+    ux, uy = math.cos(a), math.sin(a)
+    P_ = lambda r, s_: (c + ux * r - uy * s_, c + uy * r + ux * s_)
+    for k, tone in ((1.0, 3), (0.74, 5), (0.46, 6)):
+        w, h = 13.0 * k, 17.0 * k
+        L.lay([P_(-h / 2, -w * 0.40), P_(h / 2, -w * 0.54), P_(h / 2, w * 0.54), P_(-h / 2, w * 0.40)], ramp[tone])
+    L.lay([P_(-8.2, -4.4), P_(-14.4, 0), P_(-8.2, 4.4)], ramp[5])                  # and a point toward the die
+    return L.done(1.8, (6, 4, 10), ramp[3], 0.95, 4.2)
+
+
+def numerals(kind, px=56, pad=4):
+    """0 to 9 for a die's front face: large, white, with a dark edge (it is what he looks for); the stone's own hue only at the letters' feet."""
+    import thin5
+    tone = {"Ours": ((255, 255, 255), (236, 226, 255), (22, 6, 48)), "Foe": ((255, 255, 255), (255, 226, 208), (48, 4, 10)), "Best": ((255, 255, 255), (255, 246, 206), (104, 36, 4)),
+            "Worst": ((240, 236, 240), (186, 174, 182), (14, 9, 14))}[kind]
+    thin5.NUM["_die"] = tone
+    keep, thin5.DIGIT_OUT = thin5.DIGIT_OUT, pad
+    try:
+        return {k: v for k, v in thin5.digits(px, "_die").items() if k.isdigit()}
+    finally:
+        thin5.DIGIT_OUT = keep
+        del thin5.NUM["_die"]
+
+
+def with_number(im, text, kind, cx, cy, pad=4):
+    """A number laid on a die, its middle at cx, cy (units): what the screen does with the same pieces."""
+    ds = numerals(kind)
+    w = sum(ds[ch].width - 2 * pad * S for ch in text) + 2 * pad * S
+    x = cx * S - w / 2
+    for ch in text:
+        g = ds[ch]
+        im.alpha_composite(g, (int(round(x)), int(round(cy * S - g.height / 2))))
+        x += g.width - 2 * pad * S
+    return im
+
+
+# --------------------------------------------------------------------------------------------------------------- into the kit
+def indexed(im, n=256):
+    """An RGBA picture in n colours, chosen by their clusters in colour times clearness: a glow keeps its many shades of see-through, which PIL's octree
+    breaks into steps."""
+    from scipy.spatial import cKDTree
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    flat = a.reshape(-1, 4)
+    seen, back = np.unique(flat.astype(np.uint8).view(np.uint32).ravel(), return_inverse=True)
+    table = seen.view(np.uint8).reshape(-1, 4).astype(np.float32)
+    table[table[:, 3] < 0.5] = 0
+    if len(table) > n:
+        count = np.bincount(back, minlength=len(table)).astype(np.float32)
+        al = table[:, 3:4] / 255.0
+        f = np.hstack([table[:, :3] * al, table[:, 3:4] * 1.3]).astype(np.float32)
+        rng = np.random.default_rng(1)
+        w = np.sqrt(count) + 0.4
+        pick = rng.choice(len(f), size=min(24000, 6 * len(f)), p=w / w.sum())
+        cv2.setRNGSeed(3)
+        _c, _l, mid = cv2.kmeans(f[pick], n - 1, None, (cv2.TERM_CRITERIA_MAX_ITER, 9, 0), 1, cv2.KMEANS_RANDOM_CENTERS)
+        mid = np.vstack([np.zeros((1, 4), np.float32), mid])
+        near = cKDTree(mid).query(f)[1]
+        # a cluster's colour is its members' own mean
+        out = np.zeros((n, 4), np.float32)
+        tot = np.bincount(near, weights=count, minlength=n)
+        for c in range(4):
+            out[:, c] = np.bincount(near, weights=count * f[:, c], minlength=n) / np.maximum(tot, 1e-6)
+        out[:, 3] /= 1.3
+        out[:, :3] = out[:, :3] / np.maximum(out[:, 3:4] / 255.0, 1e-3)
+        out[near[(table[:, 3] < 0.5)]] = 0 if (table[:, 3] < 0.5).any() else out[near[(table[:, 3] < 0.5)]]
+        table, back = out, near[back]
+    table = table.round().clip(0, 255).astype(np.uint8)
+    p = Image.fromarray(back.reshape(im.height, im.width).astype(np.uint8), "P")
+    p.putpalette(table[:, :3].tobytes())
+    p.info["transparency"] = table[:, 3].tobytes()
+    return p
+
+
+SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter")                                    # soft edges: the 256 colours are shared over colour and clearness
+ONCE = ("Tumble", "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shine", "Shatter")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet"
+
+
+def pieces():
+    """name: (image at S, its border or 0). A strip carries its frames in info["sheet"]: a frame's width and height, how many in a row, how many."""
+    o = {}
+    for kind in STONES:
+        o["Die_" + kind] = (lying(kind), 0)
+        o["DieS_" + kind] = (lying(kind, SMALL, 0.0), 0)
+        for ch, im in numerals(kind).items():
+            o["DieNo%s_%s" % (kind, ch)] = (im, 0)
+    o["DieCrack"] = (cracks(), 0)
+    for f in range(2, 21):
+        o["Gate_%d" % f] = (gate(f), 0)
+    for side, foe in (("Ours", False), ("Foe", True)):
+        o["Dish_" + side] = (dish(foe), 0)
+        for state in STATES:
+            for f in range(1, 21):
+                o["Seg%s_%s%d" % (side, state, f)] = (segment(state, f, foe), 0)
+        for f in range(1, 21):
+            o["Notch%s_%d" % (side, f)] = (notch(f, foe), 0)
+        fr = tumble(side)
+        o["Tumble_" + side] = (strip(fr, 4), 0)
+        fr = shine(foe)
+        o["Shine_" + side] = (strip([f.resize((f.width // S, f.height // S), Image.LANCZOS) for f in fr], 4), 0)
+        for i, f in enumerate(land(foe)):
+            o["Land%s_%d" % (side, i)] = (f, 0)
+        for i, f in enumerate(twenty(foe)):
+            o["Twenty%s_%d" % (side, i)] = (f, 0)
+    for i, f in enumerate(shatter()):
+        o["Shatter_%d" % i] = (f, 0)
+    return o
+
+
+def strip(frames, per):
+    im = sheet_of(frames, per)
+    im.info["sheet"] = [frames[0].width, frames[0].height, per, len(frames)]
+    return im
+
+
+def export(only=()):
+    """These pieces alone into the pack's kit and its manifest, the rest left as they are: what kit3.py does with all of it, in seconds."""
+    import json
+    import kit3
+    ps = {n: p for n, p in pieces().items() if not only or n.startswith(tuple(only))}
+    rows = json.load(open(kit3.MANIFEST))
+    total = 0
+    for name, (im, border) in ps.items():
+        total += kit3.put(name, im, border, kit3.PACK, rows)
+    json.dump(rows, open(kit3.MANIFEST, "w"), indent=1, sort_keys=True)
+    print(len(ps), "pieces,", total // 1024, "KB; the kit has", len(rows))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["export"]:
+        export(a[1:])
+        sys.exit()
+    if a[:2] == ["look", "light"]:
+        im = Image.new("RGBA", (2500, 1900), (84, 118, 72, 255))
+        ImageDraw.Draw(im).rectangle([0, 950, 2500, 1900], fill=(196, 186, 160, 255))
+        for h, foe in ((0, False), (950, True)):
+            for i, f in enumerate(land(foe)):
+                im.alpha_composite(f.resize((160, 160), Image.LANCZOS), (10 + i * 176, 4 + h))
+            for i in range(1, 21):
+                im.alpha_composite(notch(i, foe), (720 + (i - 1) * 84, 10 + h))
+            for i, f in enumerate(twenty(foe)):
+                q = Image.new("RGBA", (BURST, BURST), (0, 0, 0, 0))
+                q.alpha_composite(f.resize((BURST, BURST), Image.LANCZOS))
+                q.alpha_composite(dish(foe).resize((DISH, DISH), Image.LANCZOS), ((BURST - DISH) // 2,) * 2)
+                im.alpha_composite(q.resize((340, 340), Image.LANCZOS), (i * 310, 170 + h))
+            for i, f in enumerate(shine(foe)[:6]):
+                im.alpha_composite(f.resize((300, 300), Image.LANCZOS), (10 + i * 300, 560 + h))
+            if not foe:
+                for i, f in enumerate(shatter()):
+                    im.alpha_composite(f.resize((220, 220), Image.LANCZOS), (1820 + (i % 3) * 225, 500 + (i // 3) * 225))
+            else:
+                x = 1800
+                for k in STONES:
+                    for q, g in numerals(k).items():
+                        im.alpha_composite(g, (x, 560 + h + list(STONES).index(k) * 90))
+                        x += g.width - 10
+                    x = 1800
+        im.convert("RGB").save(a[2])
+        sys.exit()
+    if a[:2] == ["look", "die"]:
+        im = Image.new("RGBA", (1500, 1000), (84, 118, 72, 255))
+        ImageDraw.Draw(im).rectangle([750, 0, 1500, 1000], fill=(148, 128, 92, 255))
+        for i, (n, need, foe, said) in enumerate((("Ours", 11, 0, "13"), ("Foe", 8, 1, "17"), ("Best", 5, 0, "20"), ("Worst", 14, 0, "1"))):
+            q = Image.new("RGBA", (DISH * S, DISH * S), (0, 0, 0, 0))
+            q.alpha_composite(dish(bool(foe)))
+            q.alpha_composite(whole_ring("x" + "".join("g" if f == 20 else "l" if f >= need else "h" if f >= need - 4 else "." for f in range(2, 21)), bool(foe)))
+            o = (DISH - DIE) // 2 * S
+            q.alpha_composite(lying(n), (o, o - 2))
+            if n == "Worst":
+                q.alpha_composite(cracks(), (o, o - 2))
+            g = notch(int(said), bool(foe))
+            q.alpha_composite(g, (int((DISH / 2 + RING_R * math.cos(math.radians(angle(int(said))))) * S - g.width / 2), int((DISH / 2 + RING_R * math.sin(math.radians(angle(int(said))))) * S - g.height / 2)))
+            with_number(q, said, n, DISH / 2, DISH / 2 + 1)
+            im.alpha_composite(q, (20 + i * 370, 20))
+            im.alpha_composite(q.resize((DISH, DISH), Image.LANCZOS), (20 + i * 370, 380))
+            im.alpha_composite(q.resize((90, 90), Image.LANCZOS), (280 + i * 370, 460))
+            im.alpha_composite(lying(n, SMALL), (220 + i * 370, 400))
+        for k, f in enumerate(tumble("Ours", 6) + tumble("Foe", 6)):
+            im.alpha_composite(f.resize((DIE, DIE), Image.LANCZOS), (10 + (k % 12) * 122, 600))
+        im.convert("RGB").save(a[2])

@@ -1043,7 +1043,7 @@ final class Evolved {
             p.cues.add(Cue.dice(at, t.actor, name, DiceShow.of(DiceShow.What.THROWN, DiceShow.Die.of(r.dice[0], r.dice[0] > 10 ? DiceShow.How.GOLD : DiceShow.How.SHUT)), ms));
             return;
         }
-        p.cues.add(new Cue(at, Cue.Kind.PANEL, "roll", t.actor, null, ms, NONE, NONE, name, null, StagePlayer.dice(r)));
+        p.cues.add(Cue.roll(at, t.actor, name, StagePlayer.dice(r), ms, p.thrown(t)));
     }
 
     // ---- what is nobody's move
