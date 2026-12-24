@@ -217,9 +217,9 @@ final class UiScreen {
         List<El> drawn = new ArrayList<>(), pieces = new ArrayList<>();
         Map<El, List<El>> over = new HashMap<>();
         for (El r : roots) walk(r, List.of(), drawn, over);
-        // a page puts the whole screen back in dark steps (RpgDim0 ...): what lies behind them is seen, not read
+        // a page puts the whole screen back under a dark (RpgDim): what lies behind them is seen, not read
         for (int i = drawn.size() - 1; i >= 0; i--) {
-            if (drawn.get(i).id == null || !drawn.get(i).id.matches("Rpg\\w*Dim\\d")) continue;
+            if (drawn.get(i).id == null || !drawn.get(i).id.matches("Rpg\\w*Dim")) continue;
             drawn.subList(0, i).clear();
             break;
         }

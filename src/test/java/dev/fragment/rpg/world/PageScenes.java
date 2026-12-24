@@ -228,8 +228,13 @@ final class PageScenes {
         l.add(new HudScenes.Named("evolve_raised", page(evolve("Healer", 9, "Smite", Map.of("Mend", "Undo"), held("Radiance", 1, "Prism", 1)), 6, null, healer)));
         Page.Cards evo = evolve("Mage", 5, "Frost Bolt", Map.of(), held("Twin Flame", 1));
         UICommandBuilder now = page(evo, evo.tabs().size(), null, mage);
-        PageView.taken(now, kit, evo, 0, 1);
+        PageView.taken(now, kit, look, evo, 0, 9000, false);
         l.add(new HudScenes.Named("evolve_taken", now));
+        for (int t : new int[]{0, 220, 330, 420, 540, 700, 790, 835, 880, 970, 1105, 1150}) {
+            UICommandBuilder on = page(evo, evo.tabs().size(), null, mage);
+            PageView.taken(on, kit, look, evo, 0, t, false);
+            l.add(new HudScenes.Named("evolves_" + String.format("%04d", t), on));
+        }
         Asks[] found = new Asks[6];
         int[] raise = {1, -1, 0, 1, -1, 0};
         String[] names = {"event", "helper", "shrine", "station", "beds", "trader"};

@@ -380,23 +380,24 @@ class PageTest {
         }
         int[] done = new int[1];
         UICommandBuilder[] last = new UICommandBuilder[1];
-        Runner take = PageCue.take(S.kit, evo, 2, 0, x -> last[0] = x, () -> true, () -> done[0]++);
+        Runner take = PageCue.take(S.kit, S.look, evo, 2, 0, false, x -> last[0] = x, () -> true, () -> done[0]++);
         long t = 0;
         while (take.run(t)) {
             assertEquals(0, done[0], "taken before it has stood");
             t += 33;
         }
         assertEquals(1, done[0]);
-        assertTrue(t >= PageCue.GO + PageCue.STAND && t < PageCue.GO + PageCue.STAND + 100, t + " ms");
+        long moves = PageView.moves(evo, false);
+        assertTrue(moves > PageView.moves(evo, true) && t >= moves + PageCue.STAND && t < moves + PageCue.STAND + 100, t + " ms");
         UICommandBuilder cmd = S.page(evo, evo.tabs().size() + 2, null, S.band());
-        PageView.taken(cmd, S.kit, evo, 2, 1);
+        PageView.taken(cmd, S.kit, S.look, evo, 2, moves, false);
         reads("a form taken", cmd, wrong);
         double[] at = new UiScreen(S.kit, cmd).rect("RpgC2", 1920, 1080);
         assertEquals(960, at[0] + at[2] / 2, 1, "in the middle");
         assertNull(new UiScreen(S.kit, cmd).rect("RpgC0", 1920, 1080));
         assertEquals("Frost Bolt is Splinterfrost now", PageView.now(evo, 2));
         // whoever leaves while it stands there has taken nothing
-        Runner left = PageCue.take(S.kit, evo, 1, 0, x -> { }, () -> false, () -> done[0]++);
+        Runner left = PageCue.take(S.kit, S.look, evo, 1, 0, false, x -> { }, () -> false, () -> done[0]++);
         assertFalse(left.run(5000));
         assertEquals(1, done[0]);
         for (Growth.Form f : S.growth.forms()) assertTrue(words(f.base + " is " + f.id + " now") <= 8, f.id);

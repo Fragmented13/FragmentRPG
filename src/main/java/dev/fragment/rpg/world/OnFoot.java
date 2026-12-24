@@ -2032,10 +2032,15 @@ final class OnFoot implements Questions.Host {
     /** The moment that shows: a newer one takes its place. */
     private long moment;
 
+    /** He has asked for less motion (/rpg motion). */
+    boolean calm() {
+        return plugin.calm(id);
+    }
+
     private void moment(Moment.Show s, long wait, long ms) {
         if (s == null) return;
         long mine = ++moment;
-        runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, plugin.calm(id), hud::send, () -> moment == mine && state != State.FIGHT));
+        runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, calm(), hud::send, () -> moment == mine && state != State.FIGHT));
     }
 
     /** The band has reached a level: its crest, over whatever the tablet says of it. */

@@ -655,6 +655,11 @@ final class BattleHud extends CustomUIHud {
 
     /** A row of facts at y of a card: each its picture and its words, one after the other. */
     static void facts(UICommandBuilder cmd, Kit kit, String card, List<Fact> facts, int y) {
+        facts(cmd, kit, card, facts, y, FACT_PX, 18);
+    }
+
+    /** The same in letters of px, so far from one another. */
+    static void facts(UICommandBuilder cmd, Kit kit, String card, List<Fact> facts, int y, int px, int gap) {
         Places p = kit.places;
         Places.At at = p.at(card.substring(1) + "Cost"), words = p.at(card.substring(1) + "CostText");
         int x = at.left();
@@ -664,13 +669,13 @@ final class BattleHud extends CustomUIHud {
             show(cmd, id, f != null);
             if (f == null) continue;
             tex(cmd, id + "Pic", f.piece());
-            int side = Math.min(24, kit.get(f.piece()).h()), w = roomy(kit, f.text(), FACT_PX);
+            int side = Math.min(24, kit.get(f.piece()).h()), w = roomy(kit, f.text(), px);
             place(cmd, id, x, y, words.left() + w, at.h());
             place(cmd, id + "Pic", (24 - side) / 2, (at.h() - side) / 2, side, side);
             place(cmd, id + "Text", words.left(), words.top(), w, words.h());
             text(cmd, id + "Text", f.text());
             colour(cmd, id + "Text", f.colour());
-            x += words.left() + w + 18;
+            x += words.left() + w + gap;
         }
     }
 

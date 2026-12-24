@@ -85,7 +85,7 @@ final class PageCheck {
         Page.Cards forms = pages.evolve(mage, 2, 6, can, "Fireball", Map.of(), held), ice = pages.evolve(mage, 2, 6, can, "Frost Bolt", Map.of(), held);
         page(out, at, 1500, "a pick of cards", kit, look, cards, -1, seats);
         page(out, at, 5000, "the second card raised", kit, look, cards, 1, seats);
-        taken(out, at, 3500, kit, cards, 1);
+        taken(out, at, 3500, kit, look, cards, 1);
         page(out, at, 2500, "the forms of Fireball", kit, look, forms, -1, seats);
         page(out, at, 4000, "the forms of Frost Bolt", kit, look, ice, -1, seats);
         at[0] += 2500;
@@ -94,7 +94,7 @@ final class PageCheck {
             out.add(new Shown(at[0] + i * PageCue.POINT / PageCue.WAVE, "its number pressed again: they are pointed out, " + i, cmd -> PageView.point(cmd, kit, ice, t)));
         }
         page(out, at, 4000, "its first form raised", kit, look, ice, 3, seats);
-        taken(out, at, 3000, kit, ice, 0);
+        taken(out, at, 3000, kit, look, ice, 0);
         Page.Rows rows = new Page.Rows("Check 30", "A page of rows", List.of("This is how an event, a station of the night and a trader look."), "What do you do?", List.of(
                 Page.Row.of("foot-yes", "Do it", "A thing that needs no die. It costs gold.").price(Page.Price.GOLD, "15"),
                 Page.Row.of("foot-die", "Roll for it", "Roll 10 or more: it works. Lower: it goes badly, and here is a second line to see it break.").price(Page.Price.DIE, "10 or more").by(0),
@@ -158,11 +158,11 @@ final class PageCheck {
         }
     }
 
-    private static void taken(List<Shown> out, long[] at, long after, Kit kit, Page.Cards p, int card) {
+    private static void taken(List<Shown> out, long[] at, long after, Kit kit, Look look, Page.Cards p, int card) {
         at[0] += after;
-        for (int i = 1; i <= PageCue.STEPS; i++) {
-            double t = i / (double) PageCue.STEPS;
-            out.add(new Shown(at[0] + i * PageCue.GO / PageCue.STEPS, PageView.now(p, card), cmd -> PageView.taken(cmd, kit, p, card, t)));
+        for (long ms = 0; ms <= PageView.moves(p, false) + PageCue.TICK; ms += PageCue.TICK) {
+            long t = Math.min(ms, PageView.moves(p, false));
+            out.add(new Shown(at[0] + ms, PageView.now(p, card), cmd -> PageView.taken(cmd, kit, look, p, card, t, false)));
         }
     }
 

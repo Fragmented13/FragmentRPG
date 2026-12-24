@@ -115,7 +115,7 @@ final class Asking {
         if (!taking && Roadside.page(o.look, what) instanceof Page.Cards p && raised >= p.tabs().size() && raised < p.tabs().size() + p.cards().size()) {
             taking = true;
             o.heard.role("take");
-            o.runners.add(PageCue.take(o.kit, p, raised - p.tabs().size(), System.currentTimeMillis(), o.hud::send, () -> o.asking == this, this::taken));
+            o.runners.add(PageCue.take(o.kit, o.look, p, raised - p.tabs().size(), System.currentTimeMillis(), o.calm(), o.hud::send, () -> o.asking == this, this::taken));
             return;
         }
         taken();

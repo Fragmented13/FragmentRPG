@@ -16,7 +16,8 @@ Where a piece comes from:
     here         words and digits baked in the title face (the client draws only its own fonts), masks, the wheel of light
 
 A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
-third of its size crawls: Art_ (320 px, one file) for a pick, under its Mat_, Skill_ (72) for the bar's cell, Mini_ (40)
+third of its size crawls: Art_ (360 px, one file: the figure
+alone, cut out of its painting by kit6.py) for a pick, before its Mat_, Skill_ (72) for the bar's cell, Mini_ (40)
 for a row, an enemy's shown move and the ribbon, St_ (28) for a status, El_ (24) for an element, Thing_ (72) for what a camp
 offers, Face_ (128), FaceS_ (48) and FaceR_ (34, round, in its ring) for one of the band or a class. A piece named Word_ is a name in gold leaf; Big_ a screen's title.
 
@@ -148,31 +149,9 @@ def tags_wanted(rows):
     return out
 
 
-def art(im):
-    """A pick's picture: 320 px."""
-    return im.resize((160 * S, 160 * S), Image.LANCZOS)
-
-
 # A piece shown at one size alone, and large there, has one file, at twice its units: the client takes a texture without an @2x
 # beside it as it is (the fishing plugin's kit has 38 such).
-ONCE = ("Art", "Mat") + kit6.ONCE
-
-
-def mat(tone):
-    """What lies over a painting in a card's head, so that a square picture fills a wide place: at its two sides the painting's own
-    ground goes on, dark, and in the middle there is nothing. 420 by 250 units, the picture's 250 in the middle."""
-    w, h, side, fade = 210 * S, 125 * S, 85 * S // 2, 44 * S // 2
-    _ramp, (lo, hi), edge, _glow = forms5.RAMPS[tone]
-    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    d = np.minimum(x, w - 1 - x)
-    out = np.clip((d - side) / fade, 0, 1)
-    alpha = 1 - out * out * (3 - 2 * out)
-    light = (0.20 + 0.36 * np.clip(d / (side + fade), 0, 1)) * (1 - 0.55 * np.abs(y / (h - 1) - 0.46) ** 1.4 * 2)       # darker to the card's edge, as the slabs are
-    lo, hi, edge = (np.asarray(c, np.float32) for c in (lo, hi, edge))
-    rgb = lo + (hi - lo) * light[..., None]
-    rim = np.clip(np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / (3.0 * S), 0, 1)[..., None]
-    rgb = edge * (1 - rim) + rgb * rim
-    return Image.fromarray(np.dstack([rgb, alpha * 255]).round().astype(np.uint8), "RGBA")
+ONCE = kit6.ONCE
 
 
 def die(stops, px, front, lit=1.0):
@@ -347,14 +326,10 @@ def pieces():
             out["Mini_Card" + name] = (paint3.painted(pic, 40 * S), 0)
     for d in rows:
         im = forms5.painted(d)
-        assert "Art_" + d["key"] not in out, "two pictures are called " + d["key"]
-        out["Art_" + d["key"]] = (art(im), 0)
-        MAT[d["key"]] = "Mat_" + (d.get("ground") or d["ramp"]).capitalize()
+        assert "Mini_" + d["key"] not in out, "two pictures are called " + d["key"]
         out["Mini_" + d["key"]] = (im.resize((40 * S, 40 * S), Image.LANCZOS), 0)
         if d["kind"] in ("form", "power"):
             out["Skill_" + d["key"]] = (cell_of(im), 0)
-    for tone in sorted({d.get("ground") or d["ramp"] for d in rows}):
-        out["Mat_" + tone.capitalize()] = (mat(tone), 0)
     # ---- a die for a number to stand on: as it rolls, at its best, at its worst; the lower of two; and small, beside the number it needs
     violet, amber, red, slate = forms5.VIOLET, forms5.AMBER, forms5.RIP, forms5.STEEL
     deep = lambda st: [st[0], st[0], st[1], st[1], st[2], st[2], st[3]]
@@ -400,6 +375,11 @@ def pieces():
         out["Word_" + key(w)] = (word(w, 32, ST["num"]), 0)
     for k, w in TITLES.items():
         out["Big_" + k] = (word(w, 50, ST["num"]), 0)
+    # ---- the die, the bosses, the great moments and the cards of the pages (kit6.py; the figures of the cards are cut out of the same paintings)
+    more = kit6.pieces()
+    assert not set(more) & set(out), sorted(set(more) & set(out))[:5]
+    out.update(more)
+    MAT.update(kit6.mats())
     return out
 
 

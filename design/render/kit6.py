@@ -1477,6 +1477,374 @@ def motes(kind, frames=16, w=240, h=320, n=22):
     return out
 
 
+# ------------------------------------------------------------------------------------------------------- the cards of the pages
+FIG = 180                                               # units: a card's figure (its file is twice that; it is shown larger)
+
+
+BASES = ("AimedShot", "ArrowRain", "Bastion", "BlackHole", "Bulwark", "Circle", "Cleave", "EarthArmor", "Execute", "Explosion", "Fireball", "FrostBolt", "HeavyBlow", "HoldTheLine", "Inferno", "LavaWave",
+         "Mend", "PiercingShot", "PinningShot", "Quarry", "Rally", "Revival", "Sanctuary", "Shatter", "ShieldBash", "Skyfall", "Slam", "Smite", "Sunder", "Taunt", "Ward")      # what evolves
+
+
+TONES = {"Fireball": "fire", "Explosion": "fire", "Inferno": "fire", "LavaWave": "fire", "FrostBolt": "ice", "BlackHole": "arcane", "EarthArmor": "earth", "Slam": "earth", "Taunt": "gold", "Rally": "gold",
+         "Revival": "gold", "Execute": "blood", "Mend": "nature", "Smite": "light", "Circle": "light", "Sanctuary": "light", "Ward": "mana", "Skyfall": "storm", "AimedShot": "nature", "PinningShot": "nature",
+         "ArrowRain": "nature", "Quarry": "nature", "PiercingShot": "nature"}                                      # (the others: steel)
+
+
+def _keep(self, **kw):
+    """In place of a painting's finish: the painting itself, so that its figure can be cut out."""
+    raise Painted(self, kw)
+
+
+class Painted(Exception):
+    def __init__(self, paint, kw):
+        self.paint, self.kw = paint, kw
+
+
+def cut(p, kw, px=FIG, wide=0.96):
+    """A painting's figure on nothing: its rim, a breath of its own light round it; as large as its place allows."""
+    edge = kw.get("edge", 0.022)
+    solid = (np.clip(p.a, 0, 1) > 0.5).astype(np.float32)
+    n, _l, st, _c = cv2.connectedComponentsWithStats((solid > 0).astype(np.uint8))
+    big = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.004 * N * N]          # (a spark at the sheet's edge does not make the figure small)
+    if not big:
+        big = list(range(1, n))
+    x0, y0 = min(st[i, 0] for i in big), min(st[i, 1] for i in big)
+    x1, y1 = max(st[i, 0] + st[i, 2] for i in big), max(st[i, 1] + st[i, 3] for i in big)
+    out = np.asarray(p.finish(edge=edge, edge_col=(10, 6, 12), wob=0.0, shadow=None, bloom=kw.get("bloom", 0.4), tex=kw.get("tex", 0.04)).convert("RGB")).astype(np.float32)
+    w = edge * N
+    al = np.maximum(solid, 1 - np.clip((B.dout(solid) - (w - 1.2)) / 2.4, 0, 1)).astype(np.float32)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    for near, d in ((x0 <= 2, xx), (y0 <= 2, yy), (x1 >= N - 2, N - 1 - xx), (y1 >= N - 2, N - 1 - yy)):       # what ran out of its picture runs out into the light
+        if near:
+            t = np.clip((d - 3) / (0.13 * N), 0, 1)
+            al = al * t * t * (3 - 2 * t)
+    k = min(1.55, wide * (N - 4 * w) / max(x1 - x0, y1 - y0))                          # how much larger it may be shown than it was painted
+    top = y0 <= 2                                       # one that runs out of its picture upward does not stand out of its window: it begins under the window's upper edge
+    if top:
+        k = min(k, 0.84 * N / max(1, y1 - y0))
+    side = N / k
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 if not top else side / 2 - 0.13 * side
+    M = np.float32([[px * S / side, 0, px * S / 2 - cx * px * S / side], [0, px * S / side, px * S / 2 - cy * px * S / side]])
+    pre = np.dstack([out * al[..., None], al * 255])
+    if px * S / side < 1:
+        pre = cv2.GaussianBlur(pre, (0, 0), 0.42 * side / (px * S))
+    q = cv2.warpAffine(pre, M, (px * S, px * S), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
+    a = np.clip(q[..., 3], 0, 255)
+    rgb = np.where(a[..., None] > 1, q[..., :3] / np.maximum(a[..., None] / 255, 1e-3), 0)
+    return Image.fromarray(np.dstack([rgb.clip(0, 255), a]).round().astype(np.uint8), "RGBA")
+
+
+@kept
+def figure(kind, what, code, px=FIG):
+    """The figure of a painting alone. kind: "row" (forms5's pictures.json, what: its row) or "icon" (a skill's own painting, what: its name). code: what paints it, so
+    that a painting bettered is cut anew."""
+    import forms5
+    old = B.Paint.finish
+    dots_ = forms5.dots
+    try:
+        if kind == "icon":
+            import kit3                                 # (it brings every painter's icons)
+            B.Paint.finish = _keep
+            P.ICONS[what]()
+        else:
+            import json
+            d = json.loads(what)
+            w = forms5.row(d)
+            seen = [0]
+            B.Paint.finish = _keep
+            forms5.dots = lambda p_, *a, **k: None if len(a) and isinstance(a[0], list) and len(a[0]) <= 5 and (a[-1] if a else 0) == w["seed"] + 500 else dots_(p_, *a, **k)
+            forms5.picture(d)
+    except Painted as e:
+        B.Paint.finish = old
+        return cut(e.paint, e.kw, px)
+    finally:
+        B.Paint.finish, forms5.dots = old, dots_
+    raise ValueError("no painting: " + what)
+
+
+def figures(only=()):
+    """name: figure, for every picture of the pages: the cards, the forms, the powers, and the spells they come from."""
+    import json
+    import forms5
+    import kit3
+    o = {}
+    for d in forms5.rows():
+        o["Art_" + d["key"]] = lambda d=d: figure("row", json.dumps({k: v for k, v in d.items() if k not in ("name", "text", "cls", "of", "kind")}, sort_keys=True), hashed(forms5.code_of(d["motif"])))
+    src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)).read() for f in ("brush3.py", "paint3.py", "paint4.py"))
+    for name in BASES:
+        o["Art_" + name] = lambda name=name: figure("icon", kit3.SKILLS[name], hashed(src))
+    return {n: f for n, f in o.items() if not only or n.startswith(tuple(only))}
+
+
+def mats():
+    """The ground each figure stands before: Art_<key> on Mat_<tone>."""
+    import forms5
+    o = {d["key"]: "Mat_" + (d.get("ground") or d["ramp"]).capitalize() for d in forms5.rows()}
+    o.update({b: "Mat_" + TONES.get(b, "steel").capitalize() for b in BASES})
+    return o
+
+
+def hashed(text):
+    import hashlib
+    return hashlib.sha1(text.encode()).hexdigest()[:16]
+
+
+COPPER = [(28, 10, 8), (70, 28, 16), (122, 54, 26), (174, 88, 42), (218, 134, 72), (246, 188, 126), (255, 236, 206)]
+SILVER = [(16, 20, 32), (44, 52, 72), (84, 96, 122), (128, 144, 172), (176, 192, 214), (218, 230, 244), (255, 255, 255)]
+RARE = [(30, 10, 54), (84, 26, 110), (170, 60, 150), (244, 120, 130), (255, 184, 104), (255, 230, 150), (255, 255, 236)]
+METALS = {"Copper": COPPER, "Silver": SILVER, "Gold": GOLD, "Rare": RARE}
+# a class's own cloth, and the dark its cards are cut from (top, foot)
+BANDS = {"Tank": (ROYAL, (24, 36, 66), (9, 13, 28)), "Warrior": (WINE, (56, 24, 30), (22, 9, 14)), "Mage": (PLUMS, (42, 28, 74), (15, 10, 30)), "Healer": (OCHRE, (60, 42, 26), (22, 15, 12)),
+         "Ranger": (PINE, (24, 50, 40), (8, 20, 18)), "Skald": (P.TEAL, (20, 52, 58), (7, 20, 26)), "Band": (FROST, (32, 44, 66), (11, 16, 28))}
+BOARD, BOARD_EDGE, BOARD_PAD = 124, 52, 10
+
+
+def eight(x0, y0, x1, y1, c):
+    return [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+
+
+@kept
+def board(cls, metal):
+    """A card: a band of metal that says how far it has come, a band of enamel in the class's own colour, a slab of dark in it; corners of chiselled metal with a stone.
+    A 9-slice: along its sides nothing changes."""
+    ramp, top, foot = BANDS[cls]
+    met = METALS[metal]
+    n, p = BOARD + 2 * BOARD_PAD, BOARD_PAD
+    q = Sheet(n, n)
+    e = lambda i, c: q.poly(eight(p + i, p + i, n - p - i, n - p - i, c))
+    outer = e(0, 13)
+    q.shadow(outer, 2, 5, 4, 0.6)
+    q.lay((7, 5, 11), outer)
+    ring = np.clip(e(2.2, 12) - e(9.6, 9), 0, 1)
+    q.lay(*hewn((n, n), ring, met, 3, 3.4, 0.10, 0.98, 0, 0.05, 0.0, 0.26, 0.42))
+    band = np.clip(e(11.2, 8.4) - e(18.4, 6), 0, 1)
+    q.lay(*hewn((n, n), band, ramp, 5, 3.4, 0.24, 0.94, 0, 0.03, 0.0, 0.20, 0.34))
+    q.lay(*hewn((n, n), np.clip(e(20.0, 5.6) - e(21.8, 5), 0, 1), met, 5, 1.0, 0.30, 0.90, 0, 0.02, 0.0, 0.20, 0.30))
+    yy = np.mgrid[0:n * S, 0:n * S][0].astype(np.float32) / S
+    t = np.clip((yy - p - BOARD_EDGE) / (BOARD - 2 * BOARD_EDGE), 0, 1)[..., None]
+    body = e(23, 4.4)
+    q.lay(np.array(top, np.float32) * (1 - t) + np.array(foot, np.float32) * t, body)
+    # what runs along the sides is the same everywhere, so that it can be drawn out
+    a, b = (p + BOARD_EDGE) * S, (n - p - BOARD_EDGE) * S
+    for arr in (q.c, q.a):
+        arr[:, a:b] = arr[:, a:b].mean(1, keepdims=True)
+        side = arr[a:b].mean(0, keepdims=True)
+        keep_ = np.zeros(arr.shape[1], bool)
+        keep_[(p + 23) * S:(n - p - 23) * S] = True
+        arr[a:b][:, ~keep_] = side[:, ~keep_]
+    # the corners
+    pl = [(-3, 9), (9, -3), (47, -3), (50, 4), (43, 13), (31, 16), (25, 25), (16, 31), (13, 43), (4, 50), (-3, 47)]
+    for sx in (0, 1):
+        for sy in (0, 1):
+            f = lambda pts: [((p + x) if not sx else (n - p - x), (p + y) if not sy else (n - p - y)) for x, y in pts]
+            m = q.poly(f(pl))
+            q.shadow(m, 1, 2, 1.4, 0.5)
+            q.rim(m, 1.7)
+            q.lay(*hewn((n, n), m, met, 11 + sx + 2 * sy, 3.2, 0.14, 0.98, 13, 0.10, 0.16, 0.22, 0.42))
+            for sc, col in ((9.6, (8, 5, 12)), (7.8, None)):
+                g = q.poly(f([(16 - sc, 16), (16, 16 - sc), (16 + sc, 16), (16, 16 + sc)]))
+                q.lay(col, g) if col else q.lay(*hewn((n, n), g, ramp, 4, 6.0, 0.42, 1.0, 0, 0.0, 0.0, 0.3, 0.62))
+            q.lay((255, 255, 255), q.poly([((p + 13) if not sx else (n - p - 17), (p + 13) if not sy else (n - p - 17)) and (x + ((p + 14) if not sx else (n - p - 18)), y + ((p + 13) if not sy else (n - p - 17))) for x, y in ((0, 1.6), (1.6, 0), (3.2, 1.6), (1.6, 3.2))]) * 0.9)
+    return q.done(p)
+
+
+def nine(im, w, h, b):
+    """A 9-slice drawn w by h (units), its border b."""
+    b, w, h = b * S, w * S, h * S
+    o = Image.new("RGBA", (w, h))
+    sx, sy, dx, dy = (0, b, im.width - b, im.width), (0, b, im.height - b, im.height), (0, b, w - b, w), (0, b, h - b, h)
+    for r in range(3):
+        for c in range(3):
+            o.paste(im.crop((sx[c], sy[r], sx[c + 1], sy[r + 1])).resize((dx[c + 1] - dx[c], dy[r + 1] - dy[r]), Image.BILINEAR), (dx[c], dy[r]))
+    return o
+
+
+CARD_WIDE = 440
+
+
+def board_parts(cls, metal):
+    """The same as a card needs it: its head, a piece of its middle to be drawn out downward, its foot, each as wide as the card. (The screen can change a picture while
+    it plays, not a 9-slice; and which frame a card has is known only then.)"""
+    e = BOARD_EDGE + BOARD_PAD
+    im = nine(board(cls, metal), CARD_WIDE + 2 * BOARD_PAD, BOARD + 2 * BOARD_PAD, e)
+    return im.crop((0, 0, im.width, e * S)), im.crop((0, e * S, im.width, im.height - e * S)), im.crop((0, im.height - e * S, im.width, im.height))
+
+
+SASH_W, SASH_H = 468, 74
+
+
+@kept
+def sash(cls):
+    """The cloth a card's name is on: laid round the card, its ends folded back behind it."""
+    ramp = BANDS[cls][0]
+    q = Sheet(SASH_W, SASH_H + 8)
+    dark = [tuple(int(v * 0.42) for v in c) for c in ramp]
+    for x, sx in ((14, -1), (SASH_W - 14, 1)):
+        m = q.poly([(x, 58), (x + sx * 13, 58), (x, 72)])
+        q.rim(m, 1.4)
+        q.lay(dark[3], m)
+    m = q.poly([(1, 4), (SASH_W - 1, 4), (SASH_W - 1, 60), (1, 60)])
+    q.shadow(m, 0, 4, 3, 0.55)
+    cloth(q, 2, SASH_W - 2, 4, 60, ramp, 2, 5, True)
+    yy, xx = np.mgrid[0:(SASH_H + 8) * S, 0:SASH_W * S].astype(np.float32) / S
+    shade = np.clip(1 - np.minimum(xx - 2, SASH_W - 2 - xx) / 26, 0, 1) ** 1.5 * m * 0.6
+    q.lay((8, 5, 14), shade)
+    return q.done()
+
+
+@kept
+def flag(kind, w=104, h=44):
+    """A small pennant over a card's edge: new, a step further, a pair."""
+    ramp = {"New": PINE, "Step": OCHRE, "Pair": PLUMS}[kind]
+    q = Sheet(w, h)
+    m = q.poly([(4, 3), (w - 4, 3), (w - 4, h - 5), (w - 16, h - 13), (16, h - 13), (4, h - 5)])
+    q.shadow(m, 1, 3, 2, 0.6)
+    q.rim(m, 1.8)
+    yy, xx = np.mgrid[0:h * S, 0:w * S].astype(np.float32) / S
+    v = 0.60 + 0.07 * np.cos(xx / w * 12) - 0.25 * (yy / h) - 0.05 * (np.mod((xx + yy) * 0.75, 2.0) < 1.0)
+    q.lay(B.ramp(np.clip(v, 0, 1), ramp) * 255, m)
+    q.lay(B.ramp(np.clip(v + 0.2, 0, 1), P.GOLD) * 255, m * np.clip((yy - 5.2) * S + 0.5, 0, 1) * np.clip((8.0 - yy) * S + 0.5, 0, 1))
+    return q.done()
+
+
+@kept
+def step(state, n=34):
+    """How far a card has come: a stone in a setting for each step. Has: it is his; Now: this card would set it; None: still to come."""
+    q = Sheet(n, n)
+    c = n / 2
+    dia = lambda r, dy=0: q.poly([(c - r, c + dy), (c, c - r + dy), (c + r, c + dy), (c, c + r + dy)])
+    if state == "Now":
+        q.glow(dia(13), (255, 196, 84), 3.0, 0.8)
+    q.rim(dia(13.2), 1.2)
+    q.lay(*hewn((n, n), dia(13.2), GOLD if state != "None" else IRON, 3, 2.4, 0.16, 0.95, 0, 0.04, 0.0, 0.3, 0.42))
+    q.lay((8, 5, 12), dia(9.6))
+    if state != "None":
+        q.lay(*hewn((n, n), dia(8.2), HOTGOLD if state == "Now" else AMBERS, 4, 6.4, 0.42, 1.0, 0, 0.0, 0.0, 0.25, 0.62))
+        q.lay((255, 255, 255), q.poly([(c - 3.4, c - 2.2), (c - 1.2, c - 4.6), (c - 0.2, c - 3.4), (c - 2.4, c - 1.2)]) * 0.9)
+    else:
+        q.lay((26, 28, 40), dia(7.6))
+    return q.done()
+
+
+AMBERS = [(40, 14, 4), (104, 40, 8), (172, 76, 12), (228, 122, 26), (252, 172, 64), (255, 220, 140), (255, 250, 226)]
+SIGHT_W, SIGHT_H = 392, 246                             # a card's window
+
+
+@kept
+def ground(tone):
+    """What a figure stands before in a card's window: the painting's own hue, hewn, light breaking out from behind the figure; dark to the window's edge, and the window's
+    sunk frame."""
+    import forms5
+    _ramp, (lo, hi), edge, glow = forms5.RAMPS[tone]
+    g = np.clip(B.slab(lo, hi, seed=9, focus=(0.5, 0.5), cells=9, kind="burst", reach=0.92, rays=11, lift=1.25), 0, 1)
+    W_, H_ = SIGHT_W * S, SIGHT_H * S
+    k = W_ / N
+    g = cv2.resize(g.astype(np.float32), (W_, W_), interpolation=cv2.INTER_CUBIC)[(W_ - H_) // 2:(W_ - H_) // 2 + H_] * 255
+    yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
+    dx, dy = (xx - W_ / 2) / W_, (yy - H_ * 0.50) / H_
+    r = np.sqrt((dx * 1.25) ** 2 + (dy * 1.05) ** 2)
+    glow = np.asarray(glow, np.float32)
+    th = np.arctan2(dy * H_, dx * W_)
+    beam = np.clip(np.cos(th * 9 + 0.6) * 1.6 - 0.5, 0, 1) * np.clip(1 - r / 0.58, 0, 1) * np.clip(r / 0.10, 0, 1)
+    light = np.exp(-(r / 0.26) ** 2) * 0.72 + beam * 0.26
+    g = 255 - (255 - g) * (1 - light[..., None] * glow / 255.0)
+    d = np.minimum(np.minimum(xx, W_ - 1 - xx), np.minimum(yy, H_ - 1 - yy)) / S
+    dark = 1 - 0.80 * np.clip(1 - d / 34, 0, 1) ** 1.6
+    dark *= 1 - 0.55 * np.clip(1 - yy / S / 22, 0, 1) ** 1.4                                                     # the window's upper edge throws its shadow in
+    g = g * dark[..., None]
+    q = Sheet(SIGHT_W, SIGHT_H)
+    m = q.poly(eight(0, 0, SIGHT_W, SIGHT_H, 7))
+    q.lay(g, m)
+    for i, (col, a) in enumerate((((6, 4, 10), 1.0), ((6, 4, 10), 1.0), (tuple(int(v * 0.5 + 20) for v in glow), 0.55))):
+        o_, n_ = q.poly(eight(i * 1.1, i * 1.1, SIGHT_W - i * 1.1, SIGHT_H - i * 1.1, 7 - i * 0.5)), q.poly(eight((i + 1) * 1.1, (i + 1) * 1.1, SIGHT_W - (i + 1) * 1.1, SIGHT_H - (i + 1) * 1.1, 6.5 - i * 0.5))
+        q.lay(col, np.clip(o_ - n_, 0, 1) * a)
+    return q.done()
+
+
+@kept
+def rift(stage, n=160):
+    """Light that breaks out of a picture: cracks from its middle, longer and more of them with each stage, white in their heart."""
+    rng = np.random.default_rng(23)
+    L = Light(n, n)
+    c = n / 2
+    reach = (0.40, 0.72, 1.0)[stage]
+    lines = []
+    for i in range(9):
+        a = 2 * math.pi * (i + rng.uniform(-0.22, 0.22)) / 9
+        ln = rng.uniform(0.62, 0.98) * c * 0.94
+        pts, x, y, b = [(c, c)], c, c, a
+        for q in range(6):
+            b = a + rng.uniform(-0.62, 0.62)
+            x, y = x + math.cos(b) * ln / 6, y + math.sin(b) * ln / 6
+            pts.append((x, y))
+        side = None
+        if i % 2 == 0:
+            k = 3
+            sx, sy = pts[k]
+            sb = a + (0.9 if i % 4 else -0.9)
+            side = [(sx, sy)]
+            for q in range(3):
+                sx, sy = sx + math.cos(sb + rng.uniform(-0.4, 0.4)) * ln * 0.14, sy + math.sin(sb + rng.uniform(-0.4, 0.4)) * ln * 0.14
+                side.append((sx, sy))
+        lines.append((i, pts, side))
+
+    def thick(pts, w0, w1, upto):
+        """A jagged line as a blade: broad at the middle of the picture, a point at its end."""
+        m = max(2, int(round((len(pts) - 1) * upto)) + 1)
+        pts = pts[:m]
+        l_, r_ = [], []
+        for j, (x, y) in enumerate(pts):
+            p0, p1 = pts[max(0, j - 1)], pts[min(len(pts) - 1, j + 1)]
+            dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+            d = math.hypot(dx, dy) or 1
+            w = w0 + (w1 - w0) * j / (len(pts) - 1)
+            l_.append((x - dy / d * w, y + dx / d * w))
+            r_.append((x + dy / d * w, y - dx / d * w))
+        return l_ + r_[::-1]
+
+    fat = (2.6, 3.8, 5.6)[stage]
+    for tone, k in ((3, 1.0), (5, 0.62), (6, 0.30)):
+        for i, pts, side in lines:
+            if stage == 0 and i % 3:
+                continue
+            L.lay(thick(pts, fat * k, 0.3, reach), HOTGOLD[tone])
+            if side and stage:
+                L.lay(thick(side, fat * 0.6 * k, 0.2, 1.0 if stage == 2 else 0.6), HOTGOLD[tone])
+    r = (5, 9, 17)[stage]
+    L.sun(c, c, [(360 / 9 * i + 8, r * (1.0 if i % 2 else 0.7)) for i in range(9)], r * 0.42, HOTGOLD)
+    return L.done(1.2, (120, 44, 6), (255, 176, 60), (0.8, 1.0, 1.3)[stage], 5.0 + 2 * stage)
+
+
+@kept
+def halo_edge(n=176, pad=46):
+    """The light round the card that is raised: gold, strongest at its edge. A 9-slice laid under the card."""
+    q = Sheet(n, n)
+    m = q.poly(eight(pad, pad, n - pad, n - pad, 12))
+    big = lambda u: cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * u * S + 1, 2 * u * S + 1)))
+    q.glow(big(14), (255, 138, 30), 11, 0.80)
+    q.glow(big(7), (255, 196, 84), 5, 0.90)
+    r = max(1, 4 * S)
+    fat = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+    q.lay((255, 246, 206), cv2.GaussianBlur(fat, (0, 0), 1.2))
+    a, b = (pad + 32) * S, (n - pad - 32) * S
+    for arr in (q.c, q.a):
+        arr[:, a:b] = arr[:, a:b].mean(1, keepdims=True)
+        arr[a:b] = arr[a:b].mean(0, keepdims=True)
+    return q.done(pad)
+
+
+@kept
+def dusk(w=240, h=135):
+    """What a page puts over the world: a warm dark, lighter in the middle where the cards stand, near black in the corners."""
+    yy, xx = np.mgrid[0:h * S, 0:w * S].astype(np.float32)
+    u, v = xx / (w * S) - 0.5, yy / (h * S) - 0.48
+    r = np.sqrt((u / 0.70) ** 2 + (v / 0.74) ** 2)
+    a = 0.54 + 0.38 * np.clip((r - 0.25) / 0.65, 0, 1) ** 1.3
+    t = np.clip(1 - r / 0.62, 0, 1)[..., None] ** 1.5
+    c = np.array((13, 9, 18), np.float32) * (1 - t) + np.array((44, 26, 40), np.float32) * t
+    return Image.fromarray(np.dstack([c, a * 255]).round().astype(np.uint8), "RGBA")
+
+
 def indexed(im, n=256):
     """An RGBA picture in n colours, chosen by their clusters in colour times clearness: a glow keeps its many shades of see-through, which PIL's octree
     breaks into steps."""
@@ -1514,8 +1882,8 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes")      # soft edges: the 256 colours are shared over colour and clearness
-ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Crest", "VeilGold", "VeilWine", "VeilNight")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "Flag", "Step", "HaloEdge", "Rift") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
+ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Crest", "VeilGold", "VeilWine", "VeilNight", "Art", "Mat", "Dusk", "Sash", "Rift", "BoardHead", "BoardSide", "BoardFoot")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
 
 
 def pieces(only=()):
@@ -1571,6 +1939,36 @@ def pieces(only=()):
         for kind in ("Bloat", "Heat", "Blade"):
             o["Boss%s_On" % kind], o["Boss%s_Off" % kind] = (boss_pip(kind, True), 0), (boss_pip(kind, False), 0)
         o["BossFire"] = (strip(small(boss_fire()), 2), 0)
+    if want("Art_", "Mat_", "Board", "Sash_", "Flag_", "Step_", "HaloEdge", "Dusk", "Rift_"):
+        import forms5
+        if want("Art_"):
+            for n, f in figures(tuple(q for q in only if q.startswith("Art_"))).items():
+                o[n] = (f(), 0)
+        if want("Mat_"):
+            for tone in sorted({d.get("ground") or d["ramp"] for d in forms5.rows()} | set(TONES.values()) | {"steel"}):
+                o["Mat_" + tone.capitalize()] = (ground(tone), 0)
+        if want("Board"):
+            for c in BANDS:
+                o["Board_" + c] = (board(c, "Gold"), BOARD_EDGE)
+                for m in METALS:
+                    for part, im in zip(("Head", "Side", "Foot"), board_parts(c, m)):
+                        o["Board%s_%s%s" % (part, c, m)] = (im, 0)
+        if want("Sash_"):
+            for c in BANDS:
+                o["Sash_" + c] = (sash(c), 0)
+        if want("Flag_"):
+            for c in ("New", "Step", "Pair"):
+                o["Flag_" + c] = (flag(c), 0)
+        if want("Step_"):
+            for c in ("Has", "Now", "None"):
+                o["Step_" + c] = (step(c), 0)
+        if want("Rift_"):
+            for i in range(3):
+                o["Rift_%d" % i] = (rift(i), 0)
+        if want("HaloEdge"):
+            o["HaloEdge"] = (halo_edge(), 32)
+        if want("Dusk"):
+            o["Dusk"] = (dusk(), 0)
     if want("Crest_"):
         for k in CRESTS:
             im = crest(k)
@@ -1600,9 +1998,11 @@ def export(only=()):
     import kit3
     ps = {n: p for n, p in pieces(tuple(only)).items() if not only or n.startswith(tuple(only))}
     rows = json.load(open(kit3.MANIFEST))
-    total = 0
+    total, under = 0, mats()
     for name, (im, border) in ps.items():
         total += kit3.put(name, im, border, kit3.PACK, rows)
+        if name.startswith("Art_"):
+            rows[name]["mat"] = under[name[4:]]
     json.dump(rows, open(kit3.MANIFEST, "w"), indent=1, sort_keys=True)
     print(len(ps), "pieces,", total // 1024, "KB; the kit has", len(rows))
 
@@ -1611,6 +2011,54 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["export"]:
         export(a[1:])
+        sys.exit()
+    if a[:2] == ["look", "card"]:
+        import kit3
+        im = Image.new("RGBA", (1960, 1500), (84, 118, 72, 255))
+        im.alpha_composite(dusk().resize(im.size, Image.BICUBIC))
+        for i, (cls, met, tone, fig, name, tag) in enumerate((("Mage", "Rare", "fire", "FireHawk", "Fire Hawk", None), ("Mage", "Silver", "fire", "TwinFlame", "Twin Flame", "Step"), ("Warrior", "Copper", "steel", "CrossCut", "Cross Cut", "New"),
+                                                              ("Tank", "Gold", "navy", "Rodeo", "Rodeo", "Pair"))):
+            card = Image.new("RGBA", (560 * S, 740 * S), (0, 0, 0, 0))
+            bw, bh = 440, 620
+            def nine(im_, w, h, b):
+                b *= S
+                W2, H2 = w * S, h * S
+                o = Image.new("RGBA", (W2, H2))
+                sx, sy = (0, b, im_.width - b, im_.width), (0, b, im_.height - b, im_.height)
+                dx, dy = (0, b, W2 - b, W2), (0, b, H2 - b, H2)
+                for r_ in range(3):
+                    for c_ in range(3):
+                        o.paste(im_.crop((sx[c_], sy[r_], sx[c_ + 1], sy[r_ + 1])).resize((dx[c_ + 1] - dx[c_], dy[r_ + 1] - dy[r_]), Image.BILINEAR), (dx[c_], dy[r_]))
+                return o
+            ox, oy = 60, 80
+            if i == 0:
+                card.alpha_composite(nine(halo_edge(), bw + 92, bh + 92, 78), ((ox - 46) * S, (oy - 46) * S))
+            card.alpha_composite(nine(board(cls, met), bw + 20, bh + 20, 62), ((ox - 10) * S, (oy - 10) * S))
+            gr = ground(tone if tone in __import__("forms5").RAMPS else "steel")
+            card.alpha_composite(gr, ((ox + 24) * S, (oy + 24) * S))
+            f = list(figures(("Art_" + fig,)).values())[0]()
+            card.alpha_composite(f.resize((320 * S, 320 * S), Image.LANCZOS), ((ox + 60) * S, (oy - 38) * S))
+            card.alpha_composite(sash(cls), ((ox - 14) * S, (oy + 236) * S))
+            wd = kit3.word(name, 34, kit3.ST["num"])
+            card.alpha_composite(wd, ((ox + 220) * S - wd.width // 2, (oy + 268) * S - wd.height // 2))
+            for k, st in enumerate(("Has", "Now", "None")):
+                card.alpha_composite(step(st), ((ox + 220 - 51 + 34 * k) * S, (oy + 290) * S))
+            if tag:
+                card.alpha_composite(flag(tag), ((ox + 320) * S, (oy - 6) * S))
+            im.alpha_composite(card.resize((560, 740), Image.LANCZOS), (10 + (i % 4) * 480, 0) if i < 4 else (0, 0))
+            if i < 3:
+                im.alpha_composite(card.crop((0, 0, 560 * S, 380 * S)).resize((560 * 23 // 20, 380 * 23 // 20), Image.LANCZOS), (10 + i * 640, 780))
+        im.convert("RGB").save(a[2])
+        sys.exit()
+    if a[:2] == ["look", "figures"]:
+        fs = figures(tuple("Art_" + n for n in a[3:]))
+        cols = 6
+        im = Image.new("RGBA", (cols * 260, ((len(fs) + cols - 1) // cols) * 260), (52, 30, 60, 255))
+        for i, (n, f) in enumerate(fs.items()):
+            if (i + i // cols) % 2:
+                ImageDraw.Draw(im).rectangle([(i % cols) * 260, (i // cols) * 260, (i % cols) * 260 + 259, (i // cols) * 260 + 259], fill=(150, 96, 40, 255))
+            im.alpha_composite(f().resize((256, 256), Image.LANCZOS), ((i % cols) * 260 + 2, (i // cols) * 260 + 2))
+        im.convert("RGB").save(a[2])
         sys.exit()
     if a[:2] == ["look", "moment"]:
         im = Image.new("RGBA", (1920, 1700), (84, 118, 72, 255))

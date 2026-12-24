@@ -387,6 +387,7 @@ def ribbon():
 
 
 # ------------------------------------------------------------------------------------------------- the great moments
+HALO = 900                                                                      # the wheel of light behind a card
 MOMENT_TOP, MOMENT_X, MOMENT_Y, RAYS, MOTES_AT = 92, W // 2, 230, 620, (330, 60)           # the crest's top, its light's middle, how wide that is, how far from the middle the sparks begin and how high
 
 
@@ -513,13 +514,15 @@ def pops():
 
 
 # ------------------------------------------------------------------------------------------- a page: the picks between fights
-def dims(id_, n=3):
-    """The world put back in steps: each layer shown is a step darker (a colour is never set from the code)."""
-    return [group("%s%d" % (id_, i), at(full=0), bg="#04060c(0.28)", visible=False) for i in range(n)]
+def dims(id_):
+    """What a page puts over the world: a warm dark, lighter in the middle, near black in the corners."""
+    return group(id_, at(full=0), bg=tex("Dusk"), visible=False)
 
 
-BIG_W, BIG_H, BIG_GAP, BIG_TOP, PIC, BIG_SAY, BIG_WHY, BIG_LINES = 440, 640, 34, 172, 250, 23, 19, 6
-TAB_W, TAB_H, TAB_PITCH, TAB_TOP = 124, 112, 134, 160
+BOARD_PAD, CLASSES = 10, ("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Band")
+BIG_W, BIG_H, BIG_GAP, BIG_TOP, BIG_M, BIG_SAY, BIG_WHY, BIG_LINES = 440, 700, 46, 190, 34, 23, 20, 6
+SIGHT, FIGURE, SASH_AT, STEP_SIDE = (24, 24, 392, 246), (60, -36, 320), (-14, 236), 34      # a card's window, the figure that stands out of it (left, top, side), its name's cloth
+TAB_W, TAB_H, TAB_PITCH, TAB_TOP = 132, 116, 144, 156
 
 
 def spread(i, n, w, gap):
@@ -537,35 +540,40 @@ def whose(id_, top):
 
 
 def big(i):
-    """A card of a pick: the move's card, larger. A painting across its head, a name, what it does in one bright sentence, what
-    explains it calm under that; at its foot what an evolved spell costs and reaches, or what the card's next steps will add."""
-    c, w, m, y = "RpgC%d" % i, BIG_W, 24, PIC + 18
-    fact = lambda id_, x, pic, size_: group(id_, at(x, 560, 118, 26), flat(id_ + "Pic", pic, 0, (26 - size_) // 2, size_, size_), label(id_ + "Text", at(29, 0, 86, 25), 17, INK), visible=False)
+    """A card of a pick. Its frame says whose it is (the enamel, the cloth its name is on: the class's own colour) and how far it has come (the metal); its figure stands
+    in a window of light and out over its edge; under the name a stone for each step, what it does in one bright sentence, what explains it calm under that; at its
+    foot what an evolved spell costs and reaches, or what the card's next steps will add. Behind it, once it is raised, its light."""
+    c, w, m = "RpgC%d" % i, BIG_W, BIG_M
+    fact = lambda id_, x, pic, size_: group(id_, at(x, 560, 118, 28), flat(id_ + "Pic", pic, 0, (28 - size_) // 2, size_, size_), label(id_ + "Text", at(30, 0, 86, 27), 19, INK), visible=False)
     others = []
     for k in range(2):
         n = "%sN%d" % (c, k)
-        others.append(group(n, at(m, 540 + 46 * k, w - 2 * m, 66), label(n + "Step", at(0, 0, 58, 22), 17, DIM, "Step 2", shade=None),
-                            *[label("%sL%d" % (n, q), at(64, 22 * q, w - 2 * m - 64, 22), 17, CALM, bold=False, visible=False) for q in range(OTHER_LINES)], visible=False))
+        others.append(group(n, at(m, 540 + 46 * k, w - 2 * m, 96), label(n + "Step", at(0, 0, 60, 24), 18, DIM, "Step 2", shade=None),
+                            *[label("%sL%d" % (n, q), at(66, 24 * q, w - 2 * m - 66, 24), 18, CALM, bold=False, visible=False) for q in range(OTHER_LINES)], visible=False))
+    fx, fy, fs = FIGURE
+    sw, sh = size("Sash_Mage")
+    hd = size("BoardHead_MageCopper")[1]
+    y = SASH_AT[1] + 32                                                         # the middle of the cloth
     return group(c, at(spread(i, 3, BIG_W, BIG_GAP), BIG_TOP, w, BIG_H),
-                 sliced(c + "Plate", "Slab", 0, 0, w, BIG_H), sliced(c + "On", "SlabGold", 0, 0, w, BIG_H, visible=False),
-                 flat(c + "Pic", "Art_Meteor", (w - PIC) // 2, 10, PIC, PIC), flat(c + "Mat", "Mat_Fire", 10, 10, w - 20, PIC), sliced(c + "Lip", "Lip", 9, 9, w - 18, PIC + 2),
-                 group(c + "Tag", at(w - 104, 20, 80, 30), sliced(c + "TagPlate", "Pill", 0, 0, 80, 30), label(c + "TagText", at(0, 0, 80, 29), 17, GREEN, "", "Center"), visible=False),
-                 label(c + "From", at(m, y, w - 2 * m, 22), 17, GOLD, visible=False),
-                 group(c + "Word", at(m, y + 22, 260, 40), bg=tex("Word_Strike"), visible=False), label(c + "Title", at(m, y + 20, w - 2 * m, 42), 30, NUM, visible=False),
-                 *[group("%sP%d" % (c, k), at(w - m - 16 - 20 * (2 - k), y + 34, 16, 16), bg=tex("PipOff"), visible=False) for k in range(3)],
-                 *[runs("%sS%d" % (c, k), m, y + 72 + 30 * k, w - 2 * m, 30, BIG_SAY, BRIGHT) for k in range(BIG_SAYS)],
-                 *[runs("%sW%d" % (c, k), m, y + 196 + 25 * k, w - 2 * m, 25, BIG_WHY, CALM, bold=False) for k in range(BIG_LINES)],
+                 sliced(c + "On", "HaloEdge", 0, 0, w, BIG_H, visible=False), *[group(c + part, at(-BOARD_PAD, y_, w + 2 * BOARD_PAD, h_), bg=tex("Board%s_MageCopper" % part)) for part, y_, h_ in (("Side", hd - BOARD_PAD - 1, BIG_H + 2 * BOARD_PAD - 2 * hd + 2), ("Head", -BOARD_PAD, hd), ("Foot", BIG_H + BOARD_PAD - hd, hd))],
+                 flat(c + "Mat", "Mat_Fire", *SIGHT), flat(c + "Pic", "Art_Meteor", fx, fy, fs, fs),
+                 group(c + "Crack", at(fx, fy, fs, fs), bg=tex("Rift_0"), visible=False),
+                 group(c + "Sash", at(*SASH_AT, sw, sh), bg=tex("Sash_Mage")),
+                 group(c + "Word", at(m, y - 22, w - 2 * m, 44), bg=tex("Word_Strike"), visible=False), label(c + "Title", at(m, y - 24, w - 2 * m, 46), 30, NUM, "", "Center", visible=False),
+                 *[group("%sP%d" % (c, k), at(w // 2 - 51 + STEP_SIDE * k, 291, STEP_SIDE, STEP_SIDE), bg=tex("Step_None"), visible=False) for k in range(3)],
+                 label(c + "From", at(m - 12, 304, w - 2 * m + 24, 26), 18, GOLD, "", "Center", visible=False),
+                 *[runs("%sS%d" % (c, k), m, 334 + 30 * k, w - 2 * m, 30, BIG_SAY, BRIGHT) for k in range(BIG_SAYS)],
+                 *[runs("%sW%d" % (c, k), m, 460 + 26 * k, w - 2 * m, 26, BIG_WHY, CALM, bold=False) for k in range(BIG_LINES)],
                  fact(c + "Cost", m, "Drop", 20), fact(c + "Reach", 150, "Reach_One", 24), fact(c + "El", 280, "El_Fire", 24),
-                 rule(c + "Rule", 18, 530, w - 36), *others,
-                 group(c + "Veil", at(2, 2, w - 4, BIG_H - 4), bg="#06090f(0.44)", visible=False),
-                 group(c + "Key", at(-13, -13, 40, 40), bg=tex("Key_%d" % (i + 1))),
+                 rule(c + "Rule", 34, 530, w - 68), *others,
+                 group(c + "Tag", at(w - 132, -8, *size("Flag_New")), bg=tex("Flag_New"), visible=False), label(c + "TagText", at(w - 132, -3, size("Flag_New")[0], 30), 18, NUM, "", "Center", visible=False),
+                 group(c + "Key", at(-15, -15, 40, 40), bg=tex("Key_%d" % (i + 1))),
                  visible=False, piece=True)
 
 
 def pick():
     """What a hero grows by: a card, or a spell's new form. Large cards in the middle of the dimmed world; over them, where a spell is
     chosen first, the spells it has; under them one look again, what the hero holds already, and what to do now."""
-    sheet = KIT["Halo"]["sheet"]
     tabs, held = [], []
     k0, sp, x0 = CELL / 72.0, KIT["CellShadow"]["pad"], (TAB_W - CELL) // 2
     for i in range(TABS):
@@ -575,27 +583,27 @@ def pick():
                           group(v + "Shadow", at(x0 - round(sp * k0), -round(sp * k0), round((72 + 2 * sp) * k0), round((72 + 2 * sp) * k0)), bg=tex("CellShadow")),
                           group(v + "Pic", at(x0, 0, CELL, CELL), bg=tex("Skill_Fireball")),
                           group(v + "Key", at(x0 - 9, -9, 28, 28), bg=tex("Key_%d" % (i + 1))),
-                          label(v + "Name", at(-2, 84, TAB_W + 4, 24), 18, INK, "", "Center"), visible=False, piece=True))
+                          label(v + "Name", at(-6, 84, TAB_W + 12, 26), 19, INK, "", "Center"), visible=False, piece=True))
     for i in range(HELD):
         h = "RpgH%d" % i
-        held.append(group(h, at(160 + 136 * i, 6, 132, 66), flat(h + "Pic", "Mini_Fireball", 43, 0, 40, 40),
-                          *[group("%sP%d" % (h, k), at(88, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
-                          label(h + "Name", at(0, 43, 132, 20), 16, DIM, "", "Center", shade=None, bold=False), visible=False))
+        held.append(group(h, at(160 + 146 * i, 6, 142, 66), flat(h + "Pic", "Mini_Fireball", 48, 0, 40, 40),
+                          *[group("%sP%d" % (h, k), at(93, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
+                          label(h + "Name", at(0, 42, 142, 23), 18, INK, "", "Center", shade=None, bold=False), visible=False))
     # (the picture that moves stands in a group, and the group is what is shown and hidden: his client has never read a word about hiding a sprite)
-    halo = group("RpgHalo", at(W // 2 - 560, 566 - 560, 1120, 1120),
-                 El("Sprite", "RpgHaloSheet", at(0, 0, 1120, 1120), ['TexturePath: %s;' % tex("Halo"), "Frame: (Width: %d, Height: %d, PerRow: %d, Count: %d);" % tuple(sheet), "FramesPerSecond: 12;"]),
-                 visible=False)
-    return group("RpgPick", at(0, 0, right=0, bottom=0), *dims("RpgDim"),
-                 group("RpgPickAll", at(top=0, w=W, h=H), halo, whose("RpgHead", 44), *tabs, *[big(i) for i in range(PICKS)],
+    halo = group("RpgHalo", at(W // 2 - HALO // 2, 500 - HALO // 2, HALO, HALO), sprite("RpgHaloSheet", "Rays_Gold", HALO, HALO, 12), visible=False)
+    blaze = size("TwentyOurs_0")[0] * 2
+    return group("RpgPick", at(0, 0, right=0, bottom=0), dims("RpgDim"),
+                 group("RpgPickAll", at(top=0, w=W, h=H), halo, whose("RpgHead", 34), *tabs, group("RpgBurst", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_0"), visible=False),
+                       *[big(i) for i in range(PICKS)], group("RpgBits", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_6"), visible=False),
                        group("RpgSide", at(800, 820, 320, 46), sliced("RpgSidePlate", "Slab", 0, 0, 320, 46), sliced("RpgSideOn", "SlabGold", 0, 0, 320, 46, visible=False),
-                             group("RpgSideKey", at(9, 9, 28, 28), bg=tex("Key_4")), label("RpgSideText", at(47, 0, 260, 45), 18, INK), visible=False, piece=True),
-                       group("RpgHeld", at(400, 930, W - 800, 72), label("RpgHeldWord", at(0, 6, 150, 40), 18, DIM, "", "End"), *held, visible=False, piece=True),
-                       label("RpgPickDo", at(360, 1022, 1200, 32), 20, GOLD, "", "Center")),
+                             group("RpgSideKey", at(9, 9, 28, 28), bg=tex("Key_4")), label("RpgSideText", at(47, 0, 260, 45), 19, INK), visible=False, piece=True),
+                       group("RpgHeld", at(360, 950, W - 720, 70), label("RpgHeldWord", at(0, 6, 150, 40), 19, INK, "", "End"), *held, visible=False, piece=True),
+                       label("RpgPickDo", at(360, 1026, 1200, 34), 22, GOLD, "", "Center")),
                  visible=False)
 
 
 # --------------------------------------------------------------- a page of rows, at the right: an event, a station, a trader
-STN_W, STN_H, STN_AT, STN_M = 620, 960, (1268, 60), 16
+STN_W, STN_H, STN_AT, STN_M = 620, 960, (1236, 60), 16                            # (its right edge is inside a window of 2558 by 1496, which is 1847 wide in these units)
 
 
 def panel():
@@ -609,21 +617,21 @@ def panel():
                           *framed(r, 46, 9, 58, "Skill_Potion"),
                           group(r + "Veil", at(47, 10, 56, 56), bg="#06090f(0.62)", visible=False),
                           group(r + "Key", at(9, 24, 28, 28), bg=tex("Key_%d" % (i + 1))),
-                          label(r + "Name", at(118, 8, w - 250, 28), 20, INK),
-                          *[label("%sL%d" % (r, k), at(118, 36 + 23 * k, w - 134, 23), 17, CALM, bold=False, visible=False) for k in range(ROW_LINES)],
+                          label(r + "Name", at(118, 8, w - 250, 28), 21, INK),
+                          *[label("%sL%d" % (r, k), at(118, 36 + 23 * k, w - 134, 23), 18, CALM, bold=False, visible=False) for k in range(ROW_LINES)],
                           group(r + "By", at(w - 150, 9, 28, 28), bg=tex("FaceR_Mage"), visible=False),
                           group(r + "Cost", at(w - 110, 9, 98, 28), sliced(r + "CostPlate", "Pill", 0, 0, 98, 28), flat(r + "CostPic", "Coin", 6, 2, 24, 24),
-                                label(r + "CostText", at(35, 0, 60, 27), 17, NUM), visible=False), visible=False))
+                                label(r + "CostText", at(35, 0, 60, 27), 18, NUM), visible=False), visible=False))
     goods = []
     for k, g in enumerate(("Coin", "Food", "Flask")):
         goods += [flat("RpgGood%d" % k, g, 24 + 92 * k, 903, 26, 26), label("RpgGood%dN" % k, at(56 + 92 * k, 902, 52, 28), 18, INK)]
     return group("RpgStn", at(top=0, w=W, h=H), group("RpgStnAll", at(*STN_AT, STN_W, STN_H),
                  sliced("RpgStnPlate", "Slab", 0, 0, STN_W, STN_H), whole("RpgStnStud", "Stud", STN_W // 2 - 20, -3),
-                 label("RpgStnFrom", at(24, 16, STN_W - 48, 22), 16, GOLD, shade=None),
+                 label("RpgStnFrom", at(24, 14, STN_W - 48, 24), 18, GOLD, shade=None),
                  label("RpgStnTitle", at(24, 36, STN_W - 48, 42), 30, NUM),
-                 *[label("RpgStnL%d" % k, at(24, 84 + 25 * k, STN_W - 48, 25), 18, CALM, bold=False, visible=False) for k in range(SAID)],
+                 *[label("RpgStnL%d" % k, at(24, 84 + 25 * k, STN_W - 48, 25), 19, CALM, bold=False, visible=False) for k in range(SAID)],
                  label("RpgStnAsk", at(24, 196, STN_W - 48, 28), 20, INK, visible=False),
-                 *rows, rule("RpgStnRule", 18, 894, STN_W - 36), *goods, label("RpgStnDo", at(300, 902, STN_W - 324, 28), 18, GOLD, "", "End"), piece=True),
+                 *rows, rule("RpgStnRule", 18, 894, STN_W - 36), *goods, label("RpgStnDo", at(300, 902, STN_W - 324, 28), 19, GOLD, "", "End"), piece=True),
                  visible=False)
 
 
@@ -658,30 +666,33 @@ def tell():
 
 
 # ---------------------------------------------------------------------------------------------------- the end of a run
-END_W, END_H, END_COL, BECAME = 1240, 708, 290, 5
+END_W, END_H, END_COL, END_TOP, BECAME = 1360, 742, 314, 236, 5
 
 
 def ending():
-    """How a run ended: a title, a line of the story, the four who walked it with what they became, and four numbers."""
+    """How a run ended: its crest over the page's head, a line of the story, the four who walked it, each in their class's own frame with what they became, and four
+    numbers. After a win the wheel of light turns behind the crest."""
     cols, stats = [], []
-    x0 = (END_W - (4 * END_COL + 3 * 10)) // 2
+    x0 = (END_W - (4 * END_COL + 3 * 12)) // 2
     for i in range(PARTY_ROWS):
         e = "RpgE%d" % i
-        cols.append(group(e, at(x0 + (END_COL + 10) * i, 152, END_COL, 400), sliced(e + "Row", "Row", 0, 0, END_COL, 400),
-                          *framed(e, 14, 14, 92, "Face_Mage"),
-                          label(e + "Name", at(120, 20, END_COL - 130, 32), 22, INK), label(e + "Kind", at(120, 50, END_COL - 130, 22), 16, DIM, shade=None, bold=False),
-                          label(e + "Cards", at(120, 74, END_COL - 130, 22), 16, GOLD, shade=None),
-                          *[group("%sF%d" % (e, k), at(14, 122 + 54 * k, END_COL - 28, 48), flat("%sF%dPic" % (e, k), "Mini_Meteor", 0, 4, 40, 40), label("%sF%dName" % (e, k), at(52, 2, END_COL - 84, 24), 18, NUM),
-                                  label("%sF%dFrom" % (e, k), at(52, 25, END_COL - 84, 20), 16, DIM, shade=None, bold=False), visible=False) for k in range(BECAME)],
-                          label(e + "None", at(16, 124, END_COL - 32, 24), 16, DIM, "No spell evolved", shade=None, bold=False, visible=False), visible=False))
+        cols.append(group(e, at(x0 + (END_COL + 12) * i, 130, END_COL, 452), *[sliced(e + c, "Board_" + c, 0, 0, END_COL, 452, visible=False) for c in CLASSES],
+                          *framed(e, 30, 30, 96, "Face_Mage"),
+                          label(e + "Name", at(138, 34, END_COL - 158, 34), 24, NUM), label(e + "Kind", at(138, 68, END_COL - 158, 26), 18, INK, bold=False),
+                          label(e + "Cards", at(138, 94, END_COL - 158, 26), 18, GOLD),
+                          *[group("%sF%d" % (e, k), at(32, 142 + 56 * k, END_COL - 60, 52), flat("%sF%dPic" % (e, k), "Mini_Meteor", 0, 4, 42, 42), label("%sF%dName" % (e, k), at(54, 2, END_COL - 114, 26), 20, NUM),
+                                  label("%sF%dFrom" % (e, k), at(54, 27, END_COL - 114, 22), 17, CALM, shade=None, bold=False), visible=False) for k in range(BECAME)],
+                          label(e + "None", at(34, 144, END_COL - 64, 26), 18, CALM, "No spell evolved", shade=None, bold=False, visible=False), visible=False))
     for k in range(4):
         q = "RpgEn%d" % k
-        stats.append(group(q, at(x0 + (END_COL + 10) * k, 566, END_COL, 70), label(q + "No", at(0, 0, END_COL, 42), 30, NUM, "", "Center"), label(q + "Word", at(0, 40, END_COL, 24), 16, DIM, "", "Center", shade=None), visible=False))
-    return group("RpgEnd", at(0, 0, right=0, bottom=0), *dims("RpgEndDim"),
-                 group("RpgEndAll", at(top=0, w=W, h=H), group("RpgEndPage", at((W - END_W) // 2, 150, END_W, END_H), sliced("RpgEndPlate", "Slab", 0, 0, END_W, END_H), whole("RpgEndStud", "Stud", END_W // 2 - 20, -3),
-                       group("RpgEndWord", at(400, 26, 440, 60), bg=tex("Big_Victory")),
-                       label("RpgEndLine", at(60, 96, END_W - 120, 30), 20, INK, "", "Center"),
-                       *cols, *stats, rule("RpgEndRule", 18, 648, END_W - 36), label("RpgEndDo", at(60, 658, END_W - 120, 32), 20, GOLD, "", "Center"), piece=True)),
+        stats.append(group(q, at(x0 + (END_COL + 12) * k, 592, END_COL, 74), label(q + "No", at(0, 0, END_COL, 46), 36, NUM, "", "Center"), label(q + "Word", at(0, 44, END_COL, 26), 18, INK, "", "Center", shade=None), visible=False))
+    cw, ch = size("Crest_RoadIsYours")
+    return group("RpgEnd", at(0, 0, right=0, bottom=0), dims("RpgEndDim"),
+                 group("RpgEndAll", at(top=0, w=W, h=H), group("RpgEndRays", at(W // 2 - 380, 150 - 380, 760, 760), sprite("RpgEndRaysStrip", "Rays_Gold", 760, 760, 12), visible=False),
+                       group("RpgEndPage", at((W - END_W) // 2, END_TOP, END_W, END_H), sliced("RpgEndPlate", "Slab", 0, 0, END_W, END_H),
+                             label("RpgEndLine", at(60, 84, END_W - 120, 34), 23, INK, "", "Center"),
+                             *cols, *stats, rule("RpgEndRule", 18, 684, END_W - 36), label("RpgEndDo", at(60, 694, END_W - 120, 34), 21, GOLD, "", "Center"), piece=True),
+                       group("RpgEndCrest", at((W - cw) // 2, 6, cw, ch), bg=tex("Crest_RoadIsYours"))),
                  visible=False)
 
 
