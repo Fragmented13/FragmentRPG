@@ -789,6 +789,7 @@ def held_reach(model, clip, frame):
 def write(rig, what, props, twin=False):
     """A landing's files, and its row of props.json. twin: the same struck from the other side, on the same texture."""
     model, atlas, clip, n = rig.build()
+    clip = slim(clip)                                                           # as it is written: what is measured below is what the pack holds
     pid = "Rpg_Prop_" + rig.name
     ms = int(round(rig.end * 1000 / 60))
     brk = int(round(min(rig.breaks or rig.end - 4, rig.end - 2) * 1000 / 60))
@@ -802,10 +803,16 @@ def write(rig, what, props, twin=False):
     edge = [abs(n.pivot[0]) + n.shape.size[0] * n.shape.stretch[0] / 2 for n in rig.root.children if n.name in drawn]
     if edge:
         fw = round(2 * max(edge) / PX, 2)
+    # the rules a prop of the pack is held to (PropAssetsTest, StageDataTest), so that an export says it and not a test an hour later
+    if rig.ground:
+        assert -0.6 < low <= 0.03, "%s lies on the ground: its lowest point is at %.2f" % (pid, low)
+    else:
+        assert low > -1.35, "%s hangs too low: %.2f" % (pid, low)
+        assert fw * 1.4 < 5.6, "%s is %.2f blocks wide, and 1.4 times that on a boss" % (pid, fw)
     for t in ((False, True) if twin else (False,)):
         m, c = B.mirrored(model, clip) if t else (model, clip)
         name, own = rig.name + ("_L" if t else ""), pid + ("_L" if t else "")
-        P.write_model(name, own, m, None if t else atlas, {"Play": slim(c)}, rig.name, box)
+        P.write_model(name, own, m, None if t else atlas, {"Play": c}, rig.name, box)
         row = {"what": what if not t else "The same from the other side: an enemy's.", "clip": "Play", "ms": ms, "breakMs": brk, "wide": min(fw, 9.99), "deep": min(fd, 9.99), "tall": round(high, 2),
                "ground": rig.ground}
         if not rig.ground:
