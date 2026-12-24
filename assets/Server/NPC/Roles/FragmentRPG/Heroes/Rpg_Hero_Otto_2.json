@@ -1,0 +1,33 @@
+{
+  "Type": "Generic",
+  "Appearance": "Rpg_Hero_Otto_2",
+  "NameTranslationKey": "fragmentrpg.hero.otto.name",
+  "MaxHealth": 100,
+  "AttitudeGroup": "Empty",
+  "DefaultPlayerAttitude": "Ignore",
+  "DefaultNPCAttitude": "Ignore",
+  "DropList": "Empty",
+  "KnockbackScale": 0.0,
+  "IsMemory": false,
+  "BreathesInWater": true,
+  "HotbarItems": [
+    "Rpg_Hand_Sword_2"
+  ],
+  "OffHandItems": [
+    "Rpg_Hand_Shield_2"
+  ],
+  "OffHandSlots": 1,
+  "DefaultOffHandSlot": 0,
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": 5,
+      "Gravity": 10,
+      "MaxFallSpeed": 8,
+      "Acceleration": 10
+    }
+  ],
+  "Instructions": [
+    {}
+  ]
+}

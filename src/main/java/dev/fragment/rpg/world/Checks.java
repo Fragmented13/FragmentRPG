@@ -435,8 +435,18 @@ final class Checks {
     /** The beats check 22 goes through, in the order a fight might have them; a person's clip for each is heroes.json's. */
     static final List<String> BEATS = List.of("windup", "attack", "cast", "release", "hurt", "hurt-heavy", "hurt-burn", "guard", "victory", "low", "sit", "down", "lie", "up");
 
-    /** Who check 22 stands up for a word: nobody named: one of each class; a class: its people; a name: that one; band: everyone. */
+    /**
+     * Who check 22 stands up for a word: nobody named: one of each class; a class: its people; a name: that one; band: everyone. A number behind
+     * it is the step of what they hold and wear ("band 3", "3": one of each class); without one they have their first; 0: the game's own things.
+     */
     static List<Heroes.Person> called(Heroes h, String word) {
+        String[] w = word == null ? new String[]{""} : word.trim().split("\\s+");
+        boolean told = w[w.length - 1].matches("[0-9]");
+        int step = told ? Integer.parseInt(w[w.length - 1]) : h.step(1);
+        return who(h, told ? String.join(" ", java.util.Arrays.copyOf(w, w.length - 1)) : word).stream().map(p -> h.in(p, step)).toList();
+    }
+
+    private static List<Heroes.Person> who(Heroes h, String word) {
         if (word == null || word.isBlank()) {
             List<Heroes.Person> out = new ArrayList<>();
             for (String c : h.classes()) out.add(h.of(c).get(0));
@@ -449,7 +459,7 @@ final class Checks {
     }
 
     /**
-     * /rpg check 22 [class | name | band]: the band's people side by side in front of the player, as a fight spawns and holds
+     * /rpg check 22 [class | name | band] [step]: the band's people side by side in front of the player, as a fight spawns and holds
      * them. They stand in their weapon's idle for 3 s, then play each beat together, 2.5 s apart, its role and clip over
      * their heads. What to see: the clothes and capes sit on the body, the weapon is in the hand, the fall ends where the
      * lying pose begins.
@@ -457,7 +467,7 @@ final class Checks {
     private static String twentyTwo(Run r, String word) {
         Look look = RpgPlugin.get().look();
         List<Heroes.Person> who = called(look.heroes, word);
-        if (who.isEmpty()) return "/rpg check 22 [" + String.join(" | ", look.heroes.classes()) + " | a name | band]: one of each class, the people of one, one of them, or everyone.";
+        if (who.isEmpty()) return "/rpg check 22 [" + String.join(" | ", look.heroes.classes()) + " | a name | band] [1 | 2 | 3]: one of each class, the people of one, one of them, or everyone; the number is the step of what they hold and wear.";
         final long SETTLE = 3000, STEP = 2500;      // no clip shows in a creature's first second (check 21)
         List<Ref<EntityStore>> refs = new ArrayList<>();
         r.at(0, () -> {
@@ -1899,6 +1909,7 @@ final class Checks {
                 Look.UnitLook l = isHero ? null : look.unit(name);
                 if (!isHero && l == null) return "clips.json has no look for " + name + ".";
                 if (isHero && who == null) who = look.heroes.pick(name, 0);
+                who = look.heroes.in(who, look.heroes.step(1));
                 npc = who == null ? null : spawn(r, who.look().role(), wait, (float) yaw, who.name());
                 if (npc == null) npc = spawn(r, isHero ? look.standIn(name) : l.role(), wait, (float) yaw, name);
                 if (npc == null) return "Could not bring in " + name + ".";

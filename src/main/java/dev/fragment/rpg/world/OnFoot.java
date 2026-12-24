@@ -62,7 +62,7 @@ final class OnFoot implements Questions.Host {
     /** Hytale's own HUD parts that go while a journey is walked: his health is the band's plate, his hotbar one weapon, and one mark leads him, not a compass beside it. */
     static final HudComponent[] HIDDEN = {HudComponent.Compass, HudComponent.Hotbar, HudComponent.Health, HudComponent.Mana, HudComponent.StatusIcons,
             HudComponent.UtilitySlotSelector, HudComponent.AmmoIndicator, HudComponent.InputBindings, HudComponent.Abilities};
-    /** What the class's hand carries on the road, so that a first blow can be struck; the first that the game has. */
+    /** What the class's hand carries on the road, so that a first blow can be struck: ours, in the band's step (Heroes.road), or the first of these that the game has. */
     private static final Map<String, List<String>> WEAPONS = Map.of(
             "Mage", List.of("Rpg_Road_Staff_Flame", "Weapon_Staff_Mithril"), "Healer", List.of("Weapon_Staff_Mithril"),
             "Tank", List.of("Weapon_Sword_Steel"), "Warrior", List.of("Weapon_Longsword_Iron"), "Ranger", List.of("Weapon_Shortbow_Combat"));
@@ -233,6 +233,7 @@ final class OnFoot implements Questions.Host {
         carefully("the journey's beginning", () -> {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();
+            if (fresh) piece("the band's better things", () -> Arms.shows(this));
         });
     }
 
@@ -361,7 +362,10 @@ final class OnFoot implements Questions.Host {
         ItemContainer inv = hb.getInventory();
         inv.clear();
         List<Unit> party = journey.party();
-        for (String w : WEAPONS.getOrDefault(party.get(Battle.playerSeat(party)).def.name, List.of())) {
+        String cls = party.get(Battle.playerSeat(party)).def.name;
+        List<String> may = new ArrayList<>(WEAPONS.getOrDefault(cls, List.of()));
+        if (look.heroes.road(cls, step()) != null) may.addFirst(look.heroes.road(cls, step()));
+        for (String w : may) {
             if (Item.getAssetMap().getAsset(w) == null) continue;
             for (short i = 0; i < inv.getCapacity(); i++) inv.setItemStackForSlot(i, new ItemStack(w, 1));
             return;
@@ -371,8 +375,14 @@ final class OnFoot implements Questions.Host {
 
     /** Is this what a hand carries on the road? */
     static boolean carries(ItemStack s) {
+        if (s.getItemId().startsWith(Hands.ROAD)) return true;
         for (List<String> w : WEAPONS.values()) if (w.contains(s.getItemId())) return true;
         return false;
+    }
+
+    /** The step of what the band holds and wears: this land's (Heroes.step). The picks after a land's boss are still made in it: the better things are the next gate's. */
+    int step() {
+        return look.heroes.step(landNo());
     }
 
     private void disarm(Store<EntityStore> store, Ref<EntityStore> me) {
@@ -537,6 +547,14 @@ final class OnFoot implements Questions.Host {
     private int mouthWay;
     /** The camps and places that stand, by their clearing: what ground they have beyond it. */
     private final java.util.Map<Integer, PlacePlan> grounds = new java.util.HashMap<>();
+
+    /** He has just walked out of the land before this one: what the band has got for it is shown at the gate (Arms). */
+    private boolean fresh;
+
+    OnFoot crossed() {
+        fresh = true;
+        return this;
+    }
 
     /** Come back to on the way of a fork that was taken before. */
     OnFoot on(int mouth, int way) {
@@ -770,7 +788,7 @@ final class OnFoot implements Questions.Host {
             realm.remove();
             r.world().execute(() -> {
                 if (!Journeys.homeward(id)) {
-                    new OnFoot(plugin, player, r, journey, seed).begin();
+                    new OnFoot(plugin, player, r, journey, seed).crossed().begin();
                     return;
                 }
                 log("he asked to go home on the way over");           // (the journey is saved at this land's gate already, and his things are his)

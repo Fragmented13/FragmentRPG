@@ -1005,6 +1005,8 @@ def export():
         print("%-15s Rpg_%s, %d nodes, texture %s" % (word, rig.name, n, atlas.shape[1::-1]))
     import hawk5                        # the one of them that is a creature
     hawk5.export()
+    import gear6                        # what the band carries and wears in each land
+    gear6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

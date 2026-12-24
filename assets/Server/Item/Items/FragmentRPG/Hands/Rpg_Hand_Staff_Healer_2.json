@@ -1,0 +1,12 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_staff_healer_2.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+ "Model": "Items/FragmentRPG/Heroes/Staff_Healer_2.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Staff_Healer_2.png",
+ "Animation": "Items/FragmentRPG/Heroes/Staff_Healer_2.blockyanim",
+ "PlayerAnimationsId": "Staff"
+}

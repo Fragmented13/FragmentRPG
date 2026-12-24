@@ -108,6 +108,7 @@ class HeroesTest {
                 JsonObject p = e.getAsJsonObject(), skin = p.getAsJsonObject("skin");
                 String name = p.get("name").getAsString(), tone = skin.get("bodyCharacteristic").getAsString().split("\\.")[1];
                 made.add(Heroes.role(name) + ".json");
+                if (!other) for (int step = 1; step <= BAND.steps; step++) made.add(Heroes.role(name) + "_" + step + ".json");        // (what is in those: StepsTest)
                 int age = p.get("age").getAsInt();
                 if (!other) assertTrue(age >= 21 && age <= 35, name + " is " + age + ": grown people, on the younger side (Angel, Dec 21)");
                 JsonObject model = json(MODELS.resolve(Heroes.role(name) + ".json")), role = json(ROLES.resolve(Heroes.role(name) + ".json"));
@@ -253,6 +254,10 @@ class HeroesTest {
         assertEquals(List.of("Otto"), Checks.called(BAND, "otto").stream().map(Heroes.Person::name).toList());
         assertEquals(10, Checks.called(BAND, "band").size());
         assertTrue(Checks.called(BAND, "bear").isEmpty());
+        assertEquals(List.of("Rpg_Hero_Nell_1", "Rpg_Hero_Otto_1"), Checks.called(BAND, "tank").stream().map(p -> p.look().role()).toList(), "as they set out, unless a step is named");
+        assertEquals(List.of("Rpg_Hero_Otto_3"), Checks.called(BAND, "Otto 3").stream().map(p -> p.look().role()).toList());
+        assertEquals(List.of("Rpg_Hero_Quince_2", "Rpg_Hero_Barnaby_2"), Checks.called(BAND, "2").stream().limit(2).map(p -> p.look().role()).toList(), "a number alone: one of each class");
+        assertEquals(List.of("Rpg_Hero_Otto"), Checks.called(BAND, "otto 0").stream().map(p -> p.look().role()).toList(), "the game's own things");
         assertTrue(Checks.list().contains("22 ["), "/rpg check lists it");
         for (Heroes.Person p : BAND.all()) for (String beat : Checks.BEATS) assertNotNull(p.look().clips().get(beat), p.name() + " has nothing to show for " + beat);
     }

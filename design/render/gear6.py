@@ -170,6 +170,7 @@ def glows(ramp, heat):
 # ------------------------------------------------------------------------------------------------ building
 class Kit:
     """One thing being built, on a node of the body: boxes, each painted with the light the band's own clothes have (from the front and above)."""
+    calm = False                                                # as a player carries it on foot, before his own eyes: no flames, and nothing in it moves
 
     def __init__(self, node, seed=3):
         self.sc = S.Sculpt(light=(-0.55, 0.78, 0.40), ambient=0.46, diffuse=0.44, noise_seed=seed, noise_amp=0.0, spot=0.12, ao=0.36, ao_range=2.6)
@@ -206,6 +207,8 @@ class Kit:
 
     def flame(self, parent, pivot, w, high, salt, ramp=None, rot=B.QI, hot=1.0, bend=0.0, slim=0.36, name=None):
         """A tongue that stands up from its place (+y), broad to the side the eye is on: four drawings that lick for as long as the clip plays."""
+        if self.calm:
+            return
         pics = hawk5.tongue(w, high, salt, hot, bend, slim, ramp)
         n = Node("", pivot=pivot, rot=rot, shape=Shape("quad", (w, high), offset=(0, high / 2, 0), shading="fullbright", frames=FRAMES, double_sided=True, transparent=True,
                                                        painter=lambda face, w_, h_, frame=0: pics[frame or 0]))
@@ -310,8 +313,8 @@ def star_on(key="gold", at=(0, 0), r=3):
 ICE = ["#0b1a4e", "#1c4fb0", "#2f93e6", "#62cdf8", "#aeeffc", "#e8fdff", "#ffffff"]
 
 
-def staff_mage(step, burns=None, crack="ember", road=False):
-    """burns: the ramp of what is alive in it. road: as it is carried on foot, where it stands before one's own eyes: no flames, nothing that goes round."""
+def staff_mage(step, burns=None, crack="ember"):
+    """burns: the ramp of what is alive in it."""
     k = Kit("R-Attachment", 5)
     r, burns = k.root, burns or D.HOT
     if step == 1:                       # a branch out of a hedge, broken once and splinted, with a coal that is nearly out tied into its fork
@@ -382,14 +385,11 @@ def staff_mage(step, burns=None, crack="ember", road=False):
         k.spoke(star, (0, 0, 0), a, 5, far - 7, 7, 6, glows(burns, lambda p: 0.80 - 0.018 * (p[..., 2] + 6)), lit=True)
         k.spoke(star, (0, 0, 0), a, far - 7, far, 4, 4, glows(burns, lambda p: 0.46 - 0.035 * p[..., 2]), lit=True)
     for i, (z, x, w, h, lean) in enumerate(((0, 3, 16, 38, 0), (-9, 2, 12, 28, 14), (9, -2, 12, 30, -14), (-3, -4, 12, 32, 5))):
-        if not road:
-            k.flame(r, (x, 71, z), w, h, i + 1, burns, rot=q_mul(q_axis("y", 90), q_axis("z", lean)), hot=0.92, name="Lick%d" % (i + 1))
+        k.flame(r, (x, 71, z), w, h, i + 1, burns, rot=q_mul(q_axis("y", 90), q_axis("z", lean)), hot=0.92, name="Lick%d" % (i + 1))
     chips = k.joint(r, (0, 66, 0), name="Chips")
     for i in range(4):                                                                                             # chips of the star, on their way round it
         a = math.radians(90 * i + 45)
         k.lit(chips, (17 * math.sin(a), 5 * (i % 2) - 3, 17 * math.cos(a)), (5, 5, 5), glows(burns, lambda p: 0.30 + 0.05 * p[..., 1]), rot=q_axis("x", 45), name="Chip%d" % i)
-    if road:
-        return k.done()
     k.moves = (240, lambda a: (turn_round(a, "Chips", 240, 1), bob(a, "Star", 240, 1.4, 2), licks(a, k, 240, k.stride)))
     return k.done()
 
@@ -1224,7 +1224,7 @@ def finish(k, width=256):
     atlas[..., 3] = np.where(atlas[..., 3] >= 128, 255, 0)
     atlas = np.pad(atlas, ((0, -atlas.shape[0] % 32), (0, -atlas.shape[1] % 32), (0, 0)))
     clip = None
-    if k.moves:
+    if k.moves and not k.calm:
         frames, write = k.moves
         a = B.AbsAnim(frames, k.roots)
         write(a)
@@ -1340,8 +1340,65 @@ def look_at(what, path, who=None):
     print(path, board.size, [(built(what, s)[3], built(what, s)[1].shape[:2]) for s in (1, 2, 3)])
 
 
+# ------------------------------------------------------------------------------------------------ the pack's files
+# an item of ours, by what follows Rpg_Hand_ in its name before its step (rpg/heroes.json "steps"): the first word is the set of clips it is held by
+ITEMS = {"Staff_Mage": "staff_mage", "Staff_Ice": "staff_ice", "Staff_Healer": "staff_healer", "Battleaxe": "axe", "Longsword": "blade", "Sword": "sword", "Shield": "shield",
+         "Shield_Daisy": "shield_daisy", "Bow": "bow"}
+CALM = {n + "_Road": ITEMS[n] for n in ("Staff_Mage", "Battleaxe", "Staff_Healer", "Sword")}        # a class's own at its last step as a player carries it on foot
+HOLDS = os.path.join(P3.REPO, "assets", "Common", "Items", "FragmentRPG", "Heroes")
+WEARING = os.path.join(P3.REPO, "assets", "Common", "NPC", "FragmentRPG", "Heroes")
+
+
+def title(what):
+    """A worn thing's file: belt_mage is Belt_Mage."""
+    return "_".join(w.capitalize() for w in what.split("_"))
+
+
+def write(folder, name, model, atlas, clip=None):
+    """A model, its picture, its clip; every root of it is a piece that hangs from the body's node of that name."""
+    for n in model["nodes"]:
+        n["shape"]["settings"] = {"isPiece": True}
+    os.makedirs(folder, exist_ok=True)
+    for end, what in ((".blockymodel", model),) + (((".blockyanim", clip),) if clip else ()):
+        with open(os.path.join(folder, name + end), "w") as f:
+            json.dump(what, f)
+            f.write("\n")
+    Image.fromarray(atlas, "RGBA").save(os.path.join(folder, name + ".png"), optimize=True)
+    return {name + ".blockymodel", name + ".png"} | ({name + ".blockyanim"} if clip else set())
+
+
+def export():
+    """Every held thing in its three steps, every worn one, and the paint of the five cloaks; what those folders have of ours that is made no more goes."""
+    made = {"DaisyShield.blockymodel", "DaisyShield.png"}         # (gear3's)
+    for name, what in {**ITEMS, **CALM}.items():
+        for step in (3,) if name in CALM else (1, 2, 3):
+            if name in CALM:
+                Kit.calm = True
+                model, atlas, clip, n = finish(HELD[what](step))
+                Kit.calm = False
+            else:
+                model, atlas, clip, n = built(what, step)
+            assert n <= 60 and max(atlas.shape[:2]) <= 512 and not atlas.shape[0] % 32 and not atlas.shape[1] % 32, (name, step, n, atlas.shape)
+            made |= write(HOLDS, "%s_%d" % (name, step), json.loads(json.dumps(model)), atlas, clip)
+            print("%-18s %2d nodes, %dx%d%s" % ("%s_%d" % (name, step), n, atlas.shape[1], atlas.shape[0], ", a clip of %.1f s" % (clip["duration"] / 60) if clip else ""))
+    for f in set(os.listdir(HOLDS)) - made:
+        os.remove(os.path.join(HOLDS, f))
+    for what, make in WORN.items():
+        model, atlas, _clip, n = finish(make(), 128)
+        assert n <= 60 and max(atlas.shape[:2]) <= 512, (what, n, atlas.shape)
+        write(WEARING, title(what), model, atlas)
+        print("%-18s %2d nodes, %dx%d, on %s" % (title(what), n, atlas.shape[1], atlas.shape[0], ", ".join(r["name"] for r in model["nodes"])))
+    for what, cls in CAPES.items():
+        pic = np.asarray(cape_paint(cls)).copy()
+        pic[..., 3] = np.where(pic[..., 3] >= 128, 255, 0)
+        Image.fromarray(pic, "RGBA").save(os.path.join(WEARING, title(what) + ".png"), optimize=True)
+        print("%-18s paint, %dx%d" % (title(what), pic.shape[1], pic.shape[0]))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     a = sys.argv[1:]
+    if a[:1] == ["export"]:
+        export()
     if a[:1] == ["look"]:
         look_at(a[1], a[2] if len(a) > 2 else OUT + "gear6_%s.png" % a[1], a[3] if len(a) > 3 else None)

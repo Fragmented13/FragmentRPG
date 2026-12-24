@@ -237,7 +237,7 @@ final class HomePeople {
     }
 
     private boolean bring(Store<EntityStore> store, Body b) {
-        Heroes.Person who = look.heroes.named(b.is.who());
+        Heroes.Person who = look.heroes.in(look.heroes.named(b.is.who()), look.heroes.step(1));        // (as they set out)
         if (who == null) return false;                                // someone this build has no body for yet: their place stays empty
         try {
             var road = Folk.BOOK.body(b.is.who());           // who stands at the road's stops too (Tally) is one and the same here

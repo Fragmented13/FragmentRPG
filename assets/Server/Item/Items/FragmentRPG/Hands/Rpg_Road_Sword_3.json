@@ -1,0 +1,10 @@
+{
+ "Parent": "Weapon_Sword_Steel",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_sword_3.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Sword_Steel.png",
+ "Model": "Items/FragmentRPG/Heroes/Sword_Road_3.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Sword_Road_3.png"
+}
