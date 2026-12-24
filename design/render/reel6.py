@@ -296,6 +296,11 @@ class Theatre:
         clip = next(iter(m.clips), None)
         if clip is None or h["ms"] * 60 / 1000 > m.clips[clip]["duration"]:
             return
+        if h.get("round"):                                                              # what stands round a body (wards6.py)
+            at = h["round"]
+            f, r, u = at["at"]
+            s.add(m, m.pose(clip, h["ms"], loops=False), turned(at["yaw"]), at["scale"], (f, u, r))
+            return
         f, r, u = h["at"]
         s.add(m, m.pose(clip, h["ms"], loops=False), turned(h["yaw"]), h["scale"], (f, u - P.CHEST / PX * h["scale"], r))
 

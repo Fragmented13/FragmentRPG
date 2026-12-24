@@ -1,5 +1,5 @@
 {
- "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's.",
+ "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's. A shield (hit, fall, bursts: how long its clips Hit3 .. Hit1, Fall1 and Break are, ms; design/render/wards6.py) has a Loop for how much of it is left: 3 whole, 2 cracked, 1 its last plate.",
  "worn": {
   "burn": {
    "what": "Burn: tongues of flame stand round its feet and lick up its sides; embers climb past it.",
@@ -62,14 +62,17 @@
    "steps": 0
   },
   "ward": {
-   "what": "A shield of light: six-sided plates go slowly round the body, and a gleam runs over them.",
+   "what": "A shield of light: three golden heater shields stand round the body, open toward the eye, and sway.",
    "model": "Rpg_Worn_Ward",
    "beast": true,
    "at": "feet",
    "on": 533,
-   "loop": 2000,
+   "loop": 2400,
    "off": 333,
-   "steps": 0
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
   },
   "stone": {
    "what": "A shield of earth: blocks of stone out of the ground go slowly round the body.",
@@ -455,9 +458,7 @@
  "same": {
   "quarry": "marked"
  },
- "shields": {
-  "Earth Armor": "stone"
- },
+ "shields": {},
  "heads": {
   "Wolf": [
    1.1,

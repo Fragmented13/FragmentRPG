@@ -1150,7 +1150,8 @@ def export():
                       "prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, "
                       "a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of "
                       "ours and the game's sound "
-                      "that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json "
+                      "that play with each beat when the prop is dressed; round: it stands round a body, on the floor under its middle, "
+                      "turned to the eye, and is sized by the body's height beside this one, for which it was drawn (Stage.round; wards6.py). A trial (Rpg_Trial_) is in no fight; look.json "
                       "names the others where a hit lands."}
     for name, p in PROPS.items():
         asset = {
@@ -1172,6 +1173,8 @@ def export():
                        "wide": round((max(xs) - min(xs) + 32) / PX, 2), "deep": round((max(zs) - min(zs) + 32) / PX, 2), "tall": round(top / PX, 2),
                        "ground": True, "erupt": BEATS["erupt"], "break": BEATS["break"]}
     export_flats(props)
+    import wards6                               # what a friend gives: mends and gifts that stand round a body
+    wards6.props(props)
     with open(os.path.join(REPO, "src", "main", "resources", "rpg", "props.json"), "w") as f:
         json.dump(props, f, indent=1)
         f.write("\n")

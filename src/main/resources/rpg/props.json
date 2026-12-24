@@ -320,5 +320,16 @@
   "front": 0.562,
   "lean": 0.0,
   "chest": 0.906
+ },
+ "Rpg_Prop_Mend": {
+  "what": "A mend: two chains of leaves wind up round him out of a soft ring at his feet, light goes up behind him, two buds open over his shoulders, and two leaves are left on the ground.",
+  "clip": "Play",
+  "ms": 1600,
+  "breakMs": 1500,
+  "wide": 1.95,
+  "deep": 2.35,
+  "tall": 1.82,
+  "ground": true,
+  "round": 1.89
  }
 }

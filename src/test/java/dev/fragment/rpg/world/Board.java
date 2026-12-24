@@ -236,6 +236,7 @@ public final class Board implements Extras.Where {
                     String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
                     if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
                 }
+                if (b != null && c.what.equals("shield")) wear.struck(c.unit, now);
                 if (b != null && c.what.equals("travel")) {
                     flying.add(c);
                     flewAt.put(c, now);
@@ -247,7 +248,8 @@ public final class Board implements Extras.Where {
                 if (c.what.equals("hp")) b.hp = c.to;
                 if (c.what.startsWith("keyword-") || c.what.equals("shield")) {
                     statuses.add(c.what.equals("shield") ? "shield" : c.text);
-                    wear.plate(c.unit, c, null, now);
+                    dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
+                    wear.plate(c.unit, c, act == null ? null : act.move, now);
                 }
                 if (c.what.equals("keyword-off")) grounds.lift(c.text + "/" + System.identityHashCode(b), now);
             }

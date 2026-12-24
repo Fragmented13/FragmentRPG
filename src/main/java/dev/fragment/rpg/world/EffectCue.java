@@ -67,7 +67,7 @@ final class EffectCue {
             case "crit", "kill", "miss", "guard" -> {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
             }
-            case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
+            case "shield" -> b.worn().struck(u, now);          // worn: its PLATE cue, in the same instant, has the plates come, or answer the blow (Wear)
             case "stay-unit" -> {                   // worn as well; what has nothing to wear plays as a system
                 if (u != null && b.worn().state.of(key) == null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
             }

@@ -143,7 +143,7 @@ public final class Reel {
     private void move(String unit, String move, int land, List<String> named) {
         Rules k = Rules.play();
         k.lay("foes");
-        boolean hero = DATA.heroes().stream().anyMatch(h -> h.name.equals(unit));
+        boolean hero = unit.equals("Ranger") || DATA.heroes().stream().anyMatch(h -> h.name.equals(unit));      // (she is no class of the first list)
         List<String> foes = new ArrayList<>();
         if (hero) foes.addAll(named != null ? named : List.of(THERE[Math.max(1, land) - 1]));
         else {
@@ -216,10 +216,11 @@ public final class Reel {
     /** The simulator's player, but whoever is asked for a move does it whenever he can. */
     private static Player asked(SimPlayer sim, String unit, String move) {
         return (Player) Proxy.newProxyInstance(Player.class.getClassLoader(), new Class<?>[]{Player.class}, (p, m, args) -> {
-            if (m.getName().equals("order") && ((Unit) args[1]).name.equals(unit)) {
+            boolean quick = m.getName().equals("quickMove");                   // (a Rally does not use up his turn: it is asked for before the order)
+            if ((m.getName().equals("order") || quick) && ((Unit) args[1]).name.equals(unit)) {
                 Unit u = (Unit) args[1];
                 Fight f = (Fight) args[0];
-                if (move.equals("Guard")) return Order.guard();
+                if (move.equals("Guard") && !quick) return Order.guard();
                 List<Skill> all = new ArrayList<>(u.kit);
                 if (u.sig != null) all.add(u.sig);
                 for (Skill s : all) {
@@ -230,7 +231,9 @@ public final class Reel {
                     List<Unit> pool = Dice.living(friend ? f.party : f.foes);
                     if (!friend && !s.arrow && !s.magic) pool = pool.stream().filter(x -> x.rank == dev.fragment.rpg.rules.UnitDef.Rank.FRONT).toList();
                     if (pool.isEmpty()) pool = Dice.living(f.foes);
-                    return s.target == Skill.Target.SELF ? Order.skill(s, u) : Order.skill(s, pool.get(friend ? 0 : pool.size() / 2));
+                    boolean one = s.target == Skill.Target.ONE || s.target == Skill.Target.ALLY || s.target == Skill.Target.ENEMY;       // any other takes no target
+                    Order o = Order.skill(s, one ? pool.get(friend ? 0 : pool.size() / 2) : null);
+                    if (quick == f.quicks().stream().anyMatch(q -> q.skill == s)) return o;
                 }
             }
             try {
@@ -282,6 +285,7 @@ public final class Reel {
             o.put("foe", x.unit.side == Unit.ENEMIES);
             o.put("yaw", Math.toDegrees(Math.atan2(p.toF(), p.toR())));
             o.put("scale", Stage.scale(box, false, 1.76, LOOK.hit()));
+            FormSheetTest.round(o, l.look(), box, x.unit.side == Unit.ENEMIES, new double[]{x.f, x.r, x.u}, b.eye);
             hits.add(o);
         }
         f.put("hits", hits);

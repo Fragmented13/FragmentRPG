@@ -346,6 +346,7 @@ class PropAssetsTest {
         for (Prop.Def d : Prop.all().values()) {
             if (d.ground()) {
                 assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0 && d.chest() == 0 && d.twin() == null, d.id() + " stands on the ground and is stood as it is");
+                if (d.round() > 0) continue;                    // round a body: the next test
                 assertEquals(new dev.fragment.rpg.stage.Stage.HitPlace(1, 3, -0.5, 0, 0, 1), d.place(bear, true, false, new double[]{3, -0.5}, new double[]{-1, 13}, HIT));
                 assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(bear, true, HIT));
                 continue;
@@ -382,6 +383,36 @@ class PropAssetsTest {
         assertEquals(0.22, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Ice_Impact").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Bite").lean(), 0.03, "a bite's jaws are even about its middle");
+    }
+
+    /**
+     * What a friend gives stands round a body (Dec 24; design/render/wards6.py): on the floor under its middle, turned to the eye, sized by
+     * its height beside the hero it was drawn for. It is over in two seconds and lights nothing, and its face is never hidden for long.
+     */
+    @Test
+    void whatIsGivenStandsRoundABodyAndEnds() throws IOException {
+        double hero = read(DATA.resolve("clips.json")).getAsJsonObject("player").getAsJsonArray("box").get(3).getAsDouble();
+        dev.fragment.rpg.stage.Stage.Size man = new dev.fragment.rpg.stage.Stage.Size(0.2, 0.2, 0.4, hero), chief = new dev.fragment.rpg.stage.Stage.Size(0.9, 0.5, 0.9, 2 * hero);
+        int n = 0;
+        for (Prop.Def d : Prop.all().values()) {
+            if (d.round() <= 0) continue;
+            n++;
+            assertEquals(hero, d.round(), 0.02, d.id() + " was drawn for a hero");
+            assertTrue(d.ground() && d.ms() >= 700 && d.ms() <= 2300, d.id() + " takes " + d.ms() + " ms");
+            assertTrue(d.wide() <= 3.4 && d.tall() <= 4.2, d.id() + " is " + d.wide() + " wide and " + d.tall() + " tall");
+            dev.fragment.rpg.stage.Stage.HitPlace p = d.place(man, false, false, new double[]{-4, 1}, new double[]{-1, 13, 7}, HIT);
+            assertEquals(1, p.scale(), 0.02, d.id());
+            assertTrue(p.f() == -4 && p.r() == 1 && p.up() == 0, d.id() + " stands at his feet: " + p);
+            assertEquals(Math.atan2(3, 12), Math.atan2(p.toF(), p.toR()), 1e-9, d.id() + " looks at the eye");
+            dev.fragment.rpg.stage.Stage.HitPlace big = d.place(chief, true, true, new double[]{4, 0}, new double[]{-1, 13, 7}, HIT);
+            assertTrue(big.scale() == 1.5 && Math.abs(big.f() - 3.8) < 1e-9, d.id() + " round a big one, under its middle: " + big);
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json")), model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            int nodes = 0;
+            for (JsonElement x : model.getAsJsonArray("nodes")) nodes += count(x.getAsJsonObject());
+            assertTrue(nodes <= 60, d.id() + " has " + nodes + " nodes: a whole band gets one at once");
+            assertEquals(0, asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations").get(0).getAsJsonObject().get("BlendingDuration").getAsDouble(), d.id());
+        }
+        assertTrue(n >= 1, "nothing is given");
     }
 
     /**
