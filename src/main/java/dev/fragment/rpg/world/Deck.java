@@ -309,6 +309,7 @@ final class Deck {
             if (small != null) more.add(small);
         }
         if (it != null && it.skill.kw != null && words.word(cap(it.skill.kw.word)) != null) more.add(shown(e, it.skill) + " can leave you " + left(it.skill.kw) + ".");
+        if (k.FOES == 0 && e.enrage > 0 && e.acts() == 1 && !e.name.equals(Unit.CHIEFTAIN)) more.add("Once " + gone(e) + " of its health is gone it attacks twice a turn.");
         more.add("Weapons need " + e.armour + " or more on the die to hit it, spells " + e.ward + " or more.");
         if (k.ELEMENTS != 0 && !e.resist.isEmpty()) more.add("Shrugs off " + words(e.resist) + ".");
         String weak = k.ELEMENTS != 0 && !e.weak.isEmpty() ? "Weak to " + words(e.weak) : null;
@@ -399,10 +400,12 @@ final class Deck {
         }
         if (k.FOES != 0) return null;                       // (FOES) its own two sentences say the rest
         if (k.BLOAT != 0 && e.name.equals(Unit.BRUTE)) {
-            return e.burstDue ? "It is swollen up: it bursts next." : "Every weapon hit swells it. After " + k.BLOAT + " it bursts (" + e.bloat + " so far).";
+            return (e.burstDue ? "It is swollen up: it bursts next." : "Every weapon hit swells it. After " + k.BLOAT + " it bursts (" + e.bloat + " so far).")
+                    + (e.acts() > 1 ? " It attacks twice a turn now." : "");
         }
         if (k.CHIEF_WILD == 2 && e.name.equals(Unit.CHIEFTAIN)) {
-            return Dice.bloodrage(k, e) ? "It has gone wild: it hits more often, and so do you." : "When it is badly hurt it goes wild: it hits more often, and so do you.";
+            return Dice.bloodrage(k, e) ? "It has gone wild: it attacks twice a turn and hits more often, but you hit it more often too."
+                    : "Once " + gone(e) + " of its health is gone it goes wild: it attacks twice a turn and hits more often.";
         }
         if (k.AURA == 2 && e.name.equals(Unit.WITCH)) {
             boolean shows = !e.intents.isEmpty() && e.intents.get(0).skill.kind == Skill.Kind.CHANT;
@@ -411,6 +414,12 @@ final class Deck {
         if (k.STAND >= 16 && e.stands) return "It stands up again unless fire, light or a critical hit finishes it.";
         if (k.NUMB_ANY != 0 && e.numbs) return "Its claws leave you numb.";
         return null;
+    }
+
+    /** How much of a big one's health is gone when it begins to attack twice a turn (Unit.enrage), in words: "half", "a third". */
+    private static String gone(Unit e) {
+        double x = 1 - e.enrage;
+        return x < 0.29 ? "a quarter" : x < 0.42 ? "a third" : x < 0.58 ? "half" : "two thirds";
     }
 
     /** Elements in words: "fire and light", "ice"; "nothing" for none. */

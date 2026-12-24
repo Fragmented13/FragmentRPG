@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules.sim;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Player;
+import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Unit;
 
 import java.lang.reflect.InvocationHandler;
@@ -18,7 +19,7 @@ import java.util.function.Consumer;
  * How long the fights of whole journeys last, by land and by kind: rounds; segments, as the world counts them for its log's line at a fight's
  * end (the opening, then one for each answer the fight waits for: an order, a die turned or left, a quick move, an Onrush, a choice; what
  * the enemies do until the next answer is in it); the enemies' own turns; how much health the big one has left when the last of its friends
- * falls, and the rounds from there on; what the band loses. {@code journey pace}.
+ * falls, and the rounds from there on; the told blows of a fight that landed and those that were broken; what the band loses. {@code journey pace}.
  */
 final class Paces {
     /** His own rate on Dec 23: 1,204 s for the 215 segments of six fights. */
@@ -54,7 +55,7 @@ final class Paces {
 
     /** All fights of one kind in one land. */
     static final class Row {
-        int won, falls, fell;
+        int won, falls, fell, landed, broken;
         final Numbers rounds = new Numbers(), segments = new Numbers(), theirs = new Numbers(), left = new Numbers(), alone = new Numbers(),
                 hurt = new Numbers(), health = new Numbers();
 
@@ -62,6 +63,8 @@ final class Paces {
             won += r.won;
             falls += r.falls;
             fell += r.fell;
+            landed += r.landed;
+            broken += r.broken;
             Numbers[] a = {rounds, segments, theirs, left, alone, hurt, health}, b = {r.rounds, r.segments, r.theirs, r.left, r.alone, r.hurt, r.health};
             for (int i = 0; i < a.length; i++) for (int x = 0; x < b[i].n; x++) a[i].add(b[i].xs[x]);
         }
@@ -109,7 +112,7 @@ final class Paces {
     private final class Seen implements InvocationHandler {
         private List<Unit> party, foes;
         private Unit big;
-        private int rounds, theirs, falls, alone;
+        private int rounds, theirs, falls, alone, landed, broken;
         private boolean lonely;
         private double left = -1, hurt;
         private double[] had;
@@ -128,6 +131,15 @@ final class Paces {
                 case "turn" -> {
                     look();
                     if (((Unit) a[0]).side == Unit.ENEMIES) theirs++;
+                }
+                case "rolled" -> {
+                    look();
+                    Roll r = (Roll) a[0];
+                    if (r.actor.side == Unit.ENEMIES && r.skill.omen) landed++;
+                }
+                case "omenBroken" -> {
+                    look();
+                    broken++;
                 }
                 case "ended" -> {
                     look();
@@ -189,6 +201,8 @@ final class Paces {
             }
             if (win) r.won++;
             r.falls += falls;
+            r.landed += landed;
+            r.broken += broken;
             if (falls > 0) r.fell++;
         }
     }
@@ -200,7 +214,7 @@ final class Paces {
     }
 
     static String head() {
-        return Fmt.pad("", -12) + "  fights   won  rounds 50/80/95  segments 50/80/95  seconds 50/95  their turns  falls  fell in  the band loses  the big one: health, left when alone 50/80, rounds alone 50/95";
+        return Fmt.pad("", -12) + "  fights   won  rounds 50/80/95  segments 50/80/95  seconds 50/95  their turns  falls  fell in  the band loses  the big one: health, left when alone 50/80, rounds alone 50/95, told blows landed+broken a fight";
     }
 
     static String line(String name, Row r) {
@@ -208,7 +222,8 @@ final class Paces {
         String s = Fmt.pad(name, -12) + Fmt.d(r.rounds.n, 8) + Fmt.f(100.0 * r.won / n, 6, 1) + "  " + Fmt.pad(three(r.rounds, 0), -15) + "  " + Fmt.pad(three(r.segments, 0), -17) + "  "
                 + Fmt.pad(Fmt.f(SECONDS * r.segments.at(0.5), 0, 0) + "/" + Fmt.f(SECONDS * r.segments.at(0.95), 0, 0), -13) + "  " + Fmt.pad(Fmt.f(r.theirs.at(0.5), 0, 0), 11) + "  "
                 + Fmt.f(r.falls / (double) n, 5, 2) + Fmt.f(100.0 * r.fell / n, 8, 0) + "%  " + Fmt.pad(Fmt.f(100 * r.hurt.mean(), 0, 0) + "%", 14);
-        if (r.health.n > 0) s += "  " + Fmt.f(r.health.at(0.5), 0, 0) + ", " + Fmt.f(100 * r.left.at(0.5), 0, 0) + "/" + Fmt.f(100 * r.left.at(0.8), 0, 0) + "%, " + Fmt.f(r.alone.at(0.5), 0, 0) + "/" + Fmt.f(r.alone.at(0.95), 0, 0);
+        if (r.health.n > 0) s += "  " + Fmt.f(r.health.at(0.5), 0, 0) + ", " + Fmt.f(100 * r.left.at(0.5), 0, 0) + "/" + Fmt.f(100 * r.left.at(0.8), 0, 0) + "%, " + Fmt.f(r.alone.at(0.5), 0, 0) + "/" + Fmt.f(r.alone.at(0.95), 0, 0)
+                + ", " + Fmt.f(r.landed / (double) n, 0, 1) + "+" + Fmt.f(r.broken / (double) n, 0, 1);
         return s;
     }
 

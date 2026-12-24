@@ -13,7 +13,7 @@
   "STRIKE_FLOW_BY.Warrior": 1.5,
   "BOSS1": 0.88,
   "OMEN": 1,
-  "BLOAT": 3,
+  "BLOAT": 2,
   "EARTHSPLIT": 1,
   "CHIEF_WILD": 2,
   "NUMB_ANY": 1,
@@ -65,7 +65,11 @@
   "RD.FOEHP2D3": 1.2,
   "RD.FOEHP3D1": 1.1,
   "RD.FOEHP3D2": 1.2,
-  "RD.FOEHP3D3": 1.35
+  "RD.FOEHP3D3": 1.35,
+  "MINIBOSS.hp": 1.1,
+  "MINIBOSS.enrage": 0.667,
+  "BOSS.hp": 2.65,
+  "BOSS.enrage": 0.667
  },
  "switches": {
   "foes": {
