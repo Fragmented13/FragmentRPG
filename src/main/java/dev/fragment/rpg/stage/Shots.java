@@ -74,9 +74,36 @@ public final class Shots {
 
     /**
      * The band as one picture: the eye before them, ahead and to the side the fight is watched from, so many blocks from their middle; of a few places round there the one
-     * from which most of them is seen, and most of what stands between them (their standard, as wide as a cloth). What a fight leaves standing beside them is no hindrance.
+     * from which most of them is seen, and most of what stands between them (their standard, as wide as a cloth). A band that takes more room than four people (a bear, a wolf)
+     * is seen from farther off, until all of it is in the picture. What a fight leaves standing beside them is no hindrance.
      */
     public static View band(Moments.Shot s, List<Stage.Seat> band, double watchR, double fov, double aspect) {
+        View last = null;
+        for (double away : AWAY) {
+            View v = band(s, away, band, watchR, fov, aspect);
+            if (v != null && whole(v, band, fov, aspect)) return v;
+            if (v != null) last = v;
+        }
+        return last;
+    }
+
+    /** How much farther than it says a picture of the band is taken from, until all of them are in it; and how far the eye may creep in from there. */
+    private static final double[] AWAY = {1, 1.15, 1.32, 1.52, 1.75};
+    private static final double CREEPS = 0.1;
+
+    /** Whether all of the band is in the picture from side to side, and their feet, also when the eye has crept in. */
+    private static boolean whole(View v, List<Stage.Seat> band, double fov, double aspect) {
+        double[] e = new double[3];
+        for (int i = 0; i < 3; i++) e[i] = v.eye[i] + (v.at[i] - v.eye[i]) * CREEPS;
+        View near = new View(e, v.at);
+        for (Stage.Seat b : band) {
+            if (Math.abs(aside(near, b.f(), b.r())) > INSIDE * across(fov, aspect)) return false;
+            if (above(near, new double[]{b.f(), b.r(), 0}) < -INSIDE * Math.toRadians(fov) / 2) return false;
+        }
+        return true;
+    }
+
+    private static View band(Moments.Shot s, double away, List<Stage.Seat> band, double watchR, double fov, double aspect) {
         double f = 0, r = 0;
         for (Stage.Seat b : band) {
             f += b.f() / band.size();
@@ -85,7 +112,7 @@ public final class Shots {
         double watch = watchR >= r ? 1 : -1, most = -1;
         View best = null;
         for (double k : new double[]{1, 0.7, 1.3, 0.4, 0.1, 1.6, -0.3, -0.7, -1}) {
-            View v = new View(new double[]{f + s.ahead(), r + watch * k * s.side(), Math.max(LOWEST, s.up())}, new double[]{f, r, s.look()});
+            View v = new View(new double[]{f + away * s.ahead(), r + away * watch * k * s.side(), Math.max(LOWEST, s.up())}, new double[]{f, r, s.look()});
             if (!free(v.eye, band)) continue;
             double sees = 0;
             for (Stage.Seat b : band) sees += shown(v, b, band, fov, aspect) / band.size();

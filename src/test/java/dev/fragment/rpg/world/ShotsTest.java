@@ -87,6 +87,51 @@ class ShotsTest {
         return Stage.onScreen(new Stage.Seat(star.f(), star.r(), new Stage.Size(0.05, 0.05, 0.05, tall), star.enemy()), v.eye(), v.at(), LOOK.fov(), 1920, 1080)[1] / 1080;
     }
 
+    /** Where the band of dark behind a great moment's crest ends, of the picture's height (Kit VeilGold_2, 470 of 1080): what is above it lies in the dark. */
+    private static final double CREST = 0.435;
+
+    /**
+     * A victory's crest and its scene are one picture: under the crest and its band of dark every face of the band stands free, and their feet are in the picture, in each
+     * shot a won fight has, as it begins and as near as the eye creeps while the crest hangs (moments.json creep, a tenth of the way at the most).
+     */
+    @Test
+    void theBandStandsUnderItsCrest() {
+        Map<String, Double> face = new TreeMap<>(), feet = new TreeMap<>();
+        for (Moments.Scene sc : M.scenes().values()) {
+            if (!sc.name().startsWith("won")) continue;
+            for (Moments.Beat b : sc.beats()) if (b.does().equals("creep")) assertTrue(b.num("share", 1) <= 0.1 + 1e-9, sc.name() + " creeps too near");
+            for (Moments.Beat b : sc.beats()) if (b.does().equals("orbit")) assertTrue(b.at() >= Moment.LONG, sc.name() + ": the eye goes round them while the crest hangs");
+        }
+        for (Stands s : formations()) {
+            List<Stage.Seat> band = s.seats.subList(0, s.party);
+            for (Moments.Scene sc : M.scenes().values()) {
+                if (!sc.name().startsWith("won")) continue;
+                for (Moments.Beat b : sc.beats()) {
+                    if (!b.does().equals("shot")) continue;
+                    String name = b.str("shot"), where = name + ", " + s.name;
+                    Shots.View v = Shots.band(M.shot(name), band, s.watch, LOOK.fov(), Lineup.ASPECT);
+                    assertNotNull(v, where + ": no place to see them from");
+                    for (double k : new double[]{0, 0.1}) {
+                        double[] e = new double[3];
+                        for (int i = 0; i < 3; i++) e[i] = v.eye()[i] + (v.at()[i] - v.eye()[i]) * k;
+                        for (Stage.Seat x : band) {
+                            double tall = x.size().tall();
+                            Stage.Seat mask = new Stage.Seat(x.f(), x.r(), new Stage.Size(0.05, 0.05, 0.05, 0.86 * tall), false);
+                            double[] on = Stage.onScreen(mask, e, v.at(), LOOK.fov(), 1920, 1080);
+                            assertNotNull(on, where);
+                            assertTrue(on[0] > 0 && on[2] < 1920, where + ": somebody stands beside the picture");
+                            face.merge(name, on[1] / 1080, Math::min);
+                            feet.merge(name, on[3] / 1080, Math::max);
+                        }
+                    }
+                }
+            }
+        }
+        System.out.println("SHOTS under the crest, the highest face: " + face + ", the lowest foot: " + feet);
+        for (Map.Entry<String, Double> e : face.entrySet()) assertTrue(e.getValue() >= CREST - 0.02, e.getKey() + ": a face stands in the crest's dark, " + e.getValue());
+        for (Map.Entry<String, Double> e : feet.entrySet()) assertTrue(e.getValue() <= 1.0, e.getKey() + ": somebody's feet are out of the picture, " + e.getValue());
+    }
+
     @Test
     void whomAShotIsAboutIsSeen() {
         Map<String, Double> least = new TreeMap<>(), under = new TreeMap<>();
