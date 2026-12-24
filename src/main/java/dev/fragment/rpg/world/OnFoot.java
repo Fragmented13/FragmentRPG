@@ -1236,6 +1236,7 @@ final class OnFoot implements Questions.Host {
                 else if (asking != null) {
                     asking.raised = -1;
                     asking = new Asking(OnFoot.this, this);
+                    if (seat >= 0) picture(world.getEntityStore().getStore(), this);       // (a spell to let go is asked on a tablet, not on cards: they stand elsewhere beside it)
                     asking.show();
                 }
                 return null;
@@ -1869,6 +1870,8 @@ final class OnFoot implements Questions.Host {
 
     /** The eye of the picture he sees, and the middle of what it is of. */
     private Vector3d pictured, picturedOf;
+    /** Whether it was made for a page of large cards, and how many there were. */
+    private boolean picturedCards;
     private int pictures;
 
     /**
@@ -1892,8 +1895,9 @@ final class OnFoot implements Questions.Host {
                     others.stream().filter(w -> !w.who().equals(name(whose))).toList())
                     : cards || journey.step() == Journey.Step.PICK ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? usedAt : null, me, yaw, folk.there(siteAt), others);
             Vector3d of = new Vector3d(s.main().mid());
-            if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1) return true;          // one question after another about the same
+            if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1 && picturedCards == cards) return true;          // one question after another about the same
             picturedOf = of;
+            picturedCards = cards;
             long t = System.nanoTime();
             v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
             log("a picture of %s from %s, %d of %d with it, in %d ms%s", s.what(), Shot.words(s, v), v.seen(), s.also().size(), (System.nanoTime() - t) / 1_000_000, v.good() ? "" : "; no good place: " + String.join(", ", v.wrong()));
