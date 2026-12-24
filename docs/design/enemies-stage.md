@@ -102,7 +102,7 @@ Moves that are a line from whoever makes them to whom they hit, as they land: Lo
 | Goblin Burner | Fire Spray | A stream of fire washes over him from the side it came from; small flames stay on him. |
 | Goblin Mace | Great Mace | Iron: a white cross of light that rings in bows to both sides, a shower of sparks, iron chips. |
 | Magma Toad | Headbutt | A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars. |
-|  | Long Tongue | A long wet tongue slaps across him and is drawn back. |
+|  | Long Tongue | The end of a long wet tongue slaps on him and curls round him, spit flies, and it is drawn back. |
 | Firesteel Golem | Iron Fist | A fist of iron with fire in its seams is driven into him. |
 |  | Furnace Spin | What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly. |
 | Feastmaster | Big Fist | A huge fist is driven into him, knuckles first. |
