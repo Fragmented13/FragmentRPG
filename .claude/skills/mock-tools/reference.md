@@ -53,6 +53,10 @@ they live in a folder outside the repository (the script refuses one inside) and
   first use into `~/.cache/fragment`. `blocky.render` stays the reference for the still boards.
 - `design/render/wards6.py`: the shields a body wears, in their moments (`shield [names]`, `big <name>`), what of stone and iron has a count (`rig`), and what a friend is
   given (`gift [names]`, `near <name> f1,f2`), on stand-ins at fight size; `export` writes them.
+- `design/render/moments6.py`: what stands in the world between the blows (Dec 24): the band's standard and great weapons, trophies, what is won, the ring of a level, what
+  each of the 92 evolutions shows, the bosses' entrances, the lands' gates, a camp's lamps and fire. `look <word>[,<word>] [out.png]` draws one in its moments, `export
+  [<word>,..]` writes the pack's files and `rpg/pieces.json` (never by hand). A scene through its own camera: `Reel out.jsonl victory <seed> <land> - <nth>`,
+  `scene "<boss>" enters|won|lost`, then `reel6.py`.
 - `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.
 - `design/render/map6.py` with `map6.c`: lands and small pieces built of blocks and drawn by casting a ray a pixel (sun, soft shadow, sky, lamps, block patterns).
   `land wood|reach|cold out.png [--quick]`, `pieces`, `bits` (paper, boards, seals, needles), `road`, `export [lands] [pieces] [paper]`; a land's raw picture is kept in
