@@ -1,7 +1,9 @@
 package dev.fragment.rpg.world;
 
+import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.foot.Fan;
 import dev.fragment.rpg.foot.Next;
 import dev.fragment.rpg.foot.Trailing;
 import dev.fragment.rpg.rules.Journey;
@@ -22,8 +24,8 @@ import java.util.List;
  * few places. Nothing here can hold a player up: a hero who cannot be found is asked all the same.
  */
 final class Learners {
-    /** So near one of them F is that one's; so near they look at him; so near the place where he became free they wait for him, on the road. */
-    static final double NEAR = 3.4, SEES = 7.5, STAND = 5, FAR = 9;
+    /** So near one of them F is that one's; so near they look at him. */
+    static final double NEAR = 3.4, SEES = 7.5;
     /** What stands over the head of whoever waits. */
     static final String MARK = "!";
     /** So long after his eyes are his again his own page opens, ms (what is being told on the way is told to its end first, but no longer than so); and so long somebody is glad. */
@@ -137,24 +139,24 @@ final class Learners {
         waits(store);
     }
 
-    /** Each of the others who has something to show stays: where they stand, if that is near him; else they come up to him first. At the fire they have their seats. */
+    /**
+     * On the road each of the others who has something to show comes round before him and waits there (foot.Fan), or stays if they stand well: as the step begins, and once
+     * more when his own page is closed, as he may have gone a few steps. From then on they do not stir. At the fire they have their seats.
+     */
     private void waits(Store<EntityStore> store) {
-        if (night() || !stay.isEmpty()) return;
+        Ref<EntityStore> me = o.player.getReference();
+        if (night() || from != null || me == null || !me.isValid()) return;
         Vector3d him = o.band.members.get(mine()).pos;
-        int k = 0;
-        for (int s : left()) {
-            if (s == mine() || !o.band.members.get(s).live()) continue;
-            Vector3d at = o.band.members.get(s).pos;
-            double dx = at.x - him.x, dz = at.z - him.z, d = Math.hypot(dx, dz), side = (k++ - 1) * 1.9;
-            Vector3d to = new Vector3d(at);
-            if (d > FAR) {
-                to.set(him.x + dx / d * STAND - dz / d * side, him.y, him.z + dz / d * STAND + dx / d * side);
-                double y = Feet.floor(o.world, to.x, to.y, to.z, 3, 4);
-                if (Double.isNaN(y)) to.set(at);
-                else to.y = y;
-            }
-            o.band.send(s, new Spot("learn:" + s, to, Battle.yawToward(to, him), 0, null), null);
-            stay.add(s);
+        List<Integer> who = left().stream().filter(s -> s != mine() && o.band.members.get(s).live()).toList();
+        List<double[]> to = Fan.places(him.x, him.z, OnFoot.headYaw(store, me), who.stream().map(s -> new double[]{o.band.goes(s).x, o.band.goes(s).z}).toList(), (x, z) -> {
+            double y = Feet.floor(o.world, x, him.y, z, 1.3, 2.6);
+            return !Double.isNaN(y) && Feet.clear(o.world, new Vector3d(him).add(0, 0.9, 0), new Vector3d(x, y + 0.9, z));
+        });
+        for (int i = 0; i < who.size(); i++) {
+            double x = to.get(i)[0], z = to.get(i)[1], y = Feet.floor(o.world, x, him.y, z, 3, 4);
+            Vector3d p = new Vector3d(x, Double.isNaN(y) ? o.band.members.get(who.get(i)).pos.y : y, z);
+            o.band.send(who.get(i), new Spot("learn:" + who.get(i), p, Battle.yawToward(p, him), 0, null), null);
+            stay.add(who.get(i));
         }
     }
 
