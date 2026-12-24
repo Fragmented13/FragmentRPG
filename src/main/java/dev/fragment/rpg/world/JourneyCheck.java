@@ -38,6 +38,9 @@ final class JourneyCheck {
     static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until", WHOLE = "fragment.rpg.whole";
     /** -Dfragment.rpg.plays=well, badly, or leave: how it plays a place with a game of its own (the stones, the fox); leave: it walks out at once. */
     private static final String PLAYS = System.getProperty("fragment.rpg.plays", "well");
+    /** -Dfragment.rpg.learns=talks, hurry or walks: how it goes to those of the band who have something to learn, every time ({@link #learns}); without it each in turn. */
+    private static final List<String> LEARNS = List.of("walks", "talks", "hurry");
+    private static final int LEARN = LEARNS.indexOf(System.getProperty("fragment.rpg.learns", ""));
     /** -Dfragment.rpg.stray=true: at every step the robot first walks on past what waits for so long, as a player does who has missed it. */
     private static final boolean STRAYS = Boolean.getBoolean("fragment.rpg.stray");
     /** Where it goes home: a day and a stop (2.2) of the first land, or a land, a day and a stop (3.1.1). */
@@ -445,7 +448,8 @@ final class JourneyCheck {
             talked = 0;
             say("%d of the band wait for it: %s (round %d)", who.size(), who.stream().map(o::name).toList(), rounds);
         }
-        if (rounds % 3 == 0 && talked > 0) {
+        int how = LEARN >= 0 ? LEARN : rounds % 3;
+        if (how == 0 && talked > 0) {
             Clearing c = o.realm.clearings().get(n.clearing());
             double out = c.half() + 22;
             go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * out, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * out), 5, false);
@@ -453,7 +457,7 @@ final class JourneyCheck {
         }
         int s = who.stream().filter(i -> o.band.members.get(i).live()).min(java.util.Comparator.comparingDouble(i -> OnFoot.flat(o.band.members.get(i).pos, me))).orElse(who.getFirst());
         double d = OnFoot.flat(o.band.members.get(s).pos, me);
-        if (rounds % 3 != 2 && d > 2.2) {
+        if (how != 2 && d > 2.2) {
             go(o, store, me, o.band.members.get(s).pos, 4, false);
             return;
         }

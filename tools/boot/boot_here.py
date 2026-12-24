@@ -15,6 +15,7 @@ every asset by its store, every role by the NPC builder, the plugin's start, its
          [--keep]       keeps the last boot's world and saves            [--speed 2]    how fast fights play
          [--plays well|badly|leave]  the places with a game of their own (words "jump 1 1 3 <seed>" set it down at one)
          [--quick]      wins its fights after two orders
+         [--learns talks|hurry|walks]  how it goes to those of the band who have something to pick: up to each; F from where it stands; one, then on along the road
   python3 tools/boot/boot_here.py trial <name> [words]  a journey as people play it (world/Trials): quit, crash, stop, ...; without a name: all of them, one
                                                         after another. A line for each thing that is not as it must be; exit 0: none (--rules, --limit, --keep as above;
                                                         --slow: what of ours takes longer than a tick)
@@ -446,6 +447,7 @@ def main():
     p.add_argument("--stray", action="store_true")
     p.add_argument("--keep", action="store_true")
     p.add_argument("--plays", choices=("well", "badly", "leave"))
+    p.add_argument("--learns", choices=("talks", "hurry", "walks"))
     p.add_argument("--quick", action="store_true")
     p.add_argument("--slow", action="store_true")
     p.add_argument("--slowland", type=int, help="so many ms a column of a land, as the game's own generator takes them (Dec 21: about 90; a slow hour: 250)")
@@ -485,6 +487,8 @@ def main():
     props = ["fragment.rpg.journey=" + (",".join(a.words) or "1"), f"fragment.rpg.limit={a.limit * 1000}"] + ([] if a.quick else ["fragment.rpg.whole=1"])
     if a.plays:
         props.append("fragment.rpg.plays=" + a.plays)
+    if a.learns:
+        props.append("fragment.rpg.learns=" + a.learns)
     if a.until:
         props.append("fragment.rpg.until=" + a.until)
     if a.stray:
