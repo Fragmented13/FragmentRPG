@@ -23,7 +23,7 @@ Group #RpgEnd {
       Sprite #RpgEndRaysStrip {
         Anchor: (Left: 0, Top: 0, Width: 760, Height: 760);
         TexturePath: "Kit/Rays_Gold.png";
-        Frame: (Width: 320, Height: 320, PerRow: 6, Count: 24);
+        Frame: (Width: 192, Height: 192, PerRow: 6, Count: 24);
         FramesPerSecond: 12;
       }
     }

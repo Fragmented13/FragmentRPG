@@ -3614,3 +3614,14 @@ How a held thing's long side lies in a clip: pose the player's skeleton (`tools/
 **The wolf's face** on the turn bar stayed empty (its mask and its picture are in order and the client says nothing): creatures have painted heads of our own since (`design/render/creatures5.py`), so the bar needs no picture of the game's.
 
 **His PC while he played and filmed**: 99 degrees on the processor, by his own tool on the screen.
+
+## One atlas for all of the interface's pictures (2026-12-24, Hytale 0.8.3, build 0.9.0, his game)
+- **The client packs every custom interface picture into one atlas** of 16384 by 8192 px (134 M px): the game's own (17.5 M px) and every pack's, the largest first. What finds no room is drawn as a **red cross**, and the client's
+  log has a line for each: `Texture atlas rejected image: Hud/FragmentRPG/Kit/...`. 0.9.0 brought 121 M px of ours, and 1,622 pictures were turned away: 1,370 of the kit's, 114 of the road's, 130 of the game's own buttons. 0.8.2 had
+  38 M px and lost none. The largest are packed first, so it is the small ones (icons, keys, digits, bars) that go missing.
+- Of a picture and its @2x the client takes one: count the larger.
+- **We hold ours to 60 M px** (`AtlasTest`; about 45 M now). `tools/atlas.py` says how many pixels a unit each family has, and both exporters ask it (`kit3.py` `put`, `map6.py` `Pack.save`); `python3 tools/atlas.py` prints what each group
+  takes, `python3 tools/atlas.py fit` brings pictures that lie there already to their size. The rule: no more pixels than a picture is shown with on 1920 by 1080, where a unit is a pixel; what is wide (over 150 units) has one file; soft
+  light has half or less; an @2x only beside what is small.
+- A strip's frames may have fewer pixels than the element that plays them: the wheel of light behind the evolutions was 320 px drawn at 1,120 since 0.7 (seen in his game). `kit.json`: `sheet` is in pixels, `show` in units.
+- A 9-slice's `Border` counts in the 1x picture's own pixels, so a 9-slice is either a px a unit alone, or has both files.

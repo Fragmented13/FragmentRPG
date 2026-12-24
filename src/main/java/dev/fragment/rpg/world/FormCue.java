@@ -12,6 +12,7 @@ import com.hypixel.hytale.server.core.modules.entity.DespawnComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.EntityScaleComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
+import com.hypixel.hytale.server.core.modules.entity.player.PlayerSkinComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.modules.time.TimeResource;
@@ -85,6 +86,7 @@ final class FormCue implements Runner {
         for (Forms.Row row : Forms.defaults().rows()) {
             for (Forms.Line l : row.holds()) if ("grow".equals(l.where()) && c.getScale() > 1 && c.getScale() < l.size() + 0.01) c.setScale(1);
         }
+        clothes(store, player);
     }
 
     private final Extras.Where where = new Extras.Where() {
@@ -351,9 +353,35 @@ final class FormCue implements Runner {
 
     /** A body is so many times its own size: as it is drawn, and in what is worked out from its box. */
     private void grow(BattleUnit x, double size) {
-        if (x.live()) scale(b.store(), x.ref, Lineup.scale(b.store(), x.ref) * size);
+        if (x.live()) {
+            scale(b.store(), x.ref, Lineup.scale(b.store(), x.ref) * size);
+            if (clothes(b.store(), x.ref)) {
+                long at = System.currentTimeMillis();
+                for (long in : CLOTHES) {
+                    b.runners.add(now -> {
+                        if (now < at + in) return true;
+                        if (x.live()) clothes(b.store(), x.ref);
+                        return false;
+                    });
+                }
+            }
+        }
         x.stands(x.elsewhere, size);
         if (x.unit.side == Unit.PARTY) b.reframe();
+    }
+
+    /** When a player's clothes are sent once more after his size changed, ms: the client may have built the body after they came. */
+    private static final long[] CLOTHES = {70, 300};
+
+    /**
+     * A player's own hair and clothes are sent apart from his body, and the client leaves them off when it builds the body anew at another
+     * size (seen in the game, Dec 24: from "Giant" on he stood there bare until the next world). So they are sent again with every change.
+     */
+    static boolean clothes(Store<EntityStore> store, Ref<EntityStore> ref) {
+        PlayerSkinComponent skin = store.getComponent(ref, PlayerSkinComponent.getComponentType());
+        if (skin == null) return false;
+        skin.setNetworkOutdated();
+        return true;
     }
 
     // ---- the hour

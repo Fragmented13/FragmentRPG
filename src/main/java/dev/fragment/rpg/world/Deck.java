@@ -116,14 +116,14 @@ final class Deck {
         if (i == POTION) return new BattleHud.Cell("Skill_Potion", potions > 0, potions > 0 ? "x" + potions : null, BattleHud.INK, "Potion", potions > 0 ? null : "None", -1);
         if (i == SIGNATURE) {
             if (u.sig == null) return EMPTY;
-            return new BattleHud.Cell(now("Skill_", u, u.sig), u.sigc >= 100, null, null, title(u, u.sig), null, Math.max(0, Math.min(100, u.sigc)));
+            return new BattleHud.Cell(now("Skill_", u, u.sig), u.sigc >= 100, null, null, title(u, u.sig), null, Math.max(0, Math.min(100, u.sigc)), form(u.sig) != null);
         }
         Skill s = skillAt(u, i);
         if (s != null) {
             int cost = cost(u, s);
             boolean can = cost <= u.mana;
             return new BattleHud.Cell(now("Skill_", u, s), can, cost == 0 ? null : Integer.toString(cost), can ? BattleHud.BLUE : BattleHud.RED, title(u, s),
-                    can ? null : (int) Math.ceil(cost - u.mana) + " more", -1);
+                    can ? null : (int) Math.ceil(cost - u.mana) + " more", -1, form(s) != null);
         }
         // past the skills it has: the ones it will learn, in the order it learns them, each dark under its level
         // (never def.kit by the cell's number: a skill learned later can take an earlier one's place)

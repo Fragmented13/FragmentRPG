@@ -246,6 +246,12 @@ public final class Words {
         return Double.isNaN(v) ? 0 : v;
     }
 
+    /** The shield it gives, 0 for a move that gives none. */
+    public double shields(Rules k, Unit u, Skill s) {
+        double v = number(k, u, s, "shield");
+        return Double.isNaN(v) ? 0 : v;
+    }
+
     /** The mana this move brings back: a Strike's, a Guard's, or a turn's where the text belongs to neither. */
     private static double flow(Rules k, Unit u, Skill s) {
         if (s != null && s.strike) return k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * k.STRIKE_FLOW_BY.get(u.name, 1.0);

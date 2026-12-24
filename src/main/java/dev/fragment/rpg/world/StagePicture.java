@@ -66,7 +66,7 @@ final class StagePicture {
             BattleHud.partyHp(cmd, kit, i, 60 - 7 * i, 60);
             BattleHud.partyMana(cmd, kit, i, isHero ? 52 : 20, isHero ? 64 : 20);
             BattleHud.partyCharge(cmd, i, 20 + 20 * i);
-            BattleHud.partyStatuses(cmd, i, List.of());
+            BattleHud.partyStatuses(cmd, kit, i, List.of());
         }
         List<BattleHud.Foe> foes = new ArrayList<>();
         for (int i = party; i < names.size() && foes.size() < BattleHud.FOES; i++) {

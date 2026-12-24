@@ -25,7 +25,7 @@ final class BattleHud extends CustomUIHud {
     static final String[] FILES = {"Marks.ui", "Rail.ui", "Party.ui", "Foes.ui", "Ribbon.ui", "Bar.ui", "Card.ui", "Pops.ui", "Moment.ui"};
     /** What lies over all that between the fights: a pick, a page of rows, the die in sight, the end of a run (PageView). */
     static final String[] PAGES = {"Panel.ui", "Tell.ui", "Pick.ui", "End.ui"};
-    static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, CHARGES = 5, MORE = 7;
+    static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, FOE_STATUSES = 3, CHARGES = 5, MORE = 7;
 
     /** Where the skill bar rests (its Bottom), and where it waits off the screen. */
     static final int BAR_IN = 0, BAR_OUT = -230;
@@ -94,7 +94,21 @@ final class BattleHud extends CustomUIHud {
      * A cell of the skill bar: its picture; whether it can be used now, and if not why, in a word or two over it ("Lv 5",
      * "4 more", which is mana and has its colour); what it costs and that cost's colour; its name; the Signature's charge from 0 to 100 (below 0: no pips).
      */
-    record Cell(String piece, boolean open, String cost, String costColour, String name, String why, int charge) { }
+    record Cell(String piece, boolean open, String cost, String costColour, String name, String why, int charge, boolean evolved) {
+        Cell(String piece, boolean open, String cost, String costColour, String name, String why, int charge) {
+            this(piece, open, cost, costColour, name, why, charge, false);
+        }
+
+        /** Whether it is mana that it lacks, and how much: the first of its words. */
+        String lack() {
+            return !open && RED.equals(costColour) && why != null ? why.split(" ")[0] : null;
+        }
+
+        /** Whether it is still to be learnt: "Lv 7". */
+        boolean later() {
+            return !open && why != null && why.startsWith("Lv ");
+        }
+    }
 
     /** Something on a unit: its icon in the kit, and a count or null. */
     record Status(String piece, String count) { }
@@ -492,8 +506,17 @@ final class BattleHud extends CustomUIHud {
     }
 
     /** What is on a member, as icons after its plate. */
-    static void partyStatuses(UICommandBuilder cmd, int i, List<Status> on) {
-        if (i < PARTY_ROWS) statuses(cmd, "#RpgP" + i, STATUSES, on);
+    static void partyStatuses(UICommandBuilder cmd, Kit kit, int i, List<Status> on) {
+        if (i >= PARTY_ROWS) return;
+        statuses(cmd, "#RpgP" + i, STATUSES, on);
+        // three have the room to be large; a fourth makes all of them smaller (the bar begins where they end)
+        Places.At one = kit.places.at("RpgP" + i + "St0"), next = kit.places.at("RpgP" + i + "St1"), no = kit.places.at("RpgP" + i + "St0N");
+        boolean large = on.size() < STATUSES;
+        int side = large ? 36 : one.w(), pitch = large ? 38 : next.left() - one.left();
+        for (int j = 0; j < Math.min(STATUSES, on.size()); j++) {
+            place(cmd, "#RpgP" + i + "St" + j, one.left() + pitch * j, large ? 0 : one.top(), side, side);
+            place(cmd, "#RpgP" + i + "St" + j + "N", side - no.w(), side - no.h() + 2, no.w(), no.h());
+        }
     }
 
     /** What the enemies' shown moves would take from a member together, if they all hit; 0 for nothing. */
@@ -502,6 +525,19 @@ final class BattleHud extends CustomUIHud {
         String id = "#RpgP" + i + "In";
         show(cmd, id, amount > 0);
         if (amount > 0) text(cmd, id + "Text", Integer.toString(Math.min(999, amount)));
+    }
+
+    /**
+     * What the raised move would give a member back: a fresh end on their bar and "+14" where the most they can have stands; a shield stands there in its own colour.
+     * 0 puts back what stood there.
+     */
+    static void partyGain(UICommandBuilder cmd, Kit kit, int i, int amount, boolean shield, int hp, int max) {
+        if (i >= PARTY_ROWS) return;
+        String id = "#RpgP" + i;
+        text(cmd, id + "HpMax", amount > 0 ? " +" + Math.min(999, amount) : "/" + max);
+        colour(cmd, id + "HpMax", amount <= 0 ? DIM : shield ? BLUE : GREEN);
+        if (amount > 0 && !shield) fill(cmd, kit, id + "HpGain", id + "HpBack", hp + amount, max);
+        else show(cmd, id + "HpGain", false);
     }
 
     // ================================================================================= the skill bar
@@ -514,6 +550,15 @@ final class BattleHud extends CustomUIHud {
         a.setWidth(Value.of(bar.w()));
         a.setHeight(Value.of(bar.h()));
         cmd.setObject("#RpgBar.Anchor", a);
+    }
+
+    /** Whose skills the bar shows: their face in a ring over its left end, and what is said beside it on their class's cloth; nothing said takes it away (the road's question has no turn). */
+    static void tab(UICommandBuilder cmd, Kit kit, String face, String cls, String said) {
+        for (String id : new String[]{"#RpgTab", "#RpgTabFace", "#RpgTabName"}) show(cmd, id, said != null);
+        if (said == null) return;
+        tex(cmd, "#RpgTab", kit.has("Tab_" + cls) ? "Tab_" + cls : "Tab_Band");
+        tex(cmd, "#RpgTabFace", face);
+        text(cmd, "#RpgTabName", said);
     }
 
     static void barShown(UICommandBuilder cmd, boolean shown) {
@@ -533,16 +578,23 @@ final class BattleHud extends CustomUIHud {
         tex(cmd, id + "Shadow", chosen ? "CellShadowUp" : "CellShadow");
         tex(cmd, id + "Pic", c.piece());
         show(cmd, id + "Veil", !c.open());
-        boolean why = !c.open() && c.why() != null && !c.why().isEmpty();
+        // why it is shut: a drop with the mana that is missing, a lock over its level, or a word
+        String lack = c.lack();
+        boolean why = !c.open() && c.why() != null && !c.why().isEmpty() && lack == null && !c.later();
         show(cmd, id + "Why", why);
-        if (why) {
-            text(cmd, id + "Why", c.why());
-            colour(cmd, id + "Why", RED.equals(c.costColour()) ? BLUE : INK);
-        }
+        if (why) text(cmd, id + "Why", c.why());
+        show(cmd, id + "Poor", lack != null);
+        show(cmd, id + "Lack", lack != null);
+        if (lack != null) text(cmd, id + "Lack", lack);
+        show(cmd, id + "Shut", c.later());
+        show(cmd, id + "Lv", c.later());
+        if (c.later()) text(cmd, id + "Lv", c.why());
+        show(cmd, id + "Evo", c.evolved());
         tex(cmd, id + "Key", (chosen ? "KeyOn_" : c.open() ? "Key_" : "KeyOff_") + (i + 1));
         cellCost(cmd, kit, i, c.cost(), c.costColour());
         if (i == Deck.SIGNATURE) {
             boolean pips = c.charge() >= 0;
+            show(cmd, id + "Blaze", c.charge() >= 100);
             show(cmd, id + "PipPlate", pips);
             for (int j = 0; j < CHARGES; j++) show(cmd, id + "C" + j, pips);
             if (pips) charge(cmd, id, c.charge());
@@ -550,8 +602,8 @@ final class BattleHud extends CustomUIHud {
         cellName(cmd, kit, i, c.name(), chosen && c.open() ? NUM : c.open() ? INK : DIM);
     }
 
-    /** The size a cell's name is set at. */
-    static final int NAMED_PX = 18;
+    /** The sizes a cell's name and its cost are set at. */
+    static final int NAMED_PX = 18, COST_PX = 18;
 
     /** A cell's name under it: on one line where it fits its place, else on two; a single word too long for that, smaller. */
     private static void cellName(UICommandBuilder cmd, Kit kit, int i, String name, String hex) {
@@ -585,7 +637,7 @@ final class BattleHud extends CustomUIHud {
         show(cmd, id + "Tag", tag);
         if (!tag) return;
         Places.At t = kit.places.at("RpgK" + i + "Tag");
-        int w = Math.max(32, roomy(kit, cost, CHIP_PX) + 10);
+        int w = Math.max(34, roomy(kit, cost, COST_PX) + 12);
         place(cmd, id + "Tag", (kit.places.at("RpgK" + i).w() - w) / 2, t.top(), w, t.h());
         slab(cmd, kit, id + "TagPlate", "Pill", 0, 0, w, t.h());
         place(cmd, id + "Cost", 0, 0, w, t.h() - 1);
@@ -823,7 +875,7 @@ final class BattleHud extends CustomUIHud {
     // ================================================================================= the enemies' plates
 
     /** The size an enemy's name and health are set at, and how much of its row each thing on it takes. */
-    static final int FOE_PX = 19, FOE_STATUS = 30;
+    static final int FOE_PX = 19, FOE_HP_PX = 21, FOE_STATUS = 38;
 
     /** Which docked plate each of the list's foes has, in order: the shown ones fill the column from its top; -1 for none, and for a boss, whose block stands over them. */
     private static int[] rows(List<Foe> all) {
@@ -931,7 +983,7 @@ final class BattleHud extends CustomUIHud {
         show(cmd, id + "Trick", !trick.isEmpty());
         if (!trick.isEmpty()) {
             Places.At t = p.at("RpgBossTrick");
-            int room = bar.left() + bar.w() - 30 * Math.min(STATUSES, f.on().size()) - 6 - x;
+            int room = bar.left() + bar.w() - 35 * Math.min(STATUSES, f.on().size()) - 6 - x;
             place(cmd, id + "Trick", x, t.top(), room, t.h());
             text(cmd, id + "Trick", cut(kit, trick, BOSS_TRICK, (int) (room / 1.04)));
         }
@@ -1001,7 +1053,7 @@ final class BattleHud extends CustomUIHud {
                 place(cmd, id + "Trick", t.left(), t.top(), t.w() - narrow, t.h());
                 text(cmd, id + "Trick", cut(kit, f.trick(), 17, (int) ((t.w() - narrow) / 1.04)));
             }
-            for (int k = 0; k < STATUSES; k++) {
+            for (int k = 0; k < FOE_STATUSES; k++) {
                 Places.At t = kit.places.at("RpgF" + j + "St" + k);
                 place(cmd, id + "St" + k, t.left() - narrow, t.top(), t.w(), t.h());
             }
@@ -1011,8 +1063,8 @@ final class BattleHud extends CustomUIHud {
             show(cmd, id + "Bad", f.against() < 0);
             Places.At n = kit.places.at("RpgF" + j + "Name"), hp = kit.places.at("RpgF" + j + "HpNow"), bar = kit.places.at("RpgF" + j + "HpBack");
             String health = Integer.toString(f.hp());
-            int on = Math.min(narrow > 0 ? 2 : STATUSES, f.on().size()), given = on == 0 ? 0 : on * FOE_STATUS + 4, end = hp.left() + hp.w() - given - narrow;
-            int shift = f.against() == 0 ? 0 : 20, digits = kit.places.width(health, FOE_PX), w = Math.min(n.w() - shift, end - digits - n.left() - shift - 8);
+            int on = Math.min(narrow > 0 ? 2 : FOE_STATUSES, f.on().size()), given = on == 0 ? 0 : on * FOE_STATUS + 4, end = hp.left() + hp.w() - given - narrow;
+            int shift = f.against() == 0 ? 0 : 20, digits = kit.places.width(health, FOE_HP_PX), w = Math.min(n.w() - shift, end - digits - n.left() - shift - 8);
             place(cmd, id + "Name", n.left() + shift, n.top(), w, n.h());
             text(cmd, id + "Name", fit(kit, f.name(), FOE_PX, w));
             colour(cmd, id + "Name", f.lit() ? NUM : f.against() > 0 ? GREEN : f.against() < 0 ? DIM : INK);
@@ -1021,7 +1073,7 @@ final class BattleHud extends CustomUIHud {
             place(cmd, id + "HpBack", bar.left(), bar.top(), bar.w() - given - narrow, bar.h());
             fillIn(cmd, id + "HpLoss", bar.w() - given - narrow, bar.h(), f.loss(), f.maxHp());
             fillIn(cmd, id + "Hp", bar.w() - given - narrow, bar.h(), f.hp(), f.maxHp());
-            statuses(cmd, id, STATUSES, f.on().subList(0, on));
+            statuses(cmd, id, FOE_STATUSES, f.on().subList(0, on));
         }
     }
 

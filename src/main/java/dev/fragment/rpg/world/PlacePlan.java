@@ -34,8 +34,8 @@ final class PlacePlan {
     /** A box of leaves that are taken out of what was set there: {x0, y0, z0, x1, y1, z1}. */
     record Cut(int[] box, int piece) { }
 
-    /** A kind of block and the cells it stands in, three numbers a cell; name "" clears them. turn: the game's rotation index. */
-    record Blocks(String name, int turn, int[] cells, int piece) { }
+    /** A kind of block and the cells it stands in, three numbers a cell; name "" clears them. turn: the game's rotation index. from, to: the nights of a land it is there (a camp's; 1 and 9 for what always stands). */
+    record Blocks(String name, int turn, int[] cells, int piece, int from, int to) { }
 
     /** A named place: feet, which way one looks (radians, the game's), how near one must be, and the block one uses there or null. */
     record Point(double x, double y, double z, float yaw, double reach, int[] block, int piece) { }
@@ -80,15 +80,20 @@ final class PlacePlan {
             if (a.get(0).getAsString().equals("cut")) steps.add(new Cut(ints(a.get(1).getAsJsonArray()), piece(a.get(2).getAsString().charAt(0))));
             else steps.add(new Prefab(a.get(0).getAsString(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(), a.get(4).getAsInt(), piece(a.get(5).getAsString().charAt(0))));
         }
-        for (Map.Entry<String, JsonElement> g : o.getAsJsonObject("blocks").entrySet()) for (Map.Entry<String, JsonElement> e : g.getValue().getAsJsonObject().entrySet()) {
-            int cut = e.getKey().lastIndexOf('@');                       // "@role", "@role@2" and "Name@2" have their turn behind the last one
-            blocks.add(new Blocks(cut <= 0 ? e.getKey() : e.getKey().substring(0, cut), cut <= 0 ? 0 : Integer.parseInt(e.getKey().substring(cut + 1)),
-                    Arrays.stream(e.getValue().getAsString().split("[ ,]")).mapToInt(Integer::parseInt).toArray(), piece(g.getKey().charAt(0))));
-        }
+        blocks(o.getAsJsonObject("blocks"), 1, 9);
+        if (o.has("later")) for (JsonElement e : o.getAsJsonArray("later")) blocks(e.getAsJsonObject().getAsJsonObject("blocks"), e.getAsJsonObject().get("from").getAsInt(), e.getAsJsonObject().get("to").getAsInt());
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("spots").entrySet()) {
             JsonArray a = e.getValue().getAsJsonArray();
             spots.put(e.getKey(), new Point(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(), (float) Math.toRadians(a.get(3).getAsDouble()), a.get(4).getAsDouble(),
                     a.size() > 6 ? ints(a.get(6).getAsJsonArray()) : null, piece(a.get(5).getAsString().charAt(0))));
+        }
+    }
+
+    private void blocks(JsonObject of, int from, int to) {
+        for (Map.Entry<String, JsonElement> g : of.entrySet()) for (Map.Entry<String, JsonElement> e : g.getValue().getAsJsonObject().entrySet()) {
+            int cut = e.getKey().lastIndexOf('@');                       // "@role", "@role@2" and "Name@2" have their turn behind the last one
+            blocks.add(new Blocks(cut <= 0 ? e.getKey() : e.getKey().substring(0, cut), cut <= 0 ? 0 : Integer.parseInt(e.getKey().substring(cut + 1)),
+                    Arrays.stream(e.getValue().getAsString().split("[ ,]")).mapToInt(Integer::parseInt).toArray(), piece(g.getKey().charAt(0)), from, to));
         }
     }
 
@@ -123,7 +128,9 @@ final class PlacePlan {
 
     /** Whether there is room round a stop for what is drawn: every spot of it on ground of its own, and little of the rest lost. */
     boolean fits(Trail t, int stop) {
-        for (Point q : spots.values()) {
+        for (Map.Entry<String, Point> e : spots.entrySet()) {
+            Point q = e.getValue();
+            if (Camp.room(e.getKey())) continue;                        // a trophy more or less: what has no room stays away
             if (lost(t, stop, (int) Math.floor(q.x()), (int) Math.floor(q.z()))) return false;
             if (q.block() != null && lost(t, stop, q.block()[0], q.block()[2])) return false;
         }

@@ -28,10 +28,55 @@ final class Marks {
      * it was shown with, its share of health, whether the raised move is good (1) or poor (-1) against it, and the share of health
      * a full hit of that move would leave it (its own share where none is raised; nothing: it falls, and a skull says so).
      */
-    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against, double after) { }
+    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against, double after, int aim, Cast cast) {
+        /** The same, with whether the move somebody has raised can hit it: 1 it can, -1 it cannot, 0 none is raised that is aimed at an enemy. */
+        Mark aimed(int aim) {
+            return new Mark(x, y, pic, number, colour, at, told, count, pips, brace, hp, against, after, aim, aim > 0 ? cast : null);
+        }
+
+        /** How far it stands out round its plate: {left, up, right, down}. A told blow has its fuse and its fire; under one the raised move can hit hangs its forecast. */
+        int[] out() {
+            int down = cast != null ? 36 : 0;
+            return told ? new int[]{64, 30, 23, 4 + down} : new int[]{aim > 0 ? 8 : 0, aim > 0 ? 8 : 0, aim > 0 ? 8 : 0, down};
+        }
+    }
+
+    /**
+     * What the raised move would do to this enemy: the number the die has to show (its bonus taken off; 0: no die is thrown), whether the better (1) or the worse (-1) of
+     * two dice counts, what a full hit takes, that number's element and colour, and whether it falls of it.
+     */
+    record Cast(int need, int mode, int blow, String element, String colour, boolean fells) { }
 
     static void hide(UICommandBuilder cmd) {
         BattleHud.show(cmd, "#RpgMarks", false);
+    }
+
+    /** The stone over whoever has the turn (their box on the picture, null: no place to hang it), over the name the game writes there; clear of the others' faces. */
+    static void mine(UICommandBuilder cmd, Kit kit, double[] box, List<double[]> others) {
+        int[] at = box == null ? null : over(kit, box, others);
+        BattleHud.show(cmd, "#RpgMine", at != null);
+        if (at != null) BattleHud.place(cmd, "#RpgMine", at[0], at[1], at[2], at[3]);
+    }
+
+    /** How far over a head such a stone hangs: the name the game writes over it is between them. */
+    private static final int NAME = 26;
+
+    /** Where a stone hangs over a body: over its head, or a little aside where another's face is; null where there is no place on the screen. */
+    static int[] over(Kit kit, double[] box, List<double[]> others) {
+        Places.At size = kit.places.at("RpgMine");
+        int w = size.w(), h = size.h(), x = (int) Math.round((box[0] + box[2]) / 2 - w / 2.0), y = (int) Math.round(box[1] - h - NAME);
+        for (int dx : new int[]{0, 22, -22, 44, -44}) {
+            int[] r = {x + dx, Math.max(170, y), w, h};
+            if (r[0] < 10 || r[0] + w > Sight.W - 10 || r[1] + h > Sight.H - 230) continue;
+            boolean free = true;
+            for (double[] o : others) {
+                if (o == null) continue;
+                double face = o[1] + 0.34 * (o[3] - o[1]);
+                free &= r[0] + w - 12 < o[0] || r[0] + 12 > o[2] || r[1] + h - 6 < o[1] || r[1] > face;
+            }
+            if (free) return r;
+        }
+        return null;
     }
 
     static void draw(UICommandBuilder cmd, Kit kit, List<Mark> all, List<int[]> taken) {
@@ -45,6 +90,7 @@ final class Marks {
             BattleHud.place(cmd, id, at[i][0], at[i][1], at[i][2], at[i][3]);
             BattleHud.show(cmd, id + "Plate", !m.told());
             BattleHud.show(cmd, id + "Warn", m.told());
+            BattleHud.show(cmd, id + "Fire", m.told());
             BattleHud.tex(cmd, id + "Pic", m.pic());
             BattleHud.text(cmd, id + "Num", m.number());
             BattleHud.colour(cmd, id + "Num", m.colour() == null ? BattleHud.INK : m.colour());
@@ -53,23 +99,55 @@ final class Marks {
                 Places.At slot = kit.places.at("RpgI" + i + "At");
                 Kit.Piece p = kit.get(m.at());
                 BattleHud.tex(cmd, id + "At", m.at());
-                BattleHud.place(cmd, id + "At", slot.left() + (slot.w() - p.w()) / 2, slot.top() + (slot.h() - p.h()) / 2, p.w(), p.h());
+                double big = slot.w() / (double) Math.max(p.w(), p.h());
+                int aw = (int) Math.round(p.w() * big), ah = (int) Math.round(p.h() * big);
+                BattleHud.place(cmd, id + "At", slot.left() + (slot.w() - aw) / 2, slot.top() + (slot.h() - ah) / 2, aw, ah);
             }
             BattleHud.fill(cmd, kit, id + "HpTake", id + "HpBack", m.after() < m.hp() ? m.hp() : 0, 1);
             BattleHud.fill(cmd, kit, id + "Hp", id + "HpBack", Math.max(0, m.after()), 1);
-            BattleHud.show(cmd, id + "Fell", m.after() <= 0 && m.hp() > 0);
-            BattleHud.show(cmd, id + "Good", m.against() > 0);
-            BattleHud.show(cmd, id + "Bad", m.against() < 0);
+            cast(cmd, kit, id, m.cast());
+            BattleHud.show(cmd, id + "Aim", m.aim() > 0 && !m.told());
+            BattleHud.show(cmd, id + "AimTold", m.aim() > 0 && m.told());
+            BattleHud.show(cmd, id + "Far", m.aim() < 0);
+            if (m.aim() < 0) {                                          // in shade: the whole of its plate
+                Places.At plate = kit.places.at("RpgI" + i + (m.told() ? "Warn" : "Plate")), bar = kit.places.at("RpgI" + i + "HpBack");
+                BattleHud.place(cmd, id + "Far", plate.left(), plate.top(), plate.w(), bar.top() + bar.h() - plate.top());
+            }
             boolean count = m.told() && m.count() > 0;
             BattleHud.show(cmd, id + "Count", count);
-            BattleHud.show(cmd, id + "CountNo", count);
-            if (count) BattleHud.text(cmd, id + "CountNo", Integer.toString(m.count()));
+            if (count) BattleHud.tex(cmd, id + "Count", "Fuse_" + Math.min(9, m.count()));
             for (int k = 0; k < PIPS; k++) {
                 boolean pip = m.told() && k < m.brace();
                 BattleHud.show(cmd, id + "B" + k, pip);
-                if (pip) BattleHud.tex(cmd, id + "B" + k, k < m.pips() ? "Brace" : "BraceOff");
+                if (pip) BattleHud.tex(cmd, id + "B" + k, k < m.pips() ? "WardPip_On" : "WardPip_Off");
             }
         }
+    }
+
+    /** What the raised move would do to it, under its mark; null takes it away. */
+    private static void cast(UICommandBuilder cmd, Kit kit, String id, Cast c) {
+        BattleHud.show(cmd, id + "Cast", c != null);
+        if (c == null) return;
+        boolean die = c.need() > 0;
+        BattleHud.show(cmd, id + "CastDie", die);
+        BattleHud.text(cmd, id + "CastNeed", !die ? "hits" : c.need() >= 20 ? "20" : c.need() + "+");
+        Places.At need = kit.places.at(id.substring(1) + "CastNeed");
+        BattleHud.place(cmd, id + "CastNeed", die ? need.left() : 14, need.top(), need.w() + (die ? 0 : 20), need.h());
+        BattleHud.show(cmd, id + "CastUp", die && c.mode() > 0);
+        BattleHud.show(cmd, id + "CastDown", die && c.mode() < 0);
+        String el = "El_" + c.element();
+        BattleHud.tex(cmd, id + "CastEl", kit.has(el) ? el : "El_Steel");
+        BattleHud.text(cmd, id + "CastBlow", Integer.toString(c.blow()));
+        BattleHud.colour(cmd, id + "CastBlow", c.colour());
+        BattleHud.show(cmd, id + "Fell", c.fells());
+    }
+
+    /** What the rules would do with this move at this enemy now: the same terms the die is read against once it is thrown (Dice.rolled), and a full hit's damage. */
+    static Cast cast(Rules k, Unit by, BattleUnit e, Skill s) {
+        Dice.Terms t = Dice.rolled(k, by, e.unit, s, false);
+        int blow = whole(Dice.damage(k, by, e.unit, s));
+        Skill.Element el = Dice.element(k, by, s);
+        return new Cast(Math.clamp(t.need() + t.off(), 2, 20), Integer.signum(t.mode()), blow, el == null ? "Steel" : Deck.cap(el.name().toLowerCase(java.util.Locale.ROOT)), BattleHud.tint(el), left(k, by, e, s) <= 0 && e.shownHp > 0);
     }
 
     /** Steps away from a mark's own place, the nearest first: up or down before aside, so that it stays over its own head. */
@@ -82,12 +160,12 @@ final class Marks {
         return all.toArray(new int[0][]);
     }
 
-    /** The air a mark keeps to another and to a panel, and what stands out over its plate (the pips, the arrow, the countdown). */
-    static final int AIR = 6, OVER = 14, ASIDE = 16;
+    /** The air a mark keeps to another and to a panel. */
+    static final int AIR = 8;
 
     /**
-     * Where each mark is laid ({left, top, width, height}): over its head, and where it would lie on another or on a panel, at the
-     * nearest place that is free. The one lowest on the picture (the nearest body) keeps its own place first.
+     * Where each mark is laid ({left, top, width, height} of its plate): over its head, and where it would lie on another or on a panel with all that stands out round
+     * it, at the nearest place that is free. The one lowest on the picture (the nearest body) keeps its own place first.
      */
     static int[][] settle(Kit kit, List<Mark> all, List<int[]> taken) {
         Places.At size = kit.places.at("RpgI0");
@@ -99,25 +177,29 @@ final class Marks {
         order.sort(Comparator.comparingDouble(i -> -all.get(i).y()));
         for (int i : order) {
             Mark m = all.get(i);
-            int x = (int) Math.round(m.x() - w / 2.0), y = (int) Math.round(m.y() - h - 10);
+            int[] o = m.out();
+            int x = (int) Math.round(m.x() - w / 2.0), y = (int) Math.round(m.y() - h - o[3] - 10);
             int[] at = null;
             for (int[] s : STEPS) {
-                int[] r = {Math.max(20, Math.min(Sight.W - 20 - w, x + s[0])), Math.max(20, Math.min(Sight.H - 260 - h, y + s[1])), w, h};
-                if (!free(r, full)) continue;
+                int[] r = {Math.max(20 + o[0], Math.min(Sight.W - 20 - w - o[2], x + s[0])), Math.max(20 + o[1], Math.min(Sight.H - 260 - h - o[3], y + s[1])), w, h};
+                if (!free(whole(r, o), full)) continue;
                 at = r;
                 break;
             }
             out[i] = at != null ? at : new int[]{x, y, w, h};
-            full.add(out[i]);
+            full.add(whole(out[i], o));
         }
         return out;
     }
 
-    /** Whether a mark at r lies clear of everything that is taken, with what stands out over and beside it. */
+    /** A plate with what stands out round it. */
+    static int[] whole(int[] r, int[] o) {
+        return new int[]{r[0] - o[0], r[1] - o[1], r[2] + o[0] + o[2], r[3] + o[1] + o[3]};
+    }
+
+    /** Whether a mark at r, all of it, lies clear of everything that is taken. */
     private static boolean free(int[] r, List<int[]> full) {
-        for (int[] t : full) {
-            if (r[0] < t[0] + t[2] + AIR + ASIDE && t[0] < r[0] + r[2] + AIR + ASIDE && r[1] < t[1] + t[3] + AIR + OVER && t[1] < r[1] + r[3] + AIR + OVER) return false;
-        }
+        for (int[] t : full) if (r[0] < t[0] + t[2] + AIR && t[0] < r[0] + r[2] + AIR && r[1] < t[1] + t[3] + AIR && t[1] < r[1] + r[3] + AIR) return false;
         return true;
     }
 
@@ -177,7 +259,7 @@ final class Marks {
             }
             default -> at = "Aim_Self";
         }
-        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against, raised == null || by == null ? hp : left(deck.k, by, e, raised));
+        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against, raised == null || by == null ? hp : left(deck.k, by, e, raised), 0, raised == null || by == null ? null : cast(deck.k, by, e, raised));
     }
 
     /** The share of its health a full hit of this move leaves an enemy, its shield spent first; 0 or less: it falls. */
@@ -201,6 +283,22 @@ final class Marks {
             out.add(p.unit);
         }
         if (out.isEmpty()) for (BattleUnit p : party) if (p.unit.hp > 0) out.add(p.unit);       // an empty row: the other one stands for it
+        return out;
+    }
+
+    /** What this move would give each member back if it were made now: a mend no more than is missing, a shield whole; 0 where it reaches nobody or is no such move. */
+    static int[] gains(Rules k, List<BattleUnit> party, Unit by, Skill s) {
+        int[] out = new int[party.size()];
+        if (s == null || by == null) return out;
+        boolean shield = s.kind == Skill.Kind.SHIELD || s.kind == Skill.Kind.BULWARK;
+        if (!shield && s.kind != Skill.Kind.HEAL) return out;
+        dev.fragment.rpg.stage.Words w = dev.fragment.rpg.stage.Words.defaults();
+        int full = (int) Math.round(shield ? w.shields(k, by, s) : w.mends(k, by, s));
+        for (int i = 0; i < out.length; i++) {
+            BattleUnit u = party.get(i);
+            if (u.unit.hp <= 0 || s.target == Skill.Target.SELF && u.unit != by) continue;
+            out[i] = shield ? full : (int) Math.min(full, Math.max(0, u.unit.maxHp - u.shownHp));
+        }
         return out;
     }
 

@@ -60,22 +60,28 @@ def draw():
     p.put(BEAM, -2, 5, -10, 4)
     p.put(BEAM, -2, 5, -11, 4)
     p.put(BEAM, 2, 5, -10, 4)
-    p.put("Furniture_Flag_Orange", -2, 7, -12, S)
+    p.put("Fragment_Rpg_Camp_Banner", -2, 7, -12, S)
     p.put("Furniture_Tavern_Barrel", 0, 7, -12)
     p.put("Deco_Book_Pile_Small", 0, 8, -12)
     p.put(LAMP, -1, 5, -10)
     p.put(LAMP, 2, 5, -11)
 
-    # ---- the hollow: four beds, a lamp, what one keeps by a bed
-    BED = "Furniture_Crude_Bed"
-    p.on(BED, -2, -16, E)
-    p.on(BED, -1, -19, E)
-    p.on(BED, 3, -18, W)
-    p.on(BED, 3, -15, W)
-    p.on("Furniture_Crude_Candle", 0, -21)
-    p.on("Deco_Book_Pile_Small", 2, -20)
-    p.put("Furniture_Crude_Stool", -3, 1, -14)
-    p.hang(LAMP, 0, 4, -16, 0)
+    # ---- the hollow: a corner for each of the four, their bed's head to the wall and their things beside it; a rug and a lamp between them
+    p.patch(["Soil_Dirt", "Soil_Leaves"], 0.5, -16.5, 6.5, 5.5, full=0.9)
+    p.corner(1, (-2, -16, E), (-2, -15, E))
+    p.corner(2, (-2, -20, E), (-2, -19, E))
+    p.corner(3, (5, -15, W), (5, -14, W))
+    p.corner(4, (5, -19, W), (5, -18, W))
+    for x in range(0, 3):
+        for z in range(-21, -12):
+            edge = x in (0, 2) or z in (-21, -13)
+            p.put("Cloth_Block_Wool_Red" if edge else "Cloth_Block_Wool_Orange" if z % 2 else "Cloth_Block_Wool_White", x, 0, z)
+    p.on("Furniture_Kweebec_Lantern", -2, -18)
+    p.on("Furniture_Kweebec_Lantern", 5, -17)
+    p.on("Furniture_Crude_Candle", 1, -22)
+    p.on("Deco_Book_Pile_Small", 3, -22)
+    p.hang(LAMP, 1, 4, -16, 0)
+    p.hang(LAMP, 1, 4, -20, 0)
 
     # ---- the fire and those round it
     p.on("Fragment_Rpg_Fire>Deco_Campfire_Off", 0, -4)
@@ -87,8 +93,7 @@ def draw():
     p.on("Furniture_Crude_Candle", -4, -7, up=1)             # a small light at either log, so that nobody's face is dark
     p.on("Furniture_Crude_Candle", 4, -3, up=1)
     p.on("Furniture_Ancient_Chair", 0, -8, S)
-    p.on("Furniture_Crude_Chest_Large", -3, -8, S)
-    p.on("Furniture_Ancient_Sack", -4, -8)
+    p.on("Furniture_Crude_Chest_Large", -2, -8, S)
     p.on("Furniture_Ancient_Crate", 2, -8)
     p.on("Furniture_Tavern_Candle", 2, -8, up=1)
 
@@ -163,6 +168,44 @@ def draw():
     p.on("Wood_Oak_Trunk", 1, 13, 5)
     p.on("Wood_Oak_Trunk", 2, 13, 5)
 
+    # ---- a sign over each station, turned to where one comes from, and a small lamp on the way to it
+    p.gallows("Cook", -8, -6, S, W, high=6, lamp=LAMP.replace("_Ceiling", ""))
+    p.sign("Sleep", 0, 5, -9, S)
+    p.put(PLANK, 0, 6, -9)
+    p.gallows("Sharpen", 6, -2, N, W, high=6, lamp=LAMP.replace("_Ceiling", ""))
+    p.gallows("Train", 9, 5, N, W, high=5)
+    for k in range(4):                                       # over the stall's roof
+        p.put(BEAM, -9, 4 + k, 5)
+        p.put(BEAM, -5, 4 + k, 5)
+    for x in range(-9, -4):
+        p.put(BEAM, x, 8, 5, 5)
+    p.sign("Goods", -7, 7, 5, N)
+    p.gallows("Watch", 3, 12, W, N, high=5)
+    for k in range(1, 5):                                    # on the deck, high over the door
+        p.put(BEAM, 2, 6 + k, -12)
+    p.put(BEAM, 1, 10, -12, 5)
+    p.put(BEAM, 0, 10, -12, 5)
+    p.sign("Scout", 0, 9, -12, S)
+    p.put(BEAM, 11, 5, -4, 4)
+    p.put(BEAM, 11, 5, -3, 4)
+    p.put(BEAM, 11, 5, -2, 4)
+    p.sign("Road", 11, 4, -3, W)
+    for (x, z) in ((-3, -2), (-6, -3), (3, -2), (2, -9), (-2, -9), (-4, 3), (4, 3), (6, 4), (6, 8), (4, 11)):
+        p.on("Furniture_Kweebec_Lantern" if (x, z) in ((2, -9), (-2, -9)) else "Furniture_Crude_Candle", x, z)
+
+    # ---- what they have beaten: on a wall of boards to the left of the door, and one on either post of the way in
+    for x in range(-8, -2):
+        for y in range(1, 6):
+            p.put("Wood_Hardwood_Planks" if y < 5 else BEAM, x, y, -10, 0 if y < 5 else 5)
+    for x in (-8, -3):
+        p.put(BEAM, x, 6, -10)
+        p.put(BEAM, x, 6, -9, 4)
+        p.put(BEAM, x, 6, -8, 4)
+        p.put(LAMP, x, 5, -8)
+    p.trophies([(-5, 4, -9), (-7, 4, -9), (-3, 4, -9)], S)
+    p.trophies([(-13, 3, -6), (-13, 3, 6)], W)
+    p.trophies([(-4, 2, -9), (-6, 2, -9)], S)
+
     # ---- the way in: an arch of oak with lamps at three heights; the way out: two posts with a lamp each
     for z in (-6, 6):
         for k in range(6):
@@ -181,9 +224,30 @@ def draw():
     p.hang(LAMP, -12, 7, 1, 0)
     p.hang(LAMP, -12, 7, 3, 2)
 
-    # ---- lamps in the crown
-    for (x, z, top, rope) in [(-6, -3, 15, 6), (5, -1, 14, 5), (-2, 3, 16, 6), (9, -7, 13, 4), (-10, -9, 14, 5), (2, -6, 17, 5)]:
+    # ---- lamps in the crown: two the first night, the others come as they settle in
+    for k, (x, z, top, rope) in enumerate([(-6, -3, 15, 6), (2, -6, 17, 5), (5, -1, 14, 5), (-2, 3, 16, 6), (9, -7, 13, 4), (-10, -9, 14, 5)]):
+        p.nights(1 if k < 2 else 2)
         p.hang(LAMP, x, top, z, rope)
+
+    # ---- the second night of a land there are flags over the way and a table laid; the third night it is a home
+    p.nights(2)
+    p.put("Fragment_Rpg_Bunting", -5, 5, -8, S)               # over the wall of what they have beaten, under the smithy's eaves, across the way in
+    p.put("Fragment_Rpg_Bunting", 7, 3, -4, S)
+    p.put("Fragment_Rpg_Bunting", 10, 3, -4, S)
+    p.put("Fragment_Rpg_Bunting", -12, 6, -5, E)
+    p.put("Fragment_Rpg_Bunting", -12, 6, -1, E)
+    p.put("Fragment_Rpg_Bunting", -12, 6, 5, E)
+    p.on("Halloween_Basket_Straw", -5, -8)
+    p.on("Plant_Hay_Bundle", 9, 9)
+    p.on("Furniture_Tavern_Barrel", 6, 3)
+    p.on("Furniture_Tavern_Candle", 6, 3, up=1)
+    p.nights(3)
+    p.on("Fragment_Rpg_Camp_Banner", -2, -9, S)
+    p.on("Fragment_Rpg_Camp_Banner", -10, 5, E)
+    p.on("Halloween_Basket_Pumpkin", 4, -6)
+    p.on("Deco_Kweebec_Plush", 3, -14, S)
+    p.on("Furniture_Tavern_Table", 5, -10) if False else None
+    p.nights(1)
 
     # ---- where one stands
     p.spot("stand", -9.5, 0.5, E)
@@ -198,12 +262,12 @@ def draw():
     p.spot("watch", 0.5, 11.2, S)
     p.spot("trader", -6.5, 3.6, (-6.5, 5.5), block=(-7, 2, 5))
     p.spot("trader:stands", -6.5, 6.6, N)
-    p.spot("pack", -1.3, -6.8, (-2.4, -7.6), block=(-3, 1, -8))
+    p.spot("pack", -1.3, -6.8, (-1.6, -7.6), block=(-2, 1, -8))
     p.spot("road", 11.2, 0.5, E, reach=2.4)
     p.spot("keeper", 0.5, -6.6, (0.5, -3.5))
     for k, (x, z) in enumerate([(-2.6, -6.3), (-2.6, -4.9), (3.5, -4.9), (3.5, -2.7)]):
         p.spot("seat:%d" % (k + 1), x, z, (0.5, -3.5))
-    for k, (x, z, w) in enumerate([(0.5, -15.5, W), (1.4, -18.5, W), (1.6, -17.5, E), (1.6, -14.5, E)]):
+    for k, (x, z, w) in enumerate([(0.45, -15.5, W), (0.45, -19.5, W), (3.6, -14.5, E), (3.6, -18.5, E)]):
         p.spot("bed:%d" % (k + 1), x, z, w)
 
     # ---- small lights that drift, and green where nobody walks
@@ -212,7 +276,7 @@ def draw():
     p.hold(-5, -8, 5, 1)
     p.hold(5, -9, 11, -2)
     p.hold(-8, 2, -4, 4)
-    near = lambda x, z: 1.0 if math.hypot(x, z) > 10.5 or z < -9 else 0.2
+    near = lambda x, z: 0.0 if x < -8 and abs(z) < 8 else 1.0 if math.hypot(x, z) > 10.5 or z < -9 else 0.2       # nothing tall where one comes in
     p.scatter(["Plant_Fern_Forest", "Plant_Fern", "Plant_Fern_Tall"], 40, near)
     p.scatter(["Plant_Grass_Lush", "Plant_Grass_Sharp", "Plant_Grass_Lush_Short"], 90, lambda x, z: 0.8)
     p.scatter(["Plant_Flower_Common_Violet", "Plant_Flower_Common_White", "Plant_Flower_Common_Yellow", "Plant_Flower_Bushy_Purple"], 26, near)

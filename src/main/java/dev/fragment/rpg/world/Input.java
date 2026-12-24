@@ -79,6 +79,7 @@ final class Input {
         Unit u = m.unit;
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(u, i, b.supplies.potions), i == b.slot);
+        BattleHud.tab(cmd, b.kit, Faces.round(b.look, b.kit, m), u.def.name, m.player ? "Your turn" : m.shown() + "'s turn");
         BattleHud.Card c = b.deck.card(u, m.shown(), b.slot, b.supplies.potions, b.fight.foes);
         if (b.slot >= 0 && !c.more().isEmpty() && !b.small) c = c.with(c.todo(), "Right-click: more");
         if (b.note != null) c = c.refused(b.note);          // why the last click did nothing
@@ -86,6 +87,8 @@ final class Input {
         Skill s = skillAt(u, b.slot);                       // the plates and the marks say what the raised attack is good against
         b.raised = s != null && s.kind == Skill.Kind.ATTACK && b.slot != Deck.POWER ? s : null;
         b.raisedBy = b.raised != null ? u : null;
+        int[] gains = Marks.gains(b.k, b.party, u, b.slot == Deck.POWER ? null : s);
+        for (int i = 0; i < gains.length; i++) BattleHud.partyGain(cmd, b.kit, i, gains[i], s != null && s.kind != Skill.Kind.HEAL, b.party.get(i).shownHp, b.party.get(i).unit.maxHp);
         b.drawFoes(cmd);
         b.drawMarks(cmd, true);
         b.hud.send(cmd);

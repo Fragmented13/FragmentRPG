@@ -71,7 +71,8 @@ final class Drawn {
             if (s instanceof PlacePlan.Prefab f) d.work.add(() -> d.prefab(f.name(), f.turn(), cx + f.x(), y(f.piece(), f.x(), f.z(), f.y()), cz + f.z()));
             else if (s instanceof PlacePlan.Cut c) d.work.add(() -> cut(c));
         }
-        for (PlacePlan.Blocks g : p.blocks) d.work.add(() -> blocks(g));
+        int night = Trail.CAMPS.indexOf(stop) + 1;                      // a land's first, second and third; 0 for what is no camp
+        for (PlacePlan.Blocks g : p.blocks) if (night == 0 ? g.from() == 1 : night >= g.from() && night <= g.to()) d.work.add(() -> blocks(g));
         d.flush();
     }
 
@@ -188,13 +189,17 @@ final class Drawn {
 
     /** Where everything is, once the work is done. foes: one entry a body, its width first. */
     Site site(String kind, String id, List<double[]> foes) {
-        Map<String, Spot> things = new LinkedHashMap<>(), stations = new LinkedHashMap<>();
+        Map<String, Spot> things = new LinkedHashMap<>(), stations = new LinkedHashMap<>(), rooms = new LinkedHashMap<>();
         List<Spot> seats = new ArrayList<>(), wait = new ArrayList<>();
         for (Map.Entry<String, PlacePlan.Point> e : p.spots.entrySet()) {
             String k = e.getKey();
             Spot s = spot(k, e.getValue());
             if (k.startsWith("seat:")) seats.add(s);
             else if (k.startsWith("foe:")) wait.add(s);
+            else if (Camp.room(k)) {
+                int x = (int) Math.floor(e.getValue().x()), z = (int) Math.floor(e.getValue().z());
+                if (p.part(x, z) == Lie.NOT || lie.part(cx + x, cz + z) != Lie.NOT) rooms.put(k, s);        // a road took the others
+            }
             else if (kind.equals("camp") && STATIONS.contains(k)) stations.put(k, s);
             else if (!k.equals("stand") && !k.equals("fight")) things.put(k, s);
         }
@@ -208,6 +213,6 @@ final class Drawn {
         }
         PlacePlan.Point stand = p.spots.get("stand"), fight = p.spots.get("fight");
         return new Site(kind, id, stand == null ? new Vector3d(cx - 6.5, cy + 1, cz + 0.5) : at(stand), stand == null ? (float) (-Math.PI / 2) : stand.yaw(), List.of(all), things, stations, seats, List.of(),
-                fight == null ? new Vector3d(cx + 0.5 + Dresser.MIDDLE, cy + 1, cz + 0.5) : at(fight), fight == null ? (float) (-Math.PI / 2) : fight.yaw());
+                fight == null ? new Vector3d(cx + 0.5 + Dresser.MIDDLE, cy + 1, cz + 0.5) : at(fight), fight == null ? (float) (-Math.PI / 2) : fight.yaw(), rooms);
     }
 }
