@@ -799,8 +799,8 @@ def field(step, daisy=False):
                 out = np.where(nail[..., None], P["gold4"], out)
             if daisy:
                 r, t = np.hypot(y - 2, z), np.arctan2(y - 2, z)
-                out = np.where(((r < 9 + 5 * np.abs(np.cos(t * 4))) & (r > 3.5))[..., None], P["white4"] * np.clip(0.72 + 0.3 * np.abs(np.cos(t * 4)), 0, 1)[..., None], out)
-                out = np.where((r <= 4.6)[..., None], P["gold3"], out)
+                out = np.where(((r < 11 + 6 * np.abs(np.cos(t * 4))) & (r > 3.5))[..., None], P["white5"] * np.clip(0.80 + 0.22 * np.abs(np.cos(t * 4)), 0, 1)[..., None], out)
+                out = np.where((r <= 5.2)[..., None], P["gold3"], out)
             return out
         if step == 1:
             out = np.where((np.abs(y - 3 + 0.25 * z) < 4)[..., None], S.ramp([(i / 5, P["navy%d" % i]) for i in range(6)], np.clip(lit + 0.10, 0, 1)) * 0.7 + wood_ * 0.3, wood_)      # what is left of a painted bar
@@ -1040,13 +1040,16 @@ def shoulder(cls):
                 c = (sx * 7, 19, 0)
                 k.ring(root, c, 8, -215, 35, 6, 4, 4, g(0.06, 7), ends=0.5)
                 k.lit(root, (c[0], c[1] + 1, 0), (6, 6, 6), glows(D.LIGHT, heart(0.44, 0.90, 5)), rot=q_axis("x", 45), name="Star")
-        elif cls == "Warrior":          # black plate with a rim of gold, a mane of fur under it, three spikes on the right
+        elif cls == "Warrior":          # black plate with a rim of gold, a mane of fur under it, two horns on the right
             k.add(root, (sx * 1.5, 11, 0), (15, 6, 20), mat("bark", 1.6, 0.10, [bust3.locks(2.6, 0.22, 3)]), rot=lean(8), p=3.0)
             for i, (y, w, h, d) in enumerate(((1, 12, 8, 16), (6, 14, 8, 18), (11, 14, 7, 18))):
                 k.add(root, (sx * (3 + 0.5 * i), y, 0), (w, h, d), metal("black", 0.06 + 0.05 * i, 5 + i, [hem("gold", 1)]), rot=lean(10 + 4 * i), p=3.4)
-            for z, n, a in ((0, 17, 34), (7, 13, 28), (-7, 13, 28)) if big else ((0, 10, 30),):
-                h = k.add(root, (sx * 6, 13, z), (5, n, 5), metal("iron", 0.10, 9), offset=(0, n / 2, 0), rot=lean(a), p=3.0)
-                k.add(h, (0, n, 0), (3, 5, 3), metal("iron", 0.20, 10), offset=(0, 1.5, 0), p=3.0)
+            horn = lambda b, sd: mat("birch", 1.7, b - 0.16, [grain(2.4, 0.06, sd), mottle(4.0, 0.06, sd)])
+            for z, tip in ((6, 1), (-6, -1)) if big else ((0, 0),):                                               # a horn out of its collar: thick, then it bends up, then its point
+                k.add(root, (sx * 8, 11, z), (6, 5, 9), g(0.02, 9), rot=lean(24), p=3.0)
+                a = k.add(root, (sx * 9, 12, z), (6, 10, 7), horn(-0.22, 9), offset=(0, 4, 0), rot=q_mul(lean(58), q_axis("x", tip * 10)), p=3.0)
+                b = k.add(a, (0, 8, 0), (5, 9, 5), horn(-0.02, 10), offset=(0, 4, 0), rot=q_mul(lean(-34), q_axis("x", tip * 8)), p=3.0)
+                k.add(b, (0, 8, 0), (3, 8, 3), horn(0.14, 11), offset=(0, 3, 0), rot=q_mul(lean(-22), q_axis("x", tip * 8)), p=3.0)
         elif cls == "Healer":           # white wings folded over the shoulder, a green leaf under them, a pearl that clasps them
             k.add(root, (sx * 2, 5, 0), (12, 11, 17), cloth("white", 0.0, 5, [hem("gold", 2)]), rot=lean(8), p=3.6)
             leaf_ = mat("leaf", 1.5, -0.16, [mottle(4.0, 0.06, 3)], [vein()])
@@ -1124,7 +1127,7 @@ def quiver(step):
                 k.add(shaft, (0, up, 0), (8, 11, 1), vane(i), rot=q_axis("y", 45 + t), p=6.0, cast=False)
         else:                           # vanes of light
             for t in (0, 90):
-                k.lit(shaft, (0, up, 0), (8, 11, 1), glows(rgb_orange(), lambda p: 0.70 - 0.05 * np.abs(p[..., 0]) + 0.02 * p[..., 1]), rot=q_axis("y", 45 + t))
+                k.lit(shaft, (0, up, 0), (8, 11, 1), glows(rgb_orange(), lambda p: 0.52 - 0.06 * np.abs(p[..., 0]) + 0.02 * p[..., 1]), rot=q_axis("y", 45 + t))
     return k.done()
 
 
@@ -1154,14 +1157,14 @@ def cape_paint(cls):
         return None
 
     def warrior(x, y):                  # the great axe, its two edges burning
-        dx, dy = abs(x - 22), y - 46
-        if dx <= 1 and -16 <= dy <= 26:
-            return gold, 0.62
-        r = math.hypot(dx - 2, dy)
-        if 9.5 < r < 13.5 and abs(dy) < 11 and dx > 5:
-            return ("crim2", "ember", "orng3", "orng4", "orng5"), 0.86
-        if r <= 9.5 and abs(dy) < 3 + dx * 0.7 and dx > 1:
-            return ("black0", "black1", "black2", "black3"), 0.55
+        dx, dy = abs(x - 22), y - 44
+        if dx <= 1.2 and -17 <= dy <= 34:
+            return gold, 0.55 if (y // 4) % 2 else 0.78
+        if dx <= 3 and abs(dy) <= 5:
+            return gold, 0.90
+        reach, high = 14.5 - dy * dy / 28.0, 3.5 + max(0, dx - 2) * 1.05            # a blade flares from the haft to its edge, and its edge is a bow
+        if dx <= reach and abs(dy) <= high:
+            return (("crim2", "ember", "orng3", "orng4", "orng5"), 0.95) if dx > reach - 2.6 else (gold, 0.42 - 0.012 * dy)
         return None
 
     def healer(x, y):                   # a vine that climbs it, leaf after leaf, and buds of light
