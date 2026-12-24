@@ -268,6 +268,7 @@ D = dict(
     FLIP_GAIN=0.5,      # the simulated player flips when that wins this share of the move's full damage or more
     # the enemies' health and damage, as the simulator tuned the damage (results/d20). v0.3: 1.48, 1.48 and 1.52;
     # the core alone, at step 2: 1.39, 1.39 and 1.60; with class powers and tricks: 1.50, 1.50 and 1.73
+    # ... enrage: at or under this share of its health such an enemy acts twice a round (MINIBOSS has none here: never; "play" gives it one)
     NORMAL=dict(hp=0.8, dmg=1.79), MINIBOSS=dict(hp=2.25, dmg=1.79), BOSS=dict(hp=3.6, dmg=2.05, enrage=0.5),
     ACT_HP=0.2,         # more enemy health each act after the first, on top of rules_v0's ACT_STEP: with nothing
                         # taken off a hit for Guard or Ward, heroes outgrow health alone
@@ -950,11 +951,18 @@ SETS["play"] = dict(SETS["play070"], **{
     # (without these 5.3 on the first day and 3.1 on the third: rounds of the simulated player, 48 journeys)
     "RD.FOEHP1D1": 0.6, "RD.FOEHP1D2": 0.95, "RD.FOEHP1D3": 1.4, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.95, "RD.FOEHP2D3": 1.2,
     "RD.FOEHP3D1": 1.1, "RD.FOEHP3D2": 1.2, "RD.FOEHP3D3": 1.35})
+# what 0.8.0 to 0.8.2 played: the set as it stood until Angel's play of Dec 23
+SETS["play082"] = dict(SETS["play"])
+# Dec 23 (Claude's call, after that play: his first mini-boss took 14 rounds and 395 s, ten of the rounds on the Brute alone): the big ones
+# have about half and three quarters of the health they had, and do in that time what they did in all of it. Under two thirds of its health a
+# mini-boss acts twice a round, as the Chieftain did at half of his, and he from two thirds too; the Brute bursts after two sword hits, not three
+SETS["play"].update({"MINIBOSS.hp": 1.1, "MINIBOSS.enrage": 0.667, "BOSS.hp": 2.65, "BOSS.enrage": 0.667, "BLOAT": 2})
 # ... and with the enemies of three lands in their place ("/rpg rules foes on"): their numbers were set for sizes first (a plain blow
 # takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then for the rate (85 to 90% of
 # journeys for four heroes). The readings are in rules/results/d20/README.md
 SETS["foes"] = dict(SETS["play"], **{
     "FOES": 2, "WOUNDS": 1,
+    "BLOAT": 3, "MINIBOSS.hp": 2.25, "MINIBOSS.enrage": 0.0, "BOSS.hp": 3.6, "BOSS.enrage": 0.5,        # the lands' big ones as they were tuned (their own shares: foes.json)
     "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
     "RD.FOEHP1D1": 0.7, "RD.FOEHP1D2": 1.05, "RD.FOEHP1D3": 1.35, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.85, "RD.FOEHP2D3": 0.85,
     "RD.FOEHP3D1": 0.85, "RD.FOEHP3D2": 0.85, "RD.FOEHP3D3": 0.9,       # 3.5, 4.4, 4.5 rounds in land 1, 5 to 5.6 after it

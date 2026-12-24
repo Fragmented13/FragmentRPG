@@ -68,7 +68,17 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
 | 0.2 | ABERRANT BRUTE, "His belly is full. 2 hits stop it" (the number is the blow's own) | |
 | 1.7 | The camera goes back, the panels follow; his plate says "winds up 2" and the red rims lie under everyone | |
 
-## The Chieftain at half his health: 2.7 s
+## The Brute has lost a third of his health (since Dec 23, where the rules make him act twice a round: `MINIBOSS.enrage`): 2.3 s
+
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The move that did it is over. The panels go, the camera glides to his chest | |
+| 0.2 | He throws his arms up (`Alerted`) | His growl |
+| 0.2 | ABERRANT BRUTE, "He attacks twice a turn now" | |
+| 1 | The picture jumps | A heavy step |
+| 1.7 | The camera goes back, at 2 the panels; from the next round on two moves stand over him | |
+
+## The Chieftain has lost a third of his health (half of it until Dec 23; the share is the rules': `BOSS.enrage`): 2.7 s
 
 | s | He sees | He hears |
 |---|---|---|

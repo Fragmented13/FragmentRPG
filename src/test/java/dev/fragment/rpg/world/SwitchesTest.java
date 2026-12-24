@@ -89,8 +89,16 @@ class SwitchesTest {
         keys.forEach((key, v) -> assertEquals(v, number(k, key), key));
     }
 
+    /** A rule's number by its key, as setting() takes it: RD.FOE1, FOES, or an enemy kind's (BOSS.hp). */
     private static double number(Rules k, String key) {
-        return key.startsWith("RD.") ? k.RD.get(key.substring(3), Double.NaN) : key.equals("FOES") ? k.FOES : key.equals("WOUNDS") ? k.WOUNDS : Double.NaN;
+        if (key.startsWith("RD.")) return k.RD.get(key.substring(3), Double.NaN);
+        String[] at = key.split("\\.");
+        try {
+            Object v = Rules.class.getField(at[0]).get(k);
+            return ((Number) (at.length == 1 ? v : Rules.EnemyKind.class.getField(at[1]).get(v))).doubleValue();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(key, e);
+        }
     }
 
     /** A boot in the VM may be given rules for itself alone: over the file, never into it. */

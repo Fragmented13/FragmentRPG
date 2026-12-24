@@ -1,0 +1,7 @@
+coop 1 1884 d8ff3b1d567b70e3 cleared 27 lost - bought 17 mins 90.43333333333334
+Tank+Warrior+Ranger+Healer 1 1925 f86dbca6951ae46c cleared 27 lost - bought 17 mins 95.07166666666667
+Tank+Ranger+Mage+Healer 1 1874 efe913944e50fc03 cleared 27 lost - bought 12 mins 84.27000000000002
+Warrior+Ranger+Mage+Healer 1 573 8eb61fc274360a84 cleared 8 lost 1,9 bought 10 mins 34.30333333333333
+Tank+Warrior+Mage+Ranger 1 2031 bd485c62d245673d cleared 27 lost 13 bought 19 mins 98.42833333333334
+solo 1 1630 746c4aa1f0a0f2d9 cleared 27 lost 4 bought 34 mins 114.53833333333333
+Ranger/Bear+Wolf+Owl 1 1658 8007c3e970997959 cleared 27 lost 9 bought 21 mins 118.69166666666666

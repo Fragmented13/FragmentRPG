@@ -2819,6 +2819,32 @@ for seed in range(1, 9):
 check("EVENTS=1, eight whole runs: no event twice, one event a road taken, a road is no fight", _met, [(True, True, True)] * 8)
 check("... and the runs met events (%d in eight)" % _n, _n > 8, True)
 
+# ---- the big ones are over sooner (Dec 23): the two of them on day 2 of land 1 (level 3), as play082 made them and as play does. By hand: the Brute
+# has 18 + 2 x 3 points, 11 of them Vitality: 30 + 6 x 11 = 96 health, the Chieftain 8: 78; and the most health at which it acts twice a round (0: never)
+_BIG = """
+import sys
+sys.path.insert(0, ".")
+import rules_d20 as M
+M.setting("SET", sys.argv[1])
+st, out = dict(kind="mini", act=1, stage=5, level=3), []
+for name, kind in (("Aberrant Brute", "MINIBOSS"), ("Trork Chieftain", "BOSS")):
+    u = M.foe(name, st, 1, M.D[kind])
+    most = 0
+    for hp in range(1, u.max_hp + 1):
+        u.hp = hp
+        most = hp if u.acts() == 2 else most
+    out.append((u.max_hp, most, bool(M.D["OMEN"]), int(M.D["BLOAT"])))
+print(out)
+"""
+_big = lambda name: eval(subprocess.run([sys.executable, "-c", _BIG, name], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                        capture_output=True, text=True, check=True).stdout)
+check("play082: the Brute 96 x 2.25, never twice, bursts at three; the Chieftain 78 x 3.6, twice from half", _big("play082"),
+      [(216, 0, True, 3), (281, 140, True, 3)])
+check("play: the Brute 96 x 1.1, twice from two thirds, bursts at two; the Chieftain 78 x 2.65, twice from two thirds", _big("play"),
+      [(106, 70, True, 2), (207, 138, True, 2)])
+check("the lands' big ones keep the numbers they were tuned with (SET=foes)", [M.SETS["foes"][k] for k in ("MINIBOSS.hp", "MINIBOSS.enrage", "BOSS.hp",
+      "BOSS.enrage", "BLOAT")], [2.25, 0.0, 3.6, 0.5, 3])
+
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for name in ("core", "slice1", "slice2", "slice3", "slice4"):

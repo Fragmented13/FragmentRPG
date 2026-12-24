@@ -494,6 +494,31 @@ class UiMarkupTest {
         assertTrue(named + counted > 5, named + " by name, " + counted + " counted");
     }
 
+    /** A big one attacks twice a turn once a third of its health is gone (Dec 23): its card says from when on, and that it does now. */
+    @Test
+    void aBigOnesCardSaysWhenItAttacksTwice() throws IOException {
+        Rules k = Rules.play();
+        RulesData data = RulesData.defaults();
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        Set<String> ids = ids(BattleHud.FILES);
+        dev.fragment.rpg.rules.Stage st = dev.fragment.rpg.rules.Run.plan(k).get(8);
+        for (String name : List.of(Unit.BRUTE, Unit.CHIEFTAIN)) {
+            Unit e = Unit.enemy(k, data.enemy(name), st, name.equals(Unit.BRUTE) ? k.MINIBOSS : k.BOSS, true, 1);
+            e.intents.add(new dev.fragment.rpg.rules.Intent(e.def.ai.get(0).skill, null));
+            UICommandBuilder cmd = new UICommandBuilder();
+            BattleHud.Card calm = deck.foeCard(e, "Barnaby");
+            assertTrue((calm.say() + " " + String.join(" ", calm.more())).contains("Once a third of its health is gone"), name + ": " + calm);
+            card(cmd, calm, name + ", hardly hurt");
+            e.hp = (int) (e.enrage * e.maxHp);
+            BattleHud.Card wild = deck.foeCard(e, "Barnaby");
+            assertTrue(wild.say().contains(name.equals(Unit.BRUTE) ? "attacks twice a turn now" : "two attacks a turn"), name + ": " + wild.say());
+            assertFalse((wild.say() + " " + String.join(" ", wild.more())).contains("Once a third"), name + ": " + wild);
+            assertTrue(wild.say().length() <= 150, wild.say());
+            card(cmd, wild, name + ", raging");
+            check(cmd, ids, name + "'s cards");
+        }
+    }
+
     /**
      * (C4) Second Sight's and Thread Turner's asks, as Input.offerTurn draws them from the flip's pieces: their card and
      * the ribbon's two lines hit the markup, and the question fits the ribbon for every creature's name.

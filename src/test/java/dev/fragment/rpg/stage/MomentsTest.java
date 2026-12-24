@@ -441,7 +441,10 @@ class MomentsTest {
         }
     }
 
-    /** The line under a boss's name says what the rules say: how many sword hits fill the Brute, how many stop him, that a boss at half health has two moves a turn. */
+    /**
+     * The line under a boss's name says what the rules say: how many sword hits fill the Brute, how many stop him, and from when on either has two moves a
+     * turn (at half its health before Dec 23, a boss alone; under two thirds since, the mini-boss as well).
+     */
     @Test
     void theLinesSayTheRulesNumbers() {
         Rules k = Rules.before();
@@ -469,8 +472,18 @@ class MomentsTest {
         assertEquals(2, chief.acts(), "He attacks twice a turn now");
         Unit brute = Unit.enemy(k, D.enemy(Unit.BRUTE), st, k.MINIBOSS, true, 4);
         brute.hp = brute.maxHp / 2;
-        assertEquals(1, brute.acts(), "nothing changes for a mini-boss at half its health, so it has no scene there");
-        assertNull(M.of(brute, Moments.HALF));
+        assertEquals(1, brute.acts(), "nothing changed for a mini-boss at half its health before Dec 23");
+        for (Rules now : List.of(k, Rules.play())) {
+            for (String boss : List.of(Unit.BRUTE, Unit.CHIEFTAIN)) {
+                Unit big = Unit.enemy(now, D.enemy(boss), st, boss.equals(Unit.BRUTE) ? now.MINIBOSS : now.BOSS, true, 4);
+                int from = rages(now, big);         // the most health it has when the scene is played, by the stage
+                assertEquals(big.enrage > 0 ? (int) (big.enrage * big.maxHp) : 0, from, boss + ": the scene comes when the rules make it act twice, or never");
+                big.hp = Math.max(1, from);
+                assertEquals(from > 0 ? 2 : 1, big.acts(), boss + " attacks twice a turn now");
+                big.hp = from + 1;
+                assertEquals(1, big.acts(), boss + " does not yet");
+            }
+        }
         k = k.copy();
         k.set("BLOAT", 0.0);                    // where no sword hit fills him, nobody says so
         StagePlayer stage = new StagePlayer(k, A, options(false, Set.of()));
@@ -478,12 +491,32 @@ class MomentsTest {
         for (Cue c : stage.reel(List.of(Moments.ENTERS)).get(0).cues) if (c.kind == Cue.Kind.SCENE && c.what.equals("title")) assertNull(c.text);
     }
 
+    /** The most health at which a big one's turn (He attacks twice a turn now) is played, its burns told point by point; 0: it never is. */
+    private static int rages(Rules k, Unit big) {
+        int was = big.hp;
+        try {
+            for (big.hp = big.maxHp - 1; big.hp > 0; big.hp--) {
+                StagePlayer stage = new StagePlayer(k, A, options(false, Set.of()));
+                Unit mage = Unit.hero(k, D.hero("Mage"), 9);
+                stage.watch(List.of(mage), List.of(big));
+                stage.turn(big, true);
+                stage.burn(big, 1);
+                stage.turn(mage, true);
+                stage.turn(big, true);
+                for (Beat b : stage.take().beats) if (b.scene() && Moments.key(big, Moments.HALF).equals(b.once)) return big.hp;
+            }
+            return 0;
+        } finally {
+            big.hp = was;
+        }
+    }
+
     /** /rpg check 25: each moment is a segment of its own, for either boss. */
     @Test
     void theReelPlaysEachMomentAlone() {
         for (String boss : List.of(Unit.BRUTE, Unit.CHIEFTAIN)) {
             List<Segment> reel = reel(boss, false, List.of(Moments.ENTERS, Moments.TOLD, Moments.HALF, Moments.FALLS, "won"));
-            assertEquals(4, reel.size(), boss + ": it comes, has its moment, falls, and the band has won");
+            assertEquals(boss.equals(Unit.BRUTE) ? 5 : 4, reel.size(), boss + ": it comes, has its moment (the Brute two: he fills, and he rages), falls, and the band has won");
             Set<String> roles = new HashSet<>();
             int ms = 0;
             for (Segment s : reel) {

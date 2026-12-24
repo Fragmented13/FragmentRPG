@@ -1462,10 +1462,14 @@ public final class StagePlayer implements FightLog {
         return true;
     }
 
-    /** Is this one at half its health? (FOES: a boss whose trick turns then, or never, has a moment of its own for it.) */
+    /**
+     * Does this one act twice a turn from here on (at or under its enrage share, Unit.acts)? A boss whose rules name none has its moment at half its
+     * health, a mini-boss has none. (FOES: a boss whose trick turns then, or never, has a moment of its own for it.)
+     */
     private void half(Unit u, int hp) {
         if (tricks != null && (u.trk == dev.fragment.rpg.rules.foes.Trick.KNEEL || u.trk == dev.fragment.rpg.rules.foes.Trick.FEAST || u.trk == dev.fragment.rpg.rules.foes.Trick.STONE)) return;
-        if (Moments.star(u) && hp > 0 && hp * 2 <= u.maxHp) moment(u, Moments.HALF);
+        if (!Moments.star(u) || hp <= 0) return;
+        if (u.enrage > 0 ? hp <= u.enrage * u.maxHp : Moments.role(u) == UnitDef.Role.BOSS && hp * 2 <= u.maxHp) moment(u, Moments.HALF);
     }
 
     /** The first of the moments that wait; one at a time, so that no two scenes stand between two moves. One on its knees gets up first. */
