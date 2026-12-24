@@ -17,6 +17,10 @@ from blocky import q_axis, q_mul
 from blowkit6 import *                          # noqa: F401,F403
 
 
+SOIL = tones("#24161c", "#4a2f28", "#70492f", "#946642", "#b98c5c", "#ddb884", "#fff0cc")
+ROT = tones("#1c1424", "#3d3240", "#5f5650", "#84805c", "#a9a876", "#cfd0a0", "#f0f2d6")     # flesh that has gone
+
+
 def spread(n, i, seed, wobble=0.3):
     return TAU * (i + rnd(i, seed, -wobble, wobble)) / n
 
@@ -1460,7 +1464,7 @@ def eruption(foe=True):
     """It breaks out of the ground beneath him: clods and dust are thrown up all round, and black claws as long as arms come through, close
     over him and sink again."""
     r = Rig("Eruption", 74, foe=foe, seed=127)
-    dirt = tones("#24161c", "#4a2f28", "#70492f", "#946642", "#b98c5c", "#ddb884", "#fff0cc")
+    dirt = SOIL
     times = [0, 2, 4, 6, 9, 13, 18, 24]
     pics = []
     for i, t in enumerate(times):                                               # the soil, burst open: a ragged crown of it, low
@@ -1657,6 +1661,421 @@ def light(foe=False):
     return r
 
 
+# ------------------------------------------------------------------------------------------------ the second beat of a heavy blow
+def ring_of(n, seed, wobble=0.3):
+    return [spread(n, i, seed, wobble) for i in range(n)]
+
+
+def branches(n, seed, near, far, big=1.0, kinks=6, sway=0.10, wide=0.085, side=0.42):
+    """Lines that run out from the middle with a kink in every step, each with a smaller one off it: [(points, half as wide)]."""
+    out_ = []
+    for k, ang in enumerate(ring_of(n, seed, 0.25)):
+        f = rnd(k, seed + 1, near, far) * big
+        ln = zigzag(0.14 * math.cos(ang), 0.14 * math.sin(ang), f * math.cos(ang), f * math.sin(ang), kinks, sway, seed + 2 + 5 * k)
+        out_.append((ln, wide))
+        b, q = ang + (0.75 if k % 2 else -0.75), ln[min(3, len(ln) - 1)]
+        out_.append((zigzag(q[0], q[1], q[0] + side * big * math.cos(b), q[1] + side * big * math.sin(b), 3, sway / 2, seed + 4 + 5 * k), wide * 0.6))
+    return out_
+
+
+def slab(r, i, ang, R, size, ramp, light, seed, t0, up, tip, stays=54, name="Slab", looks=3):
+    """A plate of ground that jumps, tips outward, lies there and sinks."""
+    q1 = q_axis("y", -math.degrees(ang) + 90)
+
+    def way(f):
+        g = f - t0
+        if g < 0 or g > stays:
+            return None
+        rise = math.sin(math.pi * g / 17.0) if g < 17 else 0.0
+        lies, sink = min(1.0, g / 9.0), ease(stays - 18, stays, g)
+        far = R + 9.0 * lies
+        return (np.array((far * math.cos(ang), -size[1] * 0.35 + up * rise + 5.0 * lies - 16 * sink, far * math.sin(ang))),
+                q_mul(q1, q_axis("x", tip * lies * (0.7 + 0.5 * rise))), 1.0)
+    r.block("%s%d" % (name, i + 1), size, chunk(ramp, seed + i % looks, -0.14, 0.05, 0.12, 0.18, light, 0.0), way, like="%s%d" % (name, i % looks + 1) if i >= looks else None)
+
+
+def rolling(r, n, ramp, seed, late, hot=None, reach=(6.0, 7.4), big=(0.62, 1.0), life=(34, 48), size=0.60, name="Puff", y=13):
+    """A ring of dust that rolls away over the grass."""
+    books = [smoke(ramp, seed + 5 * k, size, 4 + k, hot) for k in range(2)]
+    for i, ang in enumerate(ring_of(n, seed + 1, 0.2)):
+        v, l = rnd(i, seed + 2, *reach), int(rnd(i, seed + 3, *life))
+        r.sprite("%s%d" % (name, i + 1), books[i % 2], drifts((14 * math.cos(ang), y, 14 * math.sin(ang)), (v * math.cos(ang), 0.3, v * math.sin(ang)), seed + 4 + i, late + 1, l,
+                 rnd(i, seed + 5, *big), 0.115, 0.16), stage(late + 1, l, (0.10, 0.40, 0.58, 0.74, 0.88)), like="%s%d" % (name, i % 2 + 1) if i > 1 else None)
+
+
+def quake(name="Quake", ramp=ROCK, light=HOT, dusts=SMOKE, big=1.0, late=4, slabs=9, dark=None):
+    """Cracks run out from his feet with fire in them, slabs jump and tilt, a ring of dust rolls away over the grass."""
+    r = Rig(name, 84, ground=True, seed=161)
+    times = [late, late + 2, late + 4, late + 7, late + 11, late + 16, late + 23, late + 32, late + 42, late + 52]
+    cr = branches(8, 651, 0.95, 1.40, big)
+    pics = []
+    for t in times:
+        f = t - late
+        a = Art(3.0 * big, 3.0 * big, 40)
+        run, q = min(1.0, 0.35 + f / 6.0), max(0.0, (f - 8) / 50.0)
+        left = run * (1 - 0.6 * max(0.0, q - 0.35) / 0.65)
+        for hot in (0, 1):
+            for ln, w in cr:
+                n = max(2, int(round((len(ln) - 1) * left)) + 1)
+                if not hot:
+                    a.line(ln[:n], w * (1 - 0.4 * q) + 0.035, 0.030, 0.0, dark if dark is not None else ramp)
+                elif q < 0.9:
+                    a.line(ln[:n], w * 0.72 * (1 - 0.7 * q), 0.012, max(0.10, 0.98 - 1.05 * q), light)
+        pics.append(a)
+    r.draw(pics, times, late + 62, name="Cracks", flat=True, dense=40, y=1.0)
+    r.breaks = late + 62
+    for i, ang in enumerate(ring_of(slabs, 661)):
+        R = rnd(i, 662, 34, 56) * big
+        size = tuple(int(round(v * big)) for v in ((24, 9, 18), (18, 8, 20), (16, 10, 14))[i % 3])
+        slab(r, i, ang, R, size, ramp, light, 665, late + int(R / 20), rnd(i, 663, 18, 32) * big, rnd(i, 664, 26, 52))
+    rolling(r, 12, dusts, 671, late, light)
+    return r
+
+
+def furrow(name="Furrow", ramp=ROCK, light=HOT, dusts=SMOKE, dark=None):
+    """The edge went through him into the ground: a cut runs on along its way with heat in it that cools, and throws up its lips clod after clod."""
+    r = Rig(name, 78, ground=True, seed=171)
+    late, x0, x1 = 2, -0.95, 1.75
+    times = [late, late + 2, late + 4, late + 6, late + 9, late + 13, late + 19, late + 27, late + 37, late + 47]
+    pics = []
+    for t in times:
+        f = t - late
+        a = Art(3.9, 0.95, 40)
+        head, q = x0 + (x1 - x0) * min(1.0, 0.30 + f / 7.0), max(0.0, (f - 8) / 46.0)
+        p = np.clip((a.X - x0) / max(0.1, head - x0), 0, 1)
+        body_ = np.clip(p / 0.16, 0, 1) ** 0.7 * np.clip((1 - p) / 0.45, 0, 1) ** 0.7
+        mid = 0.05 * np.sin(4.1 * a.X) + 0.02 * np.sin(11 * a.X)
+        w = 0.155 * body_ * (1 - 0.45 * q) + 0.022 * (noise(a.px, a.py, 3, 172) - 0.5) * (body_ > 0.1)
+        y = a.Y - mid
+        on = (a.X > x0) & (a.X < head)
+        lip = on & (np.abs(y) <= w + 0.060) & (w > 0.02)
+        a.lay(lip, np.where(y > 0, 0.66, 0.34) + 0.12 * (noise(a.px, a.py, 2.4, 173) - 0.5) - 0.18 * q, ramp)
+        a.lay(on & (np.abs(y) <= w) & (w > 0.02), 0.0, dark if dark is not None else ramp)
+        if q < 0.92:
+            a.lay(on & (np.abs(y) <= w * 0.56 * (1 - 0.7 * q)) & (w > 0.03), np.clip(1.0 - 1.05 * q - 0.15 * np.abs(y) / 0.05, 0.1, 1), light)
+        a.cut(a.on & (noise(a.px, a.py, 3, 174) < 1.4 * max(0.0, q - 0.62)))
+        pics.append(a)
+    r.draw(pics, times, late + 56, name="Cut", flat=True, dense=40, y=1.0)
+    r.breaks = late + 56
+    for i in range(14):
+        side, x = (1 if rnd(i, 184, 0, 1) < 0.62 else -1), (x0 + 0.15 + (x1 - x0 - 0.40) * (i + rnd(i, 185, 0.1, 0.9)) / 14) * PX
+        size = ((17, 9, 12), (9, 7, 10), (13, 10, 9), (7, 6, 7))[i % 4]
+        slab(r, i, side * math.pi / 2, rnd(i, 186, 7, 17), size, SOIL, light, 175, late + int(7 * (x / PX - x0) / (x1 - x0)), rnd(i, 176, 12, 34), rnd(i, 177, 20, 78), int(rnd(i, 187, 40, 54)), "Clod", 4)
+        moved, yaw = r.pieces[-1]["way"], q_axis("y", rnd(i, 188, -50, 50))
+
+        def way(f, moved=moved, x=x, yaw=yaw, i=i):
+            got = moved(f)
+            return None if got is None else (got[0] + np.array((x + 0.10 * (f - late) * rnd(i, 189, -1, 1), 0, 0)), q_mul(yaw, got[1]), got[2])
+        r.pieces[-1]["way"] = way
+    books = [smoke(dusts, 178 + 5 * k, 0.54, 4 + k, light) for k in range(2)]
+    for i in range(8):
+        side, x = (1 if i % 2 else -1), (x0 + (x1 - x0) * (i + 0.6) / 8) * PX
+        t0, l = late + 1 + int(7 * (i + 0.5) / 8), int(rnd(i, 180, 30, 42))
+        r.sprite("Puff%d" % (i + 1), books[i % 2], drifts((x, 13, side * 9), (1.3, 0.5, side * rnd(i, 181, 2.2, 3.6)), 182 + i, t0, l, rnd(i, 183, 0.55, 0.90), 0.13, 0.16),
+                 stage(t0, l, (0.10, 0.40, 0.58, 0.74, 0.88)), like="Puff%d" % (i % 2 + 1) if i > 1 else None)
+    return r
+
+
+def blaze(name="Blaze", light=HOT, ash=SOOT, big=1.0, flames=13):
+    """The ground is scorched in a star that goes on glowing, and a ring of flames runs out over it and burns down."""
+    r = Rig(name, 86, ground=True, seed=191)
+    late = 3
+    times = [late, late + 3, late + 6, late + 10, late + 16, late + 24, late + 34, late + 46, late + 58]
+    cr = branches(9, 701, 0.70, 1.15, big, 5, 0.09, 0.050, 0.30)
+    pics = []
+    for t in times:
+        f = t - late
+        a = Art(2.9 * big, 2.9 * big, 40)
+        run, q = min(1.0, 0.45 + f / 8.0), max(0.0, (f - 6) / 62.0)
+        d, ang = a.polar()
+        edge = big * run * (0.86 + 0.30 * np.sin(9 * ang + 1.3) * (0.6 + 0.4 * np.sin(4 * ang)) + 0.16 * (noise(a.px, a.py, 4, 702) - 0.5))
+        a.lay(d < edge, 0.06 + 0.16 * noise(a.px, a.py, 2.6, 703) + 0.10 * (d / big) - 0.02 * (d < 0.4), ash)
+        a.cut(a.on & (noise(a.px, a.py, 2.2, 704) < 0.72 * np.clip((d / np.maximum(edge, 0.01) - 0.70) / 0.30, 0, 1)))
+        glow = np.clip(1.02 - 1.15 * d / (big * (0.55 + 0.45 * run)) - 1.2 * q + 0.35 * (noise(a.px, a.py, 3.2, 705) - 0.5), 0, 1)
+        a.lay((glow > 0.30) & a.on, glow, light, 7)
+        for ln, w in cr:
+            n = max(2, int(round((len(ln) - 1) * run)) + 1)
+            if q < 0.95:
+                a.line(ln[:n], w * (1 - 0.6 * q), 0.012, max(0.18, 1.0 - 0.95 * q), light)
+        a.cut(a.on & (noise(a.px, a.py, 3, 706) < 1.5 * max(0.0, q - 0.55)))
+        pics.append(a)
+    r.draw(pics, times, late + 72, name="Scorch", flat=True, dense=40, y=1.0, big=lambda f: 1.0)
+    r.breaks = late + 72
+    kinds = [H.tongue(22, 38, salt=2 + 3 * k, hot=1.0, bend=0.05 * (k - 0.5)) for k in range(2)]
+    n = len(kinds[0])
+    for i, ang in enumerate(ring_of(flames, 711, 0.25)):
+        far, l, t0 = rnd(i, 712, 58, 82) * big, int(rnd(i, 713, 40, 58)), late + 1 + i % 3
+        tall = rnd(i, 714, 0.85, 1.30)
+
+        def way(f, ang=ang, far=far, l=l, t0=t0, tall=tall):
+            g = f - t0
+            if g < 0 or g >= l:
+                return None
+            R = 16 + (far - 16) * out(g / 26.0, 2.2) if g < 26 else far
+            k = min(1.0, 0.45 + g / 7.0) * (1 - ease(l * 0.55, l, g) * 0.92)
+            return np.array((R * math.cos(ang), 27 * k * tall - 2, R * math.sin(ang))), 0.0, (max(0.05, 0.45 + 0.55 * k) * (0.9 if k > 0.3 else k * 3), max(0.05, k * tall), 1.0)
+        r.sprite("Flame%d" % (i + 1), kinds[i % 2], way, lambda f, i=i: ((f + 2 * i) // 3) % n, like="Flame%d" % (i % 2 + 1) if i > 1 else None, glow=True, dense=40)
+    for i, ang in enumerate(ring_of(8, 721)):
+        r.block("Ember%d" % (i + 1), (5, 5, 5), ember(light, i % 2, 0.78, 0.40), rolls((rnd(i, 722, 20, 60) * math.cos(ang), 10, 44 * math.sin(ang)), (0.5 * math.cos(ang), rnd(i, 723, 1.1, 2.0), 0.4 * math.sin(ang)),
+                724 + i, late + 4 + 2 * i, 46, 1.0, 0.02, 0.02, 4.0), like="Ember%d" % (i % 2 + 1) if i > 1 else None, glow=True)
+    return r
+
+
+def rime_ring(name="Rime_Ring", ramp=ICE, big=1.0, spikes=10, patch=None):
+    """Rime runs out over the ground in ferns, and one after another, round him, crystals break up out of it, stand and shatter."""
+    r = Rig(name, 88, ground=True, seed=201)
+    late = 2
+    patch = ramp if patch is None else patch
+    times = [late, late + 2, late + 5, late + 9, late + 14, late + 26, late + 42, late + 54, late + 66]
+    pics = []
+    for t in times:
+        f = t - late
+        a = Art(3.0 * big, 3.0 * big, 40)
+        run, q = min(1.0, 0.35 + f / 10.0), max(0.0, (f - 34) / 40.0)
+        d, ang = a.polar()
+        R = 1.18 * big * run
+        frost = noise(a.px, a.py, 3.0, 731) * 0.6 + noise(a.px, a.py, 7.0, 732) * 0.4
+        a.lay((d < R) & (frost > 0.28 + 0.62 * (d / R) ** 2 + 0.5 * q), 0.70 + 0.25 * (frost - 0.4), patch)
+        for k in range(9):
+            b = TAU * (k + rnd(k, 733, -0.2, 0.2)) / 9
+            L = R * rnd(k, 734, 0.92, 1.18) * (1 - 0.3 * q)
+            a.line([(0.10 * math.cos(b), 0.10 * math.sin(b)), (L * math.cos(b), L * math.sin(b))], 0.040, 0.014, 0.98 - 0.35 * q, patch, rim=1)
+            for m in range(1, 6):
+                far = L * m / 6.0
+                for sd in (-1, 1):
+                    c, l = b + sd * 0.95, 0.26 * big * (1.15 - m / 6.0) * run
+                    x, y = far * math.cos(b), far * math.sin(b)
+                    a.line([(x, y), (x + l * math.cos(c), y + l * math.sin(c))], 0.024, 0.012, 0.92 - 0.35 * q, patch)
+        a.cut(a.on & (noise(a.px, a.py, 2.6, 735) < 1.1 * q))
+        pics.append(a)
+    r.draw(pics, times, late + 74, name="Rime", flat=True, dense=40, y=1.0)
+    r.breaks = 46
+    for i, ang in enumerate(ring_of(spikes, 741, 0.25)):
+        R, long, thick = rnd(i, 742, 42, 66) * big, rnd(i, 743, 34, 62) * big, rnd(i, 744, 13, 19) * big
+        crystal(r, "Spike%d_" % (i + 1), (0.45 * math.cos(ang), 1.0, 0.45 * math.sin(ang)), long, thick, ramp, 745 + 5 * i, late + 2 + (3 * i) % 11, 44 + (5 * i) % 9, 80,
+                (R * math.cos(ang), 0, R * math.sin(ang)), 1.14, 1.8, -0.04)
+    return r
+
+
+def void_ring(name="Void_Ring", ramp=VOID, stone=OBSID, big=1.0, shards=12):
+    """The ground under him goes black and its edge burns; splinters rise from it, hang, and are pulled down into it as it shuts."""
+    r = Rig(name, 84, ground=True, seed=211)
+    late = 2
+    times = [late, late + 2, late + 4, late + 7, late + 13, late + 21, late + 30, late + 39, late + 48, late + 56, late + 63]
+    wide = (0.40, 0.80, 1.10, 1.24, 1.18, 1.24, 1.18, 1.05, 0.78, 0.46, 0.16)
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(3.2 * big, 3.2 * big, 40)
+        w = wide[i] * big
+        hole(a, w, w, 0.0, salt=3 + 0.5 * i, stars=0.8, rim=0.12 if w > 0.5 else 0.2, ragged=0.14, ramp=ramp)
+        if 1 <= i <= 6:
+            drawn_in(a, 11, (i - 1) / 6.0, 751 + i, far=1.55 * big, near=1.2 * w, ramp=ramp, squash=1.0, wide=0.030)
+        pics.append(a)
+    r.draw(pics, times, late + 68, name="Pool", flat=True, dense=40, y=1.0)
+    r.breaks = late + 56
+    for i, ang in enumerate(ring_of(shards, 761)):
+        size = ((7, 17, 6), (9, 12, 8), (5, 21, 5))[i % 3]
+        R, high, t0 = rnd(i, 762, 34, 74) * big, rnd(i, 763, 20, 62) * big, late + 3 + i % 5
+        turn_, spin = rnd(i, 764, 0, 360), rnd(i, 765, -2.2, 2.2)
+
+        def way(f, ang=ang, R=R, high=high, t0=t0, turn_=turn_, spin=spin, i=i):
+            g = f - t0
+            if g < 0 or g > 60:
+                return None
+            up, down = out(min(1.0, g / 13.0), 2.4), ease(36, 60, g)
+            b = ang + 0.010 * g + 1.6 * down * down
+            r_ = R * (1 - 0.88 * down ** 1.5)
+            y = -8 + (high + 8 + 3.0 * math.sin(0.16 * g + i)) * up * (1 - down ** 2.2)
+            return np.array((r_ * math.cos(b), y, r_ * math.sin(b))), q_mul(q_axis("y", turn_ + spin * g), q_axis("z", 14 * math.sin(0.11 * g + i) + 60 * down)), 1.0 - 0.45 * down
+        r.block("Shard%d" % (i + 1), size, chunk(stone, 766 + i % 3, 0.02, 0.05, 0.10, 0.24, ramp, 0.0), way, like="Shard%d" % (i % 3 + 1) if i > 2 else None)
+    return r
+
+
+def bog(name="Bog", ramp=MOSS, big=1.0, bubbles=13):
+    """A sour pool spreads under him; bubbles swell on it and pop, one here, one there, until it soaks away."""
+    r = Rig(name, 88, ground=True, seed=221)
+    late = 3
+    times = [late, late + 3, late + 6, late + 10, late + 18, late + 28, late + 40, late + 52, late + 63]
+    pics = []
+    for i, t in enumerate(times):
+        f = t - late
+        a = Art(3.1 * big, 3.1 * big, 40)
+        run, q = out(min(1.0, 0.28 + f / 12.0), 1.8), max(0.0, (f - 38) / 40.0)
+        d, ang = a.polar()
+        edge = big * run * (0.92 + 0.13 * np.sin(5 * ang + 0.7) + 0.09 * np.sin(8 * ang - 1.1) + 0.02 * np.sin(3 * ang + 0.3 * i)) * (1 - 0.45 * q)
+        m = d < edge
+        for k in range(10):
+            b = TAU * (k + rnd(k, 771, -0.3, 0.3)) / 10
+            far = big * rnd(k, 772, 1.05, 1.42) * run
+            m |= a.disc(far * math.cos(b), far * math.sin(b), big * rnd(k, 773, 0.05, 0.12) * (1 - q))
+        deep = ndimage.distance_transform_edt(m) * a.one
+        a.lay(m, np.clip(0.54 - 0.55 * deep, 0.14, 0.6) + 0.07 * np.sin(9 * d - 0.35 * t) * (deep > 0.12), ramp)
+        lit = m & (deep > 0.045) & (deep < 0.115) & (a.Y > 0.05) & (np.sin(6 * ang + 0.5) > -0.55)
+        a.lay(lit, 0.92 - 0.2 * q, ramp)
+        a.rim(ramp, 0.0, 2 if q < 0.5 else 1, of=m)
+        a.cut(a.on & (noise(a.px, a.py, 3, 774) < 1.3 * max(0.0, q - 0.35)))
+        pics.append(a)
+    r.draw(pics, times, late + 74, name="Pool", flat=True, dense=40, y=1.0)
+    r.breaks = late + 66
+    for i in range(bubbles):
+        ang, R, z = spread(bubbles, (i * 5) % bubbles, 781), rnd(i, 782, 18, 60) * big, (13, 10, 16)[i % 3]
+        t0, l = late + 4 + int(3.6 * i), int(rnd(i, 783, 17, 26))
+
+        def way(f, ang=ang, R=R, t0=t0, l=l, z=z):
+            g = f - t0
+            if g < 0 or g > l:
+                return None
+            k = out(min(1.0, g / (l * 0.8)), 1.6)
+            pop = max(0.0, (g - l + 3) / 3.0)
+            return (np.array((R * math.cos(ang), z * (0.55 * k - 0.35) + 5 * k, R * math.sin(ang))), q_axis("y", 40.0 * i),
+                    (max(0.05, k * (1 + 0.45 * pop)), max(0.05, k * (1.05 - 0.75 * pop)), max(0.05, k * (1 + 0.45 * pop))))
+        r.block("Bubble%d" % (i + 1), (z, z, z), bubble(ramp, i % 3, 0.10), way, like="Bubble%d" % (i % 3 + 1) if i > 2 else None, glow=True)
+    drops(r, 9, (0, 10, 0), 791, ramp, t0=late, speed=(2.4, 4.0), up=(2.4, 4.8), life=38)
+    return r
+
+
+def halo(name="Halo", ramp=LIGHT, how="sun", late=2, big=1.0):
+    """Light runs out over the ground in a broad ring, and what stands up along it, one after another round, is its own: the sun's petals, signs, or
+    lightning."""
+    r = Rig(name, 78, ground=True, seed=231)
+    times = [late, late + 2, late + 4, late + 7, late + 11, late + 16, late + 23, late + 32, late + 42]
+    pics = []
+    for i, t in enumerate(times):
+        f = t - late
+        a = Art(3.4 * big, 3.4 * big, 40)
+        p, q = min(1.0, f / 16.0), max(0.0, (f - 14) / 36.0)
+        d, ang = a.polar()
+        R = big * (0.42 + 1.06 * out(p, 2.4))
+        if how == "sun":                                                        # long and short rays, each with a pale spine
+            for k in range(18):
+                b = TAU * k / 18 + 0.05 * i
+                near, far = R * (0.30 + 0.46 * p), R * (0.98 if k % 2 else 0.80)
+                along, off = a.X * math.cos(b) + a.Y * math.sin(b), -a.X * math.sin(b) + a.Y * math.cos(b)
+                u = np.clip((along - near) / max(0.05, far - near), 0, 1)
+                w = (0.115 if k % 2 else 0.080) * big * (1 - 0.65 * q) * (1 - u) ** 0.8
+                m = (along > near) & (along < far) & (np.abs(off) < w)
+                a.under(m, 0.94 - 0.42 * u - 0.45 * np.abs(off) / np.maximum(w, 1e-3) * 0.5 - 0.35 * q, ramp)
+        elif how == "signs":
+            a.under(a.ring(0, 0, 0.56 * R, 0.060), 0.62 - 0.3 * q, ramp)
+            a.under(a.ring(0, 0, 0.56 * R, 0.022), 0.95 - 0.3 * q, ramp)
+            for k in range(24):
+                b = TAU * k / 24 + 0.16 * p
+                far = (0.13 if k % 3 else 0.24) * R
+                a.under(a.stroke(0.60 * R * math.cos(b), 0.60 * R * math.sin(b), (0.60 * R + far) * math.cos(b), (0.60 * R + far) * math.sin(b), 0.030, 0.018), 0.74 - 0.4 * q, ramp)
+        else:
+            on = (1, 1, 1, 0, 1, 1, 0, 1, 0)[i]
+            for ln, w in branches(7, 801 + 7 * i, 1.0, 1.5, big, 7, 0.16, 0.060, 0.50):
+                n = max(2, int(round((len(ln) - 1) * min(1.0, 0.4 + p * 1.4))) + 1)
+                if on:
+                    a.line(ln[:n], w * 1.5 * (1 - 0.6 * q), 0.020, 0.52 - 0.2 * q, ramp)
+                    a.line(ln[:n], w * 0.7 * (1 - 0.6 * q), 0.012, 0.98 - 0.3 * q, ramp)
+        thick = 0.17 * big * (1 - 0.70 * q)
+        whole = np.abs((ang / TAU * 14 + 0.1 * i) % 1.0 - 0.5) < 0.5 - 0.44 * q
+        m = a.ring(0, 0, R, thick) & whole
+        a.lay(m, np.clip(0.98 - 0.52 * np.abs(d - R) / max(0.02, thick / 2), 0.3, 1) - 0.34 * q, ramp)
+        if f <= 4:
+            m = d < (0.44, 0.38, 0.26)[min(2, i)] * big
+            a.lay(m, np.clip(1.02 - 0.5 * d / 0.44, 0, 1), ramp)
+        a.rim(ramp, 0.06, 1)
+        a.cut(a.on & (noise(a.px, a.py, 3, 802) < 1.2 * max(0.0, q - 0.5)))
+        pics.append(a)
+    r.draw(pics, times, late + 50, name="Light", flat=True, dense=40, y=1.0)
+    r.breaks = late + 48
+    if how == "sun":                                                            # petals of it, in blocks, open round him like a flower and let go
+        for i in range(11):
+            ang = TAU * (i + 0.5) / 11
+            size, t0 = ((14, 36, 5), (11, 27, 5))[i % 2], late + 5 + (i * 4) % 11
+
+            def way(f, ang=ang, size=size, t0=t0):
+                g = f - t0
+                if g < 0 or g > 52:
+                    return None
+                up, gone = out(min(1.0, g / 6.0), 2.6) * (1 + 0.14 * math.sin(math.pi * min(1.0, g / 11.0))), ease(26, 52, g)
+                R_ = (66 + 20 * gone) * big
+                return (np.array((R_ * math.cos(ang), size[1] * (0.60 * up - 0.12) + 34 * gone * gone, R_ * math.sin(ang))),
+                        q_mul(q_mul(q_axis("y", -math.degrees(ang) + 90 + 70 * gone), q_axis("x", 26 * up + 30 * gone)), q_axis("z", 20 * gone)), (1.0 - 0.6 * gone, max(0.05, up * (1 - 0.7 * gone)), 1.0))
+            r.block("Petal%d" % (i + 1), size, gem(ramp, 803 + i % 2, -0.10, 0.18), way, like="Petal%d" % (i % 2 + 1) if i > 1 else None, glow=True)
+    elif how == "signs":                                                        # eight signs lift off the ring, face the eye, turn over once and go out
+        pics = []
+        for k in range(3):
+            a = Art(0.62, 0.62, 48)
+            m = np.abs(np.abs(a.X) + np.abs(a.Y) - 0.21) < 0.045
+            if k == 0:
+                m |= a.stroke(0, -0.10, 0, 0.10, 0.030, 0.030)
+            elif k == 1:
+                m |= a.disc(0, 0, 0.060)
+            else:
+                m |= a.stroke(-0.09, 0, 0.09, 0, 0.030, 0.030)
+            for c in range(4):
+                b = TAU * c / 4
+                m |= a.stroke(0.24 * math.cos(b), 0.24 * math.sin(b), 0.29 * math.cos(b), 0.29 * math.sin(b), 0.030, 0.012)
+            wide_ = a.grown(m, 2)
+            a.lay(wide_, 0.40, ramp)
+            a.lay(m, 0.92, ramp)
+            a.rim(ramp, 0.05, 1, of=wide_)
+            pics.append(a)
+        for i in range(9):
+            ang, t0 = TAU * i / 9 + 0.2, late + 4 + (i * 5) % 12
+
+            def way(f, ang=ang, t0=t0):
+                g = f - t0
+                if g < 0 or g > 50:
+                    return None
+                up, gone = out(min(1.0, g / 9.0), 2.2), ease(34, 50, g)
+                k = min(1.0, 0.3 + g / 6.0) * (1 - 0.85 * gone)
+                b = ang + 0.012 * g
+                return np.array((84 * big * math.cos(b), 8 + 34 * up + 0.35 * g, 84 * big * math.sin(b))), 0.0, (max(0.05, k * abs(math.cos(math.pi * ease(12, 24, g)))), max(0.05, k), 1.0)
+            r.sprite("Sign%d" % (i + 1), pics, way, lambda f, i=i: i % 3, like="Sign1" if i else None, glow=True)
+    else:                                                                       # small bolts stand up out of it, go out, stand up somewhere else
+        pics = []
+        for k in range(4):
+            a = Art(0.60, 1.05, 48)
+            ln = zigzag(0.0, -0.50, rnd(k, 806, -0.12, 0.12), 0.48, 6, 0.15, 807 + k)
+            a.line(ln, 0.095, 0.030, 0.42, ramp)
+            a.line(ln, 0.042, 0.014, 1.0, ramp)
+            q_ = ln[3]
+            a.line(zigzag(q_[0], q_[1], q_[0] + 0.20 * (1 if k % 2 else -1), q_[1] + 0.22, 3, 0.05, 811 + k), 0.032, 0.012, 0.9, ramp)
+            a.rim(ramp, 0.05, 1)
+            pics.append(a)
+        for i in range(9):
+            ang, t0 = TAU * i / 9 + 0.3, late + 3 + (i * 5) % 13
+
+            def way(f, ang=ang, t0=t0, i=i):
+                g = f - t0
+                if g < 0 or g > 34 or 7 <= g < 13 or 20 <= g < 25:
+                    return None
+                hop = 0.0 if g < 13 else 0.22 if g < 25 else -0.18
+                k = rnd(i + int(g // 7), 812, 0.75, 1.15) * (1 - 0.5 * ease(24, 34, g))
+                return np.array((82 * big * math.cos(ang + hop), 30 * k, 82 * big * math.sin(ang + hop))), 0.0, k
+            r.sprite("Bolt%d" % (i + 1), pics, way, lambda f, i=i: (f // 3 + i) % 4, like="Bolt1" if i else None, glow=True)
+    return r
+
+
+def dust_ring(name="Dust_Ring", dusts=SMOKE, ramp=ROCK, big=1.0):
+    """A plain hard blow: the dust under his feet jumps and rolls away in a ring, small stones hop after it."""
+    r = Rig(name, 66, ground=True, seed=241)
+    late = 2
+    times = [late, late + 2, late + 4, late + 7, late + 11, late + 16]
+    pics = []
+    for i, t in enumerate(times):                                               # the push itself, a broken line that runs ahead of the dust
+        a = Art(3.0 * big, 3.0 * big, 40)
+        p = (t - late) / 20.0
+        d, ang = a.polar()
+        m = a.ring(0, 0, big * (0.45 + 0.95 * out(p, 1.8)), 0.075 * (1 - 0.8 * p)) & (np.abs((ang / TAU * 11 + 0.2 * np.sin(3 * ang)) % 1.0 - 0.5) < 0.42 - 0.36 * p)
+        a.lay(m, 0.92 - 0.3 * p, dusts)
+        a.rim(dusts, 0.12, 1)
+        pics.append(a)
+    r.draw(pics, times, late + 21, name="Push", flat=True, dense=40, y=1.0)
+    rolling(r, 13, dusts, 811, late - 1, None, (6.4, 7.8), (0.62, 0.96), (32, 46))
+    r.breaks = late + 40
+    for i, ang in enumerate(ring_of(10, 821)):
+        z = (9, 7, 6)[i % 3]
+        v = rnd(i, 822, 1.9, 3.2)
+        r.block("Stone%d" % (i + 1), (z, z - 1, z), chunk(ramp, 823 + i % 3, 0.02), thrown((26 * math.cos(ang), 6, 26 * math.sin(ang)), (v * math.cos(ang), rnd(i, 824, 2.8, 4.6), v * math.sin(ang)),
+                825 + i, late + i % 3, 48, floor=0), like="Stone%d" % (i % 3 + 1) if i > 2 else None)
+    return r
+
+
 # every landing by its name: the first group is struck by both sides (the band's way, and by twins the enemies'), the rest by one
 ALL = {
     "Blunt_Blow": blunt, "Earth_Hit": earth, "Blade_Slash": blade, "Claw_Swipe": claw, "Bite": bite, "Ice_Impact": ice, "Light_Hit": light, "Great_Blade": lambda: great_blade(False),
@@ -1665,7 +2084,7 @@ ALL = {
     # iron, stone, wood and fists
     "Axe_Chop": lambda: axe(True), "Iron_Blow": lambda: iron(True), "Pick_Point": pick, "Ram": ram, "Boot": boot, "Door_Slam": door, "Spear_Hit": spear, "Big_Fist": fist,
     "Stone_Hit": lambda: earth(True, "Stone_Hit", None), "Sand_Burst": sand,
-    "Stone_Fist": lambda: fist(name="Stone_Fist", ramp=ROCK, up=-0.12, dusts=SMOKE, light=HOT, big=1.2, crumbs=6),
+    "Rot_Fist": lambda: fist(name="Rot_Fist", ramp=ROT, up=-0.10, light=MOSS, bits=MOSS), "Stone_Fist": lambda: fist(name="Stone_Fist", ramp=ROCK, up=-0.12, dusts=SMOKE, light=HOT, big=1.2, crumbs=6),
     "Iron_Fist": lambda: fist(name="Iron_Fist", ramp=IRON, up=-0.30, light=HOT, big=1.15, seam=HOT),
     # fire
     "Fire_Spray": fire_spray, "Bomb_Blast": bomb,
@@ -1680,13 +2099,16 @@ ALL = {
     "Void_Tear": void_tear, "Void_Lash": lambda: lash("Void_Lash", OBSID, VOID, 51, bits=OBSID, knobs=suckers), "Eruption": eruption,
     "Void_Claw": lambda: claw(True, "Void_Claw", VOID, OBSID), "Void_Nip": lambda: bite(True, "Void_Nip", OBSID, VOID, VOID, tip=VOID, drops=VOID),
     "Void_Club": lambda: blunt(True, "Void_Club", VOID, 1.0, OBSID), "Fiend_Slash": lambda: blade(True, "Fiend_Slash", MOSS, VOID),
-    "Green_Blade": lambda: great_blade(name="Green_Blade", ramp=OBSID, mark=MOSS)}
+    "Green_Blade": lambda: great_blade(name="Green_Blade", ramp=OBSID, mark=MOSS), "Void_Stomp": lambda: earth(True, "Void_Stomp", VOID),
+    # what a heavy blow does to the ground under him
+    "Quake": quake, "Furrow": furrow, "Blaze": blaze, "Rime_Ring": rime_ring, "Void_Ring": void_ring, "Bog": bog, "Halo": halo,
+    "Signs": lambda: halo("Signs", ARC, "signs"), "Forks": lambda: halo("Forks", STORM, "forks"), "Dust_Ring": dust_ring}
 
 
 # ------------------------------------------------------------------------------------------------ the pack's files
 # name -> what it is, as props.json says it. twin: it is struck from both sides (the band's way, and the enemies'); everything else looks
 # the same from both or is struck by one side only (its rig says which: foe).
-TWINS = ("Blunt_Blow", "Blade_Slash", "Claw_Swipe", "Great_Blade")
+TWINS = ("Blunt_Blow", "Blade_Slash", "Claw_Swipe", "Furrow")
 WHAT = {
     "Blunt_Blow": "A club, a fist: a hard knock with fat marks that jump off it, three bent waves that run on ahead, dust in clumps and splinters.",
     "Earth_Hit": "Earth: a boulder in blocks that goes white along its cracks and flies apart; dust; hot cracks that dull.",
@@ -1730,7 +2152,19 @@ WHAT = {
     "Fire_Spray": "A stream of fire washes over him from the side it came from; small flames stay on him.",
     "Sand_Burst": "A handful of sand in his eyes: a fan of grains and a haze.",
     "Spear_Hit": "A thrown spear goes in and stands in him, ringing, till it drops.",
+    "Rot_Fist": "A fist of rotten flesh is driven into him, knuckles first; what is in it splashes.",
+    "Void_Stomp": "A boulder with violet fire in its cracks, stamped out of the ground, flies apart.",
     "Eruption": "It breaks out of the ground beneath him: clods, dust, and black claws that close over him and sink.",
+    "Quake": "What a heavy blow of iron, stone or fists does to the ground: cracks with fire in them, slabs that jump and tilt, a ring of dust that rolls away.",
+    "Furrow": "What a heavy blade does to the ground: a cut runs on along its way, glowing, and throws up its lips clod after clod.",
+    "Blaze": "What heavy fire does to the ground: a scorched star that goes on glowing, a ring of flames that runs out and burns down.",
+    "Rime_Ring": "What heavy cold does to the ground: ferns of rime, crystals that break up out of it round him, stand and shatter.",
+    "Void_Ring": "What a heavy blow of the void does to the ground: it goes black with a burning edge; splinters rise, hang, and are pulled in as it shuts.",
+    "Bog": "What heavy venom, rot and roots do to the ground: a sour pool, bubbles that swell on it and pop.",
+    "Halo": "What a heavy blow of light does to the ground: a sun's rays run out over it, plates of light stand up round him.",
+    "Signs": "What a heavy arcane blow does to the ground: a circle of signs runs out, plates of light stand up round him.",
+    "Forks": "What a heavy blow of the storm does to the ground: lightning runs out over it, plates of light stand up round him.",
+    "Dust_Ring": "What any other heavy blow does to the ground: the dust jumps and rolls away in a ring, small stones hop after it.",
 }
 
 
