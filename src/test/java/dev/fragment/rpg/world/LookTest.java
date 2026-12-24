@@ -99,7 +99,8 @@ class LookTest {
                 kinds++;
                 moves.addAll(LandsTest.creatures().get(unit.getKey()));
             }
-            if (unit.getKey().equals(dev.fragment.rpg.rules.Unit.BRUTE)) moves.add(dev.fragment.rpg.rules.Intent.BURST);      // what a filled one does next (Rules.BLOAT)
+            if (unit.getKey().equals("Aberrant Brute")) moves.add(dev.fragment.rpg.rules.Intent.BURST);                       // what the rules show for them of themselves
+            if (unit.getKey().equals("Trork Chieftain")) moves.add(dev.fragment.rpg.rules.Intent.EARTHSPLITTER);              // (Rules.BLOAT, EARTHSPLIT)
             assertTrue(kinds > 0, "look.json lands names a unit the rules do not have: " + unit.getKey());
             for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
                 assertTrue(moves.contains(move.getKey()), unit.getKey() + " has no move named " + move.getKey());

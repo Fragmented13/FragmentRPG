@@ -809,7 +809,7 @@ def write(rig, what, props, twin=False):
         row = {"what": what if not t else "The same from the other side: an enemy's.", "clip": "Play", "ms": ms, "breakMs": brk, "wide": min(fw, 9.99), "deep": min(fd, 9.99), "tall": round(high, 2),
                "ground": rig.ground}
         if not rig.ground:
-            row.update(fits=P.FITS, front=round(FRONT / PX, 3), lean=0.0, chest=round(CHEST / PX, 3))
+            row.update(fits=P.FITS, front=round(getattr(rig, "front", FRONT) / PX, 3), lean=0.0, chest=round(CHEST / PX, 3))
         if twin and not t:
             row["twin"] = pid + "_L"
         props[own] = row

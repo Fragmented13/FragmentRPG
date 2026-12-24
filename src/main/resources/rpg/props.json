@@ -107,35 +107,6 @@
   "lean": 0.0,
   "chest": 0.906
  },
- "Rpg_Prop_Crit": {
-  "what": "What a critical lays over its blow's own landing: a dark lens, a long white-gold star, and the star cut in two, its halves sliding apart and breaking into shards, a crimson line between them.",
-  "clip": "Play",
-  "ms": 1000,
-  "breakMs": 933,
-  "wide": 3.25,
-  "deep": 1.88,
-  "tall": 1.69,
-  "ground": false,
-  "fits": 1.76,
-  "front": 0.594,
-  "lean": 0.0,
-  "chest": 0.906,
-  "twin": "Rpg_Prop_Crit_L"
- },
- "Rpg_Prop_Crit_L": {
-  "what": "The same from the other side: an enemy's.",
-  "clip": "Play",
-  "ms": 1000,
-  "breakMs": 933,
-  "wide": 3.25,
-  "deep": 1.88,
-  "tall": 1.69,
-  "ground": false,
-  "fits": 1.76,
-  "front": 0.594,
-  "lean": 0.0,
-  "chest": 0.906
- },
  "Rpg_Prop_Kill": {
   "what": "What the blow that ends a life lays over its landing: dashes close in from outside and meet in one cold point, and a small wisp climbs out of it, swaying, and goes out above the head.",
   "clip": "Play",
@@ -868,6 +839,35 @@
   "lean": 0.0,
   "chest": 0.906
  },
+ "Rpg_Prop_Crit": {
+  "what": "What a critical lays over its blow's own landing: a long cut goes through the picture, bright at both its ends, a short one over and under it, plates of gold fly off; the blow itself stays seen between them.",
+  "clip": "Play",
+  "ms": 1000,
+  "breakMs": 800,
+  "wide": 4.4,
+  "deep": 2.7,
+  "tall": 1.99,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.625,
+  "lean": 0.0,
+  "chest": 0.906,
+  "twin": "Rpg_Prop_Crit_L"
+ },
+ "Rpg_Prop_Crit_L": {
+  "what": "The same from the other side: an enemy's.",
+  "clip": "Play",
+  "ms": 1000,
+  "breakMs": 800,
+  "wide": 4.4,
+  "deep": 2.7,
+  "tall": 1.99,
+  "ground": false,
+  "fits": 1.76,
+  "front": 0.625,
+  "lean": 0.0,
+  "chest": 0.906
+ },
  "Rpg_Prop_Quake": {
   "what": "What a heavy blow of iron, stone or fists does to the ground: cracks with fire in them, slabs that jump and tilt, a ring of dust that rolls away.",
   "clip": "Play",
@@ -1180,7 +1180,7 @@
   "breakMs": 1800,
   "wide": 5.79,
   "deep": 5.51,
-  "tall": 3.04,
+  "tall": 3.17,
   "ground": true
  },
  "Rpg_Prop_Slam_Rises": {

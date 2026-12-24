@@ -1485,17 +1485,24 @@ def eruption(foe=True):
     dirt = SOIL
     times = [0, 2, 4, 6, 9, 13, 18, 24]
     pics = []
-    for i, t in enumerate(times):                                               # the soil, burst open: a ragged crown of it, low
+    for i, t in enumerate(times):                                               # the soil, burst open: a crown of spikes of it, no two as long, low before him
         a = Art(2.9, 2.2, 44, middle=(0.5, 0.62))
         p = t / 30.0
-        balls = []
-        for k in range(17):
-            ang = math.pi * (k + 0.5) / 17
-            far = (0.62 + 0.75 * out(0.3 + 2.2 * p, 2)) * rnd(k, 581, 0.75, 1.15)
-            balls.append((far * math.cos(ang) * 1.15, -1.05 + far * math.sin(ang) * 1.05 - 1.4 * p * p, rnd(k, 582, 0.13, 0.27) * (1 - 0.75 * p)))
-        a.puffs(balls + [(0, -1.05, 0.62 * (1 - 1.6 * p)), (-0.5, -1.05, 0.42 * (1 - 1.6 * p)), (0.5, -1.05, 0.42 * (1 - 1.6 * p))], dirt, 0.74, 0.10, 0.10, rim=2, whole=0.2, steps=8)
-        a.cut(a.on & (noise(a.px, a.py, 4, 583) < 0.10 + 0.55 * p))
-        a.rim(dirt, 0.0, 1)
+        for row, n, high, low in ((1, 6, 1.45, 0.12), (0, 7, 0.95, 0.0)):      # those behind first
+            for k in range(n):
+                q = (k + 0.5 + rnd(k, 581 + row, -0.30, 0.30)) / n
+                ang = math.pi * (0.06 + 0.88 * q)
+                far = high * rnd(k, 582 + row, 0.62, 1.12) * out(0.35 + 1.7 * p, 2.2)
+                x0, y0 = 0.74 * math.cos(ang), -0.98 + low - (0.20 if not row else 0.02) * math.sin(math.pi * q)
+                x1, y1 = x0 + 0.95 * far * math.cos(ang), y0 + far * (0.35 + 0.75 * math.sin(ang)) - 1.9 * p * p
+                w0 = rnd(k, 583 + row, 0.21, 0.33) * (1 - 0.85 * p)
+                if w0 < 0.02 or y1 < y0 - 0.1:
+                    continue
+                m = a.stroke(x0, y0, x1, y1, w0, 0.016)
+                side = (a.X - x0) * (y1 - y0) - (a.Y - y0) * (x1 - x0)          # lit on its left
+                a.lay(m, 0.24 + 0.17 * (side < 0) - 0.05 * row + 0.26 * (noise(a.px, a.py, 2.6, 584) - 0.5) + 0.22 * np.clip((a.Y - y0) / max(0.2, y1 - y0), 0, 1), dirt)
+                a.rim(dirt, 0.0, 1, of=m)
+        a.cut(a.on & (noise(a.px, a.py, 3, 585) < 1.1 * max(0.0, p - 0.42)))
         pics.append(a)
     r.draw(pics, times, 30, dense=44)
     r.breaks = 60
@@ -1676,6 +1683,51 @@ def light(foe=False):
     r.draw(pics, times, 48, dense=40)
     r.breaks = 66
     petals(r, 12, 641, life=58)
+    return r
+
+
+def crit(foe=False, name="Crit"):
+    """Laid over a critical's own landing: the blow is cut through. A long cut goes through the picture, a hair in its middle and bright at both its
+    ends, with a short one over and under it, so that what struck stays seen between them; plates of gold fly off."""
+    r = Rig(name, 60, foe=foe, seed=251)
+    r.front = 40
+    times = [0, 2, 4, 6, 9, 13, 18, 24, 31]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(4.9, 2.5, 40)
+        q = min(1.0, t / 36.0)
+        go = out(min(1.0, 0.35 + t / 7.0), 2.4)
+        for ang, long, fat, cx, cy in ((0.40, 2.05, 0.165, 0.0, 0.0), (0.62, 1.30, 0.090, -0.16, 0.42), (0.27, 1.15, 0.080, 0.22, -0.46)):
+            X, Y = a.X - cx, a.Y - cy
+            for sd in (0, math.pi):
+                b = ang + sd
+                near = (0.42 if fat > 0.1 else 0.55) + 0.75 * q                 # hardly anything in the middle: there it is a hair
+                far = long * go * (1 + 0.10 * q)
+                w = fat * (1 - q) ** 1.1
+                if w < 0.008 or far <= near:
+                    continue
+                along, off = X * math.cos(b) + Y * math.sin(b), -X * math.sin(b) + Y * math.cos(b)
+                u = np.clip((along - near) / (far - near), 0, 1)
+                half = w * np.sin(math.pi * np.clip(0.06 + 0.94 * u, 0, 1)) ** 0.8 * (0.55 + 0.45 * u)
+                m = (along > near) & (along < far) & (np.abs(off) < half)
+                a.lay(m, np.clip(1.0 - 0.55 * np.abs(off) / np.maximum(half, 1e-3) - 0.55 * q, 0.25, 1), GOLD)
+                if t < 13 and fat > 0.1:
+                    a.under((along > 0) & (along <= near) & (np.abs(off) < 0.018), 0.96 - 0.3 * q, GOLD)
+                if fat > 0.1 and 1 <= i <= 5:                                   # a glint at each end of the long one
+                    x, y = far * math.cos(b), far * math.sin(b)
+                    z = 0.34 * (1 - q) * (1.0 if i > 1 else 0.6)
+                    for c in (0, math.pi / 2):
+                        a.lay(a.stroke(x - z * math.cos(b + c), y - z * math.sin(b + c), x, y, 0.010, 0.050) | a.stroke(x, y, x + z * math.cos(b + c), y + z * math.sin(b + c), 0.050, 0.010), 1.0, GOLD)
+        a.rim(HOT, 0.10, 1)
+        pics.append(a)
+    r.draw(pics, times, 38, front=40, dense=40)
+    r.breaks = 48
+    for i in range(12):
+        ang = spread(12, i, 861)
+        size = ((9, 13, 3), (6, 16, 3), (11, 8, 3), (5, 9, 3))[i % 4]
+        v = rnd(i, 862, 3.4, 6.4)
+        r.block("Plate%d" % (i + 1), size, gem(GOLD, 863 + i % 4, 0.06, 0.12), thrown((26 * math.cos(ang), CHEST + 22 * math.sin(ang), 24), (v * math.cos(ang) + 0.6, 1.4 + 0.8 * v * math.sin(ang), 1.4), 864 + i, 2 + i % 3, 46, (10, 20), g=0.24),
+                like="Plate%d" % (i % 4 + 1) if i > 3 else None, glow=True)
     return r
 
 
@@ -2099,6 +2151,7 @@ def dust_ring(name="Dust_Ring", dusts=SMOKE, ramp=ROCK, big=1.0):
 # every landing by its name: the first group is struck by both sides (the band's way, and by twins the enemies'), the rest by one
 ALL = {
     "Blunt_Blow": blunt, "Earth_Hit": earth, "Blade_Slash": blade, "Claw_Swipe": claw, "Bite": bite, "Ice_Impact": ice, "Light_Hit": light, "Great_Blade": lambda: great_blade(False),
+    "Crit": crit,
     # the band's own
     "Light_Touch": light_touch, "Great_Slash": great_slash, "Shield_Blow": shield_blow,
     # iron, stone, wood and fists
@@ -2128,7 +2181,7 @@ ALL = {
 # ------------------------------------------------------------------------------------------------ the pack's files
 # name -> what it is, as props.json says it. twin: it is struck from both sides (the band's way, and the enemies'); everything else looks
 # the same from both or is struck by one side only (its rig says which: foe).
-TWINS = ("Blunt_Blow", "Blade_Slash", "Claw_Swipe", "Furrow")
+TWINS = ("Blunt_Blow", "Blade_Slash", "Claw_Swipe", "Furrow", "Crit")
 WHAT = {
     "Blunt_Blow": "A club, a fist: a hard knock with fat marks that jump off it, three bent waves that run on ahead, dust in clumps and splinters.",
     "Earth_Hit": "Earth: a boulder in blocks that goes white along its cracks and flies apart; dust; hot cracks that dull.",
@@ -2175,6 +2228,7 @@ WHAT = {
     "Rot_Fist": "A fist of rotten flesh is driven into him, knuckles first; what is in it splashes.",
     "Void_Stomp": "A boulder with violet fire in its cracks, stamped out of the ground, flies apart.",
     "Eruption": "It breaks out of the ground beneath him: clods, dust, and black claws that close over him and sink.",
+    "Crit": "What a critical lays over its blow's own landing: a long cut goes through the picture, bright at both its ends, a short one over and under it, plates of gold fly off; the blow itself stays seen between them.",
     "Quake": "What a heavy blow of iron, stone or fists does to the ground: cracks with fire in them, slabs that jump and tilt, a ring of dust that rolls away.",
     "Furrow": "What a heavy blade does to the ground: a cut runs on along its way, glowing, and throws up its lips clod after clod.",
     "Blaze": "What heavy fire does to the ground: a scorched star that goes on glowing, a ring of flames that runs out and burns down.",
