@@ -10,6 +10,7 @@ silhouette and a hue that no other has, for the rail shows them 48 px wide and a
 
 python3 creatures5.py [name ...]        a sheet: each large, at the sizes the screen shows it, and in the round of a pennant
 python3 creatures5.py beside [name ...] the same faces small, beside the band's (out/p3/creatures_beside.png)
+python3 creatures5.py board <out.png>   both on one picture, all of them
 python3 creatures5.py views <name>      one from three sides, with its texture
 
 kit3.py takes face(name) for Face_<Name> (128), small(name) for FaceS_<Name> (48) and FaceR_<Name> (34, round).
@@ -73,7 +74,7 @@ P = dict(F.P, **S.pal(**{
     **ramp("brass", "2c1408", "5c3410", "946018", "ca9430", "eec864", "fff0b4"),
     **ramp("soot", "06060a", "111218", "20222a", "343842", "525862", "868e96"),
     **ramp("shade", "07060f", "120e22", "231b3a", "3a2e5a", "5a4b82", "8d7fb4"),
-    **ramp("basalt", "10060f", "28101f", "46192f", "6c2a40", "984a52", "c88270"),
+    **ramp("basalt", "0f0716", "27112e", "451d47", "6a2e60", "964a76", "c67e90"),
     **ramp("shard", "5c1606", "ac420a", "f08c1c", "ffc84e", "ffee9e", "fffdea"),
     **ramp("slag", "050508", "0e0f16", "1b1d28", "2e313e", "4a4e5c", "7c808a"),
     **ramp("gilt", "2c160e", "5c3414", "906020", "c49236", "e8c264", "fcebae"),
@@ -1285,7 +1286,8 @@ def feastmaster(w):
         b.curve(b.head, (x, 1.0, 17.6), q_axis("x", 180 - 6), [(9, 6, 6, 0, 0), (10, 7, long_, 0, 0), (7, 6, 4, 0, 0), (8, 6, 5, 0, 0)], [braid(0.04, 30 + k), braid(0.0, 33 + k), b.mat("gold", 1.5, -0.04), braid(0.08, 36 + k)], cast=False)
     # the crown: a band of gold, forks for points, white plumes behind
     gold = lambda bias=0.0: b.mat("gold", 1.55, bias - 0.12, [], [bevel("gold5", "gold0", 0.5)])
-    band = b.add(b.head, (0, 31.0, 0), (36, 7, 29), gold(0.0), p=4.0)
+    b.add(b.head, (0, 29.4, 0), (41, 5, 32), b.mat("plum", 1.5, -0.10, [folds(3.0, 0.16, 7)], [bevel("plum5", "plum0", 0.4)]), p=3.4)          # a roll of purple cloth under it
+    band = b.add(b.head, (0, 34.0, 0), (36, 7, 29), gold(0.0), p=4.0)
     for x, c in ((-12, "gem"), (0, "quill4"), (12, "gem")):
         b.add(band, (x, 0, 15.2), (5, 5, 2), M3.painted(P, (c, c, "glint"), contrast=1.2), rot=q_axis("z", 45), p=3.0, cast=False)
     keys = dict(m="gold3", h="gold5", d="gold1")
@@ -1296,7 +1298,7 @@ def feastmaster(w):
     for k, a in enumerate((-50, -26, -2, 22, 46)):
         t = math.radians(a)
         plume = lambda bias, seed: b.mat("white", 1.35, bias - 0.10, [locks(2.0, 0.12, seed)], [bevel("white5", "white0", 0.35)])
-        b.curve(b.head, (12 * math.sin(t), 31 + 4 * math.cos(t), -9 - (k % 2) * 2), q_mul(q_axis("z", -a), q_axis("x", -4)), [(9, 4, 9, 0, 0), (10, 4, 8, -5, 0), (7, 3, 6, -8, 0)], [plume(-0.10, k), plume(0.0, k + 5), plume(0.08, k + 9)])
+        b.curve(b.head, (12 * math.sin(t), 34 + 4 * math.cos(t), -9 - (k % 2) * 2), q_mul(q_axis("z", -a), q_axis("x", -4)), [(9, 4, 9, 0, 0), (10, 4, 8, -5, 0), (7, 3, 6, -8, 0)], [plume(-0.10, k), plume(0.0, k + 5), plume(0.08, k + 9)])
     for k, x in enumerate((-22, -11, 0, 11, 22)):                                    # white fur on the shoulders of his mantle
         b.spike(b.chest, (x, 22 - abs(x) * 0.12, 10 - abs(x) * 0.25), x * 1.4, [(14, 9, 8), (11, 7, 5), (6, 5, 4)], b.mat("white", 1.3, -0.16 - 0.05 * (k % 2), [pelt(3.2, 6.0, 0.10, 60 + k)], [bevel("white5", "white0", 0.3)]), lean=6)
     return b
@@ -1324,7 +1326,7 @@ CREATURES = {
     "Goblin Food Bearer": dict(make=bearer, span=72, up=46.0, aside=1.0),
     "Magma Toad": dict(make=toad, span=74, up=28.0, aside=1.0),
     "Firesteel Golem": dict(make=golem, span=72, up=41.0, ground="mini"),
-    "Feastmaster": dict(make=feastmaster, span=75, up=43.0, aside=1.5, ground="boss"),
+    "Feastmaster": dict(make=feastmaster, span=77, up=44.0, aside=1.5, ground="boss"),
 }
 # the grounds: dark, mid, the light behind the head
 GROUNDS = {"creature": ((6, 13, 20), (40, 72, 84), (120, 190, 206)), "mini": ((20, 8, 24), (92, 44, 84), (230, 130, 190)),
@@ -1421,22 +1423,32 @@ def sheet(names, out, big=300, cols=5):
     print("wrote", out, len(names))
 
 
-def beside(names, out):
+def beside(names, out, per=5):
     """Theirs over ours, small and round, on the two cloths of the rail: is any of ours weaker?"""
-    rows = [(F.small, list(F.PEOPLE)[:10], (38, 78, 112)), (small, names, (116, 24, 40))]
-    w = 14 + 10 * (96 + 75 + 48 + 34 + 24 + 14)
-    im = Image.new("RGB", (w // 2 + 10, 4 * 110 + 10), (30, 30, 30))
+    f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf", 13)
+    lines = [(F.small, list(F.PEOPLE)[i:i + per], (38, 78, 112)) for i in range(0, 10, per)] + [(small, names[i:i + per], (116, 24, 40)) for i in range(0, len(names), per)]
+    im = Image.new("RGB", (8 + per * 291, 124 * len(lines)), (30, 30, 30))
     d = ImageDraw.Draw(im)
-    y = 0
-    for of, ns, cloth in rows:
-        for part in (ns[:5], ns[5:10]):
-            d.rectangle([0, y, im.width, y + 109], fill=cloth)
-            for i, n in enumerate(part):
-                r = discs(of, n)
-                im.paste(r, (8 + i * 291, y + 7), r)
-            y += 110
+    for y, (of, ns, cloth) in enumerate(lines):
+        d.rectangle([0, y * 124, im.width, y * 124 + 123], fill=cloth)
+        for i, n in enumerate(ns):
+            r = discs(of, n)
+            im.paste(r, (8 + i * 291, y * 124 + 7), r)
+            d.text((8 + i * 291 + 104, y * 124 + 105), n, font=f, fill=(255, 250, 230))
     im.save(out)
     print("wrote", out)
+
+
+def board(names, out):
+    """Both on one picture: beside the band's, small; then each large."""
+    beside(names, OUT + "creatures_beside.png")
+    sheet(names, OUT + "creatures.png", big=277)
+    a, b = Image.open(OUT + "creatures_beside.png"), Image.open(OUT + "creatures.png")
+    im = Image.new("RGB", (max(a.width, b.width), a.height + b.height), (54, 70, 58))
+    im.paste(a, (0, 0))
+    im.paste(b, (0, a.height))
+    im.save(out, optimize=True)
+    print("wrote", out, im.size)
 
 
 if __name__ == "__main__":
@@ -1455,5 +1467,7 @@ if __name__ == "__main__":
         print(n, count, "nodes")
     elif args and args[0] == "beside":
         beside([a for a in args[1:] if a in CREATURES] or list(CREATURES), OUT + "creatures_beside.png")
+    elif args and args[0] == "board":
+        board(list(CREATURES), args[1])
     else:
         sheet([a for a in args if a in CREATURES] or list(CREATURES), OUT + "creatures.png")
