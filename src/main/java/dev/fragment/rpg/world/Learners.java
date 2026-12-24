@@ -168,7 +168,7 @@ final class Learners {
         if (stood == 0) stood = since = now;
         boolean there = !night() || o.byFire();
         if (there && who.contains(mine())) {
-            if (o.tablet() || o.telling() && now - stood < TOLD) since = now;
+            if (o.tablet() || (o.telling() || o.crested()) && now - stood < TOLD) since = now;
             if (o.tablet()) stood = now;
             if (now - since >= OWN) asks(mine());
             return;

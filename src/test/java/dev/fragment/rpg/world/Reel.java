@@ -228,6 +228,7 @@ public final class Reel {
         k.lay("foes");
         StagePlayer.Options opt = new StagePlayer.Options();
         opt.won = nth;
+        opt.walks = true;                                       // (as on the road: he is his own again as the scene ends)
         for (long s = seed; s < seed + 60; s++) {
             StagePlayer stage = new StagePlayer(k, Actions.defaults(), opt);
             Fight f = set(k, stage, s, land, named != null ? named : List.of(THERE[land - 1]).subList(0, 3), "Mage", 0);

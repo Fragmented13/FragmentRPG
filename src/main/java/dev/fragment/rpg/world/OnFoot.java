@@ -446,6 +446,7 @@ final class OnFoot implements Questions.Host {
 
     private void clear(Store<EntityStore> store) {
         piece("the voices' end", () -> ear.ends(this));             // voice
+        for (Runner r : List.copyOf(runners)) piece("what still stands of a moment", r::drop);
         runners.clear();
         piece("the light's end", () -> beacon.stand(null));
         piece("taking who waits away", () -> {
@@ -2389,6 +2390,11 @@ final class OnFoot implements Questions.Host {
     /** Something stands on the tablet to be read; something is being told under what to do. */
     boolean tablet() {
         return System.currentTimeMillis() < tablet.until();
+    }
+
+    /** A great moment's crest hangs over the world: his own page does not open under it. */
+    boolean crested() {
+        return System.currentTimeMillis() < crestUntil;
     }
 
     boolean telling() {

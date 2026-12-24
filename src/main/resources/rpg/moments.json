@@ -13,7 +13,7 @@
   "shoulder": {"over": true},
   "band":     {"band": true, "ahead": 6.3, "side": 3.8, "up": 2.0, "look": 1.74},
   "band low":  {"band": true, "ahead": 6.6, "side": 2.9, "up": 1.4, "look": 1.94},
-  "band wide": {"band": true, "ahead": 7.4, "side": 3.6, "up": 1.8, "look": 1.92},
+  "band wide": {"band": true, "ahead": 7.4, "side": 3.6, "up": 1.8, "look": 2.02},
   "band far":  {"band": true, "ahead": 7.0, "side": 3.5, "up": 2.4, "look": 1.64}
  },
  "wins": {"about": "How a fight is won, by its size: the scenes are taken in turn, so that no two running are the same. A boss may have one of its own (bosses, scenes, won).",
@@ -173,14 +173,14 @@
   "won-mini": {"length": 3000, "beats": [
     {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "shot", "shot": "band wide", "speed": 1.0}, {"at": 0, "do": "light", "hour": 17.4, "ms": 900}, {"at": 0, "do": "piece", "piece": "Trophy_{trophy}", "else": "Standard", "where": "picture", "ahead": 0.7, "side": -2.0, "ms": 14000, "keep": true},
     {"at": 116, "do": "piece", "piece": "Slam", "where": "picture", "ahead": 0.7, "side": -2.0, "size": 1.2, "keep": true}, {"at": 116, "do": "sound", "as": "blow", "loud": 0.7}, {"at": 116, "do": "shake", "jolt": 1.4, "ms": 200}, {"at": 260, "do": "band", "who": "hero", "role": "victory", "ms": 3600},
-    {"at": 700, "do": "piece", "piece": "Standard", "where": "band", "ms": 14000, "keep": true}, {"at": 816, "do": "piece", "piece": "Slam", "where": "band", "keep": true}, {"at": 816, "do": "sound", "as": "blow", "loud": 0.5}, {"at": 816, "do": "shake", "jolt": 0.9, "ms": 133},
-    {"at": 860, "do": "band", "who": "friends", "role": "victory", "gap": 110, "ms": 3000}, {"at": 950, "do": "piece", "piece": "Glory", "where": "band", "keep": true}, {"at": 900, "do": "orbit", "turns": -0.05, "radius": 5.8, "ms": 1900},
+    {"at": 700, "do": "piece", "piece": "Standard", "where": "band", "size": 0.85, "ms": 14000, "keep": true}, {"at": 816, "do": "piece", "piece": "Slam", "where": "band", "keep": true}, {"at": 816, "do": "sound", "as": "blow", "loud": 0.5}, {"at": 816, "do": "shake", "jolt": 0.9, "ms": 133},
+    {"at": 860, "do": "band", "who": "friends", "role": "victory", "gap": 110, "ms": 3000}, {"at": 950, "do": "piece", "piece": "Glory", "where": "band", "keep": true}, {"at": 300, "do": "creep", "share": 0.10, "speed": 0.012},
     {"at": 2300, "do": "light-back", "ms": 600}, {"at": 2950, "do": "overview", "speed": 0.1, "as": "last"}, {"at": 2960, "do": "panels", "show": true}]},
   "won-boss": {"length": 5000, "beats": [
     {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "shot", "shot": "band wide", "speed": 1.0}, {"at": 0, "do": "light", "hour": 17.6, "ms": 900}, {"at": 350, "do": "piece", "piece": "Trophy_{trophy}", "else": "Standard", "where": "picture", "ahead": 0.6, "side": -2.5, "size": 1.25, "ms": 20000, "keep": true},
     {"at": 466, "do": "piece", "piece": "Slam", "where": "picture", "ahead": 0.6, "side": -2.5, "size": 1.8, "keep": true}, {"at": 466, "do": "sound", "as": "blow"}, {"at": 466, "do": "sound", "as": "crack"}, {"at": 466, "do": "shake", "jolt": 2.0, "ms": 300}, {"at": 520, "do": "slow", "speed": 0.5, "ms": 500},
-    {"at": 700, "do": "band", "who": "hero", "role": "victory", "ms": 4800}, {"at": 1300, "do": "piece", "piece": "Standard", "where": "band", "ms": 20000, "keep": true}, {"at": 1416, "do": "piece", "piece": "Slam", "where": "band", "keep": true}, {"at": 1416, "do": "sound", "as": "blow", "loud": 0.5},
-    {"at": 1416, "do": "shake", "jolt": 0.9, "ms": 133}, {"at": 1500, "do": "band", "who": "friends", "role": "victory", "gap": 140, "ms": 4000}, {"at": 1550, "do": "piece", "piece": "Glory_Great", "where": "band", "keep": true}, {"at": 1500, "do": "orbit", "turns": -0.09, "radius": 6.4, "ms": 3300},
+    {"at": 700, "do": "band", "who": "hero", "role": "victory", "ms": 4800}, {"at": 1300, "do": "piece", "piece": "Standard", "where": "band", "size": 0.9, "ms": 20000, "keep": true}, {"at": 1416, "do": "piece", "piece": "Slam", "where": "band", "keep": true}, {"at": 1416, "do": "sound", "as": "blow", "loud": 0.5},
+    {"at": 1416, "do": "shake", "jolt": 0.9, "ms": 133}, {"at": 1500, "do": "band", "who": "friends", "role": "victory", "gap": 140, "ms": 4000}, {"at": 1550, "do": "piece", "piece": "Glory_Great", "where": "band", "keep": true}, {"at": 300, "do": "creep", "share": 0.08, "speed": 0.010}, {"at": 2550, "do": "orbit", "turns": -0.07, "radius": 6.0, "ms": 2300},
     {"at": 4100, "do": "light-back", "ms": 800}, {"at": 4940, "do": "overview", "speed": 0.1, "as": "last"}, {"at": 4950, "do": "panels", "show": true}]},
   "lost": {"length": 3400, "beats": [
     {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "slow", "speed": 0.5, "ms": 1400}, {"at": 0, "do": "light", "hour": 19.8, "ms": 1400}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.03}, {"at": 300, "do": "company", "role": "hail", "gap": 200, "ms": 2300},

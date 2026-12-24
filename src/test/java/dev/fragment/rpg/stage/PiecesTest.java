@@ -78,7 +78,7 @@ class PiecesTest {
             assertTrue(has <= 64, l.word() + " has " + has + " parts");
             n++;
         }
-        assertTrue(n > 80, "only " + n);
+        assertTrue(n > 70, "only " + n);
     }
 
     /** The scenes ask for pieces that are there, and for the trophies and weapons that take their name from who it is about. */

@@ -230,9 +230,9 @@ final class Between {
             add(now + STANDARD + 116, "Slam", mid, dx * 1.3, dz * 1.3, 1);
             add(now + STANDARD + 200, "Glory_Great", mid, dx * 1.5, dz * 1.5, 1.1);
             for (int i = 0; i < TEN.size(); i++) {              // round them, from one side of the picture over the back to the other
-                double a = Math.toRadians(-108 + 216.0 * ((i % 2 == 0 ? i / 2 : 9 - i / 2) + 0.5) / 10), r = 3.3;
+                double a = Math.toRadians(-108 + 216.0 * ((i % 2 == 0 ? i / 2 : 9 - i / 2) + 0.5) / 10), r = 3.6;
                 double x = r * (Math.cos(a) * dx - Math.sin(a) * dz), z = r * (Math.cos(a) * dz + Math.sin(a) * dx);
-                add(now + LIGHT + (long) i * EACH, "Spark_" + TEN.get(i), mid, x, z, 0.95);
+                add(now + LIGHT + (long) i * EACH, "Spark_" + TEN.get(i), mid, x, z, 1.3);
             }
             o.cheers();
         }
