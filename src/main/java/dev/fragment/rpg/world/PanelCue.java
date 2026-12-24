@@ -90,7 +90,40 @@ final class PanelCue {
         } else if (c.text != null && b.look.moveKey(c.unit == null ? null : c.unit.def.name, said) != null) {
             piece = b.deck.miniPiece(c.unit, said);
         }
-        ribbon(b, piece, said, die, now, Math.max(600, c.lasts - 300));
+        long ms = Math.max(600, c.lasts - 300);
+        dev.fragment.rpg.stage.Throw t = !b.look.dice() ? null : c.thrown != null ? c.thrown : b.dice.soon(c);
+        if (t == null) {
+            b.dice.away();
+            ribbon(b, piece, said, die, now, ms);
+            return;
+        }
+        if (b.dice.up(t)) {                         // it is in the air already, and comes down now: the belt stands as long as the move does
+            stands(b, now, ms);
+            return;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.ribbon(cmd, b.kit, piece, said, null, t, s != null && c.unit.sig == s);
+        Throws.air(cmd, b.kit, Throws.RIBBON, t);
+        Throws.fall(cmd, b.kit, Throws.RIBBON, t, 0);
+        b.hud.send(cmd);
+        b.dice.fly(t, now, c.thrown != null ? 0 : b.dice.until(c, t));
+        stands(b, now, ms);
+    }
+
+    /** What the ribbon shows now stands for ms, then goes (unless a newer one took its place). */
+    private static void stands(Battle b, long now, long ms) {
+        long until = now + ms;
+        b.bannerUntil = until;
+        b.runners.add(t -> {
+            if (t < until) return true;
+            if (b.bannerUntil == until) {
+                UICommandBuilder off = new UICommandBuilder();
+                b.dice.away();
+                BattleHud.ribbon(off, b.kit, null, null, null);
+                b.hud.send(off);
+            }
+            return false;
+        });
     }
 
     /** A unit's own move by the name a cue has for it; null for what is none of its moves (a power, a reaction, a title). */
@@ -99,22 +132,13 @@ final class PanelCue {
         return u.sig != null && u.sig.name.equals(name) ? u.sig : null;
     }
 
-    /** The ribbon with a picture (or null), a name and its die (or null: BattleHud.ribbon), for ms, then away (unless a newer one took its place). */
+    /** The ribbon with a picture (or null), a name and a second line (or null: BattleHud.ribbon), for ms, then away (unless a newer one took its place). */
     static void ribbon(Battle b, String piece, String said, String die, long now, long ms) {
         UICommandBuilder cmd = new UICommandBuilder();
+        b.dice.away();
         BattleHud.ribbon(cmd, b.kit, piece, said, die);
         b.hud.send(cmd);
-        long until = now + ms;
-        b.bannerUntil = until;
-        b.runners.add(t -> {
-            if (t < until) return true;
-            if (b.bannerUntil == until) {
-                UICommandBuilder off = new UICommandBuilder();
-                BattleHud.ribbon(off, b.kit, null, null, null);
-                b.hud.send(off);
-            }
-            return false;
-        });
+        stands(b, now, ms);
     }
 
     /** A party member's mana or Signature charge from one value to another in five steps. */

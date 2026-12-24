@@ -321,7 +321,8 @@ final class BattleHud extends CustomUIHud {
         // the row keeps one length whoever acts, and when nobody does (between rounds): room for one large pennant and for the
         // tablet is always counted, so that it never slides sideways as the turn passes along
         int total = n == 0 ? 0 : large.w() + (n - 1) * (small.w() + gap) + gap + turn.w();
-        int left = (rail.w() - (box.w() + 16 + total)) / 2, x = left + box.w() + 16;
+        // (a short row begins no further in than this: who acts stands where they always do, clear of the die in the middle)
+        int left = Math.min((rail.w() - (box.w() + 16 + total)) / 2, FIRST), x = left + box.w() + 16;
         show(cmd, "#RpgRound", n > 0);
         show(cmd, "#RpgRailBar", n > 0);
         show(cmd, "#RpgTurn", n > 0);
@@ -355,6 +356,9 @@ final class BattleHud extends CustomUIHud {
             text(cmd, "#RpgRailTagText", tag);
         }
     }
+
+    /** Where the rail's row begins at the furthest, in its own group: 600 of the screen's 1920. */
+    static final int FIRST = 210;
 
     /** The round's number in its box, one digit or two, cut in the title face. */
     private static void round(UICommandBuilder cmd, Kit kit, int round, int left, Places.At box) {
@@ -705,36 +709,80 @@ final class BattleHud extends CustomUIHud {
 
     /**
      * What is said across the top (nothing said takes it away): a picture (or null), a name, and under it a second line, a move's
-     * die (or null: the first line alone, as large as it fits). A result (Victory, Defeat) is the kit's own great word and nothing
+     * die in words (or null: the first line alone, as large as it fits). A result (Victory, Defeat) is the kit's own great word and nothing
      * else.
      */
     static void ribbon(UICommandBuilder cmd, Kit kit, String piece, String said, String die) {
+        ribbon(cmd, kit, piece, said, die, null, false);
+    }
+
+    /**
+     * The same with a move's throw ({@link Throws}): its name stands on a belt that goes in behind the dish, on the left for one of the band and on the right
+     * for one of the enemies, and its dice are in the middle of the screen. great: the belt is gold (a Signature).
+     */
+    static void ribbon(UICommandBuilder cmd, Kit kit, String piece, String said, String die, dev.fragment.rpg.stage.Throw thrown, boolean great) {
         if (said == null) {
             said = die;
             die = null;
         }
         show(cmd, "#RpgRibbon", said != null);
+        if (thrown == null) Throws.none(cmd, Throws.RIBBON);
         if (said == null) return;
         Places.At all = kit.places.at("RpgRibbon"), slab = kit.places.at("RpgRibbonAll");
-        String great = "Big_" + Kit.key(said);
-        boolean big = piece == null && die == null && kit.has(great);
+        String title = "Big_" + Kit.key(said);
+        boolean big = piece == null && die == null && thrown == null && kit.has(title);
         show(cmd, "#RpgRibbonBig", big);
         show(cmd, "#RpgRibbonAll", !big);
         if (big) {
-            word(cmd, kit, "#RpgRibbonBig", great, 0, 0, all.w(), all.h(), true);
+            word(cmd, kit, "#RpgRibbonBig", title, 0, slab.top() - 10, all.w(), slab.h() + 20, true);
             return;
         }
-        show(cmd, "#RpgRibbonPic", piece != null);
-        show(cmd, "#RpgRibbonLip", piece != null);
-        if (piece != null) tex(cmd, "#RpgRibbonPic", piece);
-        int tx = piece != null ? kit.places.at("RpgRibbonText").left() : 20, room = slab.w() - tx - 22;
+        boolean foe = thrown != null && thrown.foe(), pic = piece != null;
+        show(cmd, "#RpgRibbonPlate", !foe && !great);
+        show(cmd, "#RpgRibbonFoe", foe);
+        show(cmd, "#RpgRibbonGold", great && !foe);
+        show(cmd, "#RpgRibbonPic", pic);
+        show(cmd, "#RpgRibbonLip", pic);
+        if (pic) tex(cmd, "#RpgRibbonPic", piece);
+        Places.At square = kit.places.at("RpgRibbonLip"), text = kit.places.at("RpgRibbonText");
+        int side = square.w(), room = 520;
+        if (thrown != null) {                       // the belt goes in behind the dish: its picture at the outer end, its name beside the die
+            String word = "Word_" + Kit.key(said);
+            boolean cut = kit.has(word);
+            int one = kit.places.fits(said, RIBBON_PX, 300) ? RIBBON_PX : NAME_PX, w = cut ? kit.get(word).w() : roomy(kit, said, one), half = Throws.half(kit, thrown), tuck = thrown.way() == dev.fragment.rpg.stage.Throw.Way.ONE ? 40 : 2 * half + 10;
+            int long_ = (pic ? 6 + side + 12 : 18) + w + 14 + tuck, mid = all.w() / 2, left = foe ? mid + half - tuck : mid - half - long_ + tuck;
+            place(cmd, "#RpgRibbonAll", left, slab.top(), long_, slab.h());
+            for (String[] s : new String[][]{{"Plate", "Slab"}, {"Foe", "SlabFoe"}, {"Gold", "SlabGold"}}) slab(cmd, kit, "#RpgRibbon" + s[0], s[1], 0, 0, long_, slab.h());
+            int px = foe ? long_ - 6 - side : 6, tx = foe ? tuck + 14 : pic ? 6 + side + 12 : 18;
+            place(cmd, "#RpgRibbonPic", px + 1, square.top() + 1, side - 2, side - 2);
+            place(cmd, "#RpgRibbonLip", px, square.top(), side, side);
+            show(cmd, "#RpgRibbonWord", cut);
+            show(cmd, "#RpgRibbonText", !cut && one == RIBBON_PX);
+            show(cmd, "#RpgRibbonName", !cut && one != RIBBON_PX);
+            show(cmd, "#RpgRibbonDie", false);
+            if (cut) word(cmd, kit, "#RpgRibbonWord", word, tx, 0, w, slab.h() - 2, false);
+            else {
+                String id = one == RIBBON_PX ? "#RpgRibbonText" : "#RpgRibbonName";
+                Places.At t = kit.places.at(id.substring(1));
+                place(cmd, id, tx, (slab.h() - t.h()) / 2, w, t.h());
+                text(cmd, id, said);
+            }
+            return;
+        }
+        show(cmd, "#RpgRibbonWord", false);
+        int tx = pic ? text.left() : 20;
+        room = Math.min(all.w(), 700) - tx - 22;
         // one line stands in the size it fits; two are a name and a smaller line under it
         String[] at = {"Text", "Name", "Die"};
         int[] px = {RIBBON_PX, NAME_PX, DIE_PX};
         int one = die != null ? 1 : kit.places.fits(said, RIBBON_PX, room) ? 0 : kit.places.fits(said, NAME_PX, room) ? 1 : 2;
         int w = Math.min(room, Math.max(roomy(kit, said, px[one]), die == null ? 0 : roomy(kit, die, DIE_PX))), wide = tx + w + 18;
-        place(cmd, "#RpgRibbonAll", (all.w() - wide) / 2, 0, wide, slab.h());
-        slab(cmd, kit, "#RpgRibbonPlate", "Slab", 0, 0, wide, slab.h());
+        place(cmd, "#RpgRibbonAll", (all.w() - wide) / 2, slab.top(), wide, slab.h());
+        for (String[] s : new String[][]{{"Plate", "Slab"}, {"Gold", "SlabGold"}}) slab(cmd, kit, "#RpgRibbon" + s[0], s[1], 0, 0, wide, slab.h());
+        if (pic) {
+            place(cmd, "#RpgRibbonPic", square.left() + 1, square.top() + 1, side - 2, side - 2);
+            place(cmd, "#RpgRibbonLip", square.left(), square.top(), side, side);
+        }
         for (int i = 0; i < 3; i++) {
             boolean on = i == one || die != null && i == 2;
             show(cmd, "#RpgRibbon" + at[i], on);

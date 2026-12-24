@@ -8,6 +8,7 @@ import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.stage.Page;
 import dev.fragment.rpg.stage.Pages;
 import dev.fragment.rpg.stage.Road;
+import dev.fragment.rpg.stage.Throw;
 import dev.fragment.rpg.stage.Words;
 
 import java.util.ArrayList;
@@ -611,42 +612,43 @@ final class PageView {
 
     // ================================================================================= the die in sight, and what came of it
 
-    static final int CHIPS = 6, TELLS = 4;
-    private static final int WORD_PX = 34, SUM_PX = 19, CHIP = 18, CHIP_GAP = 8;
+    static final int CHIPS = 6, TELLS = 4, TOLD_PX = 20;
+    private static final int WORD_PX = 36, SUM_PX = 21, CHIP = 20, CHIP_GAP = 8;
+
+    /** So little under what it needed, a die still does something (Rules.GRAZE). */
+    static final int NEAR = 4;
+
+    /** A telling's die as it is thrown ({@link Throws}): the one it kept, the other beside it, and what each face would have done; null where no die was thrown. */
+    static Throw thrown(Telling t) {
+        if (t.faces().isEmpty()) return null;
+        List<Throw.Stone> l = new ArrayList<>();
+        l.add(new Throw.Stone(t.kept(), t.kept() == 20 ? Throw.How.GOLD : t.kept() == 1 ? Throw.How.BROKEN : Throw.How.PLAIN, false));
+        if (t.faces().size() > 1) l.add(new Throw.Stone(t.faces().get(1), Throw.How.LESS, false));
+        if (t.needs() <= 0) return new Throw(Throw.Way.ONE, l, null, false);
+        StringBuilder ring = new StringBuilder();           // (read as a blow's die is: rules/Dice.degree)
+        for (int f = 1; f <= 20; f++) ring.append(f == 20 ? Throw.CRIT : f == 1 ? Throw.ONE : f + t.help() >= t.needs() ? Throw.HIT : t.needs() - f - t.help() <= NEAR ? Throw.HALF : Throw.MISS);
+        return new Throw(Throw.Way.ONE, l, ring.toString(), false);
+    }
 
     /**
-     * What a call did: the die, large, with its number; who rolled, how it went, how the number was made, what came of it, and a chip for
-     * each thing won or lost. rolling: a number the die shows while it still turns, when only it, whose it is and what it has to show are to be seen; 0: it lies.
+     * What a call did: the die, large, in its dish; who rolled, how it went, how the number was made, what came of it, and a chip for
+     * each thing won or lost. turns: the die is still in the air, and only it, whose it is and what it has to show are to be seen.
      */
-    static void tell(UICommandBuilder cmd, Kit kit, Telling t, int rolling, IntFunction<Seat> seats) {
+    static void tell(UICommandBuilder cmd, Kit kit, Telling t, boolean turns, IntFunction<Seat> seats) {
         Places p = kit.places;
-        boolean die = !t.faces().isEmpty(), turns = die && rolling > 0;
-        Places.At all = p.at("RpgTellAll"), d = p.at("RpgTellDie"), who = p.at("RpgTellWho"), word = p.at("RpgTellWord"), sum = p.at("RpgTellSum"), line = p.at("RpgTellL0"), chip = p.at("RpgTk0");
+        boolean die = !t.faces().isEmpty();
+        turns &= die;
+        Places.At all = p.at("RpgTellAll"), d = p.at("RpgTellDish"), who = p.at("RpgTellWho"), word = p.at("RpgTellWord"), sum = p.at("RpgTellSum"), line = p.at("RpgTellL0"), chip = p.at("RpgTk0");
         int left = die ? who.left() : 30, w = all.w() - left - 24;
         BattleHud.show(cmd, "#RpgTell", true);
-        BattleHud.show(cmd, "#RpgTellDie", die);
-        int number = turns ? rolling : die ? t.kept() : 0;
-        int[] at = {d.left() + d.w() / 2, d.top() + d.h() / 2 + 2};
-        String digits = number > 0 ? String.valueOf(number) : "";
-        for (int k = 0; k < 2; k++) {
-            String id = "#RpgTellD" + k;
-            Places.At one = p.at("RpgTellD" + k);
-            BattleHud.show(cmd, id, k < digits.length());
-            if (k >= digits.length()) continue;
-            BattleHud.place(cmd, id, at[0] - digits.length() * one.w() / 2 + k * one.w(), at[1] - one.h() / 2, one.w(), one.h());
-            BattleHud.tex(cmd, id, "NumHit_" + digits.charAt(k));
-        }
-        if (die) BattleHud.tex(cmd, "#RpgTellDie", turns || t.mood() == Telling.Mood.PLAIN ? "Dice_Plain" : t.mood() == Telling.Mood.BEST ? "Dice_Best" : "Dice_Worst");
-        boolean other = die && !turns && t.faces().size() > 1;
-        BattleHud.show(cmd, "#RpgTellLate", other);
-        if (other) BattleHud.text(cmd, "#RpgTellLateNo", String.valueOf(t.faces().get(1)));
+        if (!die) Throws.none(cmd, Throws.TABLET);
         int y = who.top();
         y = line(cmd, "#RpgTellWho", t.who(), t.who() != null, left, y, w, who.h());
         y = line(cmd, "#RpgTellWord", t.word(), t.word() != null && !turns, left, y, w, word.h());
         if (t.word() != null) BattleHud.colour(cmd, "#RpgTellWord", t.mood() == Telling.Mood.BEST ? BattleHud.SIG : t.mood() == Telling.Mood.WORST ? BattleHud.RED : BattleHud.NUM);
         y = line(cmd, "#RpgTellSum", t.sum() == null ? null : turns ? "Needs " + t.needs() + " or more" : t.sum(), t.sum() != null, left, y, w, sum.h());
         // (while the die turns everything keeps its place, unseen: the slab does not jump when it lands)
-        List<String> said = t.lines().isEmpty() ? List.of() : p.wrap(String.join(" ", t.lines()), SAID_PX, (int) (w / 1.04));
+        List<String> said = t.lines().isEmpty() ? List.of() : p.wrap(String.join(" ", t.lines()), TOLD_PX, (int) (w / 1.04));
         if (!said.isEmpty()) y += 6;
         for (int k = 0; k < TELLS; k++) y = line(cmd, "#RpgTellL" + k, k < said.size() ? said.get(k) : null, k < said.size() && !turns, left, y, w, line.h());
         int n = Math.min(CHIPS, t.chips().size()), x = left;
@@ -674,8 +676,8 @@ final class PageView {
             x += cw + CHIP_GAP;
         }
         if (n > 0) y += chip.h();
-        int high = Math.max(die ? d.top() + d.h() + 20 : 0, y + 18);
-        BattleHud.place(cmd, "#RpgTellAll", 0, 0, all.w(), high);
+        int high = Math.max(die ? d.top() + d.h() + 26 : 0, y + 18);
+        BattleHud.place(cmd, "#RpgTellAll", all.left(), all.top(), all.w(), high);
         BattleHud.slab(cmd, kit, "#RpgTellPlate", "Slab", 0, 0, all.w(), high);
     }
 
@@ -692,7 +694,7 @@ final class PageView {
     static List<String> cut(Kit kit, Telling t) {
         Places p = kit.places;
         int left = t.faces().isEmpty() ? 30 : p.at("RpgTellWho").left(), w = p.at("RpgTellAll").w() - left - 24;
-        int lines = t.lines().isEmpty() ? 0 : p.wrap(String.join(" ", t.lines()), SAID_PX, (int) (w / 1.04)).size();
+        int lines = t.lines().isEmpty() ? 0 : p.wrap(String.join(" ", t.lines()), TOLD_PX, (int) (w / 1.04)).size();
         List<String> out = new ArrayList<>();
         if (lines > TELLS) out.add(t.lines() + ": " + lines + " lines");
         if (t.chips().size() > CHIPS) out.add(t.chips().size() + " chips");

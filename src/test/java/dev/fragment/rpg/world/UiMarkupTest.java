@@ -50,7 +50,6 @@ class UiMarkupTest {
     /** What the code may set on an element: nothing else has been seen to work from the code. */
 
     /** The kit's sheets, which a Sprite plays. */
-    private static final Set<String> SHEETS = UiCommands.SHEETS;
 
     private final Kit kit = Kit.load();
     private final Look look = Look.load();
@@ -151,7 +150,7 @@ class UiMarkupTest {
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: it has one size");
                 continue;
             }
-            if (SHEETS.contains(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
+            if (kit.sheet(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: a sheet has one size");
                 assertTrue(piece.w() <= 2048 && piece.h() <= 2048, name + " is " + piece.w() + "x" + piece.h());
                 continue;

@@ -105,15 +105,30 @@ final class PageCheck {
         long rolls = at[0];
         Telling die = new Telling(0, List.of(17, 4), Telling.Mood.PLAIN, seats.apply(0).name() + " rolls two dice", "It works.", 10, "Rolled 17, needed 10", List.of("You get 20 gold and a potion."),
                 List.of(new Telling.Chip("gold", -1, 20), new Telling.Chip("potions", -1, 1), new Telling.Chip("health", 0, -6)));
-        out.add(new Shown(rolls, "a die turns", PageView::hide));
-        for (int i = 0; i < Tablet.ROLL / Tablet.FACE; i++) {
-            int face = Tablet.face(i, die.kept());
-            out.add(new Shown(rolls + i * Tablet.FACE, "it shows " + face, cmd -> PageView.tell(cmd, kit, die, face, seats)));
+        dev.fragment.rpg.stage.Throw thrown = PageView.thrown(die);
+        out.add(new Shown(rolls, "a die is thrown", cmd -> {
+            PageView.hide(cmd);
+            PageView.tell(cmd, kit, die, true, seats);
+            Throws.air(cmd, kit, Throws.TABLET, thrown);
+            Throws.fall(cmd, kit, Throws.TABLET, thrown, 0);
+        }));
+        for (int i = 1; i <= 8; i++) {
+            double p = i / 8.0;
+            out.add(new Shown(rolls + Tablet.ROLL - Throws.AIR + Math.round(p * Throws.AIR) - 20, "it comes down, " + i, cmd -> Throws.fall(cmd, kit, Throws.TABLET, thrown, p)));
         }
-        out.add(new Shown(rolls + Tablet.ROLL, "it lands", cmd -> PageView.tell(cmd, kit, die, 0, seats)));
+        for (int i = 0; i <= Throws.LAST; i++) {
+            int step = i;
+            out.add(new Shown(rolls + Tablet.ROLL + 45L * i, i == 0 ? "it lands" : "it lies, " + i, cmd -> {
+                if (step == 0) {
+                    PageView.tell(cmd, kit, die, false, seats);
+                    Throws.lie(cmd, kit, Throws.TABLET, thrown);
+                }
+                Throws.settle(cmd, kit, Throws.TABLET, thrown, step, false);
+            }));
+        }
         at[0] += 5500;
         Telling found = new Telling(-1, List.of(), Telling.Mood.PLAIN, null, "You win 25 gold and 1 food.", 0, null, List.of("You reach level 7."), List.of(new Telling.Chip("gold", -1, 25), new Telling.Chip("food", -1, 1), new Telling.Chip("level", -1, 7)));
-        out.add(new Shown(at[0], "what was found", cmd -> PageView.tell(cmd, kit, found, 0, seats)));
+        out.add(new Shown(at[0], "what was found", cmd -> PageView.tell(cmd, kit, found, false, seats)));
         at[0] += 4500;
         out.add(new Shown(at[0], "the night beside the plates", cmd -> {
             PageView.untell(cmd);

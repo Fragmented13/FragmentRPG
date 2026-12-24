@@ -292,9 +292,9 @@ class PageTest {
                     for (String l : t.lines()) assertFalse(t.word() != null && l.startsWith(t.word()), "said twice: " + t);
                     for (String c : PageView.cut(S.kit, t)) wrong.add("cut: " + c);
                     if (!drawn.add(t.toString().replaceAll("[0-9]+", "#"))) return;
-                    for (int rolling : t.faces().isEmpty() ? new int[]{0} : new int[]{0, 20}) {
+                    for (int step : t.faces().isEmpty() ? new int[]{0} : new int[]{-1, Throws.LAST}) {
                         UICommandBuilder cmd = S.start();
-                        PageView.tell(cmd, S.kit, t, rolling, S.band());
+                        S.told(cmd, t, step);
                         reads("told: " + t.word(), cmd, wrong);
                     }
                 });
@@ -304,19 +304,21 @@ class PageTest {
         none(wrong);
     }
 
-    /** A turning die never shows the number it will land on last, nor the same one twice running. */
+    /** The die on the tablet is a fight's: the one that counts in the dish, the other beside it, and each face says what it would have done, a helper's die in it. */
     @Test
-    void aDieTurnsBeforeItLands() {
-        for (int kept = 1; kept <= 20; kept++) {
-            int before = 0;
-            for (int i = 0; i < Tablet.ROLL / Tablet.FACE; i++) {
-                int f = Tablet.face(i, kept);
-                assertTrue(f >= 1 && f <= 20 && f != kept && f != before, "die " + kept + ", face " + i + ": " + f + " after " + before);
-                before = f;
-            }
-        }
+    void aTellingsDieLiesInItsDish() {
         Telling t = new Telling(0, List.of(17, 4), Telling.Mood.PLAIN, "Nell rolls two dice", "It works.", 10, "Rolled 17, needed 10", List.of("You get 20 gold."), List.of(new Telling.Chip("gold", -1, 20)));
         assertTrue(Tablet.time(t) >= Tablet.ROLL + Tablet.LEAST && Tablet.time(t) <= Tablet.ROLL + Tablet.MOST);
+        assertEquals(PageView.NEAR, dev.fragment.rpg.rules.Rules.play().GRAZE);
+        dev.fragment.rpg.stage.Throw die = PageView.thrown(t);
+        assertEquals("x....hhhhllllllllllg", new StringBuilder(die.ring()).toString().replaceFirst("^x\\.\\.\\.\\.", "x....").substring(0, 20));
+        assertEquals(10, die.need());
+        assertEquals(List.of(17, 4), die.stones().stream().map(dev.fragment.rpg.stage.Throw.Stone::face).toList());
+        assertEquals(dev.fragment.rpg.stage.Throw.HIT, die.did());
+        Telling helped = new Telling(0, List.of(3), Telling.Mood.WORST, "Hester rolls, with help", "It goes badly.", 15, "3 + 5 = 8, needed 15", List.of(), List.of());
+        assertEquals(5, helped.help());
+        assertEquals(10, PageView.thrown(helped).need());
+        assertEquals(dev.fragment.rpg.stage.Throw.MISS, PageView.thrown(helped).did());
     }
 
     // ------------------------------------------------------------------------------------------------- a click

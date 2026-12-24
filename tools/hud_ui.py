@@ -319,19 +319,69 @@ def card():
 
 
 # -------------------------------------------------------------------------------------------------------- the ribbon
-RIBBON_W, RIBBON_H, RIBBON_TOP = 700, 62, 166
+RIBBON_W, RIBBON_H, RIBBON_TOP = 1240, 58, 104
+DISH_X, DISH_Y = RIBBON_W // 2, 90                                              # the dish's middle in the ribbon's group: the middle of the screen, under the rail
+DIE_BIG, DIE_LESS, DIE_ROW, ROW_DICE = 114, 52, 78, 5
+
+
+def sprite(id_, name, w, h, fps):
+    """A strip its client plays by itself, over and over. (It stands in a group, and the group is what is shown and hidden.)"""
+    return El("Sprite", id_, at(0, 0, w, h), ["TexturePath: %s;" % tex(name), "Frame: (Width: %d, Height: %d, PerRow: %d, Count: %d);" % tuple(KIT[name]["sheet"]), "FramesPerSecond: %d;" % fps])
+
+
+def stone(pre, i, x, y, side):
+    """A die: in the air a strip that tumbles, one for each side's stone; then the stone as it lies, its number on it, and what a 1 does to it."""
+    t = "%sThrow%d" % (pre, i)
+    dw, dh = size("DieNoOurs_8")
+    k = side / float(DIE_BIG)
+    return group(t, at(x - side // 2, y - side // 2, side, side),
+                 group(t + "Ours", at(0, 0, side, side), sprite(t + "OursStrip", "Tumble_Ours", side, side, 26), visible=False),
+                 *([group(t + "Foe", at(0, 0, side, side), sprite(t + "FoeStrip", "Tumble_Foe", side, side, 26), visible=False)] if pre == "Rpg" else []),
+                 group(t + "Stone", at(full=0), bg=tex("Die_Ours" if side > DIE_LESS else "DieS_OursDim"), visible=False),
+                 group(t + "Crack", at(full=0), bg=tex("DieCrack"), visible=False),
+                 *[group("%sD%d" % (t, k_), at(int(side / 2 - dw * k + dw * k * k_), int(side / 2 - dh * k / 2), int(dw * k), int(dh * k)), bg=tex("DieNoOurs_1"), visible=False) for k_ in range(2)],
+                 visible=False)
+
+
+def dish(pre, x, y):
+    """What the die that counts falls into: a dish of slate, twenty notches in its rim, a white gate where a hit begins, a pointer where the die came down."""
+    import math
+    seg, gat, big, near = KIT["SegOurs_Lit7"]["w"], KIT["Gate_7"]["w"], KIT["Dish_Ours"]["w"], KIT["NotchOurs_7"]["w"]
+    ring = []
+    for f in range(1, 21):
+        a = math.radians(126.0 + 288.0 * (f - 1) / 19.0)                          # (kit6.py SWEEP, RING_R)
+        ring.append((big / 2 + 66.0 * math.cos(a), big / 2 + 66.0 * math.sin(a)))
+    mid = lambda q, n: (int(round(q[0] - n / 2)), int(round(q[1] - n / 2)), n, n)
+    return group(pre + "Dish", at(x - big // 2, y - big // 2, big, big), group(pre + "DishBack", at(full=0), bg=tex("Dish_Ours")),
+                 group(pre + "Ring", at(full=0), *[group("%sRing%d" % (pre, f + 1), at(*mid(q, seg)), bg=tex("SegOurs_Shut%d" % (f + 1))) for f, q in enumerate(ring)]),
+                 group(pre + "Gate", at(*mid(ring[9], gat)), bg=tex("Gate_10"), visible=False), group(pre + "Notch", at(*mid(ring[9], near)), bg=tex("NotchOurs_10"), visible=False), visible=False)
+
+
+def needs(pre, x, y):
+    return group(pre + "Needs", at(x - 48, y + 62, 96, 28), sliced(pre + "NeedsPlate", "Pill", 0, 0, 96, 28), label(pre + "NeedsText", at(0, 0, 96, 27), 18, NUM, "", "Center"), visible=False)
 
 
 def ribbon():
-    """The move that plays: its picture, its name, and its die under the name. The Java sets how wide it is."""
-    return group("RpgRibbon", at(top=RIBBON_TOP, w=RIBBON_W, h=110),
-                 group("RpgRibbonAll", at(0, 0, RIBBON_W, RIBBON_H),
-                       sliced("RpgRibbonPlate", "Slab", 0, 0, RIBBON_W, RIBBON_H),
-                       *framed("RpgRibbon", 6, 6, 50, "Mini_Fireball"),
-                       label("RpgRibbonText", at(70, 5, RIBBON_W - 86, 50), 28, NUM),
-                       label("RpgRibbonName", at(70, 6, RIBBON_W - 86, 27), 22, NUM, visible=False),
-                       label("RpgRibbonDie", at(70, 32, RIBBON_W - 86, 24), 18, INK, visible=False),
+    """The move that plays: a belt with its picture and its name, on the side of whoever makes it, and in the middle its die: a stone that tumbles into a dish
+    of slate and stops on its number. A belt with no die stands alone in the middle, one line or two on it."""
+    blaze, shine, shard = size("TwentyOurs_0")[0], KIT["Shine_Ours"]["sheet"][0], size("Shatter_0")[0]
+    round_ = lambda n: at(DISH_X - n // 2, DISH_Y - n // 2, n, n)
+    row = [stone("Rpg", 2 + i, DISH_X, DISH_Y, DIE_ROW) for i in range(ROW_DICE)]
+    return group("RpgRibbon", at(top=RIBBON_TOP, w=RIBBON_W, h=320),
+                 group("RpgShineOurs", round_(shine), sprite("RpgShineOursStrip", "Shine_Ours", shine, shine, 14), visible=False),
+                 group("RpgShineFoe", round_(shine), sprite("RpgShineFoeStrip", "Shine_Foe", shine, shine, 14), visible=False),
+                 group("RpgBlaze", round_(blaze), bg=tex("TwentyOurs_0"), visible=False),
+                 group("RpgRibbonAll", at(0, DISH_Y - RIBBON_H // 2, RIBBON_W, RIBBON_H),
+                       sliced("RpgRibbonPlate", "Slab", 0, 0, RIBBON_W, RIBBON_H), sliced("RpgRibbonFoe", "SlabFoe", 0, 0, RIBBON_W, RIBBON_H, visible=False), sliced("RpgRibbonGold", "SlabGold", 0, 0, RIBBON_W, RIBBON_H, visible=False),
+                       *framed("RpgRibbon", 6, 6, 46, "Mini_Fireball"),
+                       label("RpgRibbonText", at(66, 5, RIBBON_W - 82, 46), 28, NUM),
+                       label("RpgRibbonName", at(66, 4, RIBBON_W - 82, 27), 22, NUM, visible=False),
+                       label("RpgRibbonDie", at(66, 29, RIBBON_W - 82, 24), 18, INK, visible=False),
+                       group("RpgRibbonWord", at(66, 9, 260, 40), bg=tex("Word_Strike"), visible=False),
                        piece=True),
+                 group("RpgThrow", at(0, 0, RIBBON_W, 320),
+                       stone("Rpg", 1, DISH_X + 104, DISH_Y, DIE_LESS), dish("Rpg", DISH_X, DISH_Y), stone("Rpg", 0, DISH_X, DISH_Y, DIE_BIG), *row,
+                       group("RpgShard", round_(shard), bg=tex("Shatter_0"), visible=False), needs("Rpg", DISH_X, DISH_Y), visible=False),
                  group("RpgRibbonBig", at(200, 0, *size("Big_Victory")), bg=tex("Big_Victory"), visible=False),
                  visible=False)
 
@@ -520,28 +570,32 @@ def panel():
 
 
 # ------------------------------------------------------------------------------- the die in sight, and what came of it
-TELL_W, TELL_H, TELL_TOP = 780, 250, 240
+TELL_W, TELL_H, TELL_TOP = 860, 250, 240
+TELL_X, TELL_Y, TELL_M = 108, 112, 218                                          # the dish's middle in the tablet, and where its words begin
 
 
 def tell():
-    """A die that falls where everyone sees it, large, with its number; beside it who rolled, how it went in a word, how the number was
+    """A die that falls where everyone sees it, into its dish, with what each face does round it; beside it who rolled, how it went in a word, how the number was
     made, and what came of it: a line or two, and each thing won or lost as a picture with its number."""
-    dw, dh = size("NumHit_1")
     chips = []
     for k in range(CHIPS):
         t = "RpgTk%d" % k
-        chips.append(group(t, at(190 + 94 * k, 196, 88, 34), sliced(t + "Plate", "Pill", 0, 0, 88, 34), flat(t + "Pic", "Coin", 7, 5, 24, 24),
-                           label(t + "Text", at(36, 0, 60, 33), 18, INK), visible=False))
-    return group("RpgTell", at(top=TELL_TOP, w=TELL_W, h=TELL_H),
-                 group("RpgTellAll", at(0, 0, TELL_W, TELL_H), sliced("RpgTellPlate", "Slab", 0, 0, TELL_W, TELL_H), whole("RpgTellStud", "Stud", TELL_W // 2 - 20, -3),
-                       group("RpgTellLate", at(122, 18, 56, 56), group("RpgTellLateDie", at(0, 0, 56, 56), bg=tex("Dice_Late")), label("RpgTellLateNo", at(0, 0, 56, 54), 20, DIM, "", "Center"), visible=False),
-                       group("RpgTellDie", at(20, 24, 136, 136), bg=tex("Dice_Plain")),
-                       *[group("RpgTellD%d" % k, at(88 - dw + dw * k, 92 - dh // 2, dw, dh), bg=tex("NumHit_1"), visible=False) for k in range(2)],
-                       label("RpgTellWho", at(190, 18, TELL_W - 214, 24), 18, GOLD),
-                       label("RpgTellWord", at(190, 42, TELL_W - 214, 46), 34, NUM),
-                       label("RpgTellSum", at(190, 88, TELL_W - 214, 26), 19, INK),
-                       *[label("RpgTellL%d" % k, at(190, 122 + 25 * k, TELL_W - 214, 25), 18, CALM, bold=False, visible=False) for k in range(4)],
+        chips.append(group(t, at(TELL_M + 94 * k, 196, 88, 36), sliced(t + "Plate", "Pill", 0, 0, 88, 36), flat(t + "Pic", "Coin", 7, 6, 24, 24),
+                           label(t + "Text", at(36, 0, 60, 35), 20, INK), visible=False))
+    blaze, shard = size("TwentyOurs_0")[0], size("Shatter_0")[0]
+    round_ = lambda n: at(TELL_X - n // 2, TELL_Y - n // 2, n, n)
+    shine = 236                                                                 # (its light ends where the words begin)
+    return group("RpgTell", at(top=TELL_TOP - 60, w=TELL_W + 120, h=TELL_H + 180),
+                 group("RpgTellAll", at(60, 60, TELL_W, TELL_H), sliced("RpgTellPlate", "Slab", 0, 0, TELL_W, TELL_H), whole("RpgTellStud", "Stud", TELL_W // 2 - 20, -3),
+                       group("RpgTellShineOurs", round_(shine), sprite("RpgTellShineStrip", "Shine_Ours", shine, shine, 14), visible=False),
+                       group("RpgTellBlaze", round_(blaze), bg=tex("TwentyOurs_0"), visible=False),
+                       label("RpgTellWho", at(TELL_M, 18, TELL_W - TELL_M - 24, 26), 20, GOLD),
+                       label("RpgTellWord", at(TELL_M, 44, TELL_W - TELL_M - 24, 48), 36, NUM),
+                       label("RpgTellSum", at(TELL_M, 92, TELL_W - TELL_M - 24, 28), 21, INK),
+                       *[label("RpgTellL%d" % k, at(TELL_M, 126 + 27 * k, TELL_W - TELL_M - 24, 27), 20, CALM, bold=False, visible=False) for k in range(4)],
                        *chips, piece=True),
+                 group("RpgTellThrow", at(60, 60, TELL_M, 260), stone("RpgTell", 1, TELL_X + 66, TELL_Y - 62, DIE_LESS), dish("RpgTell", TELL_X, TELL_Y), stone("RpgTell", 0, TELL_X, TELL_Y, DIE_BIG),
+                       group("RpgTellShard", at(TELL_X - shard // 2, TELL_Y - shard // 2, shard, shard), bg=tex("Shatter_0"), visible=False), needs("RpgTell", TELL_X, TELL_Y), visible=False),
                  visible=False)
 
 

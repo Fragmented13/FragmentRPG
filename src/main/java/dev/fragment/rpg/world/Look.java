@@ -528,6 +528,12 @@ final class Look {
         return kit == null || !kit.has("intents") || !"list".equals(kit.get("intents").getAsString());
     }
 
+    /** Whether a move's die is shown as a stone in its dish (kit.dice), or in words on the ribbon as it was until 0.8.3. */
+    boolean dice() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("dice") || kit.get("dice").getAsBoolean();
+    }
+
     /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */
     boolean pages() {
         JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;

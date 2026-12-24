@@ -28,6 +28,8 @@ final class Kit {
     private final Map<String, String> mats = new HashMap<>();
     /** The pieces shown large at one size alone: one file, at twice its units (design/render/kit3.py ONCE). */
     private final java.util.Set<String> once = new java.util.HashSet<>();
+    /** The strips a Sprite plays: one file, its frames as large as they are drawn. */
+    private final java.util.Set<String> sheets = new java.util.HashSet<>();
     /** A status' icon by the word the stage writes on a plate ("winds up" is St_Omen). */
     private final Map<String, String> statuses = new HashMap<>();
     /** Where the markup lays everything, and how wide the game's letters are. */
@@ -44,6 +46,7 @@ final class Kit {
             pieces.put(e.getKey(), new Piece(p.get("w").getAsInt(), p.get("h").getAsInt(), p.has("border") ? p.get("border").getAsInt() : 0,
                     p.has("pad") ? p.get("pad").getAsInt() : 0, face));
             if (p.has("once")) once.add(e.getKey());
+            if (p.has("sheet")) sheets.add(e.getKey());
             if (p.has("mat")) mats.put(e.getKey(), p.get("mat").getAsString());
             if (p.has("word")) statuses.put(p.get("word").getAsString(), e.getKey());
         }
@@ -80,6 +83,11 @@ final class Kit {
     /** Whether a piece has one file alone, twice as large as it is shown. */
     boolean once(String name) {
         return once.contains(name);
+    }
+
+    /** Whether a piece is a strip of frames, for a Sprite and never for a Background. */
+    boolean sheet(String name) {
+        return sheets.contains(name);
     }
 
     /** What a large picture lies under in a card's head; null for a piece that has none. */

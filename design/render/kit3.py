@@ -442,15 +442,15 @@ def head_masks():
 def put(name, im, border, folder, manifest):
     """One piece into a folder, and its row into the manifest; how many bytes it takes."""
     once, path = name.split("_")[0] in ONCE, os.path.join(folder, name + ".png")
-    sheet, pad = im.info.get("sheet"), im.info.get("pad", 0)
+    sheet, pad = im.info.get("sheet"), im.info.get("pad", 0)                    # (a strip a Sprite plays has one file, its frames as large as they are drawn)
     size = 0
-    if not once:
+    if not once and not sheet:
         write(im, name, path[:-4] + "@2x.png")
         size += os.path.getsize(path[:-4] + "@2x.png")
     elif os.path.exists(path[:-4] + "@2x.png"):
         os.remove(path[:-4] + "@2x.png")
     small = im if sheet else fin(im)
-    write(im if once else small, name, path)
+    write(im if once or sheet else small, name, path)
     manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
     if pad:
         manifest[name]["pad"] = pad

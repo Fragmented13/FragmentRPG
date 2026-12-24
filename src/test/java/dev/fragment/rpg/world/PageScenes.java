@@ -270,7 +270,7 @@ final class PageScenes {
         }
         for (int i = 0; i < Math.min(5, tells.size()); i++) {
             UICommandBuilder cmd = start();
-            PageView.tell(cmd, kit, tells.get(i), 0, band());
+            told(cmd, tells.get(i), Throws.LAST);
             l.add(new HudScenes.Named("tell_" + tells.get(i).mood().name().toLowerCase(java.util.Locale.ROOT) + "_" + tells.get(i).faces().size(), cmd));
         }
         Journey night = evening(Rules.play(), data);
@@ -281,14 +281,26 @@ final class PageScenes {
         PageView.evenings(one, kit, PageView.evenings(kit, look, night.night(), BAND.length, s -> NAMES[s]));
         l.add(new HudScenes.Named("page_evening", one));
         UICommandBuilder rolls = start();
-        PageView.tell(rolls, kit, tells.getFirst(), 13, band());
+        told(rolls, tells.getFirst(), -1);
         l.add(new HudScenes.Named("tell_rolling", rolls));
         UICommandBuilder gold = start();
-        PageView.tell(gold, kit, find(), 0, band());
+        told(gold, find(), 0);
         l.add(new HudScenes.Named("found", gold));
         l.add(new HudScenes.Named("end_won", end(true, 0)));
         l.add(new HudScenes.Named("end_lost", end(false, 10)));
         return l;
+    }
+
+    /** A telling on its tablet, its die in the air (step below 0) or so many steps after it came down. */
+    void told(UICommandBuilder cmd, dev.fragment.rpg.foot.Telling t, int step) {
+        PageView.tell(cmd, kit, t, step < 0, band());
+        dev.fragment.rpg.stage.Throw die = PageView.thrown(t);
+        if (die == null) return;
+        Throws.air(cmd, kit, Throws.TABLET, die);
+        Throws.fall(cmd, kit, Throws.TABLET, die, step < 0 ? 0.6 : 1);
+        if (step < 0) return;
+        Throws.lie(cmd, kit, Throws.TABLET, die);
+        for (int i = 0; i <= step; i++) Throws.settle(cmd, kit, Throws.TABLET, die, i, false);
     }
 
     /** What a journey really found at a stop where no die fell: three things at least. */

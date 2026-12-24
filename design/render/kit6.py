@@ -241,14 +241,16 @@ VIOLET = [(16, 6, 44), (42, 16, 92), (78, 34, 150), (122, 62, 206), (170, 112, 2
 BLOOD = [(34, 4, 16), (78, 10, 24), (134, 20, 32), (190, 38, 42), (236, 84, 66), (255, 158, 122), (255, 232, 214)]
 GOLD = [(62, 24, 8), (124, 58, 10), (188, 104, 16), (236, 160, 38), (255, 208, 92), (255, 236, 164), (255, 253, 232)]
 ASH = [(16, 13, 22), (36, 30, 44), (60, 52, 70), (90, 80, 98), (126, 114, 130), (168, 156, 168), (222, 214, 220)]
-STONES = {"Ours": (VIOLET, (236, 196, 255)), "Foe": (BLOOD, (255, 190, 130)), "Best": (GOLD, (255, 250, 214)), "Worst": (ASH, (190, 60, 70))}
+STONES = {"Ours": (VIOLET, (236, 196, 255)), "Foe": (BLOOD, (255, 190, 130)), "Best": (GOLD, (255, 250, 214)), "Worst": (ASH, (190, 60, 70)),
+          "OursDim": ([tuple(int(v * 0.62 + 10) for v in c) for c in VIOLET], None), "FoeDim": ([tuple(int(v * 0.58 + 12) for v in c) for c in BLOOD], None)}
 
 
 
 
 DIE, SMALL, DISH = 114, 52, 156                         # units: a die as it lies in the dish, one beside it, the dish
 WIRES = {"Ours": (P.GOLD, P.GOLD), "Foe": (P.STEEL, P.BONE), "Best": ([(96, 40, 10), (150, 78, 14), (206, 128, 30), (246, 190, 76), (255, 232, 150), (255, 248, 214), (255, 255, 250)], [(96, 30, 8)] * 7),
-         "Worst": ([(20, 14, 20), (44, 34, 40), (76, 62, 68), (112, 96, 100), (146, 130, 132), (184, 170, 170), (226, 216, 214)], [(150, 132, 136)] * 7)}
+         "Worst": ([(20, 14, 20), (44, 34, 40), (76, 62, 68), (112, 96, 100), (146, 130, 132), (184, 170, 170), (226, 216, 214)], [(150, 132, 136)] * 7),
+         "OursDim": ([tuple(int(v * 0.6) for v in c) for c in P.GOLD], P.GOLD), "FoeDim": ([tuple(int(v * 0.6) for v in c) for c in P.STEEL], P.BONE)}
 
 
 @kept
@@ -256,7 +258,7 @@ def lying(kind, px=DIE, numbers=0.42):
     """A die that lies: its front face is plain, for the number that came up."""
     stops, heart = STONES[kind]
     metal, ink = WIRES[kind]
-    return paint_die(front(0), stops, px, glow=(heart, 0.44 if kind != "Worst" else 0.10), numbers=numbers, blank=0, metal=metal, ink=ink, wire=0.0085 if px > 80 else 0.012)
+    return paint_die(front(0), stops, px, glow=(heart, 0.44 if kind != "Worst" else 0.10) if heart else None, numbers=numbers, blank=0, metal=metal, ink=ink, wire=0.0085 if px > 80 else 0.012)
 
 
 @kept
@@ -268,21 +270,22 @@ def cracks(px=DIE):
             [(0.40, 0.55), (0.27, 0.59), (0.22, 0.68), (0.10, 0.70)], [(0.52, 0.66), (0.64, 0.63), (0.72, 0.70), (0.86, 0.72)], [(0.62, 0.30), (0.60, 0.20), (0.66, 0.12)]]
     m = np.zeros((N, N), np.float32)
     for k, r in enumerate(runs):
-        w = 0.013 if k == 0 else 0.009
+        w = 0.024 if k == 0 else 0.017
         up = [(x + w * math.sin(1.7 * i + k), y - w * (0.4 + 0.6 * math.sin(math.pi * i / (len(r) - 1)))) for i, (x, y) in enumerate(r)]
         dn = [(x - w * math.sin(1.3 * i + k), y + w * (0.4 + 0.6 * math.sin(math.pi * i / (len(r) - 1)))) for i, (x, y) in enumerate(r)]
         m = np.maximum(m, B.mask(up + dn[::-1], 0.0))
     m *= whole
-    dark = np.clip(cv2.dilate(m, np.ones((9, 9))), 0, 1) * whole
-    heat = np.clip(B.blur(m, 1.4) * 1.4, 0, 1) * m
-    lip = np.clip(B.shift(dark, 0.006, 0.007) - dark, 0, 1) * whole
-    rgb = np.zeros((N, N, 3), np.float32) + np.array((14, 6, 12), np.float32)
-    rgb = rgb * (1 - heat[..., None]) + np.array((255, 96, 58), np.float32) * heat[..., None]
-    a = np.maximum(dark * 0.96, lip * 0.55)
+    dark = np.clip(cv2.dilate(m, np.ones((11, 11))), 0, 1) * whole
+    core = np.clip(cv2.erode(m, np.ones((5, 5))), 0, 1)
+    lip = np.clip(B.shift(dark, 0.008, 0.009) - dark, 0, 1) * whole
+    rgb = np.zeros((N, N, 3), np.float32) + np.array((14, 4, 10), np.float32)
+    rgb = rgb * (1 - m[..., None]) + np.array((238, 48, 34), np.float32) * m[..., None]
+    rgb = rgb * (1 - core[..., None]) + np.array((255, 186, 104), np.float32) * core[..., None]
+    a = np.maximum(dark, lip * 0.55)
     rgb = np.where(((lip > 0.05) & (dark < 0.5))[..., None], np.array((236, 220, 226), np.float32), rgb)
-    glow = B.blur(m, 9.0) * whole * 0.9
-    a2 = np.clip(a + glow * (1 - a) * 0.7, 0, 1)
-    rgb = np.where((a2 > 0)[..., None], (rgb * a[..., None] + np.array((226, 40, 40), np.float32) * (glow * (1 - a) * 0.7)[..., None]) / np.maximum(a2, 1e-4)[..., None], rgb)
+    glow = np.clip(B.blur(m, 15.0) * 1.9, 0, 1) * whole
+    a2 = np.clip(a + glow * (1 - a) * 0.72, 0, 1)
+    rgb = np.where((a2 > 0)[..., None], (rgb * a[..., None] + np.array((222, 30, 34), np.float32) * (glow * (1 - a) * 0.72)[..., None]) / np.maximum(a2, 1e-4)[..., None], rgb)
     return Image.fromarray(np.dstack([rgb, a2 * 255]).round().clip(0, 255).astype(np.uint8), "RGBA").resize((px * S, px * S), Image.LANCZOS)
 
 
@@ -718,7 +721,7 @@ def numerals(kind, px=56, pad=4):
     """0 to 9 for a die's front face: large, white, with a dark edge (it is what he looks for); the stone's own hue only at the letters' feet."""
     import thin5
     tone = {"Ours": ((255, 255, 255), (236, 226, 255), (22, 6, 48)), "Foe": ((255, 255, 255), (255, 226, 208), (48, 4, 10)), "Best": ((255, 255, 255), (255, 246, 206), (104, 36, 4)),
-            "Worst": ((240, 236, 240), (186, 174, 182), (14, 9, 14))}[kind]
+            "Worst": ((255, 236, 232), (242, 176, 168), (40, 4, 8)), "OursDim": ((214, 204, 232), (168, 152, 200), (16, 6, 34)), "FoeDim": ((230, 206, 200), (190, 146, 140), (34, 4, 8))}[kind]
     thin5.NUM["_die"] = tone
     keep, thin5.DIGIT_OUT = thin5.DIGIT_OUT, pad
     try:
@@ -777,9 +780,9 @@ def indexed(im, n=256):
     return p
 
 
-SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
+SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
         "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter")                                    # soft edges: the 256 colours are shared over colour and clearness
-ONCE = ("Tumble", "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shine", "Shatter")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet"
+ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
 
 
 def pieces():
@@ -787,7 +790,8 @@ def pieces():
     o = {}
     for kind in STONES:
         o["Die_" + kind] = (lying(kind), 0)
-        o["DieS_" + kind] = (lying(kind, SMALL, 0.0), 0)
+        if kind.endswith("Dim"):
+            o["DieS_" + kind] = (lying(kind, SMALL, 0.0), 0)
         for ch, im in numerals(kind).items():
             o["DieNo%s_%s" % (kind, ch)] = (im, 0)
     o["DieCrack"] = (cracks(), 0)

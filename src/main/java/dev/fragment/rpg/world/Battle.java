@@ -183,6 +183,8 @@ final class Battle {
     private long marksNext;
     /** Where a blow's number and its word are drawn (look.json kit.numbers "hud"). */
     final Pops pops = new Pops(this);
+    /** The die in its dish, under the turn rail. */
+    final Throws dice = new Throws(this);
     Unit raisedBy;
     /** The hotbar slot the client last had in hand: a click on a cell raises that cell without moving the client's slot. */
     int handHeld = -1;
@@ -638,6 +640,7 @@ final class Battle {
         drawFoes(cmd);
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
+        dice.away();
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         // the camera starts in front of the eyes and glides out to the battle
@@ -1838,6 +1841,7 @@ final class Battle {
         if (take == null) Voices.plays(this, seg, at);      // voice
         segmentStart = at;
         desk.begins(seg);
+        dice.begins(seg);
         segments++;
         state = State.PLAYING;
         if (marksEye != null && hud != null) {      // the moves play: nothing stands over the bodies any more
@@ -2472,6 +2476,7 @@ final class Battle {
         drawRail(cmd);
         drawFoes(cmd);
         BattleHud.cardShown(cmd, false);
+        dice.away();
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         Voices.opens(this);                         // voice
@@ -2688,6 +2693,7 @@ final class Battle {
         drawParty(cmd);
         drawRail(cmd);
         drawFoes(cmd);
+        dice.away();
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         fight.close();
@@ -2739,6 +2745,7 @@ final class Battle {
                 boolean hero = party.get(i).unit.def.seat == dev.fragment.rpg.rules.UnitDef.Seat.HERO;
                 four.add(PageView.walker(PageView.seat(look, kit, party.get(i)), r.party.get(i), hero && k.CARDS != 0 ? r.cards(i).size() : 0));
             }
+            dice.away();
             BattleHud.ribbon(cmd, kit, null, null, null);
             PageView.end(cmd, kit, look, new PageView.Ending(r.won(), r.won() ? "Every stage lies behind you." : "The road was too much this time.", four,
                     List.of(new String[]{String.valueOf(r.cleared()), "stages cleared"}, new String[]{String.valueOf(r.fails()), r.fails() == 1 ? "fight lost" : "fights lost"},

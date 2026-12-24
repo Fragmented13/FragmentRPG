@@ -1419,6 +1419,56 @@
   "h": 52,
   "w": 42
  },
+ "DieNoFoeDim_0": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_1": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_2": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_3": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_4": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_5": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_6": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_7": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_8": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoFoeDim_9": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
  "DieNoFoe_0": {
   "border": 0,
   "h": 52,
@@ -1465,6 +1515,56 @@
   "w": 42
  },
  "DieNoFoe_9": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_0": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_1": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_2": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_3": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_4": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_5": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_6": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_7": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_8": {
+  "border": 0,
+  "h": 52,
+  "w": 42
+ },
+ "DieNoOursDim_9": {
   "border": 0,
   "h": 52,
   "w": 42
@@ -1569,22 +1669,12 @@
   "h": 52,
   "w": 42
  },
- "DieS_Best": {
+ "DieS_FoeDim": {
   "border": 0,
   "h": 52,
   "w": 52
  },
- "DieS_Foe": {
-  "border": 0,
-  "h": 52,
-  "w": 52
- },
- "DieS_Ours": {
-  "border": 0,
-  "h": 52,
-  "w": 52
- },
- "DieS_Worst": {
+ "DieS_OursDim": {
   "border": 0,
   "h": 52,
   "w": 52
@@ -1599,7 +1689,17 @@
   "h": 114,
   "w": 114
  },
+ "Die_FoeDim": {
+  "border": 0,
+  "h": 114,
+  "w": 114
+ },
  "Die_Ours": {
+  "border": 0,
+  "h": 114,
+  "w": 114
+ },
+ "Die_OursDim": {
   "border": 0,
   "h": 114,
   "w": 114
@@ -5767,7 +5867,6 @@
  "Shine_Foe": {
   "border": 0,
   "h": 900,
-  "once": true,
   "sheet": [
    300,
    300,
@@ -5779,7 +5878,6 @@
  "Shine_Ours": {
   "border": 0,
   "h": 900,
-  "once": true,
   "sheet": [
    300,
    300,
@@ -6932,7 +7030,6 @@
  "Tumble_Foe": {
   "border": 0,
   "h": 684,
-  "once": true,
   "sheet": [
    228,
    228,
@@ -6944,7 +7041,6 @@
  "Tumble_Ours": {
   "border": 0,
   "h": 684,
-  "once": true,
   "sheet": [
    228,
    228,

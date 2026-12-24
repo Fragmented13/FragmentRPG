@@ -75,6 +75,7 @@ public final class HudScenes {
         l.add(new Named("refused", refused()));
         l.add(new Named("blow", blow()));
         l.add(new Named("two_words", twoWords()));
+        l.addAll(dice());
         l.add(new Named("nine", nine()));
         l.add(new Named("largest", largest()));
         l.add(new Named("flip", flip()));
@@ -344,9 +345,58 @@ public final class HudScenes {
         Marks.hide(cmd);
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
-        BattleHud.ribbon(cmd, kit, "Mini_Fireball", "Fireball", "20 \u00b7 needs 10: a critical hit");
+        die(cmd, "Mini_Fireball", "Fireball", thrown(20, 0, 10, true, false), false, 1, 6);
         pop(cmd, 0, m.box.get(struck), Pops.Tone.CRIT, "34!", "Critical hit", BattleHud.SIG);
         return cmd;
+    }
+
+    /** A throw against a number, as a fight's: the die that counts, another beside it (0: none), what a hit needs; a spell never misses outright. */
+    static dev.fragment.rpg.stage.Throw thrown(int face, int other, int need, boolean spell, boolean foe) {
+        StringBuilder ring = new StringBuilder();
+        for (int f = 1; f <= 20; f++) ring.append(f == 20 ? 'g' : f >= need ? 'l' : spell || f > 1 && need - f <= 4 ? 'h' : f == 1 ? 'x' : '.');
+        List<dev.fragment.rpg.stage.Throw.Stone> l = new ArrayList<>();
+        l.add(new dev.fragment.rpg.stage.Throw.Stone(face, face == 20 ? dev.fragment.rpg.stage.Throw.How.GOLD : face == 1 ? dev.fragment.rpg.stage.Throw.How.BROKEN : dev.fragment.rpg.stage.Throw.How.PLAIN, foe));
+        if (other > 0) l.add(new dev.fragment.rpg.stage.Throw.Stone(other, dev.fragment.rpg.stage.Throw.How.LESS, foe));
+        return new dev.fragment.rpg.stage.Throw(dev.fragment.rpg.stage.Throw.Way.ONE, l, ring.toString(), foe);
+    }
+
+    /** The screen while a die is up. step: below 0 it is still in the air, p of the way down; else so many steps after it landed. */
+    private void die(UICommandBuilder cmd, String piece, String name, dev.fragment.rpg.stage.Throw t, boolean great, double p, int step) {
+        BattleHud.ribbon(cmd, kit, piece, name, null, t, great);
+        Throws.air(cmd, kit, Throws.RIBBON, t);
+        Throws.fall(cmd, kit, Throws.RIBBON, t, p);
+        if (step < 0) return;
+        Throws.lie(cmd, kit, Throws.RIBBON, t);
+        for (int i = 0; i <= step; i++) Throws.settle(cmd, kit, Throws.RIBBON, t, i, false);
+    }
+
+    private UICommandBuilder thrown(String scene, String piece, String name, dev.fragment.rpg.stage.Throw t, boolean great, double p, int step) {
+        Moment m = new Moment(scene, new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 5, "Mage", 4, 0);
+        UICommandBuilder cmd = start();
+        m.panels(cmd, null);
+        Marks.hide(cmd);
+        BattleHud.barShown(cmd, false);
+        BattleHud.cardShown(cmd, false);
+        die(cmd, piece, name, t, great, p, step);
+        return cmd;
+    }
+
+    private List<Named> dice() {
+        List<Named> l = new ArrayList<>();
+        l.add(new Named("die_air", thrown("die_air", "Mini_FireHawk", "Fire Hawk", thrown(13, 8, 11, true, false), false, 0.55, -1)));
+        l.add(new Named("die_lands", thrown("die_lands", "Mini_FireHawk", "Fire Hawk", thrown(13, 8, 11, true, false), false, 1, 1)));
+        l.add(new Named("die_two", thrown("die_two", "Mini_FireHawk", "Fire Hawk", thrown(13, 8, 11, true, false), false, 1, Throws.LAST)));
+        l.add(new Named("die_foe", thrown("die_foe", "Mini_Bite", "Bite", thrown(17, 0, 9, false, true), false, 1, Throws.LAST)));
+        l.add(new Named("die_twenty_1", thrown("die_twenty_1", "Mini_Strike", "Strike", thrown(20, 0, 8, false, false), false, 1, 1)));
+        l.add(new Named("die_twenty_4", thrown("die_twenty_4", "Mini_Strike", "Strike", thrown(20, 0, 8, false, false), false, 1, 4)));
+        l.add(new Named("die_twenty", thrown("die_twenty", "Mini_Strike", "Strike", thrown(20, 0, 8, false, false), false, 1, Throws.LAST)));
+        l.add(new Named("die_one", thrown("die_one", "Mini_HeavyBlow", "Heavy Blow", thrown(1, 0, 12, false, false), false, 1, 2)));
+        l.add(new Named("die_broken", thrown("die_broken", "Mini_HeavyBlow", "Heavy Blow", thrown(1, 0, 12, false, false), false, 1, Throws.LAST)));
+        l.add(new Named("die_foe_twenty", thrown("die_foe_twenty", "Mini_Earthsplitter", "Earthsplitter", thrown(20, 4, 11, false, true), false, 1, Throws.LAST)));
+        l.add(new Named("die_great", thrown("die_great", "Mini_Inferno", "Inferno", thrown(15, 0, 9, true, false), true, 1, Throws.LAST)));
+        l.add(new Named("die_row", thrown("die_row", "Mini_EmberSwarm", "Ember Swarm", dev.fragment.rpg.stage.Throw.of(dev.fragment.rpg.stage.DiceShow.thrown(10, 4, 10, 17, 6), false), false, 1, Throws.LAST)));
+        l.add(new Named("die_against", thrown("die_against", "Mini_Onrush", "Onrush", dev.fragment.rpg.stage.Throw.of(dev.fragment.rpg.stage.DiceShow.read("contest 20:14:wins 20:9:fails"), false), false, 1, Throws.LAST)));
+        return l;
     }
 
     /** The hard moment: two words at once on one body, a miss beside it, and a hero struck. */
@@ -358,7 +408,7 @@ public final class HudScenes {
         Marks.hide(cmd);
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
-        BattleHud.ribbon(cmd, kit, "Mini_LavaWave", "Lava Wave", "14 \u00b7 needs 9 to 12: three hits, one half hit");
+        die(cmd, "Mini_LavaWave", "Lava Wave", thrown(14, 9, 12, true, false), false, 1, Throws.LAST);
         double[] a = m.box.get(up.get(0)).clone();
         pop(cmd, 0, a, Pops.Tone.HIT, "26", "Staggered", BattleHud.INK);
         a[1] -= 62;

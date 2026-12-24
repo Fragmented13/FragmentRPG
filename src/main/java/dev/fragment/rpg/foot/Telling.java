@@ -62,6 +62,14 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         return out;
     }
 
+    /** What a helper's die adds to it, as {@link #sum} says; 0 for none. */
+    public int help() {
+        java.util.regex.Matcher m = sum == null ? null : HELPED.matcher(sum);
+        return m != null && m.find() ? Integer.parseInt(m.group(1)) : 0;
+    }
+
+    private static final java.util.regex.Pattern HELPED = java.util.regex.Pattern.compile("^\\d+ \\+ (\\d+) = ");
+
     /** The number that counts; 0 where no die fell. */
     public int kept() {
         return faces.isEmpty() ? 0 : faces.getFirst();
