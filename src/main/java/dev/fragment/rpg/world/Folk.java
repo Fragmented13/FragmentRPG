@@ -191,6 +191,21 @@ final class Folk {
         return true;
     }
 
+    /** Who stands at a clearing now, for the picture of what is asked there. */
+    List<Motif.Who> there(int clearing) {
+        List<Motif.Who> out = new ArrayList<>();
+        for (Group g : groups) {
+            if (g.clearing != clearing) continue;
+            for (One w : g.who) {
+                if (!g.due && !w.live()) continue;
+                Folks.Body b = BOOK.body(w.row.who());
+                Vector3d at = new Vector3d(w.pos);
+                out.add(new Motif.Who(w.row.who(), at, at, b.half(), b.tall(), w.yaw, !w.row.turns().equals("none"), w.row.of("ask") != null, w.row.on(), b.body()));
+            }
+        }
+        return out;
+    }
+
     // ---- what they hear
 
     /** An answer about them has been given: they take it as they take it. */

@@ -85,8 +85,8 @@ public final class Folks {
         }
     }
 
-    /** Somebody's looks: their NPC role (tools/folk_rpg.py makes one for each), what they are in words, and how far to a side and how high they reach as they are at their stop, blocks. */
-    public record Body(String who, String role, String words, boolean person, double half, double tall) {
+    /** Somebody's looks: their NPC role (tools/folk_rpg.py makes one for each), what they are in words, how far to a side and how high they reach as they are at their stop, blocks; body: not a thing with clips of its own (dice, a rope). */
+    public record Body(String who, String role, String words, boolean person, double half, double tall, boolean body) {
         /** A person of the usual size (Look.PERSON). */
         static final double HALF = 0.39, TALL = 1.89;
 
@@ -95,7 +95,7 @@ public final class Folks {
             double scale = number(o, "scale", 1);
             return new Body(who, "Rpg_Folk_" + who, o.get("words").getAsString(), person,
                     size != null ? size.get(0).getAsDouble() : box != null ? scale * Math.max(box.get(0).getAsDouble(), box.get(1).getAsDouble()) : scale * HALF,
-                    size != null ? size.get(1).getAsDouble() : box != null ? scale * box.get(2).getAsDouble() : scale * TALL);
+                    size != null ? size.get(1).getAsDouble() : box != null ? scale * box.get(2).getAsDouble() : scale * TALL, !o.has("ours") || person);
         }
     }
 

@@ -125,7 +125,7 @@ final class ShotScenes {
             if (q == null) continue;
             Folks.Body b = BOOK.body(r.who());
             Vector3d at = new Vector3d(q[0], (r.on() ? q[1] : floor(p, q[0], q[1], q[2])) + r.up(), q[2]);
-            out.add(new Who(r.who(), at, at, b.half(), b.tall(), q[3], !r.turns().equals("none"), r.of("ask") != null, r.on()));
+            out.add(new Who(r.who(), at, at, b.half(), b.tall(), q[3], !r.turns().equals("none"), r.of("ask") != null, r.on(), b.body()));
         }
         return out;
     }
@@ -161,7 +161,7 @@ final class ShotScenes {
         List<Who> others = new ArrayList<>();
         for (int k = 0; k < 3; k++) {
             Trailing.Point t = trail.place(Band.PLACES[k][0], Band.PLACES[k][1]);
-            others.add(new Who("band " + k, band[k], new Vector3d(t.x(), floor(p, t.x(), t.y(), t.z()), t.z()), 0.39, 1.89, yaw, true, false, false));
+            others.add(new Who("band " + k, band[k], new Vector3d(t.x(), floor(p, t.x(), t.y(), t.z()), t.z()), 0.39, 1.89, yaw, true, false, false, true));
         }
         List<Who> folk = folk(p, i, site);
         Vector3d on = site.things().isEmpty() ? him : site.things().values().iterator().next().at();
@@ -173,7 +173,7 @@ final class ShotScenes {
         List<Who> folk = folk(p, i, site), others = new ArrayList<>();
         for (int k = 0; k < 3 && k < site.seats().size(); k++) {
             Spot s = site.seats().get(k);
-            others.add(new Who("band " + k, s.at(), s.at(), 0.39, 1.89, s.yaw(), false, false, false));
+            others.add(new Who("band " + k, s.at(), s.at(), 0.39, 1.89, s.yaw(), false, false, false, true));
         }
         return new Asked("camp " + station, p.name + " " + i + ", " + where, p, Motif.of(land(p.b), site, station, him, yaw, folk, others), him, yaw, folk, others, site.stations().get(station).at());
     }
@@ -215,7 +215,7 @@ final class ShotScenes {
         double w = wall(a, eye, way, 64, 36);
         if (w > Shot.WALL) out.add("a wall over " + Math.round(100 * w) + " of 100");
         double[] q = s.him() == null ? null : Shot.span(FRAME, eye, basis, s.him());
-        if (q != null && q[0] < (TABLET - 960) / 540 - 0.03 && q[1] > Shot.EDGE && q[2] < 1 && q[3] > -1) out.add("he stands in it");
+        if (q != null && r != null && q[0] < 16 / 9.0 && q[1] > -16 / 9.0 && q[2] < 1 && q[3] > -1 && !Shot.aside(FRAME, q, r)) out.add("he stands in it");
         return out;
     }
 
@@ -229,7 +229,7 @@ final class ShotScenes {
             double[] to = new double[3];
             for (int c = 0; c < 3; c++) to[c] = eye[c] + (b[0][c] + b[1][c] * u + b[2][c] * v) / l * far;
             int[] c = a.p.b.meets(eye[0], eye[1], eye[2], to[0], to[1], to[2]);
-            if (c != null && !a.scene.own().holdsCell(c[0], c[1], c[2]) && c[1] + Math.max(0.5, a.p.b.high(c[0], c[1], c[2])) > a.scene.main().y0() + 0.6) hit++;
+            if (c != null && !a.scene.own().holdsCell(c[0], c[1], c[2]) && c[1] + land(a.p.b).high(c[0], c[1], c[2]) > a.scene.main().y0() + Shot.TABLE) hit++;
         }
         return hit / (double) (w * h);
     }

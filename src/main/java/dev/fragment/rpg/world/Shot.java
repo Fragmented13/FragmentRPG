@@ -112,9 +112,10 @@ final class Shot {
      * What a picture is of. main: what is asked about; own: what may stand round it and is a part of it (a cage, a stool), never in
      * its way; also: who and what belongs to it, as much of it as can be seen; near: everybody else who stands there or comes by;
      * him: his own body, or null where he belongs into the picture; face: which way what is asked about looks, as the game counts a
-     * yaw, or NaN where it has no front; from: where he looks at it from.
+     * yaw, or NaN where it has no front; from: where he looks at it from; out: a place to look out from, not a thing: main is then only
+     * where the picture's middle lies.
      */
-    record Scene(String what, Box main, Box own, List<Part> also, List<Box> near, Box him, double face, double[] from) { }
+    record Scene(String what, Box main, Box own, List<Part> also, List<Box> near, Box him, double face, double[] from, boolean out) { }
 
     /**
      * The picture: its lens, the degrees from top to bottom; how wide it is for its height; and what of it is free, in halves of its
@@ -145,6 +146,8 @@ final class Shot {
     static final double ROOM = 1.5, HEAD = 2.5;
     /** No more of the picture than this is a wall before what is asked about. */
     static final double WALL = 0.1;
+    /** What stands up no higher than this over the floor is no wall: a crate, a counter. */
+    static final double TABLE = 1.1;
     /** Left of this his own body stands at the picture's edge. */
     static final double EDGE = -1.1;
     /** The last half step the camera glides, blocks. */
@@ -154,7 +157,7 @@ final class Shot {
     private static final double[] FAR = {1, 0.85, 1.2, 1.45, 1.8, 2.25}, UP = {1.65, 2.05, 2.6, 3.3, 4.2, 5.2};
     /** In a narrow place: nearer, and lower. */
     private static final double[] TIGHT = {1.4, 1.8, 2.2, 2.6}, LOW = {1.2, 1.65, 2.05, 2.6};
-    private static final int ROUND = 24;
+    private static final int ROUND = 36;
 
     /** What can be wrong with a picture, and the words for it. */
     private static final int LENS = 1, SOMEBODY = 2, MIDDLE = 4, TOP = 8, SIDE = 16, CUT = 32, HIM = 64, WALLED = 128;
@@ -187,14 +190,16 @@ final class Shot {
         double t = Math.tan(Math.toRadians(f.fov) / 2);
         // as large as it should be: two thirds of the height for somebody, no nearer than three blocks to a small thing
         double ideal = Math.max(3.0, Math.max(s.main.tall() / 2 / (0.66 * t), s.main.half() * 1.15 / (0.72 * (f.right - f.left) / 2 * t)));
-        if (s.also.stream().anyMatch(p -> p.worth >= 2)) ideal = Math.max(ideal, 5.2);
-        Try best = pick(n, s, f, ring(s, FAR, ideal, UP));
-        if (best == null || best.wrong != 0) {
-            Try more = pick(n, s, f, ring(s, TIGHT, 1, LOW));
-            if (best == null || more != null && more.cost < best.cost) best = more;
-        }
-        if (best == null) best = weigh(n, s, f, new double[]{s.from[0], s.from[1], s.from[2]}, true);
+        if (group(s)) ideal = Math.max(ideal, 5.2);
+        Try best = pick(n, s, f, ring(s, FAR, ideal, UP), null);
+        if (best == null || best.wrong != 0) best = pick(n, s, f, ring(s, TIGHT, 1, LOW), best);
+        if (best == null) best = weigh(n, s, f, s.from.clone(), 0, Double.MAX_VALUE, true);
         return view(n, best);
+    }
+
+    /** Whether as many as can be seen of those who belong to it matter as much as what it is about: the fire at night. */
+    private static boolean group(Scene s) {
+        return s.also.stream().anyMatch(p -> p.worth >= 2);
     }
 
     private static List<double[]> ring(Scene s, double[] far, double by, double[] up) {
@@ -207,22 +212,47 @@ final class Shot {
         return out;
     }
 
-    private static Try pick(Near n, Scene s, Frame f, List<double[]> eyes) {
-        List<Try> all = new ArrayList<>();
-        for (double[] e : eyes) {
-            Try t = weigh(n, s, f, e, false);
-            if (t != null) all.add(t);
+    /** The best of some eyes, or of them and the one there is already. They are weighed in the order of what each costs at the least, and no further than one can still be better. */
+    private static Try pick(Near n, Scene s, Frame f, List<double[]> eyes, Try best) {
+        double[] least = new double[eyes.size()];
+        Integer[] order = new Integer[least.length];
+        for (int i = 0; i < least.length; i++) {
+            least[i] = stands(s, eyes.get(i));
+            order[i] = i;
         }
-        all.sort(Comparator.comparingDouble(t -> t.cost));
-        Try best = null;
-        for (Try t : all) {                                 // the walls are looked for last, and only where it could still be the best
-            if (best != null && t.cost >= best.cost) break;
-            double w = walls(n, s, f, t.eye, t.way, 24, 14);
-            t.cost += 8 * w;
-            if (w > WALL) t.bad(WALLED, 3 * (w - WALL));
-            if (best == null || t.cost < best.cost) best = t;
+        java.util.Arrays.sort(order, Comparator.comparingDouble(i -> least[i]));
+        for (int i : order) {
+            double most = best == null ? Double.MAX_VALUE : best.cost;
+            if (least[i] >= most) break;
+            Try t = weigh(n, s, f, eyes.get(i), least[i], most, false);
+            if (t == null) continue;
+            double w = walls(n, s, f, t.eye, t.way, 32, 18);            // (looked for last: it is the most work)
+            t.cost += 14 * w;
+            if (s.out) t.cost += 3 * near(n, f, t.eye, t.way);
+            if (w > WALL - 0.005) t.bad(WALLED, 3 * (w - WALL + 0.005));
+            if (t.cost < most) best = t;
         }
         return best;
+    }
+
+    /** What an eye costs by where it stands alone: from its front and a little aside, not far round from the way he looks at it himself, and as high as looks well. */
+    private static double stands(Scene s, double[] eye) {
+        double[] m = s.main.mid();
+        double dx = m[0] - eye[0], dz = m[2] - eye[2], cost = 0;
+        if (!Double.isNaN(s.face)) {
+            double a = Math.toDegrees(Math.abs(turn(s.face, Math.atan2(dx, dz))));        // (a yaw looks along (-sin, -cos))
+            cost += a < 12 ? 0.35 : a <= 48 ? 0 : (a - 48) / 26 + (a > 100 ? 1.5 : 0);
+        }
+        double bx = m[0] - s.from[0], bz = m[2] - s.from[2];
+        if (Math.hypot(bx, bz) > 0.8) cost += 0.7 * Math.abs(turn(Math.atan2(bx, bz), Math.atan2(dx, dz))) / (Math.PI / 2);
+        return cost + 0.35 * Math.abs(eye[1] - s.main.y0 - (s.out ? 1.65 : s.also.isEmpty() ? 2.05 : 2.5));
+    }
+
+    /** Where an eye stands, in words for the log: how far off, how high over its floor, how far round from the way he looked at it. */
+    static String words(Scene s, View v) {
+        double[] m = s.main.mid(), e = {v.eye.x, v.eye.y, v.eye.z};
+        double round = Math.toDegrees(turn(Math.atan2(m[0] - s.from[0], m[2] - s.from[2]), Math.atan2(m[0] - e[0], m[2] - e[2])));
+        return String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f, %.1f off, %.1f up, %.0f round", e[0], e[1], e[2], Math.hypot(m[0] - e[0], m[2] - e[2]), e[1] - s.main.y0, round);
     }
 
     private static View view(Near n, Try t) {
@@ -235,16 +265,19 @@ final class Shot {
 
     // ================================================================================= one eye
 
-    private static Try weigh(Near n, Scene s, Frame f, double[] eye, boolean any) {
+    /** One eye: what it costs, the best way it can look; null if it stands in a wall, or cannot cost less than most. */
+    private static Try weigh(Near n, Scene s, Frame f, double[] eye, double least, double most, boolean any) {
         double room = room(n, eye, ROOM);
-        if (room < 0.3 && !any) return null;                // in a wall, or at it
+        if (room < 0.3 && !any) return null;
         Try t = new Try(eye);
+        t.cost = least;
         if (room < ROOM - 1e-6) t.bad(LENS, 2.2 * (ROOM - room));
         double head = Double.MAX_VALUE;
         for (Box b : s.near) head = Math.min(head, dist(eye, b.head()));
         for (Part p : s.also) if (p.worth >= 1) head = Math.min(head, dist(eye, p.box.head()));
         if (s.him != null) head = Math.min(head, dist(eye, s.him.head()));
         if (head < HEAD) t.bad(SOMEBODY, 1.6 * (HEAD - head));
+        if (t.cost >= most) return null;
 
         // the four lines to it: its middle, its head, both its sides as they are seen from here
         double[] m = s.main.mid(), h = s.main.head();
@@ -256,31 +289,25 @@ final class Shot {
         t.cost += Math.min(1.8, 0.3 * thin[0]);
         for (int y = 0; y <= 1; y++) if (n.fill((int) Math.floor(eye[0]), (int) Math.floor(eye[1]) - y, (int) Math.floor(eye[2])) == Land.THIN) t.cost += y == 0 ? 6 : 0.8;
 
-        // from its front, a little aside; not far round from the way he looks at it
-        if (!Double.isNaN(s.face)) {
-            double a = Math.toDegrees(Math.abs(turn(s.face, Math.atan2(dx, dz))));         // (a yaw looks along (-sin, -cos))
-            t.cost += a < 12 ? 0.35 : a <= 48 ? 0 : (a - 48) / 26 + (a > 100 ? 1.5 : 0);
-        }
-        double bx = m[0] - s.from[0], bz = m[2] - s.from[2];
-        if (Math.hypot(bx, bz) > 0.8) t.cost += 0.7 * Math.abs(turn(Math.atan2(bx, bz), Math.atan2(dx, dz))) / (Math.PI / 2);
-        double up = eye[1] - s.main.y0;
-        t.cost += 0.35 * Math.abs(up - (s.also.isEmpty() ? 2.05 : 2.5));
+        if (t.cost >= most) return null;
 
         // which way it looks: what is asked about where it stands best, a little to either side, or with all that belongs to it
         Try best = null;
         List<Box> all = new ArrayList<>(List.of(s.main));
         for (Part p : s.also) if (p.worth >= 1) all.add(p.box);
-        for (int k = 0; k < 4; k++) {
-            if (k == 3 && all.size() == 1) break;
-            double at = k == 0 ? f.best : k == 1 ? f.best - 0.35 : k == 2 ? f.best + 0.3 : (f.left + f.right) / 2;
-            double[] way = aim(f, eye, k == 3 ? all : List.of(s.main), at);
+        for (int k = 0; k <= ASIDE.length; k++) {
+            boolean whole = k == ASIDE.length;
+            if (whole && all.size() == 1) break;
+            double more = whole ? 0 : 0.7 * Math.abs(ASIDE[k]), less = best == null ? most : Math.min(most, best.cost);
+            if (t.cost + more >= less) continue;
+            double[] way = aim(f, eye, whole ? all : List.of(s.main), whole ? (f.left + f.right) / 2 : f.best + ASIDE[k]);
             if (way == null) continue;
             Try q = new Try(eye);
             q.way = way;
-            q.cost = t.cost + (k == 1 || k == 2 ? 0.25 : 0);
+            q.cost = t.cost + more;
             q.wrong = t.wrong;
-            seen(n, s, f, q);
-            if (best == null || q.cost < best.cost) best = q;
+            seen(n, s, f, q, less);
+            if (q.cost < less) best = q;
         }
         if (best == null && any) {
             t.way = new double[]{dx / far, 0, dz / far};
@@ -289,8 +316,11 @@ final class Shot {
         return best;
     }
 
+    /** How far to either side of its best place in the picture it may stand, to keep somebody out of it. */
+    private static final double[] ASIDE = {0, -0.15, 0.15, -0.35, 0.3, -0.6};
+
     /** What of the scene stands where in the picture an eye has this way. */
-    private static void seen(Near n, Scene s, Frame f, Try t) {
+    private static void seen(Near n, Scene s, Frame f, Try t, double most) {
         double[][] b = basis(t.way);
         double[] r = span(f, t.eye, b, s.main);
         if (r == null) {
@@ -302,12 +332,13 @@ final class Shot {
         // as large as it should be: somebody two thirds of the height, a small thing half of it, all within what is free
         double share = Math.max((r[3] - r[2]) / 2 / (s.main.tall() > 1.5 ? 0.66 : 0.45), (r[1] - r[0]) / (0.72 * (f.right - f.left)));
         t.cost += 2.6 * Math.abs(Math.log(Math.max(0.05, share)));
+        if (group(s)) t.cost += 1.6 * Math.max(0, Math.abs((r[0] + r[1]) / 2 - (f.left + f.right) / 2) - 0.2);                 // a fire has everyone round it
         if (r[0] < -0.95 && r[2] < -0.43) t.cost += 0.8 * Math.min(1, (-0.95 - r[0]) + (-0.43 - r[2]));                  // behind the band's plates
-        for (Part p : s.also) {
-            double[] q = span(f, t.eye, b, p.box);
-            boolean in = q != null && (q[0] + q[1]) / 2 > f.left && (q[0] + q[1]) / 2 < f.right && q[3] < f.high + 0.1 && (q[2] + q[3]) / 2 > f.low;
-            if (in && free(n, s, t.eye, p.box.head(), p.box, null) && (p.worth < 1 || free(n, s, t.eye, p.box.mid(), p.box, null))) t.seen++;
-            else t.cost += p.worth;
+        double[] h = s.him == null ? null : span(f, t.eye, b, s.him);
+        if (h != null && h[1] > -f.aspect && h[0] < f.aspect && h[3] > -1 && h[2] < 1) {
+            double shows = Math.min(f.right, h[1]) - Math.max(EDGE, h[0]);          // how much of him stands in what is free
+            if (aside(f, h, r)) t.cost += 0.5 + 2.5 * Math.max(0, shows);
+            else t.bad(HIM, 0.5 + 0.5 * Math.min(1, shows));
         }
         double depth = dist(t.eye, s.main.mid());
         for (Box o : s.near) {
@@ -315,14 +346,24 @@ final class Shot {
             if (q == null || q[1] < -f.aspect || q[0] > f.right || q[3] < -1 || q[2] > 1) continue;
             t.cost += dist(t.eye, o.mid()) < depth - 0.5 ? 1.2 : 0.15;
         }
-        if (s.him == null) return;
-        double[] q = span(f, t.eye, b, s.him);
-        if (q == null || q[1] < -f.aspect || q[0] > f.aspect || q[3] < -1 || q[2] > 1) return;
-        if (q[1] <= EDGE || q[0] >= f.right) t.cost += 0.5;
-        else t.bad(HIM, 0.5 + 0.5 * Math.min(1, (Math.min(f.right, q[1]) - Math.max(EDGE, q[0]))));
+        if (t.cost >= most) return;
+        for (Part p : s.also) {
+            double[] q = span(f, t.eye, b, p.box);
+            boolean in = q != null && (q[0] + q[1]) / 2 > f.left && (q[0] + q[1]) / 2 < f.right && q[3] < f.high + 0.1 && (q[2] + q[3]) / 2 > f.low;
+            if (in && free(n, s, t.eye, p.box.head(), p.box, null) && (p.worth < 1 || free(n, s, t.eye, p.box.mid(), p.box, null))) {
+                t.seen++;
+                t.cost += 0.8 * p.worth * Math.min(1, Math.max(0, Math.max(q[1] - f.right, f.left - q[0])) / Math.max(0.05, q[1] - q[0]));      // cut by the tablet, or by the edge
+            } else t.cost += p.worth;
+        }
     }
 
-    /** How much of the picture is a wall before what is asked about: rays that meet something solid well before it, higher than the floor it stands on. */
+    /** Whether his own body, covering this much of the picture from left to right, is at its edge: more than half of him behind the tablet or left of the picture's free part, and beside what is asked about. */
+    static boolean aside(Frame f, double[] him, double[] main) {
+        double mid = (him[0] + him[1]) / 2;
+        return him[0] >= f.right || him[1] <= EDGE || mid > f.right + 0.03 && him[0] > main[1] || mid < EDGE - 0.1 && him[1] < Math.min(main[0], EDGE + 0.2);
+    }
+
+    /** How much of the picture is a wall before what is asked about: rays that meet something solid well before it, higher over its floor than a table. */
     static double walls(Land n, Scene s, Frame f, double[] eye, double[] way, int w, int h) {
         double[][] b = basis(way);
         double t = Math.tan(Math.toRadians(f.fov) / 2), far = 0.75 * dist(eye, s.main.mid());
@@ -332,9 +373,23 @@ final class Shot {
             double[] to = new double[3];
             for (int a = 0; a < 3; a++) to[a] = eye[a] + (b[0][a] + b[1][a] * u + b[2][a] * v) / l * far;
             int[] c = meets(n, eye, to, s.own, null);
-            if (c != null && c[1] + n.high(c[0], c[1], c[2]) > s.main.y0 + 0.6) hit++;
+            if (c != null && c[1] + n.high(c[0], c[1], c[2]) > s.main.y0 + TABLE) hit++;
         }
         return hit / (double) (w * h);
+    }
+
+    /** From a place to look out from: how much of the picture ends within ten blocks. */
+    private static double near(Land n, Frame f, double[] eye, double[] way) {
+        double[][] b = basis(way);
+        double t = Math.tan(Math.toRadians(f.fov) / 2);
+        int hit = 0;
+        for (int i = 0; i < 16; i++) for (int k = 0; k < 9; k++) {
+            double u = f.aspect * (2 * (i + 0.5) / 16 - 1) * t, v = (1 - 2 * (k + 0.5) / 9) * t, l = Math.sqrt(1 + u * u + v * v);
+            double[] to = new double[3];
+            for (int a = 0; a < 3; a++) to[a] = eye[a] + (b[0][a] + b[1][a] * u + b[2][a] * v) / l * 10;
+            if (meets(n, eye, to, null, null) != null) hit++;
+        }
+        return hit / 144.0;
     }
 
     // ================================================================================= lines and pictures
@@ -396,7 +451,7 @@ final class Shot {
         for (Box b : all) for (int i = 0; i < 3; i++) m[i] += b.mid()[i] / all.size();
         double u = at, v = 0;
         double[] way = null;
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < 3; k++) {
             way = toward(new double[]{m[0] - eye[0], m[1] - eye[1], m[2] - eye[2]}, u * t, v * t);
             double[][] b = basis(way);
             double[] r = {9, -9, 9, -9};

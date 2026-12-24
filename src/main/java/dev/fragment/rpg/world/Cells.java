@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -148,6 +149,31 @@ final class Cells implements Blocks {
         BlockBoundingBoxes b = t == null ? null : BlockBoundingBoxes.getAssetMap().getAsset(t.getHitboxTypeIndex());
         BlockBoundingBoxes.RotatedVariantBoxes r = b == null || quarters < 0 || quarters > 3 ? null : b.get(quarters);
         return r == null ? new int[][]{{0, 0}} : Blocks.columns(r.getBoundingBox().min.x, r.getBoundingBox().min.z, r.getBoundingBox().max.x, r.getBoundingBox().max.z);
+    }
+
+    /** How high what fills a cell stands up in it, 0 to 1, by the block's own body; 1 for one that lies on its side. */
+    double high(int x, int y, int z) {
+        int id = id(x, y, z), turn = id <= 0 ? 0 : here.getRotationIndex(x, y, z);
+        BlockType t = id <= 0 ? null : BlockType.getAssetMap().getAsset(id);
+        BlockBoundingBoxes b = t == null || turn < 0 || turn > 3 ? null : BlockBoundingBoxes.getAssetMap().getAsset(t.getHitboxTypeIndex());
+        BlockBoundingBoxes.RotatedVariantBoxes r = b == null ? null : b.get(turn);
+        return id <= 0 ? 0 : r == null ? 1 : Math.max(0, Math.min(1, r.getBoundingBox().max.y - FillerBlockUtil.unpackY(here.getFiller(x, y, z))));
+    }
+
+    /** These cells as a picture sees them. */
+    Shot.Land seen() {
+        return new Shot.Land() {
+            @Override
+            public int fill(int x, int y, int z) {
+                int id = id(x, y, z);
+                return Shot.Land.fill(id, kindOf(id), wet(x, y, z));
+            }
+
+            @Override
+            public double high(int x, int y, int z) {
+                return Cells.this.high(x, y, z);
+            }
+        };
     }
 
     @Override

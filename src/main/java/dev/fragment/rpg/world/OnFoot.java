@@ -1716,10 +1716,12 @@ final class OnFoot implements Questions.Host {
         state = State.ASK;
         asking = new Asking(this, q);
         if (fresh) {
-            boolean was = out;
-            cameraOut(store, player.getReference());
-            easeAt = -1;
-            frame(store, was);
+            if (!picture(store, q)) {
+                boolean was = out;
+                cameraOut(store, player.getReference());
+                easeAt = -1;
+                frame(store, was);
+            }
             slideBar(true);
         }
         asking.show();
@@ -1811,6 +1813,48 @@ final class OnFoot implements Questions.Host {
         camera.lens((float) look.fov(), 850);
     }
 
+    /** The eye of the picture he sees, and the middle of what it is of. */
+    private Vector3d pictured, picturedOf;
+    private int pictures;
+
+    /**
+     * The picture of a question: what it is about large and whole beside the tablet, nothing before it (Motif, Shot). It is cut to, with its lens, and
+     * only its last half step is glided: a glide out of his eyes, or back into them, shows him the inside of his own head. False: the way it was before
+     * (look.json "walk" "shot").
+     */
+    private boolean picture(Store<EntityStore> store, Asks q) {
+        if (!look.walk("shot")) return false;
+        Shot.View v;
+        boolean cards;
+        try {
+            Vector3d me = band.members.get(band.mine).pos;
+            double yaw = headYaw(store, player.getReference());
+            cards = Roadside.page(look, q) instanceof dev.fragment.rpg.stage.Page.Cards;
+            List<Motif.Who> others = new ArrayList<>();
+            for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) others.add(Motif.Who.hero(name(i), band.members.get(i).pos, band.goes(i)));
+            Shot.Scene s = cards ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? station(me) : null, me, yaw, folk.there(siteAt), others);
+            Vector3d of = new Vector3d(s.main().mid());
+            if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1) return true;          // one question after another about the same
+            picturedOf = of;
+            long t = System.nanoTime();
+            v = Shot.best(new Cells(world).seen(), s, cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
+            log("a picture of %s from %s, %d of %d with it, in %d ms%s", s.what(), Shot.words(s, v), v.seen(), s.also().size(), (System.nanoTime() - t) / 1_000_000, v.good() ? "" : "; no good place: " + String.join(", ", v.wrong()));
+        } catch (RuntimeException e) {
+            Quiet.once("the picture of a question", e);
+            return false;
+        }
+        out = true;
+        easeAt = -1;
+        pictured = v.eye();
+        int n = ++pictures;
+        boolean still = cards || plugin.calm(id);
+        camera.cut(still ? v.eye() : v.from(), still ? v.at() : new Vector3d(v.at()).sub(v.eye()).add(v.from()), (float) look.fov());
+        if (!still) Compat.after(world, () -> {
+            if (out && n == pictures && state != State.FIGHT && state != State.DONE) camera.shot(v.eye(), v.at(), 0.12f);
+        }, 100);
+        return true;
+    }
+
     /** The shot of a question: over the player's shoulder at what it is about (a station, a speaker, the band), clear of what stands between. */
     private void frame(Store<EntityStore> store, boolean was) {
         Vector3d me = band.members.get(band.mine).pos, on = subject();
@@ -1849,6 +1893,11 @@ final class OnFoot implements Questions.Host {
     /** The camera goes back into his eyes and is the game's own again. */
     private void cameraIn() {
         if (!out || easeAt >= 0) return;
+        if (look.walk("shot")) {                            // a cut, as the way out is one (picture)
+            out = false;
+            camera.reset();
+            return;
+        }
         Store<EntityStore> store = world.getEntityStore().getStore();
         Ref<EntityStore> me = player.getReference();
         if (me == null || !me.isValid()) return;

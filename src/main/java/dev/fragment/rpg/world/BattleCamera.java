@@ -126,6 +126,16 @@ final class BattleCamera {
         if (shakeStart < 0) send(goal, lerp, 0, 0);
     }
 
+    /**
+     * Cuts to a shot: at speed 1 nothing is left of the way after the first frame, and the lens is taken at once (checks 10 and 18 set their still
+     * cameras so). From a player's own eyes, and back into them, it is the only way that does not lead through their head.
+     */
+    void cut(Vector3d eye, Vector3d at, float degrees) {
+        lensStart = -1;
+        fov = degrees;
+        shot(eye, at, 1f);
+    }
+
     Vector3d eye() {
         return eye == null ? null : new Vector3d(eye);
     }

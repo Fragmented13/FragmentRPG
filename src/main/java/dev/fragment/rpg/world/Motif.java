@@ -22,9 +22,14 @@ final class Motif {
     /**
      * Somebody who stands there. who: their name in folk.json, or a hero's; goes: where they are on the way to (at, if nowhere); yaw:
      * which way they look; turns: whether they look at him while he is asked; asks: whether the question is about them; on: they
-     * stand in or on a thing.
+     * stand in or on a thing; body: nobody can be seen through them (a rope and a pair of dice are none).
      */
-    record Who(String who, Vector3d at, Vector3d goes, double half, double tall, double yaw, boolean turns, boolean asks, boolean on) {
+    record Who(String who, Vector3d at, Vector3d goes, double half, double tall, double yaw, boolean turns, boolean asks, boolean on, boolean body) {
+        /** One of the band, where they are and where they are on the way to. */
+        static Who hero(String name, Vector3d at, Vector3d goes) {
+            return new Who(name, new Vector3d(at), new Vector3d(goes), Look.PERSON.halfWide(), Look.PERSON.tall(), 0, false, false, false, true);
+        }
+
         Box box() {
             return Box.body(at, half, tall);
         }
@@ -48,7 +53,7 @@ final class Motif {
         Spot at = station == null || site == null ? null : site.stations().get(station);
         if (at == null) {
             for (Who w : folk) if (asks == null && w.asks) asks = w;
-            for (Who w : folk) if (w != asks) also.add(new Part(w.box(), asks != null && w.tall >= 0.45 ? 1 : 0.3));
+            for (Who w : folk) if (w != asks) also.add(new Part(w.box(), w.body ? 1 : 0.3));
         } else if (station.equals("trader")) {
             Spot stands = site.stations().getOrDefault("trader:stands", site.things().get("trader:stands"));
             for (Who w : folk) if (stands != null && flat(w.at, stands.at()) < 1.6) asks = w;
@@ -56,6 +61,7 @@ final class Motif {
         if (asks != null) {
             what = asks.who;
             main = Box.body(asks.at, Math.max(0.45, asks.half), Math.max(0.95, asks.tall + 0.2));
+            if (asks.tall < 1 && !asks.on) main = main.with(beside(land, asks.at));
             own = main.wider(asks.on ? 1.1 : 0.2);
             face = asks.turns ? yaw(asks.at, him) : asks.yaw;
             wares(site, at, also);
@@ -66,7 +72,14 @@ final class Motif {
             for (Who w : List.copyOf(band)) if (flat(w.goes, f) < ROUND) also.add(new Part(seated(site, w), 2.5));
             for (Who w : folk) if (flat(w.at, f) < ROUND) also.add(new Part(w.on ? Box.body(w.at, KNEES, w.tall * 0.82) : w.box(), 2.5));
         } else if (at != null && station.equals("sleep")) {
-            for (Map.Entry<String, Spot> e : site.things().entrySet()) if (e.getKey().startsWith("bed:") && flat(e.getValue().at(), at.at()) < 14) main = Box.body(e.getValue().at(), 0.8, 0.7).with(main);
+            List<Spot> beds = new ArrayList<>();
+            for (Map.Entry<String, Spot> e : site.things().entrySet()) if (e.getKey().startsWith("bed:") && flat(e.getValue().at(), at.at()) < 14) beds.add(e.getValue());
+            beds.sort(java.util.Comparator.comparingDouble(b -> flat(b.at(), at.at())));
+            for (int i = 0; i < beds.size(); i++) {             // the nearest one, and with it as many as can be seen
+                Box b = Box.body(beds.get(i).at(), 0.8, 0.7);
+                if (i == 0) main = b;
+                else also.add(new Part(b, 0.5));
+            }
         } else if (at != null && at.block() != null) {
             main = thing(land, at.block());
         } else if (at == null && site != null) {
@@ -75,7 +88,8 @@ final class Motif {
             if (main == null && speaker != null) main = behind(land, speaker);
             if (main != null && !site.things().isEmpty()) face = yaw(new Vector3d((main.x0() + main.x1()) / 2, 0, (main.z0() + main.z1()) / 2), site.things().values().iterator().next().at());
         }
-        if (main == null) {                                 // a place to look out from, or nothing at all: what lies before one there
+        boolean out = main == null;
+        if (out) {                                          // a place to look out from, or nothing at all: what lies before one there
             Vector3d p = at != null ? at.at() : him;
             double w = at != null ? at.yaw() : his;
             main = ahead(land, p, w);
@@ -86,9 +100,9 @@ final class Motif {
         if (own == null) own = main.wider(0.6);
         List<Box> near = new ArrayList<>();
         boolean fire = "talk".equals(station);
-        for (Who w : band) if (!fire || flat(w.goes, new Vector3d(main.mid()[0], 0, main.mid()[2])) >= ROUND) near.addAll(way(w));
+        for (Who w : band) if (!fire || flat(w.goes, new Vector3d(main.mid()[0], 0, main.mid()[2])) >= ROUND) near.addAll(way(site, w));
         if (at != null && !fire) for (Who w : folk) if (w != asks) near.add(w.box());
-        return new Scene(what, main, own, List.copyOf(also), List.copyOf(near), Box.body(him, 0.45, 1.9), face, new double[]{him.x, him.y + 1.6, him.z});
+        return new Scene(what, main, own, List.copyOf(also), List.copyOf(near), Box.body(him, 0.45, 1.9), face, new double[]{him.x, him.y + 1.6, him.z}, out);
     }
 
     /** What a pick is about: he and whoever stands near him, their faces before the lens; whoever stands farther off as well, if there is room. */
@@ -99,22 +113,23 @@ final class Motif {
             if (flat(w.goes, him) < 3.6 && Math.abs(w.goes.y - him.y) < 2) main = main.with(Box.body(w.goes, w.half, w.tall));
             else also.add(new Part(Box.body(w.goes, w.half, w.tall), 0.4));
         }
-        return new Scene("the band", main, main.wider(0.3), also, List.of(), null, his, new double[]{him.x, him.y + 1.6, him.z});
+        return new Scene("the band", main, main.wider(0.3), also, List.of(), null, his, new double[]{him.x, him.y + 1.6, him.z}, false);
     }
 
     // ---- parts
 
     /** Everywhere somebody is while they walk to where they are going. */
-    private static List<Box> way(Who w) {
+    private static List<Box> way(Site site, Who w) {
         List<Box> out = new ArrayList<>();
         int n = (int) Math.min(6, Math.ceil(flat(w.at, w.goes) / 1.1));
-        for (int i = 0; i <= n; i++) out.add(Box.body(new Vector3d(w.at).lerp(w.goes, n == 0 ? 0 : i / (double) n), w.half, w.tall));
+        if (n == 0) return List.of(seated(site, w));
+        for (int i = 0; i <= n; i++) out.add(Box.body(new Vector3d(w.at).lerp(w.goes, i / (double) n), w.half, w.tall));
         return out;
     }
 
     /** One of the band by the fire: lower, if they have a seat there. */
     private static Box seated(Site site, Who w) {
-        for (Spot s : site.seats()) if (flat(s.at(), w.goes) < 0.7) return Box.body(w.goes, KNEES, SITS);
+        if (site != null) for (Spot s : site.seats()) if (flat(s.at(), w.goes) < 0.7) return Box.body(w.goes, KNEES, SITS);
         return Box.body(w.goes, w.half, w.tall);
     }
 
@@ -145,6 +160,20 @@ final class Motif {
             if (land.high(b.x, b.y + k, b.z) < 0.95) break;
         }
         return new Box(b.x - 0.1, b.y, b.z - 0.1, b.x + 1.1, b.y + Math.max(0.7, top), b.z + 1.1);
+    }
+
+    /** The thing a small one sits by: the pot of a frog; null if nothing no higher than a table stands within two steps. */
+    private static Box beside(Land land, Vector3d at) {
+        Box best = null;
+        double d = 2.05;
+        int y = (int) Math.floor(at.y + 0.01);
+        for (int x = (int) Math.floor(at.x) - 2; x <= at.x + 2; x++) for (int z = (int) Math.floor(at.z) - 2; z <= at.z + 2; z++) {
+            double off = Math.hypot(x + 0.5 - at.x, z + 0.5 - at.z);
+            if (off >= d || off < 0.7 || land.fill(x, y, z) != Land.SOLID || land.fill(x, y + 1, z) == Land.SOLID) continue;
+            d = off;
+            best = new Box(x, y, z, x + 1, y + land.high(x, y, z), z + 1);
+        }
+        return best;
     }
 
     /** What stands at the back of who would speak here if anybody did: a statue. Else as much room as one takes. */
