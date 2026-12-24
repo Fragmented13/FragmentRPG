@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Fiend_Slash.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Fiend_Slash_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.18,
+      "Y": 0.0,
+      "Z": -1.16
+    },
+    "Max": {
+      "X": 1.18,
+      "Y": 1.64,
+      "Z": 1.16
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Fiend_Slash/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Void_Claw.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Void_Claw_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.59,
+      "Y": 0.0,
+      "Z": -1.08
+    },
+    "Max": {
+      "X": 1.59,
+      "Y": 1.87,
+      "Z": 1.08
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Void_Claw/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

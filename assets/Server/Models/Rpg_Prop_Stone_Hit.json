@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Stone_Hit.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Stone_Hit_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.15,
+      "Y": 0.0,
+      "Z": -2.47
+    },
+    "Max": {
+      "X": 2.15,
+      "Y": 2.09,
+      "Z": 2.47
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Stone_Hit/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

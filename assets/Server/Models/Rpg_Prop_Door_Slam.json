@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Door_Slam.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Door_Slam_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.33,
+      "Y": 0.0,
+      "Z": -2.07
+    },
+    "Max": {
+      "X": 2.33,
+      "Y": 2.34,
+      "Z": 2.07
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Door_Slam/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

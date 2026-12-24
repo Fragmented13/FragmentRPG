@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Void_Lash.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Void_Lash_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.15,
+      "Y": 0.0,
+      "Z": -1.44
+    },
+    "Max": {
+      "X": 2.15,
+      "Y": 2.0,
+      "Z": 1.44
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Void_Lash/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

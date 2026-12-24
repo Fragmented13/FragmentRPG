@@ -89,36 +89,51 @@ def bows(a, t, ramp, every=3.0, n=3, high=0.98, thick=0.30, start=-0.10, go=0.92
         a.crescent((x - 0.62 * h, 0.0), 0.86 * h, h, 0.0, -bend, bend, 0.0, 1.0, thick * (1 - 0.78 * p) * (1 - 0.18 * k), ramp, peak=0.5, worn=max(0.0, (p - 0.42) / 0.58), bright=1.0 - 0.34 * p - 0.06 * k, salt=33 + k, rim=rim if p < 0.5 else 1, inner=0.24)
 
 
-def ticks(a, n, p, ramp, salt=5, start=0.0, near=0.44, go=0.62, long=0.46, fat=0.155, rim=2, squash=1.0, ahead=0.25):
-    """The marks round a knock: short fat strokes that stand off it, wide at their outer end, and jump away. p: 0..1."""
+def ticks(a, n, p, ramp, salt=5, start=0.0, near=0.34, go=0.70, long=0.52, fat=0.17, rim=2, squash=1.0, ahead=0.30):
+    """The marks round a knock: hard wedges of uneven length, thin where they leave it and cut off square, that jump away. p: 0..1."""
     for k in range(n):
-        ang = start + TAU * (k + rnd(k, salt, -0.10, 0.10)) / n
-        share = rnd(k, salt + 1, 0.80, 1.10) * (1 + ahead * math.cos(ang))
-        d0 = (near + go * out(p, 2.0)) * share
-        d1 = d0 + long * share * (1 - 0.85 * p ** 1.3)
-        c, s_ = math.cos(ang), math.sin(ang) * squash
-        m = a.stroke(d0 * c, d0 * s_, d1 * c, d1 * s_, fat * 0.34 * (1 - 0.7 * p), fat * (1 - 0.72 * p))
-        v = -a.X * s_ + a.Y * c
-        u = (a.X * c + a.Y * s_ - d0) / max(1e-6, d1 - d0)
-        a.lay(m, 0.50 + 0.34 * np.clip(u, 0, 1) - 0.20 * p + 0.11 * np.sign(v), ramp)
+        ang = start + TAU * (k + rnd(k, salt, -0.24, 0.24)) / n
+        share = (1.15, 0.62, 0.92, 0.55, 1.05, 0.70)[k % 6] * (1 + ahead * math.cos(ang))
+        d0 = near + go * out(p, 2.0) * (0.75 + 0.35 * share)
+        d1 = d0 + long * share * (1 - 0.88 * p ** 1.3)
+        c, s_ = math.cos(ang), math.sin(ang)
+        u, v = a.X * c + a.Y * s_ / squash, -a.X * s_ + a.Y * c
+        q = (u - d0) / max(1e-6, d1 - d0)
+        half = fat * (0.20 + 0.80 * np.clip(q, 0, 1)) * (1 - 0.70 * p) * (0.7 + 0.4 * share)
+        m = (q >= 0) & (q <= 1 - 0.22 * np.abs(v) / np.maximum(half, 1e-6)) & (np.abs(v) <= half)
+        a.lay(m, 0.52 + 0.30 * np.clip(q, 0, 1) - 0.18 * p + 0.13 * np.sign(v), ramp)
         a.rim(ramp, 0.0, rim if p < 0.6 else 1, of=m)
 
 
+def rock_face(a, size, n, ramp, start=0.2, salt=9, tone=0.72, heart=0.55, rim=2):
+    """A many-sided plate of light with its sides cut: what a knock is in its first moment."""
+    ang = a.polar()[1]
+    t = (ang - start) / TAU * n
+    k = np.floor(t) % n
+    R = size * (0.82 + 0.30 * D._hash(k, 3, salt))
+    f = t - np.floor(t)
+    R1 = size * (0.82 + 0.30 * D._hash((k + 1) % n, 3, salt))
+    edge = R * R1 * math.sin(TAU / n) / np.maximum(1e-6, R * np.sin(f * TAU / n) + R1 * np.sin((1 - f) * TAU / n))      # straight sides
+    d = a.polar()[0]
+    m = d <= edge
+    a.lay(m, tone + 0.20 * (D._hash(k, 7, salt) - 0.5) * 2 - 0.10 * (d > edge * 0.86), ramp)
+    a.lay(d <= edge * heart, 1.0, ramp)
+    a.rim(ramp, 0.0, rim, of=m)
+    return m
+
+
 def blunt(foe=False, name="Blunt_Blow", ramp=GOLD, size=1.0, bits=WOOD):
-    r = Rig(name, 62, seed=11)
+    r = Rig(name, 62, foe=foe, seed=11)
     pics, times = [], [0, 2, 4, 6, 8, 11, 14, 18, 22]
     for i, t in enumerate(times):
         a = Art(2.9, 2.6)
         if i >= 1:
             bows(a, t - 3, ramp)
         if t <= 14:
-            ticks(a, 8, t / 15.0, ramp, 35, 0.2)
-        core = (0.24, 0.40, 0.44, 0.36, 0.24, 0.10, 0, 0, 0)[i] * size           # the knock itself: round, with a hard shaded edge
+            ticks(a, 11, t / 15.0, ramp, 35, 0.2)
+        core = (0.30, 0.46, 0.46, 0.36, 0.24, 0.10, 0, 0, 0)[i] * size
         if core:
-            m = a.disc(0, 0, core)
-            a.lay(m, 0.62 - 0.30 * (np.hypot(a.X, a.Y) > core * 0.80), ramp)
-            a.lay(a.disc(-0.10 * core, 0.12 * core, core * 0.66), 1.0, ramp)
-            a.rim(ramp, 0.0, 2, of=m)
+            rock_face(a, core, 7, ramp, 0.2 + 0.1 * i, 9, 0.60, 0.62)
         pics.append(a)
     r.draw(pics, times, 27)
     r.breaks = 54
@@ -127,9 +142,9 @@ def blunt(foe=False, name="Blunt_Blow", ramp=GOLD, size=1.0, bits=WOOD):
     return r
 
 
-def earth(foe=False):
+def earth(foe=False, name="Earth_Hit", fire=HOT):
     """A boulder that is there with the blow, goes white along its cracks and flies apart in blocks; dust, and hot cracks that dull."""
-    r = Rig("Earth_Hit", 68, seed=13)
+    r = Rig(name, 68, foe=foe, seed=13)
     pics, times = [], [0, 2, 4, 6, 8, 11, 15, 19, 24, 30, 37, 45]
     lines = []
     for k, (ang, far) in enumerate(((2.5, 0.62), (1.2, 0.50), (0.25, 0.70), (-0.75, 0.56), (-1.9, 0.62), (-2.9, 0.46))):
@@ -139,7 +154,7 @@ def earth(foe=False):
         lines.append((zigzag(p[0], p[1], p[0] + 0.26 * math.cos(b), p[1] + 0.26 * math.sin(b), 3, 0.04, 83 + 7 * k), 0.032))
     for i, t in enumerate(times):
         a = Art(2.9, 2.5)
-        if i >= 2:
+        if i >= 2 and fire is not None:
             q = min(1.0, (t - 4) / 50.0)
             left = 1.0 if q < 0.45 else 1 - (q - 0.45) / 0.55 * 0.8
             for hot in (0, 1):
@@ -149,6 +164,8 @@ def earth(foe=False):
                         a.line(ln[:n], w * (1 - 0.45 * q), 0.012, max(0.10, 0.98 - 0.95 * q ** 0.8), HOT)
                     else:
                         a.line(ln[:n], w * (1 - 0.45 * q) + a.one * 1.3, 0.012 + a.one * 1.2, 0.0, ROCK)
+        if fire is None and 2 <= i <= 7:                                         # a stone with no fire in it: the knock's own marks
+            ticks(a, 9, (t - 4) / 14.0, GOLD, 72, 0.4, 0.52, 0.60, 0.40, 0.13)
         pics.append(a)
     r.draw(pics, times, 60)
     # the boulder's own blocks: one in the middle, the others round it
@@ -169,8 +186,8 @@ def earth(foe=False):
                 k = 0.80 + 0.32 * out(f / 4.0, 2)
                 return mid + at * k, q0, 0.92 + 0.10 * min(1, f / 3.0)
             return fly(f)
-        r.block("Stone%d" % (i + 1), (size, size - 2 * (i % 2), size - 3 * (i % 3 == 1)), chunk(ROCK, i, -0.22, 0.05, 0.12, 0.17, HOT, 0.0), way)
-    dust(r, ((20, 7.0, 1.5, 2), (150, 6.6, 1.4, 2), (-95, 6.0, 1.1, 1)), (0, CHEST - 10, 4), 101, t0=5, hot=HOT)
+        r.block("Stone%d" % (i + 1), (size, size - 2 * (i % 2), size - 3 * (i % 3 == 1)), chunk(ROCK, i, -0.22 if fire is not None else -0.12, 0.05, 0.12, 0.17, fire, 0.0), way)
+    dust(r, ((20, 7.0, 1.5, 2), (150, 6.6, 1.4, 2), (-95, 6.0, 1.1, 1)), (0, CHEST - 10, 4), 101, t0=5, hot=fire if fire is not None else GOLD)
     return r
 
 
@@ -209,7 +226,7 @@ def cut_line(a, q, ang, long, wide, ramp, at=(0.0, 0.0), dark=None):
 
 
 def blade(foe=False, name="Blade_Slash", ramp=STEEL, mark=HOT):
-    r = Rig(name, 62, seed=17)
+    r = Rig(name, 62, foe=foe, seed=17)
     times = [0, 2, 4, 6, 8, 11, 14, 17, 21, 25, 30, 36, 42, 49]
     pics = [Art(3.0, 2.9) for _ in times]
     for i, t in enumerate(times):
@@ -259,7 +276,7 @@ def gashes(pics, times, ramp, lanes, t0=0, tilt=0.0, long=1.0, wide=0.105, bow=0
 
 
 def claw(foe=False, name="Claw_Swipe", ramp=HOT, bits=None, dark=None):
-    r = Rig(name, 62, seed=19)
+    r = Rig(name, 62, foe=foe, seed=19)
     times = [0, 2, 4, 6, 8, 10, 13, 16, 20, 25, 31, 38, 46]
     pics = [Art(2.7, 2.6) for _ in times]
     gashes(pics, times, ramp, ((-0.52, 0.80), (-0.17, 1.0), (0.18, 1.0), (0.52, 0.76)), 0, -0.42, 1.02, 0.115, 0.16, 50.0, dark)
@@ -366,7 +383,7 @@ def snap_marks(pics, times, ramp, snap, rows=((0.13, 5, 1.12), (-0.13, 4, 0.88))
 
 
 def bite(foe=False, name="Bite", bone=BONE, gum=FLESH, ramp=HOT, tip=None, drops=None, scale=1.0):
-    r = Rig(name, 62, seed=23)
+    r = Rig(name, 62, foe=foe, seed=23)
     times = [0, 2, 4, 6, 8, 11, 14, 18, 23, 29, 36, 44]
     pics = [Art(2.7, 1.9) for _ in times]
     snap_marks(pics, times, ramp, 4)
@@ -550,10 +567,10 @@ def void_tear(foe=True, name="Void_Tear"):
     return r
 
 
-def cold_hand(foe=True):
+def cold_hand(foe=True, name="Cold_Hand", ramp=ICE, up=-0.24, breath=ICE, print_=ICE, bony=False):
     """A ghost's hand of ice closes round him: four fingers from its side, a thumb from the other; they grip, crack and fall off in pieces;
     where they held him there is rime."""
-    r = Rig("Cold_Hand", 74, foe=foe, seed=37)
+    r = Rig(name, 74, foe=foe, seed=37)
     grip, burst, gone = 5, 30, 62
     #          height on the body, how far round, how thick
     fingers = [(34, 0.98, 11), (14, 1.12, 12), (-6, 1.08, 12), (-26, 0.90, 11)]
@@ -580,7 +597,7 @@ def cold_hand(foe=True):
             q1 = way(burst)
             v = np.array((q1[0][0] * 0.045, rnd(5 * n + k, 241, 0.8, 2.6), 1.2 + rnd(5 * n + k, 242, 0, 1.6)))
             fall = thrown(q1[0], v, 243 + 5 * n + k, burst + k, 30, (5, 13), (1.0, 1.0, 1), 12, turn0=q1[1], half=6)
-            r.block("Finger%d_%d" % (n + 1, k + 1), (thick - 2 * k, long, thick - 1 - 2 * k), gem(ICE, 250 + 3 * n + k, -0.24 + 0.06 * k, 0.10), lambda f, way=way, fall=fall, k=k: way(f) if f < burst + k else fall(f), glow=True, fine=1.3)
+            r.block("Finger%d_%d" % (n + 1, k + 1), (thick - 2 * k, long, thick - 1 - 2 * k), (chunk(ramp, 250 + n % 2, up + 0.04 * k, 0.06, 0.05, 0.22, cut=2) if bony else gem(ramp, 250 + 3 * n + k, up + 0.06 * k, 0.10)), lambda f, way=way, fall=fall, k=k: way(f) if f < burst + k else fall(f), glow=True, fine=1.3)
         # a nail of clear ice at each tip
         def nail(f, n=n, thumb=thumb, y=y, reach=reach):
             if f < 1 or f >= burst:
@@ -592,7 +609,7 @@ def cold_hand(foe=True):
             R = 36 + 20 * (1 - shut)
             along = np.array((-math.sin(b), -0.10, math.cos(b))) * (-1 if not thumb else 1)
             return np.array((math.cos(b) * R, BODY[1] + 13 + y * (1 + 0.9 * (1 - shut)) - 9.0, BODY[2] + 7 + math.sin(b) * R)), q_mul(upon(along), CORNER), min(1.0, 0.5 + f / 6.0)
-        r.block("Nail%d" % (n + 1), (8, 8, 8), gem(ICE, 270 + n, 0.04), nail, like="Nail1" if n else None, glow=True)
+        r.block("Nail%d" % (n + 1), (8, 8, 8), (chunk(ramp, 270, up + 0.10) if bony else gem(ramp, 270 + n, up + 0.28)), nail, like="Nail1" if n else None, glow=True)
     times = [0, 2, 4, 6, 8, 11, 15, 20, 26, 30, 32, 35, 40, 47, 55]
     pics = []
     for i, t in enumerate(times):
@@ -601,20 +618,20 @@ def cold_hand(foe=True):
             for k in range(7):
                 ang = TAU * k / 7 + 0.4
                 ln = zigzag(0.08 * math.cos(ang), 0.08 * math.sin(ang), (0.55 + 0.12 * (i - 9)) * math.cos(ang), 0.50 * math.sin(ang), 4, 0.07, 283 + k)
-                a.line(ln, 0.035, 0.012, 1.0, ICE, rim=1)
+                a.line(ln, 0.035, 0.012, 1.0, print_, rim=1)
         if t >= 32:                                                             # the print it leaves: four bars and a thumb
             q = (t - 32) / 28.0
             for y, x0, x1 in ((0.32, -0.30, 0.30), (0.12, -0.34, 0.34), (-0.08, -0.34, 0.32), (-0.27, -0.30, 0.24)):
                 m = a.stroke(x0, y, x1, y - 0.10, 0.060 * (1 - 0.5 * q), 0.035 * (1 - 0.5 * q))
                 m &= D._hash(a.px // 2, a.py // 2, 283) > 0.9 * max(0.0, q - 0.35)
-                a.lay(m, 0.86 - 0.5 * q, ICE)
-                a.rim(ICE, 0.05, 1, of=m)
+                a.lay(m, 0.86 - 0.5 * q, print_)
+                a.rim(print_, 0.05, 1, of=m)
         pics.append(a)
     r.draw(pics, times, 62)
-    dust(r, ((90, 3.4, 0.85, 1), (-20, 3.6, 0.80, 1), (200, 3.6, 0.80, 1)), (0, CHEST - 8, 10), 288, ramp=ICE, t0=4, life=(34, 44), rise=0.16, balls=3)
+    dust(r, ((90, 3.4, 0.85, 1), (-20, 3.6, 0.80, 1), (200, 3.6, 0.80, 1)), (0, CHEST - 8, 10), 288, ramp=breath, t0=4, life=(34, 44), rise=0.16, balls=3)
     for i in range(7):
         ang = spread(7, i, 285)
-        r.block("Flake%d" % (i + 1), (6, 6, 2), gem(ICE, i, 0.2), rolls((22 * math.cos(ang), CHEST, 14), (rnd(i, 286, 1.4, 3.0) * math.cos(ang), 2.0 * math.sin(ang) + 0.8, 0.8), 287 + i, 5 + (25 if i % 2 else 0), 38, 1.0, 0.07, -0.55, 6), like="Flake%d" % (i % 2 + 1) if i > 1 else None, glow=True)
+        r.block("Flake%d" % (i + 1), (6, 6, 2), gem(print_, i, 0.2), rolls((22 * math.cos(ang), CHEST, 14), (rnd(i, 286, 1.4, 3.0) * math.cos(ang), 2.0 * math.sin(ang) + 0.8, 0.8), 287 + i, 5 + (25 if i % 2 else 0), 38, 1.0, 0.07, -0.55, 6), like="Flake%d" % (i % 2 + 1) if i > 1 else None, glow=True)
     return r
 
 
@@ -940,14 +957,17 @@ def thorn_rake(foe=True):
             for n in range(16):
                 w = 0.100 * math.sin(math.pi * min(1.0, 0.18 + 0.82 * (n / 16.0))) ** 0.6 + 0.012
                 m |= a.stroke(*pts[n], *pts[n + 1], w)
-            a.lay(m, 0.46 + 0.16 * np.sign(np.sin(22 * a.X + 15 * a.Y)) + 0.10 * (a.Y - a.X), LEAF)
+            light = np.roll(np.roll(m, 3, 0), -2, 1) & m
+            a.lay(m, 0.34 + 0.06 * (noise(a.px, a.py, 3.5, 439) - 0.5), LEAF)
+            a.lay(m & ~light, 0.56, LEAF)
+            a.lay(m & ~(np.roll(np.roll(m, -3, 0), 3, 1)), 0.17, LEAF)
             for n in range(1, 16, 2):
                 (x0, y0), (x1, y1) = pts[n], pts[n + 1]
                 d = math.hypot(x1 - x0, y1 - y0) or 1e-9
                 side = 1 if n % 4 == 1 else -1
                 nx, ny = -(y1 - y0) / d * side, (x1 - x0) / d * side
-                z = a.stroke(x0, y0, x0 + 0.22 * nx - 0.07 * (x1 - x0) / d, y0 + 0.22 * ny - 0.07 * (y1 - y0) / d, 0.055, 0.004)
-                a.lay(z, 0.62, FLESH)
+                z = a.stroke(x0, y0, x0 + 0.27 * nx - 0.09 * (x1 - x0) / d, y0 + 0.27 * ny - 0.09 * (y1 - y0) / d, 0.062, 0.004) & ~m
+                a.lay(z, 0.60 + 0.12 * side, BONE)
                 m |= z
             a.rim(LEAF, 0.0, 2, of=m)
     r.draw(pics, times, 56)
@@ -1045,9 +1065,9 @@ def venom_bite(foe=True):
                 x, run = k * 0.31, 0.46 * min(1.0, (t - 6) / 30.0)
                 m = a.stroke(x, -0.18, x + 0.02 * k, -0.18 - run, 0.050 * (1 - 0.4 * q), 0.024) | a.disc(x + 0.02 * k, -0.18 - run, 0.058 * (1 - 0.4 * q))
                 a.lay(m, 0.66 - 0.25 * q, MOSS)
-                z = a.disc(x, -0.17, 0.095 * (1 - 0.4 * q), 1.25)
-                a.lay(z, 0.80 - 0.3 * q, MOSS)
-                a.lay(a.disc(x, -0.17, 0.052 * (1 - 0.4 * q), 1.25), 0.0, MOSS)
+                z = a.spindle(x, -0.15, math.pi / 2, 0.15 * (1 - 0.4 * q), 0.080 * (1 - 0.4 * q), 0.6)[0] > 0
+                a.lay(z, 0.86 - 0.35 * q, MOSS)
+                a.lay(np.roll(m, -1, 1) & m & (np.abs(a.X - x) < a.one * 1.2), 0.92 - 0.3 * q, MOSS)
                 a.rim(MOSS, 0.0, 1, of=m | z)
         pics.append(a)
     r.draw(pics, times, 60)
@@ -1094,7 +1114,13 @@ def bomb(foe=True, name="Bomb_Blast"):
                 far = ring_ * (0.95 + 0.85 * out(p, 2.0))
                 rr = rnd(k, 463, 0.36, 0.50) * (1.05 if p < 0.15 else 1 - 0.72 * p) * (1 if k < 9 else 1 - 1.3 * p)
                 balls.append((far * math.cos(ang), far * math.sin(ang) + 0.22 * p, max(0.0, rr)))
-            a.puffs(balls, HOT, 0.98 - 0.45 * p, 0.26 - 0.20 * p, 0.05, rim=2, whole=0.25, rim_tone=0.0, steps=9)
+            b = Art(3.4, 3.2, 40)
+            b.puffs(balls, HOT, 0.98 - 0.45 * p, 0.26 - 0.20 * p, 0.05, rim=0, whole=0.25, steps=9)
+            if p > 0.20:
+                rag = noise(a.X * 40 + 9, (a.Y - 0.5 * p) * 26, 7.0, 477) * 0.62 + noise(a.X * 40, a.Y * 40 - 30 * p, 3.2, 478) * 0.38
+                b.on &= rag > 0.10 + 0.62 * (p - 0.20) / 0.80
+            a.rgb[b.on], a.on = b.rgb[b.on], a.on | b.on
+            a.rim(HOT, 0.0, 2 if p < 0.5 else 1, of=b.on)
             if p < 0.55:                                                        # its heart
                 a.puffs([(x * 0.62, y * 0.62, rr * (0.66 - p)) for x, y, rr in balls], HOT, 1.0, 0.66, 0.0, rim=0, whole=0.3)
         pics.append(a)
@@ -1169,17 +1195,17 @@ def door(foe=True, name="Door_Slam"):
     pics = []
     for i, t in enumerate(times):
         a = Art(3.1, 3.1, 44)
-        for k, late in enumerate((0, 5, 10)):                                   # squares of light that run out from round the door
+        for k, late in enumerate((0, 6)):                                       # squares of light that run out from round the door
             f = t - 2 - late
             if f < 0 or f > 16:
                 continue
             p = f / 16.0
-            w, h, th = 0.72 + 0.66 * out(p, 2), 0.86 + 0.56 * out(p, 2), 0.20 * (1 - 0.85 * p)
+            w, h, th = 0.80 + 0.58 * out(p, 2), 0.92 + 0.50 * out(p, 2), (0.15 - 0.05 * k) * (1 - 0.85 * p)
             d = np.maximum(np.abs(a.X) - w, np.abs(a.Y) - h)
             m = (d <= 0) & (d > -th)
             if p > 0.4:
                 m &= D._hash(np.floor(np.where(np.abs(a.X) / w > np.abs(a.Y) / h, a.Y, a.X) / 0.17), k, 491) > (p - 0.4) / 0.6
-            a.lay(m, 0.92 - 0.45 * p - 0.18 * (d < -th * 0.55), GOLD)
+            a.lay(m, 0.72 - 0.34 * p + 0.22 * (d > -th * 0.45), GOLD)
             a.rim(GOLD, 0.0, 2 if p < 0.5 else 1, of=m)
         pics.append(a)
     r.draw(pics, times, 32, dense=44)
@@ -1201,14 +1227,517 @@ def door(foe=True, name="Door_Slam"):
     return r
 
 
-ALL = {"Blunt_Blow": blunt, "Earth_Hit": earth, "Blade_Slash": blade, "Claw_Swipe": claw, "Bite": bite, "Ice_Impact": ice,
-       "Void_Tear": void_tear, "Cold_Hand": cold_hand,
-       "Void_Lash": lambda: lash("Void_Lash", OBSID, VOID, 51, bits=OBSID, knobs=suckers), "Root_Lash": lambda: lash("Root_Lash", WOOD, HOT, 53, bits=LEAF, knobs=thorned, bark=True, up=-0.14, thick=0.19),
-       "Tongue_Lash": lambda: lash("Tongue_Lash", FLESH, HOT, 57, bits=FLESH, wet=True, thick=0.24, glow_bits=True, bit_shape=((5, 7, 5), (7, 7, 7), (4, 5, 4))),
-       "Ram": ram, "Iron_Blow": iron, "Pick_Point": pick}
+def fire_spray(foe=True):
+    """A stream of fire washes over him from the side it came from: tongues that run through and past him, coals, and small flames that stay."""
+    r = Rig("Fire_Spray", 70, foe=foe, seed=97)
+    times = [0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 26, 30, 35, 41, 48]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(3.3, 2.3, 42)
+        head, tail = -1.5 + 3.2 * min(1.0, 0.30 + t / 7.0), -1.55 + 3.0 * max(0.0, (t - 12) / 20.0) ** 1.3
+        if t < 33:
+            x, y = a.X, a.Y
+            n = noise(x * 20 - 9.5 * t, y * 26, 6.0, 511) * 0.62 + noise(x * 40 - 16 * t, y * 40 + 5, 4.0, 512) * 0.38
+            p = (x - tail) / max(0.2, head - tail)
+            wide = (0.24 + 0.46 * np.clip((x + 1.5) / 1.9, 0, 1) ** 0.8) * np.clip((1.04 - p) / 0.35, 0, 1) ** 0.6 * np.clip(p / 0.10, 0, 1) ** 0.5
+            mid = 0.10 * np.sin(2.6 * x - 0.55 * t) + 0.12 * np.clip(x, 0, 2)
+            q = np.abs(y - mid) / np.maximum(wide, 1e-6)
+            heat = 1.08 - q + 0.95 * (n - 0.5) - 0.30 * np.clip(p - 0.4, 0, 1)
+            m = (heat > 0.26) & (p > 0) & (p < 1.04)
+            a.lay(m, np.clip(0.16 + 0.92 * (heat - 0.26), 0.12, 1.0), HOT, 7)
+        if t >= 6:                                                              # what goes on burning on him
+            f = min(1.0, (t - 6) / 10.0) * (1 - max(0.0, (t - 38) / 18.0))
+            for k in range(5):
+                x0, y0 = -0.34 + 0.17 * k, -0.40 + 0.16 * ((k * 2) % 5) / 2
+                h, w = (0.34 + 0.14 * math.sin(1.1 * t + 2 * k)) * f, 0.095 * f
+                if h < 0.05:
+                    continue
+                v = (a.Y - y0) / h
+                u = a.X - x0 - 0.07 * np.sin(5 * v - 0.5 * t + k) * np.clip(v, 0, 1)
+                half = w * np.clip(1 - np.clip(v, 0, 1) ** 1.3, 0, 1) * np.clip((v + 0.18) / 0.25, 0, 1) ** 0.5
+                m = (np.abs(u) <= half) & (v > -0.18) & (v < 1)
+                a.lay(m, np.clip(0.94 - 0.55 * np.abs(u) / np.maximum(half, 1e-6) - 0.32 * np.clip(v, 0, 1), 0.2, 1), HOT, 7)
+        a.rim(HOT, 0.0, 2 if t < 20 else 1)
+        pics.append(a)
+    r.draw(pics, times, 58, dense=42)
+    for i in range(10):
+        v = rnd(i, 513, 3.0, 5.6)
+        r.block("Coal%d" % (i + 1), ((5, 5, 5), (7, 6, 6))[i % 2], ember(HOT, i % 2, 0.70, 0.42), thrown((-10 + 3 * i, CHEST - 6 + rnd(i, 514, -14, 16), 12), (v, rnd(i, 515, 0.6, 3.4), rnd(i, 516, -0.8, 2.0)), 517 + i, 3 + i, 34, (6, 16), (0.6, 1.0, 2), 12), like="Coal%d" % (i % 2 + 1) if i > 1 else None, glow=True)
+    return r
 
 
-ALL.update({"Web_Snare": web, "Thorn_Rake": thorn_rake, "Venom_Bite": venom_bite, "Spore_Pop": spore_pop, "Bomb_Blast": bomb, "Boot": boot, "Door_Slam": door})
+def fist(foe=True, name="Big_Fist", ramp=MOSS, up=-0.22, bits=None, dusts=SMOKE, light=GOLD, big=1.0, crumbs=0, cuff=None, seam=None):
+    """A huge fist in blocks: it is driven into him, stays a moment pressed against him with its knuckles white, and goes to pieces or to
+    dust; the air bows before it."""
+    r = Rig(name, 64, foe=foe, seed=103)
+    times = [0, 2, 4, 6, 8, 11, 14, 18, 22]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(3.0, 2.8)
+        bows(a, t - 2, light, 3.0, 3, 1.06 * big, 0.32, 0.10, 0.95)
+        if t <= 14:
+            ticks(a, 9, t / 15.0, light, 521, 0.5, 0.42, 0.66, 0.46, 0.15)
+        pics.append(a)
+    r.draw(pics, times, 27)
+    r.breaks = 52
+    k = big
+    #        where in the fist (along the blow, up, toward the eye), its size
+    parts = [("Palm", (-22, 0, 0), (26, 44, 40)), ("Thumb", (-8, 14, 24), (30, 15, 14)), ("Wrist", (-46, 0, 0), (26, 30, 28))]
+    parts += [("Knuckle%d" % (n + 1), (0, 18.5 - 12.4 * n, 2), (25, 11, 38 - 3 * (n == 3))) for n in range(4)]
+    base = np.array((-8.0, CHEST - 2, 12.0))
+    tiltq = q_mul(q_axis("y", 14), q_axis("z", -7))
+    m3 = B.q_to_mat(tiltq)
+    for j, (n, at, size) in enumerate(parts):
+        size = tuple(int(round(v * k)) for v in size)
+
+        def there(f, at=np.array(at, float) * k):
+            x = -92 * (1 - (min(f, 3) / 3.0) ** 1.5) if f < 3 else 5.0 * math.exp(-(f - 3) / 2.2) * math.cos((f - 3) * 1.2)
+            if f > 13:
+                x -= 0.35 * (f - 13) ** 1.5
+            return base + m3 @ at + np.array((x, 0, 0))
+        go = 16 + j % 3
+        if crumbs:
+            fly = thrown(there(go), (rnd(j, 522, -2.4, 0.8), rnd(j, 523, 1.4, 3.6), rnd(j, 524, -0.4, 1.0)), 525 + j, go, 30, (4, 11), (1, 1, 1), 16, turn0=tiltq, half=8)
+
+        def way(f, there=there, go=go, fly=fly if crumbs else None):
+            if f < go:
+                return there(f), tiltq, min(1.0, 0.86 + 0.05 * f)
+            if fly:
+                return fly(f)
+            g = 1 - ease(go, go + 9, f)
+            return None if g < 0.05 else (there(f), tiltq, g)
+        paint = chunk(cuff if cuff is not None and n == "Wrist" else ramp, 530 + j, up + (0.10 if n.startswith("Knuckle") else 0.0), 0.05, 0.06 if not crumbs else 0.13, 0.20, seam=seam, seam_at=0.05, cut=3)
+        r.block(n, size, paint, way, glow=False)
+    dust(r, ((30, 6.6, 1.3, 2), (-40, 6.4, 1.2, 2), (150, 5.0, 0.9, 1)), (6, CHEST - 8, 4), 541, ramp=dusts, hot=light)
+    if crumbs:
+        chips(r, crumbs, (4, CHEST - 4, 10), 543, ramp, sizes=(12, 9, 7), t0=4, speed=(2.4, 4.6))
+    return r
+
+
+def sand(foe=True):
+    """A handful of sand in his eyes: a round burst of grains, a veil that hangs, and the glint of what was taken."""
+    r = Rig("Sand_Burst", 64, foe=foe, seed=107)
+    times = [0, 2, 4, 6, 9, 12, 16, 21, 27, 34, 42]
+    grains = [(rnd(k, 551, -1.25, 1.25) + (0 if k % 4 else math.pi), rnd(k, 552, 0.35, 1.35), rnd(k, 553, 0, 1), 1 + k % 3) for k in range(130)]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(3.0, 2.5)
+        q = t / 46.0
+        if i <= 6:                                                              # the veil: a fan of it, thick at first
+            p = t / 18.0
+            rr, ang = a.polar(-0.45, -0.05)
+            R = 0.45 + 1.15 * out(p, 2)
+            m = (rr < R) & (rr > R * (0.15 + 0.75 * p)) & (np.abs(ang) < 0.98)
+            m &= noise(a.px, a.py, 5, 554) * 0.6 + noise(a.px, a.py, 2.2, 555) * 0.4 > 0.20 + 0.42 * p
+            a.lay(m, 0.36 + 0.34 * noise(a.px, a.py, 6, 556) + 0.12 * a.Y - 0.08 * p, SAND, 8)
+            a.rim(SAND, 0.06, 1, of=m)
+        for ang, fast, late, z in grains:
+            d = fast * out(q * 1.9, 2.2)
+            x, y = -0.40 + d * math.cos(ang), -0.02 + d * math.sin(ang) - 1.15 * q * q * (0.6 + late)
+            if t < 38 + 10 * late:
+                a.dot(x, y, z + (1 if t < 8 else 0), 0.30 + 0.42 * late, SAND)
+        pics.append(a)
+    r.draw(pics, times, 50)
+    dust(r, ((14, 6.0, 1.2, 2), (-28, 5.6, 1.0, 2), (52, 5.2, 0.9, 1)), (-6, CHEST, 8), 557, ramp=SAND, life=(36, 48))
+    return r
+
+
+def great_blade(foe=True, name="Great_Blade", ramp=STEEL, mark=GOLD, ghost=None):
+    """An executioner's cut: a blade as tall as a man and a half falls out of the air, goes through to the ground, and stands there; the light
+    it cut slides apart."""
+    r = Rig(name, 76, foe=foe, seed=109)
+    blade_ = Art(0.86, 2.7, middle=(0.5, 0.5))
+    x, y = blade_.X, blade_.Y
+    half = np.where(y > -0.95, 0.27 + 0.03 * np.sin(y * 2.2), 0.27 * np.clip((y + 1.32) / 0.37, 0, 1))
+    m = (np.abs(x) <= half) & (y < 1.30) & (y > -1.32)
+    blade_.lay(m, np.where(x < -0.04, 0.60, 0.40) + 0.10 * np.clip(y, -1, 1), ramp)
+    blade_.lay(m & (np.abs(x) > half - 0.075), np.where(x < 0, 0.98, 0.80), ramp)
+    blade_.lay(m & (np.abs(x) < 0.045), 0.22, ramp)
+    for k in range(5):
+        blade_.lay(m & (np.abs(x) < 0.030) & (np.abs(y - (0.95 - 0.38 * k)) < 0.075), 0.86, mark)
+    blade_.rim(ramp, 0.0, 2, of=m)
+
+    def falls(f):
+        if f > 34:
+            return None
+        y0 = 2.5 * (1 - (min(f, 4) / 4.0) ** 1.8) if f < 4 else 0.0
+        shake = 0.05 * math.exp(-max(0, f - 4) / 3.0) * math.sin(f * 2.1)
+        up, back = lean((y0 - 0.10) * PX)
+        wear = ease(24, 34, f)
+        return (shake * PX, CHEST + up, FRONT + 6 + back), q_mul(q_axis("x", -TILT), q_axis("z", 7)), (1 - 0.92 * wear, 1 + 0.12 * wear, 1.0)
+    r.card("Blade", blade_, falls)
+    times = [0, 2, 4, 6, 8, 11, 14, 18, 23, 29, 36, 44, 52]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(2.8, 3.3, 42)
+        if t < 4:                                                               # what falls before it: a line of light down to the ground
+            z = np.abs(a.X - 0.12 * a.Y) < (0.02, 0.05)[i]
+            a.lay(z, 0.9, mark)
+            a.rim(mark, 0.0, 1, of=z)
+        else:
+            q = (t - 4) / 24.0
+            if q < 1:                                                           # the light it cut slides apart, half to each side
+                for k in (-1, 1):
+                    off = 0.10 + 0.70 * out(q, 2)
+                    u, v = (a.X - 0.12 * a.Y - k * off) * k, a.Y + k * 0.16 * q
+                    R = 1.25 * (1 - 0.25 * q)
+                    n = (u > 0) & (np.hypot(u / (0.62 * (1 - 0.72 * q)), v / R) < 1)
+                    if q > 0.45:
+                        n &= D._hash(np.floor(v / 0.16), k, 561) > (q - 0.45) / 0.55
+                    a.lay(n, 0.90 - 0.55 * u / 0.62 - 0.35 * q, mark)
+                    a.rim(mark, 0.0, 2 if q < 0.5 else 1, of=n)
+            q = min(1.0, (t - 4) / 54.0)
+            cut_line(a, q, math.pi / 2 - 0.12, 1.12, 0.075, mark, (0, 0))
+        pics.append(a)
+    r.draw(pics, times, 60, dense=42)
+    splinters(r, 8, (0, CHEST - 30, 14), 563, mark if ghost is None else ghost, t0=4, glow=True, paint=lambda c, z: ember(c, z, 0.80, 0.30), speed=(2.6, 5.0), up=(1.8, 4.6))
+    dust(r, ((8, 7.4, 1.3, 2), (172, 7.4, 1.3, 2)), (0, CHEST - 46, 6), 565, hot=mark, t0=5)
+    return r
+
+
+def spear(foe=True):
+    """A thrown spear goes in and stands in him, its shaft ringing; it works loose and drops. The air closes behind it in two hoops."""
+    r = Rig("Spear_Hit", 80, foe=foe, seed=113)
+    d = np.array((-0.74, 0.46, 0.50))
+    d = d / np.linalg.norm(d)
+    tip = np.array((4.0, CHEST - 6, 14.0))
+    pieces = [("Head", 8, (17, 26, 7), chunk(ROCK, 1, 0.08, 0.05, 0.16, 0.26)), ("Bind", 25, (13, 11, 13), chunk(FLESH, 2, -0.10)), ("Shaft1", 48, (9, 38, 9), plank(571)), ("Ring", 64, (12, 7, 12), chunk(BONE, 5, -0.05)), ("Shaft2", 84, (9, 36, 9), plank(572)), ("Vane1", 88, (24, 22, 3), chunk(FLESH, 4, -0.04, cut=6)), ("Vane2", 88, (3, 22, 24), chunk(FLESH, 6, -0.04, cut=6))]
+    for n, far, size, paint in pieces:
+        def way(f, far=far):
+            into = 34 * (1 - min(f, 3) / 3.0) if f < 3 else 3.0 * math.exp(-(f - 3) / 2.0)
+            swing = 8.0 * math.exp(-max(0, f - 3) / 10.0) * math.sin((f - 3) * 1.15) if f > 3 else 0.0
+            loose = max(0.0, f - 52)
+            if loose > 20:
+                return None
+            q = q_mul(turned((0, 0, 1), swing - 1.6 * loose), upon(-d))
+            along = B.q_to_mat(q) @ np.array((0, -1.0, 0))
+            return tip + along * (far + into + 0.9 * loose) + np.array((0, -0.16 * loose ** 1.7, 0.2 * loose)), q, 1 - ease(12, 20, loose)
+        r.block(n, size, paint, way, fine=0.8)
+    times = [0, 2, 4, 6, 8, 11, 14, 18, 23, 29, 36, 44]
+    pics = []
+    ang = math.atan2(0.66, -0.74)
+    for i, t in enumerate(times):
+        a = Art(2.9, 2.5)
+        c, s_ = math.cos(ang), math.sin(ang)
+        for late, x0 in ((1, 0.20), (5, 0.42)):                                  # hoops that jump back along the shaft
+            p = (t - late) / 18.0
+            if 0 <= p <= 1:
+                far = x0 + 0.62 * out(p, 2)
+                u, v = (a.X * c + a.Y * s_ - far) / 0.34, -a.X * s_ + a.Y * c
+                R = 0.24 + 0.34 * out(p, 2.4)
+                e = np.hypot(u, v)
+                m = (e <= R) & (e > R - 0.115 * (1 - 0.8 * p))
+                a.lay(m, 0.95 - 0.45 * p, GOLD)
+                a.rim(GOLD, 0.0, 2 if p < 0.4 else 1, of=m)
+        if i <= 4:                                                              # where the point goes in
+            rock_face(a, (0.20, 0.36, 0.34, 0.24, 0.12)[i], 5, GOLD, 0.4, 575, 0.62, 0.55)
+        if t >= 6:
+            q = (t - 6) / 46.0
+            z = a.star(0, 0, 6, 0.20 * (1 - 0.5 * q), 0.11 * (1 - 0.5 * q), 0.3, 1.0, 0.25, 47)[0] >= 0
+            a.lay(z, 0.42 - 0.3 * q, HOT)
+            a.rim(HOT, 0.0, 1, of=z)
+        pics.append(a)
+    r.draw(pics, times, 56)
+    splinters(r, 8, (0, CHEST, 12), 577, WOOD, speed=(1.8, 4.0), ahead=-0.8, t0=2)
+    return r
+
+
+def talon(ramp=OBSID, edge=VOID, long=1.5, seed=1):
+    """One black claw, bent inward, its edge burning."""
+    a = Art(0.95, long + 0.2, middle=(0.62, 0.06))
+    p = a.Y / long
+    mid = -0.42 * np.clip(p, 0, 1) ** 2.2 + 0.10 * np.sin(np.clip(p, 0, 1) * 3.0)
+    half = 0.19 * np.clip(1 - np.clip(p, 0, 1) ** 1.6, 0, 1) + 0.006
+    u = (a.X - mid) / half
+    m = (p >= -0.05) & (p <= 1) & (np.abs(u) <= 1)
+    a.lay(m, 0.30 + 0.16 * (u < -0.1) + 0.16 * (np.floor(p * 7) % 2) * (np.abs(u) < 0.8) + 0.12 * p, ramp)
+    a.lay(m & (u < -0.62), 0.62 + 0.30 * p, edge)
+    a.rim(edge, 0.0, 2, of=m)
+    return a
+
+
+def eruption(foe=True):
+    """It breaks out of the ground beneath him: clods and dust are thrown up all round, and black claws as long as arms come through, close
+    over him and sink again."""
+    r = Rig("Eruption", 74, foe=foe, seed=127)
+    dirt = tones("#24161c", "#4a2f28", "#70492f", "#946642", "#b98c5c", "#ddb884", "#fff0cc")
+    times = [0, 2, 4, 6, 9, 13, 18, 24]
+    pics = []
+    for i, t in enumerate(times):                                               # the soil, burst open: a ragged crown of it, low
+        a = Art(2.9, 2.2, 44, middle=(0.5, 0.62))
+        p = t / 30.0
+        balls = []
+        for k in range(17):
+            ang = math.pi * (k + 0.5) / 17
+            far = (0.62 + 0.75 * out(0.3 + 2.2 * p, 2)) * rnd(k, 581, 0.75, 1.15)
+            balls.append((far * math.cos(ang) * 1.15, -1.05 + far * math.sin(ang) * 1.05 - 1.4 * p * p, rnd(k, 582, 0.13, 0.27) * (1 - 0.75 * p)))
+        a.puffs(balls + [(0, -1.05, 0.62 * (1 - 1.6 * p)), (-0.5, -1.05, 0.42 * (1 - 1.6 * p)), (0.5, -1.05, 0.42 * (1 - 1.6 * p))], dirt, 0.74, 0.10, 0.10, rim=2, whole=0.2, steps=8)
+        a.cut(a.on & (noise(a.px, a.py, 4, 583) < 0.10 + 0.55 * p))
+        a.rim(dirt, 0.0, 1)
+        pics.append(a)
+    r.draw(pics, times, 30, dense=44)
+    r.breaks = 60
+    claws = [(-58, -34, 1.0, 1, 0), (52, -40, -1.0, 0.92, 2), (-34, 26, 1.0, 0.80, 1), (38, 30, -1.0, 0.86, 3), (6, -48, 1.0, 1.08, 1)]
+    for i, (x, z, side, big, late) in enumerate(claws):
+        def way(f, x=x, z=z, side=side, big=big, late=late):
+            g = f - late
+            if g < 0 or g > 44:
+                return None
+            up = out(min(1.0, g / 5.0), 2.4) + 0.05 * math.sin(g * 0.8) * math.exp(-g / 8.0) if g < 28 else 1 - ease(28, 44, g)
+            shut = 0.35 + 0.65 * ease(4, 12, g)
+            y = FLOOR + 56 - 104 * big * (1 - up)
+            return np.array((x * (1.15 - 0.15 * shut), y, BODY[2] + z)), q_mul(q_axis("x", -TILT * 0.6), q_axis("z", -side * (4 + 13 * shut) + side * 10)), (big, big, 1.0)
+        pic = talon(seed=i).image()
+        r.card("Claw%d" % (i + 1), pic if side > 0 else np.ascontiguousarray(pic[:, ::-1]), way)
+    for i in range(12):
+        b = spread(12, i, 585)
+        size = ((19, 11, 16), (14, 14, 12), (10, 9, 10))[i % 3]
+        v = rnd(i, 586, 1.6, 3.4)
+        r.block("Clod%d" % (i + 1), size, chunk(dirt, 587 + i % 3, -0.10), thrown((20 * math.cos(b), FLOOR + 66, BODY[2] + 20 * math.sin(b)), (v * math.cos(b), rnd(i, 588, 4.6, 7.4), v * math.sin(b)), 589 + i, i % 2, 50, (5, 13), (0.8, 1.0, 2), 12, half=size[1] * 0.5), like="Clod%d" % (i % 3 + 1) if i > 2 else None)
+    dust(r, ((24, 7.0, 1.35, 2), (156, 7.0, 1.35, 2), (90, 6.0, 1.1, 1)), (0, FLOOR + 74, 0), 591, ramp=SMOKE, t0=1)
+    return r
+
+
+def axe(foe=False, name="Axe_Chop", ramp=STEEL, mark=HOT):
+    """An axe comes down: a fat wedge of light that falls from over his head, bites, and is stopped dead; the split it made gapes and cools;
+    splinters both ways."""
+    r = Rig(name, 62, foe=foe, seed=131)
+    times = [0, 2, 4, 6, 8, 11, 14, 18, 23, 29, 36, 44]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(2.8, 3.0)
+        if i >= 1:                                                              # the split
+            cut_line(a, min(1.0, max(0.0, (t - 2) / 50.0)), math.radians(-74), 0.94, 0.105 if t < 12 else 0.085, mark, (0.10, -0.08))
+        life = [(0.95, 0.0, 1.0), (0.30, 0.0, 1.0), (0.0, 0.0, 1.0), (0.05, 0.05, 1.0), (0.0, 0.16, 0.96), (0.0, 0.34, 0.88), (0.0, 0.55, 0.78), (0.0, 0.80, 0.66)]
+        if i < len(life):                                                       # the axe's edge: it falls, bites and is stopped
+            drop, worn, bright = life[i]
+            for k in range(5):                                                  # the air it came through
+                x0, L = -0.62 + 0.31 * k, (0.75, 1.05, 1.30, 1.00, 0.70)[k] * (1 - i / 6.0)
+                if i < 5:
+                    m = a.stroke(x0 + 0.10, 0.20 + drop, x0 + 0.30, 0.20 + drop + L, 0.050 * (1 - i / 6.0), 0.006)
+                    a.lay(m, 0.62, ramp)
+                    a.rim(ramp, 0.0, 1, of=m)
+            a.crescent((0.02, 0.42 + drop), 0.92, 0.92, 0.16, math.pi + 0.10, TAU - 0.10, 0.0, 1.0, 0.70 * (1 - 0.4 * worn), ramp, peak=0.5, worn=worn, bright=bright, strand=0.085, salt=607, rim=2 if i < 6 else 1, inner=0.12)
+        pics.append(a)
+    r.draw(pics, times, 56)
+    for k, side in enumerate((1, -1)):
+        for j in range(5):
+            i = 5 * k + j
+            v = rnd(i, 602, 2.2, 4.6)
+            r.block("Bit%d" % (i + 1), ((4, 14, 4), (3, 9, 3))[j % 2], ember(mark, j % 2, 0.74, 0.32), thrown((side * 6, CHEST - 14, 14), (side * v, rnd(i, 603, 1.6, 4.4), rnd(i, 604, 0.2, 2.0)), 605 + i, 3 + j % 2, 30, (10, 22), (0.8, 1, 2), 10), like="Bit%d" % (j % 2 + 1) if i > 1 else None, glow=True)
+    return r
+
+
+def great_slash(foe=False):
+    """A great sword's sweep: a crescent as wide as two men goes round him level, white at its edge, with a second one in its wake; sparks
+    run off its end."""
+    r = Rig("Great_Slash", 64, foe=foe, seed=137)
+    times = [0, 2, 4, 6, 8, 11, 14, 17, 21, 25, 30, 36, 43]
+    pics = [Art(3.5, 2.4, 44) for _ in times]
+    for i, t in enumerate(times):
+        if i >= 2:
+            cut_line(pics[i], min(1.0, (t - 4) / 48.0), math.radians(12), 0.98, 0.070, GOLD, (0.02, -0.02))
+    slash(r, STEEL, pics, times, (0.0, 0.42), 1.52, 1.02, 0.16, math.pi + 0.36, TAU - 0.20, 0.62, salt=21)
+    r.draw(pics, times, 58, dense=44)
+    for i in range(9):
+        v = rnd(i, 611, 3.2, 5.8)
+        ang = -0.15 + 0.9 * i / 8
+        r.block("Spark%d" % (i + 1), (3, 11, 3), ember(GOLD, i % 3, 0.84, 0.3), thrown((34, CHEST - 12, 16), (v * math.cos(ang), v * math.sin(ang) * 0.7 + 1.4, rnd(i, 612, -0.6, 1.8)), 613 + i, 4 + i % 2, 28, (12, 24), (0.8, 1.0, 2), 10), like="Spark%d" % (i % 3 + 1) if i > 2 else None, glow=True)
+    return r
+
+
+def shield_blow(foe=False):
+    """The Tank's shield in somebody's face: the shield itself, iron and a gold boss, stops dead before him and rings; bows run on ahead."""
+    r = Rig("Shield_Blow", 60, foe=foe, seed=139)
+    a = Art(1.45, 1.62)
+    x, y = a.X, a.Y
+    half = np.where(y > 0.05, 0.58, 0.58 * np.sqrt(np.clip(1 - ((0.05 - y) / 0.80) ** 2, 0, 1)))
+    m = (np.abs(x) <= half) & (y < 0.66 + 0.05 * np.cos(x * 5)) & (y > -0.76)
+    a.lay(m, 0.38 + 0.13 * np.sign(-x) * (np.abs(x) > 0.02) + 0.12 * y + 0.05 * (noise(a.px, a.py, 6, 627) - 0.5), STEEL)
+    edge = m & ~ndimage.binary_erosion(m, iterations=5)
+    a.lay(edge, 0.50 + 0.24 * (y - x) / 1.2, GOLD)
+    a.lay(m & (np.abs(x) < 0.060) & ~edge, 0.42, GOLD)
+    a.lay(m & (np.abs(y - 0.10) < 0.060) & ~edge, 0.42, GOLD)
+    for k in range(4):
+        a.lay(a.disc((-0.32, 0.32)[k % 2], (0.42, -0.26)[k // 2], 0.045), 0.80, GOLD)
+    boss = a.disc(0, 0.10, 0.20)
+    a.lay(boss, 0.50 + 0.9 * (y - 0.10) - 0.9 * x, GOLD)
+    a.lay(a.disc(-0.06, 0.17, 0.055), 1.0, GOLD)
+    a.rim(GOLD, 0.0, 1, of=boss)
+    a.rim(IRON, 0.0, 2, of=m)
+
+    def way(f):
+        if f > 22:
+            return None
+        far = -0.95 * (1 - (min(f, 3) / 3.0) ** 1.6) if f < 3 else 0.05 * math.exp(-(f - 3) / 3.0) * math.cos((f - 3) * 1.6)
+        g = 1 - ease(13, 22, f)
+        return (far * PX, CHEST - 2, FRONT + 10), q_mul(q_axis("x", -TILT), q_mul(q_axis("y", 16), q_axis("z", -8))), (max(0.06, 0.4 + 0.6 * g) if f > 13 else 1.0, max(0.05, g), 1.0)
+    r.card("Shield", a, way)
+    times = [0, 2, 4, 6, 8, 11, 14, 18, 22]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(3.0, 2.8)
+        bows(a, t - 2, STEEL, 3.0, 3, 1.05, 0.30, 0.22, 0.92)
+        if 2 <= t <= 16:
+            ticks(a, 9, (t - 2) / 15.0, GOLD, 621, 0.1, 0.62, 0.55, 0.34, 0.11)
+        pics.append(a)
+    r.draw(pics, times, 27)
+    r.breaks = 50
+    chips(r, 6, (6, CHEST, 14), 623, STEEL, sizes=((4, 12, 3), (6, 6, 3), (3, 9, 3)), t0=3, glow=True, speed=(2.4, 4.4), paint=lambda c, z: ember(c, z, 0.86, 0.30))
+    dust(r, ((14, 6.4, 1.2, 2), (-60, 5.4, 0.9, 1)), (4, CHEST - 8, 4), 625, hot=GOLD)
+    return r
+
+
+def sun(a, q, ramp=LIGHT, size=1.0, n=12, turn=0.0, disc=0.40):
+    """A disc of light with long and short rays cut like plates. q: 0 opening .. 1 gone."""
+    grow = out(min(1.0, q * 5), 2)
+    for k in range(n):
+        ang = TAU * k / n + turn
+        long = (0.62, 0.34)[k % 2] * size * grow * (1 - 0.55 * q)
+        d0 = (0.46 + 0.42 * out(q, 2)) * size
+        u, v = a.X * math.cos(ang) + a.Y * math.sin(ang), -a.X * math.sin(ang) + a.Y * math.cos(ang)
+        p = (u - d0) / max(1e-6, long)
+        half = 0.115 * size * np.clip(1 - p, 0, 1) * (1 - 0.5 * q) + 0.012
+        m = (p >= 0) & (p <= 1) & (np.abs(v) <= half)
+        a.lay(m, 0.62 + 0.12 * np.sign(v) - 0.20 * q, ramp)
+        a.rim(ramp, 0.0, 2 if q < 0.5 else 1, of=m)
+    R = disc * size * grow * (1 - 0.9 * max(0.0, q - 0.35) / 0.65)
+    if R > 0.04:
+        d, ang = a.polar()
+        m = d <= R
+        a.lay(m, 0.70 + 0.10 * np.sign(np.sin(n / 2 * (ang - turn))) - 0.22 * (d > R * 0.82), ramp)
+        a.lay(d <= R * 0.55, 0.92, ramp)
+        a.rim(ramp, 0.0, 2, of=m)
+
+
+def petals(r, n, seed, at=(0, CHEST, 12), t0=4, life=52, ramp=LIGHT):
+    """Gold petals that open out of a light and sail down."""
+    for i in range(n):
+        ang = spread(n, i, seed)
+        v = rnd(i, seed + 1, 2.6, 4.4)
+        r.block("Petal%d" % (i + 1), (8, 13, 2), gem(ramp, 1 + i % 2, -0.16, 0.20), rolls(at, (v * math.cos(ang), v * math.sin(ang) * 0.8 + 0.8, 0.8), seed + 2 + i, t0 + i % 3, life, 1.0, 0.10, -0.62, 5, peak=0.12), like="Petal%d" % (i % 2 + 1) if i > 1 else None, glow=True)
+
+
+def light_touch(foe=False, name="Light_Touch"):
+    """The Healer's plain blow: a small sun opens on him, its rays cut like plates, and goes out in gold petals."""
+    r = Rig(name, 62, foe=foe, seed=149)
+    times = [0, 2, 4, 7, 10, 14, 18, 23, 29, 35]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(2.6, 2.6)
+        sun(a, t / 40.0, LIGHT, 0.92, 12, 0.010 * t)
+        pics.append(a)
+    r.draw(pics, times, 40)
+    r.breaks = 54
+    petals(r, 9, 631)
+    return r
+
+
+def light(foe=False):
+    """Light from above: a shaft of gold plates comes down one after another and where it touches him a sun opens; its petals sail off."""
+    r = Rig("Light_Hit", 74, foe=foe, seed=151)
+    times = [0, 2, 4, 6, 9, 13, 17, 22, 28, 35, 43]
+    pics = []
+    for i, t in enumerate(times):
+        a = Art(3.1, 3.5, 40, middle=(0.5, 0.40))
+        half = (0.10, 0.26, 0.40, 0.38, 0.32, 0.25, 0.17, 0.10, 0.04, 0, 0)[i]
+        if half:                                                                # the shaft: three slats of light with steps for a foot
+            for k, (x0, w, tone, foot) in enumerate(((0.0, 1.0, 0.72, 0.0), (-0.62, 0.34, 0.52, 0.28), (0.62, 0.34, 0.46, 0.42))):
+                m = (np.abs(a.X - x0 * half * 1.55) <= half * w * 0.62) & (a.Y > 0.05 + foot - 0.2 * (t < 5)) & (a.Y < 2.05)
+                m &= a.Y < 1.98 - 0.35 * D._hash(np.floor(a.X / 0.075), 3, 633)
+                a.lay(m, tone + 0.10 * a.Y / 2 + 0.14 * (a.X < x0 * half * 1.55), LIGHT)
+                a.lay(m & (np.abs(a.X - x0 * half * 1.55) < half * w * 0.20), 0.94, LIGHT)
+                a.rim(LIGHT, 0.0, 2 if i < 6 else 1, of=m)
+        if i >= 1:
+            sun(a, (t - 2) / 46.0, LIGHT, 1.18, 14, 0.012 * t, 0.36)
+        pics.append(a)
+    r.draw(pics, times, 48, dense=40)
+    r.breaks = 66
+    petals(r, 12, 641, life=58)
+    return r
+
+
+# every landing by its name: the first group is struck by both sides (the band's way, and by twins the enemies'), the rest by one
+ALL = {
+    "Blunt_Blow": blunt, "Earth_Hit": earth, "Blade_Slash": blade, "Claw_Swipe": claw, "Bite": bite, "Ice_Impact": ice, "Light_Hit": light, "Great_Blade": lambda: great_blade(False),
+    # the band's own
+    "Light_Touch": light_touch, "Great_Slash": great_slash, "Shield_Blow": shield_blow,
+    # iron, stone, wood and fists
+    "Axe_Chop": lambda: axe(True), "Iron_Blow": lambda: iron(True), "Pick_Point": pick, "Ram": ram, "Boot": boot, "Door_Slam": door, "Spear_Hit": spear, "Big_Fist": fist,
+    "Stone_Hit": lambda: earth(True, "Stone_Hit", None), "Sand_Burst": sand,
+    "Stone_Fist": lambda: fist(name="Stone_Fist", ramp=ROCK, up=-0.12, dusts=SMOKE, light=HOT, big=1.2, crumbs=6),
+    "Iron_Fist": lambda: fist(name="Iron_Fist", ramp=IRON, up=-0.30, light=HOT, big=1.15, seam=HOT),
+    # fire
+    "Fire_Spray": fire_spray, "Bomb_Blast": bomb,
+    # the wild
+    "Root_Lash": lambda: lash("Root_Lash", WOOD, HOT, 53, bits=LEAF, knobs=thorned, bark=True, up=-0.14, thick=0.19), "Thorn_Rake": thorn_rake,
+    "Tongue_Lash": lambda: lash("Tongue_Lash", FLESH, HOT, 57, bits=FLESH, wet=True, thick=0.24, glow_bits=True, bit_shape=((5, 7, 5), (7, 7, 7), (4, 5, 4))),
+    "Web_Snare": web, "Venom_Bite": venom_bite, "Spore_Pop": spore_pop,
+    # the dead
+    "Cold_Hand": cold_hand, "Grave_Hand": lambda: cold_hand(True, "Grave_Hand", BONE, -0.16, VOID, VOID, True),
+    "Numb_Claw": lambda: claw(True, "Numb_Claw", SOUL, SOUL), "Rot_Bite": lambda: bite(True, "Rot_Bite", WOOD, MOSS, MOSS, drops=MOSS),
+    # the void
+    "Void_Tear": void_tear, "Void_Lash": lambda: lash("Void_Lash", OBSID, VOID, 51, bits=OBSID, knobs=suckers), "Eruption": eruption,
+    "Void_Claw": lambda: claw(True, "Void_Claw", VOID, OBSID), "Void_Nip": lambda: bite(True, "Void_Nip", OBSID, VOID, VOID, tip=VOID, drops=VOID),
+    "Void_Club": lambda: blunt(True, "Void_Club", VOID, 1.0, OBSID), "Fiend_Slash": lambda: blade(True, "Fiend_Slash", MOSS, VOID),
+    "Green_Blade": lambda: great_blade(name="Green_Blade", ramp=OBSID, mark=MOSS)}
+
+
+# ------------------------------------------------------------------------------------------------ the pack's files
+# name -> what it is, as props.json says it. twin: it is struck from both sides (the band's way, and the enemies'); everything else looks
+# the same from both or is struck by one side only (its rig says which: foe).
+TWINS = ("Blunt_Blow", "Blade_Slash", "Claw_Swipe", "Great_Blade")
+WHAT = {
+    "Blunt_Blow": "A club, a fist: a hard knock with fat marks that jump off it, three bent waves that run on ahead, dust in clumps and splinters.",
+    "Earth_Hit": "Earth: a boulder in blocks that goes white along its cracks and flies apart; dust; hot cracks that dull.",
+    "Stone_Hit": "A thrown stone, a stomp: the boulder without fire in it.",
+    "Blade_Slash": "A blade: a crescent of steel comes down across him and breaks into slivers; the cut glows and cools; sparks.",
+    "Claw_Swipe": "Claws: four gashes torn open one after another, white, then red as they close.",
+    "Bite": "A bite: two jaws snap shut on him, a white line where the teeth meet, and the holes they leave.",
+    "Ice_Impact": "Ice: a crown of crystals in blocks punches out round him, stands in a ring of light and breaks; a flower of rime stays a moment.",
+    "Light_Hit": "Light: a shaft of gold comes down, a sun opens where it touches him, its petals sail off.",
+    "Light_Touch": "The Healer's plain blow: a small sun with rays cut like plates, and gold petals.",
+    "Great_Slash": "A great sword: a crescent as wide as two men goes round him level; sparks run off its end.",
+    "Shield_Blow": "A shield, iron with a gold boss, stops dead in his face and rings.",
+    "Axe_Chop": "An axe: a broad edge of steel falls from over his head, bites and is stopped; the split glows and closes.",
+    "Great_Blade": "An executioner's cut: a sword taller than he is falls through him to the ground, and the light it cut slides apart.",
+    "Green_Blade": "The Fiend's executioner's cut: a black sword, its light sour green.",
+    "Fiend_Slash": "The Fiend's sword: a sour green crescent, a violet cut.",
+    "Void_Tear": "The void: a slit cut in the air, and he stands before a hole with a burning edge; black splinters hang and are pulled in; it folds shut.",
+    "Cold_Hand": "A ghost's hand of ice closes round him, cracks and falls off in pieces; four bars of rime stay.",
+    "Grave_Hand": "A hand of old bone closes round him out of a violet haze and falls to pieces.",
+    "Void_Lash": "A tentacle comes over in a bow, cracks across him and is drawn back; a violet welt.",
+    "Root_Lash": "A thorned root comes over in a bow, cracks across him and is drawn back.",
+    "Tongue_Lash": "A long wet tongue slaps across him and is drawn back.",
+    "Ram": "A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars.",
+    "Iron_Blow": "Iron: a white cross of light that rings in bows to both sides, a shower of sparks, iron chips.",
+    "Iron_Fist": "A fist of iron with fire in its seams is driven into him.",
+    "Big_Fist": "A huge fist is driven into him, knuckles first.",
+    "Stone_Fist": "A fist of stone is driven into him and goes to pieces.",
+    "Pick_Point": "A pick: one hard spike goes in and out behind; five cracks, stone that jumps back.",
+    "Web_Snare": "A web is thrown over him: threads shoot out, the net draws tight and lets go thread by thread; knots of silk.",
+    "Thorn_Rake": "Three thorned vines are dragged across him; red scratches, leaves and thorns.",
+    "Venom_Bite": "Two long fangs come down; a sour green pops round them, and the two holes go on dripping.",
+    "Rot_Bite": "Teeth gone brown in a green jaw; what they leave is sour.",
+    "Void_Nip": "A small black jaw with a violet edge snaps.",
+    "Void_Claw": "Black claws: four violet gashes and splinters of black block.",
+    "Numb_Claw": "A dead hand's claws: four gashes as pale and cold as the moon.",
+    "Void_Club": "A club with something in it: the knock and its waves in violet, black splinters.",
+    "Spore_Pop": "Spores: a round sour pop, clumps of haze, drops that go on hanging.",
+    "Bomb_Blast": "A lit bomb: a white ball in a black ring, fire that swells and tears, black smoke, the iron shell in pieces.",
+    "Boot": "A kick: the sole of a boot, nails and all, stamped on him.",
+    "Door_Slam": "A whole door in his face, that splits into its planks and irons.",
+    "Fire_Spray": "A stream of fire washes over him from the side it came from; small flames stay on him.",
+    "Sand_Burst": "A handful of sand in his eyes: a fan of grains and a haze.",
+    "Spear_Hit": "A thrown spear goes in and stands in him, ringing, till it drops.",
+    "Eruption": "It breaks out of the ground beneath him: clods, dust, and black claws that close over him and sink.",
+}
+
+
+def export(props):
+    """Every landing here, into the pack and into props.json's table."""
+    for name, what in WHAT.items():
+        write(ALL[name](), what, props, name in TWINS)
 
 
 # ------------------------------------------------------------------------------------------------ looked at

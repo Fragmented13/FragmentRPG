@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Iron_Blow.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Iron_Blow_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.86,
+      "Y": 0.0,
+      "Z": -1.56
+    },
+    "Max": {
+      "X": 1.86,
+      "Y": 1.71,
+      "Z": 1.56
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Iron_Blow/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
