@@ -39,7 +39,8 @@ public final class Idles {
 
     /**
      * Who of a band must stand otherwise than what it holds has it stand, and how: the first of its own stances that nobody
-     * else has. idles: everyone's own, by what is in the hand, in the party's order; own: whose is not to be changed (the player's
+     * else has, else the first that nobody has with the same thing in the hand (a staff held as the longsword beside it is held is no
+     * twin of it; a staff laid across the lap as an axe is carried looked like sitting: Dec 23). idles: everyone's own, by what is in the hand, in the party's order; own: whose is not to be changed (the player's
      * character, by whom the rest are set apart); stances: what one of them may take instead, first choice first.
      */
     public static Map<Unit, String> apart(Map<Unit, String> idles, Set<Unit> own, Map<Unit, List<String>> stances) {
@@ -47,19 +48,21 @@ public final class Idles {
         for (Unit u : idles.keySet()) if (own.contains(u)) order.add(u);
         for (Unit u : idles.keySet()) if (!own.contains(u) && stances.getOrDefault(u, List.of()).isEmpty()) order.add(u);
         for (Unit u : idles.keySet()) if (!order.contains(u)) order.add(u);
-        List<String> taken = new ArrayList<>();
+        List<String> taken = new ArrayList<>(), held = new ArrayList<>();
         Map<Unit, String> out = new LinkedHashMap<>();
         for (Unit u : order) {
-            String as = look(idles.get(u));
+            String hand = look(idles.get(u)), as = hand;
             if (taken.contains(as) && !own.contains(u)) {
-                for (String s : stances.getOrDefault(u, List.of())) {
-                    if (taken.contains(look(s))) continue;
+                List<String> may = stances.getOrDefault(u, List.of());
+                String s = may.stream().filter(x -> !taken.contains(look(x))).findFirst()
+                        .orElse(may.stream().filter(x -> !held.contains(look(x) + " " + hand)).findFirst().orElse(null));
+                if (s != null) {
                     out.put(u, s);
                     as = look(s);
-                    break;
                 }
             }
             taken.add(as);
+            held.add(as + " " + hand);
         }
         return out;
     }

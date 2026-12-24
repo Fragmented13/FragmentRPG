@@ -53,7 +53,12 @@ class IdlesTest {
         idles.put(warrior, "Longsword:Idle");
         assertEquals(Map.of(healer, "Spear:Idle"), Idles.apart(idles, Set.of(mage), Map.of(healer, may)), "a longsword is there already");
         idles.put(warrior, "Battleaxe:Idle");
-        assertEquals(Map.of(), Idles.apart(idles, Set.of(mage), Map.of(healer, List.of("Spear:Idle"))), "a spear's idle is the battleaxe's: that is no way out");
+        assertEquals(Map.of(healer, "Longsword:Idle"), Idles.apart(idles, Set.of(mage), Map.of(healer, List.of("Spear:Idle", "Longsword:Idle"))), "a spear's idle is the battleaxe's: one nobody has comes first");
+        idles.put(warrior, "Staff:Idle");
+        assertEquals(Map.of(), Idles.apart(idles, Set.of(mage, warrior), Map.of(healer, List.of("Staff:Idle"))), "the same with the same in the hand is no way out");
+        idles.put(warrior, "Battleaxe:Idle");
+        idles.put(warrior, "Longsword:Idle");
+        assertEquals(Map.of(healer, "Longsword:Idle"), Idles.apart(idles, Set.of(mage), Map.of(healer, List.of("Longsword:Idle"))), "a staff held so beside a longsword is no twin of it");
         assertEquals(Map.of(), Idles.apart(Map.of(), Set.of(), Map.of()));
     }
 

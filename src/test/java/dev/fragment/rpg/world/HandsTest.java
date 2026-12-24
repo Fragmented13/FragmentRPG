@@ -83,7 +83,7 @@ class HandsTest {
         }
     }
 
-    /** Whoever is picked for a band and whichever of them the player is: no two of the four stand alike. */
+    /** Whoever is picked for a band and whichever of them the player is: no two of the four stand alike with the same kind of thing in their hands. */
     @Test
     void noTwoOfABandStandAlike() {
         Rules k = Rules.before();
@@ -109,7 +109,7 @@ class HandsTest {
                     }
                     java.util.Map<Unit, String> stands = dev.fragment.rpg.stage.Idles.apart(idles, own, may);
                     java.util.Set<String> looks = new java.util.HashSet<>();
-                    for (Unit u : idles.keySet()) looks.add(dev.fragment.rpg.stage.Idles.look(stands.getOrDefault(u, idles.get(u))));
+                    for (Unit u : idles.keySet()) looks.add(dev.fragment.rpg.stage.Idles.look(stands.getOrDefault(u, idles.get(u))) + " with what stands so: " + idles.get(u));
                     assertEquals(four.size(), looks.size(), four + ", people " + Integer.toBinaryString(who) + ", player " + player + ": " + idles.values() + " and " + stands.values());
                     for (Unit u : stands.keySet()) assertFalse(own.contains(u), "the player's own hero is made to stand otherwise");
                     bands++;
