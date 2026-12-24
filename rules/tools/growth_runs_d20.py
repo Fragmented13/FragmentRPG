@@ -10,7 +10,10 @@
   rules/results/d20/growth_asked.jsonl   bands made by lot, asked hero by hero in any order (growth.Asked.first): every question after every answer,
                                          and how many draws it all took
 
-  python3 rules/tools/growth_runs_d20.py            writes the four (about two minutes)
+  rules/results/d20/growth_on_foot.txt   whole journeys of a band that is asked so (run_log_journey_d20.py foot=1, with the first night's form), the lines of
+                                         everything picked put last
+
+  python3 rules/tools/growth_runs_d20.py            writes the five (about two minutes); a file's name after it: that one alone
   python3 rules/tools/growth_runs_d20.py --check    are they what the model plays?
 
 A run whose hash differs is read line by line: run_log_set_d20.py SET=play070 GROWTH=2 seeds=<n> parties=<party>, against "Sim runlog-set SET=play070 GROWTH=2"
@@ -31,6 +34,7 @@ G = M.G
 RUNS = (("coop", 50), ("solo", 50), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger/Bear+Wolf+Owl", 10), ("Healer/Bear+Wolf+Owl", 10),
         ("Tank/Bear+Wolf+Owl", 10), ("Warrior/Bear+Wolf+Owl", 10), ("Ranger+Mage+Healer+Mage", 10))       # (the last: nobody in front)
 JOURNEYS = (("coop", 50), ("solo", 10), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger/Bear+Wolf+Owl", 10))
+ON_FOOT = (("coop", 12), ("Tank+Warrior+Ranger+Healer", 4), ("Ranger+Mage+Healer+Mage", 3), ("Ranger/Bear+Wolf+Owl", 2))
 OFFERS, ASKED = 600, 100
 TAKEN = re.compile(r"^  [A-Z][\w ]*(: .* becomes | wears )")
 CARDS = r"|  [A-Z][\w ]* at level \d+: .*, (takes .* \d|looks again)$"
@@ -171,7 +175,10 @@ def asked():
 if __name__ == "__main__":
     bad = 0
     for name, make in (("growth_runs.txt", lambda: runs("run_log_set_d20.py", RUNS, *OLD)), ("growth_journeys.txt", lambda: runs("run_log_journey_d20.py", JOURNEYS, *OLD, "rolls=1", last=True)),
-                       ("growth_offers.jsonl", offers), ("growth_asked.jsonl", asked)):
+                       ("growth_offers.jsonl", offers), ("growth_asked.jsonl", asked),
+                       ("growth_on_foot.txt", lambda: runs("run_log_journey_d20.py", ON_FOOT, *OLD, "RD.FIRST_FORM=1", "rolls=1", "foot=1", last="cards"))):
+        if name not in sys.argv and any(a.endswith((".txt", ".jsonl")) for a in sys.argv):
+            continue
         path, text = os.path.join(HERE, "..", "results", "d20", name), make()
         if "--check" in sys.argv:
             same = os.path.exists(path) and open(path, encoding="utf-8").read() == text

@@ -4887,11 +4887,15 @@ def deal(u, seat, lv, state, rng, but=()):
 def take(u, seat, lv, slots, state, rng):
     """One of the cards offered is taken, by the simulated player's own weighted pick."""
     got = state["grown"][seat]["cards"]
-    one = slots[rng.pick([(D["PICK_KNOT"] if "needs" in CARDS[c] else 1) * (D["PICK_HELD"] if c in got else 1) * CARDS[c].get("w", 1)
-                          for c in slots])]
+    one = slots[wants(slots, got, rng)]
     got[one] = got.get(one, 0) + 1
     M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (u.name, lv, " | ".join(slots), one, got[one]))
     return one
+
+
+def wants(slots, got, rng):
+    """Which of these the simulated player takes, holding got: one weighted pick."""
+    return rng.pick([(D["PICK_KNOT"] if "needs" in CARDS[c] else 1) * (D["PICK_HELD"] if c in got else 1) * CARDS[c].get("w", 1) for c in slots])
 
 
 def evolve(party, state, rng):
@@ -4973,6 +4977,27 @@ class Asked:
         """Whose question is open; None: nobody's."""
         return self.form[0] if self.form else self.table[0] if self.table else None
 
+    def waits(self, seat):
+        """Has this hero something to be asked, now or when its turn comes?"""
+        if self.form and self.form[0] == seat or self.table and self.table[0] == seat:
+            return True
+        want, given = forced()
+        if seat in self.forms and any(n not in want for n in self._plain(seat)):
+            return True
+        u, got = self.party[seat], self._state(seat)
+        for s, lv in self.cards:
+            if s == seat:
+                names = carried(u.name, lv, u.style, got["forms"])
+                if (s, lv) in self.dealt or any("needs" not in CARDS[c] and c not in given and got["cards"].get(c, 0) < CARDS[c].get("cap", 3)
+                                                and of_use(u, CARDS[c], names) for c in OF_CLASS.get(u.name, ())):
+                    return True
+        return False
+
+    def _plain(self, seat):
+        """The spells of this hero that have no form yet and could take one, in its bar's order, its Signature last."""
+        u, got = self.party[seat], self._state(seat)["forms"]
+        return [s["name"] for s in u.kit[1:] + [u.sig] if s["name"] not in got and OF_SPELL.get(s["name"])]
+
     def _next_form(self):
         self.form = None
         if self.whose is not None:
@@ -5001,13 +5026,12 @@ class Asked:
 
     def _forms(self, seat):
         """The spells of this hero that may take a form, each with its forms; None: none (FORCE answers without a question)."""
-        u, got, want = self.party[seat], self._state(seat)["forms"], forced()[0]
-        all_ = [s["name"] for s in u.kit[1:] + [u.sig] if s["name"] not in got and OF_SPELL.get(s["name"])]
-        sure = next((n for n in all_ if want.get(n, "plain") != "plain"), None)
+        plain_, want = self._plain(seat), forced()[0]
+        sure = next((n for n in plain_ if want.get(n, "plain") != "plain"), None)
         if sure:
             self._become(seat, sure, want[sure])
             return None
-        may = {n: list(OF_SPELL[n]) for n in all_ if n not in want}
+        may = {n: list(OF_SPELL[n]) for n in plain_ if n not in want}
         return (seat, may) if may else None
 
     def _deal(self, seat, lv):

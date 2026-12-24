@@ -308,6 +308,7 @@ class Journey:
                       unseen=False, caught=False, elite=0, join=[], start=[], ways=0, shown=0, late=False, price=0.0)
         self.night = self.place = self.event = self.ways = None
         self.rooms = []                         # (FOES) the rooms seen, by id: a loss does not give one back
+        self.foot, self.asked, self.left = False, 0, None       # (GROWTH) the band on foot is asked hero by hero (_hero_by_hero)
         self.step = "WALK"
         self.mark = self._snap()
         self._sight()
@@ -551,7 +552,11 @@ class Journey:
         if M.D["GROWTH"]:
             stood = self._stood()
             M.G.after_fight(self.party, self.state)
-            if a["kind"] == "mini" and self.at < len(LAND) and n("FIRST_FORM"):          # its evolution came at the first night's fire: here is that level's card
+            first = a["kind"] == "mini" and self.at < len(LAND) and n("FIRST_FORM")
+            if self.foot and (first or a["kind"] in ("mini", "boss") and self.at < LANDS * len(LAND) - 1):      # asked once the stop is behind the band
+                self.left = "card" if first else "form"
+                self.mins += 0 if first else n("T_EVOLVE")
+            elif first:                         # its evolution came at the first night's fire: here is that level's card
                 self._cards(self.level)
                 M.wear(self.party, self.state)
                 for p in self.party:
@@ -621,6 +626,9 @@ class Journey:
         level = self.stage()["level"]
         if level == self.level:
             return
+        if self.foot and M.D["GROWTH"]:
+            self._hero_by_hero(level)
+            return
         cards = self.state["cards"]
         had = {s: dict(cards.get(s, {})) for s in self.heroes()}
         first = len(self.state.get("offers", ()))
@@ -628,11 +636,7 @@ class Journey:
             self._offers(level)
         else:
             M.pick_ups(self.party, self.state, self.level, level, self.rng)
-        flips = [p.flips for p in self.party]
-        self.level = level
-        self.party = M.make_party(self.kind, level, self.party, self.state)
-        for p, f in zip(self.party, flips):
-            p.flips = f
+        self._risen(level)
         self.mins += M.K["MIN_LEVELUP"]
         if M.D["GROWTH"] and n("FIRST_FORM") and level == FIRST:        # the first night's fire: a spell of each evolves
             stood = self._stood()
@@ -643,6 +647,54 @@ class Journey:
             took = next((c for c in slots if cards[seat].get(c, 0) > had[seat].get(c, 0)), None)
             if took and self.r["redraws"] > 0 and self.player.redraws(self, seat, slots, took):
                 self._redraw(seat, lv, took)
+
+    def _risen(self, level):
+        flips = [p.flips for p in self.party]
+        self.level = level
+        self.party = M.make_party(self.kind, level, self.party, self.state)
+        for p, f in zip(self.party, flips):
+            p.flips = f
+
+    def _hero_by_hero(self, level):
+        """(GROWTH) The band on foot (Java's Journey.first; look.json walk.picks): the stop is behind it and the level ahead is reached before the first
+        answer, so that a hero is asked for all of it in a row, what the stop left and what the level brings, and the player goes from one to the next as he
+        likes. The simulated one goes to whoever sits farthest on from the last he asked, counted down round the seats."""
+        lvs = [lv for lv in range(self.level + 1, level + 1) if lv % 2 == 0 and not (n("FIRST_FORM") and lv == FIRST)]
+        a, left, was, self.left = M.G.Asked(self.party, self.state, self.rng), self.left, self.level, None
+
+        def goes():
+            self.asked = next(s for s in ((self.asked - i) % len(self.party) for i in range(1, len(self.party) + 1)) if a.waits(s))
+            a.first(self.asked)
+        if left:
+            a.big() if left == "form" else a.levels(was)
+            goes()
+        a.levels(*lvs)
+        late = lvs or left                      # (a form of the stop's is for a spell the hero had there: what the level teaches comes after it)
+        if not late:                            # nobody has anything to be asked before it: the band is a level up at once
+            self._risen(level)
+            a.party = self.party
+        self.mins += M.K["MIN_LEVELUP"]
+        if n("FIRST_FORM") and level == FIRST:
+            a.big()
+            self.mins += n("T_EVOLVE")
+        if left:
+            a.first(self.asked)
+        elif a.asks() is not None:
+            goes()
+        while a.asks() is not None:
+            if not a.waits(self.asked):
+                goes()
+            if a.form:
+                may = a.form[1]
+                spell = list(may)[self.rng.pick([1] * len(may))]
+                a.become(spell, may[spell][self.rng.pick([M.G.FORMS[x].get("w", 1) for x in may[spell]])])
+            elif self.looks() and self.player.looks_again(self, a.asks(), a.table[2]):
+                self.r["looks" if self.r["looks"] > 0 else "redraws"] -= 1
+                a.again()
+            else:
+                a.take(M.G.wants(a.table[2], self.state["grown"][a.asks()]["cards"], self.rng), worn=a.table[1] <= was)
+        if late:
+            self._risen(level)
 
     def _offers(self, level):
         """(GROWTH) A card for each hero at each even level on the way to this one, but for the first with FIRST_FORM: a spell evolves there."""
