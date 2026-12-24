@@ -694,18 +694,18 @@ def _():
 
 @check("feast: he rings, a bearer comes, serves on its turn and leaves; felled first, the band eats")
 def _():
-    s = Scene("Warrior Mage", "Feastmaster!", 0, 0, ("pick", 0))
+    s = Scene("Warrior Mage", "Feastmaster!", 0, 0)
     s.e[0].enrage = 0.0
     s.e[0].hp = 700
-    s.acts(0, 10)
-    eq("then", s.next(0), "Dinner Bell")
-    s.acts(0)
+    eq("the bell comes first", s.next(0), "Dinner Bell")
+    s.acts(0, ("pick", 0))
+    eq("then", s.next(0), "Big Fist")
     eq("a bearer", (s.e[1].name, M.rank_of(s.e[1])), ("Goblin Food Bearer", BACK))
     s.round()
     eq("the plate", (F.word(s.e[1]), s.next(1)), ("Brings dinner", "Serves"))
     s.acts(1)
     eq("9 in a hundred, and gone", (s.e[0].hp, s.e[1].hp, s.e[1].gone), (790, 0, True))
-    s.shows(0, "Dinner Bell").acts(0, ("pick", 0))
+    s.shows(0, "Dinner Bell").acts(0)
     s.p[0].hp, s.p[1].hp, s.e[2].hp = 100, 190, 1
     s.does(1, "Strike", 2, 10)
     eq("the band eats, 12 in a hundred of 200", ([p.hp for p in s.p], s.e[0].hp), ([124, 200], 790))
@@ -713,12 +713,12 @@ def _():
 
 @check("feast: at half he throws the goblin beside him, which loses half and is staggered; with none left he looks round")
 def _():
-    s = Scene("Warrior Mage", "Feastmaster!, Goblin Scrapper", 0, 0, ("pick", 0), ("pick", 0))
+    s = Scene("Warrior Mage", "Feastmaster!, Goblin Scrapper", 0, 0, ("pick", 0))
     s.e[0].enrage = 0.0
     s.e[0].hp = 550
     s.does(0, "Strike", 0, 10)
-    eq("enough", (s.e[0].tk.on, F.word(s.e[0]), s.next(0)), (True, "Throws goblins", "Big Fist"))
-    s.acts(0, 10, ("pick", 0))
+    eq("enough", (s.e[0].tk.on, F.word(s.e[0]), s.next(0)), (True, "Throws goblins", "Dinner Bell"))
+    s.shows(0, "Big Fist", 0).acts(0, 10, ("pick", 0))
     eq("it shows", (s.next(0), s.at(0)), ("Goblin Toss", "Mage"))
     s.acts(0, 10)
     eq("1.15 of 50, and the goblin's half", (s.p[1].hp, s.e[1].hp, s.e[1].stag), (143, 500, True))
@@ -1285,7 +1285,7 @@ def _():
 
         def stage(self):
             return dict(act=self.act, kind=self.stop, day=self.day)
-    s = Scene("Tank Mage", "Feastmaster!, Goblin Miner", 0, 0, ("pick", 0), ("pick", 0))
+    s = Scene("Tank Mage", "Feastmaster!, Goblin Miner", 0, 0, ("pick", 0))
     was = dict(D["RD"])
     try:
         D["RD"].update(FOE=1.0, FOE2=0.5, FOEHP=1.0, FOEHP1=1.0, FOEHP2=2.0)

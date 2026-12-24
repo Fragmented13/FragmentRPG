@@ -131,7 +131,7 @@
   {"id": "2-3-3", "land": 2, "day": "3", "foes": ["Goblin Burner", "Goblin Burner", "Goblin Guardian", "Goblin Scrapper", "Goblin Lobber"], "q": "Put yourselves out or put them out?"},
   {"id": "2-3-4", "land": 2, "day": "3", "foes": ["Goblin Mace", "Magma Toad", "Goblin Scrapper", "Goblin Scrapper", "Goblin Lobber"], "q": "The one pulled forward stands under the mace."},
   {"id": "2-mini-1", "land": 2, "day": "mini", "foes": ["Firesteel Golem", "Goblin Miner", "Goblin Scrapper", "Goblin Scrapper", "Goblin Lobber"], "q": "While it is cold, the others; when it glows?"},
-  {"id": "2-boss-1", "land": 2, "day": "boss", "foes": ["Feastmaster", "Goblin Guardian", "Goblin Scrapper", "Goblin Scrapper", "Goblin Lobber"], "q": "The goblins are his shield, his dinner and his ammunition."},
+  {"id": "2-boss-1", "land": 2, "day": "boss", "foes": ["Feastmaster", "Goblin Guardian", "Goblin Scrapper", "Goblin Lobber"], "q": "The goblins are his shield, his dinner and his ammunition."},
   {"id": "3-1-1", "land": 3, "day": "1", "foes": ["Void Larva", "Void Larva", "Void Larva", "Voidtaken Goblin", "Voidtaken Goblin"], "q": "Four clocks: which one first?"},
   {"id": "3-1-2", "land": 3, "day": "1", "foes": ["Void Crawler", "Void Crawler", "Voidtaken Goblin", "Void Larva", "Void Eye"], "q": "Who strikes last?"},
   {"id": "3-1-3", "land": 3, "day": "1", "foes": ["Void Tentacle", "Voidtaken Goblin", "Voidtaken Goblin", "Void Larva", "Void Eye"], "q": "Blades are stopped, shots draw the stare."},

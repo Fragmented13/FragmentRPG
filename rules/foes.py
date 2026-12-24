@@ -384,7 +384,7 @@ def _toad(e, s, foes, rng):
 def _feastmaster(e, s, foes, rng):
     if s.on:
         return second(e, "Goblin Toss", "Belly Quake", "Big Fist", "Belly Quake")
-    x = second(e, "Big Fist", "Dinner Bell", "Belly Quake")
+    x = second(e, "Dinner Bell", "Big Fist", "Belly Quake")         # the bell first (Dec 23): he has had enough before a second move
     return x if x != "Dinner Bell" or room_left(e.ring) else "Big Fist"
 
 
