@@ -64,6 +64,10 @@ public final class Extras {
             case SHOT -> {
                 Forms.Shot look = forms.shot(c.text);
                 if (look == null || c.unit == null) return false;
+                if (look.sits() != null) {                      // the one that sat on that body, or had just come to it, is the one that leaves
+                    guests.values().removeIf(g -> g.where.equals("perch") && g.by == c.unit && g.look != null && g.look.model().equals(look.model()));
+                    flights.removeIf(f -> f.sits(c.unit, look.model(), now));
+                }
                 int ms = Math.max(60, c.lasts);
                 flights.add(new Flight(look, c.what, c.unit, c.other == null ? c.unit : c.other, Double.isNaN(c.from) ? 0 : (int) c.from, Double.isNaN(c.to) ? 1 : c.to, now,
                         Math.max(ms / 2, ms - Math.max(0, lead))));
@@ -111,7 +115,7 @@ public final class Extras {
 
     private final List<Flight> flights = new ArrayList<>();
 
-    private static final class Flight {
+    private final class Flight {
         final Forms.Shot look;
         final String way;
         final Unit from, to;
@@ -132,21 +136,42 @@ public final class Extras {
             this.ms = ms;
         }
 
+        /** What will sit pulls up over the last third of its way: it ends level and with its back to where it will look, as its coming begins (hawk5.py, comes). */
+        private double[] level(double[] way, double k) {
+            double far = Math.max(1e-6, Math.sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2]));
+            return new double[]{(1 - k) * way[0] / far + k * (to.side == Unit.ENEMIES ? 1 : -1), (1 - k) * way[1] / far, (1 - k) * way[2] / far};
+        }
+
+        /** Whether this is a thing of that model that has come to a body to sit on it (a cue is played up to a tick or two late). */
+        boolean sits(Unit u, String model, long now) {
+            return look.sits() != null && to == u && look.model().equals(model) && now >= start + ms * Paths.flies(way) - 120;
+        }
+
         /** How long it stays where it came to. */
         int stays() {
-            return way.equals("over") ? STUCK : way.equals("sky") && !look.painted() ? FELL : LATE;
+            return look.sits() != null ? LATE + 60 : way.equals("over") ? STUCK : way.equals("sky") && !look.painted() ? FELL : LATE;
+        }
+
+        /** Where on a body it leaves from, or comes to: its middle or, for what sits on bodies, the place it sat on, or a step before the one it will sit on. */
+        double[] at(Unit u, boolean leaves, Where w) {
+            double[] feet = look.sits() == null || u.side != Unit.ENEMIES ? null : w.feet(u);
+            if (feet == null) return w.middle(u);
+            double[] on = perch(u, feet, w);
+            if (!leaves) on[0] -= look.sits()[0] * look.size();
+            on[2] += look.sits()[leaves ? 2 : 1] * look.size();
+            return on;
         }
 
         boolean show(long now, Where w, List<Shown> out) {
             double end = Paths.flies(way), p = (now - start) / (double) ms;
             if (p > end && now >= start + ms * end + stays()) return false;
-            double[] live = w.middle(to);
+            double[] live = at(to, false, w);
             if (a == null) {
-                a = w.middle(from);
+                a = at(from, true, w);
                 if (a == null) a = live;
                 if (a == null) return false;
                 a = a.clone();
-                if (live != null && from != to) {               // from the hand, not from inside the body
+                if (live != null && from != to && (look.sits() == null || from.side != Unit.ENEMIES)) {      // from the hand, not from inside the body
                     double df = live[0] - a[0], dr = live[1] - a[1], far = Math.hypot(df, dr);
                     if (far > 1.2) {
                         a[0] += df / far * 0.5;
@@ -161,6 +186,7 @@ public final class Extras {
             if (!look.painted()) {                              // a thing with a head points where it goes
                 double[] was = Paths.shot(way, a, b, Math.max(0, q - 0.02), nth), next = Paths.shot(way, a, b, Math.min(end, q + 0.02), nth);
                 to = new double[]{next[0] - was[0], next[1] - was[1], next[2] - was[2]};
+                if (look.sits() != null) to = level(to, Math.max(0, Math.min(1, (p / end - 0.65) / 0.3)));
             }
             out.add(new Shown(this, look.model(), look.clip(), start, at, to, look.turns() * Math.min(1, q), look.size() * size));
             return true;
@@ -256,6 +282,9 @@ public final class Extras {
                 String word = c.text == null ? "" : c.text;
                 Forms.Guest look = forms.guest(word);
                 if (look == null && !word.startsWith("=")) return false;
+                if ("perch".equals(c.word) && look != null) {   // and the one that came flying is the one that sits
+                    flights.removeIf(f -> f.sits(c.unit, look.model(), now));
+                }
                 guests.put(c.asset, new Guest(look, look == null ? word.substring(1) : null, c.unit, c.word, count, now));
             }
             case "count" -> {
@@ -282,10 +311,14 @@ public final class Extras {
     }
 
     /** Where a guest stands: see {@link Forms.Guest}. */
-    private static double[] seat(Guest g, Where w) {
+    private double[] seat(Guest g, Where w) {
         double up = g.look == null ? 0 : g.look.up();
         double[] by = g.by == null ? null : w.feet(g.by);
-        if (g.where.equals("perch")) return by == null ? null : new double[]{by[0], by[1], by[2] + w.box(g.by).tall() + up};
+        if (g.where.equals("perch")) {
+            double[] on = by == null ? null : perch(g.by, by, w);
+            if (on != null) on[2] += up;
+            return on;
+        }
         if (g.by == null) return null;
         double dir = g.by.side == Unit.ENEMIES ? -1 : 1;
         List<Unit> side = new ArrayList<>(w.side(g.by.side)), rank = new ArrayList<>();
@@ -322,6 +355,12 @@ public final class Extras {
             case "middle" -> new double[]{dir * (nose + 1.3), mid, up};
             default -> new double[]{dir * (nose + 0.9), n > 1 ? mid : r1 + 1.3, up};         // front: a step before the front rank, between them
         };
+    }
+
+    /** The place on a body that something sits on: on its near shoulder or its back, never in it. feet: the body's. */
+    private double[] perch(Unit u, double[] feet, Where w) {
+        double[] on = forms.perch(u.name, w.box(u));
+        return new double[]{feet[0] + (u.side == Unit.ENEMIES ? -1 : 1) * on[0], feet[1] + on[1], feet[2] + on[2]};
     }
 
     /** A place beside a side: between its ranks, a step beyond whoever stands farthest from the camera, so that it is seen over them and in the picture. {f, r} */

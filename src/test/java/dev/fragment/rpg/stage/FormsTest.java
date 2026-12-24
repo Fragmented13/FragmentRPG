@@ -36,7 +36,7 @@ class FormsTest {
     private static final Growth GROWTH = RulesData.defaults().growth();
 
     /** Model assets of the game's own that a row may name: each was read in Assets.zip (docs/tech-notes.md; creatures.json of Dec 21 has the creatures). */
-    private static final Set<String> GAMES = Set.of("Arrow_Crude", "Fireball", "Ability_ChargedShot_Bolt", "Eye_Void_Blast", "Emberwulf", "Hawk");
+    private static final Set<String> GAMES = Set.of("Arrow_Crude", "Fireball", "Ability_ChargedShot_Bolt", "Eye_Void_Blast", "Emberwulf");
     /** What a landing may be: a prop of ours that is no trial, or a particle system of the game's as look.json names them. */
     private static final Set<String> SYSTEMS = systems();
     /** Where a look may lie, beside a rank's own word. */
@@ -132,10 +132,9 @@ class FormsTest {
         }
     }
 
-    /** The animation sets of a model asset: of ours, as its file has them; of the game's two creatures, as they were read. */
+    /** The animation sets of a model asset: of ours, as its file has them; of the game's creature, as it was read. */
     private static Set<String> clips(String id) {
         if (id.equals("Emberwulf")) return Set.of("Idle", "Run", "Walk", "Spawn", "Laydown", "Death", "Hurt", "Howl", "Alerted");
-        if (id.equals("Hawk")) return Set.of("Idle", "Fly", "FlyIdle", "FlyFast", "Spawn", "Laydown", "Death", "Hurt", "Alerted");
         try {
             return JsonParser.parseString(Files.readString(Path.of("assets/Server/Models/" + id + ".json"))).getAsJsonObject().getAsJsonObject("AnimationSets").keySet();
         } catch (java.io.IOException e) {

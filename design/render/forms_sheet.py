@@ -5,7 +5,7 @@
 
 The first line plays each form's best scene on a board (world/FormMoments) and writes what stands, flies, lies and is worn at
 each of its moments; this file draws that with the pack's own models, the way the fight's camera sees it, the part of the
-picture where something is. The bodies are stand-ins of ours (stand5.py). What is Hytale's is a plain shape: the arrow, the hawk, the wolf of
+picture where something is. The bodies are stand-ins of ours (stand5.py). What is Hytale's is a plain shape: the arrow, the wolf of
 fire, the bolt of a spell that has none of ours. The game's own particles are not in it.
 
 A picture is kept (PROP3_OUT/forms/) and taken again as long as nothing in it has changed.
@@ -46,7 +46,7 @@ BLOCKS = {
     "Plant": (200, 230, 220), "Plant_Flower_Common_White": (250, 250, 244), "Plant_Flower_Common_Yellow": (252, 214, 70), "Plant_Petals_Yellow": (250, 204, 84),
 }
 # how far some things reach above where they stand, in blocks: the picture is cut so that they are in it
-TALL = {"Rpg_Guest_Sun": 1.3, "Rpg_Guest_Banner": 2.9, "Rpg_Guest_Great_Die": 1.0, "Rpg_Guest_Great_Shield": 2.6, "Rpg_Worn_Die": 0.9, "Rpg_Worn_Bomb": 1.0, "Rpg_Worn_Coin": 0.7}
+TALL = {"Rpg_Guest_Fire_Hawk": 1.0, "Rpg_Guest_Sun": 1.3, "Rpg_Guest_Banner": 2.9, "Rpg_Guest_Great_Die": 1.0, "Rpg_Guest_Great_Shield": 2.6, "Rpg_Worn_Die": 0.9, "Rpg_Worn_Bomb": 1.0, "Rpg_Worn_Coin": 0.7}
 # what shows the bolt of a spell whose own the game draws
 BOLT = {"fire": "Fire", "ice": "Ice", "storm": "Storm", "light": "Light", "earth": "Stone", "arcane": "Mana", "heal": "Leaf", "wind": "Leaf"}
 
@@ -207,8 +207,6 @@ class Picture:
         name, size, way, (f, r, u) = t["model"], t["size"], t.get("to"), t["at"]
         if name == "Arrow_Crude":
             self.add(self.arrow(), aimed(way), size * 1.15, (f, u, r))
-        elif name == "Hawk":
-            self.add(self.bird(), aimed(way) if way else turned(90), size * 1.3, (f, u, r))
         elif name == "Emberwulf":
             model, atlas, _ = figure("wolf", True, (1.5, 1.69, 0.49, 1.76))
             hot = lambda: np.clip(atlas.astype(float) * (3.2, 1.3, 0.7, 1), 0, 255).astype(np.uint8)
@@ -225,17 +223,12 @@ class Picture:
         model, atlas, clips = pack(name)
         c = clips.get(clip) or clips["Loop"]
         frame = ms * 60 / 1000
-        frame = frame % c["duration"] if clip.startswith("Loop") else min(frame, c["duration"])
+        frame = frame % c["duration"] if clip.startswith("Loop") or clip == "Fly" else min(frame, c["duration"])
         self.add(B.flatten(model, pose=B.sample_anim(c, frame), texture_id=self.texture(name, lambda: atlas)), turn, size, at)
 
     def arrow(self):
         wood, vane = self.colour((176, 124, 66)), self.colour((238, 226, 204))
         return slab((5, 5, 58), (0, 0, 0), wood) + slab((14, 2, 14), (0, 0, -22), vane) + slab((2, 14, 14), (0, 0, -22), vane) + slab((8, 8, 9), (0, 0, 31), vane)
-
-    def bird(self):
-        a, b = self.colour((240, 120, 34)), self.colour((255, 206, 92))
-        parts = (((14, 14, 34), (0, 0, 0), a), ((12, 12, 12), (0, 8, 20), b), ((40, 3, 18), (24, 8, 0), a), ((40, 3, 18), (-24, 8, 0), a), ((16, 3, 16), (0, 0, -22), b))
-        return [f for size, at, c in parts for f in slab(size, at, c)]
 
     def bolt(self, t):
         f, r, u = t["at"]

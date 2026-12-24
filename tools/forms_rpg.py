@@ -318,7 +318,7 @@ def S(model, clip=None, painted=False, size=1, turns=0):
     if turns: d["turns"] = turns
     return d
 def paint(name, size=1, turns=0): return S(name, "Loop", True, size, turns)
-SHOTS = [("arrow", S("Arrow_Crude")), ("fireball", S("Fireball")), ("hawk", S("Hawk", "Fly", size=0.8)), ("bomb", paint("Rpg_Shot_Bomb")), ("rock", paint("Rpg_Shot_Rock", 1.7)),
+SHOTS = [("arrow", S("Arrow_Crude")), ("fireball", S("Fireball")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", paint("Rpg_Shot_Bomb")), ("rock", paint("Rpg_Shot_Rock", 1.7)),
        ("shield", paint("Rpg_Shot_Shield")), ("sunbeam", paint("Rpg_Shot_Sunbeam", 1.2)), ("lightning", paint("Rpg_Shot_Lightning", 1.2))]
 def G(model, size=1, clips=None, up=0, **k):
     d = D([("model", model)])
@@ -328,7 +328,7 @@ def G(model, size=1, clips=None, up=0, **k):
     d.update(k); return d
 OURS = [("comes", "On"), ("idle", "Loop"), ("goes", "Off")]
 GUESTS = [("ember wolf", G("Emberwulf", 0.9, [("comes", "Spawn"), ("idle", "Idle"), ("runs", "Run"), ("strikes", "Emberwulf_Default:Bite"), ("goes", "Laydown")], comes=1000, goes=900, contact=383)),
-        ("hawk", G("Hawk", 0.8, [("comes", "Alerted"), ("idle", "Idle"), ("goes", "Death")], comes=1000, goes=600)),
+        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)),
         ("banner", G("Rpg_Guest_Banner", 1, OURS, painted=True, grows=0.14)), ("great die", G("Rpg_Guest_Great_Die", 1, OURS, painted=True, steps=20)),
         ("firefly", G("Rpg_Guest_Firefly", 1.3, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
         ("great shield", G("Rpg_Guest_Great_Shield", 1.15, OURS, painted=True, steps=3)), ("standing arrows", G("Rpg_Guest_Standing_Arrows", 1, OURS, painted=True, steps=6))]
@@ -338,9 +338,21 @@ LINKS = [("thread", D([("model", "Rpg_Line_Thread"), ("clip", "Loop"), ("size", 
        ("silk", D([("model", "Rpg_Line_Silk"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.62), ("sag", 0.18)])), ("gaze", D([("model", "Rpg_Line_Gaze"), ("clip", "Loop"), ("size", 1.15), ("gap", 0.75)])),
        ("void", D([("model", "Rpg_Line_Void"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.66)])), ("root", D([("model", "Rpg_Line_Root"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.66), ("sag", 0.35)])),
        ("tongue", D([("model", "Rpg_Line_Tongue"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.66), ("sag", 0.1)]))]
+# Where something that sits on a body has its feet, in parts of the body's height: ahead of its feet, to its near side (the eye's), up. Read
+# off the line-ups of Dec 21 with a grid over them, each creature as it stands in its idle: a beast is sat on in the middle of its back, whoever
+# has shoulders on the near one, a goblin (mostly head) on its hat. One that hangs over the ground (clips.json "lift") is measured from the ground.
+PERCHES = [("Wolf", (-0.02, 0, 0.60)), ("Bear", (-0.15, 0, 0.75)), ("Skeleton Archer", (0.05, 0.18, 0.71)), ("Trork Warrior", (0, 0.20, 0.95)), ("Zombie", (0.02, 0.14, 0.73)), ("Ghoul", (0, 0.15, 0.80)),
+           ("Trork Doctor Witch", (0, 0.20, 0.93)), ("Aberrant Brute", (0.07, 0, 0.88)), ("Trork Chieftain", (0.02, 0.21, 0.93)), ("Owl", (0, 0, 0.93)), ("Trork Sentry", (0, 0.20, 0.95)),
+           ("Spider", (-0.72, 0, 1.0)), ("Fen Stalker", (0.03, 0.18, 0.67)), ("Mosshorn", (-0.20, 0, 0.78)), ("Root Spirit", (0, 0, 0.78)), ("Hedera", (-0.05, 0.15, 0.58)),
+           ("Goblin Scrapper", (0.16, 0, 0.88)), ("Goblin Thief", (0.18, 0, 0.89)), ("Goblin Lobber", (0.14, 0, 0.88)), ("Goblin Miner", (0.06, 0, 0.98)), ("Goblin Guardian", (0.18, 0, 0.93)),
+           ("Goblin Burner", (0.20, 0, 0.87)), ("Goblin Mace", (0.12, 0, 1.17)), ("Magma Toad", (0, 0.20, 0.55)), ("Firesteel Golem", (0, 0.30, 0.65)), ("Feastmaster", (0.02, 0.28, 0.64)),
+           ("Goblin Food Bearer", (0.16, 0, 0.88)), ("Void Larva", (0, 0, 0.58)), ("Void Crawler", (0.30, 0, 0.80)), ("Voidtaken Goblin", (0.12, 0, 0.91)), ("Void Spectre", (0.05, 0.15, 0.775)),
+           ("Void Eye", (0.05, 0, 0.73)), ("Void Necromancer", (-0.06, 0.13, 0.66)), ("Void Tentacle", (0.02, 0, 0.90)), ("Void Fiend", (-0.03, 0.20, 0.68)), ("Voidtaken Bear", (-0.20, 0, 0.75)),
+           ("Void Guardian", (0, 0.28, 0.76)), ("Great Void Eye", (0.05, 0, 0.73))]
 base["forms"] = rows; base["cards"] = cards
-base["shots"] = D([("about", "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way. The game's own flights are look.json's flight.")]+SHOTS)
+base["shots"] = D([("about", "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way; sits: it comes to sit on the body (perches), and its flight ends so far before that place and over it, where the one that sits sets out from, and it leaves it so far over it. The game's own flights are look.json's flight.")]+SHOTS)
 base["guests"] = D([("about", "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs. One whose look is = and a creature's name is that creature.")]+GUESTS)
+base["perches"] = D([("about", "Where something that sits on a body (a guest's where: perch) has its feet: so far ahead of the body's feet, to its near side and up, in parts of its height. A body that is not named: Forms.perch.")]+[(k, list(v)) for k, v in PERCHES])
 base["links"] = D([("about", "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle.")]+LINKS)
 
 

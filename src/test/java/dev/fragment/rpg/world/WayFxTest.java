@@ -36,6 +36,8 @@ class WayFxTest {
     private static final Path DIR = FxAssetsTest.SERVER.resolve("Way");
     /** The lights of the places with a game of their own (tools/place_fx.py). */
     private static final Path PLACES = FxAssetsTest.SERVER.resolve("Places");
+    /** What falls off a thing of the evolutions for as long as it is there (design/render/hawk5.py). */
+    private static final Path FORMS = FxAssetsTest.SERVER.resolve("Forms");
 
     private static List<Path> files(String ending) throws IOException {
         return files(DIR, ending);
@@ -132,6 +134,42 @@ class WayFxTest {
         List<String> sounds = new java.util.ArrayList<>(List.of(Ring.ALL, Ring.WRONG, Ring.RISE, FoxRun.DIG, FoxRun.OFF));
         for (int i = 1; i <= Song.STONES; i++) sounds.add(Ring.NOTE + i);
         for (String s : sounds) assertTrue(Files.exists(Path.of("assets/Server/Audio/SoundEvents/FragmentRPG", s + ".json")), "no sound " + s);
+    }
+
+    /** What a model of ours carries has no end of its own: it ends with the body it is on. So it is on a model and nowhere else, since what is sent by itself would stay for good. */
+    @Test
+    void whatFallsOffABodyIsReadAndEndsWithIt() throws IOException {
+        pictures();
+        Set<String> spawners = new TreeSet<>(), systems = new TreeSet<>(), carried = new TreeSet<>();
+        for (Path p : files(FORMS, ".particlespawner")) {
+            assertNotNull(decode(ParticleSpawner.CODEC, ParticleSpawner.class, p).toPacket(), id(p));
+            JsonObject o = read(p);
+            assertFalse(o.has("LifeSpan") || o.has("TotalParticles"), id(p) + " runs dry while its body is there");
+            assertTrue(o.getAsJsonObject("ParticleLifeSpan").get("Max").getAsDouble() <= 1.5, id(p) + ": what it let go is in the air too long after it");
+            assertEquals(1.0, o.get("TrailSpawnerPositionMultiplier").getAsDouble(), id(p) + ": what falls stays where it was let go");
+            assertTrue(Files.exists(FxAssetsTest.COMMON.resolve(o.getAsJsonObject("Particle").get("Texture").getAsString())), id(p) + ": no picture");
+            spawners.add(id(p));
+        }
+        for (Path p : files(FORMS, ".particlesystem")) {
+            JsonObject o = read(p);
+            systems.add(id(p));
+            assertEquals(Set.of("Spawners", "LifeSpan", "CullDistance", "BoundingRadius", "IsImportant"), o.keySet(), id(p));
+            for (JsonElement e : o.getAsJsonArray("Spawners")) assertTrue(spawners.contains(e.getAsJsonObject().get("SpawnerId").getAsString()), id(p) + " names " + e);
+            assertEquals(0, o.get("LifeSpan").getAsDouble(), id(p));
+        }
+        try (Stream<Path> s = Files.list(PropAssetsTest.MODELS)) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".json")).toList()) {
+                JsonObject o = read(p);
+                if (o.has("Particles")) for (JsonElement e : o.getAsJsonArray("Particles")) carried.add(e.getAsJsonObject().get("SystemId").getAsString());
+            }
+        }
+        assertTrue(!systems.isEmpty() && systems.equals(carried), "in the folder " + systems + ", on models " + carried);
+        try (Stream<Path> s = Stream.concat(Files.walk(Path.of("src/main/java")), Files.walk(Path.of("src/main/resources/rpg")))) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".java") || x.toString().endsWith(".json")).toList()) {
+                String text = Files.readString(p);
+                for (String id : systems) assertFalse(text.contains(id), p + " sends " + id + ", which never ends");
+            }
+        }
     }
 
     @Test
