@@ -203,7 +203,7 @@ it stands where that is not the creature itself. Times are ms after the moment. 
 | `RISES` | a roar | clip `rise`; camera 1.4 at 600 | `Trork_Chieftain_Alerted at 300` | Raging |
 | `SCARED` | it shakes | - | `Goblin_Scrapper_VO_Scared` | Scared |
 | `PACKS` | it ties its sack | - | `Goblin_Scrapper_VO_Dig_Find` | Packs up |
-| `DROPS_IT` | a blast in its own row | at the body `Rpg_Prop_Fire_Burst`; ground `scorch` under itself; camera 1.2 | `Goblin_Lobber_Bomb_Death` | Drops the bomb |
+| `DROPS_IT` | a blast in its own row | at the body `Rpg_Prop_Bomb_Blast`; ground `scorch` under itself; camera 1.2 | `Goblin_Lobber_Bomb_Death` | Drops the bomb |
 | `STICKS` | it tugs at the handle | clip `stuck`; *what stands* | `Goblin_Miner_VO_Downstrike_Land` | Stuck |
 | `PULLS_FREE` | the pick comes out | clip `free`; *what stands* | `Goblin_Miner_VO_Downstrike_Free` | Free again |
 | `DOOR` | a plank flies off | *what stands* | `Wood_Hit` | Door: {n} left |

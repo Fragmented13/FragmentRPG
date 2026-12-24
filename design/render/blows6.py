@@ -174,7 +174,7 @@ def earth(foe=False, name="Earth_Hit", fire=HOT):
                 for ln, w in lines:
                     n = max(2, int(round((len(ln) - 1) * left)) + 1)
                     if hot:
-                        a.line(ln[:n], w * (1 - 0.45 * q), 0.012, max(0.10, 0.98 - 0.95 * q ** 0.8), HOT)
+                        a.line(ln[:n], w * (1 - 0.45 * q), 0.012, max(0.10, 0.98 - 0.95 * q ** 0.8), fire)
                     else:
                         a.line(ln[:n], w * (1 - 0.45 * q) + a.one * 1.3, 0.012 + a.one * 1.2, 0.0, ROCK)
         if fire is None and 2 <= i <= 7:                                         # a stone with no fire in it: the knock's own marks
