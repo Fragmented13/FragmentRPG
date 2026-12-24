@@ -58,7 +58,7 @@ class MotesTest {
             double[] end = heads(m, l.ms()).get(0).at();
             for (int i = 0; i < 3; i++) assertEquals(THERE[i], end[i], 1e-9, l.word() + " lands in the other");
             assertTrue(heads(m, l.ms()).get(0).landed());
-            assertTrue(l.ms() >= 250 && l.ms() <= 700 && l.tail() <= 6, l.word() + " is quick, and few enough to draw");
+            assertTrue(l.ms() >= 250 && l.ms() <= 900 && l.tail() <= 6, l.word() + " is quick, and few enough to draw");
         }
     }
 

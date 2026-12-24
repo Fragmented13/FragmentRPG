@@ -24,7 +24,7 @@ final class SitePlans {
     /**
      * One step. over: it may stand on the road; level: up counts from the clearing's own floor and not from the ground there. what: put (a prefab, a block, "@role" of the land's dress or "#build" of ours), mound, carve, water, scatter, open, ground, raise (a build of three
      * drawings, .foot, .shaft and .head, n to high blocks tall), sight (a lane to a point so high, from the clearing before), shot (what the fight's camera sees), block (a build across the middle way of a
-     * fork, where the others are clear of it). */
+     * fork, where the others are clear of it), crossing (the frame over the ways of a fork, on which their signs hang). */
     record Step(String what, String of, double r, double a, double r2, double a2, int up, int high, char face, String id, double[] use, boolean over, boolean level, int n, String as) { }
 
     /** A named place: right, ahead, up; face: the way one looks, a letter of the four winds or a place looked at. */
@@ -35,7 +35,7 @@ final class SitePlans {
     /** A thing of ours drawn in letters: layers from the ground up, rows from north to south, letters from west to east. middle: the letter's row and column that stands on the spot. */
     record Build(Map<Character, String> keys, List<List<String>> layers, int row, int col, int low) { }
 
-    private static final List<String> VERBS = List.of("put", "mound", "carve", "water", "scatter", "open", "ground", "raise", "sight", "shot", "block");
+    private static final List<String> VERBS = List.of("put", "mound", "carve", "water", "scatter", "open", "ground", "raise", "sight", "shot", "block", "crossing");
     private static final Map<String, Plan> PLANS = new LinkedHashMap<>();
     private static final Map<String, Build> BUILDS = new LinkedHashMap<>();
 

@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.items.Fragment_Rpg_Sign_Pack.name"
+  },
+  "Icon": "Icons/ItemsGenerated/Furniture_Crude_Brazier.png",
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "MaxStack": 1,
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "Material": "Empty",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/FragmentRPG/Camp/Sign_Pack.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/FragmentRPG/Camp/Sign_Pack.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "Flags": {
+      "IsStackable": false
+    },
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "BlockParticleSetId": "Wood",
+    "Light": {
+      "Color": "#753",
+      "Radius": 6
+    }
+  }
+}

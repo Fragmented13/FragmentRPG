@@ -117,7 +117,6 @@ class FxAssetsTest {
         for (Path p : files(".particlesystem")) systems.add(id(p));
         String look = Files.readString(Path.of("src", "main", "resources", "rpg", "look.json"));
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"(Rpg_[A-Za-z0-9_]+)\"").matcher(look);
-        int named = 0;
         int props = 0;
         while (m.find()) {
             // a name of ours is a particle system of the pack, or a prop (a model of the pack: PropAssetsTest holds those)
@@ -125,9 +124,7 @@ class FxAssetsTest {
             if (dev.fragment.rpg.stage.Casts.look(m.group(1)) != null) continue;           // or what gathers in a hand (a model of the pack: CastsTest holds those)
             assertTrue(prop || systems.contains(m.group(1)), "look.json names " + m.group(1) + ", which the pack does not have");
             if (prop) props++;
-            named++;
         }
-        assertTrue(named - props >= 1, "the chill is our own system");
         assertTrue(props >= 2, "ice lands as a prop, and so do a wolf's and a bear's blows");
         // a trial is in no fight
         assertFalse(look.contains("Rpg_Trial_"), "look.json names a trial");

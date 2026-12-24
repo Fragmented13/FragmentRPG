@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.items.Fragment_Rpg_Way_Shrine.name"
+  },
+  "Icon": "Icons/ItemsGenerated/Furniture_Crude_Brazier.png",
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "MaxStack": 1,
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "Material": "Empty",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/FragmentRPG/Camp/Way_Shrine.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/FragmentRPG/Camp/Way_Shrine.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "Flags": {
+      "IsStackable": false
+    },
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "BlockParticleSetId": "Wood",
+    "Light": {
+      "Color": "#864",
+      "Radius": 7
+    }
+  }
+}
