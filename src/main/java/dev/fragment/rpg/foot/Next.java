@@ -175,6 +175,7 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
 
     /** What the band says when he has come no nearer for a while: where it is from where he looks. side: below 0 to his left, above 0 to his right; behind: at his back. */
     String call(int side, boolean behind) {
+        if (kind == Kind.CAMP) return near.startsWith("One") ? "One of us is still free tonight." : "So, who does what tonight?";      // somebody says it, no sign
         String s = patient ? null : behind ? "Turn round! " + is + " behind you." : side == 0 ? "Come on! " + is + " right ahead." : is + " to your " + (side < 0 ? "left." : "right.");
         return s == null || words(s) > WORDS ? near : s;
     }

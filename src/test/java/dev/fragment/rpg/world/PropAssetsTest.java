@@ -483,4 +483,23 @@ class PropAssetsTest {
             }
         }
     }
+
+    /**
+     * The client names every texture of a model or a particle that is not a multiple of 32 px either way, and 32 at the least (its log of
+     * Dec 23). The sheets of the trials are left as they are: no fight shows them.
+     */
+    @Test
+    void everyTextureHasASizeTheClientTakes() throws IOException {
+        List<String> odd = new ArrayList<>();
+        int n = 0;
+        try (Stream<Path> all = Files.walk(COMMON)) {
+            for (Path p : all.filter(f -> f.toString().endsWith(".png") && !f.startsWith(COMMON.resolve("UI")) && !f.getFileName().toString().startsWith("Trial_")).toList()) {
+                BufferedImage im = ImageIO.read(p.toFile());
+                if (im.getWidth() < 32 || im.getHeight() < 32 || im.getWidth() % 32 != 0 || im.getHeight() % 32 != 0) odd.add(COMMON.relativize(p) + " " + im.getWidth() + "x" + im.getHeight());
+                n++;
+            }
+        }
+        assertTrue(n > 60, n + " textures");
+        assertEquals(List.of(), odd);
+    }
 }

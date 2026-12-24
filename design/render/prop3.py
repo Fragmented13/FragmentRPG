@@ -1065,6 +1065,8 @@ def write_model(name, pid, model, atlas, clips, texture, box, loops=()):
     if atlas is not None:
         tex = atlas.copy()
         tex[..., 3] = np.where(tex[..., 3] >= 128, 255, 0)
+        # the client wants every texture a multiple of 32 px either way, and 32 at the least (its log of Dec 23 names each one that is not)
+        tex = np.pad(tex, ((0, -tex.shape[0] % 32), (0, -tex.shape[1] % 32), (0, 0)))
         Image.fromarray(tex, "RGBA").save(os.path.join(common, texture + "_Texture.png"))
     sets = {}
     for clip_name, clip in clips.items():

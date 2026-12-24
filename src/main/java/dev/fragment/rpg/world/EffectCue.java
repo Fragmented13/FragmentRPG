@@ -274,6 +274,10 @@ final class EffectCue {
     /** One system at a point, for so many seconds (0: as authored, but never longer than MOST). */
     static void particle(Battle b, String id, Vector3d at, float seconds) {
         if (id == null) return;
+        if (Prop.def(id) != null) {                     // a prop is a body that is stood up (land), and the client knows no system by its name
+            Quiet.note("a prop asked for as a particle system: " + id);
+            return;
+        }
         try {
             ParticleUtil.spawnParticleEffect(id, at, 0f, 0f, 0f, 1f, seconds > 0 ? seconds : MOST, b.store());
         } catch (RuntimeException e) {

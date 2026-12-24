@@ -43,7 +43,7 @@ def main():
     side = {"offset": {"x": 0, "y": 0}, "mirror": {"x": False, "y": False}, "angle": 0}
     box = node(2, "Anchor", "box", [], {"isPiece": False, "size": {"x": 1, "y": 1, "z": 1}}, {f: side for f in ("front", "back", "left", "right", "top", "bottom")})
     dump({"nodes": [node(1, "Label", "none", [box], {"isPiece": False}, {})], "format": "character", "lod": "auto"}, f"Common/{BASE}/Label.blockymodel")
-    png(f"Common/{BASE}/Label.png", 16)
+    png(f"Common/{BASE}/Label.png", 32)
     still = [{"time": t, "delta": {"x": 0, "y": 0, "z": 0}, "interpolationType": "smooth"} for t in (0, 60)]
     dump({"formatVersion": 1, "duration": 60, "holdLastKeyframe": False, "nodeAnimations": {"Label": {
         "position": still, "orientation": [], "shapeStretch": [], "shapeVisible": [], "shapeUvOffset": []}}}, f"Common/{BASE}/Label_Idle.blockyanim")
