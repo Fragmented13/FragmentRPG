@@ -25,8 +25,6 @@ import java.util.regex.Pattern;
 final class UiCommands {
     static final Path UI = Fixtures.root().resolve(Path.of("assets", "Common", "UI", "Custom", "Hud", "FragmentRPG")), KIT = UI.resolve("Kit");
     static final Set<String> PROPERTIES = Set.of("Anchor", "Visible", "Text", "Background", "Style.TextColor", "AssetPath", "MaskTexturePath");
-    /** Textures at one size: a sheet a Sprite plays. */
-    static final Set<String> SHEETS = Set.of("Halo");
 
     private UiCommands() { }
 
@@ -87,6 +85,6 @@ final class UiCommands {
     /** A texture the kit has, and its files. */
     static void piece(Kit kit, String name, String where) {
         assertTrue(kit.has(name), where + " names the texture " + name + ", which rpg/kit.json does not have");
-        assertTrue(Files.exists(KIT.resolve(name + ".png")) && (SHEETS.contains(name) || kit.once(name) || Files.exists(KIT.resolve(name + "@2x.png"))), name + " is not on disk at both sizes");
+        assertTrue(Files.exists(KIT.resolve(name + ".png")) && (kit.sheet(name) || kit.once(name) || Files.exists(KIT.resolve(name + "@2x.png"))), name + " is not on disk at both sizes");
     }
 }

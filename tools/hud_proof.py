@@ -37,6 +37,7 @@ CUSTOM = os.path.join(COMMON, "UI", "Custom")
 RPG = os.path.join(ROOT, "src", "main", "resources", "rpg")
 KIT = json.load(open(os.path.join(RPG, "kit.json"), encoding="utf-8"))
 HUD = json.load(open(os.path.join(RPG, "hud.json"), encoding="utf-8"))
+HUD["pieces"] = HUD["pieces"] + json.load(open(os.path.join(RPG, "way.json"), encoding="utf-8")).get("screen", [])          # the walk's own (tools/way_ui.py)
 W, H = 1920, 1080
 FONTS = ["/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-Bold.ttf", "/usr/share/fonts/opentype/inter/Inter-Bold.otf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), None)
@@ -381,7 +382,7 @@ def meet(a, b):
     return min(w, h) if w > 0 and h > 0 else 0
 
 
-DIMS = re.compile(r"Rpg\w*Dim\d$")
+DIMS = re.compile(r"Rpg\w*Dim$")
 
 
 def faults(screen, roots):
@@ -396,7 +397,7 @@ def faults(screen, roots):
     for r in roots:
         kin(r, [])
     on = [e for e in walk(roots) if e.id in HUD["pieces"] and e.rect and e.props.get("Visible") is not False and all(p.props.get("Visible") is not False for p in up[id(e)])]
-    # a page puts the whole screen back in dark steps (RpgDim0 ...): what lies behind them is seen, not read
+    # a page puts the whole screen back under a dark (RpgDim): what lies behind them is seen, not read
     last = max([i for i, d in enumerate(screen.drawn) if DIMS.match(d[0].id or "")] or [-1])
     behind = {id(d[0]) for d in screen.drawn[:last]}
     on = [e for e in on if id(e) not in behind]

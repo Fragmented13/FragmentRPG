@@ -50,7 +50,6 @@ class UiMarkupTest {
     /** What the code may set on an element: nothing else has been seen to work from the code. */
 
     /** The kit's sheets, which a Sprite plays. */
-    private static final Set<String> SHEETS = UiCommands.SHEETS;
 
     private final Kit kit = Kit.load();
     private final Look look = Look.load();
@@ -151,7 +150,7 @@ class UiMarkupTest {
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: it has one size");
                 continue;
             }
-            if (SHEETS.contains(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
+            if (kit.sheet(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: a sheet has one size");
                 assertTrue(piece.w() <= 2048 && piece.h() <= 2048, name + " is " + piece.w() + "x" + piece.h());
                 continue;
@@ -586,7 +585,7 @@ class UiMarkupTest {
         ids.add("RpgXTryIn");
         int seen = 0;
         try (Stream<Path> files = Files.list(JAVA)) {
-            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java") && !f.endsWith("WayHud.java"))::iterator) {       // the walk's own panels: WayHudTest
+            for (Path p : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java") && !f.endsWith("WayHud.java") && !f.endsWith("MapHud.java"))::iterator) {       // the walk's own panels and its map: WayHudTest
                 Matcher m = Pattern.compile("\"#(Rpg[A-Za-z0-9]*)[.\"]").matcher(Files.readString(p, StandardCharsets.UTF_8));
                 while (m.find()) {
                     String name = m.group(1);

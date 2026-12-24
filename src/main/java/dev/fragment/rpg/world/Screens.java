@@ -42,7 +42,7 @@ final class Screens {
         OnFoot.piece("giving the screen back elsewhere", () -> {
             Player p = store.getComponent(ref, Player.getComponentType());
             if (p == null) return;
-            for (String key : List.of(BattleHud.KEY, WayHud.KEY, SpeechHud.KEY)) p.getHudManager().removeCustomHud(player, key);
+            for (String key : List.of(BattleHud.KEY, WayHud.KEY, MapHud.KEY, SpeechHud.KEY)) p.getHudManager().removeCustomHud(player, key);
             p.getHudManager().setVisibleHudComponents(player, shown);
         });
         OnFoot.piece("giving the camera back elsewhere", () -> BattleCamera.free(player));

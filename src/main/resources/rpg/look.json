@@ -272,7 +272,7 @@
 
  "causes": {"plain": "Physical", "fire": "Fire", "ice": "Ice", "arcane": "Elemental", "earth": "Earth", "wind": "Wind", "light": "Elemental", "burn": "Fire"},
 
- "walk": {"screen": true, "light": true, "folk": true, "bag": true, "shot": true, "picks": "foot",
+ "walk": {"screen": true, "map": true, "light": true, "folk": true, "bag": true, "shot": true, "picks": "foot",
           "picksAbout": "How the band's cards and evolutions are asked (Dec 23): foot, whoever has something to learn waits for the player and he walks up to them (world/Learners); row, one page after another, as until then."},
  "home": {"on": true, "about": "Whether journeys end at the Near End and begin at its gate (world/Homes). false: a journey ends in the player's own world, and nothing of home is met but by a tester's /rpg home. /rpg home on and off write the same into the data folder (home/open.txt), which comes before this"},
  "kit": {
@@ -284,6 +284,8 @@
   "plates": "dock",
     "numbers": "hud",
     "pages": true,
+    "dice": true,
+    "diceAbout": "A move's die as a stone in its dish under the turn rail (world/Throws.java); false: its numbers in words on the ribbon, as until 0.8.3 (Dec 24, 2026).",
     "intents": "heads",
     "intentsAbout": "Where an enemy's next move is shown while the player chooses: heads, over its body, placed by the camera's own picture; list, as the first picture of its row in the list at the right (also taken by itself where there is no picture to place it by) (Dec 22, 2026).",
     "numbersAbout": "Who draws a blow's number and its word: hud, the interface, over the body, in digits of our own; game, Hytale's own damage number (Dec 21, 2026).",

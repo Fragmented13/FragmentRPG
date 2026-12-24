@@ -239,7 +239,7 @@ final class Roadside {
     static void take(Battle b) {
         if (page(b.look, b.road) instanceof Page.Cards p && b.roadRaised >= p.tabs().size() && b.roadRaised < p.tabs().size() + p.cards().size()) {
             b.roadTaking = true;
-            b.runners.add(PageCue.take(b.kit, p, b.roadRaised - p.tabs().size(), System.currentTimeMillis(), b.hud::send, () -> b.state == Battle.State.ROAD, () -> taken(b)));
+            b.runners.add(PageCue.take(b.kit, b.look, p, b.roadRaised - p.tabs().size(), System.currentTimeMillis(), b.options.reduced, b.hud::send, () -> b.state == Battle.State.ROAD, () -> taken(b)));
             return;
         }
         taken(b);
