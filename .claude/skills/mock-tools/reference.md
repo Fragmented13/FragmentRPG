@@ -51,4 +51,6 @@ they live in a folder outside the repository (the script refuses one inside) and
   screen), `--slow 2`. Bodies are stand-ins (stand5.py) with a few poses; the game's own particle systems are not drawn, and their names are printed.
 - `design/render/fast3.py` with `fast3.c` draws models of the pack in C, about 40 ms a picture (`Model.pack("Rpg_...")`, `Scene`); the library is built by gcc on
   first use into `~/.cache/fragment`. `blocky.render` stays the reference for the still boards.
+- `design/render/wards6.py`: the shields a body wears, in their moments (`shield [names]`, `big <name>`), what of stone and iron has a count (`rig`), and what a friend is
+  given (`gift [names]`, `near <name> f1,f2`), on stand-ins at fight size; `export` writes them.
 - `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.

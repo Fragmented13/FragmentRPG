@@ -3,13 +3,19 @@ five yellow hoops, every mend as the game's white crosses, which never ended, an
 
     shields     what is worn (rpg/worn.json: ward, iron, rock, slabs, face ...). A shield is a few plates that stand round the body and
                 sway, open toward the eye, so that who wears it is seen. How much of it is left is seen: three plates whole, three
-                cracked, one. Its clips: On, Loop3 .. Loop1, Hit3 .. Hit1 (struck, and it holds), Fall2 and Fall1 (struck, and it has come
-                down to that), Break (struck, and it is gone: it bursts), Off (its time is over: it folds up)
-    mends       what lands on a friend (rpg/props.json, rpg/look.json effects.aid, rpg/forms.json): leaves and buds that rise round him
-    gifts       the same, one for each thing that is given
+                cracked, one. Its clips: On, Loop3 .. Loop1, Hit3 .. Hit1 (struck, and it holds), Fall1 (struck, and one plate is left),
+                Break and Break1 (struck, and it is gone: it bursts), Off and Off1 (its time is over: it folds up)
+    worn        what else of stone and iron a body wears, with a count: living stone, torn plates, loose stones
+    mends       what lands on a friend (rpg/props.json "round": it stands at a body's feet and is as large as the body): a flower of light,
+                leaves and buds; one in the dark, one by light alone, one of blood, Undo; and the wings of who stands up again
+    gifts       the same, a face for each thing that is given: a die, mana, a burning sword, wind, a crest, a wall, a dome ...
 
-python3 wards6.py shield [names]        each shield on a stand-in of ours, at fight size, in its moments
-python3 wards6.py export                the pack's files (worn3.py export and prop3.py export call this module)
+Who gets which: rpg/look.json (shields by the move: rpg/worn.json "shields"; effects.aid, gives, heal, guard) and tools/forms_rpg.py.
+
+python3 wards6.py shield [names]        each shield on a stand-in of ours, at fight size, in its moments (big <name>: larger)
+python3 wards6.py rig                   the things with a count, at their first and at their last
+python3 wards6.py gift [names]          each gift, eight moments of it (near <name> f1,f2: larger)
+python3 wards6.py export                the pack's files (worn3.py export and prop3.py export call this module too)
 """
 import json
 import math
@@ -21,7 +27,6 @@ from PIL import Image
 
 import blocky as B
 import hawk5 as K
-import mat3 as M3
 import prop3 as P
 import sculpt as S
 import worn3 as W
@@ -104,7 +109,7 @@ class Heater:
             d = np.minimum(wide - u, np.where(u > below, y - y0, np.hypot(np.maximum(0, below - u), y - y0)))
             far = np.where(here, d, far)
         x0, _x1, top, high = self.EAR
-        near_top = np.where(u >= x0, high - y, np.hypot(np.maximum(0, x0 - u), np.maximum(0, top - y)) if False else top - y)
+        near_top = np.where(u >= x0, high - y, top - y)
         near_top = np.where((u < x0) & (y >= top - 9), np.minimum(near_top, top - y), near_top)
         return np.minimum(np.where(y >= top, np.minimum(self.ROWS[0][2] - u, u - x0), far), near_top)
 
@@ -166,10 +171,6 @@ AROUND = {"": ((0.82, 0.36, 0.30, 34), (-0.72, 0.40, 0.12, -38), (0.10, 0.62, -0
 
 def ease(a, b, f):
     return K.ease(a, b, f)
-
-
-def conj(q):
-    return (q[0], -q[1], -q[2], -q[3])
 
 
 def turn_of(chain):
@@ -1064,16 +1065,15 @@ def mend():
 
 
 def mend_big():
-    """A great mend (Circle, Revival): a larger flower of light under him, three chains of leaves, four buds that open round his head, and
-    leaves that come down after it."""
+    """A great mend (Circle, Revival): a larger flower of light under him, two chains of leaves, three buds that open round his head, and a
+    leaf that comes down after it."""
     g = Gift("Mend_Big", 108, mend_big.__doc__)
     opens(g, rosette_pics(BLOOM, 30, 10), 0, (0, 2, 4, 7, 28, 40, 47, 53, 58, 64), 2.35, spin=0.35)
     light = streaks_pics(BLOOM, 52, 66, 14, 12)
     g.flat(light, lambda f: standing(2.4, light[0].shape[0], -8), (4, 88), 2.4, frame=lambda f: (f - 4) / 6.0)
-    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 3, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)
+    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 2, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)       # a whole band gets one at once: 48 nodes
     buds(g, 3, 18, 7, blossom(r=11), 42, 40, 114, 94, 1.05)
     fallen(g, leaf(LEAF, 35, 11), 50, (34, 118, 20), (54, 34), 107, 1, "fallen")
-    fallen(g, leaf(LEAF, 35, 11), 58, (-36, 122, 14), (-46, 40), 107, -1, "fallen")
     return g
 
 
@@ -1767,9 +1767,6 @@ def taunt():
     return g
 
 
-GUARD = ((10, 0), (24, 45), (24, 90), (24, 135))
-
-
 def buckler(k=1.0):
     """A round shield in blocks: eight sides, a rim of brass, planks of steel, a boss."""
     def plate(p, n, frame):
@@ -2219,7 +2216,6 @@ def own():
 
 # ------------------------------------------------------------------------------------------------ the look, before the game
 EYE = (3.0, 7.6, 10.7)                          # where the fight's eye stands from one of the band, in blocks: toward the enemies, up, near (stage.json camera.columns)
-FOE_EYE = P.EYE
 WHO = {}
 
 
