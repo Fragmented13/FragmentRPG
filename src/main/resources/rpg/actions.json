@@ -27,7 +27,7 @@
 
  "templates": {
   "strike": {"reach": "auto", "windup": 300, "travel": 120, "flight": 360, "hits": 80, "hold": [80, 80], "spread": [0], "recoil": 300, "linger": 0, "settle": 600},
-  "bolt": {"reach": "shot", "windup": 400, "travel": 360, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 260, "settle": 600},
+  "bolt": {"reach": "shot", "windup": 400, "travel": 360, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 400, "linger": 180, "settle": 560},
   "melee": {"reach": "dash", "windup": 400, "travel": 500, "hits": 100, "hold": [100, 100], "spread": [0], "recoil": 440, "linger": 300, "settle": 600},
   "wave": {"reach": "ground", "windup": 400, "travel": 200, "hits": 400, "hold": [80, 60], "spread": [0, 210, 330, 330, 330], "recoil": 0, "linger": 600, "settle": 1100},
   "cleave": {"reach": "dash", "windup": 400, "travel": 500, "hits": 300, "hold": [80, 60], "spread": [0, 120, 200, 200, 200], "recoil": 240, "linger": 300, "settle": 800},
@@ -59,7 +59,7 @@
  "skills": {
   "Lava Wave": {"template": "wave", "element": "fire"},
   "Fireball": {"template": "bolt", "element": "fire"},
-  "Frost Bolt": {"template": "bolt", "element": "ice", "travel": 300, "linger": 300},
+  "Frost Bolt": {"template": "bolt", "element": "ice", "travel": 320, "linger": 220},
   "Explosion": {"template": "wave", "element": "fire", "reach": "drop", "windup": 500, "travel": 300, "hits": 200, "spread": [0, 0, 0, 0, 0, 0], "hold": [100, 100], "recoil": 440, "linger": 260, "settle": 700},
   "Earth Armor": {"template": "ward", "element": "earth"},
   "Black Hole": {"template": "wave", "element": "wind", "reach": "drop", "windup": 500, "travel": 400, "hits": 500, "spread": [0, 0, 0, 0, 0, 0], "hold": [120, 120], "recoil": 0, "linger": 600, "settle": 1000},

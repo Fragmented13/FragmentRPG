@@ -242,11 +242,12 @@ public final class Board implements Extras.Where {
                 }
                 dev.fragment.rpg.stage.Beat of = playing == null ? null : playing.action(c.at);
                 if (b != null && c.what.equals("gather")) {
-                    String id = this.look.gathers(c.asset, of, c.text);
-                    Cue bolt = Casts.bolt(playing, c);
-                    casts.gather(c.unit, id, bolt == null ? null : bolt.other, bolt != null && id != null && id.equals(this.look.flies(of, c.text)), Math.max(1, c.lasts), now);
+                    Casts.Held held = Casts.held(playing, c, this.look.gathers(c.asset, of, c.text), this.look.flies(of, c.text), Forms.defaults());
+                    casts.gather(c.unit, held.model(), held.to(), held.will(), Math.max(1, c.lasts), now);
                 }
-                if (b != null && c.what.equals("travel")
+                String falls = c.what.equals("travel") && c.other == null ? this.look.falls(of, c.text) : null;
+                if (falls != null) for (Map.Entry<Unit, Integer> e : Casts.marks(playing, c).entrySet()) casts.falls(e.getKey(), falls, now + e.getValue(), now);
+                if (b != null && c.what.equals("travel") && falls == null
                         && !(c.other != null && c.asset == null && casts.fly(c.unit, c.other, this.look.flies(of, c.text), Math.max(1, c.lasts), now, this))) {
                     flying.add(c);
                     flewAt.put(c, now);
@@ -279,7 +280,8 @@ public final class Board implements Extras.Where {
                 }
             }
             case SHOT, GUEST, LINK, BODY, SKY -> {
-                if (!extras.play(c, now, 0)) throw new IllegalStateException("a form's cue with nothing to show for it: " + c);
+                Forms.Shot shot = c.kind == Cue.Kind.SHOT ? Forms.defaults().shot(c.text) : null;
+                if (!extras.play(c, now, 0, shot == null || c.unit == null ? null : casts.lets(c.unit, shot.model(), now, this))) throw new IllegalStateException("a form's cue with nothing to show for it: " + c);
             }
             default -> { }
         }

@@ -16,6 +16,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What is gathered in a hand, and what flies from it (Dec 24): the models of design/render/casts6.py. A move's wind-up brings one of them
@@ -33,9 +34,12 @@ public final class Casts {
      * One of them. model: its model asset. size: 1 as it was made. at: where it gathers: hand (before the chest), mouth (before the head of a
      * beast), feet (round them, on the ground), over (above the head). grows: the wind-ups it has a clip for, ms (G300 ...; each goes on holding what is
      * whole). stays: it has other clips for a move of which nothing flies (S300 ...). flies: it has a clip Fly. goes: how long it goes out in
-     * the hand (its clip Go), ms; 0: it is simply gone.
+     * the hand (its clip Go), ms; 0: it is simply gone. falls, lies: it comes down on a mark in so many ms and lies there so long (its clip Fall).
      */
-    public record Look(String model, double size, String at, int[] grows, boolean stays, boolean flies, int goes) {
+    public record Look(String model, double size, String at, int[] grows, boolean stays, boolean flies, int goes, int falls, int lies) {
+        /** Half as wide as a person stands: what falls round a wider body falls wider. */
+        static final double WIDE = 0.4;
+
         /** The clip for a wind-up of so many ms: the longest that is whole by then. */
         public String gathers(int ms, boolean flying) {
             int best = grows[0];
@@ -66,7 +70,7 @@ public final class Casts {
                     JsonObject o = e.getValue().getAsJsonObject();
                     int[] grows = new int[Json.has(o, "grows") ? o.getAsJsonArray("grows").size() : 0];
                     for (int i = 0; i < grows.length; i++) grows[i] = o.getAsJsonArray("grows").get(i).getAsInt();
-                    out.put(e.getKey(), new Look(e.getKey(), Json.num(o, "size", 1), Json.str(o, "at", "hand"), grows, Json.flag(o, "stays", false), Json.flag(o, "flies", false), Json.whole(o, "goes", 0)));
+                    out.put(e.getKey(), new Look(e.getKey(), Json.num(o, "size", 1), Json.str(o, "at", "hand"), grows, Json.flag(o, "stays", false), Json.flag(o, "flies", false), Json.whole(o, "goes", 0), Json.whole(o, "falls", 0), Json.whole(o, "lies", 0)));
                 }
             } catch (IOException e) {
                 throw new IllegalStateException("cannot read " + FILE, e);
@@ -81,15 +85,54 @@ public final class Casts {
         return model == null ? null : looks().get(model);
     }
 
-    /** The bolt a gathering of a segment lets go of, as its cue says it: the first of the same body after it, within its action. Null: nothing flies at one mark. */
-    public static Cue bolt(Segment seg, Cue gather) {
+    /** The name of a look that gathers nothing (look.json casts): a rest, a flight, a thing that only stands there. */
+    public static final String NONE = "none";
+    /** The ways of a form's shot that do not leave the hand for their mark: what is held for them is let go of at the sky. */
+    static final Set<String> SKYWARD = Set.of("sky", "up", "back");
+
+    /** What a wind-up shows: the model, whom it is for (or null), and whether it is itself what will fly. */
+    public record Held(String model, Unit to, boolean will) { }
+
+    /**
+     * What gathers for a wind-up. gathers, flies: what look.json names for its move. What flies is what gathers: where a form sends off a
+     * body of ours (a SHOT cue: a burning arrow, a bomb), that is in the hand before it, whatever the move's element is.
+     */
+    public static Held held(Segment seg, Cue gather, String gathers, String flies, Forms forms) {
+        Cue bolt = bolt(seg, gather, forms);
+        if (bolt == null) return new Held(gathers, null, false);
+        boolean there = bolt.other != null && bolt.other != bolt.unit && !(bolt.kind == Cue.Kind.SHOT && SKYWARD.contains(bolt.what));
+        Unit to = there ? bolt.other : null;
+        if (bolt.kind != Cue.Kind.SHOT) return new Held(gathers, to, there && gathers != null && gathers.equals(flies));
+        return new Held(forms.shot(bolt.text).model(), to, there);
+    }
+
+    /** What a gathering lets go of, as its cue says it: the first of the same body after it, within its action: a shot of a form's that is a body of ours, or the move's own bolt. */
+    static Cue bolt(Segment seg, Cue gather, Forms forms) {
         if (seg == null) return null;
         Beat act = seg.action(gather.at);
+        Cue plain = null;
         for (Cue c : seg.cues) {
-            if (c.kind != Cue.Kind.EFFECT || !c.what.equals("travel") || c.unit != gather.unit || c.at < gather.at || act != null && c.at > act.end()) continue;
-            return c.other == null ? null : c;
+            if (c.unit != gather.unit || c.at < gather.at || act != null && c.at > act.end()) continue;
+            if (c.kind == Cue.Kind.SHOT && forms != null && forms.shot(c.text) != null) {
+                Look look = look(forms.shot(c.text).model());
+                if (look != null && look.grows.length > 0) return c;
+            } else if (plain == null && c.kind == Cue.Kind.EFFECT && c.what.equals("travel")) {
+                plain = c;
+            }
         }
-        return null;
+        return plain;
+    }
+
+    /** Whom a move that is let go of over a whole side (EFFECT travel, no mark) comes down on, and how long after that cue, ms. */
+    public static Map<Unit, Integer> marks(Segment seg, Cue travel) {
+        Map<Unit, Integer> out = new IdentityHashMap<>();
+        if (seg == null) return out;
+        Beat act = seg.action(travel.at);
+        for (Cue c : seg.cues) {
+            if (c.kind != Cue.Kind.EFFECT || c.unit == null || c.unit == travel.unit || c.at < travel.at || act != null && c.at > act.end()) continue;
+            if (c.what.equals("land") || c.what.equals("miss") || c.what.equals("guard")) out.merge(c.unit, c.at - travel.at, Math::min);
+        }
+        return out;
     }
 
     private static final class Thing {
@@ -100,6 +143,8 @@ public final class Casts {
         final long born;
         final int ms;
         final boolean will;
+        /** It comes down on this body from above, and born is when it sets out. */
+        boolean falls;
         /** When it was let go of in the hand, or when it left it; -1. */
         long out = -1, flew = -1;
         int flight;
@@ -151,6 +196,32 @@ public final class Casts {
     }
 
     /** Whatever this one holds goes out in its hand now. */
+    /**
+     * A form sends something off: if it is what was held for it, that is what leaves, from where it is, the same body. Null: it is not, and
+     * what was held goes out in the hand.
+     */
+    public Extras.Hand lets(Unit u, String model, long now, Extras.Where w) {
+        Thing t = hands.get(u);
+        if (t == null) return null;
+        double[] at = t.will && t.look.model.equals(model) ? hand(t, w) : null;
+        if (at == null) {
+            out(u, now);
+            return null;
+        }
+        hands.remove(u);
+        return new Extras.Hand(t, at);
+    }
+
+    /** Something comes down on a mark from above, there as its blow lands (at the moment lands). False: there is no such look, or it does not fall. */
+    public boolean falls(Unit on, String model, long lands, long now) {
+        Look look = look(model);
+        if (look == null || look.falls <= 0 || on == null) return false;
+        Thing t = new Thing(look, on, null, Math.max(now, lands - look.falls), 1, false);
+        t.falls = true;
+        away.add(t);
+        return true;
+    }
+
     private void out(Unit u, long now) {
         Thing t = hands.remove(u);
         if (t == null || t.look.goes <= 0) return;
@@ -180,6 +251,21 @@ public final class Casts {
     }
 
     private boolean shows(Thing t, long now, Extras.Where w, List<Extras.Shown> all) {
+        if (t.falls) {
+            if (now >= t.born + t.look.falls + t.look.lies) return false;
+            if (now < t.born) return true;
+            if (t.at == null) {
+                double[] feet = w.feet(t.by);
+                if (feet == null) return false;
+                Stage.Size box = w.box(t.by);
+                double from = t.by.side == Unit.ENEMIES ? 1 : -1;                // the way it flew: from the other side
+                t.at = new double[]{feet[0] - from * Stage.middle(box), feet[1], feet[2]};
+                t.toward = new double[]{from, 0, 0};
+                t.size = t.look.size * Math.max(0.8, Math.min(1.3, box.halfWide() / Look.WIDE));
+            }
+            all.add(new Extras.Shown(t, t.look.model, "Fall", t.born, t.at, t.toward, 0, t.size));
+            return true;
+        }
         if (t.way == null) {                                            // it goes out where it was
             if (now >= t.out + t.look.goes) return false;
             if (t.at == null) t.at = hand(t, w);

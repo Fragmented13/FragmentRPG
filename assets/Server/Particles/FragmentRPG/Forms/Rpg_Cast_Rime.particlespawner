@@ -3,25 +3,25 @@
   "EmitOffset": {
     "X": {
       "Min": 0.0,
-      "Max": 0.26
+      "Max": 0.22
     },
     "Y": {
       "Min": 0.0,
-      "Max": 0.26
+      "Max": 0.22
     },
     "Z": {
       "Min": 0.0,
-      "Max": 0.26
+      "Max": 0.22
     }
   },
-  "MaxConcurrentParticles": 53,
+  "MaxConcurrentParticles": 12,
   "ParticleLifeSpan": {
-    "Min": 0.42,
-    "Max": 0.75
+    "Min": 0.18,
+    "Max": 0.32
   },
   "SpawnRate": {
-    "Min": 66.0,
-    "Max": 66.0
+    "Min": 25.0,
+    "Max": 25.0
   },
   "InitialVelocity": {
     "Yaw": {
@@ -58,8 +58,8 @@
     "InitialAnimationFrame": {
       "Scale": {
         "X": {
-          "Min": 0.5,
-          "Max": 1.15
+          "Min": 0.45,
+          "Max": 0.9
         }
       },
       "Color": "#ffffff",

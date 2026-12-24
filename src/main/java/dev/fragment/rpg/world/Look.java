@@ -401,6 +401,11 @@ final class Look {
         return own != null ? own : flight(element);
     }
 
+    /** What comes down on each of those a move over a whole side hits (its look.json casts row, falls); null: nothing of ours. */
+    String falls(Beat act, String element) {
+        return cast(act, element, "falls");
+    }
+
     private String cast(Beat act, String element, String what) {
         JsonObject by = look.has("casts") ? look.getAsJsonObject("casts") : null;
         if (by == null || act == null || act.move == null || act.move.equals("about")) return null;

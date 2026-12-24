@@ -132,7 +132,9 @@ final class FormCue implements Runner {
     /** A cue of one of its five kinds. */
     void play(Cue c, long now) {
         if (b.look.form("extras") <= 0) return;
-        if (!state.play(c, now, c.kind == Cue.Kind.SHOT ? b.look.flightLead() : 0)) Quiet.note("a form's cue with nothing to show for it: " + c);
+        dev.fragment.rpg.stage.Forms.Shot shot = c.kind == Cue.Kind.SHOT ? Forms.defaults().shot(c.text) : null;
+        Extras.Hand hand = shot == null || c.unit == null ? null : casts.lets(c.unit, shot.model(), now, where);      // what was drawn is what is shot
+        if (!state.play(c, now, c.kind == Cue.Kind.SHOT ? b.look.flightLead() : 0, hand)) Quiet.note("a form's cue with nothing to show for it: " + c);
         else if (c.kind == Cue.Kind.SHOT) show(now);                    // it leaves with its cue, not a tick after
     }
 
@@ -146,6 +148,14 @@ final class FormCue implements Runner {
     /** ... and leaves for its mark, there in so many ms; false: it is none of ours. */
     boolean flies(Unit u, Unit to, String model, int ms, long now) {
         if (b.arena == null || !casts.fly(u, to, model, ms, now, where)) return false;
+        show(now);
+        return true;
+    }
+
+    /** A move let go of over a whole side comes down on each of those it hits, as it lands on them; false: it is none of ours. */
+    boolean falls(Cue travel, String model, long now) {
+        if (Casts.look(model) == null) return false;
+        for (Map.Entry<Unit, Integer> e : Casts.marks(b.segment(), travel).entrySet()) casts.falls(e.getKey(), model, now + e.getValue(), now);
         show(now);
         return true;
     }

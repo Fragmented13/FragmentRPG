@@ -2,7 +2,7 @@
  "about": "What is gathered in a hand and what flies from it (stage/Casts.java, world/FormCue.java). Written by design/render/casts6.py; never by hand. By model asset: size; at: where it gathers (hand, feet, over); grows: the wind-ups it has a clip for, ms (G300 ..., and S300 ... for a move of which nothing flies, where stays is true); flies: it has a clip Fly and is itself what flies; goes: how long it goes out in the hand (its clip Go), ms. Which move takes which is look.json's (effects.gather, flight, casts).",
  "casts": {
   "Rpg_Cast_Fire": {
-   "what": "A white heart in a broken crust of coals, a comet's tail in three crossed planes, licks at its shoulders; each coal has a tongue of fire of its own until it is in its place.",
+   "what": "A comet: a white heart with a crust of coals round its waist and its back, a bright bow before it, tongues that stream back; each coal has a tongue of fire of its own until it is in its place.",
    "size": 1,
    "at": "hand",
    "grows": [
@@ -43,6 +43,354 @@
    "stays": true,
    "flies": true,
    "goes": 500
+  },
+  "Rpg_Cast_Storm": {
+   "what": "Four splinters of copper round a ball of lightning, sparks jumping between them; laid along each other they are a dart.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arcane": {
+   "what": "A gem of two cubes through each other, three prisms that go round it, two rings of marks; an orb with a dark heart at the end.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "goes": 400
+  },
+  "Rpg_Cast_Earth": {
+   "what": "Six slabs that the ground lets go of round the feet, chips over them, and dust that rolls out underneath.",
+   "size": 1,
+   "at": "feet",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "goes": 567
+  },
+  "Rpg_Cast_Stone": {
+   "what": "A boulder of three blocks with chips round it: what is picked up, and thrown.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true
+  },
+  "Rpg_Cast_Mend": {
+   "what": "A sprig: a stem in three bends, six leaves that open one after another, a bud whose petals part round a drop of light.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 667
+  },
+  "Rpg_Cast_Dusk": {
+   "what": "A mend that somebody pays for: the same sprig, withered to dusk, a red drop in its flower.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 667
+  },
+  "Rpg_Cast_Song": {
+   "what": "Notes in blocks, of amber: they jump out of the strings one after another and dance about the first; sound goes out before them.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 500
+  },
+  "Rpg_Cast_Void": {
+   "what": "A hole with a lit rim that the world falls into: a black body in blocks, light wound round it, broken ground on its way in.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 400
+  },
+  "Rpg_Cast_Spores": {
+   "what": "Toadstools that shoot up round its feet, swell until they split, and what comes out of them.",
+   "size": 1,
+   "at": "feet",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "goes": 700
+  },
+  "Rpg_Cast_Web": {
+   "what": "A knot of thread wound up in the hands, that opens into a net on its way: eight weighted strands and the web between them.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true
+  },
+  "Rpg_Cast_Steel": {
+   "what": "What a blow made with nothing but strength gathers: slivers of light that are drawn to the weapon, and a glint that runs along it.",
+   "size": 1,
+   "at": "blade",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ]
+  },
+  "Rpg_Cast_Dig": {
+   "what": "What an animal gathers: it digs in, the dust is drawn to its feet and the pebbles hop.",
+   "size": 1,
+   "at": "feet",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "goes": 433
+  },
+  "Rpg_Cast_Spear": {
+   "what": "A trork's spear, a man's height long: a shaft bound with hide, a leaf of bronze, two feathers that flutter.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true
+  },
+  "Rpg_Cast_Bomb": {
+   "what": "A goblin's bomb: a ball of black iron in a brass band, a crooked fuse with a star of sparks at its end.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true
+  },
+  "Rpg_Cast_Rain": {
+   "what": "Five arrows that come down round a body and stand in the ground.",
+   "size": 1,
+   "at": "feet",
+   "falls": 300,
+   "lies": 900
+  },
+  "Rpg_Cast_Rain_Bone": {
+   "what": "Five of the dead archer's.",
+   "size": 1,
+   "at": "feet",
+   "falls": 300,
+   "lies": 900
+  },
+  "Rpg_Cast_Arrow": {
+   "what": "An arrow of ash: painted vanes, a head of steel that catches the light, thread wound on at both ends.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Fire": {
+   "what": "The arrow with its head alight, its shaft charred.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Ice": {
+   "what": "The arrow with a head of ice, frost down its shaft.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Storm": {
+   "what": "The arrow of copper: sparks jump along it, lightning lies behind it.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Light": {
+   "what": "The arrow that is a light: a head of gold with the sun behind it.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Arcane": {
+   "what": "The arrow with a head of violet glass in a ring of marks.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Earth": {
+   "what": "The arrow with a head of flint, chips going round it.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Void": {
+   "what": "The arrow with a hole for a head.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Long": {
+   "what": "The long shaft: near two blocks of yew bound with iron, its head as long as a hand, barbed twice.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 367
+  },
+  "Rpg_Cast_Arrow_Bone": {
+   "what": "A dead archer's arrow: rotten wood that is not straight, a head of bone, what is left of its feathers.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 367
   }
  }
 }
