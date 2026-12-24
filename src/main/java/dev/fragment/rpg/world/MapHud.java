@@ -151,6 +151,11 @@ final class MapHud extends CustomUIHud {
         return ROAD + STONE * SHEETS[land()].pips[Math.max(0, sheet.to() - 1)].length;
     }
 
+    /** How many stones of the road are being lit, one every {@link #STONE} ms from {@link #ROAD} on; 0: they lie there lit. */
+    int stones() {
+        return !up() || !draws || calm ? 0 : SHEETS[land()].pips[Math.max(0, sheet.to() - 1)].length;
+    }
+
     private int land() {
         return Math.max(0, Math.min(LANDS.length - 1, sheet.land() - 1));
     }

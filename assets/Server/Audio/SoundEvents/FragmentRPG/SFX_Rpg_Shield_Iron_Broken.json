@@ -1,0 +1,35 @@
+{
+ "Volume": -8.0,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Shield_Iron_Broken_1.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   }
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Metal/Metal_Hit_01.ogg",
+    "Sounds/Blocks/Metal/Metal_Hit_02.ogg",
+    "Sounds/Blocks/Metal/Metal_Hit_03.ogg"
+   ],
+   "Volume": -7.4,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

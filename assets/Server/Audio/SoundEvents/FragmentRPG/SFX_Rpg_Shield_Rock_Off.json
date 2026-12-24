@@ -1,0 +1,20 @@
+{
+ "Volume": -18.8,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Shield_Rock_Off_1.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   }
+  }
+ ]
+}

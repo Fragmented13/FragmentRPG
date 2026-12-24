@@ -1,0 +1,14 @@
+{
+ "Volume": -5.1,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 1,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Enters_Roots_1.ogg"
+   ]
+  }
+ ]
+}

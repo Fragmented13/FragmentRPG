@@ -1,0 +1,14 @@
+{
+ "Volume": -4.7,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Great_Bile_Strikes_1.ogg"
+   ]
+  }
+ ]
+}

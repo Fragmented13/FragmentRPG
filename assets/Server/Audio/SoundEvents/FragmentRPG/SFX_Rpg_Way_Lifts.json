@@ -1,0 +1,19 @@
+{
+ "Volume": -16.3,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Way_Lifts_1.ogg",
+    "Sounds/FragmentRPG/Way_Lifts_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3
+   }
+  }
+ ]
+}

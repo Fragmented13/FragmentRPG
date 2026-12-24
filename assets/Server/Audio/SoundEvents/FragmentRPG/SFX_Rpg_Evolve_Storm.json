@@ -1,0 +1,14 @@
+{
+ "Volume": -6.3,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Evolve_Storm_1.ogg"
+   ]
+  }
+ ]
+}

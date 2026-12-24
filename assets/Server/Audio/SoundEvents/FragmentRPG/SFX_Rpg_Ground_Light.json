@@ -1,0 +1,19 @@
+{
+ "Volume": -19.8,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Ground_Light_1.ogg"
+   ],
+   "StartDelay": 0.017,
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6
+   }
+  }
+ ]
+}

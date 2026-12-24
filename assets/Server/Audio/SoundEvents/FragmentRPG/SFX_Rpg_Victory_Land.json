@@ -1,0 +1,15 @@
+{
+ "Volume": -2.2,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 1,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Victory_Land_1.ogg"
+   ],
+   "StartDelay": 0.105
+  }
+ ]
+}

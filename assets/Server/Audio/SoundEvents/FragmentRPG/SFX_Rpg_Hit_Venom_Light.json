@@ -1,0 +1,37 @@
+{
+ "Volume": -4.9,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Bite_Light_1.ogg",
+    "Sounds/FragmentRPG/Bite_Light_2.ogg",
+    "Sounds/FragmentRPG/Bite_Light_3.ogg",
+    "Sounds/FragmentRPG/Bite_Light_4.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -1.0,
+    "MaxPitch": 1.0
+   },
+   "RoundRobinHistorySize": 2
+  },
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Venom_1.ogg",
+    "Sounds/FragmentRPG/Venom_2.ogg"
+   ],
+   "Volume": -4.3,
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -1.0,
+    "MaxPitch": 1.0
+   }
+  }
+ ]
+}

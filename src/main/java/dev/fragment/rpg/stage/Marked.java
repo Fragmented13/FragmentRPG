@@ -20,7 +20,9 @@ public final class Marked {
     /** What is worn, by its word in rpg/worn.json; each is worn under its own word. */
     public static final String TURN = "turn", AIMED = "aimed", FRIEND = "aimed friend", WARNED = "warned", WINDING = "winding", DIZZY = "dizzy";
     /** A rim's counts: as it is laid, tightest while it waits, white; and white for a player with motion reduced, who sees it stand still. */
-    static final int LAID = 1, TIGHT = 3, HOT = 4, HOT_STILL = 5;
+    static final int LAID = 1, HOT = 4, HOT_STILL = 5;
+    /** ... tightest while it waits. */
+    public static final int TIGHT = 3;
     /** A crown's counts: it waits; it is its turn. */
     static final int WAITS = 1, NOW = 2;
     /** So long a gem hangs over one a cue says nothing of, and so long before a told blow lands its rims are white, ms. */

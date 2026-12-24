@@ -1,0 +1,37 @@
+{
+ "Volume": -13.6,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Shield_Iron_Up_1.ogg"
+   ],
+   "StartDelay": 0.072,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   }
+  },
+  {
+   "Files": [
+    "Sounds/Weapons/Shield/Shield_T1_Impact_01.ogg",
+    "Sounds/Weapons/Shield/Shield_T1_Impact_02.ogg",
+    "Sounds/Weapons/Shield/Shield_T1_Impact_03.ogg"
+   ],
+   "Volume": -0.7,
+   "StartDelay": 0.333,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

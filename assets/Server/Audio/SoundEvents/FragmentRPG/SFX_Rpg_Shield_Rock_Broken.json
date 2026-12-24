@@ -1,0 +1,36 @@
+{
+ "Volume": -4.2,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Shield_Rock_Broken_1.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   }
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_01.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_02.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_03.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_04.ogg"
+   ],
+   "Volume": 0.7,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   },
+   "RoundRobinHistorySize": 2
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "Volume": -7.5,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Gift_Bastion_1.ogg"
+   ],
+   "StartDelay": 0.055,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3
+   }
+  }
+ ]
+}

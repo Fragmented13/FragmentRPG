@@ -1,0 +1,19 @@
+{
+ "Volume": -12.3,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Fly_Arcane_1.ogg",
+    "Sounds/FragmentRPG/Fly_Arcane_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6
+   }
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "Volume": -9.2,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Fly_Arrow_1.ogg",
+    "Sounds/FragmentRPG/Fly_Arrow_2.ogg",
+    "Sounds/FragmentRPG/Fly_Arrow_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Fly_Storm_1.ogg",
+    "Sounds/FragmentRPG/Fly_Storm_2.ogg"
+   ],
+   "Volume": -0.9,
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   }
+  }
+ ]
+}

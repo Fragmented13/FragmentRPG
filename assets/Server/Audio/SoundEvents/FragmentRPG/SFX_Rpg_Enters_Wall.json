@@ -1,0 +1,15 @@
+{
+ "Volume": -5.8,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 1,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Enters_Wall_1.ogg"
+   ],
+   "StartDelay": 0.199
+  }
+ ]
+}

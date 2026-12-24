@@ -1,0 +1,23 @@
+{
+ "Volume": -5.8,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 16,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Row_Spores_1.ogg",
+    "Sounds/FragmentRPG/Row_Spores_2.ogg",
+    "Sounds/FragmentRPG/Row_Spores_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -1.0,
+    "MaxVolume": 1.0,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}
