@@ -114,7 +114,6 @@ P = dict(F.P, **S.pal(**{
     **dict(void="05040a", socket="0b1410", hollow="120c12", noseblack="0a0a12", noselight="8fa2c4"),
 }))
 K6 = F.K6
-K4 = lambda name: tuple("%s%d" % (name, i) for i in range(4))
 
 
 # ------------------------------------------------------------------------------------------------ what is painted on a side
@@ -273,28 +272,6 @@ class Beast(F.Bust):
         return out
 
 
-def teeth_row(n, long_, seed=0, gap=0.0):
-    """Teeth side by side, each cut to a point: what is left of a strip of ivory."""
-    def m2(mat):
-        def m(ctx):
-            res = mat(ctx)
-            alpha = np.zeros((ctx.h, ctx.w), np.float32)
-            if ctx.face in ("top", "bottom"):
-                return res[0], alpha
-            wide = ctx.w / n if ctx.face in ("front", "back") else max(2.0, ctx.w / max(1, round(ctx.w / 3.0)))
-            rng = np.random.default_rng(seed)
-            for j in range(ctx.w):
-                k = int(j / wide)
-                u = abs((j + 0.5) / wide - k - 0.5) * 2
-                cut = 0.5 + 0.5 * rng.random()
-                deep = int(round(ctx.h * (1.0 - 0.75 * u) * (0.75 + 0.25 * cut)))
-                alpha[:max(1, deep), j] = 1
-            return res[0], alpha
-        m.lit = True
-        return m
-    return m2
-
-
 # ------------------------------------------------------------------------------------------------------------- one by one
 def wolf(w):
     """The black wolf: amber eyes under a hard brow, the lips drawn off its teeth, a ruff that stands."""
@@ -346,15 +323,6 @@ def wolf(w):
     for k, x in enumerate((-15, -5, 5, 15)):                                    # the breast
         b.spike(b.chest, (x, 20, 10), x * 1.1, [(12, 7, 11), (9, 5, 7), (5, 4, 5)], fur(0.10 + 0.06 * (k % 2), 100 + k), lean=5)
     return b
-
-
-def _flipped(mat, ctx):
-    """A material's sides upside down (teeth that stand, from teeth that hang)."""
-    res = mat(ctx)
-    return res[0], res[1][::-1]
-
-
-_flipped.lit = True
 
 
 def zombie(w):
@@ -1051,7 +1019,7 @@ def guardian(w):
         return p.out
     wood = lambda bias=0.0, seed=4, dec=(): b.mat("board", 1.45, bias - 0.12, [mottle(3.4, 0.08, seed), locks(2.2, 0.06, seed, 0.3)], [*dec, bevel("board5", "board0", 0.45)])
     iron = lambda bias=0.0, seed=4, dec=(): b.mat("iron", 1.6, bias - 0.12, [mottle(3.0, 0.13, seed)], [*dec, bevel("iron5", "iron0", 0.60)])
-    hide = goblin(b, "olive", b.mat("coat", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=None, grin=False, up=17.0, nose=0, ears=1.05, light=-0.02)
+    goblin(b, "olive", b.mat("coat", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=None, grin=False, up=17.0, nose=0, ears=1.05, light=-0.02)
 
     def slot(ctx, rgb):
         rgb = planks(ctx, rgb)
@@ -1099,7 +1067,7 @@ def miner(w):
         for i, j, n in ((13, 1, 5), (14, 3, 6), (15, 2, 4), (12, 26, 5), (13, 25, 6)):
             p.put(i, i + 1, j, j + n, "soot0", 0.55)
         return p.out
-    hide = goblin(b, "teal", b.mat("coat", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=("lamp", PEEP), up=15.6, apart=8.6, grin=False, nose=1.1)
+    goblin(b, "teal", b.mat("coat", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=("lamp", PEEP), up=15.6, apart=8.6, grin=False, nose=1.1)
     b.head.mass.material = M3.painted(P, K6("teal"), contrast=1.3, bias=-0.13, values=[mottle(4.5, 0.09, 2)], decorate=[smudge, bevel("teal5", "teal0", 0.24, 0.28)])
     grey = lambda bias=0.0, seed=3: b.mat("silver", 1.45, bias - 0.30, [locks(2.6, 0.16, seed, 0.9)], [bevel("silver5", "silver0", 0.3)])
     for k, (x, long_, lean) in enumerate(((-12, 12, 8), (-6.5, 16, 4), (0, 19, 0), (6.5, 16, -4), (12, 12, -8))):       # the beard, in five locks
@@ -1219,7 +1187,7 @@ def bearer(w):
     b.add(b.head, (0, 25.6, 0), (34, 8, 28), white(-0.08, 4), offset=(0, 2, 0), p=3.8)
     for k, (x, y, z, wx, wy, tilt) in enumerate(((-11, 37, 3, 20, 15, 14), (10, 37, 2, 20, 15, -12), (0, 41, 6, 22, 16, 2), (0, 40, -8, 28, 16, 0))):        # the cap's puffs
         b.block(b.head, (x, y, z), (wx, wy, 18), white(0.02 + 0.02 * k, 6 + k), cut=3, rot=q_axis("z", tilt), p=2.3)
-    leg = b.curve(b.head, (13, 25, 12), q_mul(q_axis("z", -34), q_axis("x", -8)), [(3, 3, 6, 0, 0), (7, 6, 5, 0, 0), (10, 9, 7, 0, 0), (7, 7, 4, 0, 0)],
+    b.curve(b.head, (13, 25, 12), q_mul(q_axis("z", -34), q_axis("x", -8)), [(3, 3, 6, 0, 0), (7, 6, 5, 0, 0), (10, 9, 7, 0, 0), (7, 7, 4, 0, 0)],
                   [b.mat("bone", 1.2, 0.10), b.mat("ember", 1.4, -0.30, [mottle(3.0, 0.12, 5)]), b.mat("ember", 1.4, -0.26, [mottle(3.0, 0.12, 6)]), b.mat("ember", 1.4, -0.20)], cast=False)
     b.add(b.chest, (0, 19, 3), (31, 7, 25), b.mat("quill", 1.4, -0.20, [folds(3.0, 0.18, 8)], [bevel("quill5", "quill0", 0.35)]), offset=(0, 1, 0), rot=q_axis("x", 5), p=2.6)
     knot = b.add(b.chest, (4, 18, 17), (8, 7, 5), b.mat("quill", 1.4, -0.10, [folds(2.4, 0.18, 9)]), p=2.5)
@@ -1414,11 +1382,10 @@ def spider(w):
         for k in range(3):
             p.put(5 + 8 * k, 8 + 8 * k, p.cx - 9 + 2 * k, p.cx + 9 - 2 * k, "coat5", 0.75)
         return p.out
-    b.chest = b.block(b.root, (0, 14, -24), (38, 30, 32), over(fuzz(-0.10, 5), back), cut=(3, 8), offset=(0, 16, 0), p=2.2)
-    b.head = b.block(b.root, (0, 10, 2), (34, 24, 26), shell(0.0, 3), cut=(2, 5), offset=(0, 13, 0), p=2.4)
-    b.add(b.head, (0, 25.4, -2), (26, 5, 21), fuzz(0.10, 6), p=2.6)
-    for k, (x, a) in enumerate(((-9, -160), (-3, -174), (4, 172), (10, 158))):
-        b.spike(b.head, (x, 25.4, 6), a, [(7, 6, 4), (4, 4, 4), (2, 2, 3)], fuzz(0.14, 40 + k), lean=-12)
+    b.chest = b.block(b.root, (0, 12, -26), (36, 28, 32), over(fuzz(-0.24, 5), back), cut=(3, 8), offset=(0, 15, 0), p=2.2)
+    b.head = b.block(b.root, (0, 10, 2), (34, 25, 26), shell(-0.04, 3), cut=(2, 5), offset=(0, 13.5, 0), p=2.4)
+    for k, (x, z, a) in enumerate(((-11, 0, -152), (-5, -3, -168), (2, -4, 178), (8, -2, 164), (13, 0, 150))):
+        b.spike(b.head, (x, 26, z), a, [(7, 6, 5), (4, 4, 4), (2, 2, 3)], fuzz(0.10, 40 + k), lean=-12)
     red = dict(o="ruby1", y="ruby2", c="ruby3", d="ruby0")
     for sx in (1, -1):
         b.eye(b.head, (sx * 7.4, 13.4, 13.8), ["...ooooo...", ".ooyyyyyoo.", ".oyyccyyyo.", "oyycccyyyyo", "oyycccyyyyo", "oyyyyyyyyyo", "ooyyyyyyyoo", ".oyyyyyyyo.", ".doyyyyyod.", "..ddooodd.."], red)
@@ -1429,7 +1396,7 @@ def spider(w):
         b.curve(jaw, (sx * 0.6, -4.2, 3.4), q_axis("x", 176), [(7, 7, 5, 0, 0), (5, 5, 5, sx * 8, 0), (3, 3, 4, sx * 10, 0)], [shell(0.24, 30), shell(0.34, 31), M3.painted(P, ("hex0", "hex1", "hex2", "hex3"), contrast=1.4)], cast=False)
         for k, (y, z, out, long_) in enumerate(((10, 9, 24, 15), (12, 0, 34, 18), (14, -10, 44, 20))):          # a leg: up from the body, over, and down before it
             b.curve(b.head, (sx * 15, y, z), q_mul(q_axis("y", sx * (14 - 12 * k)), q_axis("z", sx * -out)), [(7, 7, long_, 0, 0), (6, 6, 9, sx * -62, 0), (6, 6, 11, sx * -50, 0), (5, 5, 14, sx * -22, 0), (3, 3, 12, sx * 8, 0)],
-                    [shell(0.14, 50 + k), fuzz(0.12, 53 + k), shell(0.24, 56 + k), shell(0.12, 59 + k), shell(0.04, 62 + k)], cast=False)
+                    [shell(0.20, 50 + k), fuzz(0.06, 53 + k), shell(0.32, 56 + k), shell(0.18, 59 + k), shell(0.10, 62 + k)], cast=False)
     return b
 
 
@@ -1603,14 +1570,6 @@ def hedera(w):
 
 
 # ---- the void: what gives light tells them apart, and no two have one outline
-def cracked(b, key, glow="violet1", size=9.0, seed=4, contrast=1.4, bias=-0.14, width=0.45, plate=0.10, hi=0.35):
-    """Hide of the void: plates with light in the cracks between them."""
-    def m(add=0.0, k=0, crack=size, dec=()):
-        return b.mat(key, contrast, bias + add, [mottle(4.0, 0.10, seed + k), M3.plates(size=6.0, bevel=plate, line=0.0, seed=seed + k)], [*dec, bevel(key + "5", key + "0", hi, 0.3)],
-                     over=[M3.cracks(P, glow, size=crack, width=width, seed=seed + k)] if crack else ())
-    return m
-
-
 def larva(w):
     """The void larva: a fat black grub in rings, light in its seams, bulbs on stalks along its back, a round mouth."""
     b = Beast(w)
@@ -1690,7 +1649,7 @@ def voidgoblin(w):
             return rgb
         p, rng = Pen(ctx, rgb), np.random.default_rng(12)
         roots = [(8, 5)] * 7 if ctx.face == "front" else [(9, p.w - 4)] * 5
-        for n, (i, j) in enumerate(roots):                                    # light that runs out from the taken eye
+        for i, j in roots:                                                    # light that runs out from the taken eye
             i, j = float(i), float(j)
             a = rng.uniform(-0.6, 3.6) if ctx.face == "front" else rng.uniform(2.2, 4.2)
             for _ in range(int(rng.integers(8, 17))):
@@ -1802,7 +1761,7 @@ def voideye(w):
     b = Beast(w)
     white = b.mat("mist", 1.3, 0.02, [mottle(6.0, 0.06, 3)], [bevel("mist5", "mist0", 0.2)], over=[M3.cracks(P, "vflesh4", size=9.0, width=0.30, seed=8)])
     lid = lambda bias=0.0, k=0: b.mat("scarab", 1.55, bias - 0.26, [mottle(4.0, 0.12, 5 + k)], [bevel("scarab5", "scarab0", 0.5)])
-    ball, up, low = eyeball(b, (0, 30, 0), (42, 40, 36), white, lid, dict(r="rose20", a="rose21", b="rose21", c="rose22", l="violet1", p="void", g="glint"), 25, 0.72, "rose21")
+    ball, up, _low = eyeball(b, (0, 30, 0), (42, 40, 36), white, lid, dict(r="rose20", a="rose21", b="rose21", c="rose22", l="violet1", p="void", g="glint"), 25, 0.72, "rose21")
     red = lambda bias=0.0, seed=3: b.mat("vflesh", 1.45, bias - 0.22, [mottle(3.0, 0.12, seed)], [bevel("vflesh5", "vflesh0", 0.45)])
     cup = b.mat("vflesh", 1.2, 0.30)
     feelers(b, ball, ((-17, -15, 4, -46, -26, 11, 11), (-8, -20, 8, -14, 24, 11, 11), (5, -21, 8, 12, -22, 11, 11), (16, -16, 4, 44, 26, 11, 11), (-21, 0, -8, -92, -22, 10, 11), (21, 0, -8, 90, 24, 10, 11)), red, cup)
@@ -1881,8 +1840,8 @@ def tentacle(w):
         b.add(petal, (0, -6.5, 6.8), (12, 12, 1.4), b.mat("vflesh", 1.35, -0.06, [mottle(3.0, 0.12, 50 + k)]), p=2.6, cast=False)
         b.curve(petal, (0, -15, 3), q_axis("x", 180), [(6, 6, 5, 0, 0), (4, 4, 5, 0, 0), (2, 2, 3, 0, 0)], skin(0.24, 60 + k), cast=False)       # a thorn at its end
         for x in (-5, 0, 5):
-            b.curve(petal, (x, 1.6 - abs(x) * 0.4, 7), q_axis("x", 40), [(4, 3, 5, 0, 0), (3, 2, 4, 0, 0), (1, 1, 2, 0, 0)], ivory, cast=False)
-    b.sc.glow(c, (0, 0, 16), P["cold1"], 15.0, 0.45)
+            b.curve(petal, (x, -1.6 - abs(x) * 0.2, 7), q_axis("x", 34), [(4, 3, 4, 0, 0), (3, 2, 3, 0, 0), (1, 1, 2, 0, 0)], ivory, cast=False)
+    b.sc.glow(c, (0, 0, 13), P["cold1"], 10.0, 0.40)
     return b
 
 
@@ -1902,11 +1861,12 @@ def fiend(w):
         return p.out
     b.head = b.add(b.chest, (0, 22, 2), (29, 25, 24), raw(0.02, 2, [art]), offset=(0, 17, 0), p=3.0)
     b.add(b.head, (0, 7.0, 1.6), (26, 6, 23), b.mat("gum", 1.0, -0.5), p=6.0, cast=False)
-    jaw = b.add(b.head, (0, 0.6, 3), (28, 8, 25), raw(-0.04, 4), rot=q_axis("x", 5), p=2.8)
+    b.add(b.head, (0, 5.4, 12.4), (26, 11, 1), b.mat("soot", 1.0, -0.8), p=6.0, cast=False)
+    jaw = b.add(b.head, (0, -0.6, 3), (28, 8, 25), raw(-0.04, 4), rot=q_axis("x", 6), p=2.8)
     ivory = b.mat("bone", 1.2, 0.12)
-    for k, x in enumerate((-11, -7.4, -3.7, 0, 3.7, 7.4, 11)):                       # teeth as long as fingers, no lips
-        b.curve(b.head, (x, 10.0, 13.0), q_axis("x", 180), [(4, 3, 5, 0, 0), (3, 2, 4 + k % 2, 0, 0)], ivory, cast=False)
-        b.curve(jaw, (x * 0.96, 1.6, 12.6), B.QI, [(4, 3, 4, 0, 0), (2, 2, 4 - k % 2, 0, 0)], ivory, cast=False)
+    for k, x in enumerate((-11, -6.6, -2.2, 2.2, 6.6, 11)):                          # teeth as long as fingers, no lips
+        b.curve(b.head, (x, 11.0, 13.4), q_axis("x", 180), [(3, 3, 4, 0, 0), (2, 2, 3 + k % 2, 0, 0)], ivory, cast=False)
+        b.curve(jaw, (x + (1.6 if x < 0 else -1.6) * (abs(x) > 8), 1.6, 13.0), B.QI, [(3, 3, 3, 0, 0), (2, 2, 4 - k % 2, 0, 0)], ivory, cast=False)
     for sx in (1, -1):
         rows = ["......ooo", "...ooyyyo", ".ooyyyccy", "ooyyycccy", ".ooyyyyyo", "...ooooo."]
         b.eye(b.head, (sx * 7.8, 20.6, 13.0), [r[::-1] for r in rows] if sx < 0 else rows, dict(o="toxin1", y="toxin2", c="toxin3"), rot=q_axis("z", sx * 12))
@@ -1935,7 +1895,7 @@ def voidbear(w):
         if ctx.face not in ("front", "left"):
             return rgb
         p, rng = Pen(ctx, rgb), np.random.default_rng(31)
-        for n in range(8):
+        for _ in range(8):
             i, j, a = float(rng.integers(0, 6)), float(rng.integers(2, p.w - 2)), rng.uniform(0.9, 2.2)
             for _ in range(int(rng.integers(7, 15))):
                 p.put(int(i), int(i) + 1, int(j), int(j) + 1, "violet1", 0.9, 1.0, False)
