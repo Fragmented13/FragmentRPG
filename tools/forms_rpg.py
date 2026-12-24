@@ -57,8 +57,8 @@ def row(name, of, tells, plan=None, gap=None, die=None, on=None, **slots):
 
 # ------------------------------------------------------------------ Mage
 row("Meteor", "Fireball", "Nothing lands when it is cast: a dark ring grows on their ground for a round. Then one rock falls out of the sky and leaves a crater, and fire under the whole rank.",
-    {"reach": "drop", "windup": 60, "travel": 780, "hits": 200, "recoil": 440, "linger": 300, "settle": 600, **lands(FIRE), "lay": {"reach": "none", "windup": 600, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
-    lay=[sound("fuse", on="by", at=350), shot("fireball", "up", on="by", ms=500)], fly=[sound("sky", on="by"), shot("rock", "slants", ms=780), hit(P+"Meteor_Falls", at=770)],
+    {"reach": "drop", "windup": 60, "travel": 720, "hits": 200, "recoil": 440, "linger": 300, "settle": 600, **lands(FIRE), "lay": {"reach": "none", "windup": 600, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
+    lay=[sound("fuse", on="by", at=350), shot("fireball", "up", on="by", ms=500)], fly=[sound("sky", on="by"), shot("rock", "slants", ms=720), hit(P+"Meteor_Falls", at=710)],
     whole=[sound("burst", on="by"), ground("crater", "rank", on="first", size=1.6, stays="fight"), jolt(2, 200, on="first")], holds=[H("cast", "ground", "shadow", where="rank", count="waits"), H("fire", "ground", "fire", where="rank"), H("fire", "guest", "fallen star", where="near")])
 row("Ember Swarm", "Fireball", "Five wasps of fire leave the staff one after another, each weaving a way of its own, and sting it one by one.",
     {"windup": 400, "travel": 500, "hits": 80, "recoil": 300, "linger": 200, "settle": 600}, gap=130, fly=[shot("wasp", "weaves", ms=500)])
@@ -172,7 +172,7 @@ row("Lantern", "Smite", "A small lantern hangs over it, and each blow knocks a d
 row("Reckoning", "Smite", "Lights rise from every one of the band and fall on it together as one column.",
     {"reach": "drop", "windup": 600, "travel": 300, "recoil": 440, **lands("none")}, gather=[mote("light", from_="band", n=2, ms=500)], fly=[sound("sun", on="by"), hit(P+"Sun_Falls", at=170)], hit=[ground("bloom", stays="round"), jolt(1.8, 200)])
 row("Even Hands", "Circle", "A pair of golden scales hangs over the band and tips until it is level, threads of light join them, and all their health stands alike.",
-    on=[("EVENED", [L("guest", "scales", on="by", where="over", stays="1500", at=-500), L("link", "thread", on="band", from_="next", stays="900"), mote("light", on="band", from_="next", n=2)])])
+    on=[("EVENED", [L("guest", "scales", on="by", where="over", stays="1800"), L("link", "thread", on="band", from_="next", stays="900"), mote("light", on="band", from_="next", n=2)])])
 row("Ripple", "Circle", "A round wave of green light sets out from her feet and runs over the whole field, under friend and foe, and a second one after it.",
     gap=420, hit=[hit(P+"Ripple", on="by", at=-60), ground("hop", on="by", stays="700")], fly=[ground("hop", "side", size=1.7, on="front", stays="700")])
 row("Sunny Spot", "Circle", "The ground of one rank turns to warm light, and sunflowers as high as a man stand in it for three turns.",
@@ -205,7 +205,7 @@ row("Shield Throw", "Shield Bash", "The shield itself flies: to one enemy, past 
     {"reach": "shot", "travel": 300, "hits": 80, "recoil": 300, "linger": 300, "settle": 600}, gap=360, fly=[sound("shield flies", on="by"), shot("shield", "curve", from_="struck", ms=300)], whole=[sound("shield flies", on="by", at=120), shot("shield", "curve", on="by", from_="struck", ms=320, at=120)],
     on=[("SHIELDED", [mote("slab", from_="struck", ms=240)])])
 row("Red Rag", "Taunt", "He shakes a great red cloth beside him, and they all run at him at once, one right after another.",
-    {"windup": 350, "linger": 0, "settle": 600, **lands(TAUNT)}, gap=300, hit=[worn("red rag", on="by", stays="2400", at=-200), ground("swept", "around", on="by", stays="round")])
+    {"windup": 350, "linger": 0, "settle": 600, **lands(TAUNT)}, gap=300, hit=[worn("red rag", on="by", stays="2400"), ground("swept", "around", on="by", stays="round")])
 row("Laughing Stock", "Taunt", "He wears a jester's cap with bells. Whoever swings at him and misses spins round and stands there dizzy.",
     lands(TAUNT), holds=[H("mark jeer", "worn", "jester")], hit=[ground("bloom", "around", on="by", stays="round"), jolt(1)], on=[("STATUS", [move("spins", ms=400), hit(EARTH)])])
 row("Leap Behind", "Taunt", "He vaults over their heads and stands behind them, and they turn their backs to the band.",

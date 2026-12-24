@@ -964,7 +964,7 @@ final class Evolved {
         Actions.Plan own = call == What.LIGHTNING ? p.actions.plan(p.k, u, s, true, p.opt.speed, STORM) : own(u, s, true, false);
         boolean guest = call == What.STRIKES, sky = call == What.LIGHTNING || call == What.ILL_BREAKS;
         boolean dash = runs(own) && !guest && !sky;
-        int way = swarms(row(s)) ? own.travel : Math.max(CLOSE, Math.min(gap - 20, dash ? Math.min(own.travel, 420) : Math.max(140, own.travel))), launch = hit - way;
+        int way = swarms(row(s)) ? own.travel : Math.max(CLOSE, Math.min(gap - (alone ? 80 : 20), dash ? Math.min(own.travel, 420) : Math.max(140, own.travel))), launch = hit - way;
         Unit first = l.hits.isEmpty() ? l.target != null ? l.target : lg.call == null ? null : lg.call.e.on() : l.hits.get(0).target;
         if (guest) strikes(lg.call, launch, hit, first);
         if (lg.call != null) moment(lg.call, launch - (alone ? Math.min(200, Math.max(0, gap - way)) : 0), x);

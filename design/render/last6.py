@@ -397,8 +397,9 @@ def sky_bolt():
 
         def play(f, on=on, v=v):
             now = next((k for a, b, k in on if a <= f < b), 0)
-            return (0, 0, 0), q_axis("y", 14 * v), (1, 1, 1), now > 0
+            return (0, 240, 0), q_axis("y", 14 * v), (1, 1, 1), now > 0
         r.blocks(parts, play)
+        r.lift.children[-1].pivot = (0, -240, 0)                                    # (it is taller than a prop waits deep: at rest it lies deeper)
     r.flat(M.flash(D.STORM, 24, 11), lambda f: ((0, 24, 24), q_mul(LEAN, q_axis("z", 9 * f)), line((0, 0.6), (2, 1.9), (7, 1.2), (12, 0.2))(f), f < 12 and f not in (5, 6)), k=2.1)
     arcs = M.crackle(D.STORM, 34, 26)
     for i, (x, z, k, a, b) in enumerate(((-26, 18, 1.6, 6, 58), (28, 14, 1.5, 10, 52), (-6, 30, 1.3, 14, 64), (12, -22, 1.6, 8, 46))):

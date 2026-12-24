@@ -3,9 +3,9 @@
  "forms": {
   "Meteor": {
    "of": "Fireball", "tells": "Nothing lands when it is cast: a dark ring grows on their ground for a round. Then one rock falls out of the sky and leaves a crater, and fire under the whole rank.",
-   "plan": {"reach": "drop", "windup": 60, "travel": 780, "hits": 200, "recoil": 440, "linger": 300, "settle": 600, "effects": {"land": "Rpg_Prop_Fire_Burst"}, "lay": {"reach": "none", "windup": 600, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
+   "plan": {"reach": "drop", "windup": 60, "travel": 720, "hits": 200, "recoil": 440, "linger": 300, "settle": 600, "effects": {"land": "Rpg_Prop_Fire_Burst"}, "lay": {"reach": "none", "windup": 600, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
    "lay": [{"do": "sound", "look": "fuse", "on": "by", "at": 350}, {"do": "shot", "look": "fireball", "on": "by", "where": "up", "ms": 500}],
-   "fly": [{"do": "sound", "look": "sky", "on": "by"}, {"do": "shot", "look": "rock", "where": "slants", "ms": 780}, {"do": "hit", "look": "Rpg_Prop_Meteor_Falls", "at": 770}],
+   "fly": [{"do": "sound", "look": "sky", "on": "by"}, {"do": "shot", "look": "rock", "where": "slants", "ms": 720}, {"do": "hit", "look": "Rpg_Prop_Meteor_Falls", "at": 710}],
    "whole": [{"do": "sound", "look": "burst", "on": "by"}, {"do": "ground", "look": "crater", "on": "first", "where": "rank", "size": 1.6, "stays": "fight"}, {"do": "jolt", "on": "first", "size": 2, "ms": 200}],
    "holds": [{"while": "cast", "do": "ground", "look": "shadow", "where": "rank", "count": "waits"}, {"while": "fire", "do": "ground", "look": "fire", "where": "rank"}, {"while": "fire", "do": "guest", "look": "fallen star", "where": "near"}]},
   "Ember Swarm": {
@@ -183,7 +183,7 @@
    "hit": [{"do": "ground", "look": "bloom", "where": "spot", "stays": "round"}, {"do": "jolt", "size": 1.8, "ms": 200}]},
   "Even Hands": {
    "of": "Circle", "tells": "A pair of golden scales hangs over the band and tips until it is level, threads of light join them, and all their health stands alike.",
-   "on": {"EVENED": [{"do": "guest", "look": "scales", "on": "by", "where": "over", "at": -500, "stays": "1500"}, {"do": "link", "look": "thread", "on": "band", "from": "next", "stays": "900"}, {"do": "mote", "look": "light", "on": "band", "from": "next", "n": 2}]}},
+   "on": {"EVENED": [{"do": "guest", "look": "scales", "on": "by", "where": "over", "stays": "1800"}, {"do": "link", "look": "thread", "on": "band", "from": "next", "stays": "900"}, {"do": "mote", "look": "light", "on": "band", "from": "next", "n": 2}]}},
   "Ripple": {
    "of": "Circle", "tells": "A round wave of green light sets out from her feet and runs over the whole field, under friend and foe, and a second one after it.", "gap": 420,
    "fly": [{"do": "ground", "look": "hop", "on": "front", "where": "side", "size": 1.7, "stays": "700"}],
@@ -239,7 +239,7 @@
   "Red Rag": {
    "of": "Taunt", "tells": "He shakes a great red cloth beside him, and they all run at him at once, one right after another.",
    "plan": {"windup": 350, "linger": 0, "settle": 600, "effects": {"land": "Rpg_Prop_Taunt"}}, "gap": 300,
-   "hit": [{"do": "worn", "look": "red rag", "on": "by", "at": -200, "stays": "2400"}, {"do": "ground", "look": "swept", "on": "by", "where": "around", "stays": "round"}]},
+   "hit": [{"do": "worn", "look": "red rag", "on": "by", "stays": "2400"}, {"do": "ground", "look": "swept", "on": "by", "where": "around", "stays": "round"}]},
   "Laughing Stock": {
    "of": "Taunt", "tells": "He wears a jester's cap with bells. Whoever swings at him and misses spins round and stands there dizzy.", "plan": {"effects": {"land": "Rpg_Prop_Taunt"}},
    "hit": [{"do": "ground", "look": "bloom", "on": "by", "where": "around", "stays": "round"}, {"do": "jolt", "size": 1, "ms": 133}], "holds": [{"while": "mark jeer", "do": "worn", "look": "jester"}],
