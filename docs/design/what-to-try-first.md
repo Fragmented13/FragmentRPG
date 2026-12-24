@@ -1,8 +1,18 @@
 # What to try first
 
-2026-12-22
+2026-12-23
 
-Build 0.8.2 is the big one: three lands on foot, evolutions, new screens, voices, sounds, people on the road and a home. It goes into your game when your PC is on and the world is closed; until then you have 0.7.1. Tick a line when you have seen it, and comment on anything that looks wrong.
+You played the first land on 0.8.2. Build 0.8.3 mends what that play showed and gives each land enemies of its own. It goes into your game when your PC is on and the world is closed. Tick a line when you have seen it, and comment on anything that looks wrong.
+
+## New in 0.8.3: go on with your journey
+
+- [ ] **/rpg journey** goes on where you left it, in the second land. Goblins, a toad of fire, an iron golem and a king who eats live there.
+- [ ] The first time you meet a kind of enemy, the camera goes to it: its name, what it does, what to do about it. A click skips it.
+- [ ] A fork: over each way stands its name and a picture of what waits there.
+- [ ] A camp and a place are yours to walk about in. Nothing pushes you out.
+- [ ] A click in a fight always does something, or says why not. A hero who is down can be clicked too.
+- [ ] A mini-boss takes about 6 rounds. Your first one took 14.
+- [ ] The question at an event shows who asks, without walls or your own head in the way.
 
 ## Start here: one journey, the first 15 minutes show most of it
 
@@ -32,7 +42,8 @@ Build 0.8.2 is the big one: three lands on foot, evolutions, new screens, voices
 
 | Type this | What it does |
 | --- | --- |
-| /rpg rules foes on | The new enemies of the three lands: 36 creatures with tricks of their own, and harder. **off** brings today’s back. They have not been seen in the game yet |
+| /rpg rules foes off | Brings back the eight enemies you know, in all three lands. **on** gives each land its own again |
+| /rpg rules hard on | The lands’ own enemies hit at full strength. Without it their blows are 30% softer |
 | /rpg rules growth off | No evolutions and no new cards |
 | /rpg voice off | Nobody talks |
 | /rpg calm on | No shaking, no slow motion, no changing sky |
