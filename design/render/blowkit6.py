@@ -751,38 +751,10 @@ def smoke(ramp, seed=1, size=0.62, balls=4, hot=None, low=0.10, high=0.90, dense
 
 
 # ---------------------------------------------------------------------------------------------------- written down
-def held_reach(model, clip, frame):
-    """How low and how high a posed model reaches as the test of the pack's props measures it: the last key at or before the frame holds,
-    and a shape is as large as it was built."""
-    ys = []
-
-    def key(name, track):
-        best = None
-        for k in clip["nodeAnimations"].get(name, {}).get(track, []):
-            if k["time"] <= frame:
-                best = k["delta"]
-        return best
-
-    def walk(node, at, q, off):
-        p = node["position"]
-        pos = np.array((p["x"], p["y"], p["z"]))
-        m = key(node["name"], "position")
-        if m:
-            pos = pos + np.array((m["x"], m["y"], m["z"]))
-        here = at + B.q_to_mat(q) @ (off + pos)
-        o = node["orientation"]
-        rot = q_mul(q, (o["w"], o["x"], o["y"], o["z"]))
-        s = node["shape"]
-        so = np.array((s["offset"]["x"], s["offset"]["y"], s["offset"]["z"]))
-        if s["type"] != "none" and key(node["name"], "shapeVisible") is not False:
-            size, st = s["settings"]["size"], s["stretch"]
-            half = np.array((size["x"] * st["x"], size["y"] * st["y"], size.get("z", 0) * st["z"])) / 2
-            r = B.q_to_mat(rot)
-            ys.extend((here + r @ (so + half * np.array((a, b, c))))[1] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1))
-        for c in node.get("children", []):
-            walk(c, here, rot, so)
-    for n in model["nodes"]:
-        walk(n, np.zeros(3), QI, np.zeros(3))
+def reach(model, clip, frame):
+    """How low and how high a model reaches at a frame, in blocks, as the game poses it: between its keys, turned and stretched (the test of the pack's
+    props, PropAssetsTest.pose, measures the same)."""
+    ys = [y for q in B.flatten(model, pose=B.sample_anim(clip, frame)) for y in np.asarray(q["verts"])[:, 1]]
     return (min(ys) / PX, max(ys) / PX) if ys else (0.0, 0.0)
 
 
@@ -793,7 +765,7 @@ def write(rig, what, props, twin=False):
     pid = "Rpg_Prop_" + rig.name
     ms = int(round(rig.end * 1000 / 60))
     brk = int(round(min(rig.breaks or rig.end - 4, rig.end - 2) * 1000 / 60))
-    low, high = held_reach(model, clip, int(brk * 60 / 1000.0 / 2))
+    low, high = reach(model, clip, int(brk * 60 / 1000.0 / 2))
     wide = [abs(x) for f in range(0, rig.end, 6) for q in B.flatten(model, pose=B.sample_anim(clip, f)) for x in np.asarray(q["verts"])[:, 0]]
     deep = [abs(x) for f in range(0, rig.end, 6) for q in B.flatten(model, pose=B.sample_anim(clip, f)) for x in np.asarray(q["verts"])[:, 2]]
     fw, fd = round(2 * max(wide) / PX, 2), round(2 * max(deep) / PX, 2)
