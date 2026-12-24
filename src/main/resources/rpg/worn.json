@@ -2,63 +2,63 @@
  "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's.",
  "worn": {
   "burn": {
-   "what": "Burn: tongues of flame stand round its feet and lick up its sides; embers climb past it.",
+   "what": "Burn: flames stand on coals round its feet and lick up its sides; sparks climb past it.",
    "model": "Rpg_Worn_Burn",
    "beast": true,
    "at": "feet",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 0
   },
   "chill": {
-   "what": "Chill: a crown of ice crystals has grown out of the ground round its feet; a few flakes come down past it.",
+   "what": "Chill: ice has grown up its legs and over one shoulder; a glint runs through it, and snow comes down past it.",
    "model": "Rpg_Worn_Chill",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "numb": {
-   "what": "Numb: a pale crackle on its body that is there, gone, there somewhere else.",
+   "what": "Numb: a chain is drawn round it, a ball of iron at its end, and a pale crackle runs along the links.",
    "model": "Rpg_Worn_Numb",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "stagger": {
-   "what": "Stagger: stars and two chips of stone go round its head.",
+   "what": "Stagger: three gold stars and three stones go round its head, dust in their track.",
    "model": "Rpg_Worn_Stagger",
    "beast": false,
    "at": "head",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 0
   },
   "buffet": {
-   "what": "Buffet: bands of wind go round its body at three heights, and leaves with them.",
+   "what": "Buffet: two ribbons of wind wind round its body, one from its feet and one from its chest, with leaves caught in them.",
    "model": "Rpg_Worn_Buffet",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   },
   "dazzled": {
-   "what": "Dazzle: a flare stands before its eyes, swells and shrinks; four grains of light hang round it.",
+   "what": "Dazzle: the glare it looked into still stands behind its head, twelve rays of brass and gold that turn slowly and flicker, and spots of it swim before its eyes.",
    "model": "Rpg_Worn_Dazzle",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "ward": {
@@ -322,13 +322,13 @@
    "steps": 0
   },
   "deep burn": {
-   "what": "A Burn that does not go out: tall flames of a deep red, black at their feet.",
+   "what": "A Burn that does not go out: tall flames of a deep red, black at their rim, on coals that have burnt through; soot climbs with the sparks.",
    "model": "Rpg_Worn_Deep_Burn",
    "beast": true,
    "at": "feet",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 0
   },
   "hearth": {

@@ -989,8 +989,10 @@ def picture(path, words, table):
 
 def export():
     import worn5                        # the lands' creatures' things: lines, worn looks, colours
+    import marks6                       # the statuses and the marks as they are since Dec 24, in place of the ones of the same name
     W.WORN.update(WORN)
     W.WORN.update(worn5.WORN)
+    W.WORN.update(marks6.WORN)
     W.MOTES.update(MOTES)
     W.export()
     for word, fn in {**OTHERS, **worn5.LINES}.items():
