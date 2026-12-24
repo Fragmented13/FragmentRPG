@@ -158,7 +158,7 @@ row("Firefly", "Mend", "A small light stays over the band and darts to the most 
     holds=[H("cast", "guest", "firefly", on="by", where="over", count="turns")], on=[("COMES_AGAIN", [sound("firefly"), mote("light", ms=420)]), ("MENDED", [hit(HEAL_LIGHT, at=200)])],
     hit=[sound("firefly", on="by")])
 row("High Hopes", "Mend", "A die rolls for the mend, and that light streams to the ally in many small motes.",
-    on=[("MEND_ROLL", [worn("die", on="by", count="n", stays="1000")]), ("MENDED", [mote("light", n=8, ms=420, at=-260), hit(HEAL_BIG)])])
+    lands("none"), on=[("MEND_ROLL", [worn("die", on="by", count="n", stays="1000")]), ("MENDED", [mote("light", n=8, ms=420, at=-260), hit(HEAL_BIG)])])
 row("Undo", "Mend", "The blow runs backwards: the red drops fly out of the enemy and back into the wound, and a clock of light turns back round the body.",
     lands("none"), on=[("MENDED", [sound("undo", at=-240), mote("blood", from_="front", n=6, ms=360, at=-260), hit(UNDO)]), ("STANDS_UP", [sound("undo"), mote("blood", from_="front", n=6, ms=360)])])
 row("Change of Heart", "Smite", "A gold arrow over its head points back at its own side, until it has struck there.",
@@ -207,7 +207,7 @@ row("Laughing Stock", "Taunt", "Whoever swings at him and misses spins round and
 row("Leap Behind", "Taunt", "He vaults over their heads and stands behind them, and they turn their backs to the band.",
     on=[("RUNS_OUT", [sound("leap"), move("behind", from_="front", ms=700)]), ("RUNS_HOME", [sound("leap"), move("back", ms=600)])], hit=[jolt(1)])
 row("Beat That", "Bulwark", "The last die thrown at him glows on his shield, and each new one has to beat it.",
-    holds=[H("shut to him", "worn", "iron", on="by"), H("shut to him", "worn", "die", on="by", count="face")], on=[("COUNTS", [hit(GUARD, on="by")])])
+    holds=[H("shut to him", "worn", "die", on="by", count="face")], on=[("COUNTS", [hit(GUARD, on="by")])])
 row("Living Stone", "Bulwark", "Stone grows up his body, a row more each turn, until it is broken off.",
     holds=[H("shield", "worn", "stoneskin", count="n")], on=[("SHIELD_GROWS", [jolt(0.8)])],
     hit=[sound("wall up", on="by")])

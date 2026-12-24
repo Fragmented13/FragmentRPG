@@ -407,9 +407,9 @@
   "clip": "Play",
   "ms": 1800,
   "breakMs": 1700,
-  "wide": 2.12,
+  "wide": 2.03,
   "deep": 2.03,
-  "tall": 2.29,
+  "tall": 2.2,
   "ground": true,
   "round": 1.89
  },
