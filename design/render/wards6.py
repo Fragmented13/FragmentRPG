@@ -964,7 +964,7 @@ def rosette_pics(ramp, r=30, petals=8, frames=9, salt=3):
 
 
 def streaks_pics(ramp, w=44, h=64, frames=14, many=9, salt=21):
-    """Light that goes up behind him: slim streaks with round ends, each on its way from the ground to over his head, thinner as it goes."""
+    """Light that goes up behind him: slim sparks with long tails, each on its way from the ground to over his head, thinner as it goes."""
     out_ = []
     for f in range(frames):
         d = D.Ink(w, h)
@@ -977,12 +977,12 @@ def streaks_pics(ramp, w=44, h=64, frames=14, many=9, salt=21):
             head = h - 3 - (h + long_ * 0.2) * k ** 0.85
             long_ = long_ * min(1.0, k * 4) * (1 - 0.5 * k)
             wide = D.rnd(i, salt + 1, 1.5, 2.5) * min(1.0, (1 - k) * 2.2)
-            m = d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + long_), wide, wide * 0.5)
+            m = d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + 1.35 * long_), wide, 0.2)
             if wide < 0.6 or head + long_ < 3:
                 continue
             d.contour(0 if k < 0.5 else 1, 0, over=m)
             d.lay(m, 3)
-            d.lay(d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + long_ * 0.7), wide * 0.55, wide * 0.2), 4 if k < 0.7 else 3)
+            d.lay(d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + long_ * 0.8), wide * 0.6, 0.1), 4 if k < 0.7 else 3)
         out_.append(shown(d, ramp))
     return out_
 
@@ -1182,20 +1182,20 @@ def shaft_pics(ramp, w=30, h=100, frames=8):
             mid = 1 - abs(i - 3) / 4.0
             foot = h - 2 - (1 - mid) * 6
             if f == 0:
-                top, bottom = 1 + 10 * D.rnd(i, 72), foot * (0.45 + 0.35 * mid)
+                top, bottom = 2 + 40 * (1 - mid) + 8 * D.rnd(i, 72), foot * (0.5 + 0.35 * mid)
             elif f <= 3:
-                top, bottom = 1 + 22 * D.rnd(i, 72) * (1 - mid), foot
+                top, bottom = 2 + 44 * (1 - mid) + 9 * D.rnd(i, 72), foot                 # longest in the middle: a shaft that comes to a point
             else:
                 gone = (f - 3) / 4.4 + 0.25 * (1 - mid)
-                top, bottom = 1 + 14 * D.rnd(i, 72), foot * (1 - 0.95 * min(1.0, gone) ** 1.2)
+                top, bottom = 2 + 44 * (1 - mid) + 9 * D.rnd(i, 72), foot * (1 - 0.95 * min(1.0, gone) ** 1.2)
             wide = (1.3 + 1.5 * mid) * (1.0 if f <= 3 else max(0.35, 1 - (f - 3) * 0.17))
             if bottom - top < 4:
                 continue
-            m = d.stroke(x, top, x, bottom, wide * 0.6, wide)
+            m = d.stroke(x, top, x, top + 0.45 * (bottom - top), wide * 0.12, wide) | d.stroke(x, top + 0.45 * (bottom - top), x, bottom, wide, wide)
             d.contour(0, 0, over=m)
             d.lay(m, 2 if mid < 0.6 else 3)
             if mid > 0.45:
-                d.lay(d.stroke(x, top + 3, x, bottom - 3, wide * 0.35), 4 if mid > 0.7 else 3)
+                d.lay(d.stroke(x, top + 0.2 * (bottom - top), x, bottom - 3, wide * 0.1, wide * 0.38), 4 if mid > 0.7 else 3)
         out_.append(shown(d, ramp))
     return out_
 
@@ -1882,11 +1882,11 @@ def rib_pics(ramp, w=30, h=62, frames=8):
                 continue
             x = 3.5 + (w - 7) * (1 - math.cos(t * math.pi / 2))
             y = h - 3 - (h - 7) * math.sin(t * math.pi / 2)
-            m |= d.disc(x, y, 3.2 - 1.2 * t)
-            heart |= d.disc(x - 0.5, y - 0.5, 1.5 - 0.5 * t)
+            m |= d.disc(x, y, 2.3 - 0.9 * t)
+            heart |= d.disc(x - 0.4, y - 0.4, 1.0 - 0.3 * t)
         d.contour(0, 0, over=m)
         d.lay(m, 2)
-        d.lay(heart, 4)
+        d.lay(heart, 4 if f < 4 else 3)
         out_.append(shown(d, ramp))
     return out_
 
@@ -1898,7 +1898,7 @@ def sanctuary():
     pics = rib_pics(LIGHT)
     for i, yaw in enumerate((-32, 212, 0, 180, 40, 140)):                          # none of them edge on to the eye
         a = math.radians(yaw)
-        r, h, k = 60.0, pics[0].shape[0], 2.4
+        r, h, k = 53.0, pics[0].shape[0], 2.3
         w = pics[0].shape[1]
         # a rib stands in the upright plane through his middle: its foot out on the ring, its head over him
         mid = r - w * k / 2.0 + 8
@@ -1909,9 +1909,9 @@ def sanctuary():
     opens(g, ring[:5] + [ring[5]], 0, (0, 3, 6, 9, 13, 18, 24), 2.2)
     for i in range(5):
         a, s = TAU * (i + 0.25) / 5, 10 + 3 * i
-        g.group(blossom([rgb(c) for c in ("#6b5a86", "#a497be", "#d6cfe6", "#f2eef8", "#ffffff", "#ffffff", "#ffffff")], LIGHT, 7), lambda f, a=a, s=s: (52 * math.cos(a), 5 + 2 * math.sin(math.pi * ease(s, s + 14, f)), 45 * math.sin(a)), (s, 106), lambda f, i=i: q_mul(q_axis("y", 40 * i), q_axis("x", -72)),
+        g.group(blossom([rgb(c) for c in ("#6b5a86", "#a497be", "#d6cfe6", "#f2eef8", "#ffffff", "#ffffff", "#ffffff")], LIGHT, 7), lambda f, a=a, s=s: (46 * math.cos(a), 5 + 2 * math.sin(math.pi * ease(s, s + 14, f)), 40 * math.sin(a)), (s, 106), lambda f, i=i: q_mul(q_axis("y", 40 * i), q_axis("x", -72)),
                 lambda f, s=s: W.back_ease((f - s + 1) / 12.0, 1.2) * (1 - ease(94, 106, f)), "daisy")
-    glint(g, LIGHT, (0, 144, 10), 14, 2.8, 12)
+    glint(g, LIGHT, (0, 138, 10), 14, 2.6, 12)
     return g
 
 

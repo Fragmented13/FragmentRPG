@@ -157,7 +157,7 @@
    "holds": [{"while": "cast", "do": "guest", "look": "firefly", "on": "by", "where": "over", "count": "turns"}],
    "on": {"COMES_AGAIN": [{"do": "sound", "look": "firefly"}, {"do": "mote", "look": "light", "ms": 420}], "MENDED": [{"do": "hit", "look": "Rpg_Prop_Mend_Light", "at": 200}]}},
   "High Hopes": {
-   "of": "Mend", "tells": "A die rolls for the mend, and that light streams to the ally in many small motes.",
+   "of": "Mend", "tells": "A die rolls for the mend, and that light streams to the ally in many small motes.", "plan": {"effects": {"land": "none"}},
    "on": {"MEND_ROLL": [{"do": "worn", "look": "die", "on": "by", "count": "n", "stays": "1000"}], "MENDED": [{"do": "mote", "look": "light", "n": 8, "ms": 420, "at": -260}, {"do": "hit", "look": "Rpg_Prop_Mend_Big"}]}},
   "Undo": {
    "of": "Mend", "tells": "The blow runs backwards: the red drops fly out of the enemy and back into the wound, and a clock of light turns back round the body.", "plan": {"effects": {"land": "none"}},
@@ -233,8 +233,7 @@
    "on": {"RUNS_OUT": [{"do": "sound", "look": "leap"}, {"do": "move", "from": "front", "where": "behind", "ms": 700}], "RUNS_HOME": [{"do": "sound", "look": "leap"}, {"do": "move", "where": "back", "ms": 600}]}},
   "Beat That": {
    "of": "Bulwark", "tells": "The last die thrown at him glows on his shield, and each new one has to beat it.", "plan": {"effects": {"land": "none"}},
-   "holds": [{"while": "shut to him", "do": "worn", "look": "iron", "on": "by"}, {"while": "shut to him", "do": "worn", "look": "die", "on": "by", "count": "face"}],
-   "on": {"COUNTS": [{"do": "hit", "look": "Rpg_Prop_Guard", "on": "by"}]}},
+   "holds": [{"while": "shut to him", "do": "worn", "look": "die", "on": "by", "count": "face"}], "on": {"COUNTS": [{"do": "hit", "look": "Rpg_Prop_Guard", "on": "by"}]}},
   "Living Stone": {
    "of": "Bulwark", "tells": "Stone grows up his body, a row more each turn, until it is broken off.", "plan": {"effects": {"land": "none"}}, "hit": [{"do": "sound", "look": "wall up", "on": "by"}],
    "holds": [{"while": "shield", "do": "worn", "look": "stoneskin", "count": "n"}], "on": {"SHIELD_GROWS": [{"do": "jolt", "size": 0.8, "ms": 133}]}},
