@@ -989,8 +989,12 @@ def picture(path, words, table):
 
 def export():
     import worn5                        # the lands' creatures' things: lines, worn looks, colours
+    import wards6                       # what of stone and iron a body wears, and the shields
     W.WORN.update(WORN)
     W.WORN.update(worn5.WORN)
+    W.WORN.update(wards6.WORN)
+    for word in wards6.SHIELDS:                                                 # these it writes itself, with their hits and their breaks
+        W.WORN.pop(word, None)
     W.MOTES.update(MOTES)
     W.export()
     for word, fn in {**OTHERS, **worn5.LINES}.items():
@@ -1005,7 +1009,6 @@ def export():
         print("%-15s Rpg_%s, %d nodes, texture %s" % (word, rig.name, n, atlas.shape[1::-1]))
     import hawk5                        # the one of them that is a creature
     hawk5.export()
-    import wards6                       # the shields a body wears
     wards6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():

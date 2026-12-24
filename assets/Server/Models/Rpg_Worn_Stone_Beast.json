@@ -35,10 +35,46 @@
         }
       ]
     },
-    "Loop": {
+    "Loop1": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stone_Beast/Loop.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stone_Beast/Loop1.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop2": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stone_Beast/Loop2.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop3": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stone_Beast/Loop3.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop4": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stone_Beast/Loop4.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop5": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Stone_Beast/Loop5.blockyanim",
           "Looping": true,
           "BlendingDuration": 0
         }

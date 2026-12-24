@@ -183,8 +183,10 @@ class Shield:
     """Plates round a body and what they do. make(name): a plate (its node, its parts, foot first, by .parts). chips: the material crumbs
     that fly off a blow."""
 
-    def __init__(self, name, make, around, chips=(LIGHT, True), seed=11, heavy=1.0):
-        self.name, self.seed, self.heavy = name, seed, heavy
+    def __init__(self, name, make, around, chips=(LIGHT, True), seed=11, heavy=1.0, comes="fly", sway=5.5, bob=2.6, high=74.0):
+        """comes: fly (from outside, edge on), drop (from above, heavy), rise (out of the ground); one that did not fly goes back into the
+        ground when its time is over. sway: how far the ring of them swings, degrees; bob: how far each rises and sinks; high: how tall one is."""
+        self.name, self.seed, self.heavy, self.comes, self.sway, self.bob, self.high = name, seed, heavy, comes, sway, bob, high
         self.root, self.lift = Node("Root"), Node("Lift")
         self.root.add(self.lift)
         self.plates = []
@@ -199,7 +201,7 @@ class Shield:
         for i in range(7):
             size = 5 + (i * 3) % 4
             v = 0.34 + 0.09 * (i % 4)
-            self.chips.append(box(self.lift, "Chip%d" % i, (size, size, size), tuple(self.plates[0].at + (0, 40, 4)), lambda p, n, f, v=v: np.full(p.shape[:2], v + 0.22 * n[1] - 0.10 * n[0]), ramp, glow=glow, rot=q_mul(q_axis("y", 40 * i), q_axis("x", 35))))
+            self.chips.append(box(self.lift, "Chip%d" % i, (size, size, size), tuple(self.plates[0].at + (0, 0.55 * high, 4)), lambda p, n, f, v=v: np.full(p.shape[:2], v + 0.22 * n[1] - 0.10 * n[0]), ramp, glow=glow, rot=q_mul(q_axis("y", 40 * i), q_axis("x", 35))))
         self.chain = {}
         def walk(n, up):
             self.chain[n.name] = up
@@ -239,10 +241,10 @@ class Shield:
     # ---- how a plate moves
     def sways(self, i, f):
         t = f / LOOP
-        a = math.radians(5.5 * math.sin(TAU * t))
+        a = math.radians(self.sway * math.sin(TAU * t))
         x, y, z = self.plates[i].at
-        off = np.array((x * math.cos(a) + z * math.sin(a) - x, 2.6 * math.sin(TAU * (t + i / 3)) - 2.6 * math.sin(TAU * i / 3), -x * math.sin(a) + z * math.cos(a) - z))
-        return off, math.degrees(a) + 3.0 * (math.sin(TAU * (t + 0.2 * i)) - math.sin(TAU * 0.2 * i))
+        off = np.array((x * math.cos(a) + z * math.sin(a) - x, self.bob * (math.sin(TAU * (t + i / 3)) - math.sin(TAU * i / 3)), -x * math.sin(a) + z * math.cos(a) - z))
+        return off, math.degrees(a) + min(3.0, self.sway * 0.6) * (math.sin(TAU * (t + 0.2 * i)) - math.sin(TAU * 0.2 * i))
 
     def clip(self, name):
         kind, count = name.rstrip("123"), int(name[-1]) if name[-1].isdigit() else 3
@@ -251,7 +253,7 @@ class Shield:
         for f in (0, length):
             a.pos("Lift", f, (0, UNDER, 0), smooth=False)
         rng = np.random.default_rng(self.seed)
-        there = [0, 1, 2] if count > 1 or kind == "On" else [0]
+        there = list(range(len(self.plates))) if count > 1 or kind == "On" else [0]
         still = CRACKED if count < 3 else WHOLE
         tracks = {}
         note = lambda n, what, f, v: tracks.setdefault((n, what), []).append((f, tuple(float(x) for x in v)))
@@ -297,6 +299,13 @@ class Shield:
         if kind == "Loop":
             off, yaw = self.sways(i, f)
             return off, (0, yaw, 0)
+        if kind == "On" and self.comes != "fly":
+            k = min(1.0, max(0.0, (f - 5 * i) / 10.0))
+            jolt = math.sin(math.pi * min(1.0, max(0.0, (f - 5 * i - 10) / 7.0)))
+            if self.comes == "drop":                                        # it is let fall, and the ground gives a little
+                return np.array((0, 130 * (1 - k * k) + 5.0 * jolt * (1 if f < 5 * i + 17 else 0), 0)), (3.0 * jolt, 0, 0)
+            up = W.back_ease((f - 5 * i) / 14.0, 1.10)                      # out of the ground, a little too far
+            return np.array((0, -(self.high + 12) * (1 - up), 0)), (0, 0, (1 - min(1.0, up)) * (12, -14, 8)[i % 3])
         if kind == "On":                                                    # it flies in from outside and above, edge on, and locks
             k = min(1.0, max(0.0, (f - 4 * i) / 12.0))
             q = 1 - (1 - k) ** 2.6
@@ -312,6 +321,8 @@ class Shield:
             return -out * 13.0 * hard * swing * come * last * self.heavy, (-9.0 * hard * swing * come * last, 7.0 * hard * swing * come * last, 5.0 * hard * swing * come * last)
         if kind == "Off":                                                   # its time is over: it turns on edge, rises a little and is gone
             k = min(1.0, f / (OFF - 2.0))
+            if self.comes != "fly":                                         # or goes back where it came from
+                return np.array((0, -(self.high + 14) * k ** 1.5, 0)), (0, 0, 4 * math.sin(9 * k))
             return np.array((0, 16 * k * k, 0)), (0, (92 - abs(p.yaw)) * k ** 1.6 * (1 if i != 1 else -1), 0)
         return np.zeros(3), (0, 0, 0)
 
@@ -322,7 +333,7 @@ class Shield:
         high = lambda n: self.at[n.name][1] - p.at[1]                       # how high up the plate a part is
         for n in p.parts:
             pic(n, 0, STRUCK if kind in ("Hit", "Fall", "Break") and (i == 0 or kind != "Hit" or count == 2) else still)
-            down = int(round((1 - max(0.0, min(1.0, high(n) / 78.0))) * 7))
+            down = int(round((1 - max(0.0, min(1.0, high(n) / self.high))) * 7))
             if kind == "On":
                 at = 4 * i + 11 + down
                 pic(n, at, STRUCK)
@@ -385,7 +396,319 @@ def ward(tail=""):
     return Shield("Ward", Heater, AROUND[tail])
 
 
-SHIELDS = {"ward": ward}
+# ---- iron, rock and the evolutions' own
+STEEL = [rgb(c) for c in D.STEEL]
+IRON = [rgb(c) for c in ("#171b2a", "#2f374d", "#525d78", "#8290ab", "#b6c2d6", "#e2e9f3", "#ffffff")]
+ROCK = [rgb(c) for c in ("#191722", "#33303f", "#565262", "#807c88", "#aeaab0", "#d9d5d4", "#fbf7ee")]
+MOSS = [rgb(c) for c in ("#14240f", "#294c1a", "#4c7d22", "#7ea62e", "#b2cf4a", "#e0ee92", "#ffffff")]
+BRASS = [rgb(c) for c in ("#3a2008", "#7c4c12", "#bd8426", "#e8b84a", "#ffe08a", "#fff6cf", "#ffffff")]
+
+
+def cells(p, size, seed):
+    """Which facet of a broken surface each point lies on, and how near its edge it is (0 at it, 1 well inside)."""
+    q = p / size
+    base = np.floor(q)
+    d1, d2, who = np.full(p.shape[:2], 9.0), np.full(p.shape[:2], 9.0), np.zeros(p.shape[:2])
+    for i in range(-1, 2):
+        for j in range(-1, 2):
+            for k in range(-1, 2):
+                c = base + (i, j, k)
+                h = [D._hash(c[..., 0] * 31 + c[..., 2] * 57 + 11 * m, c[..., 1] * 17 + c[..., 2] * 5, seed + m) for m in range(3)]
+                far = np.sqrt(sum((c[..., m] + 0.15 + 0.7 * h[m] - q[..., m]) ** 2 for m in range(3)))
+                closer = far < d1
+                d2 = np.where(closer, d1, np.minimum(d2, far))
+                who = np.where(closer, h[0] * 0.6 + h[1] * 0.4, who)
+                d1 = np.where(closer, far, d1)
+    return who, np.clip((d2 - d1) * 2.2, 0, 1)
+
+
+class Piece:
+    """What a plate is made of when it is no light: its boxes, each with the three pictures; a light from up and to the left is painted in."""
+
+    def __init__(self, name):
+        self.name, self.node, self.parts = name, Node(name), []
+
+    def add(self, size, at, value, ramp, rot=B.QI, tail=None, glow=False, own=False):
+        """own: the painter sees the box's own middle as 0, not the plate's foot."""
+        n = box(self.node, "%s%s" % (self.name, tail or "p%d" % len(self.parts)), size, at, value, ramp, 3, glow, rot, (0, 0, 0) if own else None)
+        self.parts.append(n)
+        return n
+
+
+def side(n, top=0.16, left=0.08, right=-0.12, under=-0.24):
+    """How much lighter a face is for the way it looks."""
+    return top * (n[1] > 0.6) + left * (n[0] < -0.6) + right * (n[0] > 0.6) + under * (n[1] < -0.6)
+
+
+def iron(name, w=46, h=88):
+    """A tower shield of iron in three staves that bend round, riveted, bound in brass, a golden boss."""
+    it = Piece(name)
+    cracks = ([(-20, 92), (-12, 74), (-17, 60), (-6, 47), (-12, 34)], [(19, 80), (9, 66), (17, 52), (8, 40), (15, 24), (9, 12)], [(9, 66), (-6, 47)])
+
+    def stave(s, x0):
+        def value(p, n, frame):
+            x, y = p[..., 0] + s * w * 0.325, p[..., 1]
+            k = 0.40 + (0.06, 0.0, -0.09)[s + 1] + 0.0009 * (y - h / 2) + 0.045 * (np.floor((y + 0.8 * p[..., 0] + 90) / 19) % 2) + side(n)
+            k = k + 0.05 * (D._hash(np.floor(p[..., 0] / 2 + 50), np.floor(y / 9), 5 + s) - 0.5)                   # brushed
+            if abs(n[2]) > 0.5:
+                e = w / 6.0 + 0.6 - np.abs(p[..., 0])
+                k = np.where(e < 1.7, 0.06, k)
+                k = np.where((e >= 1.7) & (e < 2.8) & (p[..., 0] < 0), k + 0.16, k)
+                rivet = np.maximum(np.abs((y % 20) - 10), np.abs(np.abs(p[..., 0]) - w / 6.0 + 4.2))
+                k = np.where(rivet < 2.6, 0.10, k)
+                k = np.where(rivet < 1.6, 0.78, k)
+                k = np.where((np.abs(y - 30 - 1.2 * x) < 0.8) & (np.abs(x + 4) < 9) | (np.abs(y - 63 + 0.7 * x) < 0.8) & (np.abs(x - 3) < 8), 0.70, k)     # what it has taken
+            if frame == 1 and abs(n[2]) > 0.5:
+                d = np.minimum.reduce([near(x, y, c) for c in cracks])
+                k = np.where(d < 3.0, 0.80, k)
+                k = np.where(d < 1.9, 0.0, k)
+            return np.clip(0.30 + 0.80 * k, 0, 1) if frame == 2 else k
+        return value
+
+    def brass(p, n, frame):
+        k = np.where((np.abs(p[..., 1]) > 2.7), 0.03, 0.44 + 0.10 * (np.abs((p[..., 0] + 40) % 8 - 4) < 1)) + side(n, 0.2) if n[2] > 0.5 else np.full(p.shape[:2], 0.36) + side(n, 0.26)
+        return np.clip(0.25 + 0.8 * k, 0, 1) if frame == 2 else k
+
+    def boss(edge):
+        def value(p, n, frame):
+            r = np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1]))
+            k = np.where(r > edge - 1.3, 0.0, np.where(r > edge - 3.4, 0.40, 0.70)) if n[2] > 0.5 else np.full(p.shape[:2], 0.34) + side(n)
+            return np.clip(0.25 + 0.8 * k, 0, 1) if frame == 2 else k
+        return value
+    for i, s in enumerate((-1, 0, 1)):
+        q, x, z, hh = q_axis("y", s * 24), s * w * 0.325, -abs(s) * w * 0.07, h if s == 0 else h - 9
+        it.add((int(w / 3) + 1, hh, 6), (x, h / 2.0, z), stave(s, x), IRON, q, "s%d" % i)
+        it.parts[-1].shape.painter = painted(it.parts[-1].shape.size, (0, h / 2.0, 0), stave(s, x), IRON)
+        for t, y in (("t", h / 2.0 + hh / 2.0 - 1), ("u", h / 2.0 - hh / 2.0 + 6)):
+            it.add((int(w / 3) + 3, 7, 9), (x, y, z), brass, BRASS, q, "%s%d" % (t, i), own=True)
+    it.add((17, 17, 6), (0, h * 0.56, 4), boss(8.5), BRASS, B.QI, "q", own=True)
+    it.add((17, 17, 8), (0, h * 0.56, 4), boss(8.5), BRASS, q_axis("z", 45), "b", own=True)
+    return it
+
+
+def rock_paint(size, seed, seam=None, big=10.0, moss=True, top=0.22, joints=()):
+    """Broken rock: facets that take the light each its own way, dark cracks between, moss where it lies open to the sky, and, if it was
+    called up, a seam that glows in it (seam: points across and up; joints: dark lines across its front at these heights)."""
+    def value(p, n, frame):
+        who, edge = cells(p + 100, big, seed)
+        k = 0.24 + 0.34 * who + side(n, top, 0.10, -0.12, -0.18) + 0.0016 * p[..., 1]
+        k = np.where(edge < 0.13, k - 0.20, k)
+        k = np.where((edge > 0.13) & (edge < 0.30) & (who > 0.45), k + 0.10, k)
+        if abs(n[2]) > 0.5 or abs(n[0]) > 0.5:
+            across, w2 = (p[..., 0], size[0] / 2.0) if abs(n[2]) > 0.5 else (p[..., 2], size[2] / 2.0)
+            k = np.where(np.minimum(w2 - np.abs(across), size[1] / 2.0 - np.abs(p[..., 1])) < 1.4, k - 0.16, k)
+        if n[2] > 0.5:
+            for y in joints:
+                k = np.where(np.abs(p[..., 1] - y) < 1.1, 0.04, np.where(np.abs(p[..., 1] - y + 2.0) < 1.0, k + 0.12, k))
+        return np.clip(0.34 + 0.75 * k, 0, 1) if frame == 2 else np.clip(k, 0, 1)
+
+    def paint(face, w, h, frame=None):
+        f = frame or 0
+        p, n = K.places(size, face, w, h)
+        c = tone(ROCK, value(p, n, f))
+        if moss and n[1] > -0.5:
+            deep = size[1] / 2.0 - p[..., 1]
+            hang = 3.5 + 5.0 * D._hash(np.floor((p[..., 0] + p[..., 2] + 200) / 3.0), 3, seed + 9)
+            on = (n[1] > 0.5) | (deep < hang)
+            c = np.where((on & (D._hash(np.floor(p[..., 0] / 2 + 70), np.floor((p[..., 1] + p[..., 2]) / 2 + 70), seed + 3) > 0.14))[..., None], tone(MOSS, 0.34 + 0.22 * D._hash(np.floor(p[..., 0] / 3 + 90), np.floor((p[..., 1] - p[..., 2]) / 3 + 90), seed + 4) + (0.16 if n[1] > 0.5 else 0) - 0.1 * (n[0] > 0.5)), c)
+        if seam and n[2] > 0.5:
+            d = np.minimum.reduce([near(p[..., 0], p[..., 1], s) for s in seam])
+            wide = (1.7, 2.5, 3.1)[f]
+            c = np.where((d < wide + 1.4)[..., None], tone(HOT, np.full(d.shape, (0.10, 0.18, 0.40)[f])), c)
+            c = np.where((d < wide)[..., None], tone(HOT, np.full(d.shape, (0.42, 0.58, 0.80)[f])), c)
+        return np.dstack([c, np.full((h, w), 255.0)]).round().astype(np.uint8)
+    return paint
+
+
+class Rock(Piece):
+    """A standing stone: a broad foot, a body set on it a little turned, a head, a splinter at its side."""
+
+    def __init__(self, name, form=0, broad=1.0, sign=True):
+        super().__init__(name)
+        b = lambda v: int(round(v * broad))
+        for i, (size, at, turn, seam) in enumerate((((b(42), 34, 17), (0, 17, 0), 2, [[(-20, -6), (-9, 1), (2, -5), (13, 4), (21, 0)]]), ((b(36), 32, 15), (2, 46, 0.5), -5, [[(-3, -16), (3, -6), (-5, 3), (4, 11), (-1, 16)], [(-5, 3), (-17, 8)]]),
+                                                    ((b(25), 18, 13), (-3, 68, 0), 7, [[(1, -9), (-4, -2), (3, 5)]]), ((b(13), 24, 12), (b(20), 13, 5), -10, None))):
+            size = tuple(size)
+            n = Node("%sr%d" % (name, i), pivot=at, rot=q_mul(q_axis("z", turn), q_axis("y", (6, -8, 10, 20)[i])), shape=Shape("box", size, shading="flat", frames=3, painter=rock_paint(size, 21 + 7 * i + form, seam if sign else None)))
+            self.node.add(n)
+            self.parts.append(n)
+
+
+STANDS = {"": ((0.86, -0.03, 0.30, 34), (-0.76, -0.03, 0.14, -40), (0.06, -0.03, -0.76, 4)), "_Beast": ((1.78, -0.03, 0.34, 40), (-1.66, -0.03, 0.12, -42), (0.02, -0.03, -0.98, 6))}
+
+
+def iron_ward(tail=""):
+    """The Tank's own shield: three tower shields of iron come down round him and stand, bound in brass."""
+    return Shield("Iron", iron, STANDS[tail], (IRON, False), 17, 0.8, "drop", 0.9, 0.0, 90.0)
+
+
+def rock_ward(tail=""):
+    """A shield of earth: three standing stones break out of the ground round the body, a seam of ember in each."""
+    return Shield("Rock", Rock, STANDS[tail], (ROCK, False), 23, 0.9, "rise", 0.8, 0.0, 80.0)
+
+
+class Broad(Piece):
+    """A broad slab that floats: two plates of rock one on the other, a corner broken off, pebbles that hang under it."""
+
+    def __init__(self, name):
+        super().__init__(name)
+        for i, (size, at, turn, seam) in enumerate((((56, 30, 11), (0, 22, 0), 3, [[(-26, 6), (-13, -2), (0, 6), (12, -4), (27, 3)]]), ((44, 20, 12), (-4, 44, 1.5), -4, None), ((18, 16, 10), (24, 40, 0), 14, None), ((9, 8, 8), (-16, 1, 0), 20, None), ((7, 7, 7), (13, -3, 2), 35, None))):
+            n = Node("%sr%d" % (name, i), pivot=at, rot=q_mul(q_axis("z", turn), q_axis("y", (4, -7, 12, 30, 20)[i])), shape=Shape("box", size, shading="flat", frames=3, painter=rock_paint(size, 51 + 7 * i, seam)))
+            self.node.add(n)
+            self.parts.append(n)
+
+
+def slabs(tail=""):
+    """A shield of earth in broad slabs (Landslide): they float round the body, tilt and shift; pebbles hang under them."""
+    at = {"": ((0.94, 0.30, 0.30, 36), (-0.84, 0.36, 0.18, -40), (0.06, 0.74, -0.84, 4)), "_Beast": ((1.86, 0.26, 0.36, 42), (-1.74, 0.32, 0.16, -44), (0.02, 0.62, -1.04, 6))}
+    return Shield("Slabs", Broad, at[tail], (ROCK, False), 29, 0.9, "rise", 14.0, 3.4, 56.0)
+
+
+class Fist(Piece):
+    """A fist of rock twice a hand's size, held up and leaning back: four fingers folded with ember glowing between them, a thumb across, a wrist that crumbles."""
+
+    def __init__(self, name):
+        super().__init__(name)
+        lean = q_axis("x", -34)
+        ember = lambda p, n, f: np.full(p.shape[:2], (0.50, 0.60, 0.88)[f]) + 0.10 * (D._hash(np.floor(p[..., 0] / 3 + 40), np.floor(p[..., 1] / 3 + 40), 7) - 0.5)
+        self.add((40, 19, 19), tuple(B.q_to_mat(lean) @ np.array((0, 40, 2.0))), ember, HOT, glow=True, own=True, rot=lean)
+        parts = [((42, 25, 20), (0, 26, -5), 0, 0, None, ()), ((25, 17, 18), (-1, 7, -4), 5, 6, [[(-12, 5), (-4, -3), (4, 4), (13, -2)]], ()), ((13, 12, 12), (-5, -8, -4), 22, 12, None, ())]
+        parts += [((9, 27, 27), (-16.8 + 11.2 * j, (40.5, 43.0, 42.4, 39.5)[j], 3.5), (4, 1.5, -1.5, -4)[j], 0, None, (3.5,)) for j in range(4)] + [((34, 11, 11), (3, 23.0, 14.5), 10, -5, None, ())]
+        for i, (size, at, turn, yaw, seam, joints) in enumerate(parts):
+            n = Node("%sr%d" % (name, i), pivot=tuple(B.q_to_mat(lean) @ np.array(at, float)), rot=q_mul(lean, q_mul(q_axis("z", turn), q_axis("y", yaw))), shape=Shape("box", size, shading="flat", frames=3, painter=rock_paint(size, 81 + 5 * i, seam, 8.0 if i < 3 else 6.5, i == 2, 0.10, joints)))
+            self.node.add(n)
+            self.parts.append(n)
+
+
+def fists(tail=""):
+    """A shield of earth that strikes (Stone Fists): two fists of rough stone twice his size are held up beside him and swing as he breathes."""
+    at = {"": ((0.88, 0.44, 0.34, 20), (-0.80, 0.36, 0.20, -28)), "_Beast": ((1.80, 0.36, 0.44, 24), (-1.70, 0.30, 0.20, -30))}
+    return Shield("Fists", Fist, at[tail], (ROCK, False), 31, 1.0, "rise", 5.0, 4.0, 40.0)
+
+
+class Face(Heater):
+    """The shield of light with a face on it: brows drawn together, two eyes, a brave mouth, which clenches its teeth once it is cracked."""
+
+    def field(self, s):
+        plain = super().field(s)
+
+        def value(p, n, frame):
+            k = plain(p, n, 0 if frame != 1 else 0)
+            if n[2] > 0.5:
+                x, y = np.abs(p[..., 0]), p[..., 1]
+                k = np.where((self.inside(x, y) > 4.6), (0.40 if s < 0 else 0.30) + 0.0022 * (y - 38), k)
+                line = lambda x0, y0, x1, y1, w: near(x, y, [(x0, y0), (x1, y1)]) < w
+                brow = line(3.4, 55, 14.5, 62, 2.3)
+                k = np.where(line(4, 53.4, 15, 60.4, 2.4), 0.0, k)
+                k = np.where(brow, 0.66, k)
+                eye = (np.abs(x - 9) < 3.3) & (np.abs(y - 50) < 5.0)
+                k = np.where((np.abs(x - 9) < 4.6) & (np.abs(y - 50) < 6.2), 0.10, k)
+                k = np.where(eye, 0.0, k)
+                k = np.where((np.abs(x - 8) < 1.3) & (np.abs(y - 52) < 1.6), 1.0, k)
+                if frame == 1:                                                        # teeth
+                    m = (x < 11) & (np.abs(y - 33.5) < 4.6)
+                    k = np.where(m, 0.0, k)
+                    k = np.where((x < 9.8) & (np.abs(y - 33.5) < 3.4) & ((x + 1.6) % 4.6 > 1.1) & (np.abs(y - 33.5) > 0.6), 0.86, k)
+                else:
+                    curve = np.abs(y - (31.5 + 0.052 * x ** 2)) < 1.9
+                    k = np.where(curve & (x < 11.5), 0.0, k)
+                    k = np.where((y > 32.5 + 0.052 * x ** 2) & (y < 36.6) & (x < 8.6), 0.84, k)
+            return self.state(k, p, n, frame)
+        return value
+
+    def gem(self, p, n, frame):                                                       # its nose
+        r = np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1]))
+        return np.where(r > 5.2, 0.0, 0.52) if abs(n[2]) > 0.5 else np.full(p.shape[:2], 0.46 if n[1] > 0 or n[0] < 0 else 0.10)
+
+
+def face(tail=""):
+    """Brave Face: the shields of light have a face, brows drawn together and a brave mouth; cracked, they clench their teeth."""
+    s = Shield("Face", Face, AROUND[tail], seed=37)
+    return s
+
+
+# ---- what else of stone and iron a body wears: with a count, drawn as worn3 and worn4 draw (Rig), in this file's paints
+def put_rock(node, name, size, at, seed, turn=B.QI, seam=None, moss=True, big=8.0):
+    """A block of rock in a Rig's group: one picture, the whole one."""
+    paint = rock_paint(size, seed, seam, big, moss)
+    node.add(Node(name, pivot=at, rot=turn, shape=Shape("box", size, shading="flat", painter=lambda face, w, h, frame=None: paint(face, w, h, 0))))
+
+
+def stoneskin(body):
+    """Living Stone: rock that has grown up the body, two rows at first, a row more each turn up to the shoulders, an ember seam in every
+    row; from the hips up it is a mantle, open toward the eye."""
+    from worn4 import Rig
+    r = Rig("Stoneskin", steps=4)
+    for row in range(5):
+        a, b = (0.47 - 0.02 * row) * PX, (0.45 - 0.02 * row) * PX
+
+        def ring(node, sc, row=row, a=a, b=b):
+            for j in range(6):
+                q = TAU * (j + 0.5 * (row % 2)) / 6
+                if row > 1 and math.sin(q) > (0.9 if row == 2 else 0.4):
+                    continue
+                w = 32 + 3 * ((j + row) % 3)
+                size = (w - (6 if row > 3 else 0), 18 + 2 * ((j + row) % 2), 11 + 3 * ((j + 2 * row) % 3))
+                put_rock(node, "%s_%d" % (node.name, j), size, (a * math.cos(q), (j % 2) * 2.5, b * math.sin(q)), 7 * row + j, q_mul(q_axis("y", math.degrees(math.atan2(math.cos(q), math.sin(q)))), q_axis("z", (3, -4, 2)[(j + row) % 3])),
+                         [[(-w / 2.0, 3), (-w * 0.18, -3), (w * 0.10, 4), (w / 2.0, -2)]] if (j + row) % 2 else None, (j + row) % 3 != 1)
+        p = r.blocks(ring, W.still(0, 10 + 15.5 * row, 0), late=0.0, pop=1.12, comes=(0, -30, 0), goes=(0, -(10 + 15.5 * row), 0), step=W.LOOP)
+        p.least = max(1, row)
+    return r
+
+
+def plates(body):
+    """Plates of armour torn off others (Crackplate), on his shoulders, one more for each, up to four: iron with rivets, a torn edge, a rim of brass."""
+    from worn4 import Rig
+    r = Rig("Plates", steps=4)
+
+    def iron_(w, h):
+        def value(p, n, frame):
+            x, y = p[..., 0], p[..., 1]
+            k = 0.40 + side(n, 0.2) + 0.05 * (np.floor((y + x + 60) / 8) % 2) + 0.05 * (D._hash(np.floor(x / 2 + 50), np.floor(y / 7 + 9), 5) - 0.5)
+            if abs(n[2]) > 0.5:
+                e = np.minimum(w / 2.0 - np.abs(x), h / 2.0 - np.abs(y))
+                k = np.where(e < 1.5, 0.04, np.where(e < 2.7, k + 0.18, k))
+                rivet = np.maximum(np.abs(np.abs(x) - w / 2.0 + 5.5), np.abs(np.abs(y) - h / 2.0 + 5.0))
+                k = np.where(rivet < 2.4, 0.08, k)
+                k = np.where(rivet < 1.4, 0.80, k)
+                k = np.where((np.abs(y - 0.6 * x) < 0.9) & (np.abs(x) < w * 0.24), 0.74, k)
+            return k
+        return value
+    for i, (x, y, z, turn) in enumerate(((-3, 79, 27, -8), (-25, 74, 19, -26), (17, 70, 29, 12), (-17, 58, 27, -20))):
+        def one(node, sc, i=i):
+            for tail, size, at, value, ramp in (("a", (32, 24, 6), (0, 0, 0), iron_(32, 24), IRON), ("b", (26, 6, 8), (0, 9, 1), lambda p, n, f: np.where(np.abs(p[..., 1]) > 1.9, 0.04, 0.46) if n[2] > 0.5 else np.full(p.shape[:2], 0.42) + side(n), BRASS),
+                                                ("c", (13, 9, 6), (-11, -14, 0), iron_(13, 9), IRON)):
+                node.add(Node(node.name + tail, pivot=at, shape=Shape("box", size, shading="flat", painter=painted(size, (0, 0, 0), value, ramp))))
+        p = r.blocks(one, W.still(x, y, z), turn=lambda t, turn=turn: q_mul(q_axis("z", turn), q_axis("x", -30)), late=0.05 * i, pop=1.5, comes=(40, 20, 0), step=W.LOOP)
+        p.least = i + 1
+    r.flat(glint_pics(STEEL, 9)[1], lambda t: (6, 88, 36), k=1.5, size=lambda t: max(0.02, math.sin(TAU * t) ** 3), late=0.3)
+    return r
+
+
+def stones(body):
+    """Loose Stones: stones that have come out of the ground go round him, one for each he has, up to five; each will break in place of a blow."""
+    from worn4 import Rig
+    r = Rig("Stone", steps=5)
+    a, b = (body[0] + 0.44) * PX, (body[1] + 0.44) * PX
+    y0 = 0.48 * body[2] * PX
+    for i in range(5):
+        size = ((22, 19, 17), (19, 23, 18), (24, 17, 19))[i % 3]
+
+        def one(node, sc, i=i, size=size):
+            put_rock(node, node.name + "_0", size, (0, 0, 0), 61 + 5 * i, q_mul(q_axis("y", 20 + 31 * i), q_axis("z", 9 * (i % 3 - 1))), [[(-size[0] / 2, 3), (-2, -3), (size[0] / 2, 4)]] if i % 2 == 0 else None, big=7.0)
+            put_rock(node, node.name + "_1", (11, 9, 10), (size[0] * 0.42, -size[1] * 0.34, 3), 63 + 5 * i, q_axis("z", 24), None, False, 6.0)
+
+        def at(t, i=i):                                                              # a whole turn a loop closes on itself whatever their number
+            q = TAU * (t + (0, 0.5, 0.25, 0.75, 0.12)[i])
+            return a * math.cos(q), y0 + (0, 10, -12, 6, -4)[i] + 4 * math.sin(TAU * (t + i * 0.3)), b * math.sin(q)
+        p = r.blocks(one, at, turn=lambda t, i=i: q_axis("y", -360 * t), late=0.06 * i, pop=1.15, comes=(0, -y0, 0), goes=(0, -y0, 0))
+        p.least = i + 1
+    return r
+
+
+# word -> who builds it, where it is worn, whether a long body has its own (they take the place of worn3's and worn4's of that name)
+WORN = {"stoneskin": (stoneskin, "feet", False), "plates": (plates, "feet", False), "stone": (stones, "feet", True)}
+SHIELDS = {"ward": ward, "iron": iron_ward, "rock": rock_ward, "slabs": slabs, "fists": fists, "face": face}
 
 
 # ------------------------------------------------------------------------------------------------ what lands on a friend
@@ -397,7 +720,6 @@ LEAF = [rgb(c) for c in ("#0c3a30", "#167a45", "#3db052", "#8bd95e", "#d0f286", 
 BLOOM = [rgb(c) for c in ("#0b3d34", "#14784f", "#2fb068", "#74da7e", "#bdf59a", "#f0ffd0", "#ffffff")]        # the light of a mend: MINT, turned to the sun
 WATER = [rgb(c) for c in W.WATER]
 AIR = [rgb(c) for c in D.AIR]
-STEEL = [rgb(c) for c in D.STEEL]
 DUST = [rgb(c) for c in D.DUST]
 IVORY = [rgb(c) for c in ("#4a2a10", "#9a6420", "#d99c3c", "#ffce66", "#ffe7a6", "#fff7dc", "#ffffff")]
 ASHEN = [rgb(c) for c in ("#26242e", "#474352", "#6d6878", "#948f9c", "#b9b5be", "#dcd9df", "#ffffff")]
@@ -1835,7 +2157,7 @@ GIFTS = {"Rpg_Prop_Mend": mend, "Rpg_Prop_Mend_Big": mend_big, "Rpg_Prop_Mend_Sm
 # ------------------------------------------------------------------------------------------------ the pack's files
 RPG = os.path.join(P.REPO, "src", "main", "resources", "rpg")
 # what a shield is made of, by the move that lays it (any other: light)
-LAID = {}
+LAID = {"Earth Armor": "rock", "Bulwark": "iron", "Shield Bash": "iron", "Guard": "iron"}
 
 
 def export():
@@ -1935,6 +2257,18 @@ def view(things, ground="meadow", who="Tank", block=84.0, size=(210, 230), look=
 TOWARD = math.degrees(math.atan2(EYE[0], EYE[2]))      # what is worn is turned to the eye
 
 
+def rigs(path, block=110.0):
+    """The worn things with a count, at their first and their last."""
+    rows = [(w, c) for w in WORN for c in (1, WORN[w][0](W.PERSON).steps)]
+    board = Image.new("RGB", (len(rows) * 210, 230))
+    for i, (word, c) in enumerate(rows):
+        model, atlas, clips, n = WORN[word][0](W.PERSON).build()
+        board.paste(view([(model, atlas, clips["Loop%d" % c], 20, (0, 0, 0), TOWARD, 1.0)], ("meadow", "earth", "sand", "snow")[i % 4], ("Tank", "Warrior")[i % 2], block), (i * 210, 0))
+        P.label(board, (i * 210 + 5, 4), "%s %d (%d nodes, %s)" % (word, c, n, "x".join(map(str, atlas.shape[1::-1]))))
+    board.save(path)
+    print(path, board.size)
+
+
 def gifts(names, path, many=8, who=("Tank", "Warrior", "Mage", "Healer", "Ranger"), block=84.0, w=230, h=250):
     """Each gift on a stand-in in so many moments of its life, on the four grounds by turns."""
     board = Image.new("RGB", (many * w, len(names) * h), (16, 18, 24))
@@ -1977,6 +2311,8 @@ def sheet(words, path, who="Tank", block=84.0, shown=SHOWN, ground=("meadow", "e
 if __name__ == "__main__":
     os.makedirs(P.OUT, exist_ok=True)
     what = sys.argv[1:] or ["shield"]
+    if what[0] == "rig":
+        rigs(P.OUT + "rigs.png")
     if what[0] == "gift":
         gifts(what[1:] or [w[9:] for w in GIFTS], P.OUT + "gifts.png")
     if what[0] == "export":
