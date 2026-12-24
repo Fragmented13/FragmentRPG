@@ -971,17 +971,17 @@ def streaks_pics(ramp, w=44, h=64, frames=14, many=9, salt=21):
         d = D.Ink(w, h)
         for i in range(many):
             x = w * (0.09 + 0.82 * ((i * 0.618 + 0.1) % 1.0))
-            late, long_ = 0.42 * i / many, D.rnd(i, salt, 13, 24)
+            late, long_ = 0.42 * i / many, D.rnd(i, salt, 16, 28)
             k = (f / (frames - 1.0) - late) / (1 - 0.42)
             if not 0 < k < 1:
                 continue
             head = h - 3 - (h + long_ * 0.2) * k ** 0.85
             long_ = long_ * min(1.0, k * 4) * (1 - 0.5 * k)
-            wide = D.rnd(i, salt + 1, 1.5, 2.5) * min(1.0, (1 - k) * 2.2)
+            wide = D.rnd(i, salt + 1, 1.1, 2.0) * min(1.0, (1 - k) * 2.2)
             m = d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + 1.35 * long_), wide, 0.2)
             if wide < 0.6 or head + long_ < 3:
                 continue
-            d.contour(0 if k < 0.5 else 1, 0, over=m)
+                d.contour(1, 0, over=m)
             d.lay(m, 3)
             d.lay(d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + long_ * 0.8), wide * 0.6, 0.1), 4 if k < 0.7 else 3)
         out_.append(shown(d, ramp))
