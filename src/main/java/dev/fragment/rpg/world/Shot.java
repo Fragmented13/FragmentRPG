@@ -214,11 +214,15 @@ final class Shot {
 
     /** A place to look out from: an eye over him or beside him, and any way to look that is open and has the land in it; the way that place looks, if that is as good. */
     private static Try out(Near n, Scene s, Frame f) {
+        Try best = out(n, s, f, new double[]{0, 1.6, 3.2}, new double[]{1.65, 2.6, 4.2}, null);
+        return best != null && best.wrong == 0 ? best : out(n, s, f, new double[]{2.4, 4.4}, new double[]{2.05, 3.4, 5.4}, best);
+    }
+
+    private static Try out(Near n, Scene s, Frame f, double[] off, double[] up, Try best) {
         double[] m = s.main.mid();
         double way = Math.atan2(m[0] - s.from[0], s.from[2] - m[2]);
-        Try best = null;
-        for (double h : new double[]{1.65, 2.6, 4.2}) for (int a = 0; a <= 16; a++) {
-            double r = a == 0 ? 0 : a <= 8 ? 1.6 : 3.2, w = way + a * Math.PI / 4;
+        for (double h : up) for (double r : off) for (int a = 0; a < (r == 0 ? 1 : 8); a++) {
+            double w = way + a * Math.PI / 4;
             double[] eye = {s.from[0] + r * Math.sin(w), s.main.y0 + h, s.from[2] - r * Math.cos(w)};
             if (room(n, eye, ROOM) < 0.3) continue;
             for (int d = 0; d < 12; d++) for (double drop : new double[]{0.9, 2.3}) {
@@ -597,7 +601,7 @@ final class Shot {
 
     /** The land round a scene: every cell is read once, however many lines go through it. */
     private static final class Near implements Land {
-        private static final int R = 20, DOWN = 8, H = 26;
+        private static final int R = 34, DOWN = 14, H = 34;
         private final Land land;
         private final int x0, y0, z0;
         /** 0: not asked yet; else 1 + what fills it, and how high in sixteenths above that. */

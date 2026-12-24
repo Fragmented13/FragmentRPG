@@ -1333,8 +1333,12 @@ final class OnFoot implements Questions.Host {
         return best;
     }
 
+    /** The station he used last: by its block it is his from whichever side he stands. */
+    private String usedAt;
+
     private void useStation(String s) {
         heard.role("stations", s);
+        usedAt = s;
         switch (s) {
             case "sleep" -> ask(Questions.station(journey, this, Journey.Task.SLEEP));
             case "trader" -> ask(Questions.goods(journey, this));
@@ -1832,7 +1836,7 @@ final class OnFoot implements Questions.Host {
             cards = Roadside.page(look, q) instanceof dev.fragment.rpg.stage.Page.Cards;
             List<Motif.Who> others = new ArrayList<>();
             for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) others.add(Motif.Who.hero(name(i), band.members.get(i).pos, band.goes(i)));
-            Shot.Scene s = cards ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? station(me) : null, me, yaw, folk.there(siteAt), others);
+            Shot.Scene s = cards ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? usedAt : null, me, yaw, folk.there(siteAt), others);
             Vector3d of = new Vector3d(s.main().mid());
             if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1) return true;          // one question after another about the same
             picturedOf = of;

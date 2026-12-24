@@ -35,6 +35,8 @@ final class Motif {
         }
     }
 
+    /** The stations one looks out from, whatever post stands there. */
+    private static final List<String> OUT = List.of("scout", "watch", "road");
     /** How tall one is who sits, and how wide with their knees; how high a small fire burns. */
     private static final double SITS = 1.35, KNEES = 0.5, FLAME = 1.1;
     /** Whoever sits or stands so near the fire belongs to it, blocks. */
@@ -51,7 +53,9 @@ final class Motif {
         List<Part> also = new ArrayList<>();
         Who asks = null;
         Spot at = station == null || site == null ? null : site.stations().get(station);
-        if (at == null) {
+        if (at == null && site != null && site.kind().equals("camp")) {
+            what = "the camp";                              // (asked away from every station: what lies round him)
+        } else if (at == null) {
             for (Who w : folk) if (asks == null && w.asks) asks = w;
             for (Who w : folk) if (w != asks) also.add(new Part(w.box(), w.body ? 1 : 0.3));
         } else if (station.equals("trader")) {
@@ -80,9 +84,9 @@ final class Motif {
                 if (i == 0) main = b;
                 else also.add(new Part(b, 0.5));
             }
-        } else if (at != null && at.block() != null) {
+        } else if (at != null && at.block() != null && !OUT.contains(station)) {
             main = thing(land, at.block());
-        } else if (at == null && site != null) {
+        } else if (at == null && site != null && !site.kind().equals("camp")) {
             for (Spot s : site.things().values()) if (s.block() != null && flat(new Vector3d(s.block().x + 0.5, s.block().y, s.block().z + 0.5), him) < 16) main = thing(land, s.block()).with(main);
             Spot speaker = site.things().get("speaker");
             if (main == null && speaker != null) main = behind(land, speaker);
