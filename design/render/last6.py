@@ -788,21 +788,21 @@ def jester(body=None):
     wag = lambda t: q_axis("z", 6 * math.sin(TAU * 2 * t))
     foot = lambda t: (0, y0 + 2.5 * abs(math.sin(TAU * 2 * t)), 0)
     fly = dict(comes=(0, 60, 0), pop=1.35, rises=0.5)
-    band = [Box((0, 4, 0), (38, 9, 38), cloth((38, 9, 38), "g", 3, 0.40)), Box((-8, 13, 0), (20, 12, 34), cloth((20, 12, 34), "r", 4)), Box((9, 13, 0), (20, 12, 34), cloth((20, 12, 34), "v", 5))]
-    band += [Box((20 * math.cos(TAU * j / 8), -1, 20 * math.sin(TAU * j / 8)), (13, 11, 3), cloth((13, 11, 3), "rv"[j % 2], 6 + j % 2, 0.52), q_mul(q_axis("y", 90 - 360 * j / 8.0), q_mul(q_axis("x", 26), q_axis("z", 45)))) for j in range(8)]
+    band = [Box((0, 4, 0), (38, 9, 38), cloth((38, 9, 38), "g", 3, 0.44), None, False, False), Box((-8, 13, 0), (20, 12, 34), cloth((20, 12, 34), "r", 4, 0.42), None, False, False), Box((9, 13, 0), (20, 12, 34), cloth((20, 12, 34), "v", 5, 0.46), None, False, False)]
+    band += [Box((20 * math.cos(TAU * j / 8), -1, 20 * math.sin(TAU * j / 8)), (13, 11, 3), cloth((13, 11, 3), "rv"[j % 2], 6 + j % 2, 0.56), q_mul(q_axis("y", 90 - 360 * j / 8.0), q_mul(q_axis("x", 26), q_axis("z", 45))), False, False) for j in range(8)]
     r.blocks(band, foot, turn=wag, off=lambda k: ((-20 * k, y0 + 40 * math.sin(math.pi * 0.8 * k), 20 * k), q_axis("z", 160 * k), 1 - ease(0.5, 1, k), k < 0.96), **fly)
-    bell = matter((11, 11, 11), BRASS, 9, base=0.56, rise=0.24, planes=None, rim=0.36, grain=0.02)
+    bell = matter((14, 14, 14), BRASS, 9, base=0.46, rise=0.24, planes=None, rim=0.36, grain=0.02)
     for i, (x, z, a, b, c) in enumerate(((-12, 3, 52, 62, "r"), (12, 3, -52, -62, "v"), (0, -8, 8, -70, "g"))):
         def horn(t, i=i, x=x, z=z, a=a, b=b):
             base = np.array(foot(t)) + turned(wag(t), (x, 16, z))
             q1 = q_mul(wag(t), q_axis("z", a + 7 * math.sin(TAU * (2 * t - 0.10))))
             q2 = q_mul(wag(t), q_axis("z", a + b + 16 * math.sin(TAU * (2 * t - 0.22))))
-            elbow = base + turned(q1, (0, 23, 0))
-            return base + turned(q1, (0, 11, 0)), q1, elbow + turned(q2, (0, 9, 0)), q2, elbow + turned(q2, (0, 25, 0))
+            elbow = base + turned(q1, (0, 27, 0))
+            return base + turned(q1, (0, 13, 0)), q1, elbow + turned(q2, (0, 11, 0)), q2, elbow + turned(q2, (0, 30, 0))
         go = lambda k, n, horn=horn, i=i: (tuple(horn(0.0)[n] + np.array(((i - 1) * 30 * k, 46 * k - 90 * k * k, 24 * k))), q_axis("z", 260 * k * (i - 0.5)), 1 - ease(0.5, 1, k), k < 0.96)
-        r.blocks([Box((0, 0, 0), (17, 27, 17), cloth((17, 27, 17), c, 10 + i))], lambda t, horn=horn: tuple(horn(t)[0]), turn=lambda t, horn=horn: horn(t)[1], off=lambda k, go=go: go(k, 0), late=0.08, **fly)
-        r.blocks([Box((0, 0, 0), (12, 25, 12), cloth((12, 25, 12), c, 13 + i, 0.50))], lambda t, horn=horn: tuple(horn(t)[2]), turn=lambda t, horn=horn: horn(t)[3], off=lambda k, go=go: go(k, 2), late=0.14, **fly)
-        r.blocks([Box((0, 0, 0), (11, 11, 11), bell)], lambda t, horn=horn: tuple(horn(t)[4]), turn=lambda t, horn=horn: q_mul(horn(t)[3], CORNER), off=lambda k, go=go: go(k, 4), late=0.2, **fly)
+        r.blocks([Box((0, 0, 0), (21, 31, 21), cloth((21, 31, 21), c, 10 + i, 0.42), None, False, False)], lambda t, horn=horn: tuple(horn(t)[0]), turn=lambda t, horn=horn: horn(t)[1], off=lambda k, go=go: go(k, 0), late=0.08, **fly)
+        r.blocks([Box((0, 0, 0), (15, 29, 15), cloth((15, 29, 15), c, 13 + i, 0.52), None, False, False)], lambda t, horn=horn: tuple(horn(t)[2]), turn=lambda t, horn=horn: horn(t)[3], off=lambda k, go=go: go(k, 2), late=0.14, **fly)
+        r.blocks([Box((0, 0, 0), (14, 14, 14), bell)], lambda t, horn=horn: tuple(horn(t)[4]), turn=lambda t, horn=horn: q_mul(horn(t)[3], CORNER), off=lambda k, go=go: go(k, 4), late=0.2, **fly)
     return r
 
 
@@ -1057,7 +1057,7 @@ GUESTS.update({"scales": scales, "maw": maw, "moon": moon, "sun": day_star, "sun
 def boulder(body=None):
     """A boulder as high as a man's hip, moss on its back, rolling over and over, dust behind it."""
     r = Fly("Shot_Boulder", loop=28)
-    rock = lambda s, seed, base=0.38: matter(s, ROCK, seed, base=base, rise=0.12, planes=(10.0, 0.12), rim=0.26, grain=0.06)
+    rock = lambda s, seed, base=0.50: matter(s, ROCK, seed, base=base, rise=0.12, planes=(10.0, 0.12), rim=0.26, grain=0.06)
     moss = lambda s, seed: matter(s, ["#142016", "#26401e", "#476a28", "#749a36", "#a6c653", "#d8ea92", "#ffffff"], seed, base=0.40, rise=0.1, planes=(6.0, 0.10), rim=0.24, grain=0.10)
     parts = [Box((0, 0, 0), (46, 40, 44), rock((46, 40, 44), 3), None, False, False, ROUND), Box((3, 2, -2), (38, 48, 36), rock((38, 48, 36), 4), q_mul(q_axis("z", 24), q_axis("x", 18)), False, False, ROUND), Box((-2, -1, 2), (36, 36, 52), rock((36, 36, 52), 5), q_axis("y", 34), False, False, ROUND),
              Box((4, 24, 4), (24, 7, 20), moss((24, 7, 20), 6), q_axis("z", 12), False, False), Box((-14, -16, 20), (18, 16, 9), moss((18, 16, 9), 7), None, False, False, ROUND)]
@@ -1224,11 +1224,11 @@ def dread():
     bone = lambda s, seed, base=0.62: matter(s, ["#0d0e1e", "#26284a", "#4b4d78", "#7d7ea6", "#b4b3cc", "#dedbe6", "#ffffff"], seed, base=base - 0.12, rise=0.22, planes=(12.0, 0.09), rim=0.26, grain=0.04)
     cloak = lambda s, seed, base=0.24: matter(s, dusk, seed, base=base, rise=0.30, planes=(12.0, 0.10), rim=0.20, grain=0.06)
     up = line((0, -150), (12, 14), (17, 0), (40, 4), (54, 16), (74, 40))
-    big = line((0, 0.4), (12, 1.10), (17, 1.0), (22, 1.0), (28, 1.14), (46, 1.10), (74, 1.7))
+    big = line((0, 0.5), (12, 1.46), (17, 1.34), (22, 1.34), (28, 1.52), (46, 1.46), (74, 2.1))
     ahead_ = line((0, 0), (20, 0), (28, 16), (46, 22), (74, 130))
     quake = lambda f: 3.4 * math.sin(2.3 * f) * (24 <= f < 48)
     turn = lambda f: q_mul(q_axis("y", -14), q_axis("x", line((0, -44), (14, -24), (22, -46), (28, -14), (48, -18), (74, 6))(f)))
-    mid = lambda f: np.array((ahead_(f) + quake(f), 104 + up(f), 0.0))
+    mid = lambda f: np.array((ahead_(f) + quake(f), 134 + up(f), 0.0))
     thin = lambda f: 1 - ease(56, 78, f)
     def part(parts, extra=None, own=None, end=80):
         extra = extra or (lambda f: (0, 0, 0))
@@ -1249,7 +1249,7 @@ def dread():
     part(jaw, lambda f: (0, -33 - 0.62 * drop(f), -2), lambda f: q_axis("x", 1.2 * drop(f)))
     hood = [Box((0, 26, -34), (96, 74, 26), cloak((96, 74, 26), 13, 0.16)), Box((0, 50, -26), (72, 14, 40), cloak((72, 14, 40), 14, 0.30)), Box((-48, 8, -22), (16, 76, 38), cloak((16, 76, 38), 15, 0.26), q_axis("z", -8)), Box((48, 8, -22), (16, 76, 38), cloak((16, 76, 38), 16, 0.20), q_axis("z", 8))]
     part(hood)
-    for i, (x, w, h_, lag) in enumerate(((-44, 26, 82, 0.0), (-16, 30, 104, 0.7), (14, 30, 96, 1.5), (42, 26, 76, 2.2))):    # the hood's tatters
+    for i, (x, w, h_, lag) in enumerate(((-44, 26, 60, 0.0), (-16, 30, 76, 0.7), (14, 30, 70, 1.5), (42, 26, 56, 2.2))):    # the hood's tatters
         s = (w, h_, 12)
         part([Box((0, -h_ / 2.0, 0), s, cloak(s, 17 + i, 0.16 + 0.05 * (i % 2)))], lambda f, x=x: (x, -14, -30), lambda f, lag=lag: q_mul(q_axis("x", 14 + 10 * math.sin(f / 5.0 + lag)), q_axis("z", 6 * math.sin(f / 6.0 + lag))))
     smoke = M.dust(["#05060f", "#10132a", "#20274c", "#374274", "#5b6aa4", "#92a4d4", "#d4e0f8"], 64, 48, 7, 9, tones=(3, 2, 4), rim=0, many=12)
@@ -1278,7 +1278,7 @@ def old_wounds():
             opened.append(pics(d, ramp))
         born = 7 * i
         size = line((born, 0.25), (born + 3, 1.18), (born + 8, 1.0), (36, 1.0), (41, 1.34), (45, 0.05))
-        r.flat(opened, lambda f, x=x, y=y, a=a, i=i, born=born, size=size: ((x, y, 48 + 3.0 * i), q_mul(LEAN, q_axis("z", a)), (size(f), min(1.3, size(f)), 1), born <= f < 45), k=k * 1.12, draw=lambda f, born=born: 0 if f - born < 2 else 1 if f - born < 6 else 2 + (f // 5) % 2)
+        r.flat(opened, lambda f, x=x, y=y, a=a, i=i, born=born, size=size: ((x, y, 48 + 3.0 * i), q_mul(LEAN, q_axis("z", a)), (size(f), 1.35 * min(1.3, size(f)), 1), born <= f < 45), k=k * 1.45, draw=lambda f, born=born: 0 if f - born < 2 else 1 if f - born < 6 else 2 + (f // 5) % 2)
         for j in range(3):                                                         # as they burst: splinters in the same five colours
             s = (20 - 4 * j, 6, 6)
             b = math.radians(a) + (0 if j else math.pi) + rnd(3 * i + j, 9, -0.5, 0.5)
@@ -1299,12 +1299,12 @@ def _course(seed, base=0.40):
 
 
 def wall_falls():
-    """The wall falls: a stretch of it as high as a gate and as wide as whoever stands before it, battlements and all; it tips, slowly and then all at once, comes down on him, and breaks into its stones."""
+    """The wall falls: a stretch of it as high as a gate and as wide as whoever stands before it, battlements and all; it sets out from before the band, tips, slowly and then all at once, comes down on him, and breaks into its stones."""
     r = Live("Wall_Falls", 100, 256)
     down = 27
     tilt = line((0, 0), (5, -5), (10, 0), (16, 16), (21, 42), (down, 88), (down + 1, 88))
     foot = np.array((-96.0, 0, 0))
-    up = line((0, -40), (4, 4), (7, 0), (99, 0))
+    rushes = line((0, -236), (7, -216), (16, -112), (21, -42), (down, 0))                # it sets out from where it stood before the band
     stones = []
     for row in range(4):
         h = 38
@@ -1322,12 +1322,12 @@ def wall_falls():
         def play(f, at=at, after=after, i=i):
             if f < down:
                 q = q_axis("z", -tilt(f))
-                return tuple(foot + turned(q, at) + (0, up(f), 0)), q, 1.0, True
+                return tuple(foot + turned(q, at) + (rushes(f), 0, 0)), q, 1.0, True
             p, q, k, there = after(f)
             return p, q_mul(q if q is not None else QI, q0), k, there
         r.blocks([Box((0, 0, 0), s, paint, None, False, False, ROUND)], play)
     puff = M.dust(D.DUST, 72, 48, 7, 4)
-    for i, (x, z, k, born) in enumerate(((-90, 34, 1.7, 0), (-20, 52, 2.4, down), (50, 44, 2.6, down + 1), (20, -40, 2.4, down + 2))):
+    for i, (x, z, k, born) in enumerate(((-300, 40, 1.8, 0), (-210, 50, 2.0, 12), (-20, 52, 2.4, down), (50, 44, 2.6, down + 1), (20, -40, 2.4, down + 2))):
         r.flat(puff, lambda f, x=x, z=z, k=k, born=born: (standing(k, 48, x, z), None, 1.0, born <= f < born + 34), k=k, draw=lambda f, born=born: min(6, max(0, f - born) * 7 // 34))
     r.flat(M.cracks(104, 50, 9), lying((0, 1.2, 0), line((down, 0.2), (down + 4, 1.1), (down + 8, 1), (88, 1), (99, 0))), k=1.7, rest=LIE)
     return r
@@ -1335,27 +1335,27 @@ def wall_falls():
 
 def slab_tips():
     """The ground tips: a slab of it as large as a cart breaks loose under whoever stands there, is flung up at one end like a lever and throws him over the other, and drops back with a jolt."""
-    r = Live("Slab_Tips", 74, 256)
+    r = Live("Slab_Tips", 74, 512)
     r.flat(M.cracks(104, 50, 11), lying((0, 1.2, 0), line((0, 0.2), (4, 1.12), (8, 1), (60, 1), (73, 0))), k=1.75, rest=LIE)
-    size = (118, 24, 104)
+    size = (150, 28, 128)
     soil = matter(size, SOIL, 3, base=0.27, planes=(14.0, 0.12), rise=0.12, rim=0.26, grain=0.07, spots=(5.0, 0.20, -0.10))
-    top_ = (112, 8, 98)
+    top_ = (144, 9, 122)
     turf = matter(top_, ["#1b2010", "#36401c", "#58682a", "#7e9238", "#a8bc52", "#d4e08c", "#ffffff"], 9, base=0.36, planes=(9.0, 0.09), rim=0.22, grain=0.12, spots=(6.0, 0.24, 0.10))
     tilt = line((0, 0), (3, 10), (8, 58), (12, 50), (22, 52), (31, 4), (34, 10), (38, 2), (60, 2), (72, 2))
     lift = line((0, -10), (3, 0), (8, 16), (22, 12), (31, -8), (34, -3), (38, -9), (58, -10), (72, -34))
 
     def play(f):                                                                   # it turns about its far edge
         a = math.radians(tilt(f))
-        hinge = np.array((56.0, lift(f), 0))
-        return tuple(hinge + (-59 * math.cos(a), 59 * math.sin(a), 0)), q_axis("z", -tilt(f)), 1.0, f < 72
-    r.blocks([Box((0, 0, 0), size, soil, None, False, False, ROUND), Box((0, 14, 0), top_, turf, None, False, False)], play)
+        hinge = np.array((74.0, lift(f), 0))
+        return tuple(hinge + (-75 * math.cos(a), 75 * math.sin(a), 0)), q_axis("z", -tilt(f)), 1.0, f < 72
+    r.blocks([Box((0, 0, 0), size, soil, None, False, False, ROUND), Box((0, 16, 0), top_, turf, None, False, False)], play)
     for i in range(3):                                                             # what flings it up: teeth of rock under its near end
         turn = q_mul(q_axis("z", 12), q_axis("y", 40 * i))
         high = line((1, -1.05), (6, 0.12), (9, 0), (22, 0), (32, -1.05))
         way = turned(turn, (0, 1.0, 0))
         z = (-34, 2, 36)[i]
-        tall = (74, 92, 66)[i]
-        r.blocks(spire(tall, 34, 5 + i, turn=turn, ramp=ROCK, base=0.34, two=False, glow=False, planes=(8.0, 0.12), rim=0.26, grain=0.05, blocks=2), lambda f, z=z, tall=tall, high=high, way=way: (tuple(np.array((-46, -3, z)) + way * tall * high(f)), None, 1.0, 1 <= f < 32))
+        tall = (92, 116, 84)[i]
+        r.blocks(spire(tall, 34, 5 + i, turn=turn, ramp=ROCK, base=0.34, two=False, glow=False, planes=(8.0, 0.12), rim=0.26, grain=0.05, blocks=2), lambda f, z=z, tall=tall, high=high, way=way: (tuple(np.array((-60, -3, 1.2 * z)) + way * tall * high(f)), None, 1.0, 1 <= f < 32))
     for i in range(10):
         s = [(17, 14, 15), (12, 11, 12), (9, 9, 8), (14, 10, 11)][i % 4]
         r.blocks([lump(s, 3 + i % 4, SOIL if i % 2 else ROCK, base=0.40)], thrown((rnd(i, 51, -60, -20), 10, -46 + 10 * i), (rnd(i, 53, -0.4, 3.2), rnd(i, 54, -0.9, 1.1)), rnd(i, 55, 4.6, 8.0), 2 + i % 3, 62 + i, (380, 60, 260), s[1] / 2.0))
@@ -1402,7 +1402,7 @@ def ripple():
     n = 22
     long_ = 62
     s = (long_, 26, 16)
-    wave = matter(s, D.MINT, 3, base=0.40, rise=0.46, planes=(11.0, 0.10), rim=0.10, grain=0.03, sides=0.6)
+    wave = matter(s, D.MINT, 3, base=0.24, rise=0.44, planes=(11.0, 0.10), rim=0.10, grain=0.03, sides=0.6)
     for ring_, (born, end, many, tall) in enumerate(((0, 52, n, 1.0), (12, 66, 12, 0.72))):
         far = lambda f, born=born, end=end: 26 + 620 * ((f - born) / float(end - born)) ** 0.92
         for i in range(many):
@@ -1725,6 +1725,64 @@ WORN.update({
     "menhir": (menhir, "feet", False), "die": (die, "head", False), "cracked die": (cracked_die, "head", False), "bomb": (bomb, "head", False), "pins": (pins, "body", False), "hearth": (home, "head", False), "lion": (lion, "head", False),
 })
 SHIELDS = {"soak": soak}                        # (wards6.export writes them with the others, with their hits and their breaks)
+
+
+def stone_faces(body=None):
+    """An unbroken line: three great stone heads come up out of the ground side by side before the band, moss on them, long noses to the enemy, and their eyes light and dim; beaten, they topple back and sink."""
+    r = Own("Guest_Stone_Faces", loop=150, on=48, off=30, wide=256)
+    stone = lambda s, seed, base=0.36: matter(s, ROCK, seed, base=base, rise=0.24, planes=(15.0, 0.10), rim=0.28, grain=0.08, spots=(5.0, 0.14, -0.08))
+    moss = matter((38, 8, 40), ["#142016", "#26401e", "#476a28", "#749a36", "#a6c653", "#d8ea92", "#ffffff"], 6, base=0.42, rise=0.1, planes=(6.0, 0.10), rim=0.24, grain=0.12)
+    head = [Box((0, 7, 0), (50, 16, 46), stone((50, 16, 46), 2, 0.30), None, False, False), Box((-5, 45, 0), (38, 64, 40), stone((38, 64, 40), 3), None, False, False), Box((17, 63, 0), (18, 13, 42), stone((18, 13, 42), 4, 0.46), q_axis("z", -8), False, False),
+            Box((23, 43, 0), (15, 32, 14), stone((15, 32, 14), 5, 0.50), q_axis("z", 14), False, False), Box((17, 23, 0), (13, 9, 28), stone((13, 9, 28), 6, 0.44), None, False, False), Box((14, 13, 0), (16, 12, 32), stone((16, 12, 32), 7, 0.34), None, False, False),
+            Box((-10, 45, 21), (13, 28, 6), stone((13, 28, 6), 8, 0.48), q_axis("z", 6), False, False), Box((-5, 80, 0), (38, 8, 40), moss, q_axis("z", 3), False, False)]
+    eye = lit((5, 10, 12), D.GOLD, 5, 0.70)
+    socket = matter((4, 15, 15), COAL, 9, base=0.05, planes=None, rim=0.05)
+    head += [Box((14, 52, sz * 12), (4, 15, 15), socket, None, False, False) for sz in (1, -1)]
+    for i, (x, z, k, yaw, late) in enumerate(((10, -84, 1.10, -30, 0.0), (0, -4, 1.26, -36, 0.16), (-14, 72, 1.04, -44, 0.32))):
+        q = q_mul(q_axis("y", yaw), q_axis("z", (3, -2, 4)[i]))
+        up = lambda g, x=x, z=z, late=late: (x, -118 * (1 - D.out(min(1.0, max(0.0, (g - late) / 0.55)), 2.4)) + 4 * math.sin(math.pi * min(1.0, max(0.0, (g - late - 0.30) / 0.25))), z)
+        down = lambda g, x=x, z=z, i=i: (x - 26 * g, -110 * ease(0.15 * i, 1, g), z)
+        r.blocks(head, still(x, 0, z), turn=lambda t, q=q: q, size=lambda t, k=k: k, on=lambda g, t, up=up, q=q, k=k: (up(g), q, k, True), off=lambda g, down=down, q=q, k=k: (down(g), q_mul(q, q_axis("z", 34 * g)), k, g < 0.98))
+        for sz in (12, -12):
+            at = np.array((x, 0, z)) + turned(q, (15.5 * k, 52 * k, sz * k))
+            r.blocks([Box((0, 0, 0), (5, 10, 12), eye)], still(*at), turn=lambda t, q=q: q, size=lambda t, k=k, i=i: k * (1.0 + 0.22 * math.sin(TAU * (2 * t + 0.2 * i))), late=min(0.9, late + 0.5), pop=1.6, off=lambda g, at=at, q=q: (tuple(at), q, 1 - g, g < 0.2))
+    return r
+
+
+def bait(body=None):
+    """A pitfall's bait: a haunch of roast meat as long as a man's leg lies on a lid of branches and leaves, and its smell curls up; the lid dips. When somebody steps on it, it is gone down the hole."""
+    r = Own("Guest_Bait", loop=132, on=32, off=20, wide=256)
+    roast = ["#2a0d08", "#5a1e10", "#93401c", "#c46a2c", "#e69a4a", "#f8cd86", "#fff3d6"]
+    meat = lambda s, seed, base=0.38: matter(s, roast, seed, base=base, rise=0.22, planes=(9.0, 0.10), rim=0.26, grain=0.06, spots=(5.0, 0.18, -0.12))
+    bone = lambda s, seed: matter(s, BONE, seed, base=0.50, rise=0.14, planes=(6.0, 0.08), rim=0.24, grain=0.04)
+    stick = lambda s, seed: matter(s, OAK, seed, base=0.40, rise=0.14, planes=(9.0, 0.09), rim=0.26, grain=0.07)
+    leaf = lambda s, seed: matter(s, D.MOSS, seed, base=0.38, rise=0.1, planes=(6.0, 0.10), rim=0.24, grain=0.06)
+    lid = [Box((0, 4, z), (112, 6, 7), stick((112, 6, 7), 3 + i % 2), q_axis("y", a), False, False) for i, (z, a) in enumerate(((-34, 4), (-12, -5), (12, 3), (34, -4)))]
+    lid += [Box((x, 7, 0), (7, 6, 96), stick((7, 6, 96), 5), q_axis("y", a), False, False) for x, a in ((-34, 6), (30, -5))]
+    lid += [Box((x, 10, z), (26, 3, 20), leaf((26, 3, 20), 7 + i % 2), q_mul(q_axis("y", 50 * i), q_axis("z", 6 - 4 * i)), False, False) for i, (x, z) in enumerate(((-44, 24), (40, -26), (44, 30), (-38, -30)))]
+    dip = lambda t: 1.0 * math.sin(TAU * t)
+    r.blocks(lid, lambda t: (0, dip(t), 0), comes=(0, -6, 0), pop=1.08, off=lambda k: ((0, -60 * k * k, 0), q_axis("z", 50 * k), 1 - ease(0.5, 1, k), k < 0.96))
+    way = q_mul(q_axis("y", 26), q_axis("z", 24))
+    haunch = [Box((-14, 0, 0), (42, 34, 32), meat((42, 34, 32), 3), None, False, False), Box((-20, 2, 0), (34, 42, 38), meat((34, 42, 38), 4, 0.42), None, False, False), Box((14, -2, 0), (30, 24, 24), meat((30, 24, 24), 5, 0.36), None, False, False),
+              Box((40, -2, 0), (34, 10, 10), bone((34, 10, 10), 6), None, False, False), Box((58, 3, 0), (12, 12, 12), bone((12, 12, 12), 7), q_axis("z", 20), False, False), Box((58, -8, 0), (11, 11, 11), bone((11, 11, 11), 8), q_axis("z", -20), False, False),
+              Box((-14, 19, 0), (22, 6, 20), meat((22, 6, 20), 9, 0.66), None, False, False)]
+    r.blocks(haunch, lambda t: (0, 34 + dip(t), 0), turn=lambda t: way, on=lambda k, t: ((0, 34 + 130 * (1 - ease(0, 0.5, k)) + 12 * abs(math.sin(math.pi * min(1.0, max(0.0, (k - 0.5) / 0.42)))) * (k < 0.92), 0), q_mul(way, q_axis("z", 220 * (1 - ease(0, 0.5, k)))), 1.0, True),
+             off=lambda k: ((0, 34 + 14 * math.sin(math.pi * min(1.0, 2 * k)) - 150 * k * k, 0), q_mul(way, q_axis("z", -160 * k)), 1 - ease(0.6, 1, k), k < 0.97))
+    d = []                                                                         # its smell: three curls of warm air, drawn
+    for f in range(4):
+        ink = D.Ink(24, 40)
+        x = 12 + 5.0 * np.sin(ink.Y / 5.2 + TAU * f / 4.0) * np.clip((40 - ink.Y) / 26.0, 0.2, 1.0)
+        wide = 1.7 * np.clip(np.minimum(ink.Y / 10.0, (40 - ink.Y) / 10.0), 0, 1)
+        ink.lay(np.abs(ink.X - x) < wide + 0.9, 3)
+        ink.lay(np.abs(ink.X - x) < wide * 0.6, 5)
+        d.append(pics(ink, ["#5a2c10", "#9c5a20", "#d8923c", "#f6c672", "#ffe6a8", "#fff6d8", "#ffffff"]))
+    for i, (x, z) in enumerate(((-26, 4), (0, 14), (24, 2))):
+        g = lambda t, i=i: (t + i / 3.0) % 1.0
+        r.flat(d, lambda t, g=g, x=x, z=z: (x + 4 * math.sin(TAU * g(t)), 66 + 34 * g(t), z), k=1.5, frame=lambda b, i=i: (b // 2 + i) % 4, size=lambda t, g=g: max(0.02, min(1.0, 4 * g(t), 3 * (1 - g(t)))), late=0.6)
+    return r
+
+
+GUESTS.update({"stone faces": stone_faces, "bait": bait})
 
 
 # ------------------------------------------------------------------------------------------------ into the pack

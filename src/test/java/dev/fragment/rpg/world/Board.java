@@ -180,6 +180,12 @@ public final class Board implements Extras.Where {
     }
 
     @Override
+    public double[] stands(Unit u) {
+        Body b = bodies.get(u);
+        return b == null || b.gone ? null : b.place == null ? feet(u) : new double[]{b.place.f(), b.place.r(), 0};
+    }
+
+    @Override
     public double[] middle(Unit u) {
         double[] at = feet(u);
         if (at == null) return null;

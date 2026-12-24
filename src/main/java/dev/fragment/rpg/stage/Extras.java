@@ -21,6 +21,11 @@ public final class Extras {
         /** Its feet; null if it is not there any more. */
         double[] feet(Unit u);
 
+        /** Where it belongs on the stage, wherever it has run to now; null if it is not there any more. */
+        default double[] stands(Unit u) {
+            return feet(u);
+        }
+
         /** Its middle, where a blow lands; null if it is not there any more. */
         double[] middle(Unit u);
 
@@ -331,13 +336,14 @@ public final class Extras {
             return on;
         }
         if (g.by == null) return null;
+        if (g.where.equals("over") && g.seat != null) return g.seat;           // what hangs over a side, or opens under it, stays where it came
         double dir = g.by.side == Unit.ENEMIES ? -1 : 1;
         if (g.where.equals("near")) return by == null ? null : new double[]{by[0] + 0.3 * dir, by[1] + w.box(g.by).halfWide() + 0.85, up};      // at that body's side, on the eye's
         List<Unit> side = new ArrayList<>(w.side(g.by.side)), rank = new ArrayList<>();
         if (g.where.equals("beside")) {
             List<Stage.Seat> seats = new ArrayList<>();
             for (Unit u : side) {
-                double[] at = w.feet(u);
+                double[] at = w.stands(u);
                 if (at != null) seats.add(new Stage.Seat(at[0], at[1], w.box(u), u.side == Unit.ENEMIES));
             }
             if (seats.isEmpty()) return null;
@@ -350,7 +356,7 @@ public final class Extras {
         double nose = -1e9, r0 = 1e9, r1 = -1e9, f = 0;
         int n = 0;
         for (Unit u : g.where.equals("over") ? side : rank) {
-            double[] at = w.feet(u);
+            double[] at = w.stands(u);
             if (at == null) continue;
             nose = Math.max(nose, at[0] * dir + w.box(u).nose());
             r0 = Math.min(r0, at[1]);

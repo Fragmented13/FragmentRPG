@@ -70,7 +70,7 @@
   "Hungry Dark": {
    "of": "Black Hole", "tells": "The light goes, and a mouth full of teeth opens in the ground under them. It closes on whoever is nearly dead, who is gone with no fall.",
    "plan": {"element": "arcane"}, "gather": [{"do": "sound", "look": "dark", "on": "by"}, {"do": "sky", "look": "beat", "ms": 1100}],
-   "fly": [{"do": "guest", "look": "maw", "on": "front", "where": "spot", "stays": "1700"}],
+   "fly": [{"do": "guest", "look": "maw", "on": "front", "where": "over", "stays": "1700"}],
    "on": {"SWALLOWED": [{"do": "sound", "look": "swallow"}, {"do": "mote", "look": "mana", "on": "front", "from": "target", "n": 4}, {"do": "hit", "look": "Rpg_Prop_Kill"}]}},
   "Weightless": {
    "of": "Black Hole", "tells": "Every enemy rises off the ground and hangs there, turning, until its turn is over.", "plan": {"element": "wind"},
@@ -152,7 +152,7 @@
    "on": {"TROPHY": [{"do": "sound", "look": "coin", "at": 820}, {"do": "mote", "look": "grip", "from": "other", "kin": "Grave Grip", "ms": 900}, {"do": "mote", "look": "claw", "from": "other", "kin": "Numbing Claw", "ms": 900}, {"do": "mote", "look": "fang", "from": "other", "kin": "Pack Fang", "ms": 900}, {"do": "mote", "look": "tusk", "from": "other", "kin": "Wild Tusk", "ms": 900}, {"do": "mote", "look": "bone", "from": "other", "kin": "Bone Quiver", "ms": 900}, {"do": "mote", "look": "rattle", "from": "other", "kin": "Witch's Rattle", "ms": 900}, {"do": "mote", "look": "hide", "from": "other", "kin": "Bursting Hide", "ms": 900}, {"do": "mote", "look": "crown", "from": "other", "kin": "Chief's Rage", "ms": 900}]}},
   "Old Wounds": {
    "of": "Execute", "tells": "Five cuts open across the one body, one after another, in the colours of those who gave them, burn together, and burst.",
-   "plan": {"windup": 700, "linger": 400, "settle": 600},
+   "plan": {"windup": 700, "linger": 400, "settle": 600, "effects": {"land": "none"}},
    "on": {"HARM": [{"do": "hit", "look": "Rpg_Prop_Old_Wounds", "at": -600}, {"do": "mote", "look": "blood", "on": "by", "from": "target", "n": 6}, {"do": "jolt", "size": 2.4, "ms": 266}]}},
   "Dread": {
    "of": "Execute", "tells": "A horned shade as high as a house rises out of the one he fells and roars at the others, and a die rolls over each. Who rolls low turns round and runs away.",
@@ -224,6 +224,7 @@
    "fly": [{"do": "hit", "look": "Rpg_Prop_Sun_Falls"}]},
   "Battering Ram": {
    "of": "Shield Bash", "tells": "A ram's head of bronze bursts out of his shield. It flies over its friends' heads and lands on its back behind them, and has to walk home.",
+   "plan": {"effects": {"land": "none"}},
    "hit": [{"do": "hit", "look": "Rpg_Prop_Ram_Head", "at": -110}, {"do": "ground", "look": "blown", "where": "spot", "stays": "round"}, {"do": "jolt", "size": 1.8, "ms": 200}],
    "on": {"MOVED": [{"do": "move", "where": "thrown", "ms": 560}]}},
   "Body Shield": {
@@ -262,16 +263,15 @@
    "hit": [{"do": "jolt", "size": 1.4, "ms": 200}], "whole": [{"do": "sound", "look": "hole", "on": "by"}]},
   "Upheaval": {
    "of": "Slam", "tells": "One great slab of ground tips up under them. Their front rank slides to the back and their back rank to the front.",
-   "fly": [{"do": "ground", "look": "sink", "on": "front", "where": "side", "stays": "900"}, {"do": "hit", "look": "Rpg_Prop_Slab_Tips", "on": "front"}],
-   "hit": [{"do": "jolt", "size": 1.6, "ms": 200}], "whole": [{"do": "sound", "look": "hole", "on": "by"}],
-   "on": {"MOVED": [{"do": "move", "where": "dragged", "ms": 600}], "STANDS_IN": [{"do": "move", "where": "dragged", "ms": 600}]}},
+   "fly": [{"do": "ground", "look": "sink", "on": "front", "where": "side", "stays": "900"}, {"do": "hit", "look": "Rpg_Prop_Slab_Tips"}], "hit": [{"do": "jolt", "size": 1.6, "ms": 200}],
+   "whole": [{"do": "sound", "look": "hole", "on": "by"}], "on": {"MOVED": [{"do": "move", "where": "dragged", "ms": 600}], "STANDS_IN": [{"do": "move", "where": "dragged", "ms": 600}]}},
   "Broken Ground": {
    "of": "Slam", "tells": "The blocks under their front rank crack and sink and stay so for three turns.", "whole": [{"do": "sound", "look": "hole", "on": "by"}],
    "holds": [{"while": "broken", "do": "ground", "look": "broken", "where": "rank"}], "on": {"LOSES_TURN": [{"do": "move", "where": "slips", "ms": 900}, {"do": "hit", "look": "Rpg_Prop_Earth_Hit"}]}},
   "Unbroken Line": {
-   "of": "Hold the Line", "tells": "A low wall of stone stands before the band with his die on it, until a die beats it.", "plan": {"effects": {"land": "none"}},
+   "of": "Hold the Line", "tells": "Three great stone heads stand side by side before the band, their eyes alight, and his die over him, until a die beats it.", "plan": {"effects": {"land": "none"}},
    "hit": [{"do": "sound", "look": "wall up", "on": "by"}],
-   "holds": [{"while": "wall of faces", "do": "ground", "look": "bricks", "on": "band", "where": "before", "count": "n"}, {"while": "wall of faces", "do": "worn", "look": "die", "on": "by", "count": "face"}],
+   "holds": [{"while": "wall of faces", "do": "guest", "look": "stone faces", "on": "band", "where": "before"}, {"while": "wall of faces", "do": "worn", "look": "die", "on": "by", "count": "face"}],
    "on": {"WALL_BEATEN": [{"do": "sound", "look": "wall down"}, {"do": "jolt", "size": 1.8, "ms": 200}, {"do": "mote", "look": "stone", "on": "band", "n": 2}]}},
   "Answer in Kind": {
    "of": "Hold the Line", "tells": "Briars stand round every hero behind the wall: whoever breaks on it is struck back at once.", "plan": {"effects": {"land": "none"}},
@@ -310,9 +310,10 @@
    "fly": [{"do": "shot", "look": "harpoon", "where": "straight", "ms": 300}], "hit": [{"do": "sound", "look": "rope", "on": "by"}, {"do": "link", "look": "rope", "from": "by", "stays": "turn"}],
    "on": {"MOVED": [{"do": "move", "where": "dragged", "ms": 620}]}},
   "Pitfall": {
-   "of": "Pinning Shot", "tells": "She shoots the ground: a pit opens before the band and is covered over. The first to charge drops in.", "plan": {"effects": {"land": "none"}}, "lay": [],
+   "of": "Pinning Shot", "tells": "She shoots the ground: a pit opens before the band and is covered over with branches, and a haunch of roast meat lies on them. The first to charge drops in.",
+   "plan": {"effects": {"land": "none"}}, "lay": [],
    "hit": [{"do": "sound", "look": "hole", "on": "by"}, {"do": "shot", "look": "arrow", "on": "guard", "where": "arc", "ms": 250}, {"do": "ground", "look": "pit", "on": "guard", "where": "before", "stays": "400"}],
-   "holds": [{"while": "snare", "do": "ground", "look": "cover", "on": "band", "where": "before"}],
+   "holds": [{"while": "snare", "do": "ground", "look": "cover", "on": "band", "where": "before"}, {"while": "snare", "do": "guest", "look": "bait", "on": "band", "where": "before"}],
    "on": {"FALLS_IN": [{"do": "sound", "look": "swallow"}, {"do": "move", "where": "pit", "ms": 1500, "at": -260}, {"do": "ground", "look": "pit", "on": "guard", "where": "before", "at": -120, "stays": "1300"}, {"do": "jolt", "size": 1.4, "ms": 133}]}},
   "Dead Last": {
    "of": "Pinning Shot", "tells": "A snail as large as a hat sits on its head for the rest of the fight, and its place in the order is the last.", "plan": {"travel": 300},
@@ -504,7 +505,7 @@
   "hawk": {"model": "Rpg_Guest_Fire_Hawk", "clip": "Fly", "sits": [0.38, 0.05, 0.42]},
   "bomb": {"model": "Rpg_Cast_Bomb", "clip": "Fly"},
   "rock": {"model": "Rpg_Shot_Rock", "clip": "Fly", "size": 1.25},
-  "boulder": {"model": "Rpg_Shot_Boulder", "clip": "Fly"},
+  "boulder": {"model": "Rpg_Shot_Boulder", "clip": "Fly", "size": 1.3},
   "wasp": {"model": "Rpg_Shot_Wasp", "clip": "Fly", "size": 1.1},
   "heads": {"model": "Rpg_Shot_Heads", "clip": "Fly"},
   "tails": {"model": "Rpg_Shot_Tails", "clip": "Fly"},
@@ -518,6 +519,8 @@
   "hawk": {"model": "Rpg_Guest_Fire_Hawk", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "comes": 1000, "goes": 600},
   "fallen star": {"model": "Rpg_Guest_Fallen_Star", "size": 1.15, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "goes": 500},
   "maw": {"model": "Rpg_Guest_Maw", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 400, "goes": 500},
+  "stone faces": {"model": "Rpg_Guest_Stone_Faces", "size": 0.9, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 800, "goes": 500},
+  "bait": {"model": "Rpg_Guest_Bait", "size": 0.8, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true},
   "ash cloud": {"model": "Rpg_Guest_Ash_Cloud", "up": 3.4, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 700, "goes": 500},
   "scales": {"model": "Rpg_Guest_Scales", "size": 1.1, "up": 2.5, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 1300},
   "sunflowers": {"model": "Rpg_Guest_Sunflowers", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 600, "goes": 400},
@@ -573,7 +576,7 @@
  "links": {
   "about": "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle; first, last: the models at its two ends; near: how far toward the eye it lies; fits: its pieces are laid end to end, each a little longer or shorter so that they fill the way, and turned as the line hangs.",
   "thread": {"model": "Rpg_Line_Thread", "clip": "Loop", "gap": 1.25, "fits": true},
-  "arc": {"model": "Rpg_Line_Arc", "clip": "Loop", "gap": 1.5, "fits": true},
+  "arc": {"model": "Rpg_Line_Arc", "clip": "Loop", "size": 1.7, "gap": 2.55, "fits": true},
   "red thread": {"model": "Rpg_Line_Red_Thread", "clip": "Loop", "gap": 1.312, "sag": 0.15, "fits": true},
   "chain": {"model": "Rpg_Line_Chain", "clip": "Loop", "gap": 1.125, "sag": 0.12, "fits": true},
   "rope": {"model": "Rpg_Line_Rope", "clip": "Loop", "gap": 1.312, "sag": 0.3, "fits": true},

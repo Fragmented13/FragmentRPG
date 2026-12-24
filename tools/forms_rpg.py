@@ -104,7 +104,7 @@ row("Sinkhole", "Black Hole", "The ground falls in before their front rank and t
     {"element": "earth"}, fly=[ground("pit", "before", on="front", stays="round")], on=[("MOVED", [move("dragged", ms=520)])],
     whole=[sound("hole", on="by")])
 row("Hungry Dark", "Black Hole", "The light goes, and a mouth full of teeth opens in the ground under them. It closes on whoever is nearly dead, who is gone with no fall.",
-    {"element": "arcane"}, gather=[sound("dark", on="by"), beat(1100)], fly=[L("guest", "maw", on="front", where="spot", stays="1700")], on=[("SWALLOWED", [sound("swallow"), mote("mana", from_="target", on="front", n=4), hit(P+"Kill")])])
+    {"element": "arcane"}, gather=[sound("dark", on="by"), beat(1100)], fly=[L("guest", "maw", on="front", where="over", stays="1700")], on=[("SWALLOWED", [sound("swallow"), mote("mana", from_="target", on="front", n=4), hit(P+"Kill")])])
 row("Weightless", "Black Hole", "Every enemy rises off the ground and hangs there, turning, until its turn is over.",
     {"element": "wind"}, holds=[H("mark float", "move", where="lifted", size=1.5), H("mark clumsy", "move", where="lifted", size=0.5)],
     whole=[sound("float", on="by")])
@@ -154,7 +154,7 @@ row("Crackplate", "Sunder", "A slab of its armour comes off, flies to him and st
 row("Trophy", "Execute", "The light goes for a moment. Something of the one he felled flies into his hand.",
     {"windup": 700, "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1300)], on=[("TROPHY", [sound("coin", at=820)] + [mote(word, from_="other", ms=900, kin=name) for name, word in TROPHIES])])
 row("Old Wounds", "Execute", "Five cuts open across the one body, one after another, in the colours of those who gave them, burn together, and burst.",
-    {"windup": 700, "linger": 400, "settle": 600}, on=[("HARM", [hit(P+"Old_Wounds", at=-600), mote("blood", on="by", from_="target", n=6), jolt(2.4, 266)])])
+    {"windup": 700, "linger": 400, "settle": 600, **lands("none")}, on=[("HARM", [hit(P+"Old_Wounds", at=-600), mote("blood", on="by", from_="target", n=6), jolt(2.4, 266)])])
 row("Dread", "Execute", "A horned shade as high as a house rises out of the one he fells and roars at the others, and a die rolls over each. Who rolls low turns round and runs away.",
     {"windup": 700, "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1100)], kill=[hit(P+"Dread", at=160)], on=[("DARES", [L("clip", "hurt"), worn("die", count="n", stays="1100"), mote("mana", from_="struck")])])
 # ------------------------------------------------------------------ Healer
@@ -198,7 +198,7 @@ row("Noon", "Revival", "The light goes up from the band, it is noon for a moment
     {"windup": 900, "linger": 300, "settle": 600}, gap=500, gather=[sound("sun", on="by", at=400), beat(650), mote("light", from_="band", n=3, ms=620, at=120), hour(12, at=650, ms=1500)], fly=[hit(P+"Sun_Falls")])
 # ------------------------------------------------------------------ Tank
 row("Battering Ram", "Shield Bash", "A ram's head of bronze bursts out of his shield. It flies over its friends' heads and lands on its back behind them, and has to walk home.",
-    hit=[hit(P+"Ram_Head", at=-110), ground("blown", stays="round"), jolt(1.8, 200)], on=[("MOVED", [move("thrown", ms=560)])])
+    lands("none"), hit=[hit(P+"Ram_Head", at=-110), ground("blown", stays="round"), jolt(1.8, 200)], on=[("MOVED", [move("thrown", ms=560)])])
 row("Body Shield", "Shield Bash", "He drags it before him and holds it there until the next blow lands on it.",
     holds=[H("held", "move", on="target", where="held", ms=420)], on=[("IN_THE_WAY", [jolt(1.4)])])
 row("Shield Throw", "Shield Bash", "The shield itself flies: to one enemy, past a friend, on to the next, and back to his arm.",
@@ -221,13 +221,13 @@ row("Tremor", "Slam", "The ground rolls: one row of earth after another is throw
     fly=[ground("hop", "side", size=1.7, on="front", stays="900"), hit(P+"Earth_Rolls", on="front")], hit=[jolt(1.4, 200)],
     whole=[sound("hole", on="by")])
 row("Upheaval", "Slam", "One great slab of ground tips up under them. Their front rank slides to the back and their back rank to the front.",
-    fly=[ground("sink", "side", on="front", stays="900"), hit(P+"Slab_Tips", on="front")], on=[("MOVED", [move("dragged", ms=600)]), ("STANDS_IN", [move("dragged", ms=600)])], hit=[jolt(1.6, 200)],
+    fly=[ground("sink", "side", on="front", stays="900"), hit(P+"Slab_Tips")], on=[("MOVED", [move("dragged", ms=600)]), ("STANDS_IN", [move("dragged", ms=600)])], hit=[jolt(1.6, 200)],
     whole=[sound("hole", on="by")])
 row("Broken Ground", "Slam", "The blocks under their front rank crack and sink and stay so for three turns.",
     holds=[H("broken", "ground", "broken", where="rank")], on=[("LOSES_TURN", [move("slips", ms=900), hit(EARTH)])],
     whole=[sound("hole", on="by")])
-row("Unbroken Line", "Hold the Line", "A low wall of stone stands before the band with his die on it, until a die beats it.",
-    holds=[H("wall of faces", "ground", "bricks", on="band", where="before", count="n"), H("wall of faces", "worn", "die", on="by", count="face")], on=[("WALL_BEATEN", [sound("wall down"), jolt(1.8, 200), mote("stone", on="band", n=2)])],
+row("Unbroken Line", "Hold the Line", "Three great stone heads stand side by side before the band, their eyes alight, and his die over him, until a die beats it.",
+    holds=[H("wall of faces", "guest", "stone faces", on="band", where="before"), H("wall of faces", "worn", "die", on="by", count="face")], on=[("WALL_BEATEN", [sound("wall down"), jolt(1.8, 200), mote("stone", on="band", n=2)])],
     hit=[sound("wall up", on="by")])
 row("Answer in Kind", "Hold the Line", "Briars stand round every hero behind the wall: whoever breaks on it is struck back at once.",
     holds=[H("wall of faces", "ground", "bricks", on="band", where="before", count="n"), H("answer", "worn", "thorns", on="all")],
@@ -252,8 +252,8 @@ row("Ricochet", "Aimed Shot", "A shot that fails springs off the armour and turn
     {"travel": 300, "hits": 80, "recoil": 300, "linger": 200, "settle": 600}, gap=380, fly=[shot("arrow", "low", from_="struck", ms=300)], miss=[hit(STORM)])
 row("Harpoon", "Pinning Shot", "A barbed iron with a rope flies out. The rope goes tight, and the body slides through its own front line to within reach.",
     {"travel": 300}, fly=[shot("harpoon", ms=300)], hit=[sound("rope", on="by"), L("link", "rope", from_="by", stays="turn")], on=[("MOVED", [move("dragged", ms=620)])])
-row("Pitfall", "Pinning Shot", "She shoots the ground: a pit opens before the band and is covered over. The first to charge drops in.",
-    lands("none"), lay=[], hit=[sound("hole", on="by"), shot("arrow", "arc", on="guard", ms=250), ground("pit", "before", on="guard", stays="400")], holds=[H("snare", "ground", "cover", on="band", where="before")],
+row("Pitfall", "Pinning Shot", "She shoots the ground: a pit opens before the band and is covered over with branches, and a haunch of roast meat lies on them. The first to charge drops in.",
+    lands("none"), lay=[], hit=[sound("hole", on="by"), shot("arrow", "arc", on="guard", ms=250), ground("pit", "before", on="guard", stays="400")], holds=[H("snare", "ground", "cover", on="band", where="before"), H("snare", "guest", "bait", on="band", where="before")],
     on=[("FALLS_IN", [sound("swallow"), move("pit", ms=1500, at=-260), ground("pit", "before", on="guard", stays="1300", at=-120), jolt(1.4)])])
 row("Dead Last", "Pinning Shot", "A snail as large as a hat sits on its head for the rest of the fight, and its place in the order is the last.",
     {"travel": 300}, holds=[H("mark nailed", "worn", "snail"), H("mark nailed", "worn", "nail")])
@@ -325,7 +325,7 @@ def S(model, clip=None, painted=False, size=1, turns=0):
 def paint(name, size=1, turns=0): return S(name, "Loop", True, size, turns)
 ARROWS = [("arrow", ""), ("burning arrow", "_Fire"), ("frosted arrow", "_Ice"), ("copper arrow", "_Storm"), ("lit arrow", "_Light"), ("flint arrow", "_Earth"), ("void arrow", "_Void"), ("arcane arrow", "_Arcane"), ("long shaft", "_Long")]
 # (Dec 24) what flies is ours: design/render/casts6.py; whoever sends it off holds it before that (stage/Casts.held)
-SHOTS = [(word, S("Rpg_Cast_Arrow" + look, "Fly")) for word, look in ARROWS] + [("fireball", S("Rpg_Cast_Fire", "Fly")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", S("Rpg_Cast_Bomb", "Fly")), ("rock", S("Rpg_Shot_Rock", "Fly", size=1.25)), ("boulder", S("Rpg_Shot_Boulder", "Fly")), ("wasp", S("Rpg_Shot_Wasp", "Fly", size=1.1)), ("heads", S("Rpg_Shot_Heads", "Fly")), ("tails", S("Rpg_Shot_Tails", "Fly")),
+SHOTS = [(word, S("Rpg_Cast_Arrow" + look, "Fly")) for word, look in ARROWS] + [("fireball", S("Rpg_Cast_Fire", "Fly")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", S("Rpg_Cast_Bomb", "Fly")), ("rock", S("Rpg_Shot_Rock", "Fly", size=1.25)), ("boulder", S("Rpg_Shot_Boulder", "Fly", size=1.3)), ("wasp", S("Rpg_Shot_Wasp", "Fly", size=1.1)), ("heads", S("Rpg_Shot_Heads", "Fly")), ("tails", S("Rpg_Shot_Tails", "Fly")),
          ("harpoon", S("Rpg_Shot_Harpoon", "Fly")), ("boomerang", S("Rpg_Shot_Boomerang", "Fly", size=1.1)), ("shield", S("Rpg_Cast_Shield", "Fly"))]
 def G(model, size=1, clips=None, up=0, **k):
     d = D([("model", model)])
@@ -335,7 +335,8 @@ def G(model, size=1, clips=None, up=0, **k):
     d.update(k); return d
 OURS = [("comes", "On"), ("idle", "Loop"), ("goes", "Off")]
 GUESTS = [("ember wolf", G("Rpg_Guest_Lava_Wolf", 1, [("comes", "On"), ("idle", "Loop"), ("runs", "Run"), ("strikes", "Bite"), ("goes", "Off")], comes=1000, goes=900, contact=383)),
-        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)), ("fallen star", G("Rpg_Guest_Fallen_Star", 1.15, OURS, painted=True, goes=500)), ("maw", G("Rpg_Guest_Maw", 1, OURS, painted=True, comes=400, goes=500)), ("ash cloud", G("Rpg_Guest_Ash_Cloud", 1, OURS, 3.4, painted=True, comes=700, goes=500)),
+        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)), ("fallen star", G("Rpg_Guest_Fallen_Star", 1.15, OURS, painted=True, goes=500)), ("maw", G("Rpg_Guest_Maw", 1, OURS, painted=True, comes=400, goes=500)), ("stone faces", G("Rpg_Guest_Stone_Faces", 0.9, OURS, painted=True, comes=800, goes=500)), ("bait", G("Rpg_Guest_Bait", 0.8, OURS, painted=True)),
+        ("ash cloud", G("Rpg_Guest_Ash_Cloud", 1, OURS, 3.4, painted=True, comes=700, goes=500)),
         ("scales", G("Rpg_Guest_Scales", 1.1, OURS, 2.5, painted=True, comes=1300)), ("sunflowers", G("Rpg_Guest_Sunflowers", 1, OURS, painted=True, comes=600, goes=400)), ("moon", G("Rpg_Guest_Moon", 0.9, OURS, 3.4, painted=True, comes=800, goes=500)),
         ("banner", G("Rpg_Guest_Banner", 1, OURS, painted=True, grows=0.14)), ("great die", G("Rpg_Guest_Great_Die", 1, OURS, painted=True, steps=20)),
         ("firefly", G("Rpg_Guest_Firefly", 1.3, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
@@ -348,7 +349,7 @@ def line(model, long, size=1.0, sag=0):
     if sag: d["sag"] = sag
     d["fits"] = True
     return d
-LINKS = [("thread", line("Thread", 80)), ("arc", line("Arc", 96)), ("red thread", line("Red_Thread", 84, sag=0.15)), ("chain", line("Chain", 72, sag=0.12)), ("rope", line("Rope", 84, sag=0.3)),
+LINKS = [("thread", line("Thread", 80)), ("arc", line("Arc", 96, 1.7)), ("red thread", line("Red_Thread", 84, sag=0.15)), ("chain", line("Chain", 72, sag=0.12)), ("rope", line("Rope", 84, sag=0.3)),
        ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("gap", 0.5), ("past", 0.95), ("first", "Rpg_Line_Shaft_Vanes"), ("last", "Rpg_Line_Shaft_Head"), ("near", 0.34)])),
        # (the lands' creatures: the Spider's thread, an Eye's stare and its ray, what feeds Hedera, the Toad's tongue)
        ("silk", line("Silk", 104, sag=0.18)), ("gaze", line("Gaze", 100)), ("void", line("Void", 128)), ("root", line("Root", 88, sag=0.35)), ("tongue", line("Tongue", 88, sag=0.1))]

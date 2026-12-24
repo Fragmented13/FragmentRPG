@@ -1088,6 +1088,16 @@ final class Evolved {
 
     // ---- what is nobody's move
 
+    /** How long before one of these something of its row sets out (a wall that begins to tip, a boulder that rolls), ms: it is waited for. */
+    private int ahead(List<Note> notes) {
+        int most = 0;
+        for (Note n : notes) {
+            Forms.Row row = forms.of(n.e.src());
+            if (row != null) for (Forms.Line l : row.told(n.e.what().name())) if (l.kin() == null || l.kin().equals(n.e.word())) most = Math.max(most, -l.at());
+        }
+        return most;
+    }
+
     /** Everything told since the last move was over: at a turn's start, or an enemy's whole action if it spent it so. */
     void build(Act x) {
         Told g = of(x);
@@ -1111,9 +1121,10 @@ final class Evolved {
             wish[0] = first;
         }
         int each = loud == 0 ? 0 : Math.min(160, 700 / loud), notes = loud * each;
-        close(g, wish, ALONE - notes - 350);
+        int ahead = ahead(g.late);
+        close(g, wish, ALONE - notes - ahead - 350);
         if (g.gaps.length > 0) g.gaps[0] = Math.max(g.gaps[0], 450);
-        int t = at;
+        int t = at + ahead;
         for (Note n : g.late) {
             moment(n, t, x);
             if (!QUIET.contains(n.e.what())) t += each;

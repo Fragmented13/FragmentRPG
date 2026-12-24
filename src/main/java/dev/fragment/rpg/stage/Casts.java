@@ -104,11 +104,23 @@ public final class Casts {
      */
     public static Held held(Segment seg, Cue gather, String gathers, String flies, String lobs, Forms forms) {
         Cue bolt = bolt(seg, gather, forms);
-        if (bolt == null) return new Held(gathers, null, false);
+        if (bolt == null) return new Held(another(seg, gather, forms) && onBow(gathers) ? NONE : gathers, null, false);
         boolean there = bolt.other != null && bolt.other != bolt.unit && !(bolt.kind == Cue.Kind.SHOT && SKYWARD.contains(bolt.what));
         Unit to = there ? bolt.other : null;
         if (bolt.kind != Cue.Kind.SHOT) return new Held(gathers, to, gathers != null && gathers.equals(there ? flies : lobs));
         return new Held(forms.shot(bolt.text).model(), to, there || bolt.what.equals("up"));
+    }
+
+    /** Does an evolution send off something else than what lies in a hand (a harpoon)? Then no arrow is laid on the bow for it. */
+    private static boolean another(Segment seg, Cue gather, Forms forms) {
+        Beat act = seg == null ? null : seg.action(gather.at);
+        if (act != null) for (Cue c : seg.cues) if (c.kind == Cue.Kind.SHOT && c.unit == gather.unit && c.at >= gather.at && c.at <= act.end() && forms != null && forms.shot(c.text) != null) return true;
+        return false;
+    }
+
+    private static boolean onBow(String model) {
+        Look look = model == null ? null : look(model);
+        return look != null && "bow".equals(look.at);
     }
 
     /** What a gathering lets go of, as its cue says it: the first of the same body after it, within its action: a shot of a form's that is a body of ours, or the move's own bolt. */
