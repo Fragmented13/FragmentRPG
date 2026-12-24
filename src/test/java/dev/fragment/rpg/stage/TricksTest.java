@@ -213,7 +213,7 @@ class TricksTest {
     void aTricksWordHasItsPose() throws IOException {
         String rules = Files.readString(Path.of("rules/foes.py"));
         String said = rules.substring(rules.indexOf("def word(e):"));
-        Map<String, String> whose = Map.of("On his knees", "Trork Chieftain", "Pick stuck", "Goblin Miner", "Chants", "Trork Doctor Witch");
+        Map<String, String> whose = Map.of("On his knees", "Trork Chieftain", "Pick stuck", "Goblin Miner", "Chants", "Trork Doctor Witch", "Door: ", "Goblin Guardian");
         int seen = 0;
         for (String[] p : Bodies.POSES) {
             if (!Character.isUpperCase(p[0].charAt(0))) continue;

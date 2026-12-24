@@ -47,7 +47,7 @@ final class SceneCue {
             }
             case "orbit" -> b.runners.add(new Orbit(b, c.to, now, c.lasts));
             case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
-                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? Message.empty() : Message.raw(c.text), EventTitleStyle.Major, null,
+                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? Message.empty() : Message.raw(c.text), c.to > 0 ? EventTitleStyle.Default : EventTitleStyle.Major, null,
                         Math.max(0, c.lasts - Held.TITLE_IN) / 1000f, Held.TITLE_IN / 1000f, Held.TITLE_OUT / 1000f);
             }
             case "step" -> {

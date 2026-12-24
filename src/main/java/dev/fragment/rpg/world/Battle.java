@@ -427,7 +427,7 @@ final class Battle {
         String[] s = said.trim().split("(?<=[.!?])\\s+", 2);
         long now = System.currentTimeMillis(), from = now + 250;
         runners.add(t -> {
-            if (t < from) return true;
+            if (t < from || meeting(t)) return true;
             if (state != State.DONE && !entrance()) PanelCue.ribbon(this, null, s[0], s.length > 1 ? s[1] : null, t, 2600);
             return false;
         });
@@ -435,7 +435,15 @@ final class Battle {
 
     /** Whether somebody makes an entrance in the beginning of this fight. */
     private boolean entrance() {
-        return fight != null && fight.foes.stream().anyMatch(u -> u.def.role != dev.fragment.rpg.rules.UnitDef.Role.NORMAL);
+        Unit star = fight == null ? null : Moments.starOf(fight.foes);
+        return star != null && !options.seen.contains(Moments.key(star, Moments.ENTERS));
+    }
+
+    /** Whether an enemy he has never met is being shown to him, or will be before the first round: the panels are away until then. */
+    private boolean meeting(long now) {
+        if (state != State.PLAYING || playing == null) return false;
+        for (Beat x : playing.beats) if (x.once != null && x.once.endsWith("/" + Moments.MEETS) && now < segmentStart + x.end()) return true;
+        return false;
     }
 
     /** The journey ends while this fight of it still plays. */
@@ -662,7 +670,7 @@ final class Battle {
         }
         if (reelOf != null) {
             reel = new java.util.ArrayDeque<>(stage.reel(reelOf));
-            if (reel.isEmpty()) return "Say which: enters, told, half, falls, won, lost, opens.";
+            if (reel.isEmpty()) return "Say which: enters, meets, told, half, falls, won, lost, opens.";
             play(reel.removeFirst(), System.currentTimeMillis() + 500);
             return null;
         }
@@ -1726,20 +1734,25 @@ final class Battle {
         return "run " + Long.toHexString(seed);
     }
 
-    /** The bosses this player had met before this fight, in any run: their coming in may be cut short. */
+    /** The enemies this player had met before this fight, in any run: a boss among them may have its coming in cut short, an ordinary one is not shown to him again. */
     private Set<String> met = Set.of();
 
-    /** What the player's profile knows of bosses, read as a fight begins: whom he has met, and what of them this run has shown. */
+    /** What the player's profile knows of enemies, read as a fight begins: whom he has met, and what of the bosses this run has shown. */
     private void remembers() {
         dev.fragment.rpg.stage.Profile p = Profiles.load(plugin, id);
         met = p.met();
         options.seen = p.shown(runKey());
+        Set<String> known = new java.util.HashSet<>(met);
+        // whoever has met one of the first land's two big ones has fought the other six beside them (his journeys before 0.8.3 kept no list of those)
+        if (met.contains(Unit.BRUTE) || met.contains(Unit.CHIEFTAIN)) for (dev.fragment.rpg.rules.UnitDef d : dev.fragment.rpg.rules.RulesData.defaults().enemies()) known.add(d.name);
+        options.met = known;
     }
 
     /** A boss's scene is over: the run will not show it again, and from the next fight on a click may cut its coming in short. */
     private void shown(Beat scene) {
         if (scene.once == null || !told.add(scene) || reelOf != null) return;
-        Profiles.shown(plugin, id, runKey(), scene.once, scene.unit.def.name);
+        boolean stranger = scene.once.endsWith("/" + Moments.MEETS);        // whom he has met holds for every run: no run needs to keep it
+        Profiles.shown(plugin, id, stranger ? null : runKey(), scene.once, scene.unit.def.name);
     }
 
     /** Which scenes have begun and which are over by this moment of the segment: the clock's word, whatever became of their cues. */

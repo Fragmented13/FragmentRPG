@@ -47,6 +47,8 @@ public final class StagePlayer implements FightLog {
         public boolean reduced;
         /** The bosses' moments this run has shown already ({@link Moments#key}): none is shown a second time. The world keeps it. */
         public Set<String> seen = Set.of();
+        /** The enemies this player has met in any fight, by name: one of another kind is shown to him as the fight opens. Null: nobody is. The world keeps it. */
+        public Set<String> met;
     }
 
     private static final double NONE = Double.NaN;
@@ -1453,6 +1455,19 @@ public final class StagePlayer implements FightLog {
         boolean own = !sc.name().equals("opens");
         if (own) had.add(Moments.key(star, Moments.ENTERS));
         play(sc, own ? star : null, own ? Moments.ENTERS : null);
+        meets(moments.strangers(foes, opt.met));
+    }
+
+    /** One after another they are shown to him from near, each with its name and what to do about it (Dec 23: he will meet 28 kinds he has never seen). */
+    private void meets(List<Unit> strangers) {
+        for (int i = 0; i < strangers.size(); i++) {
+            Moments.Scene sc = moments.scene(Moments.MEETS);
+            boolean more = i + 1 < strangers.size();
+            int at = begin(0);
+            write(sc, strangers.get(i), Moments.MEETS, at, more);
+            cursor = Math.max(cursor, at + (more ? sc.on() : sc.length()));
+            settleAt = -1;
+        }
     }
 
     /** A boss has come to one of its moments: its scene is played when what brought it there is over, once a fight and once a run. */
@@ -1503,6 +1518,7 @@ public final class StagePlayer implements FightLog {
                     if (star == null || see(star).down || moments.of(star, m) == null) continue;
                     play(moments.of(star, m), star, m);
                 }
+                case Moments.MEETS -> meets(moments.strangers(foes, Set.of()));
                 case Moments.FALLS -> {
                     if (star == null || see(star).down) continue;
                     int at = begin(0) + 300;
@@ -1555,10 +1571,16 @@ public final class StagePlayer implements FightLog {
      * that a scene tells, it tells just the same.
      */
     private void write(Moments.Scene sc, Unit star, String moment, int at) {
+        write(sc, star, moment, at, false);
+    }
+
+    /** more: the same scene follows about another, so what would give the picture back is left to that one. */
+    private void write(Moments.Scene sc, Unit star, String moment, int at, boolean more) {
         int from = cues.size();
         Unit him = him();
         boolean calm = opt.reduced;
         for (Moments.Beat b : sc.beats()) {
+            if (more && b.flag("last")) continue;
             int t = at + b.at();
             String role = b.str("role");
             switch (b.does()) {
@@ -1597,7 +1619,7 @@ public final class StagePlayer implements FightLog {
                     if (star != null) cues.add(Cue.lay(t, (b.flag("keep") ? Moments.KEPT : Moments.OURS) + sc.name() + "/" + b.at(), b.str("look"), b.str("where"), star, him, 0));
                 }
                 case "title" -> {
-                    if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, NONE, line(star, moment));
+                    if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, b.flag("small") ? 1 : NONE, line(star, moment));
                 }
                 case "shot" -> {
                     if (star != null) put(t, Cue.Kind.SCENE, "shot", star, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
@@ -1627,7 +1649,7 @@ public final class StagePlayer implements FightLog {
             }
         }
         for (int i = from; i < cues.size(); i++) cues.set(i, cues.get(i).ofScene());
-        beats.add(new Beat(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, sc.length(), -1, star == null || moment == null ? null : Moments.key(star, moment)));
+        beats.add(new Beat(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, more ? sc.on() : sc.length(), -1, star == null || moment == null ? null : Moments.key(star, moment)));
     }
 
     /** One of a scene's sounds, so loud. */
@@ -1638,7 +1660,7 @@ public final class StagePlayer implements FightLog {
 
     /** The line under a boss's name in one of its moments, its numbers the rules'; null for none. */
     private String line(Unit star, String moment) {
-        String l = moment == null ? null : moments.about(star).lines().get(moment);
+        String l = moment == null ? null : moment.equals(Moments.MEETS) ? moments.meets().get(star.def.name) : moments.about(star).lines().get(moment);
         if (l == null || l.contains("{bloat}") && k.BLOAT == 0) return null;         // the rule it speaks of is off
         Intent omen = Intent.omenOf(star);
         return l.replace("{bloat}", Integer.toString(k.BLOAT)).replace("{pips}", Integer.toString(omen == null ? 2 : Math.max(1, omen.pips)));

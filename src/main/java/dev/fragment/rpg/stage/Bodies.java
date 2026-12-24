@@ -32,7 +32,7 @@ final class Bodies {
      * Those with a capital are the lands' creatures' (rules/foes.py word): their tricks' own words.
      */
     static final String[][] POSES = {{"broken", "broken"}, {"On his knees", "broken"}, {"Pick stuck", "stuck"}, {"winds up", "told"}, {"chanting", "chant"},
-            {"Chants", "chant"}, {"cowers", "cower"}, {"guard", "guard"}};
+            {"Chants", "chant"}, {"cowers", "cower"}, {"Door: ", "guard"}, {"guard", "guard"}};
 
     /** A pose does not come back for less than this before the next clip, ms: it would only flicker. */
     static final int FLICKER = 150;

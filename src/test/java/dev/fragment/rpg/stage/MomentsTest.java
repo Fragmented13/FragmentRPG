@@ -14,6 +14,8 @@ import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Supplies;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.foes.Foes;
+import dev.fragment.rpg.rules.growth.Grown;
 import dev.fragment.rpg.rules.sim.Parties;
 import dev.fragment.rpg.rules.sim.SimPlayer;
 import org.junit.jupiter.api.Test;
@@ -600,5 +602,104 @@ class MomentsTest {
 
     private static Voice.Said said(Voice.Kind kind, String text, long at, int ms) {
         return new Voice.Said(kind, null, null, text, null, ms, "test", at);
+    }
+
+    // ---- whom he meets for the first time
+
+    private static Rules lands() {
+        Rules k = Rules.play();
+        k.lay("foes");
+        return k;
+    }
+
+    /** What a room of the lands opens with, for a player who has met these; null: for one of whom nothing is known. */
+    private static Played room(Rules k, Foes.Room r, Set<String> met, boolean calm) {
+        dev.fragment.rpg.rules.Stage st = Run.plan(k).get(Math.min(Run.plan(k).size(), 9 * r.land()) - 1);
+        List<Unit> party = Run.party(k, Parties.heroes(D, "coop"), Parties.allies(D, "coop"), st.level);
+        for (Unit p : party) if (p.hero) Grown.put(k, D.growth(), p, null);
+        StagePlayer.Options o = options(calm, Set.of());
+        o.met = met;
+        StagePlayer stage = new StagePlayer(k, A, o);
+        Fight f = new Fight(k, D, party, Foes.stand(k, D, r.foes(), st, 4), new Rng(3), new Supplies(3), stage);
+        stage.watch(f.party, f.foes);
+        f.advance();
+        return new Played(f, List.of(stage.take()));
+    }
+
+    private static List<Beat> meetings(Segment seg) {
+        List<Beat> out = new ArrayList<>();
+        for (Beat b : seg.beats) if (b.once != null && b.once.endsWith("/" + Moments.MEETS)) out.add(b);
+        return out;
+    }
+
+    /** Every ordinary enemy there is has a line for the first time he meets one, short enough to be read while it stands, and none is written for nobody. */
+    @Test
+    void everyStrangerHasALine() {
+        Set<String> want = new java.util.TreeSet<>();
+        for (Foes.Creature c : lands().foes().creatures()) if (!M.stars().containsKey(c.name())) want.add(c.name());
+        for (UnitDef d : D.enemies()) if (d.role == UnitDef.Role.NORMAL) want.add(d.name);
+        assertEquals(want, new java.util.TreeSet<>(M.meets().keySet()));
+        for (Map.Entry<String, String> e : M.meets().entrySet()) {
+            String l = e.getValue();
+            assertTrue(l.length() <= 60 && l.split(" ").length <= 13, e.getKey() + ": \"" + l + "\" is too long for the three seconds it stands");
+            assertFalse(l.endsWith(".") || l.contains("{"), e.getKey() + ": " + l);
+            String card = lands().foes().creature(e.getKey()).text();
+            for (String n : List.of("one hit", "twice")) if (l.toLowerCase().contains(n)) assertTrue(card.toLowerCase().contains(n), e.getKey() + ": its card does not say \"" + n + "\": " + card);
+        }
+    }
+
+    /**
+     * An enemy of a kind he has never met is shown to him before the first round: two kinds a fight at the most, one after the other with the panels away all the
+     * while, each with its name and its line; all is given back when the last is over, whatever is lost of it on the way. Nobody is shown twice.
+     */
+    @Test
+    void whoHeHasNeverMetIsShownToHim() {
+        Rules k = lands();
+        int shown = 0, pairs = 0;
+        for (Foes.Room r : k.foes().rooms()) {
+            Played p = room(k, r, Set.of(), false);
+            Segment seg = p.segments.get(0);
+            List<Beat> all = meetings(seg);
+            Set<String> kinds = new LinkedHashSet<>();
+            for (Unit e : p.fight.foes) if (!Moments.star(e)) kinds.add(e.def.name);
+            List<String> who = new ArrayList<>();
+            for (Beat b : all) who.add(b.unit.def.name);
+            assertEquals(List.copyOf(kinds).subList(0, Math.min(Moments.MEET_MOST, kinds.size())), who, r.id());
+            shown += all.size();
+            if (all.isEmpty()) continue;
+            Beat first = all.get(0), last = all.get(all.size() - 1);
+            for (Cue c : seg.cues) {
+                if (c.kind == Cue.Kind.PANEL && c.what.equals("strip")) assertTrue(c.at >= last.end(), r.id() + ": the round begins under it");
+                if (c.kind == Cue.Kind.SCENE && c.what.equals("title") && c.at >= first.start) {
+                    assertEquals(M.meets().get(c.unit.def.name), c.text);
+                    assertTrue(c.to > 0, "the game's smaller title: the large one is a boss's");
+                }
+            }
+            for (Beat b : all) {
+                boolean gathers = false;
+                for (Cue c : seg.cues) gathers |= c.kind == Cue.Kind.CLIP && c.what.equals("windup") && c.unit == b.unit && c.at >= b.start && c.at < b.end();
+                assertTrue(gathers, r.id() + ": the " + b.unit.name + " stands there and does nothing");
+            }
+            Clock whole = new Clock(seg, c -> false);
+            for (int t = 0; t <= last.end() + 3 * TICK; t += TICK) {
+                whole.tick(t);
+                if (t >= first.start + TICK && t < last.start + 3000) assertTrue(whole.held.has(Held.Thing.PANELS) && whole.held.has(Held.Thing.CAMERA), r.id() + ": the picture goes back between two of them, at " + t);
+            }
+            assertEquals(List.of(), whole.late, r.id());
+            assertTrue(whole.held.none(), r.id() + ": something is still out");
+            if (all.size() > 1 && pairs++ < 3) for (Cue c : seg.cues) {
+                if (!c.scene) continue;
+                Clock one = new Clock(seg, x -> x == c), from = new Clock(seg, x -> x.scene && x.at >= c.at);
+                for (int t = 0; t < last.end() + Held.GRACE + 2 * TICK; t += TICK) {
+                    one.tick(t);
+                    from.tick(t);
+                }
+                assertTrue(one.held.none() && from.held.none(), r.id() + ": without " + c + " something is still out after its end");
+            }
+            assertEquals(List.of(), meetings(room(k, r, M.meets().keySet(), false).segments.get(0)), r.id() + ": he knows them");
+            assertEquals(List.of(), meetings(room(k, r, null, false).segments.get(0)), r.id() + ": nobody is shown where nobody asked who is known");
+            assertEquals(all.size(), meetings(room(k, r, Set.of(), true).segments.get(0)).size(), "with motion reduced he is told the same");
+        }
+        assertTrue(shown > 50 && pairs > 20, shown + " shown, " + pairs + " times two");
     }
 }

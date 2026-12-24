@@ -34,6 +34,9 @@ public final class Moments {
     public static final String ENTERS = "enters", TOLD = "told", HALF = "half", FALLS = "falls";
     /** (FOES) What the lands' bosses have in place of a half: he drops to his knees, he rises raging, he has had enough, the giant is free. */
     public static final String KNEELS = "kneels", RISES = "rises", ENOUGH = "enough", FREED = "freed";
+    /** An ordinary enemy of a kind the player has never met is shown to him as the fight opens; no more than so many a fight. */
+    public static final String MEETS = "meets";
+    public static final int MEET_MOST = 2;
 
     /** One thing a scene does: when, what (the file's do), and whatever else it says. */
     public record Beat(int at, String does, JsonObject says) {
@@ -63,8 +66,8 @@ public final class Moments {
         }
     }
 
-    /** A scene: its name in the file, how long it takes, its beats in order. */
-    public record Scene(String name, int length, List<Beat> beats) {
+    /** A scene: its name in the file, how long it takes, how long if the same scene follows about another (its beats that say last are left out then), its beats in order. */
+    public record Scene(String name, int length, int on, List<Beat> beats) {
         /** How many blocks behind its seat the one it is about begins, if it walks into it; 0: it stands there. */
         public double from() {
             for (Beat b : beats) if (b.does.equals("comes")) return b.num("from", 4);
@@ -93,7 +96,7 @@ public final class Moments {
     private final Map<String, Scene> scenes = new LinkedHashMap<>();
     private final Map<String, Shot> shots = new LinkedHashMap<>();
     private final Map<String, Star> stars = new LinkedHashMap<>();
-    private final Map<String, String> sounds;
+    private final Map<String, String> sounds, meets;
 
     private Moments(JsonObject o) {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("shots").entrySet()) {
@@ -110,7 +113,7 @@ public final class Moments {
                 beats.add(new Beat(Json.whole(j, "at", 0), Json.str(j, "do", ""), j));
             }
             beats.sort(Comparator.comparingInt(Beat::at));
-            scenes.put(e.getKey(), new Scene(e.getKey(), Json.whole(s, "length", 0), List.copyOf(beats)));
+            scenes.put(e.getKey(), new Scene(e.getKey(), Json.whole(s, "length", 0), Json.whole(s, "on", Json.whole(s, "length", 0)), List.copyOf(beats)));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("bosses").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
@@ -118,6 +121,9 @@ public final class Moments {
             stars.put(e.getKey(), new Star(words(s, "scenes"), words(s, "lines"), words(s, "sounds"), Json.has(s, "as") ? Json.word(UnitDef.Role.class, Json.str(s, "as", null), FILE + ", " + e.getKey()) : UnitDef.Role.NORMAL));
         }
         sounds = words(o, "sounds");
+        Map<String, String> m = new LinkedHashMap<>(words(o, "meets"));
+        m.remove("about");
+        meets = Collections.unmodifiableMap(m);
     }
 
     private static Map<String, String> words(JsonObject o, String key) {
@@ -193,6 +199,24 @@ public final class Moments {
     public String sound(Unit star, String name) {
         String own = star == null ? null : about(star).sounds.get(name);
         return own != null ? own : sounds.get(name);
+    }
+
+    /** What a player is told of an ordinary enemy the first time he meets one, by its name in the rules. */
+    public Map<String, String> meets() {
+        return meets;
+    }
+
+    /**
+     * Whom of these he meets for the first time, one of each kind, in their order and no more than {@link #MEET_MOST}: they are shown to him before the
+     * first round. known: the names of all he has met; null: nobody is shown. Whoever has a coming in of its own is not among them.
+     */
+    public List<Unit> strangers(Collection<Unit> foes, Collection<String> known) {
+        List<Unit> out = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (known != null) for (Unit e : foes) {
+            if (out.size() < MEET_MOST && e.hp > 0 && !star(e) && meets.containsKey(e.def.name) && !known.contains(e.def.name) && seen.add(e.def.name)) out.add(e);
+        }
+        return out;
     }
 
     public Shot shot(String name) {

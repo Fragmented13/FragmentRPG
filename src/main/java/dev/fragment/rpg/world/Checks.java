@@ -2197,7 +2197,7 @@ final class Checks {
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
                 + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
                 + "24 [hits | die | interface | another group; none: all of them]: the fight's sounds one after another, each one's name on the ribbon; "
-                + "25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
+                + "25 [brute | chieftain] [enters | meets | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
                 + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it; "
                 + "27 four pushes straight up, each stronger than the last: how high they throw you (under an open sky)"
                 + PageCheck.ABOUT;
