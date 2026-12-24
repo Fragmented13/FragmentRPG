@@ -76,19 +76,33 @@ class JourneyTest {
     /** One journey is played through; its twin is written to a string and read back after every single call, and in the middle of every fight. */
     @Test
     void savedAfterEveryCallItIsTheSameJourney() {
-        savedAfterEveryCall(Rules.before(), 6);
+        savedAfterEveryCall(Rules.before(), 6, false);
     }
 
     /** With growth too: its cards, its looks, its forms, a fight on a thread of its own. */
     @Test
     void savedAfterEveryCallAJourneyWithGrowthIsTheSame() {
-        savedAfterEveryCall(grown(), 4);
+        savedAfterEveryCall(grown(), 4, false);
     }
 
-    private static void savedAfterEveryCall(Rules k, int seeds) {
+    /** ... of a band on foot, who is asked hero by hero: whoever still has something to learn, and the cards that lay before them, are in the save. */
+    @Test
+    void savedAfterEveryCallABandOnFootIsTheSame() {
+        savedAfterEveryCall(onFoot(), 3, true);
+    }
+
+    /** The set the game plays, its first night's form too. */
+    private static Rules onFoot() {
+        Rules k = grown();
+        k.set("RD.FIRST_FORM", 1);
+        return k;
+    }
+
+    private static void savedAfterEveryCall(Rules k, int seeds, boolean foot) {
         for (String kind : List.of("coop", RANGER, "solo")) {
             for (long seed = 1; seed <= seeds; seed++) {
                 SimTraveller one = new SimTraveller(k, D), two = new SimTraveller(k, D);
+                one.foot = two.foot = foot;
                 two.each = j -> read(k, j);
                 Journey a = JourneySim.journey(k, D, kind, new Rng(seed), null), b = JourneySim.journey(k, D, kind, new Rng(seed), null);
                 while (a.step() != Journey.Step.OVER) {
@@ -112,20 +126,75 @@ class JourneyTest {
     /** The picks answered as the player answers them, cell by cell, are the same journey; and every cell has its words. */
     @Test
     void thePicksThroughTheRoadAreTheSamePicks() {
-        throughTheRoad(Rules.before());
+        throughTheRoad(Rules.before(), false);
     }
 
     @Test
     void growthsPicksThroughTheRoadAreTheSamePicks() {
-        throughTheRoad(grown());
+        throughTheRoad(grown(), false);
     }
 
-    private static void throughTheRoad(Rules k) {
+    @Test
+    void thePicksOfABandOnFootThroughTheRoadAreTheSamePicks() {
+        throughTheRoad(onFoot(), true);
+    }
+
+    /**
+     * On foot, after the first mini-boss: night has fallen before the first answer, each has two cards and is asked for both in a row, and the road of one hero is
+     * over when that hero is through. Somebody who is left alone for a while finds the same cards. Nothing of it is left in the save.
+     */
+    @Test
+    void onFootEachIsAskedForAllOfItInARow() {
+        Rules k = onFoot();
+        Journey j = null;
+        SimTraveller t = new SimTraveller(k, D);
+        for (long seed = 1; j == null || j.step() == Journey.Step.OVER; seed++) {
+            j = JourneySim.journey(k, D, "coop", new Rng(seed), null);
+            while (j.step() != Journey.Step.OVER && !(j.step() == Journey.Step.PICK && j.run().growthOffer() != null)) j = t.step(j);
+        }
+        assertEquals(Journey.Pick.CARD, j.pick());
+        assertNull(j.after(), "the mini-boss still lies there");
+        assertEquals(3, j.run().level());
+        Journey.Told told = j.first(2);
+        assertTrue(String.join(" ", told.lines()).startsWith("Night falls."), told.lines().toString());
+        assertEquals(Journey.Step.NIGHT, j.after());
+        assertEquals(List.of(0, 1, 2, 3), j.waiting());
+        assertEquals(2, j.asked());
+        List<String> hers = j.run().growthOffer().cards();
+        j.first(1);
+        List<String> his = j.run().growthOffer().cards();
+        j = read(k, j);
+        j.first(2);
+        assertEquals(hers, j.run().growthOffer().cards());
+        for (int seat : new int[]{2, 1, 3, 0}) {
+            j.first(seat);
+            if (seat == 1) assertEquals(his, j.run().growthOffer().cards());
+            Road road = Road.picks(j, seat);
+            for (int level = 3; level <= 4; level++) {
+                assertEquals(Road.Step.CARDS, road.step());
+                assertEquals(level, j.run().growthOffer().level());
+                assertEquals(1, road.news().stream().filter(s -> s.contains("reached level")).count(), "one question is said, this hero's own");
+                assertNull(road.pick(0));
+            }
+            assertEquals(Road.Step.OVER, road.step());
+            assertTrue(road.news().stream().noneMatch(s -> s.contains("reached level " + 3)), "nobody else's question is said");
+            assertFalse(j.waiting().contains(seat));
+            if (seat != 0) assertEquals(3, j.run().level(), "the band is a level up when the last has picked");
+        }
+        assertEquals(Journey.Step.NIGHT, j.step());
+        assertEquals(4, j.run().level());
+        for (int s = 0; s < 4; s++) assertEquals(2, j.run().cards(s).values().stream().mapToInt(Integer::intValue).sum());
+        assertFalse(j.toJson().getAsJsonObject("run").getAsJsonObject("growth").has("first"));
+        read(k, j);
+    }
+
+    private static void throughTheRoad(Rules k, boolean foot) {
         Map<Road.Step, Integer> asked = new EnumMap<>(Road.Step.class);
         for (String kind : List.of("coop", RANGER)) {
             for (long seed = 1; seed <= 12; seed++) {
                 List<String> direct = new ArrayList<>(), roads = new ArrayList<>();
                 SimTraveller one = new SimTraveller(k, D), two = new SimTraveller(k, D);
+                one.foot = two.foot = foot;
                 one.play(JourneySim.journey(k, D, kind, new Rng(seed), direct::add));
                 two.byRoad = true;
                 two.questions = road -> {

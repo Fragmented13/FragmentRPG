@@ -762,7 +762,7 @@ public final class SimTraveller {
     /** The same answers, given as the player gives them: cells of the road's questions. */
     private void pickByRoad() {
         Run run = j.run();
-        Road road = Road.picks(j);
+        Road road = foot && j.pick() != Journey.Pick.LESSON ? Road.picks(j, asked) : Road.picks(j);
         if (questions != null) questions.accept(road);
         int cell = switch (j.pick()) {
             case EVOLUTION -> {
