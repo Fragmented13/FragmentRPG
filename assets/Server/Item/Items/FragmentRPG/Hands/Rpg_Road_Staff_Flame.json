@@ -1,4 +1,5 @@
 {
+ "Parent": "Weapon_Staff_Mithril",
  "TranslationProperties": {
   "Name": "fragmentrpg.item.hand.name"
  },
@@ -6,39 +7,5 @@
  "MaxStack": 1,
  "Icon": "Icons/ItemsGenerated/Weapon_Staff_Crystal_Flame.png",
  "Model": "Items/Weapons/Staff/Crystal_Flame.blockymodel",
- "Texture": "Items/Weapons/Staff/Crystal_Flame_Texture.png",
- "PlayerAnimationsId": "Staff",
- "Interactions": {
-  "Primary": "Staff_Primary",
-  "Secondary": "Staff_Primary"
- },
- "InteractionVars": {
-  "Staff_Cast_Summon_Cost": {
-   "Interactions": [
-    {
-     "Parent": "Staff_Cast_Cost",
-     "StatModifiers": {
-      "Mana": -50
-     }
-    }
-   ]
-  },
-  "Staff_Cast_Summon_Launch": "Staff_Cast_Launch",
-  "Staff_Cast_Summon_Effect": "Staff_Cast_Effect",
-  "Staff_Cast_Summon_Fail": "Staff_Cast_Fail",
-  "Spear_Swing_Left_Damage": "Spear_Swing_Left_Damage",
-  "Spear_Swing_Right_Damage": "Spear_Swing_Right_Damage",
-  "Spear_Swing_Left_Effect": "Spear_Swing_Left_Effect",
-  "Spear_Swing_Right_Effect": "Spear_Swing_Right_Effect"
- },
- "Tags": {
-  "Type": [
-   "Weapon"
-  ],
-  "Family": [
-   "Staff"
-  ]
- },
- "Weapon": {},
- "ItemSoundSetId": "ISS_Weapons_Wood"
+ "Texture": "Items/Weapons/Staff/Crystal_Flame_Texture.png"
 }

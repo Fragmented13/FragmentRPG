@@ -36,16 +36,9 @@ HANDS = {
     'Bow': ('Items/Weapons/Bow/Iron', 'Items/Weapons/Bow/Iron_Texture', 'Bow', 'Weapon_Bow_Iron', {}),
 }
 
-# What the Mage carries on the road, where a first blow may be struck: her staff without its fires, which stood before the
-# eyes of whoever walks (Dec 23: a third of the picture, all the way). It swings as the game's plain staves do
-# (Weapon_Staff_Mithril, 0.8.3); the other classes carry the game's own weapons (world/OnFoot WEAPONS).
-SWINGS = {'Interactions': {'Primary': 'Staff_Primary', 'Secondary': 'Staff_Primary'},
-          'InteractionVars': {'Staff_Cast_Summon_Cost': {'Interactions': [{'Parent': 'Staff_Cast_Cost', 'StatModifiers': {'Mana': -50}}]},
-                              'Staff_Cast_Summon_Launch': 'Staff_Cast_Launch', 'Staff_Cast_Summon_Effect': 'Staff_Cast_Effect', 'Staff_Cast_Summon_Fail': 'Staff_Cast_Fail',
-                              'Spear_Swing_Left_Damage': 'Spear_Swing_Left_Damage', 'Spear_Swing_Right_Damage': 'Spear_Swing_Right_Damage',
-                              'Spear_Swing_Left_Effect': 'Spear_Swing_Left_Effect', 'Spear_Swing_Right_Effect': 'Spear_Swing_Right_Effect'},
-          'Tags': {'Type': ['Weapon'], 'Family': ['Staff']}, 'Weapon': {}, 'ItemSoundSetId': 'ISS_Weapons_Wood'}
-ROAD = {'Staff_Flame': (*HANDS['Staff_Flame'][:4], SWINGS)}
+# What the Mage carried on the road before there were steps, where a first blow may be struck: the flame staff without its fires, which stood
+# before the eyes of whoever walks (Dec 23: a third of the picture, all the way). A child of the staff the Healer carried there.
+ROAD = {'Staff_Flame': 'Weapon_Staff_Mithril'}
 
 HELD = 'Items/FragmentRPG/Heroes'                   # our weapons' models, under assets/Common
 MORE = {'Sword': {'Utility': {'Compatible': True}}, 'Shield': {'Utility': {'Usable': True}}}
@@ -79,9 +72,12 @@ def in_steps():
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = {}
-    for name, (model, texture, held, icon, more) in [('Hand_' + n, v) for n, v in HANDS.items()] + [('Road_' + n, v) for n, v in ROAD.items()]:
-        made[name] = {'TranslationProperties': {'Name': 'fragmentrpg.item.hand.name'}, 'Quality': 'Common', 'MaxStack': 1, 'Icon': 'Icons/ItemsGenerated/%s.png' % icon,
-                      'Model': model + '.blockymodel', 'Texture': texture + '.png', 'PlayerAnimationsId': held, **more}
+    for name, (model, texture, held, icon, more) in HANDS.items():
+        o = {'TranslationProperties': {'Name': 'fragmentrpg.item.hand.name'}, 'Quality': 'Common', 'MaxStack': 1, 'Icon': 'Icons/ItemsGenerated/%s.png' % icon,
+             'Model': model + '.blockymodel', 'Texture': texture + '.png'}
+        made['Hand_' + name] = {**o, 'PlayerAnimationsId': held, **more}
+        if name in ROAD:
+            made['Road_' + name] = {'Parent': ROAD[name], **o}
     made.update(in_steps())
     for name, o in made.items():
         with open(os.path.join(OUT, 'Rpg_%s.json' % name), 'w') as f:
