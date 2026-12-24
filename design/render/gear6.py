@@ -994,7 +994,7 @@ def bow(step):
             k.lit(one, (s * 2, -1, 0), (5, 5, 7), glows(rgb_orange(), heart(0.34, 0.80, 4)), rot=q_axis("z", 45))
         else:                                                   # two wings of green metal and gold, each feather's end alight; the string is a line of light
             for i, (x, y, n, a, w) in enumerate(((-4, -1, 20, -58, 9), (4, -2, 25, -50, 10), (13, -2, 28, -44, 9), (22, -1, 27, -36, 8))):
-                f = k.add(one, (s * x, y, 0), (n, w, 3 - i % 2), metal("leaf", -0.24 + 0.05 * i, 5 + i, [ribbed("leaf", "gold")]), offset=(s * n / 2, 0, 0), rot=q(a), p=5.0, cast=False)
+                f = k.add(one, (s * x, y, 0), (n, w, 3 - i % 2), mat("leaf", 1.7, -0.34 + 0.05 * i, [mottle(6.0, 0.05, i)], [ribbed("leaf", "gold")]), offset=(s * n / 2, 0, 0), rot=q(a), p=5.0, cast=False)
                 k.lit(f, (s * (n + 1), 0, 0), (5, w - 4, 4 - i % 2), glows(rgb_orange(), lambda p, s=s: 0.44 - 0.05 * p[..., 0] * s))
             k.lit(one, (s * 0, -1, 0), (7, 7, 8), glows(rgb_orange(), heart(0.36, 0.86, 5)), rot=q_axis("z", 45))
     arrow = k.joint(han, (0, -24, 5), q_axis("z", -90), name="ARROW-PLACEHOLDER")                               # the game shows its own arrow here as the bow is drawn
@@ -1290,6 +1290,15 @@ WORN = {**{"belt_" + c.lower(): (lambda c=c: belt(c)) for c in ("Mage", "Warrior
 CAPES = {"cape_" + c.lower(): c for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}
 
 
+THEIRS = {"Otto": "WatchCape", "Kit": "ShortCape", "Linnet": "white"}                 # who has a cape of their own (heroes.json): it goes when the class's comes
+
+
+def their_cape(what):
+    """The paint of a cape somebody had before: gear3's; and plain white for the game's own that Linnet wears."""
+    import gear3
+    return gear3.PAINTS[what]() if what in gear3.PAINTS else np.dstack([np.full((96, 96, 3), 226, np.uint8), np.full((96, 96), 255, np.uint8)])
+
+
 def wears(cls, step):
     """What a class wears of ours at a step, a thing more each time."""
     c = cls.lower()
@@ -1324,8 +1333,8 @@ _BUILT, _WORN = {}, {}
 def worn_model(what):
     """A worn thing as the client hangs it: (a model, the bone it hangs from), one for each of its roots; a cape is stood in for by three lengths of cloth."""
     if what not in _WORN:
-        if what in CAPES:
-            pic = cape_paint(CAPES[what])
+        if what in CAPES or what in THEIRS.values():
+            pic = cape_paint(CAPES[what]) if what in CAPES else their_cape(what)
             root = Node("Chest")
             up, z = root, -11.0
             for i, (x, y, w, h) in enumerate(((4, 10, 36, 35), (0, 45, 43, 26), (0, 71, 44, 24))):
@@ -1386,7 +1395,7 @@ GEAR = {"Mage": lambda step: [("staff_mage", "right")], "Healer": lambda step: [
 OWN = {"Yarrow": [("staff_ice", "right")], "Cobb": [("staff_lantern", "right")], "Hester": [("blade", "right")], "Nell": [("sword", "right"), ("shield_daisy", "left")]}      # whose is another than their class's
 
 
-WEARS = {c: (lambda step, name, c=c: wears(c, step)) for c in GEAR}
+WEARS = {c: (lambda step, name, c=c: wears(c, step) + ([THEIRS[name]] if step < 3 and name in THEIRS else [])) for c in GEAR}
 
 
 def ground_model(kind="meadow", wide=14):
