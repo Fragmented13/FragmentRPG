@@ -45,6 +45,7 @@ ROWS, ROW_Y, ROW_H, HEAD, FACE = 4, 13, 75, 62, 50          # the rows are the f
 FULL_W, FULL_H, NAME_PX, HP_PX, EVE_PX = 300, 56, 20, 21, 18
 PURSE_H, PURSE_PX = 56, 24
 CARD_H, CARD_NAME, CARD_PX, WIDE, MID, SLIM, CARD_GAP, CARD_BOTTOM, CARDS = 194, 28, 21, 580, 520, 424, 22, 24, 4      # (two ways, three, four)
+BAND_UP, PURSE_UP = CARD_BOTTOM + CARD_H + 10, CARD_BOTTOM + CARD_H + 24 - (16 - PAD)      # how far they step up while a fork's sheets are out
 MAP_TOP, MAP_LINE, MAP_DAY, MAP_GOT = 128, 26, 28, 17
 CLOUDS, SIDES, OLD, GOTS = 14, 4, 9, 2                      # (the ways of a split; the ways of forks behind that were not taken)
 
@@ -155,7 +156,9 @@ class Ui:
                      visible=False)
 
     def band(self):
-        return group("RpgWayBand", at(left=0, bottom=0, width=660, height=ROW_Y + ROW_H * ROWS + 5), *[self.member(i) for i in range(ROWS)], visible=False)
+        h = ROW_Y + ROW_H * ROWS + 5                        # (what is moved from the code lies inside, by its Left and Top: the sides sent from there so far)
+        return group("RpgWayBand", at(left=0, bottom=0, width=660, height=h + BAND_UP),
+                     group("RpgWayBandIn", at(left=0, top=BAND_UP, width=660, height=h), *[self.member(i) for i in range(ROWS)]), visible=False)
 
     def purse(self):
         kids, x = [group("RpgWayPursePlate", at(full=0), bg=self.sliced("Strip"))], PAD + 20
@@ -166,7 +169,8 @@ class Ui:
         kids.append(group("RpgWayMapKey", at(left=x + 4, top=PAD + 8, width=40, height=40), bg=self.pic("Key2")))
         kids.append(label("RpgWayMapWord", at(left=x + 52, top=PAD, width=60, height=PURSE_H - 2), 21, INK, text="Map"))
         w = x + 118 + PAD
-        return group("RpgWayPurse", at(right=16 - PAD, bottom=16 - PAD, width=w, height=PURSE_H + 2 * PAD), *kids, visible=False)
+        return group("RpgWayPurse", at(right=16 - PAD, bottom=16 - PAD, width=w, height=PURSE_H + 2 * PAD + PURSE_UP),
+                     group("RpgWayPurseIn", at(left=0, top=PURSE_UP, width=w, height=PURSE_H + 2 * PAD), *kids), visible=False)
 
     # ---- a fork
     def card(self, i):
@@ -248,8 +252,8 @@ def layout(d):
             "told": {"top": TOLD_TOP - PAD, "up": LINE_TOP - PAD, "h": TOLD_H + 2 * PAD, "pad": PAD, "px": TOLD_PX, "least": 90, "side": 16},
             "found": {"left": PAD + 16, "top": 8, "text": 296, "num": FOUND_NUM, "px": FOUND_PX - 4},
             "hand": {"w": HAND_W, "h": HAND_H, "bottom": HAND_BOTTOM, "text": HAND_W - 100, "name": HAND_NAME, "px": HAND_PX},
-            "band": {"w": 660, "h": ROW_Y + ROW_H * ROWS + 5, "up": CARD_BOTTOM + CARD_H + 10, "rows": ROWS, "x": 16, "head": HEAD, "small": [17, HEAD + 1, 60, 9], "full": [90, 36, 228, 13], "plate": [16 + 34 - PAD, 3 - PAD, FULL_W + 2 * PAD, FULL_H + 2 * PAD], "first": 60 + 2 * PAD, "nameRoom": 146, "name": NAME_PX, "eve": EVE_PX, "eveLeft": 16 + 34 + FULL_W + 6 - PAD, "eveTop": 16 - PAD, "eveH": 28 + 2 * PAD, "pad": PAD},
-            "purse": {"px": PURSE_PX, "bottom": 16 - PAD, "right": 16 - PAD, "up": CARD_BOTTOM + CARD_H + 24, "w": 0, "h": PURSE_H + 2 * PAD},
+            "band": {"w": 660, "h": ROW_Y + ROW_H * ROWS + 5, "top": BAND_UP, "rows": ROWS, "x": 16, "head": HEAD, "small": [17, HEAD + 1, 60, 9], "full": [90, 36, 228, 13], "plate": [16 + 34 - PAD, 3 - PAD, FULL_W + 2 * PAD, FULL_H + 2 * PAD], "first": 60 + 2 * PAD, "nameRoom": 146, "name": NAME_PX, "eve": EVE_PX, "eveLeft": 16 + 34 + FULL_W + 6 - PAD, "eveTop": 16 - PAD, "eveH": 28 + 2 * PAD, "pad": PAD},
+            "purse": {"px": PURSE_PX, "top": PURSE_UP, "w": 0, "h": PURSE_H + 2 * PAD},
             "fork": {"wide": WIDE, "mid": MID, "slim": SLIM, "h": CARD_H, "low": 136, "gap": CARD_GAP, "pad": PAD, "room": 4 * SLIM + 3 * CARD_GAP + 2 * PAD, "top": 14, "raised": 0, "text": 158, "end": 22, "textSlim": 114, "endSlim": 18, "name": CARD_NAME, "px": CARD_PX, "lines": 5},
             "sheet": {"top": MAP_TOP, "w": m["sheet"][0] + 2 * PAD, "h": m["sheet"][1] + 34 + 2 * PAD, "x": PAD + m["window"][0], "y": PAD + 34 + m["window"][1], "got": MAP_GOT + 1, "name": MAP_GOT + 2, "line": MAP_LINE, "room": m["sheet"][0] - 640, "gone": 1100},
             # what the screen is made of, for tools/hud_proof.py: no two of these may lie over one another

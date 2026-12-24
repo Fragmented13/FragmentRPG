@@ -355,7 +355,7 @@ final class WayHud extends CustomUIHud {
     private void plates(long now) {
         s.show("#RpgWayBand", bandOn);
         if (!bandOn) return;
-        s.corner("#RpgWayBand", 0, crowd ? n("band", "up") : 0, n("band", "w"), n("band", "h"));      // (the sheets of four ways reach to the screen's edge)
+        s.place("#RpgWayBandIn", 0, crowd ? 0 : n("band", "top"), n("band", "w"), n("band", "h"));    // (the sheets of four ways reach to the screen's edge)
         int[] small = four("band", "small"), full = four("band", "full"), sheet = four("band", "plate");
         int rows = n("band", "rows"), pad = n("band", "pad"), first = n("band", "first"), none = Math.max(0, rows - four.size());
         for (int r = 0; r < rows; r++) {
@@ -408,7 +408,7 @@ final class WayHud extends CustomUIHud {
             boolean fresh = Math.abs(moved[i]) > now;
             s.colour(CARRIED[i], !fresh ? INK : moved[i] > 0 ? GAIN : LOSS);
         }
-        s.foot("#RpgWayPurse", n("purse", "right"), forked ? n("purse", "up") - aside : n("purse", "bottom"), n("purse", "w"), n("purse", "h"));
+        s.place("#RpgWayPurseIn", 0, forked ? aside : n("purse", "top"), n("purse", "w"), n("purse", "h"));
     }
 
     // ================================================================================= a fork

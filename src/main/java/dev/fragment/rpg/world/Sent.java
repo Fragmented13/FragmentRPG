@@ -55,24 +55,6 @@ final class Sent {
         cmd.setObject(id + ".Anchor", a);
     }
 
-    /** The same measured from the screen's foot, and from its right side where right is not null. */
-    void foot(String id, Integer right, int bottom, int w, int h) {
-        if (!fresh(id + ".Anchor", Arrays.asList(null, null, right, bottom, w, h))) return;
-        Anchor a = size(w, h);
-        if (right != null) a.setRight(Value.of(right));
-        a.setBottom(Value.of(bottom));
-        cmd.setObject(id + ".Anchor", a);
-    }
-
-    /** In the screen's lower left corner. */
-    void corner(String id, int left, int bottom, int w, int h) {
-        if (!fresh(id + ".Anchor", Arrays.asList(left, null, null, bottom, w, h))) return;
-        Anchor a = size(w, h);
-        a.setLeft(Value.of(left));
-        a.setBottom(Value.of(bottom));
-        cmd.setObject(id + ".Anchor", a);
-    }
-
     private static Anchor size(int w, int h) {
         Anchor a = new Anchor();
         a.setWidth(Value.of(w));

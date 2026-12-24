@@ -26,5 +26,12 @@ text; the tech notes' "The interface in the game: P3.2 as built" has the pieces 
 6. **Readability** (from the research of Dec 16): text of 24 px or more on a 1440 px picture, the percentage large
    beside what the die needs, nothing told by colour alone.
 
+7. **The screen on the road** has a hand of its own: a storybook, where a fight is a war table. Its pictures are
+   `design/render/map6.py export`, its markup and its measures `tools/way_ui.py` (always run after an export), what is
+   said on foot `tools/speech_ui.py`. `world/WayHud` is the walk's screen, `world/MapHud` the map of the land,
+   `foot/Chart` what the map knows (never more than the player was told). `RoadScenes <folder> [splits | film]`
+   writes its moments for `tools/hud_proof.py`; look at them at 1920x1080 and at 2558x1496, whose window is 1847
+   units wide. A whole picture is one file (no @2x); only a 9-slice has two sizes.
+
 Standing calls of Angel's: look A (Hewn) for the kit; a numbered move can also be clicked; fewer full-screen
 menus; live text uses the game's fonts.
