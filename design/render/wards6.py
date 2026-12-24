@@ -1789,12 +1789,12 @@ def buckler(k=1.0):
 def guard():
     """A guard: a round shield snaps up before him, gives a little under what it expects, a light runs round its rim, and it is put away."""
     g = Gift("Guard", 66, guard.__doc__)
-    k = lambda f: W.back_ease(f / 9.0, 1.14) if f < 9 else 1.0
-    at = lambda f: (46 + 8 * math.sin(math.pi * min(1.0, max(0.0, (f - 9) / 12.0))) * -1 - 26 * (1 - min(1.0, f / 9.0)), 66 - 34 * (1 - min(1.0, f / 9.0)) - 44 * ease(50, 64, f) ** 1.5, 24)
+    k = lambda f: 1.1 * (W.back_ease(f / 9.0, 1.14) if f < 9 else 1.0)
+    at = lambda f: (60 + 8 * math.sin(math.pi * min(1.0, max(0.0, (f - 9) / 12.0))) * -1 - 26 * (1 - min(1.0, f / 9.0)), 76 - 40 * (1 - min(1.0, f / 9.0)) - 48 * ease(50, 64, f) ** 1.5, 22)       # so far before him that the Tank's own shield does not hide it
     g.group(buckler(), at, (0, 64), lambda f: q_mul(q_axis("y", 34 - 80 * (1 - min(1.0, f / 9.0))), q_axis("z", 60 * (1 - min(1.0, f / 9.0)))), lambda f: k(f) * (1 - 0.8 * ease(54, 64, f)))
     run = lambda f: TAU * (0.35 - (f - 10) / 26.0)
     for j in range(2):
-        g.flat(glint_pics(LIGHT, 8), lambda f, j=j: np.array(at(f)) + B.q_to_mat(q_axis("y", 34))[:3, :3] @ np.array((25 * math.cos(run(f) + math.pi * j), 25 * math.sin(run(f) + math.pi * j), 10)), (10, 40), 1.7, frame=lambda f: 1 + (f // 4) % 3)
+        g.flat(glint_pics(LIGHT, 8), lambda f, j=j: np.array(at(f)) + B.q_to_mat(q_axis("y", 34))[:3, :3] @ np.array((27 * math.cos(run(f) + math.pi * j), 27 * math.sin(run(f) + math.pi * j), 11)), (10, 40), 1.7, frame=lambda f: 1 + (f // 4) % 3)
     ripple(g, STEEL, 6, 1.6, 24, 1.4, 8)
     return g
 

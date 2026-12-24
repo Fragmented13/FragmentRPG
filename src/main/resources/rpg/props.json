@@ -502,9 +502,9 @@
   "clip": "Play",
   "ms": 1100,
   "breakMs": 1000,
-  "wide": 2.68,
+  "wide": 3.18,
   "deep": 1.68,
-  "tall": 1.47,
+  "tall": 1.67,
   "ground": true,
   "round": 1.89
  },
