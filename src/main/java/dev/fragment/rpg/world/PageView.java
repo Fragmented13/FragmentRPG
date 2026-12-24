@@ -568,7 +568,7 @@ final class PageView {
     private static final class Sheet {
         final Page.Rows page;
         final Kit kit;
-        final int top, high, title, said, ask, rule;
+        final int top, high, said, ask, rule;
         final List<String> says;
         final List<List<String>> lines = new ArrayList<>();
         final int[] rowTop, rowHigh;
@@ -577,9 +577,8 @@ final class PageView {
             this.kit = kit;
             this.page = page;
             Places p = kit.places;
-            Places.At t = p.at("RpgStnTitle"), l = p.at("RpgStnL0"), a = p.at("RpgStnAsk"), r = p.at("RpgT0");
-            title = page.from() == null ? t.top() - 18 : t.top();
-            int y = title + t.h() + 2;
+            Places.At l = p.at("RpgStnL0"), a = p.at("RpgStnAsk"), r = p.at("RpgT0");
+            int y = page.from() == null ? p.at("RpgStnFrom").top() + 6 : l.top();        // (under the cloth its title is on)
             says = page.say().isEmpty() ? List.of() : p.wrap(String.join(" ", page.say()), SAID_PX, (int) (l.w() / 1.04));
             said = y;
             y += says.size() * SAID_LINE + (says.isEmpty() ? 0 : 6);
@@ -599,7 +598,7 @@ final class PageView {
                 y += rowHigh[i] + 7;
             }
             rule = y + 5;
-            high = rule + 48;
+            high = rule + 48 + 16;
             top = Math.max(16, (Sight.H - high) / 2 - 30);
         }
 
@@ -614,12 +613,12 @@ final class PageView {
     private static void rows(UICommandBuilder cmd, Kit kit, Look look, Page.Rows page, int raised, String note, IntFunction<Seat> seats) {
         Places p = kit.places;
         Sheet t = new Sheet(kit, page);
-        Places.At all = p.at("RpgStnAll"), title = p.at("RpgStnTitle"), line = p.at("RpgStnL0"), ask = p.at("RpgStnAsk"), rule = p.at("RpgStnRule"), foot = p.at("RpgStnDo"), good = p.at("RpgGood0");
+        Places.At all = p.at("RpgStnAll"), line = p.at("RpgStnL0"), ask = p.at("RpgStnAsk"), rule = p.at("RpgStnRule"), foot = p.at("RpgStnDo"), good = p.at("RpgGood0");
         BattleHud.place(cmd, "#RpgStnAll", all.left(), t.top, all.w(), t.high);
-        BattleHud.slab(cmd, kit, "#RpgStnPlate", "Slab", 0, 0, all.w(), t.high);
+        BattleHud.slab(cmd, kit, "#RpgStnPlate", "Board_Band", 0, 0, all.w(), t.high);
+        BattleHud.tex(cmd, "#RpgStnSash", "Tonight".equals(page.from()) ? "SashWide_Night" : "SashWide_Road");
         BattleHud.show(cmd, "#RpgStnFrom", page.from() != null);
         if (page.from() != null) BattleHud.text(cmd, "#RpgStnFrom", page.from());
-        BattleHud.place(cmd, "#RpgStnTitle", title.left(), t.title, title.w(), title.h());
         BattleHud.text(cmd, "#RpgStnTitle", page.title());
         for (int i = 0; i < SAID; i++) {
             BattleHud.show(cmd, "#RpgStnL" + i, i < t.says.size());
@@ -648,7 +647,7 @@ final class PageView {
             BattleHud.show(cmd, id + "N", purse);
             if (!purse) continue;
             String s = String.valueOf(has[i]);
-            int w = BattleHud.roomy(kit, s, 18);
+            int w = BattleHud.roomy(kit, s, 19);
             BattleHud.place(cmd, id, x, g.top() + down, g.w(), g.h());
             BattleHud.place(cmd, id + "N", x + g.w() + 6, no.top() + down, w, no.h());
             BattleHud.text(cmd, id + "N", s);

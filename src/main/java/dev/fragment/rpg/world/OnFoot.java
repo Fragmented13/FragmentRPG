@@ -1229,7 +1229,8 @@ final class OnFoot implements Questions.Host {
                 if (why != null || turns) return why;
                 form[0] |= evolves;
                 learners.changed();
-                for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
+                // the page has said it already ("Fireball is Meteor now"); in the chat it lay over the next page's lower left (Dec 23): to the log alone
+                for (String l : r.news()) log("says: %s", seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
                 boolean over = r.step() == Road.Step.OVER || seat < 0 && learners.here();      // (the lesson is given: from here on each hero is asked for their own)

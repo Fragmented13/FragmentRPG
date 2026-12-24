@@ -603,7 +603,7 @@ def pick():
 
 
 # --------------------------------------------------------------- a page of rows, at the right: an event, a station, a trader
-STN_W, STN_H, STN_AT, STN_M = 620, 960, (1236, 60), 16                            # (its right edge is inside a window of 2558 by 1496, which is 1847 wide in these units)
+STN_W, STN_H, STN_AT, STN_M = 648, 1000, (1214, 40), 28                            # (its right edge is inside a window of 2558 by 1496, which is 1847 wide in these units)
 
 
 def panel():
@@ -624,14 +624,14 @@ def panel():
                                 label(r + "CostText", at(35, 0, 60, 27), 18, NUM), visible=False), visible=False))
     goods = []
     for k, g in enumerate(("Coin", "Food", "Flask")):
-        goods += [flat("RpgGood%d" % k, g, 24 + 92 * k, 903, 26, 26), label("RpgGood%dN" % k, at(56 + 92 * k, 902, 52, 28), 18, INK)]
+        goods += [flat("RpgGood%d" % k, g, 36 + 92 * k, 931, 26, 26), label("RpgGood%dN" % k, at(68 + 92 * k, 930, 52, 28), 19, INK)]
     return group("RpgStn", at(top=0, w=W, h=H), group("RpgStnAll", at(*STN_AT, STN_W, STN_H),
-                 sliced("RpgStnPlate", "Slab", 0, 0, STN_W, STN_H), whole("RpgStnStud", "Stud", STN_W // 2 - 20, -3),
-                 label("RpgStnFrom", at(24, 14, STN_W - 48, 24), 18, GOLD, shade=None),
-                 label("RpgStnTitle", at(24, 36, STN_W - 48, 42), 30, NUM),
-                 *[label("RpgStnL%d" % k, at(24, 84 + 25 * k, STN_W - 48, 25), 19, CALM, bold=False, visible=False) for k in range(SAID)],
-                 label("RpgStnAsk", at(24, 196, STN_W - 48, 28), 20, INK, visible=False),
-                 *rows, rule("RpgStnRule", 18, 894, STN_W - 36), *goods, label("RpgStnDo", at(300, 902, STN_W - 324, 28), 19, GOLD, "", "End"), piece=True),
+                 sliced("RpgStnPlate", "Board_Band", 0, 0, STN_W, STN_H), group("RpgStnSash", at(-14, 8, *size("SashWide_Road")), bg=tex("SashWide_Road")),
+                 label("RpgStnTitle", at(24, 16, STN_W - 48, 46), 30, NUM, "", "Center"),
+                 label("RpgStnFrom", at(34, 72, STN_W - 68, 24), 19, GOLD, shade=None),
+                 *[label("RpgStnL%d" % k, at(34, 100 + 25 * k, STN_W - 68, 25), 19, CALM, bold=False, visible=False) for k in range(SAID)],
+                 label("RpgStnAsk", at(34, 212, STN_W - 68, 28), 21, INK, visible=False),
+                 *rows, rule("RpgStnRule", 32, 920, STN_W - 64), *goods, label("RpgStnDo", at(300, 930, STN_W - 336, 28), 19, GOLD, "", "End"), piece=True),
                  visible=False)
 
 

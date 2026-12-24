@@ -6071,6 +6071,18 @@
   "h": 28,
   "w": 28
  },
+ "SashWide_Night": {
+  "border": 0,
+  "h": 82,
+  "once": true,
+  "w": 676
+ },
+ "SashWide_Road": {
+  "border": 0,
+  "h": 82,
+  "once": true,
+  "w": 676
+ },
  "Sash_Band": {
   "border": 0,
   "h": 82,

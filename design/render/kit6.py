@@ -1674,9 +1674,10 @@ SASH_W, SASH_H = 468, 74
 
 
 @kept
-def sash(cls):
+def sash(cls, wide=SASH_W):
     """The cloth a card's name is on: laid round the card, its ends folded back behind it."""
     ramp = BANDS[cls][0]
+    SASH_W = wide
     q = Sheet(SASH_W, SASH_H + 8)
     dark = [tuple(int(v * 0.42) for v in c) for c in ramp]
     for x, sx in ((14, -1), (SASH_W - 14, 1)):
@@ -1882,8 +1883,8 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "Flag", "Step", "HaloEdge", "Rift") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
-ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Crest", "VeilGold", "VeilWine", "VeilNight", "Art", "Mat", "Dusk", "Sash", "Rift", "BoardHead", "BoardSide", "BoardFoot")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "SashWide", "Flag", "Step", "HaloEdge", "Rift") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
+ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Crest", "VeilGold", "VeilWine", "VeilNight", "Art", "Mat", "Dusk", "Sash", "SashWide", "Rift", "BoardHead", "BoardSide", "BoardFoot")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
 
 
 def pieces(only=()):
@@ -1939,7 +1940,7 @@ def pieces(only=()):
         for kind in ("Bloat", "Heat", "Blade"):
             o["Boss%s_On" % kind], o["Boss%s_Off" % kind] = (boss_pip(kind, True), 0), (boss_pip(kind, False), 0)
         o["BossFire"] = (strip(small(boss_fire()), 2), 0)
-    if want("Art_", "Mat_", "Board", "Sash_", "Flag_", "Step_", "HaloEdge", "Dusk", "Rift_"):
+    if want("Art_", "Mat_", "Board", "Sash_", "SashWide_", "Flag_", "Step_", "HaloEdge", "Dusk", "Rift_"):
         import forms5
         if want("Art_"):
             for n, f in figures(tuple(q for q in only if q.startswith("Art_"))).items():
@@ -1953,9 +1954,11 @@ def pieces(only=()):
                 for m in METALS:
                     for part, im in zip(("Head", "Side", "Foot"), board_parts(c, m)):
                         o["Board%s_%s%s" % (part, c, m)] = (im, 0)
-        if want("Sash_"):
+        if want("Sash_", "SashWide_"):
             for c in BANDS:
                 o["Sash_" + c] = (sash(c), 0)
+            for n, c in (("Road", "Healer"), ("Night", "Mage")):                  # over a page of rows: by day, and at the fire
+                o["SashWide_" + n] = (sash(c, 676), 0)
         if want("Flag_"):
             for c in ("New", "Step", "Pair"):
                 o["Flag_" + c] = (flag(c), 0)
