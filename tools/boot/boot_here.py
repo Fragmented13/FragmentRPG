@@ -135,6 +135,8 @@ def stand_in(kind, name, body=None):
             common("UI/ItemQualities/Stand_In.png")
             body = {k: "UI/ItemQualities/Stand_In.png" for k in ("ItemTooltipTexture", "ItemTooltipArrowTexture", "SlotTexture", "BlockSlotTexture", "SpecialSlotTexture")}
             body.update({"TextColor": "#ffffff", "LocalizationKey": "stand.in"})
+        elif kind == "Interaction":                     # it must have a type; a "..._Cost" is named as a parent by what costs something
+            body = {"Type": "ChangeStat", "StatModifiers": {}} if name.endswith("_Cost") else {"Type": "Simple"}
         elif kind == "BlockParticleSet":
             body = {"Particles": {}}
         elif kind == "BlockBoundingBoxes":
