@@ -893,6 +893,8 @@ def export():
     casts6.export()
     import wolf6
     wolf6.export()
+    import moments6                     # what stands in the world between the blows: victories, levels, evolutions, entrances, gates (Dec 24); it reads the others' models, so it is the last
+    moments6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

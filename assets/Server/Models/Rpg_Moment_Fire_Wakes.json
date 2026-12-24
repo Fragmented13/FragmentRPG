@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Fire_Wakes.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Fire_Wakes_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.78,
+      "Y": 0.0,
+      "Z": -2.78
+    },
+    "Max": {
+      "X": 2.78,
+      "Y": 3.24,
+      "Z": 2.78
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Fire_Wakes/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

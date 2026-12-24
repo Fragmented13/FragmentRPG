@@ -1350,6 +1350,15 @@ def e_floating(k, m):
         lit_box(k, j, (0, -s[1] / 2.0 - 7, 0), (int(s[0] * 0.5), 4, int(s[2] * 0.5)), VOID, 0.72, 0.4, QI, "L%d" % i)
 
 
+def e_boulders(k, m):
+    """A fall of rock that hangs in the air for a breath: broken boulders tumbling round the largest of them, earth between."""
+    for i, (x, y, z, w, h, d) in enumerate(((0, 2, 0, 46, 40, 42), (-44, 14, 8, 28, 24, 26), (42, -8, 10, 30, 26, 28), (24, 34, -12, 24, 22, 22), (-26, -28, 16, 26, 20, 24), (-20, 40, 10, 17, 15, 16), (50, 26, -6, 16, 14, 15), (12, -36, -8, 18, 14, 17))):
+        j = k.joint(m, (x, y, z), q_axis("y", 47 * i), name="J%d" % i)
+        n = Node("", rot=q_mul(q_axis("x", 24 * (i % 3 - 1)), q_axis("z", 19 * i)), shape=Shape("box", (w, h, d), painter=chunk(ROCK if i % 3 else SOIL, 11 + i, 0.02, 0.06, 0.14, 0.20, cut=2 + (w > 40)), shading="flat", transparent=True))
+        j.add(n)
+        k.keep(n, "R%d" % i)
+
+
 def e_coil(k, m):
     """A spring of gold wound tight: it draws together and jumps."""
     for i in range(22):
@@ -1596,7 +1605,7 @@ def wolf_more(f, t):
 
 EMBLEMS = {w: Emblem(w, b, how, more=more) for w, b, how, more in (
     ("Is_Embers", e_embers, "turns", None), ("Is_Splinters", e_splinters, "turns", None), ("Is_Obsidian", e_wall, "rises", None), ("Is_Menhirs", e_menhirs, "rises", None), ("Is_Pit", e_pit, "grows", None), ("Is_Dark", e_dark, "swings", None),
-    ("Is_Floating", e_floating, "turns", None), ("Is_Coil", e_coil, "turns", coil_more), ("Is_Crossed", e_crossed, "swings", None), ("Is_Five", e_five, "turns", None), ("Is_Skull", e_skull, "swings", skull_more), ("Is_Scales", e_scales, "swings", scales_more),
+    ("Is_Floating", e_floating, "turns", None), ("Is_Boulders", e_boulders, "turns", None), ("Is_Coil", e_coil, "turns", coil_more), ("Is_Crossed", e_crossed, "swings", None), ("Is_Five", e_five, "turns", None), ("Is_Skull", e_skull, "swings", skull_more), ("Is_Scales", e_scales, "swings", scales_more),
     ("Is_Hourglass", e_glass, "swings", None), ("Is_Bloom", e_bloom, "turns", bloom_more), ("Is_Links", e_links, "turns", None), ("Is_Heart", e_heart, "swings", heart_more), ("Is_Bricks", e_bricks, "rises", None), ("Is_Tower", e_tower, "rises", tower_more),
     ("Is_Moon", e_moon, "swings", None), ("Is_Arrows", e_arrows, "turns", None), ("Is_Black_Ice", e_ice, "grows", None), ("Is_Wolf", e_wolf, "swings", wolf_more))}
 
@@ -1786,7 +1795,7 @@ def feast_breaks(name="Feast_Breaks", breaks=126, seed=2201):
 
     def cloth(side, w, h, frame=None):
         i, j = np.mgrid[0:h, 0:w]
-        t = {"top": 0.62, "front": 0.50, "left": 0.52, "right": 0.34, "back": 0.32, "bottom": 0.16}[side] + 0.10 * (noise(j, i, 3.4, seed) - 0.5) * 2
+        t = {"top": 0.60, "front": 0.50, "left": 0.52, "right": 0.34, "back": 0.32, "bottom": 0.16}[side] + 0.05 * (noise(j, i, 5.0, seed) - 0.5) * 2
         if side == "front":
             t = t - 0.16 * (np.sin(j * 0.62 + 0.4 * np.sin(i * 0.3)) > 0.45) - 0.12 * (i / h)
         img = np.zeros((h, w, 4), np.uint8)
@@ -2603,7 +2612,7 @@ def export(only=()):
 # ------------------------------------------------------------------------------------------------ the ninety-two
 # what of the pack is shown again as it will be in a fight: a word -> its model, and which of its loops
 AGAIN = {"Hawk": "Guest_Fire_Hawk", "Great_Shield": "Guest_Great_Shield:3", "Standing_Arrows": "Guest_Standing_Arrows:6", "Sun": "Guest_Sun", "Firefly": "Guest_Firefly", "Banner": "Guest_Banner", "Rock": "Shot_Rock",
-         "Lightning": "Shot_Lightning", "Thrown_Shield": "Shot_Shield", "Sunbeam": "Shot_Sunbeam", "Die": "Worn_Die:20", "Pins": "Worn_Pins:4", "Ward": "Worn_Ward:3", "Face": "Worn_Face:3", "Fists": "Worn_Fists:3", "Stoneskin": "Worn_Stoneskin:4",
+         "Lightning": "Shot_Lightning", "Lava_Wolf": "Guest_Lava_Wolf", "Sunbeam": "Shot_Sunbeam", "Die": "Worn_Die:20", "Pins": "Worn_Pins:4", "Ward": "Worn_Ward:3", "Face": "Worn_Face:3", "Fists": "Worn_Fists:3", "Stoneskin": "Worn_Stoneskin:4",
          "Plates": "Worn_Plates:3", "Burn": "Worn_Burn", "Frozen": "Worn_Frozen", "Lantern": "Worn_Lantern", "Coin": "Worn_Coin", "Target": "Worn_Target:3", "Turned": "Worn_Turned", "Mist": "Worn_Mist", "Slabs": "Worn_Slabs:3", "Thorns": "Worn_Thorns",
          "Trail": "Worn_Trail", "Ribbon": "Worn_Ribbon", "Copper": "Worn_Copper", "Nail": "Worn_Nail", "Bomb": "Worn_Bomb:3", "Iron": "Worn_Iron:3", "Buffet": "Worn_Buffet", "Cracked_Die": "Worn_Cracked_Die", "Wounds": "Worn_Wounds:3",
          "Petals": "Worn_Petals", "Dizzy": "Worn_Dizzy", "Stagger": "Worn_Stagger", "Hearth": "Worn_Hearth", "Deep_Burn": "Worn_Deep_Burn", "Ash": "Worn_Ash", "Spear": "Worn_Spear", "Paw": "Worn_Marked", "Stone": "Worn_Stone:4",
@@ -2614,12 +2623,12 @@ FORMS = {
     "Meteor": ("fire", ("Rock", "over", 1.7)), "Ember Swarm": ("fire", ("Is_Embers", "over", 1.1)), "Fire Hawk": ("fire", ("Hawk", "arm", 0.85)),
     "Ice Coffin": ("ice", ("Frozen", "feet", 1.05)), "Black Ice": ("ice", ("Is_Black_Ice", "feet", 1.0)), "Splinterfrost": ("ice", ("Is_Splinters", "over", 1.25)),
     "Slow Fuse": ("fire", ("Bomb", "over", 1.35)), "Up in Flames": ("fire", ("Burn", "before", 1.0), ("Burn", "side", 0.8), ("Burn", "other side", 0.8)), "Heads or Tails": ("fire", ("Coin", "over", 1.4)),
-    "Obsidian Wall": ("fire", ("Is_Obsidian", "before", 0.75, (0.35, 0, 0))), "Ashfall": ("fire", ("Ash", "over", 1.6)), "Lava Wolf": ("fire", ("Is_Wolf", "over", 1.0)),
+    "Obsidian Wall": ("fire", ("Is_Obsidian", "before", 0.75, (0.35, 0, 0))), "Ashfall": ("fire", ("Ash", "over", 1.6)), "Lava Wolf": ("fire", ("Lava_Wolf", "side", 1.0, (0.15, -0.35, 0))),
     "Landslide": ("earth", ("Slabs", "over", 1.6)), "Standing Stones": ("earth", ("Is_Menhirs", "before", 0.9, (-1.9, 0, 0))), "Stone Fists": ("earth", ("Fists", "over", 1.7)),
-    "Sinkhole": ("void", ("Is_Pit", "before", 0.75, (0.5, 0, 0))), "Hungry Dark": ("void", ("Is_Dark", "over", 0.95)), "Weightless": ("void", ("Is_Floating", "over", 1.0)),
+    "Sinkhole": ("void", ("Is_Pit", "feet", 0.70, (0.45, 0, 0))), "Hungry Dark": ("void", ("Is_Dark", "over", 0.95)), "Weightless": ("void", ("Is_Floating", "over", 1.0)),
     "Endless Fire": ("fire", ("Deep_Burn", "feet", 1.0)), "Home Fire": ("fire", ("Hearth", "over", 1.5)), "Ablaze": ("fire", ("Burn", "before", 1.15), ("Is_Embers", "over", 1.0)),
     # the Warrior
-    "Avalanche": ("earth", ("Stone", "over", 1.5), ("Quake", "before", 0.7)), "Coiled Blow": ("steel", ("Is_Coil", "over", 1.1)), "Rodeo": ("steel", ("Dizzy", "over", 1.7)),
+    "Avalanche": ("earth", ("Is_Boulders", "over", 1.15), ("Quake", "feet", 0.7)), "Coiled Blow": ("steel", ("Is_Coil", "over", 1.1)), "Rodeo": ("steel", ("Dizzy", "over", 1.7)),
     "Whirlwind": ("wind", ("Buffet", "over", 1.6)), "Red Harvest": ("steel", ("Petals", "over", 1.6), ("Is_Crossed", "over", 0.7)), "Cross Cut": ("steel", ("Is_Crossed", "over", 1.1)),
     "Clash": ("storm", ("Is_Crossed", "over", 0.9), ("Edge", "feet", 1.0)), "Broken Die": ("earth", ("Cracked_Die", "over", 1.3)), "Breaking Point": ("arcane", ("Is_Five", "over", 1.1)),
     "War Banner": ("light", ("Banner", "side", 1.0)), "Battle Cry": ("fire", ("Shout", "feet", 1.0), ("Burn", "before", 0.7)), "One Die": ("light", ("Die", "over", 1.6)),
@@ -2633,15 +2642,15 @@ FORMS = {
     "Truce": ("light", ("Is_Bloom", "over", 1.1)), "Veil": ("light", ("Mist", "feet", 1.0)), "Shared Burden": ("light", ("Is_Links", "over", 1.1)),
     "Undying Light": ("light", ("Sun", "over", 1.7)), "New Friend": ("light", ("Is_Heart", "over", 1.25)), "Noon": ("light", ("Sun", "over", 2.0), ("Sun_Opens", "feet", 0.9)),
     # the Tank
-    "Battering Ram": ("steel", ("Iron", "before", 1.15, (0, 0, 0.5)), ("Quake", "before", 0.55)), "Body Shield": ("steel", ("Great_Shield", "before", 0.72)), "Shield Throw": ("steel", ("Thrown_Shield", "over", 1.6)),
+    "Battering Ram": ("steel", ("Iron", "before", 1.15, (0, 0, 0.5)), ("Quake", "before", 0.55)), "Body Shield": ("steel", ("Great_Shield", "before", 0.72)), "Shield Throw": ("steel", ("Great_Shield", "over", 1.7), ("Buffet", "feet", 1.0)),
     "Red Rag": ("fire", ("Ribbon", "over", 1.4)), "Laughing Stock": ("light", ("Stagger", "over", 1.6), ("Taunt", "feet", 1.0)), "Leap Behind": ("wind", ("Sidestep", "feet", 1.0)),
     "Beat That": ("steel", ("Die", "over", 1.6)), "Living Stone": ("earth", ("Stoneskin", "feet", 1.0)), "Wide Shield": ("steel", ("Great_Shield", "before", 0.9)),
-    "Tremor": ("earth", ("Quake", "feet", 0.9)), "Upheaval": ("earth", ("Quake", "feet", 0.7), ("Is_Menhirs", "before", 0.8, (-1.9, 0, 0))), "Broken Ground": ("earth", ("Quake", "before", 0.9), ("Stone", "over", 1.3)),
+    "Tremor": ("earth", ("Quake", "feet", 0.9)), "Upheaval": ("earth", ("Quake", "feet", 0.7), ("Is_Menhirs", "before", 0.8, (-1.9, 0, 0))), "Broken Ground": ("earth", ("Quake", "feet", 0.9), ("Is_Boulders", "over", 0.8)),
     "Unbroken Line": ("earth", ("Is_Bricks", "before", 0.72, (0.3, 0, 0))), "Answer in Kind": ("earth", ("Is_Bricks", "before", 0.72, (0.3, 0, 0)), ("Thorns", "feet", 1.0)), "Through Me": ("steel", ("Is_Bricks", "before", 0.72, (0.3, 0, 0)), ("Target", "over", 1.3)),
-    "Fortress": ("earth", ("Is_Tower", "side", 0.95, (-0.5, -0.5, 0))), "Falling Wall": ("earth", ("Is_Bricks", "before", 0.8, (0.3, 0, 0)), ("Stone", "over", 1.4)), "Giant": ("earth", ("Fists", "over", 2.0), ("Quake", "feet", 0.7)),
+    "Fortress": ("earth", ("Is_Tower", "side", 0.95, (-0.5, -0.5, 0))), "Falling Wall": ("earth", ("Is_Bricks", "before", 0.8, (0.1, 0, 0)), ("Is_Boulders", "over", 0.7)), "Giant": ("earth", ("Fists", "over", 2.0), ("Quake", "feet", 0.7)),
     # the Ranger
     "Bullseye": ("wind", ("Target", "over", 1.6)), "Long Shot": ("wind", ("Is_Arrows", "over", 1.0)), "Ricochet": ("storm", ("Is_Arrows", "over", 1.1)),
-    "Harpoon": ("steel", ("Spear", "over", 1.7)), "Pitfall": ("earth", ("Is_Pit", "before", 0.7, (0.5, 0, 0))), "Dead Last": ("steel", ("Nail", "before", 1.6)),
+    "Harpoon": ("steel", ("Spear", "over", 1.7)), "Pitfall": ("earth", ("Is_Pit", "feet", 0.62, (0.45, 0, 0))), "Dead Last": ("steel", ("Nail", "before", 1.6)),
     "Long Rain": ("wind", ("Standing_Arrows", "before", 0.8)), "Borrowed Fire": ("arcane", ("Is_Five", "over", 1.1)), "Pincushion": ("wind", ("Pins", "over", 1.6)),
     "Pack Hunt": ("wind", ("Paw", "over", 1.4)), "Blood Trail": ("void", ("Trail", "before", 1.0)), "Bounty": ("light", ("Coin", "over", 1.4)),
     "There and Back": ("wind", ("Is_Arrows", "over", 1.15)), "Skewer": ("steel", ("Spear", "over", 1.9)), "Stormshaft": ("storm", ("Copper", "over", 1.7), ("Lightning", "over", 1.9, (-0.2, 0, 0.2))),

@@ -4,6 +4,10 @@ A boss comes in, does the thing it is feared for, turns at half its health, fall
 `src/main/resources/rpg/moments.json`, whose first lines name every verb. The stage writes them among the fight's cues (`StagePlayer`), `world/SceneCue`
 plays them, `/rpg check 25 [brute | chieftain] [enters | told | half | falls | won | lost | opens ...]` shows them without a fight. **Not seen in the game yet.**
 
+Since Dec 24 a scene also **stands things in the world** (verb `piece`): models of ours by design/render/moments6.py, named with the length of their clips in
+`src/main/resources/rpg/pieces.json` (`stage/Pieces`), stood by `world/PieceCue`. What stays has the clips On, Loop and Off, what happens once has Play. Look at one:
+`python3 design/render/moments6.py look <word>`; at a scene through its own camera: `Reel out.jsonl scene "<boss>" enters` or `victory <seed> <land> - <nth>` and `design/render/reel6.py`.
+
 ## What a scene may never do
 | Rule | Who holds it | Test (`MomentsTest`) |
 |---|---|---|
@@ -30,35 +34,48 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
 
 # The scenes, one line a second
 
-## Trork Chieftain comes in: 5.4 s
-*What it tells: he is heavy, he is their chief, and his axe reaches everyone who stands in front.*
-
-| s | He sees | He hears |
+## How each boss comes on (Dec 24: an entrance of its own for each of the eight; pieces of ours in the world, `rpg/pieces.json`)
+| Boss | He sees | Length |
 |---|---|---|
-| 0 | The panels go, the light sinks to dusk. The camera stands low between the two sides and looks up the lane at the gap where the Chieftain's place is | A war horn begins, far off |
-| 0.3 | He walks out of the dark toward the camera (on the road: from where he was seen standing). At each of three steps the ground under his foot breaks to stone and the picture jumps, each time harder | Three deep thuds, each louder; the horn swells |
-| 1.6 | He is there and fills the picture from the belt up. He brings the axe up over his head. His Trork Warrior lifts its weapon, the witch her staff | His growl; the horn is at its loudest |
-| 2.5 | Cut: from behind the shoulder of the one who stands in front (Nell), small against him | |
-| 2.7 | The axe comes down. **The ground splits from his feet to hers**, three blocks deep, lava at the bottom; the picture shakes | A boom and stone tearing |
-| 2.8 | Her shield is up. Behind her the others ready themselves one after another: axe raised, staff raised, hand out | |
-| 3 | TRORK CHIEFTAIN, under it "His axe hits your whole front row". He leans over his axe at them | The boom rolls away |
-| 4 | The name still stands | |
-| 4.5 | The crack closes, the day comes back, the camera rises to the fight's own place | |
-| 5.1 | The panels are back, the name is gone. At 5.4 the first round begins | |
+| Trork Chieftain | A wall of sharpened logs, roped together, fills the gap. It shakes at each of his three steps, harder each time; at 1.4 s **he walks through it**: the logs fly in two, the stumps stay. Then over the shoulder of whoever stands in front: the axe comes down and the ground splits from his feet to hers | 5.4 s |
+| Aberrant Brute | The belly, level with the eye; two slow steps, the grass goes wet; it swells, and gives: a splash of bile, the grass flies off the ground, all four start | 4.5 s |
+| Hedera | **A bud of roots** as thick as arms grows out of the grass where she is to stand; it swells, its thorns stand up; at 0.9 s it opens like a flower, leaves and petals burst out, and she stands in its middle | 3.6 s |
+| Firesteel Golem | Iron plates lie about it in the grass. One after another they lift, hang, turn, go red at their edges and **fly home** onto its chest, its shoulders, its arms, a ring and a star at each; at 1.5 s the furnace in it opens | 4.2 s |
+| Feastmaster | He comes up behind **his table**: a red cloth, a roast, pies, cups, two candles. It hops at each of his steps. At 2.1 s he brings both fists down on it, it breaks in the middle, and the feast flies | 4.9 s |
+| Voidtaken Bear | Three claws go **through the air** from behind it, one, two, three; the gaps gape into one, black with stars in it, and the bear walks out of it; it shuts behind him | 4.0 s |
+| Void Guardian | A heap of slabs with moss hanging over them. Violet comes up in the cracks of the ground, they tremble three times, and it straightens up: **the crust slides off it** and breaks at its feet | 5.2 s |
+| Great Void Eye | A line of light in the air. It is an eyelid: at 0.55 s **an eye as wide as a gate opens in the sky**, black with stars going round in it, splinters for lashes; what looked out comes through, and it shuts | 5.2 s |
 
-## The Aberrant Brute comes in: 4.5 s
-*What it tells: the belly. He shows, as a joke, what he will do in earnest after three sword hits.*
+A boss that comes out of something (`"hidden": true` on `comes`) is nowhere to be seen before: it waits under the floor (`Battle.hides`). `StagePlayer`, `SceneCue.Comes` and
+the clock of `stage/Held` treat it as any other that walks in.
 
-| s | He sees | He hears |
+## A fight is won
+Three sizes (`wins`), and those of a size are taken in turn (`Options.won`: how many the run has won), so that no two running end alike. The interface's crest (`world/Moment`)
+falls in the upper third as the scene begins and stands 2.5 s; the scenes' shots (`band ...`) keep every face and everything that matters **below 44 % of the picture**.
+
+| Size | He sees | Length |
 |---|---|---|
-| 0 | The panels go, the light sinks a little. The camera is level with a belly's height, close to his place | |
-| 0.5 | He shambles into the picture until he fills it from the knees up, the belly in the middle: two slow steps, the grass under them goes wet | Two dull thuds, a second apart |
-| 1.6 | He leans back, tongue out, and his belly swells and swells. ABERRANT BRUTE, "3 sword hits and he bursts over you" | A long, low growl of a stomach |
-| 2.4 | Cut: over the shoulder of the one in front. He holds it, quite still, for a third of a second | Nothing |
-| 2.6 | It gives: he doubles over, the grass flies off the ground round him, the picture jumps. It was only wind | A wet splash |
-| 2.7 | All four start and ready themselves (shield, axe, staff, hand), a moment late, one after another | |
-| 3.6 | The day comes back, the grass too, the camera goes to the fight's place | |
-| 4.1 | The panels are back, the name is gone. At 4.5 the first round begins | |
+| A fight, 1 | The band before the lens. Their standard drives itself into the ground between them, its cloth drops open, light goes up behind it, all four lift what they carry | 1.45 s |
+| A fight, 2 | The weapon of whoever felled the last of them, as tall as they are, falls out of the sky and stands in the ground; that hero cheers first, then the others | 1.45 s |
+| A fight, 3 | A golden die as high as their knees falls, jumps twice, rolls and lies: a twenty | 1.6 s |
+| A mini boss | What it leaves (jar, rose, heart, claws) comes down beside them with a jolt, then the standard; the eye goes a little round them | 3 s |
+| A land's boss | The same, larger, slower, with a great light; the eye goes round them to the end | 5 s |
+
+On the road he is his own again as the scene ends (`Options.walks`): the crest stands on over his walking, the friends cheer on for a second, and **what was won bursts up
+where the last of them lay and flies to the band**, coin by coin (`stage/Spoils`, `world/SpoilsCue`).
+
+## Beaten: 3.4 s
+Time runs slowly, the light sinks to dusk. Over each who lies there their stone burns on. The band's standard shivers, leans, and goes down in the grass. "Carried back" stands over it.
+
+## On the road (no scenes of a fight: `world/Between`, `Grows`, `Fallen`)
+| When | He sees |
+|---|---|
+| A land begins | Its gate stands shut before the band, twice as tall as they are (timber and leaves; sandstone, bronze and red cloth; old stone, ice and burning signs), the band's die on its leaves. As the land's name falls (0.9 s) it swings open, the land's own morning shines through and thins, and the road lies free. The band's new things are shown before it; the map unrolls after |
+| Night falls | As he comes within thirty blocks of the camp its lamps come on one after another, on ahead of him to the fire, small lights going round each; as he reaches the fire it leaps as high as a man. When the camp is broken they go out one after another |
+| A level | As its crest lands a ring of light in their own colour runs up each of the band, one after another, signs turning round it; he goes on walking |
+| A spell evolves | As the page closes the camera is on that hero: the element gathers in the air round them, breaks over them, and what the spell is now stands there as it will in a fight (92 of them, `pieces.json` `grows`). About 2.6 s, or a click |
+| A hero falls, in a fight | When the body is down a cut stone of their colour comes up over them and turns, a ring of light on the ground: they can be found, and raised. As they stand up it rises and opens |
+| The journey is won | The band before the last gate, which opens; their standard comes down among them; ten lights come up round them, one for each who walks these roads. 5.2 s or a click, and it all stands on behind the page |
 
 ## The Brute is full (the first time he shows Burst, after the move that filled him): 2.3 s
 

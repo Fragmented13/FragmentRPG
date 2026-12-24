@@ -2,6 +2,7 @@ package dev.fragment.rpg.stage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -432,15 +433,48 @@ class MomentsTest {
                 Segment end = p.segments.get(p.segments.size() - 1);
                 String closes = null;
                 for (Beat b : end.beats) if (b.scene() && b.once == null) closes = b.name;
-                String want = StagePlayer.SCENE + (p.fight.result.win ? stars.isEmpty() ? "won" : "won-boss" : "lost");
+                String want = StagePlayer.SCENE + (p.fight.result.win ? M.won(Moments.starOf(p.fight.foes), 0).name() : "lost");
                 assertTrue(closes != null && closes.startsWith(want), where + ": " + closes);
                 seen.merge(want, 1, Integer::sum);
             }
         }
         for (String want : List.of("Aberrant Brute/enters", "Aberrant Brute/told", "Aberrant Brute/falls", "Trork Chieftain/enters", "Trork Chieftain/half", "Trork Chieftain/falls",
-                "the longest stop", StagePlayer.SCENE + "won", StagePlayer.SCENE + "won-boss")) {
+                "the longest stop", StagePlayer.SCENE + "won-standard", StagePlayer.SCENE + "won-mini", StagePlayer.SCENE + "won-boss")) {
             assertTrue(seen.getOrDefault(want, 0) > 0, "never seen: " + want + " in " + seen);
         }
+    }
+
+    /** A fight is won in three sizes, and no two fights running end the same way; a small one is over in two seconds, and then he walks. */
+    @Test
+    void noTwoFightsRunningAreWonTheSameWay() {
+        assertEquals(Set.of("fight", "mini", "boss"), M.wins().keySet());
+        for (List<String> of : M.wins().values()) for (String sc : of) assertNotNull(M.scene(sc), "no scene " + sc);
+        for (int n = 0; n < 12; n++) assertNotEquals(M.won(null, n).name(), M.won(null, n + 1).name(), "the " + n + "th and the next");
+        for (String sc : M.wins().get("fight")) assertTrue(M.scene(sc).length() <= 2000, sc + " is " + M.scene(sc).length() + " ms long");
+        int fight = M.scene(M.wins().get("fight").getFirst()).length(), mini = M.scene(M.wins().get("mini").getFirst()).length(), boss = M.scene(M.wins().get("boss").getFirst()).length();
+        assertTrue(fight < mini && mini < boss, fight + ", " + mini + ", " + boss);
+        for (Map.Entry<String, Moments.Star> e : M.stars().entrySet()) assertNotNull(Pieces.defaults().look("Trophy_" + e.getValue().trophy()), e.getKey() + " leaves no trophy");
+    }
+
+    /** On the road a won fight is over with its last scene, and nothing of it is due later; elsewhere the bodies are let go of what they cheer with, as ever. */
+    @Test
+    void onTheRoadAWonFightEndsWithItsScene() {
+        int won = 0;
+        for (long seed = 1; seed <= 12; seed++) {
+            StagePlayer.Options opt = options(false, Set.of());
+            opt.walks = true;
+            Played p = fight(2, seed, opt);
+            if (!p.fight.result.win) continue;
+            Segment end = p.segments.getLast();
+            Beat sc = null;
+            for (Beat b : end.beats) if (b.scene() && b.name.startsWith(StagePlayer.SCENE + "won")) sc = b;
+            assertNotNull(sc, "seed " + seed);
+            assertTrue(end.length <= sc.end() + 100, "seed " + seed + ": the scene is over at " + sc.end() + ", the segment at " + end.length);
+            assertTrue(sc.end() - sc.start <= 2000, "seed " + seed);
+            for (Cue c : end.cues) assertTrue(c.at <= end.length, c.toString());
+            won++;
+        }
+        assertTrue(won > 3, "only " + won);
     }
 
     /**

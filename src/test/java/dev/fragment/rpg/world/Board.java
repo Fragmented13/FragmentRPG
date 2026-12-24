@@ -35,6 +35,8 @@ public final class Board implements Extras.Where {
         public double f, r, u, turns, grown = 1, hp;
         public boolean down, gone, struckOut;
         public UnitDef.Rank row;
+        /** What burns on over it while it lies there. */
+        Stood spark;
         public String clip;
         public long clipAt;
         double[] elsewhere;
@@ -224,6 +226,15 @@ public final class Board implements Extras.Where {
 
     // ---- played
 
+    /** What burns on over a hero who lies there (Fallen). */
+    private void spark(Body b) {
+        String word = Fallen.word(b.unit.name);
+        if (word == null || b.spark != null) return;
+        double[] e = camEye != null ? toEye : eye;
+        b.spark = new Stood(dev.fragment.rpg.stage.Pieces.defaults().look(word), new double[]{b.f, b.r, 0}, 1, 1_800_000, now + Fallen.AFTER, Math.toDegrees(Math.atan2(e[0] - b.f, e[1] - b.r)));
+        pieces.add(b.spark);
+    }
+
     /** A segment to be played from the moment the board stands at. */
     public void begin(Segment seg) {
         while (!due.isEmpty()) cue(due.remove(0));          // a segment of no length: its cues are played all the same
@@ -261,8 +272,11 @@ public final class Board implements Extras.Where {
                         wear.offAll(b.unit, now);
                         cells.add(waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), now + Waves.LIES));
                     }
+                    else spark(b);
                 } else if (c.what.equals("up")) {
                     b.down = false;
+                    pieces.replaceAll(p -> p == b.spark ? new Stood(p.look, p.at, p.size, (int) Math.max(0, now - p.since), p.since, p.yaw) : p);
+                    b.spark = null;
                 }
                 b.clip = c.what;
                 b.clipAt = now;

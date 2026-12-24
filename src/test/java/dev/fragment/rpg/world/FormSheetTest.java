@@ -338,6 +338,7 @@ class FormSheetTest {
             if (b.now >= c.at() && b.now < c.until()) things.add(thing(c.model(), dev.fragment.rpg.stage.Waves.CLIP, b.now - c.at(), new double[]{c.where(b.now)[0], c.where(b.now)[1], 0.02}, c.size(), 0, null));
         }
         for (Board.Stood p : b.pieces) {                                       // what a scene stands (stage/Pieces)
+            if (b.now < p.since()) continue;
             String clip = p.look().clip(b.now - p.since(), p.stays());
             if (clip != null) things.add(thing(p.look().model(), clip, p.look().since(b.now - p.since(), p.stays()), p.at(), p.size(), p.yaw(), null));
         }
