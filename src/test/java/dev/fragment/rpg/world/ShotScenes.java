@@ -202,7 +202,7 @@ final class ShotScenes {
     /** What is wrong with a picture by the land's own bodies (Kept.meets), whatever Shot says of it. */
     static List<String> faults(Asked a, Shot.View v) {
         List<String> out = new ArrayList<>();
-        Shot.Scene s = a.scene;
+        Shot.Scene s = v.of();
         double[] eye = {v.eye().x, v.eye().y, v.eye().z}, way = {v.at().x - eye[0], v.at().y - eye[1], v.at().z - eye[2]};
         double l = Math.sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2]);
         for (int i = 0; i < 3; i++) way[i] /= l;
@@ -228,7 +228,7 @@ final class ShotScenes {
         double[] r = Shot.span(a.frame, eye, basis, s.main());
         double end = a.frame == FRAME ? (TABLET - 960) / 540 : 1.7;
         if (r == null || r[0] < -1.7 || r[1] > end || r[2] < -1 || r[3] > 1) out.add("it is not whole beside the tablet");
-        double w = wall(a, eye, way, 64, 36);
+        double w = wall(a, s, eye, way, 64, 36);
         if (w > Shot.WALL) out.add("a wall over " + Math.round(100 * w) + " of 100");
         double[] q = s.him() == null ? null : Shot.span(FRAME, eye, basis, s.him());
         if (q != null && r != null && q[0] < 16 / 9.0 && q[1] > -16 / 9.0 && q[2] < 1 && q[3] > -1 && !Shot.aside(FRAME, q, r)) out.add("he stands in it");
@@ -236,8 +236,8 @@ final class ShotScenes {
     }
 
     /** The share of the picture that is a wall before what is asked about, ray by ray on the land's own bodies. */
-    static double wall(Asked a, double[] eye, double[] way, int w, int h) {
-        double t = Math.tan(Math.toRadians(FOV) / 2), far = 0.75 * Shot.dist(eye, a.scene.main().mid());
+    static double wall(Asked a, Shot.Scene s, double[] eye, double[] way, int w, int h) {
+        double t = Math.tan(Math.toRadians(FOV) / 2), far = 0.75 * Shot.dist(eye, s.main().mid());
         double[][] b = Shot.basis(way);
         int hit = 0;
         for (int i = 0; i < w; i++) for (int k = 0; k < h; k++) {
@@ -245,7 +245,7 @@ final class ShotScenes {
             double[] to = new double[3];
             for (int c = 0; c < 3; c++) to[c] = eye[c] + (b[0][c] + b[1][c] * u + b[2][c] * v) / l * far;
             int[] c = a.p.b.meets(eye[0], eye[1], eye[2], to[0], to[1], to[2]);
-            if (c != null && !a.scene.own().holdsCell(c[0], c[1], c[2]) && c[1] + land(a.p.b).high(c[0], c[1], c[2]) > a.scene.main().y0() + Shot.TABLE) hit++;
+            if (c != null && !s.own().holdsCell(c[0], c[1], c[2]) && c[1] + land(a.p.b).high(c[0], c[1], c[2]) > s.main().y0() + Shot.TABLE) hit++;
         }
         return hit / (double) (w * h);
     }
@@ -284,7 +284,7 @@ final class ShotScenes {
             if (a.p.b.high((int) Math.floor(q.x), (int) Math.floor(q.y), (int) Math.floor(q.z)) > 0) free = Math.max(0, (i - 2.0) / n);
         }
         eye = new Vector3d(at).lerp(eye, Math.max(0.35, free));
-        return new Shot.View(eye, at, eye, 0, List.of(), 0);
+        return new Shot.View(eye, at, eye, 0, List.of(), 0, a.scene);
     }
 
     // ================================================================================= drawn
@@ -354,7 +354,7 @@ final class ShotScenes {
         if (a.frame == FRAME) g.fillRect((int) (TABLET * unit), (int) (220 * unit), (int) (632 * unit), (int) (560 * unit));
         g.fillRect((int) (14 * unit), (int) (775 * unit), (int) (312 * unit), (int) (296 * unit));
         g.setComposite(AlphaComposite.SrcOver);
-        double[] r = Shot.span(FRAME, eye, b, a.scene.main());
+        double[] r = Shot.span(FRAME, eye, b, v.of().main());
         if (r != null) {
             g.setColor(v.good() ? new Color(0xffffff) : new Color(0xff4040));
             g.drawRect((int) (w / 2.0 + r[0] * h / 2), (int) (h / 2.0 - r[3] * h / 2), (int) ((r[1] - r[0]) * h / 2), (int) ((r[3] - r[2]) * h / 2));

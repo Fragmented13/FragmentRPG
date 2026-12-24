@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * .kind: those alone whose name has this in it; .wide: so many px).
  */
 class ShotOnPaperTest {
+    /** What a choice takes of a core, however many others are at work beside it. */
+    private static final java.lang.management.ThreadMXBean CLOCK = java.lang.management.ManagementFactory.getThreadMXBean();
+
     static Stream<String> lands() {
         List<String> out = new ArrayList<>(List.of("by hand 3"));
         for (String l : Paper.kept()) if (System.getProperty("fragment.lands.all") != null || List.of("woods-21", "steppe-22", "stones-21").contains(l)) out.add(l);
@@ -39,9 +42,9 @@ class ShotOnPaperTest {
         int[] n = new int[4];
         long[] ns = new long[2];
         ShotScenes.each(p, System.getProperty("fragment.shots.few") != null, a -> {
-            long at = System.nanoTime();
+            long at = CLOCK.getCurrentThreadCpuTime();
             Shot.View v = ShotScenes.view(a);
-            at = System.nanoTime() - at;
+            at = CLOCK.getCurrentThreadCpuTime() - at;
             ns[0] += at;
             ns[1] = Math.max(ns[1], at);
             List<String> f = ShotScenes.faults(a, v);
