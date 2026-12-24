@@ -43,6 +43,23 @@ class WornAssetsTest {
         return PropAssetsTest.read(PropAssetsTest.COMMON.resolve(entry.get("Animation").getAsString()));
     }
 
+    /** A shield's other clips: a blow is answered in under half a second and leaves it as its loop has it; it falls and breaks in pieces, and nothing of it stays. */
+    private static void shield(Wear.Look l, JsonObject asset, JsonObject model, String id) throws IOException {
+        assertEquals(3, l.steps(), id + ": whole, cracked, one plate");
+        assertTrue(l.hit() <= 500 && l.fall() <= 800 && l.bursts() <= 800, id + " is not waited for");
+        for (String name : List.of("Hit1", "Hit2", "Hit3", "Fall1", "Break", "Break1", "Off1")) {
+            JsonObject c = clip(asset, name);
+            int end = c.get("duration").getAsInt(), ms = name.startsWith("Hit") ? l.hit() : name.equals("Fall1") ? l.fall() : name.startsWith("Break") ? l.bursts() : l.off();
+            assertEquals(ms, Math.round(end * 1000 / 60.0), id + " " + name);
+            assertFalse(PropAssetsTest.pose(model, c, end / 3).isEmpty(), id + " " + name + " shows nothing");
+            if (name.startsWith("Break") || name.startsWith("Off")) assertTrue(PropAssetsTest.pose(model, c, end).isEmpty(), id + " " + name + ": something still shows when it has gone");
+            else meets(PropAssetsTest.pose(model, c, end), PropAssetsTest.pose(model, clip(asset, "Loop" + name.charAt(name.length() - 1)), 0), id + " " + name);
+        }
+        // what is left is told by how many of its plates stand: one of them at the last
+        int whole = PropAssetsTest.pose(model, clip(asset, "Loop3"), 0).size(), last = PropAssetsTest.pose(model, clip(asset, "Loop1"), 0).size();
+        assertTrue(last * 1.9 <= whole, id + ": " + last + " of its " + whole + " boxes are left at the last");
+    }
+
     @Test
     void everythingWornIsInThePackAndLivesAsTheDataSays() throws IOException {
         Wear w = Wear.load(false);
@@ -73,6 +90,7 @@ class WornAssetsTest {
                     closes(loop, id + " " + name);
                     assertFalse(PropAssetsTest.pose(model, loop, 0).isEmpty(), id + " " + name + " shows nothing");
                 }
+                if (l.shields()) shield(l, asset, model, id);
                 if (l.steps() == 0) meets(PropAssetsTest.pose(model, on, on.get("duration").getAsInt()), PropAssetsTest.pose(model, clip(asset, "Loop"), 0), id);
             }
         }
