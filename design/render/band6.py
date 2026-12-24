@@ -149,7 +149,7 @@ def pose_of(cls, breath=0.0):
         return dict(turns={"R-Arm": turn(-24, 0, -16), "R-Forearm": turn(-62 + 1.5 * b, 0, 0), "L-Arm": turn(-6, 0, 6), "L-Forearm": turn(-16, 0, 0), "Chest": turn(1.0 * b), "Head": turn(-1.0 * b, 6)}, right=turn(4, 0, 2))
     if cls == "Warrior":
         return dict(turns={"R-Arm": turn(-36, 0, -14), "R-Forearm": turn(-66 + b, 0, 0), "L-Arm": turn(-34, 0, -8), "L-Forearm": turn(-44, 0, -24), "Chest": turn(3 + b, -10), "Head": turn(-3, 12), "R-Thigh": turn(-10, 0, -4),
-                           "L-Thigh": turn(8, 0, 4)}, right=turn(20, 0, 40))
+                           "L-Thigh": turn(8, 0, 4)}, right=turn(34, 0, 6))
     if cls == "Tank":
         return dict(turns={"R-Arm": turn(-14, 0, -14), "R-Forearm": turn(-50 + b, 0, 0), "L-Arm": turn(-34, 0, 12), "L-Forearm": turn(-58, 0, -10), "Chest": turn(2 + b, 8), "Head": turn(-2, -4), "R-Thigh": turn(6, 0, -4),
                            "L-Thigh": turn(-10, 0, 4)}, right=turn(52, 0, 6), left=turn(4, -14, 0))
@@ -177,7 +177,7 @@ def stand(s, name, step=1, at=(0, 0, 0), yaw=90.0, ms=400, pose=None, gear=None,
         return r, t + r @ -np.array(BONES[n][1], float)
     r, c = bone("Head")
     s.add(head, None, way @ r, k * size, base + way @ (c - r @ off * k) * size / 64, tint)
-    for what, hand in (G.GEAR[cls](step) if gear is None else gear):
+    for what, hand in ((G.OWN.get(name) or G.GEAR[cls](step)) if gear is None else gear):
         m = G.model_of(what, step) if isinstance(what, str) else what
         rh, ch = bone("R-Hand" if hand == "right" else "L-Hand")
         grip = ch + rh @ np.array((0, -1.0, 0))

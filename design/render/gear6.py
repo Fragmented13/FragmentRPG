@@ -66,7 +66,7 @@ P = S.pal(**{
     **six("navy", "080c22", "13204c", "21397c", "3659ac", "5c88d2", "a6caf4"),
     **six("orng", "3a1010", "7e2a10", "c85c18", "f28e2c", "ffc05e", "ffe9aa"),
     **six("moss", "0b1712", "1a3420", "2f5a2c", "4f8238", "82aa4c", "bed07c"),
-    "ember": "d8481a",
+    "ember": "d8481a", "rime": "4aa8ee",
     **six("coal", "0b0709", "1b1013", "33201f", "55352c", "7e5440", "b0805e"),
 })
 
@@ -307,9 +307,13 @@ def star_on(key="gold", at=(0, 0), r=3):
     return f
 
 
-def staff_mage(step):
+ICE = ["#0b1a4e", "#1c4fb0", "#2f93e6", "#62cdf8", "#aeeffc", "#e8fdff", "#ffffff"]
+
+
+def staff_mage(step, burns=None, crack="ember", road=False):
+    """burns: the ramp of what is alive in it. road: as it is carried on foot, where it stands before one's own eyes: no flames, nothing that goes round."""
     k = Kit("R-Attachment", 5)
-    r = k.root
+    r, burns = k.root, burns or D.HOT
     if step == 1:                       # a branch out of a hedge, broken once and splinted, with a coal that is nearly out tied into its fork
         w = lambda b, s, dec=(): wood("bark", b, s, dec)
         k.shaft(-52, -18, w(-0.02, 2), 4, z=1, lean=-2.0)
@@ -325,7 +329,7 @@ def staff_mage(step):
         k.add(f, (0, 10, 9), (4, 14, 4), w(0.10, 10), offset=(0, 6, 0), rot=q_axis("x", -16), p=4.0)
         k.add(f, (0, 21, 5.6), (3, 9, 3), w(0.14, 11), offset=(0, 4, 0), rot=q_axis("x", -58), p=4.0)
         k.add(f, (0, -2, -1), (4, 15, 4), w(0.02, 12), offset=(0, 7, 0), rot=q_axis("x", -38), p=4.0)
-        coal = k.add(f, (0, 11, -0.5), (10, 11, 11), mat("coal", 1.4, -0.24, [mottle(3.0, 0.1, 3)], [cracks("ember", 5, 5.0, 0.13)]), rot=q_axis("x", 45), p=3.0)
+        coal = k.add(f, (0, 11, -0.5), (10, 11, 11), mat("coal", 1.4, -0.24, [mottle(3.0, 0.1, 3)], [cracks(crack, 5, 5.0, 0.13)]), rot=q_axis("x", 45), p=3.0)
         k.add(coal, (0, 0, 0), (11, 12, 2), wound(every=2, seed=4), rot=q_axis("x", 45), p=5.0)
         rag = k.add(f, (0, 3, 5.4), (1, 17, 7), cloth("vio", 0.06, 6, [star_on("gold", (1, 0), 3)]), offset=(0, -8, 1), rot=q_axis("x", -8), p=6.0)
         k.add(rag, (0, -16, 1), (1, 6, 4), cloth("vio", -0.02, 7), offset=(0, -2, -1), rot=q_axis("x", 14), p=6.0)
@@ -345,7 +349,7 @@ def staff_mage(step):
             k.spoke(r, c, 90 - s * 47, 14, 22, 3, 3, g(0.14, 9 + s), p=3.0)                                       # its two points
         k.spoke(r, c, 0, 17, 23, 4, 3, g(0.10, 12), p=3.0)
         k.spoke(r, c, 180, 17, 23, 4, 3, g(0.10, 13), p=3.0)
-        k.crystal(r, (0, 60, 0), 8, 9, glows(D.HOT, heart(0.34, 0.86, 7)), name="Stone")
+        k.crystal(r, (0, 60, 0), 8, 9, glows(burns, heart(0.34, 0.86, 7)), name="Stone")
         for s, x in ((1, 4), (-1, -4)):                                                                            # a ribbon under it, two tails in the wind
             k.add(r, (x * 0.4, 39, -3 * s), (1, 19, 6), cloth("vio", 0.06, 6 + s), offset=(0, -10, 0), rot=q_mul(q_axis("x", s * 15), q_axis("z", s * 5)), p=6.0, name="Tail%s" % ("A" if s > 0 else "B"))
         k.moves = (180, lambda a: (turn_round(a, "Stone", 180, 1), bob(a, "Stone", 180, 1.2, 2), sway(a, "TailA", 180, lambda s: q_axis("x", 6 * s), 2), sway(a, "TailB", 180, lambda s: q_axis("x", 6 * s), 2, 0.3)))
@@ -369,20 +373,23 @@ def staff_mage(step):
         if w > 3:
             k.spoke(r, c, a, lip - 2, lip + 1, 10, 7 if i % 4 in (0, 3) else 6, g(0.10, 11 + i), p=5.0, cast=False)
         if w > 8 and i in (0, 3, 4):
-            k.spoke(r, c, a, lip + 3, lip + w - 2, 4, 8, glows(D.HOT, lambda p: 0.50 + 0.03 * p[..., 1]), lit=True)
-    fire = glows(D.HOT, heart(0.40, 0.94, 10))
+            k.spoke(r, c, a, lip + 3, lip + w - 2, 4, 8, glows(burns, lambda p: 0.50 + 0.03 * p[..., 1]), lit=True)
+    fire = glows(burns, heart(0.40, 0.94, 10))
     star = k.joint(r, (0, 69, 0), name="Star")
     k.lit(star, (0, 0, 0), (12, 12, 12), fire, rot=q_axis("x", 45))
     k.lit(star, (0, 0, 0), (13, 11, 11), fire)
     for a, far in ((90, 27), (-90, 17), (0, 19), (180, 19)):                                                       # its four points
-        k.spoke(star, (0, 0, 0), a, 5, far - 7, 7, 6, glows(D.HOT, lambda p: 0.80 - 0.018 * (p[..., 2] + 6)), lit=True)
-        k.spoke(star, (0, 0, 0), a, far - 7, far, 4, 4, glows(D.HOT, lambda p: 0.46 - 0.035 * p[..., 2]), lit=True)
+        k.spoke(star, (0, 0, 0), a, 5, far - 7, 7, 6, glows(burns, lambda p: 0.80 - 0.018 * (p[..., 2] + 6)), lit=True)
+        k.spoke(star, (0, 0, 0), a, far - 7, far, 4, 4, glows(burns, lambda p: 0.46 - 0.035 * p[..., 2]), lit=True)
     for i, (z, x, w, h, lean) in enumerate(((0, 3, 16, 38, 0), (-9, 2, 12, 28, 14), (9, -2, 12, 30, -14), (-3, -4, 12, 32, 5))):
-        k.flame(r, (x, 71, z), w, h, i + 1, rot=q_mul(q_axis("y", 90), q_axis("z", lean)), hot=0.92, name="Lick%d" % (i + 1))
+        if not road:
+            k.flame(r, (x, 71, z), w, h, i + 1, burns, rot=q_mul(q_axis("y", 90), q_axis("z", lean)), hot=0.92, name="Lick%d" % (i + 1))
     chips = k.joint(r, (0, 66, 0), name="Chips")
     for i in range(4):                                                                                             # chips of the star, on their way round it
         a = math.radians(90 * i + 45)
-        k.lit(chips, (17 * math.sin(a), 5 * (i % 2) - 3, 17 * math.cos(a)), (5, 5, 5), glows(D.HOT, lambda p: 0.30 + 0.05 * p[..., 1]), rot=q_axis("x", 45), name="Chip%d" % i)
+        k.lit(chips, (17 * math.sin(a), 5 * (i % 2) - 3, 17 * math.cos(a)), (5, 5, 5), glows(burns, lambda p: 0.30 + 0.05 * p[..., 1]), rot=q_axis("x", 45), name="Chip%d" % i)
+    if road:
+        return k.done()
     k.moves = (240, lambda a: (turn_round(a, "Chips", 240, 1), bob(a, "Star", 240, 1.4, 2), licks(a, k, 240, k.stride)))
     return k.done()
 
@@ -643,6 +650,65 @@ def axe(step):
     return k.done()
 
 
+def blade(step):
+    """The same hands may carry a great blade instead (Hester): longer than an arm, red where the axe is red, and at last as hot at its edges."""
+    k = Kit("R-Attachment", 13)
+    r = k.root
+    g = lambda b=0.0, s=4, dec=(): metal("gold", b, s, dec)
+    if step == 1:                       # an old duelling sword with a bite out of it; its guard was mended with wire
+        i = lambda b, s, dec=(): metal("iron", b, s, [rusty(s, 0.40)] + list(dec))
+        k.add(r, (0, -24, 0), (6, 6, 6), i(0.0, 4), p=3.0)
+        k.add(r, (0, -7, 0), (5, 28, 5), wound("crim", 3, -0.02), p=5.0)
+        k.add(r, (0, 9, 0), (6, 4, 27), i(-0.02, 5), rot=q_axis("x", -3), p=4.0)
+        k.add(r, (0, 9, 5), (7, 6, 6), wound("cord", 2, 0.04), p=5.0)
+        k.add(r, (0, 26, 0), (3, 30, 9), i(0.10, 6, [fuller("iron")]), p=6.0)
+        k.add(r, (0, 54, 0), (3, 27, 8), notched(i(0.12, 7, [fuller("iron")]), (-4, 5), 2.4), p=6.0)
+        k.add(r, (0, 70, 0), (3, 6, 6), i(0.14, 8), p=5.0)
+        k.add(r, (0, 74, 0.6), (3, 4, 3), i(0.18, 9), p=4.0)
+        return k.done()
+    if step == 2:                       # steel as broad as a palm, a red stone alight over the guard, a ribbon at the hilt
+        st = lambda b, s, dec=(): metal("steel", b, s, dec)
+        k.add(r, (0, -27, 0), (7, 7, 7), g(0.04, 5), rot=q_axis("x", 45), p=3.0)
+        k.add(r, (0, -8, 0), (5, 31, 5), leather(0.04, 3, key="crim"), p=5.0)
+        for y in (-20, -8, 4):
+            k.add(r, (0, y, 0), (6, 2, 6), g(0.0, y + 30), p=5.0)
+        k.add(r, (0, 10, 0), (7, 7, 15), g(0.05, 6), p=4.0)
+        for s in (1, -1):
+            k.spoke(r, (0, 10, 0), 90 - s * 70, 6, 22, 5, 6, g(0.08, 7 + s), p=4.0)
+        k.lit(r, (0, 11, 0), (9, 6, 6), glows(D.HOT, heart(0.34, 0.80, 5)), rot=q_axis("x", 45), name="Stone")
+        k.add(r, (0, 22, 0), (4, 18, 16), st(-0.10, 8, [fuller("steel", "gold", 0.8)]), p=6.0)
+        k.add(r, (0, 46, 0), (4, 32, 14), st(0.0, 9, [fuller()]), p=6.0)
+        k.add(r, (0, 71, 0), (4, 20, 12), st(0.04, 10, [fuller()]), p=6.0)
+        k.add(r, (0, 83, 0), (3, 6, 8), st(0.08, 11), p=5.0)
+        k.add(r, (0, 88, 0), (3, 5, 4), st(0.12, 12), p=4.0)
+        rag = k.joint(r, (0, -24, -2), name="Rag")
+        for s, x in ((1, 1.5), (-1, -1.5)):
+            k.add(rag, (x, 0, 0), (1, 18, 5), cloth("crim", 0.04, 6 + s), offset=(0, -9, -1), rot=q_mul(q_axis("x", 14 + 8 * s), q_axis("z", s * 6)), p=6.0)
+        k.moves = (180, lambda a: sway(a, "Rag", 180, lambda s: q_axis("x", 7 * s), 2))
+        return k.done()
+    bk = lambda b, s, dec=(): metal("black", b, s, dec)     # black, wider toward its end than at the hilt, both edges as hot as when it was made
+    k.add(r, (0, -31, 0), (8, 8, 8), g(0.04, 5), rot=q_axis("x", 45), p=3.0)
+    k.add(r, (0, -10, 0), (6, 36, 6), leather(0.04, 3, key="crim"), p=5.0)
+    for y in (-25, -14, -3, 7):
+        k.add(r, (0, y, 0), (7, 2, 7), g(0.0, y + 40), p=5.0)
+    k.add(r, (0, 12, 0), (9, 8, 20), bk(0.06, 6, [inlay("gold", 0, 1.0)]), p=4.0)
+    for s in (1, -1):
+        k.spoke(r, (0, 12, 0), 90 - s * 60, 9, 27, 7, 7, bk(0.08, 7 + s), p=4.0)
+        k.spoke(r, (0, 21, s * 23), 90 - s * 20, 0, 10, 5, 5, g(0.10, 9 + s), p=3.4)
+    k.lit(r, (0, 14, 0), (11, 8, 8), glows(D.HOT, heart(0.40, 0.92, 7)), rot=q_axis("x", 45), name="Heart")
+    hot = glows(D.HOT, lambda p: 0.44 + 0.10 * np.abs(p[..., 2]))
+    for i, (y, h, w) in enumerate(((27, 20, 15), (46, 20, 17), (65, 20, 19), (83, 18, 18))):
+        k.add(r, (0, y, 0), (5 - i % 2, h, w), bk(0.02, 8 + i, [cracks("ember", 4 + i, 7.0, 0.08)]), p=6.0)
+        for s in (1, -1):
+            k.lit(r, (0, y, s * (w / 2 + 1.5)), (3, h, 4), glows(D.HOT, lambda p, s=s: 0.62 + 0.10 * s * p[..., 2]))
+    for i, (y, h, w) in enumerate(((94, 5, 15), (98, 4, 10), (101, 4, 5))):
+        k.lit(r, (0, y, 0), (4 - i % 2, h, w), hot)
+    for i, (y, z, w, h, lean) in enumerate(((60, 10, 9, 20, -10), (60, -10, 9, 20, 10), (88, 5, 10, 24, -4), (86, -6, 9, 20, 6))):
+        k.flame(r, (0.6 * (i % 2), y, z), w, h, i + 1, rot=q_mul(q_axis("y", 90), q_axis("z", lean)), hot=0.95)
+    k.moves = (240, lambda a: licks(a, k, 240, k.stride))
+    return k.done()
+
+
 # ------------------------------------------------------------------------------------------------ the Tank's sword and shield
 def fuller(key="steel", line=None, wide=1.0):
     """A blade's groove: dark down its middle, or a line of another metal in it; both its edges ground bright."""
@@ -819,7 +885,7 @@ def bow(step):
     proj = k.joint(r, (0, 41, -8), name="Origin_Projectile")
     item = k.joint(proj, (0, -41, 2), name="Origin_Item")
     g = lambda b=0.0, s=4, dec=(): metal("gold", b, s, dec)
-    limb = {1: lambda b, s: wood("moss", b + 0.02, s), 2: lambda b, s: wood("oak", b - 0.06, s), 3: lambda b, s: metal("leaf", b - 0.10, s, [studs("gold", [(0, 0)], 0.6)])}[step]
+    limb = {1: lambda b, s: wood("moss", b + 0.02, s), 2: lambda b, s: wood("oak", b - 0.06, s), 3: lambda b, s: metal("leaf", b - 0.24, s, [studs("gold", [(0, 0)], 0.6)])}[step]
     grip = {1: wound("cord", 3, -0.02), 2: leather(0.04, 3, key="orng"), 3: leather(0.04, 3, key="orng")}[step]
     han = k.add(item, (0, 0, 6), (30, 5, 5), limb(-0.02, 2), rot=h2, p=5.0, name="Handle")
     k.add(han, (0, 0, 0), (13, 6, 6), grip, p=5.0)
@@ -849,7 +915,7 @@ def bow(step):
             k.lit(one, (s * 2, -1, 0), (5, 5, 7), glows(rgb_orange(), heart(0.34, 0.80, 4)), rot=q_axis("z", 45))
         else:                                                   # two wings of green metal and gold, each feather's end alight; the string is a line of light
             for i, (x, y, n, a, w) in enumerate(((-4, -1, 20, -58, 9), (4, -2, 25, -50, 10), (13, -2, 28, -44, 9), (22, -1, 27, -36, 8))):
-                f = k.add(one, (s * x, y, 0), (n, w, 3 - i % 2), metal("leaf", -0.10 + 0.04 * i, 5 + i, [ribbed("leaf", "gold")]), offset=(s * n / 2, 0, 0), rot=q(a), p=5.0, cast=False)
+                f = k.add(one, (s * x, y, 0), (n, w, 3 - i % 2), metal("leaf", -0.24 + 0.05 * i, 5 + i, [ribbed("leaf", "gold")]), offset=(s * n / 2, 0, 0), rot=q(a), p=5.0, cast=False)
                 k.lit(f, (s * (n + 1), 0, 0), (5, w - 4, 4 - i % 2), glows(rgb_orange(), lambda p, s=s: 0.44 - 0.05 * p[..., 0] * s))
             k.lit(one, (s * 0, -1, 0), (7, 7, 8), glows(rgb_orange(), heart(0.36, 0.86, 5)), rot=q_axis("z", 45))
     arrow = k.joint(han, (0, -24, 5), q_axis("z", -90), name="ARROW-PLACEHOLDER")                               # the game shows its own arrow here as the bow is drawn
@@ -874,7 +940,275 @@ def ribbed(key="gold", edge=None):
     return f
 
 
-HELD = {"staff_mage": staff_mage, "staff_healer": staff_healer, "axe": axe, "sword": sword, "shield": shield, "bow": bow}
+HELD = {"staff_mage": staff_mage, "staff_ice": lambda step, **how: staff_mage(step, ICE, "rime", **how), "staff_healer": staff_healer, "axe": axe, "blade": blade, "sword": sword, "shield": shield,
+        "shield_daisy": lambda step: shield(step, True), "bow": bow}
+
+
+# ------------------------------------------------------------------------------------------------ what they wear
+def hem(key="gold", foot=2, sides=0):
+    """A border along the foot of a cloth, and down its sides."""
+    def f(ctx, c):
+        if ctx.face in ("top", "bottom") or ctx.h < 6:
+            return c
+        sh = shade_of(ctx)
+        m = np.zeros((ctx.h, ctx.w), bool)
+        m[-foot:] = True
+        if sides and ctx.w > 6:
+            m[:, :sides] = m[:, -sides:] = True
+        near = np.zeros_like(m)
+        near[:-1] |= m[1:]
+        c = np.where((near & ~m)[..., None], c * 0.6, c)
+        return np.where(m[..., None], P[key + "3"] * 0.6 * sh + P[key + "4"] * 0.4 * sh, c)
+    return f
+
+
+def on_front(sign):
+    """The same drawing on the front and the back of a cloth: sign(x, y) is a palette's colour or None, from the block's middle."""
+    def f(ctx, c):
+        if ctx.face not in ("front", "back"):
+            return c
+        q = mid(ctx)
+        for y in range(ctx.h):
+            for x in range(ctx.w):
+                k = sign(q[y, x, 0], q[y, x, 1])
+                if k is not None:
+                    c[y, x] = P[k]
+        return c
+    return f
+
+
+def belt(cls):
+    """The first thing that is theirs: a sash in the class's colour, and at the right hip, where the fight's eye sees it, what they live by."""
+    k = Kit("Pelvis", 21)
+    r = k.root
+    g = lambda b=0.0, s=4, dec=(): metal("gold", b, s, dec)
+    key = {"Mage": "vio", "Warrior": "crim", "Healer": "white", "Tank": "navy", "Ranger": "leaf"}[cls]
+    k.add(r, (0, 4, 0), (30, 7, 22), cloth(key, 0.02, 4, [hem("gold" if cls != "Ranger" else "orng", 1)]), p=8.0)
+    tail = lambda x, z, n, lean, w=9, dec=(), name=None: k.add(r, (x, 1, z), (1 if abs(x) > 14 else w, n, w if abs(x) > 14 else 1), cloth(key, 0.02, int(n + abs(x)), [hem("gold" if cls != "Ranger" else "orng", 3)] + list(dec)),
+                                                               offset=(0, -n / 2, 0), rot=lean, p=6.0, name=name)
+    if cls == "Mage":                   # a book of spells on a strap, a star on its cover
+        tail(-15.6, 6, 21, q_axis("z", -5), 8)
+        b = k.joint(r, (-17.5, 1, -3), q_axis("z", -4), name="Book")
+        k.add(b, (0, -1, 0), (2, 6, 5), leather(0.0, 5), p=6.0)
+        k.add(b, (0, -12, 0), (7, 17, 14), cloth("vio", -0.06, 6, [star_on("gold", (0, 0), 5)]), p=9.0)
+        k.add(b, (0.2, -12, 0.8), (5, 15, 14), mat("birch", 1.2, 0.0), p=9.0)
+        for y in (-5, -19):
+            for z in (-6, 6):
+                k.add(b, (0, y, z), (8, 4, 4), g(0.06, 5), p=4.0)
+    elif cls == "Warrior":              # a sash knotted at the hip, an iron buckle, two tails that have been through something
+        k.add(r, (0, 4, 11.6), (12, 11, 3), metal("iron", 0.04, 5, [bevel(0.1, 0.3)]), p=3.0)
+        k.add(r, (0, 4, 13), (7, 6, 2), g(0.0, 6), p=3.0)
+        k.add(r, (-15.6, 3, 2), (5, 9, 9), cloth("crim", 0.08, 7), rot=q_axis("x", 30), p=3.0)
+        tail(-16, 4, 26, q_mul(q_axis("z", -6), q_axis("x", 6)), 8)
+        tail(-17, -1, 20, q_mul(q_axis("z", -9), q_axis("x", -8)), 7)
+    elif cls == "Healer":               # a satchel with a leaf cross on it, a small bottle that shines
+        k.add(r, (-17, -8, -1), (8, 14, 17), leather(0.04, 5), p=4.0)
+        k.add(r, (-19, -4, -1), (6, 9, 18), leather(0.10, 6, [cross("leaf")]), p=4.0)
+        k.add(r, (-21.6, -7, -1), (2, 4, 4), g(0.08, 5), p=3.0)
+        k.add(r, (-15, 0, 9), (5, 7, 5), metal("silver", 0.04, 6), offset=(0, -1, 2), p=4.0)
+        k.lit(r, (-15, -8, 11), (6, 9, 6), glows(D.MINT, heart(0.34, 0.80, 5)))
+        tail(-15.6, -11, 18, q_axis("z", -4), 5)
+    elif cls == "Tank":                 # a tabard before and behind with the watch's chevron, a broad belt with a gold plate
+        chev = on_front(lambda x, y: "gold4" if 0 <= (4 - abs(x) * 0.7) - y < 3.4 else None)
+        for z, lean in ((11.6, -5), (-11.6, 5)):
+            tail(0, z, 27, q_axis("x", lean), 17, [chev])
+        k.add(r, (0, 4, 0), (31, 5, 23), leather(0.0, 5), p=8.0)
+        k.add(r, (0, 4, 12), (12, 9, 3), g(0.04, 6), p=3.4)
+        k.add(r, (-16, 2, 1), (4, 11, 9), g(0.0, 7), p=4.0)
+    else:                               # a hip cloth, a coil of rope, two pouches
+        tail(-15.8, 2, 20, q_axis("z", -5), 13)
+        k.add(r, (-17.6, 0, -4), (5, 15, 13), wound("cord", 3, 0.0), rot=q_axis("x", 12), p=3.0)
+        k.add(r, (-18.4, 0, -4), (5, 8, 6), leather(-0.10, 6), rot=q_axis("x", 12), p=3.0)
+        k.add(r, (-13, 0, 11), (9, 9, 6), leather(0.06, 7), p=3.4)
+        k.add(r, (-13, 3, 11.6), (10, 4, 6), leather(0.12, 8), p=4.0)
+        k.add(r, (-13, 1, 14.8), (3, 3, 2), g(0.06, 8), p=3.0)
+    return k.done()
+
+
+def shoulder(cls):
+    """The second: a piece on the upper arms, the greater one on the right, toward the fight's eye. It goes with the arm."""
+    k = Kit("R-Arm", 23)
+    left = Node("L-Arm")
+    k.roots.append(left)
+    g = lambda b=0.0, s=4, dec=(): metal("gold", b, s, dec)
+    for root, sx, big in ((k.root, -1, 1), (left, 1, 0)):
+        lean = lambda a: q_axis("z", sx * -a)
+        if cls == "Mage":               # three folds of midnight velvet, and on the right one a golden moon with a star in it
+            for i, (y, w, h, d) in enumerate(((3, 13, 8, 17), (7, 14, 7, 18), (10, 12, 5, 16))):
+                k.add(root, (sx * (2.5 + 0.4 * i), y, 0), (w, h, d), cloth("vio", -0.06 + 0.06 * i, 5 + i, [hem("gold", 2)]), rot=lean(12 + 4 * i), p=4.0)
+            if big:
+                c = (sx * 7, 19, 0)
+                k.ring(root, c, 8, -215, 35, 6, 4, 4, g(0.06, 7), ends=0.5)
+                k.lit(root, (c[0], c[1] + 1, 0), (6, 6, 6), glows(D.LIGHT, heart(0.44, 0.90, 5)), rot=q_axis("x", 45), name="Star")
+        elif cls == "Warrior":          # black plate with a rim of gold, a mane of fur under it, three spikes on the right
+            k.add(root, (sx * 1.5, 11, 0), (15, 6, 20), mat("bark", 1.6, 0.10, [bust3.locks(2.6, 0.22, 3)]), rot=lean(8), p=3.0)
+            for i, (y, w, h, d) in enumerate(((1, 12, 8, 16), (6, 14, 8, 18), (11, 14, 7, 18))):
+                k.add(root, (sx * (3 + 0.5 * i), y, 0), (w, h, d), metal("black", 0.06 + 0.05 * i, 5 + i, [hem("gold", 1)]), rot=lean(10 + 4 * i), p=3.4)
+            for z, n, a in ((0, 17, 34), (7, 13, 28), (-7, 13, 28)) if big else ((0, 10, 30),):
+                h = k.add(root, (sx * 6, 13, z), (5, n, 5), metal("iron", 0.10, 9), offset=(0, n / 2, 0), rot=lean(a), p=3.0)
+                k.add(h, (0, n, 0), (3, 5, 3), metal("iron", 0.20, 10), offset=(0, 1.5, 0), p=3.0)
+        elif cls == "Healer":           # white wings folded over the shoulder, a green leaf under them, a pearl that clasps them
+            k.add(root, (sx * 2, 5, 0), (12, 11, 17), cloth("white", 0.0, 5, [hem("gold", 2)]), rot=lean(8), p=3.6)
+            leaf_ = mat("leaf", 1.5, -0.16, [mottle(4.0, 0.06, 3)], [vein()])
+            k.add(root, (sx * 7, 2, 0), (2, 9, 13), leaf_, rot=lean(16), p=4.0)
+            for i, (z, y, n, a) in enumerate(((5, 11, 17, 16), (0, 12, 20, 0), (-5, 11, 17, -16)) if big else ((0, 11, 13, 0),)):
+                k.add(root, (sx * (5 + 0.7 * i), y, z), (3, n, 9), feather_up(5 + i), offset=(0, n / 2 - 4, 0), rot=q_mul(lean(26), q_axis("x", a)), p=5.0)
+            k.lit(root, (sx * 9, 8, 0), (4, 6, 6), glows(D.MINT, heart(0.40, 0.86, 5)), rot=q_axis("x", 45))
+        elif cls == "Tank":             # plates as broad as the shield is high, navy in rims of gold, a sun on the right one
+            for i, (y, w, h, d) in enumerate(((-3, 12, 8, 17), (3, 14, 9, 20), (10, 17, 10, 23))):
+                k.add(root, (sx * (2.5 + 0.8 * i), y, 0), (w, h, d), metal("navy", -0.06 + 0.04 * i, 5 + i, [hem("gold", 2)]), rot=lean(6 + 4 * i), p=3.0)
+            k.add(root, (sx * 1.0, 16, 0), (5, 10, 21), g(0.02, 8), rot=lean(-6), p=4.0)
+            if big:
+                c = (sx * 13, 11, 0)
+                for a in range(0, 360, 60):
+                    k.spoke(root, c, a, 3, 9, 3, 3, g(0.10, a), p=3.4, cast=False)
+                k.lit(root, c, (5, 7, 7), glows(D.LIGHT, heart(0.46, 0.92, 5)), rot=q_axis("x", 45))
+        else:                           # leaves over leaves, green into orange
+            for i, (y, z, key, b) in enumerate(((10, 5, "leaf", 0.0), (10, -5, "leaf", 0.04), (6, 0, "leaf", -0.06), (3, 6, "orng", -0.04), (3, -6, "orng", 0.0), (0, 0, "leaf", -0.12))):
+                k.add(root, (sx * (4 + 0.5 * (i % 3)), y, z), (3, 14, 11), mat(key, 1.5, b - 0.16, [mottle(4.0, 0.06, i)], [rib_down(key)]), offset=(0, -3, 0), rot=q_mul(lean(-18), q_axis("x", z * 2.2)), p=4.0)
+            k.add(root, (sx * 1.0, 11, 0), (12, 5, 17), leather(0.04, 6), rot=lean(8), p=3.4)
+    return k.done()
+
+
+def feather_up(seed):
+    """A feather that stands: white from a cool foot, a gold end."""
+    def f(ctx, c):
+        if ctx.face not in ("left", "right"):
+            return c
+        q, h = mid(ctx), ctx.mass.half
+        foot = np.clip(0.40 - 0.6 * (q[..., 1] + h[1]) / (2 * h[1]), 0, 1)[..., None]
+        c = c * (1 - foot) + P["white1"] * foot
+        c = np.where((np.abs(q[..., 2]) < 0.6)[..., None], c * 0.8, c)
+        return np.where((q[..., 1] > h[1] - 2.6)[..., None], P["gold3"], c)
+    return mat("white", 1.5, -0.02, [mottle(5.0, 0.05, seed)], [f])
+
+
+def rib_down(key):
+    """A leaf that hangs: a pale rib down it, its foot cut to a point by its shade."""
+    def f(ctx, c):
+        if ctx.face not in ("left", "right"):
+            return c
+        q, h = mid(ctx), ctx.mass.half
+        c = np.where((np.abs(q[..., 2]) < 0.6)[..., None], P[key + "4"], c)
+        return np.where((np.abs(q[..., 2]) * 1.1 - q[..., 1] > h[1] + 1.0)[..., None], c * 0.45, c)
+    return f
+
+
+def quiver(step):
+    """At the right shoulder, for from the fight's eye a bow at rest is seen from its end: the arrows say what they are, and how many, how good."""
+    k = Kit("Chest", 25)
+    r = k.root
+    slung = q_axis("z", 26)
+    g = lambda b=0.0, s=4, dec=(): metal("gold", b, s, dec)
+    skin = {1: leather(-0.04, 3), 2: leather(0.02, 3), 3: metal("leaf", -0.18, 3, [hem("gold", 2, 1)])}[step]
+    k.add(r, (0, 0, 0), (6, 50, 26), leather(-0.10, 8), rot=slung, p=8.0)
+    n = {1: 26, 2: 32, 3: 36}[step]
+    b = k.add(r, (-3, 1, -20), (11 + step, n, 9 + step), skin, rot=q_mul(slung, q_axis("x", -5)), p=5.0)
+    if step == 1:
+        k.add(b, (0, -4, 0), (13, 6, 11), wound("cord", 3, 0.0), p=5.0)
+        k.add(b, (0, 11, 0), (14, 4, 12), leather(0.08, 6), p=4.0)
+    else:
+        k.add(b, (0, -n / 2, 0), (10 + step, 5, 8 + step), g(0.0, 5), p=4.0)
+        k.add(b, (0, n / 2 - 1, 0), (14 + step, 5, 12 + step), g(0.06, 6), p=5.0)
+        k.add(b, (0, -5, 0), (13 + step, 3, 11 + step), g(0.02, 7), p=6.0)
+    if step == 3:                       # a wing of three green feathers behind its mouth
+        for i, (a, m) in enumerate(((8, 19), (-14, 23), (-36, 19))):
+            q = k.add(b, (-6 - i, 12, -5), (8, m, 2), metal("leaf", -0.10 + 0.06 * i, 8 + i, [ribbed("leaf", "gold")]), offset=(0, m / 2, 0), rot=q_axis("z", -a + 20), p=5.0, cast=False)
+            k.lit(q, (0, m, 0), (5, 4, 3), glows(rgb_orange(), lambda p: 0.44 + 0.08 * p[..., 1]))
+    arrows = {1: ((-3.0, 1, 13, 8, 0), (1.5, -2, 16, -2, -4), (3.5, 1.5, 11, -9, 5)), 2: ((-4.5, 1.5, 15, 9, 0), (-0.5, -2.5, 19, 3, -5), (3.5, 1, 14, -5, 4), (1, 3, 17, -1, 7), (-3, -1, 12, 14, -8)),
+              3: ((-4.5, 1.5, 17, 9, 0), (-0.5, -2.5, 22, 3, -5), (3.5, 1, 16, -5, 4), (1, 3, 20, -1, 7), (4.5, -2, 13, -13, -3))}[step]
+    for i, (x, z, up, lean, tip) in enumerate(arrows):
+        shaft = k.add(b, (x, n / 2, z), (2, up, 2), wood("birch" if step == 3 else "oak", 0.06, i + 3), offset=(0, up / 2, 0), rot=q_mul(q_axis("z", lean), q_axis("x", tip)), p=6.0, cast=False)
+        if step < 3:                    # vanes of cream with a red bar
+            for t in (0, 90):
+                k.add(shaft, (0, up, 0), (8, 11, 1), vane(i), rot=q_axis("y", 45 + t), p=6.0, cast=False)
+        else:                           # vanes of light
+            for t in (0, 90):
+                k.lit(shaft, (0, up, 0), (8, 11, 1), glows(rgb_orange(), lambda p: 0.70 - 0.05 * np.abs(p[..., 0]) + 0.02 * p[..., 1]), rot=q_axis("y", 45 + t))
+    return k.done()
+
+
+def vane(seed):
+    def f(ctx, c):
+        i = np.mgrid[0:ctx.h, 0:ctx.w][0]
+        c = np.where(((i + 2 + seed) % 6 < 2)[..., None], P["crim3"], c)
+        return np.where((np.abs(np.mgrid[0:ctx.h, 0:ctx.w][1] - (ctx.w - 1) / 2) < 0.6)[..., None], c * 0.7, c) if ctx.w > 3 else c
+    return mat("birch", 1.2, 0.08, [], [f])
+
+
+# the third: a long cloak in the class's colours, paint of ours on the game's own long cape (gear3.cape), so that it swings as that does
+def cape_paint(cls):
+    import gear3
+    gear3.P.update({k: P[k] for k in P})
+    six_ = lambda n: tuple("%s%d" % (n, i) for i in range(6))
+    gold = ("gold0", "gold1", "gold2", "gold3", "gold4")
+
+    def mage(x, y):                     # a moon over the shoulder blades, stars that lie as they fell
+        r = math.hypot(x - 22, y - 34)
+        if r < 10 and math.hypot(x - 26, y - 31) > 8.5:
+            return gold, 0.80
+        for sx, sy, n in ((12, 52, 3), (31, 57, 4), (20, 66, 2), (34, 74, 2), (13, 76, 4), (25, 82, 3), (35, 46, 2), (9, 40, 2), (28, 24, 2)):
+            dx, dy = abs(x - sx), abs(y - sy)
+            if min(dx, dy) * 2.4 + max(dx, dy) < n + 0.6:
+                return gold, 0.92
+        return None
+
+    def warrior(x, y):                  # the great axe, its two edges burning
+        dx, dy = abs(x - 22), y - 46
+        if dx <= 1 and -16 <= dy <= 26:
+            return gold, 0.62
+        r = math.hypot(dx - 2, dy)
+        if 9.5 < r < 13.5 and abs(dy) < 11 and dx > 5:
+            return ("crim2", "ember", "orng3", "orng4", "orng5"), 0.86
+        if r <= 9.5 and abs(dy) < 3 + dx * 0.7 and dx > 1:
+            return ("black0", "black1", "black2", "black3"), 0.55
+        return None
+
+    def healer(x, y):                   # a vine that climbs it, leaf after leaf, and buds of light
+        mid_ = 22 + 6 * math.sin(y / 9.0)
+        if abs(x - mid_) < 1.1 and y > 22:
+            return ("leaf1", "leaf2", "leaf3"), 0.7
+        for j, ly in enumerate(range(28, 92, 9)):
+            s = 1 if j % 2 else -1
+            cx = 22 + 6 * math.sin(ly / 9.0) + s * 5
+            if (x - cx) ** 2 / 18.0 + (y - ly + s * 0.4 * (x - cx)) ** 2 / 5.0 < 1:
+                return ("leaf1", "leaf2", "leaf3", "leaf4"), 0.72 - 0.05 * (x - cx) * s
+            if math.hypot(x - cx - s * 6, y - ly + 3) < 1.7:
+                return gold, 0.9
+        return None
+
+    def tank(x, y):                     # a sun over two chevrons
+        r, a = math.hypot(x - 22, y - 32), math.degrees(math.atan2(y - 32, x - 22)) % 45
+        if r < 5 or (r < 10.5 and min(a, 45 - a) < 9):
+            return gold, 0.88 if r < 5 else 0.70
+        for top in (50, 64):
+            d = y - (top + abs(x - 22) * 0.75)
+            if 0 <= d < 7 and abs(x - 22) <= 13:
+                return gold, 0.92 if d < 1 else 0.30 if d >= 6 else 0.62
+        return None
+
+    def ranger(x, y):                   # leaves laid over one another like scales, green above, and toward the foot as in autumn
+        row = (y - 10) // 7
+        fx, fy = (x + 5 * (row % 2)) % 10 - 4.5, (y - 10) % 7
+        edge = abs(fx) * 0.85 + fy > 6.6
+        fall = (y - 10) / 85.0 + 0.16 * math.sin(x * 1.7 + row * 2.3)
+        keys_ = ("leaf0", "leaf1", "leaf2", "leaf3") if fall < 0.52 else ("orng0", "orng1", "orng2", "orng3") if fall > 0.72 else ("moss1", "moss2", "moss3", "gold2")
+        return keys_, 0.12 if edge else 0.86 if abs(fx) < 0.7 else 0.62 - 0.05 * fy
+
+    ramp, trim, sign, torn, seed = {"Mage": (six_("vio"), gold, mage, 5, 41), "Warrior": (six_("crim"), ("black0", "black1", "black3", "black4"), warrior, 16, 43), "Healer": (six_("white"), gold, healer, 3, 45),
+                                    "Tank": (six_("navy"), gold, tank, 4, 47), "Ranger": (six_("leaf"), ("orng1", "orng2", "orng3", "orng4"), ranger, 12, 49)}[cls]
+    return gear3.cape(ramp, trim, sign, torn, seed)
+
+
+WORN = {**{"belt_" + c.lower(): (lambda c=c: belt(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, **{"shoulder_" + c.lower(): (lambda c=c: shoulder(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")},
+        **{"quiver_%d" % i: (lambda i=i: quiver(i)) for i in (1, 2, 3)}}
+CAPES = {"cape_" + c.lower(): c for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}
+
+
+def wears(cls, step):
+    """What a class wears of ours at a step, a thing more each time."""
+    c = cls.lower()
+    return (["quiver_%d" % step] if cls == "Ranger" else []) + ["belt_" + c] + (["shoulder_" + c] if step > 1 else []) + (["cape_" + c] if step > 2 else [])
 
 
 # ------------------------------------------------------------------------------------------------ model, texture, clip
@@ -899,7 +1233,28 @@ def finish(k, width=256):
     return B.to_json(k.roots), atlas, clip, sum(B.count_nodes([r]) for r in k.roots)
 
 
-_BUILT = {}
+_BUILT, _WORN = {}, {}
+
+
+def worn_model(what):
+    """A worn thing as the client hangs it: (a model, the bone it hangs from), one for each of its roots; a cape is stood in for by three lengths of cloth."""
+    if what not in _WORN:
+        if what in CAPES:
+            pic = cape_paint(CAPES[what])
+            root = Node("Chest")
+            up, z = root, -11.0
+            for i, (x, y, w, h) in enumerate(((4, 10, 36, 35), (0, 45, 43, 26), (0, 71, 44, 24))):
+                n = Node("Cape%d" % (i + 1), pivot=(0, 9, z) if i == 0 else (0, -(35, 26)[i - 1], 0), rot=q_axis("x", (7, 4, 5)[i]), shape=Shape("quad", (w, h), offset=(0, -h / 2, 0), shading="flat", double_sided=True, transparent=True))
+                n.shape.layout = {"front": (x, y)}
+                up.add(n)
+                up = n
+            m = B.to_json([root])
+            _WORN[what] = [(F3.Model(m, pic), "Chest")]
+        else:
+            k = WORN[what]()
+            m, atlas, clip, _n = finish(k, 128)
+            _WORN[what] = [(F3.Model([n], atlas), n["name"]) for n in m["nodes"]]
+    return _WORN[what]
 
 
 def built(what, step):
@@ -943,9 +1298,10 @@ def text(im, at, s, size=15, fill=(255, 255, 255)):
 
 GEAR = {"Mage": lambda step: [("staff_mage", "right")], "Healer": lambda step: [("staff_healer", "right")], "Warrior": lambda step: [("axe", "right")],
         "Tank": lambda step: [("sword", "right"), ("shield", "left")], "Ranger": lambda step: [("bow", "left")]}
+OWN = {"Yarrow": [("staff_ice", "right")], "Hester": [("blade", "right")], "Nell": [("sword", "right"), ("shield_daisy", "left")]}      # whose is another than their class's
 
 
-WEARS = {c: (lambda step, name: []) for c in GEAR}
+WEARS = {c: (lambda step, name, c=c: wears(c, step)) for c in GEAR}
 
 
 def ground_model(kind="meadow", wide=14):
