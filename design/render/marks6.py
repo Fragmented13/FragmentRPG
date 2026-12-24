@@ -145,6 +145,8 @@ class Piece:
         self.name, self.parts, self.frames = name, parts, frames
         g = how.get
         self.at, self.turn, self.size, self.frame, self.shown = how["at"], g("turn"), g("size"), g("frame"), g("shown")
+        self.own = None                                     # (a block alone) how the block itself is turned in its piece
+        self.play, self.draw = g("play"), g("draw")         # (Play) play(f): place, turn, size, shown at a frame of its one clip; draw(f): which of its drawings
         self.beats = g("beats", 24)                         # drawings a loop
         self.late, self.pop, self.comes, self.goes = g("late", 0.0), g("pop", 1.3), g("comes", (0, 0, 0)), g("goes", (0, 0, 0))
         self.rises, self.spin, self.gone = g("rises", 0.42), g("spin"), g("gone", 1.0)     # how much of its own coming it takes to be up; spin(k): turned so as it goes; gone: when, of Off
@@ -179,6 +181,15 @@ class Mark:
     def blocks(self, parts, at, **how):
         """Blocks under a node of their own, which goes where at(t) says."""
         self.n += 1
+        if len(parts) == 1 and not any(parts[0].at):        # a block alone is a node, not two: many of these stand at once
+            b, name = parts[0], "B%d" % self.n
+            s = Shape("box", b.size, painter=b.paint, shading="fullbright" if b.glow else "flat", faces=list(b.faces), frames=2 if b.two else 1)
+            self.lift.add(Node(name, rot=b.rot, shape=s))
+            self._share(s, (id(b.paint), b.size, b.two, tuple(b.faces)))
+            p = Piece(name, [name], 1, dict(how, at=at))
+            p.two, p.rest, p.own = [name] if b.two else [], b.rot, b.rot
+            self.pieces.append(p)
+            return p
         node = Node("G%d" % self.n)
         self.lift.add(node)
         names = []
@@ -240,6 +251,39 @@ class Mark:
             there = bool(p.shown(t))
         return at, q, np.broadcast_to(np.maximum(0.02, big * own), 3), there
 
+    def write(self, a, p, pos, rot, big, seen):
+        """A piece's places, turns, sizes and whether it shows, sampled frame by frame: as the few keys that say the same."""
+        for f, v in keys(pos, 0.22):
+            a.pos(p.name, f, v, smooth=False)
+        turns = keys(rot, 0.9)
+        if p.turn or len(turns) > 2 or any(abs(x - y) > 1e-6 for _f, t_ in turns for x, y in zip(t_, getattr(p, "rest", B.QI))):
+            for f, v in turns:
+                a.rot(p.name, f, v, smooth=False)
+        sizes = keys(big, 0.012)
+        if len(sizes) > 2 or any(abs(v - 1) > 1e-6 for _f, t_ in sizes for v in t_):
+            for s in p.parts:
+                own = self.rest_at[s]
+                for f, v in sizes:
+                    a.stretch(s, f, v, smooth=False)
+                    if s != p.name and any(abs(x) > 1e-6 for x in own):                # a group's blocks draw in toward its middle as they shrink
+                        a.pos(s, f, tuple(float(o * (b - 1)) for o, b in zip(own, v)), smooth=False)
+        last = None
+        for f, there in seen:
+            if there != last:
+                for s in p.parts:
+                    a.visible(s, f, bool(there))
+                last = there
+
+    @staticmethod
+    def small(a):
+        """As JSON, its numbers no finer than anybody sees."""
+        j = a.to_json()
+        for tr in j["nodeAnimations"].values():
+            for ch, places in (("position", 2), ("shapeStretch", 3), ("orientation", 4)):
+                for one in tr[ch]:
+                    one["delta"] = {k: round(v, places) for k, v in one["delta"].items()}
+        return j
+
     def clip(self, kind, count=0):
         length = self.long[kind]
         a = B.AbsAnim(length, [self.root], hold_last=kind != "Loop")
@@ -253,7 +297,7 @@ class Mark:
             pos, rot, big, seen = [], [], [], []
             for f in range(0, length + 1, 2 if kind == "Loop" else 1):
                 at, q, size, there = self.state(p, kind, f)
-                q = tuple(float(v) for v in B.q_norm(q))
+                q = tuple(float(v) for v in B.q_norm(q_mul(q, p.own) if p.own and q is not p.rest else q))
                 if rot and sum(x * y for x, y in zip(rot[-1][1], q)) < 0:
                     q = tuple(-v for v in q)
                 pos.append((f, tuple(float(v) for v in at)))
@@ -263,26 +307,7 @@ class Mark:
             if kind == "Loop":                              # it closes
                 pos[-1], big[-1] = (length, pos[0][1]), (length, big[0][1])
                 rot[-1] = (length, rot[0][1] if sum(x * y for x, y in zip(rot[-2][1], rot[0][1])) >= 0 else tuple(-v for v in rot[0][1]))
-            for f, v in keys(pos, 0.22):
-                a.pos(p.name, f, v, smooth=False)
-            turns = keys(rot, 0.9)
-            if p.turn or len(turns) > 2 or any(abs(x - y) > 1e-6 for x, y in zip(turns[0][1], getattr(p, "rest", B.QI))):
-                for f, v in turns:
-                    a.rot(p.name, f, v, smooth=False)
-            sizes = keys(big, 0.012)
-            if len(sizes) > 2 or any(abs(v - 1) > 1e-6 for _f, t_ in sizes for v in t_):
-                for s in p.parts:
-                    own = self.rest_at[s]
-                    for f, v in sizes:
-                        a.stretch(s, f, v, smooth=False)
-                        if s != p.name and any(abs(x) > 1e-6 for x in own):            # a group's blocks draw in toward its middle as they shrink
-                            a.pos(s, f, tuple(float(o * (b - 1)) for o, b in zip(own, v)), smooth=False)
-            last = None
-            for f, there in seen:
-                if there != last:
-                    for s in p.parts:
-                        a.visible(s, f, bool(there))
-                    last = there
+            self.write(a, p, pos, rot, big, seen)
             if kind == "Off" or p.only == "On":
                 for s in p.parts:
                     a.visible(s, length if kind == "Off" else length - 1, False)
@@ -300,12 +325,7 @@ class Mark:
                     if on != last:
                         a.uv(s, f, 0, 0 if on else self.stride[s])
                     last = on
-        j = a.to_json()
-        for tr in j["nodeAnimations"].values():
-            for ch, places in (("position", 2), ("shapeStretch", 3), ("orientation", 4)):
-                for one in tr[ch]:
-                    one["delta"] = {k: round(v, places) for k, v in one["delta"].items()}
-        return j
+        return self.small(a)
 
     def finish(self):
         """Its texture, with every paint in it once; each face's place there."""
@@ -371,8 +391,8 @@ def tongue(ramp, w=34, h=48, frames=6, salt=1, parts=((0.0, 1.0, 0.40), (-0.27, 
             half = w * wide * np.where(q < 0.16, 0.78 + 0.22 * np.sin(math.pi / 2 * q / 0.16), (1 - np.clip((q - 0.16) / 0.84, 0, 1)) ** 0.78) * (1 - 0.62 * np.clip(q * 1.3, 0, 1) * np.maximum(0, 1.7 * eaten - 0.62))
             deep = np.maximum(deep, np.where(v < 0.95 * tall, half - np.abs(d.X - middle), -9))
         inside = deep > 0.35
-        band = deep - cool - 6.5 * np.clip(v - 0.30, 0, 1)                             # how far in from the edge, less the higher it is
-        level = np.select([(band > 8.6) & (v < 0.20), (band > 5.6) & (v < 0.52), band > 2.0, band > -0.2], [5, 4, 3, 2], 1)
+        band = (deep - cool) * 34.0 / w - 6.5 * np.clip(v - 0.30, 0, 1)                  # how far in from the edge, less the higher it is
+        level = np.select([(band > 9.4) & (v < 0.16), (band > 6.4) & (v < 0.46), band > 2.6, band > 0.2], [5, 4, 3, 2], 1)
         d.lay(inside, level)
         for i in range(2):                                                              # licks that have let go
             g = (t + 0.5 * i + 0.21 * salt) % 1.0
@@ -396,6 +416,19 @@ def five(ramp, r=11, turn=-math.pi / 2, lit=(5, 3), rim=0):
         d.lay(d.poly([(c, c), points[i], points[(i + 1) % 10]]) & whole, lit[1] if i not in (4, 6) else lit[1] - 1)
     d.lay(d.stroke(points[0][0], points[0][1] + 2, c, c, 0.5) & whole, 6)
     d.contour(rim, 0, over=whole)
+    return pics(d, ramp)
+
+
+def flash(ramp, r=16, points=9, salt=3):
+    """The instant something bursts: a star of thin rays, no two alike, pale in its heart."""
+    w = 2 * r + 4
+    c = w / 2.0
+    d = D.Ink(w, w)
+    whole = d.star(c, c, points, r, r * 0.34, 0.3, 1.7, 0.42, salt)
+    d.lay(whole, 3)
+    d.lay(d.star(c, c, points, r * 0.80, r * 0.28, 0.3, 1.7, 0.42, salt), 4)
+    d.lay(d.star(c, c, points, r * 0.56, r * 0.20, 0.3, 1.7, 0.42, salt), 6)
+    d.contour(1, 0, over=whole)
     return pics(d, ramp)
 
 
@@ -804,3 +837,652 @@ WORN = {
     "burn": (burn, "feet", True), "deep burn": (deep_burn, "feet", True), "chill": (chill, "feet", True), "numb": (numb, "feet", True), "stagger": (stagger, "head", False), "dazzled": (dazzle, "head", False),
     "buffet": (buffet, "feet", True),
 }
+
+
+# ================================================================================================ what runs along the ground
+# A wave is a row of these after another, each a cell a block and a half wide with one clip, Play, that is its whole life: out of the ground
+# in four frames, a little too far, there, gone, something left behind for a moment. stage/Waves.java lays them from the caster to the
+# last enemy, the next row a twentieth of a second after the one before; +X is the way the wave runs (_L: the same for the enemies').
+ARC = ["#1c0f3a", "#3b1d78", "#6a2fc0", "#a24bf0", "#d48cff", "#f1d6ff", "#ffffff"]
+WOOD = ["#24150a", "#4c2f16", "#7d5228", "#ad7a3e", "#d6a662", "#f2d397", "#fff3d0"]
+SOIL = ["#1b1614", "#382f29", "#594c41", "#7d6d5d", "#a39480", "#c9bba4", "#eae0cc"]
+VANE = ["#3a0a10", "#7c1820", "#c2322c", "#e8604a", "#f5e6c8", "#fff6e2", "#ffffff"]
+
+
+class Play(Mark):
+    """One clip, a whole life: what it shows is said frame by frame."""
+
+    def __init__(self, name, length, wide=256):
+        super().__init__(name, wide=wide)
+        self.long = {"Play": length}
+
+    def blocks(self, parts, play, **how):
+        return super().blocks(parts, None, play=play, **how)
+
+    def flat(self, drawings, play, k=1.5, rest=LEAN, both=False, **how):
+        return super().flat(drawings, None, k=k, rest=rest, both=both, play=play, **how)
+
+    def clip(self, kind="Play", count=0):
+        length = self.long["Play"]
+        a = B.AbsAnim(length, [self.root], hold_last=True)
+        a.pos("Lift", 0, (0, UNDER, 0), smooth=False)
+        a.pos("Lift", length, (0, UNDER, 0), smooth=False)
+        for p in self.pieces:
+            pos, rot, big, seen, rest = [], [], [], [], getattr(p, "rest", B.QI)
+            for f in range(length + 1):
+                at, q, size, there = p.play(f)
+                q = tuple(float(v) for v in B.q_norm(rest if q is None else q_mul(q, p.own) if p.own else q))
+                if rot and sum(x * y for x, y in zip(rot[-1][1], q)) < 0:
+                    q = tuple(-v for v in q)
+                pos.append((f, tuple(float(v) for v in at)))
+                rot.append((f, q))
+                big.append((f, tuple(float(v) for v in np.maximum(0.02, np.broadcast_to(np.array(size, float), 3)))))
+                seen.append((f, bool(there) and f < length))
+            self.write(a, p, pos, rot, big, seen)
+            last = None
+            if p.frames > 1:
+                for f in range(length):
+                    n = int(p.draw(f) if p.draw else f // 5) % p.frames
+                    if n != last:
+                        a.uv(p.name, f, 0, (p.frames // 2 - n) * self.stride[p.name])
+                    last = n
+            for s in p.two:
+                last = None
+                for f in range(length):
+                    on = bool(p.flash and p.flash(f))
+                    if on != last:
+                        a.uv(s, f, 0, 0 if on else self.stride[s])
+                    last = on
+        return self.small(a)
+
+    def build(self):
+        atlas, many = self.finish()
+        clips = {"Play": self.clip()}
+        self.lift.pivot = (0, -UNDER, 0)
+        return B.to_json([self.root]), atlas, clips, many
+
+
+def line(*points):
+    """A value by the frame: straight between (frame, value) points."""
+    t, v = [p[0] for p in points], [p[1] for p in points]
+    return lambda f: float(np.interp(f, t, v))
+
+
+def thrown(start, v, up, born, end, spin=(220, 0, 140), half=4.0, fall=0.36, late=10):
+    """A piece's life: thrown, it tumbles, lands and lies, and shrinks away in its last frames. spin: degrees a second about x, y, z."""
+    x, y, z = start
+    lands = (up + math.sqrt(max(0.0, up * up + 2 * fall * max(0.0, y - half)))) / fall
+
+    def play(f):
+        g = f - born
+        if g < 0 or f >= end:
+            return start, None, 0.02, False
+        h = min(g, lands)
+        q = q_mul(q_mul(q_axis("y", spin[1] * h / 60.0), q_axis("x", spin[0] * h / 60.0)), q_axis("z", spin[2] * h / 60.0))
+        return (x + v[0] * h, y + up * h - fall * h * h / 2, z + v[1] * h), q, min(1.0, (end - f) / float(late)), True
+    return play
+
+
+def lying(at, out, size=(1.0, 1.0)):
+    """A drawing that lies on the ground: out by out(f), 0..1."""
+    return lambda f: (at, None, (max(0.02, size[0] * out(f)), max(0.02, size[1] * out(f)), 1), out(f) > 0.03)
+
+
+# ---- drawings that lie on the ground, or stand over it for a moment
+def blotch(w, h, salt, rough=0.42):
+    """How far inside a ragged round each pixel is, 1 its middle, 0 its edge; and its coordinates."""
+    d = D.Ink(w, h)
+    u, v = (d.X - w / 2) / (w / 2 - 1), (d.Y - h / 2) / (h / 2 - 1)
+    a = np.arctan2(v, u)
+    wander = rough * (D.noise(5 * np.cos(a) + 20, 5 * np.sin(a) + 20, 1.6, salt) - 0.5) + 0.5 * rough * (D.noise(d.X, d.Y, 5.0, salt + 1) - 0.5)
+    return d, 1 - np.hypot(u, v) * (1.12 + wander)
+
+
+def scorch(w=72, h=48, salt=3, crust=COAL, hot=D.HOT):
+    """Burnt ground: soot with cracks that glow, and the same gone dark."""
+    out = []
+    for f in range(2):
+        d, deep = blotch(w, h, salt)
+        d.lay(deep > 0, 1)
+        d.lay(deep > 0.16, np.where(D.noise(d.X, d.Y, 4.0, salt + 5) > 0.55, 3, 2))
+        r = np.abs(D.noise(d.X, d.Y * 1.4, 9.0, salt + 9) - 0.5)
+        if f == 0:
+            d.lay((deep > 0.10) & (r < 0.075), 2, 1)
+            d.lay((deep > 0.18) & (r < 0.045), 3, 1)
+            d.lay((deep > 0.34) & (r < 0.020), 4, 1)
+        else:
+            d.lay((deep > 0.14) & (r < 0.045), 1, 1)
+        out.append(np.array(d.image([crust, hot])))
+    return out
+
+
+def rime(w=80, h=52, salt=5):
+    """Frost on the ground: pale at its rim, clear and deep in the middle, needles running out of it."""
+    d = D.Ink(w, h)
+    u, v = (d.X - w / 2) / (w / 2 - 1), (d.Y - h / 2) / (h / 2 - 1)
+    turn, r = np.arctan2(v, u) / TAU, np.hypot(u, v)
+    rays = sum(a * np.abs(((turn * n + p) % 1.0) - 0.5) * 2 for n, p, a in ((9, 0.37, 0.22), (15, 0.11, 0.12), (23, 0.71, 0.07)))
+    deep = 0.60 + rays - r
+    cell = D._hash(np.floor(u * 6 + v * 3.1), np.floor(v * 5 - u * 2.3), salt)
+    d.lay(deep > 0, 5)
+    d.lay(deep > 0.07, 4)
+    d.lay(deep > 0.20, np.where(cell > 0.6, 4, 3))
+    d.lay(deep > 0.46, np.where(cell > 0.7, 3, 2))
+    d.lay((np.abs(((turn * 11 + 0.23) % 1.0) - 0.5) < 0.012 / np.maximum(r, 0.15)) & (deep > 0.06) & (r > 0.14), 6)
+    d.contour(2, 0)
+    return pics(d, ICE)
+
+
+def cracks(w=88, h=56, salt=7, ramp=ROCK, hot=None):
+    """The ground broken open: dark cracks from the middle, forked, one edge of each in the light."""
+    d = D.Ink(w, h)
+    m = np.zeros((h, w), bool)
+    for i in range(7):
+        a = TAU * (i + D.rnd(i, salt, -0.25, 0.25)) / 7
+        far = D.rnd(i, salt + 1, 0.66, 1.0)
+        pts = D.zigzag(w / 2, h / 2, w / 2 + far * (w / 2 - 3) * math.cos(a), h / 2 + far * (h / 2 - 3) * math.sin(a), 4, 3.6, salt + 10 * i)
+        for j, (p0, p1) in enumerate(zip(pts, pts[1:])):
+            m |= d.stroke(p0[0], p0[1], p1[0], p1[1], 2.6 - 0.6 * j, 2.0 - 0.6 * j if j < 3 else 0.3)
+        x, y = pts[2]
+        m |= d.stroke(x, y, x + 9 * math.cos(a + 0.9), y + 6 * math.sin(a + 0.9), 1.1, 0.2)
+    up = np.zeros_like(m)
+    up[:-1] = m[1:]
+    d.lay(up & ~m, 5)
+    side = np.zeros_like(m)
+    side[1:] = m[:-1]
+    d.lay(side & ~m, 2)
+    d.lay(m, 0)
+    if hot:
+        thin = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
+        d.lay(thin, 3, 1)
+        d.lay(thin & np.roll(thin, 1, 0) & np.roll(thin, 1, 1), 4, 1)
+    return np.array(d.image([ramp, hot or ramp]))
+
+
+def dust(ramp=D.DUST, w=64, h=44, frames=7, salt=2, tones=(3, 2, 4), rim=1, many=20):
+    """A cloud along the ground: lumps that roll out to both sides, lit from the upper left, hollow out and are gone."""
+    out = []
+    for f in range(frames):
+        t = f / float(frames - 1)
+        d = D.Ink(w, h)
+        lumps = []
+        for i in range(many):
+            side, late = (-1 if i % 2 else 1), D.rnd(i, salt + 5, 0, 0.16)
+            far = D.out(max(0.0, t - late) + 0.06, 2.4) * (0.06 + 0.94 * i / float(many - 1)) ** 0.8
+            r = D.rnd(i, salt + 2, 0.40, 1.0) * h * 0.165 * (1.25 - 0.45 * far) * math.sin(math.pi * min(1.0, 0.24 + 0.80 * t)) + 0.8
+            x, y = w / 2 + side * far * (w * 0.42), h - 2 - r * 0.8 - (0.10 + 0.55 * D.rnd(i, salt + 1)) * h * 0.55 * D.out(t, 1.6) * (1 - 0.5 * far)
+            lumps.append((y, x, r, max(0.0, (t - 0.30 - 0.22 * D.rnd(i, salt + 3)) / 0.55)))
+        for y, x, r, eaten in sorted(lumps):                                            # those behind first
+            if eaten >= 1 or r < 1:
+                continue
+            m = d.disc(x, y, r) & ~(d.disc(x + 0.35 * r, y + 0.9 * r * (1 - 0.72 * eaten), r * (0.25 + 0.9 * eaten)) if eaten > 0 else np.zeros((h, w), bool))
+            d.contour(rim, 0, over=m)
+            d.lay(m, tones[1])
+            d.lay(m & d.disc(x - 0.24 * r, y - 0.28 * r, r * 0.76), tones[0])
+            if r > 4:
+                d.lay(m & d.disc(x - 0.42 * r, y - 0.46 * r, r * 0.30), tones[2])
+        d.contour(rim, 0)
+        out.append(pics(d, ramp))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ the cells
+ACROSS = q_mul(q_axis("y", 90), LIE)       # a drawing that lies along the row
+
+
+def wave_fire():
+    """A wall of fire that rolls: tongues shoot up out of burst ground, lean the way they run, fall below the waist of whoever stands there
+    and go on burning low on the scorched earth."""
+    r = Play("Wave_Fire", 84)
+    r.flat(scorch(104, 50), lying((0, 1.2, 0), line((1, 0), (6, 1.12), (10, 1), (66, 1), (82, 0))), k=1.35, rest=ACROSS, draw=lambda f: 0 if f < 44 else 1)
+    big = [tongue(D.HOT, 38, 54, salt=1), tongue(D.HOT, 38, 54, salt=4, parts=((0.10, 1.0, 0.38), (-0.24, 0.80, 0.28)))]
+    for i in range(7):
+        z, x, k, born = -63 + 21 * i, (-9, 8, -3, 11, -8, 5, -2)[i], (1.75, 2.05, 1.60, 2.15, 1.80, 1.95, 1.55)[i], (2, 1, 0, 1, 0, 2, 3)[i]
+        high = line((born, 0), (born + 5, 1.28), (born + 9, 1.02), (born + 14, 0.94), (born + 24, 0.31), (62, 0.25), (76, 0))
+        wide = line((born, 0.5), (born + 4, 1.12), (born + 9, 1.0), (born + 24, 0.62), (62, 0.50), (76, 0.2))
+        over = line((born, -26), (born + 9, -13), (born + 24, -3), (84, 0))
+
+        def play(f, x=x, z=z, k=k, high=high, wide=wide, over=over, born=born):
+            tall = 54 * k * high(f)
+            a = math.radians(over(f))
+            return (x - math.sin(a) * tall / 2, tall / 2 * math.cos(math.radians(P.TILT)) + 1, z), q_mul(q_axis("z", over(f)), LEAN), (wide(f), high(f), 1), f >= born and high(f) > 0.03
+        r.flat(big[i % 2], play, k=k, draw=lambda f, i=i: f // 4 + 5 * i)
+    for i in range(5):
+        size = [(13, 11, 12), (10, 9, 9), (9, 8, 10)][i % 3]
+        r.blocks([coal(size, 2 + i % 3, COAL)], thrown((D.rnd(i, 21, -8, 14), 4, -52 + 26 * i), (D.rnd(i, 23, 0.7, 2.1), D.rnd(i, 24, -0.4, 0.8)), D.rnd(i, 25, 3.6, 5.6), 1 + i % 3, 58 + 3 * i, (420, 60, 260), size[1] / 2.0))
+    for i in range(3):
+        r.blocks([Box((0, 0, 0), (5, 5, 5), matter((5, 5, 5), D.HOT, 40, base=0.55, rise=0, planes=None, rim=0.14))],
+                 thrown((D.rnd(i, 31, -12, 12), 20, -44 + 44 * i), (D.rnd(i, 33, -0.2, 0.9), D.rnd(i, 34, -0.4, 0.4)), D.rnd(i, 35, 1.5, 2.6), 5 + 2 * i, 54 + 5 * i, (300, 200, 100), 3, 0.022, 14))
+    return r
+
+
+def wave_ice():
+    """Spikes of ice punch up out of the ground row after row, a little too far, stand, flash, and break in pieces, the first row first; rime
+    is left where they stood."""
+    r = Play("Wave_Ice", 84)
+    broke = 34
+    r.flat(rime(108, 50), lying((0, 1.2, 0), line((0, 0), (5, 1.1), (9, 1), (68, 1), (82, 0))), k=1.3, rest=ACROSS)
+    for i, (z, x, high, wide, tip, side, born, which) in enumerate(((-54, 4, 72, 24, 16, -14, 2, 0), (-29, -8, 104, 29, 12, -6, 1, 1), (0, 6, 122, 32, 10, 0, 0, 2), (27, -7, 84, 26, 15, 7, 1, 0), (52, 7, 58, 21, 20, 14, 2, 3))):
+        turn = q_mul(q_axis("z", -tip), q_mul(q_axis("x", side), q_axis("y", 24 * i)))
+        up = line((born, -1.02), (born + 4, 0.13), (born + 8, 0), (84, 0))
+        way = B.q_to_mat(turn)[:3, :3] @ np.array((0, 1.0, 0))
+        r.blocks(spire(high, wide, (3, 12, 20, 27)[which], turn=turn, base=0.34, blocks=3 if high > 80 else 2), lambda f, x=x, z=z, high=high, up=up, way=way, born=born: (tuple(np.array((x, -3, z)) + way * high * up(f)), None, 1.0, born <= f < broke),
+                 flash=lambda f: f >= broke - 4)
+    for i in range(10):
+        size = [(17, 15, 14), (13, 17, 12), (12, 11, 13)][i % 3]
+        x, z = D.rnd(i, 41, -14, 16), -58 + 13 * i
+        r.blocks([Box((0, 0, 0), size, matter(size, ICE, 50 + i % 3, base=0.40, planes=(7.0, 0.12), rise=0.14, rim=0.42, grain=0.015))],
+                 thrown((x, D.rnd(i, 43, 14, 74), z), (D.rnd(i, 44, -0.5, 2.1), D.rnd(i, 48, -0.8, 1.0)), D.rnd(i, 45, 1.0, 3.4), broke, 68 + i, (D.rnd(i, 46, -500, 500), 90, D.rnd(i, 47, -400, 400)), 6, 0.36, 12))
+    return r
+
+
+def wave_earth():
+    """The ground heaves: a row of slabs is thrown up on its edge as something goes by under it, a tooth of rock breaks through, and all of it
+    drops back with a jolt; stones and cracks are left."""
+    r = Play("Wave_Earth", 90)
+    r.flat(cracks(104, 58), lying((2, 1.2, 0), line((0, 0), (5, 1.1), (9, 1), (76, 1), (89, 0))), k=1.3, rest=ACROSS)
+    soil = lambda size, seed: matter(size, SOIL, seed, base=0.36, planes=(10.0, 0.10), rise=0.10, rim=0.24, grain=0.07, spots=(4.0, 0.18, -0.12))
+    for i, (z, w, d, born, turn) in enumerate(((-46, 46, 40, 1, 8), (-3, 52, 42, 0, -6), (42, 44, 38, 2, 7))):
+        size = (w, 15, d)
+        tilt = line((born, 0), (born + 5, 46), (born + 9, 38), (born + 15, 39), (born + 21, 5), (born + 24, 12), (born + 28, 7), (90, 7))
+        lift = line((born, -16), (born + 5, 11), (born + 9, 7), (born + 15, 8), (born + 21, -3), (born + 24, 2), (born + 28, -2), (born + 36, -3), (born + 54, -24))
+
+        def play(f, z=z, w=w, tilt=tilt, lift=lift, born=born, turn=turn):
+            a = math.radians(tilt(f))                       # it turns about its back edge
+            return (-w / 2 + w / 2 * math.cos(a), lift(f) + w / 2 * math.sin(a), z), q_mul(q_axis("y", turn), q_axis("z", tilt(f))), 1.0, born <= f < born + 54
+        r.blocks([Box((0, 0, 0), size, soil(size, 3 + i), None, False, False), Box((0, 8, 0), (w - 6, 4, d - 6), matter((w - 6, 4, d - 6), SOIL, 9 + i, base=0.46, planes=(7.0, 0.08), rim=0.2, grain=0.10, spots=(5.0, 0.22, 0.12)), None, False, False)], play)
+    for i, (x, z, high, wide, tip, born) in enumerate(((16, -24, 66, 25, 16, 2), (18, 24, 50, 21, 20, 3))):
+        turn = q_mul(q_axis("z", -tip), q_axis("y", 30 * i + 20))
+        way = B.q_to_mat(turn)[:3, :3] @ np.array((0, 1.0, 0))
+        up = line((born, -1.05), (born + 4, 0.10), (born + 8, 0), (born + 17, 0), (born + 30, -1.05))
+        r.blocks(spire(high, wide, 5 + i, turn=turn, ramp=ROCK, base=0.38, two=False, glow=False, planes=(7.0, 0.11), rim=0.24, grain=0.05),
+                 lambda f, x=x, z=z, high=high, up=up, way=way, born=born: (tuple(np.array((x, -3, z)) + way * high * up(f)), None, 1.0, born <= f < born + 30))
+    for i in range(7):
+        size = [(13, 11, 12), (9, 9, 10), (7, 8, 7), (11, 8, 9)][i % 4]
+        r.blocks([lump(size, 3 + i % 4, SOIL if i % 2 else ROCK, base=0.44)], thrown((D.rnd(i, 51, -14, 16), 5, -54 + 18 * i), (D.rnd(i, 53, -0.8, 2.1), D.rnd(i, 54, -0.6, 0.8)), D.rnd(i, 55, 3.4, 6.0), 1 + i // 2, 70 + 2 * i, (380, 40, 260), size[1] / 2.0))
+    puff = dust()
+    for i, (x, z, k, born) in enumerate(((-6, 40, 1.5, 2), (14, -8, 1.5, 19))):       # as it breaks out, and as the slabs drop
+        r.flat(puff, lambda f, x=x, z=z, k=k, born=born: ((x, 44 * k / 2 * 0.80, z), None, 1.0, born <= f < born + 28), k=k, draw=lambda f, born=born: min(6, (f - born) // 4) if f >= born else 0)
+    return r
+
+
+def ring_of_wind(ramp, r=30, many=3, thick=6.5, salt=3):
+    """Strands of wind on a round, seen from above: each thick at its head, frayed at its tail, a dark edge under it."""
+    w = 2 * r + 4
+    d = D.Ink(w, w)
+    for i in range(many):
+        a = TAU * i / many
+        d.crescent((w / 2, w / 2), r, r, 0.0, a, a + TAU / many * 0.86, 0, 1, thick, peak=0.80, heat=5, salt=salt + i, strand=1.7, worn=0.12)
+    d.contour(1, 0)
+    return pics(d, ramp)
+
+
+def leaf_parts(seed=3):
+    half = lambda k, base: matter((13, 2, 5), LEAFS, k, base=base, rim=0.2, planes=None, rise=0, cut=leaf_cut)
+    return [Box((0, 0.8, 2.2), (13, 2, 5), half(3, 0.50), q_axis("x", 24)), Box((0, 0.8, -2.2), (13, 2, 5), half(8, 0.34), q_mul(q_axis("x", -24), q_axis("y", 180)))]
+
+
+def wave_wind():
+    """A whirl of wind stands up from the ground, wide at its top, leaves and dust caught in it; it loosens from the foot and is gone."""
+    r = Play("Wave_Wind", 72)
+    strands = [ring_of_wind(D.STORM, 30, 3, 7.0, 3), ring_of_wind(D.STORM, 30, 2, 6.0, 9)]
+    for i in range(6):
+        born, end, y, wide = 2 * i, 46 + 3 * i, 5 + 18 * i, 0.36 + 0.085 * i + 0.012 * i * i
+        big = line((born, 0.1), (born + 6, 1.18), (born + 11, 1), (end - 12, 1), (end, 1.22))
+        flat_ = line((end - 12, 1), (end, 0.25))
+        r.flat(strands[i % 2], lambda f, i=i, y=y, wide=wide, big=big, born=born, end=end: ((5 * math.sin(f / 5.0 - 0.7 * i) * (0.3 + 0.2 * i), y + max(0, f - end + 12) * 1.4, 4 * math.cos(f / 5.0 - 0.7 * i) * (0.3 + 0.2 * i)),
+                 q_mul(q_mul(q_axis("x", 9), q_axis("z", 7 * math.sin(f / 6.0 + i))), q_mul(q_axis("y", -(17 - i) * f * (1 if i != 3 else 1)), LIE)), wide * big(f) * 1.32, born <= f < end), k=1.0, rest=LIE, both=True)
+    for i in range(4):
+        born, turn = 3 + 3 * i, 1.6 + 0.2 * i
+        r.blocks(leaf_parts(), lambda f, i=i, born=born, turn=turn: ((lambda g: ((14 + 0.62 * g) * math.cos(-g * 0.24 + 1.7 * i), 8 + 2.0 * g, (14 + 0.62 * g) * math.sin(-g * 0.24 + 1.7 * i)))(max(0, f - born)),
+                 q_mul(q_axis("y", 14 * f + 80 * i), q_mul(q_axis("x", 21 * f), q_axis("z", 30))), min(1.0, max(0.02, (f - born) / 5.0), max(0.02, (62 - f) / 9.0)), born <= f < 62))
+    puff = dust(salt=6)
+    r.flat(puff, lambda f: ((0, 44 * 1.35 / 2 * 0.8, 14), None, 1.0, 1 <= f < 36), k=1.35, draw=lambda f: min(6, f // 5))
+    return r
+
+
+def wave_storm():
+    """Lightning strikes the ground: it is there, gone, there another way; copper splinters jump and small arcs crackle on where it struck."""
+    r = Play("Wave_Storm", 66)
+    strikes = []
+    for n in range(3):
+        d = D.Ink(46, 112)
+        pts = D.zigzag(23 + D.rnd(n, 3, -14, 14), 1, 23, 108, 9, 8.0, 21 + 7 * n)
+        d.bolt(pts, 1.7, 4.0, tones=(6, 3, 1), sky=True)
+        for j, at in enumerate((3, 5)):
+            x, y = pts[at]
+            side = -1 if (j + n) % 2 else 1
+            d.bolt(D.zigzag(x, y, x + side * 16, y + 30, 4, 4.0, 60 + 5 * n + j), 0.8, 2.2, tones=(6, 3, 1))
+        d.contour(0, 0)
+        strikes.append(pics(d, D.STORM))
+    on = {0, 1, 2, 3, 6, 7, 8, 12, 13}
+    r.flat(strikes, lambda f: ((0, 112 * 1.65 / 2 * 0.87, 0), None, (1.0, 1.0, 1), f in on), k=1.65, draw=lambda f: 0 if f < 5 else 1 if f < 10 else 2)
+    r.flat(scorch(60, 40, 8, ["#071018", "#0c1c28", "#143040", "#1f4a5c", "#2f6b7c", "#4c94a0", "#7cc0c4"], D.STORM), lying((0, 1.2, 2), line((0, 0), (3, 1.15), (7, 1), (52, 1), (64, 0))), k=1.3, rest=LIE, draw=lambda f: 0 if f < 34 else 1)
+    r.flat(flash(D.STORM, 18, 8), lambda f: ((0, 10, 14), None, line((0, 0.4), (2, 1.4), (8, 0.1))(f), f < 8), k=1.6)
+    copper = ["#2e120a", "#6a2c14", "#a84e22", "#d97c3a", "#f4b06a", "#ffe2b4", "#ffffff"]
+    for i in range(7):
+        size = [(5, 17, 5), (4, 12, 4), (6, 9, 5)][i % 3]
+        r.blocks([Box((0, 0, 0), size, matter(size, copper, 3 + i % 3, base=0.48, planes=(5.0, 0.08), rim=0.3))], thrown((D.rnd(i, 61, -8, 8), 6, D.rnd(i, 62, -5, 10)), (D.rnd(i, 63, -1.7, 1.9), D.rnd(i, 64, -0.9, 1.4)), D.rnd(i, 65, 3.0, 5.4), 1 + i % 3, 54 + i, (560, 90, 420), 3))
+    arcs = crackle(D.STORM, 34, 24)
+    for i in range(3):
+        x, z = ((-22, 8), (20, 12), (4, -10))[i]
+        r.flat(arcs, lambda f, i=i, x=x, z=z: ((x, 12, z), None, 1.0, 12 + 4 * i < f < 56 and (f // 3 + i) % 4 != 3), k=1.4, draw=lambda f, i=i: f // 3 + 2 * i)
+    return r
+
+
+def runes(ramp=ARC, r=32):
+    """A round of marks: two rings, six signs between them, three small rounds that cross inside."""
+    w = 2 * r + 4
+    c = w / 2.0
+    d = D.Ink(w, w)
+    m = d.ring(c, c, r, 2.2) | d.ring(c, c, r * 0.70, 1.7)
+    for i in range(6):
+        a = TAU * i / 6
+        x, y = c + r * 0.85 * math.cos(a), c + r * 0.85 * math.sin(a)
+        tx, ty, nx, ny = -math.sin(a), math.cos(a), math.cos(a), math.sin(a)
+        for (p0, q0, p1, q1) in (((-3, -2, 3, 2), (-3, 2, 0, 0)), ((-3, 0, 3, 0), (0, -3, 0, 3)), ((-3, -2, 0, 2.5), (0, 2.5, 3, -2)))[i % 3]:
+            m |= d.stroke(x + tx * p0 + nx * q0, y + ty * p0 + ny * q0, x + tx * p1 + nx * q1, y + ty * p1 + ny * q1, 0.8)
+        if i % 2:
+            m |= d.ring(c + r * 0.24 * math.cos(a), c + r * 0.24 * math.sin(a), r * 0.36, 1.3)
+    d.lay(m, 4)
+    d.lay(m & (d.X + d.Y < w * 0.94), 5)
+    d.contour(1, 0)
+    return pics(d, ramp)
+
+
+def prism(high, wide, seed, ramp=ARC, base=0.42):
+    """A cut gem, a point at both its ends."""
+    size, e = (wide, high, wide), max(4, round(wide * 0.70))
+    corner = q_mul(q_axis("x", 35.26), q_axis("z", 45))
+    how = dict(planes=(7.0, 0.13), rise=0.20, rim=0.36, grain=0.01, lift=0.22)
+    tip = matter((e, e, e), ramp, seed + 3, base=base + 0.16, **how)
+    return [Box((0, high / 2.0, 0), (e, e, e), tip, corner, True), Box((0, -high / 2.0, 0), (e, e, e), tip, corner, True), Box((0, 0, 0), size, matter(size, ramp, seed, base=base, **how), q_axis("y", 20 * seed), True)]
+
+
+def wave_arcane():
+    """A round of marks opens on the ground, cut gems rise out of it and hang, turn, go white and burst into motes."""
+    r = Play("Wave_Arcane", 84)
+    out = line((0, 0.05), (5, 1.14), (9, 1), (62, 1), (78, 0))
+    r.flat(runes(), lambda f: ((0, 1.3, 0), q_mul(q_axis("y", 70 - 2.2 * f), LIE), (out(f), out(f), 1), out(f) > 0.03), k=1.25, rest=LIE, both=True)
+    broke = 46
+    for i, (x, z, high, wide, up, born) in enumerate(((-17, -7, 34, 17, 40, 1), (16, -10, 42, 20, 56, 3), (1, 14, 26, 14, 26, 4))):
+        y = line((born, -34), (born + 6, up + 9), (born + 12, up), (broke - 5, up + 3), (broke, up + 7))
+        size = line((born, 0.4), (born + 6, 1.1), (born + 12, 1), (broke - 4, 1), (broke, 1.22))
+        r.blocks(prism(high, wide, 3 + i), lambda f, x=x, z=z, y=y, size=size, born=born, i=i: ((x, y(f), z), q_mul(q_axis("z", (-8, 7, 4)[i]), q_axis("y", 3.4 * f + 60 * i)), size(f), born <= f < broke), flash=lambda f: f > broke - 5 or f % 24 == 9)
+    for i in range(11):
+        e = 7 - i % 3
+        x, y, z = ((-17, 40, -7), (16, 56, -10), (1, 28, 14))[i % 3]
+        a = TAU * D.rnd(i, 71)
+        v = (1.5 * math.cos(a), 1.3 * math.sin(a) + 0.3)
+        r.blocks([Box((0, 0, 0), (e, e, e), matter((e, e, e), ARC, 60, base=0.58, rise=0, planes=None, rim=0.2))],
+                 lambda f, x=x, y=y, z=z, v=v, i=i: ((lambda g: ((x + v[0] * g * (1 - 0.012 * g), y + 6 * math.sin(i * 1.0) + 0.42 * g, z + v[1] * g * (1 - 0.012 * g)), q_mul(q_axis("y", 9 * g), q_axis("x", 45)), max(0.02, 1 - g / (26.0 + 3 * (i % 4)))))(max(0, f - broke)) + (broke <= f < broke + 26 + 3 * (i % 4),)))
+    return r
+
+
+def wave_light():
+    """A flower of gold opens on the ground, a shaft of light stands in it and thins; motes go on rising."""
+    r = Play("Wave_Light", 84)
+    w = 68
+    d = D.Ink(w, w)
+    c, rr = w / 2.0, np.hypot(d.X - w / 2, d.Y - w / 2)
+    six = np.max([np.abs((d.X - c) * math.cos(a) + (d.Y - c) * math.sin(a)) for a in (0, TAU / 6, TAU / 3)], 0)
+    d.lay(six < 31, 1)
+    d.lay((six < 30) & (six > 26), 3)
+    d.lay((six < 30) & (six > 28) & (d.X + d.Y < w), 5)
+    d.lay((six < 25), np.where((np.floor(d.turn(c, c) * 12) % 2 == 0) & (rr > 9), 3, 2))
+    d.lay(rr < 9, 4)
+    d.cut((six < 25) & (six > 22.6))
+    out = line((0, 0.05), (6, 1.10), (10, 1), (56, 1), (74, 0))
+    r.flat(pics(d, D.LIGHT), lambda f: ((0, 1.3, 0), q_mul(q_axis("y", 30 + 0.7 * f), LIE), (out(f), out(f), 1), out(f) > 0.03), k=1.2, rest=LIE, both=True)
+    beams = []
+    for n in range(3):
+        b = D.Ink(30, 84)
+        v = (84 - b.Y) / 84.0
+        u = (b.X - 15) / 14.0
+        edge = 0.80 - 0.16 * v + 0.05 * np.sin(b.Y * 0.4 + 2.1 * n)
+        ray = D._hash(np.floor((b.X + 40) / 2.6), 3 * n + 1, 4)                                    # strands side by side, each as high as it is
+        there = (np.abs(u) < edge) & (v < 0.42 + 0.60 * ray)
+        b.lay(there, 1)
+        b.lay(there & (np.abs(u) < edge * 0.84), 2)
+        b.lay(there & (np.abs(u) < edge * 0.60) & (ray > 0.30), 3)
+        b.lay(there & (np.abs(u) < edge * 0.22) & (v < 0.70), 4)
+        beams.append(pics(b, D.LIGHT))
+    wide = line((3, 0.05), (9, 1.12), (14, 1), (36, 0.86), (52, 0.05))
+    r.flat(beams, lambda f: ((0, 84 * 1.7 / 2 * 0.87, 0), None, (wide(f), 1.0, 1), 3 <= f < 52), k=1.7, draw=lambda f: f // 4)
+    gold = matter((13, 24, 4), BRASS, 4, base=0.42, rise=0.40, planes=(7.0, 0.05), rim=0.30, grain=0.02)
+    end = matter((9, 9, 4), BRASS, 6, base=0.66, rise=0.1, planes=None, rim=0.24)
+    for i in range(6):
+        a = 60.0 * i + 30
+        tilt = line((2, 4), (10, 66), (16, 56), (54, 58), (70, 10))
+        tall = line((2, 0.05), (9, 1.1), (14, 1), (56, 1), (70, 0.05))
+        r.blocks([Box((0, 12, 0), (13, 24, 4), gold), Box((0, 25, 0), (9, 9, 4), end, q_axis("z", 45))], lambda f, a=a, tilt=tilt, tall=tall: ((20 * math.sin(math.radians(a)), 1, 20 * math.cos(math.radians(a))), q_mul(q_axis("y", a), q_axis("x", tilt(f))), tall(f), 2 <= f < 70))
+    for i in range(6):
+        x, z, born = D.rnd(i, 81, -24, 24), D.rnd(i, 82, -16, 18), 12 + 5 * i
+        e = 5 - i % 2
+        r.blocks([Box((0, 0, 0), (e, e, e), matter((e, e, e), D.LIGHT, 44, base=0.52, rise=0, planes=None, rim=0.14))],
+                 lambda f, x=x, z=z, born=born: ((x + 4 * math.sin(f / 9.0 + x), 10 + 1.25 * max(0, f - born), z), q_mul(q_axis("y", 5 * f), q_axis("x", 45)), max(0.02, min(1, (f - born) / 4.0, (born + 40 - f) / 14.0)), born <= f < min(83, born + 40)))
+    return r
+
+
+def tear(ramp=D.VOID, w=76, h=44, frames=3):
+    """A hole torn in the ground: nothing in it, a rim that is lit, threads that run out of it."""
+    out = []
+    for n in range(frames):
+        d = D.Ink(w, h)
+        u, v = (d.X - w / 2) / (w / 2 - 3), (d.Y - h / 2) / (h / 2 - 3)
+        edge = 1 - np.abs(u) ** 1.6 + 0.30 * (D.noise(d.X + 31 * n, d.Y, 6.0, 5) - 0.5)
+        deep = edge * 0.86 - np.abs(v)
+        d.lay(deep > -0.13, 2)
+        d.lay(deep > -0.06, 4)
+        d.lay((deep > -0.02) & (v < 0.2), 5)
+        d.lay(deep > 0.06, 1)
+        d.lay(deep > 0.20, 0)
+        for i in range(6):
+            a = TAU * (i + 0.5) / 6 + 0.3 * n
+            x, y = w / 2 + (w / 2 - 12) * math.cos(a) * 0.72, h / 2 + (h / 2 - 9) * math.sin(a) * 0.8
+            d.under(d.stroke(x, y, w / 2 + (w / 2 - 2) * math.cos(a), h / 2 + (h / 2 - 2) * math.sin(a), 1.3, 0.3), 3)
+        d.contour(1, 0)
+        out.append(pics(d, ramp))
+    return out
+
+
+def shard_of_void(size, seed):
+    return Box((0, 0, 0), size, matter(size, D.VOID, seed, base=0.16, planes=(6.0, 0.07), rise=0.08, rim=0.44, grain=0.02, veins=(6.0, 0.035, 0.34)))
+
+
+def wave_void():
+    """The ground tears open on nothing; broken pieces of it rise, hang in the air, are drawn back in, and the hole folds shut."""
+    r = Play("Wave_Void", 96)
+    x_, y_ = line((0, 0.1), (5, 1.16), (10, 1), (62, 1.0), (72, 1.08), (84, 0.6), (92, 0.1)), line((0, 0.02), (5, 1.20), (10, 1), (62, 1.0), (72, 0.5), (84, 0.12), (92, 0.02))
+    r.flat(tear(), lambda f: ((0, 1.3, 0), None, (x_(f), y_(f), 1), f < 92), k=1.35, rest=LIE, draw=lambda f: f // 7)
+    for i in range(9):
+        size = [(19, 15, 17), (13, 18, 12), (15, 11, 13), (9, 12, 10)][i % 4]
+        x, z, up, born = -36 + 9 * ((i * 4) % 9) + D.rnd(i, 91, -3, 3), D.rnd(i, 92, -13, 15), 24 + 7.5 * ((i * 5) % 9), 1 + i // 2
+        back = 54 + 2 * i
+        high = line((born, 0), (born + 9, 1.10), (born + 15, 1), (back, 1.03))
+
+        def play(f, x=x, z=z, up=up, born=born, back=back, high=high, i=i):
+            if f < born or f > back + 14:
+                return (x, 0, z), None, 0.02, False
+            g = max(0.0, (f - back) / 14.0) ** 1.8           # drawn back in, on a curl
+            a = 1.9 * g
+            px, pz = (x * math.cos(a) - z * math.sin(a)) * (1 - g), (x * math.sin(a) + z * math.cos(a)) * (1 - g)
+            turn = min(f, born + 12) * 14 + max(0, f - born - 12) * 1.4 + 200 * g
+            return (px, up * high(f) * (1 - g) + 2.0 * math.sin(f / 7.0 + i) - 5 * g, pz), q_mul(q_axis("y", turn * 0.7 + 50 * i), q_axis("x", turn * (1 if i % 2 else -1))), (min(1, (f - born) / 4.0) + 0.02) * (1 - 0.75 * g), True
+        r.blocks([shard_of_void(size, 3 + i % 4)], play)
+    r.flat(glint(D.VOID, 12, 2.2), lambda f: ((0, 8, 8), None, line((84, 0.1), (89, 1.3), (95, 0.1))(f), 84 <= f < 95), k=1.6)
+    return r
+
+
+def puffball(k, seed):
+    """A mushroom that swells: a pale stalk, a cap in two storeys with spots on it."""
+    cap = lambda size, s, base: matter(size, D.MOSS, s, base=base, planes=None, rise=0.18, rim=0.24, grain=0.03, spots=(5.0, 0.22, 0.30))
+    a, b, c = (round(26 * k), round(14 * k), round(25 * k)), (round(17 * k), round(9 * k), round(16 * k)), (round(10 * k), round(15 * k), round(10 * k))
+    return [Box((0, c[1] / 2.0, 0), c, matter(c, ["#2b2a1c", "#57543a", "#8b8660", "#b9b48a", "#dcd8b4", "#f3f0d8", "#ffffff"], 3, base=0.42, planes=None, rim=0.2, grain=0.05)),
+            Box((0, c[1] + a[1] / 2.0 - 2, 0), a, cap(a, seed, 0.20), q_axis("y", 12)), Box((0, c[1] + a[1] + b[1] / 2.0 - 3, 0), b, cap(b, seed + 1, 0.27), q_axis("y", -9))]
+
+
+def wave_poison():
+    """Puffballs swell out of the ground and pop; what they let out hangs low in clumps, bubbles rising through it."""
+    r = Play("Wave_Poison", 102)
+    haze = dust(D.MOSS, 70, 46, 7, 12, tones=(2, 1, 3), rim=0, many=22)
+    for i, (x, z, k, born, pops) in enumerate(((-18, -6, 1.05, 0, 30), (17, -10, 1.25, 3, 36), (2, 15, 0.80, 5, 26))):
+        big = line((born, 0.05), (born + 7, 1.12), (born + 12, 0.98), (pops - 8, 1.0), (pops - 3, 0.90), (pops, 1.30))
+        r.blocks(puffball(k, 5 + 3 * i), lambda f, x=x, z=z, big=big, born=born, pops=pops, i=i: ((x, -2, z), q_mul(q_axis("z", 5 * math.sin(f / 4.0 + i)), q_axis("y", 30 * i)), (big(f) * (1 + 0.05 * math.sin(f / 2.0)), big(f), big(f) * (1 + 0.05 * math.sin(f / 2.0))), born <= f < pops))
+        r.flat(haze, lambda f, x=x, z=z, k=k, pops=pops: ((x, 46 * 1.5 * k / 2 * 0.72, z + 8), None, line((pops, 0.55), (pops + 9, 1.05), (100, 1.18))(f), pops <= f < 101), k=1.5 * k, draw=lambda f, pops=pops: int(np.interp(f, (pops, pops + 8, 78, 100), (0, 2, 3, 6))))
+        for j in range(3):
+            size = (7, 6, 7)
+            r.blocks([Box((0, 0, 0), size, matter(size, D.MOSS, 6, base=0.40, planes=None, rim=0.24))], thrown((x, 22 * k, z), (D.rnd(3 * i + j, 95, -1.6, 1.8), D.rnd(3 * i + j, 96, -0.9, 1.3)), D.rnd(3 * i + j, 97, 2.0, 3.6), pops, pops + 34, (300, 120, 200), 3))
+    return r
+
+
+def arrow_parts(long_=54, thick=4):
+    """An arrow along +Z, its point ahead: an ash shaft, a steel head, three painted vanes."""
+    size = (thick, thick, long_)
+    vane = lambda w, h: matter((w, h, 13), VANE, 5, base=0.40, rise=0.0, planes=(5.0, 0.12), rim=0.2, sides=0.4)
+    return [Box((0, 0, 0), size, matter(size, WOOD, 3, base=0.56, planes=(12.0, 0.05), rim=0.12, grain=0.05), None, False, False), Box((0, 0, long_ / 2.0 + 3), (7, 7, 7), matter((7, 7, 7), D.STEEL, 4, base=0.52, rim=0.3, planes=None), q_axis("z", 45), False, False),
+            Box((0, 0, -long_ / 2.0 + 7), (13, 2, 13), vane(13, 2), None, False, False), Box((0, 0, -long_ / 2.0 + 7), (2, 13, 13), vane(2, 13), None, False, False)]
+
+
+def wave_arrows():
+    """Arrows fall out of the sky and stand in the ground, quivering, each with its puff of dust."""
+    r = Play("Wave_Arrows", 108)
+    puff = dust(w=48, h=30, salt=4, many=9)
+    for i, (x, z, born, tip) in enumerate(((-24, -8, 0, 24), (6, -14, 3, 18), (-6, 12, 5, 28), (26, 6, 7, 20))):
+        hits, stays = born + 11, 88 + 3 * i
+        way = np.array((math.sin(math.radians(tip)), -math.cos(math.radians(tip)), 0.10 * (i % 3 - 1)))
+        way /= np.linalg.norm(way)
+        turn = q_mul(q_axis("y", math.degrees(math.atan2(way[0], way[2]))), q_axis("x", math.degrees(math.asin(-way[1]))))
+        stand = np.array((x, 0.0, z)) - way * 25
+
+        def play(f, stand=stand, way=way, turn=turn, born=born, hits=hits, stays=stays, i=i):
+            if f < born or f >= stays + 12:
+                return tuple(stand), turn, 0.02, False
+            if f < hits:
+                return tuple(stand - way * 30.0 * (hits - f)), turn, 1.0, True
+            g = f - hits
+            q = q_mul(turn, q_axis("x", 10.0 * math.exp(-g / 7.0) * math.cos(1.5 * g)))
+            return tuple(stand + way * (4 * math.exp(-g / 2.0) - 0.8 * max(0, f - stays))), q, 1.0 if f < stays else max(0.02, 1 - (f - stays) / 12.0), True
+        r.blocks(arrow_parts(), play)
+        r.flat(puff, lambda f, x=x, z=z, hits=hits: ((x, 30 * 1.35 / 2 * 0.8, z + 6), None, 1.0, hits <= f < hits + 28), k=1.35, draw=lambda f, hits=hits: min(6, max(0, (f - hits) // 4)))
+        for j in range(2):
+            size = (6, 5, 6)
+            r.blocks([lump(size, 3 + j, SOIL, base=0.44)], thrown((x, 3, z), (D.rnd(2 * i + j, 101, -1.4, 1.6), D.rnd(2 * i + j, 102, -0.7, 1.2)), D.rnd(2 * i + j, 103, 2.2, 3.6), hits, hits + 34, (380, 40, 240), 2.5))
+    return r
+
+
+def wave_blast():
+    """The heart of an explosion: a crown of fire bursts out of the ground, stones and lava fly from it, a ring runs out along the earth, and
+    dark smoke rolls up where it was."""
+    r = Play("Wave_Blast", 96, 512)
+    r.flat(scorch(96, 64, 5), lying((0, 1.2, 0), line((0, 0), (5, 1.12), (10, 1), (80, 1), (94, 0))), k=1.6, rest=LIE, draw=lambda f: 0 if f < 56 else 1)
+    d = D.Ink(80, 80)
+    rr = np.hypot(d.X - 40, d.Y - 40) * (1 + 0.10 * (D.noise(d.X, d.Y, 7.0, 4) - 0.5))
+    d.lay((rr < 38) & (rr > 30), 2)
+    d.lay((rr < 37) & (rr > 32.5), 3)
+    d.lay((rr < 36.5) & (rr > 34.5), 4)
+    d.contour(0, 0)
+    r.flat(pics(d, D.HOT), lambda f: ((0, 2, 0), None, line((1, 0.3), (6, 1.5), (16, 2.35))(f), 1 <= f < 16), k=1.25, rest=LIE, both=True)
+    big = [tongue(D.HOT, 40, 60, salt=1), tongue(D.HOT, 40, 60, salt=4, parts=((0.10, 1.0, 0.38), (-0.24, 0.80, 0.28)))]
+    crown = [(-34, 4, 1.9, 30, 1, 0), (34, 2, 1.9, -30, 2, 1), (-17, -18, 2.3, 14, 0, 2), (18, -16, 2.4, -13, 1, 3), (0, -4, 2.9, 0, 0, 1), (-15, 20, 1.55, 18, 3, 4), (17, 22, 1.5, -18, 3, 5)]
+    for i, (x, z, k, over, born, salt) in enumerate(crown):
+        high = line((born, 0), (born + 5, 1.22), (born + 10, 1.0), (born + 18, 0.92), (born + 34, 0.34), (66, 0.26), (82, 0))
+        wide = line((born, 0.5), (born + 4, 1.15), (born + 10, 1.0), (born + 34, 0.62), (82, 0.2))
+        lean_ = line((born, 0.3), (born + 8, 1.15), (born + 18, 1), (born + 34, 0.4))
+
+        def play(f, x=x, z=z, k=k, over=over, high=high, wide=wide, lean_=lean_, born=born):
+            tall, a = 60 * k * high(f), over * lean_(f)
+            return (x - math.sin(math.radians(a)) * tall / 2, tall / 2 * math.cos(math.radians(P.TILT)) * math.cos(math.radians(a)) + 1, z), q_mul(q_axis("z", a), LEAN), (wide(f), high(f), 1), f >= born and high(f) > 0.03
+        r.flat(big[i % 2], play, k=k, draw=lambda f, salt=salt: f // 4 + salt)
+    for i in range(12):
+        size = [(20, 17, 18), (15, 13, 16), (12, 11, 12), (17, 12, 14)][i % 4]
+        a = TAU * (i + D.rnd(i, 111, -0.3, 0.3)) / 12
+        far = D.rnd(i, 112, 1.6, 3.6)
+        part = coal(size, 2 + i % 4, COAL) if i % 3 else lump(size, 3 + i % 4, SOIL, base=0.44)
+        r.blocks([part], thrown((12 * math.cos(a), 10, 9 * math.sin(a)), (far * math.cos(a), far * 0.8 * math.sin(a) + 0.2), D.rnd(i, 113, 4.6, 8.0), i % 3, 74 + i, (420, 70, 300), size[1] / 2.0))
+    smoke = dust(["#0d0a0c", "#1f1a1c", "#393133", "#57494a", "#7a6764", "#a38c84", "#cbb5a8"], 64, 48, 7, 9, tones=(3, 2, 4), rim=0, many=12)
+    for i, (x, z, k, born) in enumerate(((-20, -8, 2.0, 16), (18, -4, 2.2, 20), (0, 8, 1.7, 24))):
+        r.flat(smoke, lambda f, x=x, z=z, k=k, born=born: ((x, 40 + 1.15 * max(0, f - born), z), None, line((born, 0.6), (born + 14, 1.05), (born + 56, 1.25))(f), born <= f < min(95, born + 56)), k=k, draw=lambda f, born=born: int(np.interp(f, (born, born + 14, born + 56), (0, 2.4, 6.9))))
+    r.flat(flash(D.HOT, 24, 11), lambda f: ((0, 26, 20), None, line((0, 0.5), (3, 1.7), (8, 0.2))(f), f < 8), k=2.0)
+    return r
+
+
+def wave_hole():
+    """A hole in the air over the middle of them, black with a rim of light, that draws dust and stones in on curls and folds shut."""
+    r = Play("Wave_Hole", 102)
+    w = 72
+    discs = []
+    for n in range(3):
+        d = D.Ink(w, w)
+        c = w / 2.0
+        rr, a = np.hypot(d.X - c, d.Y - c), np.arctan2(d.Y - c, d.X - c)
+        swirl = np.sin(3 * a + rr * 0.20 - TAU * n / 3)
+        d.lay((rr < 34) & (swirl > 0.55 - 0.02 * (34 - rr)), 2)
+        d.lay((rr < 30) & (swirl > 0.72 - 0.03 * (30 - rr)), 3)
+        d.lay(rr < 23.5, 4)
+        d.lay((rr < 23.5) & (d.X + d.Y < w * 1.02) & (rr > 20.5), 6)
+        d.lay(rr < 20.5, 1)
+        d.lay(rr < 18.5, 0)
+        d.contour(0, 0)
+        discs.append(pics(d, D.VOID))
+    big = line((0, 0.05), (8, 1.18), (14, 1), (64, 1.06), (72, 1.2), (84, 0.12), (92, 0.02))
+    r.flat(discs, lambda f: ((0, 74, 0), q_mul(LEAN, q_axis("z", -5.0 * f)), big(f), f < 92), k=1.75, draw=lambda f: f // 5)
+    r.flat(tear(), lambda f: ((0, 1.3, 0), None, (big(f) * 1.1, big(f) * 1.1, 1), f < 88), k=1.35, rest=LIE, draw=lambda f: f // 7)
+    for i in range(14):
+        a, far, born = TAU * D.rnd(i, 121), D.rnd(i, 122, 74, 120), int(4 + 3.4 * i)
+        size = [(14, 12, 13), (10, 9, 11), (8, 9, 8)][i % 3]
+
+        def play(f, a=a, far=far, born=born):
+            g = (f - born) / 26.0
+            if g < 0 or g >= 1:
+                return (0, 0, 0), None, 0.02, False
+            q, b = 1 - g ** 1.7, a + 2.6 * g ** 1.4
+            return (far * q * math.cos(b), 3 + 71 * g ** 1.3 + 16 * math.sin(math.pi * g), far * 0.8 * q * math.sin(b)), q_mul(q_axis("y", 15 * f), q_axis("x", 19 * f)), min(1.0, 6 * g + 0.05) * (0.25 + 0.75 * q), True
+        r.blocks([shard_of_void(size, 3 + i % 3) if i % 2 else lump(size, 3 + i % 3, SOIL, base=0.42)], play)
+    r.flat(glint(D.VOID, 16, 2.8), lambda f: ((0, 74, 10), None, line((86, 0.1), (92, 1.5), (101, 0.1))(f), 86 <= f < 101), k=1.8)
+    return r
+
+
+WAVES = {"fire": wave_fire, "ice": wave_ice, "earth": wave_earth, "wind": wave_wind, "storm": wave_storm, "arcane": wave_arcane, "light": wave_light, "void": wave_void, "poison": wave_poison,
+         "arrows": wave_arrows, "blast": wave_blast, "hole": wave_hole}
+
+
+# word -> how it goes (stage/Waves.java), blocks from one row to the next, how much of a row a cell fills, its size, how long after it begins it strikes (ms), the most cells
+#   wall     rows across the lane, the next after the one before: it rolls            jumps   one strike at a time, from side to side
+#   whirls   a few cells that go all the way themselves, weaving                      files   a file of them to each body, the last under it
+#   round    a round drawn about all of them, cell by cell                            closes  from outside inward to their middle
+#   here and there    all over the ground they stand on, in no order
+ROWS = {"fire": ("wall", 1.15, 2.05, 1.0, 50, 24), "ice": ("wall", 1.20, 2.05, 1.0, 50, 22), "earth": ("wall", 1.25, 2.10, 1.0, 50, 22), "wind": ("whirls", 1.0, 1.6, 1.0, 60, 4), "storm": ("jumps", 1.15, 1.6, 1.0, 0, 12),
+        "arcane": ("round", 1.45, 1.40, 1.0, 120, 14), "light": ("files", 1.30, 1.45, 1.0, 90, 22), "void": ("closes", 1.45, 1.45, 1.0, 90, 18), "poison": ("here and there", 1.5, 1.5, 1.0, 330, 16),
+        "arrows": ("here and there", 1.4, 1.4, 1.0, 185, 18), "blast": ("wall", 1.0, 2.0, 1.15, 40, 1), "hole": ("wall", 1.0, 2.0, 1.0, 90, 1)}
+HEART = {"fire": "blast", "wind": "hole", "void": "hole"}               # what stands in the middle where it does not run but drops
+# a move whose wave is not its element's own (y4: a boss's great move that has a scene of its own names nothing here)
+OF = {"Arrow Rain": "arrows", "Skyfall": "arrows", "Volley": "arrows", "Dirge": "arcane", "Burst": "earth", "Shriek": "poison", "Rift Roar": "void", "Great Stare": "void", "Black Hole": "wind"}
+
+
+def export_waves():
+    """The cells, each with its twin for the enemies' waves, and rpg/waves.json."""
+    import json
+    looks = {}
+    for word, make in WAVES.items():
+        model, atlas, clips, many = make().build()
+        name, ms = "Wave_" + word.capitalize(), int(round(clips["Play"]["duration"] * 1000 / 60.0))
+        box = {"Min": {"X": -1.2, "Y": 0.0, "Z": -1.2}, "Max": {"X": 1.2, "Y": 2.4, "Z": 1.2}}
+        P.write_model(name, "Rpg_" + name, model, atlas, clips, name, box)
+        other, clip = B.mirrored(model, clips["Play"])
+        P.write_model(name + "_L", "Rpg_" + name + "_L", other, None, {"Play": clip}, name, box)
+        way, step, wide, size, lead, most = ROWS[word]
+        assert many * most <= 900, "%s: %d cells of %d nodes are too much at once" % (word, most, many)
+        looks[word] = {"what": " ".join(make.__doc__.split()), "model": "Rpg_" + name, "way": way, "ms": ms, "step": step, "wide": wide, "size": size, "lead": lead, "most": most, "nodes": many}
+        if word in HEART:
+            looks[word]["heart"] = HEART[word]
+        print("%-9s Rpg_%s, %d nodes, texture %s" % (word, name, many, atlas.shape[1::-1]))
+    with open(os.path.join(P.REPO, "src", "main", "resources", "rpg", "waves.json"), "w") as f:
+        json.dump({"about": "What runs along the ground when a move reaches a whole rank or side (stage/Waves.java, world/WaveCue.java). Written by design/render/marks6.py; never by hand. looks, by "
+                            "word: model, one cell of the wave (its clip Play is its whole life; _L is the same for a wave that runs the other way); way: how it goes there (wall, jumps, whirls, files, round, "
+                            "closes, here and there: Waves); most: so many cells at the most, nodes: of so many nodes each (24 and 900 in all is what his machine is asked to bear); ms: how long that is; step: blocks from one row to "
+                            "the next; wide: how much of a row one cell fills; size: how large it stands; lead: how long after it begins it strikes, ms; heart: the one great cell in the middle of a wave that "
+                            "does not run but drops. of: a move's look by its name in the rules, before its element's own.",
+                   "looks": looks, "of": OF}, f, indent=1)
+        f.write("\n")
+

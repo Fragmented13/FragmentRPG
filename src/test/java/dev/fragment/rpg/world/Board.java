@@ -11,6 +11,7 @@ import dev.fragment.rpg.stage.Motes;
 import dev.fragment.rpg.stage.Paths;
 import dev.fragment.rpg.stage.Segment;
 import dev.fragment.rpg.stage.Stage;
+import dev.fragment.rpg.stage.Waves;
 import dev.fragment.rpg.stage.Wear;
 
 import java.util.ArrayList;
@@ -98,6 +99,9 @@ public final class Board implements Extras.Where {
     public final List<Landed> landed = new ArrayList<>();
     /** The plain spells' own bolts and waves (EFFECT travel), and when each set out. */
     public final List<Cue> flying = new ArrayList<>();
+    /** The waves that run along the ground (EFFECT travel at nobody in particular): every cell that is due or stands. */
+    public final Waves waves = Waves.load();
+    public final List<Waves.Cell> cells = new ArrayList<>();
     public final Map<Cue, Long> flewAt = new IdentityHashMap<>();
     public Stage.Shot shot;
     public double[] eye;
@@ -236,7 +240,7 @@ public final class Board implements Extras.Where {
                     String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
                     if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
                 }
-                if (b != null && c.what.equals("travel")) {
+                if (b != null && c.what.equals("travel") && !(c.other == null && wave(b, c))) {
                     flying.add(c);
                     flewAt.put(c, now);
                 }
@@ -272,6 +276,26 @@ public final class Board implements Extras.Where {
             }
             default -> { }
         }
+    }
+
+    /** As world/WaveCue sends it. */
+    private boolean wave(Body u, Cue c) {
+        dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
+        Waves.Look look = waves.of(c.asset, act == null ? null : act.move, c.text);
+        if (look == null) return false;
+        List<Stage.Seat> to = new ArrayList<>();
+        int way = u.unit.side == Unit.PARTY ? 1 : -1;
+        double clear = -1e9;
+        List<Unit> reached = Waves.reached(playing, c);
+        for (Body o : bodies.values()) {
+            if (o.gone || o.down) continue;
+            if (o.unit.side != u.unit.side) {
+                if (reached.isEmpty() || reached.contains(o.unit)) to.add(o.place);
+            } else clear = Math.max(clear, way > 0 ? o.place.f1() : -o.place.f0());
+        }
+        List<Waves.Cell> sent = waves.cells(look, c.word, new double[]{u.f, u.r}, way * clear, to, (int) c.from, (int) c.to, false, now);
+        cells.addAll(sent);
+        return !sent.isEmpty();
     }
 
     private boolean lay(String key, String word, Grounds.Place at, int rows, double size) {

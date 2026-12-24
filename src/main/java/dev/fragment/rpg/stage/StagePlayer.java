@@ -1965,8 +1965,8 @@ public final class StagePlayer implements FightLog {
         } else {
             put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike);
             if (!p.reach.equals("none") && !flown) {
-                boolean area = p.reach.equals("ground") || p.reach.equals("drop");
-                effect(tTravel, "travel", u, area ? null : flyTo, area ? p.travel + p.hits : p.travel, p, null);
+                if (p.reach.equals("ground") || p.reach.equals("drop")) wave(tTravel, u, x, p);
+                else effect(tTravel, "travel", u, flyTo, p.travel, p, null);
             }
         }
         if (p.announce == 0 && involved.size() > 1 && p.travel > 0) {
@@ -2916,6 +2916,12 @@ public final class StagePlayer implements FightLog {
             if (what.equals("shield") && to > 0 && evolved.own(unit, "shield") || (what.equals("keyword-on") || what.equals("keyword-again")) && evolved.own(unit, text)) own = Cue.OWN;
         }
         cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, own));
+    }
+
+    /** What runs along the ground to a rank or a side ({@link Waves}): when it is at the first it reaches and at the last (from, to), and whether it runs or drops there. */
+    private void wave(int at, Unit u, Act x, Actions.Plan p) {
+        int last = p.travel + (x.hits.isEmpty() ? p.hits : p.spread(x.hits.size() - 1));
+        cues.add(new Cue(at, Cue.Kind.EFFECT, "travel", u, null, p.travel + p.hits, p.travel, last, p.element, p.effect("travel"), p.reach.equals("drop") ? Waves.DROPS : Waves.RUNS));
     }
 
     void effect(int at, String role, Unit unit, Unit other, int lasts, Actions.Plan p, String keyword) {

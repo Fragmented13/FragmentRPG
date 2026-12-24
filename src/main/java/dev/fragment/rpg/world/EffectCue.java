@@ -51,6 +51,7 @@ final class EffectCue {
                 // client shows a moving model late (SHOWN_LATE), so it flies its way in less than the travel, to be
                 // seen arriving as its hit lands (0.1.18 in the game: an ice hit showed two frames before its bolt)
                 if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
+                if (to == null && WaveCue.send(b, c, now)) return;           // at a whole rank or side: a wave along the ground (stage.Waves)
                 String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
                 if (id == null) return;
                 if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));

@@ -139,9 +139,10 @@ final class Battle {
     private GroundCue ground;
     private WornCue worn;
     private MoteCue motes;
+    private dev.fragment.rpg.stage.Waves waves;
     private FormCue forms;
     private CueSchedule schedule;
-    private Segment playing;
+    Segment playing;
     private long segmentStart;
     State state = State.PLAYING;
     /** One tick at most waits on the world's thread (RpgPlugin.tickAll). */
@@ -2912,6 +2913,12 @@ final class Battle {
         }
         if (!runners.contains(motes)) runners.add(motes);
         return motes;
+    }
+
+    /** What runs along the ground: which looks there are, and how a wave of one is laid out. */
+    dev.fragment.rpg.stage.Waves waves() {
+        if (waves == null) waves = dev.fragment.rpg.stage.Waves.load();
+        return waves;
     }
 
     /** What the forms bring onto the stage: made when it is first asked for, run and dropped with the fight's runners. */

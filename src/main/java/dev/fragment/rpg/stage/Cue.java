@@ -21,7 +21,9 @@ import dev.fragment.rpg.rules.Unit;
  * (the enemies stand again as their rows are now), under and up (it digs itself in, and comes out), leave (it runs off behind its
  * side and is gone).
  * <li>EFFECT: gather, travel, land, shield, stay-unit and stay-ground (the keyword in {@link #text}); crit and kill (laid
- * over a blow's own landing), miss and guard (in its place).
+ * over a blow's own landing), miss and guard (in its place). A travel at nobody in particular ({@link #other} null) goes to a rank or a
+ * side ({@link Waves}): it is at the first it reaches after {@link #from} ms and at the last after {@link #to}, and {@link #word} says
+ * whether it runs there or drops.
  * <li>TINT: the element, on a hit, for {@link #lasts}; how much of its start is a white flash in {@link #to}.
  * SOUND: the beat it belongs to (pitch step in {@link #to}; the action's element, or the keyword for a keyword's
  * sound, in {@link #text}; how loud, 1 as it was made, in {@link #from}, for a scene's); under a hit's own sound lie
