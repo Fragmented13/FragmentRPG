@@ -93,6 +93,19 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
   the ground (boom, jolt) and leaves it broken; what is left of his company looks about for him; **the daylight comes back over the band**; the panels follow.
 - **Brute, 2.3 s**: the same stop, time at half for 0.7 s, he goes over on his back; the ground cracks under him; a moment later the last of it leaves him (the splash).
 
+## An enemy he has never met (since 0.8.3): 3.8 s, two of them 7 s
+*What it tells: what this one does, and what to do about it. The three lands have 28 ordinary creatures, each with a trick of its own; nobody reads 28 cards before a fight.*
+
+| s | He sees | He hears |
+|---|---|---|
+| 0 | The fight has opened, the band stands ready. The panels go, the camera glides to the stranger's chest | |
+| 0.25 | It gathers for its blow and holds it | Its own voice |
+| 0.3 to 3 | In the game's smaller title: GOBLIN THIEF, "Steals a potion and runs. Kill it before it is gone" | |
+| 3.2 | If a second kind is new too, the camera goes straight on to it; else back over the fight, and the panels follow | |
+
+Two kinds a fight at the most (the third waits for its next fight); a click cuts each short; once for good, by the player's profile (`met`). Whoever has met the Brute or the Chieftain knows the first eight.
+The lines stand in `moments.json` under `meets`, sixty letters at the most, and say what the creature's card says. What led into the fight ("You strike first. ...") waits until the last is over.
+
 ## Round every fight
 | Moment | Length | He sees |
 |---|---|---|
