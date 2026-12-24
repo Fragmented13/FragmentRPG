@@ -1033,7 +1033,8 @@ def speckle(ramp, w=64, h=38, salt=3, frames=3, share=0.62):
         roll = D._hash(x + 7 * n * (y % 2), y, salt + 1 + n)
         lump = D.noise(d.X + 3 * n, d.Y, 8.0, salt + 4)
         d.lay((roll < share * np.clip(deep * 1.9, 0, 1) ** 0.8) & (deep > 0), np.where(lump - 0.5 * v > 0.62, 4, np.where(lump - 0.5 * v > 0.34, 3, 2)))
-        d.under((deep > 0.40) & (lump > 0.30), 1)
+        if share > 0.45:
+            d.under((deep > 0.40) & (lump > 0.30), 1)
         out.append(pics(d, ramp))
     return out
 
@@ -1872,7 +1873,7 @@ def puffball(k, seed):
 def wave_poison():
     """Puffballs swell out of the ground and pop; what they let out hangs low in clumps, bubbles rising through it."""
     r = Play("Wave_Poison", 102)
-    haze = dust(D.MOSS, 70, 46, 7, 12, tones=(2, 1, 3), rim=0, many=22)
+    haze = [speckle(D.MOSS, 70, 46, 12, 1, share=q)[0] for q in (0.80, 0.74, 0.62, 0.50, 0.36, 0.22, 0.12)]
     for i, (x, z, k, born, pops) in enumerate(((-18, -6, 1.05, 0, 30), (17, -10, 1.25, 3, 36), (2, 15, 0.80, 5, 26))):
         big = line((born, 0.05), (born + 7, 1.12), (born + 12, 0.98), (pops - 8, 1.0), (pops - 3, 0.90), (pops, 1.30))
         r.blocks(puffball(k, 5 + 3 * i), lambda f, x=x, z=z, big=big, born=born, pops=pops, i=i: ((x, -2, z), q_mul(q_axis("z", 5 * math.sin(f / 4.0 + i)), q_axis("y", 30 * i)), (big(f) * (1 + 0.05 * math.sin(f / 2.0)), big(f), big(f) * (1 + 0.05 * math.sin(f / 2.0))), born <= f < pops))

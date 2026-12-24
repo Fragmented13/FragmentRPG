@@ -118,4 +118,21 @@ class WavesTest {
             assertEquals(c.goes()[1], was[1], 1e-6);
         }
     }
+
+    /** Every creature goes in something, and what is named in the data is a creature. */
+    @Test
+    void whoeverFallsBreaksIntoWhatItWasMadeOf() {
+        dev.fragment.rpg.rules.RulesData d = dev.fragment.rpg.rules.RulesData.defaults();
+        assertTrue(WAVES.gone().containsKey(Waves.DUST));
+        for (Waves.Look l : WAVES.gone().values()) assertTrue(l.ms() >= 900 && l.ms() <= 1300 && l.nodes() <= 60, l.word() + " " + l.ms() + " ms, " + l.nodes() + " nodes");
+        java.util.Map<String, String> into = new java.util.TreeMap<>();
+        for (String name : java.util.List.of("Skeleton Archer", "Root Spirit", "Void Larva", "Magma Toad", "Wolf")) {
+            Waves.Cell c = WAVES.goes(name, new Stage.Seat(4, 1, WOLF, true), 700);
+            into.put(name, c.look().word());
+            assertEquals(700, c.at());
+            assertTrue(c.size() >= 0.6 && c.size() <= 2, name);
+            assertFalse(c.back());
+        }
+        assertEquals("{Magma Toad=ember, Root Spirit=wood, Skeleton Archer=bone, Void Larva=void, Wolf=dust}", into.toString());
+    }
 }

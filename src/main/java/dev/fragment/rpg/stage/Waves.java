@@ -320,9 +320,9 @@ public final class Waves {
             int steps = Math.min(each - 1, (int) Math.floor((x - start) / w.look.step));
             for (int j = 0; j < steps; j++) {
                 double p = (j + 0.4) / (steps + 0.4), bow = Math.sin(Math.PI * p) * (s.r() > w.on.middle() ? 0.7 : -0.7);
-                w.put(start + (x - start) * p, r + (s.r() - r) * p + bow, 0.56 + 0.24 * p, at * (0.10 + 0.86 * p));
+                w.put(start + (x - start) * p, r + (s.r() - r) * p + bow, 0.74 + 0.24 * p, at * (0.10 + 0.86 * p));
             }
-            w.put(x, s.r() + 0.1, 0.95, at);
+            w.put(x, s.r() + 0.1, 1.10, at);
         }
     }
 
