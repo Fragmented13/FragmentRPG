@@ -24,7 +24,9 @@ still reads in the game.
 4. **A trial first.** Name it `Rpg_Trial_<Name>`. `python3 design/render/prop3.py export` writes the pack's files and
    `props.json`; `python3 tools/fx_rpg.py` writes the particle assets. `PropAssetsTest`, `FxAssetsTest` pass. A trial
    is in no fight.
-   What a body wears or holds is made by `design/render/worn3.py`, `worn4.py` (the evolutions), `worn5.py` (the new enemies) and `gear3.py`.
+   What a body wears or holds is made by `design/render/worn3.py`, `worn4.py` (the evolutions), `worn5.py` (the new enemies), `wards6.py` (shields,
+   stone, iron) and `gear3.py`. What a friend is given (a mend, a stronger blow, a die, mana) is no hit: it stands round the body (`props.json` "round",
+   drawn by `wards6.py`), is named in `look.json` `effects.aid`, `gives`, `heal` and `guard` or in a row of `tools/forms_rpg.py`, and ends by itself.
    `python3 tools/boot/boot_here.py film` plays the enemies' takes to a robot on the real server here: no fault may be left in the log.
 5. **Look in the game** (the `drive-fight` skill): `/rpg check 9 <name> [feet]` for particles, `/rpg check 16` for a
    block prop, `/rpg check 17 <word> [creature] [special] [dark]` for a flat prop by day and by night,
