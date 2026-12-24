@@ -382,7 +382,7 @@ def meet(a, b):
     return min(w, h) if w > 0 and h > 0 else 0
 
 
-DIMS = re.compile(r"Rpg\w*Dim\d$")
+DIMS = re.compile(r"Rpg\w*Dim$")
 
 
 def faults(screen, roots):
@@ -397,7 +397,7 @@ def faults(screen, roots):
     for r in roots:
         kin(r, [])
     on = [e for e in walk(roots) if e.id in HUD["pieces"] and e.rect and e.props.get("Visible") is not False and all(p.props.get("Visible") is not False for p in up[id(e)])]
-    # a page puts the whole screen back in dark steps (RpgDim0 ...): what lies behind them is seen, not read
+    # a page puts the whole screen back under a dark (RpgDim): what lies behind them is seen, not read
     last = max([i for i, d in enumerate(screen.drawn) if DIMS.match(d[0].id or "")] or [-1])
     behind = {id(d[0]) for d in screen.drawn[:last]}
     on = [e for e in on if id(e) not in behind]

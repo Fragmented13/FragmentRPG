@@ -66,14 +66,21 @@ class FoesHudTest {
         assertTrue(foot <= all[1] + all[3], "the column is longer than its place: " + foot);
     }
 
+    /** With no trick and no boss among them each row lies where the markup has it, and is as large. */
     @Test
     void todaysEnemiesAreDrawnAsEver() {
         List<BattleHud.Foe> l = List.of(new BattleHud.Foe("Wolf", 30, 40, 30, false, List.of(), 0, true), new BattleHud.Foe("Zombie", 30, 40, 30, true, List.of(), 0, true));
         UICommandBuilder cmd = new UICommandBuilder();
         BattleHud.foes(cmd, s.kit, l);
+        int laid = 0;
         for (var c : cmd.getCommands()) {
-            assertFalse(c.selector != null && (c.selector.contains("Trick") || c.selector.equals("#RpgF0.Anchor") || c.selector.contains("Plate.Anchor")), c.selector);
+            if (c.selector == null || !c.selector.matches("#RpgF[01]\\.Anchor")) continue;
+            Places.At at = s.kit.places.at(c.selector.substring(1, 6));
+            var a = com.google.gson.JsonParser.parseString(c.data).getAsJsonObject().getAsJsonObject("0");
+            assertEquals(at.left() + " " + at.top() + " " + at.w() + " " + at.h(), a.get("Left").getAsInt() + " " + a.get("Top").getAsInt() + " " + a.get("Width").getAsInt() + " " + a.get("Height").getAsInt());
+            laid++;
         }
+        assertEquals(2, laid);
         for (int i = 0; i < 2; i++) assertArrayEquals(s.kit.places.screen("RpgF" + i), BattleHud.foeRects(s.kit, l)[i]);
     }
 

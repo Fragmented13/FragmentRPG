@@ -237,9 +237,10 @@ final class OnFoot implements Questions.Host {
         carefully("the journey's beginning", () -> {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();
-            long[] busy = {0};
-            if (fresh) piece("the band's better things", () -> busy[0] = Arms.shows(this));
-            later(busy[0], () -> piece("the map as he comes in", () -> unfold(true, false)));      // (the band first, then the way before them)
+            piece("the land's name", this::arrived);
+            long[] busy = {ARRIVES + Moment.LAND};
+            if (fresh) piece("the band's better things", () -> busy[0] = Math.max(busy[0], Arms.shows(this)));
+            later(busy[0], () -> piece("the map as he comes in", () -> unfold(true, false)));      // (the land's name and what the band has now; then the way before them)
         });
     }
 
@@ -1085,6 +1086,7 @@ final class OnFoot implements Questions.Host {
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
+        Moment.none(cmd);
         drawBand(cmd);
         slated = true;
         hud.send(cmd);
@@ -1342,7 +1344,8 @@ final class OnFoot implements Questions.Host {
                 if (why != null || turns) return why;
                 form[0] |= evolves;
                 learners.changed();
-                for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
+                // the page has said it already ("Fireball is Meteor now"); in the chat it lay over the next page's lower left (Dec 23): to the log alone
+                for (String l : r.news()) log("says: %s", seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
                 boolean over = r.step() == Road.Step.OVER || seat < 0 && learners.here();      // (the lesson is given: from here on each hero is asked for their own)
@@ -2178,7 +2181,37 @@ final class OnFoot implements Questions.Host {
         }
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
+        level(t);
     }
+
+    // ---- the great moments of the road (Moment)
+
+    /** The moment that shows: a newer one takes its place. */
+    private long moment;
+
+    /** He has asked for less motion (/rpg motion). */
+    boolean calm() {
+        return plugin.calm(id);
+    }
+
+    private void moment(Moment.Show s, long wait, long ms) {
+        if (s == null) return;
+        long mine = ++moment;
+        runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, calm(), hud::send, () -> moment == mine && state != State.FIGHT));
+    }
+
+    /** The band has reached a level: its crest, over whatever the tablet says of it. */
+    private void level(Journey.Told t) {
+        for (Journey.Change c : t.changes()) if (c.what() == Journey.What.LEVEL && c.to() > c.from()) moment(Moment.level(kit, c.to()), 120, Moment.LEVEL);
+    }
+
+    /** The land's own crest, as the band stands at its gate and the first look goes down the road (Realm shows the game's title where the kit has no crest). */
+    private void arrived() {
+        moment(Moment.of(kit, realm.def.name(), realm.def.line()), ARRIVES, Moment.LAND);
+    }
+
+    /** So long he looks down the road before the land's name comes, ms. */
+    private static final int ARRIVES = 900;
 
     /** Something stands on the tablet to be read; something is being told under what to do. */
     boolean tablet() {
@@ -2234,6 +2267,7 @@ final class OnFoot implements Questions.Host {
             if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
             if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
             bind();
+            level(t);
             if (state == State.WALK && !out && big.faces().isEmpty()) return finds(big);
             return tablet.show(big, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
         }
