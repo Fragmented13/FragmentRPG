@@ -20,6 +20,8 @@ final class Arms {
     static final int FIRST = 1100, APART = 420, HOLDS = 2000;
     /** Where they stand: so many blocks before him along the road, so many to the right of it. */
     static final double[][] ROW = {{4.6, -2.3}, {5.2, 0}, {4.6, 2.3}, {5.8, -4.2}};
+    /** How far they stand turned to their left, so that he sees the broad side of what is in their right hand; a staff less, or it stands before the face. Their heads look at him. */
+    static final float TURNED = 0.65f, STAFF = 0.38f;
     /** The light a standing stone gives with its gift; it is over by itself. */
     static final String LIGHT = "Rpg_Stone_Gift";
 
@@ -57,7 +59,8 @@ final class Arms {
             double y = Feet.floor(o.world, at.x, at.y, at.z, 2, 3);
             if (Double.isNaN(y)) continue;                      // no ground there: this one stays where he came in
             at.y = y;
-            o.band.wait(store, b.seat(), new Spot("arms:" + b.seat(), at, Realm.yaw(him.x - at.x, him.z - at.z), 0, null), null);
+            float turned = o.band.members.get(b.seat()).person.idle().startsWith("Staff") ? STAFF : TURNED;
+            o.band.wait(store, b.seat(), new Spot("arms:" + b.seat(), at, Realm.yaw(him.x - at.x, him.z - at.z) + turned, 0, null), o.band.clip(b.seat(), "idle"));
         }
         o.say("Better arms", all);
         o.log("better arms, step %d: %s", o.step(), all);
@@ -72,8 +75,15 @@ final class Arms {
             });
         }
         long over = from + (long) (who.size() - 1) * APART + HOLDS + 100;
+        long[] last = {System.currentTimeMillis()};
         o.runners.add(now -> {
-            if (now < over) return true;
+            double dt = Math.min(0.2, (now - last[0]) / 1000.0);
+            last[0] = now;
+            if (now < over && o.state == OnFoot.State.WALK) {
+                Vector3d there = o.band.members.get(o.band.mine).pos;
+                for (Bearer b : who) if (b.seat() != o.band.mine) o.band.heeds(o.world.getEntityStore().getStore(), b.seat(), there, 12, dt);
+                return true;
+            }
             if (o.state == OnFoot.State.WALK) for (Bearer b : who) if (b.seat() != o.band.mine) o.band.call(o.world.getEntityStore().getStore(), b.seat());
             return false;
         });

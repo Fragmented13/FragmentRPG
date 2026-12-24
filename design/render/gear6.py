@@ -503,9 +503,9 @@ def staff_healer(step):
     for s, side in ((1, "A"), (-1, "B")):
         w = k.joint(r, (0, 50, s * 3), name="Wing" + side)
         at = lambda a: 90 - s * (90 - a)
-        k.spoke(w, (0, 0, 0), at(38), 0, 18, 7, 5, g(0.06, 5), p=4.0)                                                # the wing's arm
-        k.spoke(w, (0, 11, s * 14), at(62), 0, 13, 6, 4, g(0.12, 6), p=4.0)
-        for i, (y, z, a, n, t) in enumerate(((20, 20, 72, 34, 3), (15, 18, 52, 34, 2), (9, 14, 33, 30, 3), (3, 9, 14, 24, 2))):
+        k.spoke(w, (0, 0, 0), at(44), 0, 17, 7, 5, g(0.06, 5), p=4.0)                                                # the wing's arm
+        k.spoke(w, (0, 11, s * 12), at(68), 0, 13, 6, 4, g(0.12, 6), p=4.0)
+        for i, (y, z, a, n, t) in enumerate(((21, 16, 78, 32, 3), (16, 14, 60, 31, 2), (10, 11, 42, 27, 3), (4, 7, 22, 21, 2))):
             q = k.spoke(w, (1.4 - 0.9 * i, y, s * z), at(a), -3, n - 8, 11, t, down(0.03 * i - 0.04, 6 + i), p=5.0, cast=False)
             k.add(q, (0, 0, n - 9), (t - 1, 7, 10), down(0.02 * i, 9 + i), offset=(0, 0, 4), rot=q_axis("x", 9 * s), p=5.0, cast=False)
     f = k.joint(r, (0, 62, 0), name="Flower")
@@ -515,6 +515,83 @@ def staff_healer(step):
     k.lit(f, (0, 0, 0), (10, 9, 9), sun, rot=q_axis("x", 45))
     k.lit(f, (0, 0, 0), (9, 10, 10), sun)
     k.moves = (240, lambda a: (sway(a, "WingA", 240, lambda s: q_axis("x", 7 * s - 2), 2), sway(a, "WingB", 240, lambda s: q_axis("x", -7 * s + 2), 2), turn_about_x(a, "Flower", 240)))
+    return k.done()
+
+
+def staff_lantern(step):
+    """Cobb's: the light he carries in front of the others. A crook with a lantern hung from it, that swings as he stands."""
+    k = Kit("R-Attachment", 21)
+    r = k.root
+    if step == 1:                       # a drover's staff, a candle end in an iron lantern
+        w = lambda b, s: wood("hide", b - 0.06, s)
+        k.shaft(-52, -16, w(0.0, 2), 5, z=0.6, lean=-1.5)
+        k.shaft(-17, 16, w(0.05, 3), 5)
+        k.shaft(14, 46, w(0.08, 4), 5, z=0.4, lean=-2.0)
+        for y in (-8, 0, 8):
+            k.add(r, (0, y, 0), (7, 5, 7), wound("cord", seed=y + 20), p=5.0)
+        hook, lamp, light, size = metal("iron", 0.16, 6, [rusty(5, 0.2)]), lambda b, s, dec=(): metal("iron", 0.12 + b, s, [rusty(s, 0.24)] + list(dec)), D.HOT, (11, 13)
+    elif step == 2:                     # brass now, and in it the green light that mends
+        k.shaft(-52, -8, wood("moss", 0.08, 2), 5)
+        k.shaft(-8, 8, cloth("white", 0.0, 3), 6)
+        k.shaft(8, 46, wood("moss", 0.14, 4), 5)
+        for y, h, w in ((-53, 6, 8), (-10, 3, 8), (8, 3, 8), (26, 3, 7), (44, 5, 8)):
+            k.add(r, (0, y, 0), (w, h, w), metal("gold", -0.04, y + 60), p=5.0)
+        hook, lamp, light, size = metal("gold", 0.02, 6), lambda b, s, dec=(): metal("gold", b - 0.02, s, dec), D.MINT, (14, 17)
+    else:                               # daylight in a cage of white and gold, two wings at the crook
+        k.shaft(-52, -8, wood("birch", 0.04, 2), 5)
+        k.shaft(-8, 8, leather(0.04, 3, key="leaf"), 6)
+        k.shaft(8, 48, wood("birch", 0.06, 4), 5)
+        for y, h, w in ((-53, 6, 8), (-46, 2, 7), (-10, 3, 8), (8, 3, 8), (28, 3, 7), (46, 5, 10)):
+            k.add(r, (0, y, 0), (w, h, w), metal("gold", 0.0, y + 60), p=5.0)
+        k.add(r, (0, -60, 0), (4, 9, 4), metal("gold", -0.04, 3), p=3.0)
+        hook, lamp, light, size = metal("gold", 0.04, 6), lambda b, s, dec=(): metal("gold", b + 0.02, s, dec), D.LIGHT, (18, 22)
+    if step == 2:
+        for y, a in ((34, 24), (18, 156), (-22, 24)):
+            leaf(k, r, (0, y, 1.5 if a < 90 else -1.5), a, 11, 6, 0.02, y + 40)
+    thick = (4, 5, 5)[step - 1]
+    top, out = (48, 50, 52)[step - 1], (13, 16, 19)[step - 1]
+    arc = [(0, top - 4, 0.0, 9, 14), (0, top + 4, 2.4, 9, 46), (0, top + 9.5, 9.0, out - 6, 86), (0, top + 9.0, out + 1.6, 6, 140)]
+    for i, (x, y, z, n, a) in enumerate(arc):                                                                      # the crook bends ahead, out of four straight pieces
+        k.add(r, (x, y, z), (thick - i % 2, n + 2, thick), hook, offset=(0, n / 2 - 1, 0) if i < 3 else (0, 0, 0), rot=q_axis("x", a), p=5.0)
+    wide, high = size
+    j = k.joint(r, (0, top + 5, out + 2), name="Lamp")
+    k.add(j, (0, -2, 0), (2, 5, 4), lamp(0.10, 30), p=4.0)
+    y0 = -4 - 3
+    k.add(j, (0, y0, 0), (wide - 5, 4, wide - 5), lamp(0.10, 31), p=3.4)
+    k.add(j, (0, y0 - 3, 0), (wide, 3, wide), lamp(0.02, 32), p=4.0)
+    mid_ = y0 - 4.5 - (high - 7) / 2
+    core = wide - 5
+    if step == 1:
+        k.lit(j, (0, mid_, 0), (core, high - 7, core), glows(light, lambda p: 0.62 - 0.040 * np.abs(p[..., 1] + 1)), name="Light")
+    else:
+        k.crystal(j, (0, mid_, 0), int(core * 0.86), int((high - 7) * 0.72), glows(light, heart(0.34, 0.94, core * 0.8)), name="Light")
+    for sx in (1, -1):
+        for sz in (1, -1):
+            k.add(j, (sx * (wide / 2 - 1.5), mid_, sz * (wide / 2 - 1.5)), (2, high - 6, 2), lamp(0.06, 33 + sx + 3 * sz), p=5.0, cast=False)
+    k.add(j, (0, mid_ - (high - 7) / 2 - 1, 0), (wide, 3, wide), lamp(-0.02, 40), p=4.0)
+    k.add(j, (0, mid_ - (high - 7) / 2 - 3.5, 0), (wide - 7, 4, wide - 7), lamp(0.04, 41), p=3.2)
+    if step == 1:                       # a rag of green, and a sprig somebody stuck behind it
+        rag = k.add(r, (0, 40, -3), (1, 15, 6), cloth("leaf", 0.04, 6), offset=(0, -7, 0), rot=q_axis("x", 12), p=6.0, name="Rag")
+        k.add(rag, (0, -14, 0), (1, 6, 4), cloth("leaf", -0.04, 7), offset=(0, -2, 1), rot=q_axis("x", -14), p=6.0)
+        k.add(r, (0, 41, 0), (7, 5, 7), wound("cord", seed=9), p=5.0)
+        k.moves = (180, lambda a: (sway(a, "Lamp", 180, lambda s: q_axis("x", 7 * s), 1), sway(a, "Rag", 180, lambda s: q_mul(q_axis("x", 12), q_axis("x", 5 * s)), 2)))
+        return k.done()
+    for s in (1, -1):                   # leaves over its roof
+        for sz in (1, -1):
+            k.add(j, (s * (wide / 2 - 2), y0 - 1, sz * (wide / 2 - 2)), (8, 2, 7), mat("leaf", 1.5, -0.14, [mottle(4.0, 0.05, s + sz)], [vein()]), rot=q_mul(q_axis("y", s * sz * -45), q_axis("z", -s * 22)), p=3.0, cast=False)
+    if step == 2:
+        k.moves = (180, lambda a: (sway(a, "Lamp", 180, lambda s: q_axis("x", 6 * s), 1), turn_round(a, "Light", 180, 1)))
+        return k.done()
+    down = lambda b, sd: mat("white", 1.5, b - 0.02, [mottle(5.0, 0.05, sd)], [feathered()])
+    for s, side in ((1, "A"), (-1, "B")):                                                                          # two wings behind the crook, one to either side of the pole's top
+        w = k.joint(r, (s * 2.5, top + 2, -2), q_axis("y", s * 14), name="Wing" + side)
+        for i, (y, z, a, n) in enumerate(((10, 1, 118, 27), (6, -2, 140, 25), (1, -3, 162, 21))):
+            q = k.spoke(w, (s * (0.8 * i), y, z), a, -2, n - 7, 10, 2 + i % 2, down(0.02 * i, 6 + i), p=5.0, cast=False)
+            k.add(q, (0, 0, n - 8), (2, 6, 9), down(0.04, 9 + i), offset=(0, 0, 4), rot=q_axis("x", -8), p=5.0, cast=False)
+    for i, (z, w_, h, lean) in enumerate(((0, 14, 27, 0), (0, 12, 21, 0))):                                         # the light burns up out of the roof
+        k.flame(j, (0, y0 + 1, z), w_, h, i + 3, D.LIGHT, rot=q_mul(q_axis("y", 90 * (1 - i)), q_axis("z", lean)), hot=0.95, name="Lick%d" % (i + 1))
+    k.moves = (240, lambda a: (sway(a, "Lamp", 240, lambda s: q_axis("x", 5 * s), 1), turn_round(a, "Light", 240, 1), sway(a, "WingA", 240, lambda s: q_mul(q_axis("y", 14), q_axis("y", 7 * s)), 2),
+                               sway(a, "WingB", 240, lambda s: q_mul(q_axis("y", -14), q_axis("y", -7 * s)), 2), licks(a, k, 240, k.stride)))
     return k.done()
 
 
@@ -636,12 +713,12 @@ def axe(step):
     k.add(r, (0, 47, 0), (10, 26, 12), bk(0.0, 4, [inlay("gold", 0, 1.0)]), p=4.0)
     c = (0, 48, 0)
     for s in (1, -1):
-        for i, (a, r0, r1, t) in enumerate(((56, 31, 42, 7), (42, 21, 39, 11), (22, 10, 36, 14), (0, 7, 35, 14), (-22, 10, 36, 14), (-42, 22, 40, 11), (-57, 33, 44, 7))):
+        for i, (a, r0, r1, t) in enumerate(((56, 26, 36, 7), (42, 18, 33, 10), (22, 9, 31, 12), (0, 7, 30, 12), (-22, 9, 31, 12), (-42, 19, 34, 10), (-57, 28, 38, 7))):
             at = 90 - s * (90 - a)
             k.spoke(r, c, at, r0, r1, t, 5 + i % 2, bk(0.04, 5 + i, [cracks("ember", 4 + i, 7.0, 0.09)]), p=6.0, cast=False)
             k.spoke(r, c, at, r1 - 1, r1 + 4, t, 3 + i % 2, glows(D.HOT, lambda p: 0.52 + 0.080 * p[..., 2]), lit=True)
     k.lit(r, c, (12, 9, 9), glows(D.HOT, heart(0.40, 0.92, 7)), rot=q_axis("x", 45), name="Heart")
-    for i, (y, z, w, h, lean) in enumerate(((74, 24, 11, 24, -12), (74, -24, 11, 24, 12), (62, 32, 9, 18, -20), (62, -32, 9, 18, 20), (66, 0, 13, 28, 0))):
+    for i, (y, z, w, h, lean) in enumerate(((70, 20, 11, 22, -12), (70, -20, 11, 22, 12), (60, 28, 9, 16, -20), (60, -28, 9, 16, 20), (64, 0, 13, 26, 0))):
         k.flame(r, (0.6 * (i % 2), y, z), w, h, i + 1, rot=q_mul(q_axis("y", 90), q_axis("z", lean)), hot=0.95)
     rag = k.joint(r, (0, 31, -3), name="Rag")
     for s, x in ((1, 2), (-1, -2)):
@@ -794,7 +871,7 @@ def field(step, daisy=False):
             out = wood_ * 0.92
             if step > 1:                                        # lined with the watch's own blue, nailed along its edge
                 out = S.ramp([(i / 5, P["navy%d" % i]) for i in range(6)], np.clip(lit - 0.12 + 0.07 * np.sin(z * 0.55 + y * 0.2), 0, 1))
-                w = np.interp(y, (-47, -32, -4, 40) if step == 3 else (-33, -21, 0, 30), (6, 19, 27, 26) if step == 3 else (5, 16, 23, 23))
+                w = np.interp(y, (-47, -32, -4, 40) if step == 3 else (-33, -21, 0, 30), (5, 17, 24, 23) if step == 3 else (5, 16, 23, 23))
                 nail = (np.abs(np.abs(z) - w + 4) < 1.1) & (np.abs((y + 60) % 8 - 4) < 1.1)
                 out = np.where(nail[..., None], P["gold4"], out)
             if daisy:
@@ -855,15 +932,15 @@ def shield(step, daisy=False):
         return k.done()
     # a wall with wings: as tall as he is to the chest, gold round navy, and a sun in its middle
     face = M3.painted(P, keys("navy"), contrast=1.4, decorate=[field(3, daisy)])
-    rows = ((38, 18, 52), (18, -4, 54), (-4, -20, 48), (-20, -32, 38), (-32, -41, 25), (-41, -47, 12))
+    rows = ((38, 18, 46), (18, -4, 48), (-4, -20, 43), (-20, -32, 34), (-32, -41, 23), (-41, -47, 11))
     for n, (y1, y0, w) in enumerate(rows):
         k.add(r, (cx, (y0 + y1) / 2, 0), (6, y1 - y0, w), face, p=9.0)
         for s in (1, -1):
             k.add(r, (cx, (y0 + y1) / 2, s * (w / 2 + 0.5)), (9 - n % 2, y1 - y0 + (3 if n > 1 else 0), 5), g(0.0, n + 5 * s), rot=q_axis("x", s * (0, 0, 12, 24, 36, 42)[n]), p=4.0, cast=False)
     for s in (1, -1):                                                                                              # its upper edge rises to the middle; a wing on each shoulder
-        k.add(r, (cx, 41, s * 14), (9, 6, 29), g(0.04, 9 + s), rot=q_axis("x", -s * 12), p=5.0)
-        for i, (a, n, t) in enumerate(((64, 25, 6), (38, 25, 5), (12, 21, 6))):
-            k.spoke(r, (cx, 26 - 6 * i, s * 26), 90 - s * (90 - a), 0, n, 9, t, mat("white", 1.5, 0.0, [mottle(5.0, 0.05, i)], [feathered("gold")]), p=5.0, cast=False)
+        k.add(r, (cx, 41, s * 12.5), (9, 6, 26), g(0.04, 9 + s), rot=q_axis("x", -s * 12), p=5.0)
+        for i, (a, n, t) in enumerate(((68, 23, 6), (44, 22, 5), (18, 18, 6))):
+            k.spoke(r, (cx, 27 - 6 * i, s * 23), 90 - s * (90 - a), 0, n, 9, t, mat("white", 1.5, 0.0, [mottle(5.0, 0.05, i)], [feathered("gold")]), p=5.0, cast=False)
     k.add(r, (cx, 46, 0), (10, 9, 9), g(0.10, 12), rot=q_axis("x", 45), p=3.0)
     for a in range(0, 360, 45):                                                                                    # the sun: a stone that shines, eight rays of gold
         k.spoke(r, (cx + 3.2, -4, 0), a, 8, 17 if a % 90 == 0 else 14, 5, 4, g(0.10, a), p=3.4, cast=False)
@@ -942,7 +1019,7 @@ def ribbed(key="gold", edge=None):
     return f
 
 
-HELD = {"staff_mage": staff_mage, "staff_ice": lambda step, **how: staff_mage(step, ICE, "rime", **how), "staff_healer": staff_healer, "axe": axe, "blade": blade, "sword": sword, "shield": shield,
+HELD = {"staff_mage": staff_mage, "staff_ice": lambda step, **how: staff_mage(step, ICE, "rime", **how), "staff_healer": staff_healer, "staff_lantern": staff_lantern, "axe": axe, "blade": blade, "sword": sword, "shield": shield,
         "shield_daisy": lambda step: shield(step, True), "bow": bow}
 
 
@@ -1306,7 +1383,7 @@ def text(im, at, s, size=15, fill=(255, 255, 255)):
 
 GEAR = {"Mage": lambda step: [("staff_mage", "right")], "Healer": lambda step: [("staff_healer", "right")], "Warrior": lambda step: [("axe", "right")],
         "Tank": lambda step: [("sword", "right"), ("shield", "left")], "Ranger": lambda step: [("bow", "left")]}
-OWN = {"Yarrow": [("staff_ice", "right")], "Hester": [("blade", "right")], "Nell": [("sword", "right"), ("shield_daisy", "left")]}      # whose is another than their class's
+OWN = {"Yarrow": [("staff_ice", "right")], "Cobb": [("staff_lantern", "right")], "Hester": [("blade", "right")], "Nell": [("sword", "right"), ("shield_daisy", "left")]}      # whose is another than their class's
 
 
 WEARS = {c: (lambda step, name, c=c: wears(c, step)) for c in GEAR}
@@ -1347,7 +1424,7 @@ def look_at(what, path, who=None):
 
 # ------------------------------------------------------------------------------------------------ the pack's files
 # an item of ours, by what follows Rpg_Hand_ in its name before its step (rpg/heroes.json "steps"): the first word is the set of clips it is held by
-ITEMS = {"Staff_Mage": "staff_mage", "Staff_Ice": "staff_ice", "Staff_Healer": "staff_healer", "Battleaxe": "axe", "Longsword": "blade", "Sword": "sword", "Shield": "shield",
+ITEMS = {"Staff_Mage": "staff_mage", "Staff_Ice": "staff_ice", "Staff_Healer": "staff_healer", "Staff_Lantern": "staff_lantern", "Battleaxe": "axe", "Longsword": "blade", "Sword": "sword", "Shield": "shield",
          "Shield_Daisy": "shield_daisy", "Bow": "bow"}
 CALM = {n + "_Road": ITEMS[n] for n in ("Staff_Mage", "Battleaxe", "Staff_Healer", "Sword")}        # a class's own at its last step as a player carries it on foot
 HOLDS = os.path.join(P3.REPO, "assets", "Common", "Items", "FragmentRPG", "Heroes")

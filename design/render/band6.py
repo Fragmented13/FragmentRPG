@@ -157,17 +157,76 @@ def pose_of(cls, breath=0.0):
                 left=turn(4, 0, 0), body=-62)
 
 
-def stand(s, name, step=1, at=(0, 0, 0), yaw=90.0, ms=400, pose=None, gear=None, worn=None, tint=None, before=False):
+def _q(d):
+    return dict(d, turns={k: turn(*v) if isinstance(v, tuple) else turn(v) for k, v in d["turns"].items()}, **{h: turn(*d[h]) for h in ("right", "left") if h in d})
+
+
+# how each class gathers (up), lets go (go) and covers itself (guard): bones and held things, degrees, by eye after the clips heroes.json names for them
+_STAFF = {"up": _q(dict(turns={"R-Arm": (-112, 0, -16), "R-Forearm": -34, "L-Arm": (-52, 0, 14), "L-Forearm": -46, "Chest": -7, "Head": -8}, right=(12, 0, 0))),
+          "go": _q(dict(turns={"R-Arm": (-82, 0, -6), "R-Forearm": -10, "L-Arm": (24, 0, 16), "L-Forearm": -20, "Chest": 10, "Head": -6}, right=(62, 0, 0))),
+          "guard": _q(dict(turns={"R-Arm": (-70, 0, 22), "R-Forearm": -40, "L-Arm": (-66, 0, -16), "L-Forearm": -44, "Chest": 6}, right=(18, 0, 38)))}
+ACTS = {"Mage": _STAFF, "Healer": _STAFF,
+        "Warrior": {"up": _q(dict(turns={"R-Arm": (-168, 0, -12), "R-Forearm": -58, "L-Arm": (-150, 0, 18), "L-Forearm": -70, "Chest": -14, "Head": 8, "R-Thigh": (10, 0, -6), "L-Thigh": (-16, 0, 6)}, right=(-52, 0, 0))),
+                    "go": _q(dict(turns={"R-Arm": (-58, 0, -4), "R-Forearm": -12, "L-Arm": (-62, 0, 4), "L-Forearm": -18, "Chest": 24, "Head": -14, "R-Thigh": (18, 0, -6), "L-Thigh": (-30, 0, 6)}, right=(112, 0, 0))),
+                    "guard": _q(dict(turns={"R-Arm": (-60, 0, 16), "R-Forearm": -52, "L-Arm": (-70, 0, -8), "L-Forearm": -40, "Chest": 6}, right=(20, 0, 42)))},
+        "Tank": {"up": _q(dict(turns={"R-Arm": (-150, 0, -12), "R-Forearm": -44, "L-Arm": (-48, 0, 10), "L-Forearm": -52, "Chest": -10, "R-Thigh": (8, 0, -6), "L-Thigh": (-14, 0, 6)}, right=(-30, 0, 0), left=(0, -34, 0))),
+                 "go": _q(dict(turns={"R-Arm": (-64, 0, -6), "R-Forearm": -8, "L-Arm": (-30, 0, 16), "L-Forearm": -50, "Chest": 18, "Head": -10, "R-Thigh": (16, 0, -6), "L-Thigh": (-26, 0, 6)}, right=(104, 0, 0), left=(4, -14, 0))),
+                 "guard": _q(dict(turns={"R-Arm": (-8, 0, -16), "R-Forearm": -52, "L-Arm": (-80, 0, -6), "L-Forearm": -24, "Chest": 10, "R-Thigh": (14, 0, -6), "L-Thigh": (-22, 0, 6)}, right=(40, 0, 8), left=(0, -78, 0)))},
+        "Ranger": {"up": None, "go": None, "guard": _q(dict(turns={"R-Arm": (-40, 0, 10), "R-Forearm": -70, "L-Arm": (-60, 0, 30), "L-Forearm": -20, "Chest": 6, "Head": 20}, left=(0, 0, 30)))}}
+
+
+def _between(a, b, k):
+    """A turn between two turns."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    q = a * (1 - k) + (b if a @ b >= 0 else -b) * k
+    return tuple(q / np.linalg.norm(q))
+
+
+def acting(cls, clip, since, ms, who=0):
+    """How one of them holds a role of the stage's clips (reel6), so long after it began: a pose for stand()."""
+    base = pose_of(cls, math.sin(ms / 1000 * 2.4 + who))
+    clip, ease = clip or "", lambda p: (lambda v: v * v * (3 - 2 * v))(min(1.0, max(0.0, p)))
+    acts, steps = ACTS[cls], []
+    if clip == "ready":                                         # (how they meet a fight's first moment: then they stand again)
+        steps = [("up", ease(since / 240) * (1 - ease((since - 1300) / 350)))]
+    elif clip in ("windup", "cast", "draw", "power", "chant") or clip.startswith("wind"):
+        steps = [("up", ease(since / 240))]
+    elif clip in ("attack", "strike", "loose", "swing", "release"):
+        steps = [("up", 1 - ease(since / 110)), ("go", ease(since / 110) * (1 - ease((since - 420) / 300)))]
+    elif clip == "guard":
+        steps = [("guard", ease(since / 160) * (1 - ease((since - 900) / 300)))]
+    elif clip == "victory":
+        steps = [("up", ease(since / 240))]
+    out = dict(base, turns=dict(base["turns"]))
+    for name, k in steps:
+        to = acts.get(name)
+        if to is None or k <= 0:
+            continue
+        for bone in set(to["turns"]) | set(out["turns"]):
+            out["turns"][bone] = _between(out["turns"].get(bone, B.QI), to["turns"].get(bone, base["turns"].get(bone, B.QI)), k)
+        for h in ("right", "left"):
+            if h in to and h in out:
+                out[h] = _between(out[h], to[h], k)
+    if clip.startswith("hurt") or clip == "dazed":
+        k = ease(since / 60) * (1 - ease((since - 120) / 260)) * (1.6 if "heavy" in clip else 1)
+        out["lean"] = -15 * k
+        for arm in ("R-Arm", "L-Arm"):
+            out["turns"][arm] = q_mul(out["turns"].get(arm, B.QI), q_axis("x", 26 * k))
+    return out
+
+
+def stand(s, name, step=1, at=(0, 0, 0), yaw=90.0, ms=400, pose=None, gear=None, worn=None, tint=None, size=1.0, down=False):
     """One of the ten in a scene. step: what they carry and wear (gear6); gear and worn: other things in place of that, as gear6.GEAR and WEARS have them."""
     import gear6 as G
     cls = CLASS[name]
     body, head, off, k = person(name)
     p = pose or pose_of(cls, math.sin(ms / 1000 * 2.4 + len(name)))
-    size, at = SCALE[name], np.asarray(at, float)
-    lane = F3.turned(yaw)                                       # the way the lane runs: held things lie by it
-    way = F3.turned(yaw + p.get("body", 0))
+    size, at = SCALE[name] * size, np.asarray(at, float)
+    tilt = F3.about("x", -88 if down else p.get("lean", 0))
+    lane = F3.turned(yaw) @ tilt                                # the way the lane runs: held things lie by it
+    way = F3.turned(yaw + p.get("body", 0)) @ tilt
     faces = body.faces({b: ((0, 0, 0), q, {}) for b, q in p["turns"].items()})
-    low = min(0.0, float(faces[0][..., 1].min()))
+    low = -12.0 if down else min(0.0, float(faces[0][..., 1].min()))
     s.faces(faces, body.atlas, way, size, at - (0, low * size / 64, 0), tint)
     base = at - np.array((0, low * size / 64, 0))
 

@@ -229,7 +229,7 @@ final class OnFoot implements Questions.Host {
             stop(store, why);
             return;
         }
-        log("begins for %s in %s (seed %d), %s, step %s", player.getUsername(), realm.land(), realm.seed(), where(), journey.step());
+        log("begins for %s in %s (seed %d), %s, step %s, the band in things of land %d", player.getUsername(), realm.land(), realm.seed(), where(), journey.step(), step());
         carefully("the journey's beginning", () -> {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();

@@ -42,7 +42,7 @@
  "steps": {
   "about": "The band grows before his eyes (Angel, Dec 24: the art pass for everything): what everyone of it holds and wears comes in three steps, one for each land: 1 in the first, 2 from the gate of the second on, 3 from the gate of the third (world/Heroes.step; a journey gone on with is in its land again, so its step needs no saving). With on 0 everyone holds and wears what the lines of the people below say, as before. holds: the items by class, right hand then off hand, and by name whose are others than their class's; an item is Rpg_Hand_<name>_<step>, its first word the set of clips it is held by (tools/hands_rpg.py), and the player's own hero holds his class's; on the road he carries Rpg_Road_<name>_<step>, which can strike a first blow. wears: a thing more at each step, over what the people below wear; a cape of the class's takes the place of a cape of their own. grows: a piece of ours below that has a model for each step. names: what the three are called. All of it is drawn by design/render/gear6.py; the pictures of the ten in each step are design/render/band6.py's.",
   "on": 1,
-  "holds": {"Mage": ["Staff_Mage"], "Warrior": ["Battleaxe"], "Healer": ["Staff_Healer"], "Tank": ["Sword", "Shield"], "Ranger": ["Bow"], "Yarrow": ["Staff_Ice"], "Hester": ["Longsword"], "Nell": ["Sword", "Shield_Daisy"]},
+  "holds": {"Mage": ["Staff_Mage"], "Warrior": ["Battleaxe"], "Healer": ["Staff_Healer"], "Tank": ["Sword", "Shield"], "Ranger": ["Bow"], "Yarrow": ["Staff_Ice"], "Cobb": ["Staff_Lantern"], "Hester": ["Longsword"], "Nell": ["Sword", "Shield_Daisy"]},
   "wears": {
    "Mage":    ["Belt_Mage",    "Shoulder_Mage",    {"paint": "Cape_Mage",    "on": "Cape_Long"}],
    "Warrior": ["Belt_Warrior", "Shoulder_Warrior", {"paint": "Cape_Warrior", "on": "Cape_Long"}],
@@ -55,6 +55,7 @@
    "Staff_Mage":   ["Hedge Staff", "Ember Staff", "Burning Crescent"],
    "Staff_Ice":    ["Frostwood Staff", "Rime Staff", "Winter Crescent"],
    "Staff_Healer": ["Budding Crook", "Blossom Staff", "Staff of Two Wings"],
+   "Staff_Lantern":["Old Lantern", "Greenlight Lantern", "Daylight Lantern"],
    "Battleaxe":    ["Mended Axe", "Toothed Axe", "Coalheart Axe"],
    "Longsword":    ["Road Sword", "Long Steel", "Coalfire Blade"],
    "Sword":        ["Old Gate Sword", "Watch Sword", "Sunlit Sword"],

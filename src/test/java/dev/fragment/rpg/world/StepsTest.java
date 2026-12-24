@@ -175,7 +175,7 @@ class StepsTest {
                 items++;
             }
         }
-        assertEquals(27, items);
+        assertEquals(30, items);
         assertEquals("Ember Staff", BAND.calls("Mage", 2));
         assertEquals("Rime Staff", BAND.calls("Yarrow", 2));
         assertEquals("Watch Sword", BAND.calls("Nell", 2), "the right hand's");
@@ -196,7 +196,7 @@ class StepsTest {
         try (var in = Files.list(COMMON.resolve("NPC/FragmentRPG/Heroes"))) {
             in.filter(f -> f.getFileName().toString().matches("(Belt|Shoulder|Quiver)_.*\\.blockymodel")).forEach(all::add);
         }
-        assertEquals(27 + 4 + 13, all.size());
+        assertEquals(30 + 4 + 13, all.size());
         int clips = 0;
         for (Path f : all) {
             String name = f.getFileName().toString().replace(".blockymodel", "");
@@ -223,7 +223,7 @@ class StepsTest {
             if (!worn && Files.exists(i)) assertEquals(Files.exists(c), json(i).has("Animation"), name + "'s item plays its clip");
         }
         assertTrue(clips >= 9, clips + " of them live");
-        for (String n : new String[]{"Staff_Mage", "Staff_Ice", "Staff_Healer", "Battleaxe", "Longsword", "Sword", "Shield", "Shield_Daisy"}) {
+        for (String n : new String[]{"Staff_Mage", "Staff_Ice", "Staff_Healer", "Staff_Lantern", "Battleaxe", "Longsword", "Sword", "Shield", "Shield_Daisy"}) {
             assertTrue(Files.exists(COMMON.resolve("Items/FragmentRPG/Heroes/" + n + "_3.blockyanim")), "the last " + n + " is alive");
         }
         // the joints the game's own bow clips move, in the places of the forge's bow, which his client has read
