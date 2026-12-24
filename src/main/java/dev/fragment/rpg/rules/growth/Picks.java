@@ -35,6 +35,8 @@ import java.util.function.Supplier;
  * heroes are made anew, as the offers read them as they stand), a fight is won ({@link #won}), a big one is down ({@link #big});
  * it asks until neither question is open, and puts on each hero it makes what the seat has taken ({@link #dress}). The cards on
  * the table are drawn when their turn comes, after the answer before them.
+ *
+ * <p>Whoever asks may put a hero first at any time ({@link #first}; the band on foot, look.json walk.picks): the model's {@code Asked}.
  */
 public final class Picks {
     /** A card is due: the hero's seat, the level it is for, and the cards on the table ({@link Growth#card}). */
@@ -69,6 +71,10 @@ public final class Picks {
     private final ArrayDeque<Integer> formsDue = new ArrayDeque<>();
     private Offer offer;
     private Evolving evolving;
+    /** The hero put first ({@link #first}); -1: nobody is, all is asked in seat order, forms before cards. */
+    private int whose = -1;
+    /** Cards that lay before a hero and were put back untaken, another having been put first: they stay that hero's, by its seat and their level. */
+    private final Map<Due, List<String>> dealt = new LinkedHashMap<>();
     private final List<String> notes = new ArrayList<>();
 
     /** @param party the run's members, heroes and allies, as they stand whenever it is asked */
@@ -96,6 +102,8 @@ public final class Picks {
         c.formsDue.addAll(formsDue);
         c.offer = offer;
         c.evolving = evolving;
+        c.whose = whose;
+        c.dealt.putAll(dealt);
         return c;
     }
 
@@ -290,11 +298,17 @@ public final class Picks {
 
     /** The card in this slot of {@link #offer} is taken: a new one at its first step, one the hero holds at its next. */
     public void take(int slot) {
+        take(slot, false);
+    }
+
+    /** ... worn: the hero puts it on at once, before the next card is dealt, as no level-up makes it anew. */
+    public void take(int slot, boolean worn) {
         Offer o = open();
         if (slot < 0 || slot >= o.cards.size()) throw new IllegalArgumentException("no card in slot " + slot);
         String id = o.cards.get(slot);
         int step = of(o.seat).cards.merge(id, 1, Integer::sum);
         notes.add(shown(o) + ", takes " + id + " " + step);
+        if (worn) dress(party.get().get(o.seat), o.seat);
         nextCard();
     }
 
@@ -325,11 +339,18 @@ public final class Picks {
 
     private void nextCard() {
         offer = null;
-        while (offer == null && !cardsDue.isEmpty()) {
-            Due d = cardsDue.poll();
-            List<String> on = deal(party.get().get(d.seat), d.seat, d.level, List.of());
-            if (!on.isEmpty()) offer = new Offer(d.seat, d.level, on);
+        if (whose >= 0) {
+            byHero();
+            return;
         }
+        while (offer == null && !cardsDue.isEmpty()) offer = table(cardsDue.poll());
+    }
+
+    /** The cards that lie before a hero at a level: those it was dealt before, or a new deal; null: there is none for it. */
+    private Offer table(Due d) {
+        List<String> on = dealt.remove(d);
+        if (on == null) on = deal(party.get().get(d.seat), d.seat, d.level, List.of());
+        return on.isEmpty() ? null : new Offer(d.seat, d.level, on);
     }
 
     /** The hero whose turn it is to take a form, with the spells that may; null: no form is due. */
@@ -355,23 +376,117 @@ public final class Picks {
 
     private void nextForm() {
         evolving = null;
-        Map<String, String> want = growth.forced(k.FORCE).forms();
-        while (evolving == null && !formsDue.isEmpty()) {
-            int seat = formsDue.poll();
-            Unit u = party.get().get(seat);
-            Map<String, List<String>> may = new LinkedHashMap<>();
-            String sure = null;
-            List<Skill> all = new ArrayList<>(u.kit.subList(1, u.kit.size()));
-            all.add(u.sig);
-            for (Skill s : all) {
-                if (of(seat).forms.containsKey(s.name) || growth.formsOf(s.name).isEmpty()) continue;
-                String w = want.get(s.name);        // FORCE, for measuring: that form without a question, or never one
-                if (w == null) may.put(s.name, growth.formsOf(s.name).stream().map(x -> x.id).toList());
-                else if (sure == null && !w.equals("plain")) sure = s.name;
-            }
-            if (sure != null) become(seat, sure, want.get(sure));
-            else if (!may.isEmpty()) evolving = new Evolving(seat, Collections.unmodifiableMap(may));
+        if (whose >= 0) {
+            byHero();
+            return;
         }
+        while (evolving == null && !formsDue.isEmpty()) evolving = formOf(formsDue.poll());
+    }
+
+    /** The question which spell of this hero takes which form; null: none of its spells may, or FORCE has answered it. */
+    private Evolving formOf(int seat) {
+        Map<String, String> want = growth.forced(k.FORCE).forms();
+        Map<String, List<String>> may = new LinkedHashMap<>();
+        String sure = null;
+        for (String s : plain(seat)) {
+            String w = want.get(s);                 // FORCE, for measuring: that form without a question, or never one
+            if (w == null) may.put(s, growth.formsOf(s).stream().map(x -> x.id).toList());
+            else if (sure == null && !w.equals("plain")) sure = s;
+        }
+        if (sure != null) become(seat, sure, want.get(sure));
+        return sure != null || may.isEmpty() ? null : new Evolving(seat, Collections.unmodifiableMap(may));
+    }
+
+    /** The spells of this hero that have no form yet and could take one: those on its bar in their order, then its Signature. */
+    private List<String> plain(int seat) {
+        Unit u = party.get().get(seat);
+        List<Skill> all = new ArrayList<>(u.kit.subList(1, u.kit.size()));
+        all.add(u.sig);
+        List<String> out = new ArrayList<>();
+        for (Skill s : all) if (!of(seat).forms.containsKey(s.name) && !growth.formsOf(s.name).isEmpty()) out.add(s.name);
+        return out;
+    }
+
+    // ================================================================================= hero by hero
+
+    /**
+     * This hero's questions come before the others' from now on: its forms, then its cards, one after another; then the others', each hero's together, by
+     * their seats, and at any time another may be put first. Cards that lie before a hero and are not taken stay that hero's: who goes on to somebody else and
+     * comes back finds the same. Where nobody is ever put first, nothing is asked in another order than the seats', and nothing else is drawn. False: this
+     * hero has nothing to be asked here.
+     */
+    public boolean first(int seat) {
+        if (offer != null) {
+            Due d = new Due(offer.seat, offer.level);
+            cardsDue.addFirst(d);
+            dealt.put(d, offer.cards);
+        }
+        if (evolving != null) formsDue.addFirst(evolving.seat);
+        offer = null;
+        evolving = null;
+        whose = seat;
+        byHero();
+        return asked() == seat;
+    }
+
+    /** Nobody is first any more: what comes next is asked in seat order again. */
+    public void inOrder() {
+        if (!asks()) whose = -1;
+    }
+
+    /** The hero put first, whether or not it has a question left; -1: nobody is. */
+    public int whose() {
+        return whose;
+    }
+
+    /** The seat of the hero whose question is open; -1: none is. */
+    public int asked() {
+        return evolving != null ? evolving.seat : offer != null ? offer.seat : -1;
+    }
+
+    /** Is a card still due, the one on the table among them? */
+    public boolean cardsWait() {
+        return offer != null || !cardsDue.isEmpty();
+    }
+
+    /** Has this hero something to be asked, now or when its turn comes? */
+    public boolean waits(int seat) {
+        if (evolving != null && evolving.seat == seat || offer != null && offer.seat == seat) return true;
+        if (formsDue.contains(seat)) {
+            Map<String, String> want = growth.forced(k.FORCE).forms();
+            for (String s : plain(seat)) if (!want.containsKey(s)) return true;
+        }
+        for (Due d : cardsDue) if (d.seat == seat && (dealt.containsKey(d) || any(seat, d.level))) return true;
+        return false;
+    }
+
+    /** Would a deal at this level lay a card before this hero? (A knot alone may or may not come: none, then.) */
+    private boolean any(int seat, int level) {
+        Unit u = party.get().get(seat);
+        List<String> names = carriedAt(u, seat, level);
+        Map<String, Integer> given = growth.forced(k.FORCE).cards(), got = of(seat).cards;
+        for (Growth.Card c : growth.cardsOf(u.name)) if (!c.knot() && !given.containsKey(c.id) && got.getOrDefault(c.id, 0) < c.cap && ofUse(u, c, names)) return true;
+        return false;
+    }
+
+    /** One question is open at a time: a form or a card of the hero put first, or, when it has none left, of the first by the seats who has. */
+    private void byHero() {
+        while (evolving == null && offer == null) {
+            int seat = due(whose) ? whose : -1;
+            for (int s = 0; seat < 0 && s < party.get().size(); s++) if (due(s)) seat = s;
+            if (seat < 0) return;
+            int its = seat;
+            if (formsDue.removeFirstOccurrence(seat)) evolving = formOf(seat);
+            else {
+                Due d = cardsDue.stream().filter(x -> x.seat == its).findFirst().orElseThrow();
+                cardsDue.removeFirstOccurrence(d);
+                offer = table(d);
+            }
+        }
+    }
+
+    private boolean due(int seat) {
+        return formsDue.contains(seat) || cardsDue.stream().anyMatch(d -> d.seat == seat);
     }
 
     /** What the picks did since the last call, as a run's log says it; then gone. */
@@ -527,8 +642,14 @@ public final class Picks {
             o.add("offer", x);
         }
         JsonArray later = new JsonArray();
-        for (Due d : cardsDue) later.add(due(d.seat, d.level));
+        Set<Due> lies = new HashSet<>(dealt.keySet());
+        for (Due d : cardsDue) {
+            JsonObject x = due(d.seat, d.level);
+            if (lies.remove(d)) x.add("cards", words(dealt.get(d)));       // they lay before this hero already
+            later.add(x);
+        }
         o.add("cardsDue", later);
+        if (whose >= 0) o.addProperty("first", whose);
         JsonArray f = new JsonArray();
         if (evolving != null) f.add(evolving.seat);     // the question itself is read off the hero again
         for (int s : formsDue) f.add(s);
@@ -558,8 +679,10 @@ public final class Picks {
         knotWait.clear();
         cardsDue.clear();
         formsDue.clear();
+        dealt.clear();
         offer = null;
         evolving = null;
+        whose = Json.whole(o, "first", -1);
         if (Json.has(o, "taken")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("taken").entrySet()) {
             JsonObject x = e.getValue().getAsJsonObject();
             Grown.Taken t = of(Integer.parseInt(e.getKey()));
@@ -585,18 +708,33 @@ public final class Picks {
         looks = Json.whole(o, "looks", 0);
         if (Json.has(o, "offer")) {
             JsonObject x = o.getAsJsonObject("offer");
-            List<String> on = new ArrayList<>();
-            for (String id : Move.words(x.get("cards"))) if (growth.card(id) != null) on.add(id);
+            List<String> on = known(x);
             Due d = new Due(Json.whole(x, "seat", 0), Json.whole(x, "level", 2));
             if (on.isEmpty()) cardsDue.add(d);          // dealt again
             else offer = new Offer(d.seat, d.level, List.copyOf(on));
         }
-        if (Json.has(o, "cardsDue")) for (JsonElement e : o.getAsJsonArray("cardsDue")) cardsDue.add(new Due(Json.whole(e.getAsJsonObject(), "seat", 0), Json.whole(e.getAsJsonObject(), "level", 2)));
+        if (Json.has(o, "cardsDue")) for (JsonElement e : o.getAsJsonArray("cardsDue")) {
+            JsonObject x = e.getAsJsonObject();
+            Due d = new Due(Json.whole(x, "seat", 0), Json.whole(x, "level", 2));
+            cardsDue.add(d);
+            if (Json.has(x, "cards") && !known(x).isEmpty()) dealt.put(d, List.copyOf(known(x)));
+        }
         if (Json.has(o, "formsDue")) for (JsonElement e : o.getAsJsonArray("formsDue")) formsDue.add(e.getAsInt());
+    }
+
+    /** The cards of an offer in a save that the game still has. */
+    private List<String> known(JsonObject x) {
+        List<String> on = new ArrayList<>();
+        for (String id : Move.words(x.get("cards"))) if (growth.card(id) != null) on.add(id);
+        return on;
     }
 
     /** The party stands again after {@link #read}: the open question too. */
     public void resume() {
+        if (whose >= 0) {
+            byHero();
+            return;
+        }
         if (evolving == null) nextForm();
         if (offer == null) nextCard();
     }

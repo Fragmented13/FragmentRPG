@@ -744,8 +744,41 @@ public final class Journey {
     /** Which question a PICK is; null at any other step. The stage's Road.picks(journey) asks it in the road's own cells. */
     public Pick pick() {
         if (step != Step.PICK) return null;
+        if (lessons == 0 && run.lettingGo()) return Pick.SKILL;             // (hero by hero: first)
         if (run.evolving() != null || run.evolution() != null || run.offer() != null) return Pick.EVOLUTION;       // (evolving, growthOffer: GROWTH's)
         return lessons > 0 ? Pick.LESSON : run.growthOffer() != null || run.cardOffer() != null ? Pick.CARD : Pick.SKILL;
+    }
+
+    /** PICK: the seat of the hero whose question is open; -1: the band's own, a lesson. */
+    public int asked() {
+        at(Step.PICK);
+        return switch (pick()) {
+            case EVOLUTION -> run.evolving() != null ? run.evolving().seat() : run.evolution() != null ? run.evolution().seat() : party().indexOf(run.offer().member());
+            case LESSON -> -1;
+            case CARD -> run.growthOffer() != null ? run.growthOffer().seat() : run.cardOffer().seat();
+            case SKILL -> party().indexOf(run.learning().member());
+        };
+    }
+
+    /** (GROWTH) PICK: the heroes who still have something to be asked, by their seats. */
+    public List<Integer> waiting() {
+        List<Integer> out = new ArrayList<>();
+        if (step == Step.PICK) for (int s = 0; s < run.heroes.size(); s++) if (run.waits(s)) out.add(s);
+        return out;
+    }
+
+    /**
+     * PICK: the step the journey is at once everything is picked: NIGHT, a camp waits ahead; WALK, the road goes on; or where a journey read back stood
+     * ({@link #owed}). Null while the stop just left still has to be put behind the band ({@link #first} does it before the first answer).
+     */
+    public Step after() {
+        at(Step.PICK);
+        return switch (then) {
+            case PASSED -> null;
+            case NIGHT -> Step.NIGHT;
+            case HERE -> here;
+            case GATE, SIGHT -> Step.WALK;
+        };
     }
 
     /** The choices of a LESSON. */
@@ -1183,6 +1216,7 @@ public final class Journey {
             step = Step.PICK;
             return;
         }
+        run.inOrder();
         Then t = then;
         then = null;
         switch (t) {
@@ -1363,6 +1397,25 @@ public final class Journey {
     public Told picked() {
         at(Step.PICK);
         return tell(this::go);
+    }
+
+    /**
+     * (GROWTH) PICK, for a band that is asked hero by hero (on foot, look.json walk.picks): this hero's questions come before the others', all of them in a row,
+     * and at any time another may be put first; cards dealt and not taken stay their hero's. So that they are all of them, the stop is behind the band before the
+     * first answer: dusk falls, or the feast is eaten, and what the level ahead brings is due along with what the stop left (after the first mini-boss that card
+     * and the next level's; after a boss a form and a card). A lesson, which is nobody's yet, comes before all this. Never said, everything is asked in seat order,
+     * the stop's before the level's.
+     */
+    public Told first(int seat) {
+        at(Step.PICK);
+        if (!k.grows()) throw new IllegalStateException("hero by hero is growth's");
+        return tell(() -> {
+            if (lessons > 0) return;
+            run.first(seat);
+            if (then != Then.PASSED || at + 1 >= stops()) return;
+            passed();
+            if (step == Step.PICK) run.first(seat);             // (what the level brings is due now as well, and a form is asked of the hero as it stands now)
+        });
     }
 
     // ================================================================================= the night
