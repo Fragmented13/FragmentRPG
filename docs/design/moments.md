@@ -98,7 +98,7 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
 
 | s | He sees | He hears |
 |---|---|---|
-| 0 | The fight has opened, the band stands ready. The panels go, the camera glides to the stranger's chest | |
+| 0 | The fight has opened, the band stands ready. The panels go, the camera glides to the stranger: whole from head to foot, over the heads of those before it if it stands in the back row (`whole`) | |
 | 0.25 | It gathers for its blow and holds it | Its own voice |
 | 0.3 to 3 | In the game's smaller title: GOBLIN THIEF, "Steals a potion and runs. Kill it before it is gone" | |
 | 3.2 | If a second kind is new too, the camera goes straight on to it; else back over the fight, and the panels follow | |

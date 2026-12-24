@@ -111,6 +111,53 @@ class ShotsTest {
         for (double u : under.values()) assertTrue(u > 0.22, "its name would lie over its face: " + under);         // where the storyboard draws the name; the game's own place for it is seen in the game
     }
 
+    /** An enemy he meets for the first time (Moments.MEETS): in every room of the lands each kind that may be new is seen from near, whole under its name; one of the back row over those before it. */
+    @Test
+    void aStrangerIsSeenFromNear() {
+        dev.fragment.rpg.rules.Rules k = dev.fragment.rpg.rules.Rules.play();
+        k.lay("foes");
+        Map<String, double[]> worst = new TreeMap<>();
+        Map<String, Double> bosses = new TreeMap<>();
+        for (dev.fragment.rpg.rules.foes.Foes.Room r : k.foes().rooms()) {
+            List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
+            List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>();
+            for (String n : PARTIES[0]) {
+                mine.add(Look.PERSON);
+                mineBack.add(back(n));
+            }
+            for (String n : r.foes()) {
+                Look.UnitLook l = LOOK.unit(n);
+                theirs.add(l.box());
+                UnitDef d = k.foes().creature(n).def();
+                theirsBack.add(d == null ? back(n) : d.rank == UnitDef.Rank.BACK);
+            }
+            Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+            for (String n : new java.util.LinkedHashSet<>(r.foes())) {
+                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide")) {        // a boss of the lands: the shots its scenes take
+                    Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));
+                    Shots.View v = Shots.body(M.shot(name), star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
+                    sound(name + " of the " + n + " in " + r.id(), v, star, c.seats());
+                    assertTrue(Shots.sees(v, star, c.seats(), LOOK.fov(), Lineup.ASPECT), name + " of the " + n + " in " + r.id() + ": somebody stands before it");
+                    bosses.merge(name + " of the " + n, headAt(v, star), Math::min);
+                }
+                if (!M.meets().containsKey(n)) continue;
+                Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));
+                Shots.View v = Shots.body(M.shot("whole"), star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
+                String where = n + " in " + r.id();
+                sound(where, v, star, c.seats());
+                double[] on = Stage.onScreen(star, v.eye(), v.at(), LOOK.fov(), 1920, 1080);
+                double high = (on[3] - on[1]) / 1080, shown = Shots.shown(v, star, c.seats(), LOOK.fov(), Lineup.ASPECT), head = headAt(v, star), wide = (on[2] - on[0]) / 1920;
+                worst.merge(n, new double[]{shown, head, high, wide}, (x, y) -> new double[]{Math.min(x[0], y[0]), Math.min(x[1], y[1]), Math.min(x[2], y[2]), Math.max(x[3], y[3])});
+                assertTrue(Shots.sees(v, star, c.seats(), LOOK.fov(), Lineup.ASPECT), where + ": somebody stands before it");
+            }
+        }
+        StringBuilder b = new StringBuilder("SHOTS of a stranger, the worst of each (shown, its head's top, how high, how wide):");
+        worst.forEach((n, w) -> b.append(String.format(Locale.ROOT, "%n  %-20s %.2f  %.2f  %.2f  %.2f", n, w[0], w[1], w[2], w[3])));
+        System.out.println(b);
+        System.out.println("SHOTS of the lands' bosses, their heads' tops: " + bosses);
+        worst.forEach((n, w) -> assertTrue(w[0] > 0.5 && w[1] > 0.25 && w[2] > 0.4 && w[3] < 0.8, n + ": " + java.util.Arrays.toString(w)));
+    }
+
     /** Over a shoulder of the band: the boss whole, the hero before him in the picture, and that in every fight that has somebody to stand before. */
     @Test
     void overAShoulderTheBossIsSeenWhole() {

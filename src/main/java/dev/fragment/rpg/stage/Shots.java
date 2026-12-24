@@ -24,18 +24,22 @@ public final class Shots {
 
     /**
      * A shot of one body: ahead of its face and to a side, in shares of its height. The side is the one the fight is watched
-     * from (watchR: its eye's place across the lane), wider or the other where somebody stands in the way; as asked if there is
-     * no clear one.
+     * from (watchR: its eye's place across the lane), wider or the other where somebody stands in the way. For one of the back
+     * row, with others of its side close before it, the eye goes higher and farther to look over them; as asked if there is no clear one.
      */
     public static View body(Moments.Shot s, Stage.Seat star, List<Stage.Seat> all, double watchR, double fov, double aspect) {
         double tall = star.size().tall(), toward = star.enemy() ? -1 : 1, watch = watchR >= star.r() ? 1 : -1;
         double ahead = Math.max(s.ahead() * tall, star.size().nose() + 1.9), up = Math.max(LOWEST, s.up() * tall);
         double[] at = {star.f(), star.r(), s.look() * tall};
         View asked = null;
-        for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
-            View v = new View(new double[]{star.f() + toward * ahead, star.r() + watch * k * s.side() * tall, up}, at);
-            if (asked == null) asked = v;
-            if (free(v.eye, all) && sees(v, star, all, fov, aspect)) return v;
+        for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
+            for (double far : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
+                for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
+                    View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + watch * k * s.side() * tall, up + over}, at);
+                    if (asked == null) asked = v;
+                    if (free(v.eye, all) && sees(v, star, all, fov, aspect)) return v;
+                }
+            }
         }
         return asked;
     }
