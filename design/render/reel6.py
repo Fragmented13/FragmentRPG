@@ -74,7 +74,7 @@ class Ground:
         self.tops = [turf(base, dark, pale, 11 + 5 * i, kind in ("meadow", "snow")) for i in range(6)]
         path = GROUNDS["earth" if kind != "earth" else "sand"]
         self.way = [turf(*[tuple(int(c * 0.72 + d * 0.28) for c, d in zip(path[j], (base, dark, pale)[j])) for j in range(3)], 91 + 3 * i, False) for i in range(4)]
-        self.made = {}
+        self.made, self.last = {}, (None, None)
         self.tufts = self._tufts()
 
     def _tufts(self):
@@ -104,6 +104,53 @@ class Ground:
         return self.made[name]
 
     def put(self, s, cells, reach=(-15, 16, -13, 8)):
+        """The ground as it is now; the same ground as a picture ago is not worked out again."""
+        key = json.dumps(cells)
+        if self.last[0] != key:
+            keep = F.Scene()
+            self.lay(keep, cells, reach)
+            self.far(keep, reach)
+            self.last = (key, keep)
+        k = self.last[1]
+        for a in ("v", "n", "l", "f", "c"):
+            getattr(s, a).extend(getattr(k, a))
+        s.t.extend(np.full(len(t), s.texture(k.tex[t[0]]), np.int32) for t in k.t)
+
+    def far(self, s, reach):
+        """Something behind the fight, so that it stands somewhere: trees, a boulder or two (ours, in blocks)."""
+        x0, x1, z0, _ = reach
+        r = random.Random(12)
+        leaf = {"meadow": ((66, 122, 40), (44, 88, 32), (110, 164, 58)), "earth": ((150, 96, 36), (112, 66, 28), (196, 138, 52)), "sand": ((124, 132, 60), (92, 98, 44), (168, 172, 88)),
+                "snow": ((86, 120, 110), (58, 86, 84), (226, 236, 244))}[self.kind]
+        if not hasattr(self, "leaves"):
+            self.leaves = [turf(*leaf, 201 + i, False) for i in range(3)]
+            for t in self.leaves:
+                holes = np.random.default_rng(int(t[0, 0, 0])).random((8, 8)) < 0.16
+                t[np.repeat(np.repeat(holes, 4, 0), 4, 1), 3] = 0
+            self.bark = turf((96, 70, 48), (66, 46, 32), (126, 96, 66), 77, True)
+            self.rock = turf((128, 130, 136), (94, 96, 106), (160, 162, 166), 88, False)
+
+        def cube(x, y, z, side, tex, tall=None):
+            tall = tall or side
+            v = [[[x + a * side / 2, y + tall / 2 + b * tall / 2, z + d * side / 2] for a, b, d in cs] for _, cs in B._BOX_FACES.values()]
+            n = [m for m, _ in B._BOX_FACES.values()]
+            s.faces((np.array(v, float) * PX, np.array(n, float), np.tile(np.array([0, 0, 32, 32], np.float32), (6, 1)), np.zeros(6, np.uint8)), tex)
+        spots = [(x + r.uniform(-0.8, 0.8), z0 + r.uniform(0.4, 2.6)) for x in range(x0 + 1, x1, 3)] + [(x1 - 0.6, z) for z in (-8, -4.4)] + [(x0 + 0.6, z) for z in (-8.6, -5)]
+        for i, (x, z) in enumerate(spots):
+            if i % 5 == 3:
+                cube(x, 0, z, 1.5, self.rock, 1.0)
+                cube(x + 0.9, 0, z + 0.5, 0.9, self.rock, 0.7)
+                continue
+            h = r.randint(3, 5)
+            for y in range(h):
+                cube(x, y, z, 0.8, self.bark, 1.0)
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for dy in (0, 1, 2):
+                        if abs(dx) + abs(dz) + (dy == 2) < 3 and r.random() > 0.10:
+                            cube(x + dx * 1.05, h - 0.6 + dy, z + dz * 1.05, 1.12, self.leaves[r.randrange(3)])
+
+    def lay(self, s, cells, reach):
         shown, columns, deep = {}, {}, set()
         for x, y, z, name in cells:
             shown[(x, y, z)] = name
