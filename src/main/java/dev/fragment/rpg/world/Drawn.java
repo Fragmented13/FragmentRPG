@@ -71,7 +71,8 @@ final class Drawn {
             if (s instanceof PlacePlan.Prefab f) d.work.add(() -> d.prefab(f.name(), f.turn(), cx + f.x(), y(f.piece(), f.x(), f.z(), f.y()), cz + f.z()));
             else if (s instanceof PlacePlan.Cut c) d.work.add(() -> cut(c));
         }
-        for (PlacePlan.Blocks g : p.blocks) d.work.add(() -> blocks(g));
+        int night = Trail.CAMPS.indexOf(stop) + 1;                      // a land's first, second and third; 0 for what is no camp
+        for (PlacePlan.Blocks g : p.blocks) if (night == 0 ? g.from() == 1 : night >= g.from() && night <= g.to()) d.work.add(() -> blocks(g));
         d.flush();
     }
 

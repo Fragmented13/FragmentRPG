@@ -56,6 +56,9 @@ final class Works {
         return out;
     }
 
+    /** Trodden ground half a block high: the edge of every step of a road is made of it, so that a road is walked and never jumped (Trail.ramp). */
+    static final String RAMP = "Soil_Pathway_Half";
+
     /**
      * The cells that turn the land into the plan between two columns of x: cut and filled ground, the road's own soil worn
      * into it with ragged edges, planks over water; trees in the way are felled whole. Grass and flowers stay wherever
@@ -67,6 +70,7 @@ final class Works {
         Shaper.Plan p = t.plan;
         int dirt = b.index(def.fill()), plank = b.index(def.planks());
         int[] path = ids(b, def.path()), side = ids(b, def.side());
+        int half = b.index(RAMP);
         for (int x = Math.max(x0, m.x0); x <= Math.min(x1, m.x0 + m.w - 1); x++) {
             for (int z = Math.max(z0, m.z0); z <= Math.min(z1, m.z0 + m.d - 1); z++) {
                 int i = m.i(x, z), want = p.want[i] == LandMap.NONE && p.wroteAs[i] != 0 ? m.ground[i] : p.want[i], have = p.wroteAs[i] != 0 ? p.wrote[i] : p.healed[i] != LandMap.NONE ? p.healed[i] : m.ground[i];
@@ -80,6 +84,7 @@ final class Works {
                     int[] of = t.worn[i] == 2 ? path : side;
                     int pick = of[(int) (Noise.cell(seed, x, z) * of.length)];
                     if (pick > 0) soil = pick;
+                    if (half > 0 && t.ramp(x, z)) soil = half;
                 }
                 int grown = Math.max(0, b.id(x, have + 1, z));
                 if (k == Shaper.Plan.BRIDGE) {

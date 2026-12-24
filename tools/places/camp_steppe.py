@@ -93,20 +93,19 @@ def draw():
     p.put(POST, -11, F + 2, S0)
     for y in range(1, F + 5):
         p.put(POST, -11, y, S0)
-    p.put("Furniture_Flag_Orange", -11, F + 5, S0, W)
+    p.put(POST, -11, F + 5, S0)
     for z in (N0, S0 - 1):
         for x in range(-15, -11):
             p.put(POST, x, max(1, F - (-12 - x) // 2), z, 5)
     p.put(HANG, -9, F + 5, -11)
-    # within: four beds, chests, lamps
-    BED = "Furniture_Desert_Bed"
-    p.put(BED, -6, F + 1, -13, E)
-    p.put(BED, -2, F + 1, -13, E)
-    p.put(BED, 2, F + 1, -13, E)
-    p.put(BED, 6, F + 1, -13, E)
-    p.put("Furniture_Desert_Chest_Small", 0, F + 1, -13, S)
-    p.put(HANG, 0, F + 5, -11)
-    p.put(HANG, 6, F + 5, -11)
+    # within: a corner for each of the four along the back, their things before their bed; lamps between them
+    for n, x in enumerate((-7, -3, 1, 5)):
+        p.corner(n + 1, (x, F + 1, -13, E), (x, F + 1, -12, S))
+    p.put("Furniture_Desert_Chest_Small", -5, F + 1, -13, S)
+    p.put("Furniture_Desert_Chest_Small", 3, F + 1, -13, S)
+    for x in (-5, -1, 3, 7):
+        p.put(HANG, x, F + 5, -11)
+    p.put(LAMP, -1, F + 1, -13)
     p.put("Furniture_Desert_Shelf", -7, F + 1, -9, N)
 
     # ---- the hearth and those round it, on cushions
@@ -193,14 +192,51 @@ def draw():
     p.on("Wood_Dry_Trunk", -2, 12, 5)
     p.on("Wood_Dry_Trunk", -1, 12, 5)
 
+    # ---- a sign over each station, turned to where one comes from, and a small lamp on the way to it
+    p.put(POST, -5, 7, S0 + 2, 4)
+    p.put(POST, -5, 7, S0 + 3, 4)
+    p.sign("Sleep", -5, 6, S0 + 3, S)
+    p.put(POST, -11, F + 6, S0)
+    for z in (S0 + 1, S0 + 2, S0 + 3):
+        p.put(POST, -11, F + 6, z, 4)
+    p.sign("Scout", -11, F + 5, S0 + 2, W)
+    p.gallows("Cook", -10, -6, S, W, high=6, post=POST, lamp=LAMP)
+    p.gallows("Sharpen", 8, -3, N, W, high=6, post=POST, lamp=LAMP)
+    p.gallows("Train", 9, 5, N, W, high=5, post=POST)
+    p.gallows("Watch", 0, 12, W, N, high=5, post=POST)
+    for k in range(4):                                       # over the stall's roof
+        p.put(POST, -9, 4 + k, 5)
+        p.put(POST, -5, 4 + k, 5)
+    for x in range(-9, -4):
+        p.put(POST, x, 8, 5, 5)
+    p.sign("Goods", -7, 7, 5, N)
+    for (x, z) in ((-6, -1), (-7, -3), (6, 0), (7, -1), (-4, 3), (5, 3), (6, 5), (4, 6), (3, 7)):
+        p.on("Furniture_Tavern_Candle", x, z)
+
+    # ---- what they have beaten: on a wall of boards before the wheel, and one on either pole of the way in
+    for x in range(3, 9):
+        for y in range(1, 6):
+            p.put(DARK if y < 5 else POST, x, y, -7, 0 if y < 5 else 5)
+    for x in (3, 8):
+        p.put(POST, x, 6, -7)
+        p.put(POST, x, 6, -6, 4)
+        p.put(POST, x, 6, -5, 4)
+        p.put(HANG, x, 5, -5)
+    p.trophies([(5, 4, -6), (7, 4, -6), (3, 4, -6)], S)
+    p.trophies([(-13, 3, -6), (-13, 3, 6)], W)
+    p.trophies([(6, 2, -6), (4, 2, -6)], S)
+
     # ---- the way in: two poles with cloths and a line of lamps; the way out: a pole with a lamp to either side
     for z in (-6, 6):
         for y in range(1, 9):
             p.put(POST, -12, y, z) if (("0", -12, y, z) not in p.cells or z == 6) else None
-        p.put("Furniture_Flag_Orange", -12, 9, z, W)
-        for y in range(1, 4):
+        p.put("Fragment_Rpg_Camp_Banner", -12, 9, z, W)
+        for y in range(1, 6):
             p.put(POST, 11, y, z)
-        p.put(LAMP, 11, 4, z)
+        p.put(LAMP, 11, 6, z)
+    for z in (-5, -4, -3):
+        p.put(POST, 11, 5, z, 4)
+    p.sign("Road", 11, 4, -4, W)
     for z, y in {-5: 7, -4: 7, -3: 6, -2: 6, -1: 6, 0: 6, 1: 6, 2: 6, 3: 6, 4: 7, 5: 7}.items():
         p.put("Deco_Rope", -12, y, z, 4)
     for z, y in ((-3, 5), (0, 5), (3, 5)):
@@ -224,13 +260,30 @@ def draw():
     p.spot("keeper", 0.5, -5.4, (0.5, -2.5))
     for k, (x, z) in enumerate([(-2.6, -3.6), (-2.6, -1.6), (3.6, -3.6), (3.6, -1.6)]):
         p.spot("seat:%d" % (k + 1), x, z, (0.5, -2.5))
-    for k, x in enumerate((-5.0, -1.0, 3.0, 7.0)):
-        p.spot("bed:%d" % (k + 1), x, -12.5, W, y=F + 1)
+    for k, x in enumerate((-7, -3, 1, 5)):
+        p.spot("bed:%d" % (k + 1), x + 2.45, -12.5, W, y=F + 1)
+
+    # ---- the second night of a land there are flags and more to eat; the third night it is a home
+    p.nights(2)
+    p.put("Fragment_Rpg_Bunting", 5, 5, -5, S)
+    p.put("Fragment_Rpg_Bunting", -1, 6, S0 + 2, S)
+    p.put("Fragment_Rpg_Bunting", -12, 5, -5, E)
+    p.put("Fragment_Rpg_Bunting", -12, 5, 5, E)
+    p.on("Halloween_Basket_Straw", -5, -6)
+    p.on("Plant_Hay_Bundle", 5, 10)
+    p.on("Furniture_Tavern_Barrel", 6, 3)
+    p.on("Furniture_Tavern_Candle", 6, 3, up=1)
+    p.nights(3)
+    p.on("Fragment_Rpg_Camp_Banner", -7, -5, S)
+    p.on("Fragment_Rpg_Camp_Banner", 9, -5, S)
+    p.on("Halloween_Basket_Pumpkin", 6, -5)
+    p.on("Deco_Kweebec_Plush", 0, -6, S) if False else None
+    p.nights(1)
 
     # ---- dry grass, tall at the edges, and stones
     p.hold(-5, -8, 5, 1)
     p.hold(6, -8, 12, -1)
-    far = lambda x, z: 1.0 if math.hypot(x, z) > 10.5 else 0.12
+    far = lambda x, z: 0.0 if x < -8 and abs(z) < 8 else 1.0 if math.hypot(x, z) > 10.5 else 0.12     # nothing tall where one comes in
     p.scatter(["Plant_Grass_Dry_Tall", "@tuft"], 60, far)
     p.scatter(["@tuft", "@tuft"], 70, lambda x, z: 0.7)
     p.scatter(["@bush", "@fern"], 22, far, clear=1)

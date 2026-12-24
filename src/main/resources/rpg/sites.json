@@ -518,7 +518,7 @@
     "fork.2": {
       "stand": [0, -3, "E"],
       "steps": [
-        {"put": "#post", "at": [-5, 13]},
+        {"crossing": ""},
         {"put": "@rocklet", "at": [-9, -7]},
         {"put": "@rocklet", "at": [9, -7]},
         {"scatter": "@fern|@tuft|@flower", "n": 14, "at": [0, 0], "use": [6, 11]},
@@ -532,28 +532,26 @@
     "fork.3": {
       "stand": [0, -3, "E"],
       "steps": [
-        {"put": "#post", "at": [-5, 13]},
+        {"crossing": ""},
         {"put": "@rocklet", "at": [-9, -7]},
         {"put": "@rocklet", "at": [9, -7]},
         {"scatter": "@fern|@tuft|@flower", "n": 14, "at": [0, 0], "use": [6, 11]},
         {"put": "@thicket", "at": [-5, 17]},
         {"put": "@rock", "at": [-16, 12]},
-        {"put": "@rock", "at": [16, 13]},
-        {"put": "#post", "at": [5, 13]}
+        {"put": "@rock", "at": [16, 13]}
       ],
       "places": {"way": [[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]]}
     },
     "fork.4": {
       "stand": [0, -3, "E"],
       "steps": [
-        {"put": "#post", "at": [-5, 13]},
+        {"crossing": ""},
         {"put": "@rocklet", "at": [-9, -7]},
         {"put": "@rocklet", "at": [9, -7]},
         {"scatter": "@fern|@tuft|@flower", "n": 14, "at": [0, 0], "use": [6, 11]},
         {"put": "@thicket", "at": [-5, 17]},
         {"put": "@rock", "at": [-16, 12]},
-        {"put": "@rock", "at": [16, 13]},
-        {"put": "#post", "at": [5, 13]}
+        {"put": "@rock", "at": [16, 13]}
       ],
       "places": {"way": [[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]]}
     },

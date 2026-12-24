@@ -56,10 +56,12 @@ class Place:
         self.key, self.about, self.seed, self.sky = key, about, seed, sky
         self.part = {(x, z): "0" for x in range(-14, 15) for z in range(-14, 15) if math.hypot(x, z) <= FLOOR}
         self.h, self.top, self.cells = {}, {}, {}
+        self.later = {}                       # {(from night, to night): cells}
         self.steps, self.spots = [], {}
         self.held = set()                     # columns something stands on: nothing is scattered there
         self.rng = random.Random(seed)
         self.base = "0"
+        self.night, self.until = 1, 9        # what is put from now on is there from this night of a land to that one (a camp's: a land has three)
 
     # ---- the ground
     def mine(self, x, z):
@@ -144,9 +146,50 @@ class Place:
     # ---- what stands on it
     def put(self, name, x, y, z, turn=0):
         """One block of the game's (or of ours) in a cell; "" clears the cell."""
-        self.cells[(self.base, x, y, z)] = (name, turn)
+        if (self.night, self.until) == (1, 9):
+            self.cells[(self.base, x, y, z)] = (name, turn)
+        else:
+            self.later.setdefault((self.night, self.until), {})[(self.base, x, y, z)] = (name, turn)
         if y <= 3 and name:
             self.held.add((x, z))
+
+    def nights(self, first, last=9):
+        """What is put from now on is there from a land's first-th night on, and no longer than its last-th. nights(1) is what always stands."""
+        self.night, self.until = first, last
+
+    # ---- what makes a camp theirs (world/Camp)
+    def corner(self, n, bed, own):
+        """The n-th of the band sleeps here: bed (x, z, turn) or (x, y, z, turn), where the game's bed would lie; own the same, for the stand with their things."""
+        for name, q in (("roll", bed), ("own", own)):
+            x, y, z, turn = q if len(q) == 4 else (q[0], self.ground(q[0], q[1]) + 1, q[1], q[2])
+            self.block_spot("%s:%d" % (name, n), x, y, z, turn)
+            self.held.add((x, z))
+
+    def trophies(self, cells, turn):
+        """Where what they have beaten hangs, the best place first: cells (x, y, z) before a wall, their front looking to turn."""
+        n = sum(k.startswith("trophy:") for k in self.spots)
+        for k, (x, y, z) in enumerate(cells):
+            self.block_spot("trophy:%d" % (n + k + 1), x, y, z, turn)
+
+    def block_spot(self, name, x, y, z, turn):
+        self.spots[name] = [x + 0.5, y, z + 0.5, {S: 180.0, E: -90.0, N: 0.0, W: 90.0}[turn], 0.0, self.base]
+
+    def sign(self, word, x, y, z, turn):
+        """A station's sign: its cell is the one right under the beam it hangs from, and it reaches two blocks down from there."""
+        self.put("Fragment_Rpg_Sign_" + word, x, y, z, turn)
+
+    def gallows(self, word, x, z, arm, turn, high=5, post="Wood_Softwood_Beam", along=None, lamp=None):
+        """A post with an arm and a station's sign on it. arm: which way the arm reaches (S, E, N, W); turn: which way the sign looks; high: the arm's height over the ground."""
+        dx, dz = {S: (0, 1), E: (1, 0), N: (0, -1), W: (-1, 0)}[arm]
+        g = self.ground(x, z)
+        for k in range(1, high + 1):
+            self.put(post, x, g + k, z)
+        lie = along if along is not None else (4 if dz else 5)
+        for k in range(1, 3):
+            self.put(post, x + dx * k, g + high, z + dz * k, lie)
+        self.sign(word, x + dx, g + high - 1, z + dz, turn)
+        if lamp:
+            self.put(lamp, x, g + high + 1, z)
 
     def ground(self, x, z):
         return self.h.get((x, z), 0) if self.base != "." else 0
@@ -226,20 +269,25 @@ class Place:
         for (x, z), q in self.part.items():             # a level piece meets what lies round it at its own height
             if self.h.get((x, z)) and any(self.part.get((x + a, z + b)) != q for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 raise ValueError("%s: column %d %d lies %d over its piece at that piece's edge" % (self.key, x, z, self.h[(x, z)]))
-        for (base, x, y, z), (name, _) in self.cells.items():       # the road's whole width stays free where it comes in and goes out, whichever way it bends there
-            if name and y in (1, 2, 3) and base in "0." and not name.startswith(("Plant_", "Rubble_", "@fern", "@bush", "@tuft", "@flower", "@rubble", "Fragment_Rpg_Gl")) and (abs(x) >= 10 and abs(z) <= 4 or abs(x) >= 12 and abs(z) <= 5):
+        for (base, x, y, z), (name, _) in [q for c in [self.cells, *self.later.values()] for q in c.items()]:       # the road's whole width stays free where it comes in and goes out, whichever way it bends there
+            if name and y in (1, 2, 3) and base in "0." and not name.startswith(("Plant_", "Rubble_", "@fern", "@bush", "@tuft", "@flower", "@rubble", "Fragment_Rpg_Gl", "Fragment_Rpg_Bunting", "Fragment_Rpg_Sign")) and (abs(x) >= 10 and abs(z) <= 4 or abs(x) >= 12 and abs(z) <= 5):
                 raise ValueError("%s: %s at %d %d stands in the mouth of the road" % (self.key, name, x, z))
-        groups = {}
-        for (base, x, y, z), (name, turn) in sorted(self.cells.items(), key=lambda c: (c[0][0], c[1][0], c[1][1], c[0][2], c[0][3], c[0][1])):
-            groups.setdefault(base, {}).setdefault(name + ("@%d" % turn if turn else ""), []).append((x, y, z))
-        return {
+        def grouped(cells):
+            groups = {}
+            for (base, x, y, z), (name, turn) in sorted(cells.items(), key=lambda c: (c[0][0], c[1][0], c[1][1], c[0][2], c[0][3], c[0][1])):
+                groups.setdefault(base, {}).setdefault(name + ("@%d" % turn if turn else ""), []).append((x, y, z))
+            return {g: {k: " ".join("%d,%d,%d" % c for c in v) for k, v in b.items()} for g, b in groups.items()}
+        out = {
             "about": self.about, "box": [w, n, e, s], "sky": self.sky,
             "parts": row(lambda c: self.part.get(c, " ")), "over": row(lambda c: height(self.h[c]) if self.h.get(c) else " "),
             "soils": soils, "soil": row(lambda c: letters[self.top[c]] if c in self.top else " "),
             "steps": self.steps,
-            "blocks": {g: {k: " ".join("%d,%d,%d" % c for c in v) for k, v in b.items()} for g, b in groups.items()},
+            "blocks": grouped(self.cells),
             "spots": self.spots,
         }
+        if self.later:
+            out["later"] = [{"from": a, "to": b, "blocks": grouped(c)} for (a, b), c in sorted(self.later.items())]
+        return out
 
     def write(self):
         os.makedirs(OUT, exist_ok=True)
@@ -250,6 +298,9 @@ class Place:
                 lines.append('  %s: [\n%s\n  ]' % (j(k), ",\n".join("    " + j(r) for r in v)))
             elif k == "blocks":
                 lines.append('  %s: {\n%s\n  }' % (j(k), ",\n".join("    %s: {\n%s\n    }" % (j(g), ",\n".join("      %s: %s" % (j(a), j(b)) for a, b in of.items())) for g, of in v.items())))
+            elif k == "later":
+                lines.append('  %s: [\n%s\n  ]' % (j(k), ",\n".join('    {"from": %d, "to": %d, "blocks": {\n%s\n    }}' % (q["from"], q["to"], ",\n".join("      %s: {\n%s\n      }" % (
+                    j(g), ",\n".join("        %s: %s" % (j(a), j(b)) for a, b in of.items())) for g, of in q["blocks"].items())) for q in v)))
             elif k == "spots":
                 lines.append('  %s: {\n%s\n  }' % (j(k), ",\n".join("    %s: %s" % (j(a), j(b)) for a, b in v.items())))
             else:

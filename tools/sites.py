@@ -168,10 +168,10 @@ site("boss", [OPEN, put("@great.0", -14, -9, "S"), put("@great.1", -17, 0, "S"),
               {"ground": "@smooth|@brick|@brick|@worn", "at": [-7, -8, 7, 8], "n": 34}, scatter("@bones|@rubble", 14, 7, 12)], stand=[0, -6, "E"])
 
 # ------------------------------------------------------------------------------------------------ a fork: on the level place where the ways part
-FORK = [put("#post", -5, 13), put("@rocklet", -9, -7), put("@rocklet", 9, -7), scatter("@fern|@tuft|@flower", 14, 6, 11), put("@thicket", -5, 17), put("@rock", -16, 12), put("@rock", 16, 13)]
+FORK = [{"crossing": ""}, put("@rocklet", -9, -7), put("@rocklet", 9, -7), scatter("@fern|@tuft|@flower", 14, 6, 11), put("@thicket", -5, 17), put("@rock", -16, 12), put("@rock", 16, 13)]
 site("fork.2", FORK + [{"block": "#blocked"}], stand=[0, -3, "E"], way=[[-8, 9, "E"], [8, 9, "E"]])
-site("fork.3", FORK + [put("#post", 5, 13)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]])
-site("fork.4", FORK + [put("#post", 5, 13)], stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]])
+site("fork.3", FORK, stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"]])
+site("fork.4", FORK, stand=[0, -3, "E"], way=[[-8, 9, "E"], [0, 11, "E"], [8, 9, "E"], [10, 0, "S"]])
 # beside a mouth: a road is seven wide and a block to either side of it stays free, so the nearest a thing stands to its middle is five
 site("mouth.fight", [put("@fence", -5, 0), put("@fence", -5, 0, up=1), put("@fence", -5, 0, up=2), put("Furniture_Flag_Small_Red", -5, 0, up=3), put("@bones", 5, 1), put("@fence", 6, 0), put("@fence", 6, 0, up=1)])
 site("mouth.elite", [put("Deco_Bone_Pile", -5, 1), put("Deco_Bone_Skulls", -6, 0), put("@fence", 5, 0), put("@fence", 5, 0, up=1), put("Deco_Bone_Skulls", 5, 0, up=2), put("Deco_Bone_Spine", 5, 2), put("@bones", -5, 2)])

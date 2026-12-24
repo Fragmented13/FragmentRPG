@@ -204,7 +204,7 @@ final class Sites {
                 for (Map.Entry<Integer, Dressed> e : DONE.getOrDefault(r, Map.of()).entrySet()) if (e.getValue() == d) for (Lights.Switch l : m.lamps) r.lights.fork(-e.getKey(), n, l);
                 Patch p = r.lights.now(new Cells(r.world()));
                 if (!p.isEmpty()) light(r, p);
-                Ref<EntityStore> c = Caption.set(r.world(), new Vector3d(at.at().x, at.at().y + 2.7, at.at().z), sign);
+                Ref<EntityStore> c = Caption.set(r.world(), m.hung != null ? new Vector3d(m.hung[0], m.hung[1], m.hung[2]) : new Vector3d(at.at().x, at.at().y + 2.7, at.at().z), sign);
                 if (c != null) d.captions.add(c);
             }, new CompletableFuture<>());
         });
@@ -227,6 +227,24 @@ final class Sites {
         for (int[] c : cells) {
             Holder<ChunkStore> own = t == null ? null : t.getBlockEntity();
             b.addBlockAtWorldPos(c[0], c[1], c[2], t == null ? 0 : BlockType.getAssetMap().getIndex(t.getId()), 0, 0, 0, own == null ? null : own.clone());
+        }
+        b.tryFixFiller(true);
+        d.before.add(b.place(null, r.world(), null, null));
+    }
+
+    /** What a camp gets once it stands (Camp.furnish), in one go; it goes again with the site. */
+    static void furnish(Realm r, Site site, List<Camp.Put> what) {
+        Dressed d = of(r, site);
+        if (d == null || what.isEmpty()) return;
+        BlockSelection b = new BlockSelection();
+        for (Camp.Put p : what) {
+            BlockType t = BlockType.getAssetMap().getAsset(p.block());
+            if (t == null) {
+                Quiet.note("no block named " + p.block());
+                continue;
+            }
+            Holder<ChunkStore> own = t.getBlockEntity();
+            b.addBlockAtWorldPos(p.x(), p.y(), p.z(), BlockType.getAssetMap().getIndex(t.getId()), p.turn(), 0, 0, own == null ? null : own.clone());
         }
         b.tryFixFiller(true);
         d.before.add(b.place(null, r.world(), null, null));

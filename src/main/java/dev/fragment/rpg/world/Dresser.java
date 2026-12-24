@@ -317,6 +317,7 @@ final class Dresser {
                 case "sight" -> sight(s);
                 case "shot" -> shot();
                 case "block" -> block(s);
+                case "crossing" -> crossing();
                 default -> Quiet.note("a step that is not known: " + s.what());
             }
         });
@@ -432,6 +433,97 @@ final class Dresser {
             if (!others.contains(col(x, z))) kept.set(x, y, z, id, turn);
         });
         this.cells = kept;
+    }
+
+    // ---- the frame over a fork's ways
+
+    /** Where the frame stands: so many columns beyond the middle of the parting, or a little on or back where one of its posts would stand in a way; its posts so far to either side, its beam so much farther, and the signs over the ways to the left and right. */
+    private static final int[] FRAME_AT = {12, 13, 11, 14};
+    private static final int FRAME_POST = 5, FRAME_BEAM = 11, FRAME_SIGN = 8;
+    /** The beam lies so high over the highest ground under it that a sign hangs clear of every head; and never more than this over the parting's own ground. */
+    private static final int FRAME_OVER = 7, FRAME_MOST = 12;
+
+    /** The frame of the fork whose ways part at {x, ground y, z}: {the column its posts stand in, the y of its beam}. */
+    static int[] frame(Trail t, int[] parting) {
+        int x = parting[0] + FRAME_AT[0];
+        for (int k = FRAME_AT.length - 1; k >= 0; k--) if (!t.open(parting[0] + FRAME_AT[k], parting[2] - FRAME_POST) && !t.open(parting[0] + FRAME_AT[k], parting[2] + FRAME_POST)) x = parting[0] + FRAME_AT[k];
+        int high = parting[1];
+        for (int z = parting[2] - FRAME_SIGN - 1; z <= parting[2] + FRAME_SIGN + 1; z++) if (t.floor(x, z) != LandMap.NONE) high = Math.max(high, t.floor(x, z));
+        return new int[]{x, Math.min(high + FRAME_OVER, parting[1] + FRAME_MOST)};
+    }
+
+    /** Two posts and a long beam over all the ways of the fork here, lamps along it: the first thing one sees of a fork, whatever way the land lies behind it. */
+    private void crossing() {
+        flushNow();
+        int[] f = frame(t, new int[]{cx, cy - 1, cz});
+        int x = f[0], top = f[1];
+        Patch room = Works.open(b, t, cx - 2, x + 1, cz - FRAME_BEAM - 2, cz + FRAME_BEAM + 2, top + 3);
+        if (!room.isEmpty()) hands.lay(room);
+        for (int side = -1; side <= 1; side += 2) {
+            int z = cz + side * FRAME_POST, foot = ground(x, z);
+            if (foot == LandMap.NONE) foot = cy - 1;
+            for (int y = foot + 1; y < top; y++) lay(y == foot + 1 ? "@brick" : "@bark", x, y, z, 'S');
+            lay("@bark@4", x, top - 1, z - 1, 'S');                            // a shoulder to either side of it carries the beam
+            lay("@bark@4", x, top - 1, z + 1, 'S');
+            for (int[] q : new int[][]{{x - 1, z}, {x - 1, cz + side * (FRAME_BEAM + 1)}}) {                   // and a lamp low down on either side of every way, so that the ground of it is seen by night
+                int g = ground(q[0], q[1]);
+                if (g == LandMap.NONE || t.trodden(q[0], q[1]) || !taken.add(col(q[0], q[1]))) continue;
+                lay("@lantern", q[0], g + 1, q[1], 'S');
+            }
+            lay("@lantern", x, top + 1, z, 'S');
+            lay("@hang", x, top - 1, cz + side * FRAME_BEAM, 'S');
+            lay("@hang", x, top - 1, cz + side * 3, 'S');
+            taken.add(col(x, z));
+        }
+        for (int z = cz - FRAME_BEAM; z <= cz + FRAME_BEAM; z++) lay("@bark@4", x, top, z, 'S');
+        flushNow();
+    }
+
+    /** A post beside the way here with an arm over it, and on the arm the sign of what waits beyond: read from all over the clearing before. */
+    void post(String sign) {
+        work.add(() -> {
+            for (int side : new int[]{1, -1}) for (int aside = Shaper.WIDE + 2; aside <= Shaper.WIDE + 4; aside++) {
+                int z = cz + side * aside, foot = ground(cx, z);
+                if (foot == LandMap.NONE || Math.abs(foot - cy + 1) > 3 || t.open(cx, z) || inLine(new int[][]{{0, 0}}, cx, z) || taken.contains(col(cx, z))) continue;
+                int y = Math.max(cy - 1, foot) + FRAME_OVER;
+                Patch room = Works.open(b, t, cx - 3, cx + 1, Math.min(z, cz) - 1, Math.max(z, cz) + 1, y + 2);
+                if (!room.isEmpty()) hands.lay(room);
+                for (int u = foot + 1; u < y; u++) lay(u == foot + 1 ? "@brick" : "@bark", cx, u, z, 'S');
+                for (int k = 0; k <= aside; k++) lay("@bark@4", cx, y, z - side * k, 'S');
+                lay("@bark@4", cx, y - 1, z - side, 'S');
+                lay("@lantern", cx, y + 1, z, 'S');
+                lay("@hang", cx, y - 1, z - side * aside, 'S');
+                set(sign, cx, y - 1, z - side * (aside - 2), 3);
+                taken.add(col(cx, z));
+                flushNow();
+                return;
+            }
+        });
+    }
+
+    /** Where the last sign was hung: the middle of its lower edge, for the word under it; null while none was. */
+    double[] hung;
+
+    /** Hangs a way's sign on the frame of its fork, over where it goes off: one looks at it coming in from the west. The narrow way, off to the south, has a post of its own. */
+    void hang(String sign, int[] parting, int road) {
+        work.add(() -> {
+            int[] f = frame(t, parting);
+            int x = f[0], y = f[1] - 1, z = parting[2] + (road == Lights.LEFT ? -FRAME_SIGN : road == Lights.RIGHT ? FRAME_SIGN : 0);
+            if (road == Lights.NARROW) {
+                x = parting[0] + 4;
+                z = parting[2] + Trail.PARTING + 2;
+                int foot = ground(x, z);
+                if (foot == LandMap.NONE) return;
+                y = foot + FRAME_OVER - 1;
+                for (int u = foot + 1; u <= y; u++) lay(u == foot + 1 ? "@brick" : "@bark", x, u, z, 'S');
+                for (int k = 0; k <= 5; k++) lay("@bark@5", x - k, y + 1, z, 'S');
+                lay("@hang", x - 5, y, z, 'S');
+                x -= 3;
+            }
+            set(sign, x, y, z, road == Lights.NARROW ? 2 : 3);
+            hung = road == Lights.NARROW ? new double[]{x + 0.5, y - 2.4, z - 0.1} : new double[]{x - 0.1, y - 2.4, z + 0.5};
+            flushNow();
+        });
     }
 
     /** The columns a thing stands on, from the one it is set on. */

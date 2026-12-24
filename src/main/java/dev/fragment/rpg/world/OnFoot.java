@@ -1296,6 +1296,7 @@ final class OnFoot implements Questions.Host {
         hourTo = 19.4;
         dress(c, "camp", null, null, List.of(), s -> {
             aim(s.fightAt());
+            if (raw != null) piece("the camp made theirs", () -> Sites.furnish(realm, raw, Camp.furnish(raw, journey.party().stream().map(u -> u.def.name).toList(), journey.beaten())));
             Opens.next(realm, c, -1);
             then.run();
         });
@@ -1319,7 +1320,7 @@ final class OnFoot implements Questions.Host {
     private void settle(Store<EntityStore> store, List<Journey.Done> done) {
         if (!atFire && !lead.home(guide) && seated < 0) return;
         seated = done.size();
-        int seat = 0, beds = 0;
+        int seat = 0;
         Set<Integer> busy = new java.util.HashSet<>();
         for (Journey.Done d : done) {
             Spot s = site.stations().get(d.task().word);
@@ -1327,7 +1328,7 @@ final class OnFoot implements Questions.Host {
             busy.add(d.seat());
             if (d.task() == Journey.Task.COOK) change("cook", "On");
             if (d.task() == Journey.Task.SLEEP) {
-                Spot bed = site.things().get("bed:" + ++beds);
+                Spot bed = site.things().get("bed:" + (d.seat() + 1));              // each in their own corner
                 if (bed != null) s = bed;
             }
             band.send(d.seat(), s, d.task() == Journey.Task.SLEEP ? band.clip(d.seat(), "lie") : d.task() == Journey.Task.WATCH || d.task() == Journey.Task.SCOUT ? band.clip(d.seat(), "watch") : band.clip(d.seat(), "talk"));
