@@ -98,8 +98,8 @@
     {"at": 900, "do": "sound", "as": "falls", "loud": 0.6}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06}, {"at": 900, "do": "sound", "as": "step"}, {"at": 900, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1400, "do": "overview", "speed": 0.07}]},
 
   "opens": {"length": 1300, "beats": [{"at": 1000, "do": "band", "who": "all", "role": "ready", "gap": 90, "ms": 700}]},
-  "won": {"length": 3000, "beats": [{"at": 100, "do": "band", "who": "all", "role": "victory", "gap": 180, "ms": 2800}, {"at": 250, "do": "orbit", "turns": 0.4, "ms": 2700}, {"at": 2960, "do": "overview", "speed": 0.1}]},
-  "won-boss": {"length": 5000, "beats": [{"at": 0, "do": "panels", "show": false}, {"at": 100, "do": "band", "who": "all", "role": "victory", "gap": 220, "ms": 4800}, {"at": 250, "do": "orbit", "turns": 0.8, "ms": 4500}, {"at": 4760, "do": "overview", "speed": 0.1}, {"at": 4800, "do": "panels", "show": true}]},
+  "won": {"length": 3000, "beats": [{"at": 100, "do": "band", "who": "all", "role": "victory", "gap": 180, "ms": 2800}, {"at": 250, "do": "orbit", "turns": 0.4, "ms": 2700}, {"at": 2960, "do": "overview", "speed": 0.1, "as": "last"}]},
+  "won-boss": {"length": 5000, "beats": [{"at": 0, "do": "panels", "show": false}, {"at": 100, "do": "band", "who": "all", "role": "victory", "gap": 220, "ms": 4800}, {"at": 250, "do": "orbit", "turns": 0.8, "ms": 4500}, {"at": 4760, "do": "overview", "speed": 0.1, "as": "last"}, {"at": 4800, "do": "panels", "show": true}]},
   "lost": {"length": 3000, "beats": [
     {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "slow", "speed": 0.5, "ms": 1400}, {"at": 0, "do": "light", "hour": 19.6, "ms": 1400}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.03}, {"at": 300, "do": "company", "role": "hail", "gap": 200, "ms": 2300},
     {"at": 1900, "do": "light-back", "ms": 1000}, {"at": 2900, "do": "overview", "speed": 0.1}, {"at": 2900, "do": "panels", "show": true}]}

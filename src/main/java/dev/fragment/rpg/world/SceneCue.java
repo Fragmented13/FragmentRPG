@@ -40,7 +40,11 @@ final class SceneCue {
                 Vector3d eye = b.camera.eye(), at = b.camera.at();
                 if (eye != null && at != null) b.camera.shot(eye.lerp(at, c.from), at, (float) c.to);
             }
-            case "overview" -> CameraCue.overview(b, (float) c.to);
+            case "overview" -> {
+                // a fight won on a journey ends behind the band, looking on along the road, and there his own eyes are: one look back at the
+                // empty lane between the two was a step in the dark (Angel's play of Dec 23)
+                if (!("last".equals(c.text) && b.foot != null)) CameraCue.overview(b, (float) c.to);
+            }
             case "orbit" -> b.runners.add(new Orbit(b, c.to, now, c.lasts));
             case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
                 if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? Message.empty() : Message.raw(c.text), EventTitleStyle.Major, null,

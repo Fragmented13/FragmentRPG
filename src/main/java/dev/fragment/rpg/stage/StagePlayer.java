@@ -1599,7 +1599,7 @@ public final class StagePlayer implements FightLog {
                     if (star != null) put(t, Cue.Kind.SCENE, "shot", star, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
                 }
                 case "panels" -> put(t, Cue.Kind.SCENE, "panels", null, null, 0, NONE, b.flag("show") ? 1 : 0, null);
-                case "overview" -> put(t, Cue.Kind.SCENE, "overview", null, null, 0, NONE, b.num("speed", 0.12), null);
+                case "overview" -> put(t, Cue.Kind.SCENE, "overview", null, null, 0, NONE, b.num("speed", 0.12), b.str("as"));
                 case "lift" -> put(t, Cue.Kind.SCENE, "lift", null, null, 0, NONE, NONE, null);
                 case "shake" -> {
                     if (!calm) put(t, Cue.Kind.CAMERA, "jolt", star, null, b.ms(), NONE, b.num("jolt", 1), null);
