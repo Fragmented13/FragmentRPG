@@ -1894,7 +1894,7 @@ final class OnFoot implements Questions.Host {
             if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1) return true;          // one question after another about the same
             picturedOf = of;
             long t = System.nanoTime();
-            v = Shot.best(new Cells(world).seen(), s, cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
+            v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
             log("a picture of %s from %s, %d of %d with it, in %d ms%s", s.what(), Shot.words(s, v), v.seen(), s.also().size(), (System.nanoTime() - t) / 1_000_000, v.good() ? "" : "; no good place: " + String.join(", ", v.wrong()));
         } catch (RuntimeException e) {
             Quiet.once("the picture of a question", e);
@@ -1910,6 +1910,12 @@ final class OnFoot implements Questions.Host {
             if (out && n == pictures && state != State.FIGHT && state != State.DONE) camera.shot(v.eye(), v.at(), 0.12f);
         }, 100);
         return true;
+    }
+
+    /** The right edge of three large cards on the interface's screen. */
+    private double cardsEnd() {
+        int[] c = kit.places.screen("RpgC2");
+        return c[0] + c[2];
     }
 
     /** The shot of a question: over the player's shoulder at what it is about (a station, a speaker, the band), clear of what stands between. */
