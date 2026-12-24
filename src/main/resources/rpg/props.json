@@ -176,7 +176,7 @@
   "round": 1.89
  },
  "Rpg_Prop_Mend_Big": {
-  "what": "A great mend (Circle, Revival): a larger flower of light under him, three chains of leaves, four buds that open round his head, and leaves that come down after it.",
+  "what": "A great mend (Circle, Revival): a larger flower of light under him, two chains of leaves, three buds that open round his head, and a leaf that comes down after it.",
   "clip": "Play",
   "ms": 1800,
   "breakMs": 1700,
@@ -345,9 +345,9 @@
   "clip": "Play",
   "ms": 1100,
   "breakMs": 1000,
-  "wide": 2.68,
+  "wide": 3.18,
   "deep": 1.68,
-  "tall": 1.47,
+  "tall": 1.67,
   "ground": true,
   "round": 1.89
  },
@@ -468,7 +468,7 @@
   "breakMs": 900,
   "wide": 2.92,
   "deep": 2.68,
-  "tall": 1.6,
+  "tall": 1.61,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -483,7 +483,7 @@
   "breakMs": 900,
   "wide": 2.92,
   "deep": 2.68,
-  "tall": 1.6,
+  "tall": 1.61,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -497,7 +497,7 @@
   "breakMs": 1000,
   "wide": 2.92,
   "deep": 4.94,
-  "tall": 1.7,
+  "tall": 1.66,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -597,7 +597,7 @@
   "breakMs": 967,
   "wide": 2.46,
   "deep": 2.29,
-  "tall": 2.17,
+  "tall": 2.18,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -681,7 +681,7 @@
   "breakMs": 1000,
   "wide": 2.14,
   "deep": 3.36,
-  "tall": 2.17,
+  "tall": 2.09,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -695,7 +695,7 @@
   "breakMs": 1000,
   "wide": 2.14,
   "deep": 3.36,
-  "tall": 2.17,
+  "tall": 2.09,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -723,7 +723,7 @@
   "breakMs": 883,
   "wide": 3.0,
   "deep": 3.43,
-  "tall": 2.05,
+  "tall": 2.04,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -737,7 +737,7 @@
   "breakMs": 1033,
   "wide": 2.58,
   "deep": 3.3,
-  "tall": 1.52,
+  "tall": 1.45,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -751,7 +751,7 @@
   "breakMs": 1033,
   "wide": 2.58,
   "deep": 3.3,
-  "tall": 1.52,
+  "tall": 1.45,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -787,13 +787,13 @@
   "chest": 0.906
  },
  "Rpg_Prop_Tongue_Lash": {
-  "what": "A long wet tongue slaps across him and is drawn back.",
+  "what": "The end of a long wet tongue slaps on him and curls round him, spit flies, and it is drawn back.",
   "clip": "Play",
   "ms": 1033,
   "breakMs": 900,
-  "wide": 3.0,
+  "wide": 2.79,
   "deep": 2.76,
-  "tall": 1.92,
+  "tall": 1.56,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -807,7 +807,7 @@
   "breakMs": 733,
   "wide": 3.21,
   "deep": 1.58,
-  "tall": 1.85,
+  "tall": 1.87,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -877,7 +877,7 @@
   "breakMs": 900,
   "wide": 2.62,
   "deep": 2.55,
-  "tall": 1.75,
+  "tall": 1.61,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -989,7 +989,7 @@
   "breakMs": 900,
   "wide": 2.92,
   "deep": 2.68,
-  "tall": 1.6,
+  "tall": 1.61,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1003,7 +1003,7 @@
   "breakMs": 1000,
   "wide": 2.71,
   "deep": 2.81,
-  "tall": 1.82,
+  "tall": 1.73,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1073,7 +1073,7 @@
   "breakMs": 833,
   "wide": 3.0,
   "deep": 2.19,
-  "tall": 1.73,
+  "tall": 1.72,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1115,7 +1115,7 @@
   "breakMs": 1000,
   "wide": 2.92,
   "deep": 4.94,
-  "tall": 1.7,
+  "tall": 1.66,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1129,7 +1129,7 @@
   "breakMs": 1000,
   "wide": 2.91,
   "deep": 4.99,
-  "tall": 0.99,
+  "tall": 0.96,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1141,9 +1141,9 @@
   "clip": "Play",
   "ms": 1000,
   "breakMs": 800,
-  "wide": 4.4,
+  "wide": 3.75,
   "deep": 2.7,
-  "tall": 1.99,
+  "tall": 1.97,
   "ground": false,
   "fits": 1.76,
   "front": 0.625,
@@ -1156,9 +1156,9 @@
   "clip": "Play",
   "ms": 1000,
   "breakMs": 800,
-  "wide": 4.4,
+  "wide": 3.75,
   "deep": 2.7,
-  "tall": 1.99,
+  "tall": 1.97,
   "ground": false,
   "fits": 1.76,
   "front": 0.625,
@@ -1172,7 +1172,7 @@
   "breakMs": 1100,
   "wide": 2.75,
   "deep": 2.8,
-  "tall": 0.68,
+  "tall": 0.58,
   "ground": true
  },
  "Rpg_Prop_Furrow": {
@@ -1182,7 +1182,7 @@
   "breakMs": 967,
   "wide": 3.45,
   "deep": 1.34,
-  "tall": 0.64,
+  "tall": 0.53,
   "ground": true,
   "twin": "Rpg_Prop_Furrow_L"
  },
@@ -1193,7 +1193,7 @@
   "breakMs": 967,
   "wide": 3.45,
   "deep": 1.34,
-  "tall": 0.64,
+  "tall": 0.53,
   "ground": true
  },
  "Rpg_Prop_Blaze": {
@@ -1203,7 +1203,7 @@
   "breakMs": 1250,
   "wide": 2.15,
   "deep": 2.7,
-  "tall": 0.93,
+  "tall": 1.04,
   "ground": true
  },
  "Rpg_Prop_Rime_Ring": {
@@ -1213,7 +1213,7 @@
   "breakMs": 767,
   "wide": 2.6,
   "deep": 3.91,
-  "tall": 0.81,
+  "tall": 0.83,
   "ground": true
  },
  "Rpg_Prop_Void_Ring": {
@@ -1223,7 +1223,7 @@
   "breakMs": 967,
   "wide": 3.2,
   "deep": 3.2,
-  "tall": 0.92,
+  "tall": 0.91,
   "ground": true
  },
  "Rpg_Prop_Bog": {
@@ -1233,7 +1233,7 @@
   "breakMs": 1150,
   "wide": 2.9,
   "deep": 2.85,
-  "tall": 0.25,
+  "tall": 0.22,
   "ground": true
  },
  "Rpg_Prop_Halo": {
@@ -1243,7 +1243,7 @@
   "breakMs": 833,
   "wide": 3.0,
   "deep": 3.0,
-  "tall": 0.59,
+  "tall": 0.61,
   "ground": true
  },
  "Rpg_Prop_Signs": {
@@ -1263,7 +1263,7 @@
   "breakMs": 833,
   "wide": 3.0,
   "deep": 3.09,
-  "tall": 0.99,
+  "tall": 1.05,
   "ground": true
  },
  "Rpg_Prop_Dust_Ring": {
@@ -1273,7 +1273,7 @@
   "breakMs": 700,
   "wide": 2.75,
   "deep": 2.75,
-  "tall": 0.64,
+  "tall": 0.59,
   "ground": true
  },
  "Rpg_Prop_Rift_Rises": {
@@ -1283,7 +1283,7 @@
   "breakMs": 1500,
   "wide": 3.94,
   "deep": 4.15,
-  "tall": 2.28,
+  "tall": 2.33,
   "ground": true
  },
  "Rpg_Prop_Rift_Hit": {
@@ -1293,7 +1293,7 @@
   "breakMs": 1000,
   "wide": 2.36,
   "deep": 3.92,
-  "tall": 1.34,
+  "tall": 1.36,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1307,7 +1307,7 @@
   "breakMs": 1933,
   "wide": 2.0,
   "deep": 5.81,
-  "tall": 0.82,
+  "tall": 0.64,
   "ground": true
  },
  "Rpg_Prop_Bile_Gathers": {
@@ -1317,7 +1317,7 @@
   "breakMs": 1500,
   "wide": 4.0,
   "deep": 4.0,
-  "tall": 2.16,
+  "tall": 2.17,
   "ground": true
  },
  "Rpg_Prop_Bile_Splash": {
@@ -1341,7 +1341,7 @@
   "breakMs": 1150,
   "wide": 5.42,
   "deep": 5.25,
-  "tall": 0.34,
+  "tall": 0.35,
   "ground": true
  },
  "Rpg_Prop_Roots_Gather": {
@@ -1351,7 +1351,7 @@
   "breakMs": 1500,
   "wide": 3.06,
   "deep": 3.44,
-  "tall": 1.88,
+  "tall": 1.85,
   "ground": true
  },
  "Rpg_Prop_Root_Grip": {
@@ -1361,7 +1361,7 @@
   "breakMs": 1000,
   "wide": 2.75,
   "deep": 2.52,
-  "tall": 1.65,
+  "tall": 1.69,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1375,7 +1375,7 @@
   "breakMs": 1800,
   "wide": 5.07,
   "deep": 4.35,
-  "tall": 2.58,
+  "tall": 2.63,
   "ground": true
  },
  "Rpg_Prop_Furnace_Gathers": {
@@ -1385,7 +1385,7 @@
   "breakMs": 1533,
   "wide": 3.25,
   "deep": 3.68,
-  "tall": 1.13,
+  "tall": 1.17,
   "ground": true
  },
  "Rpg_Prop_Furnace_Wheel": {
@@ -1395,7 +1395,7 @@
   "breakMs": 1733,
   "wide": 4.69,
   "deep": 7.86,
-  "tall": 1.2,
+  "tall": 1.27,
   "ground": true
  },
  "Rpg_Prop_Belly_Gathers": {
@@ -1405,7 +1405,7 @@
   "breakMs": 1500,
   "wide": 3.71,
   "deep": 4.45,
-  "tall": 0.75,
+  "tall": 0.68,
   "ground": true
  },
  "Rpg_Prop_Quake_Hit": {
@@ -1415,7 +1415,7 @@
   "breakMs": 1000,
   "wide": 2.36,
   "deep": 3.86,
-  "tall": 1.78,
+  "tall": 1.76,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1429,7 +1429,7 @@
   "breakMs": 1533,
   "wide": 5.38,
   "deep": 5.23,
-  "tall": 1.23,
+  "tall": 1.25,
   "ground": true
  },
  "Rpg_Prop_Splat": {
@@ -1439,7 +1439,7 @@
   "breakMs": 1100,
   "wide": 3.18,
   "deep": 3.17,
-  "tall": 2.0,
+  "tall": 2.09,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1453,7 +1453,7 @@
   "breakMs": 1483,
   "wide": 4.43,
   "deep": 5.11,
-  "tall": 2.11,
+  "tall": 1.9,
   "ground": true
  },
  "Rpg_Prop_Rift_Rip": {
@@ -1477,7 +1477,7 @@
   "breakMs": 1800,
   "wide": 5.79,
   "deep": 5.51,
-  "tall": 3.17,
+  "tall": 3.56,
   "ground": true
  },
  "Rpg_Prop_Slam_Rises": {
@@ -1487,7 +1487,7 @@
   "breakMs": 1500,
   "wide": 4.12,
   "deep": 4.81,
-  "tall": 2.81,
+  "tall": 2.97,
   "ground": true
  },
  "Rpg_Prop_Boulder_Falls": {
@@ -1497,7 +1497,7 @@
   "breakMs": 1067,
   "wide": 3.0,
   "deep": 5.2,
-  "tall": 1.91,
+  "tall": 1.99,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1511,7 +1511,7 @@
   "breakMs": 1633,
   "wide": 5.15,
   "deep": 5.13,
-  "tall": 0.78,
+  "tall": 0.74,
   "ground": true
  },
  "Rpg_Prop_Stare_Gathers": {
@@ -1521,7 +1521,7 @@
   "breakMs": 1500,
   "wide": 4.29,
   "deep": 4.29,
-  "tall": 2.31,
+  "tall": 2.41,
   "ground": true
  },
  "Rpg_Prop_Stare_Opens": {
@@ -1531,7 +1531,7 @@
   "breakMs": 1033,
   "wide": 2.2,
   "deep": 1.76,
-  "tall": 1.99,
+  "tall": 1.95,
   "ground": false,
   "fits": 1.76,
   "front": 0.469,
@@ -1545,7 +1545,7 @@
   "breakMs": 1800,
   "wide": 5.83,
   "deep": 4.5,
-  "tall": 1.1,
+  "tall": 1.11,
   "ground": true
  }
 }

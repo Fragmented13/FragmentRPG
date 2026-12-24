@@ -1,4 +1,4 @@
-"""What the blows of blows6.py and great6.py are made with (Dec 24, 2026): a rig of drawings and painted blocks with one clip that is its
+"""What the blows of blows6.py and scenes6.py are made with (Dec 24, 2026): a rig of drawings and painted blocks with one clip that is its
 whole life, as every landing is (prop3.py's first page; tech notes, "Flats as props"). New here:
 
 - a drawing is painted in colour (Art): shapes with planes, a light from the upper left and a dark rim, forty-eight pixels to a block where
@@ -751,48 +751,21 @@ def smoke(ramp, seed=1, size=0.62, balls=4, hot=None, low=0.10, high=0.90, dense
 
 
 # ---------------------------------------------------------------------------------------------------- written down
-def held_reach(model, clip, frame):
-    """How low and how high a posed model reaches as the test of the pack's props measures it: the last key at or before the frame holds,
-    and a shape is as large as it was built."""
-    ys = []
-
-    def key(name, track):
-        best = None
-        for k in clip["nodeAnimations"].get(name, {}).get(track, []):
-            if k["time"] <= frame:
-                best = k["delta"]
-        return best
-
-    def walk(node, at, q, off):
-        p = node["position"]
-        pos = np.array((p["x"], p["y"], p["z"]))
-        m = key(node["name"], "position")
-        if m:
-            pos = pos + np.array((m["x"], m["y"], m["z"]))
-        here = at + B.q_to_mat(q) @ (off + pos)
-        o = node["orientation"]
-        rot = q_mul(q, (o["w"], o["x"], o["y"], o["z"]))
-        s = node["shape"]
-        so = np.array((s["offset"]["x"], s["offset"]["y"], s["offset"]["z"]))
-        if s["type"] != "none" and key(node["name"], "shapeVisible") is not False:
-            size, st = s["settings"]["size"], s["stretch"]
-            half = np.array((size["x"] * st["x"], size["y"] * st["y"], size.get("z", 0) * st["z"])) / 2
-            r = B.q_to_mat(rot)
-            ys.extend((here + r @ (so + half * np.array((a, b, c))))[1] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1))
-        for c in node.get("children", []):
-            walk(c, here, rot, so)
-    for n in model["nodes"]:
-        walk(n, np.zeros(3), QI, np.zeros(3))
+def reach(model, clip, frame):
+    """How low and how high a model reaches at a frame, in blocks, as the game poses it: between its keys, turned and stretched (the test of the pack's
+    props, PropAssetsTest.pose, measures the same)."""
+    ys = [y for q in B.flatten(model, pose=B.sample_anim(clip, frame)) for y in np.asarray(q["verts"])[:, 1]]
     return (min(ys) / PX, max(ys) / PX) if ys else (0.0, 0.0)
 
 
 def write(rig, what, props, twin=False):
     """A landing's files, and its row of props.json. twin: the same struck from the other side, on the same texture."""
     model, atlas, clip, n = rig.build()
+    clip = slim(clip)                                                           # as it is written: what is measured below is what the pack holds
     pid = "Rpg_Prop_" + rig.name
     ms = int(round(rig.end * 1000 / 60))
     brk = int(round(min(rig.breaks or rig.end - 4, rig.end - 2) * 1000 / 60))
-    low, high = held_reach(model, clip, int(brk * 60 / 1000.0 / 2))
+    low, high = reach(model, clip, int(brk * 60 / 1000.0 / 2))
     wide = [abs(x) for f in range(0, rig.end, 6) for q in B.flatten(model, pose=B.sample_anim(clip, f)) for x in np.asarray(q["verts"])[:, 0]]
     deep = [abs(x) for f in range(0, rig.end, 6) for q in B.flatten(model, pose=B.sample_anim(clip, f)) for x in np.asarray(q["verts"])[:, 2]]
     fw, fd = round(2 * max(wide) / PX, 2), round(2 * max(deep) / PX, 2)
@@ -802,10 +775,16 @@ def write(rig, what, props, twin=False):
     edge = [abs(n.pivot[0]) + n.shape.size[0] * n.shape.stretch[0] / 2 for n in rig.root.children if n.name in drawn]
     if edge:
         fw = round(2 * max(edge) / PX, 2)
+    # the rules a prop of the pack is held to (PropAssetsTest, StageDataTest), so that an export says it and not a test an hour later
+    if rig.ground:
+        assert -0.6 < low <= 0.03, "%s lies on the ground: its lowest point is at %.2f" % (pid, low)
+    else:
+        assert low > -1.35, "%s hangs too low: %.2f" % (pid, low)
+        assert fw * 1.4 < 5.6, "%s is %.2f blocks wide, and 1.4 times that on a boss" % (pid, fw)
     for t in ((False, True) if twin else (False,)):
         m, c = B.mirrored(model, clip) if t else (model, clip)
         name, own = rig.name + ("_L" if t else ""), pid + ("_L" if t else "")
-        P.write_model(name, own, m, None if t else atlas, {"Play": slim(c)}, rig.name, box)
+        P.write_model(name, own, m, None if t else atlas, {"Play": c}, rig.name, box)
         row = {"what": what if not t else "The same from the other side: an enemy's.", "clip": "Play", "ms": ms, "breakMs": brk, "wide": min(fw, 9.99), "deep": min(fd, 9.99), "tall": round(high, 2),
                "ground": rig.ground}
         if not rig.ground:

@@ -6,12 +6,12 @@ import dev.fragment.rpg.foot.Telling;
 import java.util.function.IntFunction;
 
 /**
- * Shows what a call of the journey did (foot.Telling) for as long as it takes to read: a die turns, lands on its number, and how it
- * went and what came of it stand beside it. The numbers it turns through are only for the eye: the rules have rolled already.
+ * Shows what a call of the journey did (foot.Telling) for as long as it takes to read: a die tumbles into its dish ({@link Throws}, the same stone as a
+ * fight's), and how it went and what came of it stand beside it. The rules have rolled already: the tumbling is only for the eye.
  */
 final class Tablet {
-    /** How long a die turns, and how long each number of it stands, ms. */
-    static final long ROLL = 900, FACE = 75;
+    /** How long a die is in the air, ms. */
+    static final long ROLL = 900;
     /** How long it is read at least, at most, and for each letter, ms. */
     static final long LEAST = 2200, MOST = 8000, LETTER = 42;
 
@@ -56,34 +56,48 @@ final class Tablet {
         return s == null ? 0 : s.length();
     }
 
-    /** Which number a turning die shows at its i-th face: never the same twice running, and the last is not the one it lands on. */
-    static int face(int i, int kept) {
-        int n = 1 + Math.floorMod(kept * 7 + i * 13, 20);
-        return n == kept ? 1 + n % 20 : n;
-    }
-
     /** Shows it from now on; how long that takes, ms. */
     long show(Telling t, IntFunction<PageView.Seat> seats) {
         long id = ++shown, from = System.currentTimeMillis(), ms = time(t);
-        boolean die = !t.faces().isEmpty();
+        dev.fragment.rpg.stage.Throw die = PageView.thrown(t);
         until = from + ms;
-        readable = from + (die ? ROLL : 0) + SEEN;
+        readable = from + (die != null ? ROLL : 0) + SEEN;
         o.runners.add(new Runner() {
+            /** What is drawn: -1 nothing yet, 0 the die in the air, then a step after another as it lies. */
             int drawn = -1;
 
             @Override
             public boolean run(long now) {
                 if (shown != id) return false;
                 long at = now - from;
-                boolean over = at >= ms;
-                int want = over ? Integer.MAX_VALUE : die && at < ROLL ? (int) (at / FACE) : 1000;
-                if (want == drawn) return true;
-                drawn = want;
                 UICommandBuilder cmd = new UICommandBuilder();
-                if (over) PageView.untell(cmd);
-                else PageView.tell(cmd, o.kit, t, want < 1000 ? face(want, t.kept()) : 0, seats);
+                if (at >= ms) {
+                    PageView.untell(cmd);
+                    o.hud.send(cmd);
+                    return false;
+                }
+                if (die != null && at < ROLL) {
+                    if (drawn < 0) {
+                        PageView.tell(cmd, o.kit, t, true, seats);
+                        Throws.air(cmd, o.kit, Throws.TABLET, die);
+                    }
+                    if (drawn < 0 || at > ROLL - Throws.AIR) {                  // it turns over the dish, then comes down
+                        Throws.fall(cmd, o.kit, Throws.TABLET, die, (at - ROLL + Throws.AIR) / (double) Throws.AIR);
+                        o.hud.send(cmd);
+                    }
+                    drawn = 0;
+                    return true;
+                }
+                int step = die == null ? 0 : (int) Math.min(Throws.LAST, (at - ROLL) / 45);
+                if (step + 1 <= drawn) return true;
+                if (drawn < 1) {
+                    PageView.tell(cmd, o.kit, t, false, seats);
+                    if (die != null) Throws.lie(cmd, o.kit, Throws.TABLET, die);
+                }
+                if (die != null) Throws.settle(cmd, o.kit, Throws.TABLET, die, step, false);
                 o.hud.send(cmd);
-                return !over;
+                drawn = step + 1;
+                return true;
             }
         });
         return ms;

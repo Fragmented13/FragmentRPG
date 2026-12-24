@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Cast_Rain.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Cast_Rain_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.8,
+      "Y": -0.8,
+      "Z": -0.8
+    },
+    "Max": {
+      "X": 0.8,
+      "Y": 0.8,
+      "Z": 0.8
+    }
+  },
+  "AnimationSets": {
+    "Fall": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Rain/Fall.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

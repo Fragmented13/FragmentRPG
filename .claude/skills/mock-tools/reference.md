@@ -51,4 +51,9 @@ they live in a folder outside the repository (the script refuses one inside) and
   screen), `--slow 2`. Bodies are stand-ins (stand5.py) with a few poses; the game's own particle systems are not drawn, and their names are printed.
 - `design/render/fast3.py` with `fast3.c` draws models of the pack in C, about 40 ms a picture (`Model.pack("Rpg_...")`, `Scene`); the library is built by gcc on
   first use into `~/.cache/fragment`. `blocky.render` stays the reference for the still boards.
+- `design/render/wards6.py`: the shields a body wears, in their moments (`shield [names]`, `big <name>`), what of stone and iron has a count (`rig`), and what a friend is
+  given (`gift [names]`, `near <name> f1,f2`), on stand-ins at fight size; `export` writes them.
 - `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.
+- `design/render/map6.py` with `map6.c`: lands and small pieces built of blocks and drawn by casting a ray a pixel (sun, soft shadow, sky, lamps, block patterns).
+  `land wood|reach|cold out.png [--quick]`, `pieces`, `bits` (paper, boards, seals, needles), `road`, `export [lands] [pieces] [paper]`; a land's raw picture is kept in
+  `~/.cache/fragment/map6` until its description changes (25 s to 2 minutes each). `map6.stand_in(...)` is a view of ours from a walker's eyes, for the ground behind a proof.

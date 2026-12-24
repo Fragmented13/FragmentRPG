@@ -3,13 +3,19 @@ five yellow hoops, every mend as the game's white crosses, which never ended, an
 
     shields     what is worn (rpg/worn.json: ward, iron, rock, slabs, face ...). A shield is a few plates that stand round the body and
                 sway, open toward the eye, so that who wears it is seen. How much of it is left is seen: three plates whole, three
-                cracked, one. Its clips: On, Loop3 .. Loop1, Hit3 .. Hit1 (struck, and it holds), Fall2 and Fall1 (struck, and it has come
-                down to that), Break (struck, and it is gone: it bursts), Off (its time is over: it folds up)
-    mends       what lands on a friend (rpg/props.json, rpg/look.json effects.aid, rpg/forms.json): leaves and buds that rise round him
-    gifts       the same, one for each thing that is given
+                cracked, one. Its clips: On, Loop3 .. Loop1, Hit3 .. Hit1 (struck, and it holds), Fall1 (struck, and one plate is left),
+                Break and Break1 (struck, and it is gone: it bursts), Off and Off1 (its time is over: it folds up)
+    worn        what else of stone and iron a body wears, with a count: living stone, torn plates, loose stones
+    mends       what lands on a friend (rpg/props.json "round": it stands at a body's feet and is as large as the body): a flower of light,
+                leaves and buds; one in the dark, one by light alone, one of blood, Undo; and the wings of who stands up again
+    gifts       the same, a face for each thing that is given: a die, mana, a burning sword, wind, a crest, a wall, a dome ...
 
-python3 wards6.py shield [names]        each shield on a stand-in of ours, at fight size, in its moments
-python3 wards6.py export                the pack's files (worn3.py export and prop3.py export call this module)
+Who gets which: rpg/look.json (shields by the move: rpg/worn.json "shields"; effects.aid, gives, heal, guard) and tools/forms_rpg.py.
+
+python3 wards6.py shield [names]        each shield on a stand-in of ours, at fight size, in its moments (big <name>: larger)
+python3 wards6.py rig                   the things with a count, at their first and at their last
+python3 wards6.py gift [names]          each gift, eight moments of it (near <name> f1,f2: larger)
+python3 wards6.py export                the pack's files (worn3.py export and prop3.py export call this module too)
 """
 import json
 import math
@@ -21,7 +27,6 @@ from PIL import Image
 
 import blocky as B
 import hawk5 as K
-import mat3 as M3
 import prop3 as P
 import sculpt as S
 import worn3 as W
@@ -104,7 +109,7 @@ class Heater:
             d = np.minimum(wide - u, np.where(u > below, y - y0, np.hypot(np.maximum(0, below - u), y - y0)))
             far = np.where(here, d, far)
         x0, _x1, top, high = self.EAR
-        near_top = np.where(u >= x0, high - y, np.hypot(np.maximum(0, x0 - u), np.maximum(0, top - y)) if False else top - y)
+        near_top = np.where(u >= x0, high - y, top - y)
         near_top = np.where((u < x0) & (y >= top - 9), np.minimum(near_top, top - y), near_top)
         return np.minimum(np.where(y >= top, np.minimum(self.ROWS[0][2] - u, u - x0), far), near_top)
 
@@ -166,10 +171,6 @@ AROUND = {"": ((0.82, 0.36, 0.30, 34), (-0.72, 0.40, 0.12, -38), (0.10, 0.62, -0
 
 def ease(a, b, f):
     return K.ease(a, b, f)
-
-
-def conj(q):
-    return (q[0], -q[1], -q[2], -q[3])
 
 
 def turn_of(chain):
@@ -970,17 +971,17 @@ def streaks_pics(ramp, w=44, h=64, frames=14, many=9, salt=21):
         d = D.Ink(w, h)
         for i in range(many):
             x = w * (0.09 + 0.82 * ((i * 0.618 + 0.1) % 1.0))
-            late, long_ = 0.42 * i / many, D.rnd(i, salt, 13, 24)
+            late, long_ = 0.42 * i / many, D.rnd(i, salt, 16, 28)
             k = (f / (frames - 1.0) - late) / (1 - 0.42)
             if not 0 < k < 1:
                 continue
             head = h - 3 - (h + long_ * 0.2) * k ** 0.85
             long_ = long_ * min(1.0, k * 4) * (1 - 0.5 * k)
-            wide = D.rnd(i, salt + 1, 1.5, 2.5) * min(1.0, (1 - k) * 2.2)
+            wide = D.rnd(i, salt + 1, 1.1, 2.0) * min(1.0, (1 - k) * 2.2)
             m = d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + 1.35 * long_), wide, 0.2)
             if wide < 0.6 or head + long_ < 3:
                 continue
-            d.contour(0 if k < 0.5 else 1, 0, over=m)
+                d.contour(1, 0, over=m)
             d.lay(m, 3)
             d.lay(d.stroke(x, max(3, head), x, min(h - 3, max(3, head) + long_ * 0.8), wide * 0.6, 0.1), 4 if k < 0.7 else 3)
         out_.append(shown(d, ramp))
@@ -1064,16 +1065,15 @@ def mend():
 
 
 def mend_big():
-    """A great mend (Circle, Revival): a larger flower of light under him, three chains of leaves, four buds that open round his head, and
-    leaves that come down after it."""
+    """A great mend (Circle, Revival): a larger flower of light under him, two chains of leaves, three buds that open round his head, and a
+    leaf that comes down after it."""
     g = Gift("Mend_Big", 108, mend_big.__doc__)
     opens(g, rosette_pics(BLOOM, 30, 10), 0, (0, 2, 4, 7, 28, 40, 47, 53, 58, 64), 2.35, spin=0.35)
     light = streaks_pics(BLOOM, 52, 66, 14, 12)
     g.flat(light, lambda f: standing(2.4, light[0].shape[0], -8), (4, 88), 2.4, frame=lambda f: (f - 4) / 6.0)
-    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 3, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)
+    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 2, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)       # a whole band gets one at once: 48 nodes
     buds(g, 3, 18, 7, blossom(r=11), 42, 40, 114, 94, 1.05)
     fallen(g, leaf(LEAF, 35, 11), 50, (34, 118, 20), (54, 34), 107, 1, "fallen")
-    fallen(g, leaf(LEAF, 35, 11), 58, (-36, 122, 14), (-46, 40), 107, -1, "fallen")
     return g
 
 
@@ -1767,9 +1767,6 @@ def taunt():
     return g
 
 
-GUARD = ((10, 0), (24, 45), (24, 90), (24, 135))
-
-
 def buckler(k=1.0):
     """A round shield in blocks: eight sides, a rim of brass, planks of steel, a boss."""
     def plate(p, n, frame):
@@ -1792,12 +1789,12 @@ def buckler(k=1.0):
 def guard():
     """A guard: a round shield snaps up before him, gives a little under what it expects, a light runs round its rim, and it is put away."""
     g = Gift("Guard", 66, guard.__doc__)
-    k = lambda f: W.back_ease(f / 9.0, 1.14) if f < 9 else 1.0
-    at = lambda f: (46 + 8 * math.sin(math.pi * min(1.0, max(0.0, (f - 9) / 12.0))) * -1 - 26 * (1 - min(1.0, f / 9.0)), 66 - 34 * (1 - min(1.0, f / 9.0)) - 44 * ease(50, 64, f) ** 1.5, 24)
+    k = lambda f: 1.1 * (W.back_ease(f / 9.0, 1.14) if f < 9 else 1.0)
+    at = lambda f: (60 + 8 * math.sin(math.pi * min(1.0, max(0.0, (f - 9) / 12.0))) * -1 - 26 * (1 - min(1.0, f / 9.0)), 76 - 40 * (1 - min(1.0, f / 9.0)) - 48 * ease(50, 64, f) ** 1.5, 22)       # so far before him that the Tank's own shield does not hide it
     g.group(buckler(), at, (0, 64), lambda f: q_mul(q_axis("y", 34 - 80 * (1 - min(1.0, f / 9.0))), q_axis("z", 60 * (1 - min(1.0, f / 9.0)))), lambda f: k(f) * (1 - 0.8 * ease(54, 64, f)))
     run = lambda f: TAU * (0.35 - (f - 10) / 26.0)
     for j in range(2):
-        g.flat(glint_pics(LIGHT, 8), lambda f, j=j: np.array(at(f)) + B.q_to_mat(q_axis("y", 34))[:3, :3] @ np.array((25 * math.cos(run(f) + math.pi * j), 25 * math.sin(run(f) + math.pi * j), 10)), (10, 40), 1.7, frame=lambda f: 1 + (f // 4) % 3)
+        g.flat(glint_pics(LIGHT, 8), lambda f, j=j: np.array(at(f)) + B.q_to_mat(q_axis("y", 34))[:3, :3] @ np.array((27 * math.cos(run(f) + math.pi * j), 27 * math.sin(run(f) + math.pi * j), 11)), (10, 40), 1.7, frame=lambda f: 1 + (f // 4) % 3)
     ripple(g, STEEL, 6, 1.6, 24, 1.4, 8)
     return g
 
@@ -2219,7 +2216,6 @@ def own():
 
 # ------------------------------------------------------------------------------------------------ the look, before the game
 EYE = (3.0, 7.6, 10.7)                          # where the fight's eye stands from one of the band, in blocks: toward the enemies, up, near (stage.json camera.columns)
-FOE_EYE = P.EYE
 WHO = {}
 
 

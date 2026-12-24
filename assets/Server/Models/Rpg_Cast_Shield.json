@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Cast_Shield.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Cast_Shield_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.8,
+      "Y": -0.8,
+      "Z": -0.8
+    },
+    "Max": {
+      "X": 0.8,
+      "Y": 0.8,
+      "Z": 0.8
+    }
+  },
+  "AnimationSets": {
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Shield/Fly.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

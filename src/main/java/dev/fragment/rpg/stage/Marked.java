@@ -9,7 +9,7 @@ import java.util.function.Function;
 
 /**
  * Who is marked, and how (Dec 24): whose turn it is (a ring of gold goes round its feet), whom a move is aimed at (a cut gem over its head,
- * red gold on one of the others, blue and white on one of the band), whom a told blow will reach (a rim of red gold on the ground about it, its
+ * red gold where a blow is aimed, blue and white where a friend's help is), whom a told blow will reach (a rim of red gold on the ground about it, its
  * teeth turned inward), who winds that blow up (a crown of fangs about its feet), and whose blow was broken (dizzy). A rim tightens with every
  * turn that begins, and goes white in the last half second before the blow lands.
  *
@@ -57,7 +57,8 @@ public final class Marked {
                 for (Unit m : threats.keySet()) if (wear.count(who(m), WARNED) < TIGHT) wear.count(who(m), WARNED, wear.count(who(m), WARNED) + 1, now);
             }
             case "target" -> {
-                if (u != null) wear.on(who(u), AIMED, u.side == Unit.PARTY ? FRIEND : AIMED, 1, now, Math.max(400, c.lasts > 0 ? c.lasts : AIM));
+                boolean help = u != null && c.other != null && c.other.side == u.side;      // (a blow is red gold wherever it falls; what a friend sends is blue and white)
+                if (u != null) wear.on(who(u), AIMED, help ? FRIEND : AIMED, 1, now, Math.max(400, c.lasts > 0 ? c.lasts : AIM));
             }
             case "threat" -> {
                 if (u != null && threats.merge(u, 1, Integer::sum) == 1) wear.on(who(u), WARNED, WARNED, LAID, now);

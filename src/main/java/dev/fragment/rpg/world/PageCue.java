@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 /**
  * A page's three motions, in steps the caller's own runners send, as the bar slides: its parts come in as it opens, what it asks for
- * shows itself when a press had nothing to do, and a card that is taken goes to the middle and stands there a moment before what
+ * shows itself when a press had nothing to do, and a card that is taken goes to the middle, bursts into its light and stands there a moment before what
  * follows happens. Nothing of the rules waits on the first two; the third asks them only once it is over, so that a player who leaves
  * meanwhile has taken nothing.
  */
@@ -60,22 +60,27 @@ final class PageCue {
         };
     }
 
-    /** The card taken goes to the middle; then is done, once. still: the question still stands (nobody left, no newer page). */
-    static Runner take(Kit kit, Page.Cards page, int card, long from, Consumer<UICommandBuilder> send, BooleanSupplier still, Runnable then) {
+    /** How often what moves about a taken card is drawn, ms. */
+    static final int TICK = 45;
+
+    /** The card taken goes to the middle, and its light bursts (PageView.taken); it stands there a moment; then is done, once. still: the question still stands (nobody left, no newer page). */
+    static Runner take(Kit kit, Look look, Page.Cards page, int card, long from, boolean calm, Consumer<UICommandBuilder> send, BooleanSupplier still, Runnable then) {
+        long moves = PageView.moves(page, calm);
         return new Runner() {
-            int done;
+            int done = -1;
 
             @Override
             public boolean run(long now) {
                 if (!still.getAsBoolean()) return false;
-                int want = step(now - from, GO);
+                long ms = Math.min(now - from, moves);
+                int want = (int) (ms / TICK) + (ms == moves ? 1 : 0);
                 if (want > done) {
                     done = want;
                     UICommandBuilder cmd = new UICommandBuilder();
-                    PageView.taken(cmd, kit, page, card, done / (double) STEPS);
+                    PageView.taken(cmd, kit, look, page, card, ms, calm);
                     send.accept(cmd);
                 }
-                if (now - from < GO + STAND) return true;
+                if (now - from < moves + STAND) return true;
                 then.run();
                 return false;
             }

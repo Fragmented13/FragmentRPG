@@ -386,6 +386,42 @@ final class Look {
         return f.getAsJsonPrimitive(element).isString() ? f.get(element).getAsString() : null;
     }
 
+    /**
+     * What gathers in the hand for a move, and what flies of it at one mark (Dec 24): the asset actions.json names for the skill; else
+     * look.json casts, by the unit and its move (Goblin Lobber/Stone Toss), by the move, or by the unit and the element (Warrior/plain);
+     * else the element's (effects.gather, flight). A name of rpg/casts.json is a body of ours; any other is one of the game's.
+     */
+    String gathers(String asset, Beat act, String element) {
+        String own = asset != null ? asset : cast(act, element, "gathers");
+        return own != null ? own : effect("gather", element);
+    }
+
+    /** ... what flies; null: nothing of its own does. */
+    String flies(Beat act, String element) {
+        String own = cast(act, element, "flies");
+        return own != null ? own : flight(element);
+    }
+
+    /** What comes down on each of those a move over a whole side hits (its look.json casts row, falls); null: nothing of ours. */
+    String falls(Beat act, String element) {
+        return cast(act, element, "falls");
+    }
+
+    /** What is thrown in an arc at the middle of those a move over a whole side hits (lobs); null: nothing of ours. */
+    String lobs(Beat act, String element) {
+        return cast(act, element, "lobs");
+    }
+
+    private String cast(Beat act, String element, String what) {
+        JsonObject by = look.has("casts") ? look.getAsJsonObject("casts") : null;
+        if (by == null || act == null || act.move == null || act.move.equals("about")) return null;
+        String who = act.unit == null ? "" : act.unit.name;
+        for (String key : new String[]{who + "/" + act.move, act.move, who + "/" + element}) {
+            if (by.has(key) && by.getAsJsonObject(key).has(what)) return by.getAsJsonObject(key).get(what).getAsString();
+        }
+        return null;
+    }
+
     /** How late the client shows a flying model, ms (look.json flight.lead): a bolt flies its way that much sooner. */
     int flightLead() {
         JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
@@ -563,6 +599,12 @@ final class Look {
     boolean intentsOverHeads() {
         JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
         return kit == null || !kit.has("intents") || !"list".equals(kit.get("intents").getAsString());
+    }
+
+    /** Whether a move's die is shown as a stone in its dish (kit.dice), or in words on the ribbon as it was until 0.8.3. */
+    boolean dice() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("dice") || kit.get("dice").getAsBoolean();
     }
 
     /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */

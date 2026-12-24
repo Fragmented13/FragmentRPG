@@ -259,6 +259,9 @@ def posed(clip, since, ms, who):
     elif clip == "guard":
         k = ease(since / 160) * (1 - ease((since - 900) / 300))
         lean, right, left, hop = 9 * k, -62 * k, -50 * k, -0.03 * k
+    elif clip == "kneel":
+        k = ease(since / 200)
+        lean, hop, right, left = 12 * k, -0.17 * k, -26 * k, -34 * k
     elif clip == "victory":
         hop, right, left = 0.12 * abs(math.sin(since / 260)), -140, -140
     return lean, hop, twist, right, left
@@ -271,6 +274,7 @@ class Theatre:
     def __init__(self, ground="meadow", hour=12, step=1):
         self.step = step
         self.ground, self.hour, self.sparks, self.stock = Ground(ground), hour, {}, {}
+        self.tick = 50                                                          # how long a picture is apart from the next, ms (the film's own)
 
     def hero(self, s, b, ms):
         """One of the band as they are in a land (band6: a body of our own in the game's proportions, with what gear6 gives a class at a step)."""
@@ -377,7 +381,19 @@ class Theatre:
             node = hung.get("TargetNodeName")
             rot, off = m.node(node) if node in m.index else (np.eye(3), np.zeros(3))
             where = np.asarray(at) + (off * size) @ turn.T / PX
-            self.sparks.setdefault((name, node, sp["id"]), []).append((ms, where, sp))
+            had = self.sparks.setdefault((name, node, sp["id"]), [])
+            was = next((w for t0, w, _s, _f in reversed(had[-6:]) if 0 < ms - t0 <= 1.5 * self.tick and np.linalg.norm(w - where) < 3), where)
+            had.append((ms, where, sp, was))                                    # (from where it was a picture ago to where it is: the client lets go of them on the way)
+
+    def leaves(self, f):
+        """A picture that is not drawn: what its things let go of is in the air all the same."""
+        for t in f["things"]:
+            if not t["model"].startswith("=") and os.path.exists(f"{F.REPO}/assets/Server/Models/{t['model']}.json"):
+                m = F.Model.pack(t["model"])
+                if m.asset.get("Particles"):
+                    turn = aimed(t["to"]) if t.get("to") else turned(t["yaw"])
+                    m.faces(m.pose(t.get("clip") or "Loop", t["ms"]))
+                    self.embers(None, m, t["model"], turn, t["size"], (t["at"][0], t["at"][2], t["at"][1]), f.get("ms", 0), id(t))
 
     def shower(self, im, eye, look, fov, cut, ms, size):
         """The embers in the air now, small squares: born where their node was, falling by their spawner's own numbers."""
@@ -390,11 +406,13 @@ class Theatre:
         cx, cy = (cut[0], cut[1]) if cut else (0, 0)
         for key, born in self.sparks.items():
             rnd = random.Random(hash(key[2]) & 0xFFFF)
-            for t0, where, sp in born:
-                for j in range(max(1, int(sp["rate"] * 0.05 + rnd.random()))):
+            for t0, here, sp, was in born:
+                for j in range(int(sp["rate"] * self.tick / 1000 + rnd.random())):
                     v, life, sz = sp["throw"](rnd), rnd.uniform(*sp["life"]), rnd.uniform(*sp["size"])
-                    a = (ms - t0) / 1000
-                    if not 0 <= a < life:
+                    back, wide = rnd.random(), sp.get("wide", 0)
+                    where = here + (was - here) * back + np.array([rnd.uniform(-wide, wide) for _ in range(3)])
+                    a = (ms - t0 + back * self.tick * (was is not here)) / 1000
+                    if not 0 <= a < life or where[1] < -0.6:                 # (over, or let go of under the ground: nobody sees that)
                         continue
                     p = where + np.array(v) * a + np.array((0, 0.5 * sp["g"] * a * a, 0)) - eye
                     z = p @ ahead
@@ -402,11 +420,29 @@ class Theatre:
                         continue
                     x, y = ((p @ right) / z - cx) / half, ((p @ up) / z - cy) / half
                     px, py = size[0] / 2 + x * size[1] / 2, size[1] / 2 - y * size[1] / 2
+                    if sp.get("book") is not None:                      # a particle that is a flipbook of ours: the drawing it is at now
+                        self.leaf(im, sp, a / life, px, py, sz / z / half * size[1] / 2)
+                        continue
                     h = max(1.0, sz * (1 - 0.6 * a / life) / z / half * size[1] / 4)
                     if 0 <= px < size[0] and 0 <= py < size[1]:
                         c = sp["colour"](a / life)
                         cv2.rectangle(im, (int(px - h), int(py - h)), (int(px + h), int(py + h)), c, -1)
         return im
+
+    @staticmethod
+    def leaf(im, sp, share, x, y, scale):
+        """One drawing of a flipbook particle, whole or absent texels, at a point of the picture. scale: how many pixels a block is, times its own size."""
+        at = max(k for k in sp["book"] if k <= share * 100)
+        pic = sp["book"][at]
+        n = max(2, int(round(pic.shape[0] / 32 * scale)))
+        pic = cv2.resize(pic, (n, n), interpolation=cv2.INTER_NEAREST)
+        x0, y0 = int(round(x - n / 2)), int(round(y - n / 2))
+        a, b = max(0, -x0), max(0, -y0)
+        c, d = min(n, im.shape[1] - x0), min(n, im.shape[0] - y0)
+        if a >= c or b >= d:
+            return
+        part, on = pic[b:d, a:c], pic[b:d, a:c, 3] > 127
+        im[y0 + b:y0 + d, x0 + a:x0 + c][on] = part[..., :3][on]
 
     # ---- a picture
 
@@ -476,8 +512,13 @@ def _spawner(system):
                 def throw(rnd, pitch=pitch, speed=speed):
                     y, a, v = rnd.uniform(0, math.tau), math.radians(rnd.uniform(pitch["Min"], pitch["Max"])), rnd.uniform(speed["Min"], speed["Max"])
                     return math.cos(y) * math.cos(a) * v, math.sin(a) * v, math.sin(y) * math.cos(a) * v
-                out = dict(id=system, rate=(j.get("SpawnRate") or {}).get("Max", 8), life=(life["Min"], life["Max"]), size=(sc["Min"], sc["Max"]), g=g, throw=throw,
+                out = dict(wide=0.6 * max([0.0] + [(v or {}).get("Max", 0) for v in (j.get("EmitOffset") or {}).values()]), id=system, rate=(j.get("SpawnRate") or {}).get("Max", 8), life=(life["Min"], life["Max"]), size=(sc["Min"], sc["Max"]), g=g, throw=throw,
                            colour=lambda p, cols=cols: tuple(int(v) for v in cols[min(len(cols) - 1, int(p * len(cols)))]))
+                if p.get("FrameSize"):
+                    w, h = p["FrameSize"]["Width"], p["FrameSize"]["Height"]
+                    sheet = np.array(Image.open(f"{F.REPO}/assets/Common/{p['Texture']}").convert("RGBA"))
+                    cut = lambda i: np.ascontiguousarray(sheet[i // (sheet.shape[1] // w) * h:, i % (sheet.shape[1] // w) * w:][:h, :w])
+                    out["book"] = {int(k): cut(int(v["FrameIndex"]["Min"])) for k, v in p["Animation"].items() if "FrameIndex" in v}
     _SPAWN[system] = out
     return out
 
@@ -549,10 +590,11 @@ def main():
     size = tuple(int(v) for v in (o.size or {"film": "640x360", "strip": "480x270", "one": "1280x720"}[o.do]).split("x"))
     cut = None if o.whole else part(frames)
     th = Theatre(o.ground, o.hour, o.step)
+    th.tick = tick
     if o.do == "one":
         i = min(len(frames) - 1, o.at // tick)
-        for f in frames[max(0, i - 20):i]:
-            pass
+        for f in frames[max(0, i - 40):i]:
+            th.leaves(f)
         Image.fromarray(th.picture(frames[i], cut, size, o.ssaa)).save(o.out)
         print(o.out, frames[i]["title"], frames[i].get("ms"))
         return
@@ -561,7 +603,11 @@ def main():
         rows = -(-o.n // o.cols)
         board = Image.new("RGB", (size[0] * o.cols, size[1] * rows), (17, 19, 26))
         pen = ImageDraw.Draw(board)
+        done = -1
         for k, i in enumerate(at):
+            for f in frames[done + 1:i]:
+                th.leaves(f)
+            done = i
             x, y = k % o.cols * size[0], k // o.cols * size[1]
             board.paste(Image.fromarray(th.picture(frames[i], cut, size, o.ssaa)), (x, y))
             pen.text((x + 6, y + 4), f"{i * tick / 1000:.2f} s", font=ImageFont.truetype(FONT % "SemiBold", 14), fill=(20, 22, 30))

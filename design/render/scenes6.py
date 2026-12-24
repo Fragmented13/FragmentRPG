@@ -269,7 +269,7 @@ def boulder_falls(name="Boulder_Falls", ramp=ROCK, light=SOUL, seed=971):
     parts = [((56, 46, 48), (0, 0, 0), 0), ((38, 32, 40), (26, 14, 6), 1), ((34, 38, 34), (-28, 8, -4), 2), ((30, 24, 30), (4, 30, 4), 3)]
     for i, (size, off, k) in enumerate(parts):
         q0 = q_mul(q_axis("y", 17 * i), q_axis("z", (6, -14, 12, 20)[i]))
-        burst = thrown((off[0] * 0.9, CHEST - 4 + off[1], 6 + off[2]), ((off[0] or 3) * 0.09, 2.2 + 0.05 * off[1], 1.6 + 0.05 * off[2]), seed + 5 + i, 15, 48, (3, 8), None, 14, half=size[1] * 0.4, turn0=q0)
+        burst = thrown((off[0] * 0.9, CHEST - 4 + off[1], 6 + off[2]), ((off[0] or 3) * 0.09, 2.2 + 0.05 * off[1], 1.6 + 0.05 * off[2]), seed + 5 + i, 15, 48, (3, 8), None, 14, floor=FLOOR + 22, half=size[1] * 0.4, turn0=q0)
 
         def way(f, off=off, q0=q0, burst=burst):
             if f >= 15:
@@ -282,7 +282,7 @@ def boulder_falls(name="Boulder_Falls", ramp=ROCK, light=SOUL, seed=971):
         b = spread(7, i, seed + 30)
         r.block("Grit%d" % (i + 1), (6, 6, 6), ember(light, i % 2, 0.8, 0.36), thrown((20 * math.cos(b), CHEST - 20, 14), (3.4 * math.cos(b), rnd(i, seed + 31, 1.4, 4.4), 2.2 * math.sin(b) + 1), seed + 32 + i, 4 + i % 3, 40),
                 like="Grit%d" % (i % 2 + 1) if i > 1 else None, glow=True)
-    dust(r, ((8, 7.6, 1.5, 3), (172, 7.6, 1.5, 3)), (0, FLOOR + 26, 4), seed + 40, t0=3)
+    dust(r, ((8, 7.6, 1.5, 3), (172, 7.6, 1.5, 3)), (0, 6, 4), seed + 40, t0=3)
     return r
 
 

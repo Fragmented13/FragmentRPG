@@ -102,7 +102,7 @@ Moves that are a line from whoever makes them to whom they hit, as they land: Lo
 | Goblin Burner | Fire Spray | A stream of fire washes over him from the side it came from; small flames stay on him. |
 | Goblin Mace | Great Mace | Iron: a white cross of light that rings in bows to both sides, a shower of sparks, iron chips. |
 | Magma Toad | Headbutt | A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars. |
-|  | Long Tongue | A long wet tongue slaps across him and is drawn back. |
+|  | Long Tongue | The end of a long wet tongue slaps on him and curls round him, spit flies, and it is drawn back. |
 | Firesteel Golem | Iron Fist | A fist of iron with fire in its seams is driven into him. |
 |  | Furnace Spin | What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly. |
 | Feastmaster | Big Fist | A huge fist is driven into him, knuckles first. |
@@ -203,7 +203,7 @@ it stands where that is not the creature itself. Times are ms after the moment. 
 | `RISES` | a roar | clip `rise`; camera 1.4 at 600 | `Trork_Chieftain_Alerted at 300` | Raging |
 | `SCARED` | it shakes | - | `Goblin_Scrapper_VO_Scared` | Scared |
 | `PACKS` | it ties its sack | - | `Goblin_Scrapper_VO_Dig_Find` | Packs up |
-| `DROPS_IT` | a blast in its own row | at the body `Rpg_Prop_Fire_Burst`; ground `scorch` under itself; camera 1.2 | `Goblin_Lobber_Bomb_Death` | Drops the bomb |
+| `DROPS_IT` | a blast in its own row | at the body `Rpg_Prop_Bomb_Blast`; ground `scorch` under itself; camera 1.2 | `Goblin_Lobber_Bomb_Death` | Drops the bomb |
 | `STICKS` | it tugs at the handle | clip `stuck`; *what stands* | `Goblin_Miner_VO_Downstrike_Land` | Stuck |
 | `PULLS_FREE` | the pick comes out | clip `free`; *what stands* | `Goblin_Miner_VO_Downstrike_Free` | Free again |
 | `DOOR` | a plank flies off | *what stands* | `Wood_Hit` | Door: {n} left |

@@ -1,0 +1,119 @@
+{
+  "Shape": "Sphere",
+  "EmitOffset": {
+    "X": {
+      "Min": 0.0,
+      "Max": 0.22
+    },
+    "Y": {
+      "Min": 0.0,
+      "Max": 0.22
+    },
+    "Z": {
+      "Min": 0.0,
+      "Max": 0.22
+    }
+  },
+  "MaxConcurrentParticles": 12,
+  "ParticleLifeSpan": {
+    "Min": 0.18,
+    "Max": 0.32
+  },
+  "SpawnRate": {
+    "Min": 25.0,
+    "Max": 25.0
+  },
+  "InitialVelocity": {
+    "Yaw": {
+      "Min": 0.0,
+      "Max": 360.0
+    },
+    "Pitch": {
+      "Min": -40.0,
+      "Max": 60.0
+    },
+    "Speed": {
+      "Min": 0.05,
+      "Max": 0.4
+    }
+  },
+  "ParticleRotationInfluence": "Billboard",
+  "Attractors": [
+    {
+      "LinearAcceleration": {
+        "X": 0.0,
+        "Y": -0.5,
+        "Z": 0.0
+      }
+    }
+  ],
+  "RenderMode": "BlendLinear",
+  "LightInfluence": 0.0,
+  "LinearFiltering": false,
+  "Particle": {
+    "Texture": "Particles/FragmentRPG/Rpg_Puff_Ice.png",
+    "SoftParticles": "Disable",
+    "UVOption": "RandomFlipU",
+    "ScaleRatioConstraint": "OneToOne",
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 0.45,
+          "Max": 0.9
+        }
+      },
+      "Color": "#ffffff",
+      "Opacity": 1.0,
+      "FrameIndex": {
+        "Min": 0,
+        "Max": 0
+      }
+    },
+    "Animation": {
+      "0": {
+        "FrameIndex": {
+          "Min": 0,
+          "Max": 0
+        },
+        "Opacity": 1.0,
+        "Color": "#ffffff",
+        "Scale": {
+          "X": {
+            "Min": 1.0,
+            "Max": 1.0
+          }
+        }
+      },
+      "20": {
+        "FrameIndex": {
+          "Min": 1,
+          "Max": 1
+        }
+      },
+      "40": {
+        "FrameIndex": {
+          "Min": 2,
+          "Max": 2
+        }
+      },
+      "60": {
+        "FrameIndex": {
+          "Min": 3,
+          "Max": 3
+        }
+      },
+      "80": {
+        "FrameIndex": {
+          "Min": 4,
+          "Max": 4
+        }
+      }
+    },
+    "FrameSize": {
+      "Width": 20,
+      "Height": 20
+    }
+  },
+  "TrailSpawnerPositionMultiplier": 1.0,
+  "TrailSpawnerRotationMultiplier": 1.0
+}

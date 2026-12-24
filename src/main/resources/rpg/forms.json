@@ -93,11 +93,12 @@
    "plan": {"reach": "leap", "windup": 300, "travel": 420, "recoil": 440, "linger": 200, "settle": 600, "lay": {"reach": "none", "windup": 500, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
    "lay": [{"do": "sound", "look": "fuse", "on": "by", "at": 250}], "fly": [{"do": "sound", "look": "leap", "on": "by"}],
    "hit": [{"do": "ground", "look": "crater", "where": "spot", "stays": "fight"}, {"do": "jolt", "size": 2.2, "ms": 266}], "whole": [{"do": "sound", "look": "burst", "on": "by"}],
-   "holds": [{"while": "coil", "do": "body", "look": "fire", "on": "by", "where": "tint"}, {"while": "coil", "do": "worn", "look": "die", "on": "by", "count": "n"}],
+   "holds": [{"while": "coil", "do": "body", "look": "fire", "on": "by", "where": "tint"}, {"while": "coil", "do": "body", "look": "kneel", "on": "by", "where": "pose"}, {"while": "coil", "do": "worn", "look": "die", "on": "by", "count": "n"}],
    "on": {"BLOW_FALLS": [{"do": "sound", "look": "dark"}, {"do": "sky", "look": "beat", "ms": 500}]}},
   "Rodeo": {
-   "of": "Heavy Blow", "tells": "He leaps in a high arc over their front rank and lands on the shoulders of any one of them.", "plan": {"reach": "leap", "windup": 300, "travel": 620, "recoil": 500},
-   "fly": [{"do": "sound", "look": "leap", "on": "by"}], "hit": [{"do": "ground", "look": "blown", "where": "spot", "stays": "round"}],
+   "of": "Heavy Blow", "tells": "He leaps in a high arc over their front rank and lands on the shoulders of any one of them.",
+   "plan": {"reach": "mounts", "windup": 300, "travel": 620, "hits": 620, "recoil": 420}, "fly": [{"do": "sound", "look": "leap", "on": "by"}],
+   "hit": [{"do": "clip", "look": "kneel", "on": "by", "ms": 600}, {"do": "jolt", "size": 1.4, "ms": 133}, {"do": "ground", "look": "blown", "where": "spot", "stays": "round"}],
    "holds": [{"while": "mark clumsy", "do": "worn", "look": "dizzy"}]},
   "Whirlwind": {
    "of": "Cleave", "tells": "He spins, and spins again for as long as the next die beats the last. The ring swept into the ground is wider for each spin.", "gap": 330,
@@ -144,7 +145,7 @@
   "Trophy": {
    "of": "Execute", "tells": "The light goes for a moment. Something of the one he felled flies into his hand.", "plan": {"windup": 700, "linger": 300, "settle": 600},
    "gather": [{"do": "sound", "look": "dark", "on": "by"}, {"do": "sky", "look": "beat", "ms": 1300}],
-   "on": {"TROPHY": [{"do": "sound", "look": "coin", "at": 560}, {"do": "mote", "look": "coin", "from": "other", "ms": 640}]}},
+   "on": {"TROPHY": [{"do": "sound", "look": "coin", "at": 820}, {"do": "mote", "look": "grip", "from": "other", "kin": "Grave Grip", "ms": 900}, {"do": "mote", "look": "claw", "from": "other", "kin": "Numbing Claw", "ms": 900}, {"do": "mote", "look": "fang", "from": "other", "kin": "Pack Fang", "ms": 900}, {"do": "mote", "look": "tusk", "from": "other", "kin": "Wild Tusk", "ms": 900}, {"do": "mote", "look": "bone", "from": "other", "kin": "Bone Quiver", "ms": 900}, {"do": "mote", "look": "rattle", "from": "other", "kin": "Witch's Rattle", "ms": 900}, {"do": "mote", "look": "hide", "from": "other", "kin": "Bursting Hide", "ms": 900}, {"do": "mote", "look": "crown", "from": "other", "kin": "Chief's Rage", "ms": 900}]}},
   "Old Wounds": {
    "of": "Execute", "tells": "Every wound of the round opens again on the one body, in the colours of those who gave them.", "plan": {"windup": 700, "linger": 400, "settle": 600},
    "on": {"HARM": [{"do": "hit", "look": "Rpg_Prop_Blade_Slash"}, {"do": "hit", "look": "Rpg_Prop_Fire_Burst", "at": 80}, {"do": "hit", "look": "Rpg_Prop_Light_Hit", "at": 160}, {"do": "mote", "look": "blood", "on": "by", "from": "target", "n": 6}, {"do": "jolt", "size": 2.4, "ms": 266}]}},
@@ -304,7 +305,7 @@
    "holds": [{"while": "cast", "do": "guest", "look": "standing arrows", "where": "rank", "count": "aged"}]},
   "Borrowed Fire": {
    "of": "Arrow Rain", "tells": "The arrows leave the bow in the colour of the last spell the band cast, and land as that.", "plan": {"reach": "drop", "travel": 300},
-   "fly": [{"do": "sound", "look": "rain", "on": "by"}, {"do": "shot", "look": "arrow", "where": "sky", "n": 2, "ms": 300}],
+   "fly": [{"do": "sound", "look": "rain", "on": "by"}, {"do": "shot", "look": "arrow", "where": "sky", "kin": "plain", "n": 2, "ms": 300}, {"do": "shot", "look": "burning arrow", "where": "sky", "kin": "fire", "n": 2, "ms": 300}, {"do": "shot", "look": "frosted arrow", "where": "sky", "kin": "ice", "n": 2, "ms": 300}, {"do": "shot", "look": "copper arrow", "where": "sky", "kin": "storm", "n": 2, "ms": 300}, {"do": "shot", "look": "lit arrow", "where": "sky", "kin": "light", "n": 2, "ms": 300}, {"do": "shot", "look": "flint arrow", "where": "sky", "kin": "earth", "n": 2, "ms": 300}, {"do": "shot", "look": "void arrow", "where": "sky", "kin": "void", "n": 2, "ms": 300}],
    "on": {"BORROWS": [{"do": "mote", "look": "fire", "on": "by", "from": "other", "kin": "fire", "n": 3}, {"do": "mote", "look": "mana", "on": "by", "from": "other", "kin": "ice", "n": 3}, {"do": "mote", "look": "storm", "on": "by", "from": "other", "kin": "storm", "n": 3}, {"do": "mote", "look": "light", "on": "by", "from": "other", "kin": "light", "n": 3}, {"do": "mote", "look": "stone", "on": "by", "from": "other", "kin": "earth", "n": 3}, {"do": "mote", "look": "mana", "on": "by", "from": "other", "kin": "void", "n": 3}]}},
   "Pincushion": {
    "of": "Arrow Rain", "tells": "Every arrow goes into one body, one after another, and they stay in it.",
@@ -323,17 +324,18 @@
    "fly": [{"do": "shot", "look": "arrow", "where": "through", "size": 1.4, "ms": 300}],
    "on": {"BACK": [{"do": "shot", "look": "arrow", "on": "by", "from": "struck", "where": "back", "size": 1.4, "ms": 600}]}},
   "Skewer": {
-   "of": "Piercing Shot", "tells": "One long shaft goes through two bodies and stays. When one is struck, both jerk.", "plan": {"travel": 300},
-   "fly": [{"do": "shot", "look": "arrow", "where": "through", "size": 1.6, "ms": 300}], "holds": [{"while": "link", "do": "link", "look": "shaft", "on": "target"}],
+   "of": "Piercing Shot", "tells": "One long shaft goes through two bodies and stays. When one is struck, both jerk.", "plan": {"travel": 360},
+   "fly": [{"do": "shot", "look": "long shaft", "where": "through", "ms": 360}], "holds": [{"while": "link", "do": "link", "look": "shaft", "on": "target"}],
    "on": {"HARM": [{"do": "hit", "look": "Rpg_Prop_Arrow_Hit", "kin": "link"}, {"do": "mote", "look": "blood", "from": "struck", "kin": "link", "ms": 200, "at": -160}]}},
   "Stormshaft": {
-   "of": "Piercing Shot", "tells": "A shaft of copper crackles in the body until the next blow calls lightning down on its rank.", "plan": {"travel": 300},
-   "fly": [{"do": "shot", "look": "arrow", "where": "through", "size": 1.4, "ms": 300}], "holds": [{"while": "shaft", "do": "worn", "look": "copper", "on": "target"}],
+   "of": "Piercing Shot", "tells": "A shaft of copper crackles in the body until the next blow calls lightning down on its rank.", "plan": {"travel": 360},
+   "fly": [{"do": "shot", "look": "copper arrow", "where": "through", "size": 1.25, "ms": 360}], "holds": [{"while": "shaft", "do": "worn", "look": "copper", "on": "target"}],
    "on": {"LIGHTNING": [{"do": "sound", "look": "thunder", "at": 180}, {"do": "sky", "look": "beat", "ms": 420}, {"do": "shot", "look": "lightning", "on": "front", "where": "sky", "ms": 120, "at": 180}, {"do": "ground", "look": "scorch", "on": "front", "where": "front", "at": 300, "stays": "round"}]}},
   "Night Watch": {
    "of": "Skyfall", "tells": "Night falls for the round. Whoever steps up is lit by one arrow out of the dark.", "plan": {"windup": 800, "linger": 500, "settle": 600},
-   "gather": [{"do": "sound", "look": "dark", "on": "by"}], "fly": [{"do": "shot", "look": "arrow", "where": "straight", "size": 1.4, "ms": 260}],
-   "holds": [{"while": "watch", "do": "sky", "look": "hour", "on": "by", "size": 23.5}], "on": {"WATCHED": [{"do": "hit", "look": "Rpg_Prop_Light_Hit"}]}},
+   "gather": [{"do": "sound", "look": "dark", "on": "by"}], "lay": [{"do": "shot", "look": "lit arrow", "on": "by", "where": "up", "ms": 620}],
+   "fly": [{"do": "shot", "look": "lit arrow", "where": "straight", "size": 1.3, "ms": 260}], "holds": [{"while": "watch", "do": "sky", "look": "hour", "on": "by", "size": 23.5}],
+   "on": {"WATCHED": [{"do": "hit", "look": "Rpg_Prop_Light_Hit"}]}},
   "Every Arrow": {
    "of": "Skyfall", "tells": "The sky falls on all of them, and every arrow that already stands in a body strikes again.",
    "plan": {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600},
@@ -471,18 +473,26 @@
  },
  "shots": {
   "about": "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way; sits: it comes to sit on the body (perches), and its flight ends so far before that place and over it, where the one that sits sets out from, and it leaves it so far over it. The game's own flights are look.json's flight.",
-  "arrow": {"model": "Arrow_Crude"},
-  "fireball": {"model": "Fireball"},
+  "arrow": {"model": "Rpg_Cast_Arrow", "clip": "Fly"},
+  "burning arrow": {"model": "Rpg_Cast_Arrow_Fire", "clip": "Fly"},
+  "frosted arrow": {"model": "Rpg_Cast_Arrow_Ice", "clip": "Fly"},
+  "copper arrow": {"model": "Rpg_Cast_Arrow_Storm", "clip": "Fly"},
+  "lit arrow": {"model": "Rpg_Cast_Arrow_Light", "clip": "Fly"},
+  "flint arrow": {"model": "Rpg_Cast_Arrow_Earth", "clip": "Fly"},
+  "void arrow": {"model": "Rpg_Cast_Arrow_Void", "clip": "Fly"},
+  "arcane arrow": {"model": "Rpg_Cast_Arrow_Arcane", "clip": "Fly"},
+  "long shaft": {"model": "Rpg_Cast_Arrow_Long", "clip": "Fly"},
+  "fireball": {"model": "Rpg_Cast_Fire", "clip": "Fly"},
   "hawk": {"model": "Rpg_Guest_Fire_Hawk", "clip": "Fly", "sits": [0.38, 0.05, 0.42]},
-  "bomb": {"model": "Rpg_Shot_Bomb", "clip": "Loop", "painted": true},
+  "bomb": {"model": "Rpg_Cast_Bomb", "clip": "Fly"},
   "rock": {"model": "Rpg_Shot_Rock", "clip": "Loop", "painted": true, "size": 1.7},
-  "shield": {"model": "Rpg_Shot_Shield", "clip": "Loop", "painted": true},
+  "shield": {"model": "Rpg_Cast_Shield", "clip": "Fly"},
   "sunbeam": {"model": "Rpg_Shot_Sunbeam", "clip": "Loop", "painted": true, "size": 1.2},
   "lightning": {"model": "Rpg_Shot_Lightning", "clip": "Loop", "painted": true, "size": 1.2}
  },
  "guests": {
   "about": "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs. One whose look is = and a creature's name is that creature.",
-  "ember wolf": {"model": "Emberwulf", "size": 0.9, "clips": {"comes": "Spawn", "idle": "Idle", "runs": "Run", "strikes": "Emberwulf_Default:Bite", "goes": "Laydown"}, "comes": 1000, "goes": 900, "contact": 383},
+  "ember wolf": {"model": "Rpg_Guest_Lava_Wolf", "clips": {"comes": "On", "idle": "Loop", "runs": "Run", "strikes": "Bite", "goes": "Off"}, "comes": 1000, "goes": 900, "contact": 383},
   "hawk": {"model": "Rpg_Guest_Fire_Hawk", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "comes": 1000, "goes": 600},
   "banner": {"model": "Rpg_Guest_Banner", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "grows": 0.14},
   "great die": {"model": "Rpg_Guest_Great_Die", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 20},
@@ -533,11 +543,11 @@
   "Great Void Eye": [0.05, 0, 0.73]
  },
  "links": {
-  "about": "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle.",
+  "about": "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle; first, last: the models at its two ends; near: how far toward the eye it lies.",
   "thread": {"model": "Rpg_Line_Thread", "clip": "Loop", "size": 1.3, "gap": 0.61},
   "red thread": {"model": "Rpg_Line_Red_Thread", "clip": "Loop", "size": 1.3, "gap": 0.61, "sag": 0.15},
   "rope": {"model": "Rpg_Line_Rope", "clip": "Loop", "size": 1.25, "gap": 0.62, "sag": 0.3},
-  "shaft": {"model": "Rpg_Line_Shaft", "clip": "Loop", "size": 1.25, "gap": 0.62, "past": 0.9},
+  "shaft": {"model": "Rpg_Line_Shaft", "clip": "Loop", "gap": 0.5, "past": 0.95, "first": "Rpg_Line_Shaft_Vanes", "last": "Rpg_Line_Shaft_Head", "near": 0.34},
   "silk": {"model": "Rpg_Line_Silk", "clip": "Loop", "size": 1.2, "gap": 0.62, "sag": 0.18},
   "gaze": {"model": "Rpg_Line_Gaze", "clip": "Loop", "size": 1.15, "gap": 0.75},
   "void": {"model": "Rpg_Line_Void", "clip": "Loop", "size": 1.2, "gap": 0.66},

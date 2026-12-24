@@ -2,9 +2,34 @@
  "about": "Hytale's own particle systems and sounds that stand in for ours until they are made (P3), by cue role and by element or keyword. Every name of the game's was read from the 0.7.7 Assets.zip; a name that begins Rpg_ is the pack's own. Where a hit lands, a name that is a prop's (rpg/props.json) is stood as a model, fitted to the unit, instead of played as particles (P3 rule 9; since 0.1.17). crit and kill are laid over the blow's own landing, miss and guard stand in its place (Dec 21). A role or element missing here plays nothing. 'scale' and 'seconds' cap how big and how long a system plays (0: as authored).",
 
  "flight": {
-  "about": "A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target and takes it away. An element not named here keeps the particle trail of effects.travel. lead: the client shows a moving model about this many ms late, so a bolt flies its way that much sooner than the travel's length (never in under half of it) and is seen arriving as its hit lands (0.1.22; until then an ice hit showed two frames before its bolt). arcane (0.1.29, Angel, Dec 9: the flying part was what he had meant by seen for 3/4 frames and teleporting): until then an arcane bolt was three puffs of the game's lime Flying_Orb along the way; Eye_Void_Blast is the game's Fireball model in its void texture (pink and violet) with two violet ribbons, read in Assets.zip 0.7.7 (Server/Models/Projectiles/NPCs/Void/Eye_Void). A stand-in in the hit's colours until arcane has a bolt of our own.",
-  "plain": "Arrow_Crude", "ice": "Ability_ChargedShot_Bolt", "fire": "Fireball", "arcane": "Eye_Void_Blast",
+  "about": "(Dec 24: all but arcane are bodies of ours now, rpg/casts.json, and the same body that gathered in the hand; the casts table below names what a move of its own throws.) A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target and takes it away. An element not named here keeps the particle trail of effects.travel. lead: the client shows a moving model about this many ms late, so a bolt flies its way that much sooner than the travel's length (never in under half of it) and is seen arriving as its hit lands (0.1.22; until then an ice hit showed two frames before its bolt). arcane (0.1.29, Angel, Dec 9: the flying part was what he had meant by seen for 3/4 frames and teleporting): until then an arcane bolt was three puffs of the game's lime Flying_Orb along the way; Eye_Void_Blast is the game's Fireball model in its void texture (pink and violet) with two violet ribbons, read in Assets.zip 0.7.7 (Server/Models/Projectiles/NPCs/Void/Eye_Void). A stand-in in the hit's colours until arcane has a bolt of our own.",
+  "plain": "Rpg_Cast_Arrow", "ice": "Rpg_Cast_Ice", "fire": "Rpg_Cast_Fire", "light": "Rpg_Cast_Light", "wind": "Rpg_Cast_Storm", "earth": "Rpg_Cast_Stone", "arcane": "Eye_Void_Blast",
   "lead": 80
+ },
+
+ "casts": {
+  "about": "What is gathered in a hand for a move (gathers), what flies of it at one mark (flies), and for a move over a whole side what comes down on each of those it hits (falls) or is thrown into the middle of them (lobs): the bodies of design/render/casts6.py (Dec 24; rpg/casts.json, stage/Casts). By the unit and its move (Goblin Lobber/Stone Toss), else by the move, else by the unit and the element (Ranger/plain); a move that is not here takes its element's, from effects.gather and flight. gathers and flies the same: it is one body, from the hand to the mark. gathers none: nothing gathers, not even the element's; flies none: nothing flies. What a form of a move sends off (forms.json, shots) is what gathers for it, without a line here.",
+  "Mend": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"}, "Soothe": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"}, "Circle": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"},
+  "Revival": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"}, "Ward": {"gathers": "Rpg_Cast_Light"}, "Sanctuary": {"gathers": "Rpg_Cast_Light"},
+  "Dark Mend": {"gathers": "Rpg_Cast_Dusk", "flies": "Rpg_Cast_Dusk"}, "Black Hole": {"gathers": "Rpg_Cast_Void"}, "Earth Armor": {"gathers": "Rpg_Cast_Earth", "flies": "none"}, "Root Lash": {"gathers": "Rpg_Cast_Earth", "flies": "none"},
+  "Ranger/plain": {"gathers": "Rpg_Cast_Arrow", "flies": "Rpg_Cast_Arrow", "falls": "Rpg_Cast_Rain"},
+  "Skeleton Archer/plain": {"gathers": "Rpg_Cast_Arrow_Bone", "flies": "Rpg_Cast_Arrow_Bone", "falls": "Rpg_Cast_Rain_Bone"},
+  "Trork Sentry/Spear Throw": {"gathers": "Rpg_Cast_Spear", "flies": "Rpg_Cast_Spear"}, "Goblin Lobber/Stone Toss": {"gathers": "Rpg_Cast_Stone", "flies": "Rpg_Cast_Stone"},
+  "Goblin Lobber/Lit Bomb": {"gathers": "Rpg_Cast_Bomb", "flies": "Rpg_Cast_Bomb", "lobs": "Rpg_Cast_Bomb"}, "Spider/Silk Thread": {"gathers": "Rpg_Cast_Web", "flies": "Rpg_Cast_Web"},
+  "Void Eye/arcane": {"gathers": "Rpg_Cast_Void", "flies": "Rpg_Cast_Void"}, "Great Void Eye/arcane": {"gathers": "Rpg_Cast_Void", "flies": "Rpg_Cast_Void"},
+  "Void Necromancer/arcane": {"gathers": "Rpg_Cast_Void", "flies": "Rpg_Cast_Void"}, "Call Back": {"gathers": "Rpg_Cast_Void"}, "Reaches Out": {"gathers": "Rpg_Cast_Void"},
+  "Kneeling Chant": {"gathers": "Rpg_Cast_Dusk"}, "Chants On": {"gathers": "Rpg_Cast_Dusk"}, "Spore Cloud": {"gathers": "Rpg_Cast_Spores"}, "Sprout": {"gathers": "Rpg_Cast_Spores"},
+  "Skald/arcane": {"gathers": "Rpg_Cast_Song", "flies": "Rpg_Cast_Song"}, "Skald/wind": {"gathers": "Rpg_Cast_Song", "flies": "Rpg_Cast_Song"},
+  "Skald/light": {"gathers": "Rpg_Cast_Song", "flies": "Rpg_Cast_Song"}, "Skald/plain": {"gathers": "Rpg_Cast_Song", "flies": "Rpg_Cast_Song"},
+  "Skald/ice": {"gathers": "Rpg_Cast_Song", "flies": "Rpg_Cast_Song"},
+  "Wolf/plain": {"gathers": "Rpg_Cast_Dig"}, "Bear/plain": {"gathers": "Rpg_Cast_Dig"}, "Fen Stalker/plain": {"gathers": "Rpg_Cast_Dig"}, "Mosshorn/plain": {"gathers": "Rpg_Cast_Dig"},
+  "Spider/plain": {"gathers": "Rpg_Cast_Dig"}, "Magma Toad/plain": {"gathers": "Rpg_Cast_Dig"}, "Hedera/plain": {"gathers": "Rpg_Cast_Dig"}, "Zombie/plain": {"gathers": "Rpg_Cast_Dig"},
+  "Ghoul/plain": {"gathers": "Rpg_Cast_Dig"}, "Aberrant Brute/plain": {"gathers": "Rpg_Cast_Dig"}, "Feastmaster/plain": {"gathers": "Rpg_Cast_Dig"}, "Firesteel Golem/plain": {"gathers": "Rpg_Cast_Dig"},
+  "Void Larva/plain": {"gathers": "Rpg_Cast_Dig"}, "Void Crawler/plain": {"gathers": "Rpg_Cast_Dig"}, "Void Tentacle/plain": {"gathers": "Rpg_Cast_Dig"},
+  "Void Guardian/plain": {"gathers": "Rpg_Cast_Dig"}, "Voidtaken Bear/plain": {"gathers": "Rpg_Cast_Dig"}, "Trork Sentry/Boot": {"gathers": "Rpg_Cast_Dig"},
+  "Quarry": {"gathers": "none"}, "Howl": {"gathers": "none"}, "Roar": {"gathers": "none"}, "Gets Up": {"gathers": "none"}, "Stays Down": {"gathers": "none"}, "Rises": {"gathers": "none"},
+  "Packs Up": {"gathers": "none"}, "Slips Away": {"gathers": "none"}, "Cooling Off": {"gathers": "none"}, "Out of Breath": {"gathers": "none"}, "Dinner Bell": {"gathers": "none"},
+  "Serves": {"gathers": "none"}, "Hatches": {"gathers": "none"}, "Burrow": {"gathers": "none"}, "Drift": {"gathers": "none"}
  },
 
  "flash": {
@@ -79,7 +104,7 @@
  },
 
  "effects": {
-  "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ability_ChargedShot_Projectile", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
+  "gather":      {"fire": "Rpg_Cast_Fire", "ice": "Rpg_Cast_Ice", "arcane": "Rpg_Cast_Arcane", "plain": "Rpg_Cast_Steel", "earth": "Rpg_Cast_Earth", "wind": "Rpg_Cast_Storm", "light": "Rpg_Cast_Light"},
   "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},
   "land":        {"fire": "Rpg_Prop_Fire_Burst", "ice": "Rpg_Prop_Ice_Impact", "arcane": "Rpg_Prop_Arcane_Hit", "plain": "Rpg_Prop_Blunt_Blow", "earth": "Rpg_Prop_Earth_Hit", "wind": "Rpg_Prop_Storm_Hit", "light": "Rpg_Prop_Light_Hit"},
   "aid":         {"about": "What a move lands as on its own side (Dec 21: until then it landed as its element's blow does): by the move's name, else by its element, else plain. A picture of a blow is never one of these. Since Dec 24 each is a prop that stands round the body (props.json round; design/render/wards6.py), told from the others by its shape, and every one of them ends; none: what comes of it shows by itself (a shield is worn). rises: on whoever stands up again by it.",
@@ -247,7 +272,7 @@
 
  "causes": {"plain": "Physical", "fire": "Fire", "ice": "Ice", "arcane": "Elemental", "earth": "Earth", "wind": "Wind", "light": "Elemental", "burn": "Fire"},
 
- "walk": {"screen": true, "light": true, "folk": true, "bag": true, "shot": true, "picks": "foot",
+ "walk": {"screen": true, "map": true, "light": true, "folk": true, "bag": true, "shot": true, "picks": "foot",
           "picksAbout": "How the band's cards and evolutions are asked (Dec 23): foot, whoever has something to learn waits for the player and he walks up to them (world/Learners); row, one page after another, as until then."},
  "home": {"on": true, "about": "Whether journeys end at the Near End and begin at its gate (world/Homes). false: a journey ends in the player's own world, and nothing of home is met but by a tester's /rpg home. /rpg home on and off write the same into the data folder (home/open.txt), which comes before this"},
  "kit": {
@@ -259,6 +284,8 @@
   "plates": "dock",
     "numbers": "hud",
     "pages": true,
+    "dice": true,
+    "diceAbout": "A move's die as a stone in its dish under the turn rail (world/Throws.java); false: its numbers in words on the ribbon, as until 0.8.3 (Dec 24, 2026).",
     "intents": "heads",
     "intentsAbout": "Where an enemy's next move is shown while the player chooses: heads, over its body, placed by the camera's own picture; list, as the first picture of its row in the list at the right (also taken by itself where there is no picture to place it by) (Dec 22, 2026).",
     "numbersAbout": "Who draws a blow's number and its word: hud, the interface, over the body, in digits of our own; game, Hytale's own damage number (Dec 21, 2026).",

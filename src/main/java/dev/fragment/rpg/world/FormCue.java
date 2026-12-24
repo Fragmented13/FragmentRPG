@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.stage.Casts;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Extras;
 import dev.fragment.rpg.stage.Forms;
@@ -62,6 +63,8 @@ final class FormCue implements Runner {
     private record Colour(String id, long again) { }
 
     final Extras state;
+    /** What is gathered in a hand and what flies from it: the same show, whether a form brings it or a plain move. */
+    final Casts casts = new Casts();
     private final Battle b;
     private final Map<Object, Thing> things = new IdentityHashMap<>();
     /** The enemies' own bodies as they came in, by name: one of them may stand up again as a friend. */
@@ -129,8 +132,39 @@ final class FormCue implements Runner {
     /** A cue of one of its five kinds. */
     void play(Cue c, long now) {
         if (b.look.form("extras") <= 0) return;
-        if (!state.play(c, now, c.kind == Cue.Kind.SHOT ? b.look.flightLead() : 0)) Quiet.note("a form's cue with nothing to show for it: " + c);
+        dev.fragment.rpg.stage.Forms.Shot shot = c.kind == Cue.Kind.SHOT ? Forms.defaults().shot(c.text) : null;
+        Extras.Hand hand = shot == null || c.unit == null ? null : casts.lets(c.unit, shot.model(), now, where);      // what was drawn is what is shot
+        if (!state.play(c, now, c.kind == Cue.Kind.SHOT ? b.look.flightLead() : 0, hand)) Quiet.note("a form's cue with nothing to show for it: " + c);
         else if (c.kind == Cue.Kind.SHOT) show(now);                    // it leaves with its cue, not a tick after
+    }
+
+    /** A wind-up brings a body of ours together in the hand of whoever makes it; false: it is none of ours. */
+    boolean gathers(Unit u, String model, Unit to, boolean will, int ms, long now) {
+        if (!casts.gather(u, model, to, will, ms, now)) return false;
+        show(now);
+        return true;
+    }
+
+    /** ... and leaves for its mark, there in so many ms; false: it is none of ours. */
+    boolean flies(Unit u, Unit to, String model, int ms, long now) {
+        if (b.arena == null || !casts.fly(u, to, model, ms, now, where)) return false;
+        show(now);
+        return true;
+    }
+
+    /** A move let go of over a whole side comes down on each of those it hits, as it lands on them; false: it is none of ours. */
+    boolean falls(Cue travel, String model, long now) {
+        if (Casts.look(model) == null) return false;
+        for (Map.Entry<Unit, Integer> e : Casts.marks(b.segment(), travel).entrySet()) casts.falls(e.getKey(), model, now + e.getValue(), now);
+        show(now);
+        return true;
+    }
+
+    /** ... or is thrown into the middle of them. */
+    boolean lobs(Cue travel, String model, int ms, long now) {
+        if (b.arena == null || Casts.look(model) == null || !casts.lobs(travel.unit, Casts.marks(b.segment(), travel).keySet(), model, ms, now, where)) return false;
+        show(now);
+        return true;
     }
 
     @Override
@@ -157,6 +191,7 @@ final class FormCue implements Runner {
     @Override
     public void drop() {
         state.clear();
+        casts.clear();
         for (Thing t : things.values()) take(t);
         things.clear();
         for (Map.Entry<Unit, Colour> e : colours.entrySet()) fade(b.of(e.getKey()), e.getValue());
@@ -170,7 +205,9 @@ final class FormCue implements Runner {
     private void show(long now) {
         if (b.arena == null) return;
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Extras.Shown s : state.shown(now, where)) {
+        List<Extras.Shown> all = new ArrayList<>(state.shown(now, where));
+        all.addAll(casts.shown(now, where));
+        for (Extras.Shown s : all) {
             seen.add(s.key());
             try {
                 show(s, things.computeIfAbsent(s.key(), k -> new Thing()), now);
@@ -261,7 +298,15 @@ final class FormCue implements Runner {
             Quiet.note("no model named " + id + " for a form");
             return null;
         }
-        return Math.abs(size - 1) < 0.005 ? Model.createUnitScaleModel(asset) : Model.createScaledModel(asset, (float) size);
+        Model m = Math.abs(size - 1) < 0.005 ? Model.createUnitScaleModel(asset) : Model.createScaledModel(asset, (float) size);
+        return b.options.reduced && m.getLight() != null ? unlit(m) : m;
+    }
+
+    /** The same model without its lamp: with motion reduced nothing lights the stage. */
+    static Model unlit(Model m) {
+        return new Model(m.getModelAssetId(), m.getScale(), m.getRandomAttachmentIds(), m.getConditionalAttachmentIds(), m.getAttachments(), m.getBoundingBox(), m.getModel(), m.getTexture(), m.getGradientSet(), m.getGradientId(),
+                m.getEyeHeight(), m.getCrouchOffset(), m.getSittingOffset(), m.getSleepingOffset(), m.getAnimationSetMap(), m.getCamera(), null, m.getParticles(), m.getTrails(), m.getBlockCollisionEffects(),
+                m.getPhysicsValues(), m.getDetailBoxes(), m.getPhobia(), m.getPhobiaModelAssetId());
     }
 
     private void take(Thing t) {

@@ -2136,7 +2136,7 @@ ROWS = {"fire": ("wall", 1.15, 2.05, 1.0, 50, 24), "ice": ("wall", 1.20, 2.05, 1
         "arrows": ("here and there", 1.4, 1.4, 1.0, 185, 18), "blast": ("wall", 1.0, 2.0, 1.15, 40, 1), "hole": ("wall", 1.0, 2.0, 1.0, 90, 1)}
 HEART = {"fire": "blast", "wind": "hole", "void": "hole"}               # what stands in the middle where it does not run but drops
 # a move whose wave is not its element's own (y4: a boss's great move that has a scene of its own names nothing here)
-OF = {"Arrow Rain": "arrows", "Skyfall": "arrows", "Volley": "arrows", "Dirge": "arcane", "Burst": "earth", "Shriek": "poison", "Rift Roar": "void", "Great Stare": "void", "Black Hole": "wind"}
+OF = {"Arrow Rain": "arrows", "Skyfall": "arrows", "Volley": "arrows", "Dirge": "arcane", "Burst": "poison", "Shriek": "poison", "Rift Roar": "void", "Great Stare": "void", "Black Hole": "wind"}
 
 
 def export_waves():
