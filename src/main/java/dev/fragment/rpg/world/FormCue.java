@@ -160,6 +160,13 @@ final class FormCue implements Runner {
         return true;
     }
 
+    /** ... or is thrown into the middle of them. */
+    boolean lobs(Cue travel, String model, int ms, long now) {
+        if (b.arena == null || Casts.look(model) == null || !casts.lobs(travel.unit, Casts.marks(b.segment(), travel).keySet(), model, ms, now, where)) return false;
+        show(now);
+        return true;
+    }
+
     @Override
     public boolean run(long now) {
         for (BattleUnit u : b.foes) {

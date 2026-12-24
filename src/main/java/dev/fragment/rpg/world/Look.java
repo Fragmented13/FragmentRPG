@@ -406,6 +406,11 @@ final class Look {
         return cast(act, element, "falls");
     }
 
+    /** What is thrown in an arc at the middle of those a move over a whole side hits (lobs); null: nothing of ours. */
+    String lobs(Beat act, String element) {
+        return cast(act, element, "lobs");
+    }
+
     private String cast(Beat act, String element, String what) {
         JsonObject by = look.has("casts") ? look.getAsJsonObject("casts") : null;
         if (by == null || act == null || act.move == null || act.move.equals("about")) return null;

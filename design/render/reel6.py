@@ -259,6 +259,9 @@ def posed(clip, since, ms, who):
     elif clip == "guard":
         k = ease(since / 160) * (1 - ease((since - 900) / 300))
         lean, right, left, hop = 9 * k, -62 * k, -50 * k, -0.03 * k
+    elif clip == "kneel":
+        k = ease(since / 200)
+        lean, hop, right, left = 12 * k, -0.17 * k, -26 * k, -34 * k
     elif clip == "victory":
         hop, right, left = 0.12 * abs(math.sin(since / 260)), -140, -140
     return lean, hop, twist, right, left

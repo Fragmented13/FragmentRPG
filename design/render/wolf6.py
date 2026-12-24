@@ -277,6 +277,9 @@ def goes(m):
     for f, k in ((16, 0.10), (28, 0.85), (44, 1.0), (54, 0.08)):
         c.big("Pool", f, k)
     c.show("Pool", 0, False), c.show("Pool", 16), c.show("Pool", 53, False)
+    for name, node in m.nodes.items():                                         # under the floor by now: and gone
+        if node.shape is not None and name != "Pool" and not name.startswith("Fire"):
+            c.show(name, 0), c.show(name, 53, False)
     return c
 
 

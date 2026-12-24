@@ -426,7 +426,7 @@ public final class Extras {
                 double p = (i + 0.5) / n;
                 if (p > there) break;
                 double sag = look.sag() * 4 * p * (1 - p);
-                out.add(new Shown(beads.get(i), look.model(), look.clip(), born, new double[]{from[0] + df * p, from[1] + dr * p, Math.max(0.05, from[2] + du * p - sag)},
+                out.add(new Shown(beads.get(i), look.bead(i, n), look.clip(), born, new double[]{from[0] + df * p, from[1] + dr * p + look.near(), Math.max(0.05, from[2] + du * p - sag)},
                         look.painted() ? null : new double[]{df, dr, du}, 0, look.size()));
             }
         }

@@ -31,8 +31,8 @@ public final class Casts {
     public static final String FILE = "rpg/casts.json";
 
     /**
-     * One of them. model: its model asset. size: 1 as it was made. at: where it gathers: hand (before the chest), mouth (before the head of a
-     * beast), feet (round them, on the ground), over (above the head). grows: the wind-ups it has a clip for, ms (G300 ...; each goes on holding what is
+     * One of them. model: its model asset. size: 1 as it was made. at: where it gathers: hand (before the chest), which for a
+     * beast is before its mouth; blade (behind the near shoulder, over it), bow (at the shoulder, ahead of it), feet (round them, on the ground), over (above the head). grows: the wind-ups it has a clip for, ms (G300 ...; each goes on holding what is
      * whole). stays: it has other clips for a move of which nothing flies (S300 ...). flies: it has a clip Fly. goes: how long it goes out in
      * the hand (its clip Go), ms; 0: it is simply gone. falls, lies: it comes down on a mark in so many ms and lies there so long (its clip Fall).
      */
@@ -52,6 +52,10 @@ public final class Casts {
     static final int LATE = 180;
     /** So long a thing waits in the hand for the bolt it was told of, before it goes out there, ms. */
     static final int WAITS = 200;
+    /** The share of its way in which a bolt is drawn over from the hand to where its way begins. */
+    static final double DRAWN = 0.35;
+    /** How high what is lobbed goes over the hand it left, about, blocks. */
+    static final double LOB = 1.5;
     /** How near a bolt may pass a body that is not its mark, blocks. */
     static final double CLEAR = 0.2;
     /** The height of whoever the models were made for: a person. */
@@ -87,23 +91,24 @@ public final class Casts {
 
     /** The name of a look that gathers nothing (look.json casts): a rest, a flight, a thing that only stands there. */
     public static final String NONE = "none";
-    /** The ways of a form's shot that do not leave the hand for their mark: what is held for them is let go of at the sky. */
+    /** The ways of a form's shot that do not leave the hand for their mark: what is held for them is let go of at the sky (up: it is that shot). */
     static final Set<String> SKYWARD = Set.of("sky", "up", "back");
 
     /** What a wind-up shows: the model, whom it is for (or null), and whether it is itself what will fly. */
     public record Held(String model, Unit to, boolean will) { }
 
     /**
-     * What gathers for a wind-up. gathers, flies: what look.json names for its move. What flies is what gathers: where a form sends off a
-     * body of ours (a SHOT cue: a burning arrow, a bomb), that is in the hand before it, whatever the move's element is.
+     * What gathers for a wind-up. gathers, flies, lobs: what look.json names for its move (what flies at one mark, what is thrown at the middle
+     * of several). What flies is what gathers: where a form sends off a body of ours (a SHOT cue: a burning arrow, a bomb), that is in the
+     * hand before it, whatever the move's element is.
      */
-    public static Held held(Segment seg, Cue gather, String gathers, String flies, Forms forms) {
+    public static Held held(Segment seg, Cue gather, String gathers, String flies, String lobs, Forms forms) {
         Cue bolt = bolt(seg, gather, forms);
         if (bolt == null) return new Held(gathers, null, false);
         boolean there = bolt.other != null && bolt.other != bolt.unit && !(bolt.kind == Cue.Kind.SHOT && SKYWARD.contains(bolt.what));
         Unit to = there ? bolt.other : null;
-        if (bolt.kind != Cue.Kind.SHOT) return new Held(gathers, to, there && gathers != null && gathers.equals(flies));
-        return new Held(forms.shot(bolt.text).model(), to, there);
+        if (bolt.kind != Cue.Kind.SHOT) return new Held(gathers, to, gathers != null && gathers.equals(there ? flies : lobs));
+        return new Held(forms.shot(bolt.text).model(), to, there || bolt.what.equals("up"));
     }
 
     /** What a gathering lets go of, as its cue says it: the first of the same body after it, within its action: a shot of a form's that is a body of ours, or the move's own bolt. */
@@ -151,6 +156,8 @@ public final class Casts {
         Stage.Path way;
         double size = 1;
         double[] at, toward;
+        /** How far from the hand its way begins (Stage.path leads it out past whoever stands before it): it is drawn over to it, never seen to jump. */
+        double[] aside;
 
         Thing(Look look, Unit by, Unit to, long born, int ms, boolean will) {
             this.look = look;
@@ -189,6 +196,7 @@ public final class Casts {
         double[] from = hand(t, w), end = w.middle(to);
         if (from == null || end == null) return false;
         t.way = way(from, end, u, to, w);
+        t.aside = new double[]{from[0] - t.way.from[0], from[1] - t.way.from[1], from[2] - t.way.from[2]};
         t.flew = now;
         t.flight = Math.max(1, ms);
         away.add(t);
@@ -210,6 +218,37 @@ public final class Casts {
         }
         hands.remove(u);
         return new Extras.Hand(t, at);
+    }
+
+    /** ... is thrown in an arc at the middle of those it is for, and is there in so many ms. False: there is no such look, or it does not fly, or nobody is there. */
+    public boolean lobs(Unit u, java.util.Collection<Unit> marks, String model, int ms, long now, Extras.Where w) {
+        Look look = look(model);
+        if (look == null || !look.flies || u == null) return false;
+        double f = 0, r = 0;
+        int n = 0;
+        for (Unit m : marks) {
+            double[] feet = w.feet(m);
+            if (feet == null) continue;
+            f += feet[0];
+            r += feet[1];
+            n++;
+        }
+        if (n == 0) return false;
+        Thing t = hands.get(u);
+        if (t != null && t.look == look && t.out < 0) {
+            hands.remove(u);
+        } else {
+            out(u, now);
+            t = new Thing(look, u, null, now, 1, true);
+        }
+        double[] from = hand(t, w);
+        if (from == null) return false;
+        double[] end = {f / n, r / n, 0.35};
+        t.way = new Stage.Path(from, new double[]{(from[0] + end[0]) / 2, (from[1] + end[1]) / 2, Math.max(from[2], end[2]) + 2 * LOB}, end);
+        t.flew = now;
+        t.flight = Math.max(1, ms);
+        away.add(t);
+        return true;
     }
 
     /** Something comes down on a mark from above, there as its blow lands (at the moment lands). False: there is no such look, or it does not fall. */
@@ -244,7 +283,7 @@ public final class Casts {
                 continue;
             }
             t.at = at;
-            all.add(new Extras.Shown(t, t.look.model, t.look.gathers(t.ms, t.will), t.born, at, t.toward, 0, t.size));
+            all.add(new Extras.Shown(t, t.look.model, t.look.gathers(t.ms, t.will && t.to != null), t.born, at, t.toward, 0, t.size));
         }
         away.removeIf(t -> !shows(t, now, w, all));
         return all;
@@ -275,7 +314,10 @@ public final class Casts {
         }
         if (now >= t.flew + t.flight + LATE) return false;
         double p = Math.max(0, Math.min(1, (now - t.flew) / (double) t.flight));
-        all.add(new Extras.Shown(t, t.look.model, "Fly", t.flew, t.way.at(p), t.way.heading(p), 0, t.size));
+        double[] at = t.way.at(p).clone();
+        double left = Math.max(0, 1 - p / DRAWN);
+        if (t.aside != null) for (int i = 0; i < 3; i++) at[i] += t.aside[i] * left * left;
+        all.add(new Extras.Shown(t, t.look.model, "Fly", t.flew, at, t.way.heading(p), 0, t.size));
         return true;
     }
 
@@ -293,13 +335,18 @@ public final class Casts {
         double[] feet = w.feet(t.by);
         if (feet == null) return null;
         Stage.Size box = w.box(t.by);
-        double ahead = t.by.side == Unit.ENEMIES ? -1 : 1, k = Math.max(0.7, Math.min(1.45, box.tall() / PERSON));
+        double ahead = t.by.side == Unit.ENEMIES ? -1 : 1, k = Math.max(0.85, Math.min(1.45, box.tall() / PERSON));
         double[] mark = t.to == null ? null : w.middle(t.to);
         double df = mark == null ? ahead : mark[0] - feet[0], dr = mark == null ? 0 : mark[1] - feet[1], far = Math.max(1e-6, Math.hypot(df, dr));
         t.toward = new double[]{df / far, dr / far, 0};
         t.size = t.look.size * k;
         return switch (t.look.at) {
             case "feet" -> new double[]{feet[0] + ahead * Stage.middle(box), feet[1], feet[2] + 0.02};
+            // where a weapon is that is swung back: behind the near shoulder, higher than the head
+            case "blade" -> Stage.upright(box) ? new double[]{feet[0] - ahead * 0.30 * k, feet[1] + 0.20 * k, feet[2] + 1.02 * box.tall()}
+                    : new double[]{feet[0] + ahead * (box.nose() + 0.1), feet[1] + 0.12, feet[2] + 0.6 * box.tall()};
+            // an arrow on the string, a spear drawn back: at the shoulder, half of it ahead of the body
+            case "bow" -> new double[]{feet[0] + ahead * 0.68 * k, feet[1] + 0.10 * k, feet[2] + 0.70 * box.tall()};
             case "over" -> new double[]{feet[0] + ahead * 0.1 * k, feet[1] + 0.1, feet[2] + box.tall() + 0.35 * k};
             default -> Stage.upright(box)
                     ? new double[]{feet[0] + ahead * Math.max(0.62 * k, 0.85 * box.nose()), feet[1] + 0.12 * k, feet[2] + 0.645 * box.tall()}

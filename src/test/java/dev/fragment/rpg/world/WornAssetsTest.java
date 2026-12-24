@@ -98,7 +98,7 @@ class WornAssetsTest {
         dev.fragment.rpg.stage.Forms forms = dev.fragment.rpg.stage.Forms.defaults();
         Map<String, List<String>> plays = new java.util.LinkedHashMap<>();
         java.util.Set<String> creatures = new java.util.HashSet<>();           // a body of ours that is not a painting: it rests as it sits, on its own floor
-        for (dev.fragment.rpg.stage.Forms.Rope x : forms.ropes()) plays.put(x.model(), List.of(x.clip()));
+        for (dev.fragment.rpg.stage.Forms.Rope x : forms.ropes()) for (String bead : x.models()) plays.put(bead, List.of(x.clip()));
         for (dev.fragment.rpg.stage.Forms.Guest g : forms.guests()) {
             if (!g.model().startsWith("Rpg_")) continue;
             List<String> loops = new ArrayList<>();

@@ -1442,10 +1442,10 @@ def stone():
     """A boulder of three blocks with chips round it: what is picked up, and thrown."""
     m = Model("Cast_Stone")
     m.add("Rock")
-    how = dict(of="Rock", ramp=ROCK, form=0.36, rough=0.07, edge=0.22, planes=0.05, wide=10, glows=False, veins=(ROCK, lambda p: 0.18, 19.0, 0.22))
-    m.block("RockA", (28, 24, 26), (0, 0, 0), q_mul(q_axis("y", 14), q_axis("z", 9)), tone=lambda p: 0.46, seed=3, **how)
-    m.block("RockB", (20, 30, 20), (3, 0, -4), q_mul(q_axis("y", 40), q_axis("x", 12)), tone=lambda p: 0.40, seed=8, **how)
-    m.block("RockC", (30, 16, 18), (-2, -2, 4), q_mul(q_axis("y", -24), q_axis("z", -14)), tone=lambda p: 0.42, seed=12, **how)
+    how = dict(of="Rock", ramp=ROCK, form=0.20, rough=0.07, edge=0.24, planes=0.05, wide=10, glows=False, veins=(ROCK, lambda p: 0.18, 19.0, 0.22))
+    m.block("RockA", (28, 24, 26), (0, 0, 0), q_mul(q_axis("y", 14), q_axis("z", 9)), tone=lambda p: 0.55, seed=3, **how)
+    m.block("RockB", (20, 30, 20), (3, 0, -4), q_mul(q_axis("y", 40), q_axis("x", 12)), tone=lambda p: 0.48, seed=8, **how)
+    m.block("RockC", (30, 16, 18), (-2, -2, 4), q_mul(q_axis("y", -24), q_axis("z", -14)), tone=lambda p: 0.51, seed=12, **how)
     for i in range(4):
         k = (8, 6, 7, 5)[i]
         m.block("Chip%d" % (i + 1), (k, k, k), ((-9, 8, 4, -5)[i], (12, 6, -11, -4)[i], (-26, -32, -36, -44)[i]), q_axis("y", 37 * i), ramp=ROCK, tone=lambda p: 0.50, form=0.34, rough=0.06, edge=0.2, seed=31 + i, glows=False)
@@ -2054,7 +2054,7 @@ def dig():
     m = Model("Cast_Dig")
     for i in range(6):
         a = TAU * (i / 6 + 0.07)
-        k = (7, 5, 8, 6, 5, 7)[i]
+        k = (10, 8, 11, 9, 7, 10)[i]
         m.block("Pebble%d" % (i + 1), (k, k - 1, k + 1), (40 * math.sin(a), 0, 40 * math.cos(a)), q_axis("y", 47 * i), ramp=ROCK, tone=lambda p: 0.46, form=0.36, rough=0.07, edge=0.22, seed=5 + i, glows=False)
     m.flat("Dust", dust_ring(), (0, 1.2, 0), q_axis("x", -90), 1.9, glows=False)
     return m
@@ -2075,10 +2075,12 @@ def dig_gathers(m, ms):
     laps = 1 if n < 36 else 2
     for lap in range(laps):
         t0, long = int(lap * n / laps), n / laps
-        for k in range(5):                                                       # drawn in: the ring plays from its edge to its middle
-            c.pic("Dust", round(t0 + k * 0.17 * long), (3, 2, 1, 1, 0)[k])
-        c.big("Dust", t0, 1.25), c.big("Dust", int(t0 + 0.85 * long), 0.72)
-        c.show("Dust", t0), c.show("Dust", int(t0 + 0.92 * long), False)
+        for k in range(5):                                                       # drawn in: the ring plays from its edge to its middle, and lies thick round the feet
+            c.pic("Dust", round(t0 + k * 0.17 * long), (4, 3, 2, 2, 1)[k])
+        c.big("Dust", t0, 1.40), c.big("Dust", int(t0 + 0.85 * long), 0.95)
+    c.show("Dust", 0)
+    for f in range(n, c.length + 1, 8):
+        c.big("Dust", f, 0.95 + 0.05 * ((f // 8) % 2)), c.pic("Dust", f, 1 + (f // 8) % 2)
     return c
 
 
@@ -2252,6 +2254,28 @@ def head(m, of, half):
             m.block("Barb%s" % "AB"[i], (5, 5, 11), (0, y, at - 1), q_mul(q_axis("x", a), q_axis("z", 45)), tone=lambda p: 0.42, form=0.30, edge=0.22, seed=34 + i, **how)
 
 
+def shaft_piece(part):
+    """The long shaft, stuck through two bodies: a stretch of it (Line_Shaft), its end with the vanes, its end with the head. As thick as the arrow it was."""
+    of = ARROWS["Long"]
+    m = Model("Line_Shaft" + part)
+    m.add("Arrow")
+    grain = lambda p: 0.40 + 0.12 * (np.floor((p[..., 0] + p[..., 1] + 0.22 * np.sin(p[..., 2] * 0.35)) / 2.0) % 2)
+    m.block("Wood", (9, 9, 34), (0, 0, 0), q_axis("z", 45), "Arrow", ramp=of["wood"], tone=grain, form=0.30, rough=0.06, edge=0.18, seed=3, glows=False)
+    m.block("Band", (12, 12, 6), (0, 0, 10 if part != "_Head" else -8), q_axis("z", 45), "Arrow", ramp=IRON, tone=lambda p: 0.36 + 0.2 * (np.floor(p[..., 2] / 1.5) % 2), form=0.30, edge=0.2, seed=11, glows=False)
+    if part == "_Vanes":
+        for i in range(3):
+            cut, tone = fletching((1, 18, 32), [(-20, -9, 0.44), (-9, -4, 0.78), (-4, 3, 0.44), (3, 7, 0.78), (7, 30, 0.44)])
+            a = math.radians(120 * i + 90)
+            m.block("Vane%d" % (i + 1), (1, 18, 32), (12.5 * math.cos(a), 12.5 * math.sin(a), -2), q_axis("z", 120 * i), "Arrow", ramp=of["vanes"][i], tone=tone, form=0.10, edge=0.0, rough=0.03, seed=17 + i, cut=cut, faces=["left", "right"], glows=False)
+    if part == "_Head":
+        head(m, of, 10)
+    model, atlas, n = m.finish()
+    c = Clip(m, 120, True)
+    for f in range(0, 121, 12):
+        c.turn("Arrow", f, q_axis("x", 0.8 * math.sin(TAU * f / 120)))
+    return model, atlas, {"Loop": c.write()}, n, m
+
+
 def _about(c, kind, f, k, turn=0.0):
     """What is about an arrow's head, so far grown (0..1)."""
     of = ARROWS[kind]
@@ -2376,12 +2400,12 @@ def spear():
     """A trork's spear, a man's height long: a shaft bound with hide, a leaf of bronze, two feathers that flutter."""
     m = Model("Cast_Spear")
     m.add("Spear")
-    grain = lambda p: 0.42 + 0.10 * (np.floor((p[..., 0] + p[..., 1] + 0.22 * np.sin(p[..., 2] * 0.3)) / 1.7) % 2)
+    grain = lambda p: 0.30 + 0.12 * (np.floor((p[..., 0] + p[..., 1] + 0.22 * np.sin(p[..., 2] * 0.3)) / 1.7) % 2)
     for i, (z, a) in enumerate(((-33, 1.0), (0, -0.8), (32, 0.6))):
         m.block("Shaft%s" % "ABC"[i], (6, 6, 34), (0, 0, z), q_mul(q_axis("x", a), q_axis("z", 45)), "Spear", ramp=ASH, tone=grain, form=0.32, rough=0.06, edge=0.16, seed=3 + i, glows=False)
     for i, (z, long) in enumerate(((-46, 4), (-6, 13), (45, 8))):
-        m.block("Hide%d" % (i + 1), (8, 8, long), (0, 0, z), q_axis("z", 45), "Spear", ramp=HIDE, tone=lambda p: 0.40 + 0.16 * (np.floor((p[..., 2] + 0.5 * p[..., 0]) / 2) % 2), form=0.30, edge=0.2, seed=11 + i, glows=False)
-    ridge = lambda p: 0.44 + 0.028 * np.abs(p[..., 0])
+        m.block("Hide%d" % (i + 1), (8, 8, long), (0, 0, z), q_axis("z", 45), "Spear", ramp=HIDE, tone=lambda p: 0.28 + 0.18 * (np.floor((p[..., 2] + 0.5 * p[..., 0]) / 2) % 2), form=0.30, edge=0.2, seed=11 + i, glows=False)
+    ridge = lambda p: 0.30 + 0.030 * np.abs(p[..., 0])
     for i, (w, long, z) in enumerate(((12, 7, 52), (19, 10, 60), (14, 9, 69), (8, 9, 77), (4, 6, 84))):
         m.block("Head%s" % "ABCDE"[i], (w, 5 if i < 4 else 3, long), (0, 0, z), q_axis("z", 90), "Spear", ramp=BRONZE, tone=ridge if i < 4 else (lambda p: 0.66), form=0.30, planes=0.05, wide=9, edge=0.30, seed=21 + i, glows=False)
     for i in range(2):
@@ -2785,7 +2809,7 @@ def trophy(name):
         a = TAU * f / TUMBLES
         loop.turn("All", f, q_mul(q_axis("x", 360 * f / TUMBLES), q_mul(q_axis("y", 24 * math.sin(2 * a)), flat)))
         for s, way in (("Glow", 1), ("Glow_o", -1)):
-            loop.by(s, f, q_axis("z", way * 90 * f / TUMBLES)), loop.big(s, f, 1.25 + 0.25 * math.sin(6 * a)), loop.at(s, f, 0, 0, 0)
+            loop.by(s, f, q_axis("z", way * 360 * f / TUMBLES)), loop.big(s, f, 1.25 + 0.25 * math.sin(6 * a)), loop.at(s, f, 0, 0, 0)
     loop.pic("Glow", 0, 1), loop.pic("Glow", TUMBLES, 1)
     off = Clip(m, 20)
     for f in range(0, 21, 2):
@@ -2933,38 +2957,46 @@ def die_moves(c, f, t, step, on=None, off=None):
     c.at("All", f, 0, 1.6 * math.sin(TAU * t), 0), c.turn("All", f, q_mul(q_axis("y", 5 * math.sin(TAU * t)), q_axis("z", 2 * math.sin(TAU * t + 1)))), c.pic("Number", f, step - 1)
 
 
+GREATER = 1.16                                                                    # how much larger than its plan it is made
 PLATES = [((-27, 112), (27, 34), 0), ((0, 116), (27, 38), 0), ((27, 112), (27, 34), 0), ((-26, 80), (26, 30), 0), ((0, 80), (27, 32), 0), ((26, 80), (26, 30), 0), ((-14, 50), (26, 28), 14), ((14, 50), (26, 28), -14), ((0, 28), (22, 22), 45)]
 
 
 def great_shield():
-    """A shield of light twice a man's width: nine plates of it in a gold rim, a sun on the middle one. Struck, its plates part; at its last they hang in the air."""
+    """A shield of light near twice a man's height: nine plates of it, in a gold rim, a sun of bronze on the middle. Struck, its plates part; at its last they hang in the air."""
     m = Model("Guest_Great_Shield")
+    light = tones(["#5a3208", "#a8691a", "#e0a636", "#f8d06a", "#ffe9a6", "#fff8dc", "#ffffff"])
     for i, ((x, y), (w, h), a) in enumerate(PLATES):
-        m.block("Plate%d" % (i + 1), (w - 1, h - 1, 9), (x, y, 0 if i in (1, 4) else -2.5), q_mul(q_axis("y", (x > 8) * 16 - (x < -8) * 16), q_axis("z", a)), ramp=tones(["#5a3208", "#a8691a", "#e0a636", "#f8d06a", "#ffe9a6", "#fff8dc", "#ffffff"]),
-                tone=lambda p: 0.30 + 0.08 * np.sin(0.16 * (p[..., 0] + 1.6 * p[..., 1])), form=0.20, planes=0.09, wide=12, edge=0.30, seed=3 + i)
+        dark = i in (1, 3, 5, 8)
+        m.block("Plate%d" % (i + 1), (GREATER * w - 1, GREATER * h - 1, 9), (GREATER * x, GREATER * y, 0 if i in (1, 4) else -2.5), q_mul(q_axis("y", (x > 8) * 16 - (x < -8) * 16), q_axis("z", a)), ramp=light,
+                tone=lambda p, dark=dark: (0.31 if dark else 0.36) + 0.08 * np.sin(0.16 * (p[..., 0] + 1.6 * p[..., 1])), form=0.20, planes=0.09, wide=12, edge=0.34, seed=3 + i)
     rim = [((-42, 112), 40, 0), ((42, 112), 40, 0), ((-40, 78), 32, -5), ((40, 78), 32, 5), ((-27, 45), 40, -30), ((27, 45), 40, 30), ((-21, 133), 42, 97), ((21, 133), 42, 83)]
     for i, ((x, y), h, a) in enumerate(rim):
-        m.block("Rim%d" % (i + 1), (8, h, 13), (x, y, 0), q_axis("z", -a), ramp=BRONZE, tone=lambda p: 0.24 + 0.12 * (np.floor(p[..., 1] / 7) % 2), form=0.26, edge=0.34, seed=21 + i)
-    m.flat("Sun", sun_disc(17, 3, 12)[0], (0, 92, 7.5), q_axis("x", -8), 2.1)
-    m.block("Boss", (15, 15, 9), (0, 92, 8), q_axis("z", 45), ramp=BRASS, tone=lambda p: 0.30, form=0.30, planes=0.08, wide=7, edge=0.34, seed=31)
+        m.block("Rim%d" % (i + 1), (10, GREATER * h + 2, 15), (GREATER * x, GREATER * y, 0), q_axis("z", -a), ramp=BRONZE, tone=lambda p: 0.26 + 0.14 * (np.floor(p[..., 1] / 8) % 2), form=0.26, edge=0.36, seed=21 + i)
+    sun = GREATER * 92
+    for i, a in enumerate((0, 45)):
+        m.block("Sun%d" % (i + 1), (27, 27, 13 - 2 * i), (0, sun, 8), q_axis("z", a), ramp=BRONZE, tone=lambda p: 0.10 + 0.62 * (np.hypot(p[..., 0], p[..., 1]) < 8.5), form=0.14, planes=0.03, wide=9, edge=0.30, seed=31)
+    for i in range(8):
+        a = 22.5 + 45 * i
+        far = 31 if i % 2 else 34
+        m.block("Ray%d" % (i + 1), (7, 20 if i % 2 else 26, 8), (-far * math.sin(math.radians(a)), sun + far * math.cos(math.radians(a)), 6), q_axis("z", a), ramp=BRONZE, tone=lambda p: 0.13 + 0.006 * p[..., 1], form=0.12, edge=0.26, seed=35, like="Ray%d" % (1 + i % 2) if i > 1 else None)
     _ring(m)
     return m
 
 
 def shield_moves(c, f, t, step, on=None, off=None):
-    hurt = {0: 0.0, 1: 0.0, 2: 0.45, 3: 1.0}[step]
-    bits = ["Plate%d" % (i + 1) for i in range(9)] + ["Rim%d" % (i + 1) for i in range(8)] + ["Sun", "Boss"]
+    hurt = 0.0 if on is not None or off is not None else {1: 1.0, 2: 0.45, 3: 0.0}[step]              # by how many blows it can still take
+    bits = ["Plate%d" % (i + 1) for i in range(9)] + ["Rim%d" % (i + 1) for i in range(8)] + ["Sun1", "Sun2"] + ["Ray%d" % (i + 1) for i in range(8)]
     for i, n in enumerate(bits):
         at = np.array(c.m.nodes[n].pivot)
-        way = np.array((at[0], at[1] - 82, 0)) / 60.0
-        gone = hurt >= 1.0 and (i % 3 == 1 or n.startswith("Rim") and i % 2 == 0)
+        way = np.array((at[0], at[1] - 95, 0)) / 60.0
+        gone = hurt >= 1.0 and (n.startswith("Plate") and i % 3 == 1 or n.startswith(("Rim", "Ray")) and i % 2 == 0)
         loose = hurt * np.array((way[0] * 15 + 4 * math.sin(3.1 * i), way[1] * 11 + 3 * math.cos(2.3 * i), 5 * math.sin(1.7 * i)))
         drift = (0.6 + 2.4 * hurt) * math.sin(TAU * t + 0.9 * i * hurt)
         tilt = hurt * 13 * math.sin(2.1 * i + 0.4) + hurt * 3 * math.sin(TAU * t + i)
         k = 0.03 if gone else 1.0
         rise = 0.0
         if on is not None:                                                         # it comes up out of the ground plate by plate, the lowest first
-            g = share(0.05 + 0.45 * at[1] / 140, 0.45 + 0.45 * at[1] / 140, on)
+            g = share(0.05 + 0.45 * at[1] / 165, 0.45 + 0.45 * at[1] / 165, on)
             rise, k = -58 * (1 - D.out(g, 2)), max(0.03, pop(g, 1.15))
         if off is not None:
             g = ease(0, 1, off)
@@ -3279,7 +3311,7 @@ TOLD = {
     "storm": dict(lamp=("#166", 2)),
     "arcane": dict(lamp=("#518", 2)),
     "earth": dict(at="feet"),
-    "stone": dict(),
+    "stone": dict(size=1.6),
     "mend": dict(lamp=("#163", 2)),
     "void": dict(lamp=("#408", 2)),
     "spores": dict(at="feet"),
@@ -3289,15 +3321,19 @@ TOLD = {
     "song": dict(lamp=("#a72", 2)),
     "rain": dict(at="feet"),
     "rain-bone": dict(at="feet"),
-    "spear": dict(),
+    "spear": dict(at="bow"),
     "shield": dict(),
-    "bomb": dict(lamp=("#c62", 2), leaves=(("Rpg_Cast_Embers", "Neck"),)),
-    "arrow-fire": dict(lamp=("#a42", 2), leaves=(("Rpg_Cast_Embers", "HeadB"),)),
-    "arrow-ice": dict(lamp=("#138", 1), leaves=(("Rpg_Cast_Frost", "HeadB"),)),
-    "arrow-storm": dict(lamp=("#155", 2)),
-    "arrow-light": dict(lamp=("#db6", 6), leaves=(("Rpg_Cast_Motes", "HeadB"),)),
-    "arrow-arcane": dict(lamp=("#417", 1)),
-    "arrow-void": dict(lamp=("#306", 1)),
+    "bomb": dict(size=1.35, lamp=("#c62", 2), leaves=(("Rpg_Cast_Embers", "Neck"),)),
+    "arrow": dict(at="bow"),
+    "arrow-bone": dict(at="bow"),
+    "arrow-long": dict(at="bow"),
+    "arrow-earth": dict(at="bow"),
+    "arrow-fire": dict(at="bow", lamp=("#a42", 2), leaves=(("Rpg_Cast_Embers", "HeadB"),)),
+    "arrow-ice": dict(at="bow", lamp=("#138", 1), leaves=(("Rpg_Cast_Frost", "HeadB"),)),
+    "arrow-storm": dict(at="bow", lamp=("#155", 2)),
+    "arrow-light": dict(at="bow", lamp=("#db6", 6), leaves=(("Rpg_Cast_Motes", "HeadB"),)),
+    "arrow-arcane": dict(at="bow", lamp=("#417", 1)),
+    "arrow-void": dict(at="bow", lamp=("#306", 1)),
     "dig": dict(at="feet"),
     "light": dict(size=1.2, lamp=("#a82", 3), leaves=(("Rpg_Cast_Motes", "Gem"), ("Rpg_Cast_Plates", "Wake"))),
 }
@@ -3334,8 +3370,16 @@ def export():
             o["goes"] = int(round(clips["Go"]["duration"] * 1000 / 60))
         data[pid] = o
         print("%-7s %s, %d nodes, texture %s, %d KB of clips" % (word, pid, n, atlas.shape[1::-1], sum(len(json.dumps(c)) for c in clips.values()) // 1024))
+    for word, (wide, high) in {"banner": (1.4, 3.0), "great die": (1.6, 2.2), "great shield": (1.8, 3.2), "standing arrows": (2.4, 2.0)}.items():
+        model, atlas, clips, n, m = great(word)
+        P.write_model(m.name, "Rpg_" + m.name, model, atlas, clips, m.name, {"Min": {"X": -wide, "Y": -0.5, "Z": -wide}, "Max": {"X": wide, "Y": high, "Z": wide}}, loops=[k for k in clips if k.startswith("Loop")])
+        print("%-7s Rpg_%s, %d nodes, texture %s" % (word, m.name, n, atlas.shape[1::-1]))
+    for part in ("", "_Vanes", "_Head"):
+        model, atlas, clips, n, m = shaft_piece(part)
+        P.write_model(m.name, "Rpg_" + m.name, model, atlas, clips, m.name, {"Min": {"X": -0.5, "Y": -0.5, "Z": -0.5}, "Max": {"X": 0.5, "Y": 0.5, "Z": 0.5}}, loops=["Loop"])
+        print("%-7s Rpg_%s, %d nodes, texture %s" % ("shaft", m.name, n, atlas.shape[1::-1]))
     export_wakes(sorted({a for t in TOLD.values() for a, _n in t.get("leaves", ())}))
-    out = {"about": "What is gathered in a hand and what flies from it (stage/Casts.java, world/FormCue.java). Written by design/render/casts6.py; never by hand. By model asset: size; at: where it gathers (hand, feet, "
+    out = {"about": "What is gathered in a hand and what flies from it (stage/Casts.java, world/FormCue.java). Written by design/render/casts6.py; never by hand. By model asset: size; at: where it gathers (hand, blade, bow, feet, "
                     "over); grows: the wind-ups it has a clip for, ms (G300 ..., and S300 ... for a move of which nothing flies, where stays is true); flies: it has a clip Fly and is itself what flies; goes: how long it goes "
                     "out in the hand (its clip Go), ms. Which move takes which is look.json's (effects.gather, flight, casts).",
            "casts": data}
@@ -3361,7 +3405,7 @@ HAND = (0.62, 1.22, 0.10)                                                       
 def held(word, foe=False):
     """Where one is held on a person, blocks: ahead, up, to the eye's side (stage/Casts.hand)."""
     at = TOLD.get(word, {}).get("at", "hand")
-    return {"feet": (0.0, 0.02, 0.0), "over": (0.1, 2.24, 0.1), "blade": (-0.45, 1.75, 0.15)}.get(at, HAND)
+    return {"feet": (0.0, 0.02, 0.0), "over": (0.1, 2.24, 0.1), "blade": (-0.30, 1.93, 0.20), "bow": (0.68, 1.32, 0.10)}.get(at, HAND)
 
 
 def look(word, clip, frame, size=(300, 240), block=90.0, ground="meadow", foe=False, who="Mage", at=None, aim=0.0, ssaa=2, bloom=None, hour=12, extra=(), high=1.0, show_body=True):
@@ -3434,11 +3478,34 @@ def sheet(path, words=None, foe=False, cell=(300, 240)):
     print(path, board.size)
 
 
+def grounds(path, words=None, cell=(190, 150), block=80.0):
+    """Each on a meadow, on earth, on sand and on snow, whole in the hand and on its way, as large as a fight shows it, and at half that."""
+    words = words or [w for w in THINGS if not w.startswith("arrow-") and w not in ("rain-bone",)]
+    where = ("meadow", "earth", "sand", "snow")
+    wide = 2 * cell[0] + cell[0] // 2
+    board = Image.new("RGB", (wide * 4, cell[1] * len(words)), (16, 18, 24))
+    for r, w in enumerate(words):
+        clips = built(w)[2]
+        held_, flies = ("G400", 22) if "G400" in clips else (None, 0), ("Fly", 5) if "Fly" in clips else ("Go", 9) if "Go" in clips else ("Fall", 30) if "Fall" in clips else (None, 0)
+        for g, ground in enumerate(where):
+            x = wide * g
+            for i, (c, f) in enumerate((held_, flies)):
+                if c:
+                    pic = look(w, c, f, cell, block, ground, show_body=c != "Fly")
+                    board.paste(pic, (x + i * cell[0], r * cell[1]))
+                    board.paste(pic.resize((cell[0] // 2, cell[1] // 2), Image.LANCZOS), (x + 2 * cell[0], r * cell[1] + i * cell[1] // 2))
+        P.label(board, (6, r * cell[1] + 4), w)
+    board.save(path)
+    print(path, board.size)
+
+
 if __name__ == "__main__":
     os.makedirs(P.OUT, exist_ok=True)
     args = sys.argv[1:]
     if args[:1] == ["export"]:
         export()
+    elif args[:1] == ["grounds"]:
+        grounds(P.OUT + "casts_grounds.png", [a for a in args if a in THINGS])
     elif args[:1] == ["puffs"]:
         puffs(P.OUT + "casts_puffs.png")
     elif args[:1] == ["great"]:

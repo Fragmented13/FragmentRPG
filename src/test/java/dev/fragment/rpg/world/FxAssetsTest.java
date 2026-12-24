@@ -122,6 +122,7 @@ class FxAssetsTest {
         while (m.find()) {
             // a name of ours is a particle system of the pack, or a prop (a model of the pack: PropAssetsTest holds those)
             boolean prop = Prop.def(m.group(1)) != null;
+            if (dev.fragment.rpg.stage.Casts.look(m.group(1)) != null) continue;           // or what gathers in a hand (a model of the pack: CastsTest holds those)
             assertTrue(prop || systems.contains(m.group(1)), "look.json names " + m.group(1) + ", which the pack does not have");
             if (prop) props++;
             named++;

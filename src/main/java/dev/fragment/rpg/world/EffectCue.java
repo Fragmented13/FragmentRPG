@@ -43,7 +43,7 @@ final class EffectCue {
         switch (role) {
             case "gather" -> {                      // a body of ours that comes together in the hand, or one of the game's systems at the chest
                 if (u == null) return;
-                Casts.Held held = Casts.held(b.segment(), c, b.look.gathers(c.asset, b.action(c), key), b.look.flies(b.action(c), key), dev.fragment.rpg.stage.Forms.defaults());
+                Casts.Held held = Casts.held(b.segment(), c, b.look.gathers(c.asset, b.action(c), key), b.look.flies(b.action(c), key), b.look.lobs(b.action(c), key), dev.fragment.rpg.stage.Forms.defaults());
                 if (Casts.NONE.equals(held.model()) || b.forms().gathers(c.unit, held.model(), held.to(), held.will(), Math.max(1, c.lasts), now)) return;
                 particle(b, held.model(), chest(u), b.look.seconds("gather"));
             }
@@ -55,9 +55,11 @@ final class EffectCue {
                 // client shows a moving model late (SHOWN_LATE), so it flies its way in less than the travel, to be
                 // seen arriving as its hit lands (0.1.18 in the game: an ice hit showed two frames before its bolt)
                 String model = to != null && c.asset == null ? b.look.flies(b.action(c), key) : null;
+                if (Casts.NONE.equals(model)) return;                                           // it is a line, or armour that closes round a friend: nothing is thrown
                 if (model != null && b.forms().flies(c.unit, c.other, model, flightMs(ms, b.look.flightLead()), now)) return;      // (Dec 24) what was gathered leaves
                 if (model != null && fly(b, model, way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
                 if (to == null && b.forms().falls(c, b.look.falls(b.action(c), key), now)) return;                  // arrows out of the sky, on each of them
+                if (to == null && b.forms().lobs(c, b.look.lobs(b.action(c), key), flightMs(ms, b.look.flightLead()), now)) return;      // a bomb, into the middle of them
                 String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
                 if (id == null) return;
                 if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));

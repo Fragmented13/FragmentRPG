@@ -8,14 +8,14 @@
  },
 
  "casts": {
-  "about": "What is gathered in a hand for a move (gathers), what flies of it at one mark (flies) and what comes down on each of those that a move over a whole side hits (falls): the bodies of design/render/casts6.py (Dec 24; rpg/casts.json, stage/Casts). By the unit and its move (Goblin Lobber/Stone Toss), else by the move, else by the unit and the element (Ranger/plain); a move that is not here takes its element's, from effects.gather and flight. gathers and flies the same: it is one body, from the hand to the mark. gathers none: nothing gathers, not even the element's. What a form of a move sends off (forms.json, shots) is what gathers for it, without a line here.",
+  "about": "What is gathered in a hand for a move (gathers), what flies of it at one mark (flies), and for a move over a whole side what comes down on each of those it hits (falls) or is thrown into the middle of them (lobs): the bodies of design/render/casts6.py (Dec 24; rpg/casts.json, stage/Casts). By the unit and its move (Goblin Lobber/Stone Toss), else by the move, else by the unit and the element (Ranger/plain); a move that is not here takes its element's, from effects.gather and flight. gathers and flies the same: it is one body, from the hand to the mark. gathers none: nothing gathers, not even the element's; flies none: nothing flies. What a form of a move sends off (forms.json, shots) is what gathers for it, without a line here.",
   "Mend": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"}, "Soothe": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"}, "Circle": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"},
   "Revival": {"gathers": "Rpg_Cast_Mend", "flies": "Rpg_Cast_Mend"}, "Ward": {"gathers": "Rpg_Cast_Light"}, "Sanctuary": {"gathers": "Rpg_Cast_Light"},
-  "Dark Mend": {"gathers": "Rpg_Cast_Dusk", "flies": "Rpg_Cast_Dusk"}, "Black Hole": {"gathers": "Rpg_Cast_Void"},
+  "Dark Mend": {"gathers": "Rpg_Cast_Dusk", "flies": "Rpg_Cast_Dusk"}, "Black Hole": {"gathers": "Rpg_Cast_Void"}, "Earth Armor": {"gathers": "Rpg_Cast_Earth", "flies": "none"}, "Root Lash": {"gathers": "Rpg_Cast_Earth", "flies": "none"},
   "Ranger/plain": {"gathers": "Rpg_Cast_Arrow", "flies": "Rpg_Cast_Arrow", "falls": "Rpg_Cast_Rain"},
   "Skeleton Archer/plain": {"gathers": "Rpg_Cast_Arrow_Bone", "flies": "Rpg_Cast_Arrow_Bone", "falls": "Rpg_Cast_Rain_Bone"},
   "Trork Sentry/Spear Throw": {"gathers": "Rpg_Cast_Spear", "flies": "Rpg_Cast_Spear"}, "Goblin Lobber/Stone Toss": {"gathers": "Rpg_Cast_Stone", "flies": "Rpg_Cast_Stone"},
-  "Goblin Lobber/Lit Bomb": {"gathers": "Rpg_Cast_Bomb", "flies": "Rpg_Cast_Bomb"}, "Spider/Silk Thread": {"gathers": "Rpg_Cast_Web", "flies": "Rpg_Cast_Web"},
+  "Goblin Lobber/Lit Bomb": {"gathers": "Rpg_Cast_Bomb", "flies": "Rpg_Cast_Bomb", "lobs": "Rpg_Cast_Bomb"}, "Spider/Silk Thread": {"gathers": "Rpg_Cast_Web", "flies": "Rpg_Cast_Web"},
   "Void Eye/arcane": {"gathers": "Rpg_Cast_Void", "flies": "Rpg_Cast_Void"}, "Great Void Eye/arcane": {"gathers": "Rpg_Cast_Void", "flies": "Rpg_Cast_Void"},
   "Void Necromancer/arcane": {"gathers": "Rpg_Cast_Void", "flies": "Rpg_Cast_Void"}, "Call Back": {"gathers": "Rpg_Cast_Void"}, "Reaches Out": {"gathers": "Rpg_Cast_Void"},
   "Kneeling Chant": {"gathers": "Rpg_Cast_Dusk"}, "Chants On": {"gathers": "Rpg_Cast_Dusk"}, "Spore Cloud": {"gathers": "Rpg_Cast_Spores"}, "Sprout": {"gathers": "Rpg_Cast_Spores"},

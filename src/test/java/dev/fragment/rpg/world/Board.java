@@ -242,12 +242,15 @@ public final class Board implements Extras.Where {
                 }
                 dev.fragment.rpg.stage.Beat of = playing == null ? null : playing.action(c.at);
                 if (b != null && c.what.equals("gather")) {
-                    Casts.Held held = Casts.held(playing, c, this.look.gathers(c.asset, of, c.text), this.look.flies(of, c.text), Forms.defaults());
+                    Casts.Held held = Casts.held(playing, c, this.look.gathers(c.asset, of, c.text), this.look.flies(of, c.text), this.look.lobs(of, c.text), Forms.defaults());
                     casts.gather(c.unit, held.model(), held.to(), held.will(), Math.max(1, c.lasts), now);
                 }
                 String falls = c.what.equals("travel") && c.other == null ? this.look.falls(of, c.text) : null;
                 if (falls != null) for (Map.Entry<Unit, Integer> e : Casts.marks(playing, c).entrySet()) casts.falls(e.getKey(), falls, now + e.getValue(), now);
-                if (b != null && c.what.equals("travel") && falls == null
+                boolean lobbed = b != null && c.what.equals("travel") && c.other == null && this.look.lobs(of, c.text) != null
+                        && casts.lobs(c.unit, Casts.marks(playing, c).keySet(), this.look.lobs(of, c.text), Math.max(1, c.lasts), now, this);
+                boolean nothing = c.what.equals("travel") && c.other != null && Casts.NONE.equals(this.look.flies(of, c.text));
+                if (b != null && c.what.equals("travel") && falls == null && !lobbed && !nothing
                         && !(c.other != null && c.asset == null && casts.fly(c.unit, c.other, this.look.flies(of, c.text), Math.max(1, c.lasts), now, this))) {
                     flying.add(c);
                     flewAt.put(c, now);

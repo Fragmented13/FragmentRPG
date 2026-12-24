@@ -1,6 +1,6 @@
 {
-  "Model": "Items/FragmentRPG/Props/Shot_Bomb.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Shot_Bomb_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Cast_Shield.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Cast_Shield_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
@@ -17,10 +17,10 @@
     }
   },
   "AnimationSets": {
-    "Loop": {
+    "Fly": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Shot_Bomb/Loop.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Shield/Fly.blockyanim",
           "Looping": true,
           "BlendingDuration": 0
         }

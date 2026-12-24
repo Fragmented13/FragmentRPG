@@ -277,7 +277,7 @@ row("Stormshaft", "Piercing Shot", "A shaft of copper crackles in the body until
     {"travel": 360}, fly=[shot("copper arrow", "through", size=1.25, ms=360)], holds=[H("shaft", "worn", "copper", on="target")],
     on=[("LIGHTNING", [sound("thunder", at=180), beat(420), shot("lightning", "sky", on="front", ms=120, at=180), ground("scorch", "front", on="front", stays="round", at=300)])])
 row("Night Watch", "Skyfall", "Night falls for the round. Whoever steps up is lit by one arrow out of the dark.",
-    {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=23.5)], fly=[shot("lit arrow", size=1.3, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
+    {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=23.5)], lay=[shot("lit arrow", "up", on="by", ms=620)], fly=[shot("lit arrow", size=1.3, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
     gather=[sound("dark", on="by")])
 row("Every Arrow", "Skyfall", "The sky falls on all of them, and every arrow that already stands in a body strikes again.",
     {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1000)], fly=[sound("rain", on="by"), shot("arrow", "sky", n=4, ms=400)], on=[("HARM", [hit(ARROW), hit(CRIT)])], holds=[H("arrows", "worn", "pins", count="n")])
@@ -325,7 +325,7 @@ def paint(name, size=1, turns=0): return S(name, "Loop", True, size, turns)
 ARROWS = [("arrow", ""), ("burning arrow", "_Fire"), ("frosted arrow", "_Ice"), ("copper arrow", "_Storm"), ("lit arrow", "_Light"), ("flint arrow", "_Earth"), ("void arrow", "_Void"), ("arcane arrow", "_Arcane"), ("long shaft", "_Long")]
 # (Dec 24) what flies is ours: design/render/casts6.py; whoever sends it off holds it before that (stage/Casts.held)
 SHOTS = [(word, S("Rpg_Cast_Arrow" + look, "Fly")) for word, look in ARROWS] + [("fireball", S("Rpg_Cast_Fire", "Fly")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", S("Rpg_Cast_Bomb", "Fly")), ("rock", paint("Rpg_Shot_Rock", 1.7)),
-       ("shield", paint("Rpg_Shot_Shield")), ("sunbeam", paint("Rpg_Shot_Sunbeam", 1.2)), ("lightning", paint("Rpg_Shot_Lightning", 1.2))]
+       ("shield", S("Rpg_Cast_Shield", "Fly")), ("sunbeam", paint("Rpg_Shot_Sunbeam", 1.2)), ("lightning", paint("Rpg_Shot_Lightning", 1.2))]
 def G(model, size=1, clips=None, up=0, **k):
     d = D([("model", model)])
     if size != 1: d["size"] = size
@@ -339,7 +339,7 @@ GUESTS = [("ember wolf", G("Rpg_Guest_Lava_Wolf", 1, [("comes", "On"), ("idle", 
         ("firefly", G("Rpg_Guest_Firefly", 1.3, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
         ("great shield", G("Rpg_Guest_Great_Shield", 1.15, OURS, painted=True, steps=3)), ("standing arrows", G("Rpg_Guest_Standing_Arrows", 1, OURS, painted=True, steps=6))]
 LINKS = [("thread", D([("model", "Rpg_Line_Thread"), ("clip", "Loop"), ("size", 1.3), ("gap", 0.61)])), ("red thread", D([("model", "Rpg_Line_Red_Thread"), ("clip", "Loop"), ("size", 1.3), ("gap", 0.61), ("sag", 0.15)])),
-       ("rope", D([("model", "Rpg_Line_Rope"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("sag", 0.3)])), ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("past", 0.9)])),
+       ("rope", D([("model", "Rpg_Line_Rope"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("sag", 0.3)])), ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("gap", 0.5), ("past", 0.95), ("first", "Rpg_Line_Shaft_Vanes"), ("last", "Rpg_Line_Shaft_Head"), ("near", 0.34)])),
        # (the lands' creatures, design/render/worn5.py: the Spider's thread, an Eye's stare and its ray, what feeds Hedera, the Toad's tongue)
        ("silk", D([("model", "Rpg_Line_Silk"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.62), ("sag", 0.18)])), ("gaze", D([("model", "Rpg_Line_Gaze"), ("clip", "Loop"), ("size", 1.15), ("gap", 0.75)])),
        ("void", D([("model", "Rpg_Line_Void"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.66)])), ("root", D([("model", "Rpg_Line_Root"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.66), ("sag", 0.35)])),
@@ -359,7 +359,7 @@ base["forms"] = rows; base["cards"] = cards
 base["shots"] = D([("about", "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way; sits: it comes to sit on the body (perches), and its flight ends so far before that place and over it, where the one that sits sets out from, and it leaves it so far over it. The game's own flights are look.json's flight.")]+SHOTS)
 base["guests"] = D([("about", "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs. One whose look is = and a creature's name is that creature.")]+GUESTS)
 base["perches"] = D([("about", "Where something that sits on a body (a guest's where: perch) has its feet: so far ahead of the body's feet, to its near side and up, in parts of its height. A body that is not named: Forms.perch.")]+[(k, list(v)) for k, v in PERCHES])
-base["links"] = D([("about", "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle.")]+LINKS)
+base["links"] = D([("about", "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle; first, last: the models at its two ends; near: how far toward the eye it lies.")]+LINKS)
 
 
 def written(d):
