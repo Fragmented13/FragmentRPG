@@ -788,10 +788,14 @@ def standard():
         if ctx.face not in ("front", "back"):
             return rgb
         s = bust3.shade_of(ctx)
+        if ctx.face == "back":                                                  # a banner has no dark side: one looks at it from there too
+            i, j = np.mgrid[0:ctx.h, 0:ctx.w]
+            s = (0.92 + 0.10 * np.sin(j * 0.75 + 0.6) - 0.16 * i / ctx.h)[..., None]
+            rgb = P["q3"] * s
         rgb[:, 1:3] = P["g3"] * s[:, 1:3]
         rgb[:, -3:-1] = P["g3"] * s[:, -3:-1]
         rgb[2:4] = P["g3"] * s[2:4]
-        return art(ctx.face, die, {"x": "g4", "o": "g2"}, ctx.w // 2 - 6, 9)(ctx, rgb)
+        return art(ctx.face, die, {"x": "g4", "o": "g2"}, ctx.w // 2 - 6, 9)(ctx, rgb.astype(np.float32))
     folds = lines("q1", 7, 0.35, 0)
     t.box((0, 53, 3), (28, 37, 2), paint(BLUE, 1.35, 0.0, 0.05, [folds, cloth]))
     for s in (-1, 1):
