@@ -25,11 +25,17 @@ final class Signs {
 
     /** What stands over it now. eye: where he looks from, or null when he looks through another camera; text: its name, or null for none. */
     static void put(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d at, String text, Vector3d eye) {
+        put(store, ref, at, text, eye, 1);
+    }
+
+    /** ... near: at how much of a name's nearness it goes: a single sign over a head covers nothing and may stay longer. */
+    static void put(Store<EntityStore> store, Ref<EntityStore> ref, Vector3d at, String text, Vector3d eye, double near) {
         if (ref == null || !ref.isValid()) return;
         try {
             Nameplate n = store.ensureAndGetComponent(ref, Nameplate.getComponentType());
             boolean shown = !n.getText().isEmpty();
-            n.setText(text != null && eye != null && shows(shown, eye.distance(at)) ? text : "");
+            double off = eye == null ? 0 : eye.distance(at);
+            n.setText(text != null && eye != null && shows(shown, off > FAR ? off : off / near) ? text : "");
         } catch (RuntimeException e) {
             Quiet.once("a name in the world", e);
         }

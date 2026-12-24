@@ -145,37 +145,36 @@ final class Learners {
 
     // ================================================================================= every tick
 
-    /** One tick in which he walks about (or stands a moment before his own page). True: it has opened a page, or the step has moved on. */
-    boolean tick(Store<EntityStore> store, long now, double dt, Vector3d at) {
+    /** One tick in which he walks about, or stands a moment before his own page opens. */
+    void tick(Store<EntityStore> store, long now, double dt, Vector3d at) {
         List<Integer> who = o.journey.waiting();
         if (stood == 0) stood = since = now;
         boolean there = !night() || o.byFire();
         if (there && who.contains(mine())) {
             if (o.tablet() || o.telling() && now - stood < TOLD) since = now;
             if (o.tablet()) stood = now;
-            if (now - since < OWN) return false;
-            asks(mine());
-            return true;
+            if (now - since >= OWN) asks(mine());
+            return;
         }
         if (there && from == null) {
             from = night() ? new Vector3d(o.at() == null ? at : o.at().fightAt()) : new Vector3d(at);
             o.guide.aim(from.x, from.y, from.z);
         }
+        int next = there ? nearest(at) : -1;
+        boolean by = next >= 0 && OnFoot.flat(o.band.members.get(next).pos, at) <= NEAR;
         List<Trailing.Point> marks = new ArrayList<>();
         List<String> names = new ArrayList<>();
         for (int s : who) {
             BattleUnit u = o.band.members.get(s);
             if (s == mine() || !u.live()) continue;
             if (there) o.band.heeds(store, s, at, SEES, dt);
-            if (OnFoot.flat(u.pos, at) < NEAR) continue;                // (the hand's plate names whoever stands before him)
+            if (by && s == next) continue;                              // (the hand's plate names whoever stands before him)
             marks.add(new Trailing.Point(u.pos.x, u.pos.y, u.pos.z));
             names.add(o.name(s));
         }
         o.guide.people(marks, names);
-        int s = there ? nearest(at) : -1;
-        if (s < 0) o.hint(null, null, true);
-        else o.hint(o.name(s), OnFoot.flat(o.band.members.get(s).pos, at) <= NEAR ? shows(s) : "Walk up to " + (her(s) == null ? "them" : her(s)) + ", or press F from here.", true);
-        return false;
+        if (next < 0) o.hint(null, null, true);
+        else o.hint(o.name(next), by ? shows(next) : "Walk up to " + (her(next) == null ? "them" : her(next)) + ", or press F from here.", true);
     }
 
     /** What F does before one of them: what there is to pick, in the order it comes. */
@@ -226,9 +225,13 @@ final class Learners {
     private void asks(int seat) {
         o.tells(o.journey.first(seat));
         o.save();                               // (cards may have been dealt: whoever comes back finds these)
-        if (o.journey.step() != Journey.Step.PICK || o.journey.asked() != seat) {          // nothing for them after all
-            o.log("%s has nothing to pick", o.name(seat));
+        if (o.journey.step() != Journey.Step.PICK) {
             o.onward();
+            return;
+        }
+        if (o.journey.asked() != seat) {        // nothing for them after all: whatever the rules ask is asked, so that it always goes on
+            o.log("%s has nothing to pick", o.name(seat));
+            o.picks(-1);
             return;
         }
         open = seat;
@@ -249,8 +252,14 @@ final class Learners {
         o.ear.learned(o, seat, form);
     }
 
-    /** What hangs over one of them now. */
-    String sign(int seat, String name) {
-        return seat != mine() && here() && o.journey.waiting().contains(seat) ? MARK : name;
+    /** Whether one of the others still has something to show him: a mark hangs over them then, in their name's place. */
+    boolean waits(int seat) {
+        return seat != mine() && here() && o.journey.waiting().contains(seat);
+    }
+
+    /** What the road says of one hero, by the name he knows them by: "Tank takes Goad I" is "Nell takes Goad I". */
+    String named(int seat, String line) {
+        String cls = o.journey.party().get(seat).name;
+        return line.startsWith(cls + " ") || line.startsWith(cls + "'s ") ? o.name(seat) + line.substring(cls.length()) : line;
     }
 }

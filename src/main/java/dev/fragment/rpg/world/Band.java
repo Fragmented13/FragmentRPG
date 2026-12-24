@@ -241,15 +241,15 @@ final class Band {
         if (h != null) h.setRotation(new Rotation3f(0f, w.head, 0f));
     }
 
-    /** Which way one of them looks. */
+    /** Which way one of them looks, there where they are on the way to ({@link #goes}); and whether that is a seat of theirs, or something else they do. */
     float yaw(int seat) {
-        return walkers.get(seat).yaw;
+        Walker w = walkers.get(seat);
+        return w.sent != null && !w.arrived ? w.sent.yaw() : w.yaw;
     }
 
-    /** Whether one of them has a seat, and sits on it. */
     boolean sits(int seat) {
         Walker w = walkers.get(seat);
-        return w.sent != null && w.arrived && w.there != null;
+        return w.sent != null && w.there != null;
     }
 
     /** Somebody is glad of what they have learned, for so long; then they sit on where they sat, or come along with him again. */

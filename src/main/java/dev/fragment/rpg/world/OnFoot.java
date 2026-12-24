@@ -1226,7 +1226,7 @@ final class OnFoot implements Questions.Host {
                 String why = r.pick(i);
                 if (why != null || turns) return why;
                 form[0] |= evolves;
-                for (String l : r.news()) chat(l);
+                for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
                 boolean over = r.step() == Road.Step.OVER || seat < 0 && learners.here();      // (the lesson is given: from here on each hero is asked for their own)
@@ -1887,7 +1887,7 @@ final class OnFoot implements Questions.Host {
             for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) others.add(Motif.Who.hero(name(i), band.members.get(i).pos, band.goes(i)));
             int whose = learners.open();
             Shot.Scene s = whose == band.mine ? Motif.one(name(whose), me, yaw, false, null, new double[]{me.x, me.y + 1.6, me.z}, others)
-                    : whose >= 0 && band.members.get(whose).live() ? Motif.one(name(whose), band.members.get(whose).pos, band.yaw(whose), band.sits(whose), me, new double[]{me.x, me.y + 1.6, me.z},
+                    : whose >= 0 && band.members.get(whose).live() ? Motif.one(name(whose), band.goes(whose), band.yaw(whose), band.sits(whose), me, new double[]{me.x, me.y + 1.6, me.z},
                     others.stream().filter(w -> !w.who().equals(name(whose))).toList())
                     : cards || journey.step() == Journey.Step.PICK ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? usedAt : null, me, yaw, folk.there(siteAt), others);
             Vector3d of = new Vector3d(s.main().mid());
@@ -2165,7 +2165,8 @@ final class OnFoot implements Questions.Host {
         for (Map.Entry<String, Ref<EntityStore>> e : labels.entrySet()) Signs.put(store, e.getValue(), hung.get(e.getKey()), words.get(e.getKey()), eye);
         for (int i = 0; i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
-            if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, learners.sign(i, u.sign), eye);
+            boolean waits = learners.waits(i);
+            if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, waits ? Learners.MARK : u.sign, eye, waits ? 0.5 : 1);
         }
         for (Folk.Group g : folk.groups) for (Folk.One w : g.who) if (w.live()) Signs.put(store, w.ref, w.pos, w.row.plate(), eye);
     }

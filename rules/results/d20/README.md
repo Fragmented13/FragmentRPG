@@ -260,6 +260,8 @@ the Java rules (`rules.growth`) play them to the same result:
 | `growth_runs.txt` | `python3 rules/tools/growth_runs_d20.py` | 160 whole runs, a line each: the party, the seed, how many lines the log has, the log's sha256 (16 digits), how it ended | `GrowthRunTest` |
 | `growth_journeys.txt` | the same | 80 whole journeys, roll by roll, in the same way (the lines of forms and trophies taken put last) | `GrowthRunTest` |
 | `growth_offers.jsonl` | the same | 600 offers of cards to heroes made by lot: the deal, two looks again, the wait for a knot, the simulated player's pick | `GrowthRunTest` |
+| `growth_asked.jsonl` | the same | 100 bands made by lot, asked hero by hero in any order (`growth.py`, `Asked.first`): every question after every answer, how many draws it all took | `PicksTest` |
+| `growth_on_foot.txt` | the same | 21 whole journeys of a band on foot (`road_d20.py`, `_hero_by_hero`; `RD.FIRST_FORM=1 foot=1`): each hero is asked for all of it in a row; everything picked put last | `GrowthRunTest` |
 
 A run whose sum differs is read line by line: `python3 rules/tools/run_log_set_d20.py SET=play070 GROWTH=2 seeds=<n> parties=<party>` against
 `Sim runlog-set SET=play070 GROWTH=2`; a journey with `run_log_journey_d20.py SET=play070 GROWTH=2 rolls=1` against `Sim journey log SET=play070 GROWTH=2 rolls=1`.

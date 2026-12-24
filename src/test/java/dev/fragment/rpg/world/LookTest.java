@@ -516,6 +516,26 @@ class LookTest {
         assertEquals(8, mine.size());
     }
 
+    /** Whoever has something to learn waits for the player (look.json walk.picks); one word puts the old way back, in the file or for one start. */
+    @Test
+    void thePicksGoOnFootUntilSomebodySaysRow() {
+        Look l = Look.load();
+        assertTrue(l.onFoot());
+        l.picks("row");
+        assertFalse(l.onFoot());
+        l.picks("foot");
+        for (String off : new String[]{"row", "false"}) {
+            System.setProperty("fragment.rpg.walk.picks", off);
+            try {
+                assertFalse(l.onFoot(), off);
+            } finally {
+                System.clearProperty("fragment.rpg.walk.picks");
+            }
+        }
+        assertTrue(l.onFoot());
+        assertTrue(l.walk("screen") && l.walk("shot"), "the switches beside it are as they were");
+    }
+
     /**
      * Check 21's reels (the art pass, Dec 17) are data a tester types by name: each line is a role the game spawns and
      * at least one clip, a clip is one word that parses, and a reel repeats no line. Whether the game has the clip is

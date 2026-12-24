@@ -61,6 +61,9 @@ Growth      Each hero is offered three cards of its class at every even level an
             fight after they were taken, and the look again: an offer turned over for three others, LOOKS times a land for nothing
             (one that was not used is gone as the next land begins), then for a torn page each. The offers of a level come one after
             the other, a look again right after the offer it turns over.
+            On foot (Journey.foot; Java's Journey.first, look.json walk.picks): whoever has something to pick waits for the player, who
+            goes from one to the next as he likes. What a stop left and what the next level brings are due together then, and each hero
+            is asked for all of it in a row: the stop's form or card, the level's card, the skill to let go. Nothing else is another.
 Losing      The band wakes at its last fire (as the night began, its tasks to choose again), or at the land's gate if none
             was lit since; that day is walked again, with new draws. The second loss ends the run.
 
