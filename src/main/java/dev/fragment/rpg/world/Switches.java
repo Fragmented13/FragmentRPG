@@ -32,7 +32,7 @@ final class Switches {
     static final List<Switch> ALL = List.of(
             new Switch("growth", "GROWTH", Map.of("GROWTH", 2.0), Map.of("GROWTH", 0.0), k -> k.GROWTH, "evolutions of spells, the new cards, trophies"),
             new Switch("foes", "FOES", Rules.switched("foes", true), Rules.switched("foes", false), k -> k.FOES, "the new enemies of the three lands"),
-            new Switch("hard", "RD.FOE", Map.of("RD.FOE", 1.0), Map.of("RD.FOE", Switches.GENTLE), k -> k.RD.get("FOE", 1) < 1 ? 0 : 1, "the new enemies at full strength; off: their blows are 30% softer"));
+            new Switch("hard", "RD.FOE", Map.of("RD.FOE", 1.0), Map.of("RD.FOE", Switches.GENTLE), k -> k.RD.get("FOE", 1) < 1 ? 0 : 1, "the new enemies at full strength; off: their blows are 35% softer"));
 
     /**
      * Parts that play where nobody has said otherwise, though the set in the jar (and the model with it) leaves them out: the lands' own enemies since
@@ -41,11 +41,11 @@ final class Switches {
     private static final java.util.Set<String> PLAYS = java.util.Set.of("FOES");
 
     /**
-     * How hard the lands' own enemies hit where nobody has said otherwise (Claude's call, Dec 23): this share of what suits a player who knows them. At full
-     * strength the simulated player clears 93 of 100 journeys if it slips on one turn in ten, 67 on three, 17 on five, and Angel's first mini-boss took as long
-     * as the slowest of the last kind; at 0.7 it is 100, 98 and 82 of 100. The first eight enemies stay as they are. {@code /rpg rules hard on} ends it.
+     * How hard the lands' own enemies hit where nobody has said otherwise (Claude's call, Dec 23): this share of what suits a player who knows them. A
+     * simulated player who wastes four turns in ten clears 44 of 100 journeys at full strength and 98 of 100 at 0.65. The first eight enemies stay as they
+     * are. {@code /rpg rules hard on} ends it.
      */
-    static final double GENTLE = 0.7;
+    static final double GENTLE = 0.65;
 
     static final String ASK = "fragment.rpg.rules";
     static Path dir;

@@ -93,7 +93,7 @@ class SwitchesTest {
         Switches.dir = folder;
         Switches.load();
         assertEquals(Switches.GENTLE, number(Rules.play(), "RD.FOE"));
-        assertTrue(Switches.told().get(2).startsWith("hard (") && Switches.told().get(2).endsWith("): off, RD.FOE 0.7 as the build has it"), Switches.told().get(2));
+        assertTrue(Switches.told().get(2).startsWith("hard (") && Switches.told().get(2).endsWith("): off, RD.FOE 0.65 as the build has it"), Switches.told().get(2));
         assertNull(Switches.set("hard", true));
         assertEquals(1.0, number(Rules.play(), "RD.FOE"));
         assertTrue(Switches.told().get(2).endsWith("): on, RD.FOE 1 by this server's rules.json"), Switches.told().get(2));
