@@ -136,6 +136,12 @@ public final class Extras {
             this.ms = ms;
         }
 
+        /** What will sit pulls up over the last third of its way: it ends level and with its back to where it will look, as its coming begins (hawk5.py, comes). */
+        private double[] level(double[] way, double k) {
+            double far = Math.max(1e-6, Math.sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2]));
+            return new double[]{(1 - k) * way[0] / far + k * (to.side == Unit.ENEMIES ? 1 : -1), (1 - k) * way[1] / far, (1 - k) * way[2] / far};
+        }
+
         /** Whether this is a thing of that model that has come to a body to sit on it (a cue is played up to a tick or two late). */
         boolean sits(Unit u, String model, long now) {
             return look.sits() != null && to == u && look.model().equals(model) && now >= start + ms * Paths.flies(way) - 120;
@@ -180,6 +186,7 @@ public final class Extras {
             if (!look.painted()) {                              // a thing with a head points where it goes
                 double[] was = Paths.shot(way, a, b, Math.max(0, q - 0.02), nth), next = Paths.shot(way, a, b, Math.min(end, q + 0.02), nth);
                 to = new double[]{next[0] - was[0], next[1] - was[1], next[2] - was[2]};
+                if (look.sits() != null) to = level(to, Math.max(0, Math.min(1, (p / end - 0.65) / 0.3)));
             }
             out.add(new Shown(this, look.model(), look.clip(), start, at, to, look.turns() * Math.min(1, q), look.size() * size));
             return true;

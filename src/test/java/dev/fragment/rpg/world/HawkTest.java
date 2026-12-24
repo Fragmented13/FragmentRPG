@@ -54,10 +54,10 @@ class HawkTest {
         assertEquals(FLIES.sits()[2], body[1] / 64, 0.02, "how high its middle is as it sits");
     }
 
-    /** Every scene of the evolution on the board: never two of it, never none between its flight and its seat, and no step of it that a bird could not fly. */
+    /** Every scene of the evolution on the board: never two of it, it passes from its flight into its seat and back with no moment between, and takes no step a bird could not fly. */
     @Test
     void oneBirdFliesSitsAndLeapsOn() {
-        int[] seen = {0, 0, 0};
+        int[] seen = {0, 0};
         List<String> wrong = new ArrayList<>();
         for (Scenes.One o : Scenes.all()) {
             if (!o.forms().contains("Fire Hawk") || o.forms().size() > 1 || !o.cards().isEmpty()) continue;       // (Twin Flame sends two)
@@ -70,7 +70,6 @@ class HawkTest {
                     List<Extras.Shown> birds = b.extras.shown(b.now, b).stream().filter(s -> s.model().equals(FLIES.model())).toList();
                     if (birds.size() > 1) wrong.add(o + ", " + step + " " + b.now + ": " + birds.size() + " birds");
                     if (birds.isEmpty()) {
-                        if (last[0] != null && last[0].clip().equals("Fly") && b.side(Unit.ENEMIES).size() > 1 && !step.equals("end")) seen[2]++;
                         was[0] = null;
                         last[0] = null;
                         return;
@@ -80,10 +79,13 @@ class HawkTest {
                     // where the middle of its body is: its flight is told by it, its seat by its feet, and as it comes it is on its way between the two
                     double k = flies ? 0 : s.clip().equals("On") ? Math.min(1, (b.now - s.began()) / 370.0) : 1, before = FLIES.sits()[0], over = FLIES.sits()[1], high = FLIES.sits()[2];
                     double[] now = {s.at()[0] - (flies ? 0 : before * (1 - k)), s.at()[1], s.at()[2] + (flies ? 0 : over + (high - over) * k)};
+                    if (was[0] == null && !flies) wrong.add(o + ", " + step + " " + b.now + ": it sits there out of nothing");
                     if (was[0] != null) {
                         double far = Math.sqrt(Math.pow(now[0] - was[0][0], 2) + Math.pow(now[1] - was[0][1], 2) + Math.pow(now[2] - was[0][2], 2));
                         boolean changes = flies != last[0].clip().equals("Fly");
                         if (changes) seen[flies ? 1 : 0]++;
+                        // it has pulled up by then: level, and with its back to where it will look
+                        if (changes && !flies && (last[0].to()[0] < 0.99 || Math.abs(last[0].to()[2]) > 0.05 || s.to()[0] != -1)) wrong.add(o + ", " + step + " " + b.now + ": it lands from " + java.util.Arrays.toString(last[0].to()));
                         if (far > (changes && !flies ? 0.45 : 2.6)) wrong.add(o + ", " + step + " " + b.now + ": from " + last[0].clip() + " to " + s.clip() + " it jumps " + String.format("%.2f", far));
                     }
                     was[0] = now;
