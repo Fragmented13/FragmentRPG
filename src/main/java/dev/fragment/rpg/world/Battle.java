@@ -641,6 +641,7 @@ final class Battle {
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
         dice.away();
+        Moment.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         // the camera starts in front of the eyes and glides out to the battle
@@ -2477,6 +2478,7 @@ final class Battle {
         drawFoes(cmd);
         BattleHud.cardShown(cmd, false);
         dice.away();
+        Moment.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         Voices.opens(this);                         // voice
@@ -2694,6 +2696,7 @@ final class Battle {
         drawRail(cmd);
         drawFoes(cmd);
         dice.away();
+        Moment.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         fight.close();
@@ -2746,6 +2749,7 @@ final class Battle {
                 four.add(PageView.walker(PageView.seat(look, kit, party.get(i)), r.party.get(i), hero && k.CARDS != 0 ? r.cards(i).size() : 0));
             }
             dice.away();
+            Moment.none(cmd);
             BattleHud.ribbon(cmd, kit, null, null, null);
             PageView.end(cmd, kit, look, new PageView.Ending(r.won(), r.won() ? "Every stage lies behind you." : "The road was too much this time.", four,
                     List.of(new String[]{String.valueOf(r.cleared()), "stages cleared"}, new String[]{String.valueOf(r.fails()), r.fails() == 1 ? "fight lost" : "fights lost"},

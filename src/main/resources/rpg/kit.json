@@ -1454,6 +1454,66 @@
   "h": 34,
   "w": 34
  },
+ "Crest_CarriedBack": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_CarriedHome": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_Defeat": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_Level": {
+  "border": 0,
+  "h": 220,
+  "once": true,
+  "w": 506
+ },
+ "Crest_RoadIsYours": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_TheGoldenReach": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_TheRoadEndsHere": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_TheStandingCold": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_TheWakingWood": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_Victory": {
+  "border": 0,
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
  "Dice": {
   "border": 0,
   "h": 24,
@@ -4427,6 +4487,28 @@
   "h": 40,
   "w": 40
  },
+ "Motes_Ash": {
+  "border": 0,
+  "h": 640,
+  "sheet": [
+   240,
+   320,
+   8,
+   16
+  ],
+  "w": 1920
+ },
+ "Motes_Gold": {
+  "border": 0,
+  "h": 640,
+  "sheet": [
+   240,
+   320,
+   8,
+   16
+  ],
+  "w": 1920
+ },
  "NotchFoe_1": {
   "border": 0,
   "h": 40,
@@ -5082,6 +5164,39 @@
   "border": 3,
   "h": 10,
   "w": 20
+ },
+ "Rays_Gold": {
+  "border": 0,
+  "h": 1280,
+  "sheet": [
+   320,
+   320,
+   6,
+   24
+  ],
+  "w": 1920
+ },
+ "Rays_Pale": {
+  "border": 0,
+  "h": 1280,
+  "sheet": [
+   320,
+   320,
+   6,
+   24
+  ],
+  "w": 1920
+ },
+ "Rays_Plum": {
+  "border": 0,
+  "h": 1280,
+  "sheet": [
+   320,
+   320,
+   6,
+   24
+  ],
+  "w": 1920
  },
  "Reach_All": {
   "border": 0,
@@ -7274,6 +7389,60 @@
   "h": 420,
   "once": true,
   "w": 420
+ },
+ "VeilGold_0": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilGold_1": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilGold_2": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilNight_0": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilNight_1": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilNight_2": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilWine_0": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilWine_1": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilWine_2": {
+  "border": 0,
+  "h": 135,
+  "once": true,
+  "w": 240
  },
  "Word_AberrantBrute": {
   "border": 0,

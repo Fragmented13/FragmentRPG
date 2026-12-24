@@ -439,7 +439,9 @@ final class Realm {
         Modes.adventure(store, ref, player.getUuid());
         // a moment after the loading picture, so the first look down the road comes first
         Compat.after(r.world, () -> {
-            if (ref.isValid()) EventTitleUtil.showEventTitleToPlayer(player, Message.raw(r.def.name()), Message.raw(r.def.line()), true, null, 5f, 1.5f, 1.5f);
+            // (whoever begins a journey here gets the land's own crest from it: OnFoot.arrived)
+            boolean crest = Journeys.get(player.getUuid()) != null && Moment.of(RpgPlugin.get().kit(), r.def.name(), null) != null;
+            if (ref.isValid() && !crest) EventTitleUtil.showEventTitleToPlayer(player, Message.raw(r.def.name()), Message.raw(r.def.line()), true, null, 5f, 1.5f, 1.5f);
         }, 1200);
         Wander.begin(player);
         info("%s has arrived in %s (%s, seed %d)", player.getUsername(), r.def.name(), r.def.instance(), r.seed);

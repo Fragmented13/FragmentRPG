@@ -233,6 +233,7 @@ final class OnFoot implements Questions.Host {
         carefully("the journey's beginning", () -> {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();
+            piece("the land's name", this::arrived);
         });
     }
 
@@ -981,6 +982,7 @@ final class OnFoot implements Questions.Host {
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
+        Moment.none(cmd);
         drawBand(cmd);
         hud.send(cmd);
         note(t);
@@ -2022,6 +2024,28 @@ final class OnFoot implements Questions.Host {
         }
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
+        level(t);
+    }
+
+    // ---- the great moments of the road (Moment)
+
+    /** The moment that shows: a newer one takes its place. */
+    private long moment;
+
+    private void moment(Moment.Show s, long wait, long ms) {
+        if (s == null) return;
+        long mine = ++moment;
+        runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, plugin.calm(id), hud::send, () -> moment == mine && state != State.FIGHT));
+    }
+
+    /** The band has reached a level: its crest, over whatever the tablet says of it. */
+    private void level(Journey.Told t) {
+        for (Journey.Change c : t.changes()) if (c.what() == Journey.What.LEVEL && c.to() > c.from()) moment(Moment.level(kit, c.to()), 120, Moment.LEVEL);
+    }
+
+    /** The land's own crest, as the band stands at its gate and the first look goes down the road (Realm shows the game's title where the kit has no crest). */
+    private void arrived() {
+        moment(Moment.of(kit, realm.def.name(), realm.def.line()), 900, Moment.LAND);
     }
 
     /** Something stands on the tablet to be read; something is being told under what to do. */
@@ -2048,6 +2072,7 @@ final class OnFoot implements Questions.Host {
             if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
             if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
             bind();
+            level(t);
             return tablet.show(big, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
         }
         if (t.die() != null) {

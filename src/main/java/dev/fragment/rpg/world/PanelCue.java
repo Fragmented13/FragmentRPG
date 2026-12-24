@@ -72,9 +72,8 @@ final class PanelCue {
                 b.drawActing(cmd);
                 b.drawFoes(cmd);
                 b.hud.send(cmd);
-                String[] lost = b.foot == null ? new String[]{"Defeat", null} : b.foot.lost();
-                if ("won".equals(c.text)) ribbon(b, null, "Victory", null, now, 2400);
-                else ribbon(b, null, lost[0], lost[1], now, 2400);
+                String[] end = "won".equals(c.text) ? new String[]{"Victory", null} : b.foot == null ? new String[]{"Defeat", null} : b.foot.lost();
+                great(b, end[0], end[1], now);
             }
             default -> Quiet.note("a panel cue with no panel: " + c.what);
         }
@@ -108,6 +107,22 @@ final class PanelCue {
         b.hud.send(cmd);
         b.dice.fly(t, now, c.thrown != null ? 0 : b.dice.until(c, t));
         stands(b, now, ms);
+    }
+
+    /** How a fight ended, as a great moment ({@link Moment}); on the ribbon where the kit has no crest for it. */
+    private static void great(Battle b, String said, String line, long now) {
+        Moment.Show s = Moment.of(b.kit, said, line == null ? null : Character.toUpperCase(line.charAt(0)) + line.substring(1));
+        if (s == null) {
+            ribbon(b, null, said, line, now, 2400);
+            return;
+        }
+        UICommandBuilder cmd = new UICommandBuilder();
+        b.dice.away();
+        BattleHud.ribbon(cmd, b.kit, null, null, null);
+        b.hud.send(cmd);
+        long until = now + Moment.LONG;
+        b.bannerUntil = until;
+        b.runners.add(Moment.play(b.kit, s, now, Moment.LONG, b.options.reduced, b.hud::send, () -> b.bannerUntil == until));
     }
 
     /** What the ribbon shows now stands for ms, then goes (unless a newer one took its place). */

@@ -386,6 +386,34 @@ def ribbon():
                  visible=False)
 
 
+# ------------------------------------------------------------------------------------------------- the great moments
+MOMENT_TOP, MOMENT_X, MOMENT_Y, RAYS, MOTES_AT = 92, W // 2, 230, 620, (330, 60)           # the crest's top, its light's middle, how wide that is, how far from the middle the sparks begin and how high
+
+
+def moment():
+    """A victory, a defeat, a level, a new land: the world's corners go dark, a band of dark opens across the upper third with a thread of light along each edge, and
+    the moment's crest falls into it. Behind it a wheel of light turns; beside it sparks rise, or ash comes down. All of it is gone again in two seconds and a half."""
+    cw, ch = size("Crest_Victory")
+    blaze, shard = size("TwentyOurs_0")[0], size("Shatter_0")[0]
+    mw, mh = KIT["Motes_Gold"]["sheet"][:2]
+    round_ = lambda n: at(MOMENT_X - n // 2, MOMENT_Y - n // 2, n, n)
+    motes = []
+    for k in ("Gold", "Ash"):
+        x, y = MOTES_AT
+        motes.append(group("RpgMotes" + k, at(MOMENT_X - x - mw, y, 2 * (x + mw), mh),
+                           *[group("RpgMotes%s%d" % (k, j), at(j * (2 * x + mw), 0, mw, mh), sprite("RpgMotes%s%dStrip" % (k, j), "Motes_" + k, mw, mh, 12)) for j in range(2)], visible=False))
+    return group("RpgMoment", at(0, 0, right=0, bottom=0), group("RpgMomentVeil", at(full=0), bg=tex("VeilGold_2")),
+                 group("RpgMomentAll", at(top=0, w=W, h=H),
+                       *[group("RpgRays" + k, round_(RAYS), sprite("RpgRays%sStrip" % k, "Rays_" + k, RAYS, RAYS, 14), visible=False) for k in ("Gold", "Plum", "Pale")],
+                       *motes,
+                       group("RpgMomentBlaze", round_(int(blaze * 1.7)), bg=tex("TwentyOurs_0"), visible=False),
+                       group("RpgCrest", at((W - cw) // 2, MOMENT_TOP, cw, ch), bg=tex("Crest_Victory")),
+                       *[group("RpgCrestD%d" % k, at(W // 2 - 42 + 42 * k, 100, 42, 52), bg=tex("DieNoOurs_1"), visible=False) for k in range(2)],
+                       group("RpgMomentShard", round_(int(shard * 1.9)), bg=tex("Shatter_0"), visible=False),
+                       label("RpgMomentLine", at(360, MOMENT_TOP + ch - 26, 1200, 42), 30, INK, "", "Center")),
+                 visible=False)
+
+
 # ----------------------------------------------------------------------------------------------- the enemies' plates
 FOES_W, FOES_H, FOES_TOP, FOE_W, FOE_H, FOE_PITCH, FOE_RIGHT = 520, 640, 10, 316, 52, 58, 16
 # a boss's own block, at the head of the column: his head in its ring, his plate behind it, on it his name, his bar and what builds up in him
@@ -772,6 +800,7 @@ FILES = [("Rail.ui", rail, "The turn rail (top centre). It rolls: who acts stand
          ("Bar.ui", skillbar, "The skill bar (bottom centre): nine cells (1 to 5 skills, 6 the class power, 7 Guard, 8 the Signature, 9 a potion); one that cannot be used is dark and says why."),
          ("Card.ui", card, "The skill card (bottom right): the chosen skill's picture and name, what it does, and what to do now."),
          ("Pick.ui", pick, "What a hero grows by: a card, or a spell's new form, as large cards over the dimmed world; one look again, and what the hero holds."),
+         ("Moment.ui", moment, "A great moment: a victory, a defeat, a level, a new land. A band of dark across the upper third, the moment's crest in it, its light behind it. Moment.java draws it."),
          ("Panel.ui", panel, "Something to answer, at the right: an event, a station of the night, a trader. A row for each thing to do."),
          ("Tell.ui", tell, "The die in sight and what came of it; what was found."),
          ("End.ui", ending, "The end of a run: a title, a line of the story, the four who walked it, four numbers."),

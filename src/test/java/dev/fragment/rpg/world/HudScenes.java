@@ -76,6 +76,7 @@ public final class HudScenes {
         l.add(new Named("blow", blow()));
         l.add(new Named("two_words", twoWords()));
         l.addAll(dice());
+        l.addAll(moments());
         l.add(new Named("boss_new", boss("boss_new", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 1.0, null, "", List.of())));
         l.add(new Named("boss_told", boss("boss_told", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 0.64, new BattleHud.Omen("Earthsplitter", "Mini_Earthsplitter", 1, 3, 4), "", List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)))));
         l.add(new Named("boss_rages", boss("boss_rages", new String[]{"Trork Chieftain", "Wolf"}, 0.31, null, "", List.of(new BattleHud.Status("St_Bloodrage", null), new BattleHud.Status("St_Burn", null)))));
@@ -85,7 +86,7 @@ public final class HudScenes {
         l.add(new Named("largest", largest()));
         l.add(new Named("flip", flip()));
         l.add(new Named("foe_card", foeCard()));
-        l.add(new Named("victory", banner("Victory")));
+        l.add(new Named("victory", great("victory", dev.fragment.rpg.world.Moment.of(kit, "Victory", null), 1200, 2500, false)));
         for (String c : new String[]{"Tank", "Warrior", "Mage", "Healer", "Ranger"}) for (int cell : new int[]{1, 4, 5, 7}) l.add(new Named("card_" + c.toLowerCase(java.util.Locale.ROOT) + "_" + (cell + 1), bar(c, cell)));
         l.add(new Named("road_doors", road(r -> r.step() == Road.Step.DOORS, 0)));
         l.add(new Named("check11", check11()));
@@ -273,6 +274,26 @@ public final class HudScenes {
         m.over(cmd);
         m.choose(cmd, cell, small, null);
         BattleHud.ribbon(cmd, kit, null, null, null);
+        return cmd;
+    }
+
+    /** The great moments, at the instants that matter: the dark opening, the crest falling, its light, and going. */
+    private List<Named> moments() {
+        List<Named> l = new ArrayList<>();
+        dev.fragment.rpg.world.Moment.Show won = dev.fragment.rpg.world.Moment.of(kit, "Victory", null), lost = dev.fragment.rpg.world.Moment.of(kit, "Defeat", null), back = dev.fragment.rpg.world.Moment.of(kit, "Carried back", "To the fire");
+        for (int t : new int[]{0, 45, 90, 135, 180, 225, 270, 315, 360, 450, 540, 2380, 2430}) l.add(new Named("victory_" + String.format("%04d", t), great("victory", won, t, 2500, false)));
+        l.add(new Named("victory_calm", great("victory", won, 1200, 2500, true)));
+        for (int t : new int[]{135, 180, 270, 360, 1200}) l.add(new Named("defeat_" + String.format("%04d", t), great("defeat", lost, t, 2500, false)));
+        l.add(new Named("carried_back", great("defeat", back, 1200, 2500, false)));
+        for (String[] land : new String[][]{{"The Waking Wood", "The road runs into the trees."}, {"The Golden Reach", "The trees end. Dry grass to the edge of the sky."}, {"The Standing Cold", "The road climbs into the snow."}})
+            l.add(new Named("land_" + land[0].substring(4, 7).toLowerCase(java.util.Locale.ROOT), great("land", dev.fragment.rpg.world.Moment.of(kit, land[0], land[1]), 1200, 3600, false)));
+        return l;
+    }
+
+    private UICommandBuilder great(String scene, dev.fragment.rpg.world.Moment.Show s, long since, long ms, boolean calm) {
+        UICommandBuilder cmd = start();
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        dev.fragment.rpg.world.Moment.draw(cmd, kit, s, since, ms, calm);
         return cmd;
     }
 

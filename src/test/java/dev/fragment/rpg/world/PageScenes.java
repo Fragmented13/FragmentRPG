@@ -286,6 +286,12 @@ final class PageScenes {
         UICommandBuilder gold = start();
         told(gold, find(), 0);
         l.add(new HudScenes.Named("found", gold));
+        for (int t : new int[]{225, 540, 585, 630, 1300}) {
+            UICommandBuilder up = start();
+            told(up, find(), 0);
+            Moment.draw(up, kit, Moment.level(kit, 7), t, Moment.LEVEL, false);
+            l.add(new HudScenes.Named("level_" + String.format("%04d", t), up));
+        }
         l.add(new HudScenes.Named("end_won", end(true, 0)));
         l.add(new HudScenes.Named("end_lost", end(false, 10)));
         return l;

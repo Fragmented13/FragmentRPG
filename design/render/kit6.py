@@ -1372,6 +1372,111 @@ def crest(key):
 
 
 # --------------------------------------------------------------------------------------------------------------- into the kit
+VEILS = {"Gold": ((7, 9, 26), (255, 196, 92)), "Wine": ((30, 3, 10), (255, 104, 72)), "Night": ((5, 9, 20), (206, 226, 255))}
+VEIL_W, VEIL_H, VEIL_AT = 240, 135, (0.135, 0.435)
+
+
+@kept
+def veil(kind, stage, stages=3):
+    """What a great moment puts over the world: its corners darker, and across its upper third a band in the moment's own dark with a thread of light along each
+    edge. It opens from its middle line in three steps. Stretched over the whole screen: nothing in it is finer than a soft line."""
+    dark, lit = (np.array(c, np.float32) for c in VEILS[kind])
+    w, h = VEIL_W * S, VEIL_H * S
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u, v = xx / w, yy / h
+    k = (stage + 1) / stages
+    y0, y1 = VEIL_AT
+    mid, half = (y0 + y1) / 2, (y1 - y0) / 2 * (0.10 + 0.90 * ease_out((stage) / max(1, stages - 1), 2))
+    ends = np.clip((0.5 - np.abs(u - 0.5)) / 0.42, 0, 1)                    # it thins toward the sides
+    ends = ends * ends * (3 - 2 * ends)
+    d = np.abs(v - mid) / half
+    band = np.clip((1.0 - d) / 0.05, 0, 1) * (0.34 + 0.48 * ends) * (0.88 + 0.12 * np.clip(1 - d, 0, 1))
+    r = np.sqrt(((u - 0.5) / 0.62) ** 2 + ((v - 0.52) / 0.66) ** 2)
+    corner = np.clip((r - 0.62) / 0.55, 0, 1) ** 1.4 * 0.72 * k
+    a = np.maximum(band, corner)
+    warm = np.exp(-((u - 0.5) / 0.32) ** 2) * np.exp(-((v - mid) / (half * 0.9)) ** 2) * band
+    c = dark[None, None] * (1 - 0.34 * warm[..., None]) + lit[None, None] * 0.34 * warm[..., None]
+    line = np.exp(-((v - (mid - half)) * 270 / 0.75) ** 2) + np.exp(-((v - (mid + half)) * 270 / 0.75) ** 2)
+    line = np.clip(line, 0, 1) * np.clip(ends * 1.2, 0, 1) ** 1.6
+    haze = (np.exp(-((v - (mid - half)) * 270 / 5) ** 2) + np.exp(-((v - (mid + half)) * 270 / 5) ** 2)) * ends * 0.28
+    for m, col in ((np.clip(haze, 0, 1), lit), (line * 0.95, lit * 0.75 + 255 * 0.25)):
+        a2 = a * (1 - m) + m
+        c = (c * (a * (1 - m))[..., None] + col[None, None] * m[..., None]) / np.maximum(a2, 1e-3)[..., None]
+        a = a2
+    return Image.fromarray(np.dstack([c.clip(0, 255), a * 255]).round().astype(np.uint8), "RGBA")
+
+
+RAYS = {"Gold": ((255, 252, 224), (255, 206, 92), (244, 132, 34)), "Plum": ((252, 236, 255), (212, 144, 255), (124, 62, 226)), "Pale": ((255, 255, 255), (190, 224, 255), (84, 140, 220))}
+
+
+@kept
+def rays(kind, frames=24, size=320, n=12):
+    """A wheel of light that turns by one spoke in its frames: broad blades with a cut edge, a thin one between each two, white at the hub and gone at the rim."""
+    hot, mid, low = (np.array(c, np.float32) for c in RAYS[kind])
+    k = 2
+    yy, xx = np.mgrid[0:size * k, 0:size * k].astype(np.float32)
+    c0 = size * k / 2 - 0.5
+    r, th = np.hypot(xx - c0, yy - c0) / (size * k / 2), np.degrees(np.arctan2(yy - c0, xx - c0))
+    out, pitch = [], 360.0 / n
+    for f in range(frames):
+        t = f / frames
+        a, c = np.zeros_like(r), np.zeros(r.shape + (3,), np.float32) + mid
+        for i in range(n):
+            for wide, ln, off, amp in ((7.6, 0.98, 0.0, 0.62), (2.3, 0.78, 0.5, 0.42)):
+                at_ = (i + off + t) * pitch
+                d = np.abs((th - at_ + 180) % 360 - 180)
+                rr = np.radians(d) * r * size * k / 2                            # how far from the blade's middle, px
+                half = np.radians(wide) * r * size * k / 2
+                m = np.clip(half - rr + 0.5, 0, 1)
+                long_ = ln * (1 + 0.05 * math.sin(2 * math.pi * (t + 0.31 * i)))
+                fade = np.clip((long_ - r) / 0.46, 0, 1) ** 1.15
+                core = np.clip(half * 0.42 - rr + 0.5, 0, 1)
+                q = m * fade * amp * (1 + 0.45 * core)
+                q = np.clip(q, 0, 1)
+                col = hot * np.clip(1 - r * 1.5, 0, 1)[..., None] + mid * np.clip(np.minimum(r * 1.5, 2 - r * 1.7), 0, 1)[..., None] + low * np.clip(r * 1.7 - 1, 0, 1)[..., None]
+                a2 = 1 - (1 - a) * (1 - q)
+                c = (c * (a * (1 - q))[..., None] + col * q[..., None]) / np.maximum(a2, 1e-3)[..., None]
+                a = a2
+        glow = np.exp(-(r / 0.42) ** 2) * 0.62 * np.clip((1 - r) * 6, 0, 1)
+        a2 = 1 - (1 - a) * (1 - glow)
+        c = (c * (a * (1 - glow))[..., None] + (hot * 0.4 + mid * 0.6) * glow[..., None]) / np.maximum(a2, 1e-3)[..., None]
+        im = Image.fromarray(np.dstack([c.clip(0, 255), a2 * 255]).round().astype(np.uint8), "RGBA")
+        out.append(im.resize((size, size), Image.LANCZOS))
+    return out
+
+
+@kept
+def motes(kind, frames=16, w=240, h=320, n=22):
+    """What drifts beside a great moment: sparks of gold that rise and turn, or grey flakes with a last ember among them that fall."""
+    ash = kind == "Ash"
+    rng = np.random.default_rng(12 if ash else 7)
+    ps = [(rng.uniform(16, w - 16), rng.uniform(0, 1), rng.uniform(4, 10) if not ash else rng.uniform(3.4, 7.5), rng.uniform(0, 6.28), rng.uniform(70, 170), rng.random()) for _ in range(n)]
+    ps = [(x, i / n + 0.02 * p, s, a, d, q) for i, (x, p, s, a, d, q) in enumerate(ps)]
+    out = []
+    for f in range(frames):
+        L = Light(w, h)
+        for x, ph, s, a, dist, q in ps:
+            t = (f / frames + ph) % 1.0
+            y0 = h - 14 - q * (h - dist - 28) if not ash else 14 + q * (h - dist - 28)
+            y = y0 - dist * t if not ash else y0 + dist * t
+            xx = x + 9 * math.sin(a + 2 * math.pi * t)
+            k = math.sin(math.pi * t) ** 0.7
+            if k < 0.12:
+                continue
+            turn = math.degrees(a) + 180 * t
+            if ash:
+                ra, col = math.radians(turn), DUSK if q > 0.24 else EMBER
+                pts = [(xx + s * k * math.cos(ra + math.pi / 2 * j) * (1.0 if j % 2 else 0.62), y + s * k * math.sin(ra + math.pi / 2 * j) * (1.0 if j % 2 else 0.62)) for j in range(4)]
+                L.lay(pts, col[3 if q > 0.24 else 4])
+                L.lay([pts[0], pts[1], ((pts[1][0] + pts[3][0]) / 2, (pts[1][1] + pts[3][1]) / 2)], col[5 if q > 0.24 else 6])
+            elif s > 7.4:
+                L.star(xx, y, s * 1.35 * k, HOTGOLD)
+            else:
+                L.gem(xx, y, s * 0.72 * k, HOTGOLD)
+        out.append(L.done(1.3, (24, 18, 30) if ash else (96, 36, 8), None if ash else (255, 170, 60), 0.55, 4.0, 1.0))
+    return out
+
+
 def indexed(im, n=256):
     """An RGBA picture in n colours, chosen by their clusters in colour times clearness: a glow keeps its many shades of see-through, which PIL's octree
     breaks into steps."""
@@ -1409,53 +1514,77 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire")      # soft edges: the 256 colours are shared over colour and clearness
-ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes")      # soft edges: the 256 colours are shared over colour and clearness
+ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Crest", "VeilGold", "VeilWine", "VeilNight")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
 
 
-def pieces():
-    """name: (image at S, its border or 0). A strip carries its frames in info["sheet"]: a frame's width and height, how many in a row, how many."""
+def pieces(only=()):
+    """name: (image at S, its border or 0). A strip carries its frames in info["sheet"]: a frame's width and height, how many in a row, how many.
+    only: the beginnings of the names that are wanted; the rest is not painted."""
     o = {}
-    for kind in STONES:
-        o["Die_" + kind] = (lying(kind), 0)
-        if kind.endswith("Dim"):
-            o["DieS_" + kind] = (lying(kind, SMALL, 0.0), 0)
-        for ch, im in numerals(kind).items():
-            o["DieNo%s_%s" % (kind, ch)] = (im, 0)
-    o["DieCrack"] = (cracks(), 0)
-    for f in range(2, 21):
-        o["Gate_%d" % f] = (gate(f), 0)
+    want = lambda *heads: not only or any(h.startswith(q) or q.startswith(h) for h in heads for q in only)
+    small = lambda fr_: [f_.resize((f_.width // S, f_.height // S), Image.LANCZOS) for f_ in fr_]
+    if want("Die", "Gate_"):
+        for kind in STONES:
+            o["Die_" + kind] = (lying(kind), 0)
+            if kind.endswith("Dim"):
+                o["DieS_" + kind] = (lying(kind, SMALL, 0.0), 0)
+            for ch, im in numerals(kind).items():
+                o["DieNo%s_%s" % (kind, ch)] = (im, 0)
+        o["DieCrack"] = (cracks(), 0)
+        for f in range(2, 21):
+            o["Gate_%d" % f] = (gate(f), 0)
     for side, foe in (("Ours", False), ("Foe", True)):
-        o["Dish_" + side] = (dish(foe), 0)
-        for state in STATES:
+        if want("Dish_"):
+            o["Dish_" + side] = (dish(foe), 0)
+        if want("Seg"):
+            for state in STATES:
+                for f in range(1, 21):
+                    o["Seg%s_%s%d" % (side, state, f)] = (segment(state, f, foe), 0)
+        if want("Notch"):
             for f in range(1, 21):
-                o["Seg%s_%s%d" % (side, state, f)] = (segment(state, f, foe), 0)
-        for f in range(1, 21):
-            o["Notch%s_%d" % (side, f)] = (notch(f, foe), 0)
-        fr = tumble(side)
-        o["Tumble_" + side] = (strip(fr, 4), 0)
-        fr = shine(foe)
-        o["Shine_" + side] = (strip([f.resize((f.width // S, f.height // S), Image.LANCZOS) for f in fr], 4), 0)
-        for i, f in enumerate(land(foe)):
-            o["Land%s_%d" % (side, i)] = (f, 0)
-        for i, f in enumerate(twenty(foe)):
-            o["Twenty%s_%d" % (side, i)] = (f, 0)
-    for i, f in enumerate(shatter()):
-        o["Shatter_%d" % i] = (f, 0)
-    import kit3
-    for name, great in BOSSES.items():
-        o["Boss_" + kit3.key(name)] = (boss_head(name, great), 0)
-        o["Word_" + kit3.key(name)] = (kit3.word(name, 32, kit3.ST["num"]), 0)
-    for name, great, rage in (("Mini", False, False), ("Great", True, False), ("MiniRage", False, True), ("GreatRage", True, True)):
-        im = boss_plate(great, rage)
-        im.info["pad"] = 10
-        o["BossPlate_" + name] = (im, 0)
-    o["TrackBoss"], o["FillBoss"], o["FillBossLost"] = (boss_track(), 5), (boss_fill(), 3), (boss_fill(True), 3)
-    o["BossNotch"], o["BossNotchOff"] = (boss_notch(), 0), (boss_notch(True), 0)
-    for kind in ("Bloat", "Heat", "Blade"):
-        o["Boss%s_On" % kind], o["Boss%s_Off" % kind] = (boss_pip(kind, True), 0), (boss_pip(kind, False), 0)
-    fr = boss_fire()
-    o["BossFire"] = (strip([f.resize((f.width // S, f.height // S), Image.LANCZOS) for f in fr], 2), 0)
+                o["Notch%s_%d" % (side, f)] = (notch(f, foe), 0)
+        if want("Tumble_"):
+            o["Tumble_" + side] = (strip(tumble(side), 4), 0)
+        if want("Shine_"):
+            o["Shine_" + side] = (strip(small(shine(foe)), 4), 0)
+        if want("Land"):
+            for i, f in enumerate(land(foe)):
+                o["Land%s_%d" % (side, i)] = (f, 0)
+        if want("Twenty"):
+            for i, f in enumerate(twenty(foe)):
+                o["Twenty%s_%d" % (side, i)] = (f, 0)
+    if want("Shatter_"):
+        for i, f in enumerate(shatter()):
+            o["Shatter_%d" % i] = (f, 0)
+    if want("Boss", "TrackBoss", "FillBoss", "Word_"):
+        import kit3
+        for name, great in BOSSES.items():
+            o["Boss_" + kit3.key(name)] = (boss_head(name, great), 0)
+            o["Word_" + kit3.key(name)] = (kit3.word(name, 32, kit3.ST["num"]), 0)
+        for name, great, rage in (("Mini", False, False), ("Great", True, False), ("MiniRage", False, True), ("GreatRage", True, True)):
+            im = boss_plate(great, rage)
+            im.info["pad"] = 10
+            o["BossPlate_" + name] = (im, 0)
+        o["TrackBoss"], o["FillBoss"], o["FillBossLost"] = (boss_track(), 5), (boss_fill(), 3), (boss_fill(True), 3)
+        o["BossNotch"], o["BossNotchOff"] = (boss_notch(), 0), (boss_notch(True), 0)
+        for kind in ("Bloat", "Heat", "Blade"):
+            o["Boss%s_On" % kind], o["Boss%s_Off" % kind] = (boss_pip(kind, True), 0), (boss_pip(kind, False), 0)
+        o["BossFire"] = (strip(small(boss_fire()), 2), 0)
+    if want("Crest_"):
+        for k in CRESTS:
+            im = crest(k)
+            o["Crest_" + k] = (im.resize((506 * S, 220 * S), Image.LANCZOS) if k == "Level" else im, 0)
+    if want(*["Veil" + k for k in VEILS]):
+        for k in VEILS:
+            for i in range(3):
+                o["Veil%s_%d" % (k, i)] = (veil(k, i), 0)
+    if want("Rays_"):
+        for k in RAYS:
+            o["Rays_" + k] = (strip(rays(k), 6), 0)
+    if want("Motes_"):
+        for k in ("Gold", "Ash"):
+            o["Motes_" + k] = (strip(small(motes(k)), 8), 0)
     return o
 
 
@@ -1469,7 +1598,7 @@ def export(only=()):
     """These pieces alone into the pack's kit and its manifest, the rest left as they are: what kit3.py does with all of it, in seconds."""
     import json
     import kit3
-    ps = {n: p for n, p in pieces().items() if not only or n.startswith(tuple(only))}
+    ps = {n: p for n, p in pieces(tuple(only)).items() if not only or n.startswith(tuple(only))}
     rows = json.load(open(kit3.MANIFEST))
     total = 0
     for name, (im, border) in ps.items():
@@ -1482,6 +1611,24 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["export"]:
         export(a[1:])
+        sys.exit()
+    if a[:2] == ["look", "moment"]:
+        im = Image.new("RGBA", (1920, 1700), (84, 118, 72, 255))
+        for i, k in enumerate(VEILS):
+            v = Image.new("RGBA", (960, 540), ((84, 118, 72, 255), (148, 128, 92, 255), (60, 70, 90, 255), (176, 196, 210, 255))[i])
+            v.alpha_composite(veil(k, 2).resize((960, 540), Image.BICUBIC))
+            im.paste(v.resize((640, 360)), ((i % 3) * 640, 0 if i < 3 else 360))
+        for i, k in enumerate(RAYS):
+            im.alpha_composite(rays(k)[3], (660 + i * 330, 380))
+        for i, k in enumerate(("Gold", "Ash")):
+            for j in range(4):
+                f = motes(k)[j * 4]
+                im.alpha_composite(f.resize((f.width // S, f.height // S), Image.LANCZOS), (10 + j * 240 + i * 960, 740))
+        v = Image.new("RGBA", (1600, 900), (84, 118, 72, 255))
+        v.alpha_composite(veil("Gold", 2).resize((1600, 900), Image.BICUBIC))
+        v.alpha_composite(rays("Gold")[0].resize((700, 700), Image.BICUBIC), (450, 215 - 350 + 0) if False else (450, 0))
+        im.paste(v.crop((350, 0, 1250, 620)), (500, 1075))
+        im.convert("RGB").save(a[2])
         sys.exit()
     if a[:2] == ["look", "crest"]:
         ks = a[3:] or list(CRESTS)
