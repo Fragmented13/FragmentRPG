@@ -1118,12 +1118,17 @@ def bomb(foe=True, name="Bomb_Blast"):
     for i, t in enumerate(times):
         a = Art(3.4, 3.2, 40)
         if i <= 1:
-            R = (0.62, 1.05)[i]
-            m = a.disc(0, 0, R * 1.24)
-            a.lay(m, 0.10, SOOT)
-            a.lay(a.disc(0, 0, R * 1.08), 0.50, HOT)
-            a.lay(a.disc(0, 0, R * 0.96), 0.80, HOT)
-            a.lay(a.disc(0, 0, R * 0.76), 1.0, HOT)
+            R = (0.50, 0.92)[i]
+            d, ang = a.polar()
+            jag = 1 + 0.09 * np.sin(7 * ang + 0.6) + 0.06 * np.sin(12 * ang - 1.1) + 0.04 * np.sin(3 * ang)
+            ragged = noise(ang * 30 + 200, d * 6, 3.0, 471) > 0.40                # the black ring round it is torn
+            a.lay((d < R * 1.26 * jag) & ((d < R * 1.12 * jag) | ragged), 0.10, SOOT)
+            a.lay(d < R * 1.10 * jag, np.clip(1.05 - 0.72 * (d / (R * 1.10)) ** 2.2, 0.30, 0.98), HOT, 9)
+            for k in range(9):                                                  # and lit splinters stand out of it
+                b = TAU * (k + rnd(k, 472, -0.3, 0.3)) / 9
+                far = R * rnd(k, 473, 1.25, 1.75)
+                a.under(a.stroke(R * 0.9 * math.cos(b), R * 0.9 * math.sin(b), far * math.cos(b), far * math.sin(b), 0.075, 0.012), 0.62, HOT)
+            a.rim(HOT, 0.0, 1)
         else:
             p = min(1.0, (t - 4) / 34.0)
             balls = []
@@ -1213,18 +1218,17 @@ def door(foe=True, name="Door_Slam"):
     pics = []
     for i, t in enumerate(times):
         a = Art(3.1, 3.1, 44)
-        for k, late in enumerate((0, 6)):                                       # squares of light that run out from round the door
+        for k, late in enumerate((0,)):                                         # the air it pushes before it: a square that breaks up as it runs out
             f = t - 2 - late
             if f < 0 or f > 16:
                 continue
             p = f / 16.0
-            w, h, th = 0.80 + 0.58 * out(p, 2), 0.92 + 0.50 * out(p, 2), (0.15 - 0.05 * k) * (1 - 0.85 * p)
+            w, h, th = 0.76 + 0.46 * out(p, 2), 0.88 + 0.38 * out(p, 2), 0.13 * (1 - 0.85 * p)
             d = np.maximum(np.abs(a.X) - w, np.abs(a.Y) - h)
             m = (d <= 0) & (d > -th)
-            if p > 0.4:
-                m &= D._hash(np.floor(np.where(np.abs(a.X) / w > np.abs(a.Y) / h, a.Y, a.X) / 0.17), k, 491) > (p - 0.4) / 0.6
-            a.lay(m, 0.72 - 0.34 * p + 0.22 * (d > -th * 0.45), GOLD)
-            a.rim(GOLD, 0.0, 2 if p < 0.5 else 1, of=m)
+            m &= D._hash(np.floor(np.where(np.abs(a.X) / w > np.abs(a.Y) / h, a.Y, a.X) / 0.21), k, 491) > 0.16 + 0.84 * p
+            a.lay(m, 0.78 - 0.30 * p + 0.12 * (d > -th * 0.45), SMOKE)
+            a.rim(SMOKE, 0.08, 1, of=m)
         pics.append(a)
     r.draw(pics, times, 32, dense=44)
     r.breaks = 54
