@@ -14,14 +14,14 @@
       "Max": 0.14
     }
   },
-  "MaxConcurrentParticles": 17,
+  "MaxConcurrentParticles": 20,
   "ParticleLifeSpan": {
-    "Min": 0.6,
-    "Max": 1.2
+    "Min": 0.5,
+    "Max": 1.0
   },
   "SpawnRate": {
-    "Min": 11.0,
-    "Max": 11.0
+    "Min": 16.0,
+    "Max": 16.0
   },
   "InitialVelocity": {
     "Yaw": {

@@ -19,8 +19,7 @@ has reached it is a hawk that sits. Its clips:
 
 python3 hawk5.py                  a sheet of its poses (PROP3_OUT/hawk_poses.png)
 python3 hawk5.py grounds [out]    as large as a fight shows it, on a meadow, on earth, on sand and on snow, flying and sitting, and at half that
-python3 hawk5.py perched [out]    on each body of a fight, where the stage puts it
-python3 hawk5.py gif [out]        Fly and Loop
+python3 hawk5.py gif [out]        Fly, and Loop on the shoulder of a stand-in of ours (stand5.py), where the stage puts it (forms.json: perches)
 python3 hawk5.py export           the pack's files: Rpg_Guest_Fire_Hawk (worn3.py export writes it with the others)
 """
 import json
@@ -148,7 +147,7 @@ class Held:
     far they are drawn up and back; tail: (raised, fanned); fan: how far its flight feathers stand apart, 1 as in flight; at, face: where
     the whole of it is and which way it is turned."""
 
-    def __init__(self, body=50, head=(2, 0, 0), arm=(32, 34, 0), hand=(6, 34), legs=0.0, tail=(17, 0), fan=0.75, at=(0, 0, 0), face=(0, 0, 0), arm2=None, hand2=None):
+    def __init__(self, body=50, head=(2, 0, 0), arm=(50, 26, 0), hand=(4, 30), legs=0.0, tail=(17, 0), fan=0.75, at=(0, 0, 0), face=(0, 0, 0), arm2=None, hand2=None):
         self.body, self.head, self.arm, self.hand, self.legs, self.tail, self.fan, self.at, self.face = body, head, arm, hand, legs, tail, fan, at, face
         self.arm2, self.hand2 = arm2 or arm, hand2 or hand
 
@@ -191,7 +190,7 @@ class Held:
 
 # a feather: of which joint, how far out along it and back from it; how far it is turned out from straight back; the length of its block and of its fire
 FEATHERS = [("Arm", 4, -5, 0, 15, 27), ("Arm", 12, -5, 5, 16, 29), ("Arm", 20, -5, 12, 17, 31), ("Hand", 6, -4, 24, 17, 33), ("Hand", 11, -3, 42, 17, 33), ("Hand", 13, -1, 61, 16, 33)]
-SIT = Held()
+SIT = Held()                                    # its wings half raised: at 34 degrees the near one would be seen edge-on, a plank (the eye looks down by as much)
 
 
 # ------------------------------------------------------------------------------------------------ the bird
@@ -351,9 +350,9 @@ def comes(f):
             (22, Held(68, (0, 0, 0), (22, -10, 84), (4, 2), -0.35, (34, 40), 1.25, (7, 26, 4), (0, 84, 0))),
             (28, Held(66, (0, 0, 0), (12, -8, 78), (6, 4), -0.40, (30, 34), 1.2, (3, 17, 0), (0, 62, -3))),
             (35, Held(58, (0, 0, 0), (50, 2, 30), (18, 14), -0.25, (18, 16), 1.05, (0, 4, -1), (0, 18, 0))),
-            (40, Held(46, (-4, 0, 0), (57, 12, 6), (12, 20), 0.10, (16, 8), 1.0, (0, -3.5, 0), (0, 0, 0))),
-            (47, Held(53, (6, 0, 0), (44, 24, 0), (2, 24), 0.0, (13, 4), 0.9, (0, 0.8, 0), (0, 0, 0))),
-            (54, Held(49, (2, 0, 0), (34, 33, 0), (8, 34), 0.0, (19, 0), 0.78)), (60, SIT)]
+            (40, Held(46, (-4, 0, 0), (64, 8, 6), (12, 18), 0.10, (16, 8), 1.0, (0, -3.5, 0), (0, 0, 0))),
+            (47, Held(53, (6, 0, 0), (56, 19, 0), (0, 24), 0.0, (13, 4), 0.9, (0, 0.8, 0), (0, 0, 0))),
+            (54, Held(49, (2, 0, 0), (51, 25, 0), (6, 30), 0.0, (19, 0), 0.78)), (60, SIT)]
     held = through(keys, f)
     before, after = through(keys, max(0, f - 1.5)), through(keys, min(ON, f + 1.5))
     beat = float(after.arm[0] - before.arm[0]) / 3.0                             # how fast the wings go up: their tips are late
@@ -378,8 +377,8 @@ def sits(f):
     tilt = ease(44, 50, f) - ease(60, 66, f)
     env = ease(96, 102, f) * (1 - ease(112, 124, f))
     shake = env * math.sin(TAU * (f - 96) / 7.0)
-    held = SIT.but(at=(0, 0.6 * breath, 0), head=(2 + 13 * look - 8 * env + 1.2 * breath, 57 * look, 15 * tilt * look), arm=(32 + 4 * slow + 1.5 * breath + 13 * env + 6 * shake, 34 - 6 * env, 0),
-                   hand=(6 + 4 * (math.sin(TAU * f / LOOP - 0.8) + math.sin(0.8)) + 7 * shake, 34 - 10 * env), tail=(17 + 1.5 * breath - 4 * env, 3 * slow + 12 * env), fan=0.75 + 0.05 * slow + 0.28 * env, face=(0, 0, 3.5 * shake))
+    held = SIT.but(at=(0, 0.6 * breath, 0), head=(2 + 13 * look - 8 * env + 1.2 * breath, 57 * look, 15 * tilt * look), arm=(50 + 3 * slow + 1.5 * breath + 9 * env + 6 * shake, 26 - 6 * env, 0),
+                   hand=(4 + 4 * (math.sin(TAU * f / LOOP - 0.8) + math.sin(0.8)) + 7 * shake, 30 - 10 * env), tail=(17 + 1.5 * breath - 4 * env, 3 * slow + 12 * env), fan=0.75 + 0.05 * slow + 0.28 * env, face=(0, 0, 3.5 * shake))
     bits = {n: licks(n, i, f, 1.0, 6 * shake) for n, i in tongues()}
     big = 1 + 0.03 * breath
     return held, bits, {"Breast": (big, big, 1.0), "Body": (1 + 0.012 * breath, 1 + 0.012 * breath, 1.0)}
@@ -503,7 +502,7 @@ def embers():
     import way_fx as F
     F_ = F.frame
     s = F.spawner("Rpg_Ember", F_([(0.07, 0.14)], 1.0, "#ffb640"), {0: F_([0.7], 0.0, "#fff2b8"), 8: F_([1.0], 1.0, "#ffd060"), 45: F_([0.85], 1.0, "#ff7a20"), 80: F_([0.6], 0.9, "#c8300c"), 100: F_([0.3], 0.0, "#7a1206")},
-                  (0.6, 1.2), rate=11, speed=(0.1, 0.55), pitch=(-60, 40), emit={"X": (0, 0.14), "Y": (0, 0.08), "Z": (0, 0.14)}, mode="BlendLinear", soft=False, lift=-1.5)
+                  (0.5, 1.0), rate=16, speed=(0.1, 0.55), pitch=(-60, 40), emit={"X": (0, 0.14), "Y": (0, 0.08), "Z": (0, 0.14)}, mode="BlendLinear", soft=False, lift=-1.5)
     del s["LifeSpan"]
     s["TrailSpawnerPositionMultiplier"] = s["TrailSpawnerRotationMultiplier"] = 1.0
     y = dict(F.system([(EMBERS, 0.0, 0)], 0.0, 2.0), CullDistance=60, IsImportant=False)
@@ -632,11 +631,44 @@ def poses(path, cell=(300, 270), block=112.0):
     print(path, board.size, n, "nodes, texture", atlas.shape[1::-1])
 
 
+def gif(path, cell=(280, 262), steps=48, block=96.0):
+    """It flies, and beside that it sits on a body: 2.4 seconds that go round."""
+    import forms_sheet
+    bird = Bird()
+    model, atlas, stride, _n = bird.finish()
+    fly_, sit = clip(bird, "Fly", stride), clip(bird, "Loop", stride)
+    lawn, l_atlas = floor("meadow", 12)
+    tall = 2.31                                                                       # a Trork Warrior's box, and where it is sat on
+    on = json.load(open(os.path.join(P.REPO, "src", "main", "resources", "rpg", "forms.json")))["perches"]["Trork Warrior"]
+    who, w_atlas, (low, high) = forms_sheet.figure("Trork Warrior", True, (0.84, 0.21, 0.85, tall))
+    frames = []
+    for i in range(steps):
+        t = i / steps
+        faces = put(B.flatten(lawn, texture_id=1), (-(5 * 2 * t) % 1 - 0.5, -1.5, 0)) + put(B.flatten(model, pose=B.sample_anim(fly_, (5 * t % 1) * FLY)), yaw=90)
+        a = seen(faces, [atlas, l_atlas], (0, 0.05, 0), cell, block, ssaa=3)
+        body = put([dict(f, verts=np.asarray(f["verts"]) - (0, low, 0)) for f in B.flatten(who, texture_id=2)], (0.3, 0, 0), -90, tall * PX / (high - low))
+        bird_ = put(B.flatten(model, pose=B.sample_anim(sit, t * LOOP)), (0.3 - on[0] * tall, on[2] * tall, on[1] * tall), -90)
+        b = seen(put(B.flatten(lawn, texture_id=1), (0, 0, 0)) + body + bird_, [atlas, l_atlas, w_atlas], (0.2, 1.95, 0.2), cell, block, ssaa=3)
+        im = Image.new("RGB", (2 * cell[0], cell[1]))
+        im.paste(a, (0, 0))
+        im.paste(b, (cell[0], 0))
+        frames.append(im)
+    row = Image.new("RGB", (frames[0].width, frames[0].height * 6))
+    for k in range(6):
+        row.paste(frames[k * steps // 6], (0, k * frames[0].height))
+    pal = row.quantize(160, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    small = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    small[0].save(path, save_all=True, append_images=small[1:], duration=2400 // steps, loop=0, optimize=False, disposal=1)
+    print(path, frames[0].size, len(frames), "frames,", os.path.getsize(path) // 1024, "KB")
+
+
 if __name__ == "__main__":
     os.makedirs(P.OUT, exist_ok=True)
     what, out = (sys.argv[1:] + [None, None])[:2]
     if what == "grounds":
         grounds(out or P.OUT + "hawk_grounds.png")
+    elif what == "gif":
+        gif(out or P.OUT + "hawk.gif")
     elif what == "export":
         export()
     else:
