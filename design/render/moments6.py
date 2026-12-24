@@ -735,7 +735,7 @@ def ivory(b=0.0, seed=3):
 
 
 E6.P.update(__import__("sculpt").pal(**{**E6.six("horn", "4a2c2c", "87604c", "bf9a70", "e4cb9c", "f8ecc8", "fffdf0"), **E6.six("obs", "07040f", "160c28", "2b184a", "482a7c", "744cb4", "b090e4"),
-                                        **E6.six("bile", "0e1f0c", "2a5418", "5a9022", "9cc832", "d4ea66", "f8fbc0"), **E6.six("rose", "2a0418", "661034", "b0204c", "e8506c", "ff94a0", "ffd8d4"),
+                                        **E6.six("bile", "0e1f0c", "2a5418", "5a9022", "9cc832", "d4ea66", "f8fbc0"), **E6.six("brute", "0c2228", "1f4648", "417672", "7aa392", "c2bd9a", "f0e2c0"), **E6.six("helm", "07060c", "15151f", "262a38", "424a5c", "76839a", "ccd8e6"), **E6.six("rose", "2a0418", "661034", "b0204c", "e8506c", "ff94a0", "ffd8d4"),
                                         **E6.six("brass", "2e1410", "6e3a12", "b4741e", "e8ac3c", "fcd876", "fff4c4")}))
 
 
@@ -882,33 +882,62 @@ def eye():
     return Thing("Trophy_Eye", k, (60, on), (210, loop), (32, lambda f: {**sinks_(f), **gaze(1 - ease(0, 5, f))}), eye.__doc__, tall=1.7, wide=1.6)
 
 
-def jar():
-    """What burst out of the Brute, caught in a jar as high as a knee: it still seethes. It stands on a stump."""
+def fist():
+    """The Brute's fist, as high as a man's belt, stitched across its wrist and still clenched: it comes up out of a heap of stones in its iron cuff, a spike of bone through it.
+    (What hangs of him in the camp is the same: camp6.fist.)"""
     k = E6.Kit("Root", 4)
     lift = k.joint(k.root, (0, 0, 0), name="Lift")
-    k.add(lift, (0, 14, 0), (40, 32, 36), E6.wood("bark", 0.10, 3), p=4.0, name="Stump")
-    k.add(lift, (0, 31, 0), (36, 3, 33), E6.wood("oak", 0.16, 4), p=5.0, name="Cut")
-    for i, (x, z) in enumerate(((22, 8), (-21, 10), (4, -20))):
-        k.add(lift, (x, 5, z), (14, 12, 12), E6.wood("bark", 0.06, 6 + i), rot=q_axis("y", 40 * i), p=4.0, name="Root%d" % i)
-    j = k.joint(lift, (0, 33, 0), name="Jar")
-    bile = E6.glows(hexes(MOSS), lambda p: 0.44 + 0.010 * p[..., 1] - 0.006 * p[..., 0] + 0.22 * (noise(p[..., 0] + 40, p[..., 1] + 60, 6.0, 5) > 0.62))
-    k.lit(j, (0, 19, 0), (30, 34, 30), bile, name="Bile")
-    k.lit(j, (0, 19, 0), (35, 28, 24), bile, name="BileB")
-    k.lit(j, (0, 19, 0), (24, 28, 36), bile, name="BileC")
-    k.add(j, (0, 1, 0), (32, 4, 32), E6.mat("silver", 1.3, 0.06), p=4.0, name="Sole")
-    k.add(j, (0, 40, 0), (25, 8, 25), E6.mat("silver", 1.3, 0.12), p=4.0, name="Lip")
-    k.add(j, (0, 47, 0), (31, 8, 31), E6.leather(0.10, 4), p=4.0, name="Lid")
-    k.add(j, (0, 42, 0), (29, 4, 29), E6.wound("cord", 3, 0.10, 6), p=4.0, name="Cord")
-    bub = []
-    for i in range(4):
-        x = k.lit(j, ((-9, 8, 2, -4)[i], 8, (15.5, 16, 18.6, 18.4)[i]), (6, 6, 4), E6.glows(hexes(MOSS), lambda p: 0.86), name="Bubble%d" % i)
-        bub.append(x.name)
-    k.done()
+    cairn(k, lift, 5, 33, 6)
 
-    def seethes(f, n=120):
-        return {b: {"pos": (0, 30 * (((f / n) * (2 if i % 2 else 1) + 0.27 * i) % 1.0), 0), "big": 0.5 + 0.7 * math.sin(math.pi * (((f / n) * (2 if i % 2 else 1) + 0.27 * i) % 1.0))} for i, b in enumerate(bub)}
-    return Thing("Trophy_Jar", k, (40, lambda f: {"Lift": {"pos": (0, slams(f, 7, 280, 6), 0)}, "Jar": {"rot": q_axis("z", quivers(f, 8, 9, 0.8, 9)), "pos": (0, 9 * bump(7, 18, f), 0)}, **seethes(f)}), (120, seethes), (32, lambda f: {**sinks_(f), **seethes(f)}),
-                 jar.__doc__, tall=1.4, wide=0.8)
+    def seam(ctx, c):
+        if ctx.face not in ("front", "left"):
+            return c
+        i, j = np.mgrid[0:ctx.h, 0:ctx.w]
+        y = 0.74 * ctx.h + 2.0 * np.sin(j * 0.23)
+        stitch = (np.abs(i - y) < 6.0) & (j % 9 < 2.6) & (j > 2) & (j < ctx.w - 3)
+        c = np.where(stitch[..., None], np.array((186, 44, 44), np.float32), c)
+        return np.where((np.abs(i - y) < 1.4)[..., None], np.array((96, 14, 28), np.float32), c)
+    skin = lambda b=0.0, n=3, deco=(): E6.mat("brute", 1.50, b - 0.34, [E6.mottle(6.0, 0.12, n), E6.mottle(2.4, 0.05, n + 7)], list(deco))
+    k.add(lift, (0, 17, 0), (44, 26, 38), E6.metal("iron", 0.06, 5, [E6.studs("gold", [(0, -13), (0, 0), (0, 13)], 1.8)]), p=5.0, name="Cuff")
+    k.add(lift, (0, 31, 0), (48, 7, 42), E6.metal("iron", 0.18, 6), p=4.0, name="Rim")
+    hand = k.joint(lift, (0, 33, 0), q_axis("z", -5), name="Hand")
+    k.add(hand, (0, 23, -2), (58, 46, 40), skin(0.0, 3, [seam]), p=6.0, name="Back")
+    for i, x in enumerate((-21.5, -7.2, 7.2, 21.5)):                               # four fingers, folded down before the palm
+        k.add(hand, (x, 48 - (i == 3) * 3, 3), (13, 17, 34), skin(0.22 - 0.05 * (i % 2), 5 + i), p=5.0, name="Knuckle%d" % i)
+        k.add(hand, (x, 36 - (i == 3) * 3, 21), (12, 25, 12), skin(0.07 - 0.03 * (i % 2), 9 + i), p=5.0, name="Finger%d" % i)
+    k.add(hand, (-17, 22, 25), (34, 12, 13), skin(0.12, 14), rot=q_axis("z", 24), p=5.0, name="Thumb")
+    bone = k.joint(hand, (27, 44, -8), q_axis("z", -36), name="Spike")
+    k.add(bone, (0, 14, 0), (12, 52, 12), ivory(0.10, 4), p=5.0, name="Bone")
+    k.add(bone, (0, 47, 0), (7, 18, 7), ivory(0.18, 5), p=4.0, name="Tip")
+    k.done()
+    return Thing("Trophy_Fist", k, (40, lambda f: {"Lift": {"pos": (0, slams(f, 7, 280, 6), 0)}, "Hand": {"rot": q_axis("z", quivers(f, 8, 8, 0.8, 9))}}), (120, lambda f: {"Hand": {"rot": q_axis("z", 0.9 * math.sin(TAU * f / 120.0))}}), (32, sinks_),
+                 fist.__doc__, tall=1.9, wide=1.2)
+
+
+def helm():
+    """The Guardian's helm on a stone that moss has begun to take: black iron, a crown of five spikes on it, its light still behind the slit. (In the camp: camp6.crown.)"""
+    k = E6.Kit("Root", 4)
+    lift = k.joint(k.root, (0, 0, 0), name="Lift")
+    k.add(lift, (0, 13, 0), (60, 30, 50), stone_mat(-0.02, 4), p=4.0, name="Block")
+    for i, (x, z, w) in enumerate(((36, 12, 20), (-35, 8, 23), (14, -28, 22), (-20, 26, 15))):
+        k.add(lift, (x, w * 0.30, z), (w, int(w * 0.8), int(w * 0.9)), stone_mat(0.03 * (i % 2), 6 + i), rot=q_axis("y", 40 * i + 12), p=3.0, name="Stone%d" % i)
+    head = k.joint(lift, (0, 28, 0), q_mul(q_axis("y", -8), q_axis("z", 4)), name="Helm")
+    iron = lambda b=0.0, n=4: E6.mat("helm", 1.5, b - 0.40, [E6.mottle(5.0, 0.08, n), E6.mottle(2.0, 0.05, n + 9)])
+    k.add(head, (0, 22, 0), (48, 44, 42), iron(0.02, 3), p=6.0, name="Skull")
+    k.lit(head, (0, 25, 20.8), (40, 9, 3), E6.glows(hexes(VOID), lambda p: 0.90 - 0.012 * np.abs(p[..., 0])), name="Slit")
+    k.add(head, (0, 16, 22), (8, 30, 7), iron(0.20, 5), p=4.0, name="Nose")
+    for s in (-1, 1):
+        k.add(head, (s * 20, 8, 11), (12, 32, 24), iron(0.10, 6), rot=q_axis("y", s * 12), p=5.0, name="Cheek%d" % (s + 1))
+    k.add(head, (0, 45, 0), (56, 9, 50), E6.metal("gold", 0.02, 5), p=5.0, name="Band")
+    for i, (x, h) in enumerate(((-23, 22), (-12, 30), (0, 40), (12, 30), (23, 22))):
+        z = 19 - 0.022 * x * x
+        a = k.joint(head, (x, 48, z), q_axis("z", -0.75 * x), name="Spike%d" % i)
+        k.add(a, (0, h / 2.0, 0), (9, h, 9), iron(0.16, 7 + i), p=4.0, name="Iron%d" % i)
+        k.lit(a, (0, h + 4, 0), (7, 9, 7), E6.glows(hexes(VOID), lambda p: 0.80 + 0.02 * p[..., 1]), rot=q_axis("y", 45), name="Point%d" % i)
+    k.done()
+    glow = lambda f, n=120: {"Slit": {"big": (1, 1 + 0.22 * math.sin(TAU * f / n), 1)}}
+    return Thing("Trophy_Crown", k, (40, lambda f: {"Lift": {"pos": (0, slams(f, 7, 280, 6), 0)}, "Helm": {"rot": q_axis("z", quivers(f, 8, 7, 0.8, 9))}, **glow(0)}), (120, glow), (32, lambda f: {**sinks_(f), **glow(0)}),
+                 helm.__doc__, tall=2.1, wide=1.2)
 
 
 def briar():
@@ -2580,13 +2609,13 @@ def given(name):
 GATE_THINGS = {**{"Lost_" + n: (lambda n=n: given(n)) for n in LOST}, **{"Gate_" + n: (lambda n=n: gate(n)) for n in GATES}, "Lamplight": lamplight, "Standard_Falls": standard_falls, **{"Spark_" + c: (lambda c=c: spark(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}}
 
 
-THINGS = {"Standard": standard, **EMBLEMS, **GATE_THINGS, "Great_Die": great_die, **{"Great_" + c: (lambda c=c: planted(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, "Trophy_Tusk": tusk, "Trophy_Bell": bell, "Trophy_Eye": eye, "Trophy_Jar": jar,
+THINGS = {"Standard": standard, **EMBLEMS, **GATE_THINGS, "Great_Die": great_die, **{"Great_" + c: (lambda c=c: planted(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, "Trophy_Tusk": tusk, "Trophy_Bell": bell, "Trophy_Eye": eye, "Trophy_Fist": fist, "Trophy_Crown": helm,
           "Trophy_Rose": briar, "Trophy_Heart": heart_of_steel, "Trophy_Claws": claws, "Loot_Coin": loot_coin, "Loot_Potion": loot_potion, "Loot_Bread": loot_bread, "Loot_Die": loot_die, "Loot_Find": loot_find}
 PLAYS = {"Glory": glory, "Glory_Great": lambda: glory("Glory_Great", None, 210, 150, 13, 2.1, 16, 46, False, 220.0), "Sun_Opens": sun_opens, "Slam": slam, "Fire_Wakes": fire_wakes, **ENTERS, **{"Level_" + c: (lambda c=c: level(c)) for c in CLASS}, **{"Gather_" + e.capitalize(): (lambda e=e: gather(e)) for e in ELEMENTS}}
 
 
 # ------------------------------------------------------------------------------------------------ the pack's files
-LIGHTS = {"Trophy_Heart": {"Color": "#c52", "Radius": 3}, "Trophy_Jar": {"Color": "#592", "Radius": 3}, "Trophy_Eye": {"Color": "#92c", "Radius": 3}}     # what burns or shines by itself throws a light of its own (a camp by night)
+LIGHTS = {"Trophy_Heart": {"Color": "#c52", "Radius": 3}, "Trophy_Crown": {"Color": "#82c", "Radius": 3}, "Trophy_Eye": {"Color": "#92c", "Radius": 3}}     # what burns or shines by itself throws a light of its own (a camp by night)
 ABOUT = ("What stands in the world in the moments between the blows (stage/Pieces, world/PieceCue). Written by design/render/moments6.py; never by hand. pieces, by word: model, a model asset of the "
          "pack; on, loop, off: the lengths of its three clips, ms, for what stays (idle, goes: their names where they are others); ms: the length of Play, for what happens once; tall, wide: blocks. grows: what a hero shows as they gain a level "
          "(level and their class) or as a spell of theirs becomes another (its name): at, ms from its beginning; piece; where on them (feet, hand, arm, over, chest, before, side, other side, head); off: so far "
@@ -2617,6 +2646,7 @@ def export(only=()):
     """Every thing and every play, into the pack, and rpg/pieces.json."""
     path = os.path.join(RPG, "pieces.json")
     rows = json.load(open(path))["pieces"] if only and os.path.exists(path) else {}
+    rows = {w: r for w, r in rows.items() if w in THINGS or w in PLAYS}          # (what is no longer made here is no longer named)
     for word, make in list(THINGS.items()) + list(PLAYS.items()):
         if only and word not in only:
             continue

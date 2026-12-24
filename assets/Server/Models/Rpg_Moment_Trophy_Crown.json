@@ -1,26 +1,26 @@
 {
-  "Model": "Items/FragmentRPG/Props/Moment_Trophy_Jar.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Moment_Trophy_Jar_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Moment_Trophy_Crown.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Trophy_Crown_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -0.57,
+      "X": -0.88,
       "Y": 0.0,
-      "Z": -0.57
+      "Z": -0.88
     },
     "Max": {
-      "X": 0.57,
-      "Y": 1.41,
-      "Z": 0.57
+      "X": 0.88,
+      "Y": 2.05,
+      "Z": 0.88
     }
   },
   "AnimationSets": {
     "On": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Jar/On.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Crown/On.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }
@@ -29,7 +29,7 @@
     "Loop": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Jar/Loop.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Crown/Loop.blockyanim",
           "Looping": true,
           "BlendingDuration": 0
         }
@@ -38,7 +38,7 @@
     "Off": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Jar/Off.blockyanim",
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Crown/Off.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }
@@ -46,7 +46,7 @@
     }
   },
   "Light": {
-    "Color": "#592",
+    "Color": "#82c",
     "Radius": 3
   }
 }

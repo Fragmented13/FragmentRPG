@@ -188,22 +188,23 @@ final class Between {
 
     // ================================================================================= beaten
 
-    /** Carried back: where the three others are round the fire, ahead of him and to his right; how long the first stays low, and how long after one the next gets up, ms. */
-    private static final double[][] CARRIED = {{3.3, -2.3}, {3.3, 2.3}, {5.9, 1.3}, {5.9, -1.3}};
+    /** Carried back: where the others are round the fire, beyond it as he sees it and to its right; how long the first stays low, and how long after one the next gets up, ms. */
+    private static final double[][] CARRIED = {{-0.7, -2.4}, {-0.7, 2.4}, {1.9, 1.4}, {1.9, -1.4}};
     static final int LOW = 1500, RISE = 520;
     /** How large their stone is there: it hangs at 1.3 blocks for one who lies, and has to clear the head of one who kneels. */
     private static final double OVER_LOW = 1.4;
 
     /**
      * A lost fight: they have been carried to last night's fire, or to the gate. They are low on the ground there, round the fire, the stone of each still over them; one after
-     * another it goes up and opens, and they get up. It is quiet, it keeps him from nothing, and when he walks on they come. way: along the road.
+     * another it goes up and opens, and they get up. It is quiet, it keeps him from nothing, and when he walks on they come. ember: the fire ({@link #burning}), null at the
+     * gate; way: how he looks, at the fire or along the road.
      */
-    void carried(float way) {
+    void carried(Vector3d ember, float way) {
         Store<EntityStore> store = store();
         long now = System.currentTimeMillis();
         Vector3d him = new Vector3d(him());
         double fx = -Math.sin(way), fz = -Math.cos(way);
-        Vector3d ember = burning(new Cells(o.world), new Vector3d(him.x + fx * 4, him.y, him.z + fz * 4)), mid = ember != null ? ember : new Vector3d(him.x + fx * 4, him.y, him.z + fz * 4);
+        Vector3d mid = ember != null ? ember : new Vector3d(him.x + fx * 4, him.y, him.z + fz * 4);
         if (ember != null) {
             PieceCue f = PieceCue.stand(store, "Fire_Wakes", ember, PieceCue.toward(ember, him), 0.8, 0, false, now);
             if (f != null) o.runners.add(f);
@@ -213,7 +214,7 @@ final class Between {
             BattleUnit u = o.band.members.get(seat);
             if (seat == o.band.mine || !u.live()) continue;
             double[] c = CARRIED[Math.min(n, CARRIED.length - 1)];
-            Vector3d p = new Vector3d(him.x + fx * c[0] - fz * c[1], him.y, him.z + fz * c[0] + fx * c[1]);
+            Vector3d p = new Vector3d(mid.x + fx * c[0] - fz * c[1], him.y, mid.z + fz * c[0] + fx * c[1]);
             double y = Feet.floor(o.world, p.x, p.y, p.z, 2, 3);
             if (Double.isNaN(y)) continue;                              // no ground there: this one stands beside him, as they came
             p.y = y;
@@ -226,10 +227,14 @@ final class Between {
         o.log("carried back: %d of them get up, %s", n, ember == null ? "no fire near" : "by the fire");
     }
 
-    /** The floor under a fire that burns near a place; null for none. */
-    private static Vector3d burning(Cells cells, Vector3d at) {
+    /** How far from a clearing's middle its camp's fire may burn: it is 3 to 5 blocks beside the road in the three camps (rpg/sites/camp.*.json). */
+    private static final int BESIDE = 7;
+
+    /** The floor under the fire that burns in a clearing; null for none, or where nobody has loaded it. */
+    Vector3d burning(Vector3d at) {
+        Cells cells = new Cells(o.world);
         Vector3d best = null;
-        for (int x = (int) Math.floor(at.x) - 4; x <= at.x + 4; x++) for (int z = (int) Math.floor(at.z) - 4; z <= at.z + 4; z++) for (int y = (int) Math.floor(at.y) - 2; y <= at.y + 3; y++) {
+        for (int x = (int) Math.floor(at.x) - BESIDE; x <= at.x + BESIDE; x++) for (int z = (int) Math.floor(at.z) - BESIDE; z <= at.z + BESIDE; z++) for (int y = (int) Math.floor(at.y) - 2; y <= at.y + 3; y++) {
             int id = cells.id(x, y, z);
             if (id <= 0 || !fire(Cells.name(id))) continue;
             Vector3d p = new Vector3d(x + 0.5, y, z + 0.5);

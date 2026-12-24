@@ -223,7 +223,7 @@
  "bosses": {
   "about": "By the unit's name in the rules: its scenes by moment (enters; told: the first blow it winds up; half: from here on it acts twice a turn; falls; and of the lands' bosses, told by their tricks: kneels, rises, enough, freed), the line under its name in each (eight words at the most; {bloat}: the sword hits that fill the Brute, {pips}: the hits that break the blow it shows, both from the rules), its sounds (voice, step, blow; else those of all); as: mini or boss, for the lands' creatures, whose rules do not say it. Its clips are clips.json's roles enters, glares and rages; its company's are hail and dread. The five below the first two are the bosses of docs/design/enemies.md and wait for them: until they have scenes of their own they come in by their rank's.",
   "Aberrant Brute": {
-   "trophy": "Jar",
+   "trophy": "Fist",
    "scenes": {"enters": "brute-comes", "told": "brute-fills", "half": "brute-rages", "falls": "brute-falls"},
    "lines": {"enters": "{bloat} sword hits and he bursts over you", "told": "His belly is full. {pips} hits stop it", "half": "He attacks twice a turn now"},
    "sounds": {"voice": "SFX_Bear_Voidtaken_Growl", "step": "SFX_Goblin_Mace_Club_Slam_Impact", "blow": "SFX_Goblin_Feastmaster_Vomit_Splash"}},
@@ -237,7 +237,7 @@
   "Firesteel Golem": {"trophy": "Heart", "as": "mini", "scenes": {"enters": "golem-comes"}, "lines": {"enters": "Hit it while it glows. Ice cracks it"}, "sounds": {"voice": "SFX_Golem_Firesteel_Alerted_01"}},
   "Feastmaster": {"trophy": "Bell", "as": "boss", "scenes": {"enters": "feastmaster-comes", "enough": "feastmaster-enough"}, "lines": {"enters": "Stop every dish before it reaches him", "enough": "Now he throws the goblins beside him"}, "sounds": {"voice": "SFX_Goblin_Feastmaster_VO_Rally", "step": "SFX_Goblin_Feastmaster_Slam"}},
   "Voidtaken Bear": {"trophy": "Claws", "as": "mini", "scenes": {"enters": "bear-comes"}, "lines": {"enters": "Never hit it the same way twice"}, "sounds": {"voice": "SFX_Bear_Voidtaken_Roar"}},
-  "Void Guardian": {"trophy": "Eye", "as": "boss", "scenes": {"enters": "guardian-comes", "freed": "guardian-freed", "falls": "guardian-rubble"}, "lines": {"enters": "When it bends, strike the blade in it", "freed": "The giant is free and fights for you", "falls": "The sword stayed in. The Eye is loose"}, "sounds": {"voice": "SFX_Golem_Earth_Wake"}},
+  "Void Guardian": {"trophy": "Crown", "as": "boss", "scenes": {"enters": "guardian-comes", "freed": "guardian-freed", "falls": "guardian-rubble"}, "lines": {"enters": "When it bends, strike the blade in it", "freed": "The giant is free and fights for you", "falls": "The sword stayed in. The Eye is loose"}, "sounds": {"voice": "SFX_Golem_Earth_Wake"}},
   "Great Void Eye": {"trophy": "Eye", "as": "boss", "scenes": {"enters": "eye-comes"}, "lines": {"enters": "It sat in the giant's chest"}, "sounds": {"voice": "SFX_Eye_Void_Alerted"}}
  },
 

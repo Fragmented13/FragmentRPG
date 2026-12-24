@@ -369,12 +369,17 @@ final class OnFoot implements Questions.Host {
 
     /** Puts the player at the near edge of a clearing, looking along the road. */
     private Vector3d takeTo(Store<EntityStore> store, Ref<EntityStore> me, int clearing) {
+        return takeTo(store, me, clearing, null);
+    }
+
+    /** ... or looking at something there. */
+    private Vector3d takeTo(Store<EntityStore> store, Ref<EntityStore> me, int clearing, Vector3d looks) {
         Clearing c = realm.clearings().get(clearing);
         double fx = -Math.sin(c.yawIn()), fz = -Math.cos(c.yawIn());
         Vector3d p = new Vector3d(c.middle().x - fx * 4, c.middle().y, c.middle().z - fz * 4);
         double y = Feet.floor(world, p.x, p.y, p.z, 2, 3);
         if (!Double.isNaN(y)) p.y = y;
-        Battle.placeFacing(store, me, p, c.yawOut());
+        Battle.placeFacing(store, me, p, looks == null ? c.yawOut() : Realm.yaw(looks.x - p.x, looks.z - p.z));
         return p;
     }
 
@@ -1106,10 +1111,14 @@ final class OnFoot implements Questions.Host {
         if (b.fight.result.win) piece("what they won", () -> spoils(store, b, t, now));
         if (!b.fight.result.win && journey.step() != Journey.Step.OVER) {      // the band has carried him back to last night's fire, or to the gate
             clearSite(store);
-            Vector3d at = takeTo(store, me, startAt());
-            band.gather(store, at, realm.clearings().get(startAt()).yawOut());
+            Clearing back = realm.clearings().get(startAt());
+            Vector3d[] ember = {null};
+            piece("the fire they are carried to", () -> ember[0] = between.burning(back.middle()));
+            Vector3d at = takeTo(store, me, startAt(), ember[0]);
+            float way = ember[0] == null ? back.yawOut() : Realm.yaw(ember[0].x - at.x, ember[0].z - at.z);
+            band.gather(store, at, way);
             fetched = System.currentTimeMillis() + 3000;
-            piece("they are helped up", () -> between.carried(realm.clearings().get(startAt()).yawOut()));
+            piece("they are helped up", () -> between.carried(ember[0], way));
         }
         onward();
     }

@@ -58,7 +58,7 @@ falls in the upper third as the scene begins and stands 2.5 s; the scenes' shots
 | A fight, 1 | The band before the lens. Their standard drives itself into the ground between them, its cloth drops open, light goes up behind it, all four lift what they carry | 1.45 s |
 | A fight, 2 | The weapon of whoever felled the last of them, as tall as they are, falls out of the sky and stands in the ground; that hero cheers first, then the others | 1.45 s |
 | A fight, 3 | A golden die as high as their knees falls, jumps twice, rolls and lies: a twenty | 1.6 s |
-| A mini boss | What it leaves (jar, rose, heart, claws) comes down beside them with a jolt, then the standard; the eye goes a little round them | 3 s |
+| A mini boss | What it leaves (fist, rose, heart, claws) comes down beside them with a jolt, then the standard; the eye goes a little round them | 3 s |
 | A land's boss | The same, larger, slower, with a great light; the eye goes round them to the end | 5 s |
 
 On the road he is his own again as the scene ends (`Options.walks`): the crest stands on over his walking, the friends cheer on for a second, and **what was won bursts up
