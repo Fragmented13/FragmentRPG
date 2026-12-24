@@ -101,7 +101,8 @@ final class ShotScenes {
         });
     }
 
-    private static void laid(Paper p, int i, String kind, String id, Consumer<Site> to) {
+    /** Lays one stop, hands its site on while it stands, and takes it away again. */
+    static void laid(Paper p, int i, String kind, String id, Consumer<Site> to) {
         Object[] bare = p.b.now();
         Standing st = new Standing(p.b, p.b, p.t, p.def, p.seed, i, kind, id, null, true);
         while (st.step()) { }
