@@ -320,6 +320,11 @@
    "about": "The great moves of the big ones, by the pieces of their scenes (rpg/tricks.json great; design/render/scenes6.py): as it gathers, and as it strikes. While one plays, neither the wind-up's own gathering nor a wave nor what a heavy blow does to the ground is heard with it.",
    "Rpg_Prop_Rift_Rises": "SFX_Rpg_Great_Rift_Gathers", "Rpg_Prop_Rift": "SFX_Rpg_Great_Rift_Strikes", "Rpg_Prop_Bile_Gathers": "SFX_Rpg_Great_Bile_Gathers", "Rpg_Prop_Bile_Pool": "SFX_Rpg_Great_Bile_Strikes", "Rpg_Prop_Roots_Gather": "SFX_Rpg_Great_Roots_Gathers", "Rpg_Prop_Root_Tangle": "SFX_Rpg_Great_Roots_Strikes", "Rpg_Prop_Furnace_Gathers": "SFX_Rpg_Great_Furnace_Gathers", "Rpg_Prop_Furnace_Wheel": "SFX_Rpg_Great_Furnace_Strikes", "Rpg_Prop_Belly_Gathers": "SFX_Rpg_Great_Belly_Gathers", "Rpg_Prop_Quake_Row": "SFX_Rpg_Great_Belly_Strikes", "Rpg_Prop_Rift_Gathers": "SFX_Rpg_Great_Roar_Gathers", "Rpg_Prop_Rift_Row": "SFX_Rpg_Great_Roar_Strikes", "Rpg_Prop_Slam_Rises": "SFX_Rpg_Great_Mountain_Gathers", "Rpg_Prop_Rubble_Row": "SFX_Rpg_Great_Mountain_Strikes", "Rpg_Prop_Stare_Gathers": "SFX_Rpg_Great_Stare_Gathers", "Rpg_Prop_Stare_Row": "SFX_Rpg_Great_Stare_Strikes"
   },
+  "pieces": {
+   "about": "What a scene stands in the world (a SCENE cue, piece, by its word in rpg/pieces.json) and is heard by itself, timed from its first frame. Where one is heard, or the fight is won, the scene's own blow, crack and step are not: they are in it. One of a won fight's pieces that has its own way of winning is under won, by the word after =.",
+   "Wall_Breaks": "SFX_Rpg_Enters_Wall", "Plates_Come": "SFX_Rpg_Enters_Plates", "Feast_Breaks": "SFX_Rpg_Enters_Feast", "Air_Torn": "SFX_Rpg_Enters_Air", "Stone_Wakes": "SFX_Rpg_Enters_Stone", "Sky_Opens": "SFX_Rpg_Enters_Sky", "Roots_Open": "SFX_Rpg_Enters_Roots",
+   "Bile_Gathers": "SFX_Rpg_Great_Bile_Gathers", "Bile": "SFX_Rpg_Hit_Bile_Heavy", "Standard_Falls": "SFX_Rpg_Standard_Falls", "Great_Die": "=die"
+  },
   "goes": {"about": "What a body breaks into a second and a half after it fell (rpg/waves.json, gone).", "dust": "SFX_Rpg_Goes_Dust", "bone": "SFX_Rpg_Goes_Bone", "wood": "SFX_Rpg_Goes_Wood", "void": "SFX_Rpg_Goes_Void", "ember": "SFX_Rpg_Goes_Ember"},
   "rim": {"about": "The rim under those a told blow will reach (stage/Marked): it tightens with a turn that begins, and goes white in the last half second.", "tight": "SFX_Rpg_Rim_Tight", "white": "SFX_Rpg_Rim_White"},
   "guests": {"about": "Who stands beside the band for a while (forms.json guests), and is heard himself.", "ember wolf": {"comes": "SFX_Rpg_Wolf_Climbs", "strikes": "SFX_Rpg_Wolf_Bites", "goes": "SFX_Rpg_Wolf_Sinks"}},
@@ -378,7 +383,7 @@
   "sip":      "SFX_Health_Potion_High_Drink",
   "turn":     "SFX_Rpg_Turn",
   "round":    "SFX_Rpg_Round",
-  "won":      {"about": "A fight is won, by the greatest it was against (stage/Moments.role): mini and boss are those of the rules.", "plain": "SFX_Rpg_Victory_Small", "mini": "SFX_Rpg_Victory_Great", "boss": "SFX_Rpg_Victory_Land"},
+  "won":      {"about": "A fight is won, by the greatest it was against (stage/Moments.role): mini and boss are those of the rules.", "plain": "SFX_Rpg_Victory_Small", "mini": "SFX_Rpg_Victory_Great", "boss": "SFX_Rpg_Victory_Land", "die": "SFX_Rpg_Victory_Die", "journey": "SFX_Rpg_Journey_Won"},
   "lost":     "SFX_Rpg_Lost",
   "announce": "SFX_Rpg_Warn_Light",
   "announceHeavy": "SFX_Rpg_Warn_Heavy",
@@ -392,7 +397,7 @@
   "level":    "SFX_Rpg_Level",
   "found":    "SFX_Rpg_Found",
   "mapOpens": "SFX_Rpg_Map_Opens", "mapStone": "SFX_Rpg_Map_Stone", "mapFolds": "SFX_Rpg_Map_Folds", "wayLifts": "SFX_Rpg_Way_Lifts",
-  "tooth":    "SFX_Rpg_Boss_Tooth",
+  "tooth":    "SFX_Rpg_Boss_Tooth", "fireWakes": "SFX_Rpg_Fire_Wakes", "lamp": "SFX_Rpg_Lamp_Lit",
   "evolution": {"about": "A spell becomes another, by the element it gathers from (fire, ice, storm, light, earth, mend, steel, void, wind, arcane).", "plain": "SFX_Rpg_Evolve_Arcane", "fire": "SFX_Rpg_Evolve_Fire", "ice": "SFX_Rpg_Evolve_Ice", "storm": "SFX_Rpg_Evolve_Storm", "light": "SFX_Rpg_Evolve_Light", "earth": "SFX_Rpg_Evolve_Earth", "mend": "SFX_Rpg_Evolve_Mend", "steel": "SFX_Rpg_Evolve_Steel", "void": "SFX_Rpg_Evolve_Void", "wind": "SFX_Rpg_Evolve_Wind", "arcane": "SFX_Rpg_Evolve_Arcane"},
   "enters":   {"about": "What a great one comes in through (design/render/moments6.py): for a scene to name.", "wall": "SFX_Rpg_Enters_Wall", "plates": "SFX_Rpg_Enters_Plates", "feast": "SFX_Rpg_Enters_Feast", "air": "SFX_Rpg_Enters_Air", "stone": "SFX_Rpg_Enters_Stone", "sky": "SFX_Rpg_Enters_Sky", "roots": "SFX_Rpg_Enters_Roots"},
   "stations": {"about": "A place at the camp that is gone up to, by its word (rules/Journey.Task, and the trader, the pack).", "cook": "SFX_Rpg_Cook", "sharpen": "SFX_Rpg_Anvil", "train": "SFX_Rpg_Train", "scout": "SFX_Rpg_Watch",

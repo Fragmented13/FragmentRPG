@@ -1,0 +1,14 @@
+{
+ "Volume": -11.6,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Fire_Wakes_1.ogg"
+   ]
+  }
+ ]
+}

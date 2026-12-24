@@ -869,7 +869,13 @@ class SoundTest {
         assertEquals(1, SoundWalk.loud(0), 1e-9);
         assertEquals(-SoundWalk.FADES / 2, 20 * Math.log10(SoundWalk.loud((SoundWalk.FAR + SoundWalk.NEAR) / 2)), 0.01, "half way it is half as many dB down");
         assertTrue(SoundWalk.dark(22) && SoundWalk.dark(3) && !SoundWalk.dark(12) && !SoundWalk.dark(Double.NaN), "the land's own hour is the game's to sound like");
-        for (String role : List.of("open", "close", "raise", "choose", "no", "move", "deal", "take", "coin", "find", "level", "mend")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
+        for (String role : List.of("open", "close", "raise", "choose", "no", "move", "deal", "take", "coin", "find", "level", "mend", "found", "mapOpens", "mapStone", "mapFolds", "wayLifts", "won", "evolution", "power", "guard", "tooth", "fireWakes", "lamp")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
+        assertEquals(List.of(0.0, 3.0, 5.0), java.util.Arrays.stream(BOOK.steps("road")).boxed().limit(3).toList(), "the stones of the map's road climb the notes of the rest");
+        for (String table : List.of("won", "evolution", "enters")) for (String k : BOOK.keys(table)) assertNotNull(BOOK.known(LOOK.sound(table, k)), table + " " + k);
+        for (String k : BOOK.keys("pieces")) {
+            String e = BOOK.event("pieces", k, null);
+            assertNotNull(BOOK.known(e.startsWith("=") ? LOOK.sound("won", e.substring(1)) : e), "pieces " + k);
+        }
         for (dev.fragment.rpg.rules.Journey.Task t : dev.fragment.rpg.rules.Journey.Task.values()) assertNotNull(BOOK.known(LOOK.sound("stations", t.word)), t.word);
         for (var w : dev.fragment.rpg.rules.Journey.What.values()) {
             String is = SoundWalk.gain(new dev.fragment.rpg.rules.Journey.Change(w, -1, 1, 3));

@@ -774,17 +774,17 @@ def ground_blaze():
 def ground_rime():
     """Ferns of rime run out, crystals stand up out of them, and by and by they shatter."""
     d = 1.36
-    y = mix(d, (grains(d, lines(d, (0, 40), (.10, 460), (.30, 90), (.8, 12), (1.0, 40), (1.22, 260), (d, 5)), 2500, 10800, (7, 26), 1.9), 0, 0), (air(d, lines(d, (0, 4600), (.3, 6400), (d, 5600)), .25, lines(d, (0, 0), (.12, 1), (.5, .2), (d, 0))), 0, -7), (glass(note("A6"), .7, .14, -40), .09, -7), (glass(note("D7"), .6, .12, -40), .18, -9),
-            (hit(.2, touches(5, .04, .04, .0002), matter(1300, 10000, 40, -1, (.05, .02))), 1.18, -7))
+    y = mix(d, (grains(d, lines(d, (0, 40), (.10, 460), (.30, 90), (.8, 12), (1.0, 30), (1.22, 90), (d, 5)), 2500, 10800, (7, 26), 1.9), 0, 0), (air(d, lines(d, (0, 4600), (.3, 6400), (d, 5600)), .25, lines(d, (0, 0), (.12, 1), (.5, .2), (d, 0))), 0, -7), (glass(note("A6"), .7, .14, -40), .09, -7), (glass(note("D7"), .6, .12, -40), .18, -9),
+            (hit(.2, touches(5, .04, .04, .0002), matter(1300, 10000, 40, -1, (.05, .02))), 1.18, -17))
     return room(y, wet=-13, long=.5)
 
 
 def ground_void():
     """The ground goes black with a burning edge; what floats up out of it is drawn back in as it shuts."""
     d = 1.24
-    pull = lines(d, (0, 0), (.12, .55), (1.02, 1), (1.06, .05), (d, 0)) ** 1.7
+    pull = lines(d, (0, 0), (.12, .7), (1.02, .8), (1.06, .05), (d, 0)) ** 1.7
     y = mix(d, (np.sin(by(lines(d, (0, 73.4), (d, 55)), d)) * lines(d, (0, 0), (.1, 1), (1.0, .5), (d, 0)) + .6 * np.sin(by(lines(d, (0, 220), (d, 158)), d)) * lines(d, (0, 0), (.1, 1), (1.0, .4), (d, 0)), 0, -2), (air(d, lines(d, (0, 1500), (1.02, 280), (d, 200)), .75, pull), 0, 0),
-            (arcs(d, lines(d, (0, 0), (.1, 12), (1.0, 5), (d, 0)), 1500, 7500), 0, -10), (whump(.24, 112, 40, .025, .05), 1.04, -3), (grains(d, lines(d, (0, 20), (.9, 130), (1.03, 0), (d, 0)), 700, 5200, (2, 7), 2.0), 0, -9))
+            (arcs(d, lines(d, (0, 0), (.1, 12), (1.0, 5), (d, 0)), 1500, 7500), 0, -10), (whump(.24, 112, 40, .025, .05), 1.04, -10), (grains(d, lines(d, (0, 20), (.9, 130), (1.03, 0), (d, 0)), 700, 5200, (2, 7), 2.0), 0, -9))
     return room(y, wet=-12, long=.6, hi=3000)
 
 
@@ -1726,6 +1726,65 @@ def victory_land():
             (_brass(("D2", "D3", "A3", "D4", "F4", "A4", "D5"), 2.35, .03, 1.7, 1.35), 3.14, 0), (_brass(("D5", "A5"), 1.6, .05, 1.2, 1.0), 3.20, -7), (drum(49, 2.0, .55), 3.14, 1), (drum(73.4, 1.0, .3), 3.14, -3), (sum(voice(note(nm), 1.5, .30, .5) for nm in ("D4", "F4", "A4")), 1.70, -7), (sum(voice(note(nm), 2.4, .10, 1.7) for nm in ("D4", "A4", "D5", "F5", "A5")), 3.14, -3), (snap(.7, 2200, 11000, .15, .002), 3.14, -11),
             *[(chime(note(nm), 2.0, .50, -34), 3.18 + .12 * i, -9 + .8 * i) for i, nm in enumerate(("D5", "F5", "A5", "D6", "F6", "A6"))], (air(3.2, lines(3.2, (0, 1500), (1.7, 6400), (3.2, 4200)), .5, lines(3.2, (0, 0), (1.7, 1), (3.2, 0), bend=1.4)), 1.55, -12), (sweet(2.0, ("D7", "A6", "F7", "C7"), 12, (.06, .2), (0, .8)), 3.3, -13))
     return hall(room(y, wet=-16, long=.5), long=2.2, wet=-10)
+
+
+def victory_die():
+    """
+    The third way a fight is won: a die as large as a barrel comes down before the band (150 ms), hops once (383), its light opens under it (560), glory goes
+    up (620), and the horns say their four notes over that.
+    """
+    d, o = 2.72, .37
+    stone = mix(.5, (hit(.35, touches(3, .004, .008, .0003), matter(520, 7600, 26, -1.4, (.05, .012), ((610, 7, .2), (1420, 6, .2)))), 0, 0), (_slab(1.15, .12), 0, -1), (thump(.45, 150, 48, .03, .09, .0015, 2.8), 0, 0))
+    y = mix(d, (air(.17, lines(.17, (0, 2100), (.17, 520)), .7, hump(.17, .14)), 0, -10), (stone, .150, 0), (drum(87.3, .6, .13), .150, -5), (warp(stone, np.full(n_(.4), 1.22)), .383, -8), (sweet(.5, ("D6", "A5", "F6"), 16, (.05, .14), (0, .8)), .40, -14),
+            (chime(note("D5"), 1.0, .26, -16), .560, -8), (chime(note("A5"), 1.0, .26, -20), .580, -10), (_brass(("A3", "D4", "F4"), .15, .018, .06, 1.1), .25 + o, -4), (_brass(("A3", "D4", "F4"), .13, .018, .05, 1.1), .39 + o, -6), (_brass(("C4", "F4", "A4"), .20, .018, .06, 1.2), .52 + o, -3), (drum(98, .5, .09), .52 + o, -8),
+            (_brass(("D3", "A3", "D4", "F4", "A4", "D5"), 1.30, .022, .95, 1.25), .74 + o, 0), (drum(73.4, 1.0, .26), .74 + o, -2), (sum(voice(note(nm), 1.35, .08, .95) for nm in ("D4", "A4", "D5")), .74 + o, -7), (snap(.4, 2600, 11000, .09, .002), .74 + o, -13),
+            *[(chime(note(nm), 1.0, .26, -36), .76 + o + .10 * i, -9 + i) for i, nm in enumerate(("A5", "D6", "F6"))], (air(1.2, lines(1.2, (0, 2200), (.3, 6000), (1.2, 4200)), .5, lines(1.2, (0, 0), (.25, 1), (1.2, 0), bend=1.4)), .25 + o, -14))
+    return hall(room(y, wet=-16, long=.5), long=1.0, wet=-13)
+
+
+def journey_won():
+    """
+    The whole way is walked. Before them stands the gate of the last land, and light grows in its gap; the standard goes in (616 ms), glory opens (700) and
+    the horns call; then the band's ten lights go up round them one after another (from 1.0 s, 150 ms apart), each a note higher, while the two leaves of the
+    gate swing away (1.38 to 2.35 s); and with the sun that opens at their feet (2.52) everything stands on the one bright chord of the game, and stays.
+    """
+    d = 6.1
+    leaves = lines(d, (0, 0), (1.34, 0), (1.44, 1), (1.85, .75), (2.25, .55), (2.38, 0), (d, 0))
+    y = mix(d, (sum(voice(note(nm), 2.5, .8, .9) for nm in ("F3", "C4")), 0, -10), (air(2.6, lines(2.6, (0, 900), (2.5, 4800), (2.6, 4000)), .5, lines(2.6, (0, 0), (.6, .3), (2.45, 1), (2.6, 0))), 0, -12), (_planted(), .616, -2), (drum(65.4, 1.0, .28), .616, -3),
+            (_brass(("C4", "F4", "A4"), .17, .02, .06, 1.1), .70, -5), (_brass(("C4", "F4", "A4"), .15, .02, .06, 1.1), .88, -7), (_brass(("D4", "F4", "A4", "D5"), .62, .02, .30, 1.15), 1.05, -5), (_brass(("C4", "F4", "A4", "C5"), .70, .03, .30, 1.2), 1.72, -4),
+            *[(mix(1.1, (tine(note(nm), 1.0, .26, -22), 0, 0), (chime(note(nm), 1.0, .30, -30), 0, -5)), 1.0 + .15 * i, -7 + .25 * i) for i, nm in enumerate(("F4", "A4", "C5", "D5", "F5", "G5", "A5", "C6", "D6", "F6"))],
+            (creak(d, lines(d, (0, 20), (1.38, 34), (1.8, 21), (2.35, 11), (d, 11)), (170, 350, 720, 1380), (0, -2, -5, -9), (.020, .014, .010, .006), .4) * leaves, 0, -8), (_slab(.62, .16), 2.37, -10), (thump(.6, 96, 38, .04, .12, .003, 2.4), 2.37, -8),
+            *[(drum(65.4 if i % 2 else 87.3, .6, .13, -12), 2.05 + .118 * i, -13 + 2 * i) for i in range(4)],
+            (_brass(("F2", "C3", "F3", "A3", "C4", "F4", "A4", "C5"), 2.55, .03, 1.8, 1.35), 2.56, 0), (_brass(("F5", "C5"), 2.0, .06, 1.5, 1.0), 2.62, -8), (drum(43.7, 2.0, .6), 2.56, 1), (drum(87.3, 1.0, .3), 2.56, -4), (sum(voice(note(nm), 2.9, .10, 2.1) for nm in ("F4", "A4", "C5", "F5", "A5")), 2.56, -2),
+            (snap(.7, 2200, 11000, .15, .002), 2.56, -11), *[(chime(note(nm), 2.2, .6, -34), 2.60 + .13 * i, -9 + .7 * i) for i, nm in enumerate(("C5", "F5", "A5", "C6", "F6", "A6"))], (air(3.2, lines(3.2, (0, 5200), (.8, 6400), (3.2, 4200)), .5, lines(3.2, (0, 1), (.5, 1), (3.2, 0), bend=1.4)), 2.5, -13),
+            (sweet(2.4, ("C7", "A6", "F7", "D7"), 11, (.06, .2), (0, .85)), 2.75, -13))
+    return hall(room(y, wet=-16, long=.5), long=2.3, wet=-10)
+
+
+def standard_falls():
+    """Nobody holds it up any more: the cloth shivers, the pole leans and creaks, goes down in the grass (1.07 s), knocks once more, and the cloth comes down over it."""
+    d = 2.05
+    flap = lines(d, (0, .3), (.3, .8), (.85, .55), (1.05, 1), (1.12, .15), (1.25, .8), (1.75, .15), (d, 0)) * (.35 + .65 * np.abs(wander(d, 11)))
+    y = mix(d, (air(d, lines(d, (0, 900), (1.05, 1500), (1.3, 800), (d, 420)), .75, flap * rough(d, 40, .5)), 0, -3), (creak(1.1, lines(1.1, (0, 16), (.75, 30), (1.1, 95)), (300, 690, 1340, 2300), (0, -2, -6, -10), (.016, .011, .007, .004), .45) * lines(1.1, (0, .1), (.5, .5), (1.05, 1), (1.1, 0)), 0, -6),
+            (hit(.4, touches(4, .02, .03, .0009), matter(140, 2300, 46, -3, (.065, .010), ((205, 6, .2), (468, 5, .2)))), 1.07, 1), (thump(.45, 118, 44, .03, .09, .002, 2.6), 1.07, 1), (grains(.5, lines(.5, (0, 220), (.5, 5)), 900, 5200, (1.5, 4), 1.9), 1.07, -7),
+            (hit(.3, touches(2, .01, .02, .0009), matter(170, 2500, 40, -3, (.050, .009), ((250, 6, .2),))), 1.235, -7))
+    return room(y, wet=-14, long=.6)
+
+
+def fire_wakes():
+    """The fire of the camp is lit: a spark, it catches with a soft clap of air, leaps as high as a man, sparks go up into the evening; then it is a fire like any other."""
+    d = 2.15
+    e = lines(d, (0, 0), (.05, .15), (.11, 1), (.36, .72), (.8, .42), (1.5, .24), (d, 0))
+    y = mix(d, (hit(.08, touches(3, .012, .02, .0002), matter(2100, 9500, 18, -1, (.012, .004))), 0, -6), (whump(.6, 92, 46, .05, .13, -5), .067, 0), (air(d, lines(d, (0, 500), (.12, 1500), (.5, 640), (d, 330)), .9, e * rough(d, 42, .5)), 0, 0),
+            (air(d, lines(d, (0, 220), (.3, 330), (d, 150)), .5, e ** .8 * (.6 + .4 * wander(d, 9))), 0, -5), (grains(d, lines(d, (0, 0), (.09, 260), (.5, 170), (1.2, 110), (d, 30)), 1300, 8800, (2, 7), 2.3), 0, -4), (air(d, lines(d, (0, 2600), (.6, 6200), (d, 5200)), .4, lines(d, (0, 0), (.2, .6), (.7, 1), (1.6, 0), (d, 0))), 0, -14),
+            (sum(voice(note(nm), 1.5, .35, .9) for nm in ("D4", "A4")), .30, -13), (sweet(1.2, ("D6", "A6", "F6", "C7"), 9, (.04, .10), (0, .9)), .5, -14))
+    return room(warm(y, 1.4), wet=-15, long=.6)
+
+
+def lamp_lit():
+    """One lamp more along the way: a small flame takes, and its glass answers."""
+    y = mix(.62, (snap(.02, 2600, 9500, .0016), 0, -8), (air(.4, lines(.4, (0, 900), (.05, 1700), (.4, 700)), .7, hump(.4, .045, 1.0, 1.7)), .004, -4), (tine(note("A5"), .5, .11, -26, -4), .035, -3), (tine(note("D6"), .5, .10, -30, -4), .05, -9))
+    return room(y, wet=-13, long=.5)
 
 
 def level_up():

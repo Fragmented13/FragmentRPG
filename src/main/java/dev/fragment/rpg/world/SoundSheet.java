@@ -97,6 +97,8 @@ final class SoundSheet {
     /** What begins within so long is one moment, ms. */
     static final int ONCE = 60;
     static final float ECHO = 0.56f;
+    /** What of a scene's own sounds is in those of what it stands there. */
+    static final Set<String> IN_PIECES = Set.of("blow", "crack", "step");
     /** Dice thrown together land this far apart, ms. */
     static final int DICE = 55;
     /** At most so many loud sounds begin within so long, ms (how loud is loud: look.json, sounds.mix.loud), and at most so many cries. */
@@ -174,6 +176,7 @@ final class SoundSheet {
                 case MARK -> mark(c);
                 case GUEST -> guest(c);
                 case SHOT -> shot(c);
+                case SCENE -> piece(c);
                 case SOUND -> {
                     if (c.what.equals("hit") || c.what.equals("miss")) swung = lands(c, swung);
                     else sounds(c);
@@ -302,7 +305,7 @@ final class SoundSheet {
                 role(c, "turn", null, book.seat(whose(c.at)));
             }
             case "fall" -> add(c, c.at + FALLS, book.role(ask.sound("fall", null), "fall", 1f), "a body on the ground");
-            case "won" -> role(c, "won", c.text != null ? c.text : against == UnitDef.Role.BOSS ? "boss" : against == UnitDef.Role.MINI ? "mini" : null, 1f);
+            case "won" -> role(c, "won", c.text != null ? c.text : against == UnitDef.Role.BOSS ? "boss" : against == UnitDef.Role.MINI ? "mini" : by(c.at), 1f);
             default -> {
                 SoundBook.Part form = book.alone(book.event("forms", c.what, null));      // a word of a form's own (tools/forms_rpg.py)
                 if (form != null) {
@@ -313,8 +316,37 @@ final class SoundSheet {
         }
     }
 
+    /** What a scene stands in the world, by its own sound (look.json sounds.pieces). */
+    private void piece(Cue c) {
+        String e = c.what.equals("piece") ? book.event("pieces", c.asset, null) : null;
+        if (e != null && !e.startsWith("=") && said.add(c.at + " " + e)) add(c, c.at, book.alone(e), "scene " + c.asset);
+    }
+
+    /** The way an ordinary fight is won, by what the scene of it stands there (=die); null: the band's standard. */
+    private String by(int at) {
+        for (Cue o : seg.cues) {
+            String e = o.at >= at && o.kind == Cue.Kind.SCENE && o.what.equals("piece") ? book.event("pieces", o.asset, null) : null;
+            if (e != null && e.startsWith("=")) return e.substring(1);
+        }
+        return null;
+    }
+
+    /** Whether a blow, a crack or a step of a scene is in the sound of what stands there, or of the fight that is won. */
+    private boolean covered(Cue c) {
+        if (!c.scene || !IN_PIECES.contains(c.what)) return false;
+        for (Cue o : seg.cues) {
+            if (o.at > c.at + ONCE) break;
+            if (o.kind == Cue.Kind.SOUND && o.what.equals("won")) return true;
+            String e = o.kind == Cue.Kind.SCENE && o.what.equals("piece") ? book.event("pieces", o.asset, null) : null;
+            SoundBook.Known k = e == null ? null : book.known(e);
+            if (k != null && c.at < o.at + k.ms()) return true;
+        }
+        return false;
+    }
+
     /** A cue that names its event itself: a boss's moment, a creature's trick. */
     private void own(Cue c) {
+        if (covered(c)) return;
         if (!said.add(c.at + " " + c.asset)) return;
         SoundBook.Part p = book.scene(c.asset, c.what, Double.isNaN(c.from) ? 1 : c.from, bent(c));
         add(c, c.at, p, (c.scene ? "scene " : "") + c.what);
