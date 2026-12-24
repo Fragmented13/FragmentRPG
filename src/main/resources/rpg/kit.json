@@ -1474,6 +1474,16 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_Feastmaster": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_FiresteelGolem": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Ghoul": {
   "border": 0,
   "h": 34,
@@ -1540,6 +1550,11 @@
   "w": 34
  },
  "FaceR_Mage": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_MagmaToad": {
   "border": 0,
   "h": 34,
   "w": 34
@@ -1644,6 +1659,16 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_Feastmaster": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_FiresteelGolem": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Ghoul": {
   "border": 0,
   "h": 48,
@@ -1710,6 +1735,11 @@
   "w": 48
  },
  "FaceS_Mage": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_MagmaToad": {
   "border": 0,
   "h": 48,
   "w": 48
@@ -1814,6 +1844,16 @@
   "h": 128,
   "w": 128
  },
+ "Face_Feastmaster": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_FiresteelGolem": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Ghoul": {
   "border": 0,
   "h": 128,
@@ -1880,6 +1920,11 @@
   "w": 128
  },
  "Face_Mage": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_MagmaToad": {
   "border": 0,
   "h": 128,
   "w": 128

@@ -73,6 +73,11 @@ P = dict(F.P, **S.pal(**{
     **ramp("brass", "2c1408", "5c3410", "946018", "ca9430", "eec864", "fff0b4"),
     **ramp("soot", "06060a", "111218", "20222a", "343842", "525862", "868e96"),
     **ramp("shade", "07060f", "120e22", "231b3a", "3a2e5a", "5a4b82", "8d7fb4"),
+    **ramp("basalt", "10060f", "28101f", "46192f", "6c2a40", "984a52", "c88270"),
+    **ramp("shard", "5c1606", "ac420a", "f08c1c", "ffc84e", "ffee9e", "fffdea"),
+    **ramp("slag", "050508", "0e0f16", "1b1d28", "2e313e", "4a4e5c", "7c808a"),
+    **ramp("gilt", "2c160e", "5c3414", "906020", "c49236", "e8c264", "fcebae"),
+    **dict(paint="1fa79c", paintlo="0f6f70"),
     **ramp("tuft", "1c3a40", "3c666a", "6a9a98", "a0c8c0", "d2ece2", "fafffc"),
     # eyes, from the rim to the core
     **ramp("hex", "1e5a14", "58c820", "b4ff5c", "f8ffd8"),
@@ -841,7 +846,16 @@ PEEP = [".oooo.", "oyyyyo", "yyppyy", "yyppyy", "oyyyyo", ".oooo."]
 WIDE = ["..oooo..", ".oyyyyo.", "oyyyyyyo", "oyyppyyo", "oyyppyyo", "oyyyyyyo", ".oyyyyo.", "..oooo.."]
 
 
-def goblin(b, key, cloth, eyes=("lamp", PEEP), head=(32, 21, 26), jaw=(29, 10, 25), grin=True, ears=1.0, nose=1.0, light=0.0, droop=0, teeth=8, up=16.4, apart=8.6):
+def over(mat, dec):
+    """A material with one more drawing laid over it."""
+    def m(ctx):
+        res = mat(ctx)
+        return (dec(ctx, res[0]), *res[1:])
+    m.lit = True
+    return m
+
+
+def goblin(b, key, cloth, eyes=("lamp", PEEP), head=(32, 21, 26), jaw=(29, 10, 25), grin=True, ears=1.0, nose=1.0, light=0.0, droop=0, teeth=8, up=16.4, apart=8.6, spread=11.0):
     """The head a goblin has, on a thin neck and in its clothes; returns its hide, for what else is made of it."""
     warts = M3.spots(P, (key + "0", key + "1", key + "1", key + "2", key + "3"), size=6.0, radius=0.24, density=0.30, seed=4)
     hide = lambda bias=0.0, seed=2, dec=(): b.mat(key, 1.3, bias - 0.13 + light, [mottle(4.5, 0.09, seed)], [*dec, bevel(key + "5", key + "0", 0.24, 0.28)], over=[warts])
@@ -873,7 +887,7 @@ def goblin(b, key, cloth, eyes=("lamp", PEEP), head=(32, 21, 26), jaw=(29, 10, 2
         rng = np.random.default_rng(teeth)
         ivory = b.mat("bone", 1.15, 0.04)
         for k in range(teeth):
-            x = -11.0 + 22.0 * k / (teeth - 1)
+            x = spread * (2.0 * k / (teeth - 1) - 1)
             above = k % 2 == 0
             b.add(b.head, (x, 6.9 if above else 3.2, jaw[2] / 2 + 1.8), (3 if k % 3 else 2, 3 + int(rng.integers(0, 2)), 2), ivory, rot=q_axis("z", float(rng.uniform(-12, 12))), p=2.6, cast=False)
     if nose:
@@ -1168,6 +1182,126 @@ def bearer(w):
     return b
 
 
+def toad(w):
+    """The magma toad: all mouth, two eyes on top of it, a hide of dark stone with fire in its cracks, a throat that glows, a horn of amber."""
+    b = Beast(w)
+    stone = lambda bias=0.0, seed=2, dec=(), crack=10.0: b.mat("basalt", 1.4, bias - 0.24, [mottle(4.0, 0.12, seed)], [*dec, bevel("basalt5", "basalt0", 0.40, 0.3)],
+                                                               over=[M3.spots(P, ("basalt0", "basalt0", "basalt1", "basalt2"), size=6.0, radius=0.34, density=0.40, seed=seed), M3.cracks(P, "coalfire1", size=crack, width=0.42, seed=seed)])
+    b.chest = b.add(b.root, (0, 0, -8), (54, 26, 28), stone(-0.10, 5), offset=(0, 13, 0), p=2.8)
+    for sx in (1, -1):
+        b.add(b.chest, (sx * 27, 8, 6), (16, 22, 22), stone(-0.04, 6 + sx), rot=q_axis("z", sx * -12), p=2.6)
+    b.head = b.block(b.chest, (0, 20, 11), (48, 15, 36), stone(0.04, 3), cut=(2, 5), offset=(0, 7, 0), p=2.5)
+    pouch = M3.painted(P, ("coalfire0", "coalfire1", "shard1", "shard2", "shard3"), contrast=1.25, bias=0.02, values=[mottle(5.0, 0.08, 4)], decorate=[bevel("shard4", "coalfire0", 0.25, 0.4)])
+    throat = b.block(b.head, (0, -9, 3), (40, 18, 32), pouch, cut=(3, 7), offset=(0, -2, 0), p=2.2)
+    b.block(b.head, (0, -4.6, 1), (50, 9, 38), stone(0.0, 4), cut=(2, 3), offset=(0, 0, 0), p=2.7)
+    b.add(b.head, (0, 0.4, 0.8), (47, 2, 36.6), M3.painted(P, ("coalfire1", "coalfire2", "coalfire2"), contrast=1.0), p=6.0, cast=False, glow=True)          # the line of the mouth, lit from inside
+    ivory = b.mat("bone", 1.15, 0.10)
+    for x, up in ((-19, 1), (-12, 0), (-4.5, 1), (4.5, 0), (12, 1), (19, 0)):
+        b.add(b.head, (x, 1.8 if up else -0.4, 19.4), (3, 4, 2), ivory, p=2.6, cast=False)
+    for sx in (1, -1):
+        for k in range(2):
+            b.add(b.head, (sx * 24.8, 0.8, 10 - 10 * k), (2, 4, 3), ivory, p=2.6, cast=False)
+        dome = b.block(b.head, (sx * 14.0, 13, 6), (18, 17, 18), stone(0.10, 8 + sx, crack=16.0), cut=(2, 5), offset=(0, 3, 0), p=2.2)
+        b.eye(dome, (0, 3.6, 9.8), ["...ooooooo...", ".ooyyyyyyyoo.", "oyyyyyyyyyyyo", "yyppppppppyyy", "yppppppppppyy", "yyppppppppyyy", "oyyyyyyyyyyyo", ".oyyyyyyyyyo.", "...ooooooo..."], dict(o="lamp1", y="lamp2", p="void"))
+        b.eye(dome, (-3.0, 6.4, 10.4), ["ccc"], dict(c="glint"))
+        b.add(dome, (0, 10.4, 3.0), (17, 4, 17), stone(0.02, 12 + sx, crack=30.0), p=2.8)
+        b.eye(b.head, (sx * 5.0, 5.4, 18.6), ["oo", "oo"], dict(o="coalfire1"))
+    shard = lambda bias=0.0: M3.painted(P, ("shard0", "shard1", "shard1", "shard2", "shard2", "shard3"), contrast=1.6, bias=bias - 0.20, values=[M3.plates(size=5.0, bevel=0.16, line=0.0, seed=4)], decorate=[bevel("shard5", "shard0", 0.75, 0.5)])
+    b.curve(b.head, (0, 9, 13), q_axis("x", 20), [(11, 10, 8, 0, 0), (8, 8, 7, 0, -4), (5, 5, 6, 0, -4), (2, 3, 4, 0, -4)], shard(0.08), cast=False)
+    for x, z, turn, big in ((-24, -8, 34, 1.0), (24, -8, -34, 1.0), (-8, -14, 9, 1.3), (8, -14, -11, 1.15)):
+        b.curve(b.head, (x, 12, z), q_mul(q_axis("z", turn), q_axis("x", -10)), [(9 * big, 8 * big, 9 * big, 0, 0), (7 * big, 6 * big, 7 * big, 0, 0), (4 * big, 4 * big, 6 * big, 0, 0)], shard(0.02), cast=False)
+    b.sc.glow(throat, (0, 6, 20), P["coalfire1"], 11.0, 0.35)
+    return b
+
+
+def golem(w):
+    """The firesteel golem: a head of black iron with the forge still lit in it: two slits white with heat, seams that glow, horns that end in embers."""
+    b = Beast(w)
+    slag = lambda bias=0.0, seed=2, crack=9.0, dec=(), wide=0.5: b.mat("slag", 1.6, bias - 0.34, [M3.plates(size=7.0, bevel=0.20, line=0.10, seed=seed)], [*dec, bevel("slag5", "slag0", 0.65, 0.3)],
+                                                                       over=[M3.cracks(P, "coalfire1", size=crack, width=wide, seed=seed)])
+    b.torso(slag(-0.06, 5), wide=46)
+    hot = lambda *keys: M3.painted(P, keys, contrast=1.0, bias=0.1)
+    b.head = b.block(b.chest, (0, 21, 1), (33, 25, 29), slag(0.0, 3), cut=2, offset=(0, 20, 0), p=3.2)
+    b.add(b.head, (0, 7.4, 1), (31, 3, 29), hot("coalfire1", "coalfire2", "coalfire2"), p=6.0, cast=False, glow=True)              # the seam its jaw hangs by
+    jaw = b.block(b.head, (0, 2.4, 2.4), (35, 9, 31), slag(0.04, 4, 11.0), cut=2, offset=(0, 0, 0), p=3.2)
+    for x in (-11, -3.7, 3.7, 11):                                              # teeth of iron, over the glow
+        b.add(jaw, (x, 5.4, 14.6), (5, 5, 3), slag(0.16, 6, 40.0), p=3.0, cast=False)
+    for sx in (1, -1):
+        b.add(b.head, (sx * 8.8, 19.0, 14.4), (15, 11, 2), b.mat("soot", 1.0, -0.6), rot=q_axis("z", sx * 13), p=6.0, cast=False)
+        b.eye(b.head, (sx * 9.0, 18.6, 16.4), ["oooooooo...", "yyyyyyyyoo.", "ccccccyyyyo", "cccccccyyyo", "yccccccyyyo", ".yyyyyyyoo."] if sx > 0 else ["...oooooooo", ".ooyyyyyyyy", "oyyyycccccc", "oyyyccccccc", "oyyyccccccy", ".ooyyyyyyy."], dict(o="coalfire1", y="coalfire2", c="coalfire3"), rot=q_axis("z", sx * 13))
+        b.add(b.head, (sx * 8.8, 26.4, 13.6), (19, 6, 8), slag(0.18, 7 + sx, 30.0), rot=q_axis("z", sx * 15), p=3.0)
+        b.add(b.head, (sx * 14.4, 13.0, 12.6), (8, 13, 7), slag(0.08, 9 + sx, 14.0), rot=q_mul(q_axis("z", sx * -8), q_axis("y", sx * 16)), p=3.0)             # the cheeks, plates of their own
+        b.curve(b.head, (sx * 14.0, 28, -2), q_mul(q_axis("z", sx * -42), q_axis("x", -6)), [(11, 11, 8, 0, 0), (10, 9, 8, sx * 20, 0), (7, 7, 8, sx * 18, 0), (5, 5, 6, sx * 10, 0)],
+                [slag(0.10, 12, 12.0), slag(0.12, 13, 9.0), M3.painted(P, ("slag1", "slag2", "coalfire0", "coalfire1"), contrast=1.6, bias=0.10), M3.painted(P, ("coalfire0", "coalfire1", "coalfire2", "coalfire3"), contrast=1.4, bias=0.16)])
+        b.block(b.chest, (sx * 25, 13, 0), (22, 17, 27), slag(0.06, 15 + sx, 9.0), cut=3, offset=(sx * 1, 2, 0), rot=q_axis("z", sx * -12), p=2.8)
+    b.add(b.head, (0, 32.4, 1), (8, 7, 27), slag(0.16, 11, 14.0), p=3.2)                                                 # a ridge from the brow back
+    b.add(b.head, (0, 13.4, 15.6), (5, 11, 5), slag(0.16, 10, 40.0), p=3.0)
+    b.sc.glow(b.head, (0, 7, 18), P["coalfire1"], 10.0, 0.35)
+    for sx in (1, -1):
+        b.sc.glow(b.head, (sx * 9, 17, 18), P["coalfire1"], 7.0, 0.30)
+    return b
+
+
+FORK = ["m.h.h.d", "m.h.h.d", "m.h.h.d", "m.h.h.d", "mhhhhmd", ".mhhmd.", "..mmd..", "..mmd..", "..mmd.."]
+
+
+def feastmaster(w):
+    """The Feastmaster: a goblin as wide as three, jowls, a beard in braids, sea-green paint, a crown whose points are forks."""
+    b = Beast(w)
+    hide = goblin(b, "gilt", b.mat("plum", 1.4, -0.16, [folds(5.0, 0.18, 5)]), eyes=("lamp", ["..oooooo..", ".oyyyyyyo.", "oyyyppyyyo", "yyyyppyyyy", "yyyyppyyyy", "oyyyyyyyyo", ".oooooooo."]), head=(38, 23, 29), jaw=(47, 15, 33), nose=1.0, ears=1.1, teeth=9, up=17.8, apart=10.2, spread=16.5, light=-0.12)
+
+    def paint(ctx, rgb):
+        if ctx.face != "front":
+            return rgb
+        p = Pen(ctx, rgb)
+        i, j = np.mgrid[0:p.h, 0:p.w]
+        for sx in (-1, 1):                                                       # a ring of paint round each eye, a stroke down from it
+            cx, cy = p.cx + sx * 10.2, 6.5 + p.h - 17.8
+            r = np.hypot((j + 0.5 - cx) / 8.4, (i + 0.5 - cy) / 6.8)
+            m = (r > 0.84) & (r < 1.14)
+            p.out[m] = (P["paint"] * p.s)[m]
+            p.put(p.h - 6, p.h, int(cx) - 1, int(cx) + 1, "paint")
+        return p.out
+
+    def jowl(ctx, rgb):
+        if ctx.face not in ("front", "left", "right"):
+            return rgb
+        p = Pen(ctx, rgb)
+        for k in range(3):
+            if ctx.face == "front":
+                for j in (1 + 2 * k, p.w - 2 - 2 * k):
+                    p.put(8, 14, j, j + 1, "paint")
+            else:
+                p.put(3, 12, p.cx - 8 + 7 * k, p.cx - 5 + 7 * k, "paint", 0.9)
+        return p.out
+    head, jaw = b.head.mass.material, b.jaw.mass.material
+    b.head.mass.material, b.jaw.mass.material = over(head, paint), over(jaw, jowl)
+    for sx in (1, -1):
+        b.add(b.head, (sx * 10.0, 26.6, 14.4), (17, 4, 6), hide(0.14, 20 + sx), rot=q_axis("z", sx * 9), p=2.7)
+        b.add(b.head, (sx * 28, 13.5, 1), (3, 9, 3), b.mat("gold", 1.5, 0.0), p=2.4, cast=False)
+    # the beard: three braids, a ring of gold on each
+    for k, (x, long_) in enumerate(((-13, 6), (0, 9), (13, 6))):
+        braid = lambda bias, seed: b.mat("tuft", 1.4, bias - 0.20, [locks(2.4, 0.18, seed, 0.9)], [bevel("tuft5", "tuft0", 0.35)])
+        b.curve(b.head, (x, 1.0, 17.6), q_axis("x", 180 - 6), [(9, 6, 6, 0, 0), (10, 7, long_, 0, 0), (7, 6, 4, 0, 0), (8, 6, 5, 0, 0)], [braid(0.04, 30 + k), braid(0.0, 33 + k), b.mat("gold", 1.5, -0.04), braid(0.08, 36 + k)], cast=False)
+    # the crown: a band of gold, forks for points, white plumes behind
+    gold = lambda bias=0.0: b.mat("gold", 1.55, bias - 0.12, [], [bevel("gold5", "gold0", 0.5)])
+    band = b.add(b.head, (0, 31.0, 0), (36, 7, 29), gold(0.0), p=4.0)
+    for x, c in ((-12, "gem"), (0, "quill4"), (12, "gem")):
+        b.add(band, (x, 0, 15.2), (5, 5, 2), M3.painted(P, (c, c, "glint"), contrast=1.2), rot=q_axis("z", 45), p=3.0, cast=False)
+    keys = dict(m="gold3", h="gold5", d="gold1")
+    for x in (-14, -4.7, 4.7, 14):
+        b.add(band, (x, 7.6, 13.6), (7, 9, 1), drawn(FORK, keys), p=8.0, cast=False)
+    for z in (6, -5):
+        b.add(band, (-17.6, 7.6, z), (7, 9, 1), drawn(FORK, keys), rot=q_axis("y", -90), p=8.0, cast=False)
+    for k, a in enumerate((-50, -26, -2, 22, 46)):
+        t = math.radians(a)
+        plume = lambda bias, seed: b.mat("white", 1.35, bias - 0.10, [locks(2.0, 0.12, seed)], [bevel("white5", "white0", 0.35)])
+        b.curve(b.head, (12 * math.sin(t), 31 + 4 * math.cos(t), -9 - (k % 2) * 2), q_mul(q_axis("z", -a), q_axis("x", -4)), [(9, 4, 9, 0, 0), (10, 4, 8, -5, 0), (7, 3, 6, -8, 0)], [plume(-0.10, k), plume(0.0, k + 5), plume(0.08, k + 9)])
+    for k, x in enumerate((-22, -11, 0, 11, 22)):                                    # white fur on the shoulders of his mantle
+        b.spike(b.chest, (x, 22 - abs(x) * 0.12, 10 - abs(x) * 0.25), x * 1.4, [(14, 9, 8), (11, 7, 5), (6, 5, 4)], b.mat("white", 1.3, -0.16 - 0.05 * (k % 2), [pelt(3.2, 6.0, 0.10, 60 + k)], [bevel("white5", "white0", 0.3)]), lean=6)
+    return b
+
+
 # who: how each is made, and how the picture is taken: span units tall at the height up, turned a little to `aside`
 CREATURES = {
     "Wolf": dict(make=wolf, span=69, up=35, aside=3.0, halo=0.85),
@@ -1188,6 +1322,9 @@ CREATURES = {
     "Goblin Thief": dict(make=thief, span=67, up=40.5, aside=1.5),
     "Goblin Burner": dict(make=burner, span=72, up=43.5, aside=0.5),
     "Goblin Food Bearer": dict(make=bearer, span=72, up=46.0, aside=1.0),
+    "Magma Toad": dict(make=toad, span=74, up=28.0, aside=1.0),
+    "Firesteel Golem": dict(make=golem, span=72, up=41.0, ground="mini"),
+    "Feastmaster": dict(make=feastmaster, span=75, up=43.0, aside=1.5, ground="boss"),
 }
 # the grounds: dark, mid, the light behind the head
 GROUNDS = {"creature": ((6, 13, 20), (40, 72, 84), (120, 190, 206)), "mini": ((20, 8, 24), (92, 44, 84), (230, 130, 190)),
