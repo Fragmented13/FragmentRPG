@@ -344,6 +344,53 @@ def first_night():
         M.setting("RD.FIRST_FORM", 0)
 
 
+def on_foot():
+    """The band on foot (Journey.foot): whoever has something to pick is asked for all of it in a row, what the stop left and what the level brings, after dusk
+    has fallen; the simulated player goes round the seats backwards."""
+    import re
+    said, note = [], M.NOTE
+
+    def beats(j, at, kind):
+        j.at = at
+        a = dict(kind=kind, pay=None, find=None, foes=[M.foe("Wolf", j.stage(), 1)])
+        a["foes"][0].hp = a["foes"][0].max_hp = 1
+        del said[:]
+        j._fight(a, "seen")
+        out = [re.match(r"  (\w+)(?: at level (\d+): .*takes|: .* becomes|)", x) for x in said if re.match(r"  \w+( at level \d+: .*takes|: .* becomes)", x)]
+        return " ".join(m[1][0] + (m[2] or "f") for m in out)
+
+    M.setting("RD.FIRST_FORM", 1)
+    M.NOTE = lambda s, *a: said.append(str(s))
+    try:
+        j = journey()
+        j.foot = True
+        j.at = 3
+        j._grow()
+        check("the first night: whoever sits farthest on first, a form each", [re.sub(r":.*", "", x).strip() for x in said if " becomes " in x], ["Healer", "Mage", "Warrior", "Tank"])
+        j.at = 5
+        j._grow()
+        check("the first mini-boss: both cards of each in a row", (beats(j, 5, "mini"), j.level), ("H3 H4 M3 M4 W3 W4 T3 T4", 4))
+        dusk = next(i for i, x in enumerate(said) if x.startswith("night before"))
+        check("... in the evening, before the night's tasks", (all(i < dusk for i, x in enumerate(said) if "takes" in x), said.index(next(x for x in said if "gold +" in x)) < said.index(next(x for x in said if "takes" in x))), (True, True))
+        j.level = 5
+        check("the land's boss: a form and a card each", beats(j, 9, "boss"), "Hf H6 Mf M6 Wf W6 Tf T6")
+        check("level 6 is reached when the last has picked", (j.level, j.party[0].level), (6, 6))
+        j.level = 8
+        check("a mini-boss before an odd level: a form each, of the spells they had there", beats(j, 15, "mini"), "Hf Mf Wf Tf")
+        seats, foot = ([], [])
+        for way, into in ((False, seats), (True, foot)):
+            for seed in range(3, 9):
+                j = journey("coop", Dice(seed=seed))
+                j.foot = way
+                R.play(j)
+                if j.won:
+                    into.append(([len(j.state["grown"][s]["forms"]) for s in range(4)], len(j.lost_at)))
+        check("a won journey gives as many forms either way", ({str(x[0]) for x in seats}, {str(x[0]) for x in foot}, bool(seats and foot)), ({"[5, 5, 5, 5]"}, {"[5, 5, 5, 5]"}, True))
+    finally:
+        M.setting("RD.FIRST_FORM", 0)
+        M.NOTE = note
+
+
 def whole(count):
     """Whole journeys: they end by themselves, and nobody holds what the rules do not give."""
     for kind in ("coop", "solo", "Tank+Warrior+Ranger+Healer", "Ranger/Bear+Wolf+Owl", "Healer/Bear+Wolf+Owl"):
@@ -374,6 +421,7 @@ if __name__ == "__main__":
     steps()
     rests()
     first_night()
+    on_foot()
     whole(int(sys.argv[1]) if len(sys.argv) > 1 else 6)
     print("road: %d checks pass, %d fail" % tuple(ok))
     sys.exit(bool(ok[1]))

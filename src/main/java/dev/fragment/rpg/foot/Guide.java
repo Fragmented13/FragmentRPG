@@ -50,7 +50,7 @@ public final class Guide {
      * place). way: the mouth of the fork he has gone into, or -1. carried: he is far from everything of this step. call: what the
      * nearest of the band says now, or null. chime: how loud the call of what waits sounds now, or 0. wisp: where on the road a
      * small light wakes now, or null. light: whether the tall light stands over it. ways: before a fork, a mark over the mouth of
-     * each of its ways, in their order; else empty.
+     * each of its ways, in their order; one over each of the band who waits for him ({@link #people}); else empty.
      */
     public record Out(String line, Mark mark, Turn turn, boolean there, int way, boolean carried, String call, double chime, Trailing.Point wisp, boolean light, List<Mark> ways) { }
 
@@ -142,6 +142,13 @@ public final class Guide {
         mouths(m);
     }
 
+    /** Those of the band who wait for him now, and what they are called: a mark stands over each while he is near them (Next's LEARN). */
+    public void people(List<Trailing.Point> at, List<String> names) {
+        mouths = List.copyOf(at);
+        signs = List.copyOf(names);
+        pictures = java.util.Collections.nCopies(names.size(), "voice");
+    }
+
     private List<String> signs = List.of(), pictures = List.of();
     /** So near a fork its ways have a mark each, and the fork itself none; and so far apart two marks stand at least, px. */
     static final double SPLIT = 20, ROOM = 250;
@@ -208,14 +215,14 @@ public final class Guide {
         unknown = c > last || (next.kind() == Next.Kind.FORK || next.kind().out()) && c >= last && last < Stops.WHOLE - 1;
         if (unknown) c = last;
         Next.Kind k = next.kind();
-        boolean inside = !unknown && (k.ground() || k.out() || k == Next.Kind.FORK);
+        boolean inside = !unknown && (k.ground() || k.out() || k == Next.Kind.FORK || k == Next.Kind.LEARN);
         began = inside ? c : Math.max(0, c - 1);
         from = Math.max(0, began - 1);
         to = Math.min(last, c + 1);
         Route.Stop s = route.stop(c);
         double edge = route.steps(c) + s.half();
         lo = began == 0 ? Double.NEGATIVE_INFINITY : route.steps(began) - ROUND;
-        hi = !unknown && (k == Next.Kind.INSIDE || k == Next.Kind.FORK || k.out()) ? Double.POSITIVE_INFINITY : edge + OPEN;
+        hi = !unknown && (k == Next.Kind.INSIDE || k == Next.Kind.FORK || k == Next.Kind.LEARN || k.out()) ? Double.POSITIVE_INFINITY : edge + OPEN;
         mouthWays.clear();
         if (k == Next.Kind.FORK && !unknown) {
             if (mouths.isEmpty()) {
@@ -278,8 +285,8 @@ public final class Guide {
         boolean own = !unknown && middle > stop.half() && ground.own(next.clearing(), x, z);
         double dist = straight < 14 ? straight : Math.max(straight, Math.abs(aimSteps - on.steps()) + on.off());
         Next.Kind k = next.kind();
-        // a place and the camp are where they are for all their ground; everything else is one spot
-        boolean ground = k.ground(), in = ground ? middle <= next.close() : dist <= next.close();
+        // a place and the camp are where they are for all their ground; those who wait for him are round where he left them; everything else is one spot
+        boolean ground = k.ground(), people = k == Next.Kind.LEARN, in = ground ? middle <= next.close() : (people ? straight : dist) <= next.close();
 
         double gone = Math.hypot(first.x() - x, first.z() - z);
         if (on.off() > AWAY || on.steps() < lo - AWAY && gone > ROUND + 2 * FIRM || on.steps() > hi + AWAY) {
@@ -292,7 +299,9 @@ public final class Guide {
             case QUIET -> there = straight < 6.5 || on.steps() >= aimSteps - 1;
             case FIRE -> there = straight < 9 || on.steps() >= aimSteps - 1 && straight < 16;
             // out by the road alone: a place's own ground reaches farther than its clearing (a mine, a tower at the side)
-            case INSIDE, OUT, DAWN -> there = !own && middle > stop.half() + 1.5 && on.steps() > route.steps(next.clearing()) + stop.half() + 1.5 && (on.off() < 4 || middle > Next.PLACE + 4);
+            case INSIDE, OUT, DAWN -> there = !own && out(on, stop, middle);
+            // he goes on without them: out by the road, or so far away; not back along it. Beyond the last clearing no road is laid: any other way than back
+            case LEARN -> there = straight > SOME && !own && out(on, stop, middle) || straight > next.close() && (on.steps() > aimSteps + SOME || next.clearing() >= route.size() - 1 && on.off() > SOME);
             case FORK -> into = into(x, z, on);
             default -> { }
         }
@@ -304,11 +313,19 @@ public final class Guide {
             why = call;
             saidWhy = -1.2;
         }
-        boolean shown = !in || !ground && straight > 4 && k != Next.Kind.FORK;
-        boolean lit = !unknown && (!ground || !in), calls = lit && !next.patient();
-        boolean split = k == Next.Kind.FORK && !unknown && !signs.isEmpty() && !mouths.isEmpty() && straight <= SPLIT;
+        boolean shown = !in || !ground && straight > 4 && k != Next.Kind.FORK && !people;
+        boolean lit = !unknown && (!ground && !people || !in), calls = lit && !next.patient();
+        boolean split = !unknown && !signs.isEmpty() && !mouths.isEmpty() && (k == Next.Kind.FORK && straight <= SPLIT || people && in);
         return new Out(why != null ? why : line(in || split), !split && (shown || unknown) ? mark(x, z, yaw, pitch, dist) : null, turn, there, into, false, call,
                 chime(dist, calls && !in, moving, dt), wisp(on, calls, dt), lit, split ? ways(x, z, yaw, pitch) : List.of());
+    }
+
+    /** So many blocks from where those who wait for him stand are no more than a few steps about. */
+    private static final double SOME = 9;
+
+    /** Past the edge of the clearing by the road that goes on. */
+    private boolean out(Route.On on, Route.Stop stop, double middle) {
+        return middle > stop.half() + 1.5 && on.steps() > route.steps(next.clearing()) + stop.half() + 1.5 && (on.off() < 4 || middle > Next.PLACE + 4);
     }
 
     private String line(boolean in) {

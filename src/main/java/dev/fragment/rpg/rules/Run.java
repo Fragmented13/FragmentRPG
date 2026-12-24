@@ -327,7 +327,7 @@ public final class Run {
     private void grow(int to) {
         if (growth != null) {           // (GROWTH) its cards first; the party is a level up once the last of them is taken
             growth.levels(level, to);
-            if (growth.offer() != null) rising = to;
+            if (growth.cardsWait()) rising = to;
             else rise(to);
             return;
         }
@@ -822,8 +822,7 @@ public final class Run {
     /** (GROWTH) The card in this slot of {@link #growthOffer} is taken. With the last of a level's the party is a level up. */
     public void takeCard(int slot) {
         Picks.Offer o = growth.offer();
-        growth.take(slot);
-        if (rising == 0 && o != null) growth.worn(o.seat());        // no level-up makes it anew
+        growth.take(slot, o != null && (rising == 0 || o.level() <= level));        // (worn at once where no level-up makes the hero anew)
         risen();
     }
 
@@ -840,7 +839,7 @@ public final class Run {
     }
 
     private void risen() {
-        if (rising == 0 || growth.offer() != null) return;
+        if (rising == 0 || growth.cardsWait()) return;
         int to = rising;
         rising = 0;
         rise(to);
@@ -869,6 +868,37 @@ public final class Run {
     /** (GROWTH) What was just chosen for the road behind ({@link #owed}) is the band's too that a lost fight brings back, if it had come as far. */
     void settled() {
         if (growth != null && savedLevel == level) savedGrowth = growth.copy();
+    }
+
+    // ---- (GROWTH) hero by hero: the band on foot (Journey.first)
+
+    /** This hero's questions come before the others' from now on ({@link Picks#first}): its forms, its cards, then the skill it must let go. */
+    void first(int seat) {
+        growth.first(seat);
+        List<Learn> its = asks.stream().filter(l -> party.indexOf(l.member()) == seat).toList();
+        asks.removeAll(its);
+        for (int i = its.size() - 1; i >= 0; i--) asks.addFirst(its.get(i));
+    }
+
+    /** All is answered: what comes next is asked in seat order again. */
+    void inOrder() {
+        if (growth != null) growth.inOrder();
+    }
+
+    /** The hero put first has no form and no card left to take, but a skill to let go: that comes before the next hero's questions. */
+    boolean lettingGo() {
+        Learn l = asks.peek();
+        return l != null && growth != null && growth.whose() >= 0 && growth.whose() == party.indexOf(l.member()) && growth.asked() != growth.whose();
+    }
+
+    /** What the hero in this seat still has to be asked. */
+    Journey.Due due(int seat) {
+        return new Journey.Due(growth == null ? 0 : growth.formsLeft(seat), growth == null ? 0 : growth.cardsLeft(seat), (int) asks.stream().filter(l -> party.indexOf(l.member()) == seat).count());
+    }
+
+    /** Has the hero in this seat something to be asked, now or when its turn comes? */
+    boolean waits(int seat) {
+        return growth != null && growth.waits(seat) || asks.stream().anyMatch(l -> party.indexOf(l.member()) == seat);
     }
 
     /** (GROWTH) Nothing goes on while one of the two questions is open. */

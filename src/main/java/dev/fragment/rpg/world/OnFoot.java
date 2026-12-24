@@ -84,6 +84,8 @@ final class OnFoot implements Questions.Host {
     /** Who listens to the journey (the band and the keeper speak). */
     final JourneyEar ear;
     final Band band = new Band(this);
+    /** Whoever of them has something to learn waits for him (look.json walk.picks). */
+    final Learners learners = new Learners(this);
     /** Who stands at the stops and is no enemy: the carter, the trader, the keeper in his chair. */
     final Folk folk;
     final List<Runner> runners = new ArrayList<>();
@@ -329,10 +331,11 @@ final class OnFoot implements Questions.Host {
     /** The clearing the band stands at for the step in hand. */
     private int startAt() {
         int i = index(), n = realm.size();
-        return switch (journey.stands()) {
+        if (journey.where().land() != landNo()) return Stops.stop(Stops.LAND - 1, n);           // (the picks after a land's boss: they still stand where it fell)
+        return switch (journey.step() == Journey.Step.PICK ? journey.after() : journey.step()) {
             case WALK, FORK -> Stops.before(i, n);
             case NIGHT -> Stops.night(i, n);
-            default -> Stops.stop(i, n);
+            case null, default -> Stops.stop(i, n);
         };
     }
 
@@ -461,7 +464,7 @@ final class OnFoot implements Questions.Host {
         if (world.isAlive()) world.execute(() -> clear(world.getEntityStore().getStore()));
     }
 
-    private void save() {
+    void save() {
         FootSaves.write(id, journey, seed, realm.land(), realm.seed(), mouth, mouthWay);
     }
 
@@ -474,6 +477,7 @@ final class OnFoot implements Questions.Host {
 
     private void stepOn() {
         Store<EntityStore> store = world.getEntityStore().getStore();
+        learners.begins();
         save();
         Journey.Purse p = journey.purse();
         log("step %s, %s, stop %d of %d, gold %d food %d potions %d dice %d", journey.step(), where(), journey.where().passed() + 1, journey.where().stops(), p.gold(), p.food(), p.potions(), p.dice());
@@ -485,7 +489,7 @@ final class OnFoot implements Questions.Host {
             }
         }
         if (journey.step() != Journey.Step.WALK) mouth = -1;
-        if (journey.step() != Journey.Step.NIGHT) atFire = false;
+        if (journey.step() != Journey.Step.NIGHT && !(learners.here() && learners.night())) atFire = false;
         hint(null, null, true);
         follow();
         piece("the voices at a step", () -> ear.step(this));               // voice
@@ -499,7 +503,10 @@ final class OnFoot implements Questions.Host {
                 unlabel(store);
                 ask(Questions.event(journey, this));
             }
-            case PICK -> picks();
+            case PICK -> {
+                if (!learners.here()) picks(-1);
+                else if (!learners.night() || camp(store, () -> learners.stand(world.getEntityStore().getStore()))) learners.stand(store);
+            }
             case NIGHT -> night(store);
             case OVER -> over();
         }
@@ -509,7 +516,8 @@ final class OnFoot implements Questions.Host {
 
     /** The guide is told what waits now: at every step, and whenever the same step has something new to say. A question or a fight has nobody walking. */
     private void follow() {
-        Next was = guide.next(), n = stall() ? null : Next.of(journey, realm.size(), atFire, SitePlans.mark(realm.land()));
+        String mark = SitePlans.mark(realm.land());
+        Next was = guide.next(), n = stall() ? null : learners.here() ? learners.next(startAt(), mark) : Next.of(journey, realm.size(), atFire, mark);
         roads();
         guide.step(n, n == null || mouth < 0 ? 0 : mouthWay);
         if (n == null) {
@@ -519,9 +527,10 @@ final class OnFoot implements Questions.Host {
         if (was != null && was.kind() == n.kind() && was.clearing() == n.clearing()) return;
         log("leads to clearing %d, %s: \"%s\", open to step %.0f of the road", n.clearing(), n.what(), n.far(), guide.aimSteps());
         opened = true;
-        chat(journey.todo());                               // the screen has it in eight words; the chat keeps it whole
+        if (n.kind() == Next.Kind.LEARN) chat(n.near());
+        else if (journey.step() != Journey.Step.PICK) chat(journey.todo());         // the screen has it in eight words; the chat keeps it whole
         // the way to it opens; a place's own way on is open while he is in it, and the camp's when all have had their night
-        Opens.next(realm, n.kind() == Next.Kind.FORK || n.kind().out() ? Math.min(realm.size() - 1, n.clearing() + 1) : n.clearing(), mouth);
+        Opens.next(realm, n.kind() == Next.Kind.FORK || n.kind() == Next.Kind.LEARN || n.kind().out() ? Math.min(realm.size() - 1, n.clearing() + 1) : n.clearing(), mouth);
     }
 
     /** The way of the route that the mouth he went into opens to. */
@@ -666,6 +675,9 @@ final class OnFoot implements Questions.Host {
                 log("walks out of the camp");
                 note(journey.dawn());
                 onward();
+            }
+            case LEARN -> {
+                return learners.walksOn();
             }
             case INSIDE, OUT -> {
                 log("leaves %s", journey.place().id());
@@ -1177,8 +1189,10 @@ final class OnFoot implements Questions.Host {
 
     // ---- the picks
 
-    private void picks() {
-        Road r = Road.picks(journey);
+    /** The picks on the bar: of the one hero in this seat, who was put first; -1: whatever the rules ask next (a lesson; one hero after another, look.json walk.picks "row"). */
+    void picks(int seat) {
+        Road r = Road.picks(journey, seat);
+        boolean[] form = {false};
         ask(new Asks() {
             @Override
             public List<Road.Choice> choices() {
@@ -1208,15 +1222,21 @@ final class OnFoot implements Questions.Host {
             @Override
             public String pick(int i) {
                 boolean turns = Roadside.turns(Roadside.page(look, this), i);       // a spell's forms are looked at: the question stands
+                boolean evolves = r.step() == Road.Step.EVOLVE;
                 String why = r.pick(i);
                 if (why != null || turns) return why;
-                for (String l : r.news()) chat(l);
+                form[0] |= evolves;
+                learners.changed();
+                for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
-                if (r.step() == Road.Step.OVER) onward();
+                boolean over = r.step() == Road.Step.OVER || seat < 0 && learners.here();      // (the lesson is given: from here on each hero is asked for their own)
+                if (over && seat >= 0) learners.through(world.getEntityStore().getStore(), seat, form[0]);
+                if (over) onward();
                 else if (asking != null) {
                     asking.raised = -1;
                     asking = new Asking(OnFoot.this, this);
+                    if (seat >= 0) picture(world.getEntityStore().getStore(), this);       // (a spell to let go is asked on a tablet, not on cards: they stand elsewhere beside it)
                     asking.show();
                 }
                 return null;
@@ -1231,21 +1251,8 @@ final class OnFoot implements Questions.Host {
     private int seated = -1;
 
     private void night(Store<EntityStore> store) {
+        if (!camp(store, () -> night(world.getEntityStore().getStore()))) return;
         Journey.Night n = journey.night();
-        int c = Stops.night(index(), realm.size());
-        if (site == null || siteAt != c || !site.kind().equals("camp")) {
-            clearSite(store);
-            seated = -1;
-            shut();
-            hour = 18.2;
-            hourTo = 19.4;
-            dress(c, "camp", null, null, List.of(), s -> {
-                aim(s.fightAt());
-                Opens.next(realm, c, -1);
-                night(world.getEntityStore().getStore());
-            });
-            return;
-        }
         shut();
         int free = n.free().size();
         for (Journey.Station st : n.stations()) {
@@ -1257,7 +1264,24 @@ final class OnFoot implements Questions.Host {
         word("pack", "The pack");
         word("road", "The road out");
         hourTo = 19.4 + 7.5 * n.done().size() / Math.max(1.0, n.done().size() + free);
-        settle(store, n);
+        settle(store, n.done());
+    }
+
+    /** Whether tonight's camp stands. If not, it is put up while the evening comes, and then the step goes on. */
+    private boolean camp(Store<EntityStore> store, Runnable then) {
+        int c = Stops.night(index(), realm.size());
+        if (site != null && siteAt == c && site.kind().equals("camp")) return true;
+        clearSite(store);
+        seated = -1;
+        shut();
+        hour = 18.2;
+        hourTo = 19.4;
+        dress(c, "camp", null, null, List.of(), s -> {
+            aim(s.fightAt());
+            Opens.next(realm, c, -1);
+            then.run();
+        });
+        return false;
     }
 
     private void word(String station, String text) {
@@ -1274,12 +1298,12 @@ final class OnFoot implements Questions.Host {
     }
 
     /** Everyone where the night has them: at their station, asleep, or on a seat by the fire. */
-    private void settle(Store<EntityStore> store, Journey.Night n) {
+    private void settle(Store<EntityStore> store, List<Journey.Done> done) {
         if (!atFire && !lead.home(guide) && seated < 0) return;
-        seated = n.done().size();
+        seated = done.size();
         int seat = 0, beds = 0;
         Set<Integer> busy = new java.util.HashSet<>();
-        for (Journey.Done d : n.done()) {
+        for (Journey.Done d : done) {
             Spot s = site.stations().get(d.task().word);
             if (s == null) continue;
             busy.add(d.seat());
@@ -1301,7 +1325,7 @@ final class OnFoot implements Questions.Host {
     }
 
     private void atCamp(Vector3d at) {
-        if (seated < 0) settle(world.getEntityStore().getStore(), journey.night());      // near enough to the fire they go and sit down
+        if (seated < 0) settle(world.getEntityStore().getStore(), journey.night().done());      // near enough to the fire they go and sit down
         String s = station(at);
         if (s == null) {
             hint(null, null, true);
@@ -1457,7 +1481,11 @@ final class OnFoot implements Questions.Host {
         piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
         switch (state) {
             case WALK -> {
-                if (!crossing && !out && led(store, me, at, moving, now, dt) && state == State.WALK && !out && site != null) {
+                if (crossing || out || !led(store, me, at, moving, now, dt) || state != State.WALK || out) break;
+                if (learners.here()) {
+                    if (learners.night() && seated < 0 && site != null && site.kind().equals("camp")) settle(store, List.of());
+                    learners.tick(store, now, dt, at);
+                } else if (site != null) {
                     walking(store, now, dt, at, m != null && m.crouching, m != null && m.sprinting, moving, m == null || m.onGround);
                 }
             }
@@ -1481,7 +1509,7 @@ final class OnFoot implements Questions.Host {
     /** A step that asks or fights has nobody walking about in it. Should it ever be so (something broke between two steps), he is not left there: it is begun again. */
     private void nobodyAsks(long now) {
         Journey.Step s = journey.step();
-        boolean asks = s == Journey.Step.PICK || s == Journey.Step.EVENT;
+        boolean asks = s == Journey.Step.PICK && !learners.free() || s == Journey.Step.EVENT;
         if (state != State.WALK || crossing || !asks && s != Journey.Step.FIGHT && !stall()) {
             alone = 0;
             return;
@@ -1536,7 +1564,7 @@ final class OnFoot implements Questions.Host {
     private Vector3d fire() {
         dev.fragment.rpg.foot.Next.Kind k = guide.next() == null ? null : guide.next().kind();
         if (k == dev.fragment.rpg.foot.Next.Kind.FIRE) burns = spot(guide.aim());
-        else if (k != null && k != dev.fragment.rpg.foot.Next.Kind.CAMP) burns = null;
+        else if (k != null && k != dev.fragment.rpg.foot.Next.Kind.CAMP && k != dev.fragment.rpg.foot.Next.Kind.LEARN) burns = null;
         return burns;
     }
 
@@ -1576,8 +1604,12 @@ final class OnFoot implements Questions.Host {
     void use() {
         if (state != State.WALK || out || !pressed()) return;
         if (hintA == null && ear.use(this)) return;     // voice
-        if (site == null) return;
         Vector3d at = band.members.get(band.mine).pos;
+        if (learners.here()) {
+            learners.use(at);
+            return;
+        }
+        if (site == null) return;
         switch (journey.step()) {
             case WALK -> {
                 int foe = waiting == null ? -1 : waiting.within(at, 3.4);
@@ -1660,6 +1692,10 @@ final class OnFoot implements Questions.Host {
     void used(Vector3i b) {
         Spot s = spot(b);
         if (s == null) s = beside(b);
+        if (learners.here()) {                          // whatever stands there: F is for whoever waits for him
+            if (state == State.WALK && !out && pressed()) learners.use(band.members.get(band.mine).pos);
+            return;
+        }
         if (s == null || state != State.WALK || out || !pressed()) return;
         if (journey.step() == Journey.Step.NIGHT && site.stations().containsKey(s.id())) useStation(s.id());
         else if (journey.step() == Journey.Step.PLACE) {
@@ -1734,15 +1770,15 @@ final class OnFoot implements Questions.Host {
         card(null);
         state = State.ASK;
         asking = new Asking(this, q);
-        if (fresh) {
+        if (fresh || learners.open() >= 0) {           // (one hero's page after another's: another picture)
             if (!picture(store, q)) {
                 boolean was = out;
                 cameraOut(store, player.getReference());
                 easeAt = -1;
                 frame(store, was);
             }
-            slideBar(true);
         }
+        if (fresh) slideBar(true);
         asking.show();
         StringBuilder b = new StringBuilder();
         for (Road.Choice c : q.choices()) b.append(b.isEmpty() ? "" : " | ").append(c.name()).append(c.open() ? "" : " (closed)");
@@ -1802,7 +1838,7 @@ final class OnFoot implements Questions.Host {
     }
 
     /** The bar goes, and the camera comes back into his eyes, if they were out. */
-    private void shut() {
+    void shut() {
         if (state == State.ASK || state == State.TELL) {
             if (asking != null) slideBar(false);
             asking = null;
@@ -1834,6 +1870,8 @@ final class OnFoot implements Questions.Host {
 
     /** The eye of the picture he sees, and the middle of what it is of. */
     private Vector3d pictured, picturedOf;
+    /** Whether it was made for a page of large cards, and how many there were. */
+    private boolean picturedCards;
     private int pictures;
 
     /**
@@ -1851,12 +1889,17 @@ final class OnFoot implements Questions.Host {
             cards = Roadside.page(look, q) instanceof dev.fragment.rpg.stage.Page.Cards;
             List<Motif.Who> others = new ArrayList<>();
             for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) others.add(Motif.Who.hero(name(i), band.members.get(i).pos, band.goes(i)));
-            Shot.Scene s = cards || journey.step() == Journey.Step.PICK ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? usedAt : null, me, yaw, folk.there(siteAt), others);
+            int whose = learners.open();
+            Shot.Scene s = whose == band.mine ? Motif.one(name(whose), me, yaw, false, null, new double[]{me.x, me.y + 1.6, me.z}, others)
+                    : whose >= 0 && band.members.get(whose).live() ? Motif.one(name(whose), band.goes(whose), band.yaw(whose), band.sits(whose), me, new double[]{me.x, me.y + 1.6, me.z},
+                    others.stream().filter(w -> !w.who().equals(name(whose))).toList())
+                    : cards || journey.step() == Journey.Step.PICK ? Motif.band(me, yaw, others) : Motif.of(new Cells(world).seen(), site, journey.step() == Journey.Step.NIGHT ? usedAt : null, me, yaw, folk.there(siteAt), others);
             Vector3d of = new Vector3d(s.main().mid());
-            if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1) return true;          // one question after another about the same
+            if (out && pictured != null && camera.eye() != null && camera.eye().distance(pictured) < 0.01 && picturedOf.distance(of) < 1 && picturedCards == cards) return true;          // one question after another about the same
             picturedOf = of;
+            picturedCards = cards;
             long t = System.nanoTime();
-            v = Shot.best(new Cells(world).seen(), s, cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
+            v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
             log("a picture of %s from %s, %d of %d with it, in %d ms%s", s.what(), Shot.words(s, v), v.seen(), s.also().size(), (System.nanoTime() - t) / 1_000_000, v.good() ? "" : "; no good place: " + String.join(", ", v.wrong()));
         } catch (RuntimeException e) {
             Quiet.once("the picture of a question", e);
@@ -1872,6 +1915,12 @@ final class OnFoot implements Questions.Host {
             if (out && n == pictures && state != State.FIGHT && state != State.DONE) camera.shot(v.eye(), v.at(), 0.12f);
         }, 100);
         return true;
+    }
+
+    /** The right edge of three large cards on the interface's screen. */
+    private double cardsEnd() {
+        int[] c = kit.places.screen("RpgC2");
+        return c[0] + c[2];
     }
 
     /** The shot of a question: over the player's shoulder at what it is about (a station, a speaker, the band), clear of what stands between. */
@@ -1897,6 +1946,7 @@ final class OnFoot implements Questions.Host {
 
     private Vector3d subject() {
         Vector3d me = band.members.get(band.mine).pos;
+        if (learners.open() >= 0) return new Vector3d(band.members.get(learners.open()).pos);
         if (site != null) {
             if (journey.step() == Journey.Step.NIGHT) {
                 String s = station(me);
@@ -1939,7 +1989,7 @@ final class OnFoot implements Questions.Host {
     private long saidUntil;
 
     /** What F does where he stands (key), or why it does nothing there; null for nothing near. */
-    private void hint(String name, String does, boolean key) {
+    void hint(String name, String does, boolean key) {
         hintA = name;
         hintB = does;
         hintKey = key;
@@ -1960,6 +2010,27 @@ final class OnFoot implements Questions.Host {
         Say s = says.poll();
         if (s != null) saidUntil = now + s.ms();
         way.told(s != null ? s.text() : state != State.WALK || out ? null : game != null && journey.step() == Journey.Step.PLACE ? game.status(journey.place()) : Questions.status(journey));
+    }
+
+    /** What has come of a step nobody was asked for (dusk, a level): whole in the chat, one line after another on the screen. The tablet keeps what it shows. */
+    void tells(Journey.Told t) {
+        if (t.lines().isEmpty() && t.changes().isEmpty()) return;
+        String all = named(String.join(" ", t.lines()));
+        if (!all.isBlank()) {
+            chat(all);
+            for (String s : Telling.sentences(all)) say(s, null);
+        }
+        if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
+        bind();
+    }
+
+    /** Something stands on the tablet to be read; something is being told under what to do. */
+    boolean tablet() {
+        return System.currentTimeMillis() < tablet.until();
+    }
+
+    boolean telling() {
+        return !says.isEmpty() || System.currentTimeMillis() < saidUntil;
     }
 
     private void chat(String s) {
@@ -2097,7 +2168,11 @@ final class OnFoot implements Questions.Host {
     /** Every name in the world as it is seen from here; eye null: he looks through another camera, and there is none. */
     private void signs(Store<EntityStore> store, Vector3d eye) {
         for (Map.Entry<String, Ref<EntityStore>> e : labels.entrySet()) Signs.put(store, e.getValue(), hung.get(e.getKey()), words.get(e.getKey()), eye);
-        for (BattleUnit u : band.members) if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, u.sign, eye);
+        for (int i = 0; i < band.members.size(); i++) {
+            BattleUnit u = band.members.get(i);
+            boolean waits = learners.waits(i);
+            if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, waits ? Learners.MARK : u.sign, eye, waits ? 0.5 : 1);
+        }
         for (Folk.Group g : folk.groups) for (Folk.One w : g.who) if (w.live()) Signs.put(store, w.ref, w.pos, w.row.plate(), eye);
     }
 }

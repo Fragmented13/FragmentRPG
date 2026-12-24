@@ -136,6 +136,11 @@ final class Shot {
         static Frame open(double fov) {
             return new Frame(fov, 16 / 9.0, -1.55, 1.55, -0.94, 0.94, 0);
         }
+
+        /** Beside a row of large cards whose right edge is so far from the left on that screen: whoever they are for stands in the strip that is left there. */
+        static Frame aside(double fov, double cards) {
+            return new Frame(fov, 16 / 9.0, (cards - 960) / 540 + 0.01, 1.775, -0.94, 0.94, ((cards - 960) / 540 + 16 / 9.0) / 2);
+        }
     }
 
     /** What was chosen. from: where the camera's last half step begins; wrong: what is wrong with it in words, empty for a good one; seen: how many of what belongs to it are seen; of: the scene as it is seen. */
@@ -429,6 +434,7 @@ final class Shot {
     /** Whether his own body, covering this much of the picture from left to right, is at its edge: more than half of him behind the tablet or left of the picture's free part, and beside what is asked about. */
     static boolean aside(Frame f, double[] him, double[] main) {
         double mid = (him[0] + him[1]) / 2;
+        if (f.left > 0) return him[1] <= f.left;                // (large cards stand over all the rest of the picture, and he behind them)
         return him[0] >= f.right || him[1] <= EDGE || mid > f.right + 0.03 && him[0] > main[1] || mid < EDGE - 0.1 && him[1] < Math.min(main[0], EDGE + 0.2);
     }
 

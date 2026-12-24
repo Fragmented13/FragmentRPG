@@ -543,6 +543,7 @@
   "react": [3, 22, 5, 60],
   "boss": [7, 90, 5, 0],
   "evolve": [6, 100, 5, 0],
+  "learn": [6, 100, 9, 0],
   "camp": [4, 75, 10, 0],
   "find": [4, 60, 6, 0],
   "duo_call": [7, 100, 10, 0],
@@ -606,6 +607,7 @@
     "Afterglow": ["Oh, it goes twice! Nice."],
     "boss": ["I read a book on those. It was wrong.", "Huh. The drawing was much smaller."],
     "evolve": ["I've had a thought! Quick, stand back.", "Of course! I had it upside down."],
+    "learn": ["Oh! That was it. That was the thing.", "I'll remember this one. Which one?"],
     "camp": [
      ["So. What did the rest of you lose?", "new"],
      "A fire I didn't start. That's new.",
@@ -671,6 +673,7 @@
     "Afterglow": ["And again. I've got all night."],
     "boss": ["It looks well rested. I hate it.", "Big. Loud. No. Not tonight."],
     "evolve": ["I thought of it at four in the morning.", "New spell. Same rings under my eyes."],
+    "learn": ["Good. Something else to lie awake over.", "I could do that asleep. If I slept."],
     "camp": [
      ["Sleep. I won't rob you. I'd be bored.", "new"],
      "You sleep. I'll look at the dark.",
@@ -735,6 +738,7 @@
     "Payback": ["I think this was yours."],
     "boss": ["Hello. Is this a bad time?", "Is there a smaller one?"],
     "evolve": ["I've been practising. On a fence.", "Somebody taught me this. Loudly."],
+    "learn": ["Sorry in advance, whoever that's for.", "I'll try it on the next one. Gently."],
     "camp": [
      ["I'm Barnaby. I hit things. And you?", "new"],
      "I'll do the pots. No, really. I like it.",
@@ -798,6 +802,7 @@
     "Payback": ["Excuse me? No. Excuse YOU."],
     "boss": ["Big doesn't mean right.", "Somebody's about to be told."],
     "evolve": ["I've thought of a better argument.", "I was right before. Now I'm righter."],
+    "learn": ["There. That settles it.", "Let's hear them answer that."],
     "camp": [
      ["I'll sleep facing you. Nothing personal.", "new"],
      "That log's mine. Don't start.",
@@ -857,6 +862,7 @@
     "Vigil": ["Saw that."],
     "boss": ["[draws it. Runs out of slate.]", "Nobody said BIG."],
     "evolve": ["New verse.", "Watch this. (Please.)"],
+    "learn": ["Got it. (I'd hum it if I could.)", "Underlined. Twice."],
     "camp": [
      ["Can you all read?", "new"],
      "Go on. I'm a good listener.",
@@ -919,6 +925,7 @@
     "Vigil": ["Got it. Got it! I said I've got it."],
     "boss": ["Open wide. No. Don't.", "I'll need a bigger bandage. For us."],
     "evolve": ["New cure. You can go first.", "I read up on it. It said don't."],
+    "learn": ["Took long enough. Next.", "Fine. But nobody touches it."],
     "camp": [
      ["Anyone hiding a wound? I'll find it.", "new"],
      "Show me. No, the other leg.",
@@ -981,6 +988,7 @@
     "Step In": ["Not that one. Me."],
     "boss": ["State your business.", "You won't fit. Try anyway."],
     "evolve": ["New hinge.", "I had a thought. Took a while."],
+    "learn": ["That'll hold.", "Hm. Good. Wasn't expecting good."],
     "camp": [
      ["Don't know you yet. I'll keep watch.", "new"],
      "I'll take first watch. And the rest.",
@@ -1043,6 +1051,7 @@
     "Step In": ["Eep. Got it."],
     "boss": ["Oh no. Oh no. Behind me, everyone.", "Nothing's bigger than me. That is."],
     "evolve": ["I practised. With my eyes open!", "What if I stood even MORE in front?"],
+    "learn": ["I can do that? I can do that!", "Stand behind me. No, further. There."],
     "camp": [
      ["I ran, once. You should know that.", "new"],
      "What was that? Oh. The fire.",
@@ -1101,6 +1110,7 @@
     "Follow Shot": ["Me too!"],
     "boss": ["I've found something! It's bad!", "That's not on my map. Nothing is."],
     "evolve": ["New route! It's longer!", "What if the arrow got lost on purpose?"],
+    "learn": ["I've wanted that since the last left.", "Easy! Now, which way is the enemy?"],
     "camp": [
      ["I don't know any of you! It's great!", "new"],
      "We're here! Where's here?",
@@ -1163,6 +1173,7 @@
     "Follow Shot": ["And one more."],
     "boss": ["One. It just counts as more.", "Eighteen arrows. Bring it here."],
     "evolve": ["I've worked it out. On my fingers.", "Same arrow. Better sums."],
+    "learn": ["That makes one more. I keep count.", "Noted. She'll want to hear of that one."],
     "camp": [
      ["I counted the ways out. Both of them.", "new"],
      "All here. I counted. I counted twice.",

@@ -4887,11 +4887,15 @@ def deal(u, seat, lv, state, rng, but=()):
 def take(u, seat, lv, slots, state, rng):
     """One of the cards offered is taken, by the simulated player's own weighted pick."""
     got = state["grown"][seat]["cards"]
-    one = slots[rng.pick([(D["PICK_KNOT"] if "needs" in CARDS[c] else 1) * (D["PICK_HELD"] if c in got else 1) * CARDS[c].get("w", 1)
-                          for c in slots])]
+    one = slots[wants(slots, got, rng)]
     got[one] = got.get(one, 0) + 1
     M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (u.name, lv, " | ".join(slots), one, got[one]))
     return one
+
+
+def wants(slots, got, rng):
+    """Which of these the simulated player takes, holding got: one weighted pick."""
+    return rng.pick([(D["PICK_KNOT"] if "needs" in CARDS[c] else 1) * (D["PICK_HELD"] if c in got else 1) * CARDS[c].get("w", 1) for c in slots])
 
 
 def evolve(party, state, rng):
@@ -4921,6 +4925,157 @@ def evolve(party, state, rng):
         grow(u, g)
         u.hp = min(hp, u.max_hp)
         M.NOTE and M.NOTE("  %s: %s becomes %s" % (u.name, spell, fid))
+
+
+class Asked:
+    """What a band is asked between two fights, a question at a time, for whoever answers in another order than the seats' (Java's rules/growth/Picks
+    is this; the runs here answer at once, with evolve and offer). After a mini-boss and a boss each hero takes a form for a spell (big), at an even
+    level each takes a card (levels): in seat order, forms before cards, and a card is dealt when its turn comes, after the answer before it. Those
+    are the draws of evolve and deal.
+    first(seat): this hero's questions come before the others', its forms, then its cards, one after another; then the others', each hero's together,
+    by their seats; and at any time another may be put first. Cards that lie before a hero and are not taken stay that hero's, by its seat and their
+    level: who goes on to somebody else and comes back finds the same. Where nobody is ever put first, nothing is asked in another order."""
+
+    def __init__(self, party, state, rng):
+        self.party, self.state, self.rng = party, state, rng
+        self.forms, self.cards = [], []         # what is due, in the order it was said: seats, and (seat, level)
+        self.dealt = {}                         # (seat, level): the cards put back untaken
+        self.whose = None                       # the hero put first
+        self.form = self.table = None           # what is asked now: (seat, {spell: its forms}), (seat, level, the cards on the table)
+
+    def _state(self, seat):
+        return self.state["grown"].setdefault(seat, {"forms": {}, "cards": {}, "trophy": None})
+
+    def big(self):
+        """A mini-boss or a boss is down."""
+        if D["GROW_FORMS"]:
+            self.forms += [s for s, u in enumerate(self.party) if u.hero]
+        if self.form is None:
+            self._next_form()
+
+    def levels(self, *lvs):
+        """These levels bring a card each."""
+        if D["GROW_CARDS"]:
+            self.cards += [(s, lv) for lv in lvs for s, u in enumerate(self.party) if u.hero]
+        if self.table is None:
+            self._next_card()
+
+    def first(self, seat):
+        """Puts a hero first (see above); whether it has anything to be asked."""
+        if self.table:
+            s, lv, on = self.table
+            self.cards.insert(0, (s, lv))
+            self.dealt[s, lv] = on
+        if self.form:
+            self.forms.insert(0, self.form[0])
+        self.form = self.table = None
+        self.whose = seat
+        self._by_hero()
+        return self.asks() == seat
+
+    def asks(self):
+        """Whose question is open; None: nobody's."""
+        return self.form[0] if self.form else self.table[0] if self.table else None
+
+    def waits(self, seat):
+        """Has this hero something to be asked, now or when its turn comes?"""
+        if self.form and self.form[0] == seat or self.table and self.table[0] == seat:
+            return True
+        want, given = forced()
+        if seat in self.forms and any(n not in want for n in self._plain(seat)):
+            return True
+        u, got = self.party[seat], self._state(seat)
+        for s, lv in self.cards:
+            if s == seat:
+                names = carried(u.name, lv, u.style, got["forms"])
+                if (s, lv) in self.dealt or any("needs" not in CARDS[c] and c not in given and got["cards"].get(c, 0) < CARDS[c].get("cap", 3)
+                                                and of_use(u, CARDS[c], names) for c in OF_CLASS.get(u.name, ())):
+                    return True
+        return False
+
+    def _plain(self, seat):
+        """The spells of this hero that have no form yet and could take one, in its bar's order, its Signature last."""
+        u, got = self.party[seat], self._state(seat)["forms"]
+        return [s["name"] for s in u.kit[1:] + [u.sig] if s["name"] not in got and OF_SPELL.get(s["name"])]
+
+    def _next_form(self):
+        self.form = None
+        if self.whose is not None:
+            self._by_hero()
+        while self.form is None and self.forms and self.whose is None:
+            self.form = self._forms(self.forms.pop(0))
+
+    def _next_card(self):
+        self.table = None
+        if self.whose is not None:
+            self._by_hero()
+        while self.table is None and self.cards and self.whose is None:
+            self.table = self._deal(*self.cards.pop(0))
+
+    def _by_hero(self):
+        while self.form is None and self.table is None and (self.forms or self.cards):
+            due = set(self.forms) | {s for s, _ in self.cards}
+            seat = self.whose if self.whose in due else min(due)
+            if seat in self.forms:
+                self.forms.remove(seat)
+                self.form = self._forms(seat)
+            else:
+                one = next(c for c in self.cards if c[0] == seat)
+                self.cards.remove(one)
+                self.table = self._deal(*one)
+
+    def _forms(self, seat):
+        """The spells of this hero that may take a form, each with its forms; None: none (FORCE answers without a question)."""
+        plain_, want = self._plain(seat), forced()[0]
+        sure = next((n for n in plain_ if want.get(n, "plain") != "plain"), None)
+        if sure:
+            self._become(seat, sure, want[sure])
+            return None
+        may = {n: list(OF_SPELL[n]) for n in plain_ if n not in want}
+        return (seat, may) if may else None
+
+    def _deal(self, seat, lv):
+        on = self.dealt.pop((seat, lv), None) or deal(self.party[seat], seat, lv, self.state, self.rng)
+        return (seat, lv, on) if on else None
+
+    def become(self, spell, fid):
+        """The answer to a form."""
+        seat, may = self.form
+        assert fid in may[spell]
+        self._become(seat, spell, fid)
+        self._next_form()
+
+    def _become(self, seat, spell, fid):
+        u, g = self.party[seat], self._state(seat)
+        g["forms"][spell] = fid
+        self.worn(seat)
+        M.NOTE and M.NOTE("  %s: %s becomes %s" % (u.name, spell, fid))
+
+    def take(self, slot, worn=False):
+        """The answer to a card. worn: it is put on at once, before the next is dealt, as no level-up makes this hero anew."""
+        seat, lv, on = self.table
+        got = self._state(seat)["cards"]
+        got[on[slot]] = got.get(on[slot], 0) + 1
+        M.NOTE and M.NOTE("  %s at level %d: %s, takes %s %d" % (self.party[seat].name, lv, " | ".join(on), on[slot], got[on[slot]]))
+        if worn:
+            self.worn(seat)
+        self._next_card()
+
+    def again(self):
+        """The cards on the table are turned over for others."""
+        seat, lv, on = self.table
+        M.NOTE and M.NOTE("  %s at level %d: %s, looks again" % (self.party[seat].name, lv, " | ".join(on)))
+        on = deal(self.party[seat], seat, lv, self.state, self.rng, on)
+        if on:
+            self.table = (seat, lv, on)
+        else:
+            self._next_card()
+
+    def worn(self, seat):
+        u = self.party[seat]
+        hp = u.hp
+        grow(u, self._state(seat))
+        u.hp = min(hp, u.max_hp)
 
 
 def after_fight(party, state):

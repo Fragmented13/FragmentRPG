@@ -2,6 +2,7 @@ package dev.fragment.rpg.foot;
 
 import dev.fragment.rpg.rules.Journey;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -25,7 +26,9 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         /** A place he has just come into; the same once he has touched something, when the way on is offered too. */
         INSIDE, OUT,
         /** The fire at dusk; the camp at night; the road out at dawn. */
-        FIRE, CAMP, DAWN;
+        FIRE, CAMP, DAWN,
+        /** Some of the band have something to learn and wait where they are for him to come to them (the picks on foot); or he walks on. */
+        LEARN;
 
         /** What is all of a piece of ground, not one spot. */
         public boolean ground() {
@@ -43,6 +46,8 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
 
     /** How far round its middle a place, and a camp, still is that place: to the last chest in the beast's jaws, to the beds under the oak (rpg/sites). */
     public static final double PLACE = 32, CAMP = 21;
+    /** So far from those who wait for him on the road he has walked on. */
+    public static final double WALKED = 16;
 
     static int words(String s) {
         return s == null || s.isBlank() ? 0 : s.trim().split("\\s+").length;
@@ -169,12 +174,33 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
 
     private static Next night(Journey.Night n, int c, boolean atFire, String mark) {
         if (n.free().isEmpty()) return of(Kind.DAWN, c, "The road out", "road", "All have chosen. Take the road out.", "All have chosen. Take the road out.", 6, 1);
-        if (!atFire) return of(Kind.FIRE, c, "The fire", "fire", "Night falls. Go to the " + mark + ".", "Night falls. Go to the fire.", 9, 0);
+        if (!atFire) return dusk(c, mark);
         return new Next(Kind.CAMP, c, "The fire", "The fire is", "fire", "Go back to the fire.", n.free().size() == 1 ? "One hero is still free tonight." : "Choose what each hero does tonight.", CAMP, 0, true);
+    }
+
+    private static Next dusk(int c, String mark) {
+        return of(Kind.FIRE, c, "The fire", "fire", "Night falls. Go to the " + mark + ".", "Night falls. Go to the fire.", 9, 0);
+    }
+
+    /**
+     * The picks of a band on foot (look.json walk.picks): whoever has something to learn waits for him, and he walks up to them. who: their names, his own hero not among
+     * them (none: only he has); her: how the last one left is spoken of ("her"), or null; night: they wait at tonight's fire, and that is what he is sent to first.
+     */
+    public static Next learn(int clearing, List<String> who, String her, boolean night, boolean atFire, String mark) {
+        if (night && !atFire) return dusk(clearing, mark);
+        String all = "Your band has something to show you.", now = switch (who.size()) {
+            case 0 -> "You have learned something new.";
+            case 1 -> who.getFirst() + " has learned something. " + (her == null ? "Go and see." : "Talk to " + her + ".");
+            case 2 -> who.get(0) + " and " + who.get(1) + " have something to show you.";
+            default -> all;
+        };
+        return new Next(Kind.LEARN, clearing, "The band", "The band is", "voice", night ? "Go back to the fire." : "Go back to them, or walk on.", words(now) > WORDS ? all : now,
+                night ? CAMP : WALKED, 0, true);
     }
 
     /** What the band says when he has come no nearer for a while: where it is from where he looks. side: below 0 to his left, above 0 to his right; behind: at his back. */
     String call(int side, boolean behind) {
+        if (kind == Kind.LEARN) return "One of us has something to show you.";
         if (kind == Kind.CAMP) return near.startsWith("One") ? "One of us is still free tonight." : "So, who does what tonight?";      // somebody says it, no sign
         String s = patient ? null : behind ? "Turn round! " + is + " behind you." : side == 0 ? "Come on! " + is + " right ahead." : is + " to your " + (side < 0 ? "left." : "right.");
         return s == null || words(s) > WORDS ? near : s;
@@ -182,7 +208,7 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
 
     /** Why the road is shut beyond it, or behind it. */
     String shut(boolean beyond) {
-        if (!beyond) return kind.ground() || kind.out() ? "That way is done. Turn round." : "Wrong way. " + is + " behind you.";
+        if (!beyond) return kind.ground() || kind.out() || kind == Kind.LEARN ? "That way is done. Turn round." : "Wrong way. " + is + " behind you.";
         if (kind == Kind.FIRE) return "Too dark! The fire is behind you.";
         if (kind == Kind.CAMP) return "Not yet! Some are still free tonight.";
         return "Not yet! " + is + " behind you.";

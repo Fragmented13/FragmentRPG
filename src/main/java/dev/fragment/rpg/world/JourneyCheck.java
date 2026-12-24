@@ -38,6 +38,9 @@ final class JourneyCheck {
     static final String ASK = "fragment.rpg.journey", UNTIL = "fragment.rpg.until", WHOLE = "fragment.rpg.whole";
     /** -Dfragment.rpg.plays=well, badly, or leave: how it plays a place with a game of its own (the stones, the fox); leave: it walks out at once. */
     private static final String PLAYS = System.getProperty("fragment.rpg.plays", "well");
+    /** -Dfragment.rpg.learns=talks, hurry or walks: how it goes to those of the band who have something to learn, every time ({@link #learns}); without it each in turn. */
+    private static final List<String> LEARNS = List.of("walks", "talks", "hurry");
+    private static final int LEARN = LEARNS.indexOf(System.getProperty("fragment.rpg.learns", ""));
     /** -Dfragment.rpg.stray=true: at every step the robot first walks on past what waits for so long, as a player does who has missed it. */
     private static final boolean STRAYS = Boolean.getBoolean("fragment.rpg.stray");
     /** Where it goes home: a day and a stop (2.2) of the first land, or a land, a day and a stop (3.1.1). */
@@ -310,10 +313,14 @@ final class JourneyCheck {
     }
 
     private void walks(OnFoot o, Store<EntityStore> store, Ref<EntityStore> ref, long now) {
+        if (o.learners.free()) {
+            learns(o, store, new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition()), now);
+            return;
+        }
         if (o.cursor() || o.at() == null) return;
         Site s = o.at();
         Vector3d me = new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition());
-        if (STRAYS && o.guide.next() != null && !o.guide.next().kind().out() && o.guide.next().kind() != dev.fragment.rpg.foot.Next.Kind.FORK) {
+        if (STRAYS && o.guide.next() != null && o.guide.next().kind() != dev.fragment.rpg.foot.Next.Kind.LEARN && !o.guide.next().kind().out() && o.guide.next().kind() != dev.fragment.rpg.foot.Next.Kind.FORK) {
             String step = o.guide.next().kind() + " at clearing " + o.guide.next().clearing();
             Clearing c = o.realm.clearings().get(Math.min(o.realm.clearings().size() - 1, o.guide.next().clearing()));
             double past = o.guide.at() == null ? 0 : o.guide.at().steps() - o.guide.road().steps(c.index()) - c.half();
@@ -415,6 +422,49 @@ final class JourneyCheck {
             }
             default -> { }
         }
+    }
+
+    /** The round of picks it is in, how many there were, and how many of the others it has talked to in this one. */
+    private String round = "";
+    private int rounds, talked;
+
+    /**
+     * Whoever of the band has something to learn waits for it: it walks up to the nearest and presses F, then to the next. In every third round it presses F from where it
+     * stands, as one in a hurry does; in every third after that it talks to one of them and walks on, and what is left opens by itself.
+     */
+    private void learns(OnFoot o, Store<EntityStore> store, Vector3d me, long now) {
+        dev.fragment.rpg.foot.Next n = o.guide.next();
+        if (n == null) return;
+        if (n.kind() != dev.fragment.rpg.foot.Next.Kind.LEARN) {                // to tonight's fire first
+            go(o, store, me, o.at() != null ? o.at().fightAt() : new Vector3d(o.guide.aim().x(), o.guide.aim().y(), o.guide.aim().z()), 6, false);
+            return;
+        }
+        List<Integer> who = o.journey.waiting();
+        if (who.contains(o.band.mine)) return;                                  // its own page opens by itself
+        String at = o.where();
+        if (!at.equals(round)) {
+            round = at;
+            rounds++;
+            talked = 0;
+            say("%d of the band wait for it: %s (round %d)", who.size(), who.stream().map(o::name).toList(), rounds);
+        }
+        int how = LEARN >= 0 ? LEARN : rounds % 3;
+        if (how == 0 && talked > 0) {
+            Clearing c = o.realm.clearings().get(n.clearing());
+            double out = c.half() + 22;
+            go(o, store, me, new Vector3d(c.middle().x - Math.sin(c.yawOut()) * out, c.middle().y, c.middle().z - Math.cos(c.yawOut()) * out), 5, false);
+            return;
+        }
+        int s = who.stream().filter(i -> o.band.members.get(i).live()).min(java.util.Comparator.comparingDouble(i -> OnFoot.flat(o.band.members.get(i).pos, me))).orElse(who.getFirst());
+        double d = OnFoot.flat(o.band.members.get(s).pos, me);
+        if (how != 2 && d > 2.2) {
+            go(o, store, me, o.band.members.get(s).pos, 4, false);
+            return;
+        }
+        talked++;
+        say("presses F %.1f blocks from %s", d, o.name(s));
+        o.use();
+        busy = now + 500;
     }
 
     private String said = "";

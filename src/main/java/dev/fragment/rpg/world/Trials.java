@@ -473,6 +473,11 @@ final class Trials {
             return false;
         }
 
+        /** His journey has ended, or he was taken home. Between two lands he is on none either for a moment, but it goes on: he is awaited there. */
+        boolean home(OnFoot o) {
+            return o == null && !Journeys.waits(id);
+        }
+
         /** Goes on until the journey has got at least that many steps further (a stop, a pick, a night: any change of where it is). False, and a fault: it is stuck. */
         boolean goesOn(String when, int changes, double seconds) {
             String[] was = {null};
@@ -481,7 +486,7 @@ final class Trials {
                 String now = o == null ? "home" : o.where() + o.journey.step() + (o.journey.step() == Journey.Step.PICK ? o.journey.run().hashCode() : "");
                 if (was[0] != null && !now.equals(was[0])) n[0]++;
                 was[0] = now;
-                return n[0] >= changes || o == null && !Journeys.waits(id);
+                return n[0] >= changes || home(o);
             });
             if (!is) fault("%s: the journey does not go on: %s", when, where());
             return is;
@@ -581,7 +586,10 @@ final class Trials {
         TOLD((o, b) -> o != null && o.state == OnFoot.State.TELL),
         EVENING((o, b) -> o != null && o.state == OnFoot.State.WALK && o.journey.step() == Journey.Step.NIGHT && !o.byFire()),
         FIRE((o, b) -> o != null && o.state == OnFoot.State.WALK && o.journey.step() == Journey.Step.NIGHT && o.byFire()),
-        STATION((o, b) -> o != null && o.state == OnFoot.State.ASK && o.journey.step() == Journey.Step.NIGHT);
+        STATION((o, b) -> o != null && o.state == OnFoot.State.ASK && o.journey.step() == Journey.Step.NIGHT),
+        /** (look.json walk.picks) Night falls with everything still to pick, and he is on his way to the fire; and: his own hero has picked, and he walks about among those who wait for him. */
+        DUSK((o, b) -> o != null && o.learners.free() && o.learners.night() && !o.byFire()),
+        FREE((o, b) -> o != null && o.learners.free() && (!o.learners.night() || o.byFire()) && !o.journey.waiting().contains(o.band.mine));
 
         final Now now;
 
@@ -598,6 +606,7 @@ final class Trials {
         String seed = words.length > 0 ? words[0] : "7";
         if (!a.sets("rpg journey new " + seed)) return;
         Set<Moment> left = EnumSet.allOf(Moment.class);
+        if (!plugin.look().onFoot()) left.removeAll(EnumSet.of(Moment.DUSK, Moment.FREE));
         long end = System.currentTimeMillis() + 1000L * Integer.getInteger("fragment.rpg.limit.s", 900);
         while (!left.isEmpty() && System.currentTimeMillis() < end) {
             Moment[] at = {null};
@@ -814,11 +823,11 @@ final class Trials {
         a.comes();
         a.dresses();
         if (!a.sets("rpg journey new 7")) return;
-        for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FIRE, Moment.STATION}) {
+        for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FREE, Moment.FIRE, Moment.STATION}) {
             String when = "taken out at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;
             a.hands.pace = 2;
-            if (!a.plays(300, (o, b) -> o == null || m.now.is(o, b)) || a.foot() == null) {
+            if (!a.plays(300, (o, b) -> a.home(o) || o != null && m.now.is(o, b)) || a.foot() == null) {
                 fault("%s: never came there: %s", when, a.where());
                 if (a.foot() == null && !a.sets("rpg journey")) return;
                 continue;
@@ -845,7 +854,7 @@ final class Trials {
         a.comes();
         a.dresses();
         if (!a.sets("rpg journey new 7")) return;
-        for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PLACE, Moment.FIRE, Moment.STATION, Moment.PICK}) {
+        for (Moment m : new Moment[]{Moment.GATE, Moment.FIGHT_TURN, Moment.PLACE, Moment.FIRE, Moment.STATION, Moment.PICK, Moment.FREE}) {
             String when = "dead at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;
             if (!a.plays(200, m.now)) {
@@ -1108,7 +1117,7 @@ final class Trials {
         }
     }
 
-    private static final Moment[] DEATHS = {Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PLACE, Moment.FIRE, Moment.PICK};
+    private static final Moment[] DEATHS = {Moment.GATE, Moment.FIGHT_BEGINS, Moment.FIGHT_TURN, Moment.PLACE, Moment.FIRE, Moment.PICK, Moment.FREE};
 
     private void ends(End how) throws Exception {
         Guest a = new Guest(2, how == End.DIES ? "Crasher" : how == End.STOPS ? "Stopper" : "Leaver");
@@ -1458,7 +1467,7 @@ final class Trials {
         a.dresses();
         if (!a.sets("rpg journey new " + (words.length > 1 ? words[1] : "7"))) return;
         int seconds = words.length > 0 ? Integer.parseInt(words[0]) : 40;
-        Set<Moment> left = EnumSet.of(Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FORK, Moment.PLACE, Moment.QUESTION, Moment.EVENING, Moment.FIRE, Moment.STATION);
+        Set<Moment> left = EnumSet.of(Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FREE, Moment.FORK, Moment.PLACE, Moment.QUESTION, Moment.EVENING, Moment.FIRE, Moment.STATION);
         while (!left.isEmpty()) {
             Moment[] at = {null};
             a.hands.quick = !left.contains(Moment.FIGHT_TURN);
@@ -1491,7 +1500,7 @@ final class Trials {
         if (!a.sets("rpg journey new 7")) return;
         for (int stop = 0; stop < 5; stop++) {
             int to = stop;
-            if (!a.plays(200, (o, b) -> o == null || o.state == OnFoot.State.WALK && o.journey.where().passed() >= to && o.at() != null)) {
+            if (!a.plays(200, (o, b) -> a.home(o) || o != null && o.state == OnFoot.State.WALK && o.journey.where().passed() >= to && o.at() != null)) {
                 fault("never came to stop %d: %s", stop, a.where());
                 break;
             }
@@ -1670,7 +1679,7 @@ final class Trials {
         if (admin) com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
         int most = words.length > 1 ? Integer.parseInt(words[1]) : 99;           // trial words admin 5: only at home and at the first four moments
         for (Moment m : !admin ? new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN}
-                : new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FIRE, Moment.FIGHT_BEGINS, Moment.PLACE, Moment.FORK, Moment.STATION}) {
+                : new Moment[]{null, Moment.GATE, Moment.FIGHT_TURN, Moment.PICK, Moment.FREE, Moment.FIRE, Moment.FIGHT_BEGINS, Moment.PLACE, Moment.FORK, Moment.STATION}) {
             if (--most < 0) break;
             for (String line : WORDS) {
                 if (m != null) {
@@ -1953,13 +1962,13 @@ final class Trials {
         com.hypixel.hytale.server.core.permissions.PermissionsModule.get().addUserPermission(a.id, Set.of("*"));
         a.hands.pace = 2;
         String[] lines = {"rpg rules foes on", "rpg rules growth off", "rpg rules growth on", "rpg rules foes off", "rpg rules growth off", "rpg rules foes on", "rpg rules growth on", "rpg rules foes off"};
-        Moment[] at = {Moment.GATE, Moment.PICK, Moment.FIGHT_TURN, Moment.FIRE};
+        Moment[] at = {Moment.GATE, Moment.PICK, Moment.FIGHT_TURN, Moment.FREE, Moment.FIRE};
         if (!a.sets("rpg journey new 7")) return;
         for (int i = 0; i < lines.length; i++) {
             Moment m = at[i % at.length];
             String when = "/" + lines[i] + " at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;
-            if (!a.plays(240, (o, b) -> o == null || m.now.is(o, b)) || a.foot() == null) {
+            if (!a.plays(240, (o, b) -> a.home(o) || o != null && m.now.is(o, b)) || a.foot() == null) {
                 fault("%s: never came there: %s", when, a.where());
                 if (a.foot() == null && !a.sets("rpg journey")) return;
                 continue;

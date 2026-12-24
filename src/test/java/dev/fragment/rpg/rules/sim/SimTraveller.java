@@ -51,6 +51,10 @@ public final class SimTraveller {
     public String gift;
     /** The picks go through the stage's road, as the player's do (Road.picks). */
     public boolean byRoad;
+    /** (GROWTH) The band is on foot and is asked hero by hero (Journey.first), as the model's _hero_by_hero has it: whom it goes to next, and who was asked last. */
+    public boolean foot;
+    private boolean goes;
+    private int asked;
     private Journey j;
 
     public SimTraveller(Rules k, RulesData data) {
@@ -74,6 +78,7 @@ public final class SimTraveller {
     /** What the step the journey is at asks, all of it (a whole night, a whole stay in a place); the journey to go on with. */
     public Journey step(Journey journey) {
         j = journey;
+        if (j.step() != Journey.Step.PICK) goes = false;
         switch (j.step()) {
             case WALK -> {
                 drinks();
@@ -678,6 +683,13 @@ public final class SimTraveller {
     }
 
     private void pick() {
+        if (foot && j.pick() != Journey.Pick.LESSON && (!goes || !j.waiting().contains(asked))) {
+            int n = j.party().size(), from = asked;
+            asked = java.util.stream.IntStream.rangeClosed(1, n).map(i -> Math.floorMod(from - i, n)).filter(s -> j.waiting().contains(s)).findFirst().orElseThrow();
+            goes = true;
+            did(j.first(asked));
+            return;
+        }
         if (byRoad) {
             pickByRoad();
             return;
@@ -750,7 +762,7 @@ public final class SimTraveller {
     /** The same answers, given as the player gives them: cells of the road's questions. */
     private void pickByRoad() {
         Run run = j.run();
-        Road road = Road.picks(j);
+        Road road = foot && j.pick() != Journey.Pick.LESSON ? Road.picks(j, asked) : Road.picks(j);
         if (questions != null) questions.accept(road);
         int cell = switch (j.pick()) {
             case EVOLUTION -> {

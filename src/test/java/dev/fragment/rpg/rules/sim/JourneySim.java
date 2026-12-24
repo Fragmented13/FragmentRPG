@@ -106,7 +106,13 @@ public final class JourneySim {
 
     /** Whole journeys in words, character for character the model's. */
     public static void log(Rules k, RulesData data, List<Long> seeds, List<String> kinds, List<String> keys, boolean rolls, Consumer<String> out) {
+        log(k, data, seeds, kinds, keys, rolls, false, out);
+    }
+
+    /** foot: the band is asked hero by hero (the model's foot=1). */
+    public static void log(Rules k, RulesData data, List<Long> seeds, List<String> kinds, List<String> keys, boolean rolls, boolean foot, Consumer<String> out) {
         SimTraveller t = new SimTraveller(k, data);
+        t.foot = foot;
         t.log = out;
         if (rolls) t.rolls = () -> new TextLog(out);
         for (long seed : seeds) {

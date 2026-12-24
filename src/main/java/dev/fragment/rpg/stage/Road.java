@@ -105,8 +105,9 @@ public final class Road implements Asks {
     private boolean drinksNext;
     /** Where the road goes once the styles offered have their answers: the potions (after a camp), or the rest (after a win). */
     private boolean styleAfterCamp;
-    /** The journey whose picks this road asks ({@link #picks}); null for a run's own road. */
+    /** The journey whose picks this road asks ({@link #picks}); null for a run's own road. And the one hero it asks for them; -1: whoever's turn it is. */
     private Journey journey;
+    private int only = -1;
     /** LESSON: the seat of the hero who will learn, once picked; -1 while that is asked. */
     private int learner = -1;
     /** (GROWTH) EVOLVE: the spell picked to take a form; null until one is: the first then ({@link #changing}). */
@@ -125,9 +126,15 @@ public final class Road implements Asks {
      * ({@link #choices}, {@link #pick}). When its last question is answered the journey has gone on (its step says where).
      */
     public static Road picks(Journey journey) {
+        return picks(journey, -1);
+    }
+
+    /** ... of one hero alone, who was put first ({@link Journey#first}): this road is over when that hero has none left, though others still have. */
+    public static Road picks(Journey journey, int seat) {
         if (journey.step() != Journey.Step.PICK) throw new IllegalStateException("the journey has nothing to pick at " + journey.step());
         Road r = new Road(journey.run(), Step.OVER);
         r.journey = journey;
+        r.only = seat;
         r.level = r.run.level();
         r.asks();
         return r;
@@ -145,10 +152,10 @@ public final class Road implements Asks {
         asks();
     }
 
-    /** Of a journey's picks: the question the journey stands at, said once; OVER when none is left. */
+    /** Of a journey's picks: the question the journey stands at, said once; OVER when none is left (or none of the one hero's). */
     private void asks() {
         learner = -1;
-        if (journey.step() != Journey.Step.PICK) {
+        if (journey.step() != Journey.Step.PICK || only >= 0 && journey.asked() != only) {
             step = Step.OVER;
             return;
         }

@@ -73,6 +73,18 @@ class GrowthRunTest {
         });
     }
 
+    /** The band on foot, asked hero by hero (Journey.first): 21 whole journeys, roll by roll, those the model's _hero_by_hero plays. */
+    @Test
+    void theBandOnFootIsAskedAsInTheModel() throws Exception {
+        Rules k = grown();
+        k.set("RD.FIRST_FORM", 1);
+        asInTheModel("growth_on_foot.txt", "run_log_journey_d20.py SET=play070 GROWTH=2 RD.FIRST_FORM=1 rolls=1 foot=1", (kind, seed, log) -> {
+            List<String> all = new ArrayList<>();
+            JourneySim.log(k, D, List.of(seed), List.of(kind), List.of("GROWTH=2", "RD.FIRST_FORM=1"), true, true, all::add);
+            log.addAll(picksLast(all));
+        });
+    }
+
     /** A log with what the forms and trophies say put last. */
     static List<String> formsLast(List<String> all) {
         return last(all, "  [A-Z][\\w ]*(: .* becomes | wears ).*");

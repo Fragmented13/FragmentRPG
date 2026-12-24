@@ -1,5 +1,6 @@
 package dev.fragment.rpg.world;
 
+import dev.fragment.rpg.foot.Fan;
 import dev.fragment.rpg.foot.Folks;
 import dev.fragment.rpg.foot.Guide;
 import dev.fragment.rpg.foot.Leading;
@@ -38,6 +39,9 @@ final class ShotScenes {
     static final Look LOOK = Look.load();
     static final double FOV = LOOK.fov(), TABLET = Places.load().screen("RpgStnPlate")[0];
     static final Shot.Frame FRAME = Shot.Frame.beside(FOV, TABLET);
+    /** Beside a page of large cards (look.json walk.picks "foot"): the strip right of them. */
+    private static final int[] CARD = Places.load().screen("RpgC2");
+    static final Shot.Frame ASIDE = Shot.Frame.aside(FOV, CARD[0] + CARD[2]);
 
     /** One question. kind: what it is by its sort ("event dicers", "camp talk"); where: the stop and the place he stands at. */
     record Asked(String kind, String where, Paper p, Shot.Scene scene, Vector3d him, double yaw, List<Who> folk, List<Who> band, Vector3d old, Shot.Frame frame) { }
@@ -63,6 +67,13 @@ final class ShotScenes {
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
         for (int by = (int) Math.floor(y + 2); by >= (int) Math.floor(y - 3) - 1; by--) if (p.b.high(bx, by, bz) > 0.4 && p.b.high(bx, by + 1, bz) <= 0.4 && p.b.high(bx, by + 2, bz) <= 0.4) return by + 1;
         return y;
+    }
+
+    /** Whether there is a floor to stand on, as Learners asks the world for one: so far up, so far down. */
+    private static boolean stands(Paper p, double x, double y, double z) {
+        double f = floor(p, x, y, z);
+        int bx = (int) Math.floor(x), by = (int) Math.floor(f - 0.01), bz = (int) Math.floor(z);
+        return f <= y + 1.3 && f >= y - 2.6 && p.b.high(bx, by, bz) > 0.4;
     }
 
     // ================================================================================= laying them
@@ -92,7 +103,13 @@ final class ShotScenes {
                 laid(p, i, s[0], s[1], site -> to.accept(stop(p, i, s, site)));
             }
         }
-        for (int i : much == Much.ALL ? free : free.subList(0, 2)) laid(p, i, "fight", null, site -> to.accept(pick(p, i, site)));
+        for (int i : much == Much.ALL ? free : free.subList(0, 2)) laid(p, i, "fight", null, site -> {
+            to.accept(pick(p, i, site));
+            for (int k = -1; k < 3; k++) to.accept(learns(p, i, site, k));
+        });
+        for (int i : Trail.CAMPS) laid(p, i, "camp", null, site -> {
+            for (int k = -1; k < Math.min(3, site.seats().size()); k++) to.accept(learnsByTheFire(p, i, site, k));
+        });
         for (int i : Trail.CAMPS) laid(p, i, "camp", null, site -> {
             for (String k : site.stations().keySet()) {
                 if (k.equals("dummy") || k.equals("keeper") || k.equals("trader:stands")) continue;
@@ -200,6 +217,57 @@ final class ShotScenes {
         return new Asked("pick", p.name + " " + i, p, Motif.band(him, yaw, others), him, yaw, List.of(), others, him, Shot.Frame.open(FOV));
     }
 
+    /** The page of one hero (Learners): he walks up to the k-th of the others where they wait for him, or presses F from where he is (every other clearing); -1: his own hero's, before he goes. */
+    private static Asked learns(Paper p, int i, Site site, int k) {
+        double yaw = site.fightYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+        Vector3d m = site.fightAt(), him = new Vector3d(m.x - 4 * fx, m.y, m.z - 4 * fz);
+        List<Who> others = new ArrayList<>();
+        List<double[]> rows = new ArrayList<>();
+        for (double[] r : new double[][]{{-3.3, -1.3}, {-5.5, 1.3}, {-5.6, -1.3}}) rows.add(new double[]{m.x + fx * r[0] - fz * r[1], m.z + fz * r[0] + fx * r[1]});      // (as a fight's ranks leave them)
+        him.y = floor(p, him.x, him.y, him.z);
+        for (double[] r : Fan.places(him.x, him.z, yaw, rows, (x, z) -> stands(p, x, him.y, z))) {           // (and come round before him)
+            Vector3d at = new Vector3d(r[0], floor(p, r[0], him.y, r[1]), r[1]);
+            others.add(Who.hero("band " + others.size(), at, at));
+        }
+        return page(p, i, "learns", others, him, yaw, k, false, List.of());
+    }
+
+    /** ... at a camp: they sit round the fire, and he stands before one of them. */
+    private static Asked learnsByTheFire(Paper p, int i, Site site, int k) {
+        List<Who> others = new ArrayList<>();
+        for (int n = 0; n < 3 && n < site.seats().size(); n++) others.add(new Who("band " + n, site.seats().get(n).at(), site.seats().get(n).at(), 0.39, 1.89, site.seats().get(n).yaw(), false, false, false, true));
+        Vector3d f = site.fightAt(), him = new Vector3d(f.x - 3 * Math.sin(site.fightYaw() + Math.PI), f.y, f.z - 3 * Math.cos(site.fightYaw() + Math.PI));
+        return page(p, i, "camp learns", others, him, site.fightYaw(), k, true, folk(p, i, site));
+    }
+
+    private static Asked page(Paper p, int i, String kind, List<Who> others, Vector3d him, double yaw, int k, boolean fire, List<Who> folk) {
+        String where = p.name + " " + i + (k < 0 ? " his own" : " " + k);
+        if (k < 0) {
+            him.y = floor(p, him.x, him.y, him.z);
+            return new Asked(kind, where, p, Motif.one("his own", him, yaw, false, null, new double[]{him.x, him.y + 1.6, him.z}, all(others, folk)), him, yaw, folk, others, him, ASIDE);
+        }
+        Who w = others.get(k);
+        double dx = him.x - w.at().x, dz = him.z - w.at().z, d = Math.max(0.5, Math.hypot(dx, dz));
+        if (fire) {                                                                // (he stands before who sits there, between them and the fire)
+            dx = -Math.sin(w.yaw());
+            dz = -Math.cos(w.yaw());
+            d = 1;
+        }
+        double off = fire || i % 2 == 0 ? 2.2 : d;
+        Vector3d by = new Vector3d(w.at().x + dx / d * off, w.at().y, w.at().z + dz / d * off);
+        by.y = floor(p, by.x, by.y, by.z);
+        double their = fire ? w.yaw() : Math.atan2(-(by.x - w.at().x), -(by.z - w.at().z)), his = Math.atan2(-(w.at().x - by.x), -(w.at().z - by.z));
+        List<Who> rest = new ArrayList<>(others);
+        rest.remove(k);
+        return new Asked(kind, where, p, Motif.one(w.who(), w.at(), their, fire, by, new double[]{by.x, by.y + 1.6, by.z}, all(rest, folk)), by, his, folk, others, by, ASIDE);
+    }
+
+    private static List<Who> all(List<Who> a, List<Who> b) {
+        List<Who> out = new ArrayList<>(a);
+        out.addAll(b);
+        return out;
+    }
+
     static Shot.View view(Asked a) {
         return Shot.best(land(a.p.b), a.scene, a.frame);
     }
@@ -233,12 +301,13 @@ final class ShotScenes {
         }
         double[][] basis = Shot.basis(way);
         double[] r = Shot.span(a.frame, eye, basis, s.main());
-        double end = a.frame == FRAME ? (TABLET - 960) / 540 : 1.7;
+        double end = a.frame == FRAME ? (TABLET - 960) / 540 : a.frame == ASIDE ? 16 / 9.0 : 1.7;
+        if (a.frame == ASIDE && r != null && r[0] < (CARD[0] + CARD[2] - 960) / 540.0) out.add("a card stands before it");
         if (r == null || r[0] < -1.7 || r[1] > end || r[2] < -1 || r[3] > 1) out.add("it is not whole beside the tablet");
         double w = wall(a, s, eye, way, 64, 36);
         if (w > Shot.WALL) out.add("a wall over " + Math.round(100 * w) + " of 100");
         double[] q = s.him() == null ? null : Shot.span(FRAME, eye, basis, s.him());
-        if (q != null && r != null && q[0] < 16 / 9.0 && q[1] > -16 / 9.0 && q[2] < 1 && q[3] > -1 && !Shot.aside(FRAME, q, r)) out.add("he stands in it");
+        if (q != null && r != null && q[0] < 16 / 9.0 && q[1] > -16 / 9.0 && q[2] < 1 && q[3] > -1 && !Shot.aside(a.frame == ASIDE ? ASIDE : FRAME, q, r)) out.add("he stands in it");
         return out;
     }
 
@@ -359,6 +428,10 @@ final class ShotScenes {
         g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.62f));
         g.setColor(new Color(0x16203a));
         if (a.frame == FRAME) g.fillRect((int) (TABLET * unit), (int) (220 * unit), (int) (632 * unit), (int) (560 * unit));
+        if (a.frame == ASIDE) for (String c : new String[]{"RpgC0", "RpgC1", "RpgC2"}) {
+            int[] k = Places.load().screen(c);
+            g.fillRect((int) (k[0] * unit), (int) (k[1] * unit), (int) (k[2] * unit), (int) (k[3] * unit));
+        }
         g.fillRect((int) (14 * unit), (int) (775 * unit), (int) (312 * unit), (int) (296 * unit));
         g.setComposite(AlphaComposite.SrcOver);
         double[] r = Shot.span(FRAME, eye, b, v.of().main());

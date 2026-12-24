@@ -39,6 +39,8 @@ final class Motif {
     private static final List<String> OUT = List.of("scout", "watch", "road");
     /** How tall one is who sits, and how wide with their knees; how high a small fire burns. */
     private static final double SITS = 1.35, KNEES = 0.5, FLAME = 1.1;
+    /** As much of one hero to either side as must be seen beside their own page. */
+    private static final double FACE = 0.3;
     /** Whoever sits or stands so near the fire belongs to it, blocks. */
     static final double ROUND = 6.5;
 
@@ -117,6 +119,17 @@ final class Motif {
             else also.add(new Part(Box.body(w.goes, w.half, w.tall), 0.4));
         }
         return new Scene("the band", main, main.wider(0.3), also, List.of(), null, his, new double[]{him.x, him.y + 1.6, him.z}, false);
+    }
+
+    /**
+     * What the page of one hero is about: that one alone, their face before the lens, whoever else stands there out of its way. at, yaw: where they are and look; sits:
+     * they have a seat; him: his own feet, or null where the page is his own hero's; from: where he looks from.
+     */
+    static Scene one(String name, Vector3d at, double yaw, boolean sits, Vector3d him, double[] from, List<Who> others) {
+        Box main = Box.body(at, FACE, sits ? SITS : Look.PERSON.tall());          // (the strip beside the cards is narrow: an elbow may be cut, the face never)
+        List<Box> near = new ArrayList<>();
+        for (Who w : others) near.add(Box.body(w.at, w.half, w.tall));
+        return new Scene(name, main, main.wider(0.35), List.of(), List.copyOf(near), him == null ? null : Box.body(him, 0.45, 1.9), yaw, from, false);
     }
 
     // ---- parts

@@ -42,6 +42,7 @@ class GrowthUnderWayTest {
                     Rules was = rules(growth), now = rules(2 - growth);
                     Journey j = JourneySim.journey(was, D, kind, new Rng(seed), null);
                     SimTraveller t = new SimTraveller(was, D);
+                    t.foot = growth == 2 && seed % 2 == 1;          // (turned off in the middle of its picks on foot, too)
                     for (int i = 0; i < 9 * seed && j.step() != Journey.Step.OVER; i++) j = t.step(j);
                     if (j.step() == Journey.Step.OVER) continue;
                     from.merge(j.step(), 1, Integer::sum);
@@ -53,6 +54,7 @@ class GrowthUnderWayTest {
                     if (j.step() != Journey.Step.PICK) assertEquals(j.step(), k.stands(), at + "it stands where it stood");
                     try {
                         SimTraveller u = new SimTraveller(now, D);
+                        u.foot = growth == 0 && seed % 2 == 0;
                         if (growth == 0) {
                             assertEquals(j.looks() + 1, k.looks(), at + "this land's look beside its torn pages");
                             assertEquals(j.run().level() > 1 || j.step() == Journey.Step.PICK, k.step() == Journey.Step.PICK, at + "asked at once, if anything lies behind it");
@@ -98,6 +100,7 @@ class GrowthUnderWayTest {
             if (j.step() == Journey.Step.OVER || j.step() == Journey.Step.PICK) continue;
             Journey k = turned(j, now, new ArrayList<>());
             SimTraveller u = new SimTraveller(now, D);
+            u.foot = seed % 2 == 0;                 // (a band on foot is asked for the same, hero by hero)
             while (k.step() == Journey.Step.PICK) k = turned(u.step(k), now, new ArrayList<>());
             int level = j.run().level(), passed = j.where().passed(), bigs = 0;
             for (int i = 0; i < passed; i++) if (i % 10 == 5 || i % 10 == 9) bigs++;            // stops 6 and 10 of a land
