@@ -85,6 +85,6 @@ final class UiCommands {
     /** A texture the kit has, and its files. */
     static void piece(Kit kit, String name, String where) {
         assertTrue(kit.has(name), where + " names the texture " + name + ", which rpg/kit.json does not have");
-        assertTrue(Files.exists(KIT.resolve(name + ".png")) && (kit.sheet(name) || kit.once(name) || Files.exists(KIT.resolve(name + "@2x.png"))), name + " is not on disk at both sizes");
+        assertTrue(Files.exists(KIT.resolve(name + ".png")) && (kit.sheet(name) || kit.once(name) != null || Files.exists(KIT.resolve(name + "@2x.png"))), name + " is not on disk at both sizes");
     }
 }

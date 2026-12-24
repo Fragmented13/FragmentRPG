@@ -284,8 +284,6 @@
   "plates": "dock",
     "numbers": "hud",
     "pages": true,
-    "aims": true,
-    "aimsAbout": "As a move is named, a cut stone over whoever makes it and a ring round each it is aimed at, gold for ours and red for theirs (world/Aim.java) (Dec 24, 2026).",
     "dice": true,
     "diceAbout": "A move's die as a stone in its dish under the turn rail (world/Throws.java); false: its numbers in words on the ribbon, as until 0.8.3 (Dec 24, 2026).",
     "intents": "heads",

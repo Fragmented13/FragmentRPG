@@ -38,7 +38,7 @@ BRIGHT, CALM = "#fbf6e8", "#ccd4e2"                        # what a move does; w
 SHADE = "#000000(0.6)"
 
 PENNANTS, PARTY_ROWS, KEYS, FOES, SAY_LINES, WHY_LINES, MORE_LINES = 13, 4, 9, 9, 3, 5, 7
-STATUSES, FOE_STATUSES, CHARGES, INTENTS, POPS = 4, 4, 5, 9, 8
+STATUSES, FOE_STATUSES, CHARGES, INTENTS, POPS = 4, 3, 5, 9, 8
 PICKS, TABS, HELD, STATIONS, SAID, CHIPS, ROW_LINES, OTHER_LINES, BIG_SAYS = 3, 6, 8, 9, 5, 6, 4, 4, 4
 
 
@@ -66,6 +66,11 @@ class El:
 
 def size(name):
     return KIT[name]["w"], KIT[name]["h"]
+
+
+def shown(name):
+    """The units a frame of a strip is drawn at (its px are fewer: tools/atlas.py)."""
+    return tuple(KIT[name]["show"])
 
 
 def tex(name):
@@ -142,7 +147,7 @@ def track(id_, name, left, top, w, extras=(), visible=None, scar=False):
     scar: a deep wound can take its end (Dec 22): the hatching as long as the whole bar, and over it the room that is left."""
     th, fh = KIT["Track" + name]["h"], KIT["Fill" + name]["h"]
     body = [flat(id_ + "Wound", "WoundHp", 1, 1, w - 2, fh, visible=False), group(id_ + "Room", at(1, 1, w - 2, fh), bg=patch("FillRoom"), visible=False)] if scar else []
-    body += [group(id_ + e, at(1, 1, w - 2, fh), bg=patch("FillTake" if e == "Take" else "FillLost")) for e in extras]
+    body += [group(id_ + e, at(1, 1, w - 2, fh), bg=patch({"Take": "FillTake", "Gain": "FillGain"}.get(e, "FillLost")), visible=False if e == "Gain" else None) for e in extras]
     body.append(group(id_, at(1, 1, w - 2, fh), bg=patch("Fill" + name)))
     return group(id_ + "Back", at(left, top, w, th), *body, bg=patch("Track" + name), visible=visible)
 
@@ -210,8 +215,8 @@ def party():
         sts = []
         for j in range(STATUSES):
             s = "%sSt%d" % (p, j)
-            sts.append(group(s, at(PLATE_W + 6 + 30 * j, 1, 28, 28), group(s + "Pic", at(full=0), bg=tex("St_Burn")),
-                             label(s + "N", at(-6, 13, 37, 18), 16, INK, "", "End"), visible=False))
+            sts.append(group(s, at(PLATE_W + 4 + 31 * j, 3, 30, 30), group(s + "Pic", at(full=0), bg=tex("St_Burn")),            # (four of them; up to three are laid larger: BattleHud.partyStatuses)
+                             label(s + "N", at(-14, 7, 44, 25), 21, NUM, "", "End", shade="#000000(0.95)"), visible=False))
         rows.append(group(p, at(PARTY_X, PARTY_H - PARTY_FOOT - PLATE_H - PLATE_PITCH * (PARTY_ROWS - 1 - i), PLATE_W, PLATE_H),
                           sliced(p + "Plate", "Slab", 0, 0, PLATE_W, PLATE_H),
                           sliced(p + "On", "SlabGold", 0, 0, PLATE_W, PLATE_H, visible=False),
@@ -220,15 +225,15 @@ def party():
                           sliced(p + "Lip", "Lip", 6, 6, 58, 58),
                           group(p + "NameRow", at(PBAR_X, 4, 146, 24), label(p + "Name", None, 19, INK), group(None, at(w=6, h=24)), label(p + "Kind", at(top=2), 16, DIM, shade=None, bold=False), layout="Left"),
                           *[group("%sC%d" % (p, j), at(PLATE_W - 12 - 14 * (CHARGES - j), 11, 12, 12), bg=tex("ChargeOff"), visible=False) for j in range(CHARGES)],
-                          track(p + "Hp", "Hp", PBAR_X, 31, PBAR_W, extras=("Loss",), scar=True),
+                          track(p + "Hp", "Hp", PBAR_X, 31, PBAR_W, extras=("Loss", "Gain"), scar=True),
                           track(p + "Mp", "Mp", PBAR_X, 52, PBAR_W),
                           group(p + "HpRow", at(PBAR_X + PBAR_W + 9, 25, 80, 24),
                                 label(p + "HpNow", None, 21, INK),
                                 label(p + "HpMax", at(top=2), 16, DIM, shade=None), layout="Left"),
                           label(p + "MpText", at(PBAR_X + PBAR_W + 9, 46, 72, 19), 16, BLUE, shade=None),
                           *sts,
-                          group(p + "In", at(PLATE_W + 6, 37, 68, 26), sliced(p + "InPlate", "Pill", 0, 0, 68, 26), flat(p + "InPic", "Incoming", 6, 4, 18, 18),
-                                label(p + "InText", at(26, 0, 38, 25), 18, RED, "", "Center"), visible=False),
+                          group(p + "In", at(PLATE_W + 6, 38, 76, 30), sliced(p + "InPlate", "Pill", 0, 0, 76, 30), flat(p + "InPic", "Incoming", 6, 5, 20, 20),
+                                label(p + "InText", at(28, 0, 44, 29), 21, RED, "", "Center"), visible=False),
                           group(p + "Eve", at(PLATE_W + 8, 15, 240, 40), sliced(p + "EvePlate", "Pill", 0, 0, 240, 40), flat(p + "EvePic", "Mini_Fireball", 4, 4, 32, 32),
                                 label(p + "EveText", at(44, 0, 190, 39), 17, INK), visible=False),
                           visible=False, piece=True))
@@ -236,7 +241,6 @@ def party():
 
 
 # ------------------------------------------------------------------------------------------------------ the skill bar
-AIMS = 6
 BAR_W, BAR_H, BAR_PANEL, CELL, CELL_PITCH, CELL_GAP = 976, 206, (10, 42, 956, 150), 76, 101, 18
 CELL_TOP = BAR_PANEL[1] + 16
 SIGNATURE = 7
@@ -260,10 +264,14 @@ def skillbar():
                            group(k + "Shadow", at(-round(sp * k0), -round(sp * k0), round((72 + 2 * sp) * k0), round((72 + 2 * sp) * k0)), bg=tex("CellShadow")),
                            group(k + "Pic", at(full=0), bg=tex("Skill_Lock")),
                            group(k + "Veil", at(full=0), bg=tex("CellVeil"), visible=False),
-                           label(k + "Why", at(-10, 21, CELL + 20, 34), 19, INK, "", "Center", visible=False),
+                           group(k + "Poor", at(0, -2, 76, 76), bg=tex("CellPoor"), visible=False), group(k + "Shut", at(0, -3, 76, 76), bg=tex("CellShut"), visible=False),
+                           label(k + "Why", at(-10, 21, CELL + 20, 34), 20, INK, "", "Center", visible=False), label(k + "Lack", at(4, 26, CELL - 8, 36), 27, NUM, "", "Center", visible=False),
+                           label(k + "Lv", at(0, 48, CELL, 26), 20, INK, "", "Center", visible=False),
+                           group(k + "Evo", at((CELL - 96) // 2, (CELL - 96) // 2, 96, 96), bg=tex("CellEvolved"), visible=False),
+                           *([group(k + "Blaze", at((CELL - 112) // 2, (CELL - 112) // 2, 112, 112), sprite(k + "BlazeStrip", "CellBlaze", 112, 112, 12), visible=False)] if i == SIGNATURE else []),
                            group(k + "Key", at(-9, -9, 28, 28), bg=tex("Key_%d" % (i + 1))),
-                           group(k + "Tag", at(17, CELL - 14, 42, 22), sliced(k + "TagPlate", "Pill", 0, 0, 42, 22),
-                                 label(k + "Cost", at(0, 0, 42, 21), 16, BLUE, "", "Center"), visible=False),
+                           group(k + "Tag", at(17, CELL - 15, 42, 24), sliced(k + "TagPlate", "Pill", 0, 0, 42, 24),
+                                 label(k + "Cost", at(0, 0, 42, 23), 18, BLUE, "", "Center"), visible=False),
                            *plate, *pips,
                            piece=True))
         # a name has room for two lines: the forms' are longer than the moves' ("Change of Heart"); one long word ("Splinterfrost") is set smaller
@@ -370,7 +378,7 @@ def needs(pre, x, y):
 def ribbon():
     """The move that plays: a belt with its picture and its name, on the side of whoever makes it, and in the middle its die: a stone that tumbles into a dish
     of slate and stops on its number. A belt with no die stands alone in the middle, one line or two on it."""
-    blaze, shine, shard = size("TwentyOurs_0")[0], KIT["Shine_Ours"]["sheet"][0], size("Shatter_0")[0]
+    blaze, shine, shard = size("TwentyOurs_0")[0], shown("Shine_Ours")[0], size("Shatter_0")[0]
     round_ = lambda n: at(DISH_X - n // 2, DISH_Y - n // 2, n, n)
     row = [stone("Rpg", 2 + i, DISH_X, DISH_Y, DIE_ROW) for i in range(ROW_DICE)]
     return group("RpgRibbon", at(top=RIBBON_TOP, w=RIBBON_W, h=320),
@@ -402,7 +410,7 @@ def moment():
     the moment's crest falls into it. Behind it a wheel of light turns; beside it sparks rise, or ash comes down. All of it is gone again in two seconds and a half."""
     cw, ch = size("Crest_Victory")
     blaze, shard = size("TwentyOurs_0")[0], size("Shatter_0")[0]
-    mw, mh = KIT["Motes_Gold"]["sheet"][:2]
+    mw, mh = shown("Motes_Gold")
     round_ = lambda n: at(MOMENT_X - n // 2, MOMENT_Y - n // 2, n, n)
     motes = []
     for k in ("Gold", "Ash"):
@@ -422,21 +430,21 @@ def moment():
 
 
 # ----------------------------------------------------------------------------------------------- the enemies' plates
-FOES_W, FOES_H, FOES_TOP, FOE_W, FOE_H, FOE_PITCH, FOE_RIGHT = 520, 640, 10, 316, 52, 58, 16
+FOES_W, FOES_H, FOES_TOP, FOE_W, FOE_H, FOE_PITCH, FOE_RIGHT = 520, 640, 10, 330, 54, 60, 16
 # a boss's own block, at the head of the column: his head in its ring, his plate behind it, on it his name, his bar and what builds up in him
 BOSS_W, BOSS_H, BOSS_HEAD, BOSS_PLATE, BOSS_IN, BOSS_BAR, BOSS_PIPS, BOSS_OMEN = 484, 146, 150, (84, 38, 392, 104), 150, (152, 80, 300, 24), 5, (96, 146, 380, 40)
 
 
 def boss():
     b, (px, py, pw, ph), (bx, by, bw, bh) = "RpgBoss", BOSS_PLATE, BOSS_BAR
-    fire = KIT["BossFire"]["sheet"]
+    fire = shown("BossFire")
     pad = KIT["BossPlate_Great"]["pad"]
     pw0, ph0 = size("BossPlate_Great")
     nw, nh = size("BossNotch")
     sts = []
-    for k in range(FOE_STATUSES):
+    for k in range(STATUSES):
         t = "%sSt%d" % (b, k)
-        sts.append(group(t, at(bx + bw - 30 * (k + 1), by + bh + 4, 28, 28), group(t + "Pic", at(full=0), bg=tex("St_Burn")), label(t + "N", at(-6, 13, 36, 18), 16, INK, "", "End"), visible=False))
+        sts.append(group(t, at(bx + bw - 35 * (k + 1), by + bh + 2, 32, 32), group(t + "Pic", at(full=0), bg=tex("St_Burn")), label(t + "N", at(-8, 10, 43, 25), 21, NUM, "", "End", shade="#000000(0.95)"), visible=False))
     ox, oy, ow, oh = BOSS_OMEN
     omen = group(b + "Omen", at(ox, oy, ow, oh), sliced(b + "OmenPlate", "PillWarn", 0, 0, ow, oh), flat(b + "OmenPic", "Mini_Burst", 5, 5, 30, 30), label(b + "OmenName", at(42, 0, 150, oh - 1), 20, NUM),
                  *[group("%sBrace%d" % (b, k), at(150 + 17 * k, (oh - 14) // 2, 14, 14), bg=tex("Brace"), visible=False) for k in range(6)],
@@ -465,57 +473,62 @@ def foes():
         sts = []
         for k in range(FOE_STATUSES):
             s = "%sSt%d" % (f, k)
-            sts.append(group(s, at(FOE_W - 12 - 30 * (k + 1) + 2, 12, 28, 28), group(s + "Pic", at(full=0), bg=tex("St_Burn")), label(s + "N", at(-6, 13, 36, 18), 16, INK, "", "End"), visible=False))
+            sts.append(group(s, at(FOE_W - 12 - 38 * (k + 1) + 3, 9, 35, 35), group(s + "Pic", at(full=0), bg=tex("St_Burn")), label(s + "N", at(-8, 12, 45, 26), 22, NUM, "", "End", shade="#000000(0.95)"), visible=False))
         plates.append(group(f, at(FOES_W - FOE_RIGHT - FOE_W, 6 + FOE_PITCH * j, FOE_W, FOE_H),
                             sliced(f + "Plate", "SlabFoe", 0, 0, FOE_W, FOE_H),
                             sliced(f + "On", "SlabFoeOn", 0, 0, FOE_W, FOE_H, visible=False),
                             flat(f + "Good", "Good", 11, 9, 18, 18, visible=False), flat(f + "Bad", "Bad", 11, 9, 18, 18, visible=False),
                             label(f + "Name", at(14, 5, 210, 26), 19, INK),
-                            label(f + "HpNow", at(FOE_W - 78, 5, 64, 26), 19, INK, "", "End"),
-                            track(f + "Hp", "FoeHp", 14, 33, FOE_W - 28, extras=("Loss",)),
-                            label(f + "Trick", at(14, 44, FOE_W - 28, 22), 17, GOLD, visible=False),
+                            label(f + "HpNow", at(FOE_W - 78, 5, 64, 27), 21, INK, "", "End"),
+                            track(f + "Hp", "FoeHp", 14, 35, FOE_W - 28, extras=("Loss",)),
+                            label(f + "Trick", at(14, 46, FOE_W - 28, 22), 17, GOLD, visible=False),
                             *sts, visible=False, piece=True))
     # in the top right corner, beside the rail: under it the column lay over the head of whoever stands at the far end
     return group("RpgFoes", at(right=0, top=FOES_TOP, w=FOES_W, h=FOES_H), boss(), *plates)
 
 
 # --------------------------------------------------------------------- over the bodies: what each enemy means to do
-MARK_W, MARK_H = 152, 62
+MARK_W, MARK_H = 164, 62                                                        # (a told blow's plate, its fire and its fuse stand out round this; the forecast hangs under it)
 
 
 def marks():
     """Over every living enemy while we choose: the move it has shown as a picture, what it does as a number, whom it is
-    meant for, and its health as a thin bar, whose pale end is what a full hit of the raised move takes (a skull: it falls). A
-    told blow burns: the turns until it falls, and the pips that break it."""
+    meant for, and its health as a thin bar, whose pale end is what a full hit of the raised move takes. A told blow burns: a plate of glowing iron with
+    fire on its edge, a disc with the turns until it falls, a shield for each hit that breaks it. Under the mark of an enemy the raised move can hit, what that
+    move would do to it: the number the die has to show, and what the blow takes, a skull if it falls; round it four gold corners. One it cannot reach is in shade."""
     out = []
+    fw, fh = shown("ToldFire")
+    tw, th = size("ToldPlate")
+    cw, ch = size("Forecast")
     for i in range(INTENTS):
         m = "RpgI%d" % i
-        out.append(group(m, at(200 + 170 * (i % 5), 260 + 120 * (i // 5), MARK_W, MARK_H),
-                         sliced(m + "Plate", "Pill", 0, 0, MARK_W, 48),
-                         sliced(m + "Warn", "PillWarn", 0, 0, MARK_W, 48, visible=False),
-                         flat(m + "Pic", "Mini_Bite", 5, 5, 38, 38),
-                         label(m + "Num", at(46, 0, 58, 47), 29, INK, "", "Center"),
-                         group(m + "At", at(MARK_W - 41, 7, 34, 34), bg=tex("FaceR_Mage")),
-                         track(m + "Hp", "MarkHp", 3, 51, MARK_W - 6, extras=("Take",)), flat(m + "Fell", "Fell", MARK_W - 14, 42, 24, 24, visible=False),
-                         flat(m + "Good", "Good", MARK_W - 6, -12, 24, 24, visible=False), flat(m + "Bad", "Bad", MARK_W - 6, -12, 24, 24, visible=False),
-                         group(m + "Count", at(-15, -15, 34, 34), bg=tex("Countdown"), visible=False),
-                         label(m + "CountNo", at(-15, -15, 34, 33), 22, NUM, "", "Center", visible=False),
-                         *[group("%sB%d" % (m, k), at(42 + 18 * k, -9, 14, 14), bg=tex("Brace"), visible=False) for k in range(4)],
-                         group(m + "Aim", at(-8, -8, 168, 64), bg=tex("MarkAim"), visible=False), group(m + "Far", at(-1, -1, MARK_W + 2, MARK_H + 2), bg="#05070c(0.62)", visible=False),
+        cast = group(m + "Cast", at((MARK_W - cw) // 2, MARK_H - 2, cw, ch), group(m + "CastBack", at(full=0), bg=tex("Forecast")),
+                     group(m + "CastDie", at(8, 3, 28, 28), bg=tex("DieS_OursDim")), label(m + "CastNeed", at(38, 2, 44, 31), 22, NUM, ""),
+                     flat(m + "CastUp", "Good", -5, -7, 22, 22, visible=False), flat(m + "CastDown", "Bad", -5, -7, 22, 22, visible=False),
+                     group(m + "CastEl", at(88, 5, 24, 24), bg=tex("El_Fire")), label(m + "CastBlow", at(114, 2, 46, 31), 23, INK, ""),
+                     flat(m + "Fell", "Fell", cw - 20, -8, 28, 28, visible=False), visible=False)
+        out.append(group(m, at(200 + 210 * (i % 5), 260 + 160 * (i // 5), MARK_W, MARK_H), cast,
+                         group(m + "Fire", at((MARK_W - fw) // 2, 6 - fh, fw, fh), sprite(m + "FireStrip", "ToldFire", fw, fh, 12), visible=False),
+                         sliced(m + "Plate", "Pill", 0, 0, MARK_W, 52),
+                         group(m + "Warn", at((MARK_W - tw) // 2, -6, tw, th), bg=tex("ToldPlate"), visible=False),
+                         flat(m + "Pic", "Mini_Bite", 5, 5, 42, 42),
+                         label(m + "Num", at(50, 0, 66, 51), 32, INK, "", "Center"),
+                         group(m + "At", at(MARK_W - 47, 6, 40, 40), bg=tex("FaceR_Mage")),
+                         track(m + "Hp", "MarkHp", 3, 54, MARK_W - 6, extras=("Take",)),
+                         *[group("%sB%d" % (m, k), at(26 + 28 * k, -21, 26, 26), bg=tex("WardPip_On"), visible=False) for k in range(4)],
+                         group(m + "Aim", at(-7, -7, *size("MarkAim")), bg=tex("MarkAim"), visible=False), group(m + "AimTold", at((MARK_W - size("MarkAimTold")[0]) // 2, -13, *size("MarkAimTold")), bg=tex("MarkAimTold"), visible=False),
+                         group(m + "Far", at(-1, -1, MARK_W + 2, MARK_H + 2), bg="#05070c(0.62)", visible=False), group(m + "Count", at(-62, -8, 62, 62), bg=tex("Fuse_1"), visible=False),
                          visible=False, piece=True))
+    pw, ph = shown("Turn_Ours")
+    out.append(group("RpgMine", at(400, 400, pw, ph), sprite("RpgMineStrip", "Turn_Ours", pw, ph, 12), visible=False))        # over whoever has the turn
     # centred, not stretched: a window of another shape than 16 to 9 is wider or narrower, and what stands off its middle does
     # so by the same number of units, because the picture's height is what the lens is set by
-    pw, ph = KIT["Turn_Ours"]["sheet"][:2]
-    out.append(group("RpgMine", at(400, 400, pw, ph), sprite("RpgMineStrip", "Turn_Ours", pw, ph, 12), visible=False))        # over whoever has the turn
     return group("RpgMarks", at(top=0, w=W, h=H), *out)
 
 
 def pops():
-    """A blow's number and its word where it lands: digits cut as pictures, so that they can be large and swell. Under them, as a move begins, a stone over whoever
-    makes it and a ring round each it is aimed at (Aim.java): gold for ours, red for theirs."""
-    pw, ph = KIT["Turn_Ours"]["sheet"][:2]
-    out = [group("RpgActs" + k, at(400, 400, pw, ph), sprite("RpgActs%sStrip" % k, "Turn_" + k, pw, ph, 12), visible=False) for k in ("Ours", "Foe")]
-    out += [group("RpgAim%d" % i, at(400, 400, 150, 150), bg=tex("ReticleOurs_0"), visible=False) for i in range(AIMS)]
+    """A blow's number and its word where it lands: digits cut as pictures, so that they can be large and swell."""
+    out = []
     for i in range(POPS):
         o = "RpgO%d" % i
         out.append(group(o, at(0, 0, 340, 130),

@@ -24,10 +24,7 @@ final class PanelCue {
                 slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_OUT, BattleHud.BAR_IN, true);
             }
             case "skillbar-away" -> slide(b, now, Math.max(1, c.lasts), BattleHud.BAR_IN, BattleHud.BAR_OUT, false);
-            case "skill-name", "title" -> {
-                b.aim.show(c, now);
-                move(b, c, null, now);
-            }
+            case "skill-name", "title" -> move(b, c, null, now);
             // the die lands: the move's name and its dice on the ribbon
             case "roll" -> move(b, c, c.word, now);
             case "strip" -> {

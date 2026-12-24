@@ -55,10 +55,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK0Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK0Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK0Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK0Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK0Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK0Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -68,18 +100,18 @@ Group #RpgBar {
     }
 
     Group #RpgK0Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK0TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK0Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -111,10 +143,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK1Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK1Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK1Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK1Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK1Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK1Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -124,18 +188,18 @@ Group #RpgBar {
     }
 
     Group #RpgK1Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK1TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK1Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -167,10 +231,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK2Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK2Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK2Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK2Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK2Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK2Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -180,18 +276,18 @@ Group #RpgBar {
     }
 
     Group #RpgK2Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK2TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK2Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -223,10 +319,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK3Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK3Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK3Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK3Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK3Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK3Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -236,18 +364,18 @@ Group #RpgBar {
     }
 
     Group #RpgK3Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK3TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK3Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -279,10 +407,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK4Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK4Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK4Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK4Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK4Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK4Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -292,18 +452,18 @@ Group #RpgBar {
     }
 
     Group #RpgK4Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK4TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK4Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -335,10 +495,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK5Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK5Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK5Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK5Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK5Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK5Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -348,18 +540,18 @@ Group #RpgBar {
     }
 
     Group #RpgK5Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK5TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK5Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -391,10 +583,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK6Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK6Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK6Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK6Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK6Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK6Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -404,18 +628,18 @@ Group #RpgBar {
     }
 
     Group #RpgK6Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK6TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK6Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -447,11 +671,56 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK7Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK7Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK7Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
       Visible: false;
+    }
+
+    Label #RpgK7Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK7Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK7Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
+      Visible: false;
+    }
+
+    Group #RpgK7Blaze {
+      Anchor: (Left: -18, Top: -18, Width: 112, Height: 112);
+      LayoutMode: Full;
+      Visible: false;
+
+      Sprite #RpgK7BlazeStrip {
+        Anchor: (Left: 0, Top: 0, Width: 112, Height: 112);
+        TexturePath: "Kit/CellBlaze.png";
+        Frame: (Width: 112, Height: 112, PerRow: 6, Count: 12);
+        FramesPerSecond: 12;
+      }
     }
 
     Group #RpgK7Key {
@@ -460,18 +729,18 @@ Group #RpgBar {
     }
 
     Group #RpgK7Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK7TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK7Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }
@@ -539,10 +808,42 @@ Group #RpgBar {
       Visible: false;
     }
 
+    Group #RpgK8Poor {
+      Anchor: (Left: 0, Top: -2, Width: 76, Height: 76);
+      Background: "Kit/CellPoor.png";
+      Visible: false;
+    }
+
+    Group #RpgK8Shut {
+      Anchor: (Left: 0, Top: -3, Width: 76, Height: 76);
+      Background: "Kit/CellShut.png";
+      Visible: false;
+    }
+
     Label #RpgK8Why {
       Anchor: (Left: -10, Top: 21, Width: 96, Height: 34);
-      Style: (FontSize: 19, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK8Lack {
+      Anchor: (Left: 4, Top: 26, Width: 68, Height: 36);
+      Style: (FontSize: 27, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RpgK8Lv {
+      Anchor: (Left: 0, Top: 48, Width: 76, Height: 26);
+      Style: (FontSize: 20, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RpgK8Evo {
+      Anchor: (Left: -10, Top: -10, Width: 96, Height: 96);
+      Background: "Kit/CellEvolved.png";
       Visible: false;
     }
 
@@ -552,18 +853,18 @@ Group #RpgBar {
     }
 
     Group #RpgK8Tag {
-      Anchor: (Left: 17, Top: 62, Width: 42, Height: 22);
+      Anchor: (Left: 17, Top: 61, Width: 42, Height: 24);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgK8TagPlate {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 22);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 24);
         Background: (TexturePath: "Kit/Pill.png", Border: 7);
       }
 
       Label #RpgK8Cost {
-        Anchor: (Left: 0, Top: 0, Width: 42, Height: 21);
-        Style: (FontSize: 16, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Anchor: (Left: 0, Top: 0, Width: 42, Height: 23);
+        Style: (FontSize: 18, TextColor: #7cc4ff, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
         Text: "";
       }
     }

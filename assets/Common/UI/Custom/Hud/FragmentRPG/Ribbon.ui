@@ -13,7 +13,7 @@ Group #RpgRibbon {
     Sprite #RpgShineOursStrip {
       Anchor: (Left: 0, Top: 0, Width: 300, Height: 300);
       TexturePath: "Kit/Shine_Ours.png";
-      Frame: (Width: 300, Height: 300, PerRow: 4, Count: 12);
+      Frame: (Width: 201, Height: 201, PerRow: 4, Count: 12);
       FramesPerSecond: 14;
     }
   }
@@ -26,7 +26,7 @@ Group #RpgRibbon {
     Sprite #RpgShineFoeStrip {
       Anchor: (Left: 0, Top: 0, Width: 300, Height: 300);
       TexturePath: "Kit/Shine_Foe.png";
-      Frame: (Width: 300, Height: 300, PerRow: 4, Count: 12);
+      Frame: (Width: 201, Height: 201, PerRow: 4, Count: 12);
       FramesPerSecond: 14;
     }
   }
@@ -113,7 +113,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow1OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 52, Height: 52);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -126,7 +126,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow1FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 52, Height: 52);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -297,7 +297,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow0OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 114, Height: 114);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -310,7 +310,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow0FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 114, Height: 114);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -353,7 +353,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow2OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -366,7 +366,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow2FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -409,7 +409,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow3OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -422,7 +422,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow3FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -465,7 +465,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow4OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -478,7 +478,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow4FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -521,7 +521,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow5OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -534,7 +534,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow5FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -577,7 +577,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow6OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -590,7 +590,7 @@ Group #RpgRibbon {
         Sprite #RpgThrow6FoeStrip {
           Anchor: (Left: 0, Top: 0, Width: 78, Height: 78);
           TexturePath: "Kit/Tumble_Foe.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }

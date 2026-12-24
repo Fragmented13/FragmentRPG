@@ -87,6 +87,8 @@ final class Input {
         Skill s = skillAt(u, b.slot);                       // the plates and the marks say what the raised attack is good against
         b.raised = s != null && s.kind == Skill.Kind.ATTACK && b.slot != Deck.POWER ? s : null;
         b.raisedBy = b.raised != null ? u : null;
+        int[] gains = Marks.gains(b.k, b.party, u, b.slot == Deck.POWER ? null : s);
+        for (int i = 0; i < gains.length; i++) BattleHud.partyGain(cmd, b.kit, i, gains[i], s != null && s.kind != Skill.Kind.HEAL, b.party.get(i).shownHp, b.party.get(i).unit.maxHp);
         b.drawFoes(cmd);
         b.drawMarks(cmd, true);
         b.hud.send(cmd);

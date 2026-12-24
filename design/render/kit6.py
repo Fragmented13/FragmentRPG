@@ -1848,52 +1848,25 @@ def dusk(w=240, h=135):
 
 # ----------------------------------------------------------------------------------------------- whose turn it is, and what is aimed at
 @kept
-def pointer(foe=False, frames=10, w=60, h=84):
-    """What hangs over whoever has the turn: a cut stone that points down at them, bobbing, a gleam running over it. Ours gold, theirs red."""
-    ramp, col = (BLOOD, (255, 90, 60)) if foe else (HOTGOLD, (255, 186, 70))
+def pointer(frames=10, w=64, h=74):
+    """What hangs over whoever has the turn: a broad arrow of gold that points down at them, bobbing, a gleam running over it. (The gem over whoever is aimed at is the world's.)"""
     out = []
     for f in range(frames):
         t = f / frames
-        dy = 7 + 5.5 * math.sin(2 * math.pi * t)
+        dy = 6 + 5.0 * math.sin(2 * math.pi * t)
         q = Sheet(w, h)
         c = w / 2
         P_ = lambda pts: [(c + x, y + dy) for x, y in pts]
-        body = q.poly(P_([(-15, 6), (15, 6), (22, 15), (0, 56), (-22, 15)]))
-        q.glow(body, col, 6.0, 0.75)
-        q.rim(body, 2.4)
-        q.lay(ramp[3], body)
-        for pts, tone in (([(-15, 6), (15, 6), (8, 16), (-8, 16)], 6), ([(-15, 6), (-8, 16), (-22, 15)], 5), ([(15, 6), (22, 15), (8, 16)], 4), ([(-22, 15), (-8, 16), (0, 56)], 4), ([(-8, 16), (8, 16), (0, 56)], 5), ([(8, 16), (22, 15), (0, 56)], 2)):
-            m = q.poly(P_(pts))
-            q.lay(ramp[tone], np.minimum(m, body))
-        for a_, b_ in (((-8, 16), (0, 56)), ((8, 16), (0, 56)), ((-22, 15), (22, 15.5)), ((-15, 6), (-8, 16)), ((15, 6), (8, 16))):
-            d = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
-            nx, ny = -(b_[1] - a_[1]) / d * 0.55, (b_[0] - a_[0]) / d * 0.55
-            q.lay(ramp[6], q.poly(P_([(a_[0] + nx, a_[1] + ny), (b_[0] + nx, b_[1] + ny), (b_[0] - nx, b_[1] - ny), (a_[0] - nx, a_[1] - ny)])) * body * 0.7)
-        g = -40 + 100 * ((t * 1.0) % 1.0)
-        q.lay((255, 255, 255), q.poly(P_([(g - 5, 0), (g + 3, 0), (g - 17, 60), (g - 25, 60)])) * body * 0.55)
+        body = q.poly(P_([(-9, 2), (0, 7), (9, 2), (9, 21), (25, 21), (0, 53), (-25, 21), (-9, 21)]))
+        q.glow(body, (255, 170, 50), 5.0, 0.75)
+        q.rim(body, 2.6, (60, 22, 4))
+        q.lay(*hewn((w, h), body, HOTGOLD, 5, 6.0, 0.22, 1.0, 0, 0.03, 0.0, 0.16, 0.44))
+        g = -36 + 92 * t
+        q.lay((255, 255, 255), q.poly(P_([(g - 5, -2), (g + 4, -2), (g - 14, 56), (g - 23, 56)])) * body * 0.5)
         out.append(q.done().resize((w, h), Image.LANCZOS))
     return out
 
 
-@kept
-def reticle(foe=False, step=2, n=150):
-    """What a move is aimed at: four blades that point inward round a broken ring. It closes in three steps."""
-    ramp = BLOODIER if foe else HOTGOLD
-    L = Light(n, n)
-    c = n / 2
-    r = (57, 50, 45)[step]
-    for a in (45, 135, 225, 315):
-        L.crescent(c, c, r, 5.4, a - 33, a + 33, ramp)
-    for a in (0, 90, 180, 270):
-        t = math.radians(a)
-        ux, uy = math.cos(t), math.sin(t)
-        q = lambda d, s_: (c + ux * d - uy * s_, c + uy * d + ux * s_)
-        for k, tone in ((1.0, 2), (0.66, 4), (0.32, 6)):
-            L.lay([q(r + 13 * k, 0), q(r + 4, 9.5 * k), q(r - 21 * k, 0), q(r + 4, -9.5 * k)], ramp[tone])
-    return L.done(1.8, (70, 4, 8) if foe else (92, 36, 6), (255, 60, 40) if foe else (255, 170, 60), 0.7, 5.0)
-
-
-BLOODIER = [(60, 4, 10), (116, 12, 18), (176, 24, 26), (226, 52, 40), (255, 104, 70), (255, 186, 146), (255, 246, 232)]
 TAB_WIDE, TAB_TALL = 330, 60
 
 
@@ -1923,6 +1896,15 @@ def tab(cls):
 
 
 @kept
+def gain(w=22, h=10):
+    """The end a mend would add to a member's bar: fresh green, a light along its head. A 9-slice."""
+    yy = np.mgrid[0:h * S, 0:w * S][0].astype(np.float32) / (h * S)
+    v = np.where(yy < 0.22, 0.86, 0.66 - 0.22 * yy)
+    rgb = B.ramp(v, MINT) * 255
+    return Image.fromarray(np.dstack([rgb, np.full(v.shape, 255.0)]).round().astype(np.uint8), "RGBA")
+
+
+@kept
 def bracket(w=168, h=64):
     """Round the mark of an enemy the raised move can hit: four gold corners."""
     q = Sheet(w, h)
@@ -1935,6 +1917,207 @@ def bracket(w=168, h=64):
     q.glow(m, (255, 176, 60), 3.0, 0.8)
     q.rim(m, 1.6)
     q.lay(*hewn((w, h), m, HOTGOLD, 5, 2.4, 0.30, 1.0, 0, 0.04, 0.0, 0.2, 0.36))
+    return q.done()
+
+
+# -------------------------------------------------------------------------------------------- what a cell of the bar says of its move
+@kept
+def cell_evolved(n=96, pad=10):
+    """Round the picture of a spell that has evolved: corners of its own metal, and a stone at its head."""
+    q = Sheet(n, n)
+    pl = [(-3, 7), (7, -3), (27, -3), (29, 1), (22, 6), (12, 8), (8, 12), (6, 22), (1, 29), (-3, 27)]
+    for sx in (0, 1):
+        for sy in (0, 1):
+            f = lambda pts: [((pad + x) if not sx else (n - pad - x), (pad + y) if not sy else (n - pad - y)) for x, y in pts]
+            m = q.poly(f(pl))
+            q.shadow(m, 1, 2, 1.4, 0.5)
+            q.rim(m, 1.6)
+            q.lay(*hewn((n, n), m, RARE, 11 + sx + 2 * sy, 2.8, 0.20, 1.0, 11, 0.08, 0.14, 0.20, 0.42))
+    c, y = n / 2, pad - 1
+    for r, col in ((9.4, None), (7.0, 0)):
+        d = q.poly([(c - r * 1.15, y), (c, y - r * 0.92), (c + r * 1.15, y), (c, y + r * 0.92)])
+        if col is None:
+            q.rim(d, 1.6)
+            q.lay(*hewn((n, n), d, RARE, 5, 2.4, 0.2, 1.0, 0, 0.0, 0.0, 0.3, 0.42))
+        else:
+            q.lay(*hewn((n, n), d, LILAC, 6, 5.0, 0.42, 1.0, 0, 0.0, 0.0, 0.3, 0.62))
+    q.lay((255, 255, 255), q.poly([(c - 4.4, y - 1.0), (c - 2.2, y - 3.6), (c - 0.8, y - 2.6), (c - 3.0, y)]) * 0.95)
+    return q.done()
+
+
+@kept
+def cell_blaze(frames=12, n=112, side=76):
+    """Round the Signature's cell once it is charged: tongues of gold light that run up its sides, a gleam that goes round."""
+    out = []
+    rng = np.random.default_rng(5)
+    tongues = [(rng.uniform(0, 1), rng.uniform(8, 16), rng.uniform(0, 1), rng.uniform(5.5, 9)) for _ in range(26)]
+    a0, a1 = (n - side) / 2, (n + side) / 2
+
+    def edge(u):
+        """A place on the cell's edge, u from 0 to 1 round it from the upper left, and which way is out."""
+        u = u % 1 * 4
+        k, t = int(u), u - int(u)
+        return [((a0 + t * side, a0), (0, -1)), ((a1, a0 + t * side), (1, 0)), ((a1 - t * side, a1), (0, 1)), ((a0, a1 - t * side), (-1, 0))][k]
+
+    for f in range(frames):
+        t = f / frames
+        L = Light(n, n)
+        for u, ln, ph, w in tongues:
+            (x, y), (ox, oy) = edge(u)
+            k = 0.55 + 0.45 * math.sin(2 * math.pi * (t + ph))
+            lx, ly = ox * 0.55, oy * 0.55 - 0.85                       # out, and up
+            d = math.hypot(lx, ly)
+            lx, ly = lx / d, ly / d
+            px, py = -ly, lx
+            for sk, tone in ((1.0, 2), (0.64, 4), (0.3, 6)):
+                r = ln * k * (0.55 + 0.45 * sk)
+                L.lay([(x - ox * 3 - px * w * sk / 2, y - oy * 3 - py * w * sk / 2), (x + lx * r * 0.5 - px * w * sk * 0.42, y + ly * r * 0.5 - py * w * sk * 0.42), (x + lx * r, y + ly * r),
+                       (x + lx * r * 0.5 + px * w * sk * 0.42, y + ly * r * 0.5 + py * w * sk * 0.42), (x - ox * 3 + px * w * sk / 2, y - oy * 3 + py * w * sk / 2)], HOTGOLD[tone])
+        for q in range(4):                                             # the edge itself
+            p0, p1 = edge(q / 4 + 1e-6)[0], edge((q + 1) / 4 - 1e-6)[0]
+            ox, oy = edge(q / 4 + 0.1)[1]
+            L.lay([(p0[0] + ox * 1.6, p0[1] + oy * 1.6), (p1[0] + ox * 1.6, p1[1] + oy * 1.6), (p1[0] - ox * 1.6, p1[1] - oy * 1.6), (p0[0] - ox * 1.6, p0[1] - oy * 1.6)], HOTGOLD[5])
+        for s_ in (0, 0.5):
+            (x, y), _o = edge(t + s_)
+            L.star(x, y, 13, HOTGOLD)
+        L.cut([(a0 + 4, a0 + 4), (a1 - 4, a0 + 4), (a1 - 4, a1 - 4), (a0 + 4, a1 - 4)])
+        out.append(L.done(1.3, (110, 40, 6), (255, 160, 50), 0.8, 5.0))
+    return out
+
+
+@kept
+def cell_poor(n=76):
+    """Over a move that cannot be paid: a drop of glass, all but empty; what is missing is written in it."""
+    q = Sheet(n, n)
+    c = n / 2
+    pts = [(c + x * 22.5, 47 + y * 22.5) for x, y in [(math.sin(a) * (1.0 if math.cos(a) < 0.2 else 1.0 - 0.55 * (math.cos(a) - 0.2) ** 1.2), -math.cos(a) * (1.0 if math.cos(a) < 0 else 1.0 + 0.72 * math.cos(a) ** 2.2)) for a in [2 * math.pi * i / 40 for i in range(40)]]]
+    m = q.poly(pts)
+    q.glow(m, (40, 110, 230), 4.0, 0.5)
+    q.rim(m, 2.6)
+    q.lay((14, 26, 60), m)
+    yy, xx = np.mgrid[0:n * S, 0:n * S].astype(np.float32) / S
+    low = m * np.clip((yy - (58 + 1.6 * np.sin(xx * 0.32))) * S, 0, 1)
+    import forms5
+    q.lay(B.ramp(np.clip(0.44 + 0.22 * (yy - 58) / 12, 0, 1), forms5.MANA) * 255, low)
+    r = max(1, int(2.6 * S))
+    inner = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+    q.lay(*hewn((n, n), np.clip(m - inner, 0, 1), forms5.MANA, 3, 2.2, 0.30, 1.0, 0, 0.0, 0.0, 0.3, 0.5))
+    q.lay((235, 248, 255), q.poly([(c - 13, 44), (c - 10, 38), (c - 7.6, 39.5), (c - 10.4, 46), (c - 10.0, 52), (c - 12.6, 51)]) * 0.75)
+    return q.done()
+
+
+@kept
+def cell_shut(n=76):
+    """Over a move that is learnt later: a small lock of iron, its level under it."""
+    q = Sheet(n, n)
+    c = n / 2
+    for r0, r1 in ((12.5, 7.2),):
+        ring = np.clip(q.poly(ring_pts(c, 21, r0, 28)) - q.poly(ring_pts(c, 21, r1, 24)), 0, 1)
+        legs = np.clip(q.poly([(c - r0, 21), (c - r1, 21), (c - r1, 32), (c - r0, 32)]) + q.poly([(c + r1, 21), (c + r0, 21), (c + r0, 32), (c + r1, 32)]), 0, 1)
+        cutm = q.poly([(c - r0 - 3, 21.2), (c + r0 + 3, 21.2), (c + r0 + 3, 60), (c - r0 - 3, 60)])
+        bow = np.clip(ring * (1 - cutm) + legs, 0, 1)
+        q.rim(bow, 1.8)
+        q.lay(*hewn((n, n), bow, STEELY, 3, 2.6, 0.14, 0.96, 0, 0.05, 0.0, 0.2, 0.42))
+    body = q.poly(eight(c - 19, 27, c + 19, 51, 4))
+    q.shadow(body, 1, 2.5, 1.6, 0.6)
+    q.rim(body, 1.9)
+    q.lay(*hewn((n, n), body, STEELY, 8, 3.4, 0.10, 0.86, 12, 0.10, 0.12, 0.34, 0.36))
+    q.lay((8, 6, 12), np.clip(q.poly(ring_pts(c, 36.5, 3.6, 16)) + q.poly([(c - 1.6, 37), (c + 1.6, 37), (c + 2.8, 45), (c - 2.8, 45)]), 0, 1))
+    return q.done()
+
+
+STEELY = [(14, 15, 26), (38, 42, 60), (66, 74, 98), (98, 110, 138), (140, 154, 180), (190, 204, 224), (246, 250, 255)]
+
+
+# ------------------------------------------------------------------------------------------------- what an enemy is about to do
+@kept
+def told_plate(w=196, h=64):
+    """The mark of a told blow: iron that glows at its edges, a hearth in it."""
+    q = Sheet(w, h)
+    m = q.poly([(10, 4), (w - 10, 4), (w - 4, 11), (w - 4, h - 13), (w - 10, h - 7), (10, h - 7), (4, h - 13), (4, 11)])
+    q.glow(m, (255, 84, 20), 4.0, 0.75)
+    q.rim(m, 1.4)
+    inner = q.poly([(13, 8.4), (w - 13, 8.4), (w - 8.4, 13), (w - 8.4, h - 15.4), (w - 13, h - 11.4), (13, h - 11.4), (8.4, h - 15.4), (8.4, 13)])
+    q.lay(*hewn((w, h), np.clip(m - inner, 0, 1), EMBER, 7, 2.6, 0.26, 0.92, 0, 0.10, 0.0, 0.10, 0.36))
+    yy, xx = np.mgrid[0:h * S, 0:w * S].astype(np.float32) / S
+    v = 0.05 + 0.20 * np.clip((yy - 8) / (h - 20), 0, 1) ** 1.6 + noise2(h * S, w * S, 7 * S, 3) * 0.03
+    q.lay(B.ramp(np.clip(v, 0, 1), EMBER) * 255, inner)
+    return q.done()
+
+
+@kept
+def told_fire(frames=10, w=196, h=38):
+    """The tongues along the upper edge of a told blow's mark."""
+    out = []
+    rng = np.random.default_rng(9)
+    ts = [(x + rng.uniform(-3, 3), rng.uniform(13, 27), rng.uniform(0, 1), rng.uniform(9, 14)) for x in np.arange(12, w - 10, 8.2)]
+    for f in range(frames):
+        t = f / frames
+        L = Light(w, h)
+        for x, ln, ph, wd in ts:
+            k = 0.62 + 0.38 * math.sin(2 * math.pi * (t + ph))
+            lean = 3.4 * math.sin(2 * math.pi * (t + ph * 2.3))
+            for sk, tone in ((1.0, 2), (0.68, 3), (0.36, 5)):
+                r = ln * k * (0.5 + 0.5 * sk)
+                L.lay([(x - wd * sk / 2, h - 3), (x - wd * sk * 0.46 + lean * 0.3, h - 3 - r * 0.45), (x + lean, h - 3 - r), (x + wd * sk * 0.42 + lean * 0.3, h - 3 - r * 0.40), (x + wd * sk / 2, h - 3)], EMBER[tone])
+        out.append(L.done(1.3, (52, 6, 6), (255, 90, 20), 0.6, 3.6))
+    return out
+
+
+@kept
+def fuse(n_, n=62):
+    """How many turns until it falls: a disc of iron that burns, its number, a notch for each turn that is left."""
+    q = Sheet(n, n)
+    c = n / 2
+    disc = q.poly(ring_pts(c, c, 27, 36))
+    q.glow(disc, (255, 90, 20), 3.0, 0.7)
+    q.rim(disc, 1.8)
+    q.lay(*hewn((n, n), disc, BLOODIRON, 4, 3.6, 0.14, 0.92, 11, 0.10, 0.12, 0.26, 0.42))
+    hole = q.poly(ring_pts(c, c, 19.5, 32))
+    q.lay((26, 5, 8), hole)
+    yy, xx = np.mgrid[0:n * S, 0:n * S].astype(np.float32) / S
+    r = np.hypot(xx - c, yy - c)
+    q.lay(B.ramp(np.clip(0.46 - r / 19.5 * 0.40, 0, 1), EMBER) * 255, hole)
+    for k in range(4):
+        a = -90 + 360 / 4 * (k + 0.5)
+        t = math.radians(a)
+        ux, uy = math.cos(t), math.sin(t)
+        on = k < n_
+        g = q.poly([(c + ux * d - uy * s_, c + uy * d + ux * s_) for d, s_ in ((20.6, 0), (23.6, 3.6), (26.4, 0), (23.6, -3.6))])
+        q.rim(g, 1.0)
+        q.lay(EMBER[5] if on else (30, 16, 22), g)
+    im = q.done()
+    with_number(im, str(n_), "Best", c, c, 4)
+    return im
+
+
+@kept
+def ward_pip(on, n=26):
+    """A blow that must still land on it to break what it winds up: a small shield; broken once it has."""
+    q = Sheet(n, n)
+    c = n / 2
+    m = q.poly([(c - 9, 4.4), (c, 2.4), (c + 9, 4.4), (c + 8.4, 13), (c + 4.6, 19.4), (c, 23.2), (c - 4.6, 19.4), (c - 8.4, 13)])
+    q.rim(m, 1.8)
+    q.lay(*hewn((n, n), m, STEELY if on else IRON, 3, 3.2, 0.20 if on else 0.06, 1.0 if on else 0.5, 8, 0.06, 0.12, 0.26, 0.46))
+    if not on:
+        for pts in ([(c - 2, 2.6), (c + 1.6, 9), (c - 2.6, 13), (c + 1, 23), (c - 1, 23), (c - 5, 13.4), (c - 0.8, 9.4), (c - 4, 3.4)],):
+            q.lay((6, 4, 9), q.poly(pts))
+    return q.done()
+
+
+@kept
+def forecast(w=164, h=40):
+    """Under the mark of an enemy the raised move can hit: what the die has to show, and what the blow takes."""
+    q = Sheet(w, h)
+    m = q.poly([(8, 3), (w - 8, 3), (w - 3, 8), (w - 3, h - 12), (w - 9, h - 6), (9, h - 6), (3, h - 12), (3, 8)])
+    q.shadow(m, 0, 2.4, 2, 0.5)
+    q.rim(m, 1.6)
+    yy, xx = np.mgrid[0:h * S, 0:w * S].astype(np.float32) / S
+    q.lay(np.array((34, 26, 60), np.float32) * (1 - (yy / h * 0.55))[..., None], m)
+    r = max(1, int(1.5 * S))
+    inner = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+    q.lay(B.ramp(np.clip(0.86 - yy / h * 0.42, 0, 1), P.GOLD) * 255, np.clip(m - inner, 0, 1))
+    q.lay((255, 214, 130), q.poly([(w / 2 - 0.6, 9), (w / 2 + 0.6, 9), (w / 2 + 0.6, h - 12), (w / 2 - 0.6, h - 12)]) * 0.35)
     return q.done()
 
 
@@ -1975,8 +2158,7 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "SashWide", "Flag", "Step", "HaloEdge", "Rift", "Turn", "ReticleOurs", "ReticleFoe", "Tab", "MarkAim") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
-ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Crest", "VeilGold", "VeilWine", "VeilNight", "Art", "Mat", "Dusk", "Sash", "SashWide", "Rift", "BoardHead", "BoardSide", "BoardFoot")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "SashWide", "Flag", "Step", "HaloEdge", "Rift", "Turn", "Tab", "MarkAim", "MarkAimTold", "CellEvolved", "CellBlaze", "CellPoor", "CellShut", "ToldPlate", "ToldFire", "Fuse", "WardPip", "Forecast") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
 
 
 def pieces(only=()):
@@ -2006,7 +2188,7 @@ def pieces(only=()):
             for f in range(1, 21):
                 o["Notch%s_%d" % (side, f)] = (notch(f, foe), 0)
         if want("Tumble_"):
-            o["Tumble_" + side] = (strip(tumble(side), 4), 0)
+            o["Tumble_" + side] = (strip(tumble(side), 4, (DIE, DIE)), 0)
         if want("Shine_"):
             o["Shine_" + side] = (strip(small(shine(foe)), 4), 0)
         if want("Land"):
@@ -2064,14 +2246,20 @@ def pieces(only=()):
             o["HaloEdge"] = (halo_edge(), 32)
         if want("Dusk"):
             o["Dusk"] = (dusk(), 0)
-    if want("Turn_", "ReticleOurs", "ReticleFoe", "Tab_", "MarkAim"):
-        for side, foe in (("Ours", False), ("Foe", True)):
-            o["Turn_" + side] = (strip(pointer(foe), 5), 0)
-            for i in range(3):
-                o["Reticle%s_%d" % (side, i)] = (reticle(foe, i), 0)
+    if want("Turn_", "Tab_", "MarkAim", "FillGain"):
+        o["Turn_Ours"] = (strip(pointer(), 5), 0)
         for c in BANDS:
             o["Tab_" + c] = (tab(c), 0)
-        o["MarkAim"] = (bracket(), 0)
+        o["MarkAim"], o["MarkAimTold"], o["FillGain"] = (bracket(), 0), (bracket(210, 78), 0), (gain(), 2)
+    if want("CellEvolved", "CellBlaze", "CellPoor", "CellShut", "ToldPlate", "ToldFire", "Fuse_", "WardPip_", "Forecast", "El_Steel"):
+        o["CellEvolved"], o["CellPoor"], o["CellShut"] = (cell_evolved(), 0), (cell_poor(), 0), (cell_shut(), 0)
+        o["CellBlaze"] = (strip(small(cell_blaze()), 6), 0)
+        o["ToldPlate"], o["ToldFire"], o["Forecast"] = (told_plate(), 0), (strip(small(told_fire()), 5), 0), (forecast(), 0)
+        for i in range(1, 10):
+            o["Fuse_%d" % i] = (fuse(i), 0)
+        src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_)).read() for f_ in ("brush3.py", "paint3.py", "paint4.py"))
+        o["El_Steel"] = (figure("icon", "blade", hashed(src)).resize((24 * S, 24 * S), Image.LANCZOS), 0)          # a blow of no element
+        o["WardPip_On"], o["WardPip_Off"] = (ward_pip(True), 0), (ward_pip(False), 0)
     if want("Crest_"):
         for k in CRESTS:
             im = crest(k)
@@ -2089,9 +2277,10 @@ def pieces(only=()):
     return o
 
 
-def strip(frames, per):
+def strip(frames, per, show=None):
+    """The frames in one picture. show: the units a frame is drawn at, if it is not a px a unit."""
     im = sheet_of(frames, per)
-    im.info["sheet"] = [frames[0].width, frames[0].height, per, len(frames)]
+    im.info["sheet"], im.info["show"] = [frames[0].width, frames[0].height, per, len(frames)], list(show or frames[0].size)
     return im
 
 
@@ -2115,14 +2304,38 @@ if __name__ == "__main__":
     if a[:1] == ["export"]:
         export(a[1:])
         sys.exit()
+    if a[:2] == ["look", "cells"]:
+        im = Image.new("RGBA", (1500, 620), (84, 118, 72, 255))
+        ImageDraw.Draw(im).rectangle([750, 0, 1500, 620], fill=(148, 128, 92, 255))
+        kd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Kit")
+        def cell(name, veil=False):
+            c = Image.open(os.path.join(kd, name + "@2x.png")).convert("RGBA").resize((152, 152), Image.LANCZOS)
+            if veil:
+                c.alpha_composite(Image.open(os.path.join(kd, "CellVeil@2x.png")).convert("RGBA").resize((152, 152)))
+            return c
+        for i, (nm, v, over, off) in enumerate((("Skill_Meteor", 0, cell_evolved(), -20), ("Skill_Inferno", 0, cell_blaze()[3], -36), ("Skill_LavaWave", 1, cell_poor(), 0), ("Skill_EarthArmor", 1, cell_shut(), 0))):
+            im.alpha_composite(cell(nm, v), (40 + i * 230, 40))
+            im.alpha_composite(over, (40 + i * 230 + off, 40 + off))
+        im.alpha_composite(told_plate(), (40, 300))
+        f = told_fire()[2]
+        im.alpha_composite(f, (40, 300 - f.height + 14))
+        for i in range(1, 4):
+            im.alpha_composite(fuse(i), (480 + (i - 1) * 140, 280))
+        for i in range(4):
+            im.alpha_composite(ward_pip(i < 2), (940 + i * 60, 300))
+        im.alpha_composite(forecast(), (940, 400))
+        for i, f in enumerate(cell_blaze()[::3]):
+            im.alpha_composite(f.resize((112, 112), Image.LANCZOS), (40 + i * 130, 470))
+        for i, f in enumerate(told_fire()[::3]):
+            im.alpha_composite(f.resize((196, 38), Image.LANCZOS), (600 + i * 210, 540))
+        im.convert("RGB").save(a[2])
+        sys.exit()
     if a[:2] == ["look", "turn"]:
         im = Image.new("RGBA", (1400, 560), (104, 150, 60, 255))
         ImageDraw.Draw(im).rectangle([700, 0, 1400, 560], fill=(148, 128, 92, 255))
-        for k, foe in enumerate((False, True)):
-            for i, f in enumerate(pointer(foe)[::2]):
-                im.alpha_composite(f, (10 + i * 66 + k * 700, 10))
-            for i in range(3):
-                im.alpha_composite(reticle(foe, i), (10 + i * 226 + k * 700, 110))
+        for i, f in enumerate(pointer()[::2]):
+            im.alpha_composite(f, (10 + i * 76, 10))
+            im.alpha_composite(f, (710 + i * 76, 10))
         for i, c in enumerate(BANDS):
             im.alpha_composite(tab(c).resize((TAB_WIDE, TAB_TALL), Image.LANCZOS), (10 + (i % 4) * 345, 400 + (i // 4) * 70))
         im.alpha_composite(bracket(), (1100, 465))

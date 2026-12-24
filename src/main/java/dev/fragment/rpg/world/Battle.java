@@ -187,8 +187,6 @@ final class Battle {
     final Pops pops = new Pops(this);
     /** The die in its dish, under the turn rail. */
     final Throws dice = new Throws(this);
-    /** Who does the move that is named, and to whom, on the picture itself. */
-    final Aim aim = new Aim(this);
     Unit raisedBy;
     /** The hotbar slot the client last had in hand: a click on a cell raises that cell without moving the client's slot. */
     int handHeld = -1;
@@ -645,8 +643,6 @@ final class Battle {
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
         dice.away();
-        aim.stop();
-        Aim.none(cmd);
         Moment.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
@@ -1861,7 +1857,6 @@ final class Battle {
         segmentStart = at;
         desk.begins(seg);
         dice.begins(seg);
-        aim.begins(seg);
         segments++;
         state = State.PLAYING;
         if (marksEye != null && hud != null) {      // the moves play: nothing stands over the bodies any more
@@ -2498,8 +2493,6 @@ final class Battle {
         drawFoes(cmd);
         BattleHud.cardShown(cmd, false);
         dice.away();
-        aim.stop();
-        Aim.none(cmd);
         Moment.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
@@ -2718,8 +2711,6 @@ final class Battle {
         drawRail(cmd);
         drawFoes(cmd);
         dice.away();
-        aim.stop();
-        Aim.none(cmd);
         Moment.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
@@ -2773,8 +2764,6 @@ final class Battle {
                 four.add(PageView.walker(PageView.seat(look, kit, party.get(i)), r.party.get(i), hero && k.CARDS != 0 ? r.cards(i).size() : 0));
             }
             dice.away();
-            aim.stop();
-            Aim.none(cmd);
             Moment.none(cmd);
             BattleHud.ribbon(cmd, kit, null, null, null);
             PageView.end(cmd, kit, look, new PageView.Ending(r.won(), r.won() ? "Every stage lies behind you." : "The road was too much this time.", four,
@@ -3095,7 +3084,7 @@ final class Battle {
         if (k.WOUNDS != 0) BattleHud.partyWound(cmd, kit, i, u.wound(), r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
         if (r.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, r.sigc));
-        BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
+        BattleHud.partyStatuses(cmd, kit, i, Statuses.of(kit, u));
     }
 
     /** A unit's picture in the turn order and on its plate (Faces). */
@@ -3168,7 +3157,10 @@ final class Battle {
         if (!on) {
             marksEye = null;
             Marks.hide(cmd);
-            for (int i = 0; i < party.size(); i++) BattleHud.partyIncoming(cmd, i, 0);
+            for (int i = 0; i < party.size(); i++) {
+                BattleHud.partyIncoming(cmd, i, 0);
+                BattleHud.partyGain(cmd, kit, i, 0, false, party.get(i).shownHp, party.get(i).unit.maxHp);
+            }
             return;
         }
         long now = System.currentTimeMillis();
@@ -3199,11 +3191,9 @@ final class Battle {
 
     /** Whether the move somebody has raised can hit this enemy: 1 it can, -1 it cannot (behind the front row, tied to another), 0: no move is raised that is aimed at one. */
     private int aims(BattleUnit e) {
-        if (raised == null || raisedBy == null || raised.kind != Skill.Kind.ATTACK && raised.target != Skill.Target.ENEMY) return 0;
-        if (raised.target != Skill.Target.ONE && raised.target != Skill.Target.ENEMY) return 1;
-        List<Unit> all = new ArrayList<>();
-        for (BattleUnit u : foes) if (!u.fallen && u.unit.hp > 0) all.add(u.unit);
-        return dev.fragment.rpg.rules.Dice.cands(k, raisedBy, raised, all).contains(e.unit) && deck.outOfReach(raisedBy, raised, e.unit) == null ? 1 : -1;
+        if (raised == null || raisedBy == null || fight == null) return 0;
+        boolean in = raised.target == Skill.Target.ONE ? dev.fragment.rpg.rules.Dice.cands(k, raisedBy, raised, fight.foes).contains(e.unit) : fight.area(raisedBy, raised, e.unit).contains(e.unit);
+        return in && deck.outOfReach(raisedBy, raised, e.unit) == null ? 1 : -1;
     }
 
     /** Which party member's plate stands out: the one acting. */

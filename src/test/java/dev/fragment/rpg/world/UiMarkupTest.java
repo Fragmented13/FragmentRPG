@@ -144,12 +144,15 @@ class UiMarkupTest {
             Kit.Piece piece = kit.get(name);
             BufferedImage one = ImageIO.read(KIT.resolve(name + ".png").toFile());
             assertNotNull(one, name + ".png");
-            int k = kit.once(name) ? 2 : 1;                             // (a large picture has one file alone, at twice its units)
-            assertEquals(k * piece.w() + "x" + k * piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
-            if (kit.once(name)) {
+            int[] file = kit.once(name);                                // (what is large, or soft, has one file alone, as large as tools/atlas.py lets it be)
+            if (file != null) {
+                assertEquals(file[0] + "x" + file[1], one.getWidth() + "x" + one.getHeight(), name + ".png");
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: it has one size");
+                assertEquals(piece.w() / (double) piece.h(), file[0] / (double) file[1], 0.05 * piece.w() / piece.h() + 1.0 / file[1], name + " is drawn in another shape than it has");
+                if (piece.border() > 0) assertEquals(piece.w(), file[0], name + ": a 9-slice's border counts in its picture's own px");
                 continue;
             }
+            assertEquals(piece.w() + "x" + piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
             if (kit.sheet(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: a sheet has one size");
                 assertTrue(piece.w() <= 2048 && piece.h() <= 2048, name + " is " + piece.w() + "x" + piece.h());
@@ -221,8 +224,8 @@ class UiMarkupTest {
                         BattleHud.partyCharge(cmd, i, hp * 2 - 10);
                         BattleHud.partyIncoming(cmd, i, hp * 20);
                     }
-                    BattleHud.partyStatuses(cmd, i, on);
-                    BattleHud.partyStatuses(cmd, i, List.of());
+                    BattleHud.partyStatuses(cmd, kit, i, on);
+                    BattleHud.partyStatuses(cmd, kit, i, List.of());
                     n += check(cmd, ids, "the party's plate " + i);
                 }
             }
@@ -270,7 +273,7 @@ class UiMarkupTest {
         for (int count = 0; count <= Marks.SLOTS + 1; count++) {
             List<Marks.Mark> all = new ArrayList<>();
             for (int j = 0; j < count; j++) {
-                all.add(new Marks.Mark(700 + 90 * j, 400, "Mini_Bite", j % 4 == 3 ? null : "18", j % 2 == 0 ? null : BattleHud.GREEN, j % 5 == 4 ? null : j % 2 == 0 ? "FaceR_Quince" : "Aim_Back", j % 3 == 0, j % 4, j % 3, 3, j / 9.0, j % 3 - 1, j / 9.0 - 0.3, j % 3 - 1));
+                all.add(new Marks.Mark(700 + 90 * j, 400, "Mini_Bite", j % 4 == 3 ? null : "18", j % 2 == 0 ? null : BattleHud.GREEN, j % 5 == 4 ? null : j % 2 == 0 ? "FaceR_Quince" : "Aim_Back", j % 3 == 0, j % 4, j % 3, 3, j / 9.0, j % 3 - 1, j / 9.0 - 0.3, j % 3 - 1, j % 3 == 2 ? new Marks.Cast(3 * j, j % 2, 7 * j, "Fire", BattleHud.INK, j == 5) : null));
             }
             UICommandBuilder cmd = new UICommandBuilder();
             Marks.draw(cmd, kit, all, Marks.panels(kit, count));
