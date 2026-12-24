@@ -137,7 +137,7 @@ public final class Reel {
                 : foes.stream().anyMatch(n -> DATA.enemy(n).role == dev.fragment.rpg.rules.UnitDef.Role.MINI) ? dev.fragment.rpg.rules.Stage.Kind.MINI : dev.fragment.rpg.rules.Stage.Kind.NORMAL);
         List<Unit> mine = new ArrayList<>();
         for (String c : new String[]{"Tank", "Warrior", ranger, "Healer"}) {
-            Unit u = Unit.hero(k, DATA.hero(c), level > 0 ? level : Math.max(8, st.level));
+            Unit u = Unit.hero(k, DATA.hero(c), level > 0 ? level : level < 0 ? st.level : Math.max(8, st.level));      // (below 0: as strong as the land finds them, so that whoever strikes lives to do it)
             u.mana = u.maxMana;
             u.sigc = 100;
             mine.add(u);
@@ -156,7 +156,7 @@ public final class Reel {
             if (named != null) foes.addAll(named);
             else for (String n : THERE[Math.max(1, land) - 1]) if (!n.equals(unit) && foes.size() < 3) foes.add(n);
         }
-        int level = 0;                                  // the first at which he has it: a spell is let go for a later one
+        int level = hero ? 0 : -1;                      // the first at which he has it: a spell is let go for a later one
         for (int l = 1; hero && level == 0 && l <= 12; l++) {
             Unit u = Unit.hero(k, DATA.hero(unit), l);
             if (u.sig != null && u.sig.name.equals(move) || u.kit.stream().anyMatch(x -> x.name.equals(move))) level = l;
