@@ -1,5 +1,6 @@
 package dev.fragment.rpg.rules.sim;
 
+import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.JourneyLog;
 import dev.fragment.rpg.rules.Rng;
@@ -217,6 +218,18 @@ public final class JourneySim {
         out.accept("wanted: " + WANTED);
     }
 
+    /** One fight told to two listeners. */
+    private static FightLog both(FightLog a, FightLog b) {
+        return (FightLog) java.lang.reflect.Proxy.newProxyInstance(JourneySim.class.getClassLoader(), new Class<?>[]{FightLog.class}, (proxy, m, args) -> {
+            if (m.getName().equals("equals")) return proxy == args[0];
+            if (m.getName().equals("hashCode")) return System.identityHashCode(proxy);
+            if (m.getName().equals("toString")) return a + " and " + b;
+            m.invoke(a, args);
+            m.invoke(b, args);
+            return null;
+        });
+    }
+
     /** How long the fights last: a table a band, then all bands in one; short: that one alone; moves: each fight of 20 rounds or more, and who still stood at its end. */
     public static void pace(Rules k, RulesData data, int n, List<String> kinds, List<String> keys, boolean moves, boolean brief, Consumer<String> out) {
         out.accept(n + " journeys a band, seeds " + first + " to " + (first + n - 1) + ", " + Fmt.f(Paces.SECONDS, 0, 1) + " s a segment" + (keys.isEmpty() ? "" : ", with " + String.join(" ", keys)));
@@ -224,8 +237,9 @@ public final class JourneySim {
         int cleared = 0;
         for (String kind : kinds) {
             Paces p = new Paces();
+            Hits h = new Hits(k);
             SimTraveller t = new SimTraveller(k, data);
-            t.rolls = p::fight;
+            t.rolls = () -> both(p.fight(), h.fight());
             Journey[] j = new Journey[1];
             t.seat = (m, who) -> p.seat(m, j[0].where().land(), who);
             int won = 0;
@@ -235,7 +249,9 @@ public final class JourneySim {
                 if (t.play(j[0]).end().won()) won++;
             }
             cleared += won;
-            out.accept(kind + ": " + Fmt.f(100.0 * won / n, 0, 1) + "% cleared");
+            String soft = kind.contains("Mage") || kind.equals("coop") ? "Mage" : "Healer";
+            out.accept(kind + ": " + Fmt.f(100.0 * won / n, 0, 1) + "% cleared; a plain blow takes " + share(h.blow(1, false, soft, 0.5)) + "/" + share(h.blow(2, false, soft, 0.5)) + "/"
+                    + share(h.blow(3, false, soft, 0.5)) + "% of the " + soft + "; from full to down in one round in " + Fmt.f(h.quick(), 0, 1) + "% of fights");
             if (!brief) p.show(out);
             if (moves) p.longest.forEach(x -> out.accept("  " + x));
             for (int l = 0; l < 3; l++) for (int x = 0; x < Paces.KINDS.length; x++) all.rows[l][x].lay(p.rows[l][x]);
