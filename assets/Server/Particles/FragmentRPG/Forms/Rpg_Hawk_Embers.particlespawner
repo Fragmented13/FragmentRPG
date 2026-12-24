@@ -1,0 +1,123 @@
+{
+  "Shape": "Sphere",
+  "EmitOffset": {
+    "X": {
+      "Min": 0.0,
+      "Max": 0.14
+    },
+    "Y": {
+      "Min": 0.0,
+      "Max": 0.08
+    },
+    "Z": {
+      "Min": 0.0,
+      "Max": 0.14
+    }
+  },
+  "MaxConcurrentParticles": 17,
+  "ParticleLifeSpan": {
+    "Min": 0.6,
+    "Max": 1.2
+  },
+  "SpawnRate": {
+    "Min": 11.0,
+    "Max": 11.0
+  },
+  "InitialVelocity": {
+    "Yaw": {
+      "Min": 0.0,
+      "Max": 360.0
+    },
+    "Pitch": {
+      "Min": -60.0,
+      "Max": 40.0
+    },
+    "Speed": {
+      "Min": 0.1,
+      "Max": 0.55
+    }
+  },
+  "ParticleRotationInfluence": "Billboard",
+  "Attractors": [
+    {
+      "LinearAcceleration": {
+        "X": 0.0,
+        "Y": -1.5,
+        "Z": 0.0
+      }
+    }
+  ],
+  "RenderMode": "BlendLinear",
+  "LightInfluence": 0.0,
+  "LinearFiltering": true,
+  "Particle": {
+    "Texture": "Particles/FragmentRPG/Rpg_Ember.png",
+    "SoftParticles": "Disable",
+    "UVOption": "RandomFlipU",
+    "ScaleRatioConstraint": "OneToOne",
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 0.07,
+          "Max": 0.14
+        }
+      },
+      "Color": "#ffb640",
+      "Opacity": 1.0
+    },
+    "Animation": {
+      "0": {
+        "Scale": {
+          "X": {
+            "Min": 0.7,
+            "Max": 0.7
+          }
+        },
+        "Color": "#fff2b8",
+        "Opacity": 0.0
+      },
+      "8": {
+        "Scale": {
+          "X": {
+            "Min": 1.0,
+            "Max": 1.0
+          }
+        },
+        "Color": "#ffd060",
+        "Opacity": 1.0
+      },
+      "45": {
+        "Scale": {
+          "X": {
+            "Min": 0.85,
+            "Max": 0.85
+          }
+        },
+        "Color": "#ff7a20",
+        "Opacity": 1.0
+      },
+      "80": {
+        "Scale": {
+          "X": {
+            "Min": 0.6,
+            "Max": 0.6
+          }
+        },
+        "Color": "#c8300c",
+        "Opacity": 0.9
+      },
+      "100": {
+        "Scale": {
+          "X": {
+            "Min": 0.3,
+            "Max": 0.3
+          }
+        },
+        "Color": "#7a1206",
+        "Opacity": 0.0
+      }
+    }
+  },
+  "TrailSpawnerPositionMultiplier": 1.0,
+  "TrailSpawnerRotationMultiplier": 1.0
+}

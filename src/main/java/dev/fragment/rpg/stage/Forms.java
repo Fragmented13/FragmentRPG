@@ -68,9 +68,11 @@ public final class Forms {
     /**
      * Something that flies whole (a SHOT cue): the model asset that shows it, the clip it plays (null for one of the game's own flights,
      * which plays by itself), painted: a flat painting of ours that is turned to the eye, where anything else points where it goes; its size,
-     * how often it turns about itself on its way.
+     * how often it turns about itself on its way. sits: it comes to sit on the body ({@link #perch}), and its flight ends so far before that
+     * place and so far over it, where the one that sits there sets out from; when it leaves that place again its middle is so far over it.
+     * Three numbers, blocks; null for what strikes a body in its middle.
      */
-    public record Shot(String word, String model, String clip, boolean painted, double size, double turns) { }
+    public record Shot(String word, String model, String clip, boolean painted, double size, double turns, double[] sits) { }
 
     /**
      * Somebody beside the band (a GUEST cue): the model asset, its size, its clips as it comes, stands (idle), strikes and goes, how
@@ -101,6 +103,7 @@ public final class Forms {
     private final Map<String, Shot> shots;
     private final Map<String, Guest> guests;
     private final Map<String, Rope> ropes;
+    private final Map<String, double[]> perches;
 
     private Forms(JsonObject root) {
         Map<String, Row> all = new LinkedHashMap<>();
@@ -128,7 +131,8 @@ public final class Forms {
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("shots").entrySet()) {
                 if (e.getKey().equals("about")) continue;
                 JsonObject o = e.getValue().getAsJsonObject();
-                flying.put(e.getKey(), new Shot(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Json.num(o, "turns", 0)));
+                flying.put(e.getKey(), new Shot(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Json.num(o, "turns", 0),
+                        Json.has(o, "sits") ? numbers(o.getAsJsonArray("sits")) : null));
             }
         }
         shots = Collections.unmodifiableMap(flying);
@@ -154,6 +158,19 @@ public final class Forms {
             }
         }
         ropes = Collections.unmodifiableMap(between);
+        Map<String, double[]> on = new LinkedHashMap<>();
+        if (Json.has(root, "perches")) {
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("perches").entrySet()) {
+                if (!e.getKey().equals("about")) on.put(e.getKey(), numbers(e.getValue().getAsJsonArray()));
+            }
+        }
+        perches = Collections.unmodifiableMap(on);
+    }
+
+    private static double[] numbers(JsonArray a) {
+        double[] out = new double[a.size()];
+        for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
+        return out;
     }
 
     private static Row row(String id, JsonObject o) {
@@ -259,6 +276,20 @@ public final class Forms {
 
     public Collection<Guest> guests() {
         return guests.values();
+    }
+
+    /**
+     * Where something that sits on a body has its feet: so far ahead of the body's own, to its near side and up, blocks. One that is not
+     * named is sat on where its box says: on the near shoulder of what stands upright, in the middle of a beast's back.
+     */
+    public double[] perch(String name, Stage.Size box) {
+        double[] own = perches.get(name);
+        if (own != null) return new double[]{own[0] * box.tall(), own[1] * box.tall(), own[2] * box.tall()};
+        return Stage.upright(box) ? new double[]{0, 0.45 * box.halfWide(), 0.76 * box.tall()} : new double[]{(box.nose() - box.tail()) / 4, 0, 0.7 * box.tall()};
+    }
+
+    public Set<String> perches() {
+        return perches.keySet();
     }
 
     public Rope rope(String word) {

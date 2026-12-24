@@ -44,6 +44,10 @@ FRAMES = 4                                      # the drawings of a tongue of fi
 HOT = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in D.HOT]            # deep red, red, orange, amber, yellow, pale, white
 COAL = [(10, 6, 9), (24, 14, 17), (44, 27, 27), (72, 44, 36), (112, 68, 46)]
 HIGH = 27.0                                     # how high the middle of its body is over what it sits on, texels
+SITS = (0.38, 0.05)                             # where its flight ends, by its middle: so far before the place it will sit on, and over it, blocks (forms.json: shots.hawk.sits)
+LAMP = {"Color": "#c52", "Radius": 3}           # the light it throws: a lawn gives back green, so there is little of it in the lamp (tech notes, "Props")
+EMBERS = "Rpg_Hawk_Embers"                      # what falls off it, and the nodes it falls from
+FALLS = ("Tail1F", "Q5LF", "Q5RF")
 
 
 # ------------------------------------------------------------------------------------------------ paint
@@ -144,7 +148,7 @@ class Held:
     far they are drawn up and back; tail: (raised, fanned); fan: how far its flight feathers stand apart, 1 as in flight; at, face: where
     the whole of it is and which way it is turned."""
 
-    def __init__(self, body=50, head=(2, 0, 0), arm=(32, 34, 0), hand=(6, 34), legs=0.0, tail=(6, 0), fan=0.75, at=(0, 0, 0), face=(0, 0, 0), arm2=None, hand2=None):
+    def __init__(self, body=50, head=(2, 0, 0), arm=(32, 34, 0), hand=(6, 34), legs=0.0, tail=(17, 0), fan=0.75, at=(0, 0, 0), face=(0, 0, 0), arm2=None, hand2=None):
         self.body, self.head, self.arm, self.hand, self.legs, self.tail, self.fan, self.at, self.face = body, head, arm, hand, legs, tail, fan, at, face
         self.arm2, self.hand2 = arm2 or arm, hand2 or hand
 
@@ -337,18 +341,19 @@ def fly(f):
 
 
 def comes(f):
-    """Out of its flight: its back to where it will look, before and below the place it takes; over it, its face to the eye with its
-    wings as wide as they go; down on its feet; and they fold."""
-    keys = [(0, Held(16, (4, 0, 0), (44, -4, 0), (18, 10), 1.0, (-4, 0), 1.0, (0, -24, 24), (10, 178, 0))),
-            (5, Held(24, (6, 0, 0), (-2, -12, -4), (8, 8), 0.8, (4, 6), 1.0, (3, -14, 25), (14, 162, 4))),
-            (10, Held(36, (8, 0, 0), (-30, -14, 8), (-16, 12), 0.4, (12, 14), 1.05, (7, 8, 21), (8, 134, 8))),
-            (16, Held(56, (4, 0, 0), (26, -10, 60), (14, 8), 0.0, (26, 26), 1.15, (9, 24, 11), (0, 102, 2))),
+    """Out of its flight (its wings down, as Fly has them at that moment: EvolvedTest's times), its back to where it will look and
+    before the place it takes (SITS: where the flight ends); up over it, its face to the eye with its wings as wide as they go; down on
+    its feet; and they fold."""
+    keys = [(0, Held(8, (4, 0, 0), (-25, -9, 1), (-4, 12), 1.0, (-2, 0), 1.0, (0, SITS[1] * PX - HIGH, SITS[0] * PX), (6, 178, 0))),
+            (5, Held(20, (6, 0, 0), (14, -10, 0), (-6, 14), 0.8, (4, 6), 1.0, (3, -14, 26), (12, 164, 4))),
+            (10, Held(38, (8, 0, 0), (42, -8, 20), (12, 12), 0.4, (14, 14), 1.05, (7, 8, 21), (8, 136, 8))),
+            (16, Held(56, (4, 0, 0), (30, -10, 60), (14, 8), 0.0, (26, 26), 1.15, (9, 24, 11), (0, 102, 2))),
             (22, Held(68, (0, 0, 0), (22, -10, 84), (4, 2), -0.35, (34, 40), 1.25, (7, 26, 4), (0, 84, 0))),
             (28, Held(66, (0, 0, 0), (12, -8, 78), (6, 4), -0.40, (30, 34), 1.2, (3, 17, 0), (0, 62, -3))),
             (35, Held(58, (0, 0, 0), (50, 2, 30), (18, 14), -0.25, (18, 16), 1.05, (0, 4, -1), (0, 18, 0))),
-            (40, Held(46, (-4, 0, 0), (57, 12, 6), (12, 20), 0.10, (8, 8), 1.0, (0, -3.5, 0), (0, 0, 0))),
-            (47, Held(53, (6, 0, 0), (44, 24, 0), (2, 24), 0.0, (4, 4), 0.9, (0, 0.8, 0), (0, 0, 0))),
-            (54, Held(49, (2, 0, 0), (34, 33, 0), (8, 34), 0.0, (7, 0), 0.78)), (60, SIT)]
+            (40, Held(46, (-4, 0, 0), (57, 12, 6), (12, 20), 0.10, (16, 8), 1.0, (0, -3.5, 0), (0, 0, 0))),
+            (47, Held(53, (6, 0, 0), (44, 24, 0), (2, 24), 0.0, (13, 4), 0.9, (0, 0.8, 0), (0, 0, 0))),
+            (54, Held(49, (2, 0, 0), (34, 33, 0), (8, 34), 0.0, (19, 0), 0.78)), (60, SIT)]
     held = through(keys, f)
     before, after = through(keys, max(0, f - 1.5)), through(keys, min(ON, f + 1.5))
     beat = float(after.arm[0] - before.arm[0]) / 3.0                             # how fast the wings go up: their tips are late
@@ -374,7 +379,7 @@ def sits(f):
     env = ease(96, 102, f) * (1 - ease(112, 124, f))
     shake = env * math.sin(TAU * (f - 96) / 7.0)
     held = SIT.but(at=(0, 0.6 * breath, 0), head=(2 + 13 * look - 8 * env + 1.2 * breath, 57 * look, 15 * tilt * look), arm=(32 + 4 * slow + 1.5 * breath + 13 * env + 6 * shake, 34 - 6 * env, 0),
-                   hand=(6 + 4 * (math.sin(TAU * f / LOOP - 0.8) + math.sin(0.8)) + 7 * shake, 34 - 10 * env), tail=(6 + 1.5 * breath - 4 * env, 3 * slow + 12 * env), fan=0.75 + 0.05 * slow + 0.28 * env, face=(0, 0, 3.5 * shake))
+                   hand=(6 + 4 * (math.sin(TAU * f / LOOP - 0.8) + math.sin(0.8)) + 7 * shake, 34 - 10 * env), tail=(17 + 1.5 * breath - 4 * env, 3 * slow + 12 * env), fan=0.75 + 0.05 * slow + 0.28 * env, face=(0, 0, 3.5 * shake))
     bits = {n: licks(n, i, f, 1.0, 6 * shake) for n, i in tongues()}
     big = 1 + 0.03 * breath
     return held, bits, {"Breast": (big, big, 1.0), "Body": (1 + 0.012 * breath, 1 + 0.012 * breath, 1.0)}
@@ -383,7 +388,7 @@ def sits(f):
 def goes(f):
     """It flares up, wings high, every tongue half as long again; then what it is made of comes apart from the tips inward and goes up
     as sparks. When each piece is gone: ENDS."""
-    held = through([(0, SIT), (7, Held(58, (12, 0, 0), (60, 4, 0), (12, 8), 0, (14, 16), 1.25, (0, 3, 0))), (14, Held(62, (16, 0, 0), (74, 0, 0), (16, 4), 0, (18, 24), 1.4, (0, 9, 0))), (OFF, Held(66, (18, 0, 0), (82, -4, 0), (20, 0), 0, (22, 30), 1.5, (0, 30, 0)))], f)
+    held = through([(0, SIT), (7, Held(58, (12, 0, 0), (60, 4, 0), (12, 8), 0, (20, 16), 1.25, (0, 3, 0))), (14, Held(62, (16, 0, 0), (74, 0, 0), (16, 4), 0, (22, 24), 1.4, (0, 9, 0))), (OFF, Held(66, (18, 0, 0), (82, -4, 0), (20, 0), 0, (24, 30), 1.5, (0, 30, 0)))], f)
     return held, {n: licks(n, i, f, 1 - ease(0, 8, f), 10 * ease(2, 12, f)) for n, i in tongues()}, {}
 
 
@@ -481,6 +486,50 @@ def clip(bird, name, stride):
             for key in tr[ch]:
                 key["delta"] = {k: round(v, places_) for k, v in key["delta"].items()}
     return j
+
+
+# ------------------------------------------------------------------------------------------------ the pack's files
+def ember():
+    """A crumb of fire, white (its colour is the spawner's): a square with its corners off and a paler rim."""
+    y, x = np.mgrid[0:32, 0:32]
+    far = np.maximum(np.abs(x // 4 - 3.5), np.abs(y // 4 - 3.5)) + 0.5 * np.minimum(np.abs(x // 4 - 3.5), np.abs(y // 4 - 3.5))
+    a = np.select([far < 3.0, far < 4.2], [255, 96], 0)
+    return Image.fromarray(np.dstack([np.full((32, 32, 3), 255), a]).astype(np.uint8), "RGBA")
+
+
+def embers():
+    """What falls off it: crumbs that stay where they were let go (the trail keys), sink and go dark. The system has no end of its own: it
+    lives on the model, and ends with it."""
+    import way_fx as F
+    F_ = F.frame
+    s = F.spawner("Rpg_Ember", F_([(0.07, 0.14)], 1.0, "#ffb640"), {0: F_([0.7], 0.0, "#fff2b8"), 8: F_([1.0], 1.0, "#ffd060"), 45: F_([0.85], 1.0, "#ff7a20"), 80: F_([0.6], 0.9, "#c8300c"), 100: F_([0.3], 0.0, "#7a1206")},
+                  (0.6, 1.2), rate=11, speed=(0.1, 0.55), pitch=(-60, 40), emit={"X": (0, 0.14), "Y": (0, 0.08), "Z": (0, 0.14)}, mode="BlendLinear", soft=False, lift=-1.5)
+    del s["LifeSpan"]
+    s["TrailSpawnerPositionMultiplier"] = s["TrailSpawnerRotationMultiplier"] = 1.0
+    y = dict(F.system([(EMBERS, 0.0, 0)], 0.0, 2.0), CullDistance=60, IsImportant=False)
+    return s, y
+
+
+def export():
+    """Its model, its texture, its clips, the asset that names them with its lamp and its embers, and the embers themselves."""
+    bird = Bird()
+    model, atlas, stride, n = bird.finish()
+    pid = "Rpg_" + NAME
+    P.write_model(NAME, pid, model, atlas, {k: clip(bird, k, stride) for k in ("Fly", "On", "Loop", "Off")}, NAME, {"Min": {"X": -1.2, "Y": -0.6, "Z": -1.2}, "Max": {"X": 1.2, "Y": 1.2, "Z": 1.2}}, loops=("Fly", "Loop"))
+    path = os.path.join(P.REPO, "assets", "Server", "Models", pid + ".json")
+    asset = json.load(open(path))
+    asset["Light"] = LAMP
+    asset["Particles"] = [{"SystemId": EMBERS, "TargetNodeName": k} for k in FALLS]
+    assert all(k in bird.nodes for k in FALLS)
+    where = os.path.join(P.REPO, "assets", "Server", "Particles", "FragmentRPG", "Forms")            # (the folder above holds the flipbooks of the hits)
+    os.makedirs(where, exist_ok=True)
+    spawner, system = embers()
+    for at, what in ((path, asset), (os.path.join(where, EMBERS + ".particlespawner"), spawner), (os.path.join(where, EMBERS + ".particlesystem"), system)):
+        with open(at, "w") as f:
+            json.dump(what, f, indent=2)
+            f.write("\n")
+    ember().save(os.path.join(P.REPO, "assets", "Common", "Particles", "FragmentRPG", "Rpg_Ember.png"))
+    print("%-15s %s, %d nodes, texture %s, embers from %s" % ("fire hawk", pid, n, atlas.shape[1::-1], ", ".join(FALLS)))
 
 
 # ------------------------------------------------------------------------------------------------ the look, before the game
@@ -588,5 +637,7 @@ if __name__ == "__main__":
     what, out = (sys.argv[1:] + [None, None])[:2]
     if what == "grounds":
         grounds(out or P.OUT + "hawk_grounds.png")
+    elif what == "export":
+        export()
     else:
         poses(what or P.OUT + "hawk_poses.png")

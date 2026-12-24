@@ -1,0 +1,75 @@
+{
+  "Model": "Items/FragmentRPG/Props/Guest_Fire_Hawk.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Guest_Fire_Hawk_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.2,
+      "Y": -0.6,
+      "Z": -1.2
+    },
+    "Max": {
+      "X": 1.2,
+      "Y": 1.2,
+      "Z": 1.2
+    }
+  },
+  "AnimationSets": {
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Fire_Hawk/Fly.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Fire_Hawk/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Fire_Hawk/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Fire_Hawk/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#c52",
+    "Radius": 3
+  },
+  "Particles": [
+    {
+      "SystemId": "Rpg_Hawk_Embers",
+      "TargetNodeName": "Tail1F"
+    },
+    {
+      "SystemId": "Rpg_Hawk_Embers",
+      "TargetNodeName": "Q5LF"
+    },
+    {
+      "SystemId": "Rpg_Hawk_Embers",
+      "TargetNodeName": "Q5RF"
+    }
+  ]
+}

@@ -1003,6 +1003,8 @@ def export():
             clip = {"Loop": clip["Loop"]}
         P.write_model(rig.name, "Rpg_" + rig.name, model, atlas, clip, rig.name, {"Min": {"X": -wide, "Y": low, "Z": -wide}, "Max": {"X": wide, "Y": high, "Z": wide}}, loops=[k for k in clip if k.startswith("Loop")])
         print("%-15s Rpg_%s, %d nodes, texture %s" % (word, rig.name, n, atlas.shape[1::-1]))
+    import hawk5                        # the one of them that is a creature
+    hawk5.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

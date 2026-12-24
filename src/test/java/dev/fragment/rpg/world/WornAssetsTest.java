@@ -39,7 +39,7 @@ class WornAssetsTest {
     private static JsonObject clip(JsonObject asset, String name) throws IOException {
         JsonObject entry = asset.getAsJsonObject("AnimationSets").getAsJsonObject(name).getAsJsonArray("Animations").get(0).getAsJsonObject();
         assertEquals(0, entry.get("BlendingDuration").getAsDouble(), "a thing's rest pose is under the floor: its clip starts where its first key says");
-        assertEquals(name.startsWith("Loop"), entry.get("Looping").getAsBoolean(), name);
+        assertEquals(name.startsWith("Loop") || name.equals("Fly"), entry.get("Looping").getAsBoolean(), name);
         return PropAssetsTest.read(PropAssetsTest.COMMON.resolve(entry.get("Animation").getAsString()));
     }
 
@@ -97,7 +97,7 @@ class WornAssetsTest {
     void everythingAFormBringsIsInThePack() throws IOException {
         dev.fragment.rpg.stage.Forms forms = dev.fragment.rpg.stage.Forms.defaults();
         Map<String, List<String>> plays = new java.util.LinkedHashMap<>();
-        for (dev.fragment.rpg.stage.Forms.Shot x : forms.shots()) if (x.model().startsWith("Rpg_Shot_")) plays.put(x.model(), List.of(x.clip()));
+        java.util.Set<String> creatures = new java.util.HashSet<>();           // a body of ours that is not a painting: it rests as it sits, on its own floor
         for (dev.fragment.rpg.stage.Forms.Rope x : forms.ropes()) plays.put(x.model(), List.of(x.clip()));
         for (dev.fragment.rpg.stage.Forms.Guest g : forms.guests()) {
             if (!g.model().startsWith("Rpg_")) continue;
@@ -105,6 +105,7 @@ class WornAssetsTest {
             if (g.steps() == 0) loops.add(g.clips().get("idle"));
             for (int i = 1; i <= g.steps(); i++) loops.add(g.clips().get("idle") + i);
             plays.put(g.model(), loops);
+            if (!g.painted()) creatures.add(g.model());
             JsonObject asset = PropAssetsTest.read(PropAssetsTest.MODELS.resolve(g.model() + ".json"));
             JsonObject model = PropAssetsTest.read(PropAssetsTest.COMMON.resolve(asset.get("Model").getAsString()));
             JsonObject on = clip(asset, g.clips().get("comes")), off = clip(asset, g.clips().get("goes"));
@@ -112,6 +113,7 @@ class WornAssetsTest {
             assertEquals(g.goes(), Math.round(off.get("duration").getAsInt() * 1000 / 60.0), g.word());
             assertTrue(PropAssetsTest.pose(model, off, off.get("duration").getAsInt()).isEmpty(), g.word() + ": something still shows when it has gone");
         }
+        for (dev.fragment.rpg.stage.Forms.Shot x : forms.shots()) if (x.model().startsWith("Rpg_")) plays.computeIfAbsent(x.model(), k -> new ArrayList<>()).add(x.clip());
         assertTrue(plays.size() >= 14, "the forms bring only " + plays.keySet());
         for (Map.Entry<String, List<String>> e : plays.entrySet()) {
             String id = e.getKey();
@@ -123,7 +125,12 @@ class WornAssetsTest {
             BufferedImage tex = ImageIO.read(PropAssetsTest.COMMON.resolve(asset.get("Texture").getAsString()).toFile());
             assertTrue(tex.getWidth() <= 512 && tex.getHeight() <= 512, id);
             for (int y = 0; y < tex.getHeight(); y++) for (int x = 0; x < tex.getWidth(); x++) assertTrue(tex.getRGB(x, y) >>> 24 == 0 || tex.getRGB(x, y) >>> 24 == 255, id);
-            for (PropAssetsTest.Reach r : PropAssetsTest.pose(model, null, 0)) assertTrue(r.high() < -200, id + ": " + r.name() + " waits at " + r.high());
+            double low = 1e9;
+            for (PropAssetsTest.Reach r : PropAssetsTest.pose(model, null, 0)) {
+                assertTrue(creatures.contains(id) || r.high() < -200, id + ": " + r.name() + " waits at " + r.high());
+                low = Math.min(low, r.low());
+            }
+            assertTrue(!creatures.contains(id) || low > -6 && low < 2, id + " rests with its lowest point at " + low);
             for (String name : e.getValue()) {
                 JsonObject loop = clip(asset, name);
                 closes(loop, id + " " + name);
