@@ -40,7 +40,7 @@ def sound(word, **k):
 def hour(h, **k): return L("sky", "hour", size=h, **k)
 P = "Rpg_Prop_"
 FIRE, ICE, ARC, EARTH, STORM, LIGHT, BLADE, BLUNT, ARROW, CRIT, BITE, GUARD = (P+x for x in("Fire_Burst", "Ice_Impact", "Arcane_Hit", "Earth_Hit", "Storm_Hit", "Light_Hit", "Blade_Slash", "Blunt_Blow", "Arrow_Hit", "Crit", "Bite", "Guard_Round"))
-HEAL, WIND = "Effect_Heal", "Buff_Windstrikes"
+HEAL, WIND = P+"Mend", "Buff_Windstrikes"
 def lands(p): return {"effects": {"land": p}}
 rows = D()
 def row(name, of, tells, plan=None, gap=None, die=None, on=None, **slots):

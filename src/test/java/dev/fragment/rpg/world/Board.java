@@ -91,6 +91,8 @@ public final class Board implements Extras.Where {
     public final Look look;
     public final Map<Unit, Body> bodies = new IdentityHashMap<>();
     public final List<Unit> party, foes;
+    /** The last move that helped a friend and whose giver has been seen. */
+    private dev.fragment.rpg.stage.Beat gave;
     public final Wear wear;
     public final Motes motes = Motes.load();
     public final Grounds grounds = Grounds.load();
@@ -233,8 +235,13 @@ public final class Board implements Extras.Where {
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
-                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
+                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side, "up".equals(b.clip) && now - b.clipAt < 120) : this.look.effect(c.what, null);
                     if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
+                    if (c.what.equals("land") && act != null && act.unit != null && act.unit.side == c.unit.side && act != gave) {       // the one who gives is seen too
+                        gave = act;
+                        String gives = this.look.gives(act);
+                        if (gives != null && bodies.get(act.unit) != null && !bodies.get(act.unit).down) landed.add(new Landed("land", gives, c.text, act.unit, now));
+                    }
                 }
                 if (b != null && c.what.equals("shield")) wear.struck(c.unit, now);
                 if (b != null && c.what.equals("travel")) {
@@ -242,6 +249,10 @@ public final class Board implements Extras.Where {
                     flewAt.put(c, now);
                 }
                 if (b != null && c.what.equals("stay-ground") && grounds.left(c.text) != null) lay(c.text + "/" + System.identityHashCode(b), grounds.left(c.text), Grounds.Place.spot(Grounds.Foot.of(b.place).f(), b.place.r()), 0, 1);
+            }
+            case NUMBER -> {                            // a mend that nothing else shows has a small one of its own (NumberCue)
+                String mend = b == null || b.down || !c.what.equals("heal") ? null : this.look.mends(playing, c);
+                if (mend != null) landed.add(new Landed("land", mend, c.text, c.unit, now));
             }
             case PLATE -> {
                 if (b == null) return;

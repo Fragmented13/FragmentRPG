@@ -93,6 +93,8 @@ final class BattleUnit {
     long auraNext, rimNext;
     final Set<String> marks = new LinkedHashSet<>();
     boolean down;
+    /** When it last stood up again, by the server's clock: what is given to it then is seen as that (EffectCue). */
+    long rose = -10_000;
     /** An enemy that has fallen: its docked plate is gone for good. */
     boolean fallen;
     long removeAt = -1;

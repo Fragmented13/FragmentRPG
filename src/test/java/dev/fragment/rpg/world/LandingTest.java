@@ -85,7 +85,7 @@ class LandingTest {
                             if (act.move.equals("Strike") && "arcane".equals(c.text)) assertEquals("Rpg_Prop_Arcane_Hit", id, act.unit.name + "'s Strike");
                             // Dec 21: every blow is a picture of ours; what lands on its own side is never a blow's
                             if (foe) assertNotNull(prop, act.unit.name + "'s " + act.move + " (" + c.text + ") still lands as the game's " + id);
-                            else assertTrue(prop == null || id.equals("Rpg_Prop_Guard_Round"), act.unit.name + "'s " + act.move + " lands on its own side as a blow's picture: " + id);
+                            else assertTrue(prop == null || prop.round() > 0 || id.equals("Rpg_Prop_Guard_Round"), act.unit.name + "'s " + act.move + " lands on its own side as a blow's picture: " + id);
                             seen.merge((prop != null ? "prop " : "particles ") + id + " <- " + act.unit.name + ": " + act.move, 1, Integer::sum);
                             hits++;
                         }

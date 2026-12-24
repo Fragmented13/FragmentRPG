@@ -394,6 +394,14 @@ DEEP = 300                                      # how far under its place each p
 MINT, DUSK, GOLD, STORM, SOUL = ([rgb(c) for c in r] for r in (D.MINT, D.DUSK, D.GOLD, D.STORM, D.SOUL))
 HOT = K.HOT
 LEAF = [rgb(c) for c in ("#0c3a30", "#167a45", "#3db052", "#8bd95e", "#d0f286", "#f5fcc8", "#ffffff")]         # what grows: cool in its shadows, warm in its light
+BLOOM = [rgb(c) for c in ("#0b3d34", "#14784f", "#2fb068", "#74da7e", "#bdf59a", "#f0ffd0", "#ffffff")]        # the light of a mend: MINT, turned to the sun
+WATER = [rgb(c) for c in W.WATER]
+AIR = [rgb(c) for c in D.AIR]
+STEEL = [rgb(c) for c in D.STEEL]
+DUST = [rgb(c) for c in D.DUST]
+IVORY = [rgb(c) for c in ("#4a2a10", "#9a6420", "#d99c3c", "#ffce66", "#ffe7a6", "#fff7dc", "#ffffff")]
+ASHEN = [rgb(c) for c in ("#26242e", "#474352", "#6d6878", "#948f9c", "#b9b5be", "#dcd9df", "#ffffff")]
+RED = [rgb(c) for c in ("#3a0610", "#7a1020", "#c22334", "#ee5648", "#ff9a7a", "#ffe0cf", "#ffffff")]
 ROSE = [rgb(c) for c in ("#6a1f45", "#b0457c", "#ea7fa8", "#ffb3c8", "#ffdbe0", "#fff2ee", "#ffffff")]
 
 
@@ -598,6 +606,41 @@ def ring_pics(ramp, r=30, frames=10, petals=10, salt=3):
     return out_
 
 
+def rosette_pics(ramp, r=30, petals=8, frames=9, salt=3):
+    """A flower of light on the ground: petals that open out of the middle, each a rim, a light inside it and a rib; it holds, and its petals
+    draw apart and go out one ring at a time."""
+    w = 2 * r + 5
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        #          how far it is open, how much of a petal is left, how far they have drawn off
+        size, left, off = ((0.34, 1, 0), (0.66, 1, 0), (0.93, 1, 0), (1.0, 1, 0), (0.98, 1, 0), (1.0, 0.86, 0.02), (1.02, 0.62, 0.05), (1.03, 0.38, 0.09), (1.04, 0.18, 0.12))[f]
+        turn = 0.10 * f
+        for ring, (far, many, start, long_, wide) in enumerate(((0.60, petals, 0.0, 0.40, 0.250), (0.36, petals, 0.5, 0.26, 0.150))):
+            for i in range(many):
+                a = TAU * (i + start) / many + turn
+                x, y = c + r * size * (far + off) * math.cos(a), c + r * size * (far + off) * math.sin(a)
+                u, v = (d.X - x) * math.cos(a) + (d.Y - y) * math.sin(a), -(d.X - x) * math.sin(a) + (d.Y - y) * math.cos(a)
+                L, V = r * size * long_ * (0.4 + 0.6 * left), r * size * wide * left
+                if V < 0.8:
+                    continue
+                q = np.hypot(u / L, v / (V * np.clip(1.10 - 0.35 * np.clip(u / L, -1, 1), 0.3, 1.4)))
+                m = q <= 1
+                d.contour(0, 0, over=m)
+                d.lay(m, 2)
+                d.lay(q <= 0.70, 3)
+                d.lay((q <= 0.70) & (v < 0), 4 if ring and left > 0.7 else 3)
+                d.lay((np.abs(v) < 0.7) & (q <= 0.86), 5 if left > 0.7 else 4)
+        if f < 6:
+            hub = r * size * 0.17
+            d.contour(0, 0, over=d.disc(c, c, hub))
+            d.lay(d.disc(c, c, hub), 4)
+            d.lay(d.disc(c, c, hub * 0.55), 5)
+        out_.append(shown(d, ramp))
+    return out_
+
+
 def streaks_pics(ramp, w=44, h=64, frames=14, many=9, salt=21):
     """Light that goes up behind him: slim streaks with round ends, each on its way from the ground to over his head, thinner as it goes."""
     out_ = []
@@ -661,30 +704,1132 @@ def chain(g, build, many, chains, first, gap, long_, r0, r1, high, turns, ramp=L
                     lambda f, s=s, e=e: swell(f, s, e, 7, 15), "%s%d" % (word, j % 2))
 
 
+def opens(g, pics, start, times, k, y=1.2, spin=0.0):
+    """A strip of drawings on the ground, each from its own time on (frames after start; the last number is when it goes)."""
+    g.flat(pics, lambda f: (0, y, 0), (start, start + times[-1]), k, lambda f: q_mul(q_axis("y", spin * (f - start)), LIE), frame=lambda f: max(0, sum(f - start >= t for t in times[:-1]) - 1), both=True)
+
+
+def buds(g, many, first, gap, build, wide, low, high, end, big=1.0, word="blossom"):
+    """Buds that rise beside him and open over his shoulders."""
+    for j in range(many):
+        s, e = first + gap * j, end + 4 * j
+        side = (-1, 1)[j % 2] * (1 if j < 2 else 0.45)
+        at = lambda f, j=j, s=s, side=side: (side * (wide - 5 * ease(s, s + 40, f)) + 4 * math.sin(0.09 * f + 2 * j), low + (high - low + 13 * j) * ease(s - 8, s + 44, f), 26 - 22 * ease(s, s + 44, f))
+        g.group(build, at, (s, e), lambda f, j=j: q_mul(LEAN, q_axis("z", (2.2 * f + 40 * j) * (-1) ** j)),
+                lambda f, s=s, e=e: big * min(1.0, (f - s + 1) / 5.0) * (0.42 + 0.72 * ease(s + 18, s + 30, f) - 0.10 * ease(s + 30, s + 38, f)) * min(1.0, max(0.0, (e - f) / 9.0)), word)
+
+
+def crumbs_up(g, many, ramp, first, gap, r0=24, r1=52, salt=61, speed=2.2, life=42):
+    for i in range(many):
+        s = first + gap * i
+        a, r = TAU * D.rnd(i, salt), D.rnd(i, salt + 1, r0, r1)
+        g.group(crumb(ramp), lambda f, s=s, a=a, r=r: (r * math.cos(a) + 3 * math.sin(0.2 * f + a), 8 + speed * (f - s), 0.8 * r * math.sin(a)), (s, s + life), lambda f, i=i: q_axis("y", 6 * f + 30 * i),
+                lambda f, s=s: swell(f, s, s + life, 6, 20), "crumb")
+
+
 def mend():
-    """A mend: two chains of leaves wind up round him out of a soft ring at his feet, light goes up behind him, two buds open over his
-    shoulders, and two leaves are left on the ground."""
+    """A mend: a flower of light opens on the ground under him, two chains of leaves wind up round him, light goes up behind him, two buds
+    open over his shoulders, and a leaf is left on the ground."""
     g = Gift("Mend", 96, mend.__doc__)
-    g.flat(ring_pics(MINT, 26), lambda f: (0, 1.2, 0), (0, 32), 2.1, lambda f: LIE, frame=lambda f: f / 3.2, both=True)
-    light = streaks_pics(MINT)
-    g.flat(light, lambda f: standing(2.1, light[0].shape[0], -8), (4, 74), 2.1, frame=lambda f: (f - 4) / 5.0)
-    chain(g, lambda j: leaf(LEAF, (32, 27)[j % 2], (10, 8)[j % 2], 0.06 * (j % 2)), 4, 2, 2, 8, 50, 58, 38, 118, 1.25, phase=0.12)
-    for j in range(2):
-        s, e = 20 + 8 * j, 86 + 5 * j
-        at = lambda f, j=j, s=s: ((-1, 1)[j] * (34 - 4 * ease(s, s + 40, f)) + 5 * math.sin(0.09 * f + 2 * j), 40 + (74 + 14 * j) * ease(s - 8, s + 46, f), 26 - 20 * ease(s, s + 46, f))
-        g.group(blossom(), at, (s, e), lambda f, j=j: q_mul(LEAN, q_axis("z", 2.4 * f + 40 * j)),
-                lambda f, s=s, e=e: min(1.0, (f - s + 1) / 5.0) * (0.45 + 0.75 * ease(s + 20, s + 34, f)) * min(1.0, max(0.0, (e - f) / 9.0)), "blossom")
-    for i in range(5):
-        s = 10 + 8 * i
-        a, r = TAU * D.rnd(i, 61), D.rnd(i, 62, 24, 48)
-        g.group(crumb(LEAF), lambda f, s=s, a=a, r=r: (r * math.cos(a) + 3 * math.sin(0.2 * f + a), 10 + 2.1 * (f - s), 0.8 * r * math.sin(a)), (s, s + 42), lambda f, i=i: q_axis("y", 6 * f + 30 * i),
-                lambda f, s=s: swell(f, s, s + 42, 6, 20), "spark")
-    fallen(g, leaf(LEAF, 28, 9), 30, (30, 92, 26), (46, 34), 94, 1, "fallen")
-    fallen(g, leaf(LEAF, 28, 9), 40, (-34, 100, 10), (-38, 38), 95, -1, "fallen")
+    opens(g, rosette_pics(BLOOM, 28), 0, (0, 2, 4, 7, 20, 30, 36, 41, 46, 51), 2.0, spin=0.35)
+    light = streaks_pics(BLOOM)
+    g.flat(light, lambda f: standing(2.2, light[0].shape[0], -8), (4, 74), 2.2, frame=lambda f: (f - 4) / 5.0)
+    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 4, 2, 3, 8, 50, 62, 42, 120, 1.25, phase=0.12)
+    buds(g, 2, 20, 8, blossom(r=11), 40, 40, 112, 86)
+    crumbs_up(g, 5, LEAF, 10, 8)
+    fallen(g, leaf(LEAF, 35, 11), 36, (30, 92, 26), (50, 36), 95, 1)
     return g
 
 
-GIFTS = {"Rpg_Prop_Mend": mend}
+def mend_big():
+    """A great mend (Circle, Revival): a larger flower of light under him, three chains of leaves, four buds that open round his head, and
+    leaves that come down after it."""
+    g = Gift("Mend_Big", 108, mend_big.__doc__)
+    opens(g, rosette_pics(BLOOM, 30, 10), 0, (0, 2, 4, 7, 28, 40, 47, 53, 58, 64), 2.35, spin=0.35)
+    light = streaks_pics(BLOOM, 52, 66, 14, 12)
+    g.flat(light, lambda f: standing(2.4, light[0].shape[0], -8), (4, 88), 2.4, frame=lambda f: (f - 4) / 6.0)
+    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 3, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)
+    buds(g, 3, 18, 7, blossom(r=11), 42, 40, 114, 94, 1.05)
+    fallen(g, leaf(LEAF, 35, 11), 50, (34, 118, 20), (54, 34), 107, 1, "fallen")
+    fallen(g, leaf(LEAF, 35, 11), 58, (-36, 122, 14), (-46, 40), 107, -1, "fallen")
+    return g
+
+
+def mend_small():
+    """A small mend, a turn's drop of health: a small flower on the ground, a few leaves, one bud."""
+    g = Gift("Mend_Small", 72, mend_small.__doc__)
+    opens(g, rosette_pics(BLOOM, 24, 6), 0, (0, 2, 4, 6, 12, 18, 23, 28, 32, 36), 1.9, spin=0.5)
+    chain(g, lambda j: leaf(LEAF, (36, 30)[j % 2], (11, 10)[j % 2], 0.06 * (j % 2)), 4, 1, 2, 7, 44, 50, 34, 112, 1.3, phase=0.62)
+    buds(g, 1, 12, 8, blossom(r=10), 34, 40, 112, 64)
+    crumbs_up(g, 3, LEAF, 6, 8, life=36)
+    return g
+
+
+# ---- standing up again
+def feather(long_, wide=11, ramp=LIGHT, base=0.30, tip=0.62):
+    """A long feather of light, a block cut to a round point: a pale shaft, vanes in steps, dark at its edge. Its root at its foot, its point up."""
+    def half_wide(y):
+        t = np.clip(y / float(long_) + 0.5, 0, 1)
+        return wide / 2.0 * np.where(t < 0.72, 0.72 + 0.28 * t / 0.72, np.sqrt(np.clip(1 - ((t - 0.72) / 0.28) ** 2, 0, 1)))
+
+    def value(p, n, frame):
+        x, y = p[..., 0], p[..., 1]
+        t = y / float(long_) + 0.5
+        if abs(n[2]) < 0.5:
+            return np.full(p.shape[:2], 0.10)
+        k = base + (tip - base) * t - 0.07 * (np.floor((y + 1.3 * np.abs(x) + 80) / 5) % 2) + (0.04 if n[2] > 0 else -0.08) - 0.05 * (x > 0)
+        k = np.where(np.abs(x) < 1.1, tip + 0.16, k)
+        return np.where(half_wide(y) - np.abs(x) < 1.6, 0.0, k)
+
+    def build(node):
+        size = (wide, int(long_), 3)
+        node.shape = Shape("box", size, shading="fullbright", transparent=True, painter=painted(size, (0, 0, 0), value, ramp, lambda p, n, f: (np.abs(p[..., 0]) > half_wide(p[..., 1])) | (np.abs(n[1]) > 0.5) & (p[..., 1] > 0)))
+    return build
+
+
+class Wings:
+    """Two wings behind a body, seen from the front: how far each is open (0 shut and raised, 1 spread) and where its beat is (-1 .. 1) at a
+    frame, worked out for every feather."""
+    FEATHERS = ((1.0, 12, 50), (0.96, -8, 54), (0.88, -27, 52), (0.76, -45, 47), (0.58, -60, 41), (0.36, -71, 35), (0.12, -80, 30))       # where on the forearm, its angle when open, its length
+    COVERTS = ((0.92, -2, 26), (0.66, -34, 25), (0.40, -56, 23), (0.10, -74, 20))
+
+    def __init__(self, open_, beat, foot=(7, 76), z=-24, lean=-14, big=1.0):
+        self.open, self.beat, self.foot, self.z, self.lean, self.big = open_, beat, foot, z, lean, big
+
+    def bones(self, f):
+        o, b = self.open(f), self.beat(f)
+        mix = lambda shut, spread: math.radians(shut + (spread - shut) * o)
+        s = np.array(self.foot, float)
+        e = s + self.big * 26 * np.array((math.cos(mix(104, 52 + 12 * b)), math.sin(mix(104, 52 + 12 * b))))
+        w = e + self.big * 32 * np.array((math.cos(mix(98, 4 + 24 * b)), math.sin(mix(98, 4 + 24 * b))))
+        return s, e, w, mix, b
+
+    def place(self, side, root, angle, long_, z):
+        """The middle and the turn of something so long that goes from root (out, up) at this angle (radians from straight outward)."""
+        c = root + long_ / 2.0 * np.array((math.cos(angle), math.sin(angle)))
+        lean = q_axis("x", self.lean)
+        at = B.q_to_mat(lean)[:3, :3] @ np.array((side * c[0], c[1] - self.foot[1], z)) + np.array((0, self.foot[1], 0))
+        return at, q_mul(lean, q_axis("z", math.degrees(math.atan2(-side * math.cos(angle), math.sin(angle)))))
+
+    def feather(self, side, i, f, coverts=False):
+        t, spread, long_ = (self.COVERTS if coverts else self.FEATHERS)[i]
+        s, e, w, mix, b = self.bones(f)
+        root = e + (w - e) * t
+        lag = b * (26 - 3 * i)
+        return self.place(side, root, mix(100 - 3 * i, spread + lag), long_ * self.big, self.z + (3.4 if coverts else 0.0) + 0.5 * i * (1 if coverts else -1))
+
+    def bone(self, side, which, f):
+        s, e, w, _mix, _b = self.bones(f)
+        a, c = (s, e) if which == 0 else (e, w)
+        d = c - a
+        return self.place(side, a, math.atan2(d[1], d[0]), float(np.linalg.norm(d)), self.z + 5.5)
+
+
+def sun_pics(ramp, r=30, rays=12, frames=9):
+    """A sun on the ground: a ring and its rays run out of the middle, hold, and go out from the inside."""
+    w = 2 * r + 5
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        size, inner, thin = ((0.35, 0.0, 1), (0.70, 0.0, 1), (0.96, 0.0, 1), (1.0, 0.0, 1), (0.98, 0.0, 1), (1.0, 0.44, 0.9), (1.02, 0.62, 0.7), (1.03, 0.76, 0.5), (1.04, 0.86, 0.3))[f]
+        rr, turn = np.hypot(d.X - c, d.Y - c) / (r * size), d.turn(c, c, 0.12 * f) * rays
+        off = np.abs(turn % 1.0 - 0.5) * 2                                          # 1 on a ray, 0 between two
+        long_ = np.where(np.floor(turn + 0.5) % 2 == 0, 1.0, 0.78)
+        spike = (1 - off) < thin * 0.86 * np.clip((long_ - rr) / (long_ - 0.42), 0, 1) ** 0.8
+        m = (rr <= 0.50) | (rr <= long_) & spike
+        m &= rr >= inner
+        d.contour(0, 0, over=m)
+        d.lay(m, 2)
+        d.lay(m & (rr > 0.50) & ((1 - off) < 0.40 * np.clip((long_ - rr) / (long_ - 0.42), 0, 1)), 3)
+        d.lay(m & (rr <= 0.50), 3)
+        d.lay((rr <= 0.50) & (rr > 0.42) & m, 0)
+        d.lay((rr <= 0.36) & (np.abs((turn + 0.5) % 1.0 - 0.5) < 0.30) & m, 2)
+        d.lay((rr <= 0.36) & (rr > 0.30) & m, 4)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def shaft_pics(ramp, w=30, h=100, frames=8):
+    """A shaft of light from above: strokes that come down side by side, stand, and are drawn up again, the outer ones first."""
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, h)
+        for i in range(7):
+            x = w * (0.5 + 0.135 * (i - 3)) + (D.rnd(i, 71) - 0.5)
+            mid = 1 - abs(i - 3) / 4.0
+            foot = h - 2 - (1 - mid) * 6
+            if f == 0:
+                top, bottom = 1 + 10 * D.rnd(i, 72), foot * (0.45 + 0.35 * mid)
+            elif f <= 3:
+                top, bottom = 1 + 22 * D.rnd(i, 72) * (1 - mid), foot
+            else:
+                gone = (f - 3) / 4.4 + 0.25 * (1 - mid)
+                top, bottom = 1 + 14 * D.rnd(i, 72), foot * (1 - 0.95 * min(1.0, gone) ** 1.2)
+            wide = (1.3 + 1.5 * mid) * (1.0 if f <= 3 else max(0.35, 1 - (f - 3) * 0.17))
+            if bottom - top < 4:
+                continue
+            m = d.stroke(x, top, x, bottom, wide * 0.6, wide)
+            d.contour(0, 0, over=m)
+            d.lay(m, 2 if mid < 0.6 else 3)
+            if mid > 0.45:
+                d.lay(d.stroke(x, top + 3, x, bottom - 3, wide * 0.35), 4 if mid > 0.7 else 3)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def rise():
+    """Standing up again, the great moment of a fight: a shaft of light comes down on the one who lies there, a sun opens on the ground, two
+    wings of golden feathers burst open behind him as he rises, beat once, and go up in feathers."""
+    g = Gift("Rise", 126, rise.__doc__)
+    opens(g, sun_pics(LIGHT, 30), 0, (0, 2, 4, 7, 60, 76, 82, 88, 93, 99), 2.4, spin=0.25)
+    beam = shaft_pics(LIGHT)
+    g.flat(beam, lambda f: standing(2.5, beam[0].shape[0], -20), (0, 52), 2.5, frame=lambda f: sum(f >= t for t in (0, 2, 5, 30, 36, 41, 45, 49)) - 1)
+    beats = lambda f: 0.0 if f < 44 else -0.9 * math.sin(math.pi * (f - 44) / 17.0) if f < 61 else 0.55 * math.sin(math.pi * (f - 61) / 19.0) if f < 80 else 0.0
+    opens_ = lambda f: 0.0 if f < 12 else W.back_ease((f - 12) / 20.0, 1.16)
+    w = Wings(opens_, beats, big=0.92)
+    for side in (-1, 1):
+        for which, (long_, wide) in enumerate(((26, 9), (32, 8))):
+            size = (wide, long_, 5)
+            def bone(node, size=size):
+                node.shape = Shape("box", size, shading="fullbright", painter=painted(size, (0, 0, 0), lambda p, n, f: np.where(np.abs(p[..., 0]) > size[0] / 2.0 - 1.3, 0.04, 0.44) if n[2] > 0.5 else np.full(p.shape[:2], 0.10), LIGHT))
+            g.group(bone, lambda f, side=side, which=which: w.bone(side, which, f)[0], (10, 88), lambda f, side=side, which=which: w.bone(side, which, f)[1], lambda f: min(1.0, (f - 9) / 4.0) * min(1.0, max(0.0, (88 - f) / 6.0)), "bone%d" % which)
+        for coverts, many in ((False, len(Wings.FEATHERS)), (True, len(Wings.COVERTS))):
+            for i in range(many):
+                long_ = (Wings.COVERTS if coverts else Wings.FEATHERS)[i][2]
+                go = 82 + (many - 1 - i) * 1.5 + (6 if coverts else 0)               # from the body outward they let go and drift up
+                end = min(124, go + 32)
+
+                def at(f, side=side, i=i, coverts=coverts, go=go):
+                    p = np.array(w.feather(side, i, min(f, go), coverts)[0])
+                    k = max(0.0, f - go)
+                    return p + np.array((side * 0.55 * k + 3 * math.sin(0.16 * k + i), 0.10 * k + 0.030 * k * k, 0.2 * k))
+
+                def turn(f, side=side, i=i, coverts=coverts, go=go):
+                    q = w.feather(side, i, min(f, go), coverts)[1]
+                    k = max(0.0, f - go)
+                    return q_mul(q_axis("z", side * -2.0 * k), q_mul(q, q_axis("y", 4.0 * k)))
+                g.group(feather(long_, 10 if coverts else 12, LIGHT, 0.14 if coverts else 0.26, 0.34 if coverts else 0.52), at, (10, end), turn,
+                        lambda f, end=end: min(1.0, (f - 9) / 5.0) * min(1.0, max(0.0, (end - f) / 14.0)), "%s%d" % ("c" if coverts else "f", i))
+    for i in range(6):
+        s = 20 + 8 * i
+        a, r = TAU * D.rnd(i, 81), D.rnd(i, 82, 26, 56)
+        g.group(crumb(LIGHT, 5, 0.62), lambda f, s=s, a=a, r=r: (r * math.cos(a), 6 + 2.0 * (f - s), 0.8 * r * math.sin(a)), (s, s + 46), lambda f, i=i: q_axis("y", 5 * f + 30 * i), lambda f, s=s: swell(f, s, s + 46, 6, 20), "mote")
+    return g
+
+
+# ---- a gift has a face each
+def _icosahedron():
+    p = (1 + 5 ** 0.5) / 2
+    v = np.array([(0, a, b * p) for a in (-1, 1) for b in (-1, 1)] + [(a, b * p, 0) for a in (-1, 1) for b in (-1, 1)] + [(b * p, 0, a) for a in (-1, 1) for b in (-1, 1)], float)
+    near_ = lambda i, j: abs(np.linalg.norm(v[i] - v[j]) - 2) < 1e-6
+    f = [(i, j, k) for i in range(12) for j in range(i + 1, 12) for k in range(j + 1, 12) if near_(i, j) and near_(j, k) and near_(i, k)]
+    return v / np.linalg.norm(v[0]), f
+
+
+def die_pics(ramp, r=14, frames=12, turns=1.4, number=None, axis=(0.5, 1.0, 0.25)):
+    """A die of twenty that tumbles and comes to lie with a face to the eye: every face one tone by the way it looks."""
+    from worn4 import number as digits
+    verts, faces = _icosahedron()
+    c = sum(verts[i] for i in faces[0])
+    c = c / np.linalg.norm(c)
+    # its last pose: that face to the eye, a point of it up
+    side = np.cross((0, 1, 0), c)
+    q = B.q_axis("x", 0)
+    ang = math.acos(max(-1, min(1, c[2])))
+    ax = np.cross(c, (0, 0, 1))
+    ax = ax / (np.linalg.norm(ax) or 1)
+
+    def about(ax, a):
+        x, y, z = ax
+        K_ = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+        return np.eye(3) + math.sin(a) * K_ + (1 - math.cos(a)) * K_ @ K_
+    last = about(ax, ang)
+    tip = last @ verts[faces[0][0]]
+    last = about((0, 0, 1), math.pi / 2 - math.atan2(tip[1], tip[0])) @ last
+    ax = np.array(axis) / np.linalg.norm(axis)
+    w = 2 * r + 5
+    m = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        k = (1 - f / (frames - 1.0)) ** 1.5
+        v = verts @ (about(ax, TAU * turns * k) @ last).T
+        whole = np.zeros((w, w), bool)
+        for i, j, l in faces:
+            n = np.cross(v[j] - v[i], v[l] - v[i])
+            n = n / np.linalg.norm(n) * (1 if np.dot(n, v[i]) > 0 else -1)
+            if n[2] <= 0.02:
+                continue
+            pts = [(m + r * v[a][0], m - r * v[a][1]) for a in (i, j, l)]
+            t = d.poly(pts)
+            lit = float(np.dot(n, (-0.48, 0.62, 0.62)))
+            d.lay(t, int(np.clip(round(1.4 + 3.2 * lit), 1, 5)))
+            whole |= t
+        for i, j, l in faces:
+            n = np.cross(v[j] - v[i], v[l] - v[i])
+            if (n if np.dot(n, v[i]) > 0 else -n)[2] <= 0.02:
+                continue
+            for a, b in ((i, j), (j, l), (i, l)):
+                d.lay(d.stroke(m + r * v[a][0], m - r * v[a][1], m + r * v[b][0], m - r * v[b][1], 0.45) & whole, 1)
+        d.contour(0, 0, over=whole)
+        d.contour(0, 0)
+        pic = shown(d, ramp)
+        if number and f == frames - 1:
+            mask = digits(number)
+            h, wide = mask.shape
+            y, x = int(m - h / 2 + 1), int(m - wide / 2)
+            grow = np.zeros((w, w), bool)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    grow[y + dy:y + dy + h, x + dx:x + dx + wide] |= mask
+            pic[grow] = tuple(ramp[5]) + (255,)
+            pic[y:y + h, x:x + wide][mask] = tuple(ramp[0]) + (255,)
+        out_.append(pic)
+    return out_
+
+
+def glint_pics(ramp, r=10, frames=5):
+    """A glint: a star of eight rays, long and short by turns and aslant (never a cross), there and gone."""
+    w = 2 * r + 3
+    c = w / 2.0
+    out_ = []
+    for f, big in enumerate((0.45, 1.0, 0.86, 0.6, 0.35)[:frames]):
+        d = D.Ink(w, w)
+        m = d.disc(c, c, r * 0.30 * big)
+        for i in range(8):
+            a = TAU * i / 8 + 0.39
+            m |= d.stroke(c, c, c + r * big * (1.0 if i % 2 else 0.62) * math.cos(a), c + r * big * (1.0 if i % 2 else 0.62) * math.sin(a), 1.9 * big, 0.3)
+        d.contour(1, 0, over=m)
+        d.lay(m, 4)
+        d.lay(d.disc(c, c, r * 0.24 * big), 5)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def glint(g, ramp, at, start, k=2.0, r=10):
+    pics = glint_pics(ramp, r)
+    g.flat(pics, at if callable(at) else (lambda f: at), (start, start + 15), k, lambda f: q_mul(LEAN, q_axis("z", 1.5 * (f - start))), frame=lambda f: (f - start) / 3.0)
+
+
+def ripple(g, ramp, start, k=1.9, r=26, tall=1.4, breaks=8):
+    """A ring that runs out over the ground, once."""
+    g.flat(ring_pics(ramp, r, 9, breaks), lambda f: (0, tall, 0), (start, start + 30), k, lambda f: LIE, frame=lambda f: (f - start) / 3.3, both=True)
+
+
+def die_owed():
+    """A die is added to his next roll: a small golden die falls out of the air, tumbles, comes to lie over him with its best number up, glints,
+    and goes into him."""
+    g = Gift("Die", 78, die_owed.__doc__)
+    pics = die_pics(IVORY, 14, 12, 1.5, 20)
+
+    def at(f):
+        k = min(1.0, f / 22.0)
+        y = 176 - 24 * k + 30 * abs(math.cos(k * math.pi * 1.5)) * (1 - k)
+        sink = ease(56, 74, f)
+        return (-34 * (1 - k) ** 1.5, y - 88 * sink, 4 + 12 * sink)
+    g.flat(pics, at, (0, 76), 2.0, size=lambda f: min(1.0, 0.4 + f / 8.0) * (1 - 0.75 * ease(58, 75, f)), frame=lambda f: 11 if f >= 26 else int(f / 26.0 * 11))
+    glint(g, LIGHT, (18, 170, 10), 30)
+    ripple(g, IVORY, 48, 1.7, 22)
+    return g
+
+
+def die_keen():
+    """The better of two dice: two tumble over him side by side; the grey one drops away, the golden one leaps up with its best number."""
+    g = Gift("Die_Keen", 84, die_keen.__doc__)
+    gold, grey = die_pics(IVORY, 14, 12, 1.4, 20), die_pics(ASHEN, 12, 10, 1.2, 3, (-0.4, 1.0, 0.3))
+    hop = lambda f, s: 26 * abs(math.cos(min(1.0, (f - s) / 24.0) * math.pi * 1.5)) * (1 - min(1.0, (f - s) / 24.0))
+    g.flat(gold, lambda f: (22 - 22 * ease(34, 46, f), 150 + hop(f, 0) + 12 * math.sin(math.pi * ease(34, 52, f)) - 84 * ease(64, 82, f), 6), (0, 82), 2.0,
+           size=lambda f: min(1.0, 0.4 + f / 8.0) * (1 + 0.22 * ease(34, 42, f)) * (1 - 0.75 * ease(66, 82, f)), frame=lambda f: 11 if f >= 26 else int(f / 26.0 * 11))
+    g.flat(grey, lambda f: (-24 - 0.7 * max(0, f - 32), 150 + hop(f, 0) - 0.085 * max(0, f - 32) ** 2, 8), (0, 62), 2.0, lambda f: q_mul(LEAN, q_axis("z", 5.0 * max(0, f - 32))),
+           lambda f: min(1.0, 0.4 + f / 8.0) * (1 - ease(50, 62, f)), lambda f: 9 if f >= 24 else int(f / 24.0 * 9))
+    glint(g, LIGHT, (17, 172, 12), 40)
+    ripple(g, IVORY, 56, 1.7, 22)
+    return g
+
+
+def turn_arrow(ramp, r=17, frames=8):
+    """An arrow bent round into a ring, that runs round once."""
+    w = 2 * r + 9
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        a0 = -0.6 + TAU * 0.92 * f / (frames - 1.0)
+        far = 4.4 * min(1.0, 0.35 + f / 3.0)
+        t = ((np.arctan2(d.Y - c, d.X - c) - (a0 - far)) % TAU) / far
+        rr = np.hypot(d.X - c, d.Y - c)
+        m = (np.abs(rr - r + 2) < 2.6 * np.clip(t * 1.6, 0.25, 1)) & (t < 1)
+        tip = lambda q, a: (c + q * math.cos(a), c + q * math.sin(a))
+        m |= d.poly([tip(r - 8.5, a0 - 0.05), tip(r + 4.5, a0 - 0.05), tip(r - 1.2, a0 + 0.55)])
+        d.contour(0, 0, over=m)
+        d.lay(m, 2)
+        d.lay(m & (rr > r - 2.4), 3)
+        d.lay(m & (rr > r - 0.8) & (t > 0.4), 4)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def flip():
+    """A flip is given back: a die stands over him with a low number, a golden arrow runs round it, and it is turned to its best."""
+    g = Gift("Flip", 78, flip.__doc__)
+    low, high = die_pics(IVORY, 13, 2, 0.0, 1)[1:], die_pics(IVORY, 13, 9, 1.0, 20, (1.0, 0.1, 0.0))
+    y = lambda f: 152 + 8 * math.sin(math.pi * ease(14, 38, f)) - 80 * ease(58, 76, f)
+    size = lambda f: min(1.0, 0.3 + f / 7.0) * (1 - 0.75 * ease(60, 76, f))
+    g.flat(low, lambda f: (0, y(f), 10), (0, 14), 2.0, size=size)
+    g.flat(high, lambda f: (0, y(f), 10), (14, 76), 2.0, size=size, frame=lambda f: min(8, (f - 14) / 2.8))
+    g.flat(turn_arrow(LIGHT), lambda f: (0, y(f), 14), (8, 46), 2.2, size=lambda f: 1 - ease(38, 46, f), frame=lambda f: min(7, (f - 8) / 3.6))
+    glint(g, LIGHT, (17, 170, 14), 40)
+    return g
+
+
+def drop_pic(ramp, r=6):
+    """A drop, its point up: a round belly, dark at its edge, one light in it."""
+    w = 2 * r + 5
+    h = int(2.7 * r) + 5
+    c = w / 2.0
+    d = D.Ink(w, h)
+    m = d.disc(c, h - r - 2.5, r) | d.poly([(c - r * 0.94, h - r - 4.0), (c, 1.5), (c + r * 0.94, h - r - 4.0)])
+    d.contour(0, 0, over=m)
+    d.lay(m, 2)
+    d.lay(m & (d.X < c + r * 0.25) & (d.Y > r * 0.9), 3)
+    d.lay(d.disc(c - r * 0.30, h - r - 3.4, r * 0.42), 4)
+    d.lay(d.disc(c - r * 0.36, h - r - 4.4, r * 0.20), 6)
+    return shown(d, ramp)
+
+
+def heading(d):
+    """How a drawing that leans to the eye is turned so that its top points back the way it came."""
+    a = math.radians(TILT)
+    up = d[1] * math.cos(a) - d[2] * math.sin(a)
+    return q_mul(LEAN, q_axis("z", math.degrees(math.atan2(-up, -d[0])) - 90))
+
+
+def comes_in(g, pic, many, first, gap, long_, r0, heart, turns=0.55, k=2.0, salt=5):
+    """Drops that come from round about and wind into him."""
+    for i in range(many):
+        s, a0 = first + gap * i, TAU * (i * 0.382 + 0.1)
+        up = 16 + 104 * D.rnd(i, salt)
+
+        def place(q, a0=a0, up=up):
+            r = r0 * (1 - q) ** 0.9 + 6 * q
+            a = a0 + TAU * turns * q
+            return np.array((r * math.cos(a) + heart[0] * q, up + (heart[1] - up) * q + 16 * math.sin(math.pi * q), 0.86 * r * math.sin(a) + heart[2] * q))
+        way = lambda f, s=s: min(1.0, max(0.0, (f - s) / float(long_))) ** 1.7
+        g.flat(pic, lambda f, place=place, way=way: place(way(f)), (s, s + long_ + 1), k * (0.86 + 0.28 * D.rnd(i, salt + 1)), lambda f, place=place, way=way: heading(place(min(1.0, way(f) + 0.03)) - place(max(0.0, way(f) - 0.01))),
+                lambda f, s=s: min(1.0, (f - s + 2) / 6.0) * (1 - 0.45 * ease(s + long_ - 8, s + long_, f)))
+
+
+def pulse(g, ramp, at, start, k=1.5, r=17):
+    """A round of light that opens on his breast and is gone: something has gone into him."""
+    g.flat(ring_pics(ramp, r, 7, 6), lambda f: at, (start, start + 16), k, frame=lambda f: (f - start) / 2.4)
+
+
+def mana():
+    """Mana: blue drops come from round about and go into him, a ring runs over the ground like one on water, and where they went in a ring
+    of blue opens."""
+    g = Gift("Mana", 72, mana.__doc__)
+    ripple(g, WATER, 0, 1.9, 26, 1.2, 40)
+    ripple(g, WATER, 16, 1.5, 24, 1.8, 40)
+    comes_in(g, drop_pic(WATER, 6), 9, 0, 3.4, 32, 82, (4, 72, 16), 0.55, 1.75)
+    for j, s in enumerate((31, 44)):
+        pulse(g, WATER, ((2, 74, 30), (4, 74, 32))[j], s, (1.5, 1.9)[j])
+    return g
+
+
+def blade(long_=58, ramp=STEEL, edge=GOLD):
+    """A short broad sword, its point up: steel with a ridge, a brass guard, a red grip."""
+    def steel(p, n, frame):
+        x, y = p[..., 0], p[..., 1]
+        k = np.where(x < 0, 0.66, 0.42) + 0.0015 * y
+        k = np.where(np.abs(x) < 1.0, 0.88, k)
+        k = np.where(np.abs(x) > 5.4, 0.08, k)
+        return k if abs(n[2]) > 0.5 else np.full(p.shape[:2], 0.70 if n[1] > 0 else 0.30)
+
+    def build(node):
+        box(node, node.name + "b", (13, long_, 4), (0, long_ / 2 + 4, 0), steel, ramp)
+        box(node, node.name + "t", (9, 9, 4), (0, long_ + 4, 0), lambda p, n, f: np.where((p[..., 0] > 3) | (p[..., 1] > 3), 0.08, 0.62) if abs(n[2]) > 0.5 else np.full(p.shape[:2], 0.3), ramp, rot=q_axis("z", 45), off=(0, 0, 0))
+        brass = lambda p, n, f: np.where(np.maximum(np.abs(p[..., 0]) - 13, np.abs(p[..., 1]) - 3) > -1.2, 0.02, 0.42 + 0.16 * (n[1] > 0.5)) if abs(n[2]) > 0.5 else np.full(p.shape[:2], 0.5 if n[1] > 0 else 0.14)
+        box(node, node.name + "g", (28, 7, 7), (0, 1, 0), brass, LIGHT, off=(0, 0, 0))
+        box(node, node.name + "h", (6, 16, 6), (0, -10, 0), lambda p, n, f: 0.30 + 0.16 * (np.floor((p[..., 1] + 40) / 4) % 2) - 0.12 * (n[0] > 0.5), RED, off=(0, 0, 0))
+        box(node, node.name + "p", (9, 7, 9), (0, -21, 0), lambda p, n, f: np.full(p.shape[:2], 0.46 - 0.2 * (n[0] > 0.5) + 0.12 * (n[1] > 0.5)), LIGHT, off=(0, 0, 0))
+    return build
+
+
+def flame_pics(ramp, w=22, h=46, frames=8, salt=3):
+    """Fire that runs up an edge: a tall tongue in steps, hot at its heart."""
+    pics = W.flame(["#%02x%02x%02x" % tuple(c) for c in ramp], w, h, frames, salt)
+    return pics
+
+
+def edge():
+    """A stronger blow to come: a sword stands up beside him out of the ground, fire runs up its edge, and it goes into his hand."""
+    g = Gift("Edge", 84, edge.__doc__)
+
+    def at(f):
+        up = W.back_ease(f / 16.0, 1.12)
+        go = ease(56, 74, f)
+        return (56 - 30 * go, -52 + 82 * up + 16 * go, 22 - 6 * go)
+    turn = lambda f: q_mul(q_axis("x", -12), q_mul(q_axis("y", 14 * math.sin(0.12 * f) + 220 * (1 - min(1.0, f / 16.0)) ** 2), q_axis("z", -8 - 40 * ease(56, 74, f))))
+    size = lambda f: 1 - 0.85 * ease(60, 76, f)
+    g.group(blade(66), at, (0, 76), turn, size)
+    fire = flame_pics(GOLD, 26, 48)
+
+    def lick(j):
+        def p(f):
+            q = turn(f)
+            m = B.q_to_mat(q)[:3, :3]
+            return np.array(at(f)) + m @ np.array(((-7, 8, 1)[j], (24, 42, 66)[j], (-5, -6, -4)[j]))
+        return p
+    for j in range(3):
+        g.flat(fire, lick(j), (14 + 5 * j, 74), (1.15, 1.15, 1.0)[j], size=lambda f, j=j: min(1.0, (f - 13 - 5 * j) / 6.0) * size(f), frame=lambda f, j=j: int(f / 4.0 + 3 * j) % 8)
+    ripple(g, GOLD, 4, 1.8, 24, 1.2, 10)
+    for i in range(6):
+        s = 18 + 6 * i
+        g.group(crumb(GOLD, 4, 0.66), lambda f, s=s, i=i: (54 + 14 * math.sin(i * 2.4) + 0.2 * (f - s), 60 + 1.9 * (f - s), 24 + 6 * math.cos(i * 1.7)), (s, s + 30), None, lambda f, s=s: swell(f, s, s + 30, 4, 16), "spark")
+    glint(g, LIGHT, (60, 112, 30), 20, 2.2, 11)
+    return g
+
+
+def dust_pics(ramp=DUST, r=30, frames=9, many=11, salt=31):
+    """Dust that is driven outward over the ground in rolls, and thins from the inside."""
+    w = 2 * r + 7
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        t = f / (frames - 1.0)
+        puffs = []
+        for i in range(many):
+            a = TAU * (i + D.rnd(i, salt, -0.25, 0.25)) / many
+            q = r * (0.34 + 0.56 * out(t * 1.2, 2.4)) * D.rnd(i, salt + 1, 0.88, 1.06)
+            puffs.append((c + q * math.cos(a), c + q * math.sin(a), (3.4 + 3.4 * D.rnd(i, salt + 2)) * (0.6 + 0.5 * min(1, t * 4)) * (1 - 0.25 * t), max(0.0, (t - 0.30) / 0.62)))
+        d.cloud(puffs, tones=(4, 3) if t < 0.5 else (3, 2), contour=0 if t < 0.75 else None, frm=(c, c))
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def dust(g, start, k=1.9, y=2.0, ramp=DUST, r=30, long_=30):
+    g.flat(dust_pics(ramp, r), lambda f: (0, y, 0), (start, start + long_), k, lambda f: LIE, frame=lambda f: (f - start) / (long_ / 9.0), both=True)
+
+
+def wave_pics(ramp, r=24, frames=7, arcs=5):
+    """A cry: rings that open out of a mouth one after the other, each broken into arcs."""
+    w = 2 * r + 5
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        t = f / (frames - 1.0)
+        q = r * (0.22 + 0.78 * t)
+        thick = 4.2 * (1 - t) + 1.6
+        rr, turn = np.hypot(d.X - c, d.Y - c), d.turn(c, c, 0.5) * arcs % 1.0
+        m = (rr <= q) & (rr > q - thick) & (np.abs(turn - 0.5) < 0.46 - 0.14 * t)
+        d.contour(0, 0, over=m)
+        d.lay(m, 3 if t < 0.7 else 2)
+        d.lay(m & (rr > q - thick * 0.5), 4 if t < 0.7 else 3)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def cry(g, ramp, at, starts, k=2.6, r=24, long_=22):
+    pics = wave_pics(ramp, r)
+    for s in starts:
+        g.flat(pics, lambda f: at, (s, s + long_), k, frame=lambda f, s=s: (f - s) / (long_ / 7.0))
+
+
+def shout():
+    """The one who calls out to the band: three rings of sound go out from him, and dust is driven off the ground round his feet."""
+    g = Gift("Shout", 66, shout.__doc__)
+    cry(g, GOLD, (4, 96, -16), (0, 9, 18), 3.0, 24, 24)
+    dust(g, 2, 2.0, 2.0)
+    dust(g, 16, 1.6, 2.8, r=26, long_=26)
+    return g
+
+
+def howl():
+    """A howl or a roar: cold rings go out from the head, and dust is driven off the ground."""
+    g = Gift("Howl", 72, howl.__doc__)
+    cry(g, [rgb(c) for c in ("#2a1030", "#5c2450", "#a2446a", "#e0787a", "#ffb898", "#ffe6cc", "#ffffff")], (0, 92, -14), (0, 10, 20), 3.0, 24, 26)
+    dust(g, 0, 2.1, 2.0)
+    dust(g, 18, 1.7, 2.8, r=26, long_=28)
+    return g
+
+
+def talon(long_=46, wide=13, bend=17, ramp=IVORY):
+    """A claw in four blocks, thick at its root, bent to its point: bone, red where it grows."""
+    parts = ((0.30, 1.0), (0.28, 0.80), (0.24, 0.56), (0.18, 0.32))
+
+    def build(node):
+        at, lean = np.zeros(3), 0.0
+        for i, (share, w) in enumerate(parts):
+            h, size = share * long_, int(round(wide * w))
+            q = q_axis("z", lean)
+            up = B.q_to_mat(q)[:3, :3] @ np.array((0, h, 0))
+            low = i == 0
+            box(node, "%s%d" % (node.name, i), (size, int(round(h)) + 2, size), tuple(at + up / 2),
+                lambda p, n, f, size=size, low=low: np.where(np.abs(p[..., 0]) > size / 2.0 - 1.3, 0.06, (0.34 if low else 0.50) + 0.16 * (p[..., 0] < 0)) if n[2] > 0.5 else np.full(p.shape[:2], 0.50 if n[0] < -0.4 or n[1] > 0.5 else 0.14),
+                RED if low else ramp, rot=q, off=(0, 0, 0))
+            at = at + up
+            lean += bend
+    return build
+
+
+def fury():
+    """Blood is up: three great claws spring up over the head, dark fire on them, close once as if on something, and a red ring runs out over
+    the ground."""
+    g = Gift("Fury", 78, fury.__doc__)
+    size = lambda f: W.back_ease((f + 1) / 11.0, 1.18) * (1 - ease(64, 77, f))
+    grip = lambda f: 1.15 - 0.55 * math.exp(-((f - 24) / 6.0) ** 2) * (f < 30) - 0.0
+    base = lambda f: np.array((0, 132 + 4 * math.sin(0.15 * f), 2))
+    fire = flame_pics([rgb(c) for c in ("#2a0410", "#6a0c1c", "#b81e24", "#ee4a2a", "#ff8f4a", "#ffd6a0", "#ffffff")], 24, 44, 8, 9)
+    for i, (a, x) in enumerate(((34, -17), (4, 0), (-26, 17))):
+        lean = lambda f, a=a: q_mul(q_axis("x", -14), q_axis("z", a * grip(f) - 8))
+        g.flat(fire, lambda f, x=x, a=a: base(f) + B.q_to_mat(lean(f, a))[:3, :3] @ np.array((x * 0.25 - 4, 26, -8)) + np.array((x, 0, 0)), (6 + 2 * i, 76), 1.35, lambda f, a=a: q_mul(LEAN, q_axis("z", 0.7 * a)),
+               lambda f, i=i: size(f) * min(1.0, (f - 5 - 2 * i) / 6.0), lambda f, i=i: int(f / 4.0 + 3 * i) % 8)
+        g.group(talon((42, 50, 42)[i]), lambda f, x=x: base(f) + np.array((x, 0, 0)), (0, 77), lean, size, "talon%d" % (i % 2))
+    g.flat(ring_pics(RED, 26, 9, 9), lambda f: (0, 1.6, 0), (10, 44), 2.1, lambda f: LIE, frame=lambda f: (f - 10) / 3.8, both=True)
+    dust(g, 8, 1.7, 2.6)
+    return g
+
+
+def swift():
+    """A move for free: two ribbons of wind run round his feet and climb, small feathers go round with them, and streaks of air lie behind
+    him as if he had been faster than they."""
+    g = Gift("Swift", 72, swift.__doc__)
+    hexes = ["#%02x%02x%02x" % c for c in STORM]
+    rib = W.ribbon_ring(hexes, 26, 6.0, 2, 0.60, 71)
+    for j, (y0, y1, k, way, s) in enumerate(((6, 34, 2.2, 1, 0), (18, 66, 1.8, -1, 6), (30, 98, 1.5, 1, 12))):
+        g.flat(rib, lambda f, y0=y0, y1=y1, s=s: (0, y0 + (y1 - y0) * ease(s, s + 54, f), 0), (s, s + 56), k, lambda f, way=way, s=s: q_mul(q_axis("y", -way * 13.0 * (f - s)), LIE), lambda f, s=s: swell(f, s, s + 56, 7, 16), both=True)
+    white = [rgb(c) for c in ("#24506a", "#4f8aa4", "#93c6d6", "#c9e8ee", "#ebfafa", "#ffffff", "#ffffff")]
+    chain(g, lambda j: feather(26, 9, white, 0.44, 0.80), 3, 2, 2, 9, 48, 56, 40, 104, 1.9, way=-1, word="plume")
+    d = D.Ink(40, 26)
+    for i, (y, x0, x1) in enumerate(((4, 8, 38), (12, 1, 34), (20, 11, 39))):
+        m = d.stroke(x1, y, x0, y, 1.9, 0.4)
+        d.contour(0, 0, over=m)
+        d.lay(m, 4)
+    g.flat(shown(d, STORM), lambda f: (-58 - 22 * ease(4, 40, f), 62, -4), (4, 44), 2.0, size=lambda f: swell(f, 4, 44, 6, 18))
+    return g
+
+
+def heels():
+    """A sidestep more: two small wings open at his heels, beat three times, and lift a little dust."""
+    g = Gift("Sidestep", 72, heels.__doc__)
+    white = [rgb(c) for c in ("#2b3f66", "#5877a4", "#9db8d8", "#d0e0f0", "#eef5fc", "#ffffff", "#ffffff")]
+    opens_ = lambda f: W.back_ease((f - 2) / 12.0, 1.12) * (1 - ease(58, 70, f))
+    beat = lambda f: -math.sin(TAU * (f - 12) / 15.0) * ease(8, 14, f) * (1 - ease(52, 60, f))
+    w = Wings(opens_, beat, foot=(9, 2), z=20, lean=-24, big=0.50)
+    for side in (-1, 1):
+        for coverts, many in ((False, 6), (True, 3)):
+            for i in range(many):
+                long_ = (Wings.COVERTS if coverts else Wings.FEATHERS)[i][2] * 0.50
+                g.group(feather(long_, 7 if coverts else 8, white, 0.36 if coverts else 0.50, 0.56 if coverts else 0.74), lambda f, side=side, i=i, coverts=coverts: np.array(w.feather(side, i, f, coverts)[0]) + np.array((0, 5 * ease(4, 40, f), 0)),
+                        (0, 70), lambda f, side=side, i=i, coverts=coverts: w.feather(side, i, f, coverts)[1], lambda f: min(1.0, (f + 2) / 6.0) * (1 - ease(60, 70, f)), "%s%d" % ("c" if coverts else "f", i))
+    dust(g, 4, 1.6, 1.6, AIR, 26, 28)
+    return g
+
+
+def sign_mask(d, i, x, y, a, k):
+    """One of six signs of our own round a point, turned by a, k pixels a unit: an eye, a split drop, stacked arrows, a coil, a comb, a horned moon."""
+    ca, sa = math.cos(a), math.sin(a)
+    u, v = ((d.X - x) * ca + (d.Y - y) * sa) / k, (-(d.X - x) * sa + (d.Y - y) * ca) / k
+    r = np.hypot(u, v)
+    seg = lambda x0, y0, x1, y1, w=0.95: np.hypot(u - x0 - (x1 - x0) * np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1),
+                                                 v - y0 - (y1 - y0) * np.clip(((u - x0) * (x1 - x0) + (v - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)) < w
+    if i % 6 == 0:
+        return (np.abs(r - 4.4) < 0.95) | (r < 1.5)
+    if i % 6 == 1:
+        return seg(0, -6, -4, 2) | seg(0, -6, 4, 2) | seg(-4, 2, 0, 5.4) | seg(4, 2, 0, 5.4) | (np.hypot(u, v - 0.6) < 1.3)
+    if i % 6 == 2:
+        return seg(-4, 0, 0, -4.6) | seg(4, 0, 0, -4.6) | seg(-4, 5, 0, 0.6) | seg(4, 5, 0, 0.6)
+    if i % 6 == 3:
+        t = (np.arctan2(v, u) / TAU) % 1.0
+        return (np.abs(r - 1.6 - 3.6 * t) < 0.95) & (r < 5.8)
+    if i % 6 == 4:
+        return seg(-4.6, -4, 4.6, -4) | seg(-3.4, -4, -3.4, 1.5) | seg(0, -4, 0, 5) | seg(3.4, -4, 3.4, 1.5)
+    return (r < 5.0) & (np.hypot(u, v + 3.2) > 4.6) | (np.hypot(u, v + 2.4) < 1.3)
+
+
+def circle_pics(ramp, r=31, frames=8, marks=9, salt=0):
+    """A circle of signs on the ground: two rings with marks between them that light up one after the other, then go out."""
+    w = 2 * r + 5
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        grow, lit, left = ((0.55, 0.0, 1), (0.92, 0.2, 1), (1, 0.45, 1), (1, 0.75, 1), (1, 1, 1), (1, 1, 0.72), (1.02, 1, 0.42), (1.04, 1, 0.18))[f]
+        rr, turn = np.hypot(d.X - c, d.Y - c), d.turn(c, c, 0.2)
+        rings = ((rr <= r * grow) & (rr > r * grow - 2.6)) | ((rr <= r * grow * 0.62) & (rr > r * grow * 0.62 - 2.0))
+        rings &= np.abs(turn * 6 % 1.0 - 0.5) < 0.5 * left + 0.02
+        d.contour(0, 0, over=rings)
+        d.lay(rings, 3)
+        for i in range(marks):
+            a = TAU * i / marks - math.pi / 2
+            if i / float(marks) > lit or left < 0.4 and i % 2:
+                continue
+            x, y = c + r * grow * 0.80 * math.cos(a), c + r * grow * 0.80 * math.sin(a)
+            m = sign_mask(d, i + salt, x, y, a + math.pi / 2, 0.86)
+            d.contour(0, 0, over=m)
+            d.lay(m, 5 if i / float(marks) > lit - 0.25 and lit < 1 else 4)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def chant():
+    """A chant: a circle of signs lights up on the ground, sign after sign, turns slowly, and violet light goes up from it."""
+    g = Gift("Chant", 96, chant.__doc__)
+    opens(g, circle_pics(DUSK), 0, (0, 3, 7, 14, 22, 62, 70, 77, 84), 2.0, spin=0.5)
+    light = streaks_pics(DUSK, 44, 60, 14, 8, 41)
+    g.flat(light, lambda f: standing(2.0, light[0].shape[0], -8), (14, 86), 2.0, frame=lambda f: (f - 14) / 5.0)
+    for i in range(4):
+        d = D.Ink(19, 19)
+        m = sign_mask(d, i, 9.5, 9.5, 0.0, 1.35)
+        d.contour(0, 0, over=m)
+        d.lay(m, 4)
+        s = 12 + 9 * i
+        g.flat(shown(d, DUSK), lambda f, i=i, s=s: (46 * math.cos(TAU * i / 4 + 0.05 * f), 12 + 1.9 * (f - s), 30 * math.sin(TAU * i / 4 + 0.05 * f)), (s, s + 48), 2.0, size=lambda f, s=s: swell(f, s, s + 48, 7, 20))
+    return g
+
+
+def crest_plate(k=1.0):
+    """A small heater shield of red with a golden rim and a golden fist of a boss, in blocks."""
+    rows = ((14, 40, 34), (6, 14, 24), (0, 6, 12))
+
+    def value(p, n, frame):
+        x, y = np.abs(p[..., 0]), p[..., 1]
+        far = np.full(x.shape, 99.0)
+        for j, (y0, y1, w) in enumerate(rows):
+            below = rows[j + 1][2] / 2.0 if j + 1 < len(rows) else 0
+            here = (y >= y0) & (y < y1)
+            far = np.where(here, np.minimum(w / 2.0 - x, np.where(x > below, y - y0, 99)), far)
+        far = np.minimum(far, 40 - y)
+        k = np.where(far < 1.4, 0.0, np.where(far < 5.0, 0.62 - 0.12 * (p[..., 0] > 0), 0.30 - 0.08 * (p[..., 0] > 0) + 0.003 * y))
+        return k if abs(n[2]) > 0.5 else np.full(x.shape, 0.55 if n[1] > 0 else 0.20)
+
+    def build(node):
+        for j, (y0, y1, w) in enumerate(rows):
+            box(node, "%s%d" % (node.name, j), (w, y1 - y0, 7), (0, (y0 + y1) / 2.0, 0), value, GOLD)
+        box(node, node.name + "b", (13, 13, 6), (0, 24, 5), lambda p, n, f: np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > 5.2, 0.05, np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > 3, 0.58, 0.80)) if n[2] > 0.5 else np.full(p.shape[:2], 0.40), LIGHT, rot=q_axis("z", 45), off=(0, 0, 0))
+    return build
+
+
+def eye_pic(ramp=GOLD):
+    """An eye that burns, seen from the side it looks at."""
+    d = D.Ink(23, 15)
+    c = (11.5, 7.5)
+    m = d.disc(c[0], c[1] + 6.5, 11.5) & d.disc(c[0], c[1] - 6.5, 11.5)
+    d.contour(0, 0, over=m)
+    d.lay(m, 4)
+    d.lay(d.disc(c[0], c[1], 4.4) & m, 2)
+    d.lay(d.disc(c[0], c[1], 2.9), 0)
+    d.lay(d.disc(c[0] - 1.6, c[1] - 1.6, 1.0), 6)
+    return shown(d, ramp)
+
+
+def taunt():
+    """Here I am: a red and golden crest slams down over him between two crossed swords, rings go out from it, and eyes come from the enemies'
+    side and fasten on it."""
+    g = Gift("Taunt", 96, taunt.__doc__)
+    y = lambda f: 142 + 52 * (1 - min(1.0, f / 9.0)) ** 1.6 - (5 * math.sin(math.pi * min(1.0, max(0.0, (f - 9) / 8.0))))
+    size = lambda f: min(1.0, (f + 3) / 6.0) * (1 - ease(80, 94, f))
+    g.group(crest_plate(), lambda f: (0, y(f) - 4, 8), (0, 94), lambda f: q_mul(q_axis("x", -10), q_axis("y", 70 * (1 - min(1.0, f / 12.0)) ** 2)), size)
+    for s in (-1, 1):
+        g.group(blade(44), lambda f, s=s: (s * -17 * W.back_ease((f - 8) / 8.0, 1.15) if f > 8 else 0, y(f) + 2, 0), (6, 94), lambda f, s=s: q_mul(q_axis("x", -10), q_axis("z", s * -52 * min(1.15, max(0.0, W.back_ease((f - 8) / 8.0, 1.15))))), size, "sword")
+    cry(g, GOLD, (0, 158, -10), (9, 20), 3.0, 24, 24)
+    dust(g, 9, 1.8, 2.0)
+    look = eye_pic()
+    for i in range(3):
+        s, to = 18 + 6 * i, np.array(((40, 176, 14), (47, 150, 18), (38, 126, 16))[i], float)
+        frm = to + np.array((92, (24, 4, -18)[i], (-10, 0, 10)[i]))
+        g.flat(look, lambda f, s=s, to=to, frm=frm: frm + (to - frm) * out((f - s) / 16.0, 2.6) + np.array((0, 1.5 * math.sin(0.3 * f), 0)), (s, 88), 1.35, size=lambda f, s=s: min(1.0, (f - s + 1) / 5.0) * (1 - ease(78, 88, f)) * (1 - 0.9 * (math.exp(-((f - s - 34) / 2.0) ** 2))))
+    return g
+
+
+GUARD = ((10, 0), (24, 45), (24, 90), (24, 135))
+
+
+def buckler(k=1.0):
+    """A round shield in blocks: eight sides, a rim of brass, planks of steel, a boss."""
+    def plate(p, n, frame):
+        r = np.hypot(p[..., 0], p[..., 1])
+        t = np.arctan2(p[..., 1], p[..., 0])
+        v = 0.40 - 0.10 * (p[..., 0] + 0.6 * -p[..., 1] > 0) + 0.05 * (np.floor((p[..., 0] + 60) / 9) % 2)
+        v = np.where(np.abs((p[..., 0] + 58.5) % 9 - 4.5) > 3.8, v - 0.14, v)
+        return np.where(np.abs(r - 13) < 1.2, v - 0.12, v) if abs(n[2]) > 0.5 else np.full(p.shape[:2], 0.24)
+
+    def build(node):
+        for i, (w, h) in enumerate(((46, 20), (20, 46), (36, 36))):
+            box(node, "%sp%d" % (node.name, i), (w, h, 5), (0, 0, 0.3 * i), plate, STEEL, glow=False)
+        for i in range(8):
+            a = TAU * i / 8
+            box(node, "%sr%d" % (node.name, i), (7, 21, 8), (24.5 * math.cos(a), 24.5 * math.sin(a), 1), lambda p, n, f, a=a: np.where(np.abs(p[..., 0]) > 2.4, 0.06, 0.52 - 0.22 * (math.cos(a) - math.sin(a) > 0.2)) if n[2] > 0.5 else np.full(p.shape[:2], 0.5 if n[1] > 0.4 else 0.16), LIGHT, rot=q_axis("z", 45 * i), off=(0, 0, 0), glow=False)
+        box(node, node.name + "b", (14, 14, 9), (0, 0, 5), lambda p, n, f: np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > 5.8, 0.06, np.where(np.maximum(np.abs(p[..., 0] + 1), np.abs(p[..., 1] - 1)) > 3, 0.46, 0.76)) if n[2] > 0.5 else np.full(p.shape[:2], 0.40), LIGHT, rot=q_axis("z", 45), off=(0, 0, 0), glow=False)
+    return build
+
+
+def guard():
+    """A guard: a round shield snaps up before him, gives a little under what it expects, a light runs round its rim, and it is put away."""
+    g = Gift("Guard", 66, guard.__doc__)
+    k = lambda f: W.back_ease(f / 9.0, 1.14) if f < 9 else 1.0
+    at = lambda f: (46 + 8 * math.sin(math.pi * min(1.0, max(0.0, (f - 9) / 12.0))) * -1 - 26 * (1 - min(1.0, f / 9.0)), 66 - 34 * (1 - min(1.0, f / 9.0)) - 44 * ease(50, 64, f) ** 1.5, 24)
+    g.group(buckler(), at, (0, 64), lambda f: q_mul(q_axis("y", 34 - 80 * (1 - min(1.0, f / 9.0))), q_axis("z", 60 * (1 - min(1.0, f / 9.0)))), lambda f: k(f) * (1 - 0.8 * ease(54, 64, f)))
+    run = lambda f: TAU * (0.35 - (f - 10) / 26.0)
+    for j in range(2):
+        g.flat(glint_pics(LIGHT, 8), lambda f, j=j: np.array(at(f)) + B.q_to_mat(q_axis("y", 34))[:3, :3] @ np.array((25 * math.cos(run(f) + math.pi * j), 25 * math.sin(run(f) + math.pi * j), 10)), (10, 40), 1.7, frame=lambda f: 1 + (f // 4) % 3)
+    ripple(g, STEEL, 6, 1.6, 24, 1.4, 8)
+    return g
+
+
+def tower_plate(w=42, h=86, rim=LIGHT, face=STEEL, glow=False, sign=True):
+    """A tower shield in three staves that bend round: iron with rivets, rims of brass above and below, a golden bar down its middle."""
+    def stave(s):
+        def f(p, n, frame):
+            x, y = p[..., 0], p[..., 1]
+            v = 0.42 - 0.10 * (s > 0) + 0.05 * (s < 0) + 0.0012 * (y - h / 2)
+            v = v + 0.05 * (np.floor((y + 0.7 * x + 90) / 17) % 2)
+            if abs(n[2]) > 0.5:
+                e = w / 6.0 + 0.5 - np.abs(x)
+                v = np.where(e < 1.6, 0.10, v)
+                rivet = (np.abs((y % 18) - 9) < 1.8) & (np.abs(np.abs(x) - w / 6.0 + 4) < 1.8)
+                v = np.where(rivet, 0.74, v)
+                return v
+            return np.full(p.shape[:2], 0.56 if n[1] > 0 else 0.16)
+        return f
+
+    def brass(p, n, f):
+        return np.where((np.abs(p[..., 1]) > 2.6), 0.05, 0.50) if n[2] > 0.5 else np.full(p.shape[:2], 0.60 if n[1] > 0 else 0.14)
+
+    def build(node):
+        for i, s in enumerate((-1, 0, 1)):
+            q = q_axis("y", s * 24)
+            x = s * w * 0.325
+            hh = h if s == 0 else h - 8
+            size = (int(w / 3) + 1, hh, 6)
+            part = Node("%ss%d" % (node.name, i), pivot=(x, h / 2.0, -abs(s) * w * 0.07), rot=q, shape=Shape("box", size, shading="fullbright" if glow else "flat", painter=painted(size, (0, h / 2.0, 0), stave(s), face)))
+            node.add(part)
+            box(part, part.name + "t", (int(w / 3) + 3, 7, 9), (0, hh / 2.0 - 1, 0), brass, rim, off=(0, 0, 0), glow=glow)
+            box(part, part.name + "u", (int(w / 3) + 3, 7, 9), (0, -hh / 2.0 + 6, 0), brass, rim, off=(0, 0, 0), glow=glow)
+        if sign:
+            box(node, node.name + "m", (6, h - 34, 5), (0, h / 2.0, 4), lambda p, n, f: np.where(np.abs(p[..., 0]) > 1.8, 0.06, 0.56) if n[2] > 0.5 else np.full(p.shape[:2], 0.30), rim, off=(0, 0, 0), glow=glow)
+            box(node, node.name + "b", (15, 15, 8), (0, h * 0.56, 5), lambda p, n, f: np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > 6.2, 0.05, np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > 3.6, 0.46, 0.80)) if n[2] > 0.5 else np.full(p.shape[:2], 0.40), rim, rot=q_axis("z", 45), off=(0, 0, 0), glow=glow)
+    return build
+
+
+def slams(f, s, high=120):
+    """A heavy thing that is let fall: how high it still is; it lands at s + 9 with a jolt."""
+    k = min(1.0, max(0.0, (f - s) / 9.0))
+    return high * (1 - k * k) + (5.0 * math.sin(math.pi * min(1.0, (f - s - 9) / 6.0)) if s + 9 <= f <= s + 15 else 0.0)
+
+
+def line():
+    """The line holds: a tower shield comes down before him and stands; where each of the band has one they are a wall."""
+    g = Gift("Line", 90, line.__doc__)
+    sink = lambda f: 96 * ease(74, 88, f) ** 1.4
+    g.group(tower_plate(), lambda f: (52, slams(f, 0) - sink(f), 20), (0, 88), lambda f: q_mul(q_axis("y", 38), q_axis("x", -5)), None)
+    g.flat(dust_pics(DUST, 24, 8), lambda f: (52, 2.0, 20), (9, 38), 1.7, lambda f: LIE, frame=lambda f: (f - 9) / 3.7, both=True)
+    for j in range(2):
+        glint(g, LIGHT, ((40, 78, 34), (64, 78, 14))[j], 10 + 5 * j, 2.0, 10)
+    return g
+
+
+def bastion():
+    """The fortress: four tower shields come down round him one after the other, the ground jolts, and a ring of light runs along their rims."""
+    g = Gift("Bastion", 114, bastion.__doc__)
+    sink = lambda f: 104 * ease(96, 112, f) ** 1.4
+    for i, (x, z, yaw, s) in enumerate(((60, 22, 44, 0), (-56, 14, -46, 7), (26, -52, 12, 14), (-26, -50, -12, 20))):
+        g.group(tower_plate(46, 100), lambda f, x=x, z=z, s=s: (x, slams(f, s, 140) - sink(f), z), (s, 112), lambda f, yaw=yaw: q_axis("y", yaw), None, "tower")
+        if i < 2:
+            g.flat(dust_pics(DUST, 24, 8), lambda f, x=x, z=z: (x, 2.0 + 0.8 * i, z), (s + 9, s + 38), 1.6, lambda f: LIE, frame=lambda f, s=s: (f - s - 9) / 3.7, both=True)
+    ripple(g, LIGHT, 28, 2.4, 28, 3.6, 12)
+    for j, (x, z) in enumerate(((60, 26), (26, -46), (-26, -44), (-56, 18))):
+        glint(g, LIGHT, (x, 104, z), 36 + 5 * j, 2.4, 11)
+    return g
+
+
+def rib_pics(ramp, w=30, h=62, frames=8):
+    """One rib of a dome of light: it runs up from the ground, bends over, and goes out from below."""
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, h)
+        a, b = ((0.0, 0.35), (0.0, 0.72), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.30, 1.0), (0.58, 1.0), (0.82, 1.0))[f]
+        m = np.zeros((h, w), bool)
+        heart = m.copy()
+        for j in range(60):
+            t = j / 59.0
+            if not a <= t <= b:
+                continue
+            x = 3.5 + (w - 7) * (1 - math.cos(t * math.pi / 2))
+            y = h - 3 - (h - 7) * math.sin(t * math.pi / 2)
+            m |= d.disc(x, y, 3.2 - 1.2 * t)
+            heart |= d.disc(x - 0.5, y - 0.5, 1.5 - 0.5 * t)
+        d.contour(0, 0, over=m)
+        d.lay(m, 2)
+        d.lay(heart, 4)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def sanctuary():
+    """Shelter: ribs of light run up out of the ground all round him and meet over his head, a ring of white flowers stands at his feet, and
+    the ribs go out from below."""
+    g = Gift("Sanctuary", 108, sanctuary.__doc__)
+    pics = rib_pics(LIGHT)
+    for i, yaw in enumerate((-32, 212, 0, 180, 40, 140)):                          # none of them edge on to the eye
+        a = math.radians(yaw)
+        r, h, k = 60.0, pics[0].shape[0], 2.4
+        w = pics[0].shape[1]
+        # a rib stands in the upright plane through his middle: its foot out on the ring, its head over him
+        mid = r - w * k / 2.0 + 8
+        s = 1.6 * i
+        g.flat(pics, lambda f, a=a, mid=mid: (mid * math.cos(a), h * k / 2.0 - 2, -mid * math.sin(a)), (s, 100), k, lambda f, yaw=yaw: q_mul(q_axis("y", yaw), q_axis("y", 180)),
+               frame=lambda f, s=s: sum(f - s >= t for t in (0, 5, 10, 16, 40, 80, 86, 92)) - 1, both=True)
+    ring = ring_pics(LIGHT, 27, 8, 12)
+    opens(g, ring[:5] + [ring[5]], 0, (0, 3, 6, 9, 13, 18, 24), 2.2)
+    for i in range(5):
+        a, s = TAU * (i + 0.25) / 5, 10 + 3 * i
+        g.group(blossom([rgb(c) for c in ("#6b5a86", "#a497be", "#d6cfe6", "#f2eef8", "#ffffff", "#ffffff", "#ffffff")], LIGHT, 7), lambda f, a=a, s=s: (52 * math.cos(a), 5 + 2 * math.sin(math.pi * ease(s, s + 14, f)), 45 * math.sin(a)), (s, 106), lambda f, i=i: q_mul(q_axis("y", 40 * i), q_axis("x", -72)),
+                lambda f, s=s: W.back_ease((f - s + 1) / 12.0, 1.2) * (1 - ease(94, 106, f)), "daisy")
+    glint(g, LIGHT, (0, 144, 10), 14, 2.8, 12)
+    return g
+
+
+def pip(ramp=LIGHT, size=13):
+    """A pip: a block on its corner with a light heart."""
+    return lambda node: box(node, node.name + "p", (size, size, 7), (0, 0, 0), lambda p, n, f: np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > size / 2.0 - 1.4, 0.02, np.where(np.maximum(np.abs(p[..., 0]), np.abs(p[..., 1])) > size / 2.0 - 3.6, 0.42, 0.72)) if n[2] > 0.5 else np.full(p.shape[:2], 0.40 if n[1] > 0 or n[0] < 0 else 0.12), ramp, rot=q_axis("z", 45), off=(0, 0, 0))
+
+
+def charge():
+    """His great move fills: five golden pips light up in a bow over him, one after the other, and run together into one light."""
+    g = Gift("Charge", 78, charge.__doc__)
+    for i in range(5):
+        a, s = math.radians(152 - 31 * i), 5 * i
+        home = np.array((50 * math.cos(a), 118 + 46 * math.sin(a), 4))
+        g.group(pip(), lambda f, home=home, s=s: home + (np.array((0, 150, 8)) - home) * ease(48, 62, f) - np.array((0, 18 * (1 - min(1.0, (f - s + 1) / 8.0)) ** 2, 0)), (s, 63), lambda f, i=i: q_mul(LEAN, q_axis("z", 8 * math.sin(0.16 * f + i))),
+                lambda f, s=s: W.back_ease((f - s + 1) / 9.0, 1.45), "pip")
+        glint(g, LIGHT, home + np.array((0, 0, 8)), s + 3, 1.5, 9)
+    g.flat(sun_pics(LIGHT, 20, 10, 9), lambda f: (0, 150, 6), (58, 76), 2.0, frame=lambda f: (f - 58) / 2.0)
+    ripple(g, LIGHT, 44, 1.8, 24, 1.4, 10)
+    return g
+
+
+def hawk_eye_pics(ramp, frames=5):
+    """The eye of a hunter: it opens, its pupil draws together, and a light stands in it."""
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(37, 27)
+        cx, cy = 18.5, 14.0
+        open_ = (0.12, 0.55, 1.0, 1.0, 1.0)[f]
+        x, y = d.X - cx, d.Y - cy - 0.12 * (d.X - cx)                                # it slants, as a bird's does
+        lid = 10.0 * open_ * np.sqrt(np.clip(1 - (x / 16.5) ** 2, 0, 1))
+        m = (y > -lid * 0.80) & (y < lid * 0.72) & (np.abs(x) < 16.5)
+        brow = (y <= -lid * 0.80 + 0.8) & (y > -lid * 0.80 - 3.4 * np.clip(1.2 - np.abs(x + 3) / 18, 0, 1)) & (np.abs(x) < 17)
+        d.contour(0, 0, over=m | brow)
+        d.lay(brow, 1)
+        d.lay(m, 4)
+        iris = (0, 7.0, 8.0, 7.6, 7.6)[f]
+        d.lay((np.hypot(x, y) < iris) & m, 1)
+        d.lay((np.hypot(x, y) < iris - 1.4) & m, 3)
+        d.lay((np.hypot(x, y) < iris - 1.4) & (y > 1) & m, 2)
+        d.lay((np.hypot(x / (0.9, 0.9, 0.9, 0.5, 0.38)[f], y) < (0, 4.4, 4.8, 5.4, 5.6)[f]) & m, 0)
+        if f >= 2:
+            d.lay(d.disc(cx - 3.0, cy - 3.6, 1.7), 6)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def aim():
+    """She has marked it: the eye of a hunter opens beside her head, its pupil draws together, and three darts of light leave it for them."""
+    g = Gift("Aim", 78, aim.__doc__)
+    at = np.array((38, 140, 10.0))
+    g.flat(hawk_eye_pics(IVORY), lambda f: at, (0, 76), 2.0, size=lambda f: 1 - ease(62, 76, f), frame=lambda f: sum(f >= t for t in (0, 4, 8, 22, 26)) - 1)
+    glint(g, GOLD, (at[0] - 6, at[1] + 8, at[2] + 6), 26, 1.8, 10)
+    d = D.Ink(23, 9)
+    m = d.spindle(11.5, 4.5, 0, 11, 2.6, 0.8)
+    d.contour(0, 0, over=m)
+    d.lay(m, 4)
+    d.lay(d.spindle(13, 4.5, 0, 7, 1.0, 0.8), 6)
+    for i in range(3):
+        s = 32 + 5 * i
+        g.flat(shown(d, GOLD), lambda f, s=s, i=i: at + np.array((24 + 5.2 * (f - s), -0.7 * (f - s) + 4 * (i - 1), 4)), (s, s + 18), 2.0, size=lambda f, s=s: swell(f, s, s + 18, 3, 8))
+    ripple(g, GOLD, 10, 1.7, 24, 1.4, 6)
+    return g
+
+
+def note_build(ramp=LIGHT):
+    """A note in blocks: a head, a stalk, a flag."""
+    v = lambda p, n, f: np.full(p.shape[:2], 0.52 - 0.2 * (n[0] > 0.5) + 0.14 * (n[1] > 0.5) - 0.2 * (n[1] < -0.5))
+
+    def edge_(size):
+        return lambda p, n, f: np.where(np.minimum(size[0] / 2.0 - np.abs(p[..., 0]), size[1] / 2.0 - np.abs(p[..., 1])) < 1.2, 0.0, 0.52) if abs(n[2]) > 0.5 else v(p, n, f)
+
+    def build(node):
+        for i, (size, at, z) in enumerate((((13, 10, 7), (0, 0, 0), 14), ((4, 27, 4), (5, 13, 0), 0), ((11, 6, 4), (10, 25, 0), -24))):
+            box(node, "%s%d" % (node.name, i), size, at, edge_(size), ramp, rot=q_axis("z", z), off=(0, 0, 0))
+    return build
+
+
+def song():
+    """A song: golden notes rise round him and swing, and rings run out over the ground in time with them."""
+    g = Gift("Song", 90, song.__doc__)
+    for i in range(4):
+        s, x = 8 * i, (-44, 40, -30, 52)[i]
+        g.group(note_build(), lambda f, s=s, x=x, i=i: (x + 7 * math.sin(0.13 * (f - s) + i), 34 + 1.75 * (f - s), 16 - 6 * (i % 2)), (s, s + 60), lambda f, i=i: q_mul(LEAN, q_axis("z", 14 * math.sin(0.13 * f + i))), lambda f, s=s: swell(f, s, s + 60, 7, 18), "note")
+    for s in (0, 18, 36):
+        ripple(g, LIGHT, s, 1.9, 26, 1.2 + s * 0.02, 12)
+    return g
+
+
+# ---- mends that are not a healer's
+def thorn_pics(ramp, r=30, spikes=9, frames=9):
+    """A black flower on the ground: hooked thorns that open out of the middle all one way, and draw in again."""
+    w = 2 * r + 5
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        size = (0.36, 0.70, 0.96, 1.0, 0.98, 0.90, 0.72, 0.48, 0.24)[f]
+        rr, th = np.hypot(d.X - c, d.Y - c) / (r * size), np.arctan2(d.Y - c, d.X - c)
+        t = (th / TAU * spikes + 0.9 * rr + 0.10 * f) % 1.0                          # each leans over as it goes out
+        long_ = np.where(np.floor(th / TAU * spikes + 0.9 * rr + 0.10 * f) % 2 == 0, 1.0, 0.80)
+        m = (np.abs(t - 0.5) < 0.42 * np.clip(1 - rr / long_, 0, 1) ** 0.75) | (rr < 0.26)
+        d.contour(0, 0, over=m)
+        d.lay(m, 2)
+        d.lay(m & (t < 0.5) & (rr > 0.26), 1)
+        d.lay(m & (np.abs(t - 0.5) < 0.05) & (rr < 0.86), 4)
+        d.lay(rr < 0.22, 4)
+        d.lay(rr < 0.12, 1)
+        out_.append(shown(d, ramp))
+    return out_
+
+
+def mend_dark():
+    """A mend that is taken from somebody: a black flower of thorns opens under him, violet leaves wind down into it and not up, drops go into
+    his breast, and two dark buds open and wither."""
+    g = Gift("Mend_Dark", 96, mend_dark.__doc__)
+    opens(g, thorn_pics(DUSK), 0, (0, 2, 4, 7, 20, 40, 47, 53, 58, 63), 2.05, spin=-0.8)
+    many, long_ = 7, 46
+    for j in range(many):
+        s = 2 + 5 * j
+        down = lambda f, s=s: 1 - min(1.0, max(0.0, (f - s) / float(long_)))        # the way a leaf of a mend goes, backwards
+        way = lambda k, j=j: np.array(((22 + 40 * k ** 0.7) * math.cos(TAU * (0.382 * j - 1.1 * k)), 8 + 118 * k, 0.86 * (22 + 40 * k ** 0.7) * math.sin(TAU * (0.382 * j - 1.1 * k))))
+        g.group(leaf(DUSK, (38, 32)[j % 2], (10, 9)[j % 2], -0.10), lambda f, down=down, way=way: way(down(f)), (s, s + long_), lambda f, j=j, down=down, way=way: along(way(max(0.0, down(f) - 0.03)) - way(down(f)), 24 * math.sin(0.15 * f + j) + 12, -20),
+                lambda f, s=s: swell(f, s, s + long_, 7, 12), "leaf%d" % (j % 2))
+    comes_in(g, drop_pic(DUSK, 6), 5, 14, 6, 30, 70, (2, 74, 16), -0.5, 1.6, 15)
+    pulse(g, DUSK, (2, 76, 30), 44, 1.9)
+    pulse(g, DUSK, (2, 76, 32), 62, 2.2)
+    dark = [rgb(c) for c in ("#14061f", "#3a1450", "#6a2680", "#9a47ac", "#c98ad6", "#efd4f4", "#ffffff")]
+    buds(g, 2, 24, 8, blossom(dark, RED, 10), 40, 40, 112, 84, 0.95)
+    return g
+
+
+def mend_light():
+    """A mend that comes as light (a shield that gives back, a lantern, a card's radiance): a small sun on the ground, golden petals wind up
+    round him once, and the light goes into his breast."""
+    g = Gift("Mend_Light", 78, mend_light.__doc__)
+    opens(g, sun_pics(LIGHT, 26, 10), 0, (0, 2, 4, 6, 14, 24, 30, 35, 39, 44), 1.9, spin=0.4)
+    petal = [rgb(c) for c in ("#5a340a", "#a86a14", "#e0a02a", "#ffcb50", "#ffe590", "#fff6d0", "#ffffff")]
+    chain(g, lambda j: leaf(petal, (30, 26)[j % 2], (11, 10)[j % 2], 0.02 * (j % 2)), 3, 2, 2, 8, 46, 54, 34, 112, 1.2, phase=0.3, word="petal")
+    pulse(g, LIGHT, (2, 78, 28), 34, 1.8)
+    crumbs_up(g, 4, LIGHT, 8, 8, life=38)
+    return g
+
+
+def wound_pics(frames=9):
+    """A gash of red that closes from its ends, goes gold where it closes, and is a thin light line and then nothing."""
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(48, 34)
+        t = f / (frames - 1.0)
+        a = math.radians(-32)
+        long_, wide = 21 * (1 - 0.72 * t ** 1.4), 4.6 * (1 - t) ** 0.8 + 0.7
+        whole = d.spindle(24, 17, a, 22, 1.7, 0.6)
+        if t > 0.05:
+            d.contour(1, 1, over=whole)
+            d.lay(whole, 4, 1)
+        if t < 0.86:
+            m = d.spindle(24, 17, a, long_, wide, 0.7)
+            d.contour(0, 0, over=m)
+            d.lay(m, 2)
+            d.lay(d.spindle(24, 17, a, long_ * 0.7, wide * 0.45, 0.7), 4)
+        out_.append(shown(d, RED, LIGHT))
+    return out_
+
+
+def mend_blood():
+    """A wound closes with what was taken for it: red drops come back into him, and a gash on his breast draws shut from its ends and goes
+    gold."""
+    g = Gift("Mend_Blood", 78, mend_blood.__doc__)
+    comes_in(g, drop_pic(RED, 6), 7, 0, 4, 30, 78, (2, 74, 18), 0.6, 1.75, 25)
+    g.flat(wound_pics(), lambda f: (2, 74, 30), (4, 76), 2.0, size=lambda f: min(1.0, (f - 3) / 4.0) * (1 - ease(66, 76, f)), frame=lambda f: 0 if f < 20 else (f - 20) / 5.0)
+    ripple(g, RED, 6, 1.8, 25, 1.4, 9)
+    glint(g, LIGHT, (2, 76, 34), 58, 2.0, 11)
+    return g
+
+
+def dial_pics(ramp, r=30, frames=8):
+    """A dial on the ground, twelve strokes and a hand; the hand runs backwards."""
+    w = 2 * r + 5
+    c = w / 2.0
+    out_ = []
+    for f in range(frames):
+        d = D.Ink(w, w)
+        size = (0.6, 1, 1, 1, 1, 1, 1.0, 1.02)[f]
+        rr, turn = np.hypot(d.X - c, d.Y - c) / (r * size), d.turn(c, c, -math.pi / 2)
+        off = np.abs((turn * 12 + 0.5) % 1.0 - 0.5) / 12.0 * TAU * rr * r * size
+        big = np.floor((turn * 12 + 0.5) % 12) % 3 == 0
+        left = (1, 1, 1, 1, 1, 1, 0.55, 0.2)[f]
+        m = (off < np.where(big, 2.2, 1.2) * left) & (rr < 0.97) & (rr > np.where(big, 0.70, 0.78))
+        m |= (rr < 1.0) & (rr > 0.93) & (np.abs(turn * 6 % 1 - 0.5) < 0.5 * left + 0.01)
+        hand = -math.pi / 2 - TAU * 0.86 * f / (frames - 1.0)
+        d.contour(0, 0, over=m)
+        d.lay(m, 3)
+        if f < 7:                                                                    # the hand, golden, and where it was: a fan that thins out behind it
+            back = ((np.arctan2(d.Y - c, d.X - c) - hand) % TAU) / 1.5
+            fan = (back < 1) & (rr < 0.64) & (rr > 0.20) & (f > 0) & (np.floor(rr * 11) % 2 == 0) & (back < 1.15 - rr)
+            d.lay(fan & (d.level < 0), 2)
+            tip = (c + r * size * 0.90 * math.cos(hand), c + r * size * 0.90 * math.sin(hand))
+            side = lambda q, k: (c + r * k * math.cos(hand + q), c + r * k * math.sin(hand + q))
+            h_ = d.poly([side(0.55, 0.16), side(0.16, 0.62), side(0.27, 0.62), tip, side(-0.27, 0.62), side(-0.16, 0.62), side(-0.55, 0.16)]) | d.disc(c, c, 4.2)
+            d.contour(0, 1, over=h_)
+            d.lay(h_, 3, 1)
+            d.lay(d.disc(c, c, 2.2), 5, 1)
+        out_.append(shown(d, ramp, LIGHT))
+    return out_
+
+
+def undo():
+    """The last hit is taken back: a dial lies under him and its hand runs backwards; the splinters of the blow leap up off the ground and go back
+    into the place, the cut draws itself in, and he is whole."""
+    g = Gift("Undo", 96, undo.__doc__)
+    pale = [rgb(c) for c in ("#12303a", "#1f6070", "#3c9ca4", "#7fd0c4", "#c0f0da", "#f0fff0", "#ffffff")]
+    opens(g, dial_pics(pale), 0, (0, 4, 10, 16, 22, 28, 34, 72, 84), 2.05)
+    heart = np.array((2, 74, 22.0))
+    rng = np.random.default_rng(41)
+    for i in range(9):                                                                # a blow's chips, their flight played from its end
+        a = rng.uniform(0, TAU)
+        push = np.array((math.cos(a), 0.8 * math.sin(a))) * rng.uniform(1.4, 2.6)
+        keys = P.flight(heart[1], push, rng.uniform(1.6, 3.6), 3.0, rng.uniform(9, 16), 40)
+        t = [k for k, _o, _r in keys]
+        tw = np.array([r_ for _k, _o, r_ in keys])
+        ox = [np.array([o[q] for _k, o, _r in keys]) for q in (0, 1, 2)]
+        s = 3 * (i % 3)
+        back = lambda f, s=s: 40 - min(40.0, max(0.0, (f - s - 6) * 1.05))
+        g.group(crumb(RED if i % 3 else GOLD, 6, 0.56), lambda f, ox=ox, t=t, back=back: heart + np.array([np.interp(back(f), t, v) for v in ox]), (0, s + 45), lambda f, tw=tw, t=t, back=back: q_mul(q_axis("x", np.interp(back(f), t, tw)), q_axis("z", 0.6 * np.interp(back(f), t, tw))),
+                lambda f, s=s: min(1.0, (f + 1) / 5.0) * (1 - 0.6 * ease(s + 38, s + 45, f)), "chip%d" % (0 if i % 3 else 1))
+    pics = [np.array(p) for p in D.blade_slash()][:13][::-1]                          # the cut of a blade, drawn backwards
+    y0 = min(np.nonzero(p[..., 3])[0].min() for p in pics if p[..., 3].any())
+    y1 = max(np.nonzero(p[..., 3])[0].max() for p in pics if p[..., 3].any()) + 1
+    pics = [p[y0:y1] for p in pics]
+    g.flat(pics, lambda f: (2, 74, 34), (30, 66), 1.7, frame=lambda f: (f - 30) / 2.8)
+    pulse(g, pale, (2, 76, 30), 62, 2.2, 18)
+    return g
+
+
+GIFTS = {"Rpg_Prop_Mend": mend, "Rpg_Prop_Mend_Big": mend_big, "Rpg_Prop_Mend_Small": mend_small, "Rpg_Prop_Rise": rise,
+         "Rpg_Prop_Die": die_owed, "Rpg_Prop_Die_Keen": die_keen, "Rpg_Prop_Flip": flip, "Rpg_Prop_Mana": mana, "Rpg_Prop_Edge": edge,
+         "Rpg_Prop_Shout": shout, "Rpg_Prop_Howl": howl, "Rpg_Prop_Fury": fury, "Rpg_Prop_Swift": swift, "Rpg_Prop_Sidestep": heels, "Rpg_Prop_Chant": chant, "Rpg_Prop_Taunt": taunt, "Rpg_Prop_Guard": guard,
+         "Rpg_Prop_Line": line, "Rpg_Prop_Bastion": bastion, "Rpg_Prop_Sanctuary": sanctuary, "Rpg_Prop_Charge": charge, "Rpg_Prop_Aim": aim, "Rpg_Prop_Song": song,
+         "Rpg_Prop_Mend_Dark": mend_dark, "Rpg_Prop_Mend_Light": mend_light, "Rpg_Prop_Mend_Blood": mend_blood, "Rpg_Prop_Undo": undo}
 
 
 # ------------------------------------------------------------------------------------------------ the pack's files
