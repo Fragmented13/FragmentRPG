@@ -56,9 +56,12 @@ class SwitchesTest {
     @Test
     void aPartBringsItsNumbers() throws IOException {
         Switches.dir = folder;
-        Switches.load();
         Rules built = Rules.play();
-        assertEquals("2 0", built.GROWTH + " " + built.FOES, "the build plays growth, and today's enemies");
+        assertEquals("2 0", built.GROWTH + " " + built.FOES, "the set in the jar plays growth, and the first eight enemies");
+        Switches.load();
+        assertEquals("2 2", Rules.play().GROWTH + " " + Rules.play().FOES, "the plugin plays growth, and the lands' own enemies");
+        has(Rules.switched("foes", true));
+        assertTrue(Switches.told().get(1).contains("): on, FOES 2 as the build has it"), Switches.told().get(1));
         assertTrue(Rules.switched("foes", true).size() > 15 && Rules.switched("foes", true).keySet().equals(Rules.switched("foes", false).keySet()));
 
         assertNull(Switches.set("foes", true));

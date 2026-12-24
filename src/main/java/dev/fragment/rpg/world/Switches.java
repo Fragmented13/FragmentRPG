@@ -33,6 +33,12 @@ final class Switches {
             new Switch("growth", "GROWTH", Map.of("GROWTH", 2.0), Map.of("GROWTH", 0.0), k -> k.GROWTH, "evolutions of spells, the new cards, trophies"),
             new Switch("foes", "FOES", Rules.switched("foes", true), Rules.switched("foes", false), k -> k.FOES, "the new enemies of the three lands"));
 
+    /**
+     * Parts that play where nobody has said otherwise, though the set in the jar (and the model with it) leaves them out: the lands' own enemies since
+     * 0.8.3 (Claude's call, Dec 23: Angel came into the second land and would have met the first one's eight again). {@code /rpg rules foes off} ends it.
+     */
+    private static final java.util.Set<String> PLAYS = java.util.Set.of("FOES");
+
     static final String ASK = "fragment.rpg.rules";
     static Path dir;
     /** The file's lines; and what this start alone was given, over them. */
@@ -79,7 +85,7 @@ final class Switches {
     private static void lay() {
         Map<String, Double> said = new LinkedHashMap<>(OVER), all = new LinkedHashMap<>();
         said.putAll(BOOT);
-        for (Switch s : ALL) if (said.containsKey(s.key)) all.putAll(said.get(s.key) != 0 ? s.on : s.off);
+        for (Switch s : ALL) if (said.containsKey(s.key) || PLAYS.contains(s.key)) all.putAll(said.getOrDefault(s.key, 1.0) != 0 ? s.on : s.off);
         all.putAll(said);
         Rules.over(all);
     }
