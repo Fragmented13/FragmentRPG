@@ -962,8 +962,7 @@ SETS["play"].update({"MINIBOSS.hp": 1.1, "MINIBOSS.enrage": 0.667, "BOSS.hp": 2.
 # journeys for four heroes). The readings are in rules/results/d20/README.md
 SETS["foes"] = dict(SETS["play"], **{
     "FOES": 2, "WOUNDS": 1,
-    "BLOAT": 3, "MINIBOSS.hp": 2.25, "MINIBOSS.enrage": 0.0, "BOSS.hp": 3.6, "BOSS.enrage": 0.5,        # the lands' big ones as they were tuned (their own shares: foes.json)
-    "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
+    "RD.FOE1": 0.395, "RD.FOE2": 0.5, "RD.FOE3": 0.52, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
     "RD.FOEHP1D1": 0.7, "RD.FOEHP1D2": 1.05, "RD.FOEHP1D3": 1.35, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.85, "RD.FOEHP2D3": 0.85,
     "RD.FOEHP3D1": 0.85, "RD.FOEHP3D2": 0.85, "RD.FOEHP3D3": 0.9,       # 3.5, 4.4, 4.5 rounds in land 1, 5 to 5.6 after it
     "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04, "RD.FOE_Ranger": -0.05,

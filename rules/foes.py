@@ -36,7 +36,7 @@ the tricks, one a creature, by the id its creature names. A trick is seen before
   learns     Voidtaken Bear: a blow of the same kind as the last one that landed only grazes it
   stone      Void Guardian: takes half; bent for a turn after its slam, each hit draws the blade out of its chest; drawn, it stands
              with the band, and the Great Void Eye climbs out of the wound
-  within     Great Void Eye: the stare, and Tentacles in the way
+  within     Great Void Eye: the stare, and Tentacles in the way, until a third of its health is gone: then they wither, and none comes
 
 A unit's trick is u.trk, its state u.tk (State): n counts the moves it has shown, or its heat; on: its state holds; who: whom it is
 about; left: a count that runs down; what: a word. A member carries u.tied (the Spider that holds him), u.pulled and u.lit.
@@ -404,6 +404,8 @@ def _necromancer(e, s, foes, rng):
 
 
 def _great_eye(e, s, foes, rng):
+    if s.on:
+        return second(e, "Void Ray", "Great Stare")
     x = second(e, "Void Ray", "Great Stare", "Reaches Out", "Great Stare")
     return x if x != "Reaches Out" or (standing(foes, "way") < 2 and room_left(e.ring)) else "Void Ray"
 
@@ -989,6 +991,11 @@ def settle(foes, party):
                         ring.tell("hangs over", e, it[1])
         elif e.trk in ("stare", "within"):
             look(e)
+            if e.trk == "within" and not t.on and e.hp <= e.enrage * e.max_hp:      # from here on nothing stands before it: whoever
+                t.on = True                                                         # is left with a sword alone can end it (Dec 23)
+                for x in list(foes):
+                    if x.trk == "way" and x.hp > 0:
+                        lose(ring, x, x.hp, None, "own hurt")
         elif e.trk == "thread" and t.who is not None and t.who.hp <= 0:
             cut(e, ring)
 

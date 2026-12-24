@@ -134,6 +134,7 @@ final class Next {
     }
 
     private static String greatEye(Unit e, State s, List<Unit> foes) {
+        if (s.on) return turn(s, "Void Ray", "Great Stare");
         String x = turn(s, "Void Ray", "Great Stare", "Reaches Out", "Great Stare");
         return x.equals("Reaches Out") && (standing(foes, Trick.WAY) >= 2 || !Between.roomLeft(e.ring)) ? "Void Ray" : x;
     }

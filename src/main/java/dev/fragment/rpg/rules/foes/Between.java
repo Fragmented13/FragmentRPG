@@ -126,7 +126,13 @@ final class Between {
                         aims(e, it, at);
                     }
                 }
-                case STARE, WITHIN -> Next.look(e, true);
+                case STARE -> Next.look(e, true);
+                case WITHIN -> {
+                    Next.look(e, true);
+                    if (t.on || e.hp > e.enrage * e.maxHp) break;
+                    t.on = true;                    // from here on nothing stands before it: whoever is left with a sword alone can end it (Dec 23)
+                    for (Unit x : new ArrayList<>(ring.side)) if (x.trk == Trick.WAY && x.hp > 0) lose(x, x.hp, null, What.OWN_HURT);
+                }
                 case THREAD -> {
                     if (t.who != null && t.who.hp <= 0) Blows.cut(e);
                 }
