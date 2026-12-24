@@ -37,6 +37,7 @@ CUSTOM = os.path.join(COMMON, "UI", "Custom")
 RPG = os.path.join(ROOT, "src", "main", "resources", "rpg")
 KIT = json.load(open(os.path.join(RPG, "kit.json"), encoding="utf-8"))
 HUD = json.load(open(os.path.join(RPG, "hud.json"), encoding="utf-8"))
+HUD["pieces"] = HUD["pieces"] + json.load(open(os.path.join(RPG, "way.json"), encoding="utf-8")).get("screen", [])          # the walk's own (tools/way_ui.py)
 W, H = 1920, 1080
 FONTS = ["/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-Bold.ttf", "/usr/share/fonts/opentype/inter/Inter-Bold.otf"]
 FONT = next((f for f in FONTS if os.path.exists(f)), None)

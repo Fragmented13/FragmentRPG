@@ -1,201 +1,54 @@
 #!/usr/bin/env python3
-"""What the screen shows while a journey is walked: the mark of what waits (a picture on a gold sign that slides along the top as
-he turns, with its name and the steps to go), the line that says what to do now, what has just happened, and what F does here. Writes the markup and
-its textures into assets/Common/UI/Custom/Hud/FragmentRPG/Way (each texture at both sizes), and src/main/resources/rpg/way.json:
-the sizes world/WayHud.java places them by, with the width of every letter, so that a plate is as wide as its words.
+"""What the screen shows while a journey is walked, and the map of it: a storybook's hand (torn paper, brass, wood, things built of blocks), told apart
+from the fight's slate. Every picture is built by design/render/map6.py, which writes them and their sizes; this writes the markup and the places:
 
-A HUD of its own, apart from the fight's (tools/hud_ui.py): the two are shown and changed apart. Only constructs the client has
-been seen to take are used (tech notes, check 11): a Group with a texture or a 9-slice, a Label's style, anchors, Visible.
-The frames are drawn here, in the kit's manner (stepped corners, a dark slab, a gold line). The pictures are painted by the
-picture factory (design/render/forms5.py, on lane/a3-hud on Dec 22), from the rows below:
+    python3 tools/way_ui.py                 the .ui files beside the textures (assets/Common/UI/Custom/Hud/FragmentRPG/Way) and rpg/way.json
+    python3 tools/way_ui.py check           says whether what is committed is what this makes
 
-    python3 tools/way_ui.py                                  the frames, the markup and way.json
-    python3 tools/way_ui.py --pictures <a design/render>     the pictures too, with the factory of that folder
-    python3 tools/way_ui.py --look <out.png>                 every piece and three moments of the screen, to look at
+    Row.ui     the marks: a compass with the piece of what waits in it, its needle, its words; one for each way of a fork
+    Line.ui    the strip: one thing to do now, or what has just happened, with its piece; it rolls up into the mark when it is no news any more
+    Told.ui    what is counted in the place he is in, on a small tag
+    Found.ui   something found: the thing itself, large
+    Hand.ui    what F does where he stands
+    Band.ui    the four of them: a head and a line of health; a whole plate where it matters
+    Purse.ui   gold, food and potions; and the key of the map
+    Fork.ui    the ways of a fork, a sheet each
+    Map.ui     the map of the land (world/MapHud); all others are world/WayHud's
+
+Only constructs the client has been seen to take are used (tech notes, check 11): a Group with a texture or a 9-slice, a Label's style, anchors, Visible.
+One root a file. A unit is the window's height over 1080; the screen may be narrower than 1920 of them, so what stands in the middle names no side.
 """
 import json
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import ImageFont
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Way")
 DATA = os.path.join(REPO, "src", "main", "resources", "rpg", "way.json")
 FONT = "/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-Bold.ttf"          # the client's own text face (2% narrower than the client draws it)
 
-INK, DIM, GOLD, NUM = "#f2ead6", "#b9b4c4", "#ffd36b", "#ffecbe"
-DARK, SLAB, SLAB2 = (10, 8, 16), (27, 24, 40), (36, 32, 52)
-G1, G2, G3, G4, G5 = (106, 66, 20), (176, 116, 36), (226, 166, 60), (255, 214, 118), (255, 246, 214)
+INK, SOFT, RED, CREAM, GOLD = "#3a1a14", "#7a4a30", "#a02418", "#fff2d4", "#ffd36b"          # on paper; on the land, wood and brass
+PAD = 8
 
-# the marks' pictures: the piece's name -> the factory's row. A name is what foot/Next.java calls the thing.
-PICTURES = {
-    "Fire": {"key": "WayFire", "motif": "flame", "ramp": "fire"},
-    "Blades": {"key": "WayBlades", "motif": "axe", "ramp": "blood"},
-    "Skull": {"key": "WaySkull", "motif": "skull", "ramp": "blood"},
-    "Quiet": {"key": "WayQuiet", "motif": "eye", "ramp": "arcane"},
-    "Sign": {"key": "WaySign", "motif": "sign", "ramp": "nature"},
-    "Place": {"key": "WayPlace", "motif": "chest", "ramp": "gold"},
-    "Voice": {"key": "WayVoice", "motif": "lantern", "ramp": "gold"},
-    "Cart": {"key": "WayCart", "motif": "loaf", "ramp": "earth"},
-    "Candle": {"key": "WayCandle", "motif": "sun", "ramp": "light"},
-    "Road": {"key": "WayRoad", "motif": "boot", "ramp": "nature"},
-}
-PIC = 40                                                    # a picture's side on the screen
-
-# ---- places on a screen of 1920 by 1080
-MARK_W, MARK_H, MARK_TOP = 300, 104, 10
-FRAME, FRAME_TOP = 52, 4                                    # the sign round the picture; its middle is the marks' row (foot/Guide.ROW)
-LINE_TOP, LINE_H, LINE_PX, LINE_LEAST = 116, 50, 24, 320
-TAG_TOP, TAG_H, TAG_PX = FRAME_TOP + FRAME + 11, 26, 18                     # the mark's words on their own small slab
-TOLD_TOP, TOLD_H, TOLD_PX, TOLD_LEAST = LINE_TOP + LINE_H + 8, 36, 18, 200       # what has just happened, under what to do
-HAND_W, HAND_H, HAND_BOTTOM = 660, 92, 96
-PAD = 14
-
-S = 2                                                       # drawn at the client's larger size
+# ---- places on a screen 1080 units high
+MARK_W, MARK_H, MARK_TOP = 320, 126, 10
+RING, RING_TOP, PIN_FOOT = 76, 2, 20                        # the compass; how far under its middle the foot of the piece stands
+NEEDLE, ORBIT = 28, 36
+TAG_TOP, TAG_H, TAG_PX = 86, 28, 18
+LINE_TOP, LINE_H, LINE_PX, LINE_LEFT, LINE_RIGHT = 142, 56, 27, 92, 40
+TOLD_TOP, TOLD_H, TOLD_PX = 214, 28, 18
+FOUND_W, FOUND_H, FOUND_TOP, FOUND_PX, FOUND_NUM = 430, 104, 262, 26, 34
+HAND_W, HAND_H, HAND_BOTTOM, HAND_NAME, HAND_PX = 660, 112, 80, 24, 20
+ROWS, ROW_Y, ROW_H, HEAD, FACE = 4, 13, 75, 62, 50          # the rows are the fight's own (rpg/hud.json RpgParty), so that nothing jumps when a fight begins
+FULL_W, FULL_H, NAME_PX, HP_PX, EVE_PX = 300, 56, 20, 21, 18
+PURSE_H, PURSE_PX = 56, 24
+CARD_H, CARD_NAME, CARD_PX, WIDE, MID, SLIM, CARD_GAP, CARD_BOTTOM, CARDS = 194, 28, 21, 580, 520, 424, 22, 24, 4      # (two ways, three, four)
+MAP_TOP, MAP_LINE, MAP_DAY, MAP_GOT = 128, 26, 28, 17
+CLOUDS, SIDES, OLD, GOTS = 14, 4, 9, 2                      # (the ways of a split; the ways of forks behind that were not taken)
 
 
-def steps(box, step, n):
-    """The outline of a box whose corners are cut in n steps, clockwise from its left side."""
-    x0, y0, x1, y1 = box
-    p = []
-    for i in range(n):
-        p += [(x0 + i * step, y0 + (n - i) * step), (x0 + (i + 1) * step, y0 + (n - i) * step)]
-    p += [(x0 + n * step, y0), (x1 - n * step, y0)]
-    for i in range(n):
-        p += [(x1 - (n - i) * step, y0 + (i + 1) * step), (x1 - (n - i - 1) * step, y0 + (i + 1) * step)]
-    p.append((x1, y1 - n * step))
-    for i in range(n):
-        p += [(x1 - (i + 1) * step, y1 - (n - i) * step), (x1 - (i + 1) * step, y1 - (n - i - 1) * step)]
-    p.append((x0 + n * step, y1))
-    for i in range(n):
-        p += [(x0 + (n - i) * step, y1 - (i + 1) * step), (x0 + (n - i - 1) * step, y1 - (i + 1) * step)]
-    return p
-
-
-def poly(size, box, step, n):
-    m = Image.new("L", size, 0)
-    ImageDraw.Draw(m).polygon(steps(box, step, n), fill=255)
-    return m
-
-
-def fill(im, mask, top, bottom=None):
-    """A mask filled with a colour, or with a ramp from top to foot."""
-    w, h = im.size
-    col = Image.new("RGBA", (1, h))
-    b = bottom or top
-    for y in range(h):
-        t = y / max(1, h - 1)
-        col.putpixel((0, y), tuple(int(round(p + (q - p) * t)) for p, q in zip(top, b)) + (255,))
-    im.paste(col.resize((w, h)), (0, 0), mask)
-
-
-def shadowed(size, mask, glow=None):
-    """The piece's ground: a soft shadow under it, down and to the right, or a warm glow round it."""
-    im = Image.new("RGBA", size, (0, 0, 0, 0))
-    if glow:
-        g = mask.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.62))
-        im.paste(glow + (255,), (0, 0), g)
-    s = Image.new("L", size, 0)
-    s.paste(mask, (3 * S, 4 * S))
-    s = s.filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * 0.5))
-    im.alpha_composite(Image.merge("RGBA", (Image.new("L", size, 0),) * 3 + (s,)))
-    return im
-
-
-def slab(w, h, glow=None, line=True):
-    """A dark slab with a thin gold line inside its edge; w, h without the pad, on the screen."""
-    W, H = (w + 2 * PAD) * S, (h + 2 * PAD) * S
-    x0, y0, x1, y1 = PAD * S, PAD * S, W - PAD * S - 1, H - PAD * S - 1
-    st = 2 * S
-    im = shadowed((W, H), poly((W, H), (x0, y0, x1, y1), st, 3), glow)
-    fill(im, poly((W, H), (x0, y0, x1, y1), st, 3), DARK)
-    fill(im, poly((W, H), (x0 + S, y0 + S, x1 - S, y1 - S), st, 3), SLAB2, SLAB)
-    if line:
-        a, b = 4 * S, 4 * S + S
-        ring = poly((W, H), (x0 + a, y0 + a, x1 - a, y1 - a), st, 3)
-        ring.paste(0, (0, 0), poly((W, H), (x0 + b, y0 + b, x1 - b, y1 - b), st, 3))
-        fill(im, ring, G4 if glow else G3, G2)
-    return im
-
-
-def sign():
-    """The mark's own frame: a gold sign with a hole for the picture and a point at its foot, over what it means."""
-    W, H = (FRAME + 2 * PAD) * S, (FRAME + 12 + 2 * PAD) * S
-    x0, y0 = PAD * S, PAD * S
-    x1, y1 = x0 + FRAME * S - 1, y0 + FRAME * S - 1
-    st = 2 * S
-    body = poly((W, H), (x0, y0, x1, y1), st, 3)
-    d = ImageDraw.Draw(body)
-    cx = (x0 + x1 + 1) // 2
-    for i in range(5):                                      # the point, in the same steps
-        half = (10 - 2 * i) * S
-        d.rectangle((cx - half, y1 + i * st, cx + half - 1, y1 + (i + 1) * st), fill=255)
-    im = shadowed((W, H), body, (255, 184, 70))
-    fill(im, body, DARK)
-    inner = poly((W, H), (x0 + S, y0 + S, x1 - S, y1 - S), st, 3)
-    d = ImageDraw.Draw(inner)
-    for i in range(4):
-        half = (10 - 2 * i) * S - S
-        d.rectangle((cx - half, y1 - S + i * st, cx + half - 1, y1 - S + (i + 1) * st), fill=255)
-    fill(im, inner, G4, G2)
-    lit = poly((W, H), (x0 + 2 * S, y0 + 2 * S, x1 - 2 * S, y1 - 2 * S), st, 3)
-    fill(im, lit, G3, G3)
-    e = (FRAME - PIC) // 2 * S
-    hole = poly((W, H), (x0 + e - S, y0 + e - S, x1 - e + S, y1 - e + S), st, 2)
-    fill(im, hole, DARK)
-    k = ImageDraw.Draw(im)
-    k.line((x0 + 8 * S, y0 + S, x1 - 8 * S, y0 + S), fill=G5 + (255,), width=S)
-    return im
-
-
-def arrow(left):
-    """The end's sign: turn this way."""
-    W, H = (24 + 2 * PAD) * S, (36 + 2 * PAD) * S
-    m = Image.new("L", (W, H), 0)
-    d = ImageDraw.Draw(m)
-    for i in range(9):                                      # two rows of blocks meeting in a point, each four high
-        x = PAD * S + abs(4 - i) * 3 * S
-        d.rectangle((x, (PAD + 4 * i) * S, x + 11 * S - 1, (PAD + 4 * i + 4) * S - 1), fill=255)
-    im = shadowed((W, H), m, (255, 184, 70))
-    fat = m.filter(ImageFilter.MaxFilter(2 * S + 1))
-    fill(im, fat, DARK)
-    fill(im, m, G4, G2)
-    return im if left else im.transpose(Image.FLIP_LEFT_RIGHT)
-
-
-def key(letter):
-    """A key's cap with its letter."""
-    n = 34
-    W = (n + 2 * PAD) * S
-    x0, x1 = PAD * S, (PAD + n) * S - 1
-    st = 2 * S
-    im = shadowed((W, W), poly((W, W), (x0, x0, x1, x1), st, 2))
-    fill(im, poly((W, W), (x0, x0, x1, x1), st, 2), DARK)
-    fill(im, poly((W, W), (x0 + S, x0 + S, x1 - S, x1 - S), st, 2), G2, G1)
-    fill(im, poly((W, W), (x0 + S, x0 + S, x1 - S, x1 - 4 * S), st, 2), G4, G3)
-    f = ImageFont.truetype(FONT, 21 * S)
-    ImageDraw.Draw(im).text((W // 2, W // 2 - 2 * S), letter, font=f, fill=(34, 22, 8, 255), anchor="mm")
-    return im
-
-
-def save(name, im, pieces, border=0):
-    im.save(os.path.join(OUT, name + "@2x.png"))
-    small = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
-    small.save(os.path.join(OUT, name + ".png"))
-    pieces[name] = {"w": small.width, "h": small.height, "pad": 0 if name in PICTURES else PAD}
-    if border:
-        pieces[name]["border"] = border
-
-
-def pictures(folder, pieces):
-    sys.path.insert(0, folder)
-    import forms5
-    for name, row in PICTURES.items():
-        save(name, forms5.status(row, PIC * 2), pieces)
-
-
-# ----------------------------------------------------------------------------------------------------- the markup
 def group(id_, anchor, *children, bg=None, visible=None):
     lines = ["Group #%s {" % id_, "  Anchor: (%s);" % anchor, "  LayoutMode: Full;"]
     if bg:
@@ -208,12 +61,13 @@ def group(id_, anchor, *children, bg=None, visible=None):
     return "\n".join(lines + ["}"])
 
 
-def label(id_, anchor, px, colour, align="Center", visible=None):
-    # a label that begins at the left names no alignment, as the fight's panels leave it out
+def label(id_, anchor, px, colour, align=None, visible=None, outline=False, text=""):
+    # a label that begins at the left names no alignment, as the fight's panels leave it out; ink on paper has no outline
     side = " HorizontalAlignment: %s," % align if align else ""
+    line = " OutlineColor: #000000(0.6)," if outline else ""
     lines = ["Label #%s {" % id_, "  Anchor: (%s);" % anchor,
-             "  Style: (FontSize: %d, TextColor: %s, OutlineColor: #000000(0.6), RenderBold: true,%s VerticalAlignment: Center);" % (px, colour, side),
-             '  Text: "";']
+             "  Style: (FontSize: %d, TextColor: %s,%s RenderBold: true,%s VerticalAlignment: Center);" % (px, colour, line, side),
+             '  Text: "%s";' % text]
     if visible is not None:
         lines.append("  Visible: %s;" % ("true" if visible else "false"))
     return "\n".join(lines + ["}"])
@@ -223,54 +77,159 @@ def at(**k):
     return ", ".join("%s: %d" % (n[0].upper() + n[1:], v) for n, v in k.items())
 
 
-def sliced(name, pieces):
-    return '(TexturePath: "%s.png", Border: %d)' % (name, pieces[name]["border"])
+class Ui:
+    def __init__(self, data):
+        self.p, self.map = data["pieces"], data["map"]
 
+    def pic(self, name):
+        return '"%s.png"' % name
 
-# the marks of a fork's ways, one over each mouth, beside the one mark of what waits
-WAYS = "ABC"
+    def sliced(self, name):
+        return '(TexturePath: "%s.png", Border: %d)' % (name, self.p[name]["border"])
 
+    # ---- the marks
+    def mark(self, id_):
+        c, n = MARK_W // 2, self.p["PinFight"]["w"]
+        foot = self.map["foot"]["Pin"]
+        mid = RING_TOP + RING // 2
+        return group(id_ + "Mark", at(left=(1920 - MARK_W) // 2, top=MARK_TOP, width=MARK_W, height=MARK_H),
+                     group(id_ + "Ring", at(left=c - RING // 2, top=RING_TOP, width=RING, height=RING), bg=self.pic("Compass")),
+                     group(id_ + "Picture", at(left=int(round(c - foot[0])), top=int(round(mid + PIN_FOOT - foot[1])), width=n, height=n), bg=self.pic("PinFight")),
+                     group(id_ + "Needle", at(left=c - NEEDLE // 2, top=mid - ORBIT - NEEDLE // 2, width=NEEDLE, height=NEEDLE), bg=self.pic("Needle00")),
+                     group(id_ + "Tag", at(left=c - 80 - PAD, top=TAG_TOP - PAD, width=160 + 2 * PAD, height=TAG_H + 2 * PAD), bg=self.sliced("Tag")),
+                     label(id_ + "Text", at(left=0, top=TAG_TOP, width=MARK_W, height=TAG_H - 1), TAG_PX, INK, "Center"),
+                     visible=False)
 
-def a_mark(id_, pieces):
-    f, a = pieces["Frame"], pieces["ArrowL"]
-    fx = (MARK_W - f["w"]) // 2
-    return group(id_ + "Mark", at(left=(1920 - MARK_W) // 2, top=MARK_TOP, width=MARK_W, height=MARK_H),
-                 group(id_ + "Frame", at(left=fx, top=FRAME_TOP - PAD, width=f["w"], height=f["h"]), bg='"Frame.png"'),
-                 group(id_ + "Picture", at(left=(MARK_W - PIC) // 2, top=FRAME_TOP + (FRAME - PIC) // 2, width=PIC, height=PIC), bg='"Fire.png"'),
-                 group(id_ + "Left", at(left=MARK_W // 2 - FRAME // 2 - 10 - 24 - PAD, top=FRAME_TOP + (FRAME - 36) // 2 - PAD, width=a["w"], height=a["h"]), bg='"ArrowL.png"', visible=False),
-                 group(id_ + "Right", at(left=MARK_W // 2 + FRAME // 2 + 10 - PAD, top=FRAME_TOP + (FRAME - 36) // 2 - PAD, width=a["w"], height=a["h"]), bg='"ArrowR.png"', visible=False),
-                 group(id_ + "Tag", at(left=MARK_W // 2 - 80 - PAD, top=TAG_TOP - PAD, width=160 + 2 * PAD, height=TAG_H + 2 * PAD), bg=sliced("Tag", pieces)),
-                 label(id_ + "Text", at(left=0, top=TAG_TOP, width=MARK_W, height=TAG_H - 1), TAG_PX, NUM),
-                 visible=False)
+    def row(self):
+        return group("RpgWayRow", at(top=0, width=1920, height=MARK_TOP + MARK_H), *[self.mark("RpgWay" + w) for w in ("", "A", "B", "C")])
 
+    # ---- one thing to do now
+    def line(self):
+        n, foot = self.p["PinFight"]["w"], self.map["foot"]["Pin"]
+        w = 420
+        return group("RpgWayLine", at(top=LINE_TOP - PAD - 22, width=w + 2 * PAD, height=LINE_H + 2 * PAD + 22),
+                     group("RpgWayPlate", at(left=0, top=22, right=0, bottom=0), bg=self.sliced("Strip")),
+                     group("RpgWayPic", at(left=PAD + 8, top=22 + PAD + LINE_H - 14 - int(round(foot[1])), width=n, height=n), bg=self.pic("PinFight")),
+                     label("RpgWayNow", at(left=PAD + LINE_LEFT, top=22 + PAD, right=PAD + 8, height=LINE_H - 2), LINE_PX, INK),
+                     visible=False)
 
-def markup(pieces):
-    n = pieces["KeyF"]
-    w = LINE_LEAST
-    line = group("RpgWayLine", at(top=LINE_TOP - PAD, width=w + 2 * PAD, height=LINE_H + 2 * PAD),
-                 group("RpgWayPlate", at(full=0), bg=sliced("Plate", pieces)),
-                 group("RpgWayNew", at(full=0), bg=sliced("PlateNew", pieces), visible=False),
-                 label("RpgWayNow", at(left=PAD, top=PAD, right=PAD, bottom=PAD), LINE_PX, INK),
-                 visible=False)
-    told = group("RpgWayTold", at(top=TOLD_TOP - PAD, width=TOLD_LEAST + 2 * PAD, height=TOLD_H + 2 * PAD),
-                 group("RpgWayToldPlate", at(full=0), bg=sliced("Tag", pieces)),
-                 label("RpgWaySaid", at(left=PAD, top=PAD, right=PAD, bottom=PAD), TOLD_PX, NUM),
-                 visible=False)
-    tx = PAD + 60
-    hand = group("RpgWayHand", at(bottom=HAND_BOTTOM - PAD, width=HAND_W + 2 * PAD, height=HAND_H + 2 * PAD),
-                 group("RpgWayHandPlate", at(full=0), bg=sliced("Plate", pieces)),
-                 group("RpgWayKey", at(left=PAD + 14 - PAD, top=PAD + (HAND_H - 34) // 2 - PAD, width=n["w"], height=n["h"]), bg='"KeyF.png"'),
-                 label("RpgWayName", at(left=tx, top=PAD + 10, width=HAND_W - 76, height=26), 19, GOLD, None),
-                 label("RpgWayDoesA", at(left=tx, top=PAD + 37, width=HAND_W - 76, height=22), 16, INK, None),
-                 label("RpgWayDoesB", at(left=tx, top=PAD + 58, width=HAND_W - 76, height=22), 16, INK, None),
-                 visible=False)
-    # a file has one root, as every panel the client has been seen to take
-    made = "GENERATED by tools/way_ui.py; edit it there. Shown by dev.fragment.rpg.world.WayHud."
-    return {"Mark.ui": "// The mark of what waits, sliding along the top as he turns. " + made + "\n" + a_mark("RpgWay", pieces) + "\n",
-            **{"Mark%s.ui" % w: "// The mark of one way of a fork, over its mouth. " + made + "\n" + a_mark("RpgWay" + w, pieces) + "\n" for w in WAYS},
-            "Line.ui": "// The line that says what to do now. " + made + "\n" + line + "\n",
-            "Told.ui": "// What has just happened. " + made + "\n" + told + "\n",
-            "Hand.ui": "// What F does where he stands. " + made + "\n" + hand + "\n"}
+    def told(self):
+        return group("RpgWayTold", at(top=TOLD_TOP - PAD, width=200 + 2 * PAD, height=TOLD_H + 2 * PAD),
+                     group("RpgWayToldPlate", at(full=0), bg=self.sliced("Tag")),
+                     label("RpgWaySaid", at(left=PAD, top=PAD, right=PAD, height=TOLD_H - 1), TOLD_PX, INK, "Center"),
+                     visible=False)
+
+    def found(self):
+        g = self.p["GoodGold"]["w"]
+        return group("RpgWayFound", at(top=FOUND_TOP - PAD - 14, width=FOUND_W + 2 * PAD, height=FOUND_H + 2 * PAD + 14),
+                     group("RpgWayFoundPlate", at(left=0, top=14, width=FOUND_W + 2 * PAD, height=FOUND_H + 2 * PAD), bg=self.pic("Found")),
+                     group("RpgWayFoundPic", at(left=PAD + 16, top=8, width=g, height=g), bg=self.pic("GoodGold")),
+                     label("RpgWayFoundNum", at(left=PAD + 122, top=14 + PAD + 12, width=290, height=42), FOUND_NUM, RED),
+                     label("RpgWayFoundText", at(left=PAD + 122, top=14 + PAD + 54, width=296, height=34), FOUND_PX - 4, INK),
+                     visible=False)
+
+    def hand(self):
+        tx = PAD + 76
+        return group("RpgWayHand", at(bottom=HAND_BOTTOM - PAD, width=HAND_W + 2 * PAD, height=HAND_H + 2 * PAD),
+                     group("RpgWayHandPlate", at(full=0), bg=self.pic("Hand")),
+                     group("RpgWayKey", at(left=PAD + 22, top=PAD + (HAND_H - 40) // 2, width=40, height=40), bg=self.pic("KeyF")),
+                     label("RpgWayName", at(left=tx, top=PAD + 12, width=HAND_W - 100, height=30), HAND_NAME, RED),
+                     label("RpgWayDoesA", at(left=tx, top=PAD + 43, width=HAND_W - 100, height=25), HAND_PX, INK),
+                     label("RpgWayDoesB", at(left=tx, top=PAD + 68, width=HAND_W - 100, height=25), HAND_PX, INK),
+                     visible=False)
+
+    # ---- the band
+    def member(self, i):
+        id_, y, q = "RpgWayP%d" % i, ROW_Y + ROW_H * i, (HEAD - FACE) // 2
+        x = 16
+        return group(id_, at(left=0, top=y, width=640, height=ROW_H),
+                     group(id_ + "Plate", at(left=x + 34 - PAD, top=3 - PAD, width=FULL_W + 2 * PAD, height=FULL_H + 2 * PAD), bg=self.sliced("Strip"), visible=False),
+                     label(id_ + "Name", at(left=x + 74, top=6, width=150, height=26), NAME_PX, INK, visible=False),
+                     label(id_ + "Now", at(left=x + 206, top=6, width=112, height=26), HP_PX, RED, "End", visible=False),
+                     group(id_ + "Bed", at(left=x + 1, top=HEAD + 1, width=60, height=9), bg=self.pic("HpBed")),
+                     group(id_ + "Fill", at(left=x + 2, top=HEAD + 2, width=58, height=7), bg=self.pic("HpFill")),
+                     group(id_ + "Face", at(left=x + q, top=q, width=FACE, height=FACE), bg=self.pic("Compass")),
+                     group(id_ + "Ring", at(left=x, top=0, width=HEAD, height=HEAD), bg=self.pic("RingMage")),
+                     group(id_ + "Eve", at(left=x + 34 + FULL_W + 6 - PAD, top=16 - PAD, width=200 + 2 * PAD, height=28 + 2 * PAD), bg=self.sliced("Tag"), visible=False),
+                     label(id_ + "EveText", at(left=x + 34 + FULL_W + 6 + 14, top=16, width=240, height=27), EVE_PX, INK, visible=False),
+                     visible=False)
+
+    def band(self):
+        return group("RpgWayBand", at(left=0, bottom=0, width=660, height=ROW_Y + ROW_H * ROWS + 5), *[self.member(i) for i in range(ROWS)], visible=False)
+
+    def purse(self):
+        kids, x = [group("RpgWayPursePlate", at(full=0), bg=self.sliced("Strip"))], PAD + 20
+        for n in ("Gold", "Food", "Potions"):
+            kids.append(group("RpgWay" + n + "Pic", at(left=x, top=PAD + 11, width=34, height=34), bg=self.pic("Small" + n)))
+            kids.append(label("RpgWay" + n, at(left=x + 40, top=PAD, width=52, height=PURSE_H - 2), PURSE_PX, INK))
+            x += 92 if n == "Gold" else 76
+        kids.append(group("RpgWayMapKey", at(left=x + 4, top=PAD + 8, width=40, height=40), bg=self.pic("Key2")))
+        kids.append(label("RpgWayMapWord", at(left=x + 52, top=PAD, width=60, height=PURSE_H - 2), 21, INK, text="Map"))
+        w = x + 118 + PAD
+        return group("RpgWayPurse", at(right=16 - PAD, bottom=16 - PAD, width=w, height=PURSE_H + 2 * PAD), *kids, visible=False)
+
+    # ---- a fork
+    def card(self, i):
+        id_ = "RpgWayC%d" % i
+        n, foot = self.p["NowFight"]["w"], self.map["foot"]["Now"]
+        tx = PAD + 158
+        return group(id_, at(left=0, top=14, width=WIDE + 2 * PAD, height=CARD_H + 2 * PAD),
+                     group(id_ + "Sheet", at(full=0), bg=self.pic("Wide")),
+                     group(id_ + "Pic", at(left=PAD + 10, top=PAD + CARD_H - 26 - int(round(foot[1])), width=n, height=n), bg=self.pic("NowFight")),
+                     label(id_ + "Name", at(left=tx, top=PAD + 14, width=WIDE - 172, height=34), CARD_NAME, RED),
+                     *[label(id_ + "L%d" % k, at(left=tx, top=PAD + 49 + 26 * k, width=WIDE - 172, height=26), CARD_PX, INK) for k in range(5)],
+                     visible=False)
+
+    def fork(self):
+        w = 4 * SLIM + 3 * CARD_GAP + 2 * PAD
+        return group("RpgWayFork", at(bottom=CARD_BOTTOM - PAD, width=w, height=CARD_H + 2 * PAD + 14), *[self.card(i) for i in range(CARDS)], visible=False)
+
+    # ---- the map
+    def sheet(self):
+        m, p = self.map, self.p
+        sw, sh = m["sheet"]
+        wx, wy = PAD + m["window"][0], PAD + 34 + m["window"][1]            # the title's board stands over the sheet's upper edge
+        lw, lh = m["land"]
+        half = p["LandWoodL"]["w"]
+        kids = [group("RpgMapLandL", at(left=wx, top=wy, width=half, height=lh), bg=self.pic("LandWoodL")), group("RpgMapLandR", at(left=wx + lw - half, top=wy, width=half, height=lh), bg=self.pic("LandWoodR"))]
+        kids += [group("RpgMapCloud%d" % i, at(left=wx, top=wy, width=p["CloudA0"]["w"], height=p["CloudA0"]["h"]), bg=self.pic("CloudA0"), visible=False) for i in range(CLOUDS)]
+        most = max(sum(len(g) for g in l["pips"]) for l in m["lands"].values())
+        kids += [group("RpgMapPip%d" % i, at(left=wx, top=wy, width=14, height=14), bg=self.pic("PipOff"), visible=False) for i in range(most)]
+        kids.append(group("RpgMapHalo", at(left=wx, top=wy, width=p["Halo"]["w"], height=p["Halo"]["h"]), bg=self.pic("Halo"), visible=False))
+        s, n, big = p["SideFight"]["w"], p["StopFight"]["w"], p["NowFight"]["w"]
+        kids += [group("RpgMapTwig%d" % i, at(left=wx, top=wy, width=10, height=10), bg=self.pic("PipOff"), visible=False) for i in range(2 * OLD + 3 * SIDES)]
+        kids += [group("RpgMapOld%d" % i, at(left=wx, top=wy, width=s, height=s), bg=self.pic("SideFight"), visible=False) for i in range(OLD)]
+        kids += [group("RpgMapStop%d" % i, at(left=wx, top=wy, width=n, height=n), bg=self.pic("StopUnknown"), visible=False) for i in range(13)]
+        for i in range(SIDES):                              # the ways of a split, as large as the stop in hand, with their names: he chooses by them
+            id_ = "RpgMapWay%d" % i
+            kids.append(group(id_, at(left=wx, top=wy, width=big, height=big), bg=self.pic("NowFight"), visible=False))
+            kids.append(group(id_ + "Tag", at(left=wx, top=wy, width=big, height=30 + 2 * PAD), bg=self.sliced("Tag"), visible=False))
+            kids.append(label(id_ + "Name", at(left=wx, top=wy, width=big, height=28), MAP_GOT + 2, INK, "Center", visible=False))
+        kids += [group("RpgMapSeal%d" % i, at(left=wx, top=wy, width=30, height=30), bg=self.pic("SealWon"), visible=False) for i in range(13)]
+        for i in range(13):                                 # what each brought: a small tag, up to two things with their numbers
+            id_ = "RpgMapGot%d" % i
+            parts = []
+            for k in range(GOTS):
+                parts.append(group(id_ + "Pic%d" % k, at(left=PAD + 5, top=PAD - 1, width=30, height=30), bg=self.pic("SmallGold")))
+                parts.append(label(id_ + "Num%d" % k, at(left=PAD + 37, top=PAD, width=60, height=26), MAP_GOT + 1, INK))
+            kids.append(group(id_, at(left=wx, top=wy, width=80 + 2 * PAD, height=28 + 2 * PAD), group(id_ + "Tag", at(full=0), bg=self.sliced("Tag")), *parts, visible=False))
+        kids.append(group("RpgMapHere", at(left=wx, top=wy, width=52, height=66), group("RpgMapHerePin", at(full=0), bg=self.pic("Here")), group("RpgMapHereFace", at(left=9, top=8, width=34, height=34), bg=self.pic("Here")), visible=False))
+        kids += [group("RpgMapFrameL", at(left=0, top=34, width=p["FrameL"]["w"], height=p["FrameL"]["h"]), bg=self.pic("FrameL")),
+                 group("RpgMapFrameR", at(left=sw + 2 * PAD - p["FrameR"]["w"], top=34, width=p["FrameR"]["w"], height=p["FrameR"]["h"]), bg=self.pic("FrameR"))]
+        t = p["TitleWood"]
+        kids.append(group("RpgMapTitle", at(top=0, width=t["w"], height=t["h"]), bg=self.pic("TitleWood")))
+        fy = 34 + PAD + m["window"][1] + lh + 30
+        kids += [label("RpgMapDay", at(left=PAD + 104, top=fy, width=300, height=40), MAP_DAY, RED), label("RpgMapLine", at(left=PAD + 320, top=fy, width=sw - 640, height=40), MAP_LINE, INK, "Center"),
+                 group("RpgMapKey", at(left=PAD + sw - 104 - 178, top=fy, width=40, height=40), bg=self.pic("Key2")), label("RpgMapFold", at(left=PAD + sw - 104 - 130, top=fy, width=150, height=40), 21, SOFT)]
+        return group("RpgMap", at(top=MAP_TOP, width=sw + 2 * PAD, height=sh + 34 + 2 * PAD), *kids, visible=False)
+
+    def files(self):
+        made = "GENERATED by tools/way_ui.py; edit it there. Shown by dev.fragment.rpg.world."
+        said = {"Row": ("The marks: what waits, or each way of a fork.", self.row(), "WayHud"), "Line": ("One thing to do now, or what has just happened.", self.line(), "WayHud"),
+                "Told": ("What is counted in the place he is in.", self.told(), "WayHud"), "Found": ("Something found.", self.found(), "WayHud"), "Hand": ("What F does where he stands.", self.hand(), "WayHud"),
+                "Band": ("The four of them on foot.", self.band(), "WayHud"), "Purse": ("What they carry, and the key of the map.", self.purse(), "WayHud"),
+                "Fork": ("The ways of a fork, a sheet each.", self.fork(), "WayHud"), "Map": ("The map of the land.", self.sheet(), "MapHud")}
+        return {n + ".ui": "// %s %s%s.\n%s\n" % (words, made, who, body) for n, (words, body, who) in said.items()}
 
 
 def widths():
@@ -279,130 +238,52 @@ def widths():
     return {chr(c): round(f.getlength(chr(c)) / 1000, 4) for c in range(32, 127)}
 
 
-def draw(folder=None):
-    os.makedirs(OUT, exist_ok=True)
-    pieces = {}
-    save("Plate", slab(60, LINE_H), pieces, 30)
-    save("PlateNew", slab(60, LINE_H, glow=(255, 184, 70)), pieces, 30)
-    save("Tag", slab(40, TAG_H, line=False), pieces, 26)
-    save("Frame", sign(), pieces)
-    save("ArrowL", arrow(True), pieces)
-    save("ArrowR", arrow(False), pieces)
-    save("KeyF", key("F"), pieces)
-    if folder:
-        pictures(folder, pieces)
-    else:
-        for name in PICTURES:
-            im = Image.open(os.path.join(OUT, name + ".png"))
-            pieces[name] = {"w": im.width, "h": im.height, "pad": 0}
-    for name, text in markup(pieces).items():
-        assert all(ord(c) < 128 for c in text)
-        with open(os.path.join(OUT, name), "w", encoding="ascii") as f:
-            f.write(text)
-    data = {"about": "Written by tools/way_ui.py: the pieces of the walk's screen, where they stand (1920 by 1080) and how wide each letter is.",
-            "pieces": pieces,
-            "mark": {"w": MARK_W, "h": MARK_H, "top": MARK_TOP, "row": MARK_TOP + FRAME_TOP + FRAME // 2},
-            "tag": {"top": TAG_TOP - PAD, "h": TAG_H + 2 * PAD, "pad": PAD, "px": TAG_PX, "least": 90, "side": 12},
-            "line": {"top": LINE_TOP - PAD, "h": LINE_H + 2 * PAD, "pad": PAD, "px": LINE_PX, "least": LINE_LEAST, "side": 26},
-            "told": {"top": TOLD_TOP - PAD, "h": TOLD_H + 2 * PAD, "pad": PAD, "px": TOLD_PX, "least": TOLD_LEAST, "side": 20},
-            "hand": {"w": HAND_W, "h": HAND_H, "text": HAND_W - 76, "name": 19, "px": 16},
+def layout(d):
+    p, m = d["pieces"], d["map"]
+    return {"about": "The walk's screen and its map. pieces and map: written by design/render/map6.py export; the rest by tools/way_ui.py: where things stand (units: the window's height over 1080), the letters' widths.",
+            "pieces": p, "map": m,
+            "mark": {"w": MARK_W, "h": MARK_H, "top": MARK_TOP, "row": MARK_TOP + RING_TOP + RING // 2, "mid": RING_TOP + RING // 2, "orbit": ORBIT, "needle": NEEDLE},
+            "tag": {"top": TAG_TOP - PAD, "h": TAG_H + 2 * PAD, "pad": PAD, "px": TAG_PX, "least": 90, "side": 13},
+            "line": {"top": LINE_TOP - PAD - 22, "h": LINE_H + 2 * PAD + 22, "pad": PAD, "px": LINE_PX, "least": 240, "left": LINE_LEFT, "right": LINE_RIGHT, "rolled": 96},
+            "told": {"top": TOLD_TOP - PAD, "up": LINE_TOP - PAD, "h": TOLD_H + 2 * PAD, "pad": PAD, "px": TOLD_PX, "least": 90, "side": 16},
+            "found": {"left": PAD + 16, "top": 8, "text": 296, "num": FOUND_NUM, "px": FOUND_PX - 4},
+            "hand": {"w": HAND_W, "h": HAND_H, "bottom": HAND_BOTTOM, "text": HAND_W - 100, "name": HAND_NAME, "px": HAND_PX},
+            "band": {"w": 660, "h": ROW_Y + ROW_H * ROWS + 5, "up": CARD_BOTTOM + CARD_H + 10, "rows": ROWS, "x": 16, "head": HEAD, "small": [17, HEAD + 1, 60, 9], "full": [90, 36, 228, 13], "plate": [16 + 34 - PAD, 3 - PAD, FULL_W + 2 * PAD, FULL_H + 2 * PAD], "first": 60 + 2 * PAD, "nameRoom": 146, "name": NAME_PX, "eve": EVE_PX, "eveLeft": 16 + 34 + FULL_W + 6 - PAD, "eveTop": 16 - PAD, "eveH": 28 + 2 * PAD, "pad": PAD},
+            "purse": {"px": PURSE_PX, "bottom": 16 - PAD, "right": 16 - PAD, "up": CARD_BOTTOM + CARD_H + 24, "w": 0, "h": PURSE_H + 2 * PAD},
+            "fork": {"wide": WIDE, "mid": MID, "slim": SLIM, "h": CARD_H, "low": 136, "gap": CARD_GAP, "pad": PAD, "room": 4 * SLIM + 3 * CARD_GAP + 2 * PAD, "top": 14, "raised": 0, "text": 158, "end": 22, "textSlim": 114, "endSlim": 18, "name": CARD_NAME, "px": CARD_PX, "lines": 5},
+            "sheet": {"top": MAP_TOP, "w": m["sheet"][0] + 2 * PAD, "h": m["sheet"][1] + 34 + 2 * PAD, "x": PAD + m["window"][0], "y": PAD + 34 + m["window"][1], "got": MAP_GOT + 1, "name": MAP_GOT + 2, "line": MAP_LINE, "room": m["sheet"][0] - 640, "gone": 1100},
+            # what the screen is made of, for tools/hud_proof.py: no two of these may lie over one another
+            "screen": ["RpgWayPlate", "RpgWayToldPlate", "RpgWayFoundPlate", "RpgWayHandPlate", "RpgWayPursePlate"] + ["RpgWayC%dSheet" % i for i in range(CARDS)] + ["RpgWay%s%s" % (w, x) for w in ("", "A", "B", "C") for x in ("Ring", "Tag")] + ["RpgWayP%dPlate" % i for i in range(ROWS)],
             "letters": widths()}
-    with open(DATA, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1, ensure_ascii=False)
-        f.write("\n")
-    return data
 
 
-# ----------------------------------------------------------------------------------------------------- to look at
-def nine(name, w, h, border):
-    """A 9-slice at the larger size, as the client draws it: its corners as they are, the rest drawn out."""
-    im = Image.open(os.path.join(OUT, name + "@2x.png")).convert("RGBA")
-    b, W, H, iw, ih = border * S, w * S, h * S, im.width, im.height
-    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    xs, ys = [(0, b, 0, b), (b, iw - b, b, W - b), (iw - b, iw, W - b, W)], [(0, b, 0, b), (b, ih - b, b, H - b), (ih - b, ih, H - b, H)]
-    for x0, x1, X0, X1 in xs:
-        for y0, y1, Y0, Y1 in ys:
-            if X1 > X0 and Y1 > Y0 and x1 > x0 and y1 > y0:
-                out.paste(im.crop((x0, y0, x1, y1)).resize((X1 - X0, Y1 - Y0), Image.LANCZOS), (X0, Y0))
-    return out
-
-
-def moment(d, night, mark, line, new=False, hand=None):
-    """A stand-in ground (ours, nothing of the game's) with the tall light on it and the walk's screen over it, 1920 by 1080 at both sizes."""
-    import random
-    r = random.Random(4 if night else 9)
-    W, H = 1920 * S, 1080 * S
-    im = Image.new("RGBA", (W, H))
-    g = ImageDraw.Draw(im)
-    top, low = ((14, 18, 44), (58, 52, 92)) if night else ((96, 158, 214), (196, 222, 232))
-    for y in range(0, 620 * S, 4):
-        t = y / (620 * S)
-        g.rectangle((0, y, W, y + 4), fill=tuple(int(a + (b - a) * t) for a, b in zip(top, low)) + (255,))
-    g.rectangle((0, 600 * S, W, H), fill=(26, 40, 34, 255) if night else (88, 134, 62, 255))
-    if mark and mark[1] == 0:
-        x = mark[0] * S
-        beam = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        b = ImageDraw.Draw(beam)
-        for k, (w, a) in enumerate(((54, 40), (34, 70), (16, 130), (6, 210))):
-            b.rectangle((x - w * S // 2, 0, x + w * S // 2, 640 * S), fill=(255, 196 + 12 * k, 90 + 34 * k, a))
-        im.alpha_composite(beam.filter(ImageFilter.GaussianBlur(9)))
-    for k in range(60):
-        x, h = r.randrange(W), r.randrange(60, 190) * S
-        c = (12, 22, 24, 255) if night else (44, 88 + r.randrange(24), 40, 255)
-        y = (600 + r.randrange(50)) * S
-        g = ImageDraw.Draw(im)
-        for q in range(5):
-            half = int((h * 0.32) * (1 - abs(q - 2) * 0.22))
-            g.rectangle((x - half, y - h + q * h // 6, x + half, y - h + (q + 1) * h // 6), fill=c)
-        g.rectangle((x - 6 * S, y - h // 6, x + 6 * S, y), fill=(30, 22, 20, 255) if night else (80, 56, 34, 255))
-    f = lambda px: ImageFont.truetype(FONT, px * S)
-
-    def put(name, x, y):
-        im.alpha_composite(Image.open(os.path.join(OUT, name + "@2x.png")).convert("RGBA"), (int(x * S), int(y * S)))
-
-    def say(x, y, text, px, col, anchor):
-        ImageDraw.Draw(im).text((x * S, y * S), text, font=f(px), fill=col, anchor=anchor, stroke_width=S, stroke_fill=(0, 0, 0, 150))
-
-    if mark:
-        x, side, text, pic = mark
-        p = d["pieces"]
-        put("Frame", x - p["Frame"]["w"] / 2, MARK_TOP + FRAME_TOP - PAD)
-        put(pic, x - PIC / 2, MARK_TOP + FRAME_TOP + (FRAME - PIC) / 2)
-        if side:
-            put("ArrowL" if side < 0 else "ArrowR", x + (-FRAME / 2 - 34 - PAD if side < 0 else FRAME / 2 + 10 - PAD), MARK_TOP + FRAME_TOP + (FRAME - 36) / 2 - PAD)
-        t = int(sum(d["letters"][c] for c in text) * TAG_PX * 1.02) + 24
-        im.alpha_composite(nine("Tag", t + 2 * PAD, TAG_H + 2 * PAD, 26), (int((x - t / 2 - PAD) * S), (MARK_TOP + TAG_TOP - PAD) * S))
-        say(x, MARK_TOP + TAG_TOP + TAG_H / 2, text, TAG_PX, NUM, "mm")
-    w = max(LINE_LEAST, int(sum(d["letters"][c] for c in line) * LINE_PX * 1.02) + 52)
-    name = "PlateNew" if new else "Plate"
-    im.alpha_composite(nine(name, w + 2 * PAD, LINE_H + 2 * PAD, 30), (int((960 - w / 2 - PAD) * S), (LINE_TOP - PAD) * S))
-    say(960, LINE_TOP + LINE_H / 2, line, LINE_PX, INK, "mm")
-    if hand:
-        x0, y0 = 960 - HAND_W / 2, 1080 - HAND_BOTTOM - HAND_H
-        im.alpha_composite(nine("Plate", HAND_W + 2 * PAD, HAND_H + 2 * PAD, 30), (int((x0 - PAD) * S), int((y0 - PAD) * S)))
-        put("KeyF", x0 + 14 - PAD, y0 + (HAND_H - 34) / 2 - PAD)
-        for text, y, px, col in zip(hand, (23, 48, 69), (19, 16, 16), (GOLD, INK, INK)):
-            say(x0 + 60, y0 + y, text, px, col, "lm")
-    return im
-
-
-def look(d, out):
-    all_ = [moment(d, True, (1120, 0, "The fire: 40 steps", "Fire"), "Night falls. Go to the fire.", True),
-            moment(d, True, (1920 - 150, 1, "The fire: 24 steps", "Fire"), "Too dark! The fire is behind you."),
-            moment(d, False, (700, 0, "3 on the road: 46 steps", "Blades"), "They sharpen blades. Creep up, strike first."),
-            moment(d, False, (960, 0, "The road on: 12 steps", "Road"), "One more chest? Or walk on.", False,
-                   ("The bound chest", "Holds something found on the road. Roll under 15 and they", "hear you."))]
-    sheet = Image.new("RGB", (1920, 1080 * 2 // 2 * 2 // 2 * 2), (30, 30, 30))
-    for i, m in enumerate(all_):
-        sheet.paste(m.convert("RGB").resize((960, 540), Image.LANCZOS), (960 * (i % 2), 540 * (i // 2)))
-    sheet = sheet.crop((0, 0, 1920, 1080))
-    sheet.save(out)
-    all_[0].convert("RGB").crop((760 * S, 0, 1500 * S, 200 * S)).save(os.path.splitext(out)[0] + "_near.png")
+def main(argv):
+    d = json.load(open(DATA, encoding="utf-8"))
+    ui = Ui(d)
+    files = ui.files()
+    d = layout(d)
+    import re
+    d["purse"]["w"] = int(re.search(r"RpgWayPurse \{\n  Anchor: \(Right: -?\d+, Bottom: -?\d+, Width: (\d+)", files["Purse.ui"]).group(1))
+    text = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in d.items()) + "\n}\n"
+    bad = []
+    for name, s in list(files.items()) + [("way.json", text)]:
+        assert name == "way.json" or all(ord(c) < 128 for c in s)
+        at_ = DATA if name == "way.json" else os.path.join(OUT, name)
+        if argv[:1] == ["check"]:
+            if not os.path.exists(at_) or open(at_, encoding="utf-8").read() != s:
+                bad.append(name)
+            continue
+        with open(at_, "w", encoding="utf-8") as f:
+            f.write(s)
+    if argv[:1] == ["check"]:
+        print("differs: " + ", ".join(bad) if bad else "as made")
+        return 1 if bad else 0
+    for f in os.listdir(OUT):
+        if f.endswith(".ui") and f not in files:
+            os.remove(os.path.join(OUT, f))
+    print("wrote", len(files), "files and way.json; the marks' row is at", d["mark"]["row"], "; elements:", sum(s.count(" {\n") for s in files.values()))
+    return 0
 
 
 if __name__ == "__main__":
-    a = sys.argv[1:]
-    d = draw(a[a.index("--pictures") + 1] if "--pictures" in a else None)
-    if "--look" in a:
-        look(d, a[a.index("--look") + 1])
-    print("wrote", len(d["pieces"]), "pieces, four .ui files and way.json; the marks' row is at", d["mark"]["row"])
+    sys.exit(main(sys.argv[1:]))

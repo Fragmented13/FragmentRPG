@@ -73,12 +73,16 @@ static int walk(const Grid *w, const float *o, const float *d, float most, int *
    out: rgb 0..1 and alpha; depth (for outlines), and glow (what gives light, for the bloom). */
 void cast(const uint8_t *g, int X, int Y, int Z, const float *org, const float *du, const float *dv, const float *dir, int W, int H,
           const float *mats, const float *ramps, const float *sun, int suns, const float *sky, int skies, float reach, float amb, float key,
-          const float *lamps, int nl, int T, float *rgba, float *depth, float *glow, int32_t *who) {
+          const float *lamps, int nl, int T, int fan, float *rgba, float *depth, float *glow, int32_t *who) {
     Grid w = {g, X, Y, Z};
+    const float *straight = dir;
     for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
         size_t k = (size_t) j * W + i;
-        float o[3];
-        for (int q = 0; q < 3; q++) o[q] = org[q] + du[q] * i + dv[q] * j;
+        float o[3], turned[3];
+        for (int q = 0; q < 3; q++) o[q] = org[q] + (fan ? 0 : du[q] * i + dv[q] * j);
+        /* fan: an eye that stands in the land and sees it as his does; else a straight one */
+        for (int q = 0; q < 3; q++) turned[q] = straight[q] + (fan ? du[q] * i + dv[q] * j : 0);
+        const float *dir = turned;
         int c[3], ax;
         float far;
         int m = walk(&w, o, dir, 1e9f, c, &ax, &far);

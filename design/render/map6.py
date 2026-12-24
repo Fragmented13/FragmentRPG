@@ -44,7 +44,7 @@ def lib():
             os.replace(tmp, so)
         _lib = ctypes.CDLL(so)
         c, fl = ctypes.c_int, ctypes.c_float
-        _lib.cast.argtypes = [_u8, c, c, c, _f, _f, _f, _f, c, c, _f, _f, _f, c, _f, c, fl, fl, fl, _f, c, c, _f, _f, _f, _i]
+        _lib.cast.argtypes = [_u8, c, c, c, _f, _f, _f, _f, c, c, _f, _f, _f, c, _f, c, fl, fl, fl, _f, c, c, c, _f, _f, _f, _i]
         _lib.cast.restype = None
     return _lib
 
@@ -189,7 +189,7 @@ def shoot(grid, mid, px, size, eye=EYE, over=2, amb=0.47, key=0.54, reach=14.0, 
     sun, sky = around(suns, spread, sun_of(eye)), skies(looks)
     L = np.array(lamps, np.float32).reshape(-1, 7) if len(lamps) else np.zeros((1, 7), np.float32)
     lib().cast(g, grid.shape[0], grid.shape[1], grid.shape[2], org, du, dv, eye.dir.copy(), W, H, MATS.copy(), RAMPS.copy(), sun, len(sun), sky, len(sky),
-               reach, amb, key, L, len(lamps), texels, rgba, depth, glow, who)
+               reach, amb, key, L, len(lamps), texels, 0, rgba, depth, glow, who)
     if rim:
         # where one thing stands before another, the one behind is dark along its edge: the pieces come apart
         step = max(1, int(round(over * px / 9)))
@@ -201,6 +201,32 @@ def shoot(grid, mid, px, size, eye=EYE, over=2, amb=0.47, key=0.54, reach=14.0, 
         rgba, glow = cv2.resize(rgba, size, interpolation=cv2.INTER_AREA), cv2.resize(glow, size, interpolation=cv2.INTER_AREA)
         rgba[..., :3] /= np.maximum(rgba[..., 3:], 1e-4)
     return rgba, glow
+
+
+
+def stand_in(grid, eye, look, fov, size, over=2, sky=((92, 160, 220), (206, 230, 240)), lamps=(), amb=0.50, key=0.56, haze=150.0):
+    """The same grid seen by somebody who stands in it: for looking at the walk's screen over a road of ours. eye, look: points; fov: the picture's height in degrees."""
+    W, H = size[0] * over, size[1] * over
+    f = np.asarray(look, np.float32) - np.asarray(eye, np.float32)
+    f /= np.linalg.norm(f)
+    r = np.cross(f, [0, 1, 0]).astype(np.float32)
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f).astype(np.float32)
+    k = math.tan(math.radians(fov / 2)) / (H / 2)
+    d0 = (f - r * k * (W / 2 - 0.5) + u * k * (H / 2 - 0.5)).astype(np.float32)
+    g = np.ascontiguousarray(np.transpose(grid, (2, 1, 0)), np.uint8)
+    rgba, depth, glow, who = np.empty((H, W, 4), np.float32), np.empty((H, W), np.float32), np.empty((H, W, 3), np.float32), np.empty((H, W), np.int32)
+    s = -r * 0.55 + np.array([0, 0.85, 0], np.float32) - f * np.array([1, 0, 1], np.float32) * 0.35
+    L = np.array(lamps, np.float32).reshape(-1, 7) if len(lamps) else np.zeros((1, 7), np.float32)
+    lib().cast(g, grid.shape[0], grid.shape[1], grid.shape[2], np.asarray(eye, np.float32), (r * k).astype(np.float32), (-u * k).astype(np.float32), d0, W, H, MATS.copy(), RAMPS.copy(),
+               around(4, 0.03, s), 4, skies(9), 15, 12.0, amb, key, L, len(lamps), 8, 1, rgba, depth, glow, who)
+    t = np.linspace(0, 1, H, dtype=np.float32)[:, None, None] ** 0.8
+    air = (np.array(sky[0]) * (1 - t) + np.array(sky[1]) * t) / 255.0
+    a = rgba[..., 3:]
+    far = (1 - np.exp(-np.clip(depth, 0, 1e4) / haze))[..., None] * a
+    out = rgba[..., :3] * (1 - far * 0.75) + np.array(sky[1]) / 255.0 * far * 0.75
+    out = (out * a + air * (1 - a)).astype(np.float32)
+    return cv2.resize(out, size, interpolation=cv2.INTER_AREA)
 
 
 def bloom(rgba, glow, px, k=0.8):
@@ -1468,7 +1494,7 @@ def to_image(f):
 
 # ---------------------------------------------------------------------------------------------------- paper, clouds, wood, brass
 CARDO = "/usr/share/fonts/truetype/google-fonts/ofl/cardo/Cardo-Bold.ttf"
-SHEET = (1560, 792)                                         # the whole sheet, in units; the land's window lies in it at WINDOW
+SHEET = (1560, 812)                                         # the whole sheet, in units; the land's window lies in it at WINDOW
 WINDOW = (80, 84)
 PAPER = hx("3a1a1e", "6a3626", "9c6234", "c08a4c", "d8ab68", "e8c688", "f2d9a4", "f9e9c2", "fff6de")
 TEX = 2                                                     # the paper's own grain: one step of it is two units wide
@@ -1689,18 +1715,26 @@ def grade(L, img):
             m[int(y * k / 4), int(x * k / 4)] = False
     d = cv2.resize(distance_transform_edt(m).astype(np.float32) * 4 / k, (w, h), interpolation=cv2.INTER_LINEAR)
     f = smooth(40, 175, d)[..., None]
-    cool = np.array((0.60, 0.68, 0.84), np.float32) if L.key != "reach" else np.array((0.74, 0.64, 0.72), np.float32)
+    cool = np.array((0.60, 0.68, 0.84), np.float32) if L.key != "reach" else np.array((0.90, 0.80, 0.80), np.float32)
     return img * (1 - f) + img * cool * f
 
 
 def land_picture(key, over=2, pxu=PXU):
-    """A land's picture as the sheet's window shows it: RGB float."""
-    tag = hashlib.sha1((open(os.path.join(HERE, "map6.c")).read() + open(os.path.abspath(__file__)).read().split("# ---- paper", 1)[0].split("# -----------------------------------------------------------------------------------------------------", 1)[0]).encode()).hexdigest()[:10]
+    """A land's picture as the sheet's window shows it: the land itself (None where the picture was kept from before) and its RGB, 0..1."""
+    src = open(os.path.abspath(__file__), encoding="utf-8").read()
+    of = src[:src.index("# " + "-" * 103 + " the pieces that stand on it")] + src[src.index("def grade("):src.index("def pin(")]
+    tag = hashlib.sha1((of + open(os.path.join(HERE, "map6.c"), encoding="utf-8").read()).encode()).hexdigest()[:12]
+    kept = os.path.join(CACHE, "land-%s-%d-%.2f-%s.npy" % (key, over, pxu, tag))
+    if os.path.exists(kept):
+        return None, np.load(kept).astype(np.float32) / 255.0
     L = LANDS[key]()
     rgba, glow = L.shot(over=over, pxu=pxu) if over > 1 else L.shot(over=1, pxu=pxu, looks=5, suns=3)
     out = bloom(rgba, glow, 7.0 * pxu / 1.5, 0.45)[..., :3]
     m = out.mean(axis=2, keepdims=True)
-    return L, np.clip(grade(L, np.clip(m + (out - m) * 1.08, 0, 1)), 0, 1)
+    out = np.clip(grade(L, np.clip(m + (out - m) * 1.08, 0, 1)), 0, 1)
+    os.makedirs(CACHE, exist_ok=True)
+    np.save(kept, (out * 255 + 0.5).astype(np.uint8))
+    return L, out
 
 
 def pin():
@@ -1742,7 +1776,7 @@ TOKEN, NOW, SIDE = 2.5, 3.4, 1.7                            # units a block of a
 
 def foot(u, eye=STAND):
     """Where a piece's foot is in its picture, u units a block: from the picture's upper left corner, in units."""
-    n = piece_size(u)[0]
+    n = piece_size(u * PXU)[0] / PXU
     return n / 2, n / 2 + FOOT * eye.cos * u
 
 
@@ -1790,7 +1824,7 @@ PAD = 8                                                     # room round a paper
 BRASS = hx("3c1408", "7a3a0c", "b8701a", "e6a62e", "ffd66a", "fff6c4")
 CLASS = {"Mage": hx("1a0f4a", "3524a0", "5a4ae0", "9a8cff", "dcd4ff"), "Warrior": hx("3c0612", "841222", "c8282e", "f2604a", "ffb48c"),
          "Healer": hx("4c2408", "9c5a10", "e09c24", "ffd25a", "fff4bc"), "Tank": hx("0c1e40", "1c4680", "3c7cc0", "7cb8ea", "cfeaff"),
-         "Ranger": hx("08300c", "145c20", "2c9034", "66c84c", "c4f29a"), "Keeper": hx("1c0c14", "3c1c1c", "5c3024", "7c4830", "a86c40")}
+         "Ranger": hx("08300c", "145c20", "2c9034", "66c84c", "c4f29a"), "Skald": hx("3c0a34", "84186c", "c43898", "f07cc4", "ffd0ee"), "Other": hx("1c2034", "3c4664", "6c7c9c", "a4b4c8", "e4ecf4"), "Keeper": hx("1c0c14", "3c1c1c", "5c3024", "7c4830", "a86c40")}
 
 
 def shaded(im, dx=1, dy=2, k=0.5, soft=1):
@@ -1808,7 +1842,7 @@ def ribbon(h, end=30, seed=2, tone=0.0, torn_=True):
     p = paper(W * TEX, h, seed, depth=6.0 if torn_ else 2.0, burn=0.8, folds=False)
     rng = np.random.default_rng(seed)
     y = np.arange(H)
-    v = 0.80 + tone - 0.30 * np.exp(-y / 1.6) - 0.42 * np.exp(-(H - 1 - y) / 2.2) + 0.03 * (rng.random(H) - 0.5)
+    v = 0.79 + tone - 0.30 * np.exp(-y / 1.6) - 0.42 * np.exp(-(H - 1 - y) / 2.2) + 0.012 * (rng.random(H) - 0.5)
     col = ramp_of(v, PAPER).astype(np.uint8)
     col[0] = PAPER[8]
     fine = np.random.default_rng(seed + 1).random((H, W)) < 0.10
@@ -1816,7 +1850,7 @@ def ribbon(h, end=30, seed=2, tone=0.0, torn_=True):
     out[..., :3] = col[:, None, :]
     out[..., 3] = 255
     out[fine, :3] = np.clip(out[fine, :3].astype(int) - 14, 0, 255)
-    out[:, E - 1:E + 5, :3] = col[:, None, :]
+    out[:, E - 5:E + 9, :3] = col[:, None, :]             # (all that may be drawn out)
     # the ends: torn, a light lip along the tear
     for side in (0, 1):
         n = lumps((H, 60), 7, seed + 3 + side, 3)[:, 30]
@@ -1863,7 +1897,8 @@ def pointer(deg, n=48):
     """The needle on a mark's ring: up is straight ahead, turned deg to the right. Half as many units as n."""
     def tri(d, o):
         c, a = n / 2, math.radians(deg)
-        f = lambda x, y: ((c + x * math.cos(a) - y * math.sin(a)) * o, (c + x * math.sin(a) + y * math.cos(a)) * o)
+        g = n / 48.0
+        f = lambda x, y: ((c + g * (x * math.cos(a) - y * math.sin(a))) * o, (c + g * (x * math.sin(a) + y * math.cos(a))) * o)
         d.polygon([f(0, -23), f(19, 14), f(0, 7), f(-19, 14)], fill=(40, 6, 12, 255))
         d.polygon([f(0, -18.5), f(14.5, 10), f(0, 4), f(-14.5, 10)], fill=(255, 240, 206, 255))
         d.polygon([f(0, -13.5), f(-10.5, 7), f(0, 2)], fill=(255, 92, 60, 255))
@@ -1970,6 +2005,45 @@ def wood_strip(h=36, end=14, seed=4):
             for xs in (slice(b * 2, b * 2 + 2), slice(W - b * 2 - 2, W - b * 2)):
                 out[ys, xs] = 0
     return out
+
+
+def stick(h=112, end=36, seed=8):
+    """The keeper's own plate: a tally stick, dark and old, bound with brass, a notch cut for everything he counts: a 9-slice of border end + PAD, its middle even."""
+    m, E, p = h * 2, end * 2, PAD * 2
+    W = 2 * E + 24
+    w = np.array(hx("140810", "2a1318", "44231f", "5e3427", "7d4a30", "b07646"), np.uint8)
+    rng = np.random.default_rng(seed)
+    y = np.arange(m)
+    v = 2.1 + 1.2 * (cv2.GaussianBlur(rng.random((m, 1)).astype(np.float32), (1, 9), 0)[:, 0] - 0.5) * 1.7 + 0.35 * np.sin(y / 9.0)
+    v = np.where(y < 6, 5, np.where(y > m - 9, 0.6, np.clip(v, 1, 3.4)))
+    out = np.zeros((m, W, 4), np.uint8)
+    out[..., :3] = w[np.round(v).astype(int)][:, None]
+    out[..., 3] = 255
+    b = np.array(BRASS, np.uint8)
+    for x0 in (6, W - 6 - 16):                              # a band of brass at each end
+        out[:, x0:x0 + 16, :3] = b[2]
+        out[:, x0:x0 + 4, :3], out[:, x0 + 12:x0 + 16, :3] = b[4], b[1]
+        for yy in (14, m // 2 - 5, m - 26):
+            out[yy:yy + 10, x0 + 4:x0 + 12, :3] = b[1]
+            out[yy:yy + 7, x0 + 4:x0 + 10, :3] = b[5]
+    for x0 in [28 + 9 * k for k in range(5)] + [W - 32 - 9 * k for k in range(5)]:      # notches along its upper edge
+        d = 14
+        for k in range(d):
+            half = max(1, (d - k) // 4)
+            out[k, x0 - half:x0 + half] = 0
+            out[k, x0 + half:x0 + half + 2, :3] = w[5]
+    out[:2, :, :3] = np.where((out[:2, :, 3:] > 0), (24, 8, 14), 0)
+    a = out[..., 3] > 0
+    ring = cv2.dilate((~np.pad(a, 1)).astype(np.uint8), np.ones((5, 5), np.uint8))[1:-1, 1:-1].astype(bool) & a
+    out[ring] = (24, 8, 14, 255)
+    q = np.zeros((m + 2 * p, W + 2 * p, 4), np.uint8)
+    q[p:-p, p:-p] = out
+    s_ = np.zeros(q.shape[:2], np.float32)
+    s_[p + 8:-p + 8 or None, p + 4:-p + 4 or None] = (out[..., 3] > 0)[:q.shape[0] - p - 8 - (p - 8), :]
+    free = q[..., 3] == 0
+    q[free] = (22, 8, 24, 0)
+    q[..., 3] = np.where(free, (s_ * 128).astype(np.uint8), 255)
+    return q
 
 
 def keycap(letter, n=40):
@@ -2102,7 +2176,24 @@ def g_health():
     return v
 
 
-GOODS = {"gold": g_gold, "food": g_food, "potions": g_potions, "redraws": g_redraws, "dice": g_dice, "level": g_level, "health": g_health}
+def g_coin():
+    """One coin, face on, for the small places."""
+    v = Vox()
+    for i in range(-8, 9):
+        for j in range(-8, 9):
+            d = math.hypot(i, j)
+            if d <= 8.3:
+                v.box(i, 9 + j, -1, i, 9 + j, 1, "gold")
+            if 5.6 < d <= 8.3:
+                v.set(i, 9 + j, 2, "gold")
+    for i in range(-4, 5):
+        for j in range(-4, 5):
+            if abs(i) + abs(j) <= 4:
+                v.set(i, 9 + j, 2, "straw")
+    return v
+
+
+GOODS = {"gold": g_gold, "coin": g_coin, "food": g_food, "potions": g_potions, "redraws": g_redraws, "dice": g_dice, "level": g_level, "health": g_health}
 
 
 def good(name, units, k=2):
@@ -2112,9 +2203,301 @@ def good(name, units, k=2):
     c = np.concatenate([used + np.array(q, np.float32) for q in np.ndindex(2, 2, 2)])
     r, u = c @ e.r, c @ e.up
     mid = e.r * (r.min() + r.max()) / 2 + e.up * (u.min() + u.max()) / 2
-    px = (units * k - 10) / max(r.max() - r.min(), u.max() - u.min())
-    rgba, glow = shoot(v.g, mid, px, (units * k, units * k), eye=e, over=3, lamps=v.lamps, amb=0.52, key=0.56, reach=14, rim=0.6)
+    size = int(round(units * k / 2)) * 2
+    px = (size - 5 * k) / max(r.max() - r.min(), u.max() - u.min())
+    rgba, glow = shoot(v.g, mid, px, (size, size), eye=e, over=3, lamps=v.lamps, amb=0.52, key=0.56, reach=14, rim=0.6)
     return outlined(rgba, glow, line=max(1.4, units / 26.0), light=3)
+
+
+# ------------------------------------------------------------------------------------------------------------------ into the pack
+OUT = os.path.join(REPO, "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Way")
+DATA = os.path.join(REPO, "src", "main", "resources", "rpg", "way.json")
+STOP_U, NOW_U, SIDE_U, PIN_U = 2.9, 4.1, 1.8, 2.15          # units a block of a piece: a stop, the stop they walk to, a way not taken, a mark
+CLOUDS = {"A": (3, 260), "B": (5, 300), "C": (6, 180)}
+FORKED = ("fight", "elite", "camp", "seam", "ruin", "stones", "fox", "event", "trader", "shrine")          # what a way may lead to
+
+
+def cap(n):
+    return n[0].upper() + n[1:]
+
+
+def spots(nodes):
+    """For each stop, three places beside it where the ways not taken are laid: off the road to both sides, on the picture and clear of what lies near."""
+    line, of = curve(nodes, 40)
+    out = []
+    for i in range(1, END):
+        k = int(np.argmin(np.abs(of - i)))
+        a, b = line[max(0, k - 6)], line[min(len(line) - 1, k + 6)]
+        t = (b - a) / (np.linalg.norm(b - a) + 1e-6)
+        n = np.array((-t[1], t[0]))
+        all_ = []
+        for along in (0, -46, 40):
+            for side in (1, -1):
+                for far in (84, 96):
+                    p = np.array(nodes[i]) + n * side * far + t * along
+                    if not (44 < p[0] < LW - 44 and 62 < p[1] < LH - 34):
+                        continue
+                    road = np.min(np.hypot(line[:, 0] - p[0], (line[:, 1] - p[1]) * 1.2))
+                    others = min(np.hypot(q[0] - p[0], (q[1] - p[1]) * 1.2) for j, q in enumerate(nodes) if j != i)
+                    all_.append((-min(road, 58) - min(others, 90) + 0.2 * abs(along) + (far - 84) * 0.4, side, tuple(p)))
+        pick = []
+        for score, side, p in sorted(all_):
+            if all(math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.2) > 62 for q in pick):
+                pick.append(p)
+            if len(pick) == 3:
+                break
+        out.append([[round(float(v)) for v in p] for p in pick])
+    return out
+
+
+FORKS = (2, 6, 11)                                          # a land's places where the road can split
+
+
+def fans(nodes):
+    """Where the ways of a split are laid while he chooses: for each fork's place, two spots, three and four, round it, each with room for a large piece and its name: clear of the
+    other stops, of the pin that stands before the fork, and of one another."""
+    import itertools
+    line, of = curve(nodes, 40)
+
+    def over(p, q):
+        return max(0.0, min(p[2], q[2]) - max(p[0], q[0])) * max(0.0, min(p[3], q[3]) - max(p[1], q[1]))
+
+    def way(p):
+        return p[0] - 74, p[1] - 92, p[0] + 74, p[1] + 60
+
+    def stop(q):
+        return q[0] - 42, q[1] - 66, q[0] + 42, q[1] + 26
+    out = []
+    for i in FORKS:
+        k = int(np.argmin(np.abs(of - i)))
+        a, b = line[max(0, k - 6)], line[min(len(line) - 1, k + 6)]
+        t = (b - a) / (np.linalg.norm(b - a) + 1e-6)
+        c = np.array(nodes[i], float)
+        me = line[int(np.argmin(np.abs(of - (i - 0.35))))]
+        held = [stop(q) for q in nodes] + [(me[0] - 26, me[1] - 62, me[0] + 26, me[1])]
+        some = []
+        for r in range(104, 236, 8):
+            for turn in np.linspace(0, 2 * math.pi, 48, endpoint=False):
+                u = np.array((math.cos(turn), math.sin(turn)))
+                p = c + u * r * np.array((1, 0.86))
+                if not (96 < p[0] < LW - 96 and 110 < p[1] < LH - 66):
+                    continue
+                road = np.min(np.hypot(line[:, 0] - p[0], (line[:, 1] - p[1]) * 1.2))
+                some.append((-sum(over(way(p), h) for h in held) / 700.0 + 0.45 * float(u @ t) - 0.012 * abs(r - 118) + 0.006 * min(road, 60), float(p[0]), float(p[1])))
+        some = sorted(some, reverse=True)[:260]
+        row = []
+        for n in (2, 3):
+            best = max(itertools.combinations(some[:260 if n == 2 else 130], n), key=lambda c_: sum(p[0] for p in c_) - sum(over(way(p[1:]), way(q[1:])) for p, q in itertools.combinations(c_, 2)) / 90.0)
+            row.append(sorted([[round(p[1]), round(p[2])] for p in best]))
+        best += (max(some, key=lambda p: p[0] - sum(over(way(p[1:]), way(q[1:])) for q in best) / 90.0),)     # (four are rare: the fourth is laid beside the three)
+        row.append(sorted([[round(p[1]), round(p[2])] for p in best]))
+        out.append(row)
+    return out
+
+
+def skies_over(nodes, seed):
+    """Where the clouds of each day lie: (kind, x, y of its middle, the day whose dawn takes it), over what nobody has told of yet, thick off the road, none on a stop."""
+    rng = np.random.default_rng(seed)
+    line, of = curve(nodes, 40)
+    out = []
+    for day, (lo, hi) in ((2, (4.4, 8.0)), (3, (8.0, 12.0)), (4, (12.0, 13.0))):
+        want = {2: 5, 3: 5, 4: 3}[day]
+        on = line[(of >= lo) & (of <= hi)]
+        box = on[:, 0].min() - 70, on[:, 0].max() + (110 if day < 4 else 40)
+        for _ in range(4000):
+            if want == 0:
+                break
+            kind = "ABC"[int(rng.integers(3))]
+            w = CLOUDS[kind][1]
+            x, y = rng.uniform(*box), rng.uniform(30, LH - 40)
+            if x - w / 2 < -40 or x + w / 2 > LW + 40:
+                continue
+            near = min(abs(x - n[0]) / (w * 0.5 + 26) + abs(y - n[1]) / 86.0 for n in nodes)
+            if near < 0.92 or any(abs(x - q[1]) / ((w + CLOUDS[q[0]][1]) * 0.56) + abs(y - q[2]) / 150.0 < 1 for q in out):
+                continue
+            j = int(np.argmin(np.hypot(line[:, 0] - x, line[:, 1] - y)))
+            if not lo <= of[j] <= hi:
+                continue
+            out.append([kind, int(x), int(y), day])
+            want -= 1
+    return out
+
+
+def halved(im):
+    a = im.astype(np.float32)
+    al = a[..., 3:] / 255.0
+    a[..., :3] *= al
+    b = cv2.resize(a, (im.shape[1] // 2, im.shape[0] // 2), interpolation=cv2.INTER_AREA)
+    b[..., :3] /= np.maximum(b[..., 3:] / 255.0, 1e-3)
+    return np.clip(b + 0.5, 0, 255).astype(np.uint8)
+
+
+def paints(rgb, n):
+    """n colours for these pixels, chosen so that a rare bright one (a red cap in a green wood) is not lost: a palette, and each pixel's place in it."""
+    q = (rgb.reshape(-1, 3) >> 2).astype(np.int32)
+    key = (q[:, 0] << 12) | (q[:, 1] << 6) | q[:, 2]
+    uniq, back, count = np.unique(key, return_inverse=True, return_counts=True)
+    c = np.stack([(uniq >> 12) & 63, (uniq >> 6) & 63, uniq & 63], 1).astype(np.float32) * 4 + 2
+    if len(c) <= n:
+        return c.astype(np.uint8), back.astype(np.uint8)
+    w = count.astype(np.float32) ** 0.5
+    eye = np.array((0.9, 1.15, 0.8), np.float32)
+    p = c * eye
+    cv2.setRNGSeed(7)
+    mid = p[np.random.default_rng(5).choice(len(p), n, replace=False, p=w / w.sum())]
+    for _ in range(14):
+        d = (p ** 2).sum(1)[:, None] + (mid ** 2).sum(1)[None] - 2 * p @ mid.T
+        k = d.argmin(1)
+        sw = np.bincount(k, w, n)
+        new = np.stack([np.bincount(k, w * p[:, i], n) for i in range(3)], 1) / np.maximum(sw, 1e-6)[:, None]
+        far = d.min(1) * w
+        empty = np.nonzero(sw < 1e-6)[0]
+        if len(empty):
+            new[empty] = p[np.argsort(-far)[:len(empty)]]
+        mid = new.astype(np.float32)
+    k = ((p ** 2).sum(1)[:, None] + (mid ** 2).sum(1)[None] - 2 * p @ mid.T).argmin(1)
+    return np.clip(mid / eye + 0.5, 0, 255).astype(np.uint8), k[back].astype(np.uint8)
+
+
+def few(im, n=256):
+    """256 colours at the most, as the game's own interface pictures have them; what is half seen (an edge, a shadow) keeps a few steps of clearness."""
+    if im[..., 3].min() == 255:
+        pal, at_ = paints(im[..., :3], n)
+        q = Image.fromarray(at_.reshape(im.shape[:2]), "P")
+        q.putpalette(pal.tobytes())
+        return q
+    flat = np.unique(im.reshape(-1, 4).view(np.uint32))
+    if len(flat) <= 256:
+        table = flat.view(np.uint8).reshape(-1, 4)
+        q = Image.fromarray(np.searchsorted(flat, im.reshape(-1, 4).view(np.uint32).ravel()).astype(np.uint8).reshape(im.shape[:2]), "P")
+        q.putpalette(table[:, :3].tobytes())
+        q.info["transparency"] = table[:, 3].tobytes()
+        return q
+    a = im[..., 3]
+    solid, half = a >= 250, (a > 4) & (a < 250)
+    pal, at_ = paints(im[..., :3][solid], 208)
+    index, table = np.zeros(a.shape, np.uint8), [(0, 0, 0, 0)] + [tuple(int(v) for v in c) + (255,) for c in pal]
+    index[solid] = at_ + 1
+    light = im[..., :3].astype(int).sum(axis=2)
+    for lv in range(8):
+        for dark in range(5):
+            m = half & (a // 32 == lv) & (np.minimum(4, light // 110) == dark)
+            if m.any() and len(table) < 256:
+                index[m] = len(table)
+                table.append(tuple(int(v) for v in im[m].astype(float).mean(axis=0)))
+    t = np.array(table, np.uint8)
+    out = Image.fromarray(index, "P")
+    out.putpalette(t[:, :3].tobytes())
+    out.info["transparency"] = t[:, 3].tobytes()
+    return out
+
+
+class Pack:
+    """What has been written: each piece's size in units, the room round it and a 9-slice's border. A whole picture is one file, whatever the window (as the kit's card
+    pictures are): the pack goes to his machine over a slow road. Only a 9-slice has its two sizes, for its border counts in them."""
+
+    def __init__(self, was=None):
+        self.pieces = dict(was or {})
+
+    def save(self, name, im, units, pad=0, border=0, colours=256):
+        if im.dtype != np.uint8:
+            im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)
+        im = im.copy()
+        im[im[..., 3] == 0] = 0
+        if border:
+            im = im[:im.shape[0] // 2 * 2, :im.shape[1] // 2 * 2]
+        for tail, pic in (("@2x", im), ("", halved(im))) if border else (("", im),):
+            q = few(np.ascontiguousarray(pic), colours)
+            q.save(os.path.join(OUT, name + tail + ".png"), optimize=True, **({"transparency": q.info["transparency"]} if "transparency" in q.info else {}))
+        other = os.path.join(OUT, name + "@2x.png")
+        if not border and os.path.exists(other):
+            os.remove(other)
+        self.pieces[name] = {"w": int(round(units[0])), "h": int(round(units[1])), **({"pad": pad} if pad else {}), **({"border": border} if border else {"once": True})}
+
+
+LAND_PX = 1.35                                              # pixels a unit of a land's picture: his window draws 1.385
+
+
+def export(parts=("lands", "pieces", "paper")):
+    os.makedirs(OUT, exist_ok=True)
+    data = json.load(open(DATA, encoding="utf-8")) if os.path.exists(DATA) else {}
+    p = Pack({k: v for k, v in data.get("pieces", {}).items()})
+    if "lands" in parts:
+        for key in LANDS:
+            _L, im = land_picture(key)
+            im = cv2.resize((im * 255 + 0.5).astype(np.uint8), (int(LW * LAND_PX), int(LH * LAND_PX)), interpolation=cv2.INTER_AREA)
+            im = cv2.bilateralFilter(im, 5, 16, 1.6)        # (the finest grain goes: it is what a picture weighs, and nobody sees it)
+            im = np.dstack([im, np.full(im.shape[:2], 255, np.uint8)])
+            half = int((LW / 2 + 4) * LAND_PX)
+            p.save("Land%sL" % cap(key), im[:, :half], (LW / 2 + 4, LH), colours=176)
+            p.save("Land%sR" % cap(key), im[:, -half:], (LW / 2 + 4, LH), colours=176)
+    if "pieces" in parts:
+        for n in PIECES:
+            for name, u, fade, line in (("Stop", STOP_U, False, 2.6), ("Now", NOW_U, False, 3.2), ("Pin", PIN_U, False, 2.0)) + ((("Side", SIDE_U, True, 1.8),) if n in FORKED else ()):
+                f = outlined(*piece(n, u * PXU), line=line * 0.75, light=u * 1.8)
+                p.save(name + cap(n), dim(f) if fade else f, (piece_size(u * PXU)[0] / PXU,) * 2)
+        for g in GOODS:
+            if g == "coin":
+                continue
+            p.save("Good" + cap(g), good(g, 88, PXU), (88, 88))
+            p.save("Small" + cap(g), good("coin" if g == "gold" else g, 34), (34, 34))
+        for k, (seed, w) in CLOUDS.items():
+            for i, thin in enumerate((0.0, 0.35, 0.62, 0.84)):
+                c = cloud(seed, w, thin)
+                H, W = c.shape[0] + 40, c.shape[1] + 16
+                q = np.zeros((H, W, 4), np.float32)
+                q[34:34 + c.shape[0], 12:12 + c.shape[1], 3] = c[..., 3] * 0.34
+                q[..., :3] = np.array((0.06, 0.07, 0.24))
+                a = c[..., 3:]
+                q[:c.shape[0], :c.shape[1], :3] = q[:c.shape[0], :c.shape[1], :3] * (1 - a) + c[..., :3] * a
+                q[:c.shape[0], :c.shape[1], 3] = np.maximum(q[:c.shape[0], :c.shape[1], 3], c[..., 3])
+                p.save("Cloud%s%d" % (k, i), q, (W / PXU, H / PXU))
+    if "paper" in parts:
+        f = frame()
+        q = np.zeros((f.shape[0] + 8, f.shape[1] + 8, 4), np.uint8)
+        q[4:-4, 4:-4] = f
+        q = big(under(q, 3, 4, 0.55, 2), int(TEX * PXU))
+        half = int((q.shape[1] / 2 + 4 * PXU) // 2 * 2)
+        p.save("FrameL", q[:, :half], (half / PXU, q.shape[0] / PXU), pad=8)
+        p.save("FrameR", q[:, -half:], (half / PXU, q.shape[0] / PXU), pad=8)
+        for k, (key, name) in enumerate((("wood", "The Waking Wood"), ("reach", "The Golden Reach"), ("cold", "The Standing Cold"))):
+            b = plank_board(name, seed=k + 1)
+            p.save("Title" + cap(key), b, (b.shape[1] / PXU, b.shape[0] / PXU))
+        for n, on in (("PipOn", True), ("PipOff", False)):
+            p.save(n, pip(on), (14, 14))
+        for n in ("won", "lost", "found", "past"):
+            p.save("Seal" + cap(n), seal(n), (30, 30))
+        p.save("Halo", big(halo(176), 2), (176, 109))
+        p.save("Here", big(pin(), 2), (52, 66))
+        p.save("Compass", compass(), (76, 76))
+        for i in range(24):
+            p.save("Needle%02d" % i, pointer(15 * i, 56), (28, 28))
+        p.save("Strip", shaded(ribbon(56)), (ribbon(56).shape[1] * TEX + 2 * PAD, 56 + 2 * PAD), PAD, 34)
+        p.save("Tag", shaded(ribbon(28, 14, 5, 0.05, False)), (ribbon(28, 14, 5, 0.05, False).shape[1] * TEX + 2 * PAD, 28 + 2 * PAD), PAD, 20)
+        w = wood_strip()
+        p.save("Slat", w, (w.shape[1] / 2, w.shape[0] / 2), 0, 14)
+        for n, (cw, ch, seed) in {"Hand": (660, 112, 31), "Found": (430, 104, 37), "Wide": (580, 194, 41), "Mid": (520, 194, 42), "Slim": (424, 194, 43)}.items():
+            p.save(n, sheet_card(cw, ch, seed), (cw + 2 * PAD, ch + 2 * PAD), PAD)
+            if n in ("Wide", "Mid", "Slim"):                # (the one he walks at has a gold edge; Low: where no way has more than two lines to say)
+                p.save(n + "On", sheet_card(cw, ch, seed, True), (cw + 16, ch + 16), PAD)
+                p.save(n + "Low", sheet_card(cw, 136, seed + 10), (cw + 2 * PAD, 136 + 2 * PAD), PAD)
+                p.save(n + "LowOn", sheet_card(cw, 136, seed + 10, True), (cw + 16, 136 + 16), PAD)
+        for l in "F2":
+            p.save("Key" + l, keycap(l), (40, 40))
+        for t in CLASS:
+            p.save("Ring" + t, head_frame(50, t, 6), (62, 62))
+            p.save("Head" + t, head_frame(124, t, 12, t == "Keeper"), (148, 148))
+        p.save("HpBed", health(60, 9, False), (60, 9))
+        p.save("HpFill", health(60, 7, True), (4, 7))
+    have = {os.path.basename(f)[:-4] for f in os.listdir(OUT) if f.endswith(".png") and "@2x" not in f}
+    data["pieces"] = {k: v for k, v in sorted(p.pieces.items()) if k in have}
+    data["map"] = {"sheet": list(SHEET), "window": list(WINDOW), "land": [LW, LH], "foot": {n: [round(v, 1) for v in foot(u)] for n, u in (("Stop", STOP_U), ("Now", NOW_U), ("Side", SIDE_U), ("Pin", PIN_U))},
+                   "lands": {k: {"nodes": [list(n) for n in NODES[k]], "pips": [[[round(x, 1), round(y, 1)] for x, y in way_pips(NODES[k], leg, clear_=38)] for leg in range(END)],
+                                 "sides": spots(NODES[k]), "fans": fans(NODES[k]), "clouds": skies_over(NODES[k], i + 2)} for i, k in enumerate(LANDS)}}
+    with open(DATA, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=None, separators=(", ", ": "), ensure_ascii=False)
+        f.write("\n")
+    print("wrote", len(p.pieces), "pieces,", sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024, "KB")
 
 
 if __name__ == "__main__":
@@ -2193,3 +2576,5 @@ if __name__ == "__main__":
         lay(health(60, 8, False), 10, 1150)
         lay(np.repeat(health(60, 8, True), 12, 1), 160, 1150)
         c.save(a[1] if len(a) > 1 else "/tmp/y10-road/road.png")
+    if a and a[0] == "export":
+        export(a[1:] or ("lands", "pieces", "paper"))
