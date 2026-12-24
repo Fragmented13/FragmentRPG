@@ -42,3 +42,13 @@ stand-ins are hard to judge. Cells show our own paintings; `game` after the look
 move where it has one (`real3.GAME` names them); the pictures
 lie in `<folder>/icons`, as its creature portraits lie in `<folder>/portraits`. Its frames and its pictures show Hytale's own art, so
 they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.
+
+## Films and fast looking (Dec 24, 2026)
+
+- `design/render/reel6.py` films any move, evolution, creature's trick or whole fight by the stage's own cues, without the game:
+  `src/test/java/dev/fragment/rpg/world/Reel.java` writes the data tick by tick (`form "Fire Hawk"`, `trick "Goblin Lobber"`, `move Mage "Lava Wave" 1`,
+  `fight 7 2`), then `python3 reel6.py strip | one | film data.jsonl out.png|.mp4|.gif` with `--ground meadow|earth|sand|snow`, `--hour 21`, `--whole` (his whole
+  screen), `--slow 2`. Bodies are stand-ins (stand5.py) with a few poses; the game's own particle systems are not drawn, and their names are printed.
+- `design/render/fast3.py` with `fast3.c` draws models of the pack in C, about 40 ms a picture (`Model.pack("Rpg_...")`, `Scene`); the library is built by gcc on
+  first use into `~/.cache/fragment`. `blocky.render` stays the reference for the still boards.
+- `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.
