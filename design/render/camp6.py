@@ -750,7 +750,7 @@ def crown():
 # what hangs for whom: the creature by its name in the rules; the first of a row is the one whose name the trophy has
 TROPHIES = {"Wolf": (wolf, ("Wolf",)), "Trork": (trork, ("Trork Warrior", "Trork Sentry", "Trork Doctor Witch")), "Skull": (skull, ("Zombie", "Ghoul", "Skeleton Archer")), "Spider": (spider, ("Spider",)),
             "Antlers": (antlers, ("Mosshorn",)), "Claw": (claw, ("Fen Stalker",)), "Bark": (bark, ("Root Spirit",)), "Bloom": (bloom, ("Hedera",)), "Fist": (fist, ("Aberrant Brute",)), "Tusk": (tusk, ("Trork Chieftain",)),
-            "Goblin": (goblin, ("Goblin Scrapper", "Goblin Thief", "Goblin Guardian")), "Bomb": (bomb, ("Goblin Lobber", "Goblin Burner")), "Pick": (pick, ("Goblin Miner", "Goblin Mace")), "Ember": (ember, ("Magma Toad",)),
+            "Goblin": (goblin, ("Goblin Scrapper", "Goblin Thief", "Goblin Guardian", "Goblin Food Bearer")), "Bomb": (bomb, ("Goblin Lobber", "Goblin Burner")), "Pick": (pick, ("Goblin Miner", "Goblin Mace")), "Ember": (ember, ("Magma Toad",)),
             "Core": (core, ("Firesteel Golem",)), "Bell": (bell, ("Feastmaster",)), "Shard": (shard, ("Void Larva", "Void Crawler", "Voidtaken Goblin")), "Eye": (void_eye, ("Void Eye", "Great Void Eye")),
             "Shroud": (shroud, ("Void Spectre", "Void Necromancer")), "Tentacle": (tentacle, ("Void Tentacle", "Void Fiend")), "Paw": (paw, ("Voidtaken Bear",)), "Crown": (crown, ("Void Guardian",))}
 for _w, (_f, _who) in TROPHIES.items():
