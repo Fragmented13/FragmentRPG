@@ -329,7 +329,7 @@ class FormSheetTest {
         for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());
-            if (x == null || b.now - l.at() > 700) continue;
+            if (x == null || b.now - l.at() > (l.where() != null ? 2600 : 700)) continue;
             Stage.HitPlace p = place(b, x);
             Prop.Def def = Prop.def(l.look());
             boolean lies = def != null && def.ground();                    // it lies at the feet, square to the lane
@@ -337,7 +337,7 @@ class FormSheetTest {
             o.put("look", def == null ? l.look() : def.from(x.unit.side != Unit.ENEMIES).id());
             o.put("ground", lies);
             o.put("ms", b.now - l.at());
-            o.put("at", lies ? new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
+            o.put("at", lies ? l.where() != null ? l.where() : new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
             o.put("yaw", lies ? 0.0 : Math.toDegrees(Math.atan2(p.toF(), p.toR())));
             o.put("scale", lies ? 1.0 : Stage.scale(x.place.size(), false, 1.76, LOOK.hit()));
             hits.add(o);

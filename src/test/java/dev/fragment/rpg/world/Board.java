@@ -70,7 +70,11 @@ public final class Board implements Extras.Where {
     }
 
     /** Something that was struck a moment ago: which picture lands on whom. */
-    public record Landed(String what, String look, String element, Unit on, long at) { }
+    public record Landed(String what, String look, String element, Unit on, long at, double[] where) {
+        Landed(String what, String look, String element, Unit on, long at) {
+            this(what, look, element, on, at, null);
+        }
+    }
 
     public static final int TICK = 50;
     /** The lawn: flat, no plants. */
@@ -238,6 +242,11 @@ public final class Board implements Extras.Where {
                     boolean aid = act != null && act.unit != null && act.unit.side == c.unit.side;
                     String under = c.what.equals("land") && !aid && playing != null ? this.look.under(look, dev.fragment.rpg.stage.Blow.at(playing, c.at)) : null;
                     if (under != null) landed.add(new Landed("under", under, c.text, c.unit, now));
+                }
+                if (b != null && c.what.equals("scene")) {
+                    Grounds.Place p = place(c);
+                    if (Prop.def(c.asset) == null || p == null) throw new IllegalStateException("a piece of a great move that is not there: " + c);
+                    landed.add(new Landed("scene", c.asset, null, c.unit, now, new double[]{p.f(), p.r(), 0}));
                 }
                 if (b != null && c.what.equals("travel")) {
                     flying.add(c);

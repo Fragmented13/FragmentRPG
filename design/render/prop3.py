@@ -1128,7 +1128,9 @@ def export():
                        "ground": True, "erupt": BEATS["erupt"], "break": BEATS["break"]}
     export_flats(props)
     import blows6
+    import scenes6
     blows6.export(props)
+    scenes6.export(props)
     with open(os.path.join(REPO, "src", "main", "resources", "rpg", "props.json"), "w") as f:
         json.dump(props, f, indent=1)
         f.write("\n")

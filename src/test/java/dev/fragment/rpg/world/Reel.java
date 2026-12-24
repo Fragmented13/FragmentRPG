@@ -279,7 +279,7 @@ public final class Reel {
             o.put("what", l.what());
             o.put("element", l.element());
             o.put("ms", b.now - l.at());
-            o.put("at", ground ? new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
+            o.put("at", ground ? l.where() != null ? l.where() : new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
             o.put("feet", new double[]{x.f, x.r, x.u});
             o.put("box", new double[]{box.nose(), box.tail(), box.halfWide(), box.tall()});
             o.put("foe", x.unit.side == Unit.ENEMIES);

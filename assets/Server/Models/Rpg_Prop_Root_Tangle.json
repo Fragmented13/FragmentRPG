@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Root_Tangle.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Root_Tangle_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.56,
+      "Y": 0.0,
+      "Z": -1.94
+    },
+    "Max": {
+      "X": 2.56,
+      "Y": 1.71,
+      "Z": 1.94
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Root_Tangle/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

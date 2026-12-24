@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Slam_Rises.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Slam_Rises_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.64,
+      "Y": 0.0,
+      "Z": -2.43
+    },
+    "Max": {
+      "X": 2.64,
+      "Y": 2.91,
+      "Z": 2.43
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Slam_Rises/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

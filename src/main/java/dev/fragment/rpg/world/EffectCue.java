@@ -66,6 +66,9 @@ final class EffectCue {
                 String under = aid || b.options.reduced || b.segment() == null ? null : b.look.under(landing, dev.fragment.rpg.stage.Blow.at(b.segment(), c.at));
                 if (under != null) land(b, under, u, now);          // a heavy one, to the ground beneath him
             }
+            case "scene" -> {                       // a piece of a great move: it lies on the ground, where its word says; a calm fight has none
+                if (u != null && !b.options.reduced) scene(b, c, u, now);
+            }
             // laid over a blow's own landing (a critical, the blow that ends a life), or in its place (a miss, a guard)
             case "crit", "kill", "miss", "guard" -> {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
@@ -87,6 +90,20 @@ final class EffectCue {
         Prop.Def prop = Prop.def(id);
         if (prop == null) particle(b, id, chest(u), b.look.seconds("land"));
         else stand(b, prop, u, now);
+    }
+
+    /** A piece of a great move (rpg/tricks.json, great): square to the lane, at the unit's feet or in the middle of its rank or its side as they stand now. */
+    private static void scene(Battle b, Cue c, BattleUnit u, long now) {
+        Prop.Def def = Prop.def(c.asset);
+        dev.fragment.rpg.stage.Grounds.Place at = b.arena == null ? null : GroundCue.place(b, c);
+        if (def == null || at == null) {
+            if (def == null) Quiet.note("no prop named " + c.asset + " for a great move");
+            return;
+        }
+        Vector3d floor = b.arena.at(at.f(), at.r(), 0);
+        Prop.Placed p = Prop.place(def, b.arena, new Vector3d(floor.x, u.pos.y, floor.z), u.place.size(), u.unit.side == Unit.ENEMIES, false, null, b.look.hit());
+        Prop.Standing s = Prop.stand(b.store(), def, p.floor(), p.yaw(), 1, true, now);
+        if (s != null) b.runners.add(s);
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */

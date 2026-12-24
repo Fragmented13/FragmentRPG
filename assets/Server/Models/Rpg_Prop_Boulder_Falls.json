@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Boulder_Falls.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Boulder_Falls_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.14,
+      "Y": 0.0,
+      "Z": -2.6
+    },
+    "Max": {
+      "X": 3.14,
+      "Y": 2.01,
+      "Z": 2.6
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Boulder_Falls/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

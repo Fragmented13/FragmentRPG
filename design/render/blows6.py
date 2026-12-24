@@ -47,7 +47,7 @@ def splinters(r, n, at, seed, ramp, sizes=((4, 18, 4), (5, 13, 4), (3, 22, 3)), 
     chips(r, n, at, seed, ramp, sizes, name=name, **how)
 
 
-def chips(r, n, at, seed, ramp, sizes=(8, 10, 13), speed=(1.8, 3.4), up=(1.6, 4.2), t0=3, life=42, ahead=0.8, name="Chip", glow=False, paint=None, wide=TAU, aim=0.0, toward=0.8, flat=3, hold=None, grow=(0.5, 1.0, 3)):
+def chips(r, n, at, seed, ramp, sizes=(8, 10, 13), speed=(1.8, 3.4), up=(1.6, 4.2), t0=3, life=42, ahead=0.8, name="Chip", glow=False, paint=None, wide=TAU, aim=0.0, toward=0.8, flat=3, hold=None, grow=(0.5, 1.0, 3), floor=FLOOR):
     """Pieces that fly out of the hit and fall."""
     for i in range(n):
         ang = aim - wide / 2 + wide * (i + 0.5 + rnd(i, seed, -0.3, 0.3)) / n
@@ -55,7 +55,7 @@ def chips(r, n, at, seed, ramp, sizes=(8, 10, 13), speed=(1.8, 3.4), up=(1.6, 4.
         p = (paint or chunk)(ramp, seed + i % 6)
         twin = next((j for j in range(i) if sizes[j % len(sizes)] == s and i - j >= 2 * len(sizes)), None)
         three = s if isinstance(s, tuple) else (s, s, max(3, s - flat))
-        r.block("%s%d" % (name, i + 1), three, p, thrown(at, (v * math.cos(ang) + ahead, rnd(i, seed + 2, *up), v * math.sin(ang) * 0.6 + toward), seed + 10 + i, t0 + i % 2, life, grow=grow, half=max(three) * 0.4, hold=hold),
+        r.block("%s%d" % (name, i + 1), three, p, thrown(at, (v * math.cos(ang) + ahead, rnd(i, seed + 2, *up), v * math.sin(ang) * 0.6 + toward), seed + 10 + i, t0 + i % 2, life, grow=grow, half=max(three) * 0.4, hold=hold, floor=floor),
                 like=None if twin is None else "%s%d" % (name, twin + 1), glow=glow)
 
 
@@ -466,11 +466,13 @@ def ice(foe=False):
 
 
 # ------------------------------------------------------------------------------------------------ the void
-def hole(a, wide, high, turn=0.0, salt=1, stars=1.0, rim=0.13, ragged=0.16, ramp=VOID, heart=None):
+def hole(a, wide, high, turn=0.0, salt=1, stars=1.0, rim=0.13, ragged=0.16, ramp=VOID, heart=None, torn=False):
     """A place torn open: black within, with a slow whirl of dim light in it, and an edge that burns white, pink and violet outward."""
     r = np.hypot(a.X / max(1e-6, wide), a.Y / max(1e-6, high))
     ang = np.arctan2(a.Y / max(1e-6, high), a.X / max(1e-6, wide))
     edge = 1 + ragged * (0.55 * np.sin(5 * ang + salt) + 0.45 * np.sin(9 * ang - 1.7 * salt) * (np.cos(3 * ang + salt) > -0.4))
+    if torn:                                                                    # no two of its lobes alike
+        edge = 1 + ragged * (0.50 * np.sin(2 * ang + 1.3 * salt) + 0.40 * np.sin(3 * ang - salt) + 0.38 * np.sin(7 * ang + 2.1 * salt) + 0.30 * np.sin(13 * ang + 0.7 * salt))
     q = r / edge                                                                # 0 in the middle, 1 at the edge
     lit = 1 + rim / max(0.2, min(wide, high))
     m = q <= lit
@@ -987,16 +989,22 @@ def thorn_rake(foe=True):
 
 
 def bubble(ramp, seed=1, up=0.0):
-    """A drop's or a bubble's block: its corners gone, a hard light at the upper left, deep below."""
+    """A drop's or a bubble's block: its corners gone, a hard light at the upper left, deep below; a large one is hollow, bright round its edge."""
     def paint(side, w, h, frame=None):
         i, j = np.mgrid[0:h, 0:w]
         u, v = (j + 0.5) / w * 2 - 1, (i + 0.5) / h * 2 - 1
+        big = min(w, h) >= 14
         t = {"top": 0.66, "front": 0.52, "left": 0.58, "right": 0.38, "back": 0.36, "bottom": 0.26}[side] + up - 0.16 * v - 0.08 * u
-        t = np.where((u + 0.35) ** 2 + (v + 0.40) ** 2 < 0.10, 0.95, t)
+        if big:
+            d = np.hypot(u, v) * 0.6 + np.maximum(np.abs(u), np.abs(v)) * 0.4
+            t = t - 0.20 + 0.42 * np.clip((d - 0.52) / 0.40, 0, 1) ** 1.5 + 0.14 * np.clip((u + v - 0.3) / 0.8, 0, 1) * (d < 0.8)
+            t = np.where((np.hypot((u + 0.38) * 1.0, (v + 0.42) * 1.5) < 0.24), 0.97, t)
+        else:
+            t = np.where((u + 0.35) ** 2 + (v + 0.40) ** 2 < 0.10, 0.95, t)
         img = np.zeros((h, w, 4), np.uint8)
-        img[..., :3] = np.round(shade(ramp, t, 10))
+        img[..., :3] = np.round(shade(ramp, np.clip(t, 0.03, 1), 10))
         img[..., 3] = 255
-        return corners(img, 2 if min(w, h) > 6 else 1)
+        return corners(img, max(2, min(w, h) // 5) if min(w, h) > 6 else 1)
     return paint
 
 
@@ -1009,28 +1017,34 @@ def drops(r, n, at, seed, ramp, t0=4, sizes=(9, 7, 6), speed=(2.0, 4.0), up=(1.6
                 like="%s%d" % (name, i % len(sizes) + 1) if i >= len(sizes) else None, glow=True)
 
 
-def splash(a, q, ramp, salt, big=1.0, n=9, at=(0.0, 0.0)):
-    """A pop of something wet: a crown of fingers with drops at their ends that runs out and comes apart. q: 0..1."""
+def splash(a, q, ramp, salt, big=1.0, n=9, at=(0.0, 0.0), arc=(0.0, TAU)):
+    """A pop of something wet: fingers of it, none as long as the next, that run out, bend down and come apart into drops. q: 0..1. arc: from and to
+    which way it is thrown."""
     x0, y0 = at
-    m = np.zeros_like(a.on)
-    core = 0.50 * big * (0.55 + 0.45 * out(q * 3, 2)) * (1 - 0.75 * max(0.0, q - 0.25) / 0.75)
     r, ang = a.polar(x0, y0)
+    core = 0.46 * big * (0.55 + 0.45 * out(q * 3, 2)) * (1 - 0.80 * max(0.0, q - 0.22) / 0.78)
+    m = np.zeros_like(a.on)
     if core > 0.05:
-        m |= r <= core * (1 + 0.10 * np.sin(n * ang + salt))
+        m |= r <= core * (1 + 0.16 * np.sin(5 * ang + salt) + 0.10 * np.sin(8 * ang - 2.0 * salt))
     for k in range(n):
-        b = TAU * (k + rnd(k, salt, -0.28, 0.28)) / n
-        far = big * rnd(k, salt + 1, 0.70, 1.10) * out(0.25 + q, 2.2)
-        z = big * rnd(k, salt + 2, 0.085, 0.15) * (1 - 0.6 * q)
-        x, y = x0 + far * math.cos(b), y0 + far * math.sin(b) - 0.25 * q * q * big
-        m |= np.hypot(a.X - x, a.Y - y) <= z
-        if q < 0.55:
-            m |= a.stroke(x0 + core * 0.7 * math.cos(b), y0 + core * 0.7 * math.sin(b), x, y, 0.10 * big * (1 - q), z * 0.55)
+        b = arc[0] + (arc[1] - arc[0]) * (k + 0.5 + rnd(k, salt, -0.42, 0.42)) / n
+        far = big * (0.50 + 0.72 * rnd(k, salt + 1) ** 0.8) * out(0.25 + q, 2.2)
+        fall = 0.75 * big * q * q * (0.6 + 0.8 * rnd(k, salt + 4))
+        foot, z = big * rnd(k, salt + 2, 0.095, 0.190) * (1 - 0.75 * q), big * rnd(k, salt + 3, 0.050, 0.105) * (1 - 0.55 * q)
+        x, y = x0 + far * math.cos(b), y0 + far * math.sin(b) - fall
+        if q < 0.60:                                                            # the finger: thick where it leaves, thin at its end, bent by its own weight
+            hx, hy = x0 + 0.55 * far * math.cos(b), y0 + 0.55 * far * math.sin(b) - 0.10 * fall
+            m |= a.stroke(x0 + core * 0.6 * math.cos(b), y0 + core * 0.6 * math.sin(b), hx, hy, foot, foot * 0.62)
+            m |= a.stroke(hx, hy, x, y, foot * 0.62, 0.016)
+        if q > 0.10 or k % 3 == 0:                                              # and the drops it lets go of: round ahead, thin behind
+            d = (0.10 + 0.34 * q) * big
+            m |= a.stroke(x + d * math.cos(b), y + d * math.sin(b) - 0.4 * d * q, x + (d + 1.5 * z) * math.cos(b), y + (d + 1.5 * z) * math.sin(b) - 0.6 * d * q, z * 0.35, z)
     if q > 0.35:                                                                # it opens in the middle
         m &= r > core * (0.2 + 0.9 * (q - 0.35) / 0.65) * 1.3
     near = ndimage.distance_transform_edt(m) * a.one
-    a.lay(m, np.clip(0.34 + 2.4 * near, 0.34, 0.78) - 0.22 * q + 0.10 * (a.Y - y0) - 0.06 * (a.X - x0), ramp)
+    a.lay(m, np.clip(0.34 + 2.4 * near, 0.34, 0.74) - 0.22 * q + 0.10 * (a.Y - y0) - 0.06 * (a.X - x0), ramp)
     inner = ndimage.distance_transform_edt(m) > 3
-    a.lay(inner & ~np.roll(np.roll(inner, 2, 0), 2, 1), 0.97 - 0.2 * q, ramp)
+    a.lay(inner & ~np.roll(np.roll(inner, 2, 0), 2, 1), 0.94 - 0.2 * q, ramp)
     a.rim(ramp, 0.0, 2 if q < 0.6 else 1, of=m)
 
 
@@ -1706,12 +1720,13 @@ def rolling(r, n, ramp, seed, late, hot=None, reach=(6.0, 7.4), big=(0.62, 1.0),
 def quake(name="Quake", ramp=ROCK, light=HOT, dusts=SMOKE, big=1.0, late=4, slabs=9, dark=None):
     """Cracks run out from his feet with fire in them, slabs jump and tilt, a ring of dust rolls away over the grass."""
     r = Rig(name, 84, ground=True, seed=161)
+    fine = 40 if big <= 1.2 else 26
     times = [late, late + 2, late + 4, late + 7, late + 11, late + 16, late + 23, late + 32, late + 42, late + 52]
     cr = branches(8, 651, 0.95, 1.40, big)
     pics = []
     for t in times:
         f = t - late
-        a = Art(3.0 * big, 3.0 * big, 40)
+        a = Art(3.0 * big, 3.0 * big, fine)
         run, q = min(1.0, 0.35 + f / 6.0), max(0.0, (f - 8) / 50.0)
         left = run * (1 - 0.6 * max(0.0, q - 0.35) / 0.65)
         for hot in (0, 1):
@@ -1722,7 +1737,7 @@ def quake(name="Quake", ramp=ROCK, light=HOT, dusts=SMOKE, big=1.0, late=4, slab
                 elif q < 0.9:
                     a.line(ln[:n], w * 0.72 * (1 - 0.7 * q), 0.012, max(0.10, 0.98 - 1.05 * q), light)
         pics.append(a)
-    r.draw(pics, times, late + 62, name="Cracks", flat=True, dense=40, y=1.0)
+    r.draw(pics, times, late + 62, name="Cracks", flat=True, dense=fine, y=1.0)
     r.breaks = late + 62
     for i, ang in enumerate(ring_of(slabs, 661)):
         R = rnd(i, 662, 34, 56) * big
@@ -1894,12 +1909,13 @@ def void_ring(name="Void_Ring", ramp=VOID, stone=OBSID, big=1.0, shards=12):
 def bog(name="Bog", ramp=MOSS, big=1.0, bubbles=13):
     """A sour pool spreads under him; bubbles swell on it and pop, one here, one there, until it soaks away."""
     r = Rig(name, 88, ground=True, seed=221)
+    fine = 40 if big <= 1.2 else 24
     late = 3
     times = [late, late + 3, late + 6, late + 10, late + 18, late + 28, late + 40, late + 52, late + 63]
     pics = []
     for i, t in enumerate(times):
         f = t - late
-        a = Art(3.1 * big, 3.1 * big, 40)
+        a = Art(3.1 * big, 3.1 * big, fine)
         run, q = out(min(1.0, 0.28 + f / 12.0), 1.8), max(0.0, (f - 38) / 40.0)
         d, ang = a.polar()
         edge = big * run * (0.92 + 0.13 * np.sin(5 * ang + 0.7) + 0.09 * np.sin(8 * ang - 1.1) + 0.02 * np.sin(3 * ang + 0.3 * i)) * (1 - 0.45 * q)
@@ -1915,11 +1931,11 @@ def bog(name="Bog", ramp=MOSS, big=1.0, bubbles=13):
         a.rim(ramp, 0.0, 2 if q < 0.5 else 1, of=m)
         a.cut(a.on & (noise(a.px, a.py, 3, 774) < 1.3 * max(0.0, q - 0.35)))
         pics.append(a)
-    r.draw(pics, times, late + 74, name="Pool", flat=True, dense=40, y=1.0)
+    r.draw(pics, times, late + 74, name="Pool", flat=True, dense=fine, y=1.0)
     r.breaks = late + 66
     for i in range(bubbles):
-        ang, R, z = spread(bubbles, (i * 5) % bubbles, 781), rnd(i, 782, 18, 60) * big, (13, 10, 16)[i % 3]
-        t0, l = late + 4 + int(3.6 * i), int(rnd(i, 783, 17, 26))
+        ang, R, z = spread(bubbles, (i * 5) % bubbles, 781), rnd(i, 782, 18, 60) * big, int((13, 10, 16)[i % 3] * big ** 0.7)
+        t0, l = late + 4 + int(47 * i / bubbles), int(rnd(i, 783, 17, 26))
 
         def way(f, ang=ang, R=R, t0=t0, l=l, z=z):
             g = f - t0

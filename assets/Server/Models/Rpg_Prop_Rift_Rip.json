@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Rift_Rip.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Rift_Rip_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.72,
+      "Y": 0.0,
+      "Z": -2.86
+    },
+    "Max": {
+      "X": 3.72,
+      "Y": 2.02,
+      "Z": 2.86
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Rift_Rip/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
