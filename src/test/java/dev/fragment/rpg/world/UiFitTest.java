@@ -163,7 +163,7 @@ class UiFitTest {
                 {{1850, 500}, {1860, 560}, {1870, 620}, {1880, 680}, {1890, 740}}};             // at the screen's edge
         for (double[][] heads : crowds) {
             List<Marks.Mark> all = new ArrayList<>();
-            for (double[] h : heads) all.add(new Marks.Mark(h[0], h[1], "Mini_Bite", "188", null, "FaceR_Tank", all.size() == 2, 3, 2, 4, 0.6, all.size() - 2, 0.3 - all.size() / 8.0));
+            for (double[] h : heads) all.add(new Marks.Mark(h[0], h[1], "Mini_Bite", "188", null, "FaceR_Tank", all.size() == 2, 3, 2, 4, 0.6, all.size() - 2, 0.3 - all.size() / 8.0, all.size() % 3 - 1));
             List<int[]> panels = Marks.panels(kit, 5);
             int[][] at = Marks.settle(kit, all, panels);
             for (int i = 0; i < at.length; i++) {

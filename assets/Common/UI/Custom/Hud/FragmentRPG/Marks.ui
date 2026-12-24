@@ -106,6 +106,18 @@ Group #RpgMarks {
       Background: "Kit/Brace.png";
       Visible: false;
     }
+
+    Group #RpgI0Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI0Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
+      Visible: false;
+    }
   }
 
   Group #RpgI1 {
@@ -208,6 +220,18 @@ Group #RpgMarks {
     Group #RpgI1B3 {
       Anchor: (Left: 96, Top: -9, Width: 14, Height: 14);
       Background: "Kit/Brace.png";
+      Visible: false;
+    }
+
+    Group #RpgI1Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI1Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
       Visible: false;
     }
   }
@@ -314,6 +338,18 @@ Group #RpgMarks {
       Background: "Kit/Brace.png";
       Visible: false;
     }
+
+    Group #RpgI2Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI2Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
+      Visible: false;
+    }
   }
 
   Group #RpgI3 {
@@ -416,6 +452,18 @@ Group #RpgMarks {
     Group #RpgI3B3 {
       Anchor: (Left: 96, Top: -9, Width: 14, Height: 14);
       Background: "Kit/Brace.png";
+      Visible: false;
+    }
+
+    Group #RpgI3Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI3Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
       Visible: false;
     }
   }
@@ -522,6 +570,18 @@ Group #RpgMarks {
       Background: "Kit/Brace.png";
       Visible: false;
     }
+
+    Group #RpgI4Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI4Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
+      Visible: false;
+    }
   }
 
   Group #RpgI5 {
@@ -624,6 +684,18 @@ Group #RpgMarks {
     Group #RpgI5B3 {
       Anchor: (Left: 96, Top: -9, Width: 14, Height: 14);
       Background: "Kit/Brace.png";
+      Visible: false;
+    }
+
+    Group #RpgI5Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI5Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
       Visible: false;
     }
   }
@@ -730,6 +802,18 @@ Group #RpgMarks {
       Background: "Kit/Brace.png";
       Visible: false;
     }
+
+    Group #RpgI6Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI6Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
+      Visible: false;
+    }
   }
 
   Group #RpgI7 {
@@ -832,6 +916,18 @@ Group #RpgMarks {
     Group #RpgI7B3 {
       Anchor: (Left: 96, Top: -9, Width: 14, Height: 14);
       Background: "Kit/Brace.png";
+      Visible: false;
+    }
+
+    Group #RpgI7Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI7Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
       Visible: false;
     }
   }
@@ -937,6 +1033,31 @@ Group #RpgMarks {
       Anchor: (Left: 96, Top: -9, Width: 14, Height: 14);
       Background: "Kit/Brace.png";
       Visible: false;
+    }
+
+    Group #RpgI8Aim {
+      Anchor: (Left: -8, Top: -8, Width: 168, Height: 64);
+      Background: "Kit/MarkAim.png";
+      Visible: false;
+    }
+
+    Group #RpgI8Far {
+      Anchor: (Left: -1, Top: -1, Width: 154, Height: 64);
+      Background: #05070c(0.62);
+      Visible: false;
+    }
+  }
+
+  Group #RpgMine {
+    Anchor: (Left: 400, Top: 400, Width: 60, Height: 84);
+    LayoutMode: Full;
+    Visible: false;
+
+    Sprite #RpgMineStrip {
+      Anchor: (Left: 0, Top: 0, Width: 60, Height: 84);
+      TexturePath: "Kit/Turn_Ours.png";
+      Frame: (Width: 60, Height: 84, PerRow: 5, Count: 10);
+      FramesPerSecond: 12;
     }
   }
 }

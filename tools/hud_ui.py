@@ -236,6 +236,7 @@ def party():
 
 
 # ------------------------------------------------------------------------------------------------------ the skill bar
+AIMS = 6
 BAR_W, BAR_H, BAR_PANEL, CELL, CELL_PITCH, CELL_GAP = 976, 206, (10, 42, 956, 150), 76, 101, 18
 CELL_TOP = BAR_PANEL[1] + 16
 SIGNATURE = 7
@@ -270,7 +271,12 @@ def skillbar():
         names.append(group("RpgName%d" % i, at(cell_left(i) - 12, CELL_TOP + CELL + 12, nw, 44),
                            label("RpgN%d" % i, at(0, 11, nw, 22), 18, INK, "", "Center"), label("RpgM%d" % i, at(0, 19, nw, 22), 18, INK, "", "Center", visible=False),
                            label("RpgNs%d" % i, at(-2, 11, nw + 4, 22), 16, INK, "", "Center", visible=False)))
-    return group("RpgBar", at(bottom=0, w=BAR_W, h=BAR_H), sliced("RpgBarPanel", "Slab", *BAR_PANEL), *cells, *names, visible=False)
+    # whose skills they are, over the bar's left end: their face in a ring, their name on their class's cloth
+    tw, th = size("Tab_Mage")
+    tab = group("RpgTab", at(20, BAR_PANEL[1] - th + 8, tw, th), bg=tex("Tab_Mage"), visible=False)
+    face = group("RpgTabFace", at(20 + 7, BAR_PANEL[1] - th + 8 + 7, 48, 48), bg=tex("FaceR_Mage"), visible=False)
+    name = label("RpgTabName", at(20 + 68, BAR_PANEL[1] - th + 8 + 9, tw - 98, 43), 24, NUM, "", visible=False)
+    return group("RpgBar", at(bottom=0, w=BAR_W, h=BAR_H), tab, face, name, sliced("RpgBarPanel", "Slab", *BAR_PANEL), *cells, *names, visible=False)
 
 
 # ----------------------------------------------------------------------------------------------------- the move's card
@@ -495,15 +501,21 @@ def marks():
                          group(m + "Count", at(-15, -15, 34, 34), bg=tex("Countdown"), visible=False),
                          label(m + "CountNo", at(-15, -15, 34, 33), 22, NUM, "", "Center", visible=False),
                          *[group("%sB%d" % (m, k), at(42 + 18 * k, -9, 14, 14), bg=tex("Brace"), visible=False) for k in range(4)],
+                         group(m + "Aim", at(-8, -8, 168, 64), bg=tex("MarkAim"), visible=False), group(m + "Far", at(-1, -1, MARK_W + 2, MARK_H + 2), bg="#05070c(0.62)", visible=False),
                          visible=False, piece=True))
     # centred, not stretched: a window of another shape than 16 to 9 is wider or narrower, and what stands off its middle does
     # so by the same number of units, because the picture's height is what the lens is set by
+    pw, ph = KIT["Turn_Ours"]["sheet"][:2]
+    out.append(group("RpgMine", at(400, 400, pw, ph), sprite("RpgMineStrip", "Turn_Ours", pw, ph, 12), visible=False))        # over whoever has the turn
     return group("RpgMarks", at(top=0, w=W, h=H), *out)
 
 
 def pops():
-    """A blow's number and its word where it lands: digits cut as pictures, so that they can be large and swell."""
-    out = []
+    """A blow's number and its word where it lands: digits cut as pictures, so that they can be large and swell. Under them, as a move begins, a stone over whoever
+    makes it and a ring round each it is aimed at (Aim.java): gold for ours, red for theirs."""
+    pw, ph = KIT["Turn_Ours"]["sheet"][:2]
+    out = [group("RpgActs" + k, at(400, 400, pw, ph), sprite("RpgActs%sStrip" % k, "Turn_" + k, pw, ph, 12), visible=False) for k in ("Ours", "Foe")]
+    out += [group("RpgAim%d" % i, at(400, 400, 150, 150), bg=tex("ReticleOurs_0"), visible=False) for i in range(AIMS)]
     for i in range(POPS):
         o = "RpgO%d" % i
         out.append(group(o, at(0, 0, 340, 130),

@@ -79,6 +79,7 @@ final class Input {
         Unit u = m.unit;
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(u, i, b.supplies.potions), i == b.slot);
+        BattleHud.tab(cmd, b.kit, Faces.round(b.look, b.kit, m), u.def.name, m.player ? "Your turn" : m.shown() + "'s turn");
         BattleHud.Card c = b.deck.card(u, m.shown(), b.slot, b.supplies.potions, b.fight.foes);
         if (b.slot >= 0 && !c.more().isEmpty() && !b.small) c = c.with(c.todo(), "Right-click: more");
         if (b.note != null) c = c.refused(b.note);          // why the last click did nothing

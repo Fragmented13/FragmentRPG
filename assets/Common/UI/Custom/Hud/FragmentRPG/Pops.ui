@@ -4,6 +4,68 @@ Group #RpgPops {
   Anchor: (Top: 0, Width: 1920, Height: 1080);
   LayoutMode: Full;
 
+  Group #RpgActsOurs {
+    Anchor: (Left: 400, Top: 400, Width: 60, Height: 84);
+    LayoutMode: Full;
+    Visible: false;
+
+    Sprite #RpgActsOursStrip {
+      Anchor: (Left: 0, Top: 0, Width: 60, Height: 84);
+      TexturePath: "Kit/Turn_Ours.png";
+      Frame: (Width: 60, Height: 84, PerRow: 5, Count: 10);
+      FramesPerSecond: 12;
+    }
+  }
+
+  Group #RpgActsFoe {
+    Anchor: (Left: 400, Top: 400, Width: 60, Height: 84);
+    LayoutMode: Full;
+    Visible: false;
+
+    Sprite #RpgActsFoeStrip {
+      Anchor: (Left: 0, Top: 0, Width: 60, Height: 84);
+      TexturePath: "Kit/Turn_Foe.png";
+      Frame: (Width: 60, Height: 84, PerRow: 5, Count: 10);
+      FramesPerSecond: 12;
+    }
+  }
+
+  Group #RpgAim0 {
+    Anchor: (Left: 400, Top: 400, Width: 150, Height: 150);
+    Background: "Kit/ReticleOurs_0.png";
+    Visible: false;
+  }
+
+  Group #RpgAim1 {
+    Anchor: (Left: 400, Top: 400, Width: 150, Height: 150);
+    Background: "Kit/ReticleOurs_0.png";
+    Visible: false;
+  }
+
+  Group #RpgAim2 {
+    Anchor: (Left: 400, Top: 400, Width: 150, Height: 150);
+    Background: "Kit/ReticleOurs_0.png";
+    Visible: false;
+  }
+
+  Group #RpgAim3 {
+    Anchor: (Left: 400, Top: 400, Width: 150, Height: 150);
+    Background: "Kit/ReticleOurs_0.png";
+    Visible: false;
+  }
+
+  Group #RpgAim4 {
+    Anchor: (Left: 400, Top: 400, Width: 150, Height: 150);
+    Background: "Kit/ReticleOurs_0.png";
+    Visible: false;
+  }
+
+  Group #RpgAim5 {
+    Anchor: (Left: 400, Top: 400, Width: 150, Height: 150);
+    Background: "Kit/ReticleOurs_0.png";
+    Visible: false;
+  }
+
   Group #RpgO0 {
     Anchor: (Left: 0, Top: 0, Width: 340, Height: 130);
     LayoutMode: Full;

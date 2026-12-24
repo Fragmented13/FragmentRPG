@@ -983,6 +983,8 @@ final class OnFoot implements Questions.Host {
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
         Moment.none(cmd);
+        Aim.none(cmd);
+        BattleHud.tab(cmd, kit, null, null, null);
         drawBand(cmd);
         hud.send(cmd);
         note(t);

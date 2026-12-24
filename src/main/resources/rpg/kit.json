@@ -4018,6 +4018,11 @@
   "h": 40,
   "w": 40
  },
+ "MarkAim": {
+  "border": 0,
+  "h": 64,
+  "w": 168
+ },
  "Mark_Bear": {
   "border": 0,
   "h": 44,
@@ -6033,6 +6038,36 @@
   "h": 24,
   "w": 24
  },
+ "ReticleFoe_0": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "ReticleFoe_1": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "ReticleFoe_2": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "ReticleOurs_0": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "ReticleOurs_1": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "ReticleOurs_2": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
  "Rift_0": {
   "border": 0,
   "h": 160,
@@ -8004,6 +8039,41 @@
   "h": 11,
   "w": 40
  },
+ "Tab_Band": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
+ "Tab_Healer": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
+ "Tab_Mage": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
+ "Tab_Ranger": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
+ "Tab_Skald": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
+ "Tab_Tank": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
+ "Tab_Warrior": {
+  "border": 0,
+  "h": 60,
+  "w": 330
+ },
  "Thing_Anvil": {
   "border": 0,
   "h": 72,
@@ -8170,6 +8240,28 @@
    12
   ],
   "w": 912
+ },
+ "Turn_Foe": {
+  "border": 0,
+  "h": 168,
+  "sheet": [
+   60,
+   84,
+   5,
+   10
+  ],
+  "w": 300
+ },
+ "Turn_Ours": {
+  "border": 0,
+  "h": 168,
+  "sheet": [
+   60,
+   84,
+   5,
+   10
+  ],
+  "w": 300
  },
  "TwentyFoe_0": {
   "border": 0,

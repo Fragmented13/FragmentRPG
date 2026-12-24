@@ -516,6 +516,15 @@ final class BattleHud extends CustomUIHud {
         cmd.setObject("#RpgBar.Anchor", a);
     }
 
+    /** Whose skills the bar shows: their face in a ring over its left end, and what is said beside it on their class's cloth; nothing said takes it away (the road's question has no turn). */
+    static void tab(UICommandBuilder cmd, Kit kit, String face, String cls, String said) {
+        for (String id : new String[]{"#RpgTab", "#RpgTabFace", "#RpgTabName"}) show(cmd, id, said != null);
+        if (said == null) return;
+        tex(cmd, "#RpgTab", kit.has("Tab_" + cls) ? "Tab_" + cls : "Tab_Band");
+        tex(cmd, "#RpgTabFace", face);
+        text(cmd, "#RpgTabName", said);
+    }
+
     static void barShown(UICommandBuilder cmd, boolean shown) {
         show(cmd, "#RpgBar", shown);
     }

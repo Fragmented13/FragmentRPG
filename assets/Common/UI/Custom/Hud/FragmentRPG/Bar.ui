@@ -5,6 +5,25 @@ Group #RpgBar {
   LayoutMode: Full;
   Visible: false;
 
+  Group #RpgTab {
+    Anchor: (Left: 20, Top: -10, Width: 330, Height: 60);
+    Background: "Kit/Tab_Mage.png";
+    Visible: false;
+  }
+
+  Group #RpgTabFace {
+    Anchor: (Left: 27, Top: -3, Width: 48, Height: 48);
+    Background: "Kit/FaceR_Mage.png";
+    Visible: false;
+  }
+
+  Label #RpgTabName {
+    Anchor: (Left: 88, Top: -1, Width: 232, Height: 43);
+    Style: (FontSize: 24, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+    Text: "";
+    Visible: false;
+  }
+
   Group #RpgBarPanel {
     Anchor: (Left: 4, Top: 36, Width: 968, Height: 162);
     Background: (TexturePath: "Kit/Slab.png", Border: 18);

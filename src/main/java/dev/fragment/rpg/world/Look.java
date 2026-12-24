@@ -534,6 +534,12 @@ final class Look {
         return kit == null || !kit.has("dice") || kit.get("dice").getAsBoolean();
     }
 
+    /** Whether a stone over whoever makes a move and a ring round each it is aimed at show as it begins (kit.aims). */
+    boolean aims() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("aims") || kit.get("aims").getAsBoolean();
+    }
+
     /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */
     boolean pages() {
         JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;

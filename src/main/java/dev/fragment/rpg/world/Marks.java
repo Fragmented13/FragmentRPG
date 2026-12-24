@@ -28,10 +28,43 @@ final class Marks {
      * it was shown with, its share of health, whether the raised move is good (1) or poor (-1) against it, and the share of health
      * a full hit of that move would leave it (its own share where none is raised; nothing: it falls, and a skull says so).
      */
-    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against, double after) { }
+    record Mark(double x, double y, String pic, String number, String colour, String at, boolean told, int count, int pips, int brace, double hp, int against, double after, int aim) {
+        /** The same, with whether the move somebody has raised can hit it: 1 it can, -1 it cannot, 0 none is raised that is aimed at an enemy. */
+        Mark aimed(int aim) {
+            return new Mark(x, y, pic, number, colour, at, told, count, pips, brace, hp, against, after, aim);
+        }
+    }
 
     static void hide(UICommandBuilder cmd) {
         BattleHud.show(cmd, "#RpgMarks", false);
+    }
+
+    /** The stone over whoever has the turn (their box on the picture, null: no place to hang it), over the name the game writes there; clear of the others' faces. */
+    static void mine(UICommandBuilder cmd, Kit kit, double[] box, List<double[]> others) {
+        int[] at = box == null ? null : over(kit, box, others);
+        BattleHud.show(cmd, "#RpgMine", at != null);
+        if (at != null) BattleHud.place(cmd, "#RpgMine", at[0], at[1], at[2], at[3]);
+    }
+
+    /** How far over a head such a stone hangs: the name the game writes over it is between them. */
+    private static final int NAME = 26;
+
+    /** Where a stone hangs over a body: over its head, or a little aside where another's face is; null where there is no place on the screen. */
+    static int[] over(Kit kit, double[] box, List<double[]> others) {
+        Places.At size = kit.places.at("RpgMine");
+        int w = size.w(), h = size.h(), x = (int) Math.round((box[0] + box[2]) / 2 - w / 2.0), y = (int) Math.round(box[1] - h - NAME);
+        for (int dx : new int[]{0, 22, -22, 44, -44}) {
+            int[] r = {x + dx, Math.max(170, y), w, h};
+            if (r[0] < 10 || r[0] + w > Sight.W - 10 || r[1] + h > Sight.H - 230) continue;
+            boolean free = true;
+            for (double[] o : others) {
+                if (o == null) continue;
+                double face = o[1] + 0.34 * (o[3] - o[1]);
+                free &= r[0] + w - 12 < o[0] || r[0] + 12 > o[2] || r[1] + h - 6 < o[1] || r[1] > face;
+            }
+            if (free) return r;
+        }
+        return null;
     }
 
     static void draw(UICommandBuilder cmd, Kit kit, List<Mark> all, List<int[]> taken) {
@@ -58,8 +91,10 @@ final class Marks {
             BattleHud.fill(cmd, kit, id + "HpTake", id + "HpBack", m.after() < m.hp() ? m.hp() : 0, 1);
             BattleHud.fill(cmd, kit, id + "Hp", id + "HpBack", Math.max(0, m.after()), 1);
             BattleHud.show(cmd, id + "Fell", m.after() <= 0 && m.hp() > 0);
-            BattleHud.show(cmd, id + "Good", m.against() > 0);
-            BattleHud.show(cmd, id + "Bad", m.against() < 0);
+            BattleHud.show(cmd, id + "Good", m.against() > 0 && m.aim() >= 0);
+            BattleHud.show(cmd, id + "Bad", m.against() < 0 && m.aim() >= 0);
+            BattleHud.show(cmd, id + "Aim", m.aim() > 0);
+            BattleHud.show(cmd, id + "Far", m.aim() < 0);
             boolean count = m.told() && m.count() > 0;
             BattleHud.show(cmd, id + "Count", count);
             BattleHud.show(cmd, id + "CountNo", count);
@@ -177,7 +212,7 @@ final class Marks {
             }
             default -> at = "Aim_Self";
         }
-        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against, raised == null || by == null ? hp : left(deck.k, by, e, raised));
+        return new Mark(x, y, pic, number, colour, at, it.told, it.told ? it.wind : 0, it.pips, it.brace, hp, against, raised == null || by == null ? hp : left(deck.k, by, e, raised), 0);
     }
 
     /** The share of its health a full hit of this move leaves an enemy, its shield spent first; 0 or less: it falls. */
