@@ -4218,3 +4218,35 @@ rest once there is a road, eight at a time while he looks round and all of it af
 The stand-ins could not show it, because their generator has nothing to make; `boot_here.py --slowland 90 | 250 | 1200` gives them its pace: in after 4, 10 and 48 s, the rest done in the first fight at 90 and 250, and at 1,200 he waits at the end of the finished land and walks on when it stands.
 
 **0.8.2-f** (00:00; 21,459,306 bytes, sha256 `0e5b3794...8ba11c`, built from 3d0eedd): 1,126 tests, 0 failures; `pack` 0 faults; `two` (four minutes, two journeys) and `quit` (thirteen moments) with lands made at 90 ms a column, and `onway` at 100: 0 faults each. It is not on his PC yet: that had dropped off the line at 23:43.
+
+## 2026-12-23, 16:26 to 17:29 Central: he plays the whole first land; 0.8.2 is in his game
+
+His words, 16:26: "go ahead and update it, ill play and you can watch, and see what you think and what needs fixing/improvments"; 17:14: "alright think thats good enough video if yo want too look at it"; 17:28: "can i just exit and itll save?" (yes: he left at 17:29).
+
+**0.8.2-f was installed** at 16:27 and read by his client without a fault: every new `.ui` file, model, sound, the weather and the worlds of ours. Looked at in three ways: the server's log line by line while he played, the client's own log, and his recording (44 minutes, on his PC), cut into stills.
+
+| When | What happened |
+|---|---|
+| 16:29:40 | `/rpg journey new`; the land let him in after 6.6 s |
+| 16:30 to 16:46 | Three fights won (3, 4 and 6 rounds; 114, 119, 147 s), a shrine, the Singing Stones (two wrong notes, the dead woke), the first night: 8 minutes, 4:47 of them on four evolution pages in a row |
+| 16:49 to 17:01 | The Wolf Den (missed, a Wolf joined), the mini-boss: **14 rounds, 6 min 35 s**, Tank and Warrior down once each; then eight cards in a row, 4 minutes |
+| 17:02 to 17:07 | The Lantern Fox (three gifts), an ambush, the Fallen Tunnel, two short nights |
+| 17:07 to 17:13 | The Trork Chieftain: 9 rounds, 5 min 29 s. No fight lost. The first land took 43 minutes; he walked on into the second |
+
+**What it showed, and what was done** (0.8.3, the next entry). The list went to him after he had left the world; at 18:35 he was told what of it was mended, with a picture of the painted heads.
+
+| He met | The cause | Now |
+|---|---|---|
+| Thrown 15 to 60 blocks by an invisible hand, twelve times, in places and at every camp | Our shove had no `VelocityConfig`, so nothing slowed it; and the road's guide took a place's and a camp's own ground for "off the road" | The game's own shove, a guard behind it, and a camp and a place are his to walk about in (`Guide`, `Wander`) |
+| Flames over a third of the picture, all the way | The staff's own fire, seen from the hand that holds it | His staff on the road burns only in a fight |
+| A fork he could not read, "No way through there" twice | Two ways, no sign over either; the straight one is shut by brambles | A mark over the mouth of each way, seen from the fork's start |
+| Clicks that did nothing, some thirty | "Click a friend" on a fallen friend; clicks beside a plate; a second press that passed the turn; Body Shield at the back rank | Every refused click says why, in its own words; a click on a plate's signs shows the card; a fallen friend is put to the rules; the last enemy need not be aimed at |
+| "Linnet" across the whole screen | A name over a head half a block away | Names are down within 4.2 blocks |
+| News late, cut in two, over each other | One line under the bar for everything | One voice for the road, whole sentences, in turn |
+| Hytale's Q, E and R slots; the camp's furnace opening his real bag | The abilities' part of the HUD was not hidden; F on a block was the game's | Hidden; F at a camp means the camp's thing |
+| The camera through his own head and into a wall (shrine, Wolf Den) | One fixed eye for every question | An eye chosen for each (`Shot`, `Motif`) and a cut there and back |
+| The mini-boss 14 rounds long, ten of them on the Brute alone | Its health was set for the 8 or 9 rounds of a simulated band, and two Wolves had joined it | Half the health, and it is angry sooner (the numbers: the next entry) |
+| A wolf without a face on the turn bar | The game's picture would not show; nobody knows why | A painted head of our own for all 38 creatures |
+| The same sentence four times at the fire | Each row told the task, not the hero | A row says what that hero gives up |
+| Linnet on her knees in every fight | The axe's stance with a staff in it | She stands, the staff upright |
+

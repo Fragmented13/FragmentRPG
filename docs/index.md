@@ -51,6 +51,7 @@ short table; this is the long one. A new doc or section gets its row here.
 | The next code steps | `docs/prompts.md` |
 | Engine facts read from the game's files or the server jar | `docs/tech-notes.md` |
 | The lanes of Dec 21 and 22 (lands, road, camps, places, evolutions' looks, sounds, bosses, enemies, folk, home, the robot): what each made, how it was checked, what only the game can show, engine facts met on the way | `docs/lanes-2026-12-22/README.md`, then the lane's `-report.md` and `-tech.md` |
+| The lanes of Dec 23 (shorter fights against the big ones, the camera of a question, the creatures' painted heads), after his first long play | `docs/lanes-2026-12-23/README.md` and the report beside it |
 | The first boot of a build that has not been seen in his game: in what order to look, what is right, what switches each part off | `docs/first-boot.md` |
 | A real server without his PC, and the robot's trials (quit, crash, loss, commands, old saves) | `tools/boot/boot_here.py` (its own description), `docs/lanes-2026-12-22/robot-report.md` |
 | The people of the road (who stands at which stop and what each does) | `src/main/resources/rpg/folk.json`, `tools/folk_rpg.py`, `tools/folk_clips.py`, `docs/lanes-2026-12-22/folk-report.md` |

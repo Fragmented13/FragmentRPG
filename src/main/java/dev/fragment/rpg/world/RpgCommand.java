@@ -307,13 +307,13 @@ final class RpgCommand extends AbstractCommandCollection {
             if (b != null) b.options.reduced = on;
             ctx.sendMessage(Message.raw("Reduced motion " + (on ? "on" : "off") + ".").color("#9fc4ff"));
         }, "on"));
-        addSubCommand(Simple.admin("rules", "Which parts of the game play: /rpg rules lists them, /rpg rules growth on (or off) turns one on for the fights and runs begun after it",
+        addSubCommand(Simple.admin("rules", "Which parts of the game play: /rpg rules lists them, /rpg rules hard on (or off) turns one on for the fights and journeys begun after it",
                 (ctx, store, ref, player, world, w) -> {
             if (w.length > 0) {
                 boolean on = w.length < 2 || !w[1].equalsIgnoreCase("off");
                 String why = Switches.set(w[0].toLowerCase(java.util.Locale.ROOT), on);
                 if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
-                else ctx.sendMessage(Message.raw(Switches.holds(on)).color("#9fc4ff"));
+                else ctx.sendMessage(Message.raw(Switches.holds(w[0].toLowerCase(java.util.Locale.ROOT), on)).color("#9fc4ff"));
             }
             for (String s : Switches.told()) {
                 ctx.sendMessage(Message.raw(s).color("#9fc4ff"));

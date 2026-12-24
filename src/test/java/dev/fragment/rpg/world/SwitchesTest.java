@@ -87,6 +87,28 @@ class SwitchesTest {
         assertEquals(Rules.switched("foes", false).get("RD.FOE2"), number(Rules.play(), "RD.FOE2"), "a start of its own brings them too");
     }
 
+    /** The lands' own enemies hit softer until somebody asks for their full strength; the first eight are as they were; a number of the file wins. */
+    @Test
+    void theNewEnemiesAreGentleUntilHardIsSaid() throws IOException {
+        Switches.dir = folder;
+        Switches.load();
+        assertEquals(Switches.GENTLE, number(Rules.play(), "RD.FOE"));
+        assertTrue(Switches.told().get(2).startsWith("hard (") && Switches.told().get(2).endsWith("): off, RD.FOE 0.7 as the build has it"), Switches.told().get(2));
+        assertNull(Switches.set("hard", true));
+        assertEquals(1.0, number(Rules.play(), "RD.FOE"));
+        assertTrue(Switches.told().get(2).endsWith("): on, RD.FOE 1 by this server's rules.json"), Switches.told().get(2));
+        assertNull(Switches.set("hard", false));
+        assertEquals(Switches.GENTLE, number(Rules.play(), "RD.FOE"));
+
+        Files.delete(folder.resolve("rules.json"));
+        Switches.load();
+        assertNull(Switches.set("foes", false));
+        assertEquals(1.0, number(Rules.play(), "RD.FOE"), "the first eight as they always were");
+        Files.writeString(folder.resolve("rules.json"), "{\"RD.FOE\": 0.85}");
+        Switches.load();
+        assertEquals(0.85, number(Rules.play(), "RD.FOE"));
+    }
+
     private static void has(Map<String, Double> keys) {
         Rules k = Rules.play();
         keys.forEach((key, v) -> assertEquals(v, number(k, key), key));

@@ -31,13 +31,21 @@ final class Switches {
 
     static final List<Switch> ALL = List.of(
             new Switch("growth", "GROWTH", Map.of("GROWTH", 2.0), Map.of("GROWTH", 0.0), k -> k.GROWTH, "evolutions of spells, the new cards, trophies"),
-            new Switch("foes", "FOES", Rules.switched("foes", true), Rules.switched("foes", false), k -> k.FOES, "the new enemies of the three lands"));
+            new Switch("foes", "FOES", Rules.switched("foes", true), Rules.switched("foes", false), k -> k.FOES, "the new enemies of the three lands"),
+            new Switch("hard", "RD.FOE", Map.of("RD.FOE", 1.0), Map.of("RD.FOE", Switches.GENTLE), k -> k.RD.get("FOE", 1) < 1 ? 0 : 1, "the new enemies at full strength; off: their blows are 30% softer"));
 
     /**
      * Parts that play where nobody has said otherwise, though the set in the jar (and the model with it) leaves them out: the lands' own enemies since
      * 0.8.3 (Claude's call, Dec 23: Angel came into the second land and would have met the first one's eight again). {@code /rpg rules foes off} ends it.
      */
     private static final java.util.Set<String> PLAYS = java.util.Set.of("FOES");
+
+    /**
+     * How hard the lands' own enemies hit where nobody has said otherwise (Claude's call, Dec 23): this share of what suits a player who knows them. At full
+     * strength the simulated player clears 93 of 100 journeys if it slips on one turn in ten, 67 on three, 17 on five, and Angel's first mini-boss took as long
+     * as the slowest of the last kind; at 0.7 it is 100, 98 and 82 of 100. The first eight enemies stay as they are. {@code /rpg rules hard on} ends it.
+     */
+    static final double GENTLE = 0.7;
 
     static final String ASK = "fragment.rpg.rules";
     static Path dir;
@@ -86,6 +94,7 @@ final class Switches {
         Map<String, Double> said = new LinkedHashMap<>(OVER), all = new LinkedHashMap<>();
         said.putAll(BOOT);
         for (Switch s : ALL) if (said.containsKey(s.key) || PLAYS.contains(s.key)) all.putAll(said.getOrDefault(s.key, 1.0) != 0 ? s.on : s.off);
+        if (all.getOrDefault("FOES", 0.0) != 0) all.put("RD.FOE", GENTLE);
         all.putAll(said);
         Rules.over(all);
     }
@@ -112,9 +121,10 @@ final class Switches {
     }
 
     /** From when a part just turned holds, and what a journey already begun does about it (Journey.owed, Run.fromJson). */
-    static String holds(boolean on) {
-        return "It holds for every fight and journey begun from now on. A journey under way takes it up when you leave it and come back (/rpg journey back, then /rpg journey): "
-                + (on ? "your heroes first choose the evolutions and cards of the road behind them." : "your heroes then lose the evolutions and cards they took.");
+    static String holds(String word, boolean on) {
+        String all = "It holds for every fight and journey begun from now on. A journey under way takes it up when you leave it and come back (/rpg journey back, then /rpg journey)";
+        if (!word.equals("growth")) return all + ".";
+        return all + ": " + (on ? "your heroes first choose the evolutions and cards of the road behind them." : "your heroes then lose the evolutions and cards they took.");
     }
 
     /** What plays now, a line a part, for the chat and the log. */
@@ -123,7 +133,8 @@ final class Switches {
         List<String> out = new ArrayList<>();
         for (Switch s : ALL) {
             double is = s.now.applyAsDouble(now);
-            out.add(s.word + " (" + s.says + "): " + (is != 0 ? "on" : "off") + ", " + s.key + " " + (int) is
+            double at = s.key.startsWith("RD.") ? now.RD.get(s.key.substring(3), 0) : is;
+            out.add(s.word + " (" + s.says + "): " + (is != 0 ? "on" : "off") + ", " + s.key + " " + (at == Math.rint(at) ? String.valueOf((int) at) : String.valueOf(at))
                     + (BOOT.containsKey(s.key) ? " for this start alone" : OVER.containsKey(s.key) ? " by this server's rules.json" : " as the build has it"));
         }
         return out;
