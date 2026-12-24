@@ -3,7 +3,7 @@
 
  "flight": {
   "about": "A bolt that flies: the game's own model for a projectile, by element (Server/Models/Projectiles: each brings its own trail and particles). The fight flies it from the caster to the target and takes it away. An element not named here keeps the particle trail of effects.travel. lead: the client shows a moving model about this many ms late, so a bolt flies its way that much sooner than the travel's length (never in under half of it) and is seen arriving as its hit lands (0.1.22; until then an ice hit showed two frames before its bolt). arcane (0.1.29, Angel, Dec 9: the flying part was what he had meant by seen for 3/4 frames and teleporting): until then an arcane bolt was three puffs of the game's lime Flying_Orb along the way; Eye_Void_Blast is the game's Fireball model in its void texture (pink and violet) with two violet ribbons, read in Assets.zip 0.7.7 (Server/Models/Projectiles/NPCs/Void/Eye_Void). A stand-in in the hit's colours until arcane has a bolt of our own.",
-  "plain": "Arrow_Crude", "ice": "Ability_ChargedShot_Bolt", "fire": "Fireball", "arcane": "Eye_Void_Blast",
+  "plain": "Arrow_Crude", "ice": "Rpg_Cast_Ice", "fire": "Rpg_Cast_Fire", "light": "Rpg_Cast_Light", "arcane": "Eye_Void_Blast",
   "lead": 80
  },
 
@@ -50,7 +50,7 @@
  },
 
  "effects": {
-  "gather":      {"fire": "Fireball_Cast_Charge", "ice": "Ability_ChargedShot_Projectile", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Aura_Heal"},
+  "gather":      {"fire": "Rpg_Cast_Fire", "ice": "Rpg_Cast_Ice", "arcane": "Sword_Charge", "plain": "Sword_Charge2", "earth": "Ability_GroundSlam_Spike", "wind": "Buff_Windstrikes", "light": "Rpg_Cast_Light"},
   "travel":      {"fire": "Fire_Charge1", "ice": "IceBall", "arcane": "Flying_Orb", "wind": "Ability_Windstrikes", "light": "GreenOrbTrail", "earth": "Ability_GroundSlam_Line"},
   "ground":      {"fire": "Fire_AoE_Spawn", "ice": "Ability_Ice_Explosion", "wind": "Ability_Windstrikes", "arcane": "Magic_Hit", "earth": "Ability_GroundSlam_Line2"},
   "land":        {"fire": "Rpg_Prop_Fire_Burst", "ice": "Rpg_Prop_Ice_Impact", "arcane": "Rpg_Prop_Arcane_Hit", "plain": "Rpg_Prop_Blunt_Blow", "earth": "Rpg_Prop_Earth_Hit", "wind": "Rpg_Prop_Storm_Hit", "light": "Rpg_Prop_Light_Hit"},

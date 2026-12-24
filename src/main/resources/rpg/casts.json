@@ -1,0 +1,48 @@
+{
+ "about": "What is gathered in a hand and what flies from it (stage/Casts.java, world/FormCue.java). Written by design/render/casts6.py; never by hand. By model asset: size; at: where it gathers (hand, feet, over); grows: the wind-ups it has a clip for, ms (G300 ..., and S300 ... for a move of which nothing flies, where stays is true); flies: it has a clip Fly and is itself what flies; goes: how long it goes out in the hand (its clip Go), ms. Which move takes which is look.json's (effects.gather, flight, casts).",
+ "casts": {
+  "Rpg_Cast_Fire": {
+   "what": "A white heart in a broken crust of coals, a comet's tail in three crossed planes, licks at its shoulders; each coal has a tongue of fire of its own until it is in its place.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 400
+  },
+  "Rpg_Cast_Ice": {
+   "what": "A lance of stepped crystal, its edges up; four blades back from its shoulder; a point that is a block's corner; three chips behind.",
+   "size": 1,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "flies": true,
+   "goes": 400
+  },
+  "Rpg_Cast_Light": {
+   "what": "A white gem, eight petals of brass and gold round it, a disc of drawn light behind them; and the shaft it becomes.",
+   "size": 1.2,
+   "at": "hand",
+   "grows": [
+    300,
+    400,
+    500,
+    800,
+    1200
+   ],
+   "stays": true,
+   "flies": true,
+   "goes": 500
+  }
+ }
+}

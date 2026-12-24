@@ -325,7 +325,9 @@ class FormSheetTest {
         for (Motes.Spot s : b.motes.at(b.now, b::middleOf)) {
             things.add(thing(s.mote().look.model(), s.landed() ? "Off" : "Loop", b.now - (s.landed() ? s.mote().lands : s.mote().start), s.at(), s.size(), toEye(b, s.at()), null));
         }
-        for (Extras.Shown s : b.extras.shown(b.now, b)) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
+        List<Extras.Shown> shown = new ArrayList<>(b.extras.shown(b.now, b));
+        shown.addAll(b.casts.shown(b.now, b));
+        for (Extras.Shown s : shown) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
         for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());

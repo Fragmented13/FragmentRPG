@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.stage.Casts;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Extras;
 import dev.fragment.rpg.stage.Forms;
@@ -72,7 +73,8 @@ public final class Board implements Extras.Where {
     /** Something that was struck a moment ago: which picture lands on whom. */
     public record Landed(String what, String look, String element, Unit on, long at) { }
 
-    public static final int TICK = 50;
+    /** How long a step of it is, ms; a film of something quick asks for a finer one (-Dboard.tick=33). */
+    public static final int TICK = Integer.getInteger("board.tick", 50);
     /** The lawn: flat, no plants. */
     private static final Grounds.Floor LAWN = new Grounds.Floor() {
         @Override
@@ -95,6 +97,8 @@ public final class Board implements Extras.Where {
     public final Motes motes = Motes.load();
     public final Grounds grounds = Grounds.load();
     public final Extras extras;
+    /** What is gathered in a hand and what flies from it (EffectCue's gather and travel). */
+    public final Casts casts = new Casts();
     public final List<Landed> landed = new ArrayList<>();
     /** The plain spells' own bolts and waves (EFFECT travel), and when each set out. */
     public final List<Cue> flying = new ArrayList<>();
@@ -236,7 +240,14 @@ public final class Board implements Extras.Where {
                     String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
                     if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
                 }
-                if (b != null && c.what.equals("travel")) {
+                dev.fragment.rpg.stage.Beat of = playing == null ? null : playing.action(c.at);
+                if (b != null && c.what.equals("gather")) {
+                    String id = this.look.gathers(c.asset, of, c.text);
+                    Cue bolt = Casts.bolt(playing, c);
+                    casts.gather(c.unit, id, bolt == null ? null : bolt.other, bolt != null && id != null && id.equals(this.look.flies(of, c.text)), Math.max(1, c.lasts), now);
+                }
+                if (b != null && c.what.equals("travel")
+                        && !(c.other != null && c.asset == null && casts.fly(c.unit, c.other, this.look.flies(of, c.text), Math.max(1, c.lasts), now, this))) {
                     flying.add(c);
                     flewAt.put(c, now);
                 }

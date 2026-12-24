@@ -385,6 +385,32 @@ final class Look {
         return f.getAsJsonPrimitive(element).isString() ? f.get(element).getAsString() : null;
     }
 
+    /**
+     * What gathers in the hand for a move, and what flies of it at one mark (Dec 24): the asset actions.json names for the skill; else
+     * look.json casts, by the unit and its move (Goblin Lobber/Stone Toss), by the move, or by the unit and the element (Warrior/plain);
+     * else the element's (effects.gather, flight). A name of rpg/casts.json is a body of ours; any other is one of the game's.
+     */
+    String gathers(String asset, Beat act, String element) {
+        String own = asset != null ? asset : cast(act, element, "gathers");
+        return own != null ? own : effect("gather", element);
+    }
+
+    /** ... what flies; null: nothing of its own does. */
+    String flies(Beat act, String element) {
+        String own = cast(act, element, "flies");
+        return own != null ? own : flight(element);
+    }
+
+    private String cast(Beat act, String element, String what) {
+        JsonObject by = look.has("casts") ? look.getAsJsonObject("casts") : null;
+        if (by == null || act == null || act.move == null || act.move.equals("about")) return null;
+        String who = act.unit == null ? "" : act.unit.name;
+        for (String key : new String[]{who + "/" + act.move, act.move, who + "/" + element}) {
+            if (by.has(key) && by.getAsJsonObject(key).has(what)) return by.getAsJsonObject(key).get(what).getAsString();
+        }
+        return null;
+    }
+
     /** How late the client shows a flying model, ms (look.json flight.lead): a bolt flies its way that much sooner. */
     int flightLead() {
         JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
