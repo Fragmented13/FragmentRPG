@@ -1464,6 +1464,11 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_Ghoul": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Healer": {
   "border": 0,
   "h": 34,
@@ -1514,6 +1519,11 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_SkeletonArcher": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Tank": {
   "border": 0,
   "h": 34,
@@ -1524,7 +1534,17 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_Wolf": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Yarrow": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Zombie": {
   "border": 0,
   "h": 34,
   "w": 34
@@ -1540,6 +1560,11 @@
   "w": 48
  },
  "FaceS_Cobb": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Ghoul": {
   "border": 0,
   "h": 48,
   "w": 48
@@ -1594,6 +1619,11 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_SkeletonArcher": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Tank": {
   "border": 0,
   "h": 48,
@@ -1604,7 +1634,17 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_Wolf": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Yarrow": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Zombie": {
   "border": 0,
   "h": 48,
   "w": 48
@@ -1620,6 +1660,11 @@
   "w": 128
  },
  "Face_Cobb": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Ghoul": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -1674,6 +1719,11 @@
   "h": 128,
   "w": 128
  },
+ "Face_SkeletonArcher": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Tank": {
   "border": 0,
   "h": 128,
@@ -1684,7 +1734,17 @@
   "h": 128,
   "w": 128
  },
+ "Face_Wolf": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Yarrow": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Zombie": {
   "border": 0,
   "h": 128,
   "w": 128

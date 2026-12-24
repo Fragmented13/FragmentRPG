@@ -12,6 +12,7 @@ Where a piece comes from:
     paint3..5    the paintings done by hand: the moves, the class marks
     forms5.py    the paintings made from a row of pictures.json: cards, evolved spells, statuses, elements, the camp's things
     faces5.py    the ten of the band
+    creatures5.py  the creatures of the road, by their heads
     here         words and digits baked in the title face (the client draws only its own fonts), masks, the wheel of light
 
 A picture comes in the sizes it is shown at, because the client keeps no smaller copies of a texture and one drawn at a
@@ -23,8 +24,9 @@ Slab pieces are 9-slices: a small square whose corners hold the stepped corner, 
 kit.json: lay it that many pixels up and left of its place). A face is a square picture, and what cuts it to its place lies
 OVER it: a pennant is PennantBack (the light behind the face), the face, then Pennant (the cloth, with a hole where the
 face shows, and its ring); on a plate it is the face, then Lip. kit.json's "face" gives the square the face fills. A
-creature's face is the game's own picture of it (Icons/ModelsGenerated/<Role>.png, 128 px, shown by an AssetImage as the
-game's Memories page shows it): the kit ships none, only a hero's class mark and plain marks to fall back on.
+creature shows our own painting of its head (Dec 23: the game's picture is of the whole body, and a head cut from it is a
+blur or nothing at the rail's size); one without a painting keeps the game's (Icons/ModelsGenerated/<Role>.png, 128 px,
+shown by an AssetImage as the game's Memories page shows it), else a plain mark. world/Faces.java chooses.
 """
 import json
 import os
@@ -39,6 +41,7 @@ import paint5                               # the creatures' and allies' moves t
 import forms5                               # a picture from a row of data (Dec 21)
 import thin5                                # the thinned frames, the keys, the pips, the numbers (Dec 21)
 import faces5                               # the ten of the band (Dec 22)
+import creatures5                           # the creatures of the road (Dec 23)
 from hud3 import S, HEWN, OUT, bar, token, icon, font, fin
 
 ST = HEWN
@@ -367,6 +370,10 @@ def pieces():
         out["FaceS_" + name] = (cut_corners(out["FaceS_" + name][0], 6 * S), 0)       # (the rim over it on a plate is cut in steps)
         near = faces5.small(name, 34 * S) if name in faces5.PEOPLE else paint3.painted(FACES[name], 34 * S)
         out["FaceR_" + name] = (ringed(near), 0)
+    for name in creatures5.CREATURES:                                          # a creature by its head, by the rules' name for it
+        out["Face_" + key(name)] = (creatures5.face(name, 128 * S), 0)
+        out["FaceS_" + key(name)] = (cut_corners(creatures5.small(name, 48 * S), 6 * S), 0)
+        out["FaceR_" + key(name)] = (ringed(creatures5.small(name, 34 * S)), 0)
     for d in forms5.rows("elements"):
         out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
     for name, motif, ramp in (("Heart", "heart", "blood"), ("Cards", "cards", "arcane"), ("Star", "star", "gold"), ("Flip", "die", "gold"), ("RoadDie", "die", "blood")):

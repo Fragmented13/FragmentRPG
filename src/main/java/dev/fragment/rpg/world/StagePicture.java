@@ -27,16 +27,14 @@ final class StagePicture {
             new BattleHud.Cell("Skill_Inferno", false, null, null, "Inferno", null, 45),
             new BattleHud.Cell("Skill_Potion", true, "x2", BattleHud.INK, "Potion", null, -1)};
 
-    /** A unit's picture as a fight chooses it (Battle.face): a class's mark, a creature's own picture where the look has it, or its plain mark. */
+    /** A unit's picture as a fight chooses it (Faces): a class's mark, or a creature's face. */
     static BattleHud.Face face(Look look, Kit kit, String name, boolean isClass) {
         if (isClass) {
             String f = look.classFace(name);
             return BattleHud.Face.piece(kit.has(f) ? f : "Face_Mage");
         }
         Look.UnitLook l = look.unit(name);
-        if (look.portraits() && l != null && l.role() != null) return BattleHud.Face.asset("Icons/ModelsGenerated/" + l.role() + ".png", look.head(l.role()));
-        String m = look.mark(name);
-        return BattleHud.Face.piece(kit.has(m) ? m : "Mark_Skull");
+        return Faces.creature(look, kit, name, l == null ? null : l.role());
     }
 
     /**
