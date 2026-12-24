@@ -25,8 +25,8 @@ class HandsTest {
 
     @Test
     void everyClassWithPeopleHoldsSomethingThatCanDoNothing() throws Exception {
-        for (String cls : LOOK.heroes.classes()) {
-            List<String> hands = Hands.of(LOOK.heroes, cls);
+        for (String cls : LOOK.heroes.classes()) for (int step = 0; step <= LOOK.heroes.steps; step++) {           // (0: what it held before there were steps)
+            List<String> hands = Hands.of(LOOK.heroes, cls, step);
             assertNotNull(hands, cls + " has nothing to hold");
             for (int i = 0; i < hands.size(); i++) {
                 assertTrue(hands.get(i).startsWith(Hands.OURS), hands.get(i) + ": a fight takes back only what is ours by its name");
@@ -72,11 +72,12 @@ class HandsTest {
     @Test
     void whatIsHeldSaysHowOneStands() throws Exception {
         for (String cls : LOOK.heroes.classes()) {
-            for (String item : Hands.of(LOOK.heroes, cls)) {
+            for (int step = 0; step <= LOOK.heroes.steps; step++) for (String item : Hands.of(LOOK.heroes, cls, step)) {
                 JsonObject o = JsonParser.parseString(Files.readString(Path.of("assets/Server/Item/Items/FragmentRPG/Hands", item + ".json"))).getAsJsonObject();
                 assertEquals(o.get("PlayerAnimationsId").getAsString() + ":Idle", Hands.idle(item), item);
             }
-            for (Heroes.Person p : LOOK.heroes.of(cls)) {
+            for (Heroes.Person who : LOOK.heroes.of(cls)) for (int step = 0; step <= LOOK.heroes.steps; step++) {
+                Heroes.Person p = LOOK.heroes.in(who, step);
                 Clips.Clip own = Clips.defaults().named(Unit.hero(Rules.before(), RulesData.defaults().hero(cls), 1), Clips.defaults().all(cls).get("idle").getFirst());
                 assertTrue(p.idle().equals(own.name()) || p.idle().matches("(Longsword|Shortbow):Idle"), p.name() + " stands as " + p.idle() + ", " + cls + "'s idle is " + own.name());
             }
@@ -89,7 +90,7 @@ class HandsTest {
         Rules k = Rules.before();
         List<String> classes = List.copyOf(LOOK.heroes.classes());
         int bands = 0, changed = 0;
-        for (int without = 0; without < classes.size(); without++) {
+        for (int step : new int[]{0, 1}) for (int without = 0; without < classes.size(); without++) {
             List<String> four = new java.util.ArrayList<>(classes);
             four.remove(without);
             for (int who = 0; who < 1 << four.size(); who++) {
@@ -101,9 +102,9 @@ class HandsTest {
                         Unit u = Unit.hero(k, RulesData.defaults().hero(four.get(i)), 1);
                         if (i == player) {
                             own.add(u);
-                            idles.put(u, Hands.idle(Hands.of(LOOK.heroes, four.get(i)).getFirst()));
+                            idles.put(u, Hands.idle(Hands.of(LOOK.heroes, four.get(i), step).getFirst()));
                         } else {
-                            idles.put(u, LOOK.heroes.of(four.get(i)).get(who >> i & 1).idle());
+                            idles.put(u, LOOK.heroes.in(LOOK.heroes.of(four.get(i)).get(who >> i & 1), step).idle());
                             may.put(u, Clips.defaults().choice(u, "stand").stream().map(Clips.Clip::name).toList());
                         }
                     }
@@ -117,6 +118,6 @@ class HandsTest {
                 }
             }
         }
-        assertTrue(bands == 5 * 16 * 5 && changed > 0, bands + " bands, " + changed + " stances");
+        assertTrue(bands == 2 * 5 * 16 * 5 && changed > 0, bands + " bands, " + changed + " stances");
     }
 }

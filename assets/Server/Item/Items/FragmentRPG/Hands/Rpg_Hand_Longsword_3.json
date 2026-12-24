@@ -1,0 +1,12 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_longsword_3.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Longsword_Iron.png",
+ "Model": "Items/FragmentRPG/Heroes/Longsword_3.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Longsword_3.png",
+ "Animation": "Items/FragmentRPG/Heroes/Longsword_3.blockyanim",
+ "PlayerAnimationsId": "Longsword"
+}

@@ -264,11 +264,26 @@ def posed(clip, since, ms, who):
     return lean, hop, twist, right, left
 
 
+HEROES = ("Mage", "Warrior", "Healer", "Tank", "Ranger")
+
+
 class Theatre:
-    def __init__(self, ground="meadow", hour=12):
+    def __init__(self, ground="meadow", hour=12, step=1):
+        self.step = step
         self.ground, self.hour, self.sparks, self.stock = Ground(ground), hour, {}, {}
 
+    def hero(self, s, b, ms):
+        """One of the band as they are in a land (band6: a body of our own in the game's proportions, with what gear6 gives a class at a step)."""
+        import band6 as N
+        cls, (f, r, u) = b["name"], b["at"]
+        who = N.FIRST[cls]
+        lean = N.acting(cls, b.get("clip"), b.get("since", 0), ms, len(who))
+        N.stand(s, who, self.step, (f, u, r), 90 + 360 * b["turns"], ms, lean, tint=tuple(TINT[b["tint"]]) if b.get("tint") else None, size=b.get("size", 1.0), down=b["down"])
+
     def body(self, s, b, ms):
+        if self.step and not b["foe"] and b["name"] in HEROES:
+            self.hero(s, b, ms)
+            return
         m, span, rig = figure(b["name"], b["foe"], b["box"])
         f, r, u = b["at"]
         tint = b.get("tint")
@@ -495,6 +510,19 @@ def cost(paths):
         print(f"{row.get('title', p)[:44]:44} at most {worst[1]:3} models, {worst[0]:5} nodes (at {worst[2]} ms: {worst[3]}); {busy / max(1, len(row['frames'])):.0f} nodes on average")
 
 
+def gif(path, pics, ms, colours=250):
+    """A GIF in which what does not change is not written again: a fifth of what Pillow makes of the same pictures."""
+    import subprocess
+    import tempfile
+    pics = [np.asarray(p) for p in pics]
+    raw = b"".join(p.tobytes() for p in pics)
+    said = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % pics[0].shape[1::-1], "-r", "1000/%d" % ms, "-i", "-"]
+    with tempfile.TemporaryDirectory() as d:
+        pal = os.path.join(d, "colours.png")
+        subprocess.run(said + ["-vf", "palettegen=max_colors=%d:reserve_transparent=1:stats_mode=full" % colours, "-frames:v", "1", pal], input=raw, check=True)
+        subprocess.run(said + ["-i", pal, "-lavfi", "paletteuse=dither=none:diff_mode=rectangle", "-gifflags", "+transdiff+offsetting", "-loop", "0", path], input=raw, check=True)
+
+
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "cost":
         return cost(sys.argv[2:])
@@ -505,6 +533,7 @@ def main():
     a.add_argument("--size", default=None)
     a.add_argument("--ground", default="meadow", choices=list(GROUNDS))
     a.add_argument("--hour", type=float, default=12)
+    a.add_argument("--step", type=int, default=1, choices=[0, 1, 2, 3], help="what the band carries and wears: the first land's, the second's, the third's; 0: plain stand-ins")
     a.add_argument("--from", dest="lo", type=int, default=0)
     a.add_argument("--to", dest="hi", type=int, default=10 ** 9)
     a.add_argument("--at", type=int, default=0)
@@ -519,7 +548,7 @@ def main():
     frames = frames[max(0, o.lo // tick):max(1, min(len(frames), o.hi // tick))]
     size = tuple(int(v) for v in (o.size or {"film": "640x360", "strip": "480x270", "one": "1280x720"}[o.do]).split("x"))
     cut = None if o.whole else part(frames)
-    th = Theatre(o.ground, o.hour)
+    th = Theatre(o.ground, o.hour, o.step)
     if o.do == "one":
         i = min(len(frames) - 1, o.at // tick)
         for f in frames[max(0, i - 20):i]:
@@ -541,10 +570,7 @@ def main():
         return
     pics = [th.picture(f, cut, size, o.ssaa) for f in frames]
     if o.out.endswith(".gif"):
-        some = np.concatenate([p[::2, ::2] for p in pics[::max(1, len(pics) // 10)]])
-        pal = Image.fromarray(some).quantize(240, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-        q = [Image.fromarray(p).quantize(palette=pal, dither=Image.Dither.NONE) for p in pics]
-        q[0].save(o.out, save_all=True, append_images=q[1:], duration=int(tick * o.slow), loop=0, optimize=False, disposal=1)
+        gif(o.out, pics, int(tick * o.slow))
     else:
         import subprocess
         w = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}", "-r", str(1000 / tick / o.slow), "-i", "-", "-c:v", "libx264", "-pix_fmt",

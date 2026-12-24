@@ -60,7 +60,7 @@ final class FightsReel {
     private static long one(Checks.Run r, Look look, Rules k, RulesData data, Unit u, Ref<?>[] dummy, long t) {
         Clips clips = Clips.defaults();
         Actions actions = Actions.defaults();
-        Heroes.Person person = u.hero ? look.heroes.pick(u.name, 0) : null;          // a class in one of its people; a class with none, the stand-in
+        Heroes.Person person = u.hero ? look.heroes.pick(u.name, 0, look.heroes.step(1)) : null;          // a class in one of its people; a class with none, the stand-in
         Look.UnitLook l = person != null ? person.look() : u.hero ? look.standInLook(u.name) : look.unit(u.name);
         if (l == null || l.role() == null) return t;
         Ref<?>[] who = new Ref<?>[1];

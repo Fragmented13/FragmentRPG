@@ -94,10 +94,10 @@ def solid(size, heat, seed=1, ramp=HOT, rough=0.03, edge=0.10, cut=None, feather
     return paint
 
 
-def tongue(w, h, salt=1, hot=1.0, bend=0.0, slim=0.40):
+def tongue(w, h, salt=1, hot=1.0, bend=0.0, slim=0.40, ramp=None):
     """A tongue of fire that streams away from its root (the foot of the picture) in FRAMES drawings: its edge is cut in steps, its
     heart is pale near the root alone and its rim deep red, so that it holds its shape on any ground. slim: how far out it begins to
-    draw in to its point."""
+    draw in to its point. ramp: the colours of another element (fx_draw)."""
     out = []
     for f in range(FRAMES):
         d = D.Ink(w, h)
@@ -113,7 +113,7 @@ def tongue(w, h, salt=1, hot=1.0, bend=0.0, slim=0.40):
         d.lay(inside, level)
         y, x = h * (0.02 + 0.13 * ((t * 2 + 0.31 * salt) % 1)), w * (0.5 + bend + 0.22 * math.sin(TAU * t + salt))        # a lick that has let go of the tip
         d.lay((np.abs(d.X - x) < 1.1) & (np.abs(d.Y - (h * 0.17 - y) - 1) < 1.6) & (d.level < 0), 2 if f % 2 else 1)
-        out.append(np.array(d.image([D.HOT])))
+        out.append(np.array(d.image([ramp or D.HOT])))
     return out
 
 

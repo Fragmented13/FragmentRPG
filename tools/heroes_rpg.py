@@ -12,6 +12,7 @@ Writes, for every person P of heroes.json:
   assets/Server/Models/FragmentRPG/Heroes/Rpg_Hero.json              Parent: Player; the animation sets of "model.sets"
   assets/Server/Models/FragmentRPG/Heroes/Rpg_Hero_P.json            Parent: Rpg_Hero; skin tone and worn pieces
   assets/Server/NPC/Roles/FragmentRPG/Heroes/Rpg_Hero_P.json         a role with no mind of its own, the items in its hands
+  ... Rpg_Hero_P_1.json, _2, _3 of both                              the same person in each step of what they hold and wear ("steps", Dec 24)
   assets/Server/Item/Items/FragmentRPG/<item>.json                   an item of ours somebody holds
   assets/Server/Languages/en-US/fragmentrpg.lang                     the block of names between the two marks
 
@@ -59,6 +60,32 @@ def people(data):
     for cls, h in list(data['heroes'].items()) + list(data.get('others', {}).items()):
         for p in h['people']:
             yield cls, p
+
+
+def in_steps(data):
+    """(person, step) for everyone of the band in each step of what they hold and wear: the person of the file with that step's things."""
+    s = data.get('steps')
+    if not s:
+        return
+    for cls, h in data['heroes'].items():
+        for p in h['people']:
+            holds, wears = s['holds'].get(p['name'], s['holds'][cls]), s['wears'][cls]
+            for n in range(1, len(wears) + 1):
+                q = dict(p, step=n, right='Rpg_Hand_%s_%d' % (holds[0], n))
+                q.pop('left', None)
+                if len(holds) > 1:
+                    q['left'] = 'Rpg_Hand_%s_%d' % (holds[1], n)
+                own = [('%s_%d' % (o, n) if o in s['grows'] else o) for o in p.get('ours', []) if isinstance(o, str)] + [o for o in p.get('ours', []) if isinstance(o, dict)]
+                if any(isinstance(w, dict) for w in wears[:n]):             # one cape at a time
+                    own = [o for o in own if isinstance(o, str)]
+                    q.pop('back', None)
+                q['ours'] = own + wears[:n]
+                yield q, n
+
+
+def known_as(person):
+    """What its files are named after: a person, or a person in a step."""
+    return person['name'] + ('_%d' % person['step'] if 'step' in person else '')
 
 
 def tone(person):
@@ -197,7 +224,7 @@ def model(person, wardrobe):
 
 def role(person):
     """A role that does nothing of its own: a fight holds it and moves it. Its hands are what the client dresses it by."""
-    r = {'Type': 'Generic', 'Appearance': 'Rpg_Hero_' + person['name'], 'NameTranslationKey': 'fragmentrpg.hero.%s.name' % person['name'].lower(),
+    r = {'Type': 'Generic', 'Appearance': 'Rpg_Hero_' + known_as(person), 'NameTranslationKey': 'fragmentrpg.hero.%s.name' % person['name'].lower(),
          'MaxHealth': 100, 'AttitudeGroup': 'Empty', 'DefaultPlayerAttitude': 'Ignore', 'DefaultNPCAttitude': 'Ignore',
          'DropList': 'Empty', 'KnockbackScale': 0.0, 'IsMemory': False, 'BreathesInWater': True}
     if 'right' in person:
@@ -222,7 +249,8 @@ def held(item, o):
 def lang(data, old):
     """The language file with the block of names put in, or put in again."""
     block = [MARKS[0]] + ['hero.%s.name = %s' % (p['name'].lower(), p['name']) for _c, p in people(data)]
-    block += ['item.%s.name = %s' % (i.lower(), o['name']) for i, o in own_items(data).items()] + [MARKS[1]]
+    block += ['item.%s.name = %s' % (i.lower(), o['name']) for i, o in own_items(data).items()]
+    block += ['item.rpg_hand_%s_%d.name = %s' % (i.lower(), n + 1, name) for i, names in data.get('steps', {}).get('names', {}).items() for n, name in enumerate(names)] + [MARKS[1]]
     lines = old.rstrip('\n').split('\n')
     if MARKS[0] in lines:
         a, b = lines.index(MARKS[0]), lines.index(MARKS[1])
@@ -237,9 +265,9 @@ def files(data, wardrobe):
     def text(o):
         return json.dumps(o, indent=2) + '\n'
     out = {MODELS + '/Rpg_Hero.json': text(parent_model(data))}
-    for _cls, p in people(data):
-        out['%s/Rpg_Hero_%s.json' % (MODELS, p['name'])] = text(model(p, wardrobe))
-        out['%s/Rpg_Hero_%s.json' % (ROLES, p['name'])] = text(role(p))
+    for p in [p for _cls, p in people(data)] + [p for p, _n in in_steps(data)]:
+        out['%s/Rpg_Hero_%s.json' % (MODELS, known_as(p))] = text(model(p, wardrobe))
+        out['%s/Rpg_Hero_%s.json' % (ROLES, known_as(p))] = text(role(p))
     for i, o in own_items(data).items():
         out['%s/%s.json' % (ITEMS, i)] = text(held(i, o))
     with open(os.path.join(ROOT, LANG), encoding='utf-8') as f:

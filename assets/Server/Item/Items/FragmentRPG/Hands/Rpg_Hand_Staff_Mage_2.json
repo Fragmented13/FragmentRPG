@@ -1,0 +1,12 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_staff_mage_2.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+ "Model": "Items/FragmentRPG/Heroes/Staff_Mage_2.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Staff_Mage_2.png",
+ "Animation": "Items/FragmentRPG/Heroes/Staff_Mage_2.blockyanim",
+ "PlayerAnimationsId": "Staff"
+}
