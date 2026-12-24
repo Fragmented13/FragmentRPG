@@ -48,7 +48,7 @@ VOID, MOSS, SILK = (tones(*x) for x in (D.VOID, D.MOSS, D.SILK))
 ICE = tones("#0f1240", "#1c3b9a", "#2670d8", "#3fb0f4", "#86dcff", "#d3f4ff", "#ffffff")
 ARC = tones("#1c0f3a", "#3b1d78", "#6a2fc0", "#a24bf0", "#d48cff", "#f6dcff", "#ffffff")
 # matter: its shadows are cool (a plum, a slate), so that it stands off brown earth and off green alike
-SMOKE = tones("#2a1a30", "#55394e", "#8d6a6e", "#c5a48f", "#ead6b6", "#fdf4de", "#ffffff")
+SMOKE = tones("#2e1b30", "#5c3c4c", "#946b62", "#c79c78", "#e8cd9f", "#fbecc8", "#fffdf2")
 ROCK = tones("#1e1826", "#3f3446", "#695863", "#98827c", "#c7b098", "#efe0c4", "#ffffff")
 IRON = tones("#12141f", "#272c40", "#454e69", "#717d99", "#a9b6cb", "#e2eaf4", "#ffffff")
 BONE = tones("#2b1c2c", "#5d4450", "#977a74", "#cdb193", "#eedfbd", "#fdf8e6", "#ffffff")
@@ -169,15 +169,18 @@ class Art:
         edge = near + (reach - near) * spike
         return 1 - r / np.maximum(edge, 1e-6), np.clip((t - k) * 2, -1, 1)
 
-    def cut_star(self, x, y, points, far, near, ramp, light=0.7, core=0.5, start=0.0, bend=1.2, uneven=0.0, salt=0, squash=1.0, rim=2, rim_ramp=None, long=None, low=0.30):
-        """A star of light with faces: each ray has a lit and a shaded side, its heart goes white. The rays that look up and to the left are
-        lighter than the ones that look away."""
+    def cut_star(self, x, y, points, far, near, ramp, light=0.92, core=1.0, start=0.0, bend=1.2, uneven=0.0, salt=0, squash=1.0, rim=2, rim_ramp=None, long=None, low=0.30, face=0.10, heart=0.42):
+        """A star of light with faces: each ray has a lit and a shaded side (face: by how much), and at its middle a smaller star of white
+        (heart: how large beside it)."""
         q, side = self.star(x, y, points, far, near, start, bend, uneven, salt, squash, long)
         m = q >= 0
         r, a = self.polar(x, y, squash)
-        tone = low + (1 - low) * np.clip(q / max(1e-6, core), 0, 1) ** 0.75 * light + 0.15 * side * np.sign(np.cos(a - 2.2)) + 0.06 * np.cos(a - 2.2)
+        lit = side * np.sign(np.cos(a - 2.2 + math.pi / 2)) if face else np.zeros_like(r)
+        tone = low + (light - low) * np.clip(q / max(1e-6, core), 0, 1) ** 0.85 + face * np.where(lit > 0, 1.0, -1.0) * np.clip(1.15 - q, 0, 1) * (r > near * 0.45)
         self.lay(m, tone, ramp)
-        self.lay(m & (r < near * 0.72), 1.0, ramp)
+        if heart:
+            h, _s = self.star(x, y, points, far * heart, near * heart, start, bend, uneven, salt, squash, long)
+            self.lay(h >= 0, 1.0, ramp)
         if rim:
             self.rim(rim_ramp if rim_ramp is not None else ramp, 0.0, rim, of=m)
         return m
@@ -214,7 +217,7 @@ class Art:
             self.rim(rim_ramp if rim_ramp is not None else ramp, 0.0, rim, of=inside)
         return inside
 
-    def puffs(self, balls, ramp, high=0.92, low=0.10, rough=0.05, rim=1, light=(-0.55, 0.72, 0.42), steps=9):
+    def puffs(self, balls, ramp, high=0.92, low=0.10, rough=0.03, rim=1, light=(-0.52, 0.70, 0.49), steps=7, rim_tone=0.14, whole=0.0):
         """Smoke with a body: the balls (x, y, r) are one swelling surface, lit from the upper left; its shadows are the ramp's own. A fourth
         number eats a ball away from below (0 whole, 1 gone)."""
         top = np.full((self.h, self.w), -1.0)
@@ -234,11 +237,16 @@ class Art:
             top = np.where(m, z * r, top)
             nx, ny, nz = np.where(m, dx, nx), np.where(m, dy, ny), np.where(m, z, nz)
         m = top >= 0
-        lit = np.clip((nx * light[0] + ny * light[1] + nz * light[2]) * 0.62 + 0.46, 0, 1)
+        lit = np.clip((nx * light[0] + ny * light[1] + nz * light[2]) * 0.80 + 0.30, 0, 1)
+        if whole and m.any():                                                   # the light lies on the cloud, not on each ball of it
+            ys, xs = self.Y[m], self.X[m]
+            u = (self.X - xs.min()) / max(1e-6, xs.max() - xs.min()) * 2 - 1
+            v = (self.Y - ys.min()) / max(1e-6, ys.max() - ys.min()) * 2 - 1
+            lit = (1 - whole) * lit + whole * np.clip(0.52 + 0.42 * v - 0.26 * u, 0, 1)
         tone = low + (high - low) * lit + rough * (noise(self.px, self.py, 5, 77) - 0.5) * 2
         self.lay(m, tone, ramp, steps)
         if rim:
-            self.rim(ramp, 0.0, rim, of=m)
+            self.rim(ramp, rim_tone, rim, of=m)
         return m
 
     def line(self, points, r0, r1, tone, ramp, rim=0, rim_ramp=None):
@@ -378,10 +386,11 @@ class Rig:
         self.breaks = None                                                       # when its drawing is over (props.json breakMs)
 
     # ---- drawings
-    def draw(self, pics, times, ends, name="Draw", at=(0, 0), front=FRONT, tilt=TILT, dense=DENSE, flat=False, y=None, most=6, big=None, turn=0.0, glow=True, spare=0):
+    def draw(self, pics, times, ends, name="Draw", at=(0, 0), front=FRONT, tilt=TILT, dense=DENSE, flat=False, y=None, most=6, big=None, turn=0.0, glow=True, deep=0.0):
         """Drawings one after another (Art, or None for nothing), each from its frame on, the last until ends. at: where their middle lies
         from the landing's own, in blocks, across and up the plane. flat: it lies on the ground, its top away from the eye (y: how high).
-        big: a way for its size, (frame) -> share. most: strips at the most."""
+        big: a way for its size, (frame) -> share. most: strips at the most. deep: so far behind that place on the line the eye looks (texels;
+        112 is behind any body): it needs a name of its own, Draw is what hangs in front."""
         frames = [(p.image() if isinstance(p, Art) else p) for p in pics]
         first = next(p for p in pics if isinstance(p, Art))
         mid = (first.cx, first.cy)
@@ -395,7 +404,8 @@ class Rig:
                 pivot, rot = (dx * PX, y if y is not None else 1.0, -dy * PX), q_axis("x", -90)
             else:
                 up, back = lean(dy * PX, tilt)
-                pivot, rot = (dx * PX, CHEST + up, front + back), q_axis("x", -tilt)
+                down = math.radians(TILT)
+                pivot, rot = (dx * PX, CHEST + up - deep * math.sin(down), front + back - deep * math.cos(down)), q_axis("x", -tilt)
             if turn:
                 rot = q_mul(rot, q_axis("z", turn))
             node = Node("%s%d" % (name, len([1 for d in self.draws if d["name"].startswith(name)]) + 1), pivot=pivot, rot=rot,
@@ -428,6 +438,26 @@ class Rig:
         self.pieces.append(dict(name=name, way=way, smooth=False, fine=fine))
         return n
 
+    def sprite(self, name, pics, way, look, like=None, glow=False, fine=1.0, dense=DENSE, tilt=TILT):
+        """A small picture that faces the eye and goes its own way, showing one of its drawings at each frame: look(frame) -> which. Its way's
+        turn is about the line to the eye, in degrees (a number)."""
+        img = [(p.image() if isinstance(p, Art) else p) for p in pics]
+        k, h, w = PX / float(dense), img[0].shape[0], img[0].shape[1]
+        n = Node(name, rot=q_axis("x", -tilt), shape=Shape("quad", (w, h, 0), stretch=(k, k, 1), transparent=True, shading="fullbright" if glow else "flat", frames=len(img),
+                                                           painter=lambda face, w_, h_, frame=None: img[frame or 0]))
+        self.root.add(n)
+
+        def go(f):
+            at = way(f)
+            if at is None:
+                return None
+            q = q_axis("z", at[1]) if np.isscalar(at[1]) else QI
+            return at[0], q, at[2] if not np.isscalar(at[2]) else (at[2], at[2], 1.0)
+        self.pieces.append(dict(name=name, way=go, smooth=False, fine=fine, look=look, count=len(img)))
+        if like:
+            self.like[name] = like
+        return n
+
     # ---- done
     def clip(self, stride):
         a = B.Anim(self.end, hold_last=True)
@@ -447,6 +477,15 @@ class Rig:
                     a.stretch(name, f, v, smooth=False)
         for p in self.pieces:
             self.track(a, p)
+            if "look" in p:
+                step, last = stride.get(self.like.get(p["name"], p["name"]), 0), None
+                for f in range(self.end):
+                    if p["way"](f) is None:
+                        continue
+                    i = max(0, min(p["count"] - 1, int(p["look"](f))))
+                    if i != last:
+                        a.uv(p["name"], f if last is not None else 0, 0, (p["count"] // 2 - i) * step)
+                        last = i
         return a
 
     def track(self, a, p):
@@ -662,6 +701,53 @@ def rolls(at, vel, seed, t0=0, life=40, big=1.0, drag=0.12, rise=0.10, spin=2.0,
             return None
         return a + v * far + np.array((0, rise * i * (0.4 + q), 0)), q_mul(turned(axis, spin * far * 0.9), q0), size
     return way
+
+
+def upon(axis):
+    """The turn that lays a block's own height along a way."""
+    d = np.array(axis, float)
+    d = d / (np.linalg.norm(d) or 1.0)
+    y = np.array((0.0, 1.0, 0.0))
+    c, w = np.cross(y, d), 1 + float(y @ d)
+    if w < 1e-6:
+        return (0.0, 1.0, 0.0, 0.0)
+    return B.q_norm((w, c[0], c[1], c[2]))
+
+
+CORNER = q_mul(q_axis("x", 35.26), q_axis("z", 45))                             # a block stood on a corner: a point from blocks
+
+
+def drifts(at, vel, seed, t0=0, life=40, big=1.0, drag=0.12, rise=0.10, peak=0.30, small=0.40, last=0.72, turn=0.0):
+    """Smoke's way for a sprite: out fast, slower and slower, a little upward; it swells and keeps its size (its drawings eat it away)."""
+    a, v = np.array(at, float), np.array(vel, float)
+
+    def way(f):
+        i = f - t0
+        if i < 0 or i > life:
+            return None
+        far, q = (1 - (1 - drag) ** i) / drag, i / float(life)
+        size = big * (small + (1 - small) * out(q / peak, 2.0)) if q < peak else big * (1 - (1 - last) * ((q - peak) / (1 - peak)) ** 1.4)
+        return a + v * far + np.array((0, rise * i * (0.4 + q), 0)), turn * i, size
+    return way
+
+
+def stage(t0, life, steps):
+    """Which of a sprite's drawings is shown: steps are shares of its life at which the next one comes."""
+    return lambda f: sum(1 for s in steps if (f - t0) / float(life) >= s)
+
+
+def smoke(ramp, seed=1, size=0.62, balls=4, hot=None, low=0.10, high=0.90, dense=DENSE, rim=1):
+    """The drawings of a puff of smoke, six of them: struck pale (hot: a ramp it is lit by), whole, deeper; then it comes apart into the balls
+    it is made of, and they shrink."""
+    core = [(0.02, -0.02, 0.30)] + [(0.25 * math.cos(TAU * (i + rnd(i, seed, -0.25, 0.25)) / balls + seed), 0.17 * math.sin(TAU * (i + rnd(i, seed, -0.25, 0.25)) / balls + seed), (0.23, 0.15, 0.20, 0.12, 0.17)[i % 5]) for i in range(balls)]
+    pics = []
+    for f, (apart, left, up) in enumerate(((0.90, 0.92, 0.06), (1.0, 1.0, 0.0), (1.10, 0.97, -0.04), (1.30, 0.80, -0.08), (1.52, 0.56, -0.12), (1.70, 0.30, -0.16))):
+        a = Art(size * 1.62, size * 1.42, dense)
+        k = size / 0.80
+        a.puffs([(x * k * apart, (y + 0.03 * f) * k * (apart if y > 0 else 0.5 + 0.5 * apart), r * k * left * (1 if n else (1.0, 1.0, 0.95, 0.76, 0.48, 0.0)[f])) for n, (x, y, r) in enumerate(core)],
+                hot if hot is not None and f == 0 else ramp, high + up, low, rim=rim if f < 4 else 0, whole=(0.62, 0.62, 0.60, 0.40, 0.2, 0.0)[f])
+        pics.append(a)
+    return pics
 
 
 # ---------------------------------------------------------------------------------------------------- written down
