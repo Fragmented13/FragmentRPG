@@ -596,7 +596,7 @@ public final class Board implements Extras.Where {
     public List<String> left() {
         List<String> out = new ArrayList<>();
         for (Extras.Shown s : extras.shown(now, this)) out.add("shown " + s.model());
-        for (Wear.Worn w : wear.worn(now)) if (!w.leaving() && !statuses.contains(w.key)) out.add("worn " + w.look.word());
+        for (Wear.Worn w : wear.worn(now)) if (!w.leaving() && !(w.who instanceof dev.fragment.rpg.stage.Glows.Spot) && !statuses.contains(w.key)) out.add("worn " + w.look.word());
         if (motes.any()) out.add("something flies");
         for (Grounds.Standing l : grounds.standing(now)) if (!l.leaving() && l.key().indexOf('/') < 0 || l.key().startsWith("left ") && !l.leaving()) out.add("ground " + l.key());
         for (Body b : bodies.values()) {

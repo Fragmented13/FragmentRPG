@@ -70,6 +70,15 @@
           "BlendingDuration": 0
         }
       ]
+    },
+    "Loop5": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Warned/Loop5.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
     }
   }
 }
