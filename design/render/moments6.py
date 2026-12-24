@@ -2531,7 +2531,53 @@ def standard_falls():
     return Thing("Standard_Falls", k, (140, on), (150, loop), (40, off), standard_falls.__doc__, tall=3.4)
 
 
-GATE_THINGS = {**{"Gate_" + n: (lambda n=n: gate(n)) for n in GATES}, "Lamplight": lamplight, "Standard_Falls": standard_falls, **{"Spark_" + c: (lambda c=c: spark(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}}
+LOST = ("Otto", "Cobb", "Barnaby", "Quince", "Kit", "Hester", "Yarrow", "Amos", "Nell", "Linnet", "Tally")
+
+
+def given(name):
+    """What one of them had lost, given back at the journey's end: it comes up out of a light in the grass, hangs there and turns, small lights going round it. It is the very
+    thing that then stands on the shelf at home (lost3), at a block's scale, 32 units: it is stood at more than twice its size."""
+    import lost3
+    k = E6.Kit("Root", 61)
+    lift = k.joint(k.root, (0, 0, 0), name="Lift")
+    for i in range(6):
+        solid(k, k.root, (0, 0, 0), ((4, 4, 4), (3, 3, 3))[i % 2], ember(SUN, i % 2, 0.92, 0.42), name="Fly%d" % i, glow=True, like="Fly%d" % (i % 2) if i > 1 else None)
+    k.done()
+    lift.add(lost3.THINGS[name]())                                               # (painted by its own hand already)
+    n, high = 200, 25
+
+    def flies(t, share=1.0):
+        d = {}
+        for i in range(6):
+            turns = (1, -1, 1, -1, 2, -2)[i]
+            a, R = TAU * (t * turns + i / 6.0), (19 + 3 * (i % 3)) * share
+            d["Fly%d" % i] = {"pos": (R * math.cos(a), high + 11 + 9 * math.sin(TAU * t * (1 + i % 2) + 1.3 * i), R * math.sin(a)), "rot": q_axis("y", 360 * t * turns), "big": max(0.02, 0.66 + 0.34 * math.sin(TAU * t * 3 + 2.1 * i))}
+        return d
+
+    def on(f):
+        p = out(min(1.0, f / 40.0), 2.6)
+        d = flies(f / float(n), max(0.05, out(min(1.0, f / 46.0), 1.6)))
+        for i in range(6):
+            d["Fly%d" % i]["big"] *= min(1.0, (f + 1) / 18.0)
+        d["Lift"] = {"pos": (0, -36 + (36 + high) * p + 2.5 * math.sin(math.pi * p) * (f < 40), 0), "rot": q_axis("y", -560 * (1 - out(min(1.0, f / 60.0), 2.0)))}
+        return d
+
+    def loop(f):
+        t = f / float(n)
+        d = flies(t + 60 / float(n))
+        d["Lift"] = {"pos": (0, high + 1.6 * math.sin(TAU * t), 0), "rot": q_axis("y", 360 * t)}
+        return d
+
+    def off(f):
+        d = flies((f + 60) / float(n), 1.0 - 0.9 * ease(0, 30, f))
+        for i in range(6):
+            d["Fly%d" % i]["big"] = max(0.02, d["Fly%d" % i]["big"] * (1 - ease(12, 34, f)))
+        d["Lift"] = {"pos": (0, high - (high + 38) * ease(2, 32, f) ** 1.5, 0), "rot": q_axis("y", 200 * ease(0, 34, f))}
+        return d
+    return Thing("Lost_" + name, k, (60, on), (n, loop), (36, off), given.__doc__, tall=1.5, wide=1.0)
+
+
+GATE_THINGS = {**{"Lost_" + n: (lambda n=n: given(n)) for n in LOST}, **{"Gate_" + n: (lambda n=n: gate(n)) for n in GATES}, "Lamplight": lamplight, "Standard_Falls": standard_falls, **{"Spark_" + c: (lambda c=c: spark(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}}
 
 
 THINGS = {"Standard": standard, **EMBLEMS, **GATE_THINGS, "Great_Die": great_die, **{"Great_" + c: (lambda c=c: planted(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, "Trophy_Tusk": tusk, "Trophy_Bell": bell, "Trophy_Eye": eye, "Trophy_Jar": jar,

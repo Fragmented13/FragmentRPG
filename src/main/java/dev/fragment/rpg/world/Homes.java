@@ -184,6 +184,13 @@ final class Homes {
     }
 
     /** A journey of a player's is over, on his land's thread: its stone is laid in his book, and his home is put up while he reads the last page. */
+    /** Whose lost thing a run that is won by these brings home, as {@link #over} will write it down; "" for none: the shelf is full, or no home is open. */
+    static String brings(UUID id, List<String> band) {
+        if (!on()) return "";
+        Home h = ownedBy(id);
+        return (h != null ? h.book : book(id)).brings(band, plan().everybody());
+    }
+
     static void over(PlayerRef player, Store<EntityStore> store, boolean won, int stops, long run, List<String> band) {
         if (!on()) return;
         UUID id = player.getUuid();

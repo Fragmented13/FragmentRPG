@@ -132,7 +132,18 @@
   "Chant": {"model": "Rpg_Prop_Chant", "ms": 1600, "tall": 1.5, "wide": 1.5},
   "Edge": {"model": "Rpg_Prop_Edge", "ms": 1400, "tall": 1.5, "wide": 1.5},
   "Bile": {"model": "Rpg_Prop_Bile_Splash", "ms": 1233, "tall": 1.5, "wide": 1.5},
-  "Bile_Gathers": {"model": "Rpg_Prop_Bile_Gathers", "ms": 1567, "tall": 1.5, "wide": 1.5}
+  "Bile_Gathers": {"model": "Rpg_Prop_Bile_Gathers", "ms": 1567, "tall": 1.5, "wide": 1.5},
+  "Lost_Otto": {"model": "Rpg_Moment_Lost_Otto", "on": 1000, "loop": 3333, "off": 600, "tall": 0.76, "wide": 0.81},
+  "Lost_Cobb": {"model": "Rpg_Moment_Lost_Cobb", "on": 1000, "loop": 3333, "off": 600, "tall": 0.83, "wide": 0.81},
+  "Lost_Barnaby": {"model": "Rpg_Moment_Lost_Barnaby", "on": 1000, "loop": 3333, "off": 600, "tall": 0.77, "wide": 0.81},
+  "Lost_Quince": {"model": "Rpg_Moment_Lost_Quince", "on": 1000, "loop": 3333, "off": 600, "tall": 0.71, "wide": 0.81},
+  "Lost_Kit": {"model": "Rpg_Moment_Lost_Kit", "on": 1000, "loop": 3333, "off": 600, "tall": 0.86, "wide": 0.81},
+  "Lost_Hester": {"model": "Rpg_Moment_Lost_Hester", "on": 1000, "loop": 3333, "off": 600, "tall": 0.71, "wide": 0.81},
+  "Lost_Yarrow": {"model": "Rpg_Moment_Lost_Yarrow", "on": 1000, "loop": 3333, "off": 600, "tall": 0.8, "wide": 0.81},
+  "Lost_Amos": {"model": "Rpg_Moment_Lost_Amos", "on": 1000, "loop": 3333, "off": 600, "tall": 0.85, "wide": 0.81},
+  "Lost_Nell": {"model": "Rpg_Moment_Lost_Nell", "on": 1000, "loop": 3333, "off": 600, "tall": 0.71, "wide": 0.81},
+  "Lost_Linnet": {"model": "Rpg_Moment_Lost_Linnet", "on": 1000, "loop": 3333, "off": 600, "tall": 0.89, "wide": 0.81},
+  "Lost_Tally": {"model": "Rpg_Moment_Lost_Tally", "on": 1000, "loop": 3333, "off": 600, "tall": 0.78, "wide": 0.81}
  },
  "grows": {
   "level Mage": [{"at": 0, "piece": "Level_Mage", "where": "feet"}],

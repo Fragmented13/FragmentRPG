@@ -291,6 +291,33 @@ final class Band {
         }
     }
 
+    /** Somebody has been carried here: they stay low on the ground, and get up so long from now, or as soon as he sets out; then they come along again. */
+    void getsUp(Store<EntityStore> store, int seat, Spot at, long after) {
+        if (seat == mine || !members.get(seat).live()) return;
+        Look.Clip low = clip(seat, "low"), up = clip(seat, "up");
+        wait(store, seat, at, low);
+        turn(store, seat, at.yaw(), low);
+        Walker w = walkers.get(seat);
+        Vector3d him = new Vector3d(members.get(mine).pos);
+        long[] rises = {System.currentTimeMillis() + after, 0};
+        o.runners.add(now -> {
+            if (seat >= walkers.size() || walkers.get(seat) != w || w.sent != at) return false;         // (sent somewhere else meanwhile)
+            if (rises[1] == 0) {
+                if (now < rises[0] && members.get(mine).pos.distance(him) < SETS_OUT) return true;
+                rises[1] = now + RISES;
+                if (up != null && members.get(seat).live()) ClipCue.play(store, members.get(seat).ref, up);
+                return true;
+            }
+            if (now < rises[1]) return true;
+            call(store, seat);
+            return false;
+        });
+    }
+
+    /** How long getting up takes (clip_times.json HeroRise, 1176 ms), and how far he goes before nobody stays behind for him. */
+    private static final long RISES = 1150;
+    private static final double SETS_OUT = 3.5;
+
     /** Whether somebody is glad of something just now. */
     boolean glad(int seat) {
         return walkers.get(seat).glad != 0;

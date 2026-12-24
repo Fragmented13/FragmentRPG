@@ -123,6 +123,18 @@ class PiecesTest {
         }
     }
 
+    /** A won journey brings home one thing somebody had lost: whichever it is, it stands before the last gate first, as it will on the shelf at home (rpg/home.json, things). */
+    @Test
+    void whateverIsGivenBackCanBeShown() {
+        Set<String> all = read(Path.of("src/main/resources/rpg/home.json")).getAsJsonObject("things").keySet();
+        assertEquals(11, all.size());
+        for (String who : all) {
+            Pieces.Look l = P.look("Lost_" + who);
+            assertNotNull(l, "what " + who + " had lost is not there");
+            assertTrue(l.stays(), who);
+        }
+    }
+
     /** What stays goes through On, Loop and Off as long as it is wanted; what happens plays once; and what was told to go sooner still comes whole. */
     @Test
     void theClipFollowsItsAge() {

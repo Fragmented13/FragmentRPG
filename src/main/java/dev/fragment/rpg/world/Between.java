@@ -14,7 +14,8 @@ import java.util.Map;
 /**
  * What the world does at the road's own moments (Dec 24, 2026; before it they were words). A land begins: its gate stands shut before the band and swings open as the
  * land's name falls. Night falls: as he comes near the camp its lamps come on one after another, on ahead of him to the fire, and when he is there the fire leaps up.
- * Day comes: they go out again. The journey ends: the band before the last gate, their standard, and ten lights that come up round them, one for each who walked.
+ * Day comes: they go out again. A fight is lost: they are low on the ground round the last fire, and get up one after another as their stones do. The journey ends: the
+ * band before the last gate, their standard, ten lights that come up round them, one for each who walks these roads, and what one of them had lost, given back.
  *
  * <p>All of it is pieces of the pack ({@link Pieces}, rpg/pieces.json) stood by {@link PieceCue}; nothing of the journey waits for any of it, but the end, whose page
  * comes when it has been seen or clicked away. What cannot be stood is left out.
@@ -36,8 +37,8 @@ final class Between {
     /** What a lamp's block is called, in any of the lands. */
     static final List<String> LAMP = List.of("Lantern", "Lamp", "Torch", "Candle", "Brazier");
 
-    /** The journey's end: when the standard comes down, when the first of the ten lights does and how long after one another, how long it is all looked at, ms. */
-    static final int STANDARD = 500, LIGHT = 1100, EACH = 170, ENDS = 5200;
+    /** The journey's end: when the standard comes down, when the first of the ten lights does and how long after one another, when what they are given back comes, how long it is all looked at, ms. */
+    static final int STANDARD = 500, LIGHT = 1000, EACH = 150, GIVEN = 2600, ENDS = 6000;
     /** One light for each of the ten, two to a class. */
     static final List<String> TEN = List.of("Mage", "Warrior", "Healer", "Tank", "Ranger", "Ranger", "Tank", "Healer", "Warrior", "Mage");
 
@@ -185,6 +186,60 @@ final class Between {
         lit = false;
     }
 
+    // ================================================================================= beaten
+
+    /** Carried back: where the three others are round the fire, ahead of him and to his right; how long the first stays low, and how long after one the next gets up, ms. */
+    private static final double[][] CARRIED = {{3.3, -2.3}, {3.3, 2.3}, {5.9, 1.3}, {5.9, -1.3}};
+    static final int LOW = 1500, RISE = 520;
+
+    /**
+     * A lost fight: they have been carried to last night's fire, or to the gate. They are low on the ground there, round the fire, the stone of each still over them; one after
+     * another it goes up and opens, and they get up. It is quiet, it keeps him from nothing, and when he walks on they come. way: along the road.
+     */
+    void carried(float way) {
+        Store<EntityStore> store = store();
+        long now = System.currentTimeMillis();
+        Vector3d him = new Vector3d(him());
+        double fx = -Math.sin(way), fz = -Math.cos(way);
+        Vector3d ember = burning(new Cells(o.world), new Vector3d(him.x + fx * 4, him.y, him.z + fz * 4)), mid = ember != null ? ember : new Vector3d(him.x + fx * 4, him.y, him.z + fz * 4);
+        if (ember != null) {
+            PieceCue f = PieceCue.stand(store, "Fire_Wakes", ember, PieceCue.toward(ember, him), 0.8, 0, false, now);
+            if (f != null) o.runners.add(f);
+        }
+        int n = 0;
+        for (int seat = 0; seat < o.band.members.size(); seat++) {
+            BattleUnit u = o.band.members.get(seat);
+            if (seat == o.band.mine || !u.live()) continue;
+            double[] c = CARRIED[Math.min(n, CARRIED.length - 1)];
+            Vector3d p = new Vector3d(him.x + fx * c[0] - fz * c[1], him.y, him.z + fz * c[0] + fx * c[1]);
+            double y = Feet.floor(o.world, p.x, p.y, p.z, 2, 3);
+            if (Double.isNaN(y)) continue;                              // no ground there: this one stands beside him, as they came
+            p.y = y;
+            long up = LOW + (long) n++ * RISE;
+            o.band.getsUp(store, seat, new Spot("carried:" + seat, p, Realm.yaw(mid.x - p.x, mid.z - p.z), 0, null), up);
+            String word = Fallen.word(u.unit.name);
+            PieceCue s = word == null ? null : PieceCue.stand(store, word, p, PieceCue.toward(p, him), 1, (int) up, false, now);
+            if (s != null) o.runners.add(s);
+        }
+        o.log("carried back: %d of them get up, %s", n, ember == null ? "no fire near" : "by the fire");
+    }
+
+    /** The floor under a fire that burns near a place; null for none. */
+    private static Vector3d burning(Cells cells, Vector3d at) {
+        Vector3d best = null;
+        for (int x = (int) Math.floor(at.x) - 4; x <= at.x + 4; x++) for (int z = (int) Math.floor(at.z) - 4; z <= at.z + 4; z++) for (int y = (int) Math.floor(at.y) - 2; y <= at.y + 3; y++) {
+            int id = cells.id(x, y, z);
+            if (id <= 0 || !fire(Cells.name(id))) continue;
+            Vector3d p = new Vector3d(x + 0.5, y, z + 0.5);
+            if (best == null || p.distance(at) < best.distance(at)) best = p;
+        }
+        return best;
+    }
+
+    static boolean fire(String block) {
+        return block.contains("Campfire") || block.contains("Rpg_Fire");
+    }
+
     // ================================================================================= the end
 
     /** The journey is won: the band before the last gate, and what stands up round them; then comes what is asked after it. False: it has been shown, or cannot be. */
@@ -212,6 +267,8 @@ final class Between {
         private final Runnable then;
         private final List<Due> due = new ArrayList<>();
         private final List<PieceCue> stood = new ArrayList<>();
+        /** Whose lost thing they bring home; "" for none. */
+        private final String who;
         private long until;
         private boolean over;
 
@@ -234,6 +291,11 @@ final class Between {
                 double x = r * (Math.cos(a) * dx - Math.sin(a) * dz), z = r * (Math.cos(a) * dz + Math.sin(a) * dx);
                 add(now + LIGHT + (long) i * EACH, "Spark_" + TEN.get(i), mid, x, z, 1.3);
             }
+            who = Homes.brings(o.id, o.walked());                // (one thing a journey, as the keeper has it: it stands before them, and then on the shelf at home)
+            if (!who.isEmpty() && Pieces.defaults().look("Lost_" + who) != null) {
+                add(now + GIVEN - 80, "Sun_Opens", mid, -dx * 1.9, -dz * 1.9, 0.8);
+                add(now + GIVEN, "Lost_" + who, mid, -dx * 1.9, -dz * 1.9, 2.3);
+            }
             o.cheers();
         }
 
@@ -254,6 +316,10 @@ final class Between {
                 PieceCue p = PieceCue.stand(store(), x.word, x.where, PieceCue.toward(x.where, eye), x.size, x.stays, false, now);
                 if (p != null) stood.add(p);
                 if (x.word.equals("Slam")) sound("forms", "wall down", x.where, 0.6);
+                if (x.word.startsWith("Lost_")) {
+                    o.heard.role("find");
+                    o.broughtBack(who);
+                }
             }
             stood.removeIf(p -> !p.run(now));
             if (!over && now >= until) {

@@ -1109,6 +1109,7 @@ final class OnFoot implements Questions.Host {
             Vector3d at = takeTo(store, me, startAt());
             band.gather(store, at, realm.clearings().get(startAt()).yawOut());
             fetched = System.currentTimeMillis() + 3000;
+            piece("they are helped up", () -> between.carried(realm.clearings().get(startAt()).yawOut()));
         }
         onward();
     }
@@ -1525,7 +1526,7 @@ final class OnFoot implements Questions.Host {
     // ---- the end
 
     /** Who walked with the player, by name, in the band's order. */
-    private List<String> walked() {
+    List<String> walked() {
         List<String> out = new ArrayList<>();
         for (BattleUnit u : band.members) {
             Heroes.Person p = u.player ? null : look.heroes.pick(u.unit.name, seed);
@@ -1959,6 +1960,12 @@ final class OnFoot implements Questions.Host {
             n++;
         }
         return n == 0 ? new Vector3d(band.members.get(band.mine).pos) : mid.mul(1.0 / n);
+    }
+
+    /** What a won journey brings home, said once: "Barnaby's temper" stands there in a jar, and nobody would know. */
+    void broughtBack(String who) {
+        dev.fragment.rpg.stage.Story.Hero h = dev.fragment.rpg.stage.Story.defaults().hero(who);
+        chat(h == null || h.lost() == null ? "Something that was lost goes home with you." : "What " + who + " had lost was at the far end: " + h.lost() + ". It goes home with you.");
     }
 
     /** All of them lift what they carry. */
