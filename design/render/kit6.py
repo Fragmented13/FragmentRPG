@@ -1095,6 +1095,282 @@ def boss_fire(frames=10, w=400, h=58):
     return out
 
 
+# ------------------------------------------------------------------------------------------------- the great moments: a crest for each
+CARDO = "/usr/share/fonts/truetype/google-fonts/ofl/cardo/Cardo-Bold.ttf"
+ROYAL = [(8, 10, 40), (16, 26, 84), (28, 50, 142), (44, 82, 196), (82, 130, 234), (148, 188, 252), (226, 240, 255)]
+WINE = [(26, 4, 16), (64, 10, 26), (112, 20, 34), (164, 36, 44), (208, 72, 64), (242, 142, 118), (255, 226, 204)]
+PLUMS = [(20, 8, 44), (46, 18, 90), (82, 36, 146), (124, 64, 196), (170, 110, 234), (216, 172, 255), (248, 234, 255)]
+PINE = [(4, 24, 18), (10, 54, 36), (22, 92, 54), (44, 136, 72), (92, 184, 98), (164, 226, 146), (236, 255, 220)]
+OCHRE = [(40, 18, 8), (92, 46, 14), (150, 82, 22), (204, 126, 36), (240, 176, 72), (255, 222, 140), (255, 248, 220)]
+FROST = [(8, 20, 48), (18, 48, 92), (40, 92, 144), (80, 144, 194), (142, 200, 232), (206, 238, 252), (255, 255, 255)]
+DUSK = [(14, 12, 20), (34, 30, 44), (60, 52, 70), (92, 80, 98), (132, 116, 132), (180, 164, 172), (232, 222, 224)]
+CREST_W, CREST_H = 760, 330
+
+
+def letters(text, px, ramp=P.GOLD, spacing=2.0, ttf=CARDO, edge=3.0, depth=3.4):
+    """A word cut out of metal: its letters rounded to a ridge and lit, a dark edge round them, a hard shadow. Returns the picture at S px a unit."""
+    f = ImageFont.truetype(ttf, int(round(px * S)))
+    d0 = ImageDraw.Draw(Image.new("L", (4, 4)))
+    gap = spacing * S
+    w = int(sum(d0.textlength(ch, font=f) for ch in text) + gap * (len(text) - 1))
+    pad = int((edge + 6) * S)
+    W, H = w + 2 * pad, int(px * S * 1.5) + 2 * pad
+    m = Image.new("L", (W, H), 0)
+    d, x = ImageDraw.Draw(m), pad
+    for ch in text:
+        d.text((x, pad), ch, font=f, fill=255)
+        x += d0.textlength(ch, font=f) + gap
+    m = np.asarray(m, np.float32) / 255.0
+    ys = np.where(m.max(1) > 0.1)[0]
+    y0, y1 = max(0, ys[0] - pad), min(H, ys[-1] + pad)
+    m = m[y0:y1 - (y1 - y0) % 2]
+    m = m[:, :W - W % 2]
+    h, w = m.shape
+    solid = (m > 0.5).astype(np.uint8)
+    dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    hb = cv2.GaussianBlur(np.minimum(dist, depth * S), (0, 0), 1.1)
+    gx, gy = cv2.Sobel(hb, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(hb, cv2.CV_32F, 0, 1, ksize=3) / 8
+    slope = -(gx * LIGHT2[0] + gy * LIGHT2[1])
+    yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
+    t = (yy - pad) / max(1, h - 2 * pad)
+    v = 0.66 - 0.30 * t + slope * 0.95 + np.where(np.abs(t - 0.47) < 0.02, 0.0, 0) + noise2(h, w, 5 * S, 3) * 0.03
+    v = np.where(t < 0.46, v + 0.06, v - 0.03)
+    rgb = B.ramp(np.clip(v, 0.10, 1.0), ramp) * 255
+    r = int(round(edge * S))
+    fat = cv2.GaussianBlur(cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))), (0, 0), 0.7)
+    sh = cv2.warpAffine(fat, np.float32([[1, 0, 1.5 * S], [0, 1, 4 * S]]), (w, h)) * 0.55
+    c, a = np.zeros((h, w, 3), np.float32), sh.copy()
+    c = c * (1 - fat[..., None]) + np.array([int(q * 0.35) for q in ramp[0]], np.float32) * fat[..., None]
+    a = a * (1 - fat) + fat
+    c = c * (1 - m[..., None]) + rgb * m[..., None]
+    return Image.fromarray(np.dstack([c.clip(0, 255), a * 255]).round().astype(np.uint8), "RGBA")
+
+
+def cloth(q, x0, x1, y0, y1, ramp, seed=1, folds=5, trim=True, torn=False):
+    """A ribbon laid flat on a sheet: folds across it, a gold thread along each edge, a dark rim. Returns its mask."""
+    h, w = q.a.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) / S
+    if torn:
+        rng = np.random.default_rng(seed)
+        top = [(x, y0 + rng.uniform(0, 5)) for x in np.arange(x0, x1, 9)]
+        low = [(x, y1 - rng.uniform(0, 9) * (1.6 if rng.random() > 0.8 else 1)) for x in np.arange(x0, x1, 7)][::-1]
+        m = q.poly(top + [(x1, y0), (x1, y1)] + low)
+    else:
+        m = q.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    u = (xx - x0) / (x1 - x0)
+    v = 0.50 + 0.13 * np.cos(u * math.pi * 2 * folds + seed) + 0.07 * np.cos(u * math.pi * 2 * folds * 2.3 + 1.7 * seed) - 0.10 * np.abs((yy - (y0 + y1) / 2) / (y1 - y0)) * 2
+    v += noise2(h, w, 3 * S, seed, 0.35) * 0.035 - 0.05 * (np.mod((xx + yy) * 0.75, 2.0) < 1.0)          # a weave
+    q.rim(m, 2.0)
+    q.lay(B.ramp(np.clip(v, 0, 1), ramp) * 255, m)
+    if trim:
+        for a, b in ((y0 + 4.5, y0 + 8.0), (y1 - 8.0, y1 - 4.5)):
+            t = np.clip((yy - a) * S + 0.5, 0, 1) * np.clip((b - yy) * S + 0.5, 0, 1) * m
+            q.lay((40, 18, 8), np.clip((yy - a + 1) * S + 0.5, 0, 1) * np.clip((b + 1 - yy) * S + 0.5, 0, 1) * m * 0.8)
+            q.lay(B.ramp(np.clip(v + 0.16, 0, 1), P.GOLD) * 255, t)
+    return m
+
+
+def bent(im, sag):
+    """A picture laid along an arc: its middle stands sag units higher than its two ends."""
+    a = np.asarray(im).astype(np.float32)
+    h, w = a.shape[:2]
+    a[..., :3] *= a[..., 3:4] / 255
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    off = ((xx / (w - 1) - 0.5) * 2) ** 2 * sag * S
+    b = cv2.remap(a, xx, yy - off, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    b[..., :3] = b[..., :3] / np.maximum(b[..., 3:4] / 255, 1e-3)
+    return Image.fromarray(b.clip(0, 255).round().astype(np.uint8), "RGBA")
+
+
+def scroll(text, ramp, px=62, w=None, h=74, torn=False, metal=P.GOLD, spacing=2.4, width=CREST_W):
+    """A ribbon with a word cut in gold on it, its ends folded back, the whole laid along an arc."""
+    word = letters(text, px, metal, spacing)
+    ww = word.width / S
+    w = w or max(300, ww + 70)
+    H = h + 78
+    q = Sheet(width, H)
+    c, y = width / 2, 16
+    dark = [tuple(int(v * 0.62) for v in t) for t in ramp]
+    for sx in (-1, 1):                                  # the ends behind it, a fork cut in each
+        x = c + sx * (w / 2)
+        e0, e1 = sorted((x - sx * 26, x + sx * 70))
+        m = cloth(q, e0, e1, y + 17, y + h + 17, dark, 3 + sx, 1.2, True, torn)
+        notch = q.poly([(x + sx * 90, y - 16), (x + sx * 60, y + 13), (x + sx * 36, y + 17 + h / 2), (x + sx * 60, y + h + 21), (x + sx * 90, y + h + 50)])
+        k = 1 - notch
+        q.c *= k[..., None]
+        q.a *= k
+        q.lay((6, 4, 12), q.poly([(x - sx * 26, y + h), (x, y + h), (x - sx * 26, y + h + 17)]))        # the fold's own shade
+    m = cloth(q, c - w / 2, c + w / 2, y, y + h, ramp, 2, 4, True, torn)
+    im = q.done()
+    im.alpha_composite(word, (int(c * S - word.width / 2), int((y + h / 2) * S - word.height / 2 + 1 * S)))
+    return bent(im, 15)
+
+
+def laurel(p, ramp, seed=3, k=1.0, bare=0):
+    """Two branches that rise round a thing and nearly close over it. bare: how many leaves are gone from each."""
+    for sx in (-1, 1):
+        pts = [(0.5 + sx * 0.44 * k * math.sin(math.radians(a)), 0.52 + 0.43 * k * math.cos(math.radians(a))) for a in range(14, 160, 12)]
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            p.form(B.mask([B.along(a, b, -0.1, 0.008), B.along(a, b, 1.1, 0.008), B.along(a, b, 1.1, -0.008), B.along(a, b, -0.1, -0.008)], 0), P.WOOD, "pillow", r=0.008, lo=0.2, hi=0.9, seam=2.4)
+        for i in range(len(pts) - 1):
+            if bare and (i * 5 + (sx > 0)) % 7 < bare:
+                continue
+            a, b = pts[i], pts[i + 1]
+            d = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+            for side in (-1, 1):
+                t = math.radians(d + side * 46)
+                ln = 0.115 * (1 - 0.035 * i)
+                m = B.mask(B.leaf(a, (a[0] + ln * math.cos(t), a[1] + ln * math.sin(t)), 0.030, 0.012 * side, fat=0.45, n=6), 0.0015, seed + i * 3 + side)
+                p.form(m, ramp, "soft", r=0.026, lo=0.20, hi=0.96, edge=(0.008, 0.26, -0.16), seam=2.6, under=0.4)
+
+
+def emblem(kind, n=300):
+    """What stands behind a crest's word."""
+    p = B.Paint(np.zeros((N, N, 3), np.float32), seed=4)
+    if kind in ("Victory", "Won"):
+        laurel(p, P.GOLD if kind == "Won" else Q.LEAF, k=0.86)
+        for a, b, sd in (((0.13, 0.95), (0.80, 0.03), 11), ((0.87, 0.95), (0.20, 0.03), 31)):
+            Q.sword(p, a, b, 0.040, sd, blade=P.STEEL, hilt=P.GOLD)
+    elif kind == "Level":
+        for sx in (-1, 1):                               # wings: five feathers a side
+            for i in range(5):
+                t = math.radians(-14 - 19 * i)
+                a = (0.5 + sx * 0.13, 0.60 - 0.02 * i)
+                ln = 0.42 - 0.035 * abs(i - 1.4)
+                m = B.mask(B.leaf(a, (a[0] + sx * ln * math.cos(t), a[1] + ln * math.sin(t)), 0.058, -0.05 * sx, fat=0.60, n=7), 0.0015, 40 + i + 10 * (sx > 0))
+                p.form(m, P.GOLD, "soft", r=0.05, lo=0.16 + 0.05 * i, hi=0.98, edge=(0.009, 0.28, -0.18), seam=3.2, under=0.5)
+    elif kind in ("Defeat", "Home"):
+        laurel(p, [tuple(int(v * 0.55 + 14) for v in c) for c in Q.LEAF] if kind == "Defeat" else [tuple(int(v * 0.8 + 10) for v in c) for c in P.GOLD], bare=4, k=0.86)
+        if kind == "Defeat":                             # one sword whole, one broken
+            Q.sword(p, (0.87, 0.95), (0.20, 0.03), 0.040, 31, blade=DUSK, hilt=P.BONE)
+            keep = p.c.copy(), p.a.copy(), p.hot.copy()
+            Q.sword(p, (0.13, 0.95), (0.80, 0.03), 0.040, 11, blade=DUSK, hilt=P.BONE)
+            gone = B.mask([(0.52, 0.0), (1.0, 0.0), (1.0, 0.62), (0.66, 0.40), (0.58, 0.46), (0.57, 0.34), (0.50, 0.36)], 0)
+            p.c, p.a, p.hot = p.c * (1 - gone[..., None]) + keep[0] * gone[..., None], p.a * (1 - gone) + keep[1] * gone, p.hot * (1 - gone) + keep[2] * gone
+    out = cut_out(p, n, (8, 5, 14), edge=0.012, tex=0.05, bloom=0.2)
+    return out
+
+
+def scene(kind, n=210):
+    """A land, seen through a round window of its own stone: the road runs into it."""
+    q = Sheet(n, n)
+    c, R = n / 2, n / 2 - 9
+    yy, xx = np.mgrid[0:n * S, 0:n * S].astype(np.float32) / S
+    ring, hole = q.poly(ring_pts(c, c, R, 26, 4)), q.poly(ring_pts(c, c, R - 12, 26, 4))
+    sky, far, mid, near, road, stone = {
+        "Woods": (((24, 70, 92), (214, 226, 150)), (52, 118, 92), (28, 88, 58), (14, 54, 38), (206, 168, 104), PINE),
+        "Steppe": (((52, 78, 134), (255, 196, 110)), (196, 132, 66), (222, 160, 62), (150, 92, 32), (246, 214, 144), OCHRE),
+        "Stones": (((22, 34, 78), (170, 214, 240)), (104, 142, 184), (196, 222, 240), (92, 122, 164), (238, 248, 255), FROST)}[kind]
+    q.shadow(ring, 2, 5, 3, 0.55)
+    q.rim(ring, 2.0)
+    t = np.clip((yy - 12) / (n * 0.62), 0, 1)[..., None]
+    q.lay(np.array(sky[0], np.float32) * (1 - t) + np.array(sky[1], np.float32) * t, hole)
+    sun = {"Woods": (c + 30, 78, 17), "Steppe": (c - 26, 92, 25), "Stones": (c + 34, 60, 13)}[kind]
+    q.glow(q.poly(ring_pts(sun[0], sun[1], sun[2], 20)) * hole, (255, 236, 180), 11, 0.8, over=True)
+    q.lay((255, 246, 206), q.poly(ring_pts(sun[0], sun[1], sun[2], 20)) * hole)
+    rng = np.random.default_rng({"Woods": 5, "Steppe": 7, "Stones": 11}[kind])
+    Y = n * 0.60
+
+    def ridge(y, amp, col, seed, step=11):
+        r_ = np.random.default_rng(seed)
+        pts, x = [(0, n)], 0.0
+        while x < n:
+            yy_ = y - r_.uniform(0, amp)
+            pts += [(x, yy_), (x + step, yy_)]           # in steps, as the land's own blocks are
+            x += step
+        q.lay(col, q.poly(pts + [(n, n)]) * hole)
+
+    ridge(Y - 8, 22, far, 3, 15)
+    ridge(Y + 4, 12, tuple((a + b) // 2 for a, b in zip(far, mid)), 4)
+    ground = q.poly([(0, Y + 6), (n, Y + 6), (n, n), (0, n)]) * hole
+    g = np.clip((yy - Y) / (n * 0.40), 0, 1)[..., None]
+    q.lay((np.array(mid, np.float32) * (1 - g) + np.array(near, np.float32) * g) * (1 + 0.10 * noise2(n * S, n * S, 5 * S, 9, 0.4)[..., None]), ground)
+    q.lay(road, q.poly([(c - 4, Y + 6), (c + 7, Y + 6), (c + 14, Y + 26), (c - 2, Y + 44), (c + 40, n), (c - 54, n), (c - 30, Y + 44), (c - 10, Y + 24)]) * hole)
+    q.lay(tuple(int(v * 0.8) for v in road), q.poly([(c + 7, Y + 6), (c + 14, Y + 26), (c - 2, Y + 44), (c + 40, n), (c + 26, n), (c - 10, Y + 44), (c + 8, Y + 26)]) * hole * 0.7)
+
+    def block_tree(x, y, h, lit_, dk, trunk):
+        q.lay(trunk, q.poly([(x - h * 0.05, y - h * 0.3), (x + h * 0.05, y - h * 0.3), (x + h * 0.05, y), (x - h * 0.05, y)]) * hole)
+        for j, (wd, yo) in enumerate(((0.30, 0.28), (0.24, 0.50), (0.17, 0.70), (0.09, 0.86))):
+            a = [(x - h * wd, y - h * yo), (x + h * wd, y - h * yo), (x + h * wd, y - h * (yo + 0.2)), (x - h * wd, y - h * (yo + 0.2))]
+            m = q.poly(a) * hole
+            q.lay((8, 10, 12), np.clip(cv2.dilate(m, np.ones((3, 3))), 0, 1) * 0.5)
+            q.lay(dk, m)
+            q.lay(lit_, q.poly([a[0], (x + h * wd * 0.2, y - h * yo), (x + h * wd * 0.2, y - h * (yo + 0.2)), a[3]]) * hole)
+            q.lay(tuple(min(255, v + 34) for v in lit_), q.poly([(x - h * wd, y - h * (yo + 0.2)), (x + h * wd * 0.2, y - h * (yo + 0.2)), (x + h * wd * 0.2, y - h * (yo + 0.16)), (x - h * wd, y - h * (yo + 0.16))]) * hole)
+
+    if kind == "Woods":
+        for x, y, h in ((26, Y + 14, 62), (58, Y + 8, 50), (150, Y + 6, 48), (182, Y + 14, 66), (40, Y + 40, 88), (176, Y + 46, 96), (14, Y + 66, 104)):
+            block_tree(x * n / 210, y, h, (66, 158, 92), (24, 92, 62), (84, 54, 34))
+    elif kind == "Steppe":
+        for i in range(64):
+            x, y = rng.uniform(8, n - 8), rng.uniform(Y + 8, n - 14)
+            if abs(x - c) < 16 + (y - Y) * 0.5:
+                continue
+            h = 7 + (y - Y) * 0.20
+            q.lay((112, 66, 22), q.poly([(x - 3, y), (x - 6, y - h), (x, y - h * 0.5), (x + 2, y - h * 1.2), (x + 4, y - h * 0.4), (x + 8, y - h * 0.9), (x + 4, y)]) * hole)
+            q.lay((255, 210, 104), q.poly([(x - 1, y), (x - 4, y - h * 0.9), (x + 1, y - h * 0.5), (x + 2, y - h), (x + 3, y)]) * hole)
+        for x, h in ((44, 46), (168, 60)):               # a lone flat tree a side
+            y = Y + 16 + (h - 46)
+            q.lay((70, 40, 24), q.poly([(x - 3, y), (x + 3, y), (x + 5, y - h * 0.7), (x - 2, y - h * 0.7)]) * hole)
+            for wd, yo, col in ((28, 0.66, (112, 88, 30)), (20, 0.84, (158, 126, 44))):
+                q.lay((26, 16, 8), q.poly([(x - wd - 1.5, y - h * yo + 1.5), (x + wd + 1.5, y - h * yo + 1.5), (x + wd + 1.5, y - h * yo - 9.5), (x - wd - 1.5, y - h * yo - 9.5)]) * hole)
+                q.lay(col, q.poly([(x - wd, y - h * yo), (x + wd, y - h * yo), (x + wd, y - h * yo - 8), (x - wd, y - h * yo - 8)]) * hole)
+                q.lay(tuple(min(255, v + 50) for v in col), q.poly([(x - wd, y - h * yo - 5), (x + wd * 0.4, y - h * yo - 5), (x + wd * 0.4, y - h * yo - 8), (x - wd, y - h * yo - 8)]) * hole)
+    else:
+        for x, y, w, h in ((30, Y + 12, 15, 50), (62, Y + 4, 11, 36), (150, Y + 4, 12, 40), (180, Y + 14, 17, 62), (46, Y + 44, 24, 84), (168, Y + 50, 26, 92)):
+            x = x * n / 210
+            q.lay((14, 20, 40), q.poly([(x - w / 2 - 1.6, y + 1), (x + w / 2 + 1.6, y + 1), (x + w / 2 + 1.6, y - h - 1.6), (x - w / 2 - 1.6, y - h - 1.6)]) * hole)
+            q.lay((92, 108, 142), q.poly([(x - w / 2, y), (x + w / 2, y), (x + w / 2, y - h), (x - w / 2, y - h)]) * hole)
+            q.lay((150, 168, 196), q.poly([(x - w / 2, y), (x - w * 0.1, y), (x - w * 0.1, y - h), (x - w / 2, y - h)]) * hole)
+            q.lay((244, 250, 255), q.poly([(x - w / 2 - 1, y - h + 7), (x + w * 0.1, y - h + 9), (x + w / 2 + 1, y - h + 5), (x + w / 2 + 1, y - h - 1), (x - w / 2 - 1, y - h - 1)]) * hole)
+        for i in range(70):
+            x, y, r = rng.uniform(10, n - 10), rng.uniform(14, n - 14), rng.uniform(0.8, 2.0)
+            q.lay((255, 255, 255), q.poly([(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]) * hole * 0.85)
+    shade = np.clip(hole - cv2.warpAffine(hole, np.float32([[1, 0, 4 * S], [0, 1, 6 * S]]), (n * S, n * S)), 0, 1)
+    q.lay((6, 6, 16), cv2.GaussianBlur(shade, (0, 0), 2 * S) * hole * 0.6)
+    rm = np.clip(ring - hole, 0, 1)
+    q.lay((6, 5, 10), np.clip(cv2.dilate(rm, np.ones((5, 5))), 0, 1) * ring)
+    q.lay(*hewn((n, n), rm, stone, 8, 3.0, 0.12, 0.92, 16, 0.12, 0.14, 0.30, 0.5))
+    return q.done()
+
+
+CRESTS = {"Victory": ("Victory", ROYAL), "Defeat": ("Defeat", WINE), "CarriedBack": ("Carried back", WINE), "TheRoadEndsHere": ("The road ends here", WINE), "Level": (None, PLUMS), "RoadIsYours": ("The road is yours", ROYAL), "CarriedHome": ("Carried home", WINE),
+          "TheWakingWood": ("The Waking Wood", PINE), "TheGoldenReach": ("The Golden Reach", OCHRE), "TheStandingCold": ("The Standing Cold", FROST)}
+
+
+@kept
+def crest(key):
+    """A moment's heading: its emblem, and before that its word in gold on a ribbon. In the middle of a fight's stands the die: gold after a victory, broken after
+    a defeat; a level's own number is written on the stone by the screen."""
+    text, ramp = CRESTS[key]
+    q = Image.new("RGBA", (CREST_W * S, CREST_H * S), (0, 0, 0, 0))
+    c = CREST_W * S // 2
+    lands = {"TheWakingWood": "Woods", "TheGoldenReach": "Steppe", "TheStandingCold": "Stones"}
+    if key in lands:
+        im = scene(lands[key])
+        q.alpha_composite(im, (c - im.width // 2, 4 * S))
+    else:
+        kind = {"Victory": "Victory", "RoadIsYours": "Won", "Level": "Level", "CarriedHome": "Home", "CarriedBack": "Defeat", "TheRoadEndsHere": "Defeat"}.get(key, key)
+        im = emblem(kind)
+        q.alpha_composite(im, (c - im.width // 2, -6 * S if -6 >= 0 else 0))
+        d = lying({"Victory": "Best", "Won": "Best", "Level": "Ours", "Defeat": "Worst", "Home": "Worst"}[kind], 124)
+        y = 74 * S
+        q.alpha_composite(d, (c - d.width // 2, y))
+        if kind in ("Defeat", "Home"):
+            k = cracks(124)
+            q.alpha_composite(k, (c - k.width // 2, y))
+        elif kind != "Level":
+            with_number(q, "20", "Best", CREST_W / 2, 74 + 62)
+    if text:
+        im = scroll(text, ramp, 62 if len(text) < 14 else 50, torn=ramp is WINE, metal=P.GOLD if ramp is not WINE else P.BONE)
+        q.alpha_composite(im, (0, CREST_H * S - im.height))
+    else:
+        im = scroll("Level", ramp, 58)
+        q.alpha_composite(im, (0, CREST_H * S - im.height))
+    return q
+
+
 # --------------------------------------------------------------------------------------------------------------- into the kit
 def indexed(im, n=256):
     """An RGBA picture in n colours, chosen by their clusters in colour times clearness: a glow keeps its many shades of see-through, which PIL's octree
@@ -1206,6 +1482,15 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["export"]:
         export(a[1:])
+        sys.exit()
+    if a[:2] == ["look", "crest"]:
+        ks = a[3:] or list(CRESTS)
+        im = Image.new("RGBA", (2 * 780, ((len(ks) + 1) // 2) * 350), (84, 118, 72, 255))
+        for i, k in enumerate(ks):
+            p_ = crest(k).resize((CREST_W, CREST_H), Image.LANCZOS)
+            ImageDraw.Draw(im).rectangle([(i % 2) * 780, (i // 2) * 350, (i % 2) * 780 + 779, (i // 2) * 350 + 349], fill=((84, 118, 72, 255), (148, 128, 92, 255), (40, 44, 60, 255))[i % 3])
+            im.alpha_composite(p_, ((i % 2) * 780 + 10, (i // 2) * 350 + 10))
+        im.convert("RGB").save(a[2])
         sys.exit()
     if a[:2] == ["look", "boss"]:
         im = Image.new("RGBA", (1700, 1500), (84, 118, 72, 255))
