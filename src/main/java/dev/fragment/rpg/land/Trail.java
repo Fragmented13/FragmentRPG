@@ -33,6 +33,8 @@ public final class Trail {
      */
     private static final double FLOORS = 60, CROSSED = 200, MEET = 5;
     private static final int SEEN = 36;
+    /** The last blocks before the next clearing: there the ways are one again, on the middle one's line, so what is built at the clearing keeps its ground. */
+    private static final int ENDS = 26;
     /** How much a road bends over open ground (RoadFinder.walk). */
     static final double BEND = 1.4;
     /** Level blocks from the middle of a stop to its edge: both ranks of both sides, the ground between and what the fight's camera sees round them; the gate's, and the last fight's. */
@@ -218,7 +220,8 @@ public final class Trail {
     /** The other ways of a fork: each leaves the parting's middle on its own side, keeps well off the others and comes into the next clearing by the same west; the fourth joins the third. */
     private List<RoadFinder.Leg> part(LandMap.Spot a, int ha, LandMap.Spot b, int hb, RoadFinder.Leg middle, long seed) {
         int px = a.x() + ha + GATE + PARTING, ix = b.x() - hb - GATE;
-        Set<Long> near = new HashSet<>();
+        Set<Long> near = new HashSet<>(), line = new HashSet<>();
+        for (int[] q : middle.way()) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) line.add(key(q[0] + dx, q[1] + dz));
         // all of the middle way but its two ends, wherever it turns: where the next clearing lies more to the side than ahead, it runs across the land
         for (int[] q : middle.way()) if (q[0] > px && Math.hypot(q[0] - px, q[1] - a.z()) > PARTING && Math.hypot(q[0] - ix, q[1] - b.z()) > APART + 2)
             for (int dx = -APART; dx <= APART; dx++) for (int dz = -APART; dz <= APART; dz++) near.add(key(q[0] + dx, q[1] + dz));
@@ -226,7 +229,10 @@ public final class Trail {
             double far = Math.hypot(x - px, z - a.z());
             if (far < PARTING + 1.5 || Math.hypot(x - a.x(), z - a.z()) < ha + GATE) return CROSSED;
             if (Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5) return FLOORS;
-            return !near.contains(key(x, z)) ? 0 : far < SEEN ? CROSSED : MEET;
+            boolean by = near.contains(key(x, z));
+            if (by && far < SEEN) return CROSSED;
+            if (Math.hypot(x - ix, z - b.z()) < ENDS) return line.contains(key(x, z)) ? 0 : MEET;
+            return by ? MEET : 0;
         };
         List<RoadFinder.Leg> out = new ArrayList<>();
         for (int side = -1; side <= 1; side += 2) {

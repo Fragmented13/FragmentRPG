@@ -128,7 +128,9 @@ final class PlacePlan {
 
     /** Whether there is room round a stop for what is drawn: every spot of it on ground of its own, and little of the rest lost. */
     boolean fits(Trail t, int stop) {
-        for (Point q : spots.values()) {
+        for (Map.Entry<String, Point> e : spots.entrySet()) {
+            Point q = e.getValue();
+            if (Camp.room(e.getKey())) continue;                        // a trophy more or less: what has no room stays away
             if (lost(t, stop, (int) Math.floor(q.x()), (int) Math.floor(q.z()))) return false;
             if (q.block() != null && lost(t, stop, q.block()[0], q.block()[2])) return false;
         }

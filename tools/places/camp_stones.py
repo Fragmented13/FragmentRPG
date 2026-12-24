@@ -194,7 +194,7 @@ def draw():
     for x in range(-9, -4):
         p.put(BEAM, x, 8, 5, 5)
     p.sign("Goods", -7, 7, 5, N)
-    for (x, z) in ((-5, -2), (-4, 0), (5, 0), (6, -2), (-4, 3), (5, 3), (6, 5), (4, 6)):
+    for (x, z) in ((-5, -2), (6, -2), (-4, 3), (5, 3), (6, 5), (4, 6)):
         p.on("Furniture_Crude_Candle", x, z)
 
     # ---- what they have beaten: on the old stones to either side of the beds, and on the two at the way in

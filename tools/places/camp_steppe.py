@@ -210,7 +210,7 @@ def draw():
     for x in range(-9, -4):
         p.put(POST, x, 8, 5, 5)
     p.sign("Goods", -7, 7, 5, N)
-    for (x, z) in ((-6, -1), (-7, -3), (6, 0), (7, -1), (-4, 3), (5, 3), (6, 5), (4, 6), (3, 7)):
+    for (x, z) in ((-6, -2), (-7, -3), (7, -2), (-4, 3), (5, 3), (6, 5), (4, 6), (3, 7)):
         p.on("Furniture_Tavern_Candle", x, z)
 
     # ---- what they have beaten: on a wall of boards before the wheel, and one on either pole of the way in
@@ -265,6 +265,8 @@ def draw():
 
     # ---- the second night of a land there are flags and more to eat; the third night it is a home
     p.nights(2)
+    for x in range(4, 8):
+        p.put(POST, x, 6, -5, 5)
     p.put("Fragment_Rpg_Bunting", 5, 5, -5, S)
     p.put("Fragment_Rpg_Bunting", -1, 6, S0 + 2, S)
     p.put("Fragment_Rpg_Bunting", -12, 5, -5, E)
@@ -275,7 +277,7 @@ def draw():
     p.on("Furniture_Tavern_Candle", 6, 3, up=1)
     p.nights(3)
     p.on("Fragment_Rpg_Camp_Banner", -7, -5, S)
-    p.on("Fragment_Rpg_Camp_Banner", 9, -5, S)
+    p.on("Fragment_Rpg_Camp_Banner", 8, -5, S)
     p.on("Halloween_Basket_Pumpkin", 6, -5)
     p.on("Deco_Kweebec_Plush", 0, -6, S) if False else None
     p.nights(1)

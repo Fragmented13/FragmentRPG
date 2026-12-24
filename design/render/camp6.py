@@ -804,6 +804,75 @@ THINGS["Camp_Banner"] = standard
 NAMES["Bunting"], NAMES["Camp_Banner"] = "A string of flags", "The band's banner"
 
 
+# ------------------------------------------------------------------------------------------------ what a stop on the road is known by at a glance
+
+def spring_fall():
+    """Water out of a cleft in the rock: three blocks of it, narrow above and broad below, white where it comes down. Its cell is the one it falls into."""
+    t = Thing(71, ambient=0.86)
+    rng = np.random.default_rng(71)
+
+    def falls(ctx, rgb):
+        """Long bright runs on blue, no two beside each other alike."""
+        i, j = np.mgrid[0:ctx.h, 0:ctx.w]
+        run = (np.sin(j * 1.7 + i * 0.05) + np.sin(j * 0.9 + 1.3 + i * 0.11) * 0.7)
+        out = np.where((run > 0.75)[..., None], P["q5"], np.where((run > 0.1)[..., None], P["q4"], np.where((run > -0.8)[..., None], P["q3"], P["q2"])))
+        dash = (i + 7 * (j // 2 % 5)) % 23 < 2
+        return np.where((dash & (run > -0.4))[..., None], P["q5"], out)
+    water = paint(BLUE, 3.0, 0.1, 0.03, [falls])
+    for x, y, z, w, h, d in ((0, 78, -9, 14, 36, 5), (0, 44, -7, 20, 36, 6), (0, 13, -5, 26, 30, 7)):
+        t.box((x, y, z), (w, h, d), water, shading="fullbright")
+    for k in range(9):                                                          # foam at its foot
+        a = 2 * math.pi * k / 9 + 0.3
+        s = 5 + int(rng.integers(0, 4))
+        t.box((15 * math.cos(a), 2 + k % 3, -3 + 8 * math.sin(a)), (s + 2, s, s), paint(BLUE, 4.6, 0.12, 0.03, [edge("q5", 0.8)]), rot=q_axis("y", 40 * k), shading="fullbright")
+    for x, y, r in ((-13, 98, 14), (13, 99, -12), (0, 104, 3)):                 # the lips of the cleft
+        t.box((x, y, -9), (15 if x else 22, 10, 13), paint(FUR, 2.2, 0.1, 0.1, [edge("m2", 0.7)]), rot=q_axis("z", r), p=3.0)
+    return t.done()
+
+
+def den_eyes():
+    """Three pairs of eyes in the dark of a den."""
+    t = Thing(72, ambient=1.0)
+    rows = ["xx.........", "xooxxx.....", ".xoooooxx..", ".xoozzoooxx", "..xozzoooox", "...xxoooxx.", ".....xxx..."]
+    for x, y, z in ((-8, 22, 6), (30, 15, 0), (12, 44, -8)):
+        for side in (-1, 1):
+            t.flat((x + 8 * side, y, z), 11, 7, rows if side < 0 else [r[::-1] for r in rows], {"o": "f5", "x": "g3", "z": "z0"}, shading="fullbright")
+    return t.done()
+
+
+def loot_heap():
+    """What a deserter carries off, none of it his: a chest that will not shut for gold, somebody's portrait, a silver candlestick, a crown on its cushion."""
+    t = Thing(73, ambient=0.72)
+    t.box((-6, 8, 0), (30, 16, 20), paint(OAK, 2.0, 0.05, 0.08, [lines("o0", 8), edge("o5", 0.6)]))                      # the chest
+    for x in (-19, 7):
+        t.box((x, 8, 0), (3, 17, 21), paint(BRASS, 2.2, 0.05, 0.05, [edge("b4", 0.8)]))
+    t.box((-6, 22, -9), (30, 14, 4), paint(OAK, 1.8, 0.05, 0.08, [lines("o0", 8), edge("o5", 0.6)]), rot=q_axis("x", -24))
+    t.box((-6, 17, 0), (26, 5, 16), paint(GOLD, 2.8, 0.2, 0.05, [edge("g4", 0.8)]))                                      # gold to the brim
+    for x, y, z, r in ((-14, 21, 2, 12), (-4, 22, -2, 40), (2, 21, 4, 70), (12, 2, 13, 20), (-20, 2, 14, 50), (4, 2, 16, 0)):
+        t.box((x, y, z), (6, 3, 6), paint(GOLD, 3.0, 0.2, 0.03, [edge("g4", 0.7)]), rot=q_axis("y", r))
+    frame = q_mul(q_axis("y", -18), q_axis("x", -14))                                                                    # somebody in a gold frame
+    t.box((25, 19, -5), (26, 34, 4), paint(GOLD, 2.4, 0.12, 0.05, [edge("g4", 0.7)]), rot=frame)
+    who = ["cccccccccccccc", "cchhhhhhhhhhcc", "chhhhhhhhhhhhc", "chhffffffffhhc", "chffffffffffhc", "chffzzffzzffhc", "chffffffffffhc", "chfffffffffffc", "ccfffrrrrfffcc", "cccffffffffccc", "ccccffffffcccc", "ccrrrwwwwrrrcc", "crrrrrwwrrrrrc", "rrrrrrwwrrrrrr", "rrrrrrrrrrrrrr", "rrrrrrrrrrrrrr"]
+    big = [r.center(18, "c") for r in who]
+    f = B.q_to_mat(frame) @ np.array([0, 0, 2.6])
+    t.flat((25 + f[0], 19 + f[1], -5 + f[2]), 18, 26, [big[int(k * len(big) / 26)] for k in range(26)], {"c": "q2", "h": "k1", "f": "k4", "z": "z0", "r": "r3", "w": "x5"}, rot=frame, shading="flat")
+    t.box((-27, 6, 6), (15, 9, 15), paint(ROSE, 2.4, 0.08, 0.05, [edge("y4", 0.8)]), rot=q_axis("y", 24), p=3.0)          # a cushion with a crown on it
+    for k in range(5):
+        a = 2 * math.pi * k / 5
+        t.box((-27 + 5 * math.cos(a), 15, 6 + 5 * math.sin(a)), (4, 8, 4), paint(GOLD, 2.8, 0.1, 0.03, [edge("g4", 0.8)]), rot=q_axis("y", -math.degrees(a)))
+    t.box((-27, 12, 6), (12, 3, 12), paint(GOLD, 2.8, 0.1, 0.03, [edge("g4", 0.8)]))
+    t.box((-12, 30, -13), (3, 22, 3), paint(IRON, 3.6, 0.1, 0.05, [edge("i5", 0.8)]))                                    # a candlestick of silver, its candles cold
+    t.box((-12, 38, -13), (19, 3, 3), paint(IRON, 3.6, 0.1, 0.05, [edge("i5", 0.8)]))
+    for x in (-21, -12, -3):
+        t.box((x, 44, -13), (4, 9, 4), paint(PAPER, 3.6, 0.1, 0.04))
+    return t.done()
+
+
+THINGS["Spring_Fall"], THINGS["Den_Eyes"], THINGS["Loot_Heap"] = spring_fall, den_eyes, loot_heap
+NAMES["Spring_Fall"], NAMES["Den_Eyes"], NAMES["Loot_Heap"] = "Water from the rock", "Eyes in the dark", "Other people's things"
+LIGHT["Spring_Fall"] = {"Color": "#245", "Radius": 5}
+
+
 # ------------------------------------------------------------------------------------------------ put together, written down, looked at
 
 def build(name):
@@ -826,7 +895,7 @@ def build(name):
 
 # a name's body: what one cannot walk through (the boxes of the game's own blocks): a stand is a post, a sign and a trophy are nothing at all, a bed is the game's low bed
 def item(name):
-    hung = name.startswith(("Way_", "Sign_", "Trophy_", "Bunting"))
+    hung = name.startswith(("Way_", "Sign_", "Trophy_", "Bunting", "Spring", "Den"))
     block = {"Material": "Empty" if hung else "Solid", "DrawType": "Model", "Opacity": "Transparent", "CustomModel": "Blocks/FragmentRPG/Camp/%s.blockymodel" % name,
              "CustomModelTexture": [{"Texture": "Blocks/FragmentRPG/Camp/%s.png" % name, "Weight": 1}], "VariantRotation": "NESW", "Flags": {"IsStackable": False}}
     if not hung:
@@ -846,7 +915,7 @@ def export():
         for f in os.listdir(folder):
             os.remove(os.path.join(folder, f))
     lang = os.path.join(REPO, "assets", "Server", "Languages", "en-US", "fragmentrpg.lang")
-    text = [l for l in open(lang, encoding="utf-8").read().rstrip("\n").split("\n") if not re.match(r"items\.Fragment_Rpg_(Way|Sign|Bed|Own|Trophy|Bunting|Camp)", l)]
+    text = [l for l in open(lang, encoding="utf-8").read().rstrip("\n").split("\n") if not re.match(r"items\.Fragment_Rpg_(Way|Sign|Bed|Own|Trophy|Bunting|Camp|Spring|Den|Loot)", l)]
     for name in THINGS:
         model, atlas, n = build(name)
         with open(os.path.join(common, name + ".blockymodel"), "w") as f:

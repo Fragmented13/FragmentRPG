@@ -55,6 +55,11 @@ final class Camp {
     /** Off by hand, with everything else of the camp's that was drawn on Dec 24 (-Dfragment.rpg.camp=false): then a camp is what it was before. */
     static volatile boolean on = !"false".equals(System.getProperty("fragment.rpg.camp"));
 
+    /** Is a spot of a drawn camp a room for something of the band's (Site.rooms), and no place to go to? */
+    static boolean room(String spot) {
+        return spot.startsWith("roll:") || spot.startsWith("own:") || spot.startsWith("trophy:");
+    }
+
     /** The sign over a way to a stop of this kind, in small letters; null for none. */
     static String way(String kind) {
         return !on ? null : kind.equals("mini") ? WAYS.get("boss") : WAYS.get(kind);
@@ -78,16 +83,15 @@ final class Camp {
         List<Put> out = new ArrayList<>();
         if (!on) return out;
         for (int i = 0; i < classes.size(); i++) {
-            put(out, site.things().get("roll:" + (i + 1)), BEDS.get(classes.get(i)));
-            put(out, site.things().get("own:" + (i + 1)), OWN.get(classes.get(i)));
+            put(out, site.rooms().get("roll:" + (i + 1)), BEDS.get(classes.get(i)));
+            put(out, site.rooms().get("own:" + (i + 1)), OWN.get(classes.get(i)));
         }
-        int room = 0;
-        while (site.things().containsKey("trophy:" + (room + 1))) room++;
-        List<String> hang = trophies(beaten, room);
+        List<Spot> places = site.rooms().entrySet().stream().filter(e -> e.getKey().startsWith("trophy:")).map(Map.Entry::getValue).toList();      // in the order they were drawn
+        List<String> hang = trophies(beaten, places.size());
         // the great ones have the first places, before one's eyes
         List<String> order = new ArrayList<>(hang.stream().filter(GREAT::contains).toList());
         for (int i = hang.size() - 1; i >= 0; i--) if (!GREAT.contains(hang.get(i))) order.add(hang.get(i));
-        for (int i = 0; i < order.size(); i++) put(out, site.things().get("trophy:" + (i + 1)), order.get(i));
+        for (int i = 0; i < order.size(); i++) put(out, places.get(i), order.get(i));
         return out;
     }
 
