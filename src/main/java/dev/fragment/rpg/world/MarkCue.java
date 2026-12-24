@@ -1,33 +1,22 @@
 package dev.fragment.rpg.world;
 
 import dev.fragment.rpg.stage.Cue;
-import org.joml.Vector3d;
 
 /**
- * MARK cues: a ring on the ground under the unit whose turn it is, an arrow over a marked target (stand-in particles), and
- * the rim under everyone a wound-up blow will reach (threat, until safe: AuraCue).
+ * MARK cues, and what a creature's clips say of a told blow: the ring under whose turn it is, the gem over the one a move is aimed at, the rim
+ * under everyone a told blow will reach, the crown of the one who winds it up, the coil over one whose blow was broken. Which of them is on
+ * whom, and since when, is the stage's to say (stage.Marked); they are worn, so the fight's WornCue shows them (Dec 24; until then the first two
+ * were the game's own particles and the rest a runner that played them again and again).
  */
 final class MarkCue {
     private MarkCue() { }
 
-    static void play(Battle b, Cue c) {
-        BattleUnit u = b.of(c.unit);
-        switch (c.what) {
-            case "ring" -> {
-                if (u != null) EffectCue.particle(b, b.look.effect("ring", null), new Vector3d(u.pos).add(0, 0.05, 0), b.look.seconds("ring"));
-            }
-            case "target" -> {
-                if (u != null) EffectCue.particle(b, b.look.effect("target", null), new Vector3d(u.pos).add(0, 2.4, 0), b.look.seconds("target"));
-            }
-            case "threat" -> {
-                if (u != null) b.auras.threat(u, true);
-            }
-            case "safe" -> {
-                if (u != null) b.auras.threat(u, false);
-                BattleUnit by = b.of(c.other);          // the blow has landed or broken: its maker's pulse ends with it
-                if (by != null && "now".equals(by.aura)) by.aura = null;
-            }
-            default -> { }       // clear: the stand-in marks fade by themselves
-        }
+    static void play(Battle b, Cue c, long now) {
+        b.marks().mark(c, now);
+    }
+
+    /** A clip cue was played on a unit. */
+    static void saw(Battle b, BattleUnit u, String role, long now) {
+        b.marks().clip(u.unit, role, now);
     }
 }

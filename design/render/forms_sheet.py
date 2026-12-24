@@ -240,6 +240,12 @@ class Picture:
     def hit(self, h):
         """A blow's own picture, or a few leaves where the game's own system plays for a mend."""
         (f, r, u), frame, look = h["at"], h["ms"] * 60 / 1000, h.get("look")
+        if h.get("round"):                                      # what stands round a body (wards6.py)
+            (f, r, u), at = h["round"]["at"], h["round"]
+            clip = pack(look)[2]["Play"]
+            if frame <= clip["duration"]:
+                self.model(look, "Play", h["ms"], turned(at["yaw"]), at["scale"], (f, u, r))
+            return
         if look and look.startswith("Rpg_Prop_"):                               # ours, as it is in the pack; what lies on the ground is at the feet
             model, atlas, clips = pack(look)
             clip = next(iter(clips.values()))

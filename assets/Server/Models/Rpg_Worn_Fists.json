@@ -6,14 +6,14 @@
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -1.42,
+      "X": -1.6,
       "Y": -0.5,
-      "Z": -1.42
+      "Z": -1.6
     },
     "Max": {
-      "X": 1.42,
+      "X": 1.6,
       "Y": 2.6,
-      "Z": 1.42
+      "Z": 1.6
     }
   },
   "AnimationSets": {
@@ -21,6 +21,87 @@
       "Animations": [
         {
           "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop1": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Loop1.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop2": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Loop2.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop3": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Loop3.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Hit1": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Hit1.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Hit2": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Hit2.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Hit3": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Hit3.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Fall1": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Fall1.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Break": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Break.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Break1": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Break1.blockyanim",
           "Looping": false,
           "BlendingDuration": 0
         }
@@ -35,11 +116,11 @@
         }
       ]
     },
-    "Loop": {
+    "Off1": {
       "Animations": [
         {
-          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Loop.blockyanim",
-          "Looping": true,
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Fists/Off1.blockyanim",
+          "Looping": false,
           "BlendingDuration": 0
         }
       ]

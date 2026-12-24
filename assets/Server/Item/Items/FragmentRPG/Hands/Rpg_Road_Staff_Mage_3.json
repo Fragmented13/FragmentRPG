@@ -1,0 +1,10 @@
+{
+ "Parent": "Weapon_Staff_Mithril",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_staff_mage_3.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+ "Model": "Items/FragmentRPG/Heroes/Staff_Mage_Road_3.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Staff_Mage_Road_3.png"
+}

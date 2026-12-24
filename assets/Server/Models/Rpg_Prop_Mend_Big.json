@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Mend_Big.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Mend_Big_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.54,
+      "Y": 0.0,
+      "Z": -1.54
+    },
+    "Max": {
+      "X": 1.54,
+      "Y": 2.54,
+      "Z": 1.54
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Mend_Big/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

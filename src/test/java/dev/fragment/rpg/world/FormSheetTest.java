@@ -287,7 +287,7 @@ class FormSheetTest {
         List<Object> bodies = new ArrayList<>(), things = new ArrayList<>(), ground = new ArrayList<>(), hits = new ArrayList<>();
         for (Board.Body x : b.bodies.values()) {
             boolean enemy = x.unit.side == Unit.ENEMIES;
-            if (x.gone || enemy && x.down && b.now - x.clipAt > 900) continue;
+            if (x.gone || enemy && x.down && b.now - x.clipAt > dev.fragment.rpg.stage.Waves.LIES) continue;
             Map<String, Object> o = new LinkedHashMap<>();
             Stage.Size s = x.place.size();
             o.put("name", x.unit.name);
@@ -300,6 +300,11 @@ class FormSheetTest {
             bodies.add(o);
         }
         for (Wear.Worn w : b.wear.worn(b.now)) {
+            if (w.who instanceof dev.fragment.rpg.stage.Glows.Spot s) {              // what lives over the ground
+                double[] at = {s.f(), s.r(), s.up()};
+                things.add(thing(w.look.model(s.box()), b.wear.clip(w, b.now), b.now - b.wear.began(w, b.now), at, b.wear.anchor(w.look, "", s.box()).scale(), toEye(b, at), null));
+                continue;
+            }
             Unit u = (Unit) w.who;
             Board.Body x = b.bodies.get(u);
             if (x == null || x.gone) continue;
@@ -326,13 +331,16 @@ class FormSheetTest {
             things.add(thing(s.mote().look.model(), s.landed() ? "Off" : "Loop", b.now - (s.landed() ? s.mote().lands : s.mote().start), s.at(), s.size(), toEye(b, s.at()), null));
         }
         for (Extras.Shown s : b.extras.shown(b.now, b)) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
+        for (dev.fragment.rpg.stage.Waves.Cell c : b.cells) {                  // what runs along the ground: turned as the lane lies, not to the eye
+            if (b.now >= c.at() && b.now < c.until()) things.add(thing(c.model(), dev.fragment.rpg.stage.Waves.CLIP, b.now - c.at(), new double[]{c.where(b.now)[0], c.where(b.now)[1], 0.02}, c.size(), 0, null));
+        }
         for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());
-            if (x == null || b.now - l.at() > (l.where() != null ? 2600 : 700)) continue;
+            if (x == null || b.now - l.at() > (l.where() != null ? 2600 : Prop.def(l.look()) != null && Prop.def(l.look()).round() > 0 ? 2300 : 700)) continue;
             Stage.HitPlace p = place(b, x);
             Prop.Def def = Prop.def(l.look());
-            boolean lies = def != null && def.ground();                    // it lies at the feet, square to the lane
+            boolean lies = def != null && def.ground() && def.round() <= 0;                    // it lies at the feet, square to the lane
             Map<String, Object> o = new LinkedHashMap<>();
             o.put("look", def == null ? l.look() : def.from(x.unit.side != Unit.ENEMIES).id());
             o.put("ground", lies);
@@ -340,6 +348,7 @@ class FormSheetTest {
             o.put("at", lies ? l.where() != null ? l.where() : new double[]{x.f, x.r, x.u} : new double[]{p.f(), p.r(), x.u + p.up()});
             o.put("yaw", lies ? 0.0 : Math.toDegrees(Math.atan2(p.toF(), p.toR())));
             o.put("scale", lies ? l.size() : Stage.scale(x.place.size(), false, 1.76, LOOK.hit()));
+            round(o, l.look(), x.place.size(), x.unit.side == Unit.ENEMIES, new double[]{x.f, x.r, x.u}, b.eye);
             hits.add(o);
         }
         f.put("bolts", bolts(b));
@@ -348,6 +357,18 @@ class FormSheetTest {
         f.put("ground", ground);
         f.put("hits", hits);
         return f;
+    }
+
+    /** What stands round a body where it lands (a mend, a gift: props.json round): where, how it is turned and how large. */
+    static void round(Map<String, Object> o, String look, Stage.Size box, boolean foe, double[] feet, double[] eye) {
+        Prop.Def d = Prop.def(look);
+        if (d == null || d.round() <= 0) return;
+        Stage.HitPlace p = Stage.round(box, foe, feet, new double[]{eye[0], eye[1]}, d.round());
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("at", new double[]{p.f(), p.r(), feet[2]});
+        r.put("yaw", Math.toDegrees(Math.atan2(p.toF(), p.toR())));
+        r.put("scale", p.scale());
+        o.put("round", r);
     }
 
     /** The plain spell's own bolt or wave, which the game shows with its own systems. */

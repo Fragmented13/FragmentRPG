@@ -73,7 +73,7 @@ final class Band {
         walkers.clear();
         int k = 0;
         for (int i = 0; i < party.size(); i++) {
-            BattleUnit u = Battle.member(o.look, party.get(i), i == mine, o.seed, at, yaw);
+            BattleUnit u = Battle.member(o.look, party.get(i), i == mine, o.seed, o.step(), at, yaw);
             if (u == null) return false;
             Vector3d p = new Vector3d(at);
             if (i == mine) {

@@ -102,17 +102,18 @@ final class Prop {
      * drawn for; front: how far toward the camera its drawing hangs from its place; lean: where the middle of its
      * ink lies to one side of its place; all 0 for a prop that is stood as it is), how high its middle hangs above its
      * own floor (chest; 0 for a prop on the floor), the same blow struck from the other side (twin; null if it looks the
-     * same from both), and its lamp's steps (none: no lamp, which is every prop of a fight since Dec 5).
+     * same from both), its lamp's steps (none: no lamp, which is every prop of a fight since Dec 5), and, for one that stands
+     * round a body (a mend, a gift), how tall the body is that it was drawn for (round; 0 for any other).
      */
     record Def(String id, String clip, int ms, int breakMs, double wide, double deep, double tall, boolean ground, double fits, double front,
-               double lean, double chest, String twin, Beat erupt, Beat broke, List<Lamp> lamp) {
+               double lean, double chest, String twin, Beat erupt, Beat broke, List<Lamp> lamp, double round) {
         boolean trial() {
             return id.startsWith("Rpg_Trial_");
         }
 
         /** The same prop with another lamp: a check tries lamps without a new build, and the calm setting has none. */
         Def withLamp(List<Lamp> other) {
-            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, lean, chest, twin, erupt, broke, List.copyOf(other));
+            return new Def(id, clip, ms, breakMs, wide, deep, tall, ground, fits, front, lean, chest, twin, erupt, broke, List.copyOf(other), round);
         }
 
         /** How this prop is stood for a unit with this box seen side on: its size for it and clear of its near side (Stage.hit); as it is if it has no fit. */
@@ -124,9 +125,10 @@ final class Prop {
          * How this prop is hung for a unit as one eye sees it (Stage.hit's other form; 0.1.18): its size for the unit,
          * on the line from the point that is hit to the eye and clear of the unit's box that way, facing the eye, its
          * ink's middle on the unit. feet: {f, r} in the lane; eye: {f, r, above the feet}; no eye: square on. No fit: at
-         * the feet, square.
+         * the feet, square. One that stands round a body: on its floor, under its middle, turned to the eye (Stage.round).
          */
         Stage.HitPlace place(Stage.Size box, boolean enemy, boolean special, double[] feet, double[] eye, Stage.HitNumbers n) {
+            if (round > 0) return Stage.round(box, enemy, feet, eye, round);
             return fits > 0 ? Stage.hit(box, enemy, special, feet, eye, new Stage.Picture(fits, front, lean, chest), n) : new Stage.HitPlace(1, feet[0], feet[1], 0, 0, 1);
         }
 
@@ -218,7 +220,7 @@ final class Prop {
                         !o.has("ground") || o.get("ground").getAsBoolean(), o.has("fits") ? o.get("fits").getAsDouble() : 0,
                         o.has("front") ? o.get("front").getAsDouble() : 0, o.has("lean") ? o.get("lean").getAsDouble() : 0,
                         o.has("chest") ? o.get("chest").getAsDouble() : 0, o.has("twin") ? o.get("twin").getAsString() : null,
-                        beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o))));
+                        beat(o, "erupt"), beat(o, "break"), List.copyOf(lamp(o)), o.has("round") ? o.get("round").getAsDouble() : 0));
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/props.json", e);

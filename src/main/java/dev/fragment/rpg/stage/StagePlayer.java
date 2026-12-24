@@ -1907,13 +1907,16 @@ public final class StagePlayer implements FightLog {
         } else if (p.announce > 0) {    // the move shown a turn ago fires
             put(t, Cue.Kind.PLATE, "intent-fire", u, null, p.announce, NONE, NONE, s.name);
             if (attack) {
-                for (int i = 1; i < involved.size(); i++) put(t, Cue.Kind.MARK, "target", involved.get(i), null, 0, NONE, NONE, null);
+                for (int i = 1; i < involved.size(); i++) put(t, Cue.Kind.MARK, "target", involved.get(i), u, tHit - t, NONE, NONE, null);
                 put(t, Cue.Kind.CAMERA, "follow", u, only, p.announce, NONE, NONE, only == null ? "all" : null);
             } else {
                 put(t, Cue.Kind.CAMERA, "push", u, null, p.announce, NONE, NONE, null);
             }
             sound(t, "announce", 0, p);
         }
+
+        // a move of the band at one body: a gem over it until it lands
+        if (party && only != null && !x.payback) put(t, Cue.Kind.MARK, "target", only, u, tHit - t, NONE, NONE, null);
 
         // gather: a clip of its own until the strike's begins, unless that one takes the whole wind-up itself
         int tStrike = tWind + body.starts();
@@ -1965,8 +1968,8 @@ public final class StagePlayer implements FightLog {
         } else {
             put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike);
             if (!p.reach.equals("none") && !flown) {
-                boolean area = p.reach.equals("ground") || p.reach.equals("drop");
-                effect(tTravel, "travel", u, area ? null : flyTo, area ? p.travel + p.hits : p.travel, p, null);
+                if (p.reach.equals("ground") || p.reach.equals("drop")) wave(tTravel, p.windup + more, u, x, p);
+                else effect(tTravel, "travel", u, flyTo, p.travel, p, null);
             }
         }
         if (p.announce == 0 && involved.size() > 1 && p.travel > 0) {
@@ -2032,6 +2035,7 @@ public final class StagePlayer implements FightLog {
             if (among) put(tRecoil + p.rest, Cue.Kind.MOVE, "among", u, x.hits.isEmpty() ? null : x.hits.get(x.hits.size() - 1).target, 420, NONE, NONE, null);
             else if (dash) put(tRecoil + p.rest, Cue.Kind.MOVE, "home", u, null, Math.max(p.recoil - p.rest, actions.knockback), NONE, NONE, null);
             if (p.recoil > 0) sound(tRecoil + p.rest, "recoil", 0, p);
+            for (Unit m : threats.getOrDefault(u, List.of())) put(Math.max(t, tHit - Marked.WHITE), Cue.Kind.MARK, "hot", m, u, 0, NONE, NONE, null);
             safe(u, tHit);              // a wound-up blow has landed: the ground under them is marked no more
         } else if (holds) {             // each undead reads the roll: it cowers, or it stands
             for (Hit h : x.hits) {
@@ -2919,6 +2923,20 @@ public final class StagePlayer implements FightLog {
             if (what.equals("shield") && to > 0 && evolved.own(unit, "shield") || (what.equals("keyword-on") || what.equals("keyword-again")) && evolved.own(unit, text)) own = Cue.OWN;
         }
         cues.add(new Cue(at, kind, what, unit, other, lasts, from, to, text, own));
+    }
+
+    /** So long a wave takes, at the least, from who sends it to the first it reaches: it is seen to run. */
+    static final int WAVE_RUNS = 450;
+
+    /**
+     * What runs along the ground to a rank or a side ({@link Waves}): when it is at the first it reaches and at the last (from, to), and
+     * whether it runs or drops there. Where the travel is too short to see it run it sets out in the wind-up, low between the feet of its
+     * own side, and surges as the blow is let go; its hits land when the move's timings say.
+     */
+    private void wave(int at, int windup, Unit u, Act x, Actions.Plan p) {
+        boolean drops = p.reach.equals("drop");
+        int early = drops ? 0 : Math.max(0, Math.min(WAVE_RUNS - p.travel, windup - 60)), last = p.travel + (x.hits.isEmpty() ? p.hits : p.spread(x.hits.size() - 1));
+        cues.add(new Cue(at - early, Cue.Kind.EFFECT, "travel", u, null, early + p.travel + p.hits, early + p.travel, early + last, p.element, p.effect("travel"), drops ? Waves.DROPS : Waves.RUNS));
     }
 
     void effect(int at, String role, Unit unit, Unit other, int lasts, Actions.Plan p, String keyword) {

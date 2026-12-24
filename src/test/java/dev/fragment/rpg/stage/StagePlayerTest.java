@@ -133,7 +133,7 @@ class StagePlayerTest {
         same(List.of(
                 "0 PANEL skill-name Zombie 2500ms \"Bite\"",
                 "0 PLATE intent-fire Zombie 300ms \"Bite\"",        // the move shown a turn ago lights up
-                "0 MARK target Tank",                               // the target is marked on the ground
+                "0 MARK target Tank > Zombie 1300ms",               // the target is marked: a gem over it until the blow lands
                 "0 CAMERA follow Zombie > Tank 300ms",              // the camera glides to both
                 "0 SOUND announce \"plain\"",
                 "300 CLIP windup Zombie 500ms \"Alerted\"",                     // it draws back
@@ -209,9 +209,9 @@ class StagePlayerTest {
                 "0 CAMERA push Mage 400ms",                         // the camera pushes toward you
                 "0 SOUND windup \"fire\"",
                 "0 PANEL mana Mage 28..6 400ms",                    // mana drains from 28 to 6
+                "150 EFFECT travel Mage 450..780 850ms \"fire\" [run]",       // (Dec 24) the wave sets out low at her own feet, surges as it is let go and rolls through the hits
                 "200 PANEL roll Mage 2500ms \"Lava Wave\" [14/3]",  // one roll for all three (two dice: the wild Trork is among them), mid wind-up
                 "267 CLIP release Mage \"Staff:CastSummonCharged\"",      // the staff has come down as the wave leaves it
-                "400 EFFECT travel Mage 600ms \"fire\"",            // the wave rises at the front line and rolls through the hits
                 "400 CAMERA follow Mage 200ms \"all\"",
                 "400 SOUND travel \"fire\"",
                 "600 HOLD hit Mage > Zombie 80ms",                  // the first hit holds 0.08 s
@@ -338,6 +338,7 @@ class StagePlayerTest {
                 "0 PANEL skill-name Warrior 1780ms \"Strike\"",
                 "0 PANEL skillbar-away Warrior 225ms",
                 "0 PLATE hide Mage",
+                "0 MARK target Zombie > Warrior 800ms",             // (Dec 24) a gem hangs over the one it is aimed at until it lands
                 "0 CLIP windup Warrior 300ms \"Battleaxe:DownstrikeCharging\"",                      // a wind-up you can read: at least 0.3 s
                 "0 EFFECT gather Warrior 300ms \"plain\"",
                 "0 CAMERA push Warrior 300ms",
@@ -373,6 +374,7 @@ class StagePlayerTest {
                 "0 PANEL skill-name Mage 1640ms \"Strike\"",
                 "0 PANEL skillbar-away Mage 225ms",
                 "0 PLATE hide Warrior",
+                "0 MARK target Zombie > Mage 660ms",
                 "0 CLIP cast Mage 300ms \"Spellbook:CastHurlCharging\"",                           // a spark on the staff
                 "0 EFFECT gather Mage 300ms \"arcane\"",
                 "0 CAMERA push Mage 300ms",
@@ -382,7 +384,7 @@ class StagePlayerTest {
                 "300 EFFECT travel Mage > Zombie 360ms \"arcane\"", // a small bolt, long enough in flight to be seen
                 "300 CAMERA follow Mage > Zombie 360ms",
                 "300 SOUND travel \"arcane\""
-        ), got.subList(0, 12));
+        ), got.subList(0, 13));
         assertTrue(got.contains("660 HOLD hit Mage > Zombie 80ms"));
         assertTrue(got.contains("660 NUMBER hit Zombie \"arcane\" [Hit]"));       // a puff, the number and the reading
         assertFalse(got.toString().contains("MOVE dash"), "a caster does not run in");

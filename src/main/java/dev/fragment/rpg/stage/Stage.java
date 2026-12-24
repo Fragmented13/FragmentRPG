@@ -1094,6 +1094,20 @@ public final class Stage {
         return (unit.nose() - unit.tail()) / 2;
     }
 
+    /**
+     * How a picture that stands round a body is stood (a mend, a gift; Dec 24): on the floor under the middle of its box, turned to
+     * the eye, as large as the body is beside the one it was drawn for ({@code drawn} tall), from two thirds to half as large again.
+     */
+    public static HitPlace round(Size unit, boolean enemy, double[] feet, double[] eye, double drawn) {
+        double middle = feet[0] + (enemy ? -1 : 1) * middle(unit);
+        double df = eye == null ? 0 : eye[0] - middle, dr = eye == null ? 1 : eye[1] - feet[1], far = Math.hypot(df, dr);
+        if (far < 1e-9) {
+            df = 0;
+            dr = far = 1;
+        }
+        return new HitPlace(Math.max(0.66, Math.min(1.5, unit.tall() / drawn)), middle, feet[1], 0, df / far, dr / far);
+    }
+
     /** How far a unit's box reaches from its own middle in one direction along the ground (ahead, aside: as reach). */
     public static double reachFromMiddle(Size unit, double ahead, double aside) {
         return (unit.nose() + unit.tail()) / 2 * Math.abs(ahead) + unit.halfWide() * Math.abs(aside);

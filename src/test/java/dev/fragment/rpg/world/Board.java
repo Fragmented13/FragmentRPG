@@ -11,6 +11,7 @@ import dev.fragment.rpg.stage.Motes;
 import dev.fragment.rpg.stage.Paths;
 import dev.fragment.rpg.stage.Segment;
 import dev.fragment.rpg.stage.Stage;
+import dev.fragment.rpg.stage.Waves;
 import dev.fragment.rpg.stage.Wear;
 
 import java.util.ArrayList;
@@ -95,13 +96,22 @@ public final class Board implements Extras.Where {
     public final Look look;
     public final Map<Unit, Body> bodies = new IdentityHashMap<>();
     public final List<Unit> party, foes;
+    /** The last move that helped a friend and whose giver has been seen. */
+    private dev.fragment.rpg.stage.Beat gave;
+    private final Map<Unit, Long> given = new java.util.IdentityHashMap<>();
     public final Wear wear;
+    public final dev.fragment.rpg.stage.Glows glows = dev.fragment.rpg.stage.Glows.load();
+    /** Whose turn it is, whom a move is aimed at, whom a told blow will reach. */
+    public final dev.fragment.rpg.stage.Marked marks;
     public final Motes motes = Motes.load();
     public final Grounds grounds = Grounds.load();
     public final Extras extras;
     public final List<Landed> landed = new ArrayList<>();
     /** The plain spells' own bolts and waves (EFFECT travel), and when each set out. */
     public final List<Cue> flying = new ArrayList<>();
+    /** The waves that run along the ground (EFFECT travel at nobody in particular): every cell that is due or stands. */
+    public final Waves waves = Waves.load();
+    public final List<Waves.Cell> cells = new ArrayList<>();
     public final Map<Cue, Long> flewAt = new IdentityHashMap<>();
     public Stage.Shot shot;
     public double[] eye;
@@ -119,6 +129,7 @@ public final class Board implements Extras.Where {
         this.party = party;
         this.foes = new ArrayList<>(foes);
         this.wear = Wear.load(calm);
+        this.marks = new dev.fragment.rpg.stage.Marked(wear, u -> u, calm);
         this.extras = new Extras(Forms.defaults(), calm);
         List<Unit> order = new ArrayList<>(party);
         order.sort((a, b) -> Double.compare(b.def.threat, a.def.threat));
@@ -212,6 +223,7 @@ public final class Board implements Extras.Where {
             now += TICK;
             while (!due.isEmpty() && due.get(0).at <= now - began) cue(due.remove(0));
             for (Body b : bodies.values()) move(b);
+            glows.tick(grounds, wear, now);
             if (tick != null) tick.accept(this);
         }
     }
@@ -227,19 +239,29 @@ public final class Board implements Extras.Where {
                 if (b == null) return;
                 if (c.what.equals("down")) {
                     b.down = true;
-                    if (b.unit.side == Unit.ENEMIES) wear.offAll(b.unit, now);
+                    if (b.unit.side == Unit.ENEMIES) {
+                        wear.offAll(b.unit, now);
+                        cells.add(waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), now + Waves.LIES));
+                    }
                 } else if (c.what.equals("up")) {
                     b.down = false;
                 }
                 b.clip = c.what;
                 b.clipAt = now;
+                marks.clip(c.unit, c.what, now);
             }
+            case MARK -> marks.mark(c, now);
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
-                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side) : this.look.effect(c.what, null);
-                    if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
                     boolean aid = act != null && act.unit != null && act.unit.side == c.unit.side;
+                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, aid, c.unit.side != Unit.ENEMIES && "up".equals(b.clip) && now - b.clipAt < 120) : this.look.effect(c.what, null);
+                    lands(c.what, look, c.text, c.unit);
+                    if (c.what.equals("land") && aid && act != gave) {       // the one who gives is seen too
+                        gave = act;
+                        String gives = this.look.gives(act);
+                        if (gives != null && bodies.get(act.unit) != null && !bodies.get(act.unit).down) lands("land", gives, c.text, act.unit);
+                    }
                     String under = c.what.equals("land") && !aid && playing != null ? this.look.under(look, dev.fragment.rpg.stage.Blow.at(playing, c.at)) : null;
                     if (under != null) landed.add(new Landed("under", under, c.text, c.unit, now));
                 }
@@ -248,18 +270,25 @@ public final class Board implements Extras.Where {
                     if (Prop.def(c.asset) == null || p == null) throw new IllegalStateException("a piece of a great move that is not there: " + c);
                     landed.add(new Landed("scene", c.asset, null, c.unit, now, new double[]{p.f(), p.r(), 0}, EffectCue.gathers(c, c.unit)));
                 }
-                if (b != null && c.what.equals("travel")) {
+                if (b != null && c.what.equals("shield")) wear.struck(c.unit, now);
+                if (b != null && c.what.equals("travel") && !(c.other == null && wave(b, c))) {
                     flying.add(c);
                     flewAt.put(c, now);
                 }
+                if (b != null && c.what.equals("stay-unit") && wear.of(c.text) == null && waves.looks().get(this.look.effect("stay-unit", c.text)) != null) cells.add(Waves.one(waves.looks().get(this.look.effect("stay-unit", c.text)), c.unit.side != Unit.PARTY, b.f, b.r, now));
                 if (b != null && c.what.equals("stay-ground") && grounds.left(c.text) != null) lay(c.text + "/" + System.identityHashCode(b), grounds.left(c.text), Grounds.Place.spot(Grounds.Foot.of(b.place).f(), b.place.r()), 0, 1);
+            }
+            case NUMBER -> {                            // a mend that nothing else shows has a small one of its own (NumberCue)
+                String mend = b == null || b.down || !c.what.equals("heal") ? null : this.look.mends(playing, c);
+                if (mend != null) lands("land", mend, c.text, c.unit);
             }
             case PLATE -> {
                 if (b == null) return;
                 if (c.what.equals("hp")) b.hp = c.to;
                 if (c.what.startsWith("keyword-") || c.what.equals("shield")) {
                     statuses.add(c.what.equals("shield") ? "shield" : c.text);
-                    wear.plate(c.unit, c, null, now);
+                    dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
+                    wear.plate(c.unit, c, act == null ? null : act.move, now);
                 }
                 if (c.what.equals("keyword-off")) grounds.lift(c.text + "/" + System.identityHashCode(b), now);
             }
@@ -284,6 +313,38 @@ public final class Board implements Extras.Where {
             }
             default -> { }
         }
+    }
+
+    /** As world/WaveCue sends it. */
+    private boolean wave(Body u, Cue c) {
+        dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
+        Waves.Look look = waves.of(c.asset, act == null ? null : act.move, c.text);
+        if (System.getProperty("wave") != null) look = waves.looks().get(System.getProperty("wave"));          // (a film of another's: -Dwave=ice)
+        if (look == null) return false;
+        List<Stage.Seat> to = new ArrayList<>();
+        int way = u.unit.side == Unit.PARTY ? 1 : -1;
+        double clear = -1e9;
+        List<Unit> reached = Waves.reached(playing, c);
+        for (Body o : bodies.values()) {
+            if (o.gone || o.down) continue;
+            if (o.unit.side != u.unit.side) {
+                if (reached.isEmpty() || reached.contains(o.unit)) to.add(o.place);
+            } else clear = Math.max(clear, way > 0 ? o.place.f1() : -o.place.f0());
+        }
+        List<Waves.Cell> sent = waves.cells(look, c.word, new double[]{u.f, u.r}, way * clear, to, (int) c.from, (int) c.to, false, now);
+        cells.addAll(sent);
+        return !sent.isEmpty();
+    }
+
+    /** What a landing shows on a body: nothing, a hit, or what it is given, which stands round it, one at a time (EffectCue.land). */
+    private void lands(String what, String look, String key, Unit u) {
+        if (Look.NOTHING.equals(look)) return;
+        Prop.Def d = Prop.def(look);
+        if (d != null && d.round() > 0) {
+            if (now - given.getOrDefault(u, -10_000L) < Look.APART) return;
+            given.put(u, now);
+        }
+        landed.add(new Landed(what, look, key, u, now));
     }
 
     private boolean lay(String key, String word, Grounds.Place at, int rows, double size) {
@@ -572,7 +633,7 @@ public final class Board implements Extras.Where {
     public List<String> left() {
         List<String> out = new ArrayList<>();
         for (Extras.Shown s : extras.shown(now, this)) out.add("shown " + s.model());
-        for (Wear.Worn w : wear.worn(now)) if (!statuses.contains(w.key)) out.add("worn " + w.look.word());
+        for (Wear.Worn w : wear.worn(now)) if (!w.leaving() && !(w.who instanceof dev.fragment.rpg.stage.Glows.Spot) && !statuses.contains(w.key)) out.add("worn " + w.look.word());
         if (motes.any()) out.add("something flies");
         for (Grounds.Standing l : grounds.standing(now)) if (!l.leaving() && l.key().indexOf('/') < 0 || l.key().startsWith("left ") && !l.leaving()) out.add("ground " + l.key());
         for (Body b : bodies.values()) {

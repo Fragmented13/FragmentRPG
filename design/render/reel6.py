@@ -6,6 +6,7 @@ and drawn with the pack's own models as the fight's camera sees it, so that a lo
     python3 reel6.py film  /tmp/a.jsonl out.gif  [--size 640x360] [--ground meadow|earth|sand|snow] [--from ms] [--to ms] [--whole] [--hour 12] [--slow 1]
     python3 reel6.py strip /tmp/a.jsonl out.png  [--n 12] [--cols 4] [...]        the same moments as a sheet, to look at
     python3 reel6.py one   /tmp/a.jsonl out.png  --at 1200                        one moment, large (1280 x 720)
+    python3 reel6.py cost  /tmp/a.jsonl [more.jsonl ...]                          how much stands at once: models and their nodes, at the worst moment
 
 A .gif or an .mp4. --whole: the fight's whole picture as his screen shows it; else the part where something is. The bodies are stand-ins of
 ours (stand5.py) with a few poses of their own, so what is right here is the place, the size and the time of things, never how a creature of
@@ -74,7 +75,7 @@ class Ground:
         self.tops = [turf(base, dark, pale, 11 + 5 * i, kind in ("meadow", "snow")) for i in range(6)]
         path = GROUNDS["earth" if kind != "earth" else "sand"]
         self.way = [turf(*[tuple(int(c * 0.72 + d * 0.28) for c, d in zip(path[j], (base, dark, pale)[j])) for j in range(3)], 91 + 3 * i, False) for i in range(4)]
-        self.made = {}
+        self.made, self.last = {}, (None, None)
         self.tufts = self._tufts()
 
     def _tufts(self):
@@ -104,6 +105,53 @@ class Ground:
         return self.made[name]
 
     def put(self, s, cells, reach=(-15, 16, -13, 8)):
+        """The ground as it is now; the same ground as a picture ago is not worked out again."""
+        key = json.dumps(cells)
+        if self.last[0] != key:
+            keep = F.Scene()
+            self.lay(keep, cells, reach)
+            self.far(keep, reach)
+            self.last = (key, keep)
+        k = self.last[1]
+        for a in ("v", "n", "l", "f", "c"):
+            getattr(s, a).extend(getattr(k, a))
+        s.t.extend(np.full(len(t), s.texture(k.tex[t[0]]), np.int32) for t in k.t)
+
+    def far(self, s, reach):
+        """Something behind the fight, so that it stands somewhere: trees, a boulder or two (ours, in blocks)."""
+        x0, x1, z0, _ = reach
+        r = random.Random(12)
+        leaf = {"meadow": ((66, 122, 40), (44, 88, 32), (110, 164, 58)), "earth": ((150, 96, 36), (112, 66, 28), (196, 138, 52)), "sand": ((124, 132, 60), (92, 98, 44), (168, 172, 88)),
+                "snow": ((86, 120, 110), (58, 86, 84), (226, 236, 244))}[self.kind]
+        if not hasattr(self, "leaves"):
+            self.leaves = [turf(*leaf, 201 + i, False) for i in range(3)]
+            for t in self.leaves:
+                holes = np.random.default_rng(int(t[0, 0, 0])).random((8, 8)) < 0.16
+                t[np.repeat(np.repeat(holes, 4, 0), 4, 1), 3] = 0
+            self.bark = turf((96, 70, 48), (66, 46, 32), (126, 96, 66), 77, True)
+            self.rock = turf((128, 130, 136), (94, 96, 106), (160, 162, 166), 88, False)
+
+        def cube(x, y, z, side, tex, tall=None):
+            tall = tall or side
+            v = [[[x + a * side / 2, y + tall / 2 + b * tall / 2, z + d * side / 2] for a, b, d in cs] for _, cs in B._BOX_FACES.values()]
+            n = [m for m, _ in B._BOX_FACES.values()]
+            s.faces((np.array(v, float) * PX, np.array(n, float), np.tile(np.array([0, 0, 32, 32], np.float32), (6, 1)), np.zeros(6, np.uint8)), tex)
+        spots = [(x + r.uniform(-0.8, 0.8), z0 + r.uniform(0.4, 2.6)) for x in range(x0 + 1, x1, 3)] + [(x1 - 0.6, z) for z in (-8, -4.4)] + [(x0 + 0.6, z) for z in (-8.6, -5)]
+        for i, (x, z) in enumerate(spots):
+            if i % 5 == 3:
+                cube(x, 0, z, 1.5, self.rock, 1.0)
+                cube(x + 0.9, 0, z + 0.5, 0.9, self.rock, 0.7)
+                continue
+            h = r.randint(3, 5)
+            for y in range(h):
+                cube(x, y, z, 0.8, self.bark, 1.0)
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for dy in (0, 1, 2):
+                        if abs(dx) + abs(dz) + (dy == 2) < 3 and r.random() > 0.10:
+                            cube(x + dx * 1.05, h - 0.6 + dy, z + dz * 1.05, 1.12, self.leaves[r.randrange(3)])
+
+    def lay(self, s, cells, reach):
         shown, columns, deep = {}, {}, set()
         for x, y, z, name in cells:
             shown[(x, y, z)] = name
@@ -216,11 +264,26 @@ def posed(clip, since, ms, who):
     return lean, hop, twist, right, left
 
 
+HEROES = ("Mage", "Warrior", "Healer", "Tank", "Ranger")
+
+
 class Theatre:
-    def __init__(self, ground="meadow", hour=12):
+    def __init__(self, ground="meadow", hour=12, step=1):
+        self.step = step
         self.ground, self.hour, self.sparks, self.stock = Ground(ground), hour, {}, {}
 
+    def hero(self, s, b, ms):
+        """One of the band as they are in a land (band6: a body of our own in the game's proportions, with what gear6 gives a class at a step)."""
+        import band6 as N
+        cls, (f, r, u) = b["name"], b["at"]
+        who = N.FIRST[cls]
+        lean = N.acting(cls, b.get("clip"), b.get("since", 0), ms, len(who))
+        N.stand(s, who, self.step, (f, u, r), 90 + 360 * b["turns"], ms, lean, tint=tuple(TINT[b["tint"]]) if b.get("tint") else None, size=b.get("size", 1.0), down=b["down"])
+
     def body(self, s, b, ms):
+        if self.step and not b["foe"] and b["name"] in HEROES:
+            self.hero(s, b, ms)
+            return
         m, span, rig = figure(b["name"], b["foe"], b["box"])
         f, r, u = b["at"]
         tint = b.get("tint")
@@ -295,6 +358,11 @@ class Theatre:
         m = F.Model.pack(look)
         clip = next(iter(m.clips), None)
         if clip is None or h["ms"] * 60 / 1000 > m.clips[clip]["duration"]:
+            return
+        if h.get("round"):                                                              # what stands round a body (wards6.py)
+            at = h["round"]
+            f, r, u = at["at"]
+            s.add(m, m.pose(clip, h["ms"], loops=False), turned(at["yaw"]), at["scale"], (f, u, r))
             return
         f, r, u = h["at"]
         s.add(m, m.pose(clip, h["ms"], loops=False), turned(h["yaw"]), h["scale"], (f, u if h.get("ground") else u - P.CHEST / PX * h["scale"], r))
@@ -424,7 +492,40 @@ def part(frames, tight=1.0):
     return x, y, h * tight
 
 
+def cost(paths):
+    """What the client is given at once: every model of ours (each is an entity) and its nodes, at the moment there is most. Bodies are not counted."""
+    for p in paths:
+        row = json.loads(open(p).readline())
+        worst, busy = (0, 0, 0, ""), 0
+        for f in row["frames"]:
+            names = [d.get("model") or d.get("look") for v in f.values() if isinstance(v, list) for d in v if isinstance(d, dict) and (d.get("model") or d.get("look"))]
+            names = [n for n in names if n and os.path.exists(f"{F.REPO}/assets/Server/Models/{n}.json")]
+            nodes = sum(len(F.Model.pack(n).names) for n in names)
+            busy += nodes
+            if nodes > worst[0]:
+                top = {}
+                for n in names:
+                    top[n] = top.get(n, 0) + len(F.Model.pack(n).names)
+                worst = (nodes, len(names), f.get("ms", 0), ", ".join(f"{n.replace('Rpg_', '')} {k}" for n, k in sorted(top.items(), key=lambda x: -x[1])[:4]))
+        print(f"{row.get('title', p)[:44]:44} at most {worst[1]:3} models, {worst[0]:5} nodes (at {worst[2]} ms: {worst[3]}); {busy / max(1, len(row['frames'])):.0f} nodes on average")
+
+
+def gif(path, pics, ms, colours=250):
+    """A GIF in which what does not change is not written again: far smaller than what Pillow makes of the same pictures."""
+    import subprocess
+    import tempfile
+    pics = [np.asarray(p) for p in pics]
+    raw = b"".join(p.tobytes() for p in pics)
+    said = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % pics[0].shape[1::-1], "-r", "1000/%d" % ms, "-i", "-"]
+    with tempfile.TemporaryDirectory() as d:
+        pal = os.path.join(d, "colours.png")
+        subprocess.run(said + ["-vf", "palettegen=max_colors=%d:reserve_transparent=1:stats_mode=full" % colours, "-frames:v", "1", pal], input=raw, check=True)
+        subprocess.run(said + ["-i", pal, "-lavfi", "paletteuse=dither=none:diff_mode=rectangle", "-gifflags", "+transdiff+offsetting", "-loop", "0", path], input=raw, check=True)
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "cost":
+        return cost(sys.argv[2:])
     a = argparse.ArgumentParser()
     a.add_argument("do", choices=["film", "strip", "one"])
     a.add_argument("data")
@@ -432,6 +533,7 @@ def main():
     a.add_argument("--size", default=None)
     a.add_argument("--ground", default="meadow", choices=list(GROUNDS))
     a.add_argument("--hour", type=float, default=12)
+    a.add_argument("--step", type=int, default=1, choices=[0, 1, 2, 3], help="what the band carries and wears: the first land's, the second's, the third's; 0: plain stand-ins")
     a.add_argument("--from", dest="lo", type=int, default=0)
     a.add_argument("--to", dest="hi", type=int, default=10 ** 9)
     a.add_argument("--at", type=int, default=0)
@@ -446,7 +548,7 @@ def main():
     frames = frames[max(0, o.lo // tick):max(1, min(len(frames), o.hi // tick))]
     size = tuple(int(v) for v in (o.size or {"film": "640x360", "strip": "480x270", "one": "1280x720"}[o.do]).split("x"))
     cut = None if o.whole else part(frames)
-    th = Theatre(o.ground, o.hour)
+    th = Theatre(o.ground, o.hour, o.step)
     if o.do == "one":
         i = min(len(frames) - 1, o.at // tick)
         for f in frames[max(0, i - 20):i]:
@@ -468,10 +570,7 @@ def main():
         return
     pics = [th.picture(f, cut, size, o.ssaa) for f in frames]
     if o.out.endswith(".gif"):
-        some = np.concatenate([p[::2, ::2] for p in pics[::max(1, len(pics) // 10)]])
-        pal = Image.fromarray(some).quantize(240, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-        q = [Image.fromarray(p).quantize(palette=pal, dither=Image.Dither.NONE) for p in pics]
-        q[0].save(o.out, save_all=True, append_images=q[1:], duration=int(tick * o.slow), loop=0, optimize=False, disposal=1)
+        gif(o.out, pics, int(tick * o.slow))
     else:
         import subprocess
         w = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}", "-r", str(1000 / tick / o.slow), "-i", "-", "-c:v", "libx264", "-pix_fmt",

@@ -29,8 +29,8 @@ import java.util.UUID;
 
 /**
  * The player's own hero holds the weapon of its class while a fight lasts, seen by everybody: the staff, the axe, the sword
- * and shield, the bow the band's people hold. They are items of ours ({@code Rpg_Hand_*}, tools/hands_rpg.py) that wear the
- * game's own models and can do nothing: no blow, no shot, nothing to craft or sell. One lies in every slot of the hotbar the
+ * and shield, the bow the band's people hold, in the step the land has them in (Heroes.step). They are items of ours
+ * ({@code Rpg_Hand_*}, tools/hands_rpg.py) that can do nothing: no blow, no shot, nothing to craft or sell. One lies in every slot of the hotbar the
  * fight has emptied ({@link Hotbars} keeps the player's own on disk), so whichever key picks a skill, the weapon stays in the
  * hand; a shield takes the place of what is in the off hand, and that is kept on disk here the same way
  * ({@code <data folder>/hands/<uuid>.json}). The look of the player is their own: nothing of it is touched.
@@ -43,6 +43,8 @@ final class Hands {
     private Hands() { }
 
     static final String OURS = "Rpg_Hand_";
+    /** ... and what is carried on the road between fights: a child of the game's own weapon, so that a first blow can be struck with it. */
+    static final String ROAD = "Rpg_Road_";
 
     /** Is this one of the things a fight puts in a hand? */
     static boolean ours(ItemStack s) {
@@ -174,8 +176,9 @@ final class Hands {
         return item.substring(OURS.length()).split("_")[0] + ":Idle";
     }
 
-    /** The weapon and the off hand's thing of a class (heroes.json hands), or null for bare hands. */
-    static List<String> of(Heroes band, String cls) {
-        return band.hands.get(cls);
+    /** The weapon and the off hand's thing of a class in a step of the band's (heroes.json steps; 0: its hands), or null for bare hands. */
+    static List<String> of(Heroes band, String cls, int step) {
+        List<String> bare = band.hands.get(cls), ours = bare == null ? null : band.held(cls, step);
+        return ours == null ? bare : ours;
     }
 }

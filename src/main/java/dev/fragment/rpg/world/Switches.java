@@ -41,9 +41,9 @@ final class Switches {
     private static final java.util.Set<String> PLAYS = java.util.Set.of("FOES");
 
     /**
-     * How hard the lands' own enemies hit where nobody has said otherwise (Claude's call, Dec 23): this share of what suits a player who knows them. A
-     * simulated player who wastes four turns in ten clears 44 of 100 journeys at full strength and 98 of 100 at 0.65. The first eight enemies stay as they
-     * are. {@code /rpg rules hard on} ends it.
+     * How hard the lands' own enemies hit where nobody has said otherwise (Claude's call, Dec 23): this share of what suits a player who knows them. At full
+     * strength the simulated player clears 92 of 100 journeys if it slips on one turn in ten, 66 on three, 14 on five; at 0.65 it is 100, 99 and 86 (300
+     * journeys each, Dec 24). The first eight enemies stay as they are. {@code /rpg rules hard on} ends it.
      */
     static final double GENTLE = 0.65;
 

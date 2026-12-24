@@ -1,0 +1,14 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_shield_1.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Shield_Praetorian.png",
+ "Model": "Items/FragmentRPG/Heroes/Shield_1.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Shield_1.png",
+ "PlayerAnimationsId": "Shield",
+ "Utility": {
+  "Usable": true
+ }
+}

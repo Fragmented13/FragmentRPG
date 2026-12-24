@@ -1,124 +1,114 @@
 {
- "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's.",
+ "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's. A shield (hit, fall, bursts: how long its clips Hit3 .. Hit1, Fall1 and Break are, ms; design/render/wards6.py) has a Loop for how much of it is left: 3 whole, 2 cracked, 1 its last plate.",
  "worn": {
   "burn": {
-   "what": "Burn: tongues of flame stand round its feet and lick up its sides; embers climb past it.",
+   "what": "Burn: flames stand on coals round its feet and lick up its sides; sparks climb past it.",
    "model": "Rpg_Worn_Burn",
    "beast": true,
    "at": "feet",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 0
   },
   "chill": {
-   "what": "Chill: a crown of ice crystals has grown out of the ground round its feet; a few flakes come down past it.",
+   "what": "Chill: ice has grown up its legs and over one shoulder; a glint runs through it, and snow comes down past it.",
    "model": "Rpg_Worn_Chill",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "numb": {
-   "what": "Numb: a pale crackle on its body that is there, gone, there somewhere else.",
+   "what": "Numb: a chain is drawn round it, a ball of iron at its end, and a pale crackle runs along the links.",
    "model": "Rpg_Worn_Numb",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "stagger": {
-   "what": "Stagger: stars and two chips of stone go round its head.",
+   "what": "Stagger: three gold stars and three stones go round its head, dust in their track.",
    "model": "Rpg_Worn_Stagger",
    "beast": false,
    "at": "head",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 0
   },
   "buffet": {
-   "what": "Buffet: bands of wind go round its body at three heights, and leaves with them.",
+   "what": "Buffet: two ribbons of wind wind round its body, one from its feet and one from its chest, with leaves caught in them.",
    "model": "Rpg_Worn_Buffet",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   },
   "dazzled": {
-   "what": "Dazzle: a flare stands before its eyes, swells and shrinks; four grains of light hang round it.",
+   "what": "Dazzle: the glare it looked into still stands behind its head, twelve rays of brass and gold that turn slowly and flicker, and spots of it swim before its eyes.",
    "model": "Rpg_Worn_Dazzle",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
-   "steps": 0
-  },
-  "ward": {
-   "what": "A shield of light: six-sided plates go slowly round the body, and a gleam runs over them.",
-   "model": "Rpg_Worn_Ward",
-   "beast": true,
-   "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "stone": {
-   "what": "A shield of earth: blocks of stone out of the ground go slowly round the body.",
+   "what": "Loose Stones: stones that have come out of the ground go round him, one for each he has, up to five; each will break in place of a blow.",
    "model": "Rpg_Worn_Stone",
    "beast": true,
    "at": "feet",
    "on": 533,
    "loop": 2000,
    "off": 333,
-   "steps": 0
+   "steps": 5
   },
   "marked": {
-   "what": "A mark: a sign hangs over its head, and a broken ring turns on the ground at its feet (Rig built at the head: the ring is the ground's own business, world/MarkCue.java).",
-   "model": "Rpg_Worn_Mark",
+   "what": "Marked: a hunter has it for his prey; the print of a paw in crimson hangs over its head, and beats.",
+   "model": "Rpg_Worn_Marked",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 400,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   },
   "thorns": {
-   "what": "Thorns: a ring of dark briars stands round its feet, bent outward, their points red.",
+   "what": "Thorns: brambles as thick as a wrist arch out of the ground all round its feet, one over the next, long pale thorns on them; now and then one shivers.",
    "model": "Rpg_Worn_Thorns",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 2200,
+   "off": 400,
    "steps": 0
   },
   "charge": {
-   "what": "A charge that waits on a body, in three sizes: a dark round thing with a fuse; the more it has, the larger, and the redder the light in its seams.",
+   "what": "A charge that waits on a body, in three sizes: a black iron ball with fire in its seams and a fuse that spits; the more it has, the larger and the hotter.",
    "model": "Rpg_Worn_Charge",
    "beast": false,
    "at": "body",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 400,
+   "loop": 1600,
+   "off": 300,
    "steps": 3
   },
   "target": {
-   "what": "A painted target of three rings on its body; each shot takes the outer one away.",
+   "what": "A target of three rings, painted boards bound together, hangs on its body; each shot knocks the outer one off.",
    "model": "Rpg_Worn_Target",
    "beast": false,
    "at": "body",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 3
   },
   "pins": {
@@ -132,13 +122,13 @@
    "steps": 6
   },
   "coin": {
-   "what": "A coin that turns over its head.",
+   "what": "A gold coin turns over its head: whoever fells it is paid.",
    "model": "Rpg_Worn_Coin",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 400,
+   "loop": 1800,
+   "off": 350,
    "steps": 0
   },
   "lantern": {
@@ -152,43 +142,23 @@
    "steps": 0
   },
   "ash": {
-   "what": "Ash: grey flakes come down past the body and lie in heaps round its feet.",
+   "what": "Ash: it lies in heaps about its feet, still red underneath, and flakes of it go on coming down past the body.",
    "model": "Rpg_Worn_Ash",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
-   "steps": 0
-  },
-  "slabs": {
-   "what": "A shield of earth in broad slabs: they stand upright round the body and go slowly round it.",
-   "model": "Rpg_Worn_Slabs",
-   "beast": true,
-   "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
-   "steps": 0
-  },
-  "fists": {
-   "what": "Fists of rough stone twice their size, one before the body and one behind it, that swing as it breathes.",
-   "model": "Rpg_Worn_Fists",
-   "beast": true,
-   "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 500,
+   "loop": 2400,
+   "off": 400,
    "steps": 0
   },
   "dizzy": {
-   "what": "Dizzy: a spiral turns over its head and two stars reel round it.",
+   "what": "Dizzy: a coil of gold blocks turns over its head, tilted, and two stars reel round it.",
    "model": "Rpg_Worn_Dizzy",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   },
   "die": {
@@ -212,7 +182,7 @@
    "steps": 0
   },
   "plates": {
-   "what": "Slabs of torn off armour on his shoulders, one more for each, up to four.",
+   "what": "Plates of armour torn off others (Crackplate), on his shoulders, one more for each, up to four: iron with rivets, a torn edge, a rim of brass.",
    "model": "Rpg_Worn_Plates",
    "beast": false,
    "at": "feet",
@@ -222,57 +192,47 @@
    "steps": 4
   },
   "bared": {
-   "what": "Where its armour was: up to three torn places on its body, bright at the edge and dark within.",
+   "what": "Where its armour was: up to three plates of it hang by one rivet, bent, and swing; bright metal shows where they tore.",
    "model": "Rpg_Worn_Bared",
    "beast": false,
    "at": "body",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 400,
+   "loop": 1800,
+   "off": 400,
    "steps": 3
   },
   "turned": {
-   "what": "A gold arrow over its head that turns round and points back at its own side.",
+   "what": "Turned against its own: an arrow of gold bent back on itself goes round over its head.",
    "model": "Rpg_Worn_Turned",
    "beast": false,
    "at": "head",
-   "on": 533,
+   "on": 400,
    "loop": 2000,
-   "off": 333,
+   "off": 350,
    "steps": 0
   },
   "wounds": {
-   "what": "Blows that were stopped: dark red splinters hang round the body and point at it, one for each, up to six.",
+   "what": "Blows that were stopped: shards of crimson glass hang in the air about it, their points toward it, one for each, up to six; they press nearer as it breathes.",
    "model": "Rpg_Worn_Wounds",
    "beast": true,
    "at": "feet",
-   "on": 533,
+   "on": 400,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 6
   },
-  "face": {
-   "what": "A small golden face on a shield looks out before the one it shields.",
-   "model": "Rpg_Worn_Face",
-   "beast": true,
-   "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
-   "steps": 0
-  },
   "mist": {
-   "what": "Mist: pale banks of it drift round the body at every height, until little more than its outline is seen.",
+   "what": "Mist: banks of it roll slowly about the body, thick behind it and at its knees, a thin one before its chest; only the head stands clear.",
    "model": "Rpg_Worn_Mist",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 500,
+   "loop": 2600,
+   "off": 400,
    "steps": 0
   },
   "stoneskin": {
-   "what": "Stone that has grown up the body: two rows at first, a row more each turn, up to the shoulders.",
+   "what": "Living Stone: rock that has grown up the body, two rows at first, a row more each turn up to the shoulders, an ember seam in every row; from the hips up it is a mantle, open toward the eye.",
    "model": "Rpg_Worn_Stoneskin",
    "beast": false,
    "at": "feet",
@@ -292,13 +252,13 @@
    "steps": 0
   },
   "trail": {
-   "what": "It drips: red drops fall from the body, and spots of them lie round its feet.",
+   "what": "It bleeds: dark drops fall from the body and lie in pools about its feet.",
    "model": "Rpg_Worn_Trail",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 400,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   },
   "nail": {
@@ -322,13 +282,13 @@
    "steps": 0
   },
   "deep burn": {
-   "what": "A Burn that does not go out: tall flames of a deep red, black at their feet.",
+   "what": "A Burn that does not go out: tall flames of a deep red, black at their rim, on coals that have burnt through; soot climbs with the sparks.",
    "model": "Rpg_Worn_Deep_Burn",
    "beast": true,
    "at": "feet",
-   "on": 533,
+   "on": 450,
    "loop": 2000,
-   "off": 333,
+   "off": 400,
    "steps": 0
   },
   "hearth": {
@@ -342,13 +302,13 @@
    "steps": 0
   },
   "petals": {
-   "what": "Red petals lie round its feet, and a few still come down.",
+   "what": "Petals: roses have opened about its feet, petals lie between them, and more come swaying down.",
    "model": "Rpg_Worn_Petals",
    "beast": true,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 500,
+   "loop": 2600,
+   "off": 400,
    "steps": 0
   },
   "bomb": {
@@ -442,21 +402,222 @@
    "steps": 0
   },
   "cloud": {
-   "what": "Green spores lie low round the feet and drift; where one stands beside another they are one cloud.",
+   "what": "Spores: puffballs have come up about its feet and swell and sink; what they let out lies low round it and goes up in motes.",
    "model": "Rpg_Worn_Cloud",
+   "beast": true,
+   "at": "feet",
+   "on": 500,
+   "loop": 2400,
+   "off": 400,
+   "steps": 0
+  },
+  "turn": {
+   "what": "Whose turn it is: a thin ring of gold at its feet, cut in blocks, four of them set on their corners, that goes round slowly; a gleam runs along it.",
+   "model": "Rpg_Worn_Turn",
+   "beast": true,
+   "at": "feet",
+   "on": 333,
+   "loop": 2400,
+   "off": 233,
+   "steps": 0
+  },
+  "aimed": {
+   "what": "Whom a blow is aimed at, one of the others: a cut gem, red and gold, hangs over it, turns and bobs.",
+   "model": "Rpg_Worn_Aimed",
+   "beast": false,
+   "at": "head",
+   "on": 300,
+   "loop": 1600,
+   "off": 200,
+   "steps": 0
+  },
+  "aimed friend": {
+   "what": "Whom a move is aimed at, one of the band: the same gem, blue and white.",
+   "model": "Rpg_Worn_Aimed_Friend",
+   "beast": false,
+   "at": "head",
+   "on": 300,
+   "loop": 1600,
+   "off": 200,
+   "steps": 0
+  },
+  "warned": {
+   "what": "A told blow will reach it: a rim of red gold on the ground about its feet, its teeth turned inward. It tightens with every turn that goes by (the first three counts), and in the last half second before the blow it goes white and shakes, its teeth flickering between red and white (the fourth; the fifth is the same standing still, for a player with motion reduced).",
+   "model": "Rpg_Worn_Warned",
+   "beast": true,
+   "at": "feet",
+   "on": 400,
+   "loop": 1600,
+   "off": 267,
+   "steps": 5
+  },
+  "winding": {
+   "what": "It winds a great blow up: a crown of red gold fangs stands up about its feet and leans outward, and sparks are drawn in to it out of the air; on its own turn (the second count) they come quickly and the fangs beat.",
+   "model": "Rpg_Worn_Winding",
+   "beast": true,
+   "at": "feet",
+   "on": 400,
+   "loop": 1600,
+   "off": 267,
+   "steps": 2
+  },
+  "frozen": {
+   "what": "Frozen: a wall of ice has closed round it to the chest, thick as trunks and grown together at the foot; the cold shines through it, and it cannot move.",
+   "model": "Rpg_Worn_Frozen",
+   "beast": true,
+   "at": "feet",
+   "on": 450,
+   "loop": 2400,
+   "off": 400,
+   "steps": 0
+  },
+  "lit flames": {
+   "what": "Ground that burns: low flames lick out of its cracks, sparks go up.",
+   "model": "Rpg_Worn_Lit_Flames",
    "beast": false,
    "at": "feet",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 500,
+   "loop": 1600,
+   "off": 400,
    "steps": 0
+  },
+  "lit ice": {
+   "what": "Ice on the ground: a glint wakes here and there on it, needles stand up out of it, cold comes off it.",
+   "model": "Rpg_Worn_Lit_Ice",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2400,
+   "off": 400,
+   "steps": 0
+  },
+  "lit light": {
+   "what": "Ground that was blessed: motes of gold go up from it, and now and then one opens into a star.",
+   "model": "Rpg_Worn_Lit_Light",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2200,
+   "off": 400,
+   "steps": 0
+  },
+  "lit spores": {
+   "what": "Ground that breathes spores: two small puffballs swell and sink, and what they let out hangs over it.",
+   "model": "Rpg_Worn_Lit_Spores",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2400,
+   "off": 400,
+   "steps": 0
+  },
+  "lit ash": {
+   "what": "Ground under ash: flakes come down on it, an ember goes up out of it.",
+   "model": "Rpg_Worn_Lit_Ash",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2600,
+   "off": 400,
+   "steps": 0
+  },
+  "lit dark": {
+   "what": "Ground in shadow: threads of violet stand up out of it and waver, sparks of the same are drawn down into it.",
+   "model": "Rpg_Worn_Lit_Dark",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 1800,
+   "off": 400,
+   "steps": 0
+  },
+  "ward": {
+   "what": "A shield of light: three golden heater shields stand round the body, open toward the eye, and sway.",
+   "model": "Rpg_Worn_Ward",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
+  },
+  "iron": {
+   "what": "The Tank's own shield: three tower shields of iron come down round him and stand, bound in brass.",
+   "model": "Rpg_Worn_Iron",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
+  },
+  "rock": {
+   "what": "A shield of earth: three standing stones break out of the ground round the body, a seam of ember in each.",
+   "model": "Rpg_Worn_Rock",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
+  },
+  "slabs": {
+   "what": "A shield of earth in broad slabs (Landslide): they float round the body, tilt and shift; pebbles hang under them.",
+   "model": "Rpg_Worn_Slabs",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
+  },
+  "fists": {
+   "what": "A shield of earth that strikes (Stone Fists): two fists of rough stone twice his size are held up beside him and swing as he breathes.",
+   "model": "Rpg_Worn_Fists",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
+  },
+  "face": {
+   "what": "Brave Face: the shields of light have a face, brows drawn together and a brave mouth; cracked, they clench their teeth.",
+   "model": "Rpg_Worn_Face",
+   "beast": true,
+   "at": "feet",
+   "on": 533,
+   "loop": 2400,
+   "off": 333,
+   "steps": 3,
+   "hit": 433,
+   "fall": 667,
+   "bursts": 667
   }
  },
  "same": {
   "quarry": "marked"
  },
  "shields": {
-  "Earth Armor": "stone"
+  "Earth Armor": "rock",
+  "Bulwark": "iron",
+  "Shield Bash": "iron",
+  "Guard": "iron"
  },
  "heads": {
   "Wolf": [

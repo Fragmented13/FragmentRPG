@@ -2,10 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
-import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
-import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.google.gson.JsonObject;
 import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
@@ -14,7 +11,6 @@ import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Clips;
-import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -64,7 +60,7 @@ final class FightsReel {
     private static long one(Checks.Run r, Look look, Rules k, RulesData data, Unit u, Ref<?>[] dummy, long t) {
         Clips clips = Clips.defaults();
         Actions actions = Actions.defaults();
-        Heroes.Person person = u.hero ? look.heroes.pick(u.name, 0) : null;          // a class in one of its people; a class with none, the stand-in
+        Heroes.Person person = u.hero ? look.heroes.pick(u.name, 0, look.heroes.step(1)) : null;          // a class in one of its people; a class with none, the stand-in
         Look.UnitLook l = person != null ? person.look() : u.hero ? look.standInLook(u.name) : look.unit(u.name);
         if (l == null || l.role() == null) return t;
         Ref<?>[] who = new Ref<?>[1];
@@ -121,29 +117,12 @@ final class FightsReel {
         return now + 300;
     }
 
-    /** One clip of a role with what is round the body then; when the next beat may come. hold: how long a loop is held, or what is added to the clip's length. */
+    /** One clip of a role (what is round the body then is worn: the stage check shows it, by its word); when the next beat may come. hold: how long a loop is held, or what is added to the clip's length. */
     private static long beat(Checks.Run r, Look look, Unit u, Ref<?>[] who, long at, String role, Map<String, Integer> turns, int hold, String what) {
         Clips.Clip c = Clips.defaults().of(u, role, null, turns == null ? 0 : turns.merge(role, 1, Integer::sum) - 1);
         if (c == null || c.none()) return at;
         clip(r, u, who, at, c.name(), what + ": " + c.name() + ", " + c.ms() + " ms" + (c.loops() ? ", held" : ""));
-        JsonObject aura = look.aura(role), rim = look.aura("threat");
-        if (aura != null) r.at(at, () -> {
-            Ref<EntityStore> e = ref(who);
-            TransformComponent tc = e == null ? null : r.store().getComponent(e, TransformComponent.getComponentType());
-            Look.UnitLook l = look.unit(u.name);
-            double up = aura.get("up").getAsDouble() + (aura.has("head") && l != null ? l.box().tall() * aura.get("head").getAsDouble() : 0);
-            if (tc != null) particle(r, aura.get("system").getAsString(), new Vector3d(tc.getPosition()).add(0, up, 0));
-            if (role.equals("told") && rim != null) particle(r, rim.get("system").getAsString(), Checks.front(r, 3.2, 1.3).add(0, 0.03, 0));
-        });
         return at + (c.loops() ? Math.max(hold, 0) : Math.max(200, c.ms() + GAP + hold));
-    }
-
-    private static void particle(Checks.Run r, String system, Vector3d at) {
-        try {
-            ParticleUtil.spawnParticleEffect(system, at, 0f, 0f, 0f, 1f, 0f, r.store());
-        } catch (RuntimeException e) {
-            Quiet.once("particle " + system, e);
-        }
     }
 
     /** A clip at a time, and a line of what it is, over the creature and in the log. */

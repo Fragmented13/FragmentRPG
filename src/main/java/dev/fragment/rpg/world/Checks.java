@@ -435,8 +435,18 @@ final class Checks {
     /** The beats check 22 goes through, in the order a fight might have them; a person's clip for each is heroes.json's. */
     static final List<String> BEATS = List.of("windup", "attack", "cast", "release", "hurt", "hurt-heavy", "hurt-burn", "guard", "victory", "low", "sit", "down", "lie", "up");
 
-    /** Who check 22 stands up for a word: nobody named: one of each class; a class: its people; a name: that one; band: everyone. */
+    /**
+     * Who check 22 stands up for a word: nobody named: one of each class; a class: its people; a name: that one; band: everyone. A number behind
+     * it is the step of what they hold and wear ("band 3", "3": one of each class); without one they have their first; 0: the game's own things.
+     */
     static List<Heroes.Person> called(Heroes h, String word) {
+        String[] w = word == null ? new String[]{""} : word.trim().split("\\s+");
+        boolean told = w[w.length - 1].matches("[0-9]");
+        int step = told ? Integer.parseInt(w[w.length - 1]) : h.step(1);
+        return who(h, told ? String.join(" ", java.util.Arrays.copyOf(w, w.length - 1)) : word).stream().map(p -> h.in(p, step)).toList();
+    }
+
+    private static List<Heroes.Person> who(Heroes h, String word) {
         if (word == null || word.isBlank()) {
             List<Heroes.Person> out = new ArrayList<>();
             for (String c : h.classes()) out.add(h.of(c).get(0));
@@ -449,7 +459,7 @@ final class Checks {
     }
 
     /**
-     * /rpg check 22 [class | name | band]: the band's people side by side in front of the player, as a fight spawns and holds
+     * /rpg check 22 [class | name | band] [step]: the band's people side by side in front of the player, as a fight spawns and holds
      * them. They stand in their weapon's idle for 3 s, then play each beat together, 2.5 s apart, its role and clip over
      * their heads. What to see: the clothes and capes sit on the body, the weapon is in the hand, the fall ends where the
      * lying pose begins.
@@ -457,7 +467,7 @@ final class Checks {
     private static String twentyTwo(Run r, String word) {
         Look look = RpgPlugin.get().look();
         List<Heroes.Person> who = called(look.heroes, word);
-        if (who.isEmpty()) return "/rpg check 22 [" + String.join(" | ", look.heroes.classes()) + " | a name | band]: one of each class, the people of one, one of them, or everyone.";
+        if (who.isEmpty()) return "/rpg check 22 [" + String.join(" | ", look.heroes.classes()) + " | a name | band] [1 | 2 | 3]: one of each class, the people of one, one of them, or everyone; the number is the step of what they hold and wear.";
         final long SETTLE = 3000, STEP = 2500;      // no clip shows in a creature's first second (check 21)
         List<Ref<EntityStore>> refs = new ArrayList<>();
         r.at(0, () -> {
@@ -1126,7 +1136,7 @@ final class Checks {
             {"crit", "Rpg_Prop_Crit", "plain", "a critical's star", "Impact_Critical"},
             {"kill", "Rpg_Prop_Kill", "plain", "the blow that ends a life", "Effect_Death"},
             {"swish", "Rpg_Prop_Swish", "plain", "a miss", null},
-            {"guard", "Rpg_Prop_Guard_Round", "plain", "a guard's answer", "Void_Shield"}};
+            {"guard", "Rpg_Prop_Guard", "plain", "a guard", "Void_Shield"}};
 
     /** The hit of DRAWN a check's words name (the words with a space at each end), or null. */
     private static String[] trial(String words) {
@@ -1899,6 +1909,7 @@ final class Checks {
                 Look.UnitLook l = isHero ? null : look.unit(name);
                 if (!isHero && l == null) return "clips.json has no look for " + name + ".";
                 if (isHero && who == null) who = look.heroes.pick(name, 0);
+                who = look.heroes.in(who, look.heroes.step(1));
                 npc = who == null ? null : spawn(r, who.look().role(), wait, (float) yaw, who.name());
                 if (npc == null) npc = spawn(r, isHero ? look.standIn(name) : l.role(), wait, (float) yaw, name);
                 if (npc == null) return "Could not bring in " + name + ".";
@@ -2195,7 +2206,7 @@ final class Checks {
                 + "20 FragmentRPG's own key bindings (0.8.1): press the number keys, each twice, and every press the server sees is logged; "
                 + "21 <role> <clip> [clip ...]: a held creature of that role plays each of the game's clips named, 2.5 s apart, its name over it "
                 + "(a set of the model, as Threaten or HurtHeavy, or Set:Clip of an item set, as Skeleton_Bow:ShootCharging); "
-                + "22 [a class | a name | band]: the band's people side by side, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
+                + "22 [a class | a name | band] [1 | 2 | 3]: the band's people side by side in what they have in that land, each beat of a fight in turn, its clip over their heads; 23 ground [word] | worn [word] | mote [word]: the stage's parts without a fight, each named: what the ground can be shown as, what a body can wear, what flies from body to body; "
                 + "24 [hits | die | interface | another group; none: all of them]: the fight's sounds one after another, each one's name on the ribbon; "
                 + "25 [brute | chieftain] [enters | meets | told | half | falls | won | lost | opens ...]: a boss's moments one after another, nothing fought; "
                 + "26 <an evolution | a spell | a class | all>: the evolutions one after another, each in a short take on enemies that stand there for it; "

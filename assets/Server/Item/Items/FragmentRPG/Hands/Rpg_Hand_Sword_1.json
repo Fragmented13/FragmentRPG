@@ -1,0 +1,14 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_sword_1.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Sword_Steel.png",
+ "Model": "Items/FragmentRPG/Heroes/Sword_1.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Sword_1.png",
+ "PlayerAnimationsId": "Sword",
+ "Utility": {
+  "Compatible": true
+ }
+}

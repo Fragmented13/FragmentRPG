@@ -51,18 +51,23 @@ final class EffectCue {
                 // client shows a moving model late (SHOWN_LATE), so it flies its way in less than the travel, to be
                 // seen arriving as its hit lands (0.1.18 in the game: an ice hit showed two frames before its bolt)
                 if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
-                String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
-                if (id == null) return;
-                if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
-                else b.runners.add(new Wave(b, id, u.unit.side == 0, now, ms));
+                if (to == null && WaveCue.send(b, c, now)) return;           // at a whole rank or side: a wave along the ground (stage.Waves)
+                String id = to != null ? pick(b, c, "travel", key) : null;
+                if (id != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
             }
             case "land" -> {
                 if (u == null) return;
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
                 dev.fragment.rpg.stage.Beat act = b.action(c);
                 boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
-                String landing = b.look.landing(c.asset, act, key, aid);
+                String landing = b.look.landing(c.asset, act, key, aid, u.unit.side != Unit.ENEMIES && now - u.rose < 120);
                 land(b, landing, u, now);
+                if (aid && b.gave != act) {             // the first of those a move helps: the one who gives is seen too
+                    b.gave = act;
+                    BattleUnit by = b.of(act.unit);
+                    String gives = b.look.gives(act);
+                    if (gives != null && by != null && by.live() && !by.down) land(b, gives, by, now);
+                }
                 String under = aid || b.options.reduced || b.segment() == null ? null : b.look.under(landing, dev.fragment.rpg.stage.Blow.at(b.segment(), c.at));
                 if (under != null) land(b, under, u, now);          // a heavy one, to the ground beneath him
             }
@@ -73,9 +78,9 @@ final class EffectCue {
             case "crit", "kill", "miss", "guard" -> {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
             }
-            case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
-            case "stay-unit" -> {                   // worn as well; what has nothing to wear plays as a system
-                if (u != null && b.worn().state.of(key) == null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
+            case "shield" -> b.worn().struck(u, now);          // worn: its PLATE cue, in the same instant, has the plates come, or answer the blow (Wear)
+            case "stay-unit" -> {                   // worn; what has nothing to wear stands at it for a moment (one cell of a wave: look.json stay-unit)
+                if (u != null && b.worn().state.of(key) == null) WaveCue.stands(b, u, b.look.effect("stay-unit", key), now);
             }
             case "stay-ground" -> {                 // for as long as the status is worn (its PLATE keyword-off lifts it)
                 if (u != null) b.ground().left(b, u, key, now);
@@ -89,7 +94,11 @@ final class EffectCue {
         if (Look.NOTHING.equals(id)) return;            // what comes of it shows by itself (a wall, a shield of slabs)
         Prop.Def prop = Prop.def(id);
         if (prop == null) particle(b, id, chest(u), b.look.seconds("land"));
-        else stand(b, prop, u, now);
+        else if (prop.round() <= 0) stand(b, prop, u, now);
+        else if (now - u.given >= Look.APART) {         // what he is given: one thing at a time
+            u.given = now;
+            stand(b, prop, u, now);
+        }
     }
 
     /** A piece of a great move (rpg/tricks.json, great): square to the lane, at the unit's feet or in the middle of its rank or its side as they stand now. */
@@ -140,6 +149,8 @@ final class EffectCue {
         } else {
             Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
             Prop.Placed p = Prop.place(own, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
+            // what lies on the ground round two who stand close lies one a hair over the other, not in one plane
+            if (own.round() > 0) p.floor().add(0, 0.012 * b.all().indexOf(u), 0);
             s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
         if (s != null) {

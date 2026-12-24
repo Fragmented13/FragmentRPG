@@ -1248,6 +1248,22 @@ backstop) and check 16 in `Checks.java` (`/rpg check 16 [glow] [full] [packet]`)
 seats wide in a line of three); a prop inside a fight's cue list (a PROP cue, the Motion tab first); several props
 at once; how the client's bloom is set on other machines (the halo is its work, not ours).
 
+### Particles that hang on a model, and what may sit on a body (2026-12-23, 0.9.0; not seen in the game yet)
+
+Read in the server's sources (0.8.3) or in our own packs.
+
+- **Particles on a model asset.** `"Particles": [{"SystemId": "...", "TargetNodeName": "<node>"}]` in `Server/Models/*.json`. The fishing game sends 173
+  of these with exactly those two keys, so his client has read them; every other key of `ModelParticle` would be new to it. Our pack had none until now.
+- **They end with the body.** A system's `LifeSpan` of 0 or below means unlimited; one that hangs on a model asset goes when its entity goes. What it has
+  already let go lives out its own `ParticleLifeSpan` (`ClearParticlesOnRemove` on the model's particle would clear it at once; never used by us, new to
+  the client). So an endless system may stand on a model and nowhere else: sent by a cue it would stay for good. `WayFxTest.whatFallsOffABodyIsReadAndEndsWithIt` holds that.
+- **An endless spawner** has a `SpawnRate` and neither `TotalParticles` nor `LifeSpan`. `TrailSpawnerPositionMultiplier` 1.0 leaves what it lets go where it
+  was let go (0.0 moves it with its anchor): that is what makes a trail behind something that flies.
+- **Where the flipbook test looks.** `FxAssetsTest` lists the top of `Particles/FragmentRPG` and wants flipbooks there; anything else goes in a folder below (`Way`, `Places`, `Forms`).
+- **The edge-on angle.** The fight's eye looks down by about 33 degrees and sees an enemy from its left. Anything flat on that side that rises outward by
+  about 34 degrees lies in the line of sight and shows as a line (the hawk's near wing did).
+- **The model asset cannot be read whole in a unit test**: `ModelParticle.SystemId` is looked up in the running server's particle store. A boot reads it (`tools/boot/boot_here.py pack`).
+
 ### Flats as props (2026-12-04, 0.1.14 to 0.1.16; each seen in the game the same evening)
 
 Angel on the block spikes: "Its really good makes me think if we could improve the 'flats'". A flat effect played

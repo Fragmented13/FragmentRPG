@@ -901,7 +901,8 @@ def export():
             P.write_model(name, "Rpg_" + name, model, atlas, clip, name, {"Min": {"X": -round(reach_, 2), "Y": -0.5, "Z": -round(reach_, 2)}, "Max": {"X": round(reach_, 2), "Y": 2.6, "Z": round(reach_, 2)}},
                           loops=[k for k in clip if k.startswith("Loop")])
         ms = lambda f: int(round(f * 1000 / 60))
-        data[word] = {"what": " ".join(fn.__doc__.split()), "model": "Rpg_Worn_" + rig.name, "beast": two, "at": where, "on": ms(ON), "loop": ms(LOOP), "off": ms(OFF), "steps": rig.steps}
+        own = getattr(rig, "long", {})                      # (marks6: each has lengths of its own)
+        data[word] = {"what": " ".join(fn.__doc__.split()), "model": "Rpg_Worn_" + rig.name, "beast": two, "at": where, "on": ms(own.get("On", ON)), "loop": ms(own.get("Loop", LOOP)), "off": ms(own.get("Off", OFF)), "steps": rig.steps}
         print("%-9s %s, %d nodes" % (word, data[word]["model"], n))
     fly = {}
     for word, (fn, one, gap, arc, stray, tail) in MOTES.items():
