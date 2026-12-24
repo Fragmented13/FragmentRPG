@@ -278,7 +278,9 @@ class FoesTest {
         assertEquals("2 0 1 0.0", play.GROWTH + " " + play.FOES + " " + play.AIM_SPREAD + " " + play.WOUNDS);
         assertEquals("2 2 1 1.0", foes.GROWTH + " " + foes.FOES + " " + foes.AIM_SPREAD + " " + foes.WOUNDS);
         for (String key : List.of("FOE1", "FOE2", "FOE3")) assertTrue(rd(play, key) < rd(before, key) && rd(foes, key) > rd(play, key), key);
-        for (String key : List.of("FOEHP1", "FOEHP2", "FOEHP3")) assertTrue(rd(play, key) > rd(before, key) && rd(foes, key) >= rd(play, key), key);
+        for (String key : List.of("FOEHP1", "FOEHP2", "FOEHP3")) assertTrue(rd(play, key) > rd(before, key), key);
+        assertTrue(rd(foes, "FOEHP1") > rd(play, "FOEHP1"), "sturdier in the first land");
+        for (String key : List.of("FOEHP2", "FOEHP3")) assertTrue(rd(foes, key) < rd(play, key), key + ": less after it, since they stand there by five (Dec 23)");
         assertEquals("1.0 1.0 2.0", before.LAST + " " + play.LAST + " " + foes.LAST, "the last one standing counts double in the lands alone");
         assertTrue(rd(foes, "FOEHP_ally") < 0 && rd(before, "FOEHP_ally") == 0);
         assertThrows(IllegalArgumentException.class, () -> Rules.switched("fireworks", true));
