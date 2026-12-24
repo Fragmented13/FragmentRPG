@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import dev.fragment.rpg.stage.Beat;
+import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 
 import java.io.InputStream;
@@ -439,6 +440,12 @@ final class Look {
      * lands on its own side, so it is no blow (look.json effects.aid).
      */
     String landing(String asset, Beat action, String element, boolean aid) {
+        return landing(asset, action, element, aid, false);
+    }
+
+    /** The same, and whether the one it lands on has just stood up again: that is seen, whatever else it was given (aid.rises). */
+    String landing(String asset, Beat action, String element, boolean aid, boolean rises) {
+        if (aid && rises) return effect("aid", "rises");
         if (asset != null) return asset;
         if (aid) {                              // on its own side: by the move's name, else its element's
             JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("aid");
@@ -447,6 +454,31 @@ final class Look {
         }
         String own = action == null || action.unit == null ? null : lands(action.unit.name, action.move);
         return own != null ? own : effect("land", element);
+    }
+
+    /** So long after a picture that stands round a body no other is stood round it, ms: two at once cannot be read (a spell's own, and a card's with it). */
+    static final int APART = 600;
+
+    /** What is seen round the one who gives as a move lands on its friends (look.json effects.gives, by the move's name); null: nothing. */
+    String gives(Beat action) {
+        JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("gives");
+        return action == null || action.move == null || action.move.equals("about") || !by.has(action.move) ? null : by.get(action.move).getAsString();
+    }
+
+    /**
+     * What a mend's number shows by itself (effects.heal): a small mend, where nothing else says that he is mended (a potion, Grit, a
+     * card, what a blow is answered with). Null where a picture that stands round him comes with it: a move's own, an evolution's.
+     */
+    String mends(dev.fragment.rpg.stage.Segment seg, Cue c) {
+        if (seg != null) {
+            for (Cue o : seg.cues) {
+                if (o.unit != c.unit || o.kind != Cue.Kind.EFFECT || !o.what.equals("land") || o.at < c.at - 900 || o.at > c.at + 700) continue;
+                Beat act = seg.action(o.at);
+                Prop.Def d = Prop.def(landing(o.asset, act, o.text, act != null && act.unit != null && act.unit.side == o.unit.side));
+                if (d != null && d.round() > 0) return null;
+            }
+        }
+        return effect("heal", null);
     }
 
     /** How long an effect role's system may play, in seconds; 0 for as authored. */

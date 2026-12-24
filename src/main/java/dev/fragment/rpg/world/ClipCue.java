@@ -41,6 +41,7 @@ final class ClipCue {
         }
         if (c.what.equals("up")) {
             u.down = false;
+            u.rose = now;
             u.removeAt = -1;
             b.reframe();
             AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());

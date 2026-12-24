@@ -60,13 +60,19 @@ final class EffectCue {
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
                 dev.fragment.rpg.stage.Beat act = b.action(c);
                 boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
-                land(b, b.look.landing(c.asset, act, key, aid), u, now);
+                land(b, b.look.landing(c.asset, act, key, aid, u.unit.side != Unit.ENEMIES && now - u.rose < 120), u, now);
+                if (aid && b.gave != act) {             // the first of those a move helps: the one who gives is seen too
+                    b.gave = act;
+                    BattleUnit by = b.of(act.unit);
+                    String gives = b.look.gives(act);
+                    if (gives != null && by != null && by.live() && !by.down) land(b, gives, by, now);
+                }
             }
             // laid over a blow's own landing (a critical, the blow that ends a life), or in its place (a miss, a guard)
             case "crit", "kill", "miss", "guard" -> {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
             }
-            case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
+            case "shield" -> b.worn().struck(u, now);          // worn: its PLATE cue, in the same instant, has the plates come, or answer the blow (Wear)
             case "stay-unit" -> {                   // worn; what has nothing to wear stands at it for a moment (one cell of a wave: look.json stay-unit)
                 if (u != null && b.worn().state.of(key) == null) WaveCue.stands(b, u, b.look.effect("stay-unit", key), now);
             }
@@ -82,7 +88,11 @@ final class EffectCue {
         if (Look.NOTHING.equals(id)) return;            // what comes of it shows by itself (a wall, a shield of slabs)
         Prop.Def prop = Prop.def(id);
         if (prop == null) particle(b, id, chest(u), b.look.seconds("land"));
-        else stand(b, prop, u, now);
+        else if (prop.round() <= 0) stand(b, prop, u, now);
+        else if (now - u.given >= Look.APART) {         // what he is given: one thing at a time
+            u.given = now;
+            stand(b, prop, u, now);
+        }
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */
@@ -114,6 +124,8 @@ final class EffectCue {
         } else {
             Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
             Prop.Placed p = Prop.place(own, b.arena, u.pos, box, u.unit.side == Unit.ENEMIES, special, eye, b.look.hit());
+            // what lies on the ground round two who stand close lies one a hair over the other, not in one plane
+            if (own.round() > 0) p.floor().add(0, 0.012 * b.all().indexOf(u), 0);
             s = Prop.stand(b.store(), lit, p.floor(), p.yaw(), p.scale(), true, now);
         }
         if (s != null) {

@@ -46,13 +46,13 @@
   "MENDED": [
    {
     "do": "hit",
-    "look": "Effect_Heal"
+    "look": "Rpg_Prop_Mend_Small"
    }
   ],
   "EVENED": [
    {
     "do": "hit",
-    "look": "Effect_Heal",
+    "look": "Rpg_Prop_Mend_Small",
     "on": "band",
     "each": 60
    }
@@ -60,7 +60,7 @@
   "STANDS_UP": [
    {
     "do": "hit",
-    "look": "Effect_Heal"
+    "look": "Rpg_Prop_Rise"
    }
   ],
   "SHIELD_BURSTS": [
@@ -92,7 +92,7 @@
   "CAUGHT": [
    {
     "do": "hit",
-    "look": "Rpg_Prop_Light_Hit"
+    "look": "Rpg_Prop_Rise"
    }
   ],
   "STATUS": [
@@ -141,42 +141,47 @@
     "look": "mana",
     "from": "struck",
     "n": 2
+   },
+   {
+    "do": "hit",
+    "look": "Rpg_Prop_Mana",
+    "at": 300
    }
   ],
   "FLIP_BACK": [
    {
     "do": "hit",
-    "look": "Effect_Heal"
+    "look": "Rpg_Prop_Flip"
    }
   ],
   "SIDESTEP_BACK": [
    {
     "do": "hit",
-    "look": "Buff_Windstrikes"
+    "look": "Rpg_Prop_Sidestep"
    }
   ],
   "OWED": [
    {
     "do": "hit",
-    "look": "Buff_Windstrikes"
+    "look": "Rpg_Prop_Die"
    }
   ],
   "KEEN": [
    {
     "do": "hit",
-    "look": "Buff_Windstrikes"
+    "look": "Rpg_Prop_Die_Keen"
    }
   ],
   "FREE_MOVE": [
    {
     "do": "hit",
-    "look": "Buff_Windstrikes"
+    "look": "Rpg_Prop_Swift"
    }
   ],
   "CHARGE": [
    {
     "do": "hit",
-    "look": "Buff_Windstrikes"
+    "look": "Rpg_Prop_Charge"
    }
   ],
   "STONE_BREAKS": [
@@ -195,7 +200,7 @@
   "LUCKY": [
    {
     "do": "hit",
-    "look": "Rpg_Prop_Light_Hit",
+    "look": "Rpg_Prop_Die_Keen",
     "on": "by"
    }
   ],
@@ -247,6 +252,30 @@
     "do": "ground",
     "look": "ice",
     "stays": "1200"
+   }
+  ],
+  "ACTS_NOW": [
+   {
+    "do": "hit",
+    "look": "Rpg_Prop_Swift"
+   }
+  ],
+  "ONE_MORE": [
+   {
+    "do": "hit",
+    "look": "Rpg_Prop_Swift"
+   }
+  ],
+  "POWER_KEPT": [
+   {
+    "do": "hit",
+    "look": "Rpg_Prop_Charge"
+   }
+  ],
+  "NUMBER": [
+   {
+    "do": "hit",
+    "look": "Rpg_Prop_Die"
    }
   ]
  },

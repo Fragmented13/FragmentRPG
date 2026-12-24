@@ -23,10 +23,23 @@ import java.util.Map;
  * plays at a moment, so whoever comes late is shown what everybody sees; {@link #anchor} says where on a body it sits.
  *
  * <p>A body wears one thing under a key: put on again under the same key it comes again (its large moment), and keeps its place.
+ *
+ * <p>A shield (Dec 24; design/render/wards6.py) shows how much of it is left: whole, cracked from under two thirds, one plate from
+ * under a third of what it held when it was laid. It answers a blow it holds against (Hit and its count, Fall when the blow took it
+ * down to its last plate), bursts under the one it does not (Break) and folds up when its time is over (Off). What it is, and that a
+ * blow did it, it is told by the fight's own cues: PLATE shield says from and to, and the EFFECT shield before it says that it was struck.
  */
 public final class Wear {
-    /** One thing that can be worn. at: feet (round the body, on the floor), head, or body (its near side). steps: the counts it has a look for (0: none). */
-    public record Look(String word, String model, boolean beast, String at, int on, int loop, int off, int steps) {
+    /**
+     * One thing that can be worn. at: feet (round the body, on the floor), head, or body (its near side). steps: the counts it has a look
+     * for (0: none). hit, fall, bursts: how long a shield answers a blow, comes down to its last plate, goes to pieces, ms (0: it is no shield).
+     */
+    public record Look(String word, String model, boolean beast, String at, int on, int loop, int off, int steps, int hit, int fall, int bursts) {
+        /** A shield: how much of it is left is seen. */
+        public boolean shields() {
+            return hit > 0;
+        }
+
         /** The model for a body: a long one has its own where there is one. */
         public String model(Stage.Size box) {
             return beast && !Stage.upright(box) ? model + "_Beast" : model;
@@ -47,6 +60,11 @@ public final class Wear {
         long left = -1;
         /** When it goes by itself; 0: it stays until it is taken off. */
         long until;
+        /** A shield: when it was struck last and until when it answers, whether that took it down to its last plate, whether a blow ended it. */
+        long struck = -1, answers = -1;
+        boolean fell, broken;
+        /** How much longer its last clip takes: time stood still for the player while it played. */
+        long late;
 
         Worn(Object who, String key, Look look, int count, long now) {
             this.who = who;
@@ -72,6 +90,10 @@ public final class Wear {
     private final boolean calm;
     private final Map<Object, Map<String, Worn>> worn = new IdentityHashMap<>();
     private final List<Worn> all = new ArrayList<>();
+    /** What each body's shield holds now and what it held when it was laid. */
+    private final Map<Object, double[]> holds = new IdentityHashMap<>();
+    /** Whose shield a blow has just met: the cue that says what is left of it follows in the same instant. */
+    private final Map<Object, Long> blows = new IdentityHashMap<>();
 
     private Wear(Map<String, Look> looks, Map<String, String> same, Map<String, String> shields, Map<String, double[]> heads, boolean calm) {
         this.looks = looks;
@@ -92,7 +114,8 @@ public final class Wear {
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("worn").entrySet()) {
                 JsonObject o = e.getValue().getAsJsonObject();
                 looks.put(e.getKey(), new Look(e.getKey(), o.get("model").getAsString(), o.get("beast").getAsBoolean(), o.get("at").getAsString(),
-                        o.get("on").getAsInt(), o.get("loop").getAsInt(), o.get("off").getAsInt(), o.get("steps").getAsInt()));
+                        o.get("on").getAsInt(), o.get("loop").getAsInt(), o.get("off").getAsInt(), o.get("steps").getAsInt(),
+                        o.has("hit") ? o.get("hit").getAsInt() : 0, o.has("fall") ? o.get("fall").getAsInt() : 0, o.has("bursts") ? o.get("bursts").getAsInt() : 0));
             }
             Map<String, double[]> heads = new LinkedHashMap<>();
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("heads").entrySet()) {
@@ -130,8 +153,12 @@ public final class Wear {
 
     /** A plate's cue: a word that is worn (keyword-on, -again, -off), or a shield, which the move that laid it says the make of. */
     public void plate(Object who, Cue c, String move, long now) {
+        if (c.what.equals("shield")) {
+            shield(who, c.from, c.to, Cue.OWN.equals(c.asset), move, now);
+            return;
+        }
         if (Cue.OWN.equals(c.asset)) {                          // a form shows it itself (a WORN or a GROUND cue of its own)
-            off(who, c.what.equals("shield") ? "shield" : c.text, now);
+            off(who, c.text, now);
             return;
         }
         switch (c.what) {
@@ -140,13 +167,56 @@ public final class Wear {
                 if (look != null) on(who, c.text, look, 1, now);
             }
             case "keyword-off" -> off(who, c.text, now);
-            case "shield" -> {
-                if (!(c.to > 0)) off(who, "shield", now);
-                else if (c.to > c.from || get(who, "shield") == null) on(who, "shield", shield(move == null ? "" : move), 1, now);
-                else again(who, "shield", now);                     // it was struck, and holds
-            }
             default -> { }
         }
+    }
+
+    /** A blow has met this body's shield (the EFFECT shield cue): what is left of it is told next. */
+    public void struck(Object who, long now) {
+        blows.put(who, now);
+    }
+
+    /** Time stands still for the player for so long from now (a hit's stop): a clip that is on its way has as much longer to play. */
+    public void held(int ms, long now) {
+        for (Worn w : all) {
+            if (w.left >= 0) w.late += ms;
+            else if (now < w.answers) w.answers += ms;
+        }
+    }
+
+    /** A shield that is laid or grows comes; one that is struck answers; at nothing it bursts, or folds up if it was no blow. own: a form has put on one of its own, which does the same. */
+    private void shield(Object who, double from, double to, boolean own, String move, long now) {
+        Long at = blows.remove(who);
+        boolean blow = at != null && now - at < 200 && to < from;
+        double[] h = holds.computeIfAbsent(who, k -> new double[2]);
+        h[0] = to;
+        h[1] = to > from ? Math.max(to, h[1]) : Math.max(h[1], from);
+        if (!(to > 0)) holds.remove(who);
+        if (own) off(who, "shield", now);
+        else if (to > 0 && (to > from || get(who, "shield") == null)) {
+            on(who, "shield", shield(move == null ? "" : move), left(to, h[1]), now);
+            return;
+        }
+        for (Worn w : List.copyOf(worn.getOrDefault(who, Map.of()).values())) {
+            if (w.left >= 0 || !w.look.shields()) continue;
+            if (!(to > 0)) {
+                w.broken = blow && !calm;
+                off(who, w.key, now);
+                continue;
+            }
+            int had = w.count;
+            w.count = count(w.look, left(to, h[1]));
+            if (!blow || calm) continue;
+            w.fell = w.count == 1 && had > 1;
+            w.struck = now;
+            w.answers = now + (w.fell ? w.look.fall : w.look.hit);
+        }
+    }
+
+    /** How a shield that holds so much of what it held looks: 3 whole, 2 cracked, 1 its last plate. */
+    static int left(double now, double most) {
+        double share = most > 0 ? now / most : 1;
+        return share > 0.66 ? 3 : share > 0.33 ? 2 : 1;
     }
 
     /** A WORN cue: on (a look, so many of it, under a key), count, off. False if it says something else, or names no look there is. */
@@ -179,12 +249,17 @@ public final class Wear {
     public boolean on(Object who, String key, String word, int count, long now) {
         Look look = looks.get(word);
         if (look == null) return false;
+        if (look.shields()) {                                  // as much of it as there is, whoever puts it on
+            double[] h = holds.get(who);
+            count = h == null ? look.steps : left(h[0], h[1]);
+        }
         Map<String, Worn> mine = worn.computeIfAbsent(who, k -> new LinkedHashMap<>());
         Worn w = mine.get(key);
         if (w != null && w.left < 0 && w.look == look) {
             w.count = count(look, count);
             w.came = now;
             w.until = 0;
+            w.struck = w.answers = -1;
             return true;
         }
         if (w != null) all.remove(w);
@@ -197,9 +272,9 @@ public final class Wear {
     /** How many of it there are now; at 0 it goes. */
     public void count(Object who, String key, int count, long now) {
         Worn w = get(who, key);
-        if (w == null || w.look.steps == 0) return;
+        if (w == null || w.look.steps == 0 && count > 0) return;
         if (count <= 0) off(who, key, now);
-        else w.count = count(w.look, count);
+        else if (!w.look.shields()) w.count = count(w.look, count);
     }
 
     /** How many of it a body wears; 0 where it does not, or where its look has no counts. */
@@ -233,6 +308,8 @@ public final class Wear {
     public void clear() {
         worn.clear();
         all.clear();
+        holds.clear();
+        blows.clear();
     }
 
     private static int count(Look look, int count) {
@@ -250,7 +327,7 @@ public final class Wear {
     public List<Worn> worn(long now) {
         for (Worn w : all) if (w.until > 0 && w.left < 0 && now >= w.until) w.left = w.until;
         all.removeIf(w -> {
-            if (w.left < 0 || now < w.left + w.look.off) return false;
+            if (w.left < 0 || now < w.left + w.late + (w.broken ? w.look.bursts : w.look.off)) return false;
             Map<String, Worn> mine = worn.get(w.who);
             if (mine != null && mine.get(w.key) == w) mine.remove(w.key);
             if (mine != null && mine.isEmpty()) worn.remove(w.who);
@@ -268,14 +345,19 @@ public final class Wear {
 
     /** The clip that plays on it at a moment. */
     public String clip(Worn w, long now) {
-        if (w.left >= 0) return "Off";
+        boolean last = w.look.shields() && w.count == 1;       // of three plates one is there
+        if (w.left >= 0) return (w.broken ? "Break" : "Off") + (last ? "1" : "");
+        if (now < w.answers) return w.fell ? "Fall1" : "Hit" + w.count;
         if (!calm && now < w.came + w.look.on) return "On";
         return w.look.steps > 0 ? "Loop" + w.count : "Loop";
     }
 
     /** When that clip began: a thing that comes again plays its coming from the start. */
     public long began(Worn w, long now) {
-        return w.left >= 0 ? w.left : !calm && now < w.came + w.look.on ? w.came : w.came + (calm ? 0 : w.look.on);
+        if (w.left >= 0) return w.left;
+        if (now < w.answers) return w.struck;
+        if (!calm && now < w.came + w.look.on) return w.came;
+        return Math.max(w.answers, w.came + (calm ? 0 : w.look.on));
     }
 
     // ---- where it sits

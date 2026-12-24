@@ -337,7 +337,7 @@ class FormSheetTest {
         for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());
-            if (x == null || b.now - l.at() > 700) continue;
+            if (x == null || b.now - l.at() > (Prop.def(l.look()) != null && Prop.def(l.look()).round() > 0 ? 2300 : 700)) continue;
             Stage.HitPlace p = place(b, x);
             Map<String, Object> o = new LinkedHashMap<>();
             o.put("look", l.look());
@@ -345,6 +345,7 @@ class FormSheetTest {
             o.put("at", new double[]{p.f(), p.r(), x.u + p.up()});
             o.put("yaw", Math.toDegrees(Math.atan2(p.toF(), p.toR())));
             o.put("scale", Stage.scale(x.place.size(), false, 1.76, LOOK.hit()));
+            round(o, l.look(), x.place.size(), x.unit.side == Unit.ENEMIES, new double[]{x.f, x.r, x.u}, b.eye);
             hits.add(o);
         }
         f.put("bolts", bolts(b));
@@ -353,6 +354,18 @@ class FormSheetTest {
         f.put("ground", ground);
         f.put("hits", hits);
         return f;
+    }
+
+    /** What stands round a body where it lands (a mend, a gift: props.json round): where, how it is turned and how large. */
+    static void round(Map<String, Object> o, String look, Stage.Size box, boolean foe, double[] feet, double[] eye) {
+        Prop.Def d = Prop.def(look);
+        if (d == null || d.round() <= 0) return;
+        Stage.HitPlace p = Stage.round(box, foe, feet, new double[]{eye[0], eye[1]}, d.round());
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("at", new double[]{p.f(), p.r(), feet[2]});
+        r.put("yaw", Math.toDegrees(Math.atan2(p.toF(), p.toR())));
+        r.put("scale", p.scale());
+        o.put("round", r);
     }
 
     /** The plain spell's own bolt or wave, which the game shows with its own systems. */

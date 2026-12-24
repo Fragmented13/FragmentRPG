@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Die_Keen.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Die_Keen_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.12,
+      "Y": 0.0,
+      "Z": -0.65
+    },
+    "Max": {
+      "X": 1.12,
+      "Y": 3.19,
+      "Z": 0.65
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Die_Keen/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

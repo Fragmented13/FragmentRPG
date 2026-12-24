@@ -69,7 +69,39 @@ class PropAssetsTest {
     /** One box of a posed model: its name, and how low and how high its corners reach. */
     record Reach(String name, double low, double high) { }
 
-    /** The key of a track that holds at a frame: the last one at or before it (every track here is still by then). */
+    private static double[] numbers(JsonObject o) {
+        double[] v = vec(o);
+        return o.has("w") ? new double[]{v[0], v[1], v[2], o.get("w").getAsDouble()} : v;
+    }
+
+    /** What a track of places, turns or stretches says between two of its keys (Dec 24: what is given to a body never stands still); null: nothing. */
+    private static double[] between(JsonObject clip, String node, String track, int frame) {
+        if (clip == null || !clip.getAsJsonObject("nodeAnimations").has(node)) return null;
+        JsonObject tracks = clip.getAsJsonObject("nodeAnimations").getAsJsonObject(node);
+        if (!tracks.has(track) || tracks.getAsJsonArray(track).isEmpty()) return null;
+        JsonObject a = null, b = null;
+        for (JsonElement e : tracks.getAsJsonArray(track)) {
+            JsonObject k = e.getAsJsonObject();
+            if (a == null || k.get("time").getAsInt() <= frame) a = k;
+            else if (b == null) b = k;
+        }
+        double[] from = numbers(a.getAsJsonObject("delta"));
+        if (b == null || a.get("time").getAsInt() > frame) return from;
+        double[] to = numbers(b.getAsJsonObject("delta"));
+        double t = (frame - a.get("time").getAsInt()) / (double) (b.get("time").getAsInt() - a.get("time").getAsInt());
+        if (a.has("interpolationType") && a.get("interpolationType").getAsString().equals("smooth")) t = t * t * (3 - 2 * t);
+        double same = 0, long_ = 0;
+        for (int i = 0; i < from.length; i++) same += from[i] * to[i];
+        double[] out = new double[from.length];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = from[i] + ((from.length == 4 && same < 0 ? -to[i] : to[i]) - from[i]) * t;
+            long_ += out[i] * out[i];
+        }
+        if (out.length == 4) for (int i = 0; i < 4; i++) out[i] /= Math.sqrt(long_);
+        return out;
+    }
+
+    /** The key of a track that holds at a frame: the last one at or before it. */
     private static JsonElement held(JsonObject clip, String node, String track, int frame) {
         if (clip == null || !clip.getAsJsonObject("nodeAnimations").has(node)) return null;
         JsonObject tracks = clip.getAsJsonObject("nodeAnimations").getAsJsonObject(node);
@@ -84,26 +116,25 @@ class PropAssetsTest {
     /**
      * Walks a model as the game poses it (the official Blockbench plugin's rules, as design/render/blocky.py has them:
      * a node stands at its parent's shape offset plus its own position, turned by its orientation; a box is that,
-     * moved by its shape's offset and stretched). With a clip, each node takes the key that holds at the frame.
+     * moved by its shape's offset and stretched). With a clip, each node is where its keys have it at the frame.
      */
     private static void walk(JsonObject node, double[] at, double[] q, double[] parentOffset, JsonObject clip, int frame, List<Reach> out) {
         String name = node.get("name").getAsString();
         double[] pos = vec(node.getAsJsonObject("position"));
-        JsonElement moved = held(clip, name, "position", frame);
-        if (moved != null) {
-            double[] d = vec(moved.getAsJsonObject());
-            pos = new double[]{pos[0] + d[0], pos[1] + d[1], pos[2] + d[2]};
-        }
+        double[] moved = between(clip, name, "position", frame), turned = between(clip, name, "orientation", frame), wide = between(clip, name, "shapeStretch", frame);
+        if (moved != null) pos = new double[]{pos[0] + moved[0], pos[1] + moved[1], pos[2] + moved[2]};
         double[] local = turn(q, new double[]{parentOffset[0] + pos[0], parentOffset[1] + pos[1], parentOffset[2] + pos[2]});
         double[] here = {at[0] + local[0], at[1] + local[1], at[2] + local[2]};
         JsonObject o = node.getAsJsonObject("orientation");
         double[] rot = times(q, new double[]{o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble(), o.get("w").getAsDouble()});
+        if (turned != null) rot = times(rot, turned);
         JsonObject shape = node.getAsJsonObject("shape");
         double[] offset = vec(shape.getAsJsonObject("offset"));
         if (!shape.get("type").getAsString().equals("none")) {
             JsonElement shown = held(clip, name, "shapeVisible", frame);
             if (shown == null || shown.getAsBoolean()) {
                 double[] size = size(shape), stretch = vec(shape.getAsJsonObject("stretch"));
+                if (wide != null) for (int i = 0; i < 3; i++) stretch[i] *= wide[i];
                 double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
                 for (int c = 0; c < 8; c++) {
                     double[] corner = turn(rot, new double[]{
@@ -184,8 +215,8 @@ class PropAssetsTest {
             double top = out.stream().mapToDouble(Reach::high).max().orElse(0) / 64.0;
             assertEquals(d.tall(), top, 0.25, d.id() + ": how tall it stands at frame " + standing);
             double foot = out.stream().mapToDouble(Reach::low).min().orElse(0) / 64.0;
-            if (d.ground()) {
-                assertTrue(foot <= 0.03 && foot > -0.6, d.id() + ": its lowest point when it is out is at " + foot + " blocks");
+            if (d.ground()) {                               // (what is given may hang over the head: a die)
+                assertTrue((foot <= 0.03 || d.round() > 0) && foot > -0.6, d.id() + ": its lowest point when it is out is at " + foot + " blocks");
             } else {
                 // its drawings hang about its middle; the blocks it throws fall to the lawn under the tallest target, which
                 // is lower than the model's own floor: a fight lifts the whole model (prop3.py, FLOOR)
@@ -346,6 +377,7 @@ class PropAssetsTest {
         for (Prop.Def d : Prop.all().values()) {
             if (d.ground()) {
                 assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0 && d.chest() == 0 && d.twin() == null, d.id() + " stands on the ground and is stood as it is");
+                if (d.round() > 0) continue;                    // round a body: the next test
                 assertEquals(new dev.fragment.rpg.stage.Stage.HitPlace(1, 3, -0.5, 0, 0, 1), d.place(bear, true, false, new double[]{3, -0.5}, new double[]{-1, 13}, HIT));
                 assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(bear, true, HIT));
                 continue;
@@ -382,6 +414,36 @@ class PropAssetsTest {
         assertEquals(0.22, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Ice_Impact").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Bite").lean(), 0.03, "a bite's jaws are even about its middle");
+    }
+
+    /**
+     * What a friend gives stands round a body (Dec 24; design/render/wards6.py): on the floor under its middle, turned to the eye, sized by
+     * its height beside the hero it was drawn for. It is over in two seconds and lights nothing, and its face is never hidden for long.
+     */
+    @Test
+    void whatIsGivenStandsRoundABodyAndEnds() throws IOException {
+        double hero = read(DATA.resolve("clips.json")).getAsJsonObject("player").getAsJsonArray("box").get(3).getAsDouble();
+        dev.fragment.rpg.stage.Stage.Size man = new dev.fragment.rpg.stage.Stage.Size(0.2, 0.2, 0.4, hero), chief = new dev.fragment.rpg.stage.Stage.Size(0.9, 0.5, 0.9, 2 * hero);
+        int n = 0;
+        for (Prop.Def d : Prop.all().values()) {
+            if (d.round() <= 0) continue;
+            n++;
+            assertEquals(hero, d.round(), 0.02, d.id() + " was drawn for a hero");
+            assertTrue(d.ground() && d.ms() >= 700 && d.ms() <= 2300, d.id() + " takes " + d.ms() + " ms");
+            assertTrue(d.wide() <= 5 && d.tall() <= 4.2, d.id() + " is " + d.wide() + " wide at its widest, what comes to it or leaves it counted, and " + d.tall() + " tall");
+            dev.fragment.rpg.stage.Stage.HitPlace p = d.place(man, false, false, new double[]{-4, 1}, new double[]{-1, 13, 7}, HIT);
+            assertEquals(1, p.scale(), 0.02, d.id());
+            assertTrue(p.f() == -4 && p.r() == 1 && p.up() == 0, d.id() + " stands at his feet: " + p);
+            assertEquals(Math.atan2(3, 12), Math.atan2(p.toF(), p.toR()), 1e-9, d.id() + " looks at the eye");
+            dev.fragment.rpg.stage.Stage.HitPlace big = d.place(chief, true, true, new double[]{4, 0}, new double[]{-1, 13, 7}, HIT);
+            assertTrue(big.scale() == 1.5 && Math.abs(big.f() - 3.8) < 1e-9, d.id() + " round a big one, under its middle: " + big);
+            JsonObject asset = read(MODELS.resolve(d.id() + ".json")), model = read(COMMON.resolve(asset.get("Model").getAsString()));
+            int nodes = 0;
+            for (JsonElement x : model.getAsJsonArray("nodes")) nodes += count(x.getAsJsonObject());
+            assertTrue(nodes <= 60, d.id() + " has " + nodes + " nodes: a whole band gets one at once");
+            assertEquals(0, asset.getAsJsonObject("AnimationSets").getAsJsonObject(d.clip()).getAsJsonArray("Animations").get(0).getAsJsonObject().get("BlendingDuration").getAsDouble(), d.id());
+        }
+        assertTrue(n >= 1, "nothing is given");
     }
 
     /**
@@ -452,7 +514,7 @@ class PropAssetsTest {
             String id = t[1];
             Prop.Def d = Prop.def(id);
             assertTrue(d != null && !d.trial(), id + " is a prop of a fight in props.json");
-            assertTrue(d.fits() > 0 && d.front() > 0, id + " is fitted as a hit is: by the wolf's height, hung in front of its target");
+            assertTrue(d.round() > 0 || d.fits() > 0 && d.front() > 0, id + " is fitted as a hit is: by the wolf's height, hung in front of its target; or it stands round its body");
             assertTrue(d.lamp().isEmpty(), id + " has no lamp (Angel, Dec 5)");
             assertTrue(d.ms() >= (t[0].equals("swish") ? 350 : 700) && d.ms() <= 1300, id + " is over in about a second: " + d.ms());
             assertTrue(Math.abs(d.lean()) <= 0.15, id + " is even about its middle, or nearly: " + d.lean());

@@ -39,8 +39,9 @@ def sound(word, **k):
     return L("sound", word, **k)
 def hour(h, **k): return L("sky", "hour", size=h, **k)
 P = "Rpg_Prop_"
-FIRE, ICE, ARC, EARTH, STORM, LIGHT, BLADE, BLUNT, ARROW, CRIT, BITE, GUARD = (P+x for x in("Fire_Burst", "Ice_Impact", "Arcane_Hit", "Earth_Hit", "Storm_Hit", "Light_Hit", "Blade_Slash", "Blunt_Blow", "Arrow_Hit", "Crit", "Bite", "Guard_Round"))
-HEAL, WIND = "Effect_Heal", "Buff_Windstrikes"
+FIRE, ICE, ARC, EARTH, STORM, LIGHT, BLADE, BLUNT, ARROW, CRIT, BITE, GUARD = (P+x for x in("Fire_Burst", "Ice_Impact", "Arcane_Hit", "Earth_Hit", "Storm_Hit", "Light_Hit", "Blade_Slash", "Blunt_Blow", "Arrow_Hit", "Crit", "Bite", "Guard"))
+# what one of the band is given (design/render/wards6.py): each stands round a body and ends
+HEAL_BIG, HEAL_SMALL, HEAL_LIGHT, HEAL_BLOOD, UNDO, RISE, FLIP, DIE, KEEN, MANA, TAUNT = (P+x for x in("Mend_Big", "Mend_Small", "Mend_Light", "Mend_Blood", "Undo", "Rise", "Flip", "Die", "Die_Keen", "Mana", "Taunt"))
 def lands(p): return {"effects": {"land": p}}
 rows = D()
 def row(name, of, tells, plan=None, gap=None, die=None, on=None, **slots):
@@ -106,7 +107,7 @@ row("Weightless", "Black Hole", "Every enemy rises off the ground and hangs ther
 row("Endless Fire", "Inferno", "The flames on them turn deep red and never go out.",
     {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600}, holds=[H("endless burn", "worn", "deep burn")])
 row("Home Fire", "Inferno", "Each time it burns them, a small warm flame flies from the burning body to one of yours.",
-    {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600}, holds=[H("mark hearth", "worn", "hearth")], on=[("MENDED", [mote("fire", from_="turn", ms=420, at=-300), hit(HEAL)])])
+    {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600}, holds=[H("mark hearth", "worn", "hearth")], on=[("MENDED", [mote("fire", from_="turn", ms=420, at=-300), hit(HEAL_SMALL)])])
 row("Ablaze", "Inferno", "The Mage herself stands in flames for three turns, and every spell of hers lands twice.",
     {"windup": 900, "travel": 500, "hits": 900, "spread": [0, 350, 700, 700, 700], "linger": 500, "settle": 600}, gather=[ground("burnt", "around", on="by", stays="round")],
     holds=[H("ablaze", "worn", "burn", on="by"), H("ablaze", "body", "fire", on="by", where="tint")])
@@ -123,7 +124,7 @@ row("Rodeo", "Heavy Blow", "He leaps in a high arc over their front rank and lan
 row("Whirlwind", "Cleave", "He spins, and spins again for as long as the next die beats the last. The ring swept into the ground is wider for each spin.",
     gap=330, fly=[sound("spin", on="by"), move("spins", on="by", ms=300)], whole=[ground("swept", "around", on="first", count="throws", stays="fight")], on=[("SPINS", [sound("spin", n=2)]), ("SPIN_STOPS", [L("clip", "guard", on="by")])])
 row("Red Harvest", "Cleave", "A red thread is pulled out of each enemy he hits and closes a wound of the hero it had hurt.",
-    on=[("MENDED", [L("link", "red thread", from_="other", stays="700", kin="wound"), mote("blood", from_="other", n=2, kin="wound"), hit(HEAL, at=300)])], hit=[worn("petals", stays="round")])
+    on=[("MENDED", [L("link", "red thread", from_="other", stays="700", kin="wound"), mote("blood", from_="other", n=2, kin="wound"), hit(HEAL_BLOOD, at=260)])], hit=[worn("petals", stays="round")])
 row("Cross Cut", "Cleave", "Two swings, one after the other, cross on one body, and a scorched X stays on the ground.",
     {"travel": 500, "hits": 100, "recoil": 300, "linger": 150, "settle": 600, **lands(BLADE)}, gap=350, whole=[ground("cross", on="first", stays="fight"), jolt(1.4)])
 row("Clash", "Shatter", "Two dice meet over two locked blades, his and its. The ground between them splits and stays split.",
@@ -154,16 +155,16 @@ row("Dread", "Execute", "The one he fells drops, and a die rolls over each of th
     {"windup": 700, "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1100)], on=[("DARES", [L("clip", "hurt"), worn("die", count="n", stays="1100"), mote("mana", from_="struck")])])
 # ------------------------------------------------------------------ Healer
 row("Firefly", "Mend", "A small light stays over the band and darts to the most hurt at each of her turns.",
-    holds=[H("cast", "guest", "firefly", on="by", where="over", count="turns")], on=[("COMES_AGAIN", [sound("firefly"), mote("light", ms=420)]), ("MENDED", [hit(HEAL, at=200)])],
+    holds=[H("cast", "guest", "firefly", on="by", where="over", count="turns")], on=[("COMES_AGAIN", [sound("firefly"), mote("light", ms=420)]), ("MENDED", [hit(HEAL_LIGHT, at=200)])],
     hit=[sound("firefly", on="by")])
 row("High Hopes", "Mend", "A die rolls for the mend, and that light streams to the ally in many small motes.",
-    on=[("MEND_ROLL", [worn("die", on="by", count="n", stays="1000"), hit(LIGHT, on="by")]), ("MENDED", [mote("light", n=8, ms=420, at=-260), hit(HEAL)])])
-row("Undo", "Mend", "The blow runs backwards: the red drops fly out of the enemy and back into the wound.",
-    on=[("MENDED", [sound("undo", at=-240), mote("blood", from_="front", n=6, ms=360, at=-260), hit(HEAL)]), ("STANDS_UP", [sound("undo"), mote("blood", from_="front", n=6, ms=360), hit(HEAL)])])
+    on=[("MEND_ROLL", [worn("die", on="by", count="n", stays="1000")]), ("MENDED", [mote("light", n=8, ms=420, at=-260), hit(HEAL_BIG)])])
+row("Undo", "Mend", "The blow runs backwards: the red drops fly out of the enemy and back into the wound, and a clock of light turns back round the body.",
+    lands("none"), on=[("MENDED", [sound("undo", at=-240), mote("blood", from_="front", n=6, ms=360, at=-260), hit(UNDO)]), ("STANDS_UP", [sound("undo"), mote("blood", from_="front", n=6, ms=360)])])
 row("Change of Heart", "Smite", "A gold arrow over its head points back at its own side, until it has struck there.",
     holds=[H("mark turncoat", "worn", "turned")], on=[("TURNS_ON", [move("spins", ms=400)])])
 row("Lantern", "Smite", "A small lantern hangs over it, and each blow knocks a drop of light out of it to the one who struck.",
-    holds=[H("lantern", "worn", "lantern", on="target")], on=[("MENDED", [mote("light", from_="struck", n=2), hit(HEAL, at=300)])])
+    holds=[H("lantern", "worn", "lantern", on="target")], on=[("MENDED", [mote("light", from_="struck", n=2), hit(HEAL_LIGHT, at=300)])])
 row("Reckoning", "Smite", "Lights rise from every one of the band and fall on it together as one column.",
     {"reach": "drop", "windup": 600, "travel": 300, "recoil": 440}, gather=[mote("light", from_="band", n=2, ms=500)], fly=[sound("sun", on="by"), shot("sunbeam", "sky", ms=300)], hit=[ground("bloom", stays="round"), jolt(1.8, 200)])
 row("Even Hands", "Circle", "Threads of light join the band, their health slides until it is level, then all of it rises.",
@@ -173,9 +174,9 @@ row("Ripple", "Circle", "The ground itself carries the wave: a ring runs out und
 row("Sunny Spot", "Circle", "The ground of one rank turns to warm light with flowers on it and stays so for three turns.",
     holds=[H("light", "ground", "light", where="rank")])
 row("Not Yet", "Ward", "The blows stop before the body and hang round it as dark splinters, one for each. Then they fall in together, or drop away.",
-    holds=[H("mark waits", "worn", "wounds", count="n"), H("mark waits", "body", "wind", where="tint")], on=[("WOUND_WAITS", [jolt(0.8)]), ("WOUNDS_LAND", [hit(BLUNT), jolt(1.6, 200)]), ("WOUNDS_GONE", [hit(HEAL)])])
+    holds=[H("mark waits", "worn", "wounds", count="n"), H("mark waits", "body", "wind", where="tint")], on=[("WOUND_WAITS", [jolt(0.8)]), ("WOUNDS_LAND", [hit(BLUNT), jolt(1.6, 200)]), ("WOUNDS_GONE", [hit(HEAL_SMALL)])])
 row("Soak", "Ward", "What strikes the shield runs into the body as light.",
-    holds=[H("shield", "worn", "ward")], on=[("MENDED", [mote("light", from_="struck", n=4, ms=300, kin="soak"), hit(HEAL, at=200)])])
+    holds=[H("shield", "worn", "ward")], on=[("MENDED", [mote("light", from_="struck", n=4, ms=300, kin="soak"), hit(HEAL_LIGHT, at=200)])])
 row("Brave Face", "Ward", "A small golden face looks out before the one she shields.",
     holds=[H("shield", "worn", "face")])
 row("Truce", "Sanctuary", "A pale ring lies round each enemy that is left alone, and breaks when it is hurt.",
@@ -185,7 +186,7 @@ row("Veil", "Sanctuary", "Mist stands round one rank until only outlines are lef
 row("Shared Burden", "Sanctuary", "Threads of light join the band for as long as it holds, and a blow runs along them to all.",
     holds=[H("shared", "link", "thread", on="all", from_="chain")], on=[("SPLIT", [mote("light", on="band", from_="target", ms=220)])])
 row("Undying Light", "Revival", "A sun stands over the band. Who comes to the last of their health burns gold and stays up.",
-    {"windup": 900, "linger": 700, "settle": 600}, holds=[H("undying", "guest", "sun", on="by", where="over")], on=[("CAUGHT", [hit(LIGHT), jolt(1)])],
+    {"windup": 900, "linger": 700, "settle": 600}, holds=[H("undying", "guest", "sun", on="by", where="over")], on=[("CAUGHT", [hit(RISE), jolt(1)])],
     hit=[sound("sun", on="by")])
 row("New Friend", "Revival", "The last one that fell gets up again and stands with your band.",
     {"windup": 900, "linger": 700, "settle": 600}, holds=[H("beast", "guest", on="band", where="front")])
@@ -198,15 +199,15 @@ row("Body Shield", "Shield Bash", "He drags it before him and holds it there unt
     holds=[H("held", "move", on="target", where="held", ms=420)], on=[("IN_THE_WAY", [jolt(1.4)])])
 row("Shield Throw", "Shield Bash", "The shield itself flies: to one enemy, past a friend, on to the next, and back to his arm.",
     {"reach": "shot", "travel": 300, "hits": 80, "recoil": 300, "linger": 300, "settle": 600}, gap=360, fly=[sound("shield flies", on="by"), shot("shield", "curve", from_="struck", ms=300)], whole=[sound("shield flies", on="by", at=120), shot("shield", "curve", on="by", from_="struck", ms=320, at=120)],
-    on=[("SHIELDED", [mote("light", from_="struck", ms=240), hit(GUARD)])])
+    on=[("SHIELDED", [mote("slab", from_="struck", ms=240)])])
 row("Red Rag", "Taunt", "They all run at him at once, one right after another.",
-    {"windup": 350, "linger": 0, "settle": 600}, gap=300, hit=[ground("swept", "around", on="by", stays="round")])
+    {"windup": 350, "linger": 0, "settle": 600, **lands(TAUNT)}, gap=300, hit=[ground("swept", "around", on="by", stays="round")])
 row("Laughing Stock", "Taunt", "Whoever swings at him and misses spins round and stands there dizzy.",
-    hit=[ground("bloom", "around", on="by", stays="round"), jolt(1)], on=[("STATUS", [move("spins", ms=400), hit(EARTH)])])
+    lands(TAUNT), hit=[ground("bloom", "around", on="by", stays="round"), jolt(1)], on=[("STATUS", [move("spins", ms=400), hit(EARTH)])])
 row("Leap Behind", "Taunt", "He vaults over their heads and stands behind them, and they turn their backs to the band.",
     on=[("RUNS_OUT", [sound("leap"), move("behind", from_="front", ms=700)]), ("RUNS_HOME", [sound("leap"), move("back", ms=600)])], hit=[jolt(1)])
 row("Beat That", "Bulwark", "The last die thrown at him glows on his shield, and each new one has to beat it.",
-    holds=[H("shut to him", "worn", "die", on="by", count="face")], on=[("COUNTS", [hit(GUARD, on="by")])])
+    holds=[H("shut to him", "worn", "iron", on="by"), H("shut to him", "worn", "die", on="by", count="face")], on=[("COUNTS", [hit(GUARD, on="by")])])
 row("Living Stone", "Bulwark", "Stone grows up his body, a row more each turn, until it is broken off.",
     holds=[H("shield", "worn", "stoneskin", count="n")], on=[("SHIELD_GROWS", [jolt(0.8)])],
     hit=[sound("wall up", on="by")])
@@ -248,7 +249,7 @@ row("Ricochet", "Aimed Shot", "A shot that fails springs off the armour and turn
 row("Harpoon", "Pinning Shot", "The arrow has a rope. It goes tight, and the body slides through its own front line to within reach.",
     {"travel": 300}, hit=[sound("rope", on="by"), L("link", "rope", from_="by", stays="turn")], on=[("MOVED", [move("dragged", ms=620)])])
 row("Pitfall", "Pinning Shot", "She shoots the ground: a pit opens before the band and is covered over. The first to charge drops in.",
-    lands("Buff_Windstrikes"), lay=[], hit=[sound("hole", on="by"), shot("arrow", "arc", on="guard", ms=250), ground("pit", "before", on="guard", stays="400")], holds=[H("snare", "ground", "cover", on="band", where="before")],
+    lands("none"), lay=[], hit=[sound("hole", on="by"), shot("arrow", "arc", on="guard", ms=250), ground("pit", "before", on="guard", stays="400")], holds=[H("snare", "ground", "cover", on="band", where="before")],
     on=[("FALLS_IN", [sound("swallow"), move("pit", ms=1500, at=-260), ground("pit", "before", on="guard", stays="1300", at=-120), jolt(1.4)])])
 row("Dead Last", "Pinning Shot", "One arrow stands in its foot for the rest of the fight, and its place in the order is the last.",
     {"travel": 300}, holds=[H("mark nailed", "worn", "nail")])
@@ -262,9 +263,9 @@ row("Pincushion", "Arrow Rain", "Every arrow goes into one body, one after anoth
 row("Pack Hunt", "Quarry", "A red ribbon is tied to the quarry. Each time a friend hits it, her arrow follows at once.",
     gap=280, holds=[H("quarry pack", "worn", "ribbon")])
 row("Blood Trail", "Quarry", "The quarry drips, and each blow at it sends a blue thread back to the one who struck.",
-    holds=[H("quarry trail", "worn", "trail")], on=[("MANA", [mote("mana", from_="struck", n=4)])])
+    holds=[H("quarry trail", "worn", "trail")], on=[("MANA", [mote("mana", from_="struck", n=4), hit(MANA, at=300)])])
 row("Bounty", "Quarry", "A gold coin turns over the quarry and flies to whoever fells it.",
-    holds=[H("quarry bounty", "worn", "coin")], on=[("FLIP_BACK", [sound("coin", at=500), mote("coin", from_="struck", ms=560), hit(LIGHT, at=500)])])
+    holds=[H("quarry bounty", "worn", "coin")], on=[("FLIP_BACK", [sound("coin", at=500), mote("coin", from_="struck", ms=560), hit(FLIP, at=500)])])
 row("There and Back", "Piercing Shot", "The arrow goes through them, curves round behind and comes back through them to her hand.",
     {"travel": 300, "hits": 160, "spread": [0, 90, 90, 90], "recoil": 300, "linger": 200, "settle": 600}, gap=460, fly=[shot("arrow", "through", size=1.4, ms=300)], on=[("BACK", [shot("arrow", "back", on="by", from_="struck", size=1.4, ms=600)])])
 row("Skewer", "Piercing Shot", "One long shaft goes through two bodies and stays. When one is struck, both jerk.",
@@ -304,10 +305,10 @@ card("Barbed Heads", holds=[H("mark barb", "worn", "thorns")])
 card("Steam Burst", on=[("MOVED", [move("thrown", ms=520), hit(STORM)])])
 card("Spreading Fire", on=[("BURN_JUMPS", [mote("fire", from_="other", n=2)])])
 card("Twin Flame", on=[("EXTRA", [hit(FIRE, on="by")])])
-card("Lucky Number", on=[("NUMBER", [hit(LIGHT)]), ("LUCKY", [hit(LIGHT, on="by")])])
-card("Radiance", on=[("MENDED", [mote("light", n=2), hit(HEAL, at=200)])])
-card("Shared Grit", on=[("MENDED", [mote("light", n=1), hit(HEAL, at=200)])])
-card("Rainbow", on=[("MENDED", [mote("light", n=1), hit(HEAL, at=200)])])
+card("Lucky Number", on=[("NUMBER", [hit(DIE)]), ("LUCKY", [hit(KEEN, on="by")])])
+card("Radiance", on=[("MENDED", [mote("light", n=2), hit(HEAL_LIGHT, at=200)])])
+card("Shared Grit", on=[("MENDED", [mote("light", n=1), hit(HEAL_LIGHT, at=200)])])
+card("Rainbow", on=[("MENDED", [mote("light", n=1), hit(HEAL_LIGHT, at=200)])])
 
 # ------------------------------------------------------------------ what flies, who stands there, what hangs between two
 def S(model, clip=None, painted=False, size=1, turns=0):

@@ -79,6 +79,8 @@ final class WornCue implements Runner {
     private final Stage.HitNumbers hit;
     private final Map<Object, Body> bodies = new HashMap<>();
     private final Map<Wear.Worn, Thing> things = new HashMap<>();
+    /** The tick it was run at last. */
+    private long last;
 
     WornCue(Wear state, Supplier<Store<EntityStore>> store, Supplier<Arena> arena, Supplier<Vector3d> eye, Stage.HitNumbers hit) {
         this.state = state;
@@ -157,6 +159,17 @@ final class WornCue implements Runner {
         state.plate(u, c, act == null ? null : act.move, now);
     }
 
+    /** A blow has met its shield: what is left of it is told by the next cue. */
+    void struck(BattleUnit u, long now) {
+        if (u != null) state.struck(u, now);
+    }
+
+    /** Time stops for the player: a clip that is on its way stands still with everything else, and has as much longer to play. */
+    @Override
+    public void held(int ms) {
+        state.held(Math.max(0, ms), last);
+    }
+
     /** A WORN cue: what a form puts on a body. */
     void play(BattleUnit u, Cue c, long now) {
         if (u == null) return;
@@ -179,6 +192,7 @@ final class WornCue implements Runner {
 
     @Override
     public boolean run(long now) {
+        last = now;
         List<Wear.Worn> worn = state.worn(now);
         Set<Wear.Worn> seen = new HashSet<>(worn);
         things.entrySet().removeIf(e -> {

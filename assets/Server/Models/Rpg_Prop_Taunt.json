@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Taunt.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Taunt_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.22,
+      "Y": 0.0,
+      "Z": -0.94
+    },
+    "Max": {
+      "X": 2.22,
+      "Y": 3.64,
+      "Z": 0.94
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Taunt/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

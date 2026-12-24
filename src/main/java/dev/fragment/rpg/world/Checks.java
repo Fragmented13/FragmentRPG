@@ -1126,7 +1126,7 @@ final class Checks {
             {"crit", "Rpg_Prop_Crit", "plain", "a critical's star", "Impact_Critical"},
             {"kill", "Rpg_Prop_Kill", "plain", "the blow that ends a life", "Effect_Death"},
             {"swish", "Rpg_Prop_Swish", "plain", "a miss", null},
-            {"guard", "Rpg_Prop_Guard_Round", "plain", "a guard's answer", "Void_Shield"}};
+            {"guard", "Rpg_Prop_Guard", "plain", "a guard", "Void_Shield"}};
 
     /** The hit of DRAWN a check's words name (the words with a space at each end), or null. */
     private static String[] trial(String words) {

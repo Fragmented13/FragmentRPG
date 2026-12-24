@@ -52,7 +52,7 @@ final class NumberCue {
             // an enemy has no row, and the game shows a number only for damage: its word stands over it (0.1.19; until
             // then a miss on an enemy showed nothing: a bear ran in, ran back, and no word said why)
             else if (row < 0 && u.live()) over(b, u, Character.toUpperCase(text.charAt(0)) + text.substring(1), now, c.lasts > 0 ? c.lasts : POP_MS);
-            if (!u.player && u.live() && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
+            mended(b, c, u, now);
             return;
         }
         if (said != null) over(b, u, said, now);       // the reading over the game's own number
@@ -65,6 +65,13 @@ final class NumberCue {
         } catch (RuntimeException e) {
             Quiet.once("a damage number", e);
         }
+    }
+
+    /** Health that comes back is seen on the body as well: by the picture of what gave it, else by a small mend (Look.mends). */
+    private static void mended(Battle b, Cue c, BattleUnit u, long now) {
+        if (!c.what.equals("heal") || !u.live() || u.down) return;
+        String id = b.look.mends(b.segment(), c);
+        if (id != null) EffectCue.land(b, id, u, now);
     }
 
     /**
@@ -95,7 +102,7 @@ final class NumberCue {
         };
         if (number == null && word == null) return;
         b.pops.show(u, tone == null ? Pops.Tone.HIT : tone, number, word == null ? null : Deck.cap(word), hex, now, c.lasts > 0 && number == null ? Math.max(POP_MS, c.lasts) : POP_MS);
-        if (u.live() && !u.player && c.what.equals("heal")) EffectCue.particle(b, b.look.effect("heal", null), EffectCue.chest(u), 0.8f);
+        mended(b, c, u, now);
         if (mine || !u.live() || number == null || c.what.equals("heal")) return;
         try {
             DamageCause cause = DamageCause.getAssetMap().getAsset(b.look.cause(c.what.equals("burn") ? "burn" : c.text));

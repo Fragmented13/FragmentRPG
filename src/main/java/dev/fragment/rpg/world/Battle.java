@@ -142,6 +142,8 @@ final class Battle {
     private FormCue forms;
     private CueSchedule schedule;
     Segment playing;
+    /** The last move that helped a friend and whose giver has been seen (EffectCue): once a move, however many it helps. */
+    Beat gave;
     private long segmentStart;
     State state = State.PLAYING;
     /** One tick at most waits on the world's thread (RpgPlugin.tickAll). */
