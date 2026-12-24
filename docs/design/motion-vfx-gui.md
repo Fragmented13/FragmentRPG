@@ -145,6 +145,8 @@ Every number on the board comes from rules v0.3. The round's order is by Speed: 
 | Follow | Travel | Glides to the targets | The same |
 | Jolt | A hit | Thrown a few pixels with a roll under a degree, and back two ticks later. A heavier hit is thrown harder and swings back and forth before it settles (The bar, A hit by weight; proposed Dec 5) | Camera updates two ticks apart, as the forge's hammer blow |
 | Return | Settle | Glides back to the overview | The same |
+| Closer | A round opens and fewer enemies stand than a round ago | Those that are left step to the middle of their side, and the overview comes nearer. On average a hero of the front is 138 px tall as a fight opens and 195 px with one enemy left (Claude’s call, Dec 23, yours to overrule) | The same, fitted to the seats that are left |
+| A stranger | A fight opens with a kind of enemy you have never met | Glides to it until it stands whole under its name and a line that says what to do about it, then back. Two kinds a fight at the most; a click skips one (Claude’s call, Dec 23, yours to overrule) | The same |
 
 - One move at a time, and none while a player chooses: a click has to land where the player sees it.
 - Every jolt is a camera move. Your forge notes found that Hytale's own camera-shake assets move only the first-person layer, so under a server camera the scene stays still. Seen again in the game on Dec 5 (check 18): its shakes sent to the player by packet, at strength 1 and 4, left the picture still.
