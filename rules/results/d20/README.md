@@ -293,3 +293,8 @@ Tentacles wither once a third of its health is gone, the last of the band still 
 one's helpers are at most 9% sturdier than in the land's plain fights, not 18 (`RD.FOEHP2`, `FOEHP3` lower, their days' factors higher by as much). The Feastmaster rings
 first, and one Scrapper less stands with him. The blows were set again for 90
 to 95% of journeys. `foes_scenes.jsonl`, `foes_runs.txt`, `foes_journeys.txt` and `foes_hits.txt` were made again.
+The same night the plain fights of lands 2 and 3 were cut: a player who slips on 4 turns in 10 took 52 and 66 segments for one, 33 in the first land; it is 34 and 39 now (200 fresh
+journeys, `RD.FOE=0.65 SLIP=0.4 from=6000`). Whoever is no big one has 0.55 of the health it had there, the big ones about 0.85, the blows are larger for it, and the fixtures were made once
+more. The readings: at full strength (`RD.FOE` 1, a careful player) 95.5, 93.0, 88.5, 97.0 and 94.5% of 200 journeys for the five bands in `journey pace`'s order; as the game should
+play them by default (0.65), his party 100, 98 and 93% for slips of 3, 4 and 5 turns in 10. `journey pace` prints with each band what a plain blow takes and how often somebody goes from full
+to down in one round.

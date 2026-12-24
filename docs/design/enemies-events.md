@@ -370,8 +370,8 @@ Health and blows are beside a plain enemy's of that stage (1.0 is today's); Armo
 | Goblin Burner | front | 1.0 | 1.0 | 13 | 12 | 5 | ice | fire |
 | Goblin Mace | front | 1.4 | 1.2 | 12 | 12 | 2 | ice | earth |
 | Magma Toad | front | 1.2 | 0.95 | 12 | 12 | 5 | ice | fire |
-| Firesteel Golem | front | 0.8 | 1.0 | 14 | 13 | 3 | ice | - |
-| Feastmaster | front | 0.64 | 1.0 | 13 | 14 | 4 | storm | - |
+| Firesteel Golem | front | 1.06 | 1.0 | 14 | 13 | 3 | ice | - |
+| Feastmaster | front | 0.8 | 1.0 | 13 | 14 | 4 | storm | - |
 | Goblin Food Bearer | back | 0.7 | 0.5 | 10 | 10 | 6 | - | - |
 | Void Larva | front | 0.95 | 1.15 | 10 | 10 | 6 | fire | - |
 | Void Crawler | front | 1.4 | 1.3 | 13 | 12 | 7 | storm | - |
@@ -381,9 +381,9 @@ Health and blows are beside a plain enemy's of that stage (1.0 is today's); Armo
 | Void Necromancer | back | 0.95 | 0.95 | 11 | 14 | 5 | earth | - |
 | Void Tentacle | front | 1.1 | 1.0 | 11 | 12 | 2 | fire | - |
 | Void Fiend | front | 1.0 | 1.0 | 14 | 13 | 4 | light | earth |
-| Voidtaken Bear | front | 0.66 | 1.0 | 13 | 13 | 5 | - | - |
-| Void Guardian | front | 0.6 | 0.95 | 13 | 13 | 3 | - | - |
-| Great Void Eye | back | 0.5 | 1.0 | 12 | 14 | 6 | light | - |
+| Voidtaken Bear | front | 0.9 | 1.0 | 13 | 13 | 5 | - | - |
+| Void Guardian | front | 0.72 | 0.95 | 13 | 13 | 3 | - | - |
+| Great Void Eye | back | 0.6 | 1.0 | 12 | 14 | 6 | light | - |
 
 ## 10. What the twin keeps to
 

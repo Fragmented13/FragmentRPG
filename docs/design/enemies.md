@@ -44,7 +44,7 @@ Words the player learns once and meets everywhere: *two dice, the higher* / *the
 | **Goblin Mace**, front | Great Mace 1.1 (told, 3 pips), Out of Breath | *Hits both.* It lands on your front rank and on the other enemies in its own: they lose 30% of their health. Then it rests a turn | Guard, and let it flatten its friends; or break it | the mace held up, both ranks marked (its pips are the told blow's) |
 | **Magma Toad**, front | Headbutt 1.1, Long Tongue 0.8 | *Pulled.* A hit drags a back-rank hero into your front rank till his next turn ends; every blade still to come this round goes for him | Taunt them off him, shield him, guard | he stands in front; "Pulled: Mage" |
 | Mini **Firesteel Golem** | Iron Fist 1.3, Furnace Spin 1.0 on all (told, no pips, fire) | *Hot iron.* Heat 0 to 3, one more each of its turns, one more for a fire hit. It takes x0.5, x0.75, x1.25, x1.5 by heat. At 3 it shows the Spin, and is cold after it. Ice at heat 2 or more cracks it: heat 0, Buffeted, next turn lost | Strike while it glows, fight the others while it is cold; ice | glows from black to white; "Heat 2 of 3" |
-| Boss **Feastmaster** | Big Fist 1.5, Belly Quake 1.0 on the front (told, 3 pips), Dinner Bell; then Goblin Toss 1.6 | **1, the feast**: every other turn he rings and a Goblin Food Bearer comes; on its turn it serves: he mends 9% and it leaves. Fell it first and the band eats: 12% of their health each. **2, at half**: he throws whoever stands beside him at your back rank (that goblin loses half its health); with nobody left to throw he looks round, loses the turn and is Buffeted | Catch every dish; leave him no goblins before half | the bell; the goblin over his head; "Throws goblins" |
+| Boss **Feastmaster** | Big Fist 1.5, Belly Quake 1.0 on the front (told, 3 pips), Dinner Bell; then Goblin Toss 1.6 | **1, the feast**: he rings with his first move (since Dec 23; before, he had had enough before a place at his table was free) and a Goblin Food Bearer comes; on its turn it serves: he mends 9% and it leaves. Fell it first and the band eats: 12% of their health each. **2, at half**: he throws whoever stands beside him at your back rank (that goblin loses half its health); with nobody left to throw he looks round, loses the turn and is Buffeted | Catch every dish; leave him no goblins before half | the bell; the goblin over his head; "Throws goblins" |
 
 Spare: Goblin Duke (not built; his flasks are the idea).
 
@@ -65,6 +65,9 @@ Spare: Goblin Duke (not built; his flasks are the idea).
 
 **The moment of each boss**: the Chieftain on his knees and the whole round yours; the Feastmaster throwing his own goblin at you; the
 hero who draws the blade out of the stone and the giant turning round to stand with you.
+
+**How sturdy they are** (Dec 23, night; Claude's call, Angel's to overrule): whoever is no mini-boss or boss has a little over half the health in lands 2 and 3 that it had, so that a
+plain fight there is as long as one in the first land; their blows are harder for it. The moves' sizes and every creature's numbers as they are now: `enemies-events.md`.
 
 **The last one standing** (`LAST`, Dec 23; Claude's call, Angel's to overrule): when the others of the band have fallen, the one who is left hits twice as hard and is hit
 twice as hard, from the next action on, until somebody stands beside him again. Nearly every fight that ran to the limit of 30 rounds was a Tank left alone, who shielded
@@ -113,7 +116,7 @@ today's enemies cost at the same place, by the model (`foes_d20.py rooms`): the 
 | 2, 3 | Goblin Burner, Goblin Burner, Goblin Lobber, Scrapper | Put yourselves out or put them out? |
 | 2, 3 | Goblin Mace, Magma Toad, Scrapper, Scrapper | The one pulled forward stands under the mace |
 | 2 mini | Firesteel Golem, Goblin Miner, Scrapper, Scrapper | While it is cold, the others; when it glows? |
-| 2 boss | Feastmaster, Goblin Guardian, Scrapper, Scrapper | The goblins are his shield, his dinner and his ammunition |
+| 2 boss | Feastmaster, Goblin Guardian, Scrapper, Lobber (one place is left for the Bearer) | The goblins are his shield, his dinner and his ammunition |
 | 3, 1 | Void Larva x3, Voidtaken Goblin | Four clocks: which one first? |
 | 3, 1 | Void Crawler, Void Crawler, Voidtaken Goblin | Who strikes last? |
 | 3, 1 | Void Tentacle, Void Eye, Voidtaken Goblin, Voidtaken Goblin | Blades are stopped, shots draw the stare |
