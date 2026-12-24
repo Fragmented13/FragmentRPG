@@ -1,4 +1,4 @@
-"""What the blows of blows6.py and great6.py are made with (Dec 24, 2026): a rig of drawings and painted blocks with one clip that is its
+"""What the blows of blows6.py and scenes6.py are made with (Dec 24, 2026): a rig of drawings and painted blocks with one clip that is its
 whole life, as every landing is (prop3.py's first page; tech notes, "Flats as props"). New here:
 
 - a drawing is painted in colour (Art): shapes with planes, a light from the upper left and a dark rim, forty-eight pixels to a block where

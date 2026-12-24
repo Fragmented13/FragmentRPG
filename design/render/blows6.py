@@ -1,6 +1,15 @@
-"""How a blow lands (Dec 24, 2026): the pictures of blows6 are built, not only drawn. (Its page is written at the end of the work.)
+"""How a blow lands (Dec 24, 2026): forty-six landings, one for each way of hitting, and what a heavy one does to the ground.
 
-python3 blows6.py look <Name> [frames]      a landing on four grounds at fight size
+A landing is a prop (rpg/props.json) hung on whom it strikes: one clip, Play, at 60 frames a second, 0.9 to 1.3 s long. What has a body is built in
+blocks and thrown about; light, cracks and arcs are drawn; both with the kit of blowkit6 (its Rig, its Art, its ways). Each opens in a shape of its own,
+so that the first tenth of a second says what hit: jaws, a door, a hand's fingers, a ringing cross. Which move lands as which is rpg/look.json (lands);
+what a heavy blow, a critical or the last one leaves on the ground is look.json (under), and those are ground rigs that lie at the feet.
+Struck from both sides: a second model, mirrored (TWINS). Struck by the enemies alone: foe=True, built from their side.
+
+python3 blows6.py look <Name> [frames] [who]                 a landing on four grounds at fight size: out/look_<name>.png
+python3 blows6.py rows <Name,Name> [frames] [who] [grounds]  several under each other: out/rows.png          (who: hero, foe, tank, mage, healer, rotter, small)
+The pack's files are written by prop3.py export, which calls export() here and in scenes6.py. An export refuses a piece that breaks a rule of the pack's
+(too low, too wide). In motion and at its true time: reel6.py.
 """
 import json
 import math
