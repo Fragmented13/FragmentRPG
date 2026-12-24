@@ -885,18 +885,18 @@ def bow(step):
     proj = k.joint(r, (0, 41, -8), name="Origin_Projectile")
     item = k.joint(proj, (0, -41, 2), name="Origin_Item")
     g = lambda b=0.0, s=4, dec=(): metal("gold", b, s, dec)
-    limb = {1: lambda b, s: wood("moss", b + 0.02, s), 2: lambda b, s: wood("oak", b - 0.06, s), 3: lambda b, s: metal("leaf", b - 0.24, s, [studs("gold", [(0, 0)], 0.6)])}[step]
-    grip = {1: wound("cord", 3, -0.02), 2: leather(0.04, 3, key="orng"), 3: leather(0.04, 3, key="orng")}[step]
-    han = k.add(item, (0, 0, 6), (30, 5, 5), limb(-0.02, 2), rot=h2, p=5.0, name="Handle")
-    k.add(han, (0, 0, 0), (13, 6, 6), grip, p=5.0)
+    limb = {1: lambda b, s: wood("cord", b + 0.10, s), 2: lambda b, s: wood("oak", b - 0.06, s), 3: lambda b, s: metal("leaf", b - 0.24, s, [studs("gold", [(0, 0)], 0.6)])}[step]
+    grip = {1: wound("leaf", 3, -0.04), 2: leather(0.04, 3, key="orng"), 3: leather(0.04, 3, key="orng")}[step]
+    han = k.add(item, (0, 0, 6), (30, 6 if step == 1 else 5, 6 if step == 1 else 5), limb(-0.02, 2), rot=h2, p=5.0, name="Handle")
+    k.add(han, (0, 0, 0), (13, 7, 7), grip, p=5.0)
     if step > 1:
         for x in (8, -8):
             k.add(han, (x, 0, 0), (2 + step - 2, 7, 7), g(0.04, x + 20), p=5.0)
     cord = lambda: mat("cord" if step < 3 else "gold", 1.1, 0.12)
     for s, part in ((1, "Top"), (-1, "Bot")):
         q = lambda deg, s=s: q_axis("z", s * deg)
-        one = k.add(han, (s * 17, 0, 0), (14, 4 + (step > 1), 4), limb(0.02, 4 + s), offset=(s * 6, 0, 0), rot=q(22.5), p=5.0, name="Bow-" + part)
-        k.add(one, (s * 7, 0, 0), (13, 3 + (step > 1), 3), limb(0.06, 6 + s), offset=(s * 6.5, 0.5, 0), p=5.0)
+        one = k.add(han, (s * 17, 0, 0), (14, 5, 4 + (step == 1)), limb(0.02, 4 + s), offset=(s * 6, 0, 0), rot=q(22.5), p=5.0, name="Bow-" + part)
+        k.add(one, (s * 7, 0, 0), (13, 4, 3 + (step == 1)), limb(0.06, 6 + s), offset=(s * 6.5, 0.5, 0), p=5.0)
         two = k.joint(one, (s * 19, 2, 0), q(67.5), name="Bow-%s2" % part)
         k.add(two, (0, 0, 0), (6 + 2 * (step > 1), 3, 3), limb(0.10, 8 + s), offset=(s * 2.5, 0, 0), rot=q(-53.1), p=5.0)
         k.add(two, (s * 3, -4, 0), (3, 4, 4), wound("cord", 2, 0.1) if step == 1 else g(0.10, 9), p=4.0)
@@ -905,10 +905,12 @@ def bow(step):
         else:                                                   # a string of light
             k.lit(two, (s * 3, -4, 0), (44, 1, 1), glows(rgb_orange(), lambda p: 0.66 + 0 * p[..., 0]), offset=(-s * 22, 0, 0), rot=q(-90), name="Rope-" + part)
         if step == 1:                                           # a knot, a twig that still has its leaf
-            k.add(one, (s * 6, 0, 0), (4, 6, 6), wound("cord", 2, 0.04), p=4.0)
+            k.add(one, (s * 6, 0, 0), (5, 7, 7), wound("leaf", 2, 0.0), p=4.0)
+            k.add(one, (s * 21, 2, 0), (16, 4, 4), limb(0.14, 20 + s), offset=(s * 7, 0, 0), rot=q(-34), p=5.0)       # the tips bend away from the string again, and are capped with horn
+            k.add(one, (s * 32, -7, 0), (6, 6, 5), mat("orng", 1.5, -0.10), offset=(s * 2, 0, 0), rot=q(-58), p=3.6)
             if s > 0:
-                k.add(one, (13, 3, 0), (3, 7, 2), limb(0.12, 12), offset=(0, 3, 0), rot=q_axis("z", -30), p=5.0)
-                k.add(one, (15, 9, 0), (5, 8, 1), mat("leaf", 1.5, -0.10, [], []), offset=(0, 3, 0), rot=q_axis("z", -40), p=4.0)
+                k.add(one, (12, 3, 0), (3, 7, 3), limb(0.12, 12), offset=(0, 3, 0), rot=q_axis("z", -30), p=5.0)
+                k.add(one, (14, 8, 0), (7, 10, 2), mat("leaf", 1.5, 0.0, [], [ribbed("leaf")]), offset=(0, 4, 0), rot=q_axis("z", -40), p=4.0)
         elif step == 2:                                         # bronze leaves lie along the limbs, their points past the nocks; an ember of copper light at each end
             for i, (x, n, a, w) in enumerate(((1, 18, -30, 7), (10, 18, -32, 7), (19, 16, -34, 6))):
                 k.add(one, (s * x, -2, 0), (n, w, 2 + i % 2), metal("gold", -0.12 + 0.05 * i, 5 + i, [ribbed()]), offset=(s * n / 2, -1, 0), rot=q(a), p=5.0, cast=False)
@@ -1066,10 +1068,13 @@ def shoulder(cls):
                 for a in range(0, 360, 60):
                     k.spoke(root, c, a, 3, 9, 3, 3, g(0.10, a), p=3.4, cast=False)
                 k.lit(root, c, (5, 7, 7), glows(D.LIGHT, heart(0.46, 0.92, 5)), rot=q_axis("x", 45))
-        else:                           # leaves over leaves, green into orange
-            for i, (y, z, key, b) in enumerate(((10, 5, "leaf", 0.0), (10, -5, "leaf", 0.04), (6, 0, "leaf", -0.06), (3, 6, "orng", -0.04), (3, -6, "orng", 0.0), (0, 0, "leaf", -0.12))):
-                k.add(root, (sx * (4 + 0.5 * (i % 3)), y, z), (3, 14, 11), mat(key, 1.5, b - 0.16, [mottle(4.0, 0.06, i)], [rib_down(key)]), offset=(0, -3, 0), rot=q_mul(lean(-18), q_axis("x", z * 2.2)), p=4.0)
-            k.add(root, (sx * 1.0, 11, 0), (12, 5, 17), leather(0.04, 6), rot=lean(8), p=3.4)
+        else:                           # great leaves laid over each other from the neck outward, an orange one over each three, clasped with a drop of amber
+            for i, (x, y, z, n, w, key, b, a, out) in enumerate(((7, 9, 7, 21, 12, "leaf", -0.30, 22, 24), (7, 9, -7, 21, 12, "leaf", -0.26, -22, 24), (8, 9, 0, 22, 13, "leaf", -0.20, 0, 30),
+                                                                 (4, 13, 5, 14, 10, "orng", -0.24, 18, 40), (4, 13, -5, 14, 10, "orng", -0.20, -18, 40), (5, 14, 0, 15, 11, "leaf", -0.10, 0, 48))):
+                k.add(root, (sx * x, y, z), (3, n, w), mat(key, 1.5, b, [mottle(4.0, 0.06, i)], [rib_down(key)]), offset=(0, -n / 2 + 1, 0), rot=q_mul(q_axis("z", sx * out), q_axis("x", a)), p=4.6)
+            k.add(root, (sx * 0.5, 13, 0), (9, 5, 13), cloth("moss", 0.10, 6), rot=lean(8), p=3.2)
+            if big:
+                k.lit(root, (sx * 4, 16, 0), (5, 6, 6), glows(rgb_orange(), heart(0.44, 0.88, 5)), rot=q_axis("x", 45))
     return k.done()
 
 
