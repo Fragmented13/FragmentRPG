@@ -19,7 +19,8 @@ first (`COOP_DMG`). The standing text is in `../change-rule/reference.md`.
   28 to 33% of the Mage, full to down in one round under 2% of fights): `mvn -q test-compile exec:java -Dexec.args="journey
   tune 2000 [SET=foes] short"`; `journey hits` prints what a blow takes, as `rules/tools/hits_d20.py` does; `journey pace 300` how long the fights
   last, by land and kind (rounds, segments, seconds; targets of Dec 23: a mini-boss 5 to 7 rounds in the middle and at most 9 in 95 of 100, a boss 6 to
-  8 and at most 11).
+  8 and at most 11; a plain fight of the lands at `RD.FOE=0.65 SLIP=0.4` at most 34 segments in lands 1 and 2 and 40 in land 3). Read a careful player
+  (`SLIP` 0.1, the default) and a hasty one (0.3 to 0.5) side by side: what suits the first can clear 17% for the last.
 - **Rows side by side**: `python3 tools/grid_d20.py <n> <parties> name:KEY=value,KEY=value ...` (a row's name holds
   no second colon). 500 runs of two parties take about 40 s a row on the two cores.
 - **The Java simulator** plays the default rules about 30 times faster: `mvn -q test-compile exec:java
