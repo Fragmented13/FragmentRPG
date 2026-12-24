@@ -473,6 +473,11 @@ final class Trials {
             return false;
         }
 
+        /** His journey has ended, or he was taken home. Between two lands he is on none either for a moment, but it goes on: he is awaited there. */
+        boolean home(OnFoot o) {
+            return o == null && !Journeys.waits(id);
+        }
+
         /** Goes on until the journey has got at least that many steps further (a stop, a pick, a night: any change of where it is). False, and a fault: it is stuck. */
         boolean goesOn(String when, int changes, double seconds) {
             String[] was = {null};
@@ -481,7 +486,7 @@ final class Trials {
                 String now = o == null ? "home" : o.where() + o.journey.step() + (o.journey.step() == Journey.Step.PICK ? o.journey.run().hashCode() : "");
                 if (was[0] != null && !now.equals(was[0])) n[0]++;
                 was[0] = now;
-                return n[0] >= changes || o == null && !Journeys.waits(id);
+                return n[0] >= changes || home(o);
             });
             if (!is) fault("%s: the journey does not go on: %s", when, where());
             return is;
@@ -822,7 +827,7 @@ final class Trials {
             String when = "taken out at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;
             a.hands.pace = 2;
-            if (!a.plays(300, (o, b) -> o == null || m.now.is(o, b)) || a.foot() == null) {
+            if (!a.plays(300, (o, b) -> a.home(o) || o != null && m.now.is(o, b)) || a.foot() == null) {
                 fault("%s: never came there: %s", when, a.where());
                 if (a.foot() == null && !a.sets("rpg journey")) return;
                 continue;
@@ -1495,7 +1500,7 @@ final class Trials {
         if (!a.sets("rpg journey new 7")) return;
         for (int stop = 0; stop < 5; stop++) {
             int to = stop;
-            if (!a.plays(200, (o, b) -> o == null || o.state == OnFoot.State.WALK && o.journey.where().passed() >= to && o.at() != null)) {
+            if (!a.plays(200, (o, b) -> a.home(o) || o != null && o.state == OnFoot.State.WALK && o.journey.where().passed() >= to && o.at() != null)) {
                 fault("never came to stop %d: %s", stop, a.where());
                 break;
             }
@@ -1963,7 +1968,7 @@ final class Trials {
             Moment m = at[i % at.length];
             String when = "/" + lines[i] + " at " + m;
             a.hands.quick = m != Moment.FIGHT_TURN;
-            if (!a.plays(240, (o, b) -> o == null || m.now.is(o, b)) || a.foot() == null) {
+            if (!a.plays(240, (o, b) -> a.home(o) || o != null && m.now.is(o, b)) || a.foot() == null) {
                 fault("%s: never came there: %s", when, a.where());
                 if (a.foot() == null && !a.sets("rpg journey")) return;
                 continue;

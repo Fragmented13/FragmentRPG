@@ -1,5 +1,6 @@
 package dev.fragment.rpg.world;
 
+import dev.fragment.rpg.foot.Fan;
 import dev.fragment.rpg.foot.Folks;
 import dev.fragment.rpg.foot.Guide;
 import dev.fragment.rpg.foot.Leading;
@@ -66,6 +67,13 @@ final class ShotScenes {
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
         for (int by = (int) Math.floor(y + 2); by >= (int) Math.floor(y - 3) - 1; by--) if (p.b.high(bx, by, bz) > 0.4 && p.b.high(bx, by + 1, bz) <= 0.4 && p.b.high(bx, by + 2, bz) <= 0.4) return by + 1;
         return y;
+    }
+
+    /** Whether there is a floor to stand on, as Learners asks the world for one: so far up, so far down. */
+    private static boolean stands(Paper p, double x, double y, double z) {
+        double f = floor(p, x, y, z);
+        int bx = (int) Math.floor(x), by = (int) Math.floor(f - 0.01), bz = (int) Math.floor(z);
+        return f <= y + 1.3 && f >= y - 2.6 && p.b.high(bx, by, bz) > 0.4;
     }
 
     // ================================================================================= laying them
@@ -209,16 +217,17 @@ final class ShotScenes {
         return new Asked("pick", p.name + " " + i, p, Motif.band(him, yaw, others), him, yaw, List.of(), others, him, Shot.Frame.open(FOV));
     }
 
-    /** The page of one hero (Learners): he walks up to the k-th of the others where they stood after a fight, and they have turned to him; -1: his own hero's, before he goes. */
+    /** The page of one hero (Learners): he walks up to the k-th of the others where they wait for him, or presses F from where he is (every other clearing); -1: his own hero's, before he goes. */
     private static Asked learns(Paper p, int i, Site site, int k) {
         double yaw = site.fightYaw(), fx = -Math.sin(yaw), fz = -Math.cos(yaw);
         Vector3d m = site.fightAt(), him = new Vector3d(m.x - 4 * fx, m.y, m.z - 4 * fz);
         List<Who> others = new ArrayList<>();
-        double[][] rows = {{-3.3, -1.3}, {-5.5, 1.3}, {-5.6, -1.3}};              // (as a fight's ranks leave them)
-        for (int n = 0; n < 3; n++) {
-            double x = m.x + fx * rows[n][0] - fz * rows[n][1], z = m.z + fz * rows[n][0] + fx * rows[n][1];
-            Vector3d at = new Vector3d(x, floor(p, x, m.y, z), z);
-            others.add(Who.hero("band " + n, at, at));
+        List<double[]> rows = new ArrayList<>();
+        for (double[] r : new double[][]{{-3.3, -1.3}, {-5.5, 1.3}, {-5.6, -1.3}}) rows.add(new double[]{m.x + fx * r[0] - fz * r[1], m.z + fz * r[0] + fx * r[1]});      // (as a fight's ranks leave them)
+        him.y = floor(p, him.x, him.y, him.z);
+        for (double[] r : Fan.places(him.x, him.z, yaw, rows, (x, z) -> stands(p, x, him.y, z))) {           // (and come round before him)
+            Vector3d at = new Vector3d(r[0], floor(p, r[0], him.y, r[1]), r[1]);
+            others.add(Who.hero("band " + others.size(), at, at));
         }
         return page(p, i, "learns", others, him, yaw, k, false, List.of());
     }
@@ -244,7 +253,8 @@ final class ShotScenes {
             dz = -Math.cos(w.yaw());
             d = 1;
         }
-        Vector3d by = new Vector3d(w.at().x + dx / d * 2.2, w.at().y, w.at().z + dz / d * 2.2);
+        double off = fire || i % 2 == 0 ? 2.2 : d;
+        Vector3d by = new Vector3d(w.at().x + dx / d * off, w.at().y, w.at().z + dz / d * off);
         by.y = floor(p, by.x, by.y, by.z);
         double their = fire ? w.yaw() : Math.atan2(-(by.x - w.at().x), -(by.z - w.at().z)), his = Math.atan2(-(w.at().x - by.x), -(w.at().z - by.z));
         List<Who> rest = new ArrayList<>(others);
