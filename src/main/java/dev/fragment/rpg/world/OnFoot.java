@@ -21,6 +21,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.foot.Chart;
 import dev.fragment.rpg.foot.Guide;
 import dev.fragment.rpg.foot.Leading;
 import dev.fragment.rpg.foot.Next;
@@ -99,6 +100,9 @@ final class OnFoot implements Questions.Host {
     /** What the way sounds like beside its fights. */
     final SoundWalk heard;
     private WayHud way;
+    /** The map of the journey: what was met on it so far, and the sheet it is shown on. */
+    private Chart chart = new Chart();
+    private MapHud map;
     private List<Clearing> known;
     /** The mouth of the fork he has gone into, on the way to the stop it leads to; -1 on any other way. And whether he has come to tonight's fire. */
     private int mouth = -1;
@@ -233,7 +237,10 @@ final class OnFoot implements Questions.Host {
         carefully("the journey's beginning", () -> {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();
-            if (fresh) piece("the band's better things", () -> Arms.shows(this));
+            piece("the land's name", this::arrived);
+            long[] busy = {ARRIVES + Moment.LAND};
+            if (fresh) piece("the band's better things", () -> busy[0] = Math.max(busy[0], Arms.shows(this)));
+            later(busy[0], () -> piece("the map as he comes in", () -> unfold(true, false)));      // (the land's name and what the band has now; then the way before them)
         });
     }
 
@@ -241,8 +248,22 @@ final class OnFoot implements Questions.Host {
 
     /** This land has no road as far as the journey needs: it is saved for another land of the kind, or going on with it would end at the same place for ever. */
     private void elsewhere() {
-        FootSaves.write(id, journey, seed, realm.land(), realm.seed() * 31 + 7919 & 0xffff, mouth, mouthWay);
+        FootSaves.write(id, journey, chart, seed, realm.land(), realm.seed() * 31 + 7919 & 0xffff, mouth, mouthWay);
         log("no road as far as clearing %d in %s seed %d: saved for another", startAt(), realm.land(), realm.seed());
+    }
+
+    /** Does it once so much time has gone by, if he still walks then; at once for none. */
+    void later(long ms, Runnable what) {
+        if (ms <= 0) {
+            what.run();
+            return;
+        }
+        long when = System.currentTimeMillis() + ms;
+        runners.add(now -> {
+            if (now < when) return true;
+            if (state == State.WALK) what.run();
+            return false;
+        });
     }
 
     /** (Trials) What breaks in his next ticks. */
@@ -314,11 +335,12 @@ final class OnFoot implements Questions.Host {
         hud = new BattleHud(player, kit, look.pages());
         hm.addCustomHud(player, hud);
         way = new WayHud(player, look.walk("screen"));
+        way.calm(plugin.calm(id));
         if (look.walk("screen")) hm.addCustomHud(player, way);
+        map = new MapHud(player, look.walk("map"));
+        map.calm(plugin.calm(id));
+        if (look.walk("map")) hm.addCustomHud(player, map);
         UICommandBuilder cmd = new UICommandBuilder();
-        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
-            if (i >= band.members.size()) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
-        }
         drawBand(cmd);
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
@@ -446,6 +468,7 @@ final class OnFoot implements Questions.Host {
             if (p == null) return;
             if (hud != null) p.getHudManager().removeCustomHud(player, BattleHud.KEY);
             if (way != null) p.getHudManager().removeCustomHud(player, WayHud.KEY);
+            if (map != null) p.getHudManager().removeCustomHud(player, MapHud.KEY);
             if (savedHud == null) return;
             p.getHudManager().setVisibleHudComponents(player, savedHud);
             Screens.free(id);
@@ -475,7 +498,7 @@ final class OnFoot implements Questions.Host {
     }
 
     void save() {
-        FootSaves.write(id, journey, seed, realm.land(), realm.seed(), mouth, mouthWay);
+        FootSaves.write(id, journey, chart, seed, realm.land(), realm.seed(), mouth, mouthWay);
     }
 
     // ================================================================================= the step in hand
@@ -488,6 +511,7 @@ final class OnFoot implements Questions.Host {
     private void stepOn() {
         Store<EntityStore> store = world.getEntityStore().getStore();
         learners.begins();
+        chart.sees(journey);
         save();
         Journey.Purse p = journey.purse();
         log("step %s, %s, stop %d of %d, gold %d food %d potions %d dice %d", journey.step(), where(), journey.where().passed() + 1, journey.where().stops(), p.gold(), p.food(), p.potions(), p.dice());
@@ -545,6 +569,61 @@ final class OnFoot implements Questions.Host {
 
     /** The way of the route that the mouth he went into opens to. */
     private int mouthWay;
+    /** When the map comes out by itself, for a new day; -1: not now. */
+    private long dawns = -1;
+
+    /** The map comes out: draws, with the day's road being lit; asked, to stand until he folds it. Only while he walks. */
+    private void unfold(boolean draws, boolean asked) {
+        if (map == null || state != State.WALK || out || crossing || journey.step() == Journey.Step.OVER) return;
+        List<Unit> party = journey.party();
+        BattleUnit mine = band.members.get(Battle.playerSeat(party));
+        BattleHud.Face f = Faces.of(look, kit, mine);
+        String round = f == null || f.piece() == null ? null : f.piece().replace("Face_", "FaceR_");
+        openedAt = asked ? new Vector3d(mine.pos) : null;
+        Chart.Sheet sheet = chart.sheet(journey);
+        map.open(sheet, Chart.line(journey), round != null && kit.has(round) ? Kit.path(round) : null, along(), draws, asked, System.currentTimeMillis());
+        log("the map is out%s: %s Behind him: %s", asked ? " (asked for)" : "", Chart.line(journey), Chart.behind(sheet));
+    }
+
+    /** Where he took it out himself: it is folded when he walks off. */
+    private Vector3d openedAt;
+    private boolean mapOut;
+
+    /** Key 2 on the road, or /rpg map: it comes out, or he folds it. */
+    void map() {
+        if (map == null || state != State.WALK || out) return;
+        if (map.up()) map.close(System.currentTimeMillis());
+        else unfold(false, true);
+    }
+
+    /** Where on the land's road he is, counted in places of the map (a clearing each); between two of them by the steps he has gone. */
+    private double along() {
+        dev.fragment.rpg.foot.Route r = guide.road();
+        int i = startAt();
+        if (r == null || guide.at() == null) return Math.min(i, Chart.END);
+        double s = guide.at().steps();
+        for (int c = 0; c + 1 < r.size(); c++) {
+            double a = r.steps(c), b = r.steps(c + 1);
+            if (s < b || c + 2 == r.size()) return Math.max(0, Math.min(Chart.END, c + Math.max(0, Math.min(1, (s - a) / Math.max(1e-6, b - a)))));
+        }
+        return i;
+    }
+
+    /** One tick of the map: it stands, is walked with, sinks; and what stood in its way comes back. */
+    private void mapped(Vector3d at, long now) {
+        if (dawns >= 0 && now >= dawns && state == State.WALK && !out && !crossing) {
+            dawns = -1;
+            unfold(true, false);
+        }
+        if (map.up()) {
+            if (state != State.WALK || out || crossing || openedAt != null && flat(at, openedAt) > 9) map.close(now);
+            else map.here(along());
+        }
+        if (map.up() != mapOut) heard.role(map.up() ? "open" : "close");
+        mapOut = map.up();
+        map.send(now);
+    }
+
     /** The camps and places that stand, by their clearing: what ground they have beyond it. */
     private final java.util.Map<Integer, PlacePlan> grounds = new java.util.HashMap<>();
 
@@ -560,6 +639,12 @@ final class OnFoot implements Questions.Host {
     OnFoot on(int mouth, int way) {
         this.mouth = mouth;
         this.mouthWay = way;
+        return this;
+    }
+
+    /** What the map had of the journey when it was kept, or in the land before this one. */
+    OnFoot with(Chart c) {
+        chart = c;
         return this;
     }
 
@@ -620,7 +705,8 @@ final class OnFoot implements Questions.Host {
         if (g.chime() > 0) beacon.call(store, me, at, spot(guide.aim()), g.chime());
         String scene = ear.goal(this);              // voice: the meeting at the gate says what to do while it lasts
         if (scene == null && game != null && journey.step() == Journey.Step.PLACE) scene = game.line(journey.place());
-        way.line(scene != null ? scene : g.line(), now);
+        String about = scene != null && game != null ? Next.picture(Journey.Kind.PLACE, journey.place().id()) : guide.next().picture();
+        way.line(scene != null ? scene : g.line(), about, now);
         way.mark(g.mark());
         way.ways(g.ways());
         if (g.call() != null && scene == null) {
@@ -668,7 +754,7 @@ final class OnFoot implements Questions.Host {
     /** He has come to what waits: true if that moved the journey on. What asks for more than coming (enemies, a chest) is walking's. */
     private boolean came(Guide.Out g) {
         if (g.way() >= 0 && journey.step() == Journey.Step.FORK && site != null && g.way() < journey.fork().ways().size()) {     // its signs stand: a mouth is a way
-            card(null);
+            way.fork(List.of(), -1);
             log("takes way %d, %s", g.way() + 1, journey.fork().ways().get(g.way()).sign());
             mouthWay = guide.routeWay(g.way());
             note(journey.take(g.way()));
@@ -788,7 +874,7 @@ final class OnFoot implements Questions.Host {
             realm.remove();
             r.world().execute(() -> {
                 if (!Journeys.homeward(id)) {
-                    new OnFoot(plugin, player, r, journey, seed).crossed().begin();
+                    new OnFoot(plugin, player, r, journey, seed).with(chart).crossed().begin();
                     return;
                 }
                 log("he asked to go home on the way over");           // (the journey is saved at this land's gate already, and his things are his)
@@ -806,7 +892,7 @@ final class OnFoot implements Questions.Host {
         if (hourTo >= 0 && hourTo < 30) {               // the night is over
             hourTo = 30.1;
             band.call(store);
-            say("Dawn", journey.where().line());
+            dawns = System.currentTimeMillis() + 900;
         }
         if (ahead.kind() == Journey.Kind.FORK) {
             note(journey.arrive());
@@ -965,9 +1051,10 @@ final class OnFoot implements Questions.Host {
         cameraOut(store, me);
         easeAt = -1;
         disarm(store, me);
-        way.hide();
-        way.told(null);
-        way.send();
+        way.bare();
+        way.send(System.currentTimeMillis());
+        map.close(System.currentTimeMillis());
+        slate(true);
         tablet.away();
         Player p = store.getComponent(me, Player.getComponentType());
         if (p != null) p.getHudManager().hideHudComponents(player, Battle.HIDDEN);
@@ -1003,7 +1090,9 @@ final class OnFoot implements Questions.Host {
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
+        Moment.none(cmd);
         drawBand(cmd);
+        slated = true;
         hud.send(cmd);
         note(t);
         if (b.fight.result.win) piece("what they won", () -> spoils(store, b, t, now));
@@ -1056,27 +1145,37 @@ final class OnFoot implements Questions.Host {
             }
             List<Trailing.Point> mouths = new ArrayList<>();
             for (int i = 0; i < fork.ways().size() && i < s.ways().size(); i++) mouths.add(new Trailing.Point(s.ways().get(i).at().x, s.ways().get(i).at().y, s.ways().get(i).at().z));
-            if (!mouths.isEmpty()) guide.mouths(mouths, fork.ways().stream().map(Journey.Way::sign).toList(), fork.ways().stream().map(w -> Next.picture(w.kind())).toList());
+            if (!mouths.isEmpty()) guide.mouths(mouths, fork.ways().stream().map(Journey.Way::sign).toList(), fork.ways().stream().map(w -> Next.picture(w.kind(), w.id())).toList());
             Opens.next(realm, Math.min(realm.size() - 1, c + 1), -1);
         });
     }
 
-    /** The card of the way whose mouth he stands before; walking into it takes it (came). */
+    /** The sheets of its ways while he is near a fork, that of the mouth he stands before lit; walking into it takes it (came). */
     private void atFork(Vector3d at) {
         int near = -1;
-        double d = 7;
+        double d = 7, all = Double.MAX_VALUE;
         for (int i = 0; i < site.ways().size() && i < fork.ways().size(); i++) {
             double x = flat(at, site.ways().get(i).at());
+            all = Math.min(all, x);
             if (x < d) {
                 d = x;
                 near = i;
             }
         }
-        if (near != wayShown) {
-            wayShown = near;
-            card(near < 0 ? null : Questions.way(fork.ways().get(near)));
+        if (all > SIGNS) {                              // too far off to read a sign
+            way.fork(List.of(), -1);
+            wayShown = -1;
+            return;
         }
+        if (near != wayShown && near >= 0) heard.role("move");
+        wayShown = near;
+        List<WayHud.Way> ways = new ArrayList<>();
+        for (Journey.Way w : fork.ways()) ways.add(new WayHud.Way(Next.picture(w.kind(), w.id()), w.sign(), String.join(" ", w.lines())));
+        way.fork(ways, near);
     }
+
+    /** So near a fork's mouths the ways' sheets are before him: as near as the marks stand over them (foot.Guide). */
+    private static final double SIGNS = 26;
 
     // ---- a place
 
@@ -1262,7 +1361,8 @@ final class OnFoot implements Questions.Host {
                 if (why != null || turns) return why;
                 if (becomes != null) forms.add(becomes);
                 learners.changed();
-                for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
+                // the page has said it already ("Fireball is Meteor now"); in the chat it lay over the next page's lower left (Dec 23): to the log alone
+                for (String l : r.news()) log("says: %s", seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
                 boolean over = r.step() == Road.Step.OVER || seat < 0 && learners.here();      // (the lesson is given: from here on each hero is asked for their own)
@@ -1533,10 +1633,14 @@ final class OnFoot implements Questions.Host {
         if (state == State.DONE || state == State.FIGHT) return;
         piece("the names in the world", () -> signs(store, state == State.WALK && !out && !crossing ? at : null));
         nobodyAsks(now);
-        if (state != State.WALK || out) way.hide();
+        boolean walks = state == State.WALK && !out;
+        mapped(at, now);
+        if (!walks || map.up()) way.hide();
         else way.hand(hintA, hintB, hintKey);
         if (state != State.ASK) tell(now);
-        way.send();
+        slate(!walks);
+        carries(walks, now);
+        way.send(now);
         if (!look.walk("screen") && state != State.ASK) plainly(way.now());
     }
 
@@ -1759,6 +1863,7 @@ final class OnFoot implements Questions.Host {
         if (state == State.ASK && asking != null) asking.key(cell);
         else if (state == State.TELL) read();
         else if (cell == 0) use();
+        else if (cell == 1) map();
     }
 
     /** Whether the cursor is the journey's now, so that a click is not the game's. */
@@ -1838,10 +1943,10 @@ final class OnFoot implements Questions.Host {
 
     /** What was found, or how a die went, is read to its end before a question or the run's end takes the screen. True: it is done then, not now. */
     private boolean readFirst(Runnable then) {
-        if (System.currentTimeMillis() >= tablet.until()) return false;
+        if (System.currentTimeMillis() >= read()) return false;
         state = State.TELL;
         runners.add(now -> {
-            if (now < tablet.until()) return true;
+            if (now < read()) return true;
             if (state == State.TELL) {
                 state = State.WALK;
                 carefully("what is asked after it was read", then);
@@ -1859,9 +1964,10 @@ final class OnFoot implements Questions.Host {
         boolean fresh = state != State.ASK;
         hint(null, null, true);
         way.hide();
-        way.told(null);
-        way.send();
-        card(null);
+        way.bare();
+        way.send(System.currentTimeMillis());
+        map.close(System.currentTimeMillis());
+        slate(true);
         state = State.ASK;
         asking = new Asking(this, q);
         if (fresh || learners.open() >= 0) {           // (one hero's page after another's: another picture)
@@ -2103,11 +2209,46 @@ final class OnFoot implements Questions.Host {
         if (now < saidUntil) return;
         Say s = says.poll();
         if (s != null) saidUntil = now + s.ms();
-        way.told(s != null ? s.text() : state != State.WALK || out ? null : game != null && journey.step() == Journey.Step.PLACE ? game.status(journey.place()) : Questions.status(journey));
+        way.told(s != null ? s.text() : null);
+    }
+
+    /** What is counted in the place he is in, on its own small tag; the band as heads (whole plates at a camp); what they carry. */
+    private void carries(boolean walks, long now) {
+        way.status(!walks || map.up() || journey.step() != Journey.Step.PLACE ? null : game != null ? game.status(journey.place()) : Questions.status(journey));
+        if (!walks || band.members.isEmpty()) {
+            way.band(List.of(), false, now);
+            way.purse(null, now);
+            return;
+        }
+        boolean night = journey.step() == Journey.Step.NIGHT;
+        List<PageView.Evening> eves = night ? PageView.evenings(kit, look, journey.night(), band.members.size(), this::name) : null;
+        List<WayHud.Member> four = new ArrayList<>();
+        for (int i = 0; i < band.members.size(); i++) {
+            BattleUnit u = band.members.get(i);
+            BattleHud.Face f = Faces.of(look, kit, u);
+            String piece = f == null || f.piece() == null ? "Face_Mage" : BattleHud.small(kit, f.piece());
+            four.add(new WayHud.Member(Kit.path(piece), u.unit.def.name, u.shown(), u.unit.hp, u.unit.maxHp, eves == null || eves.get(i) == null ? null : eves.get(i).text()));
+        }
+        way.band(four, night, now);
+        Journey.Purse p = journey.purse();
+        way.purse(new int[]{p.gold(), p.food(), p.potions()}, now);
+    }
+
+    /** Whether the fight's own slate shows the band (a page, a fight, a scene of the camera's), or the road's paper does (he walks). */
+    private boolean slated = true;
+
+    private void slate(boolean on) {
+        if (on == slated || state == State.FIGHT) return;
+        slated = on;
+        UICommandBuilder cmd = new UICommandBuilder();
+        if (on) drawBand(cmd);
+        else for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
+        hud.send(cmd);
     }
 
     /** What has come of a step nobody was asked for (dusk, a level): whole in the chat, one line after another on the screen. The tablet keeps what it shows. */
     void tells(Journey.Told t) {
+        chart.told(journey, t);
         if (t.lines().isEmpty() && t.changes().isEmpty()) return;
         String all = named(String.join(" ", t.lines()));
         if (!all.isBlank()) {
@@ -2119,7 +2260,37 @@ final class OnFoot implements Questions.Host {
         piece("a level gained", () -> {
             if (grows.told(t)) heard.role("level");
         });
+        level(t);
     }
+
+    // ---- the great moments of the road (Moment)
+
+    /** The moment that shows: a newer one takes its place. */
+    private long moment;
+
+    /** He has asked for less motion (/rpg motion). */
+    boolean calm() {
+        return plugin.calm(id);
+    }
+
+    private void moment(Moment.Show s, long wait, long ms) {
+        if (s == null) return;
+        long mine = ++moment;
+        runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, calm(), hud::send, () -> moment == mine && state != State.FIGHT));
+    }
+
+    /** The band has reached a level: its crest, over whatever the tablet says of it. */
+    private void level(Journey.Told t) {
+        for (Journey.Change c : t.changes()) if (c.what() == Journey.What.LEVEL && c.to() > c.from()) moment(Moment.level(kit, c.to()), 120, Moment.LEVEL);
+    }
+
+    /** The land's own crest, as the band stands at its gate and the first look goes down the road (Realm shows the game's title where the kit has no crest). */
+    private void arrived() {
+        moment(Moment.of(kit, realm.def.name(), realm.def.line()), ARRIVES, Moment.LAND);
+    }
+
+    /** So long he looks down the road before the land's name comes, ms. */
+    private static final int ARRIVES = 900;
 
     /** Something stands on the tablet to be read; something is being told under what to do. */
     boolean tablet() {
@@ -2135,8 +2306,38 @@ final class OnFoot implements Questions.Host {
         log("says: %s", s);
     }
 
+    /** Something found while he walks: the thing itself hops up beside its number (WayHud), and he walks on. */
+    private long finds(Telling big) {
+        List<Telling.Chip> won = big.chips().stream().filter(c -> c.seat() < 0 && c.gain() && !c.each() && !c.what().equals("dice")).toList();
+        Telling.Chip first = won.getFirst();
+        List<String> rest = new ArrayList<>();
+        for (Telling.Chip c : won.subList(1, won.size())) rest.add(said(c));
+        String line = !rest.isEmpty() ? String.join(", ", rest) : big.word() != null ? big.word() : big.lines().isEmpty() ? "" : big.lines().getFirst();
+        foundUntil = System.currentTimeMillis() + way.found(first.what(), said(first), line, System.currentTimeMillis());
+        return foundUntil - System.currentTimeMillis();
+    }
+
+    /** "+8 gold", "+1 potion", "Level 3". */
+    private static String said(Telling.Chip c) {
+        String t = c.text();
+        return switch (c.what()) {
+            case "gold", "food" -> t + " " + c.what();
+            case "potions" -> t + (c.by() == 1 ? " potion" : " potions");
+            case "redraws" -> t + (c.by() == 1 ? " torn page" : " torn pages");
+            default -> t;
+        };
+    }
+
+    /** Until when what was found on the way is read: a question or the run's end waits for it. */
+    private long foundUntil;
+
+    private long read() {
+        return Math.max(tablet.until(), foundUntil);
+    }
+
     /** Shows what a call did: the die first, then its lines; the band's plates as they are now. How long that takes, ms. */
     private long note(Journey.Told t) {
+        chart.told(journey, t);
         long ms = 0;
         Telling big = hud.pages ? Telling.of(t, this::name, this::named) : null;
         heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, System.currentTimeMillis());
@@ -2146,6 +2347,8 @@ final class OnFoot implements Questions.Host {
             if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
             if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
             bind();
+            level(t);
+            if (state == State.WALK && !out && big.faces().isEmpty()) return finds(big);
             return tablet.show(big, i -> i < band.members.size() ? PageView.seat(look, kit, band.members.get(i)) : null);
         }
         if (t.die() != null) {
@@ -2175,6 +2378,7 @@ final class OnFoot implements Questions.Host {
         Store<EntityStore> store = world.getEntityStore().getStore();
         if (state == State.FIGHT || band.members.isEmpty()) return;
         band.bind(store);
+        if (!slated) return;                                // (on paper: carries)
         UICommandBuilder cmd = new UICommandBuilder();
         drawBand(cmd);
         hud.send(cmd);
@@ -2191,16 +2395,6 @@ final class OnFoot implements Questions.Host {
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
             BattleHud.partyStatuses(cmd, i, List.of());
         }
-    }
-
-    /** A card at the side while he walks (a fork's way he stands before), or none. */
-    private void card(Road.Choice c) {
-        UICommandBuilder cmd = new UICommandBuilder();
-        if (c != null) {
-            BattleHud.card(cmd, kit, BattleHud.Card.plain(Roadside.piece(kit, look, c), c.title(), Roadside.says(c), c.todo(), ""), false);
-        }
-        BattleHud.cardShown(cmd, c != null);
-        hud.send(cmd);
     }
 
     /** The bar with its card slides in or out, as it does in a fight. */

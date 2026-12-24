@@ -140,13 +140,16 @@ class LookTest {
 
     @Test
     void aBoltFliesForTheElementsThatHaveAModel() {
-        assertEquals("Arrow_Crude", look.flight("plain"));
-        assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"));
-        assertEquals("Fireball", look.flight("fire"));
+        // since Dec 24 every one of them is a body of ours (rpg/casts.json, CastsTest) but arcane's
+        assertEquals("Rpg_Cast_Arrow", look.flight("plain"));
+        assertEquals("Rpg_Cast_Ice", look.flight("ice"));
+        assertEquals("Rpg_Cast_Fire", look.flight("fire"));
+        assertEquals("Rpg_Cast_Light", look.flight("light"));
+        assertEquals("Rpg_Cast_Storm", look.flight("wind"));
+        assertEquals("Rpg_Cast_Stone", look.flight("earth"));
         // 0.1.29: the game's void blast (its Fireball model in the void texture, two violet ribbons; read in Assets.zip
         // 0.7.7), where an arcane bolt was three puffs of the lime Flying_Orb
         assertEquals("Eye_Void_Blast", look.flight("arcane"));
-        assertNull(look.flight("wind"));
         assertNull(look.flight("about"));
         assertNull(look.flight(null));
     }
@@ -161,7 +164,7 @@ class LookTest {
         assertNotNull(l.name("flight.water", "Ice_Ball"), "a key that is not there is refused");
         assertNotNull(l.name("flight", "Ice_Ball"));
         assertNotNull(l.name("kit.heads.Wolf_Black", "x"), "what is not a name is refused");
-        assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"), "another copy of the file is untouched");
+        assertEquals("Rpg_Cast_Ice", look.flight("ice"), "another copy of the file is untouched");
     }
 
     /**

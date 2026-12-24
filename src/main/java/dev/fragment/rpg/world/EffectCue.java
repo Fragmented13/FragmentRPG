@@ -19,6 +19,7 @@ import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.stage.Casts;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
@@ -40,8 +41,11 @@ final class EffectCue {
         String role = c.what;
         String key = c.text;
         switch (role) {
-            case "gather" -> {
-                if (u != null) particle(b, pick(b, c, "gather", key), chest(u), b.look.seconds("gather"));
+            case "gather" -> {                      // a body of ours that comes together in the hand, or one of the game's systems at the chest
+                if (u == null) return;
+                Casts.Held held = Casts.held(b.segment(), c, b.look.gathers(c.asset, b.action(c), key), b.look.flies(b.action(c), key), b.look.lobs(b.action(c), key), dev.fragment.rpg.stage.Forms.defaults());
+                if (Casts.NONE.equals(held.model()) || b.forms().gathers(c.unit, held.model(), held.to(), held.will(), Math.max(1, c.lasts), now)) return;
+                particle(b, held.model(), chest(u), b.look.seconds("gather"));
             }
             case "travel" -> {
                 if (u == null) return;
@@ -50,7 +54,12 @@ final class EffectCue {
                 // a bolt at one target flies: the game's own projectile for the element, if look.json names one. The
                 // client shows a moving model late (SHOWN_LATE), so it flies its way in less than the travel, to be
                 // seen arriving as its hit lands (0.1.18 in the game: an ice hit showed two frames before its bolt)
-                if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
+                String model = to != null && c.asset == null ? b.look.flies(b.action(c), key) : null;
+                if (Casts.NONE.equals(model)) return;                                           // it is a line, or armour that closes round a friend: nothing is thrown
+                if (model != null && b.forms().flies(c.unit, c.other, model, flightMs(ms, b.look.flightLead()), now)) return;      // (Dec 24) what was gathered leaves
+                if (model != null && fly(b, model, way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
+                if (to == null && b.forms().falls(c, b.look.falls(b.action(c), key), now)) return;                  // arrows out of the sky, on each of them
+                if (to == null && b.forms().lobs(c, b.look.lobs(b.action(c), key), flightMs(ms, b.look.flightLead()), now)) return;      // a bomb, into the middle of them
                 if (to == null && WaveCue.send(b, c, now)) return;           // at a whole rank or side: a wave along the ground (stage.Waves)
                 String id = to != null ? pick(b, c, "travel", key) : null;
                 if (id != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));

@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.stage.Casts;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Extras;
 import dev.fragment.rpg.stage.Forms;
@@ -77,7 +78,8 @@ public final class Board implements Extras.Where {
         }
     }
 
-    public static final int TICK = 50;
+    /** How long a step of it is, ms; a film of something quick asks for a finer one (-Dboard.tick=33). */
+    public static final int TICK = Integer.getInteger("board.tick", 50);
     /** The lawn: flat, no plants. */
     private static final Grounds.Floor LAWN = new Grounds.Floor() {
         @Override
@@ -106,6 +108,8 @@ public final class Board implements Extras.Where {
     public final Motes motes = Motes.load();
     public final Grounds grounds = Grounds.load();
     public final Extras extras;
+    /** What is gathered in a hand and what flies from it (EffectCue's gather and travel). */
+    public final Casts casts = new Casts();
     public final List<Landed> landed = new ArrayList<>();
     /** The plain spells' own bolts and waves (EFFECT travel), and when each set out. */
     public final List<Cue> flying = new ArrayList<>();
@@ -285,7 +289,19 @@ public final class Board implements Extras.Where {
                     landed.add(new Landed("scene", c.asset, null, c.unit, now, new double[]{p.f(), p.r(), 0}, EffectCue.gathers(c, c.unit)));
                 }
                 if (b != null && c.what.equals("shield")) wear.struck(c.unit, now);
-                if (b != null && c.what.equals("travel") && !(c.other == null && wave(b, c))) {
+                dev.fragment.rpg.stage.Beat of = playing == null ? null : playing.action(c.at);
+                if (b != null && c.what.equals("gather")) {
+                    Casts.Held held = Casts.held(playing, c, this.look.gathers(c.asset, of, c.text), this.look.flies(of, c.text), this.look.lobs(of, c.text), Forms.defaults());
+                    casts.gather(c.unit, held.model(), held.to(), held.will(), Math.max(1, c.lasts), now);
+                }
+                String falls = c.what.equals("travel") && c.other == null ? this.look.falls(of, c.text) : null;
+                if (falls != null) for (Map.Entry<Unit, Integer> e : Casts.marks(playing, c).entrySet()) casts.falls(e.getKey(), falls, now + e.getValue(), now);
+                boolean lobbed = b != null && c.what.equals("travel") && c.other == null && this.look.lobs(of, c.text) != null
+                        && casts.lobs(c.unit, Casts.marks(playing, c).keySet(), this.look.lobs(of, c.text), Math.max(1, c.lasts), now, this);
+                boolean nothing = c.what.equals("travel") && c.other != null && Casts.NONE.equals(this.look.flies(of, c.text));
+                if (b != null && c.what.equals("travel") && falls == null && !lobbed && !nothing
+                        && !(c.other != null && c.asset == null && casts.fly(c.unit, c.other, this.look.flies(of, c.text), Math.max(1, c.lasts), now, this))
+                        && !(c.other == null && wave(b, c))) {
                     flying.add(c);
                     flewAt.put(c, now);
                 }
@@ -334,7 +350,8 @@ public final class Board implements Extras.Where {
                 }
             }
             case SHOT, GUEST, LINK, BODY, SKY -> {
-                if (!extras.play(c, now, 0)) throw new IllegalStateException("a form's cue with nothing to show for it: " + c);
+                Forms.Shot shot = c.kind == Cue.Kind.SHOT ? Forms.defaults().shot(c.text) : null;
+                if (!extras.play(c, now, 0, shot == null || c.unit == null ? null : casts.lets(c.unit, shot.model(), now, this))) throw new IllegalStateException("a form's cue with nothing to show for it: " + c);
             }
             default -> { }
         }
@@ -577,6 +594,7 @@ public final class Board implements Extras.Where {
                     b.homeMs = ms;
                     return;
                 }
+                if (b.way != null && b.way.way.equals("mounts")) b.way = null;
                 slide(b, b.away() ? b.elsewhere != null ? b.elsewhere : new double[]{b.f, b.r} : new double[]{b.laid.f(), b.laid.r()}, ms, false, true);
                 return;
             }
@@ -595,7 +613,7 @@ public final class Board implements Extras.Where {
             default -> { }
         }
         if (!Paths.WAYS.contains(c.what)) throw new IllegalStateException("a move cue with no move: " + c);
-        if (c.what.equals("leap") && b.away()) {
+        if (Paths.leaps(c.what) && b.away()) {
             b.struckOut = true;
             slide(b, stance(b, t), ms, false, false);
             return;
@@ -609,7 +627,7 @@ public final class Board implements Extras.Where {
             regroup(Math.max(400, ms), b);
         }
         b.stand = null;
-        if (c.what.equals("leap")) {
+        if (Paths.leaps(c.what)) {
             if (t == null) return;
             b.stand = stance(b, t);
             b.struckOut = true;
@@ -642,7 +660,7 @@ public final class Board implements Extras.Where {
             if (!Paths.returns(c.what)) b.struckOut = false;
         }
         Going was = b.way;
-        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.what.equals("aloft") && t != null ? t.place.size().tall() + 0.05 : c.to, b.unit.side == Unit.ENEMIES, now, ms);
+        Going way = new Going(c.what, new double[]{b.f, b.r, b.u}, c.what.equals("mounts") && t != null ? Forms.defaults().perch(t.unit.name, t.place.size())[2] : c.what.equals("aloft") && t != null ? t.place.size().tall() + 0.05 : c.to, b.unit.side == Unit.ENEMIES, now, ms);
         b.then = was != null && was.stays() && Paths.returns(c.what) ? was : null;
         if (b.away() && b.then == null && !(way.stays() && !c.what.equals("lifted"))) b.stands(null, b.grown);
         b.way = way;
@@ -724,6 +742,7 @@ public final class Board implements Extras.Where {
             double p = Math.max(0, Math.min(1, (now - b.start) / (double) b.ms)), w = b.back ? Math.sin(Math.PI * p) : 1 - (1 - p) * (1 - p);
             b.f = b.from[0] + (b.to[0] - b.from[0]) * w;
             b.r = b.from[1] + (b.to[1] - b.from[1]) * w;
+            if (!b.back && b.from.length > 2 && b.from[2] > 0 && !b.away()) b.u = b.from[2] * (1 - w);       // down from whoever it sat on
             if (p >= 1) {
                 b.sliding = false;
                 if (b.home) b.struckOut = false;
@@ -737,6 +756,11 @@ public final class Board implements Extras.Where {
             if (b.u == 0) b.way = null;
             return;
         }
+        if (b.way.way.equals("mounts") && b.other != null && bodies.get(b.other) != null) {        // it goes where the one under it goes
+            Body under = bodies.get(b.other);
+            double[] perch = Forms.defaults().perch(b.other.name, under.place.size());
+            b.stand = new double[]{under.f + (b.other.side == Unit.ENEMIES ? -1 : 1) * perch[0], under.r + perch[1]};
+        }
         double[] seat = Paths.returns(b.way.way) && (b.struckOut || b.then != null) ? null : new double[]{b.laid.f(), b.laid.r()}, to = b.stand;
         if (to == null && b.other != null && bodies.containsKey(b.other) && !bodies.get(b.other).gone) to = new double[]{bodies.get(b.other).f, bodies.get(b.other).r};
         double[] p = b.way.at(now, seat, to, b.edge);
@@ -746,7 +770,7 @@ public final class Board implements Extras.Where {
         b.turns += Paths.turned(b.way.way) && b.way.over(now) ? 0.5 : p[3];
         if (!b.way.over(now)) return;
         if (b.away() && b.elsewhere == null) b.stands(new double[]{p[0], p[1]}, b.grown);
-        if (b.way.stays()) return;
+        if (b.way.stays() || b.way.way.equals("mounts") && b.struckOut && !b.sliding) return;
         if (Paths.leaves(b.way.way)) b.gone = true;
         b.turns = 0;
         b.way = b.then;

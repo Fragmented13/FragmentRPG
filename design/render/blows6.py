@@ -1,6 +1,15 @@
-"""How a blow lands (Dec 24, 2026): the pictures of blows6 are built, not only drawn. (Its page is written at the end of the work.)
+"""How a blow lands (Dec 24, 2026): forty-six landings, one for each way of hitting, and what a heavy one does to the ground.
 
-python3 blows6.py look <Name> [frames]      a landing on four grounds at fight size
+A landing is a prop (rpg/props.json) hung on whom it strikes: one clip, Play, at 60 frames a second, 0.9 to 1.3 s long. What has a body is built in
+blocks and thrown about; light, cracks and arcs are drawn; both with the kit of blowkit6 (its Rig, its Art, its ways). Each opens in a shape of its own,
+so that the first tenth of a second says what hit: jaws, a door, a hand's fingers, a ringing cross. Which move lands as which is rpg/look.json (lands);
+what a heavy blow, a critical or the last one leaves on the ground is look.json (under), and those are ground rigs that lie at the feet.
+Struck from both sides: a second model, mirrored (TWINS). Struck by the enemies alone: foe=True, built from their side.
+
+python3 blows6.py look <Name> [frames] [who]                 a landing on four grounds at fight size: out/look_<name>.png
+python3 blows6.py rows <Name,Name> [frames] [who] [grounds]  several under each other: out/rows.png          (who: hero, foe, tank, mage, healer, rotter, small)
+The pack's files are written by prop3.py export, which calls export() here and in scenes6.py. An export refuses a piece that breaks a rule of the pack's
+(too low, too wide). In motion and at its true time: reel6.py.
 """
 import json
 import math
@@ -165,7 +174,7 @@ def earth(foe=False, name="Earth_Hit", fire=HOT):
                 for ln, w in lines:
                     n = max(2, int(round((len(ln) - 1) * left)) + 1)
                     if hot:
-                        a.line(ln[:n], w * (1 - 0.45 * q), 0.012, max(0.10, 0.98 - 0.95 * q ** 0.8), HOT)
+                        a.line(ln[:n], w * (1 - 0.45 * q), 0.012, max(0.10, 0.98 - 0.95 * q ** 0.8), fire)
                     else:
                         a.line(ln[:n], w * (1 - 0.45 * q) + a.one * 1.3, 0.012 + a.one * 1.2, 0.0, ROCK)
         if fire is None and 2 <= i <= 7:                                         # a stone with no fire in it: the knock's own marks
@@ -642,20 +651,23 @@ def cold_hand(foe=True, name="Cold_Hand", ramp=ICE, up=-0.24, breath=ICE, print_
 
 
 # ------------------------------------------------------------------------------------------------ long things that strike
-def lash(name, ramp, mark, seed, foe=True, bits=None, knobs=None, bit_shape=((5, 12, 4), (7, 7, 5), (4, 9, 4)), thick=0.21, glow_bits=False, wet=False, bark=False, up=0.0):
-    """A long thing cracks across him: it comes over in a bow, its tip snaps, and it is drawn back the way it came; a welt stays."""
+def lash(name, ramp, mark, seed, foe=True, bits=None, knobs=None, bit_shape=((5, 12, 4), (7, 7, 5), (4, 9, 4)), thick=0.21, glow_bits=False, wet=False, bark=False, up=0.0, line=None, heads=None):
+    """A long thing cracks across him: it comes over in a bow, its tip snaps, and it is drawn back the way it came; a welt stays. line: another way for
+    it to lie, heads: how much of it is there, drawing by drawing."""
     r = Rig(name, 62, foe=foe, seed=seed)
     times = [0, 2, 4, 6, 8, 10, 13, 16, 20, 25, 31, 38, 46]
     pics = []
 
     def at(p):                                                                  # its line, from behind the blow (0) to its tip (1)
+        if line:
+            return line(p)
         x = -1.42 + 2.55 * p
         y = 0.78 - 1.30 * p + 0.42 * math.sin(p * math.pi) + 0.10 * math.sin(p * TAU * 1.25)
         return x, y
     for i, t in enumerate(times):
         a = Art(3.0, 2.6)
         # how much of it is there: it is thrown forward in three drawings, stands, then goes back
-        head = [0.42, 0.86, 1.0, 1.0, 1.0, 1.0, 0.92, 0.72, 0.45, 0.16, 0, 0, 0][i]
+        head = (heads or [0.42, 0.86, 1.0, 1.0, 1.0, 1.0, 0.92, 0.72, 0.45, 0.16, 0, 0, 0])[i]
         tail = [0.0] * 13
         q = min(1.0, max(0.0, (t - 4) / 46.0))
         if i >= 2:                                                              # the welt under it
@@ -733,6 +745,16 @@ def thorned(a, at, head, wave, t):
                     z, _u, v = a.spindle(x + 0.10 + 0.05 * n, y - side * (w + 0.13 + 0.03 * n), -side * turn, 0.21, 0.085, 0.75)
                     a.lay(z > 0, 0.58 + 0.16 * np.sign(v) + 0.2 * (np.abs(v) < a.one), LEAF)
                     a.rim(LEAF, 0.0, 1, of=z > 0)
+
+
+def tongue_line(p):
+    """The end of the Toad's tongue: it comes level, where the tongue itself is drawn (a line between the two bodies, rpg/tricks.json shoots), dips and
+    curls up round him."""
+    if p < 0.56:
+        return -1.08 + 2.30 * p, 0.03 - 0.17 * math.sin(p / 0.56 * math.pi) - 0.05 * p
+    q = (p - 0.56) / 0.44
+    a, r = math.radians(-118 + 318 * q), 0.40 * (1 - 0.52 * q)
+    return 0.40 + r * math.cos(a), 0.36 + r * math.sin(a)
 
 
 def ram(foe=True, name="Ram", dusts=SMOKE, star_ramp=GOLD, n_stars=5):
@@ -1694,10 +1716,10 @@ def crit(foe=False, name="Crit"):
     times = [0, 2, 4, 6, 9, 13, 18, 24, 31]
     pics = []
     for i, t in enumerate(times):
-        a = Art(4.9, 2.5, 40)
+        a = Art(3.95, 2.5, 40)
         q = min(1.0, t / 36.0)
         go = out(min(1.0, 0.35 + t / 7.0), 2.4)
-        for ang, long, fat, cx, cy in ((0.40, 2.05, 0.165, 0.0, 0.0), (0.62, 1.30, 0.090, -0.16, 0.42), (0.27, 1.15, 0.080, 0.22, -0.46)):
+        for ang, long, fat, cx, cy in ((0.42, 1.70, 0.165, 0.0, 0.0), (0.64, 1.25, 0.090, -0.16, 0.42), (0.28, 1.10, 0.080, 0.22, -0.46)):
             X, Y = a.X - cx, a.Y - cy
             for sd in (0, math.pi):
                 b = ang + sd
@@ -2163,7 +2185,8 @@ ALL = {
     "Fire_Spray": fire_spray, "Bomb_Blast": bomb,
     # the wild
     "Root_Lash": lambda: lash("Root_Lash", WOOD, HOT, 53, bits=LEAF, knobs=thorned, bark=True, up=-0.14, thick=0.19), "Thorn_Rake": thorn_rake,
-    "Tongue_Lash": lambda: lash("Tongue_Lash", FLESH, HOT, 57, bits=FLESH, wet=True, thick=0.24, glow_bits=True, bit_shape=((5, 7, 5), (7, 7, 7), (4, 5, 4))),
+    "Tongue_Lash": lambda: lash("Tongue_Lash", FLESH, HOT, 57, bits=SILK, wet=True, thick=0.23, glow_bits=True, bit_shape=((5, 7, 5), (7, 7, 7), (4, 5, 4)), line=tongue_line,
+                                heads=[0.42, 0.86, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.80, 0.34, 0, 0]),
     "Web_Snare": web, "Venom_Bite": venom_bite, "Spore_Pop": spore_pop,
     # the dead
     "Cold_Hand": cold_hand, "Grave_Hand": lambda: cold_hand(True, "Grave_Hand", BONE, -0.16, VOID, VOID, True),
@@ -2203,7 +2226,7 @@ WHAT = {
     "Grave_Hand": "A hand of old bone closes round him out of a violet haze and falls to pieces.",
     "Void_Lash": "A tentacle comes over in a bow, cracks across him and is drawn back; a violet welt.",
     "Root_Lash": "A thorned root comes over in a bow, cracks across him and is drawn back.",
-    "Tongue_Lash": "A long wet tongue slaps across him and is drawn back.",
+    "Tongue_Lash": "The end of a long wet tongue slaps on him and curls round him, spit flies, and it is drawn back.",
     "Ram": "A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars.",
     "Iron_Blow": "Iron: a white cross of light that rings in bows to both sides, a shower of sparks, iron chips.",
     "Iron_Fist": "A fist of iron with fire in its seams is driven into him.",

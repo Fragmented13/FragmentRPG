@@ -644,7 +644,7 @@ final class Evolved {
 
     /** Does this one run, or leap, to whom it strikes? */
     static boolean runs(Actions.Plan own) {
-        return own.reach.equals("dash") || own.reach.equals("leap");
+        return own.reach.equals("dash") || Paths.leaps(own.reach);
     }
 
     /** The plan short enough for what it holds. more: what the body's own clip added to the wind-up. */
@@ -783,6 +783,7 @@ final class Evolved {
         for (Hit h : t.hits) if (!to.contains(h.target) && !splash(t, h)) to.add(h.target);
         if (to.isEmpty() && t.target != null) to.add(t.target);
         for (Forms.Line l : row.slot(slot)) {
+            if (l.kin() != null && !l.kin().equals(kin(t))) continue;
             int from = l.ms() > 0 ? Math.max(Math.min(at, released), hit - l.ms()) : at;
             if (l.on() != null || to.isEmpty()) {
                 line(l, row.id() + "." + slot, new Whom(t.actor, to.isEmpty() ? t.target : to.get(0), null, 0, null), from + l.at(), hit - from - l.at());
@@ -816,11 +817,18 @@ final class Evolved {
         return false;
     }
 
+    /** What a throw is made of, for the lines that are only for one of these: what it has borrowed (Borrowed Fire's arrows), else its move's element; plain for none. */
+    private static String kin(Act t) {
+        Told g = of(t);
+        for (List<Note> all : List.of(g.early, g.lead, g.read)) for (Note n : all) if (n.e.what() == What.BORROWS && n.e.word() != null) return n.e.word();
+        return t.skill == null || t.skill.element == null ? "plain" : t.skill.element.word();
+    }
+
     /** The row's lines for one moment of a throw. */
     void slot(Act t, String slot, Unit target, int at) {
         Forms.Row row = row(t.skill);
         if (row == null) return;
-        for (Forms.Line l : row.slot(slot)) line(l, row.id() + "." + slot, new Whom(t.actor, target, null, 0, null), at + l.at(), l.ms());
+        for (Forms.Line l : row.slot(slot)) if (l.kin() == null || l.kin().equals(kin(t))) line(l, row.id() + "." + slot, new Whom(t.actor, target, null, 0, null), at + l.at(), l.ms());
     }
 
     /** As a blow is read: what came before it, and how long after it the next one on the same body lands. */
@@ -1043,7 +1051,7 @@ final class Evolved {
             p.cues.add(Cue.dice(at, t.actor, name, DiceShow.of(DiceShow.What.THROWN, DiceShow.Die.of(r.dice[0], r.dice[0] > 10 ? DiceShow.How.GOLD : DiceShow.How.SHUT)), ms));
             return;
         }
-        p.cues.add(new Cue(at, Cue.Kind.PANEL, "roll", t.actor, null, ms, NONE, NONE, name, null, StagePlayer.dice(r)));
+        p.cues.add(Cue.roll(at, t.actor, name, StagePlayer.dice(r), ms, p.thrown(t)));
     }
 
     // ---- what is nobody's move

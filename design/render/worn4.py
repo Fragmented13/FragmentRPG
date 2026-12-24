@@ -4,9 +4,9 @@ the band, and what flies whole. Drawn as worn3 draws (Rig, Piece: On, Loop, Off)
     worn        ash, slabs, fists, dizzy, die, cracked die, plates, bared, turned, wounds, face, mist, stoneskin, ribbon, trail, nail, copper,
                 deep burn, hearth, petals, bomb
     motes       ice
-    lines       thread, red thread, rope, shaft: one bead, a stick along the line; the stage lays them end to end (stage/Extras.Rope)
-    guests      banner, great die, firefly, sun, great shield, standing arrows
-    shots       rock, bomb, shield, sunbeam, lightning
+    lines       thread, red thread, rope: one bead, a stick along the line; the stage lays them end to end (stage/Extras.Rope; the Skewer's shaft is casts6's)
+    guests      firefly, sun (since Dec 24 the banner, the great die, the great shield and the standing arrows are casts6's, in blocks)
+    shots       rock, sunbeam, lightning (the bomb, the shield and the arrows are casts6's)
     colours     the entity effects a body is coloured with for as long as a state holds (FragmentRPG_Look_<Colour>)
 
 What has a count (a die's face, stones up a body, arrows in the ground) has a Loop for each.
@@ -257,39 +257,6 @@ def strike(paint=D.STORM, w=52, h=120, frames=3):
         d.bolt(D.zigzag(w * 0.52, h * 0.22, w * (0.88, 0.14, 0.94)[f], h * 0.46, 3, 5.0, 290 + 9 * f), 0.8, 1.9, tones=(6, 4, 1))
         out.append(np.array(d.image([paint])))
     return out
-
-
-def crest(left, paint=D.LIGHT, w=45, h=59):
-    """One great shield of light, open between its lines so that who stands behind it is seen; left 3: whole; 2, 1: cracked, and pieces gone."""
-    d = D.Ink(w, h)
-    c = w / 2
-    rim = [(1.5, 6), (12, 2.5), (c, 6.5), (w - 12, 2.5), (w - 1.5, 6), (w - 3, 32), (w - 11, 47), (c, 57), (11, 47), (3, 32)]
-    m = d.poly(rim)
-    inner = d.poly([(c + (x - c) * 0.84, 30 + (y - 30) * 0.86) for x, y in rim])
-    line = m & ~inner
-    line |= (d.stroke(c, 8, c, 55, 1.1) | d.stroke(4, 26, w - 4, 26, 1.1)) & m
-    star = d.star(c, 26, 4, 12.5, 4.2, 0.0, 1.2)
-    body = line | star
-    if left < 3:
-        crack = [[(9, 1), (15, 14), (8, 25), (18, 37), (13, 47)], [(w - 5, 29), (w - 16, 36), (w - 11, 45), (w - 21, 54)], [(c + 2, 4), (c - 4, 14), (c + 7, 22), (c + 2, 33)]][:3 - left + (left == 1)]
-        cut = np.zeros((h, w), bool)
-        for one in crack:
-            for a, b in zip(one, one[1:]):
-                cut |= d.stroke(a[0], a[1], b[0], b[1], 2.3)
-        cut |= d.poly([(w - 13, 0), (w, 0), (w, 20), (w - 8, 15)])                  # a corner is gone
-        if left == 1:
-            cut |= d.poly([(0, 31), (10, 37), (14, 50), (0, 54)]) | d.poly([(0, 0), (12, 0), (9, 13), (0, 17)])
-        body &= ~cut
-        inner &= ~cut
-    d.contour(1, 0, over=body)
-    d.lay(body, 4)
-    d.lay(line & body & (d.X + d.Y < 40), 6)
-    d.lay(star & body, 5)
-    d.lay(d.star(c, 26, 4, 8.5, 2.6, 0.0, 1.2) & body, 6)
-    # a veil: every fourth pixel, so that it is a wall and not only a frame
-    veil = inner & ~body & ((d.X.astype(int) + 2 * d.Y.astype(int)) % 5 == 0) & (left > 1 or D.noise(d.X, d.Y, 6.0, 9) > 0.45)
-    d.lay(veil, 3)
-    return np.array(d.image([paint]))
 
 
 def disc_pic(paint=D.STEEL, r=15):
@@ -708,17 +675,6 @@ def rope(body):
     return r
 
 
-def shaft(body):
-    """A stretch of a long wooden shaft."""
-    r = Rig("Line_Shaft")
-
-    def one(node, sc):
-        node.add(Node(node.name + "_a", shape=Shape("box", (11, 11, 32), painter=plain((186, 130, 70)))))
-        node.add(Node(node.name + "_b", pivot=(0, 0, 11), shape=Shape("box", (14, 14, 5), painter=plain((112, 72, 34)))))
-    r.blocks(one, still(0, 0, 0), pop=1.4, step=LOOP)
-    return r
-
-
 def bomb_worn(body):
     """A round black bomb that sits on a head, in three sizes: the more it was struck, the larger, and the redder its seams."""
     r = Rig("Bomb", steps=3)
@@ -746,37 +702,6 @@ def bomb_worn(body):
 
 
 # ------------------------------------------------------------------------------------------------ who stands beside the band
-def banner(body):
-    """The band's banner: a pole driven into the ground, a red cloth that moves in the wind, a gold sign on it."""
-    r = Rig("Guest_Banner")
-    wood, gold = plain((122, 80, 44)), plain((246, 196, 76))
-
-    def pole(node, sc):
-        node.add(Node(node.name + "_p", pivot=(0, 74, 0), shape=Shape("box", (7, 150, 7), painter=wood)))
-        node.add(Node(node.name + "_c", pivot=(20, 136, 0), shape=Shape("box", (56, 5, 5), painter=wood)))
-        node.add(Node(node.name + "_t", pivot=(0, 153, 0), rot=q_axis("z", 45), shape=Shape("box", (13, 13, 8), painter=gold)))
-        node.add(Node(node.name + "_e", pivot=(49, 136, 0), shape=Shape("box", (6, 9, 8), painter=gold)))
-    r.blocks(pole, still(-12, 0, 0), pop=1.05, comes=(0, 90, 0), goes=(0, -60, 0), step=LOOP)
-    for i in range(5):                                           # the cloth: five strips across, each a little after the one nearer the pole
-        def strip(node, sc, i=i):
-            c = (206, 38, 50) if i % 2 == 0 else (188, 30, 44)
-            node.add(Node(node.name + "_a", pivot=(0, -34 + (0 if i in (1, 3) else -4), 0), shape=Shape("box", (10.4, 68 + (0 if i in (1, 3) else 8), 3), painter=plain(c))))
-            if i in (1, 2, 3):
-                node.add(Node(node.name + "_g", pivot=(0, -30, 1.4), shape=Shape("box", (10.4, (12, 34, 12)[i - 1], 2), painter=gold)))
-            node.add(Node(node.name + "_h", pivot=(0, -4, 0.8), shape=Shape("box", (10.4, 5, 3), painter=gold)))
-        r.blocks(strip, still(-4 + 10 * i, 134, 0), turn=lambda t, i=i: q_mul(q_axis("x", (4 + 2.2 * i) * math.sin(TAU * (2 * t - 0.13 * i))), q_axis("z", 3 * math.sin(TAU * (t - 0.1 * i)))), late=0.25, pop=1.05,
-                 comes=(0, 0, 0), step=6)
-    r.flat(W.ground_ring(D.DUST, 15, 4.0, 6, 3, 0.25, 9), still(-12, 1.0, 0), k=2.0, rest=LIE, both=True, late=0.35, pop=1.7, step=LOOP)
-    return r
-
-
-def great_die(body):
-    """One great die that lies before the band with its number up, light on the ground round it; a picture for each of its twenty faces."""
-    r = _die("Guest_Great_Die", 3.4, 56, lie=True)
-    r.flat(W.ground_ring(D.LIGHT, 24, 3.0, 8, 4), still(0, 1.5, 0), k=2.4, rest=LIE, both=True, turn=lambda t: q_mul(q_axis("y", 90 * t), LIE), late=0.2, pop=1.4)
-    return r
-
-
 def firefly(body):
     """A firefly: a small dark body, wings that beat, a light under it that swells and shrinks."""
     r = Rig("Guest_Firefly")
@@ -817,30 +742,6 @@ def sun(body):
     return r
 
 
-def great_shield(body):
-    """One great shield of light before the band: whole, cracked, in pieces, as what it can still take runs out."""
-    r = Rig("Guest_Great_Shield", steps=3)
-    p = r.flat([crest(n) for n in (1, 2, 3)], lambda t: (0, 88 + 2 * math.sin(TAU * t), 0), k=2.9, pop=1.25, comes=(0, -60, 0), frame=lambda b: r.now - 1 if r.now > 0 else 2 if r.now == 0 else 0, step=10)
-    p.beats = 1
-    r.flat(W.ground_ring(D.LIGHT, 22, 2.6, 10, 4), still(0, 1.5, 0), k=2.6, rest=LIE, both=True, late=0.2, pop=1.4, step=LOOP)
-    r.flat(W.flare(D.LIGHT, 8), lambda t: (-50 + 100 * ((2 * t) % 1.0), 150 - 44 * abs((2 * t) % 1.0 - 0.5), 6), k=1.7, size=lambda t: max(0.02, math.sin(math.pi * ((2 * t) % 1.0))), late=0.3)
-    return r
-
-
-def standing_arrows(body):
-    """Arrows that fell and stand in the ground, two more for each turn it rains, up to twelve."""
-    r = Rig("Guest_Standing_Arrows", steps=6)
-    for i in range(12):
-        x, z = 78 * D.rnd(i, 201, -1, 1), 104 * (2 * ((i * 0.618) % 1.0) - 1)
-        turn = q_mul(q_axis("y", 250 + 40 * D.rnd(i, 202, -1, 1)), q_axis("x", -D.rnd(i, 203, 58, 78)))
-
-        def one(node, sc, turn=turn, i=i):
-            arrow_parts(node, 92 + 12 * (i % 3), turn, 8)
-        p = r.blocks(one, still(x, -8, z), late=0.0, pop=1.0, comes=(-30, 130, 0), goes=(0, -40, 0), step=LOOP)
-        p.least = i // 2 + 1
-    return r
-
-
 # ------------------------------------------------------------------------------------------------ what flies whole
 def rock(body):
     """A boulder out of the sky, glowing in its cracks, a tail of fire over it."""
@@ -859,31 +760,6 @@ def rock(body):
         k = (3.4, 2.9, 2.7, 2.4, 2.1, 2.0)[i]
         p = r.flat(W.flame(D.HOT, salt=60 + i % 3), still((-2, -22, 20, -34, 32, 4)[i], 44 + (8, 0, 2, -14, -12, 34)[i], -8 + 3 * (i % 3)), k=k, frame=lambda b, i=i: b + 2 * i, step=LOOP)
         p.beats = 48
-    return r
-
-
-def bomb(body):
-    """A round bomb with a fuse that burns."""
-    r = Rig("Shot_Bomb")
-    dark = S.pal(c0="17131c", c1="272130", c2="3a3146", c3="54475f", c4="7a6a80", c5="b3a2ad")
-
-    def one(node, sc):
-        sc.rounded(node, node.name + "_0", (0, 0, 0), (28, 28, 28), bevel=6, p=4.0, material=M3.painted(dark, ("c0", "c1", "c2", "c3", "c4", "c5"), contrast=1.0, bias=-0.35, rim="c4", rim_amt=0.4))
-        node.add(Node(node.name + "_f", pivot=(6, 18, 0), rot=q_axis("z", -24), shape=Shape("box", (5, 14, 5), painter=plain((186, 150, 100)))))
-    r.blocks(one, still(0, 0, 0), turn=lambda t: q_axis("z", -360 * 3 * t), step=4)
-    r.flat(W.star(D.HOT, 7, 6, 0.4), lambda t: (28 * math.sin(TAU * 3 * t + 0.3), 28 * math.cos(TAU * 3 * t + 0.3), 6), k=2.0, size=lambda t: 0.7 + 0.3 * math.sin(TAU * 9 * t), step=3)
-    return r
-
-
-def shield(body):
-    """The tank's own shield, lying flat, turning as it flies."""
-    r = Rig("Shot_Shield")
-    r.flat(disc_pic(), still(0, 3.5, 0), k=2.0, rest=LIE, both=True, turn=lambda t: q_mul(q_axis("y", 360 * 5 * t), LIE), step=3)
-    mat = steel_mat()
-    r.blocks(many([((26, 0, 0), (12, 6, 26), mat, None), ((-26, 0, 0), (12, 6, 26), mat, None), ((0, 0, 26), (26, 6, 12), mat, None), ((0, 0, -26), (26, 6, 12), mat, None),
-                   ((18, 0, 18), (16, 6, 16), mat, q_axis("y", 45)), ((-18, 0, 18), (16, 6, 16), mat, q_axis("y", 45)), ((18, 0, -18), (16, 6, 16), mat, q_axis("y", 45)), ((-18, 0, -18), (16, 6, 16), mat, q_axis("y", 45)),
-                   ((0, 6, 0), (15, 8, 15), mat, None)]), still(0, 0, 0), turn=lambda t: q_axis("y", 360 * 5 * t), step=3)
-    r.flat(W.ribbon_ring(D.AIR, 20, 2.6, 2, 0.5, 77), still(0, 1, 0), k=2.0, rest=LIE, both=True, turn=lambda t: q_mul(q_axis("y", 360 * 3 * t), LIE), step=4)
     return r
 
 
@@ -914,10 +790,8 @@ WORN = {
 }
 MOTES = {"ice": (shard, 420, 60, 0.6, 0.7, 0)}
 # what stands in rpg/forms.json by its own name: the model is Rpg_<rig's name>
-OTHERS = {"thread": thread, "red thread": red_thread, "rope": rope, "shaft": shaft, "banner": banner, "great die": great_die, "firefly": firefly, "sun": sun, "great shield": great_shield, "standing arrows": standing_arrows,
-          "rock": rock, "bomb": bomb, "shield": shield, "sunbeam": sunbeam, "lightning": lightning}
-BOUNDS = {"banner": (1.2, 3.0), "great die": (1.6, 2.2), "firefly": (0.8, 0.8), "sun": (1.8, 1.8), "great shield": (1.8, 3.2), "standing arrows": (2.4, 2.0), "rock": (1.6, 2.4), "bomb": (0.8, 0.8),
-          "shield": (0.9, 0.6), "sunbeam": (1.4, 4.6), "lightning": (1.6, 5.4)}
+OTHERS = {"thread": thread, "red thread": red_thread, "rope": rope, "firefly": firefly, "sun": sun, "rock": rock, "sunbeam": sunbeam, "lightning": lightning}
+BOUNDS = {"firefly": (0.8, 0.8), "sun": (1.8, 1.8), "rock": (1.6, 2.4), "sunbeam": (1.4, 4.6), "lightning": (1.6, 5.4)}
 # the colours a body wears for as long as a state holds: dark enough to read as the body in that light whether the game adds the colour to it or draws it toward it
 COLOURS = {"Fire": ("#c0401a", "#5a1206"), "Light": ("#b08a24", "#4a3608"), "Earth": ("#6a5640", "#4c3a28"), "Plain": ("#5c5c60", "#46464a"), "Wind": ("#5c7c74", "#30504a")}
 
@@ -1003,8 +877,8 @@ def export():
         rig = fn(PERSON)
         model, atlas, clip, n = rig.build()
         wide, high = BOUNDS.get(word, (0.5, 0.5))
-        low = -0.5 if word in ("banner", "great die", "great shield", "standing arrows") else -wide
-        shots = word in ("rock", "bomb", "shield", "sunbeam", "lightning")
+        low = -wide
+        shots = word in ("rock", "sunbeam", "lightning")
         if shots:                                                               # what flies whole neither comes nor goes
             clip = {"Loop": clip["Loop"]}
         P.write_model(rig.name, "Rpg_" + rig.name, model, atlas, clip, rig.name, {"Min": {"X": -wide, "Y": low, "Z": -wide}, "Max": {"X": wide, "Y": high, "Z": wide}}, loops=[k for k in clip if k.startswith("Loop")])
@@ -1015,6 +889,10 @@ def export():
     wards6.export()
     import gear6                        # what the band carries and wears in each land
     gear6.export()
+    import casts6                       # what is gathered in the hand and what flies (Dec 24)
+    casts6.export()
+    import wolf6
+    wolf6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

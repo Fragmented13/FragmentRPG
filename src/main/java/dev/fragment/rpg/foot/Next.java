@@ -82,34 +82,29 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         int i = j.where().passed() % Stops.LAND;
         return switch (j.step()) {
             case WALK -> ahead(j.ahead(), Stops.stop(i, clearings));
-            case FORK -> of(Kind.FORK, Stops.before(i, clearings), "The fork", "sign", "Walk on: the road splits ahead.", "Walk into the way you choose.", 9, 2);
+            case FORK -> of(Kind.FORK, Stops.before(i, clearings), "The fork", "fork", "Walk on: the road splits ahead.", "Walk into the way you choose.", 9, 2);
             case PLACE -> inside(j.place(), Stops.stop(i, clearings));
             case NIGHT -> night(j.night(), Stops.night(i, clearings), atFire, mark);
             default -> null;
         };
     }
 
-    /** The picture that stands for a kind of stop on the marks' row. */
-    public static String picture(Journey.Kind k) {
-        return switch (k) {
-            case BOSS, MINI -> "skull";
-            case FIGHT, ELITE -> "blades";
-            case PLACE -> "place";
-            case EVENT -> "voice";
-            case TRADER -> "cart";
-            case SHRINE -> "candle";
-            case FORK -> "sign";
-        };
+    /** Every picture a place of the road has, on its mark, on the map and at a fork (design/render/map6.py builds them). */
+    public static final List<String> PICTURES = List.of("fight", "elite", "mini", "boss", "quiet", "fork", "camp", "seam", "ruin", "stones", "fox", "place", "event", "trader", "shrine", "night", "road", "band", "gate", "unknown");
+
+    /** The picture that stands for a stop: by its kind, and a place by which place it is. */
+    public static String picture(Journey.Kind k, String id) {
+        return k != Journey.Kind.PLACE ? k.word : id != null && PICTURES.contains(id) ? id : "place";
     }
 
     private static Next ahead(Journey.Ahead a, int c) {
         if (a.hidden()) return of(Kind.QUIET, c, "The road", "quiet", "Walk on. The road is too quiet.", "Walk on. The road is too quiet.", 20, 12);
         switch (a.kind()) {
             case BOSS -> {
-                return new Next(Kind.FOES, c, a.name(), "They are", "skull", "The last dawn. Go and fight it.", "It has seen you. Go and fight.", 26, 15, false);
+                return new Next(Kind.FOES, c, a.name(), "They are", picture(a.kind(), null), "The last dawn. Go and fight it.", "It has seen you. Go and fight.", 26, 15, false);
             }
             case MINI -> {
-                return new Next(Kind.FOES, c, a.name(), "They are", "skull", "Walk on: something big waits ahead.", "It has seen you. Go and fight.", 26, 15, false);
+                return new Next(Kind.FOES, c, a.name(), "They are", picture(a.kind(), null), "Walk on: something big waits ahead.", "It has seen you. Go and fight.", 26, 15, false);
             }
             case FIGHT, ELITE -> {
                 String how = a.unseen() ? "They know nothing. Walk up and strike." : switch (a.doing() == null ? "" : a.doing()) {
@@ -118,7 +113,7 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
                     case "sharpening" -> "They sharpen blades. Creep up, strike first.";
                     default -> "One is on watch. Come from behind.";
                 };
-                return new Next(Kind.FOES, c, a.name(), "They are", "blades", "Walk on: something moves ahead.", how, 26, 17, false);
+                return new Next(Kind.FOES, c, a.name(), "They are", picture(a.kind(), null), "Walk on: something moves ahead.", how, 26, 17, false);
             }
             case PLACE -> {
                 String look = switch (a.id() == null ? "" : a.id()) {
@@ -129,20 +124,20 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
                     case "fox" -> "a small light looks back ahead.";
                     default -> "something stands ahead.";
                 };
-                return of(Kind.MEET, c, a.name(), "place", "Walk on: " + look, "Go in and look round.", 16, 5);
+                return of(Kind.MEET, c, a.name(), picture(a.kind(), a.id()), "Walk on: " + look, "Go in and look round.", 16, 5);
             }
             case EVENT -> {
                 String far = "Walk on: " + in(a.look()) + " ahead.";
-                return of(Kind.MEET, c, a.name(), "voice", words(far) <= WORDS ? far : "Walk on: somebody waits ahead.", "Go closer.", 16, 5);
+                return of(Kind.MEET, c, a.name(), "event", words(far) <= WORDS ? far : "Walk on: somebody waits ahead.", "Go closer.", 16, 5);
             }
             case TRADER -> {
-                return of(Kind.MEET, c, "The trader", "cart", "Walk on: a trader's cart stands ahead.", "Go and see what they sell.", 16, 5);
+                return of(Kind.MEET, c, "The trader", "trader", "Walk on: a trader's cart stands ahead.", "Go and see what they sell.", 16, 5);
             }
             case SHRINE -> {
-                return of(Kind.MEET, c, "The shrine", "candle", "Walk on: candles burn ahead.", "Go to the candles.", 16, 5);
+                return of(Kind.MEET, c, "The shrine", "shrine", "Walk on: candles burn ahead.", "Go to the candles.", 16, 5);
             }
             default -> {
-                return of(Kind.FORK, Math.max(0, c - 1), "The fork", "sign", "Walk on: the road splits ahead.", "Walk into the way you choose.", 9, 2);
+                return of(Kind.FORK, Math.max(0, c - 1), "The fork", "fork", "Walk on: the road splits ahead.", "Walk into the way you choose.", 9, 2);
             }
         }
     }
@@ -168,18 +163,18 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
             case "fox" -> "Follow the light, wherever it runs.";
             default -> "Look round. Then walk on.";
         };
-        if (!touched && left || p.choosesWay()) return new Next(Kind.INSIDE, c, p.name(), is(p.name()), "place", "Go back, or walk on.", now, PLACE, 0, true);
+        if (!touched && left || p.choosesWay()) return new Next(Kind.INSIDE, c, p.name(), is(p.name()), picture(Journey.Kind.PLACE, p.id()), "Go back, or walk on.", now, PLACE, 0, true);
         return new Next(Kind.OUT, c, "The road on", "The road is", "road", now, now, 6, 1, left);
     }
 
     private static Next night(Journey.Night n, int c, boolean atFire, String mark) {
         if (n.free().isEmpty()) return of(Kind.DAWN, c, "The road out", "road", "All have chosen. Take the road out.", "All have chosen. Take the road out.", 6, 1);
         if (!atFire) return dusk(c, mark);
-        return new Next(Kind.CAMP, c, "The fire", "The fire is", "fire", "Go back to the fire.", n.free().size() == 1 ? "One hero is still free tonight." : "Choose what each hero does tonight.", CAMP, 0, true);
+        return new Next(Kind.CAMP, c, "The fire", "The fire is", "night", "Go back to the fire.", n.free().size() == 1 ? "One hero is still free tonight." : "Choose what each hero does tonight.", CAMP, 0, true);
     }
 
     private static Next dusk(int c, String mark) {
-        return of(Kind.FIRE, c, "The fire", "fire", "Night falls. Go to the " + mark + ".", "Night falls. Go to the fire.", 9, 0);
+        return of(Kind.FIRE, c, "The fire", "night", "Night falls. Go to the " + mark + ".", "Night falls. Go to the fire.", 9, 0);
     }
 
     /**
@@ -194,7 +189,7 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
             case 2 -> who.get(0) + " and " + who.get(1) + " have something to show you.";
             default -> all;
         };
-        return new Next(Kind.LEARN, clearing, "The band", "The band is", "voice", night ? "Go back to the fire." : "Go back to them, or walk on.", words(now) > WORDS ? all : now,
+        return new Next(Kind.LEARN, clearing, "The band", "The band is", "band", night ? "Go back to the fire." : "Go back to them, or walk on.", words(now) > WORDS ? all : now,
                 night ? CAMP : WALKED, 0, true);
     }
 

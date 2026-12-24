@@ -1,0 +1,80 @@
+{
+  "Model": "Items/FragmentRPG/Props/Guest_Lava_Wolf.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Guest_Lava_Wolf_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.4,
+      "Y": 0.0,
+      "Z": -0.7
+    },
+    "Max": {
+      "X": 0.4,
+      "Y": 1.2,
+      "Z": 0.9
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Lava_Wolf/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Lava_Wolf/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Run": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Lava_Wolf/Run.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Bite": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Lava_Wolf/Bite.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Lava_Wolf/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#c52",
+    "Radius": 4
+  },
+  "Particles": [
+    {
+      "SystemId": "Rpg_Hawk_Embers",
+      "TargetNodeName": "Slab2"
+    },
+    {
+      "SystemId": "Rpg_Hawk_Embers",
+      "TargetNodeName": "Tail2"
+    }
+  ]
+}

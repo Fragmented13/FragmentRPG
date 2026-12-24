@@ -85,6 +85,10 @@ row("Obsidian Wall", "Lava Wave", "The lava stops before your band and stands as
     whole=[sound("wall up", on="by", at=200)])
 row("Ashfall", "Lava Wave", "Ash comes down on their whole side and turns the ground and the bodies grey.",
     whole=[ground("ash", "side", stays="round")], holds=[H("mark clumsy", "worn", "ash"), H("mark clumsy", "body", "plain", where="tint")])
+# what a Trophy takes from whom it fells: the names the rules give them (growth.json, trophies) and what flies to his hand for each (casts6.trophies)
+TROPHIES = [("Grave Grip", "grip"), ("Numbing Claw", "claw"), ("Pack Fang", "fang"), ("Wild Tusk", "tusk"), ("Bone Quiver", "bone"), ("Witch's Rattle", "rattle"), ("Bursting Hide", "hide"), ("Chief's Rage", "crown")]
+# whose colours borrowed arrows wear: the element of the last spell the band cast
+BORROWED = [("arrow", "plain"), ("burning arrow", "fire"), ("frosted arrow", "ice"), ("copper arrow", "storm"), ("lit arrow", "light"), ("flint arrow", "earth"), ("void arrow", "void")]
 row("Lava Wolf", "Lava Wave", "A wolf of fire climbs out of the lava, stands by your front rank and bites for three turns.",
     holds=[H("beast", "guest", "ember wolf", on="band", where="front")], on=[("STRIKES", [sound("ember wolf", on="by"), hit(BITE, at=300)])],
     whole=[sound("ember wolf", on="by", at=300)])
@@ -116,11 +120,11 @@ row("Avalanche", "Heavy Blow", "The one he fells tears a furrow along its rank, 
     {"windup": 450}, on=[("HARM", [ground("furrow", "line", from_="struck", stays="fight"), mote("stone", from_="struck", n=3, ms=220, at=-180), hit(EARTH), jolt(1.4)])])
 row("Coiled Blow", "Heavy Blow", "He goes down on one knee and glows, his die open over him, and climbs turn by turn. Then one leap out of the dark and a crater.",
     {"reach": "leap", "windup": 300, "travel": 420, "recoil": 440, "linger": 200, "settle": 600, "lay": {"reach": "none", "windup": 500, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
-    fly=[sound("leap", on="by")], hit=[ground("crater", stays="fight"), jolt(2.2, 266)], holds=[H("coil", "body", "fire", on="by", where="tint"), H("coil", "worn", "die", on="by", count="n")], on=[("BLOW_FALLS", [sound("dark"), beat(500)])],
+    fly=[sound("leap", on="by")], hit=[ground("crater", stays="fight"), jolt(2.2, 266)], holds=[H("coil", "body", "fire", on="by", where="tint"), H("coil", "body", "kneel", on="by", where="pose"), H("coil", "worn", "die", on="by", count="n")], on=[("BLOW_FALLS", [sound("dark"), beat(500)])],
     lay=[sound("fuse", on="by", at=250)],
     whole=[sound("burst", on="by")])
 row("Rodeo", "Heavy Blow", "He leaps in a high arc over their front rank and lands on the shoulders of any one of them.",
-    {"reach": "leap", "windup": 300, "travel": 620, "recoil": 500}, fly=[sound("leap", on="by")], hit=[ground("blown", stays="round")], holds=[H("mark clumsy", "worn", "dizzy")])
+    {"reach": "mounts", "windup": 300, "travel": 620, "hits": 620, "recoil": 420}, fly=[sound("leap", on="by")], hit=[L("clip", "kneel", on="by", ms=600), jolt(1.4), ground("blown", stays="round")], holds=[H("mark clumsy", "worn", "dizzy")])
 row("Whirlwind", "Cleave", "He spins, and spins again for as long as the next die beats the last. The ring swept into the ground is wider for each spin.",
     gap=330, fly=[sound("spin", on="by"), move("spins", on="by", ms=300)], whole=[ground("swept", "around", on="first", count="throws", stays="fight")], on=[("SPINS", [sound("spin", n=2)]), ("SPIN_STOPS", [L("clip", "guard", on="by")])])
 row("Red Harvest", "Cleave", "A red thread is pulled out of each enemy he hits and closes a wound of the hero it had hurt.",
@@ -148,7 +152,7 @@ row("Stolen Thunder", "Sunder", "Lightning runs out of its weapon along his blad
 row("Crackplate", "Sunder", "A slab of its armour comes off, flies to him and stays on his shoulder, one more for each hit.",
     lands(EARTH), holds=[H("plates", "worn", "plates", count="n"), H("bared", "worn", "bared", count="n")], on=[("PLATE", [mote("slab", on="by", from_="target"), jolt(1.2)])])
 row("Trophy", "Execute", "The light goes for a moment. Something of the one he felled flies into his hand.",
-    {"windup": 700, "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1300)], on=[("TROPHY", [sound("coin", at=560), mote("coin", from_="other", ms=640)])])
+    {"windup": 700, "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1300)], on=[("TROPHY", [sound("coin", at=820)] + [mote(word, from_="other", ms=900, kin=name) for name, word in TROPHIES])])
 row("Old Wounds", "Execute", "Every wound of the round opens again on the one body, in the colours of those who gave them.",
     {"windup": 700, "linger": 400, "settle": 600}, on=[("HARM", [hit(BLADE), hit(FIRE, at=80), hit(LIGHT, at=160), mote("blood", on="by", from_="target", n=6), jolt(2.4, 266)])])
 row("Dread", "Execute", "The one he fells drops, and a die rolls over each of the others. Who rolls low turns round and runs away.",
@@ -256,7 +260,7 @@ row("Dead Last", "Pinning Shot", "One arrow stands in its foot for the rest of t
 row("Long Rain", "Arrow Rain", "The arrows stand in the ground under the rank, more of them each turn it rains.",
     {"reach": "drop", "travel": 300}, fly=[sound("rain", on="by"), shot("arrow", "sky", n=3, ms=300)], holds=[H("cast", "guest", "standing arrows", where="rank", count="aged")])
 row("Borrowed Fire", "Arrow Rain", "The arrows leave the bow in the colour of the last spell the band cast, and land as that.",
-    {"reach": "drop", "travel": 300}, fly=[sound("rain", on="by"), shot("arrow", "sky", n=2, ms=300)],
+    {"reach": "drop", "travel": 300}, fly=[sound("rain", on="by")] + [shot(look, "sky", n=2, ms=300, kin=kin) for look, kin in BORROWED],
     on=[("BORROWS", [mote("fire", on="by", from_="other", n=3, kin="fire"), mote("mana", on="by", from_="other", n=3, kin="ice"), mote("storm", on="by", from_="other", n=3, kin="storm"), mote("light", on="by", from_="other", n=3, kin="light"), mote("stone", on="by", from_="other", n=3, kin="earth"), mote("mana", on="by", from_="other", n=3, kin="void")])])
 row("Pincushion", "Arrow Rain", "Every arrow goes into one body, one after another, and they stay in it.",
     {"template": "bolt", "reach": "shot", "element": "plain", "windup": 400, "travel": 420, "hits": 100, "recoil": 440, "linger": 200, "settle": 600}, fly=[shot("arrow", "arc", n=6, ms=420)], holds=[H("arrows", "worn", "pins", count="n")])
@@ -269,12 +273,12 @@ row("Bounty", "Quarry", "A gold coin turns over the quarry and flies to whoever 
 row("There and Back", "Piercing Shot", "The arrow goes through them, curves round behind and comes back through them to her hand.",
     {"travel": 300, "hits": 160, "spread": [0, 90, 90, 90], "recoil": 300, "linger": 200, "settle": 600}, gap=460, fly=[shot("arrow", "through", size=1.4, ms=300)], on=[("BACK", [shot("arrow", "back", on="by", from_="struck", size=1.4, ms=600)])])
 row("Skewer", "Piercing Shot", "One long shaft goes through two bodies and stays. When one is struck, both jerk.",
-    {"travel": 300}, fly=[shot("arrow", "through", size=1.6, ms=300)], holds=[H("link", "link", "shaft", on="target")], on=[("HARM", [hit(ARROW, kin="link"), mote("blood", from_="struck", ms=200, kin="link", at=-160)])])
+    {"travel": 360}, fly=[shot("long shaft", "through", ms=360)], holds=[H("link", "link", "shaft", on="target")], on=[("HARM", [hit(ARROW, kin="link"), mote("blood", from_="struck", ms=200, kin="link", at=-160)])])
 row("Stormshaft", "Piercing Shot", "A shaft of copper crackles in the body until the next blow calls lightning down on its rank.",
-    {"travel": 300}, fly=[shot("arrow", "through", size=1.4, ms=300)], holds=[H("shaft", "worn", "copper", on="target")],
+    {"travel": 360}, fly=[shot("copper arrow", "through", size=1.25, ms=360)], holds=[H("shaft", "worn", "copper", on="target")],
     on=[("LIGHTNING", [sound("thunder", at=180), beat(420), shot("lightning", "sky", on="front", ms=120, at=180), ground("scorch", "front", on="front", stays="round", at=300)])])
 row("Night Watch", "Skyfall", "Night falls for the round. Whoever steps up is lit by one arrow out of the dark.",
-    {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=23.5)], fly=[shot("arrow", size=1.4, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
+    {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=23.5)], lay=[shot("lit arrow", "up", on="by", ms=620)], fly=[shot("lit arrow", size=1.3, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
     gather=[sound("dark", on="by")])
 row("Every Arrow", "Skyfall", "The sky falls on all of them, and every arrow that already stands in a body strikes again.",
     {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1000)], fly=[sound("rain", on="by"), shot("arrow", "sky", n=4, ms=400)], on=[("HARM", [hit(ARROW), hit(CRIT)])], holds=[H("arrows", "worn", "pins", count="n")])
@@ -319,8 +323,10 @@ def S(model, clip=None, painted=False, size=1, turns=0):
     if turns: d["turns"] = turns
     return d
 def paint(name, size=1, turns=0): return S(name, "Loop", True, size, turns)
-SHOTS = [("arrow", S("Arrow_Crude")), ("fireball", S("Fireball")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", paint("Rpg_Shot_Bomb")), ("rock", paint("Rpg_Shot_Rock", 1.7)),
-       ("shield", paint("Rpg_Shot_Shield")), ("sunbeam", paint("Rpg_Shot_Sunbeam", 1.2)), ("lightning", paint("Rpg_Shot_Lightning", 1.2))]
+ARROWS = [("arrow", ""), ("burning arrow", "_Fire"), ("frosted arrow", "_Ice"), ("copper arrow", "_Storm"), ("lit arrow", "_Light"), ("flint arrow", "_Earth"), ("void arrow", "_Void"), ("arcane arrow", "_Arcane"), ("long shaft", "_Long")]
+# (Dec 24) what flies is ours: design/render/casts6.py; whoever sends it off holds it before that (stage/Casts.held)
+SHOTS = [(word, S("Rpg_Cast_Arrow" + look, "Fly")) for word, look in ARROWS] + [("fireball", S("Rpg_Cast_Fire", "Fly")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", S("Rpg_Cast_Bomb", "Fly")), ("rock", paint("Rpg_Shot_Rock", 1.7)),
+       ("shield", S("Rpg_Cast_Shield", "Fly")), ("sunbeam", paint("Rpg_Shot_Sunbeam", 1.2)), ("lightning", paint("Rpg_Shot_Lightning", 1.2))]
 def G(model, size=1, clips=None, up=0, **k):
     d = D([("model", model)])
     if size != 1: d["size"] = size
@@ -328,13 +334,13 @@ def G(model, size=1, clips=None, up=0, **k):
     if clips: d["clips"] = D(clips)
     d.update(k); return d
 OURS = [("comes", "On"), ("idle", "Loop"), ("goes", "Off")]
-GUESTS = [("ember wolf", G("Emberwulf", 0.9, [("comes", "Spawn"), ("idle", "Idle"), ("runs", "Run"), ("strikes", "Emberwulf_Default:Bite"), ("goes", "Laydown")], comes=1000, goes=900, contact=383)),
+GUESTS = [("ember wolf", G("Rpg_Guest_Lava_Wolf", 1, [("comes", "On"), ("idle", "Loop"), ("runs", "Run"), ("strikes", "Bite"), ("goes", "Off")], comes=1000, goes=900, contact=383)),
         ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)),
         ("banner", G("Rpg_Guest_Banner", 1, OURS, painted=True, grows=0.14)), ("great die", G("Rpg_Guest_Great_Die", 1, OURS, painted=True, steps=20)),
         ("firefly", G("Rpg_Guest_Firefly", 1.3, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
         ("great shield", G("Rpg_Guest_Great_Shield", 1.15, OURS, painted=True, steps=3)), ("standing arrows", G("Rpg_Guest_Standing_Arrows", 1, OURS, painted=True, steps=6))]
 LINKS = [("thread", D([("model", "Rpg_Line_Thread"), ("clip", "Loop"), ("size", 1.3), ("gap", 0.61)])), ("red thread", D([("model", "Rpg_Line_Red_Thread"), ("clip", "Loop"), ("size", 1.3), ("gap", 0.61), ("sag", 0.15)])),
-       ("rope", D([("model", "Rpg_Line_Rope"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("sag", 0.3)])), ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("past", 0.9)])),
+       ("rope", D([("model", "Rpg_Line_Rope"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.62), ("sag", 0.3)])), ("shaft", D([("model", "Rpg_Line_Shaft"), ("clip", "Loop"), ("gap", 0.5), ("past", 0.95), ("first", "Rpg_Line_Shaft_Vanes"), ("last", "Rpg_Line_Shaft_Head"), ("near", 0.34)])),
        # (the lands' creatures, design/render/worn5.py: the Spider's thread, an Eye's stare and its ray, what feeds Hedera, the Toad's tongue)
        ("silk", D([("model", "Rpg_Line_Silk"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.62), ("sag", 0.18)])), ("gaze", D([("model", "Rpg_Line_Gaze"), ("clip", "Loop"), ("size", 1.15), ("gap", 0.75)])),
        ("void", D([("model", "Rpg_Line_Void"), ("clip", "Loop"), ("size", 1.2), ("gap", 0.66)])), ("root", D([("model", "Rpg_Line_Root"), ("clip", "Loop"), ("size", 1.25), ("gap", 0.66), ("sag", 0.35)])),
@@ -354,7 +360,7 @@ base["forms"] = rows; base["cards"] = cards
 base["shots"] = D([("about", "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way; sits: it comes to sit on the body (perches), and its flight ends so far before that place and over it, where the one that sits sets out from, and it leaves it so far over it. The game's own flights are look.json's flight.")]+SHOTS)
 base["guests"] = D([("about", "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs. One whose look is = and a creature's name is that creature.")]+GUESTS)
 base["perches"] = D([("about", "Where something that sits on a body (a guest's where: perch) has its feet: so far ahead of the body's feet, to its near side and up, in parts of its height. A body that is not named: Forms.perch.")]+[(k, list(v)) for k, v in PERCHES])
-base["links"] = D([("about", "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle.")]+LINKS)
+base["links"] = D([("about", "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle; first, last: the models at its two ends; near: how far toward the eye it lies.")]+LINKS)
 
 
 def written(d):

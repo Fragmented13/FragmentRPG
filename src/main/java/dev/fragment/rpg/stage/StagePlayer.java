@@ -178,6 +178,8 @@ public final class StagePlayer implements FightLog {
         Skill skill;            // null: a Guard, or a Daybreak until its roll is told
         UnitDef.Power power;    // a Daybreak: the class power that is the action
         Roll roll;
+        /** The same dice as the screen shows them, read while everybody still stood as the roll found them. */
+        Throw thrown;
         boolean payback;        // the Warrior's answer to a clumsy blow; (R3) or the Ranger's Follow Shot, played as it is
         /** (R3) The name its beat is told by when it is an answer (Payback, Follow Shot); Steady taken on this shot. */
         String answer;
@@ -1026,6 +1028,7 @@ public final class StagePlayer implements FightLog {
         Act a = evolved != null ? evolved.forRoll(roll, forRoll(roll)) : forRoll(roll);
         if (a == null) return;
         a.roll = roll;
+        a.thrown = Throw.of(k, roll);
         if (a.skill == null) a.skill = roll.skill;
         if (rf != null) {               // (R6) the Refrain logged just before: it answers this roll
             a.refrain = rf;
@@ -1768,11 +1771,13 @@ public final class StagePlayer implements FightLog {
         // (R5) a card turned the attack onto its holder (Watchman): the same dice, read against him, are the roll now
         if (act != null && act.roll != null && act.actor == roll.actor && act.roll.dice == roll.dice) {
             act.roll = roll;
+            act.thrown = null;
             return act;
         }
         for (Act q : queued) {
             if (q.roll != null && q.actor == roll.actor && q.roll.dice == roll.dice) {
                 q.roll = roll;
+                q.thrown = null;
                 return q;
             }
         }
@@ -1943,12 +1948,12 @@ public final class StagePlayer implements FightLog {
             int tDie = tWind + p.windup / 2;
             if (beat > 0) {             // (R6) the first die as it fell, then the Refrain's: the ribbon shows each in turn
                 int tSing = tDie + beat;
-                cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, beat, NONE, NONE, name, null, firstDice(x.roll)));
-                cues.add(new Cue(tSing, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tSing), NONE, NONE, name, null, againDice(x.roll)));
+                cues.add(Cue.roll(tDie, u, name, firstDice(x.roll), beat, Throw.first(k, x.roll)));
+                cues.add(Cue.roll(tSing, u, name, againDice(x.roll), Math.max(300, t + length - tSing), Throw.again(k, x.roll)));
                 sing(rf, tSing);
             } else {
                 if (evolved != null) evolved.roll(x, tDie, Math.max(300, t + length - tDie));
-                else cues.add(new Cue(tDie, Cue.Kind.PANEL, "roll", u, null, Math.max(300, t + length - tDie), NONE, NONE, name, null, dice(x.roll)));
+                else cues.add(Cue.roll(tDie, u, name, dice(x.roll), Math.max(300, t + length - tDie), thrown(x)));
                 if (rf != null) sing(rf, tDie + 200);       // (R6) S1's d4: the word and the Verse spent, no more
             }
         }
@@ -2219,6 +2224,12 @@ public final class StagePlayer implements FightLog {
 
     /** What a wind-up that grew leaves of the settle at least, ms: the camera's way back. */
     private static final int MIN_SETTLE = 200;
+
+    /** A move's dice as the screen shows them. */
+    Throw thrown(Act x) {
+        if (x.thrown == null && x.roll != null) x.thrown = Throw.of(k, x.roll);
+        return x.thrown;
+    }
 
     /** (R6) The die a reading kept before the Refrain's: the one die, or the higher or the lower of two by its terms. */
     private static int firstKept(Roll r, Roll.Reading o) {

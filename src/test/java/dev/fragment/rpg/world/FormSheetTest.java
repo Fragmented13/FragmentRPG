@@ -331,7 +331,9 @@ class FormSheetTest {
         for (Motes.Spot s : b.motes.at(b.now, b::middleOf)) {
             things.add(thing(s.mote().look.model(), s.landed() ? "Off" : "Loop", b.now - (s.landed() ? s.mote().lands : s.mote().start), s.at(), s.size(), toEye(b, s.at()), null));
         }
-        for (Extras.Shown s : b.extras.shown(b.now, b)) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
+        List<Extras.Shown> shown = new ArrayList<>(b.extras.shown(b.now, b));
+        shown.addAll(b.casts.shown(b.now, b));
+        for (Extras.Shown s : shown) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
         for (dev.fragment.rpg.stage.Waves.Cell c : b.cells) {                  // what runs along the ground: turned as the lane lies, not to the eye
             if (b.now >= c.at() && b.now < c.until()) things.add(thing(c.model(), dev.fragment.rpg.stage.Waves.CLIP, b.now - c.at(), new double[]{c.where(b.now)[0], c.where(b.now)[1], 0.02}, c.size(), 0, null));
         }

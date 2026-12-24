@@ -43,10 +43,11 @@ final class Arms {
         return of.isEmpty() ? null : String.join(", ", of);
     }
 
-    static void shows(OnFoot o) {
+    /** Shows it; how long it takes, ms: 0 where there is nothing to show. */
+    static long shows(OnFoot o) {
         List<Bearer> who = bearers(o.band.members, o.band.mine);
         String all = words(o.look.heroes, who, o.step());
-        if (all == null || o.step() < 2) return;
+        if (all == null || o.step() < 2) return 0;
         Store<EntityStore> store = o.world.getEntityStore().getStore();
         Vector3d him = new Vector3d(o.band.members.get(o.band.mine).pos);
         float way = o.realm.clearings().getFirst().yawOut();
@@ -87,6 +88,7 @@ final class Arms {
             if (o.state == OnFoot.State.WALK) for (Bearer b : who) if (b.seat() != o.band.mine) o.band.call(o.world.getEntityStore().getStore(), b.seat());
             return false;
         });
+        return over - System.currentTimeMillis();
     }
 
     private static void lifts(OnFoot o, int seat) {

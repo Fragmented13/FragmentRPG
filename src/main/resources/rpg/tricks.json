@@ -97,7 +97,7 @@
     "rises": {"of": "kneel", "do": [{"clip": "rise"}, {"jolt": 1.4, "at": 600}, {"sound": "SFX_Trork_Chieftain_Alerted", "at": 300}]},
     "scared": {"of": "nerve", "do": [{"sound": "SFX_Goblin_Scrapper_VO_Scared"}]},
     "packs": {"of": "loot", "do": [{"sound": "SFX_Goblin_Scrapper_VO_Dig_Find"}]},
-    "drops it": {"of": "fuse", "do": [{"show": "Rpg_Prop_Fire_Burst"}, {"ground": "scorch", "key": "blast", "where": "spot"}, {"jolt": 1.2}, {"sound": "SFX_Goblin_Lobber_Bomb_Death"}]},
+    "drops it": {"of": "fuse", "do": [{"show": "Rpg_Prop_Bomb_Blast"}, {"ground": "scorch", "key": "blast", "where": "spot"}, {"jolt": 1.2}, {"sound": "SFX_Goblin_Lobber_Bomb_Death"}]},
     "sticks": {"of": "stuck", "do": [{"clip": "stuck"}, {"sound": "SFX_Goblin_Miner_VO_Downstrike_Land"}]},
     "pulls free": {"of": "stuck", "do": [{"clip": "free"}, {"sound": "SFX_Goblin_Miner_VO_Downstrike_Free"}]},
     "door": {"of": "door", "do": [{"sound": "SFX_Wood_Hit"}]},

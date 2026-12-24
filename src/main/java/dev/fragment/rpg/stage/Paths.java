@@ -30,7 +30,12 @@ public final class Paths {
      * somebody, turning; crosses: over to the other side on its feet, and there from now on.
      */
     public static final Set<String> WAYS = Set.of("thrown", "dragged", "steps", "walks", "leap", "behind", "lifted", "drops", "sinks", "slips", "out", "back", "flees",
-            "swallowed", "held", "free", "spins", "knockback", "charges", "pit", "among", "pulled", "aloft", "tossed", "crosses");
+            "swallowed", "held", "free", "spins", "knockback", "charges", "pit", "among", "pulled", "aloft", "tossed", "crosses", "mounts");
+
+    /** Whether it leaps at whom it strikes: down before them, or (mounts, Dec 24: the Rodeo) onto their shoulders, and there until it goes home. */
+    public static boolean leaps(String way) {
+        return way.equals("leap") || way.equals("mounts");
+    }
 
     /** Whether whoever stands at the end of this way looks back the way it came: at the backs it leapt over, or at those it has left. */
     public static boolean turned(String way) {
@@ -195,7 +200,7 @@ public final class Paths {
             case "swallowed" -> other == null ? new double[]{now[0], now[1], -2.4} : new double[]{other[0], other[1], -2.4};
             case "held" -> other == null ? own : new double[]{other[0] - ahead * 1.35, other[1], 0};
             case "leap", "charges", "pit", "among", "pulled", "tossed", "crosses" -> other == null ? own : new double[]{other[0], other[1], 0};
-            case "aloft" -> other == null ? own : new double[]{other[0], other[1], size};
+            case "aloft", "mounts" -> other == null ? own : new double[]{other[0], other[1], size};
             case "sinks", "slips", "spins" -> seat == null ? now.clone() : new double[]{seat[0], seat[1], now[2]};
             default -> own;                         // thrown, dragged, on its feet: into its seat as the rules have it now
         };
@@ -214,9 +219,9 @@ public final class Paths {
                 at[2] = Math.max(0, at[2]) + 2.4 * Math.sin(Math.PI * Math.pow(p, 0.9));
                 return new double[]{at[0], at[1], at[2], p < 1 ? 1.5 * p : 0};
             }
-            case "leap", "behind" -> {
+            case "leap", "mounts", "behind" -> {
                 double[] at = along(a, b, ease(p));
-                at[2] += (way.equals("leap") ? 1.7 + 0.12 * far : 2.6 + 0.1 * far) * Math.sin(Math.PI * p);
+                at[2] += (leaps(way) ? 1.7 + 0.12 * far : 2.6 + 0.1 * far) * Math.sin(Math.PI * p);
                 return new double[]{at[0], at[1], at[2], 0};
             }
             case "among" -> {                       // a hop over their shoulders

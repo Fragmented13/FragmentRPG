@@ -47,16 +47,18 @@ class MarkedTest {
     }
 
     @Test
-    void theGemHangsUntilTheBlowLandsAndSaysWhoseItIs() {
+    void theGemHangsUntilTheBlowLandsAndSaysIfItIsABlowOrHelp() {
         Wear w = Wear.load(false);
         Marked m = new Marked(w, u -> u, false);
         m.mark(mark("target", tank, wolf, 1300), 1000);
         m.mark(mark("target", wolf, mage, 0), 1000);
-        assertEquals(Marked.FRIEND, w.worn(1100).get(0).look.word());
+        assertEquals(Marked.AIMED, w.worn(1100).get(0).look.word(), "a wolf aims at him: red gold, though he is one of the band");
         assertEquals(Marked.AIMED, w.worn(1100).get(1).look.word());
         assertEquals(1, w.worn(2250).stream().filter(x -> !x.leaving()).count(), "one a cue says nothing of goes by itself");
         assertTrue(w.worn(2310).stream().allMatch(Wear.Worn::leaving));
         assertEquals(0, w.worn(4000).size());
+        m.mark(mark("target", tank, mage, 800), 5000);
+        assertEquals(Marked.FRIEND, w.worn(5100).get(0).look.word(), "what a friend sends is blue and white");
     }
 
     @Test

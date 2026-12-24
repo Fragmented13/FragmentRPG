@@ -138,7 +138,7 @@ class RangerPlayTest {
                     if (c.kind == Cue.Kind.EFFECT) assertTrue(knownEffects.contains(c.what), "her " + b.move + ": the effect role " + c.what);
                     if (c.kind == Cue.Kind.EFFECT && c.what.equals("travel") && c.other != null) {
                         assertEquals("plain", c.text, b.move + " flies as the plain element");
-                        assertEquals("Arrow_Crude", LOOK.flight("plain"), "the plain element flies the game's arrow");
+                        assertEquals("Rpg_Cast_Arrow", LOOK.flight("plain"), "the plain element flies our arrow");
                     }
                 }
                 if (b.move.equals("Piercing Shot")) {
