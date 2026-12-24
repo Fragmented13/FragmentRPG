@@ -74,6 +74,7 @@
  "switches": {
   "foes": {
    "on": {
+    "BLOAT": 3,
     "RD.FOE1": 0.38,
     "RD.FOE2": 0.48,
     "RD.FOE3": 0.5,
@@ -88,6 +89,10 @@
     "RD.FOEHP3D1": 0.85,
     "RD.FOEHP3D2": 0.85,
     "RD.FOEHP3D3": 0.9,
+    "MINIBOSS.hp": 2.25,
+    "MINIBOSS.enrage": 0.0,
+    "BOSS.hp": 3.6,
+    "BOSS.enrage": 0.5,
     "FOES": 2,
     "WOUNDS": 1,
     "RD.FOE_Tank": 0.24,
@@ -104,6 +109,7 @@
     "RD.FOEHP_ally": -0.152
    },
    "off": {
+    "BLOAT": 2.0,
     "RD.FOE1": 0.35,
     "RD.FOE2": 0.38,
     "RD.FOE3": 0.41,
@@ -118,6 +124,10 @@
     "RD.FOEHP3D1": 1.1,
     "RD.FOEHP3D2": 1.2,
     "RD.FOEHP3D3": 1.35,
+    "MINIBOSS.hp": 1.1,
+    "MINIBOSS.enrage": 0.667,
+    "BOSS.hp": 2.65,
+    "BOSS.enrage": 0.667,
     "FOES": 0,
     "WOUNDS": 0,
     "RD.FOE_Tank": 0.0,

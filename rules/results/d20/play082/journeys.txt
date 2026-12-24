@@ -1,0 +1,7 @@
+coop 1 2155 460c406dc6e6f160 won, 30 stops, lost at -, minutes 119.41999999999997
+Tank+Warrior+Ranger+Healer 1 2696 d8c55bd88245d7d9 won, 30 stops, lost at -, minutes 145.7283333333333
+Tank+Ranger+Mage+Healer 1 3114 53393fce043de095 won, 30 stops, lost at -, minutes 128.51166666666663
+Warrior+Ranger+Mage+Healer 1 2529 b23567c8c99cb82b won, 30 stops, lost at -, minutes 127.88666666666663
+Tank+Warrior+Mage+Ranger 1 2386 7db4bafe573b6eb1 won, 30 stops, lost at -, minutes 122.3783333333333
+solo 1 2278 86162d858164e45f won, 30 stops, lost at -, minutes 147.39499999999998
+Ranger/Bear+Wolf+Owl 1 1833 7aa651399d1c0257 lost, 22 stops, lost at 12,21, minutes 153.31666666666666

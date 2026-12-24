@@ -404,8 +404,8 @@ final class Deck {
                     + (e.acts() > 1 ? " It attacks twice a turn now." : "");
         }
         if (k.CHIEF_WILD == 2 && e.name.equals(Unit.CHIEFTAIN)) {
-            return Dice.bloodrage(k, e) ? "It has gone wild: it attacks twice a turn and hits more often, but you hit it more often too."
-                    : "Once " + gone(e) + " of its health is gone it goes wild: it attacks twice a turn and hits more often.";
+            return Dice.bloodrage(k, e) ? "It has gone wild: two attacks a turn, and it hits more often. So do you."
+                    : "Once " + gone(e) + " of its health is gone it goes wild: two attacks a turn, and everyone hits more often.";
         }
         if (k.AURA == 2 && e.name.equals(Unit.WITCH)) {
             boolean shows = !e.intents.isEmpty() && e.intents.get(0).skill.kind == Skill.Kind.CHANT;
