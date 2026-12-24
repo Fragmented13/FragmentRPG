@@ -1513,7 +1513,7 @@ final class Battle {
         double walks = walksIn(u);
         if (walks > 0) {
             settleSoon(u);
-            waits(u, walks);
+            if (!hides(u)) waits(u, walks);
             return;
         }
         if ("climb".equals(look.enter(u.unit.name))) {
@@ -1551,6 +1551,21 @@ final class Battle {
         return sc == null ? 0 : sc.from();
     }
 
+    /**
+     * A boss that comes out of something its scene stands there (a hole in the air, a bud of roots: moments.json comes, hidden) is nowhere to be seen until then: it
+     * waits as deep under the floor as it is tall, so far behind its seat as the scene says, and is due in its seat by the same clock. False: it is no such one.
+     */
+    private boolean hides(BattleUnit u) {
+        Moments.Scene sc = opening(u);
+        if (sc == null || !sc.hidden()) return false;
+        Vector3d at = behind(u, sc.from());
+        at = new Vector3d(at == null ? u.seat : at);
+        at.y = u.seat.y - (u.place != null ? u.place.size() : u.look.box()).tall() - 1.5;
+        stands(u, at);
+        held.take(Held.Thing.BODY, System.currentTimeMillis());
+        return true;
+    }
+
     /** A boss waits behind its seat until its scene brings it (MOVE comes); if that never comes, its place is due by the clock (stage.Held). */
     private void waits(BattleUnit u, double blocks) {
         for (double by = blocks; by > 1; by -= 1) {
@@ -1574,7 +1589,7 @@ final class Battle {
     private void stands(BattleUnit u, Vector3d at) {
         u.pos.set(at);
         TransformComponent tc = store().getComponent(u.ref, TransformComponent.getComponentType());
-        if (tc != null) tc.setPosition(new Vector3d(at));
+        if (tc != null) tc.setPosition(u.origin(at));
     }
 
     /** settleSoon at times of its own: one that comes in mid-fight is let climb out of the ground first. */
@@ -2472,6 +2487,7 @@ final class Battle {
             BattleUnit u = foes.get(i);
             Vector3d from = stood.get(i);
             if (from != null && walksIn(u) > 0) {       // a boss stays where it was met until its scene walks it to its seat
+                if (hides(u)) continue;
                 stands(u, from);
                 turn(store, u.ref, u.yaw);
                 held.take(Held.Thing.BODY, now);

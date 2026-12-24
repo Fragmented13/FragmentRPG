@@ -224,6 +224,7 @@ public final class Board implements Extras.Where {
     public void begin(Segment seg) {
         while (!due.isEmpty()) cue(due.remove(0));          // a segment of no length: its cues are played all the same
         due.addAll(seg.cues);
+        for (Cue c : seg.cues) if (c.what.equals("comes") && "hidden".equals(c.text) && bodies.get(c.unit) != null) bodies.get(c.unit).gone = true;
         playing = seg;
         began = now;
     }
@@ -244,6 +245,7 @@ public final class Board implements Extras.Where {
         Body b = c.unit == null ? null : bodies.get(c.unit);
         switch (c.kind) {
             case MOVE -> {
+                if (c.what.equals("comes") && b != null) b.gone = false;
                 if (c.what.equals("arrive")) arrive(c);
                 else if (b != null && !b.gone) goes(b, c);
             }
@@ -550,7 +552,7 @@ public final class Board implements Extras.Where {
                 return;
             }
             case "comes" -> {               // a boss walks into its scene, and stands in its seat at the end
-                double back = 4;
+                double back = Double.isNaN(c.from) ? 4 : c.from;
                 b.f = b.laid.f() + back;
                 b.r = b.laid.r();
                 slide(b, new double[]{b.laid.f(), b.laid.r()}, ms, false, true);

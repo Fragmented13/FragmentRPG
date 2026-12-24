@@ -1618,7 +1618,7 @@ public final class StagePlayer implements FightLog {
             switch (b.does()) {
                 case "comes" -> {
                     if (star == null) continue;
-                    put(t, Cue.Kind.MOVE, "comes", star, null, b.ms(), NONE, NONE, null);
+                    put(t, Cue.Kind.MOVE, "comes", star, null, b.ms(), b.num("from", 4), NONE, b.flag("hidden") ? "hidden" : null);
                     for (int i = 0; i < b.many("steps"); i++) {
                         int s = t + (int) b.nth("steps", i, 0);
                         put(s, Cue.Kind.SCENE, "step", star, null, 0, NONE, i, b.str("leaves"));

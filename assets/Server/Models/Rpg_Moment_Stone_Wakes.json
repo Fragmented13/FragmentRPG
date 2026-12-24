@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Stone_Wakes.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Stone_Wakes_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.19,
+      "Y": 0.0,
+      "Z": -2.19
+    },
+    "Max": {
+      "X": 2.19,
+      "Y": 3.28,
+      "Z": 2.19
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Stone_Wakes/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

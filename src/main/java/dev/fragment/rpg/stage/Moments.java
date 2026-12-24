@@ -75,6 +75,12 @@ public final class Moments {
             for (Beat b : beats) if (b.does.equals("comes")) return b.num("from", 4);
             return 0;
         }
+
+        /** Nobody sees the one it is about before it comes: it comes out of something the scene stands there (a hole in the air, a bud of roots). */
+        public boolean hidden() {
+            for (Beat b : beats) if (b.does.equals("comes")) return b.flag("hidden");
+            return false;
+        }
     }
 
     /**

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Air_Torn.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Air_Torn_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.07,
+      "Y": 0.0,
+      "Z": -2.07
+    },
+    "Max": {
+      "X": 2.07,
+      "Y": 4.0,
+      "Z": 2.07
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Air_Torn/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

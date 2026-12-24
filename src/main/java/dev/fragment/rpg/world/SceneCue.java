@@ -276,6 +276,7 @@ final class SceneCue {
             this.b = b;
             this.u = u;
             this.from = new Vector3d(u.pos);
+            if (from.y < u.seat.y - 1) from.y = u.seat.y;           // it was nowhere to be seen (Battle.hides)
             this.start = start;
             this.ms = Math.max(1, ms);
             if (from.distanceSquared(u.seat) < 0.01) return;
@@ -294,7 +295,7 @@ final class SceneCue {
             }
             u.pos.set(from).lerp(u.seat, p);
             TransformComponent tc = b.store().getComponent(u.ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(u.pos));
+            if (tc != null) tc.setPosition(u.origin(u.pos));        // (an eye hangs over its place: without this it sank into the ground as it came, and stayed there)
             return true;
         }
 
@@ -304,7 +305,7 @@ final class SceneCue {
             Store<EntityStore> store = b.store();
             u.pos.set(u.seat);
             TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
-            if (tc != null) tc.setPosition(new Vector3d(u.seat));
+            if (tc != null) tc.setPosition(u.origin(u.seat));
             Battle.pose(store, u.ref, false);
             Battle.face(store, u);
         }

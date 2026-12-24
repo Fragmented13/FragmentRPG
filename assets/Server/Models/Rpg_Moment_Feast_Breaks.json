@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Feast_Breaks.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Feast_Breaks_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.1,
+      "Y": 0.0,
+      "Z": -3.1
+    },
+    "Max": {
+      "X": 3.1,
+      "Y": 2.58,
+      "Z": 3.1
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Feast_Breaks/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
