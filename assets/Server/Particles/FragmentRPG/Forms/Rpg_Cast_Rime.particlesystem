@@ -1,0 +1,17 @@
+{
+  "Spawners": [
+    {
+      "SpawnerId": "Rpg_Cast_Rime",
+      "PositionOffset": {
+        "X": 0.0,
+        "Y": 0.0,
+        "Z": 0.0
+      },
+      "FixedRotation": true
+    }
+  ],
+  "LifeSpan": 0.0,
+  "CullDistance": 60,
+  "BoundingRadius": 2.0,
+  "IsImportant": false
+}

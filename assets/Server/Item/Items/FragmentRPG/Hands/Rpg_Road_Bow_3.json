@@ -1,0 +1,10 @@
+{
+ "Parent": "Weapon_Shortbow_Combat",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_bow_3.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Bow_Iron.png",
+ "Model": "Items/FragmentRPG/Heroes/Bow_3.blockymodel",
+ "Texture": "Items/FragmentRPG/Heroes/Bow_3.png"
+}

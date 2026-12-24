@@ -55,6 +55,101 @@ Besides: the word of the trick stands under its creature's bar (`rules/foes` `Pl
 
 Moves that are a line from whoever makes them to whom they hit, as they land: Long Tongue `tongue`, Void Ray `void`, Great Stare `void`, Silk Thread `silk`.
 
+### What each blow lands as
+
+`look.json` `lands`; the drawings are `design/render/blows6.py` and `scenes6.py`. A heavy one, a critical and the blow that ends a life also do something to the ground under whom they strike (`look.json` `under`). Whatever is not named lands as its element.
+
+| Creature | Move | It lands as |
+|---|---|---|
+| Wolf | Bite | A bite: two jaws snap shut on him, a white line where the teeth meet, and the holes they leave. |
+|  | Rend | Claws: four gashes torn open one after another, white, then red as they close. |
+|  | Pounce | Claws: four gashes torn open one after another, white, then red as they close. |
+| Trork Warrior | Bite | An axe: a broad edge of steel falls from over his head, bites and is stopped; the split glows and closes. |
+|  | Heavy Swing | An axe: a broad edge of steel falls from over his head, bites and is stopped; the split glows and closes. |
+| Aberrant Brute | Heavy Swing | A fist of rotten flesh is driven into him, knuckles first; what is in it splashes. |
+|  | Sweep | A fist of rotten flesh is driven into him, knuckles first; what is in it splashes. |
+|  | Bite | Teeth gone brown in a green jaw; what they leave is sour. |
+|  | Burst | The Burst strikes: a crown of bile goes over him, bubbles pop, and it runs down him. |
+| Zombie | Bite | Teeth gone brown in a green jaw; what they leave is sour. |
+| Ghoul | Bite | Teeth gone brown in a green jaw; what they leave is sour. |
+|  | Rend | A dead hand's claws: four gashes as pale and cold as the moon. |
+| Skeleton Archer | Shot | What an arrow lands as: a hard star, two rings that jump back along the shaft, splinters; and the arrow itself, in blocks, that stands quivering in the body for a second before it drops. |
+|  | Volley | What an arrow lands as: a hard star, two rings that jump back along the shaft, splinters; and the arrow itself, in blocks, that stands quivering in the body for a second before it drops. |
+| Trork Chieftain | Heavy Swing | An axe: a broad edge of steel falls from over his head, bites and is stopped; the split glows and closes. |
+|  | Sweep | A blade: a crescent of steel comes down across him and breaks into slivers; the cut glows and cools; sparks. |
+|  | Crush | An axe: a broad edge of steel falls from over his head, bites and is stopped; the split glows and closes. |
+|  | Earthsplitter | Earthsplitter strikes: slabs as long as a man punch up out of the ground beneath him, fire in their cracks and between them. |
+| Trork Sentry | Spear Throw | A thrown spear goes in and stands in him, ringing, till it drops. |
+|  | Boot | A kick: the sole of a boot, nails and all, stamped on him. |
+| Spider | Fangs | Two long fangs come down; a sour green pops round them, and the two holes go on dripping. |
+|  | Silk Thread | A web is thrown over him: threads shoot out, the net draws tight and lets go thread by thread; knots of silk. |
+| Fen Stalker | Long Leap | Claws: four gashes torn open one after another, white, then red as they close. |
+|  | Rake | Claws: four gashes torn open one after another, white, then red as they close. |
+|  | Claw | Claws: four gashes torn open one after another, white, then red as they close. |
+| Mosshorn | Horn Toss | A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars. |
+|  | Stampede | A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars. |
+| Root Spirit | Root Lash | A thorned root comes over in a bow, cracks across him and is drawn back. |
+| Hedera | Thorn Rake | Three thorned vines are dragged across him; red scratches, leaves and thorns. |
+|  | Shriek | The Shriek strikes: the scream goes through him in bows of air, thorned roots shoot up round him and close. |
+| Goblin Scrapper | Club | A club, a fist: a hard knock with fat marks that jump off it, three bent waves that run on ahead, dust in clumps and splinters. |
+| Goblin Thief | Light Fingers | A handful of sand in his eyes: a fan of grains and a haze. |
+| Goblin Lobber | Lit Bomb | A lit bomb: a white ball in a black ring, fire that swells and tears, black smoke, the iron shell in pieces. |
+|  | Stone Toss | A thrown stone, a stomp: the boulder without fire in it. |
+| Goblin Miner | Pick Swing | A pick: one hard spike goes in and out behind; five cracks, stone that jumps back. |
+|  | Downstrike | A pick: one hard spike goes in and out behind; five cracks, stone that jumps back. |
+| Goblin Guardian | Door Shove | A whole door in his face, that splits into its planks and irons. |
+|  | Door Slam | A whole door in his face, that splits into its planks and irons. |
+| Goblin Burner | Fire Spray | A stream of fire washes over him from the side it came from; small flames stay on him. |
+| Goblin Mace | Great Mace | Iron: a white cross of light that rings in bows to both sides, a shower of sparks, iron chips. |
+| Magma Toad | Headbutt | A horn, a hard head, a whole beast: three wedges drive through, dust is flung to both sides, stars. |
+|  | Long Tongue | The end of a long wet tongue slaps on him and curls round him, spit flies, and it is drawn back. |
+| Firesteel Golem | Iron Fist | A fist of iron with fire in its seams is driven into him. |
+|  | Furnace Spin | What fire lands as: a white point, a sun, a ball of flame that swells and hollows into a ring of flame, torn into clumps that cool to red; a warm flash behind it and seven embers that fly. |
+| Feastmaster | Big Fist | A huge fist is driven into him, knuckles first. |
+|  | Belly Quake | Belly Quake strikes: earth and stone jump up under him, a dish and a bone with them. |
+|  | Goblin Toss | A goblin hits him like a sack: a pop, bows of air, stars that go round his head, a boot and a spoon. |
+| Void Larva | Nip | A small black jaw with a violet edge snaps. |
+| Void Crawler | Claw | Black claws: four violet gashes and splinters of black block. |
+|  | From Below | It breaks out of the ground beneath him: clods, dust, and black claws that close over him and sink. |
+| Voidtaken Goblin | Club | A club with something in it: the knock and its waves in violet, black splinters. |
+| Void Spectre | Cold Hand | A ghost's hand of ice closes round him, cracks and falls off in pieces; four bars of rime stay. |
+| Void Eye | Void Ray | The void: a slit cut in the air, and he stands before a hole with a burning edge; black splinters hang and are pulled in; it folds shut. |
+|  | Great Stare | The Great Stare strikes: an eye as wide as he is opens before him, looks him through, blinks and shuts. |
+| Void Necromancer | Grave Bolt | A hand of old bone closes round him out of a violet haze and falls to pieces. |
+| Void Tentacle | Lash | A tentacle comes over in a bow, cracks across him and is drawn back; a violet welt. |
+| Void Fiend | Green Blade | The Fiend's sword: a sour green crescent, a violet cut. |
+|  | Headsman | The Fiend's executioner's cut: a black sword, its light sour green. |
+| Voidtaken Bear | Swipe | Black claws: four violet gashes and splinters of black block. |
+|  | Stomp | A boulder with violet fire in its cracks, stamped out of the ground, flies apart. |
+|  | Rift Roar | Rift Roar strikes: three gaps tear open across him, black with stars in them, and shut. |
+| Void Guardian | Stone Fist | A fist of stone is driven into him and goes to pieces. |
+|  | Mountain Slam | Mountain Slam strikes: a boulder wider than he is comes down on him and goes to pieces. |
+| Great Void Eye | Void Ray | The void: a slit cut in the air, and he stands before a hole with a burning edge; black splinters hang and are pulled in; it folds shut. |
+|  | Great Stare | The Great Stare strikes: an eye as wide as he is opens before him, looks him through, blinks and shuts. |
+
+### The great moves
+
+Each is a scene (`tricks.json` `great`): it gathers at whoever makes it while it winds up, it strikes one after another, and something is left on the ground among them. Times are ms from the first blow.
+
+| Move | Piece | Where | At |
+|---|---|---|---|
+| Earthsplitter | Earthsplitter gathers: the ground about the Chieftain's feet cracks and glows, stones tear loose, rise and tremble, and fall as he strikes. | at its feet | -1800 |
+|  | What Earthsplitter leaves: the ground opens along the whole rank, lava in it, slabs heaved up along its edges, tongues of fire; a crust goes over it and it shuts. | the struck rank's middle | -50 |
+| Burst | The Burst gathers: a sour pool under the Brute, bubbles as large as heads that swell round its belly and tremble. | at its feet | -1450 |
+|  | What the Burst leaves: a pool of bile among them, bubbles that swell on it and pop. | the band's middle | 0 |
+| Shriek | The Shriek gathers: thorned roots come out of the ground round Hedera, bow over and sway; leaves go round and up. | at its feet | -1450 |
+|  | What the Shriek leaves: the ground among them grown over with roots that bow out of it and in again, and draw back one by one. | the band's middle | -50 |
+| Furnace Spin | Furnace Spin gathers: fire comes out of the ground round the Golem and goes round it, faster and nearer. | at its feet | -1800 |
+|  | Furnace Spin: a wheel of fire five blocks wide goes round among them, slows, and burns down to a black ring. | the band's middle | -100 |
+| Belly Quake | Belly Quake gathers: dishes, bones and stones hop on the ground about the Feastmaster, higher at each stamp. | at its feet | -1800 |
+|  | What Belly Quake leaves: three rings of ground that heave up one behind the other, dishes, bones and stones jumping on them. | the band's middle | -50 |
+| Rift Roar | Rift Roar gathers: violet light and black splinters are drawn to the Bear's mouth, before which the air goes dark. | at its feet | -1450 |
+|  | What Rift Roar leaves: behind the band the air stands open in tall gaps; splinters rise and are drawn in until they shut. | the band's middle | -100 |
+| Mountain Slam | Mountain Slam gathers: boulders tear loose round the Guardian, rise over its head and shoot up out of sight. | at its feet | -1550 |
+|  | What Mountain Slam leaves: cracks through all the ground they stand on, slabs, three boulders sunk in it, a great ring of dust. | the band's middle | 0 |
+| Great Stare | The Great Stare gathers: the ground round the Eye goes dark, and out of it rise eyes that turn to look at the band. | at its feet | -1450 |
+|  | What the Great Stare leaves: a black pool where they stand, full of eyes that look about, blink, and sink with it. | the band's middle | -100 |
+
 ## 2. What happens once
 
 `Tricks.moment(told, party, foes, at)`: from the moment of the blow or the turn that brought it. The word over the body is the rules' (`over` in `foes.json`); *over* says over whom
@@ -108,7 +203,7 @@ it stands where that is not the creature itself. Times are ms after the moment. 
 | `RISES` | a roar | clip `rise`; camera 1.4 at 600 | `Trork_Chieftain_Alerted at 300` | Raging |
 | `SCARED` | it shakes | - | `Goblin_Scrapper_VO_Scared` | Scared |
 | `PACKS` | it ties its sack | - | `Goblin_Scrapper_VO_Dig_Find` | Packs up |
-| `DROPS_IT` | a blast in its own row | at the body `Rpg_Prop_Fire_Burst`; ground `scorch` under itself; camera 1.2 | `Goblin_Lobber_Bomb_Death` | Drops the bomb |
+| `DROPS_IT` | a blast in its own row | at the body `Rpg_Prop_Bomb_Blast`; ground `scorch` under itself; camera 1.2 | `Goblin_Lobber_Bomb_Death` | Drops the bomb |
 | `STICKS` | it tugs at the handle | clip `stuck`; *what stands* | `Goblin_Miner_VO_Downstrike_Land` | Stuck |
 | `PULLS_FREE` | the pick comes out | clip `free`; *what stands* | `Goblin_Miner_VO_Downstrike_Free` | Free again |
 | `DOOR` | a plank flies off | *what stands* | `Wood_Hit` | Door: {n} left |

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Thorn_Rake.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Thorn_Rake_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.46,
+      "Y": 0.0,
+      "Z": -1.12
+    },
+    "Max": {
+      "X": 1.46,
+      "Y": 1.76,
+      "Z": 1.12
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Thorn_Rake/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

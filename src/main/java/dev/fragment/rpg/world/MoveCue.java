@@ -65,7 +65,7 @@ final class MoveCue {
             if (rank(c.text) != null) {
                 u.row = rank(c.text);
                 b.regroup(Math.max(400, ms), now);
-            } else if (c.what.equals("leap") && !u.player) {
+            } else if (Paths.leaps(c.what) && !u.player) {
                 dash(b, u, b.of(c.other), ms, now);
             } else if ((c.what.equals("thrown") || c.what.equals("steps")) && !u.player && from.distanceSquared(u.seat) > 0.04) {     // (FOES) what was to stay among us goes home
                 Battle.pose(b.store(), u.ref, true);
@@ -246,7 +246,7 @@ final class MoveCue {
     private static void goes(Battle b, BattleUnit u, Cue c, int ms, long now) {
         if (b.arena == null || u.place == null) return;
         BattleUnit t = b.of(c.other);
-        if (c.what.equals("leap") && u.way != null && u.way.elsewhere()) {      // from behind them it runs, and goes back there
+        if (Paths.leaps(c.what) && u.way != null && u.way.elsewhere()) {      // from behind them it runs, and goes back there
             if (!u.player) dash(b, u, t, ms, now);
             return;
         }
@@ -263,7 +263,7 @@ final class MoveCue {
             b.regroup(Math.max(400, ms), now, own);
         }
         double[] stand = null;
-        if (c.what.equals("leap")) {
+        if (Paths.leaps(c.what)) {
             if (t == null || t.place == null) return;
             stand = stance(b, u, t);
             u.struckOut = true;
@@ -300,7 +300,7 @@ final class MoveCue {
         }
         if (was != null && was.going.way.equals("behind") && w.then == null) b.turnFoes(null);
         u.way = w;
-        if (!c.what.equals("leap") && !Paths.returns(c.what)) u.struckOut = false;
+        if (!Paths.leaps(c.what) && !Paths.returns(c.what)) u.struckOut = false;
         if (u.slide != null) b.runners.remove(u.slide);
         u.slide = null;
         b.runners.add(w);
@@ -357,6 +357,8 @@ final class MoveCue {
         private final Battle b;
         private final BattleUnit u, other;
         private final double[] stand;
+        /** Where on the body it leapt onto it is, from that body's feet, {ahead, to the eye, up}: it goes where that one goes. Null: it stands on the ground. */
+        private final double[] perch;
         private final double edge;
         private final float yaw;
         private boolean there;
@@ -368,7 +370,8 @@ final class MoveCue {
             this.other = other;
             this.stand = stand;
             double[] l = b.arena.lane(u.pos);
-            double size = c.what.equals("aloft") && other != null && other.place != null ? other.place.size().tall() + 0.05 : c.to;
+            this.perch = c.what.equals("mounts") && other != null && other.place != null ? dev.fragment.rpg.stage.Forms.defaults().perch(other.unit.name, other.place.size()) : null;
+            double size = perch != null ? perch[2] : c.what.equals("aloft") && other != null && other.place != null ? other.place.size().tall() + 0.05 : c.to;
             this.going = new Going(c.what, new double[]{l[0], l[1], u.pos.y - b.arena.middle.y}, size, u.unit.side == Unit.ENEMIES, now, ms);
             double far = 0;
             for (BattleUnit o : b.all()) if (o.unit.side != u.unit.side && o.live() && o.place != null) far = Math.max(far, o.place.outer());
@@ -396,9 +399,18 @@ final class MoveCue {
                 return false;
             }
             if (going.stays() && (u.slide != null || u.struckOut)) return true;                      // it has run to somebody, or is on its way back
+            if (perch != null && going.over(now) && (u.slide != null || !u.struckOut)) {             // it jumps off
+                u.way = null;
+                return false;
+            }
             if (u.down && going.way.equals("lifted")) return falls();
             double[] seat = Paths.returns(going.way) && (u.struckOut || then != null) ? null : b.arena.lane(u.seat);
             double[] to = stand != null ? stand : other == null || !other.live() ? null : b.arena.lane(other.pos);
+            if (perch != null && other.live()) {
+                double[] feet = b.arena.lane(other.pos);
+                stand[0] = feet[0] + (other.unit.side == Unit.ENEMIES ? -1 : 1) * perch[0];
+                stand[1] = feet[1] + perch[1];
+            }
             double[] p = going.at(now, seat, to, edge);
             boolean over = going.over(now);
             if (!over || !going.stays()) at = null;
@@ -429,7 +441,7 @@ final class MoveCue {
                     if (why != null) Quiet.note("where the " + u.unit.name + " went (" + going.way + ") " + why);
                 }
             }
-            if (going.stays()) return true;
+            if (going.stays() || perch != null) return true;
             u.way = null;
             if (going.way.equals("leap")) {                     // it stands before its target until home
                 if (other != null && other.live() && !u.player) Battle.turn(b.store(), u.ref, Battle.yawToward(u.pos, other.pos));

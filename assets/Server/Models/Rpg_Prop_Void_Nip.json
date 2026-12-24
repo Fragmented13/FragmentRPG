@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Void_Nip.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Void_Nip_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.38,
+      "Y": 0.0,
+      "Z": -1.5
+    },
+    "Max": {
+      "X": 1.38,
+      "Y": 1.31,
+      "Z": 1.5
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Void_Nip/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

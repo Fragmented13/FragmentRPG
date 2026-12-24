@@ -72,12 +72,12 @@ class LookTest {
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Wolf", "Rend"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Maul"));
         assertEquals("Rpg_Prop_Claw_Swipe", look.lands("Bear", "Strike"));
-        assertEquals("Rpg_Prop_Blade_Slash", look.lands("Trork Warrior", "Bite"), "a chop is no claw: a battleaxe's cut since 0.1.27");
+        assertEquals("Rpg_Prop_Axe_Chop", look.lands("Trork Warrior", "Bite"), "a chop is an axe's (Dec 24)");
         assertEquals("Rpg_Prop_Arrow_Hit", look.lands("Skeleton Archer", "Shot"));
         assertEquals("Rpg_Prop_Arcane_Hit", look.lands("Mage", "Strike"));
         assertEquals("Rpg_Prop_Fire_Burst", look.effect("land", "fire"));
-        assertNull(look.lands("Aberrant Brute", "Heavy Swing"), "a fist is no blade");
-        assertNull(look.lands("Zombie", "Bite"));
+        assertEquals("Rpg_Prop_Rot_Fist", look.lands("Aberrant Brute", "Heavy Swing"), "a fist is no blade");
+        assertEquals("Rpg_Prop_Rot_Bite", look.lands("Zombie", "Bite"), "the dead bite with teeth gone brown (Dec 24)");
         assertNull(look.lands("Wolf", "Howl"));
         assertNull(look.lands("Bear", null));
         assertNull(look.lands(null, "Bite"));
@@ -99,6 +99,8 @@ class LookTest {
                 kinds++;
                 moves.addAll(LandsTest.creatures().get(unit.getKey()));
             }
+            if (unit.getKey().equals("Aberrant Brute")) moves.add(dev.fragment.rpg.rules.Intent.BURST);                       // what the rules show for them of themselves
+            if (unit.getKey().equals("Trork Chieftain")) moves.add(dev.fragment.rpg.rules.Intent.EARTHSPLITTER);              // (Rules.BLOAT, EARTHSPLIT)
             assertTrue(kinds > 0, "look.json lands names a unit the rules do not have: " + unit.getKey());
             for (Map.Entry<String, JsonElement> move : unit.getValue().getAsJsonObject().entrySet()) {
                 assertTrue(moves.contains(move.getKey()), unit.getKey() + " has no move named " + move.getKey());
@@ -138,13 +140,16 @@ class LookTest {
 
     @Test
     void aBoltFliesForTheElementsThatHaveAModel() {
-        assertEquals("Arrow_Crude", look.flight("plain"));
-        assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"));
-        assertEquals("Fireball", look.flight("fire"));
+        // since Dec 24 every one of them is a body of ours (rpg/casts.json, CastsTest) but arcane's
+        assertEquals("Rpg_Cast_Arrow", look.flight("plain"));
+        assertEquals("Rpg_Cast_Ice", look.flight("ice"));
+        assertEquals("Rpg_Cast_Fire", look.flight("fire"));
+        assertEquals("Rpg_Cast_Light", look.flight("light"));
+        assertEquals("Rpg_Cast_Storm", look.flight("wind"));
+        assertEquals("Rpg_Cast_Stone", look.flight("earth"));
         // 0.1.29: the game's void blast (its Fireball model in the void texture, two violet ribbons; read in Assets.zip
         // 0.7.7), where an arcane bolt was three puffs of the lime Flying_Orb
         assertEquals("Eye_Void_Blast", look.flight("arcane"));
-        assertNull(look.flight("wind"));
         assertNull(look.flight("about"));
         assertNull(look.flight(null));
     }
@@ -159,7 +164,7 @@ class LookTest {
         assertNotNull(l.name("flight.water", "Ice_Ball"), "a key that is not there is refused");
         assertNotNull(l.name("flight", "Ice_Ball"));
         assertNotNull(l.name("kit.heads.Wolf_Black", "x"), "what is not a name is refused");
-        assertEquals("Ability_ChargedShot_Bolt", look.flight("ice"), "another copy of the file is untouched");
+        assertEquals("Rpg_Cast_Ice", look.flight("ice"), "another copy of the file is untouched");
     }
 
     /**

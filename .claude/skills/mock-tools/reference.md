@@ -42,3 +42,18 @@ stand-ins are hard to judge. Cells show our own paintings; `game` after the look
 move where it has one (`real3.GAME` names them); the pictures
 lie in `<folder>/icons`, as its creature portraits lie in `<folder>/portraits`. Its frames and its pictures show Hytale's own art, so
 they live in a folder outside the repository (the script refuses one inside) and never go on the canvas.
+
+## Films and fast looking (Dec 24, 2026)
+
+- `design/render/reel6.py` films any move, evolution, creature's trick or whole fight by the stage's own cues, without the game:
+  `src/test/java/dev/fragment/rpg/world/Reel.java` writes the data tick by tick (`form "Fire Hawk"`, `trick "Goblin Lobber"`, `move Mage "Lava Wave" 1`,
+  `fight 7 2`), then `python3 reel6.py strip | one | film data.jsonl out.png|.mp4|.gif` with `--ground meadow|earth|sand|snow`, `--hour 21`, `--whole` (his whole
+  screen), `--slow 2`. Bodies are stand-ins (stand5.py) with a few poses; the game's own particle systems are not drawn, and their names are printed.
+- `design/render/fast3.py` with `fast3.c` draws models of the pack in C, about 40 ms a picture (`Model.pack("Rpg_...")`, `Scene`); the library is built by gcc on
+  first use into `~/.cache/fragment`. `blocky.render` stays the reference for the still boards.
+- `design/render/wards6.py`: the shields a body wears, in their moments (`shield [names]`, `big <name>`), what of stone and iron has a count (`rig`), and what a friend is
+  given (`gift [names]`, `near <name> f1,f2`), on stand-ins at fight size; `export` writes them.
+- `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.
+- `design/render/map6.py` with `map6.c`: lands and small pieces built of blocks and drawn by casting a ray a pixel (sun, soft shadow, sky, lamps, block patterns).
+  `land wood|reach|cold out.png [--quick]`, `pieces`, `bits` (paper, boards, seals, needles), `road`, `export [lands] [pieces] [paper]`; a land's raw picture is kept in
+  `~/.cache/fragment/map6` until its description changes (25 s to 2 minutes each). `map6.stand_in(...)` is a view of ours from a walker's eyes, for the ground behind a proof.

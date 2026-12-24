@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Furnace_Gathers.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Furnace_Gathers_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.93,
+      "Y": 0.0,
+      "Z": -1.84
+    },
+    "Max": {
+      "X": 1.93,
+      "Y": 1.27,
+      "Z": 1.84
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Furnace_Gathers/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

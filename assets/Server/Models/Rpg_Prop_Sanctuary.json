@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Sanctuary.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Sanctuary_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.01,
+      "Y": 0.0,
+      "Z": -1.01
+    },
+    "Max": {
+      "X": 1.01,
+      "Y": 2.84,
+      "Z": 1.01
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Sanctuary/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

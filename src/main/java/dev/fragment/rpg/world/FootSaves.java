@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.fragment.rpg.foot.Chart;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
@@ -23,8 +24,8 @@ import java.util.UUID;
 final class FootSaves {
     private FootSaves() { }
 
-    /** mouth, way: the mouth of the fork he has gone into and the way of the road it opens to, while he is on it; else -1 and 0. */
-    record Saved(Journey journey, long seed, String land, long landSeed, int mouth, int way) { }
+    /** mouth, way: the mouth of the fork he has gone into and the way of the road it opens to, while he is on it; else -1 and 0. chart: what the map has of it. */
+    record Saved(Journey journey, Chart chart, long seed, String land, long landSeed, int mouth, int way) { }
 
     private static Path file(UUID player) {
         return Hotbars.dir.resolve("journeys").resolve(player + ".json");
@@ -34,7 +35,7 @@ final class FootSaves {
         return Hotbars.dir != null && Files.exists(file(player));
     }
 
-    static void write(UUID player, Journey j, long seed, String land, long landSeed, int mouth, int way) {
+    static void write(UUID player, Journey j, Chart chart, long seed, String land, long landSeed, int mouth, int way) {
         if (Hotbars.dir == null) return;
         if (j.step() == Journey.Step.OVER) {
             delete(player);
@@ -52,6 +53,7 @@ final class FootSaves {
                 o.addProperty("mouth", mouth);
                 o.addProperty("way", way);
             }
+            if (chart != null) o.add("chart", chart.toJson());
             o.add("journey", j.toJson());
             Files.createDirectories(f.getParent());
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");
@@ -71,7 +73,7 @@ final class FootSaves {
             List<String> notes = new ArrayList<>();
             Journey j = Journey.fromJson(Rules.play(), RulesData.defaults(), o.getAsJsonObject("journey"), notes);
             for (String n : notes) Quiet.note("a saved journey: " + n);
-            return new Saved(j, Long.parseLong(o.get("seed").getAsString()), o.get("land").getAsString(), Long.parseLong(o.get("landSeed").getAsString()),
+            return new Saved(j, Chart.of(o.has("chart") && o.get("chart").isJsonObject() ? o.getAsJsonObject("chart") : null), Long.parseLong(o.get("seed").getAsString()), o.get("land").getAsString(), Long.parseLong(o.get("landSeed").getAsString()),
                     o.has("mouth") ? o.get("mouth").getAsInt() : -1, o.has("way") ? o.get("way").getAsInt() : 0);
         } catch (IOException | RuntimeException e) {
             Quiet.once("reading the journey of " + player + ": set aside", e);

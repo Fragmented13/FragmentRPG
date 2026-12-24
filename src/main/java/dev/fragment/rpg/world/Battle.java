@@ -132,16 +132,18 @@ final class Battle {
     BattleHud hud;
     private Set<HudComponent> savedHud;
     final List<Runner> runners = new ArrayList<>();
-    /** What stays round the bodies while a blow is wound up or broken. */
-    final AuraCue auras = new AuraCue(this);
     /** What the fight sounds like. */
     final SoundDesk desk;
     private GroundCue ground;
     private WornCue worn;
+    private dev.fragment.rpg.stage.Marked marks;
     private MoteCue motes;
+    private dev.fragment.rpg.stage.Waves waves;
     private FormCue forms;
     private CueSchedule schedule;
-    private Segment playing;
+    Segment playing;
+    /** The last move that helped a friend and whose giver has been seen (EffectCue): once a move, however many it helps. */
+    Beat gave;
     private long segmentStart;
     State state = State.PLAYING;
     /** One tick at most waits on the world's thread (RpgPlugin.tickAll). */
@@ -572,7 +574,7 @@ final class Battle {
             Unit u = heroes.get(i);
             boolean me = i == mine;
             // a hero no player plays is one of the band, picked by the run's seed; a class with nobody has the stand-in
-            Heroes.Person who = me || !u.hero ? null : look.heroes.pick(u.name, seed);
+            Heroes.Person who = me || !u.hero ? null : look.heroes.pick(u.name, seed, step(heroes));
             Look.UnitLook l = me ? look.player : who != null ? who.look() : look.unit(u.name);
             if (l == null && u.hero) l = look.standInLook(u.name);
             if (l == null) return "clips.json has no look for " + u.name + ".";
@@ -690,11 +692,21 @@ final class Battle {
     /** The player's own hero holds its class's weapon (Hands), and the camera shows what is in the hand. */
     private boolean armed;
 
+    /** The step of what the band holds and wears (Heroes.step): the land's on a journey, elsewhere the act's a party of this level would be in. */
+    private int step() {
+        return foot != null ? foot.step() : step(party.stream().map(u -> u.unit).toList());
+    }
+
+    private int step(List<Unit> heroes) {
+        int level = heroes.stream().mapToInt(u -> u.level).max().orElse(1);
+        return look.heroes.step(Run.plan(k).stream().filter(s -> s.level <= level).mapToInt(s -> s.act).max().orElse(1));
+    }
+
     /** Puts the class's weapon into the player's hand for as long as the fight lasts; where there is none for it the hand stays empty. */
     private void arm(Store<EntityStore> store, Ref<EntityStore> me) {
         armed = false;
         for (BattleUnit u : party) {
-            List<String> hands = u.player && u.unit.hero ? Hands.of(look.heroes, u.unit.def.name) : null;
+            List<String> hands = u.player && u.unit.hero ? Hands.of(look.heroes, u.unit.def.name, step()) : null;
             if (hands != null) armed = Hands.arm(store, me, id, hands.get(0), hands.size() > 1 ? hands.get(1) : null);
         }
         camera.armed = armed || foot != null;       // on the road he has the road's weapon in it
@@ -714,7 +726,7 @@ final class Battle {
         Map<Unit, List<String>> may = new IdentityHashMap<>();
         Set<Unit> own = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
         for (BattleUnit u : party) {
-            String as = u.player ? armed ? Hands.idle(Hands.of(look.heroes, u.unit.def.name).get(0)) : null : u.person == null ? null : u.person.idle();
+            String as = u.player ? armed ? Hands.idle(Hands.of(look.heroes, u.unit.def.name, step()).get(0)) : null : u.person == null ? null : u.person.idle();
             if (as == null) continue;               // an ally, a stand-in, bare hands: nobody else stands so
             idle.put(u.unit, as);
             if (u.player) own.add(u.unit);
@@ -1137,6 +1149,7 @@ final class Battle {
             if (known.live()) store().removeEntity(known.ref, RemoveReason.REMOVE);         // (FOES) one that fell is called back: a new body for the old
             known.ref = null;
             known.removeAt = -1;
+            known.dies = false;
             foes.remove(known);
             byUnit.remove(child);
         }
@@ -1338,8 +1351,8 @@ final class Battle {
     final Map<Integer, List<Unit>> orders = new java.util.HashMap<>();
 
     /** One of the party as a body to be: how it looks, the player's own character or somebody else; null for a unit nobody can stand for. */
-    static BattleUnit member(Look look, Unit u, boolean me, long seed, Vector3d at, float yaw) {
-        Heroes.Person who = me || !u.hero ? null : look.heroes.pick(u.name, seed);
+    static BattleUnit member(Look look, Unit u, boolean me, long seed, int step, Vector3d at, float yaw) {
+        Heroes.Person who = me || !u.hero ? null : look.heroes.pick(u.name, seed, step);
         Look.UnitLook l = me ? look.player : who != null ? who.look() : look.unit(u.name);
         if (l == null && u.hero) l = look.standInLook(u.name);
         if (l == null) return null;
@@ -1628,7 +1641,8 @@ final class Battle {
             if (ref.isValid()) kill(store, ref);
             return false;
         });
-        u.removeAt = now + BODY_MS;
+        u.dies = true;
+        u.removeAt = now + (dev.fragment.rpg.stage.Moments.star(u.unit) ? BODY_MS : dev.fragment.rpg.stage.Waves.LIES);
     }
 
     /** A death with no loot (see die). */
@@ -2030,8 +2044,9 @@ final class Battle {
     private void removeIfDue(Store<EntityStore> store, BattleUnit u, long now) {
         if (u.removeAt < 0 || now < u.removeAt) return;
         u.removeAt = -1;
+        if (u.dies) WaveCue.goes(this, u, now);             // it breaks into what it was made of
+        u.dies = false;
         if (u.player || !u.live()) return;
-        EffectCue.particle(this, look.effect("down", null), new Vector3d(u.pos).add(0, 0.8, 0), 0f);
         store.removeEntity(u.ref, RemoveReason.REMOVE);
         u.ref = null;
     }
@@ -2722,7 +2737,7 @@ final class Battle {
 
     /** One of the band who was not there for the take before; null if its body did not come. */
     private BattleUnit joins(Store<EntityStore> store, Unit u) {
-        Heroes.Person who = look.heroes.pick(u.name, seed);
+        Heroes.Person who = look.heroes.pick(u.name, seed, step());
         BattleUnit b = new BattleUnit(u, false, who != null ? who.look() : look.standInLook(u.name), feet, (float) facing);
         b.person = who;
         if (!bringInOr(look, store, b)) return null;
@@ -2921,6 +2936,13 @@ final class Battle {
         return worn;
     }
 
+    /** Whose turn it is, whom a move is aimed at, whom a told blow will reach: worn, as a status is. */
+    dev.fragment.rpg.stage.Marked marks() {
+        WornCue w = worn();
+        if (marks == null) marks = new dev.fragment.rpg.stage.Marked(w.state, u -> w.known(of(u)), options.reduced);
+        return marks;
+    }
+
     /** What flies from body to body: made when it is first asked for, run and dropped with the fight's runners. */
     MoteCue motes() {
         if (motes == null) {
@@ -2936,6 +2958,12 @@ final class Battle {
         return motes;
     }
 
+    /** What runs along the ground: which looks there are, and how a wave of one is laid out. */
+    dev.fragment.rpg.stage.Waves waves() {
+        if (waves == null) waves = dev.fragment.rpg.stage.Waves.load();
+        return waves;
+    }
+
     /** What the forms bring onto the stage: made when it is first asked for, run and dropped with the fight's runners. */
     FormCue forms() {
         if (forms == null) forms = new FormCue(this);
@@ -2945,7 +2973,11 @@ final class Battle {
 
     /** What the ground of this arena is shown as: made when it is first asked for (a run's next fight has its own), run and dropped with the fight's runners. */
     GroundCue ground() {
-        if (ground == null || ground.arena != arena) ground = new GroundCue(world, arena, dev.fragment.rpg.stage.Grounds.load(), () -> List.of(player));
+        if (ground == null || ground.arena != arena) {
+            GroundCue g = ground = new GroundCue(world, arena, dev.fragment.rpg.stage.Grounds.load(), () -> List.of(player));
+            dev.fragment.rpg.stage.Glows glows = dev.fragment.rpg.stage.Glows.load();
+            g.over = now -> glows.tick(g.state, worn().state, now);
+        }
         if (!runners.contains(ground)) runners.add(ground);
         return ground;
     }

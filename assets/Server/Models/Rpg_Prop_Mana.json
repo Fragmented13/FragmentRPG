@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Mana.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Mana_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.55,
+      "Y": 0.0,
+      "Z": -1.19
+    },
+    "Max": {
+      "X": 1.55,
+      "Y": 2.32,
+      "Z": 1.19
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Mana/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -901,7 +901,8 @@ def export():
             P.write_model(name, "Rpg_" + name, model, atlas, clip, name, {"Min": {"X": -round(reach_, 2), "Y": -0.5, "Z": -round(reach_, 2)}, "Max": {"X": round(reach_, 2), "Y": 2.6, "Z": round(reach_, 2)}},
                           loops=[k for k in clip if k.startswith("Loop")])
         ms = lambda f: int(round(f * 1000 / 60))
-        data[word] = {"what": " ".join(fn.__doc__.split()), "model": "Rpg_Worn_" + rig.name, "beast": two, "at": where, "on": ms(ON), "loop": ms(LOOP), "off": ms(OFF), "steps": rig.steps}
+        own = getattr(rig, "long", {})                      # (marks6: each has lengths of its own)
+        data[word] = {"what": " ".join(fn.__doc__.split()), "model": "Rpg_Worn_" + rig.name, "beast": two, "at": where, "on": ms(own.get("On", ON)), "loop": ms(own.get("Loop", LOOP)), "off": ms(own.get("Off", OFF)), "steps": rig.steps}
         print("%-9s %s, %d nodes" % (word, data[word]["model"], n))
     fly = {}
     for word, (fn, one, gap, arc, stray, tail) in MOTES.items():
@@ -910,6 +911,8 @@ def export():
         P.write_model(name, "Rpg_" + name, model, atlas, {k: clip[k] for k in ("Loop", "Off")}, name, {"Min": {"X": -0.4, "Y": -0.4, "Z": -0.4}, "Max": {"X": 0.4, "Y": 0.4, "Z": 0.4}}, loops=["Loop"])
         fly[word] = {"model": "Rpg_" + name, "ms": one, "gap": gap, "arc": arc, "stray": stray, "tail": tail, "off": ms(OFF)}
         print("%-9s %s, %d nodes" % (word, fly[word]["model"], n))
+    import casts6
+    fly.update(casts6.motes())                                       # what a Trophy takes (Dec 24)
     with open(os.path.join(P.REPO, "src", "main", "resources", "rpg", "motes.json"), "w") as f:
         json.dump({"about": "What flies from one body to another (stage/Motes.java, world/MoteCue.java). Written by design/render/worn3.py; never by hand. By word: model, a "
                             "model asset of the pack with the clips Loop (as it flies) and Off (as it lands, or goes); ms: how long one flies; gap: how long after it the next goes; arc: how "

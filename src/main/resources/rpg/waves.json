@@ -1,0 +1,224 @@
+{
+ "about": "What runs along the ground when a move reaches a whole rank or side (stage/Waves.java, world/WaveCue.java). Written by design/render/marks6.py; never by hand. looks, by word: model, one cell of the wave (its clip Play is its whole life; _L is the same for a wave that runs the other way); way: how it goes there (wall, jumps, whirls, files, round, closes, here and there: Waves); most: so many cells at the most, nodes: of so many nodes each (24 and 900 in all is what his machine is asked to bear); ms: how long that is; step: blocks from one row to the next; wide: how much of a row one cell fills; size: how large it stands; lead: how long after it begins it strikes, ms; heart: the one great cell in the middle of a wave that does not run but drops. of: a move's look by its name in the rules, before its element's own. gone: what a body goes in once it is down, by what it is made of (who: their names in the rules; anybody else: dust).",
+ "looks": {
+  "fire": {
+   "what": "A wall of fire that rolls: tongues shoot up out of burst ground, lean the way they run, fall below the waist of whoever stands there and go on burning low on the scorched earth.",
+   "model": "Rpg_Wave_Fire",
+   "way": "wall",
+   "ms": 1400,
+   "step": 1.15,
+   "wide": 2.05,
+   "size": 1.0,
+   "lead": 50,
+   "most": 24,
+   "nodes": 18,
+   "heart": "blast"
+  },
+  "ice": {
+   "what": "Spikes of ice punch up out of the ground row after row, a little too far, stand, flash, and break in pieces, the first row first; rime is left where they stood.",
+   "model": "Rpg_Wave_Ice",
+   "way": "wall",
+   "ms": 1400,
+   "step": 1.2,
+   "wide": 2.05,
+   "size": 1.0,
+   "lead": 50,
+   "most": 22,
+   "nodes": 32
+  },
+  "earth": {
+   "what": "The ground heaves: slabs are thrown up on their edges as something goes by under them, teeth of rock break through, and all of it drops back with a jolt; stones are left, and a fissure that runs on from one to the next.",
+   "model": "Rpg_Wave_Earth",
+   "way": "wall",
+   "ms": 1500,
+   "step": 1.25,
+   "wide": 2.1,
+   "size": 1.0,
+   "lead": 50,
+   "most": 22,
+   "nodes": 27
+  },
+  "wind": {
+   "what": "A whirl of wind stands up from the ground, wide at its top, leaves and dust caught in it; it loosens from the foot and is gone.",
+   "model": "Rpg_Wave_Wind",
+   "way": "whirls",
+   "ms": 1200,
+   "step": 1.0,
+   "wide": 1.6,
+   "size": 1.42,
+   "lead": 60,
+   "most": 5,
+   "nodes": 21,
+   "heart": "hole"
+  },
+  "storm": {
+   "what": "Lightning strikes the ground: it is there, gone, there another way; copper splinters jump and small arcs crackle on where it struck.",
+   "model": "Rpg_Wave_Storm",
+   "way": "jumps",
+   "ms": 1100,
+   "step": 1.15,
+   "wide": 1.6,
+   "size": 1.25,
+   "lead": 0,
+   "most": 12,
+   "nodes": 15
+  },
+  "arcane": {
+   "what": "A round of marks opens on the ground, cut gems rise out of it and hang, turn, go white and burst into motes.",
+   "model": "Rpg_Wave_Arcane",
+   "way": "round",
+   "ms": 1400,
+   "step": 1.45,
+   "wide": 1.4,
+   "size": 1.0,
+   "lead": 120,
+   "most": 14,
+   "nodes": 26
+  },
+  "light": {
+   "what": "A flower of gold opens on the ground, a shaft of light stands in it and thins; motes go on rising.",
+   "model": "Rpg_Wave_Light",
+   "way": "files",
+   "ms": 1400,
+   "step": 1.3,
+   "wide": 1.45,
+   "size": 1.0,
+   "lead": 90,
+   "most": 22,
+   "nodes": 28
+  },
+  "void": {
+   "what": "The ground tears open on nothing; broken pieces of it rise, hang in the air, are drawn back in, and the hole folds shut.",
+   "model": "Rpg_Wave_Void",
+   "way": "closes",
+   "ms": 1600,
+   "step": 1.45,
+   "wide": 1.45,
+   "size": 1.0,
+   "lead": 90,
+   "most": 18,
+   "nodes": 13,
+   "heart": "hole"
+  },
+  "poison": {
+   "what": "Puffballs swell out of the ground and pop; what they let out hangs low in clumps, bubbles rising through it.",
+   "model": "Rpg_Wave_Poison",
+   "way": "here and there",
+   "ms": 1700,
+   "step": 1.5,
+   "wide": 1.5,
+   "size": 1.0,
+   "lead": 330,
+   "most": 16,
+   "nodes": 26
+  },
+  "arrows": {
+   "what": "Arrows fall out of the sky and stand in the ground, quivering, each with its puff of dust.",
+   "model": "Rpg_Wave_Arrows",
+   "way": "here and there",
+   "ms": 1800,
+   "step": 1.4,
+   "wide": 1.4,
+   "size": 1.0,
+   "lead": 185,
+   "most": 18,
+   "nodes": 34
+  },
+  "blast": {
+   "what": "The heart of an explosion: a crown of fire bursts out of the ground, stones and lava fly from it, a ring runs out along the earth, and dark smoke rolls up where it was.",
+   "model": "Rpg_Wave_Blast",
+   "way": "wall",
+   "ms": 1600,
+   "step": 1.0,
+   "wide": 2.0,
+   "size": 1.15,
+   "lead": 40,
+   "most": 1,
+   "nodes": 27
+  },
+  "hole": {
+   "what": "A hole in the air over the middle of them, black with a rim of light, that draws dust and stones in on curls and folds shut.",
+   "model": "Rpg_Wave_Hole",
+   "way": "wall",
+   "ms": 1700,
+   "step": 1.0,
+   "wide": 2.0,
+   "size": 1.0,
+   "lead": 90,
+   "most": 1,
+   "nodes": 19
+  }
+ },
+ "of": {
+  "Arrow Rain": "arrows",
+  "Skyfall": "arrows",
+  "Volley": "arrows",
+  "Dirge": "arcane",
+  "Burst": "poison",
+  "Shriek": "poison",
+  "Rift Roar": "void",
+  "Great Stare": "void",
+  "Black Hole": "wind"
+ },
+ "gone": {
+  "dust": {
+   "what": "What was alive: it falls to dust; clods and tufts of hide roll out of it, and a small warm light goes up.",
+   "model": "Rpg_Gone_Dust",
+   "ms": 1233,
+   "nodes": 22,
+   "who": []
+  },
+  "bone": {
+   "what": "What was bone: it falls apart; a skull and long bones tumble out of the dust, and a cold light goes up.",
+   "model": "Rpg_Gone_Bone",
+   "ms": 1233,
+   "nodes": 31,
+   "who": [
+    "Skeleton Archer",
+    "Zombie",
+    "Ghoul"
+   ]
+  },
+  "wood": {
+   "what": "What was wood and leaf: it splits; chips, bark and leaves are thrown, and a green light goes up.",
+   "model": "Rpg_Gone_Wood",
+   "ms": 1267,
+   "nodes": 35,
+   "who": [
+    "Root Spirit",
+    "Hedera",
+    "Mosshorn"
+   ]
+  },
+  "void": {
+   "what": "What came out of the void: it cracks into black glass that lifts off the ground, folds into itself and is gone; what light there was in it goes last.",
+   "model": "Rpg_Gone_Void",
+   "ms": 1267,
+   "nodes": 18,
+   "who": [
+    "Aberrant Brute",
+    "Void Larva",
+    "Void Crawler",
+    "Voidtaken Goblin",
+    "Void Spectre",
+    "Void Eye",
+    "Void Necromancer",
+    "Void Tentacle",
+    "Void Fiend",
+    "Voidtaken Bear",
+    "Void Guardian",
+    "Great Void Eye"
+   ]
+  },
+  "ember": {
+   "what": "What had a fire in it: it goes out; coals roll away and darken, smoke comes off them, and the last of the fire goes up.",
+   "model": "Rpg_Gone_Ember",
+   "ms": 1267,
+   "nodes": 21,
+   "who": [
+    "Magma Toad",
+    "Firesteel Golem"
+   ]
+  }
+ }
+}

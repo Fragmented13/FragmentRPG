@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Aim.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Aim_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.4,
+      "Y": 0.0,
+      "Z": -0.7
+    },
+    "Max": {
+      "X": 2.4,
+      "Y": 2.76,
+      "Z": 0.7
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Aim/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

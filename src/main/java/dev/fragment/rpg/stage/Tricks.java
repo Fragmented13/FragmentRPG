@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,6 +53,12 @@ public final class Tricks {
     /** What a move's line looks like from the one who makes it to whom it hits, and how long it stays after the blow, ms. */
     record Shoot(String line, int ms) { }
 
+    /**
+     * A piece of a great move besides its blows: a prop of ours that lies on the ground, where (it: at the feet of whoever makes the move; rank,
+     * side: in the middle of the rank, or of all, that it strikes), and when, ms from its first blow (less than nothing: before it).
+     */
+    public record Piece(String prop, String where, int at) { }
+
     private static final List<String> DOES = List.of("worn", "ground", "body", "line", "tint", "grow", "fly", "show", "stay", "sound", "clip", "move", "jolt", "number");
     private static final double NONE = Double.NaN;
 
@@ -65,6 +72,8 @@ public final class Tricks {
     final List<String> erupts = new ArrayList<>();
     /** The moves that are a line between two bodies as they land. */
     final Map<String, Shoot> shoots = new LinkedHashMap<>();
+    /** The great moves of the big ones, and what each brings besides its blows. */
+    final Map<String, List<Piece>> great = new LinkedHashMap<>();
     private final Clips clips;
     private final Map<Unit, Map<String, Held>> standing = new IdentityHashMap<>();
     /** A number for each creature, for the keys of what it lays. */
@@ -105,6 +114,14 @@ public final class Tricks {
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("shoots").entrySet()) {
                 JsonObject x = e.getValue().getAsJsonObject();
                 t.shoots.put(e.getKey(), new Shoot(x.get("line").getAsString(), x.get("ms").getAsInt()));
+            }
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("great").entrySet()) {
+                List<Piece> of = new ArrayList<>();
+                for (JsonElement x : e.getValue().getAsJsonArray()) {
+                    JsonObject o = x.getAsJsonObject();
+                    of.add(new Piece(o.get("prop").getAsString(), str(o, "where", "it"), Json.whole(o, "at", 0)));
+                }
+                t.great.put(e.getKey(), List.copyOf(of));
             }
             return t;
         } catch (IOException e) {
@@ -290,6 +307,24 @@ public final class Tricks {
         if (s == null) return List.of();
         List<Cue> out = new ArrayList<>();
         for (Unit u : to) if (u != from) line(out, sets, lands + s.ms, s.line, from, u);
+        return out;
+    }
+
+    /** The great moves, and what each brings besides its blows. */
+    public Map<String, List<Piece>> great() {
+        return Collections.unmodifiableMap(great);
+    }
+
+    /**
+     * What a great move brings besides its blows: it gathers at whoever makes it, and something is left among those it struck. winds: when it
+     * begins to wind up, before which nothing of it is seen; lands: its first blow. Nothing for any other move.
+     */
+    public List<Cue> great(String move, Unit from, List<Unit> to, int winds, int lands) {
+        List<Cue> out = new ArrayList<>();
+        for (Piece p : great.getOrDefault(move, List.of())) {
+            Unit at = p.where.equals("it") ? from : to.isEmpty() ? null : to.get(0);
+            if (at != null) out.add(new Cue(Math.max(winds, lands + p.at), Cue.Kind.EFFECT, "scene", at, null, 0, NONE, NONE, null, p.prop, p.where));
+        }
         return out;
     }
 

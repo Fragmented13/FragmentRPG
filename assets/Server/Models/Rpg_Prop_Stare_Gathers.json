@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Stare_Gathers.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Stare_Gathers_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.7,
+      "Y": 0.0,
+      "Z": -2.14
+    },
+    "Max": {
+      "X": 2.7,
+      "Y": 2.51,
+      "Z": 2.14
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Stare_Gathers/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

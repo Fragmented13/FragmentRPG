@@ -39,6 +39,9 @@ public final class Extras {
      */
     public record Shown(Object key, String model, String clip, long began, double[] at, double[] to, double spin, double size) { }
 
+    /** What was held for something that now leaves (Casts.lets): the key it was drawn under, so that it stays the same body, and where it is. */
+    public record Hand(Object key, double[] at) { }
+
     /** How long something that has arrived is still there, ms: the game shows a moving thing late (EffectCue.SHOWN_LATE). */
     static final int LATE = 180;
     /** How long an arrow that went past stands in the ground, and one that fell stands where it fell. */
@@ -60,6 +63,11 @@ public final class Extras {
      * if there is no such look.
      */
     public boolean play(Cue c, long now, int lead) {
+        return play(c, now, lead, null);
+    }
+
+    /** ... hand: what a shot was in the hand until now, or null. */
+    public boolean play(Cue c, long now, int lead, Hand hand) {
         switch (c.kind) {
             case SHOT -> {
                 Forms.Shot look = forms.shot(c.text);
@@ -70,7 +78,7 @@ public final class Extras {
                 }
                 int ms = Math.max(60, c.lasts);
                 flights.add(new Flight(look, c.what, c.unit, c.other == null ? c.unit : c.other, Double.isNaN(c.from) ? 0 : (int) c.from, Double.isNaN(c.to) ? 1 : c.to, now,
-                        Math.max(ms / 2, ms - Math.max(0, lead))));
+                        Math.max(ms / 2, ms - Math.max(0, lead)), hand));
             }
             case GUEST -> {
                 return guest(c, now);
@@ -123,9 +131,11 @@ public final class Extras {
         final double size;
         final long start;
         final int ms;
+        final Hand hand;
         double[] a, b;
 
-        Flight(Forms.Shot look, String way, Unit from, Unit to, int nth, double size, long start, int ms) {
+        Flight(Forms.Shot look, String way, Unit from, Unit to, int nth, double size, long start, int ms, Hand hand) {
+            this.hand = hand;
             this.look = look;
             this.way = way;
             this.from = from;
@@ -166,6 +176,7 @@ public final class Extras {
             double end = Paths.flies(way), p = (now - start) / (double) ms;
             if (p > end && now >= start + ms * end + stays()) return false;
             double[] live = at(to, false, w);
+            if (a == null && hand != null) a = hand.at.clone();
             if (a == null) {
                 a = at(from, true, w);
                 if (a == null) a = live;
@@ -188,7 +199,7 @@ public final class Extras {
                 to = new double[]{next[0] - was[0], next[1] - was[1], next[2] - was[2]};
                 if (look.sits() != null) to = level(to, Math.max(0, Math.min(1, (p / end - 0.65) / 0.3)));
             }
-            out.add(new Shown(this, look.model(), look.clip(), start, at, to, look.turns() * Math.min(1, q), look.size() * size));
+            out.add(new Shown(hand != null ? hand.key : this, look.model(), look.clip(), start, at, to, look.turns() * Math.min(1, q), look.size() * size));
             return true;
         }
     }
@@ -415,7 +426,7 @@ public final class Extras {
                 double p = (i + 0.5) / n;
                 if (p > there) break;
                 double sag = look.sag() * 4 * p * (1 - p);
-                out.add(new Shown(beads.get(i), look.model(), look.clip(), born, new double[]{from[0] + df * p, from[1] + dr * p, Math.max(0.05, from[2] + du * p - sag)},
+                out.add(new Shown(beads.get(i), look.bead(i, n), look.clip(), born, new double[]{from[0] + df * p, from[1] + dr * p + look.near(), Math.max(0.05, from[2] + du * p - sag)},
                         look.painted() ? null : new double[]{df, dr, du}, 0, look.size()));
             }
         }

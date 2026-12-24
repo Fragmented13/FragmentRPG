@@ -240,11 +240,18 @@ class Picture:
     def hit(self, h):
         """A blow's own picture, or a few leaves where the game's own system plays for a mend."""
         (f, r, u), frame, look = h["at"], h["ms"] * 60 / 1000, h.get("look")
-        if look in P.FLATS or look == "Rpg_Prop_Ice_Impact":
-            model, atlas, clip, _ = P.build_flat(look)
+        if h.get("round"):                                      # what stands round a body (wards6.py)
+            (f, r, u), at = h["round"]["at"], h["round"]
+            clip = pack(look)[2]["Play"]
+            if frame <= clip["duration"]:
+                self.model(look, "Play", h["ms"], turned(at["yaw"]), at["scale"], (f, u, r))
+            return
+        if look and look.startswith("Rpg_Prop_"):                               # ours, as it is in the pack; what lies on the ground is at the feet
+            model, atlas, clips = pack(look)
+            clip = next(iter(clips.values()))
             if frame <= clip["duration"]:
                 faces = B.flatten(model, pose=B.sample_anim(clip, frame), texture_id=self.texture(look, lambda: atlas))
-                self.add(faces, turned(h["yaw"]), h["scale"], (f, u - P.CHEST / PX * h["scale"], r))
+                self.add(faces, turned(h["yaw"]), h["scale"], (f, u if h.get("ground") else u - P.CHEST / PX * h["scale"], r))
         elif look in ("Effect_Heal", "Buff_Windstrikes"):
             for j in range(5):
                 q = j / 5 * math.tau + frame * 0.05

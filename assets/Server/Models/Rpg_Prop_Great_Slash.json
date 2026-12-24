@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Great_Slash.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Great_Slash_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.52,
+      "Y": 0.0,
+      "Z": -0.92
+    },
+    "Max": {
+      "X": 2.52,
+      "Y": 1.22,
+      "Z": 0.92
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Great_Slash/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

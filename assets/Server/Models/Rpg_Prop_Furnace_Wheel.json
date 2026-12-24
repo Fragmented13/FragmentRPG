@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Furnace_Wheel.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Furnace_Wheel_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.93,
+      "Y": 0.0,
+      "Z": -3.93
+    },
+    "Max": {
+      "X": 3.93,
+      "Y": 1.37,
+      "Z": 3.93
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Furnace_Wheel/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

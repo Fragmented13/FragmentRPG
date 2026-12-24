@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Great_Blade.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Great_Blade_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.36,
+      "Y": 0.0,
+      "Z": -1.68
+    },
+    "Max": {
+      "X": 2.36,
+      "Y": 2.19,
+      "Z": 1.68
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Great_Blade/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

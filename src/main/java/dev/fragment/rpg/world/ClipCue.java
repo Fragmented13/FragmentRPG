@@ -41,13 +41,14 @@ final class ClipCue {
         }
         if (c.what.equals("up")) {
             u.down = false;
+            u.rose = now;
             u.removeAt = -1;
             b.reframe();
             AnimationUtils.stopAnimation(u.ref, AnimationSlot.Action, true, b.store());
             if (!u.player) Battle.pose(b.store(), u.ref, false);
         }
         if (u.down) return;                                  // a unit that lies down plays nothing over its lying pose
-        b.auras.saw(u, c.what, now);
+        MarkCue.saw(b, u, c.what, now);
         Look.Clip clip;
         if (c.text != null) {                                // the stage has picked it (stage.Clips), to land on its moment
             clip = Look.Clip.parse(c.text);

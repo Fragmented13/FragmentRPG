@@ -501,35 +501,13 @@ UNDER = 300                                 # how far under its place each piece
 # A landing of tools/fx_draw.py (Dec 21) names its book only: its times, its end and its own middle are the drawing's
 # (tools/fx_rpg.json), it is laid at 32 px a block (the density of the world's own blocks), and its strips are cut to
 # fit. twin: a blow that comes from one side has a second model, the same the other way round, for the enemies' blows.
+# (Dec 24: the ice impact, the claws, the bite, the blade, the blunt blow, the earth's, the light's and the critical have left this table: they are built in
+# blocks and painted anew with the enemies' own blows, blows6.py.)
 FLATS = {
-    "Rpg_Prop_Ice_Impact": dict(
-        model="Ice_Impact", seed=(115, 181), book="Trial_FrostBurst", strips=[[0, 1, 2, 3], [4, 5, 6, 7]],
-        times=[0, 3, 6, 9, 13, 17, 22, 28], ends=36, stretch=1.25, front=30, back=-82,
-        flash=dict(size=108, stretch=1.3, ramp=(P, ICE), rays=12, frames=7),
-        bits=dict(n=7, size=(6, 11), material="ice", speed=(1.5, 3.3), up=(1.4, 4.0), spin=(10, 20), fall=44),
-        end=50,
-        what="What ice lands as: the ice burst's first eight drawings in front of the target, a flash behind it "
-             "and seven blocks of ice that fly and land."),
-    "Rpg_Prop_Claw_Swipe": dict(
-        model="Claw_Swipe", seed=(108, 170), book="Trial_Claw", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
-        times=[0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 30, 34, 38, 42, 46], ends=52, stretch=2.0, front=30, back=-82,
-        flash=dict(size=84, stretch=1.25, ramp=(HOT, HOT_KEYS), rays=10, frames=6),
-        bits=dict(n=6, size=(3, 6), material="hot", speed=(1.8, 3.6), up=(0.6, 2.6), spin=(14, 26), fall=30),
-        end=56,
-        what="What a wolf's and a bear's claws land as: the claw swipe's sixteen drawings in front of the target, a "
-             "warm flash behind it and six sparks that fly and land."),
     # Dec 5: Angel, shown the claw swipe on every blow of a wolf and a bear: "either claws or a bite would be better";
     # and, shown this beside the claws the same afternoon: "its good". A trial for an hour (Rpg_Trial_Bite), now what
     # a wolf's Bite lands as. The drawing is ours (tools/fx_rpg.py, bite_frames; pixelfx has no bite): the jaws are
     # open with the hit's first frame and shut on its fifth, so the flash behind and the sparks wait for the snap (at).
-    "Rpg_Prop_Bite": dict(
-        model="Bite", seed=(131, 197), book="Trial_Bite", strips=[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]],
-        times=[0, 2, 4, 7, 10, 13, 16, 19, 22, 26, 30, 34, 38, 42, 46, 49], ends=52, stretch=2.0, front=30, back=-82,
-        flash=dict(size=84, stretch=1.25, ramp=(HOT, HOT_KEYS), rays=10, frames=6, at=3),
-        bits=dict(n=5, size=(3, 5), material="hot", speed=(1.6, 3.2), up=(0.8, 2.8), spin=(14, 26), fall=34, at=4),
-        end=56,
-        what="What a wolf's Bite lands as: two jaws of fangs snap shut in front of the target, a warm flash behind "
-             "it at the snap, five sparks, and an oval of tooth marks left for a moment."),
     # Dec 6, step 2 of the order Angel took on Dec 5: the hits that landed as one of the game's particle systems. Two
     # of the four are here still, the fire burst and the arcane hit he called "100x better"; the slash and the arrow
     # were drawn again on Dec 21 (below).
@@ -551,18 +529,6 @@ FLATS = {
              "light opening into rays while the ring widens, turns and breaks into arcs; a violet flash behind it "
              "and six motes."),
     # Dec 21, the art pass's second look: every blow lands as something of its own (tools/fx_draw.py).
-    "Rpg_Prop_Blade_Slash": dict(
-        model="Blade_Slash", seed=(149, 223), book="Trial_Blade_Slash", twin=True, front=30, back=-82,
-        flash=dict(size=84, stretch=1.25, ramp=PAINTS["steel"], rays=8, frames=6, at=2),
-        bits=dict(n=5, size=(2, 4), material="hot", speed=(1.8, 3.4), up=(0.6, 2.4), spin=(14, 26), fall=30, at=4),
-        what="What a blade lands as: one pale crescent sweeps down across the target, white on its leading edge, breaks into "
-             "slivers, and the cut it made glows on the body and cools; a pale flash behind and five sparks."),
-    "Rpg_Prop_Blunt_Blow": dict(
-        model="Blunt_Blow", seed=(151, 227), book="Trial_Blunt_Blow", twin=True, front=30, back=-82,
-        flash=dict(size=84, stretch=1.25, ramp=PAINTS["dust"], rays=8, frames=6, at=1),
-        bits=dict(n=6, size=(3, 6), material="dust", speed=(1.8, 3.4), up=(1.2, 3.2), spin=(12, 24), fall=36, at=2),
-        what="What a club, a mace or a fist lands as: a dark star, a white one, a bent wave that jumps ahead of the blow and a "
-             "ring of dust that rolls out and settles; six chips."),
     "Rpg_Prop_Arrow_Hit": dict(
         model="Arrow_Hit", seed=(157, 229), book="Trial_Arrow_Strike", twin=True, front=30, back=-82,
         flash=dict(size=64, stretch=1.2, ramp=PAINTS["bone"], rays=8, frames=5),
@@ -570,30 +536,13 @@ FLATS = {
         arrow=dict(stays=58), end=76,
         what="What an arrow lands as: a hard star, two rings that jump back along the shaft, splinters; and the arrow itself, in "
              "blocks, that stands quivering in the body for a second before it drops."),
-    "Rpg_Prop_Earth_Hit": dict(
-        model="Earth_Hit", seed=(167, 239), book="Trial_Earth_Hit", front=30, back=-82,
-        flash=dict(size=100, stretch=1.3, ramp=PAINTS["hot"], rays=9, frames=6, at=1),
-        bits=dict(n=8, size=(6, 11), material="stone", speed=(1.6, 3.4), up=(1.4, 4.0), spin=(10, 20), fall=44, at=1),
-        what="What earth lands as: a boulder that goes white along its cracks and flies apart in chips, dust rolling out behind "
-             "them; glowing cracks stay on the body and dull; eight stones."),
     "Rpg_Prop_Storm_Hit": dict(
         model="Storm_Hit", seed=(173, 241), book="Trial_Storm_Hit", front=30, back=-82,
         flash=dict(size=100, stretch=1.3, ramp=PAINTS["storm"], rays=7, frames=6, at=4),
         bits=dict(n=5, size=(2, 4), material="storm", speed=(2.2, 4.0), up=(1.0, 3.0), spin=(16, 30), fall=28, at=5),
         what="What the storm lands as: lightning forks down, goes dark, forks another way; two blades of wind run round the "
              "target; small arcs crackle on and off where it stood."),
-    "Rpg_Prop_Light_Hit": dict(
-        model="Light_Hit", seed=(179, 251), book="Trial_Light_Hit", front=30, back=-82,
-        flash=dict(size=84, stretch=1.25, ramp=PAINTS["light"], rays=0, frames=16, at=2, round=True), bits=None,
-        what="What light lands as: a shaft from above, and where it touches a flower of light with round petals opens, drifts "
-             "apart, and leaves motes that go on rising."),
     # laid over a landing, or in its place
-    "Rpg_Prop_Crit": dict(
-        model="Crit", seed=(181, 257), book="Trial_Crit", twin=True, front=38, back=-82,
-        flash=None,
-        bits=dict(n=7, size=(3, 6), material="gold", speed=(2.2, 4.2), up=(1.4, 3.8), spin=(16, 30), fall=42, at=8),
-        what="What a critical lays over its blow's own landing: a dark lens, a long white-gold star, and the star cut in two, its "
-             "halves sliding apart and breaking into shards, a crimson line between them."),
     "Rpg_Prop_Kill": dict(
         model="Kill", seed=(191, 263), book="Trial_Kill", front=34, back=-82, flash=None, bits=None,
         what="What the blow that ends a life lays over its landing: dashes close in from outside and meet in one cold point, and a "
@@ -1011,7 +960,7 @@ def flats_sheet(path, names=None, shown=(1, 3, 6, 11, 20, 32, 44)):
     print(path, board.size)
 
 
-def fit_sheet(path, names=("Blade_Slash", "Blunt_Blow", "Earth_Hit", "Ice_Impact")):
+def fit_sheet(path, names=("Fire_Burst", "Arcane_Hit", "Storm_Hit", "Arrow_Hit")):
     """Hits on a wolf, a bear, the hero, a Trork Warrior and an Aberrant Brute (a special enemy), hung as a fight hangs
     them: a row a unit."""
     clips = json.load(open(os.path.join(REPO, "src", "main", "resources", "rpg", "clips.json")))
@@ -1150,7 +1099,8 @@ def export():
                       "prop while its clip plays, in steps (ms from the clip's start, a colour of three levels 0 to f, "
                       "a radius in blocks; a step with no colour puts it out); erupt and break: the particle system of "
                       "ours and the game's sound "
-                      "that play with each beat when the prop is dressed. A trial (Rpg_Trial_) is in no fight; look.json "
+                      "that play with each beat when the prop is dressed; round: it stands round a body, on the floor under its middle, "
+                      "turned to the eye, and is sized by the body's height beside this one, for which it was drawn (Stage.round; wards6.py). A trial (Rpg_Trial_) is in no fight; look.json "
                       "names the others where a hit lands."}
     for name, p in PROPS.items():
         asset = {
@@ -1172,6 +1122,12 @@ def export():
                        "wide": round((max(xs) - min(xs) + 32) / PX, 2), "deep": round((max(zs) - min(zs) + 32) / PX, 2), "tall": round(top / PX, 2),
                        "ground": True, "erupt": BEATS["erupt"], "break": BEATS["break"]}
     export_flats(props)
+    import wards6                               # what a friend gives: mends and gifts that stand round a body
+    wards6.props(props)
+    import blows6
+    import scenes6
+    blows6.export(props)
+    scenes6.export(props)
     with open(os.path.join(REPO, "src", "main", "resources", "rpg", "props.json"), "w") as f:
         json.dump(props, f, indent=1)
         f.write("\n")

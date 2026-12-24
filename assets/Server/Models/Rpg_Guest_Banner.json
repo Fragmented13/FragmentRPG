@@ -6,17 +6,26 @@
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -1.2,
+      "X": -1.4,
       "Y": -0.5,
-      "Z": -1.2
+      "Z": -1.4
     },
     "Max": {
-      "X": 1.2,
+      "X": 1.4,
       "Y": 3.0,
-      "Z": 1.2
+      "Z": 1.4
     }
   },
   "AnimationSets": {
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Banner/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
     "On": {
       "Animations": [
         {
@@ -31,15 +40,6 @@
         {
           "Animation": "Items/FragmentRPG/Props/Animations/Guest_Banner/Off.blockyanim",
           "Looping": false,
-          "BlendingDuration": 0
-        }
-      ]
-    },
-    "Loop": {
-      "Animations": [
-        {
-          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Banner/Loop.blockyanim",
-          "Looping": true,
           "BlendingDuration": 0
         }
       ]

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Axe_Chop.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Axe_Chop_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.98,
+      "Y": 0.0,
+      "Z": -1.0
+    },
+    "Max": {
+      "X": 1.98,
+      "Y": 1.67,
+      "Z": 1.0
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Axe_Chop/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

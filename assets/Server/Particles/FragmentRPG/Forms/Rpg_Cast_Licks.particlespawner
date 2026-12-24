@@ -1,0 +1,125 @@
+{
+  "Shape": "Sphere",
+  "EmitOffset": {
+    "X": {
+      "Min": 0.0,
+      "Max": 0.22
+    },
+    "Y": {
+      "Min": 0.0,
+      "Max": 0.22
+    },
+    "Z": {
+      "Min": 0.0,
+      "Max": 0.22
+    }
+  },
+  "MaxConcurrentParticles": 12,
+  "ParticleLifeSpan": {
+    "Min": 0.16,
+    "Max": 0.3
+  },
+  "SpawnRate": {
+    "Min": 27.0,
+    "Max": 27.0
+  },
+  "InitialVelocity": {
+    "Yaw": {
+      "Min": 0.0,
+      "Max": 360.0
+    },
+    "Pitch": {
+      "Min": -40.0,
+      "Max": 60.0
+    },
+    "Speed": {
+      "Min": 0.05,
+      "Max": 0.4
+    }
+  },
+  "ParticleRotationInfluence": "Billboard",
+  "Attractors": [
+    {
+      "LinearAcceleration": {
+        "X": 0.0,
+        "Y": 0.9,
+        "Z": 0.0
+      }
+    }
+  ],
+  "RenderMode": "BlendLinear",
+  "LightInfluence": 0.0,
+  "LinearFiltering": false,
+  "Particle": {
+    "Texture": "Particles/FragmentRPG/Rpg_Puff_Fire.png",
+    "SoftParticles": "Disable",
+    "UVOption": "RandomFlipU",
+    "ScaleRatioConstraint": "OneToOne",
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 0.4,
+          "Max": 0.85
+        }
+      },
+      "Color": "#ffffff",
+      "Opacity": 1.0,
+      "FrameIndex": {
+        "Min": 0,
+        "Max": 0
+      }
+    },
+    "Animation": {
+      "0": {
+        "FrameIndex": {
+          "Min": 0,
+          "Max": 0
+        },
+        "Opacity": 1.0,
+        "Color": "#ffffff",
+        "Scale": {
+          "X": {
+            "Min": 1.0,
+            "Max": 1.0
+          }
+        }
+      },
+      "17": {
+        "FrameIndex": {
+          "Min": 1,
+          "Max": 1
+        }
+      },
+      "33": {
+        "FrameIndex": {
+          "Min": 2,
+          "Max": 2
+        }
+      },
+      "50": {
+        "FrameIndex": {
+          "Min": 3,
+          "Max": 3
+        }
+      },
+      "67": {
+        "FrameIndex": {
+          "Min": 4,
+          "Max": 4
+        }
+      },
+      "83": {
+        "FrameIndex": {
+          "Min": 5,
+          "Max": 5
+        }
+      }
+    },
+    "FrameSize": {
+      "Width": 24,
+      "Height": 24
+    }
+  },
+  "TrailSpawnerPositionMultiplier": 1.0,
+  "TrailSpawnerRotationMultiplier": 1.0
+}

@@ -90,6 +90,78 @@
    "stray": 0.7,
    "tail": 0,
    "off": 333
+  },
+  "grip": {
+   "model": "Rpg_Mote_Grip",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "claw": {
+   "model": "Rpg_Mote_Claw",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "fang": {
+   "model": "Rpg_Mote_Fang",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "tusk": {
+   "model": "Rpg_Mote_Tusk",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "bone": {
+   "model": "Rpg_Mote_Bone",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "rattle": {
+   "model": "Rpg_Mote_Rattle",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "hide": {
+   "model": "Rpg_Mote_Hide",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
+  },
+  "crown": {
+   "model": "Rpg_Mote_Crown",
+   "ms": 900,
+   "gap": 110,
+   "arc": 1.5,
+   "stray": 0.3,
+   "tail": 0,
+   "off": 333
   }
  }
 }

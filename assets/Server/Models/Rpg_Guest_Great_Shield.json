@@ -17,24 +17,6 @@
     }
   },
   "AnimationSets": {
-    "On": {
-      "Animations": [
-        {
-          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/On.blockyanim",
-          "Looping": false,
-          "BlendingDuration": 0
-        }
-      ]
-    },
-    "Off": {
-      "Animations": [
-        {
-          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Off.blockyanim",
-          "Looping": false,
-          "BlendingDuration": 0
-        }
-      ]
-    },
     "Loop1": {
       "Animations": [
         {
@@ -58,6 +40,24 @@
         {
           "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Loop3.blockyanim",
           "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Great_Shield/Off.blockyanim",
+          "Looping": false,
           "BlendingDuration": 0
         }
       ]

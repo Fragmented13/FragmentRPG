@@ -65,7 +65,11 @@ class SpeechTest {
 
     @Test
     void theMarkupIsWhatTheClientReads() throws IOException {
-        Path ui = SAY.resolve("Say.ui");
+        for (String f : new String[]{"Say.ui", "Road.ui"}) reads(SAY.resolve(f));
+        assertTrue(java.util.Collections.disjoint(ids(SAY.resolve("Say.ui")), ids(SAY.resolve("Road.ui"))));
+    }
+
+    private static void reads(Path ui) throws IOException {
         for (char c : Files.readString(ui, StandardCharsets.UTF_8).toCharArray()) assertTrue(c < 128, "a character that is not ASCII");
         String s = markup(ui).replaceAll("\"[^\"]*\"", "\"\"");
         for (String pair : new String[]{"{}", "()"}) assertEquals(s.chars().filter(c -> c == pair.charAt(0)).count(), s.chars().filter(c -> c == pair.charAt(1)).count(), pair);
@@ -87,7 +91,7 @@ class SpeechTest {
 
     @Test
     void everyTextureIsThereAtBothSizes() throws IOException {
-        Matcher m = Pattern.compile("\"Art/([A-Za-z0-9]+)\\.png\"(?:, Border: (\\d+))?").matcher(markup(SAY.resolve("Say.ui")));
+        Matcher m = Pattern.compile("\"Art/([A-Za-z0-9]+)\\.png\"(?:, Border: (\\d+))?").matcher(markup(SAY.resolve("Say.ui")) + markup(SAY.resolve("Road.ui")));
         Set<String> named = new HashSet<>(Set.of("Keeper"));
         while (m.find()) {
             named.add(m.group(1));
@@ -120,12 +124,16 @@ class SpeechTest {
     @Test
     void everyCommandHitsTheMarkup() throws IOException {
         Set<String> ids = ids(SAY.resolve("Say.ui"));
+        ids.addAll(ids(SAY.resolve("Road.ui")));
         UICommandBuilder cmd = new UICommandBuilder();
-        for (SpeechHud.Line l : everything().keySet()) SpeechHud.line(cmd, l);
+        for (SpeechHud.Line l : everything().keySet()) {
+            SpeechHud.line(cmd, l);
+            SpeechHud.onRoad(cmd, l);
+        }
         SpeechHud.at(cmd, false, 14);
         SpeechHud.at(cmd, true, 0);
-        SpeechHud.shown(cmd, true);
-        SpeechHud.shown(cmd, false);
+        SpeechHud.shown(cmd, true, true);
+        SpeechHud.shown(cmd, false, false);
         for (CustomUICommand c : cmd.getCommands()) {
             assertEquals(CustomUICommandType.Set, c.type);
             int dot = c.selector.indexOf('.');
@@ -161,6 +169,31 @@ class SpeechTest {
         assertTrue(m.top() > 800, "under the units, who stand no lower than 790");
         int raised = kit.places.at("RpgBar").top() + kit.places.at("RpgK1").top() - BattleHud.CELL_UP;
         assertTrue(m.top() + m.plateTop() + m.plateH() < raised - 14, "over the raised cell and its key: " + raised);
+    }
+
+    /** On the road: twice as large, and still every line on one sheet that fits his window (1847 units wide), over the hand's plate and clear of the heads at the left. */
+    @Test
+    void everyLineFitsItsSheetOnTheRoad() {
+        SpeechHud.Measures m = SpeechHud.M;
+        SpeechHud.Road r = m.road();
+        assertTrue(r.text() >= 28 && r.face() >= 120, "read from a sofa");
+        int widest = 0;
+        for (Map.Entry<SpeechHud.Line, Boolean> e : everything().entrySet()) {
+            if (e.getValue()) continue;
+            SpeechHud.Line l = e.getKey();
+            int[] p = SpeechHud.road(l);
+            int right = p[1] + p[2], x = p[1] + r.textLeft();
+            assertTrue(p[0] >= 0 && right <= r.w(), "wider than the caption's place: " + l.text());
+            assertEquals(r.w(), p[0] + right, 1, "in the middle: " + l.text());
+            assertTrue(x + m.width(SpeechHud.words(l.text()), r.text()) <= right - r.textRight() - (l.more() ? r.key() : 0), "runs into the sheet's end or the key: " + l.text());
+            assertTrue(x >= p[0] + r.frame() + 16, "runs into the head");
+            assertTrue(x - 14 + p[4] <= right - 12, "the slat is longer than the sheet: " + l.by());
+            widest = Math.max(widest, right - p[0]);
+        }
+        assertTrue((1846 - r.w()) / 2 > 90, "over the heads at the left");
+        int hand = WayHud.n("hand", "bottom") + WayHud.n("hand", "h");
+        assertTrue(r.top() + r.h() <= 1080 - hand, "over what the hand can do: " + hand);
+        assertTrue(widest > 900, "the longest line of the road is " + widest + " wide");
     }
 
     @Test

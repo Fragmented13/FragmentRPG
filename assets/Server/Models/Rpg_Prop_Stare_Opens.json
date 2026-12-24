@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Stare_Opens.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Stare_Opens_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.27,
+      "Y": 0.0,
+      "Z": -0.88
+    },
+    "Max": {
+      "X": 3.27,
+      "Y": 2.05,
+      "Z": 0.88
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Stare_Opens/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

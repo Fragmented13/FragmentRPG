@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import dev.fragment.rpg.stage.Beat;
+import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Stage;
 
 import java.io.InputStream;
@@ -385,6 +386,42 @@ final class Look {
         return f.getAsJsonPrimitive(element).isString() ? f.get(element).getAsString() : null;
     }
 
+    /**
+     * What gathers in the hand for a move, and what flies of it at one mark (Dec 24): the asset actions.json names for the skill; else
+     * look.json casts, by the unit and its move (Goblin Lobber/Stone Toss), by the move, or by the unit and the element (Warrior/plain);
+     * else the element's (effects.gather, flight). A name of rpg/casts.json is a body of ours; any other is one of the game's.
+     */
+    String gathers(String asset, Beat act, String element) {
+        String own = asset != null ? asset : cast(act, element, "gathers");
+        return own != null ? own : effect("gather", element);
+    }
+
+    /** ... what flies; null: nothing of its own does. */
+    String flies(Beat act, String element) {
+        String own = cast(act, element, "flies");
+        return own != null ? own : flight(element);
+    }
+
+    /** What comes down on each of those a move over a whole side hits (its look.json casts row, falls); null: nothing of ours. */
+    String falls(Beat act, String element) {
+        return cast(act, element, "falls");
+    }
+
+    /** What is thrown in an arc at the middle of those a move over a whole side hits (lobs); null: nothing of ours. */
+    String lobs(Beat act, String element) {
+        return cast(act, element, "lobs");
+    }
+
+    private String cast(Beat act, String element, String what) {
+        JsonObject by = look.has("casts") ? look.getAsJsonObject("casts") : null;
+        if (by == null || act == null || act.move == null || act.move.equals("about")) return null;
+        String who = act.unit == null ? "" : act.unit.name;
+        for (String key : new String[]{who + "/" + act.move, act.move, who + "/" + element}) {
+            if (by.has(key) && by.getAsJsonObject(key).has(what)) return by.getAsJsonObject(key).get(what).getAsString();
+        }
+        return null;
+    }
+
     /** How late the client shows a flying model, ms (look.json flight.lead): a bolt flies its way that much sooner. */
     int flightLead() {
         JsonObject f = look.has("flight") ? look.getAsJsonObject("flight") : null;
@@ -395,12 +432,6 @@ final class Look {
     String enter(String unit) {
         JsonObject u = clips.getAsJsonObject("units").getAsJsonObject(unit);
         return u != null && u.has("enter") ? u.get("enter").getAsString() : null;
-    }
-
-    /** What stays round a body in one of the auras (look.json auras: told, now, broken, threat); null for none. */
-    JsonObject aura(String name) {
-        JsonObject a = look.has("auras") ? look.getAsJsonObject("auras") : null;
-        return a != null && a.has(name) && a.get(name).isJsonObject() ? a.getAsJsonObject(name) : null;
     }
 
     /** The entity effect that shows a hit's white flash (look.json flash.effect); null: a hit has its colour only. */
@@ -436,6 +467,17 @@ final class Look {
         return by.has(move) ? by.get(move).getAsString() : null;
     }
 
+    /**
+     * What a blow does to the ground beneath whom it strikes, beside its landing (look.json under): a crack, a ring of dust or of
+     * flames; for a heavy one alone, by its weight or by how it came out (a critical, the blow that ends a life). Null: nothing.
+     */
+    String under(String landing, dev.fragment.rpg.stage.Blow blow) {
+        if (landing == null || blow == null || landing.equals("about")) return null;
+        boolean heavy = blow.heavy || blow.result == dev.fragment.rpg.stage.Blow.Result.CRIT || blow.result == dev.fragment.rpg.stage.Blow.Result.KILL;
+        JsonObject by = look.has("under") ? look.getAsJsonObject("under") : null;
+        return heavy && by != null && by.has(landing) ? by.get(landing).getAsString() : null;
+    }
+
     /** The landing of a move that has none: what comes of it shows by itself (a wall that rises, slabs that come round a body). */
     static final String NOTHING = "none";
 
@@ -445,6 +487,12 @@ final class Look {
      * lands on its own side, so it is no blow (look.json effects.aid).
      */
     String landing(String asset, Beat action, String element, boolean aid) {
+        return landing(asset, action, element, aid, false);
+    }
+
+    /** The same, and whether the one it lands on has just stood up again: that is seen, whatever else it was given (aid.rises). */
+    String landing(String asset, Beat action, String element, boolean aid, boolean rises) {
+        if (aid && rises) return effect("aid", "rises");
         if (asset != null) return asset;
         if (aid) {                              // on its own side: by the move's name, else its element's
             JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("aid");
@@ -453,6 +501,31 @@ final class Look {
         }
         String own = action == null || action.unit == null ? null : lands(action.unit.name, action.move);
         return own != null ? own : effect("land", element);
+    }
+
+    /** So long after a picture that stands round a body no other is stood round it, ms: two at once cannot be read (a spell's own, and a card's with it). */
+    static final int APART = 600;
+
+    /** What is seen round the one who gives as a move lands on its friends (look.json effects.gives, by the move's name); null: nothing. */
+    String gives(Beat action) {
+        JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("gives");
+        return action == null || action.move == null || action.move.equals("about") || !by.has(action.move) ? null : by.get(action.move).getAsString();
+    }
+
+    /**
+     * What a mend's number shows by itself (effects.heal): a small mend, where nothing else says that he is mended (a potion, Grit, a
+     * card, what a blow is answered with). Null where a picture that stands round him comes with it: a move's own, an evolution's.
+     */
+    String mends(dev.fragment.rpg.stage.Segment seg, Cue c) {
+        if (seg != null) {
+            for (Cue o : seg.cues) {
+                if (o.unit != c.unit || o.kind != Cue.Kind.EFFECT || !o.what.equals("land") || o.at < c.at - 900 || o.at > c.at + 700) continue;
+                Beat act = seg.action(o.at);
+                Prop.Def d = Prop.def(landing(o.asset, act, o.text, act != null && act.unit != null && act.unit.side == o.unit.side));
+                if (d != null && d.round() > 0) return null;
+            }
+        }
+        return effect("heal", null);
     }
 
     /** How long an effect role's system may play, in seconds; 0 for as authored. */

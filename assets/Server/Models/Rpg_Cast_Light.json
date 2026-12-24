@@ -1,0 +1,143 @@
+{
+  "Model": "Items/FragmentRPG/Props/Cast_Light.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Cast_Light_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.8,
+      "Y": -0.8,
+      "Z": -0.8
+    },
+    "Max": {
+      "X": 0.8,
+      "Y": 0.8,
+      "Z": 0.8
+    }
+  },
+  "AnimationSets": {
+    "G300": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/G300.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "S300": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/S300.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G400": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/G400.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "S400": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/S400.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G500": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/G500.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "S500": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/S500.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G800": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/G800.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "S800": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/S800.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G1200": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/G1200.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "S1200": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/S1200.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/Fly.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Go": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Light/Go.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#a82",
+    "Radius": 3
+  },
+  "Particles": [
+    {
+      "SystemId": "Rpg_Cast_Motes",
+      "TargetNodeName": "Gem"
+    },
+    {
+      "SystemId": "Rpg_Cast_Plates",
+      "TargetNodeName": "Wake"
+    }
+  ]
+}

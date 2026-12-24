@@ -22,6 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Glows;
 import dev.fragment.rpg.stage.Stage;
 import dev.fragment.rpg.stage.Wear;
 import org.joml.Vector3d;
@@ -78,6 +79,8 @@ final class WornCue implements Runner {
     private final Stage.HitNumbers hit;
     private final Map<Object, Body> bodies = new HashMap<>();
     private final Map<Wear.Worn, Thing> things = new HashMap<>();
+    /** The tick it was run at last. */
+    private long last;
 
     WornCue(Wear state, Supplier<Store<EntityStore>> store, Supplier<Arena> arena, Supplier<Vector3d> eye, Stage.HitNumbers hit) {
         this.state = state;
@@ -117,6 +120,36 @@ final class WornCue implements Runner {
         };
     }
 
+    /** A place on the ground as a body: what lives over it stands there (stage.Glows). */
+    private Body body(Glows.Spot s) {
+        return new Body() {
+            @Override
+            public Vector3d feet() {
+                return arena.get().at(s.f(), s.r(), s.up());
+            }
+
+            @Override
+            public boolean enemy() {
+                return false;
+            }
+
+            @Override
+            public Stage.Size box() {
+                return s.box();
+            }
+
+            @Override
+            public String name() {
+                return "the ground";
+            }
+
+            @Override
+            public boolean there() {
+                return arena.get() != null;
+            }
+        };
+    }
+
     // ---- told by the fight
 
     /** A plate's cue: a word that is worn, or a shield. */
@@ -126,11 +159,28 @@ final class WornCue implements Runner {
         state.plate(u, c, act == null ? null : act.move, now);
     }
 
+    /** A blow has met its shield: what is left of it is told by the next cue. */
+    void struck(BattleUnit u, long now) {
+        if (u != null) state.struck(u, now);
+    }
+
+    /** Time stops for the player: a clip that is on its way stands still with everything else, and has as much longer to play. */
+    @Override
+    public void held(int ms) {
+        state.held(Math.max(0, ms), last);
+    }
+
     /** A WORN cue: what a form puts on a body. */
     void play(BattleUnit u, Cue c, long now) {
         if (u == null) return;
         bodies.computeIfAbsent(u, k -> body(u));
         if (!state.cue(u, c, now)) Quiet.note("a worn cue nobody knows: " + c);
+    }
+
+    /** A fighter this class may be told to dress by others (stage.Marked); as itself. */
+    BattleUnit known(BattleUnit u) {
+        if (u != null) bodies.computeIfAbsent(u, k -> body(u));
+        return u;
     }
 
     /** A check dresses a creature of its own. */
@@ -142,14 +192,17 @@ final class WornCue implements Runner {
 
     @Override
     public boolean run(long now) {
+        last = now;
         List<Wear.Worn> worn = state.worn(now);
         Set<Wear.Worn> seen = new HashSet<>(worn);
         things.entrySet().removeIf(e -> {
             if (seen.contains(e.getKey())) return false;
             take(e.getValue());
+            if (e.getKey().who instanceof Glows.Spot) bodies.remove(e.getKey().who);
             return true;
         });
         for (Wear.Worn w : worn) {
+            if (w.who instanceof Glows.Spot s) bodies.computeIfAbsent(s, k -> body(s));
             Body b = bodies.get(w.who);
             if (b == null || !b.there() && !w.leaving()) {
                 state.off(w.who, w.key, now);

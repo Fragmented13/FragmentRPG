@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class Speech {
     private static final Map<UUID, Speech> ALL = new ConcurrentHashMap<>();
-    /** The caption comes up from so many units under its place, a step a tick. */
+    /** The caption comes up from so many units under its place, a step a tick. On the road it is another one, in the road's own hand. */
     private static final int[] RISE = {14, 5, 0};
 
     private final PlayerRef player;
@@ -133,7 +133,7 @@ final class Speech {
             more = false;
             step = RISE.length;
             UICommandBuilder cmd = new UICommandBuilder();
-            SpeechHud.shown(cmd, false);
+            SpeechHud.shown(cmd, false, foot);
             hud.send(cmd);
             return;
         }
@@ -144,12 +144,16 @@ final class Speech {
             if (s != shown && RpgPlugin.get() != null) RpgPlugin.get().info("says %s: %s", s.by(), s.text());
             shown = s;
             more = on;
-            SpeechHud.line(cmd, line(s, on));
-            if (step >= RISE.length) SpeechHud.at(cmd, foot, 0);
+            if (foot) SpeechHud.onRoad(cmd, line(s, on));
+            else SpeechHud.line(cmd, line(s, on));
+            if (step >= RISE.length) {
+                SpeechHud.at(cmd, foot, 0);
+                if (moved) SpeechHud.shown(cmd, true, foot);
+            }
         }
         if (step < RISE.length) {
             SpeechHud.at(cmd, foot, RISE[step]);
-            if (step++ == 0) SpeechHud.shown(cmd, true);
+            if (step++ == 0) SpeechHud.shown(cmd, true, foot);
         }
         hud.send(cmd);
     }
@@ -172,7 +176,7 @@ final class Speech {
         Story.Hero h = story.hero(s.by());
         boolean his = s.by().equals(story.keeper) || s.by().equals(story.found);
         RpgPlugin plugin = RpgPlugin.get();
-        return new SpeechHud.Line(s.by(), h != null ? h.colour() : his ? story.colour : SpeechHud.INK, face(s.by(), h, his, plugin == null ? null : plugin.kit(), plugin == null ? null : plugin.look()),
+        return new SpeechHud.Line(s.by(), h != null ? h.colour() : his ? story.colour : SpeechHud.INK, h == null ? null : h.cls(), face(s.by(), h, his, plugin == null ? null : plugin.kit(), plugin == null ? null : plugin.look()),
                 s.tag(), s.text(), his, h != null && h.name().equals(SLATE), more);
     }
 

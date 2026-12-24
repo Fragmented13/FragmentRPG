@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Blaze.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Blaze_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.4,
+      "Y": 0.0,
+      "Z": -1.35
+    },
+    "Max": {
+      "X": 1.4,
+      "Y": 1.14,
+      "Z": 1.35
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Blaze/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

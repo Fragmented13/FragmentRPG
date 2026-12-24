@@ -91,6 +91,118 @@ class WearTest {
         assertEquals(1000, w.began(w.worn(1000).get(0), 1500));
     }
 
+    /** The plate's cue of a shield: from so much to so much. */
+    private static Cue plate(double from, double to) {
+        return new Cue(0, Cue.Kind.PLATE, "shield", null, null, 0, from, to, null, null);
+    }
+
+    /** A blow on a shield, as a fight tells it: the EFFECT says that it was met, the PLATE in the same instant what is left. */
+    private static void blow(Wear w, Object who, double from, double to, long now) {
+        w.struck(who, now);
+        w.plate(who, plate(from, to), "Bite", now);
+    }
+
+    @Test
+    void aShieldIsWholeThenCrackedThenOnePlateAndBursts() {
+        Wear w = Wear.load(false);
+        Object tank = new Object();
+        w.plate(tank, plate(0, 90), "Ward", 1000);
+        Wear.Worn it = w.worn(1000).get(0);
+        Wear.Look l = it.look;
+        assertTrue(l.word().equals("ward") && l.shields() && l.steps() == 3);
+        assertEquals("On", w.clip(it, 1000));
+        assertEquals("Loop3", w.clip(it, 1000 + l.on()), "whole");
+        // a light blow: it answers, and is whole still
+        blow(w, tank, 90, 70, 3000);
+        assertEquals("Hit3", w.clip(it, 3000));
+        assertEquals(3000, w.began(it, 3100));
+        assertEquals("Loop3", w.clip(it, 3000 + l.hit()));
+        assertEquals(3000 + l.hit(), w.began(it, 9000), "it goes round from there");
+        // under two thirds it is cracked, under one third one plate is left
+        blow(w, tank, 70, 45, 4000);
+        assertEquals("Hit2", w.clip(it, 4001));
+        assertEquals("Loop2", w.clip(it, 4000 + l.hit()));
+        blow(w, tank, 45, 20, 5000);
+        assertEquals("Fall1", w.clip(it, 5001), "two of its three plates fall");
+        assertEquals("Loop1", w.clip(it, 5000 + l.fall()));
+        blow(w, tank, 20, 10, 6000);
+        assertEquals("Hit1", w.clip(it, 6001), "the last one holds");
+        // time stands still for the player as a blow lands: what plays then plays that much longer
+        w.held(200, 6050);
+        assertEquals("Hit1", w.clip(it, 6000 + l.hit() + 199));
+        assertEquals("Loop1", w.clip(it, 6000 + l.hit() + 200));
+        // more of it than it ever held: it comes again, whole
+        w.plate(tank, plate(10, 120), "Ward", 7000);
+        assertTrue(w.clip(it, 7000).equals("On") && w.clip(it, 7000 + l.on()).equals("Loop3") && w.worn(7000).size() == 1);
+        // the blow it does not hold bursts it
+        blow(w, tank, 120, 0, 8000);
+        assertEquals("Break", w.clip(it, 8001));
+        assertEquals(1, w.worn(8000 + l.bursts() - 1).size());
+        assertTrue(w.worn(8000 + l.bursts()).isEmpty() && w.keys(tank).isEmpty(), "nothing is left of it");
+        // one whose time is over folds up; with one plate left it is that plate which goes
+        w.plate(tank, plate(0, 60), "Bulwark", 9000);
+        it = w.worn(9000).get(0);
+        assertEquals("iron", it.look.word(), "the Tank's own is of iron");
+        w.plate(tank, plate(60, 0), null, 9900);
+        assertEquals("Off", w.clip(it, 9901));
+        assertTrue(w.worn(9900 + l.off()).isEmpty());
+        w.plate(tank, plate(0, 60), "Earth Armor", 11000);
+        it = w.worn(11000).get(0);
+        assertEquals("rock", it.look.word());
+        blow(w, tank, 60, 5, 12000);
+        blow(w, tank, 5, 0, 13000);
+        assertEquals("Break1", w.clip(it, 13001));
+        for (String word : w.looks().keySet()) if (w.looks().get(word).shields()) assertEquals(3, w.looks().get(word).steps(), word);
+    }
+
+    @Test
+    void aFormsOwnShieldAnswersToo() {
+        Wear w = Wear.load(false);
+        Object mage = new Object();
+        // the plate's cue has OWN in its asset: the row's hold puts on the slabs, the plain ward stays away
+        w.plate(mage, new Cue(0, Cue.Kind.PLATE, "shield", null, null, 0, 0, 80, null, Cue.OWN), "Landslide", 0);
+        assertTrue(w.worn(0).isEmpty(), "the form shows it itself");
+        assertTrue(w.cue(mage, Cue.worn(0, null, "shield Landslide", "slabs", 1), 0));
+        Wear.Worn it = w.worn(0).get(0);
+        assertEquals("Loop3", w.clip(it, 5000), "whole, however many the hold counts");
+        w.struck(mage, 6000);
+        w.plate(mage, new Cue(0, Cue.Kind.PLATE, "shield", null, null, 0, 80, 40, null, Cue.OWN), "Bite", 6000);
+        assertTrue(w.clip(it, 6001).equals("Hit2") && w.clip(it, 6000 + it.look.hit()).equals("Loop2"));
+        w.struck(mage, 7000);
+        w.plate(mage, new Cue(0, Cue.Kind.PLATE, "shield", null, null, 0, 40, 0, null, Cue.OWN), "Bite", 7000);
+        assertEquals("Break", w.clip(it, 7001));
+        // Soak says first what the shield gave, and the blow that took it in the same instant after that
+        w.plate(mage, plate(0, 160), "Ward", 9000);
+        it = w.worn(9000).get(0);
+        w.plate(mage, plate(160, 90), "Bite", 10000);
+        w.struck(mage, 10000);
+        w.plate(mage, plate(90, 90), "Bite", 10000);
+        assertTrue(w.clip(it, 10001).equals("Hit2") && w.clip(it, 10000 + it.look.hit()).equals("Loop2"));
+        w.plate(mage, plate(90, 0), "Bite", 11000);
+        w.struck(mage, 11000);
+        assertEquals("Break", w.clip(it, 11001));
+        w.plate(mage, plate(0, 160), "Ward", 13000);
+        it = w.worn(13000).get(0);
+        w.plate(mage, plate(160, 0), null, 14000);
+        w.struck(mage, 14900);
+        assertEquals("Off", w.clip(it, 14001), "its time was over: no blow took it");
+    }
+
+    @Test
+    void theCalmShieldShowsWhatIsLeftAndNothingBursts() {
+        Wear w = Wear.load(true);
+        Object tank = new Object();
+        w.plate(tank, plate(0, 90), "Ward", 1000);
+        Wear.Worn it = w.worn(1000).get(0);
+        assertEquals("Loop3", w.clip(it, 1000));
+        blow(w, tank, 90, 40, 2000);
+        assertEquals("Loop2", w.clip(it, 2000));
+        blow(w, tank, 40, 10, 3000);
+        assertEquals("Loop1", w.clip(it, 3000));
+        blow(w, tank, 10, 0, 4000);
+        assertEquals("Off1", w.clip(it, 4000));
+    }
+
     @Test
     void itSitsAtTheFeetAtTheHeadOrOnTheNearSide() {
         Wear w = Wear.load(false);

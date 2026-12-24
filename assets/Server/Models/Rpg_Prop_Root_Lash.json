@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Root_Lash.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Root_Lash_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.9,
+      "Y": 0.0,
+      "Z": -1.54
+    },
+    "Max": {
+      "X": 1.9,
+      "Y": 2.12,
+      "Z": 1.54
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Root_Lash/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

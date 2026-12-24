@@ -80,12 +80,12 @@ class LandingTest {
                             }
                             // the four hits of Dec 6, in the fight since 0.1.27
                             if (foe && "fire".equals(c.text)) assertEquals("Rpg_Prop_Fire_Burst", id, act.unit.name + "'s " + act.move);
-                            if ((act.unit.name.equals("Trork Warrior") || act.unit.name.equals("Trork Chieftain")) && foe && "plain".equals(c.text)) assertEquals("Rpg_Prop_Blade_Slash", id, act.unit.name + "'s " + act.move);
+                            if ((act.unit.name.equals("Trork Warrior") || act.unit.name.equals("Trork Chieftain")) && foe && "plain".equals(c.text)) assertEquals(act.move.equals("Sweep") ? "Rpg_Prop_Blade_Slash" : "Rpg_Prop_Axe_Chop", id, act.unit.name + "'s " + act.move);
                             if (act.move.equals("Shot")) assertEquals("Rpg_Prop_Arrow_Hit", id, act.unit.name + "'s Shot");
-                            if (act.move.equals("Strike") && "arcane".equals(c.text)) assertEquals("Rpg_Prop_Arcane_Hit", id, act.unit.name + "'s Strike");
+                            if (act.move.equals("Strike") && "arcane".equals(c.text)) assertEquals(act.unit.name.equals("Healer") ? "Rpg_Prop_Light_Touch" : "Rpg_Prop_Arcane_Hit", id, act.unit.name + "'s Strike");
                             // Dec 21: every blow is a picture of ours; what lands on its own side is never a blow's
                             if (foe) assertNotNull(prop, act.unit.name + "'s " + act.move + " (" + c.text + ") still lands as the game's " + id);
-                            else assertTrue(prop == null || id.equals("Rpg_Prop_Guard_Round"), act.unit.name + "'s " + act.move + " lands on its own side as a blow's picture: " + id);
+                            else assertTrue(id.equals(Look.NOTHING) || prop != null && prop.round() > 0, act.unit.name + "'s " + act.move + " lands on its own side as a blow's picture: " + id);
                             seen.merge((prop != null ? "prop " : "particles ") + id + " <- " + act.unit.name + ": " + act.move, 1, Integer::sum);
                             hits++;
                         }

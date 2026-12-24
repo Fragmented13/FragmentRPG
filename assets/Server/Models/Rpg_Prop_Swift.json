@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Swift.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Swift_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.73,
+      "Y": 0.0,
+      "Z": -1.37
+    },
+    "Max": {
+      "X": 1.73,
+      "Y": 1.73,
+      "Z": 1.37
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Swift/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

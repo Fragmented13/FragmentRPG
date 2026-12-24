@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Splat.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Splat_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.62,
+      "Y": 0.0,
+      "Z": -1.58
+    },
+    "Max": {
+      "X": 2.62,
+      "Y": 2.19,
+      "Z": 1.58
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Splat/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

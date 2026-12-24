@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Web_Snare.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Web_Snare_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.42,
+      "Y": 0.0,
+      "Z": -1.16
+    },
+    "Max": {
+      "X": 1.42,
+      "Y": 1.85,
+      "Z": 1.16
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Web_Snare/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

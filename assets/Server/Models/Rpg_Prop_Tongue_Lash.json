@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Tongue_Lash.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Tongue_Lash_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.04,
+      "Y": 0.0,
+      "Z": -1.38
+    },
+    "Max": {
+      "X": 2.04,
+      "Y": 1.66,
+      "Z": 1.38
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Tongue_Lash/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
