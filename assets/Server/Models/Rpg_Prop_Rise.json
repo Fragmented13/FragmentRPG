@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Rise.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Rise_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.7,
+      "Y": 0.0,
+      "Z": -2.27
+    },
+    "Max": {
+      "X": 1.7,
+      "Y": 3.48,
+      "Z": 2.27
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Rise/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -95,6 +95,8 @@ final class BattleUnit {
     boolean down;
     /** When it last stood up again, by the server's clock: what is given to it then is seen as that (EffectCue). */
     long rose = -10_000;
+    /** When a picture of what it is given was last stood round it (EffectCue): one at a time. */
+    long given = -10_000;
     /** An enemy that has fallen: its docked plate is gone for good. */
     boolean fallen;
     long removeAt = -1;

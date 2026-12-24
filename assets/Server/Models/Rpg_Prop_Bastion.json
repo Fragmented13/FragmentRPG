@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Bastion.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Bastion_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.62,
+      "Y": 0.0,
+      "Z": -1.14
+    },
+    "Max": {
+      "X": 1.62,
+      "Y": 3.89,
+      "Z": 1.14
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Bastion/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

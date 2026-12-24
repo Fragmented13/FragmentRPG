@@ -462,6 +462,9 @@ final class Look {
         return own != null ? own : effect("land", element);
     }
 
+    /** So long after a picture that stands round a body no other is stood round it, ms: two at once cannot be read (a spell's own, and a card's with it). */
+    static final int APART = 600;
+
     /** What is seen round the one who gives as a move lands on its friends (look.json effects.gives, by the move's name); null: nothing. */
     String gives(Beat action) {
         JsonObject by = look.getAsJsonObject("effects").getAsJsonObject("gives");

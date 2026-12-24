@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Flip.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Flip_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.74,
+      "Y": 0.0,
+      "Z": -0.59
+    },
+    "Max": {
+      "X": 0.74,
+      "Y": 3.23,
+      "Z": 0.59
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Flip/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

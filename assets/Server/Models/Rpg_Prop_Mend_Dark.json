@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Mend_Dark.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Mend_Dark_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.47,
+      "Y": 0.0,
+      "Z": -1.47
+    },
+    "Max": {
+      "X": 1.47,
+      "Y": 2.25,
+      "Z": 1.47
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Mend_Dark/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

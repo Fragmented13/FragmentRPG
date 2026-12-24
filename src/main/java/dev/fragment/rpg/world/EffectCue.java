@@ -61,7 +61,7 @@ final class EffectCue {
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
                 dev.fragment.rpg.stage.Beat act = b.action(c);
                 boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
-                land(b, b.look.landing(c.asset, act, key, aid, now - u.rose < 120), u, now);
+                land(b, b.look.landing(c.asset, act, key, aid, u.unit.side != Unit.ENEMIES && now - u.rose < 120), u, now);
                 if (aid && b.gave != act) {             // the first of those a move helps: the one who gives is seen too
                     b.gave = act;
                     BattleUnit by = b.of(act.unit);
@@ -89,7 +89,11 @@ final class EffectCue {
         if (Look.NOTHING.equals(id)) return;            // what comes of it shows by itself (a wall, a shield of slabs)
         Prop.Def prop = Prop.def(id);
         if (prop == null) particle(b, id, chest(u), b.look.seconds("land"));
-        else stand(b, prop, u, now);
+        else if (prop.round() <= 0) stand(b, prop, u, now);
+        else if (now - u.given >= Look.APART) {         // what he is given: one thing at a time
+            u.given = now;
+            stand(b, prop, u, now);
+        }
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */

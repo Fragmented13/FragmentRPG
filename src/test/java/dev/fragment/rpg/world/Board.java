@@ -93,6 +93,7 @@ public final class Board implements Extras.Where {
     public final List<Unit> party, foes;
     /** The last move that helped a friend and whose giver has been seen. */
     private dev.fragment.rpg.stage.Beat gave;
+    private final Map<Unit, Long> given = new java.util.IdentityHashMap<>();
     public final Wear wear;
     public final Motes motes = Motes.load();
     public final Grounds grounds = Grounds.load();
@@ -235,12 +236,12 @@ public final class Board implements Extras.Where {
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
-                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side, "up".equals(b.clip) && now - b.clipAt < 120) : this.look.effect(c.what, null);
-                    if (!Look.NOTHING.equals(look)) landed.add(new Landed(c.what, look, c.text, c.unit, now));
+                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side, c.unit.side != Unit.ENEMIES && "up".equals(b.clip) && now - b.clipAt < 120) : this.look.effect(c.what, null);
+                    lands(c.what, look, c.text, c.unit);
                     if (c.what.equals("land") && act != null && act.unit != null && act.unit.side == c.unit.side && act != gave) {       // the one who gives is seen too
                         gave = act;
                         String gives = this.look.gives(act);
-                        if (gives != null && bodies.get(act.unit) != null && !bodies.get(act.unit).down) landed.add(new Landed("land", gives, c.text, act.unit, now));
+                        if (gives != null && bodies.get(act.unit) != null && !bodies.get(act.unit).down) lands("land", gives, c.text, act.unit);
                     }
                 }
                 if (b != null && c.what.equals("shield")) wear.struck(c.unit, now);
@@ -252,7 +253,7 @@ public final class Board implements Extras.Where {
             }
             case NUMBER -> {                            // a mend that nothing else shows has a small one of its own (NumberCue)
                 String mend = b == null || b.down || !c.what.equals("heal") ? null : this.look.mends(playing, c);
-                if (mend != null) landed.add(new Landed("land", mend, c.text, c.unit, now));
+                if (mend != null) lands("land", mend, c.text, c.unit);
             }
             case PLATE -> {
                 if (b == null) return;
@@ -285,6 +286,17 @@ public final class Board implements Extras.Where {
             }
             default -> { }
         }
+    }
+
+    /** What a landing shows on a body: nothing, a hit, or what it is given, which stands round it, one at a time (EffectCue.land). */
+    private void lands(String what, String look, String key, Unit u) {
+        if (Look.NOTHING.equals(look)) return;
+        Prop.Def d = Prop.def(look);
+        if (d != null && d.round() > 0) {
+            if (now - given.getOrDefault(u, -10_000L) < Look.APART) return;
+            given.put(u, now);
+        }
+        landed.add(new Landed(what, look, key, u, now));
     }
 
     private boolean lay(String key, String word, Grounds.Place at, int rows, double size) {

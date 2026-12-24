@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Chant.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Chant_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.48,
+      "Y": 0.0,
+      "Z": -1.48
+    },
+    "Max": {
+      "X": 1.48,
+      "Y": 1.72,
+      "Z": 1.48
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Chant/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
