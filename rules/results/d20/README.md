@@ -287,4 +287,8 @@ beside the three of 0.7.0); every older set deals the three, and its fixtures st
 `play082/` holds a run and a journey of each party and the old table of blows, from the same command. How long the fights last, by land and kind
 (rounds, segments and seconds as the game's log counts them, what the big one has left when it stands alone, what the band loses):
 `mvn -o -q test-compile exec:java -Dexec.args="journey pace 300"` (the five bands; party names and `KEY=value` as ever; `short`: all bands in one
-table; `SLIP=0.5`: a hasty player, who only strikes at random on half of its turns).
+table; `moves`: the fights of 20 rounds or more, with the seed and who still stood; `SLIP=0.5`: a hasty player, who only strikes at random on half of its turns).
+`SET=foes` has the five numbers too since the same evening (its Chieftain keeps his half: `enrage` in `foes.json`), and three more changes: the last boss's
+Tentacles wither once a third of its health is gone, the last of the band still standing counts double (`LAST` 2.0, both ways; 1.0 in every other set), and a big
+one's helpers have the health of the same day's plain fights (`RD.FOEHP2`, `FOEHP3` lower, their days' factors higher by as much). The blows were set again for 90
+to 95% of journeys. `foes_scenes.jsonl`, `foes_runs.txt`, `foes_journeys.txt` and `foes_hits.txt` were made again.
