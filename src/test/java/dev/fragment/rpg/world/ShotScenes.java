@@ -77,22 +77,28 @@ final class ShotScenes {
         return out;
     }
 
-    /** Lays every question of a land, one after another, and hands each on while it lies there. few: one clearing a stop, and one place a station. */
-    static void each(Paper p, boolean few, Consumer<Asked> to) {
+    /** How much of a land is looked at. ONE: each question once. SOME: once each, and the stations of the first camp from round them too. ALL: every stop at three clearings, every station of every camp from round it. */
+    enum Much { ONE, SOME, ALL }
+
+    /** Lays the questions of a land, one after another, and hands each on while it lies there. */
+    static void each(Paper p, Much much, Consumer<Asked> to) {
         List<Integer> free = new ArrayList<>();
         for (int i = 1; i < p.t.stops.size() - 1; i++) if (!Trail.CAMPS.contains(i) && !Trail.FORKS.contains(i)) free.add(i);
         int turn = 0;
         for (String[] s : stops()) {
             int n = turn++;
-            for (int i : few ? List.of(free.get(n % free.size())) : List.of(free.get(n % free.size()), free.get((n + 3) % free.size()), free.get((n + 6) % free.size()))) laid(p, i, s[0], s[1], site -> to.accept(stop(p, i, s, site)));
+            for (int k = 0; k < (much == Much.ALL ? 3 : 1); k++) {
+                int i = free.get((n + 3 * k) % free.size());
+                laid(p, i, s[0], s[1], site -> to.accept(stop(p, i, s, site)));
+            }
         }
-        for (int i : few ? free.subList(0, 2) : free) laid(p, i, "fight", null, site -> to.accept(pick(p, i, site)));
+        for (int i : much == Much.ALL ? free : free.subList(0, 2)) laid(p, i, "fight", null, site -> to.accept(pick(p, i, site)));
         for (int i : Trail.CAMPS) laid(p, i, "camp", null, site -> {
             for (String k : site.stations().keySet()) {
                 if (k.equals("dummy") || k.equals("keeper") || k.equals("trader:stands")) continue;
                 Spot s = site.stations().get(k);
                 double r = Math.min(1.7, 0.75 * s.reach());
-                for (double[] o : few ? new double[][]{{0, 0}} : new double[][]{{0, 0}, {r, 0}, {-r, 0}, {0, r}, {0, -r}}) {
+                for (double[] o : much == Much.ALL || much == Much.SOME && i == Trail.CAMPS.getFirst() ? new double[][]{{0, 0}, {r, 0}, {-r, 0}, {0, r}, {0, -r}} : new double[][]{{0, 0}}) {
                     double x = s.at().x + o[0], z = s.at().z + o[1];
                     if (!p.b.stands((int) Math.floor(x), (int) Math.floor(s.at().y + 0.01), (int) Math.floor(z))) continue;
                     to.accept(station(p, i, site, k, new Vector3d(x, s.at().y, z), s.yaw(), k + (o[0] == 0 && o[1] == 0 ? "" : " from " + Math.round(o[0]) + " " + Math.round(o[1]))));
