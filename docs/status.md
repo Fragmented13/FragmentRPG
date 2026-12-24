@@ -1,41 +1,29 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-23, 00:10 Central. His last word: Dec 22, 08:08 Central (from the plane). His PC was on from about 22:28 to 23:43 without a word of his.
+Last written: 2026-12-23, @@TIME@@ Central. His last word: Dec 23, 17:28 Central ("can i just exit and itll save?"). His PC has been off the line since 18:36.
 
 ## Installed in Angel's game
-- **0.7.1**, installed Dec 21 at 22:22 Central (sha256 `cfcfc6e5...5fdb72a`, 10,677,020 bytes; older jars in `FragmentDev/old_versions/`).
-  He has played 0.7.0: gate, one fight, the fork, a place, the first night. The game is Hytale 0.8.3.
-- Seen by his client: `c4034aa` (0.7.1). `tools/new_to_client.py` reads this line and says what in a build is new to it.
+- **0.8.2** (-f), installed Dec 23 at 16:27 Central (sha256 `0e5b3794...38ba11c`, 21,459,306 bytes, built from 3d0eedd). He played it from 16:28 to 17:29: the whole first land (43 minutes, no fight lost) and the beginning of the second. The game is Hytale 0.8.3.
+- 0.7.1 and older lie in `FragmentDev/old_versions/`; his world as it was before 0.8.2 in `FragmentDev/world_backup_before_0.8.2`.
+- Seen by his client: `3d0eedd` (0.8.2-f). `tools/new_to_client.py` reads this line and says what in a build is new to it.
 
-## Held: waits for his PC and his "go"
-- **0.8.2** (`main`), jar **-f**. Tested here, booted here on stand-ins; its sister -e was **proven in the VM on the game's true files** (below), and that is where the wait for a land was found and mended (-f). **Never installed, never seen in
-  his game.** It changes what the client reads (new `.ui` files, models, sounds, a world instance and a weather of ours), so it is installed with him there; he was asked at 23:05. **`docs/first-boot.md` is the page for that moment.**
-  In `UserData/FragmentDev/` lies -e: **take -f over first** (in parts, then the hash). -a to -e, 0.8.0-a and 0.8.1-a are older; do not install them.
-- **The jar**: `FragmentRPG-0.8.2-f.jar`, 21,459,306 bytes, sha256 `0e5b37942fcf83b76f0afeec3a83f2b7f60af128896ab96839c1a16fe38ba11c`, built from 3d0eedd, in the workspace's
-  `/mnt/user-data/outputs/` (gone with the workspace: then build `main`). Over 16 MB: it goes to his PC in parts (`split -b 6m`).
-- What is new over 0.7.1:
+## Held: waits for his PC
+- **0.8.3**, jar **-b**: @@JAR@@ It mends everything his play showed (the list: `docs/build-log.md`, Dec 23) and gives each land its own enemies. **It goes in as soon as his PC is there and the world is closed** (he said "go ahead and update it" on Dec 23 at 16:26, and was told the mended build goes
+  in once he is out); then he is told that it is ready. In `/mnt/user-data/outputs/` (gone with the workspace: then build `main`). Over 16 MB: in parts (`split -b 6m`). First the two boots in the VM on the game's true files and a robot's journey in the steppe (tech notes, "Proving a build on the true files without him").
+- New to his client in it: the staff of the road is an item with a weapon's fields (`InteractionVars`, `Weapon`), as the game's own staffs are. No new `.ui` construct.
 
-| Part | In a line | Try it |
-|---|---|---|
-| The journey | Three lands from the gate to the last boss, ten stops and three nights each, saved at every step | `/rpg journey new` |
-| The way | A road 7 wide, level stops 27 across, a light over what is next, the band leading, a push back when he strays | the same |
-| The first evening | Short fights on the first day; at the first fire (about 11 minutes in) a spell of each hero evolves | the same |
-| Camps and five places | The Hollow Oak, the Great Wagon, the Old Stones; the Sleeping Camp, the Watch Ruin, the Old Seam, the Singing Stones, the Lantern Fox | `/rpg journey night 1 1`; `/rpg journey jump 1 1 3 16` (stones), `10` (fox) |
-| Somebody stands there | Tally at every camp, the trader Pockets, ten people and seven kinds of creature at the events | walk a journey |
-| Home | An island where journeys end and begin, in five stages, a shelf of eleven lost things | `/rpg home`, `/rpg home stage 5` |
-| Evolutions and cards | 92 evolutions, 50 cards, 15 pairs, 8 trophies, each evolution with a look of its own | `/rpg check 26 <class>` |
-| The interface | New fight screen with ten faces, pages for picks, events, the night, the end | `/rpg check 30` |
-| Bosses, voices, sounds | Entrances and falls; the band talks; 170 sound events of ours | `/rpg check 25`, `/rpg voice`, `/rpg check 24` |
-| Fair hits | A plain blow takes a third of the Mage or less and a sixth of the Tank or less; nobody is aimed at twice running | any fight on the journey |
-| The new enemies | 36 creatures of three lands, each trick seen and told; off until they have been seen | `/rpg check 21 foes 1`, then `/rpg rules foes on` |
-| What a robot broke | Quits, crashes, losses, wrong words, old saves, a door that is not ours: his hotbar, bag, mode, screen, camera and journey come back every time | `boot_here.py trial` |
-
-- **Proof, here**: 1,126 tests, 0 failures on 3d0eedd (`TablesTest` 25 of 25 on 649f142, no rule changed since); `pack` 318 names stood in for, 0 faults; `film` 29 takes; every one of the robot's trials at 0 faults (the log's last entry has
-  the list), `two`, `quit` and `onway` once more with lands that take their time; a robot's journey from the gate into the second land (stop 2.1.2) at 0 faults on d11ba8b.
-- **Proof, on his PC's true files** (23:00 to 23:17, in the VM, no client): the validation boot with no FAIL and not one warning that 0.7.1 did not have; a full boot on a copy of RPGTEST, exit 0; all 318 names of the game's are there; the robot's journey begins on
-  true ground; every camp and place laid on a true Waking Wood, Golden Reach and Standing Stones; home in five stages, 0 of 38,079 cells wrong; the 29 takes of the new enemies with their real bodies and clips: "Nothing has failed".
-- **In the interface there is no word his client has not read before**; what is new to it is listed in `docs/first-boot.md`, 2.4.
+| What is new over 0.8.2 | Try it |
+|---|---|
+| The big ones are over sooner: 6 rounds for a mini-boss, 6 or 7 for a boss | any mini-boss |
+| Each land has its own enemies, 36 with a trick each, 30% softer until `/rpg rules hard on`; `/rpg rules foes off` brings the first eight back | his saved journey goes on in the second land: `/rpg journey` |
+| An enemy he has never met is shown to him as the fight opens, with what to do about it | the same |
+| A camp and a place are his to walk about in; a shove is the game's own | any camp |
+| Marks over a fork's ways; news in whole sentences, one voice; names only from afar | the road |
+| Every click in a fight is answered; a fallen friend is put to the rules | `Undo` on somebody who is down |
+| The picture of a question is chosen for the spot, cut to and back | any event, shrine, station |
+| A painted head for all 38 creatures | the turn bar |
+| His staff without flames, the Healer upright, no effect that stays for good | the road, any fight |
 
 ## A real server without his PC
 `python3 tools/boot/boot_here.py pack | forms | journey` (tech notes, "A boot without the game"). 0.8.1: `forms` 92 of 92,
@@ -46,24 +34,27 @@ Dec 21, 16:30 to 16:39: "do what you think is best. Swarm all areas"; "2-3 evolu
 first, large checks, no small percentages, more than "battle --> battle", heroes and enemies first, quality over the engine's defaults, "no need to ask me". Dec 22, 08:04: a wider path,
 flatter stops, fights less hard; 08:08: use Claude Duet too (there is no way into it from here; the branch `duet/loot` waits for his paste).
 
-## In hand (Dec 22, 23:20)
-Nothing runs. The lanes of the day are merged (their reports: `docs/lanes-2026-12-22/`); their worktrees are under `/home/claude/wt/`, the pages they were given under `/home/claude/swarm-2026-12-21/prompts/dec22/`.
-`duet/loot` waits for Claude Duet: the loot's rules (page `docs/duet/README.md` on that branch). Nobody else has begun them.
+## In hand (Dec 23, evening)
+- Lane `x4-picks` (`/home/claude/wt/x4-picks`; its page `/home/claude/swarm-2026-12-21/prompts/dec23/picks.md`): whoever of the band has something to learn stands with a mark over the head and he walks up to them, in place of four to eight pages in a row (4:47 and 3:58 minutes of his 43). For the build after 0.8.3.
+- The lanes of the day are merged (`docs/lanes-2026-12-23/`). `duet/loot` waits for Claude Duet: the loot's rules (page `docs/duet/README.md` on that branch). Nobody else has begun them.
 
 ## Next, in order
-1. His PC on and his "go": take 0.8.2-f over, one land timed in the VM (`~/val/landtime.sh`, beside 0.7.1), install it (every world closed; 0.7.1 goes to `old_versions/`), then `docs/first-boot.md` part 3 with him, then a film of the fights, then the new enemies by eye and on by default.
-2. The enemies' open questions are answered (`docs/lanes-2026-12-22/foes3-read.md`): two hurt voices of their own, four poses that can be held. Small changes to `clips.json`, for the next build.
-3. What he says after playing: hard or easy (`RD.FOE1` to `FOE3`, or `foes on`), too long or too short, which evolution looks wrong, which sound annoys.
-4. Loot. The Kite Field, if `/rpg check 27` shows that wind can throw a player (its rules are written: `docs/lanes-2026-12-22/places2-report.md`). Home's open ends (`home-report.md`, "Of the design, not built").
-5. A second player on the same journey: never tried on foot (two on journeys of their own: `trial two`).
+1. His PC back: 0.8.3 proven in the VM, installed, `main` pushed, and he is told.
+2. The rest of his film frame by frame (on his PC, `Videos/Screen Recordings/`): the fights' looks and the sounds. Two hurt voices for the Root Spirit and the Magma Toad want their loudness read there (`docs/lanes-2026-12-22/foes3-read.md`).
+3. What he says after playing on: hard or easy (`/rpg rules hard on`, `RD.FOE`), which trick is not understood, which line is on the screen too short.
+4. Lane `x4-picks` joined, for 0.8.4.
+5. Three stations of two camps stand so that no picture of them is good (`camp.stones` sharpen and pack, `camp.steppe` pack: `docs/lanes-2026-12-23/camera-report.md`): move the spot a step (`tools/places`).
+6. Loot (Duet's). The Kite Field, if `/rpg check 27` shows that wind can throw a player. Home's open ends (`home-report.md`, "Of the design, not built").
+7. A second player on the same journey: never tried on foot (two on journeys of their own: `trial two`).
 
-## Measured (Dec 22, 21:15, simulated journeys; every rule of 0.8.2 in: the brisk first day, the first night's evolution, five places)
-| Four heroes | Cleared | Minutes | A plain blow, by land | Rounds: a plain fight | Bosses |
-|---|---|---|---|---|---|
-| Today's enemies (`play`) | 99.9 to 100% (1,000 a band) | 122 to 143 | 31/31/33% of the Mage, 14 to 16% of the Tank | 3.2 on the first day, 3.9 to 4.3 to the end of land 1, 4.7 to 5.1 after it | 7 to 11 |
-| The new enemies (`foes`) | 84.0 to 90.4% (500 a band) | 139 to 152 | 28/31/36% of the Mage | 3.5, then 4.4, then 5 to 5.6 | 8 to 12 |
+## Measured (Dec 23, simulated journeys of the four heroes he plays)
+| | Cleared by a careful player | ... by one who wastes 3 turns in 10 | ... 5 in 10 | Rounds: mini-boss, boss |
+|---|---|---|---|---|
+| The lands' own enemies as they play (`foes`, `RD.FOE` 0.7) | 100% | 98% | 82% | 6, 7 |
+| ... at full strength (`/rpg rules hard on`) | 93.5% | 67% | 17% | 5 to 7, 7 to 8 |
+| The first eight (`play`) | 100% | not measured | 100% | 5 to 6, 6 to 7 |
 
-The targets are Claude's call: the size of a hit first, then 85 to 90%. `play` is easy on purpose while he looks at the picture. From full health to down in one round: 1.5% of fights at most. (The Tank's share and the rounds by day are from before the last two rules.)
+A plain blow takes 23, 25 and 28% of the Mage in lands 1 to 3 as they play, 33, 36 and 42% at full strength. `journey pace 300` says how long the fights last. A whole journey among them: 133 minutes for the careful player, 168 for the last, by the model's clock.
 
 ## Parked, behind keys, not to be started without his word
 - **The Skald**: rules and stage on main behind `SKALD=0`; her cards on `night/m7` (`/home/claude/wt/m7`), unread.
@@ -78,4 +69,4 @@ The result is in the design doc's tabs "The art pass" and "Tools and research".
 A class twice in a party; the Healer alone is slow; a JDK 27 in the VM before Update 9. Left on his PC: five proof jars in `Hytale/_claude_scratch/swarm/walk/`.
 
 ## Waiting on Angel
-His "go" for the install (asked Dec 22, 23:05): the build changes what his client reads, so he should be there.
+Nothing. His PC has to be on, with the Claude app open, for 0.8.3 to go in.

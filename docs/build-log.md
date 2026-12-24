@@ -4250,3 +4250,34 @@ His words, 16:26: "go ahead and update it, ill play and you can watch, and see w
 | The same sentence four times at the fire | Each row told the task, not the hero | A row says what that hero gives up |
 | Linnet on her knees in every fight | The axe's stance with a staff in it | She stands, the staff upright |
 
+## 2026-12-23, 17:29 to 21:30 Central: 0.8.3, what his play asked for
+
+He was away from 17:29 on and his PC dropped off the line at 18:36, so everything here was made and checked in the workspace. By hand: the mends of the table above. By three lanes: the big ones' numbers, the picture of a question, the
+painted heads (their reports: `docs/lanes-2026-12-23/`). Joined on `join/next`.
+
+**Shorter fights against the big ones** (lane pace). A plain cut in health would have made them duller as well as shorter, so three things they already do come sooner. `play`: `MINIBOSS.hp` 2.25 to 1.1, `BOSS.hp` 3.6 to 2.65, both angry at two thirds of their
+health (`enrage` .667; the mini-boss had none), the Brute bursts after two sword hits (`BLOAT` 2). His band needs 6 rounds for a mini-boss (8 or 9 before) and 6 or 7 for a boss (9 before), 300 simulated journeys a band. What 0.8.0 to 0.8.2 played is the set `play082`.
+
+**Each land has its own enemies from now on** (Claude's call: `Switches.PLAYS`; `/rpg rules foes off` brings the first eight back). He came into the second land and would have met the first one's eight again. A journey saved among the old ones goes on among the new
+(`FoesUnderWayTest`). For them the lane mended what nobody could end: the last boss's Tentacles wither once a third of its health is gone, and **the last of the band still standing hits twice as hard and is hit twice as hard** (`LAST` 2, the lands' set alone); nearly
+every fight that had run to the limit of 30 rounds was a Tank left alone. The Feastmaster rings for his dinner at once (the bell had rung once in 50 journeys).
+
+**How hard they hit** (Claude's call): 30% softer than the lane tuned them (`RD.FOE` 0.7 wherever they play), until `/rpg rules hard on` is said. The reason is a row of the lane's, played again here with `RD.FOE` (his band, 100 journeys a cell):
+
+| The simulated player strikes at random on | 1 turn in 10 | 3 in 10 | 5 in 10 |
+|---|---|---|---|
+| The first eight, as he played them | 100% | not measured since the change | 100% |
+| The lands' own at full strength (200 journeys for the first, all the lane's) | 93.5% | 67% | 17% |
+| ... 30% softer, as they play | 100% | 98% | 82% |
+
+His first mini-boss took as many rounds as the slowest of the last kind, and he meets 36 creatures whose tricks he does not know.
+
+**Whoever he has never met is shown to him** (Claude's call). 28 ordinary creatures with a trick each: as a fight opens, the camera goes to the first two kinds he does not know, its name comes up, and one line that says what it does and what to do about it. A click cuts it short;
+the profile remembers it for good. The scene and its lines: `moments.json` (`meets`), `docs/design/moments.md`. The Goblin Guardian now holds its door up for as long as it stands, and the Miner stays bent over his stuck pick: two poses the client repeats.
+
+**The pictures of a question** (lane camera): for each, an eye is chosen out of a ring round what is asked about; of 1,290 questions on seven lands 47 had no good one, all at camp stations. The way there and back is a cut, since every glide out of his eyes leads through his own head.
+
+**The heads** (lane heads): all 38 creatures have a painted head of ours on the turn bar and the plates (`creatures5.py`, `Faces`), so the wolf that would not show is a matter of the past.
+
+**A wrong tool of ours**: `boot_here.py` had stopped with exit 6 since the staff of the road got a parent interaction; its stand-in for an interaction had no type. Mended (f4d8dfe7).
+
