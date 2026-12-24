@@ -91,6 +91,13 @@ class FormsTest {
         }
     }
 
+    /** Whether anybody of the band has a loop for this pose. */
+    private static boolean band(String role) {
+        dev.fragment.rpg.rules.Unit u = dev.fragment.rpg.rules.Unit.hero(dev.fragment.rpg.rules.Rules.play(), dev.fragment.rpg.rules.RulesData.defaults().hero("Warrior"), 5);
+        Clips.Clip c = Clips.defaults().of(u, role, null, 0);
+        return c != null && c.loops();
+    }
+
     @Test
     void everyLookThatIsNamedIsThere() {
         Set<String> grounds = Grounds.load().looks().keySet(), worn = Wear.load(false).looks().keySet(), motes = Motes.load().looks().keySet();
@@ -105,7 +112,7 @@ class FormsTest {
                     case "shot" -> F.shot(l.look()) != null && Paths.SHOTS.contains(l.where() == null ? "straight" : l.where());
                     case "guest" -> (l.look() == null || F.guest(l.look()) != null) && SEATS.contains(l.where());
                     case "move" -> Paths.WAYS.contains(l.where());
-                    case "body" -> l.where().equals("grow") ? l.size() > 0 : l.where().equals("tint")
+                    case "body" -> l.where().equals("grow") ? l.size() > 0 : l.where().equals("pose") ? band(l.look()) : l.where().equals("tint")
                             && Files.exists(Path.of("assets/Server/Entity/Effects/FragmentRPG/FragmentRPG_Look_" + Character.toUpperCase(l.look().charAt(0)) + l.look().substring(1) + ".json"));
                     case "hit" -> SYSTEMS.contains(l.look());
                     case "sky" -> l.look().equals("beat") || l.look().equals("hour") && l.size() >= 0 && l.size() <= 24;
@@ -117,10 +124,10 @@ class FormsTest {
         assertTrue(wrong.isEmpty(), "named and not there: " + wrong);
         for (Forms.Shot s : F.shots()) assertTrue(model(s.model()), "no model " + s.model() + " for the shot " + s.word());
         for (Forms.Guest g : F.guests()) assertTrue(model(g.model()), "no model " + g.model() + " for " + g.word());
-        for (Forms.Rope r : F.ropes()) assertTrue(model(r.model()), "no model " + r.model() + " for the line " + r.word());
+        for (Forms.Rope r : F.ropes()) for (String bead : r.models()) assertTrue(model(bead), "no model " + bead + " for the line " + r.word());
         // a painting of ours plays a clip its model has; a game's creature one that was read (creatures.json of Dec 21)
         for (Forms.Shot s : F.shots()) assertTrue(s.clip() == null ? !s.painted() : clips(s.model()).contains(s.clip()), s.word() + " has no clip " + s.clip());
-        for (Forms.Rope r : F.ropes()) assertTrue(r.clip() == null ? !r.painted() : clips(r.model()).contains(r.clip()), r.word() + " has no clip " + r.clip());
+        for (Forms.Rope r : F.ropes()) for (String bead : r.models()) assertTrue(r.clip() == null ? !r.painted() : clips(bead).contains(r.clip()), r.word() + " has no clip " + r.clip());
         for (Forms.Guest g : F.guests()) {
             assertTrue(g.clips().containsKey("idle"), g.word() + " stands without a clip");
             g.clips().forEach((when, clip) -> {

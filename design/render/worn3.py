@@ -911,6 +911,8 @@ def export():
         P.write_model(name, "Rpg_" + name, model, atlas, {k: clip[k] for k in ("Loop", "Off")}, name, {"Min": {"X": -0.4, "Y": -0.4, "Z": -0.4}, "Max": {"X": 0.4, "Y": 0.4, "Z": 0.4}}, loops=["Loop"])
         fly[word] = {"model": "Rpg_" + name, "ms": one, "gap": gap, "arc": arc, "stray": stray, "tail": tail, "off": ms(OFF)}
         print("%-9s %s, %d nodes" % (word, fly[word]["model"], n))
+    import casts6
+    fly.update(casts6.motes())                                       # what a Trophy takes (Dec 24)
     with open(os.path.join(P.REPO, "src", "main", "resources", "rpg", "motes.json"), "w") as f:
         json.dump({"about": "What flies from one body to another (stage/Motes.java, world/MoteCue.java). Written by design/render/worn3.py; never by hand. By word: model, a "
                             "model asset of the pack with the clips Loop (as it flies) and Off (as it lands, or goes); ms: how long one flies; gap: how long after it the next goes; arc: how "

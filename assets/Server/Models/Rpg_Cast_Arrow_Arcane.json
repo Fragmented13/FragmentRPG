@@ -1,0 +1,88 @@
+{
+  "Model": "Items/FragmentRPG/Props/Cast_Arrow_Arcane.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Cast_Arrow_Arcane_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.8,
+      "Y": -0.8,
+      "Z": -0.8
+    },
+    "Max": {
+      "X": 0.8,
+      "Y": 0.8,
+      "Z": 0.8
+    }
+  },
+  "AnimationSets": {
+    "G300": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/G300.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G400": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/G400.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G500": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/G500.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G800": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/G800.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "G1200": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/G1200.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Fly": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/Fly.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Go": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cast_Arrow_Arcane/Go.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#417",
+    "Radius": 1
+  }
+}

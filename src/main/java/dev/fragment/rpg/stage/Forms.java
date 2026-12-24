@@ -43,7 +43,8 @@ public final class Forms {
      * each: how much later for every further body; ms: how long it takes, or 0. n: how many; count: "n" when as many as the
      * event or what stands says, "m" for the event's second number, "throws" for a look on the ground that is wider with each throw of its move. size: 1 as it was made. stays: how long what is laid or put on stays: "fight", "round",
      * "turn" (until its bearer's turn starts), or null: a hold's stays for as long as it holds. holds: what of the rules
-     * it stands for, for a hold ({@link Holds}). kin: only for this word of the event, or null.
+     * it stands for, for a hold ({@link Holds}). kin: only for this word of the event, or in a moment of the move only
+     * where its element is this one (plain for none), or null.
      */
     public record Line(String does, String look, String on, String from, String where, int at, int each, int ms, int n, String count, double size, String stays,
                        String holds, String kin) { }
@@ -89,8 +90,21 @@ public final class Forms {
         }
     }
 
-    /** A line between two bodies (a LINK cue): beads of one model gap blocks apart, hanging down sag blocks in its middle and standing out past blocks beyond each of the two; clip and painted as a shot's. */
-    public record Rope(String word, String model, String clip, boolean painted, double size, double gap, double sag, double past) { }
+    /** A line between two bodies (a LINK cue): beads of one model gap blocks apart, hanging down sag blocks in its middle and standing out past blocks beyond each of the two; clip and painted as a shot's. first, last: the models at its two ends where they are others, or null; near: how far toward the eye it lies, blocks, so that the bodies do not hide it. */
+    public record Rope(String word, String model, String clip, boolean painted, double size, double gap, double sag, double past, String first, String last, double near) {
+        /** The model of its bead i of n. */
+        String bead(int i, int n) {
+            return i == 0 && first != null ? first : i == n - 1 && last != null ? last : model;
+        }
+
+        /** Every model it is made of. */
+        public List<String> models() {
+            List<String> out = new ArrayList<>(List.of(model));
+            if (first != null) out.add(first);
+            if (last != null) out.add(last);
+            return out;
+        }
+    }
 
     /** A mark the rules put on a body (the names of {@code Mark}): the word on its plate, or null; what is said over it as it is put on, and as it is used up; null for nothing. */
     public record Sign(String word, String on, String used) { }
@@ -154,7 +168,8 @@ public final class Forms {
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("links").entrySet()) {
                 if (e.getKey().equals("about")) continue;
                 JsonObject o = e.getValue().getAsJsonObject();
-                between.put(e.getKey(), new Rope(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Math.max(0.1, Json.num(o, "gap", 0.5)), Json.num(o, "sag", 0), Math.max(0, Json.num(o, "past", 0))));
+                between.put(e.getKey(), new Rope(e.getKey(), Json.str(o, "model", null), Json.str(o, "clip", null), Json.flag(o, "painted", false), Json.num(o, "size", 1), Math.max(0.1, Json.num(o, "gap", 0.5)), Json.num(o, "sag", 0), Math.max(0, Json.num(o, "past", 0)),
+                        Json.str(o, "first", null), Json.str(o, "last", null), Json.num(o, "near", 0)));
             }
         }
         ropes = Collections.unmodifiableMap(between);

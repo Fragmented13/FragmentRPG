@@ -41,7 +41,7 @@ import java.util.Map;
  * A move of a fight as data, tick by tick, for design/render/reel6.py to film: what every body does, wears and is struck by, what flies,
  * lies on the ground and stands there, by the stage's own cues on the board (world/Board). No game in it. A line of JSON a film.
  *
- *   java ... dev.fragment.rpg.world.Reel out.jsonl form "Fire Hawk"            an evolution, in its scene that shows most
+ *   java ... dev.fragment.rpg.world.Reel out.jsonl form "Fire Hawk" [n]        an evolution, in its scene that shows most (or in its nth)
  *                                            trick "Goblin Lobber"           a creature of the lands, its trick's take
  *                                            move Mage "Lava Wave" [land] [Name+Name+Name]    a hero's move, on enemies of a land (or on these)
  *                                            move "Trork Chieftain" Earthsplitter [land]      an enemy's, on the band
@@ -62,7 +62,7 @@ public final class Reel {
         Reel r = new Reel();
         String title = String.join(" ", args.subList(1, args.size()));
         switch (args.get(1)) {
-            case "form" -> r.form(args.get(2));
+            case "form" -> r.form(args.get(2), args.size() > 3 ? Integer.parseInt(args.get(3)) : 0);
             case "trick" -> r.trick(args.get(2));
             case "move" -> r.move(args.get(2), args.get(3), args.size() > 4 ? Integer.parseInt(args.get(4)) : 0, args.size() > 5 ? List.of(args.get(5).split("\\+")) : null);
             case "fight" -> r.fight(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 ? List.of(args.get(4).split("\\+")) : null);
@@ -80,12 +80,17 @@ public final class Reel {
 
     // ---- the four kinds
 
-    private void form(String id) {
+    private void form(String id, int nth) {
         Growth.Form form = Rehearsal.forms(RulesData.defaults()).stream().filter(f -> f.id.equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("no form " + id));
         Scenes.One best = null;
         int most = -1;
         for (Scenes.One o : Scenes.all()) {
             if (o.forms().size() != 1 || !o.cards().isEmpty() || !o.forms().iterator().next().equals(id)) continue;
+            if (nth > 0) {
+                if (--nth > 0) continue;
+                best = o;
+                break;
+            }
             int[] n = {0, 0};
             EvolvedTest.play(o, null, f -> n[1] = f.party.size() + f.foes.size(), (step, seg) -> {
                 if (step.startsWith("cast ") && step.endsWith(" " + form.base)) n[0] += 100;
@@ -143,7 +148,7 @@ public final class Reel {
     private void move(String unit, String move, int land, List<String> named) {
         Rules k = Rules.play();
         k.lay("foes");
-        boolean hero = unit.equals("Ranger") || DATA.heroes().stream().anyMatch(h -> h.name.equals(unit));      // (she is no class of the first list)
+        boolean hero = List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald").contains(unit);
         List<String> foes = new ArrayList<>();
         if (hero) foes.addAll(named != null ? named : List.of(THERE[Math.max(1, land) - 1]));
         else {
@@ -158,7 +163,7 @@ public final class Reel {
         }
         for (long seed = 1; seed < 400; seed++) {
             StagePlayer stage = new StagePlayer(k, Actions.defaults(), null);
-            Fight f = set(k, stage, seed, Math.max(1, land), foes, unit.equals("Ranger") ? "Ranger" : "Mage", level);
+            Fight f = set(k, stage, seed, Math.max(1, land), foes, unit.equals("Ranger") || unit.equals("Skald") ? unit : "Mage", level);
             stage.watch(f.party, f.foes);
             Board b = new Board(LOOK, f.party, f.foes, false);
             SimPlayer sim = new SimPlayer(k, DATA);
