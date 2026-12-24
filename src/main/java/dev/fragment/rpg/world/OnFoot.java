@@ -1087,6 +1087,7 @@ final class OnFoot implements Questions.Host {
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
         Moment.none(cmd);
+        BattleHud.tab(cmd, kit, null, null, null);
         drawBand(cmd);
         slated = true;
         hud.send(cmd);
@@ -2317,7 +2318,7 @@ final class OnFoot implements Questions.Host {
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             if (journey.k.WOUNDS != 0) BattleHud.partyWound(cmd, kit, i, 0, u.unit.maxHp);         // what a fight left of a deep wound is over with it
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
-            BattleHud.partyStatuses(cmd, i, List.of());
+            BattleHud.partyStatuses(cmd, kit, i, List.of());
         }
     }
 

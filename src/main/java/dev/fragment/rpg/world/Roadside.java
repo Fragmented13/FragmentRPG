@@ -57,6 +57,7 @@ final class Roadside {
     /** The question as a page, or on the bar with its card and the ribbon; whichever it was before is taken away. */
     static void ask(UICommandBuilder cmd, Kit kit, Look look, Asks road, int raised, String note, IntFunction<PageView.Seat> seats) {
         Page page = page(look, road);
+        BattleHud.tab(cmd, kit, null, null, null);
         BattleHud.barShown(cmd, page == null);
         BattleHud.cardShown(cmd, page == null);
         if (page == null) {

@@ -44,6 +44,8 @@ import thin5                                # the thinned frames, the keys, the 
 import faces5                               # the ten of the band (Dec 22)
 import creatures5                           # the creatures of the road (Dec 23)
 import kit6                                 # the die in its dish, the bosses, the moments (Dec 24)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+import atlas                                # how many pixels each may have (Dec 24)
 from hud3 import S, HEWN, OUT, bar, token, icon, font, fin
 
 ST = HEWN
@@ -147,11 +149,6 @@ def tags_wanted(rows):
         if key(c["id"]) not in have and not (len(on) == 1 and next(iter(on)) in spells):
             out.add(c["tag"].capitalize())
     return out
-
-
-# A piece shown at one size alone, and large there, has one file, at twice its units: the client takes a texture without an @2x
-# beside it as it is (the fishing plugin's kit has 38 such).
-ONCE = kit6.ONCE
 
 
 def die(stops, px, front, lit=1.0):
@@ -331,10 +328,7 @@ def pieces():
         if d["kind"] in ("form", "power"):
             out["Skill_" + d["key"]] = (cell_of(im), 0)
     # ---- a die for a number to stand on: as it rolls, at its best, at its worst; the lower of two; and small, beside the number it needs
-    violet, amber, red, slate = forms5.VIOLET, forms5.AMBER, forms5.RIP, forms5.STEEL
-    deep = lambda st: [st[0], st[0], st[1], st[1], st[2], st[2], st[3]]
-    for name, stops, lit in (("Plain", violet, 1.0), ("Best", amber, 1.0), ("Worst", red, 0.92), ("Late", slate, 0.62)):
-        out["Dice_" + name] = (die(stops, 128, deep(stops), lit), 0)
+    violet, amber = forms5.VIOLET, forms5.AMBER
     out["Dice"] = (die(violet, 24, amber), 0)
     for d in forms5.rows("statuses"):
         out["St_" + d["key"]] = (forms5.status(d, 28 * S), 0)
@@ -419,26 +413,81 @@ def head_masks():
     return out
 
 
+def framed(im, sheet, size):
+    """A strip whose frames are size (w, h) px: each brought to it by itself, so that none bleeds into the next."""
+    fw, fh, per, n = sheet
+    out = Image.new("RGBA", (size[0] * per, size[1] * ((n + per - 1) // per)), (0, 0, 0, 0))
+    for i in range(n):
+        x, y = i % per, i // per
+        f = im.crop((x * fw, y * fh, x * fw + fw, y * fh + fh))
+        out.paste(f if (fw, fh) == size else f.resize(size, Image.LANCZOS), (x * size[0], y * size[1]))
+    return out
+
+
 def put(name, im, border, folder, manifest):
-    """One piece into a folder, and its row into the manifest; how many bytes it takes."""
-    once, path = name.split("_")[0] in ONCE, os.path.join(folder, name + ".png")
-    sheet, pad = im.info.get("sheet"), im.info.get("pad", 0)                    # (a strip a Sprite plays has one file, its frames as large as they are drawn)
-    size = 0
-    if not once and not sheet:
-        write(im, name, path[:-4] + "@2x.png")
-        size += os.path.getsize(path[:-4] + "@2x.png")
-    elif os.path.exists(path[:-4] + "@2x.png"):
-        os.remove(path[:-4] + "@2x.png")
-    small = im if sheet else fin(im)
-    write(im if once or sheet else small, name, path)
-    manifest[name] = {"w": small.width, "h": small.height, "border": border + pad if border else 0}
+    """One piece into a folder, and its row into the manifest; how many bytes it takes. How many pixels it may have, and whether it has an @2x beside it, says tools/atlas.py:
+    the client has one atlas for all of the interface's pictures."""
+    path, pad, sheet = os.path.join(folder, name + ".png"), im.info.get("pad", 0), im.info.get("sheet")
+    two, size, row = path[:-4] + "@2x.png", 0, {}
+    if sheet:                                                       # (a strip a Sprite plays: show, the units a frame is drawn at)
+        show = im.info.get("show") or sheet[:2]
+        k = atlas.kit(name, show[0], show[1], True)
+        px = tuple(max(1, int(round(v * k))) for v in show)
+        out = framed(im, sheet, px)
+        row = {"w": out.width, "h": out.height, "border": 0, "sheet": [px[0], px[1], sheet[2], sheet[3]], "show": [int(round(v)) for v in show]}
+        write(out, name, path)
+    else:
+        w, h = im.width // S, im.height // S
+        k = atlas.kit(name, w, h)
+        row = {"w": w, "h": h, "border": border + pad if border else 0}
+        if k is None:
+            write(im, name, two)
+            size = os.path.getsize(two)
+            write(fin(im), name, path)
+        else:
+            assert not border or k == 1.0, name + ": a 9-slice's border counts in its picture's own px"
+            out = fin(im) if k == 1.0 else im.resize((int(round(w * k)), int(round(h * k))), Image.LANCZOS)
+            write(out, name, path)
+            row["once"], row["file"] = True, [out.width, out.height]
+    if (sheet or k is not None) and os.path.exists(two):
+        os.remove(two)
     if pad:
-        manifest[name]["pad"] = pad
-    if once:
-        manifest[name]["once"] = True
-    if sheet:
-        manifest[name]["sheet"] = list(sheet)
+        row["pad"] = pad
+    manifest[name] = row
     return size + os.path.getsize(path)
+
+
+def refit():
+    """The kit's pictures as they lie there, brought to what tools/atlas.py allows them, without painting one again."""
+    rows = json.load(open(MANIFEST))
+    for name in sorted(rows):
+        m, path = rows[name], os.path.join(PACK, name + ".png")
+        two = path[:-4] + "@2x.png"
+        if name in ("Halo", "Probe") or name.startswith("Dice_"):
+            if name != "Probe":
+                del rows[name]
+                for f in (path, two):
+                    if os.path.exists(f):
+                        os.remove(f)
+            continue
+        im = Image.open(two if os.path.exists(two) else path).convert("RGBA")
+        pad = m.get("pad", 0)
+        if "sheet" in m:
+            show = m.get("show") or ([m["sheet"][0] // S, m["sheet"][1] // S] if name.startswith("Tumble_") else m["sheet"][:2])
+            if [int(round(v * atlas.kit(name, *show, True))) for v in show] == list(m["sheet"][:2]) and "show" in m:
+                continue
+            im.info["sheet"], im.info["show"] = list(m["sheet"]), show
+        elif "file" in m or not os.path.exists(two) and "once" not in m:
+            continue                                                # (it has been fitted)
+        elif "once" not in m and atlas.kit(name, m["w"], m["h"]) is None:
+            continue
+        if pad:
+            im.info["pad"] = pad
+        more = {k: v for k, v in m.items() if k in ("mat", "face", "word")}
+        put(name, im, m["border"] - pad if m["border"] else 0, PACK, rows)
+        rows[name].update(more)
+    json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
+    print("the kit has", len(rows), "pieces")
 
 
 def export(folder, only=None):
@@ -461,11 +510,6 @@ def export(folder, only=None):
             manifest[name]["face"] = list(FACE[name])
         if name in words:
             manifest[name]["word"] = words[name]              # the stage's word for it (StagePlayer.words)
-    if not only or "Halo".startswith(only):
-        n, k, frames, per = 320, 9, 24, 6                           # the wheel of light behind an evolution: a sheet a Sprite plays, at 1x alone
-        halo = thin5.halo(n, k, frames, per)
-        halo.save(os.path.join(folder, "Halo.png"), optimize=True)
-        manifest["Halo"] = {"w": halo.width, "h": halo.height, "border": 0, "sheet": [n, n, per, frames]}
     if only and not "HeadMask_".startswith(only):
         json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
         print(len(ps), "pieces written of", len(manifest))
@@ -475,9 +519,8 @@ def export(folder, only=None):
         probe(False).save(os.path.join(folder, "Probe.png"))
         manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
     for name, im in head_masks().items():
-        im.save(os.path.join(folder, name + "@2x.png"))
         im.resize((128, 128), Image.BOX).save(os.path.join(folder, name + ".png"))       # hard edges stay where they are
-        manifest[name] = {"w": 128, "h": 128, "border": 0}
+        manifest[name] = {"w": 128, "h": 128, "border": 0, "once": True, "file": [128, 128]}
     json.dump(manifest, open(manifest_of(folder), "w"), indent=1, sort_keys=True)
     print(len(manifest), "pieces in", os.path.normpath(folder), "; manifest", os.path.normpath(manifest_of(folder)))
 

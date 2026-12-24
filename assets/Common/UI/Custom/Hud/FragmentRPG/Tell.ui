@@ -27,7 +27,7 @@ Group #RpgTell {
       Sprite #RpgTellShineStrip {
         Anchor: (Left: 0, Top: 0, Width: 236, Height: 236);
         TexturePath: "Kit/Shine_Ours.png";
-        Frame: (Width: 300, Height: 300, PerRow: 4, Count: 12);
+        Frame: (Width: 201, Height: 201, PerRow: 4, Count: 12);
         FramesPerSecond: 14;
       }
     }
@@ -235,7 +235,7 @@ Group #RpgTell {
         Sprite #RpgTellThrow1OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 52, Height: 52);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }
@@ -406,7 +406,7 @@ Group #RpgTell {
         Sprite #RpgTellThrow0OursStrip {
           Anchor: (Left: 0, Top: 0, Width: 114, Height: 114);
           TexturePath: "Kit/Tumble_Ours.png";
-          Frame: (Width: 228, Height: 228, PerRow: 4, Count: 12);
+          Frame: (Width: 114, Height: 114, PerRow: 4, Count: 12);
           FramesPerSecond: 26;
         }
       }

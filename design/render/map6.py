@@ -22,6 +22,8 @@ import sys
 
 import cv2
 import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+import atlas
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -2392,6 +2394,28 @@ def few(im, n=256):
     return out
 
 
+def fitted(im, w, h):
+    """A picture brought to w by h px, its clear parts lending no colour to its edge."""
+    if (im.shape[1], im.shape[0]) == (w, h):
+        return im
+    return np.asarray(Image.fromarray(im, "RGBA").resize((w, h), Image.LANCZOS)).copy()
+
+
+def refit():
+    """The road's pictures as they lie there, brought to what tools/atlas.py allows them, without painting one again."""
+    data = json.load(open(DATA, encoding="utf-8"))
+    p = Pack(data["pieces"])
+    for name, m in sorted(data["pieces"].items()):
+        path = os.path.join(OUT, name + ".png")
+        if m.get("border") or not os.path.exists(path):
+            continue
+        im = np.asarray(Image.open(path).convert("RGBA"))
+        k = im.shape[1] / m["w"]
+        if atlas.way(m["w"], m["h"], k) < k - 0.02:
+            p.save(name, im, (m["w"], m["h"]), m.get("pad", 0))
+    print("the road has", len(p.pieces), "pieces")
+
+
 class Pack:
     """What has been written: each piece's size in units, the room round it and a 9-slice's border. A whole picture is one file, whatever the window (as the kit's card
     pictures are): the pack goes to his machine over a slow road. Only a 9-slice has its two sizes, for its border counts in them."""
@@ -2404,6 +2428,9 @@ class Pack:
             im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)
         im = im.copy()
         im[im[..., 3] == 0] = 0
+        if not border:                                      # (no more pixels than the client's one atlas has room for: tools/atlas.py)
+            k = atlas.way(units[0], units[1], im.shape[1] / units[0])
+            im = fitted(im, int(round(units[0] * k)), int(round(units[1] * k)))
         if border:
             im = im[:im.shape[0] // 2 * 2, :im.shape[1] // 2 * 2]
         for tail, pic in (("@2x", im), ("", halved(im))) if border else (("", im),):
@@ -2415,7 +2442,7 @@ class Pack:
         self.pieces[name] = {"w": int(round(units[0])), "h": int(round(units[1])), **({"pad": pad} if pad else {}), **({"border": border} if border else {"once": True})}
 
 
-LAND_PX = 1.35                                              # pixels a unit of a land's picture: his window draws 1.385
+LAND_PX = 1.0                                               # pixels a unit of a land's picture (tools/atlas.py: there is one atlas for everything)
 
 
 def export(parts=("lands", "pieces", "paper")):

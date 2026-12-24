@@ -22,7 +22,7 @@ Group #RpgMoment {
       Sprite #RpgRaysGoldStrip {
         Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
         TexturePath: "Kit/Rays_Gold.png";
-        Frame: (Width: 320, Height: 320, PerRow: 6, Count: 24);
+        Frame: (Width: 192, Height: 192, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
       }
     }
@@ -35,7 +35,7 @@ Group #RpgMoment {
       Sprite #RpgRaysPlumStrip {
         Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
         TexturePath: "Kit/Rays_Plum.png";
-        Frame: (Width: 320, Height: 320, PerRow: 6, Count: 24);
+        Frame: (Width: 128, Height: 128, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
       }
     }
@@ -48,7 +48,7 @@ Group #RpgMoment {
       Sprite #RpgRaysPaleStrip {
         Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
         TexturePath: "Kit/Rays_Pale.png";
-        Frame: (Width: 320, Height: 320, PerRow: 6, Count: 24);
+        Frame: (Width: 128, Height: 128, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
       }
     }
@@ -65,7 +65,7 @@ Group #RpgMoment {
         Sprite #RpgMotesGold0Strip {
           Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
           TexturePath: "Kit/Motes_Gold.png";
-          Frame: (Width: 240, Height: 320, PerRow: 8, Count: 16);
+          Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
         }
       }
@@ -77,7 +77,7 @@ Group #RpgMoment {
         Sprite #RpgMotesGold1Strip {
           Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
           TexturePath: "Kit/Motes_Gold.png";
-          Frame: (Width: 240, Height: 320, PerRow: 8, Count: 16);
+          Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
         }
       }
@@ -95,7 +95,7 @@ Group #RpgMoment {
         Sprite #RpgMotesAsh0Strip {
           Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
           TexturePath: "Kit/Motes_Ash.png";
-          Frame: (Width: 240, Height: 320, PerRow: 8, Count: 16);
+          Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
         }
       }
@@ -107,7 +107,7 @@ Group #RpgMoment {
         Sprite #RpgMotesAsh1Strip {
           Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
           TexturePath: "Kit/Motes_Ash.png";
-          Frame: (Width: 240, Height: 320, PerRow: 8, Count: 16);
+          Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
         }
       }
