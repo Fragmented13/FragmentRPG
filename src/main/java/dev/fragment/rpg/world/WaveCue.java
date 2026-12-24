@@ -63,6 +63,22 @@ final class WaveCue implements Runner {
         return true;
     }
 
+    /** One cell of a wave where a body stands (spores at somebody's feet). */
+    static void stands(Battle b, BattleUnit u, String word, long now) {
+        Waves.Look look = word == null ? null : b.waves().looks().get(word);
+        if (look == null || b.arena == null || u.place == null) return;
+        double[] at = b.arena.lane(u.pos);
+        b.runners.add(new WaveCue(b, List.of(Waves.one(look, u.unit.side != 0, at[0], at[1], now))));
+    }
+
+    /** A fallen body goes: in its place stands what it breaks into, once. */
+    static void goes(Battle b, BattleUnit u, long now) {
+        if (b.arena == null || u.place == null) return;
+        double[] at = b.arena.lane(u.pos);                  // where it fell, which need not be its seat
+        Stage.Seat was = u.place;
+        b.runners.add(new WaveCue(b, List.of(b.waves().goes(u.unit.name, new Stage.Seat(at[0], at[1], was.size(), was.enemy()), now))));
+    }
+
     @Override
     public boolean run(long now) {
         Store<EntityStore> store = b.store();

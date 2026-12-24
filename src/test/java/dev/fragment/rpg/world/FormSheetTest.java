@@ -287,7 +287,7 @@ class FormSheetTest {
         List<Object> bodies = new ArrayList<>(), things = new ArrayList<>(), ground = new ArrayList<>(), hits = new ArrayList<>();
         for (Board.Body x : b.bodies.values()) {
             boolean enemy = x.unit.side == Unit.ENEMIES;
-            if (x.gone || enemy && x.down && b.now - x.clipAt > 900) continue;
+            if (x.gone || enemy && x.down && b.now - x.clipAt > dev.fragment.rpg.stage.Waves.LIES) continue;
             Map<String, Object> o = new LinkedHashMap<>();
             Stage.Size s = x.place.size();
             o.put("name", x.unit.name);
@@ -300,6 +300,11 @@ class FormSheetTest {
             bodies.add(o);
         }
         for (Wear.Worn w : b.wear.worn(b.now)) {
+            if (w.who instanceof dev.fragment.rpg.stage.Glows.Spot s) {              // what lives over the ground
+                double[] at = {s.f(), s.r(), s.up()};
+                things.add(thing(w.look.model(s.box()), b.wear.clip(w, b.now), b.now - b.wear.began(w, b.now), at, b.wear.anchor(w.look, "", s.box()).scale(), toEye(b, at), null));
+                continue;
+            }
             Unit u = (Unit) w.who;
             Board.Body x = b.bodies.get(u);
             if (x == null || x.gone) continue;

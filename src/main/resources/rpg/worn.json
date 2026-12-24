@@ -182,13 +182,13 @@
    "steps": 0
   },
   "dizzy": {
-   "what": "Dizzy: a spiral turns over its head and two stars reel round it.",
+   "what": "Dizzy: a coil of gold blocks turns over its head, tilted, and two stars reel round it.",
    "model": "Rpg_Worn_Dizzy",
    "beast": false,
    "at": "head",
-   "on": 533,
-   "loop": 2000,
-   "off": 333,
+   "on": 450,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   },
   "die": {
@@ -449,6 +449,116 @@
    "on": 533,
    "loop": 2000,
    "off": 333,
+   "steps": 0
+  },
+  "turn": {
+   "what": "Whose turn it is: a thin ring of gold at its feet, cut in blocks, four of them set on their corners, that goes round slowly; a gleam runs along it.",
+   "model": "Rpg_Worn_Turn",
+   "beast": true,
+   "at": "feet",
+   "on": 333,
+   "loop": 2400,
+   "off": 233,
+   "steps": 0
+  },
+  "aimed": {
+   "what": "Whom a blow is aimed at, one of the others: a cut gem, red and gold, hangs over it, turns and bobs.",
+   "model": "Rpg_Worn_Aimed",
+   "beast": false,
+   "at": "head",
+   "on": 300,
+   "loop": 1600,
+   "off": 200,
+   "steps": 0
+  },
+  "aimed friend": {
+   "what": "Whom a move is aimed at, one of the band: the same gem, blue and white.",
+   "model": "Rpg_Worn_Aimed_Friend",
+   "beast": false,
+   "at": "head",
+   "on": 300,
+   "loop": 1600,
+   "off": 200,
+   "steps": 0
+  },
+  "warned": {
+   "what": "A told blow will reach it: a rim of red gold on the ground about its feet, its teeth turned inward. It tightens with every turn that goes by (the first three counts), and in the last half second before the blow it goes white and shakes (the fourth).",
+   "model": "Rpg_Worn_Warned",
+   "beast": true,
+   "at": "feet",
+   "on": 400,
+   "loop": 1600,
+   "off": 267,
+   "steps": 4
+  },
+  "winding": {
+   "what": "It winds a great blow up: a crown of red gold fangs stands up about its feet and leans outward, and sparks are drawn in to it out of the air; on its own turn (the second count) they come quickly and the fangs beat.",
+   "model": "Rpg_Worn_Winding",
+   "beast": true,
+   "at": "feet",
+   "on": 400,
+   "loop": 1600,
+   "off": 267,
+   "steps": 2
+  },
+  "lit flames": {
+   "what": "Ground that burns: low flames lick out of its cracks, sparks go up.",
+   "model": "Rpg_Worn_Lit_Flames",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 1600,
+   "off": 400,
+   "steps": 0
+  },
+  "lit ice": {
+   "what": "Ice on the ground: a glint wakes here and there on it, needles stand up out of it, cold comes off it.",
+   "model": "Rpg_Worn_Lit_Ice",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2400,
+   "off": 400,
+   "steps": 0
+  },
+  "lit light": {
+   "what": "Ground that was blessed: motes of gold go up from it, and now and then one opens into a star.",
+   "model": "Rpg_Worn_Lit_Light",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2200,
+   "off": 400,
+   "steps": 0
+  },
+  "lit spores": {
+   "what": "Ground that breathes spores: two small puffballs swell and sink, and what they let out hangs over it.",
+   "model": "Rpg_Worn_Lit_Spores",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2400,
+   "off": 400,
+   "steps": 0
+  },
+  "lit ash": {
+   "what": "Ground under ash: flakes come down on it, an ember goes up out of it.",
+   "model": "Rpg_Worn_Lit_Ash",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 2600,
+   "off": 400,
+   "steps": 0
+  },
+  "lit dark": {
+   "what": "Ground in shadow: threads of violet stand up out of it and waver, sparks of the same are drawn down into it.",
+   "model": "Rpg_Worn_Lit_Dark",
+   "beast": false,
+   "at": "feet",
+   "on": 500,
+   "loop": 1800,
+   "off": 400,
    "steps": 0
   }
  },

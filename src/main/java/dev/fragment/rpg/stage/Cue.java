@@ -34,8 +34,9 @@ import dev.fragment.rpg.rules.Unit;
  * over the unit ({@link #word}: Payback, Vigil, Numb, Cowers 15, Stands back up, Onrush ...).
  * <li>HOLD: hit. The fight waits {@link #lasts} on the hit before the unit answers; for the ms in {@link #to} of that
  * wait, a tick after the hit, time stops for the player (the hit's weight: none on a light hit).
- * <li>MARK: ring (under the unit whose turn it is), target, clear; threat and safe (under one a wound-up blow of
- * {@link #other}'s will reach, until it lands, breaks or its maker falls).
+ * <li>MARK: ring (under the unit whose turn it is), target (over the one a move of {@link #other}'s is aimed at, for {@link #lasts}), clear;
+ * threat and safe (under one a wound-up blow of {@link #other}'s will reach, until it lands, breaks or its maker falls), hot (it lands in half
+ * a second). Who wears which of them is {@link Marked}.
  * <li>PLATE: show, hide, hp (from, to), drain, shield, intent-fire, intent, keyword-on, keyword-again, keyword-off.
  * <li>PANEL: skillbar-up, skillbar-away, skill-name, title, roll (the move's name in {@link #text} and its dice in
  * {@link #word}: the die lands, for {@link #lasts}), strip, corner, mana, signature, potions, power, result.

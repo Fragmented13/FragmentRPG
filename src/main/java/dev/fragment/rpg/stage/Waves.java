@@ -66,9 +66,38 @@ public final class Waves {
     private final Map<String, Look> looks;
     private final Map<String, String> of;
 
-    private Waves(Map<String, Look> looks, Map<String, String> of) {
+    private final Map<String, Look> gone;
+    private final Map<String, String> made;
+
+    private Waves(Map<String, Look> looks, Map<String, String> of, Map<String, Look> gone, Map<String, String> made) {
         this.looks = looks;
         this.of = of;
+        this.gone = gone;
+        this.made = made;
+    }
+
+    /** One cell of a look by itself, where somebody stands: smaller than in a wave, for it is among bodies. */
+    public static Cell one(Look look, boolean back, double f, double r, long now) {
+        return new Cell(look, back, f, r, 0.72 * look.size, now, null);
+    }
+
+    // ---- a death
+
+    /** So long a body that has fallen lies there before it goes, ms; one of the great ones, whose fall is a scene: Battle's own time. */
+    public static final int LIES = 1500;
+    /** What anybody falls to who is made of nothing in particular. */
+    public static final String DUST = "dust";
+
+    /** What a body goes in, by its name in the rules: it breaks into what it was made of, and a small light leaves it. A cell that is played once, sized to the body. */
+    public Cell goes(String name, Stage.Seat was, long now) {
+        Stage.Size box = was.size();
+        double large = Math.max(box.tall(), box.nose() + box.tail()) / 1.9;
+        return new Cell(gone.get(made.getOrDefault(name, DUST)), false, was.f() + (was.enemy() ? -1 : 1) * Stage.middle(box), was.r(), Math.max(0.6, Math.min(2.0, large)), now, null);
+    }
+
+    /** The looks a body goes in, by what it is made of. */
+    public Map<String, Look> gone() {
+        return gone;
     }
 
     public static Waves load() {
@@ -83,7 +112,14 @@ public final class Waves {
             }
             Map<String, String> of = new LinkedHashMap<>();
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("of").entrySet()) of.put(e.getKey(), e.getValue().getAsString());
-            return new Waves(Collections.unmodifiableMap(looks), Collections.unmodifiableMap(of));
+            Map<String, Look> gone = new LinkedHashMap<>();
+            Map<String, String> made = new LinkedHashMap<>();
+            for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("gone").entrySet()) {
+                JsonObject o = e.getValue().getAsJsonObject();
+                gone.put(e.getKey(), new Look(e.getKey(), o.get("model").getAsString(), "once", o.get("ms").getAsInt(), 0, 0, 1, 0, 1, o.get("nodes").getAsInt(), null));
+                for (JsonElement who : o.getAsJsonArray("who")) made.put(who.getAsString(), e.getKey());
+            }
+            return new Waves(Collections.unmodifiableMap(looks), Collections.unmodifiableMap(of), Collections.unmodifiableMap(gone), Collections.unmodifiableMap(made));
         } catch (IOException e) {
             throw new IllegalStateException("cannot read rpg/waves.json", e);
         }
@@ -269,8 +305,8 @@ public final class Waves {
             Stage.Seat s = order.get(i % order.size());
             double side = i < order.size() ? 0 : 1.1, at = first + (last - first) * (many == 1 ? 0 : i / (double) (many - 1)), x = w.on.way * middle(s);
             double past = 1 + 0.9 / Math.max(1, x - start), ms = Math.max(200, at) * past, r1 = s.r() + 0.2 + side;
-            w.put(w.look, start, r + 0.5 * (i - (many - 1) / 2.0), 1.0 + 0.12 * (chance(i, 1, 8) - 0.5), w.look.lead,
-                    new double[]{w.on.way * (start + (x - start) * past), r + (r1 - r) * past, (i % 2 == 0 ? 0.9 : -0.9) * (w.calm ? 0.4 : 1), ms});
+            w.put(w.look, start + 0.7 * (i % 2), r + 1.1 * (i - (many - 1) / 2.0), 1.0 + 0.2 * (chance(i, 1, 8) - 0.5), w.look.lead + 55 * i,
+                    new double[]{w.on.way * (start + (x - start) * past), r + (r1 - r) * past, (i % 2 == 0 ? 1.2 : -1.2) * (w.calm ? 0.4 : 1), Math.max(200, ms - 55 * i)});
         }
     }
 
@@ -284,7 +320,7 @@ public final class Waves {
             int steps = Math.min(each - 1, (int) Math.floor((x - start) / w.look.step));
             for (int j = 0; j < steps; j++) {
                 double p = (j + 0.4) / (steps + 0.4), bow = Math.sin(Math.PI * p) * (s.r() > w.on.middle() ? 0.7 : -0.7);
-                w.put(start + (x - start) * p, r + (s.r() - r) * p + bow, 0.42 + 0.22 * p, at * (0.10 + 0.86 * p));
+                w.put(start + (x - start) * p, r + (s.r() - r) * p + bow, 0.56 + 0.24 * p, at * (0.10 + 0.86 * p));
             }
             w.put(x, s.r() + 0.1, 0.95, at);
         }

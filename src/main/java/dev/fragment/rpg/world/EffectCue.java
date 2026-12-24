@@ -52,10 +52,8 @@ final class EffectCue {
                 // seen arriving as its hit lands (0.1.18 in the game: an ice hit showed two frames before its bolt)
                 if (to != null && c.asset == null && fly(b, b.look.flight(key), way(b, u, to), now, flightMs(ms, b.look.flightLead()))) return;
                 if (to == null && WaveCue.send(b, c, now)) return;           // at a whole rank or side: a wave along the ground (stage.Waves)
-                String id = to != null ? pick(b, c, "travel", key) : pick(b, c, "ground", key);
-                if (id == null) return;
-                if (to != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
-                else b.runners.add(new Wave(b, id, u.unit.side == 0, now, ms));
+                String id = to != null ? pick(b, c, "travel", key) : null;
+                if (id != null) b.runners.add(new Trail(b, id, chest(u), chest(to), now, ms, 0));
             }
             case "land" -> {
                 if (u == null) return;
@@ -69,8 +67,8 @@ final class EffectCue {
                 if (u != null) land(b, b.look.effect(role, null), u, now);
             }
             case "shield" -> { }                    // worn: its PLATE cue has the plates come, or answer a blow (WornCue)
-            case "stay-unit" -> {                   // worn as well; what has nothing to wear plays as a system
-                if (u != null && b.worn().state.of(key) == null) particle(b, b.look.effect("stay-unit", key), new Vector3d(u.pos).add(0, 0.6, 0), b.look.seconds("stay-unit"));
+            case "stay-unit" -> {                   // worn; what has nothing to wear stands at it for a moment (one cell of a wave: look.json stay-unit)
+                if (u != null && b.worn().state.of(key) == null) WaveCue.stands(b, u, b.look.effect("stay-unit", key), now);
             }
             case "stay-ground" -> {                 // for as long as the status is worn (its PLATE keyword-off lifts it)
                 if (u != null) b.ground().left(b, u, key, now);

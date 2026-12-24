@@ -93,6 +93,9 @@ public final class Board implements Extras.Where {
     public final Map<Unit, Body> bodies = new IdentityHashMap<>();
     public final List<Unit> party, foes;
     public final Wear wear;
+    public final dev.fragment.rpg.stage.Glows glows = dev.fragment.rpg.stage.Glows.load();
+    /** Whose turn it is, whom a move is aimed at, whom a told blow will reach. */
+    public final dev.fragment.rpg.stage.Marked marks;
     public final Motes motes = Motes.load();
     public final Grounds grounds = Grounds.load();
     public final Extras extras;
@@ -119,6 +122,7 @@ public final class Board implements Extras.Where {
         this.party = party;
         this.foes = new ArrayList<>(foes);
         this.wear = Wear.load(calm);
+        this.marks = new dev.fragment.rpg.stage.Marked(wear, u -> u, calm);
         this.extras = new Extras(Forms.defaults(), calm);
         List<Unit> order = new ArrayList<>(party);
         order.sort((a, b) -> Double.compare(b.def.threat, a.def.threat));
@@ -212,6 +216,7 @@ public final class Board implements Extras.Where {
             now += TICK;
             while (!due.isEmpty() && due.get(0).at <= now - began) cue(due.remove(0));
             for (Body b : bodies.values()) move(b);
+            glows.tick(grounds, wear, now);
             if (tick != null) tick.accept(this);
         }
     }
@@ -227,13 +232,18 @@ public final class Board implements Extras.Where {
                 if (b == null) return;
                 if (c.what.equals("down")) {
                     b.down = true;
-                    if (b.unit.side == Unit.ENEMIES) wear.offAll(b.unit, now);
+                    if (b.unit.side == Unit.ENEMIES) {
+                        wear.offAll(b.unit, now);
+                        cells.add(waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), now + Waves.LIES));
+                    }
                 } else if (c.what.equals("up")) {
                     b.down = false;
                 }
                 b.clip = c.what;
                 b.clipAt = now;
+                marks.clip(c.unit, c.what, now);
             }
+            case MARK -> marks.mark(c, now);
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
@@ -244,6 +254,7 @@ public final class Board implements Extras.Where {
                     flying.add(c);
                     flewAt.put(c, now);
                 }
+                if (b != null && c.what.equals("stay-unit") && wear.of(c.text) == null && waves.looks().get(this.look.effect("stay-unit", c.text)) != null) cells.add(Waves.one(waves.looks().get(this.look.effect("stay-unit", c.text)), c.unit.side != Unit.PARTY, b.f, b.r, now));
                 if (b != null && c.what.equals("stay-ground") && grounds.left(c.text) != null) lay(c.text + "/" + System.identityHashCode(b), grounds.left(c.text), Grounds.Place.spot(Grounds.Foot.of(b.place).f(), b.place.r()), 0, 1);
             }
             case PLATE -> {
@@ -282,6 +293,7 @@ public final class Board implements Extras.Where {
     private boolean wave(Body u, Cue c) {
         dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
         Waves.Look look = waves.of(c.asset, act == null ? null : act.move, c.text);
+        if (System.getProperty("wave") != null) look = waves.looks().get(System.getProperty("wave"));          // (a film of another's: -Dwave=ice)
         if (look == null) return false;
         List<Stage.Seat> to = new ArrayList<>();
         int way = u.unit.side == Unit.PARTY ? 1 : -1;
@@ -584,7 +596,7 @@ public final class Board implements Extras.Where {
     public List<String> left() {
         List<String> out = new ArrayList<>();
         for (Extras.Shown s : extras.shown(now, this)) out.add("shown " + s.model());
-        for (Wear.Worn w : wear.worn(now)) if (!statuses.contains(w.key)) out.add("worn " + w.look.word());
+        for (Wear.Worn w : wear.worn(now)) if (!w.leaving() && !statuses.contains(w.key)) out.add("worn " + w.look.word());
         if (motes.any()) out.add("something flies");
         for (Grounds.Standing l : grounds.standing(now)) if (!l.leaving() && l.key().indexOf('/') < 0 || l.key().startsWith("left ") && !l.leaving()) out.add("ground " + l.key());
         for (Body b : bodies.values()) {
