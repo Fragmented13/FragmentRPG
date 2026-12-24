@@ -387,7 +387,37 @@ def ribbon():
 
 
 # ----------------------------------------------------------------------------------------------- the enemies' plates
-FOES_W, FOES_H, FOES_TOP, FOE_W, FOE_H, FOE_PITCH, FOE_RIGHT = 460, 540, 10, 316, 52, 58, 16
+FOES_W, FOES_H, FOES_TOP, FOE_W, FOE_H, FOE_PITCH, FOE_RIGHT = 520, 640, 10, 316, 52, 58, 16
+# a boss's own block, at the head of the column: his head in its ring, his plate behind it, on it his name, his bar and what builds up in him
+BOSS_W, BOSS_H, BOSS_HEAD, BOSS_PLATE, BOSS_IN, BOSS_BAR, BOSS_PIPS, BOSS_OMEN = 484, 146, 150, (84, 38, 392, 104), 150, (152, 80, 300, 24), 5, (96, 146, 380, 40)
+
+
+def boss():
+    b, (px, py, pw, ph), (bx, by, bw, bh) = "RpgBoss", BOSS_PLATE, BOSS_BAR
+    fire = KIT["BossFire"]["sheet"]
+    pad = KIT["BossPlate_Great"]["pad"]
+    pw0, ph0 = size("BossPlate_Great")
+    nw, nh = size("BossNotch")
+    sts = []
+    for k in range(FOE_STATUSES):
+        t = "%sSt%d" % (b, k)
+        sts.append(group(t, at(bx + bw - 30 * (k + 1), by + bh + 4, 28, 28), group(t + "Pic", at(full=0), bg=tex("St_Burn")), label(t + "N", at(-6, 13, 36, 18), 16, INK, "", "End"), visible=False))
+    ox, oy, ow, oh = BOSS_OMEN
+    omen = group(b + "Omen", at(ox, oy, ow, oh), sliced(b + "OmenPlate", "PillWarn", 0, 0, ow, oh), flat(b + "OmenPic", "Mini_Burst", 5, 5, 30, 30), label(b + "OmenName", at(42, 0, 150, oh - 1), 20, NUM),
+                 *[group("%sBrace%d" % (b, k), at(150 + 17 * k, (oh - 14) // 2, 14, 14), bg=tex("Brace"), visible=False) for k in range(6)],
+                 label(b + "OmenWhen", at(200, 0, 96, oh - 1), 18, SIG, "", "End"), visible=False)
+    return group(b, at(FOES_W - 12 - BOSS_W, 0, BOSS_W, BOSS_H),
+                 group(b + "Fire", at(px - 4, py - fire[1] + 5, fire[0], fire[1]), sprite(b + "FireStrip", "BossFire", fire[0], fire[1], 12), visible=False),
+                 group(b + "Plate", at(px - pad, py - pad, pw0, ph0), bg=tex("BossPlate_Great")),
+                 sliced(b + "On", "SlotOn", px - 3, py - 3, pw + 6, ph + 6, visible=False),
+                 group(b + "Word", at(BOSS_IN + 2, py + 5, 240, 36), bg=tex("Word_TrorkChieftain"), visible=False), label(b + "Title", at(BOSS_IN + 2, py + 5, 240, 36), 26, NUM, visible=False),
+                 label(b + "HpNow", at(bx + bw - 92, py + 9, 92, 32), 26, INK, "", "End"),
+                 group(b + "HpBack", at(bx, by, bw, bh), group(b + "HpLoss", at(2, 2, bw - 4, bh - 4), bg=patch("FillBossLost")), group(b + "Hp", at(2, 2, bw - 4, bh - 4), bg=patch("FillBoss")), bg=patch("TrackBoss")),
+                 *[group("%sNotch%d" % (b, k), at(bx + bw // 2 - nw // 2, by + bh // 2 - nh // 2, nw, nh), bg=tex("BossNotch"), visible=False) for k in range(2)],
+                 *[group("%sPip%d" % (b, k), at(bx + 28 * k, by + bh + 5, 26, 26), bg=tex("BossBloat_Off"), visible=False) for k in range(BOSS_PIPS)],
+                 label(b + "Trick", at(bx + 2, by + bh + 4, 230, 28), 18, GOLD, visible=False), *sts,
+                 flat(b + "Good", "Good", bx + bw - 124, py + 14, 24, 24, visible=False), flat(b + "Bad", "Bad", bx + bw - 124, py + 14, 24, 24, visible=False),
+                 group(b + "Head", at(0, 0, BOSS_HEAD, BOSS_HEAD), bg=tex("Boss_TrorkChieftain")), omen, visible=False, piece=True)
 
 
 def foes():
@@ -411,7 +441,7 @@ def foes():
                             label(f + "Trick", at(14, 44, FOE_W - 28, 22), 17, GOLD, visible=False),
                             *sts, visible=False, piece=True))
     # in the top right corner, beside the rail: under it the column lay over the head of whoever stands at the far end
-    return group("RpgFoes", at(right=0, top=FOES_TOP, w=FOES_W, h=FOES_H), *plates)
+    return group("RpgFoes", at(right=0, top=FOES_TOP, w=FOES_W, h=FOES_H), boss(), *plates)
 
 
 # --------------------------------------------------------------------- over the bodies: what each enemy means to do

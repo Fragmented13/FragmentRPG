@@ -3089,7 +3089,7 @@ final class Battle {
             List<BattleHud.Status> on = Statuses.of(kit, u);
             Marks.Mark m = heads || u.fallen || u.unit.hp <= 0 ? null : Marks.of(deck, party, u, new double[4], 0);
             if (m != null) on.add(0, new BattleHud.Status(m.pic(), m.number()));                 // what it does next, first on its row
-            list.add(new BattleHud.Foe(u.shown(), u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed, on, against(u), !u.fallen, k.FOES == 0 ? null : called(u.trick())));
+            list.add(new BattleHud.Foe(u.shown(), u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed, on, against(u), !u.fallen, k.FOES == 0 ? null : called(u.trick()), Star.of(deck, u)));
         }
         return list;
     }

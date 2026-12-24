@@ -1177,6 +1177,121 @@
   "h": 60,
   "w": 180
  },
+ "BossBlade_Off": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BossBlade_On": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BossBloat_Off": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BossBloat_On": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BossFire": {
+  "border": 0,
+  "h": 290,
+  "sheet": [
+   400,
+   58,
+   2,
+   10
+  ],
+  "w": 800
+ },
+ "BossHeat_Off": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BossHeat_On": {
+  "border": 0,
+  "h": 26,
+  "w": 26
+ },
+ "BossNotch": {
+  "border": 0,
+  "h": 38,
+  "w": 20
+ },
+ "BossNotchOff": {
+  "border": 0,
+  "h": 38,
+  "w": 20
+ },
+ "BossPlate_Great": {
+  "border": 0,
+  "h": 124,
+  "pad": 10,
+  "w": 412
+ },
+ "BossPlate_GreatRage": {
+  "border": 0,
+  "h": 124,
+  "pad": 10,
+  "w": 412
+ },
+ "BossPlate_Mini": {
+  "border": 0,
+  "h": 124,
+  "pad": 10,
+  "w": 412
+ },
+ "BossPlate_MiniRage": {
+  "border": 0,
+  "h": 124,
+  "pad": 10,
+  "w": 412
+ },
+ "Boss_AberrantBrute": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_Feastmaster": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_FiresteelGolem": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_GreatVoidEye": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_Hedera": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_TrorkChieftain": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_VoidGuardian": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
+ "Boss_VoidtakenBear": {
+  "border": 0,
+  "h": 150,
+  "w": 150
+ },
  "Brace": {
   "border": 0,
   "h": 14,
@@ -2618,6 +2733,16 @@
   "border": 0,
   "h": 24,
   "w": 24
+ },
+ "FillBoss": {
+  "border": 3,
+  "h": 20,
+  "w": 48
+ },
+ "FillBossLost": {
+  "border": 3,
+  "h": 20,
+  "w": 48
  },
  "FillFoeHp": {
   "border": 2,
@@ -7002,6 +7127,11 @@
   "h": 72,
   "w": 72
  },
+ "TrackBoss": {
+  "border": 5,
+  "h": 24,
+  "w": 48
+ },
  "TrackFoeHp": {
   "border": 3,
   "h": 9,
@@ -7144,6 +7274,11 @@
   "h": 420,
   "once": true,
   "w": 420
+ },
+ "Word_AberrantBrute": {
+  "border": 0,
+  "h": 36,
+  "w": 224
  },
  "Word_Ablaze": {
   "border": 0,
@@ -7425,6 +7560,11 @@
   "h": 46,
   "w": 184
  },
+ "Word_Feastmaster": {
+  "border": 0,
+  "h": 32,
+  "w": 176
+ },
  "Word_FireHawk": {
   "border": 0,
   "h": 36,
@@ -7439,6 +7579,11 @@
   "border": 0,
   "h": 45,
   "w": 101
+ },
+ "Word_FiresteelGolem": {
+  "border": 0,
+  "h": 36,
+  "w": 234
  },
  "Word_Fortress": {
   "border": 0,
@@ -7470,6 +7615,11 @@
   "h": 36,
   "w": 84
  },
+ "Word_GreatVoidEye": {
+  "border": 0,
+  "h": 45,
+  "w": 221
+ },
  "Word_Grit": {
   "border": 0,
   "h": 32,
@@ -7499,6 +7649,11 @@
   "border": 0,
   "h": 45,
   "w": 185
+ },
+ "Word_Hedera": {
+  "border": 0,
+  "h": 36,
+  "w": 110
  },
  "Word_Herbalist": {
   "border": 0,
@@ -8070,6 +8225,11 @@
   "h": 44,
   "w": 113
  },
+ "Word_TrorkChieftain": {
+  "border": 0,
+  "h": 36,
+  "w": 238
+ },
  "Word_Truce": {
   "border": 0,
   "h": 32,
@@ -8119,6 +8279,16 @@
   "border": 0,
   "h": 36,
   "w": 62
+ },
+ "Word_VoidGuardian": {
+  "border": 0,
+  "h": 36,
+  "w": 219
+ },
+ "Word_VoidtakenBear": {
+  "border": 0,
+  "h": 36,
+  "w": 232
  },
  "Word_WarBanner": {
   "border": 0,

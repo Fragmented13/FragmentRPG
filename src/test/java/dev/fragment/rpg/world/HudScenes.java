@@ -76,6 +76,11 @@ public final class HudScenes {
         l.add(new Named("blow", blow()));
         l.add(new Named("two_words", twoWords()));
         l.addAll(dice());
+        l.add(new Named("boss_new", boss("boss_new", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 1.0, null, "", List.of())));
+        l.add(new Named("boss_told", boss("boss_told", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 0.64, new BattleHud.Omen("Earthsplitter", "Mini_Earthsplitter", 1, 3, 4), "", List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)))));
+        l.add(new Named("boss_rages", boss("boss_rages", new String[]{"Trork Chieftain", "Wolf"}, 0.31, null, "", List.of(new BattleHud.Status("St_Bloodrage", null), new BattleHud.Status("St_Burn", null)))));
+        l.add(new Named("boss_mini", boss("boss_mini", new String[]{"Aberrant Brute", "Ghoul", "Wolf", "Wolf"}, 0.8, new BattleHud.Omen("Burst", "Mini_Burst", 0, 2, 3), "", List.of())));
+        l.add(new Named("boss_golem", boss("boss_golem", new String[]{"Firesteel Golem", "Goblin Miner"}, 0.45, null, "Heat 2 of 3", List.of(new BattleHud.Status("St_Stagger", null)))));
         l.add(new Named("nine", nine()));
         l.add(new Named("largest", largest()));
         l.add(new Named("flip", flip()));
@@ -215,9 +220,12 @@ public final class HudScenes {
 
         void foes(UICommandBuilder cmd, Unit aimed) {
             List<BattleHud.Foe> l = new ArrayList<>();
-            for (BattleUnit e : foes) l.add(new BattleHud.Foe(e.shown(), e.unit.hp, e.unit.maxHp, e.unit.hp, e.unit == aimed, Statuses.of(kit, e), against(e), e.unit.hp > 0));
+            for (BattleUnit e : foes) l.add(new BattleHud.Foe(e.shown(), e.unit.hp, e.unit.maxHp, e.unit.hp, e.unit == aimed, Statuses.of(kit, e), against(e), e.unit.hp > 0, null, Star.of(deck, e)));
             BattleHud.foes(cmd, kit, l);
+            plates = l;
         }
+
+        private List<BattleHud.Foe> plates = List.of();
 
         void over(UICommandBuilder cmd) {
             List<Marks.Mark> l = new ArrayList<>();
@@ -228,7 +236,7 @@ public final class HudScenes {
                 Marks.Mark m = Marks.of(deck, party, e, box.get(e), against(e), acting, raised != null && raised.kind == Skill.Kind.ATTACK ? raised : null);
                 if (m != null) l.add(m);
             }
-            Marks.draw(cmd, kit, l, Marks.panels(kit, up));
+            Marks.draw(cmd, kit, l, plates.isEmpty() ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates)));
             int[] in = Marks.incoming(k, party, foes);
             for (int i = 0; i < in.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? in[i] : 0);
         }
@@ -368,6 +376,28 @@ public final class HudScenes {
         if (step < 0) return;
         Throws.lie(cmd, kit, Throws.RIBBON, t);
         for (int i = 0; i <= step; i++) Throws.settle(cmd, kit, Throws.RIBBON, t, i, false);
+    }
+
+    /** A boss at a share of his health while a member chooses: his own block, those beside him under it. Those the rules' older set does not know are drawn from their names. */
+    private UICommandBuilder boss(String scene, String[] foes, double share, BattleHud.Omen omen, String trick, List<BattleHud.Status> on) {
+        boolean known = java.util.Arrays.stream(foes).allMatch(f -> data.enemies().stream().anyMatch(e -> e.name.equals(f)));
+        Moment m = new Moment(scene, new String[]{"Tank", "Warrior", "Mage", "Healer"}, known ? foes : new String[]{"Trork Warrior", "Zombie"}, 7, "Mage", 11, 0);
+        UICommandBuilder cmd = start();
+        m.raised = Deck.skillAt(m.acting, 1);
+        m.panels(cmd, null);
+        List<BattleHud.Foe> l = new ArrayList<>();
+        for (int i = 0; i < foes.length; i++) {
+            BattleUnit e = m.foes.get(i);
+            int max = i == 0 ? 718 : e.unit.maxHp, hp = i == 0 ? (int) Math.round(max * share) : e.unit.hp;
+            boolean great = foes[0].equals("Trork Chieftain");
+            BattleHud.Boss b = i > 0 ? null : new BattleHud.Boss(Kit.key(foes[0]), great, great ? 0.5 : 0, great && share <= 0.5, foes[0].equals("Aberrant Brute") ? "Bloat" : trick.startsWith("Heat") ? "Heat" : null, trick.startsWith("Heat") ? 2 : 1, trick.startsWith("Heat") ? 3 : 2, omen);
+            l.add(new BattleHud.Foe(foes[i], hp, max, i == 0 ? hp + 40 : hp, false, i == 0 ? on : Statuses.of(kit, e), 0, true, i == 0 ? trick : "", b));
+        }
+        BattleHud.foes(cmd, kit, l);
+        m.plates = l;
+        m.over(cmd);
+        m.choose(cmd, 1, false, null);
+        return cmd;
     }
 
     private UICommandBuilder thrown(String scene, String piece, String name, dev.fragment.rpg.stage.Throw t, boolean great, double p, int step) {

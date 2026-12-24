@@ -743,6 +743,358 @@ def with_number(im, text, kind, cx, cy, pad=4):
     return im
 
 
+# --------------------------------------------------------------------------------------------- what a frame is hewn of: stone, iron, wood
+IRON = [(8, 6, 11), (20, 16, 24), (36, 30, 41), (56, 48, 60), (82, 73, 86), (122, 112, 124), (196, 188, 200)]
+BLOODIRON = [(12, 4, 8), (30, 9, 16), (52, 15, 25), (80, 26, 35), (112, 44, 50), (158, 78, 76), (228, 164, 150)]
+BRONZE = [(26, 12, 8), (62, 32, 14), (110, 62, 24), (160, 100, 38), (208, 148, 66), (242, 200, 116), (255, 242, 196)]
+LIGHT2 = np.array([-0.50, -0.66, 0.56], np.float32) / np.linalg.norm([-0.50, -0.66, 0.56])
+
+
+def noise2(h, w, cell, seed, ay=1.0):
+    """Smooth noise -1..1 of any size, its lumps cell px across."""
+    rng = np.random.default_rng(seed)
+    g = rng.random((max(2, int(h / (cell * ay)) + 3), max(2, int(w / cell) + 3))).astype(np.float32)
+    big = cv2.resize(g, (int(g.shape[1] * cell), int(g.shape[0] * cell * ay)), interpolation=cv2.INTER_CUBIC)[:h, :w]
+    return np.clip((big - 0.5) * 2.4, -1, 1)
+
+
+def poly2(size, pts, k=4):
+    """A polygon (units) as a soft mask at S px a unit."""
+    w, h = size
+    m = np.zeros((h * S * k // 2, w * S * k // 2), np.uint8)
+    cv2.fillPoly(m, [np.round(np.asarray(pts, np.float32) * S * k / 2 * 16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    return cv2.resize(m, (w * S, h * S), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
+
+
+def hewn(size, mask, ramp, seed=1, bevel=3.0, lo=0.10, hi=0.72, facets=26, rough=0.10, tilt=0.16, wash=0.18, edge=0.30, light=None):
+    """A shape cut out of something solid: the slope at its edge, broad facets left by the chisel, a grain; lit from the upper left, in a ramp. Returns colour and alpha."""
+    h, w = mask.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    solid = (mask > 0.5).astype(np.uint8)
+    d = cv2.distanceTransform(cv2.copyMakeBorder(solid, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0), cv2.DIST_L2, 5)[1:-1, 1:-1]
+    hb = np.clip(d / (bevel * S), 0, 1) * bevel * S
+    hb = cv2.GaussianBlur(hb, (0, 0), 0.9)
+    gx, gy = cv2.Sobel(hb, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(hb, cv2.CV_32F, 0, 1, ksize=3) / 8
+    slope = -(gx * LIGHT2[0] + gy * LIGHT2[1])
+    v = np.full((h, w), 0.5, np.float32) + slope * edge * 2.2
+    if facets:
+        rng = np.random.default_rng(seed)
+        n = max(4, int(w * h / (facets * S) ** 2))
+        px, py = rng.uniform(0, w, n), rng.uniform(0, h, n)
+        best = np.full((h, w), 1e9, np.float32)
+        nxt = best.copy()
+        val, off = np.zeros((h, w), np.float32), rng.uniform(-1, 1, (n, 3))
+        for q in range(n):
+            dd = np.abs(xx - px[q]) * 0.9 + np.abs(yy - py[q]) * 1.1
+            t = tilt * (off[q, 0] * 0.55 + ((xx - px[q]) * off[q, 1] + (yy - py[q]) * off[q, 2]) / (facets * S) * 0.8)
+            near = dd < best
+            nxt = np.where(near, best, np.minimum(nxt, dd))
+            val = np.where(near, t, val)
+            best = np.where(near, dd, best)
+        joint = np.clip(1 - (nxt - best) / (1.7 * S), 0, 1)
+        v += val - joint * tilt * 0.75
+    v += noise2(h, w, 9 * S, seed + 3) * rough * 0.5 + noise2(h, w, 2.2 * S, seed + 4, 0.6) * rough * 0.5
+    ys = np.where(solid.any(1))[0]
+    if len(ys):
+        v += wash * (0.5 - (yy - ys[0]) / max(1, ys[-1] - ys[0]))
+    if light is not None:
+        v += light
+    val = np.clip(lo + (hi - lo) * v, 0.0, 1.0)
+    val = B_band(val, 13, 0.6) * 0.55 + val * 0.45
+    return B.ramp(val, ramp) * 255.0, mask
+
+
+def B_band(v, k, soft):
+    x = np.clip(v, 0, 1) * k
+    i = np.floor(x)
+    f = np.clip((x - i - 0.5) / soft + 0.5, 0, 1)
+    return (i + f * f * (3 - 2 * f)) / k
+
+
+class Sheet:
+    """A picture put together of layers, w by h units at S px: colours laid with a mask, shadows, glows, other pictures."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.c, self.a = np.zeros((h * S, w * S, 3), np.float32), np.zeros((h * S, w * S), np.float32)
+
+    def lay(self, rgb, m):
+        m3 = m[..., None]
+        rgb = np.asarray(rgb, np.float32)
+        self.c = self.c * (1 - m3) + rgb * m3
+        self.a = self.a * (1 - m) + m
+
+    def poly(self, pts):
+        return poly2((self.w, self.h), pts)
+
+    def shadow(self, m, dx=2.0, dy=3.0, soft=2.0, k=0.55):
+        M = np.float32([[1, 0, dx * S], [0, 1, dy * S]])
+        s = cv2.GaussianBlur(cv2.warpAffine(m, M, (m.shape[1], m.shape[0])), (0, 0), soft * S) * k
+        under = s * (1 - self.a)                        # behind what is there already
+        self.c = np.where((self.a + under)[..., None] > 1e-4, (self.c * 1.0), self.c)
+        self.a = self.a + under
+
+    def glow(self, m, col, r, k=0.8, over=False):
+        g = np.clip(cv2.GaussianBlur(m, (0, 0), r * S) * 1.4, 0, 1) * k
+        if over:
+            self.c = 255 - (255 - self.c) * (1 - g[..., None] * np.asarray(col, np.float32) / 255.0)
+        else:
+            self.lay(col, g)
+
+    def picture(self, im, x, y, m=None):
+        """Another picture laid at x, y (units), through a mask of this sheet's if given."""
+        a = np.zeros((self.h * S, self.w * S, 4), np.float32)
+        p = np.asarray(im.convert("RGBA")).astype(np.float32)
+        x0, y0 = int(round(x * S)), int(round(y * S))
+        sx, sy = max(0, -x0), max(0, -y0)
+        ph, pw = min(p.shape[0] - sy, a.shape[0] - max(0, y0)), min(p.shape[1] - sx, a.shape[1] - max(0, x0))
+        if ph <= 0 or pw <= 0:
+            return np.zeros(a.shape[:2], np.float32)
+        a[max(0, y0):max(0, y0) + ph, max(0, x0):max(0, x0) + pw] = p[sy:sy + ph, sx:sx + pw]
+        al = a[..., 3] / 255.0 * (1 if m is None else m)
+        self.lay(a[..., :3], al)
+        return al
+
+    def rim(self, m, w=1.5, col=(5, 4, 9)):
+        """A dark line all round a shape, under it."""
+        r = max(1, int(round(w * S)))
+        fat = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+        self.lay(col, cv2.GaussianBlur(fat, (0, 0), 0.6))
+
+    def done(self, pad=0):
+        rgb = np.where(self.a[..., None] > 0.003, self.c / 1.0, 0)
+        im = Image.fromarray(np.dstack([rgb.clip(0, 255), self.a * 255]).round().clip(0, 255).astype(np.uint8), "RGBA")
+        if pad:
+            im.info["pad"] = pad
+        return im
+
+
+def ring_pts(cx, cy, r, n, off=0.0, r2=None):
+    out = []
+    for i in range(n):
+        a = math.radians(off + 360 / n * i)
+        out.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+        if r2 is not None:
+            b = math.radians(off + 360 / n * (i + 0.5))
+            out.append((cx + r2 * math.cos(b), cy + r2 * math.sin(b)))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------ the bosses
+BOSSES = {"Aberrant Brute": False, "Trork Chieftain": True, "Hedera": False, "Firesteel Golem": False, "Feastmaster": True, "Voidtaken Bear": False, "Void Guardian": True, "Great Void Eye": True}
+HEAD = 150                                              # units: a boss's head in its ring
+
+
+@kept
+def boss_head(name, great, size=HEAD):
+    """A boss's own head breaking out of a ring of iron: the ring's upper half behind it, its lower half over its shoulders. The boss of a land has horns on his."""
+    import creatures5
+    q = Sheet(size, size)
+    cx, cy, R = size / 2, size * 0.565, 53.0
+    metal = BRONZE if great else P.STEEL
+    outer, inner = q.poly(ring_pts(cx, cy, R, 24, 7.5)), q.poly(ring_pts(cx, cy, R - 8.5, 24, 7.5))
+    spikes = np.zeros_like(outer)
+    if great:                                           # two horns to the sides, thorns below
+        for sx in (-1, 1):
+            horn = [(cx + sx * (R - 8), cy - 24), (cx + sx * (R + 8), cy - 22), (cx + sx * (R + 17), cy - 40), (cx + sx * (R + 14), cy - 62), (cx + sx * (R + 5), cy - 44), (cx + sx * (R - 10), cy - 38)]
+            spikes = np.maximum(spikes, q.poly(horn))
+        thorns = (28, 60, 90, 120, 152)
+    else:
+        thorns = (20, 55, 90, 125, 160, -28, 208)
+    for a in thorns:
+        t = math.radians(a)
+        ux, uy = math.cos(t), math.sin(t)
+        L_ = 13 if great else 9
+        spikes = np.maximum(spikes, q.poly([(cx + ux * (R - 4) - uy * 7, cy + uy * (R - 4) + ux * 7), (cx + ux * (R + L_), cy + uy * (R + L_)), (cx + ux * (R - 4) + uy * 7, cy + uy * (R - 4) - ux * 7)]))
+    allm = np.maximum(outer, spikes)
+    q.shadow(allm, 2, 4, 2.4, 0.6)
+    q.rim(allm, 1.8)
+    q.lay(*hewn((size, size), spikes, metal if great else IRON, 5, 4.0, 0.12, 0.92, 0, 0.10, edge=0.5))
+    # the well: dark, a burst of light behind the head
+    yy, xx = np.mgrid[0:size * S, 0:size * S].astype(np.float32) / S
+    r = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / R
+    ang = np.arctan2(yy - cy, xx - cx)
+    rays = 0.5 + 0.5 * np.sign(np.cos(ang * 9 + 0.4))
+    dark, mid, hot = (np.array(c, np.float32) for c in ((22, 4, 10), (150, 26, 24), (255, 150, 70)))
+    t = np.clip(1.05 - r, 0, 1) ** 1.1
+    well = dark + (mid - dark) * (t * (0.72 + 0.28 * rays))[..., None] + (hot - mid) * (np.clip(t - 0.55, 0, 1) * 0.9)[..., None]
+    q.lay(well, outer)
+    ringm = np.clip(outer - inner, 0, 1)
+
+    def band(m):
+        q.lay(*hewn((size, size), m, metal, 9, 2.6, 0.14, 0.95, 14, 0.10, 0.12, 0.30, 0.55))
+
+    q.rim(ringm, 0.0)
+    band(ringm)
+    im = creatures5.cut_out(name, 640)                    # the head: larger than the ring, its crown above it
+    box = im.getbbox()
+    im = im.crop(box)
+    k = min(1.0, 1.04 * size * S / im.width, 1.12 * size * S / im.height)
+    k = max(1.02 * 2 * R * S / im.width, min(k, 1.30 * 2 * R * S / im.width))
+    im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+    hw, hh = im.width / S, im.height / S
+    x, y = cx - hw / 2, max(3.0, cy + R * 0.98 - hh)
+    low = q.poly([(0, 0), (size, 0), (size, cy + 6)] + [(cx + (R - 5) * math.cos(math.radians(a)), cy + (R - 5) * math.sin(math.radians(a))) for a in range(4, 178, 6)] + [(0, cy + 6)])      # nothing of it hangs out under the ring
+    a = np.zeros((size * S, size * S), np.float32)
+    lay = Image.new("RGBA", (size * S, size * S), (0, 0, 0, 0))
+    lay.paste(im, (int(x * S), int(y * S)))
+    la = np.asarray(lay.getchannel("A")).astype(np.float32) / 255 * low
+    sh = cv2.GaussianBlur(cv2.warpAffine(la, np.float32([[1, 0, 3 * S], [0, 1, 5 * S]]), (size * S, size * S)), (0, 0), 2.5 * S) * 0.6
+    q.c *= (1 - sh * np.minimum(1, q.a))[..., None]
+    q.rim(la, 1.7)
+    q.lay(np.asarray(lay.convert("RGB")).astype(np.float32), la)
+    # the ring's lower half, over his shoulders
+    lower = ringm * np.clip((yy - (cy + 10)) / 3.0, 0, 1)
+    dk = np.clip(cv2.dilate(lower, np.ones((5, 5))) - lower, 0, 1) * inner
+    q.lay((5, 4, 9), dk)
+    band(lower)
+    for a in ((30, 62, 90, 118, 150) if great else (40, 90, 140)):       # rivets
+        px, py = cx + (R - 4.2) * math.cos(math.radians(a)), cy + (R - 4.2) * math.sin(math.radians(a))
+        q.lay((8, 5, 8), q.poly(ring_pts(px, py, 3.4, 10)))
+        q.lay(metal[5], q.poly(ring_pts(px - 0.3, py - 0.4, 2.2, 10)))
+        q.lay(metal[6], q.poly(ring_pts(px - 0.8, py - 0.9, 1.0, 8)))
+    return q.done()
+
+
+BOSS_W, BOSS_H = 392, 104
+
+
+@kept
+def boss_plate(great, rage=False, w=BOSS_W, h=BOSS_H):
+    """The plate behind a boss's name and bar: blood iron hewn in broad facets, a rim of bronze (steel for a mini boss), its far end cut like a banner's.
+    rage: its cracks burn."""
+    pad = 10
+    q = Sheet(w + 2 * pad, h + 2 * pad)
+    o = pad
+    W, H = w, h
+    out = [(o, o + 14), (o + 8, o + 14), (o + 8, o + 6), (o + 16, o + 6), (o + 16, o), (o + W - 22, o), (o + W - 22, o + 6), (o + W - 12, o + 6), (o + W - 12, o + 14), (o + W, o + 14),
+           (o + W - 10, o + H * 0.5), (o + W, o + H - 14), (o + W - 12, o + H - 14), (o + W - 12, o + H - 6), (o + W - 22, o + H - 6), (o + W - 22, o + H), (o + 16, o + H), (o + 16, o + H - 6), (o + 8, o + H - 6), (o + 8, o + H - 14), (o, o + H - 14)]
+    m = q.poly(out)
+    q.shadow(m, 2, 4, 2.6, 0.6)
+    q.rim(m, 1.6)
+    metal = BRONZE if great else P.STEEL
+    q.lay(*hewn((q.w, q.h), m, metal, 3, 2.4, 0.10, 0.92, 18, 0.12, 0.10, 0.34, 0.5))
+    solid = (m > 0.5).astype(np.uint8)
+    inner = (cv2.distanceTransform(solid, cv2.DIST_L2, 5) > 4.2 * S).astype(np.float32)
+    inner = cv2.GaussianBlur(inner, (0, 0), 0.7)
+    q.lay((6, 4, 8), (cv2.dilate(inner, np.ones((5, 5))) * m))
+    q.lay(*hewn((q.w, q.h), inner, BLOODIRON, 11, 3.0, 0.06, 0.60, 34, 0.12, 0.20, 0.40, 0.34))
+    if rage:                                            # veins of fire in it
+        rng = np.random.default_rng(4)
+        v = np.zeros((q.h * S * 2, q.w * S * 2), np.uint8)
+        for _ in range(11):
+            x, y, a = rng.uniform(80, q.w - 20), rng.uniform(12, q.h - 12), rng.uniform(0, 6.28)
+            for _s in range(rng.integers(4, 9)):
+                nx, ny = x + rng.uniform(8, 18) * math.cos(a), y + rng.uniform(6, 13) * math.sin(a)
+                cv2.line(v, (int(x * S * 2), int(y * S * 2)), (int(nx * S * 2), int(ny * S * 2)), 255, int(rng.uniform(3, 7)), cv2.LINE_AA)
+                x, y, a = nx, ny, a + rng.uniform(-0.9, 0.9)
+        v = cv2.resize(v, (q.w * S, q.h * S), interpolation=cv2.INTER_AREA).astype(np.float32) / 255 * inner
+        q.lay((10, 2, 4), np.clip(cv2.dilate(v, np.ones((5, 5))), 0, 1) * inner * 0.9)
+        q.lay((232, 62, 24), v)
+        q.lay((255, 196, 104), np.clip(cv2.erode(v, np.ones((3, 3))), 0, 1))
+        q.glow(v, (200, 40, 16), 5, 0.75, over=True)
+    im = q.done()
+    im.info["pad"] = pad
+    return im
+
+
+@kept
+def boss_track(w=48, h=24):
+    """The groove a boss's health lies in: cut deep into the plate, its lower lip lit."""
+    q = Sheet(w, h)
+    m = q.poly([(0, 3), (3, 3), (3, 0), (w - 3, 0), (w - 3, 3), (w, 3), (w, h - 3), (w - 3, h - 3), (w - 3, h), (3, h), (3, h - 3), (0, h - 3)])
+    yy = np.mgrid[0:h * S, 0:w * S][0].astype(np.float32) / (h * S)
+    q.lay(np.array((8, 4, 8), np.float32), m)
+    lip = np.clip(m - cv2.warpAffine(m, np.float32([[1, 0, 0], [0, 1, -1.2 * S]]), (w * S, h * S)), 0, 1)
+    q.lay(np.array((150, 92, 84), np.float32), lip * 0.9)
+    inner = q.poly([(2, 4), (4, 4), (4, 2), (w - 4, 2), (w - 4, 4), (w - 2, 4), (w - 2, h - 4), (w - 4, h - 4), (w - 4, h - 2), (4, h - 2), (4, h - 4), (2, h - 4)])
+    q.lay((np.array((12, 5, 9), np.float32) + np.array((26, 10, 14), np.float32) * yy[..., None]), inner)
+    return q.done()
+
+
+@kept
+def boss_fill(lost=False, w=48, h=20):
+    """What fills it: blood behind glass, a light along its upper third, darker at its foot; or what was just lost, pale."""
+    yy = (np.mgrid[0:h * S, 0:w * S][0].astype(np.float32) + 0.5) / (h * S)
+    ramp = [(70, 6, 20), (126, 12, 26), (186, 26, 34), (228, 52, 46), (250, 104, 78), (255, 176, 140), (255, 236, 214)] if not lost else [(120, 70, 40), (170, 112, 62), (214, 160, 96), (240, 204, 140), (252, 230, 180), (255, 244, 214), (255, 255, 244)]
+    v = np.where(yy < 0.10, 0.82, np.where(yy < 0.34, 0.66, np.where(yy < 0.66, 0.50, np.where(yy < 0.88, 0.34, 0.18))))
+    rgb = B.ramp(v.astype(np.float32), ramp) * 255
+    return Image.fromarray(np.dstack([rgb, np.full(yy.shape, 255, np.float32)]).round().astype(np.uint8), "RGBA")
+
+
+@kept
+def boss_notch(gone=False, w=20, h=38):
+    """Where on his health he changes: a tooth of metal from above and one from below, a gem between them; once he has, it is dead."""
+    q = Sheet(w, h)
+    c = w / 2
+    teeth = np.maximum(q.poly([(c - 7, 1), (c + 7, 1), (c + 5, 7), (c, 14), (c - 5, 7)]), q.poly([(c - 7, h - 1), (c + 7, h - 1), (c + 5, h - 7), (c, h - 14), (c - 5, h - 7)]))
+    line = q.poly([(c - 1.2, 8), (c + 1.2, 8), (c + 1.2, h - 8), (c - 1.2, h - 8)])
+    q.rim(np.maximum(teeth, line), 1.6)
+    q.lay((14, 6, 8), line)
+    q.lay(*hewn((w, h), teeth, BRONZE if not gone else IRON, 2, 3.0, 0.2, 0.98, 0, 0.05, edge=0.5))
+    if not gone:
+        for y in (7, h - 7):
+            q.lay((120, 20, 10), q.poly(ring_pts(c, y, 3.4, 4)))
+            q.lay((255, 120, 60), q.poly(ring_pts(c, y, 2.2, 4)))
+            q.lay((255, 236, 190), q.poly(ring_pts(c - 0.5, y - 0.6, 1.0, 4)))
+    return q.done()
+
+
+@kept
+def boss_pip(kind, on, n=26):
+    """What builds up in him, one by one: the Brute's belly, the Golem's heat, the hits a sword still needs."""
+    q = Sheet(n, n)
+    c = n / 2
+    if kind == "Bloat":
+        m = q.poly(ring_pts(c, c + 0.5, 9.6, 18))
+        ramp = [(28, 14, 34), (64, 26, 52), (124, 46, 66), (190, 84, 78), (232, 140, 98), (252, 204, 142), (255, 246, 214)] if on else IRON
+    elif kind == "Heat":
+        m = q.poly([(c - 9, c - 3), (c - 6, c - 8), (c + 6, c - 8), (c + 9, c - 3), (c + 9, c + 8), (c - 9, c + 8)])
+        ramp = [(60, 8, 8), (132, 24, 10), (214, 74, 16), (252, 138, 32), (255, 198, 82), (255, 238, 168), (255, 255, 240)] if on else IRON
+    else:
+        m = q.poly([(c - 2.6, 3), (c, 0.8), (c + 2.6, 3), (c + 2.6, c + 3), (c + 6.4, c + 3), (c + 6.4, c + 5.6), (c + 1.8, c + 5.6), (c + 1.8, n - 2), (c - 1.8, n - 2), (c - 1.8, c + 5.6), (c - 6.4, c + 5.6), (c - 6.4, c + 3), (c - 2.6, c + 3)])
+        ramp = P.STEEL if on else IRON
+    if on and kind != "Blade":
+        q.glow(m, (255, 120, 50) if kind == "Heat" else (220, 110, 90), 2.6, 0.8)
+    q.rim(m, 1.6)
+    q.lay(*hewn((n, n), m, ramp, 6, 5.5 if kind == "Bloat" else 2.6, 0.18 if on else 0.10, 0.96 if on else 0.55, 0, 0.10, edge=0.62 if kind == "Bloat" else 0.42))
+    if on and kind == "Bloat":
+        for x0, y0, x1, y1 in ((c - 7, c + 2, c - 2, c + 4), (c - 2, c + 4, c + 1, c + 8), (c + 3, c - 6, c + 5, c - 1), (c + 5, c - 1, c + 8, c + 1)):
+            q.lay((110, 24, 54), q.poly([(x0, y0 - 0.7), (x1, y1 - 0.5), (x1, y1 + 0.5), (x0, y0 + 0.7)]) * m)
+        q.lay((255, 250, 232), q.poly(ring_pts(c - 3.6, c - 4.0, 1.8, 8)) * m)
+    return q.done()
+
+
+@kept
+def boss_fire(frames=10, w=400, h=58):
+    """What stands along his plate once he rages: flames that lick up over its edge, a strip that comes round to its start."""
+    rng = np.random.default_rng(9)
+    n = 23
+    base = [((i + 0.5) / n * w + rng.uniform(-5, 5), rng.uniform(0.55, 1.0), rng.uniform(13, 21), rng.uniform(0, 1), rng.choice([1, 2]), rng.uniform(-1, 1)) for i in range(n)]
+    ramp = [(58, 6, 8), (130, 16, 10), (212, 52, 14), (250, 118, 26), (255, 188, 64), (255, 236, 150), (255, 255, 236)]
+    out = []
+    for f in range(frames):
+        t = f / frames
+        L = Light(w, h)
+        for skin, (kw, kh, tone) in enumerate(((1.0, 1.0, 1), (0.80, 0.80, 2), (0.60, 0.60, 3), (0.38, 0.40, 5))):
+            for x, tall, wide, ph, sp, lean in base:
+                u = (t * sp + ph) % 1.0
+                lick = 0.62 + 0.38 * math.sin(2 * math.pi * u) ** 2 if True else 1
+                H = (h - 7) * tall * lick * kh
+                W2 = wide * kw * (0.9 + 0.1 * math.cos(2 * math.pi * u))
+                sway = 6.5 * math.sin(2 * math.pi * (u + 0.2)) + 3 * lean
+                y0 = h + 3
+                pts = [(x - W2 / 2, y0), (x - W2 * 0.52, y0 - H * 0.28), (x - W2 * 0.26 + sway * 0.4, y0 - H * 0.62), (x + sway, y0 - H), (x + W2 * 0.20 + sway * 0.45, y0 - H * 0.60), (x + W2 * 0.50, y0 - H * 0.30), (x + W2 / 2, y0)]
+                L.lay(pts, ramp[tone])
+        for x, tall, wide, ph, sp, lean in base[::3]:                        # sparks that leave them
+            u = (t + ph) % 1.0
+            y = h - 16 - (h - 22) * u
+            if u < 0.86:
+                L.gem(x + 9 * lean + 8 * math.sin(6 * u + ph * 6), y, 2.6 * (1 - u) + 1.0, ramp)
+        out.append(L.done(1.6, ramp[0], (240, 90, 24), 0.45, 5.0))
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------------- into the kit
 def indexed(im, n=256):
     """An RGBA picture in n colours, chosen by their clusters in colour times clearness: a glow keeps its many shades of see-through, which PIL's octree
@@ -781,7 +1133,7 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter")                                    # soft edges: the 256 colours are shared over colour and clearness
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire")      # soft edges: the 256 colours are shared over colour and clearness
 ONCE = ("LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter")                # one file, at twice its units (kit3.ONCE); a strip a Sprite plays has a "sheet" and one file too
 
 
@@ -814,6 +1166,20 @@ def pieces():
             o["Twenty%s_%d" % (side, i)] = (f, 0)
     for i, f in enumerate(shatter()):
         o["Shatter_%d" % i] = (f, 0)
+    import kit3
+    for name, great in BOSSES.items():
+        o["Boss_" + kit3.key(name)] = (boss_head(name, great), 0)
+        o["Word_" + kit3.key(name)] = (kit3.word(name, 32, kit3.ST["num"]), 0)
+    for name, great, rage in (("Mini", False, False), ("Great", True, False), ("MiniRage", False, True), ("GreatRage", True, True)):
+        im = boss_plate(great, rage)
+        im.info["pad"] = 10
+        o["BossPlate_" + name] = (im, 0)
+    o["TrackBoss"], o["FillBoss"], o["FillBossLost"] = (boss_track(), 5), (boss_fill(), 3), (boss_fill(True), 3)
+    o["BossNotch"], o["BossNotchOff"] = (boss_notch(), 0), (boss_notch(True), 0)
+    for kind in ("Bloat", "Heat", "Blade"):
+        o["Boss%s_On" % kind], o["Boss%s_Off" % kind] = (boss_pip(kind, True), 0), (boss_pip(kind, False), 0)
+    fr = boss_fire()
+    o["BossFire"] = (strip([f.resize((f.width // S, f.height // S), Image.LANCZOS) for f in fr], 2), 0)
     return o
 
 
@@ -840,6 +1206,22 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["export"]:
         export(a[1:])
+        sys.exit()
+    if a[:2] == ["look", "boss"]:
+        im = Image.new("RGBA", (1700, 1500), (84, 118, 72, 255))
+        ImageDraw.Draw(im).rectangle([850, 0, 1700, 1500], fill=(148, 128, 92, 255))
+        for i, (n, great) in enumerate(BOSSES.items()):
+            x, y = 20 + (i % 2) * 850, 10 + (i // 2) * 330
+            pl = boss_plate(great, i % 3 == 1)
+            im.alpha_composite(pl, (x + 150, y + 60))
+            im.alpha_composite(boss_head(n, great), (x, y))
+        x = 20
+        for p_ in (boss_track(), boss_fill(), boss_fill(True), boss_notch(), boss_notch(True), *[boss_pip(k, o_) for k in ("Bloat", "Heat", "Blade") for o_ in (True, False)]):
+            im.alpha_composite(p_, (x, 1330))
+            x += p_.width + 14
+        for i, f in enumerate(boss_fire()[:4]):
+            im.alpha_composite(f.resize((f.width // 2, f.height // 2), Image.LANCZOS), (20 + i * 420, 1420))
+        im.convert("RGB").save(a[2])
         sys.exit()
     if a[:2] == ["look", "light"]:
         im = Image.new("RGBA", (2500, 1900), (84, 118, 72, 255))
