@@ -282,7 +282,7 @@ def boulder_falls(name="Boulder_Falls", ramp=ROCK, light=SOUL, seed=971):
         b = spread(7, i, seed + 30)
         r.block("Grit%d" % (i + 1), (6, 6, 6), ember(light, i % 2, 0.8, 0.36), thrown((20 * math.cos(b), CHEST - 20, 14), (3.4 * math.cos(b), rnd(i, seed + 31, 1.4, 4.4), 2.2 * math.sin(b) + 1), seed + 32 + i, 4 + i % 3, 40),
                 like="Grit%d" % (i % 2 + 1) if i > 1 else None, glow=True)
-    dust(r, ((8, 7.6, 1.5, 3), (172, 7.6, 1.5, 3)), (0, FLOOR + 26, 4), seed + 40, t0=3)
+    dust(r, ((8, 7.6, 1.5, 3), (172, 7.6, 1.5, 3)), (0, 6, 4), seed + 40, t0=3)
     return r
 
 
