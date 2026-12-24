@@ -28,6 +28,8 @@ final class BattleUnit {
     Stage.Seat place;
     /** Standing back for an attacker: it goes home when the attacker does. */
     boolean madeWay;
+    /** What burns on over a hero who lies there (Fallen); null while they stand. */
+    PieceCue spark;
     /** It has dug itself in (MOVE under): it stands as deep under the floor as it is tall. */
     boolean under;
     /** The rank it stands in on the stage once a form has moved it (MOVE cues; the rules are ahead of the stage), or null: its own. */

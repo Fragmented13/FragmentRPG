@@ -36,11 +36,13 @@ final class ClipCue {
             // an ally or the hero: down until it is revived or the fight ends. The hero stood at 0 health for two
             // whole fights (fault 2): clips.json gave the player no down clip, and this method passed the player by.
             lieDown(b, u, now);
+            OnFoot.piece("what burns on over the fallen", () -> Fallen.falls(b, u, now));
             b.reframe();
             return;
         }
         if (c.what.equals("up")) {
             u.down = false;
+            Fallen.rises(u, now);
             u.rose = now;
             u.removeAt = -1;
             b.reframe();

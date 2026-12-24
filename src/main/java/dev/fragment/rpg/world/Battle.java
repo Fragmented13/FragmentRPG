@@ -207,6 +207,9 @@ final class Battle {
     String note;
     /** The banner's latest show, so an older one's timer does not hide a newer one; the skill bar's latest slide. */
     long bannerUntil, barMove;
+    /** The great moment the fight ends with (PanelCue), and since when: the road plays it to its end, he walks on under it. */
+    Moment.Show crest;
+    long crestAt;
     long startedAt;
     int segments;
 
@@ -460,6 +463,12 @@ final class Battle {
         state = State.DONE;
         if (fight != null) fight.close();       // (GROWTH)
         Battles.remove(this);
+        long over = System.currentTimeMillis();
+        for (BattleUnit u : party) if (u.spark != null && u.spark.there() && foot != null) {        // (they are helped up: what burned over them goes up)
+            foot.runners.add(u.spark);
+            runners.remove(u.spark);
+            Fallen.rises(u, over);
+        }
         for (Runner r : runners) {
             if (foot != null && r instanceof PieceCue p && p.keep && p.there()) {       // the band's standard goes on standing while he walks on
                 foot.runners.add(p);

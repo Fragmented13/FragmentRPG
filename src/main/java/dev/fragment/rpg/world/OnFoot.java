@@ -238,6 +238,7 @@ final class OnFoot implements Questions.Host {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
             onward();
             piece("the land's name", this::arrived);
+            if (startAt() == 0) piece("the land's gate", between::gate);        // (its two leaves swing open as the name lands)
             long[] busy = {ARRIVES + Moment.LAND};
             if (fresh) piece("the band's better things", () -> busy[0] = Math.max(busy[0], Arms.shows(this)));
             later(busy[0], () -> piece("the map as he comes in", () -> unfold(true, false)));      // (the land's name and what the band has now; then the way before them)
@@ -523,7 +524,10 @@ final class OnFoot implements Questions.Host {
             }
         }
         if (journey.step() != Journey.Step.WALK) mouth = -1;
-        if (journey.step() != Journey.Step.NIGHT && !(learners.here() && learners.night())) atFire = false;
+        if (journey.step() != Journey.Step.NIGHT && !(learners.here() && learners.night())) {
+            if (atFire) piece("the lamps go out", between::dawn);
+            atFire = false;
+        }
         hint(null, null, true);
         follow();
         piece("the voices at a step", () -> ear.step(this));               // voice
@@ -773,6 +777,7 @@ final class OnFoot implements Questions.Host {
             case FIRE -> {
                 log("reaches the fire");
                 atFire = true;
+                piece("the fire wakes", between::fire);
                 onward();
             }
             case DAWN -> {
@@ -929,6 +934,7 @@ final class OnFoot implements Questions.Host {
         waiting = null;
         play(store, null);
         unlabel(store);
+        piece("the camp's lamps", between::out);
     }
 
     /** The place's own game begins, or the one that was is put away. */
@@ -1090,7 +1096,8 @@ final class OnFoot implements Questions.Host {
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
-        Moment.none(cmd);
+        if (b.crest != null && now < b.crestAt + Moment.LONG) piece("the fight's crest", () -> crest(b.crest, b.crestAt));       // (a won fight is over before its crest is)
+        else Moment.none(cmd);
         drawBand(cmd);
         slated = true;
         hud.send(cmd);
@@ -1415,6 +1422,7 @@ final class OnFoot implements Questions.Host {
         dress(c, "camp", null, null, List.of(), s -> {
             aim(s.fightAt());
             Opens.next(realm, c, -1);
+            piece("the evening at the camp", () -> between.camp(s));
             then.run();
         });
         return false;
@@ -1527,10 +1535,18 @@ final class OnFoot implements Questions.Host {
 
     private void over() {
         if (readFirst(this::over)) return;
+        if (journey.end().won()) {
+            boolean[] shown = {false};
+            piece("the journey's end", () -> shown[0] = between.ends(this::over));
+            if (shown[0]) {                                     // it is looked at first; then the page comes over it
+                tells();
+                return;
+            }
+        }
         Journey.End e = journey.end();
         ended = true;
         Homes.over(player, world.getEntityStore().getStore(), e.won(), e.stops(), seed, walked());
-        shut();
+        if (!e.won() || !out) shut();                           // (won: the band before the last gate goes on standing behind the page)
         for (String l : e.lines()) chat(l);
         log("over: %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.stops(), e.losses(), e.minutes());
         if (hud.pages) {
@@ -1612,6 +1628,7 @@ final class OnFoot implements Questions.Host {
         });
         piece("the folk's steps", () -> folk.tick(store, now, dt, at, state == State.ASK ? subject() : null, (id, from, loud) -> heard.at(store, me, id, from, loud)));
         piece("the evening's light", () -> light(store, dt));
+        piece("the camp's lamps", () -> between.tick(now, at));
         piece("the road's sounds", () -> heard.tick(store, me, at, fire(), skyHour(), now));
         standDue(store, now);
         piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
@@ -1861,7 +1878,7 @@ final class OnFoot implements Questions.Host {
 
     void key(int cell) {
         if (state == State.ASK && asking != null) asking.key(cell);
-        else if (state == State.TELL) read();
+        else if (state == State.TELL) seen();
         else if (cell == 0) use();
         else if (cell == 1) map();
     }
@@ -1873,16 +1890,18 @@ final class OnFoot implements Questions.Host {
 
     void click(boolean left, float[] point) {
         if (state == State.ASK && asking != null) asking.click(left, point);
-        else if (state == State.TELL && left) read();
+        else if (state == State.TELL && left) seen();
     }
 
     /** What is told, or shown on a hero, has been seen. */
-    private void read() {
-        if (!grows.seen()) tablet.read();
+    private void seen() {
+        if (!grows.seen() && !between.seen()) tablet.read();
     }
 
     /** The heroes' levels and what their spells become, seen on them (Grows). */
     private final Grows grows = new Grows(this);
+    /** Gates, a camp's lamps and fire, the journey's end. */
+    private final Between between = new Between(this);
 
     /** A page is closed on which spells of theirs have become others: the camera is on that hero while it is shown, and then the journey goes on. False: nothing to show. */
     private boolean shows(int seat, List<String> forms) {
@@ -1890,13 +1909,18 @@ final class OnFoot implements Questions.Host {
         boolean[] shown = {false};
         piece("what a spell has become", () -> shown[0] = grows.forms(seat, forms, this::onward));
         if (!shown[0]) return false;
-        state = State.TELL;
         asking = null;
         slideBar(false);
+        tells();
+        return true;
+    }
+
+    /** Something is shown to him now: a click ends it, and nothing of the way is on the screen. */
+    private void tells() {
+        state = State.TELL;
         ribbonOff();
         hint(null, null, true);
         way.hide();
-        return true;
     }
 
     /** It has been shown, or clicked away. */
@@ -1908,18 +1932,50 @@ final class OnFoot implements Questions.Host {
 
     /** The camera on one of the band alone, with room over their head for what they show; where its eye is, or null if no picture can be had. */
     Vector3d looksAt(int seat) {
+        Vector3d me = band.members.get(band.mine).pos, on = seat == band.mine ? me : band.goes(seat);
+        double yaw = seat == band.mine ? headYaw(world.getEntityStore().getStore(), player.getReference()) : band.yaw(seat);
+        Shot.Box room = Shot.Box.body(on, 0.95, 3.5);
+        List<Shot.Box> near = new ArrayList<>();
+        for (int i = 0; i < band.members.size(); i++) if (i != seat && i != band.mine && band.members.get(i).live()) near.add(Shot.Box.body(band.goes(i), 0.45, 1.9));
+        return pictureOf(new Shot.Scene(name(seat), room, room.wider(0.3), List.of(), List.copyOf(near), seat == band.mine ? null : Shot.Box.body(me, 0.45, 1.9), yaw, new double[]{me.x, me.y + 1.6, me.z}, false));
+    }
+
+    /** The whole band in one picture, with what stands up behind them. */
+    Vector3d looksAtAll() {
+        Vector3d me = band.members.get(band.mine).pos, mid = middle();
+        double yaw = headYaw(world.getEntityStore().getStore(), player.getReference());
+        Shot.Box room = Shot.Box.body(mid, 2.6, 3.9);
+        for (BattleUnit u : band.members) if (u.live() && flat(u.pos, mid) < 5) room = room.with(Shot.Box.body(u.pos, 0.5, 1.9));
+        return pictureOf(new Shot.Scene("the band at the end", room, room.wider(0.5), List.of(), List.of(), null, yaw, new double[]{me.x, me.y + 1.6, me.z}, false));
+    }
+
+    /** The middle of the band as it stands now. */
+    Vector3d middle() {
+        Vector3d mid = new Vector3d();
+        int n = 0;
+        for (BattleUnit u : band.members) if (u.live() && flat(u.pos, band.members.get(band.mine).pos) < 8) {
+            mid.add(u.pos);
+            n++;
+        }
+        return n == 0 ? new Vector3d(band.members.get(band.mine).pos) : mid.mul(1.0 / n);
+    }
+
+    /** All of them lift what they carry. */
+    void cheers() {
         Store<EntityStore> store = world.getEntityStore().getStore();
+        for (int i = 0; i < band.members.size(); i++) if (i != band.mine) band.rejoices(store, i, 4200);
+        Look.Clip joy = band.clip(band.mine, "victory");
+        Ref<EntityStore> me = player.getReference();
+        if (joy != null && me != null && me.isValid()) ClipCue.play(store, me, joy);
+    }
+
+    /** The camera goes to the best picture of something, by a cut, with its last half step glided; where its eye is, or null if none can be had. */
+    private Vector3d pictureOf(Shot.Scene s) {
         Shot.View v;
         try {
-            Vector3d me = band.members.get(band.mine).pos, on = seat == band.mine ? me : band.goes(seat);
-            double yaw = seat == band.mine ? headYaw(store, player.getReference()) : band.yaw(seat);
-            Shot.Box room = Shot.Box.body(on, 0.95, 3.5);
-            List<Shot.Box> near = new ArrayList<>();
-            for (int i = 0; i < band.members.size(); i++) if (i != seat && i != band.mine && band.members.get(i).live()) near.add(Shot.Box.body(band.goes(i), 0.45, 1.9));
-            Shot.Scene s = new Shot.Scene(name(seat), room, room.wider(0.3), List.of(), List.copyOf(near), seat == band.mine ? null : Shot.Box.body(me, 0.45, 1.9), yaw, new double[]{me.x, me.y + 1.6, me.z}, false);
             v = Shot.best(new Cells(world).seen(), s, Shot.Frame.open(look.fov()));
         } catch (RuntimeException e) {
-            Quiet.once("the picture of what a spell has become", e);
+            Quiet.once("a picture of " + s.what(), e);
             return null;
         }
         out = true;
@@ -2257,10 +2313,12 @@ final class OnFoot implements Questions.Host {
         }
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
-        piece("a level gained", () -> {
-            if (grows.told(t)) heard.role("level");
+        long up = level(t);
+        if (up >= 0) runners.add(now -> {
+            if (now < up) return true;
+            heard.role("level");
+            return false;
         });
-        level(t);
     }
 
     // ---- the great moments of the road (Moment)
@@ -2273,15 +2331,51 @@ final class OnFoot implements Questions.Host {
         return plugin.calm(id);
     }
 
+    /** Until when the crest that shows is on the screen: the next one waits for it. */
+    private long crestUntil;
+
+    /** The crest a fight has ended with goes on over the road, while he walks on. */
+    private void crest(Moment.Show s, long from) {
+        long mine = ++moment;
+        crestUntil = from + Moment.LONG;
+        runners.add(Moment.play(kit, s, from, Moment.LONG, calm(), hud::send, () -> moment == mine && state != State.FIGHT));
+    }
+
     private void moment(Moment.Show s, long wait, long ms) {
         if (s == null) return;
         long mine = ++moment;
+        crestUntil = System.currentTimeMillis() + wait + ms;
         runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, calm(), hud::send, () -> moment == mine && state != State.FIGHT));
     }
 
-    /** The band has reached a level: its crest, over whatever the tablet says of it. */
-    private void level(Journey.Told t) {
-        for (Journey.Change c : t.changes()) if (c.what() == Journey.What.LEVEL && c.to() > c.from()) moment(Moment.level(kit, c.to()), 120, Moment.LEVEL);
+    /**
+     * The band has reached a level: its crest, over whatever the tablet says of it, and as it lands the light runs up everybody (Grows). A victory's crest is seen to its end
+     * first. When it begins, or -1 for no level.
+     */
+    private long level(Journey.Told t) {
+        for (Journey.Change c : t.changes()) {
+            if (c.what() != Journey.What.LEVEL || c.to() <= c.from()) continue;
+            long now = System.currentTimeMillis(), wait = Math.max(120, crestUntil - now);
+            Moment.Show s = Moment.level(kit, c.to());
+            if (s != null) later(wait, moment, s);
+            piece("a level gained", () -> grows.level(now + wait + Moment.LANDS));
+            return now + wait;
+        }
+        return -1;
+    }
+
+    private static boolean levels(Journey.Told t) {
+        return t.changes().stream().anyMatch(c -> c.what() == Journey.What.LEVEL && c.to() > c.from());
+    }
+
+    /** A crest that waits until the one before it has gone: until then that one is the newest there is. */
+    private void later(long wait, long before, Moment.Show s) {
+        long when = System.currentTimeMillis() + wait;
+        runners.add(now -> {
+            if (now < when && state != State.FIGHT) return true;
+            if (moment == before && state != State.FIGHT) moment(s, 0, Moment.LEVEL);
+            return false;
+        });
     }
 
     /** The land's own crest, as the band stands at its gate and the first look goes down the road (Realm shows the game's title where the kit has no crest). */
@@ -2290,7 +2384,7 @@ final class OnFoot implements Questions.Host {
     }
 
     /** So long he looks down the road before the land's name comes, ms. */
-    private static final int ARRIVES = 900;
+    static final int ARRIVES = 900;
 
     /** Something stands on the tablet to be read; something is being told under what to do. */
     boolean tablet() {
@@ -2340,8 +2434,7 @@ final class OnFoot implements Questions.Host {
         chart.told(journey, t);
         long ms = 0;
         Telling big = hud.pages ? Telling.of(t, this::name, this::named) : null;
-        heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, System.currentTimeMillis());
-        piece("a level gained", () -> grows.told(t));
+        heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, levels(t) ? Math.max(System.currentTimeMillis(), crestUntil) : System.currentTimeMillis());
         if (big != null && big.big()) {         // the die in sight, and what the band won, on the tablet (look.json kit.pages)
             if (t.die() != null) log("die: %s", t.die());
             if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));

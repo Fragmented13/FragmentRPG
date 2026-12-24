@@ -96,12 +96,19 @@ class Thing:
         self.width = width
 
     def build(self):
+        kept, twins = {}, getattr(self.kit, "twins", {})
+        for n, of in twins.items():                                              # two blocks of one size show one texture
+            a, b = self.kit.by[n].shape, self.kit.by[of].shape
+            assert a.size == b.size, (n, of, a.size, b.size)
+            kept[n], a.faces = a.faces, []
         for w in (128, 256, 512):
             if any(max(x.shape.face_rect(f)[0] for f in x.shape.faces) + 1 > w for r in self.kit.roots for x in r.walk() if x.shape.kind != "none" and x.shape.faces):
                 continue
             atlas, _w, h = B.pack_atlas(self.kit.roots, width=w)
             if h <= w or w == 512:
                 break
+        for n, of in twins.items():
+            self.kit.by[n].shape.faces, self.kit.by[n].shape.layout = kept[n], dict(self.kit.by[of].shape.layout)
         assert h <= 512, (self.name, h)
         clips = {}
         for word, c, loops in (("On", self.on, False), ("Loop", self.loop, True), ("Off", self.off, False)):
@@ -2076,9 +2083,451 @@ def roots_open(name="Roots_Open", opens_at=54, seed=2601):
 ENTERS = {"Wall_Breaks": wall_breaks, "Plates_Come": plates_come, "Feast_Breaks": feast_breaks, "Air_Torn": torn_air, "Stone_Wakes": stone_wakes, "Sky_Opens": sky_opens, "Roots_Open": roots_open}
 
 
-THINGS = {"Standard": standard, **EMBLEMS, "Great_Die": great_die, **{"Great_" + c: (lambda c=c: planted(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, "Trophy_Tusk": tusk, "Trophy_Bell": bell, "Trophy_Eye": eye, "Trophy_Jar": jar,
+# ------------------------------------------------------------------------------------------------ a land begins: its gate
+FROST = tones("#141a3a", "#27407a", "#4478b4", "#7db4dc", "#b6dff0", "#e6f7fb", "#ffffff")
+STONE_ = tones("#241c2c", "#463a48", "#6f6066", "#9a897f", "#c6b49a", "#e9dbbd", "#ffffff")
+GATES = {"Woods": dict(post=WOOD, lit=SUN, sky=("#2a5a8c", "#69b0dc", "#c4ecf2", "#fff0b0"), hill=(LEAF, LEAF), mote=LEAF), "Reach": dict(post=SAND, lit=GOLD, sky=("#8c4a3a", "#e08a4a", "#ffc870", "#fff2c0"), hill=(SAND, BRASS), mote=GOLD),
+         "Cold": dict(post=STONE_, lit=ICE, sky=("#26306e", "#5a7cc4", "#b4d4f0", "#f4fbff"), hill=(FROST, FROST), mote=PEARL)}
+
+
+def boards(ramp, seed, w=92, h=196, trim=BRASS, kind="Woods"):
+    """Both leaves of a gate as one picture, before it is cut in two: planks and iron for the woods, bronze in squares for the dry land, ice between stone for the cold; the band's die in its wreath over the gap."""
+    W2 = 2 * w
+    i, j = np.mgrid[0:h, 0:W2]
+    x, y = j + 0.5 - w, i + 0.5
+    if kind == "Woods":
+        plank = np.floor((j + 0.0) / 15.4).astype(int)
+        t = 0.40 + 0.10 * (D._hash(plank, 3, seed) - 0.5) * 2 + 0.20 * (noise(j * 1.0, i * 0.16, 2.2, seed) - 0.5) - 0.12 * (np.sin(0.9 * j + 1.2 * np.sin(i * 0.10 + plank)) > 0.7)
+        t = t - 0.26 * ((j % 15.4) < 1.4) + 0.12 * (((j % 15.4) >= 1.4) & ((j % 15.4) < 2.6))
+        c = shade(ramp, t, 12)
+    elif kind == "Reach":
+        bx, by = (j % 46) - 22.5, (i % 49) - 24
+        t = 0.50 + 0.06 * (noise(j, i, 6.0, seed) - 0.5) * 2
+        m = np.maximum(np.abs(bx) / 23.0, np.abs(by) / 24.5)
+        t = t + 0.22 * ((m > 0.70) & (m < 0.80)) * np.where((bx + by) < 0, 1, -1) - 0.24 * (m > 0.94)
+        r = np.hypot(bx, by)
+        t = t + 0.26 * ((r < 9) & (bx + by < 0)) - 0.10 * ((r < 9) & (bx + by >= 0)) - 0.30 * ((r >= 9) & (r < 10.5))
+        c = shade(trim, t - 0.10, 12)
+    else:
+        a = j * 0.86 + i * 0.5
+        q = a / 19.0 + 0.8 * noise(j, i, 12.0, seed)
+        k = np.floor(q)
+        t = 0.44 + 0.30 * (D._hash(k, 7, seed) - 0.5) + 0.22 * ((q - k) > 0.88) + 0.10 * (noise(j, i, 5.0, seed + 3) - 0.5)
+        c = shade(FROST, t, 12)
+        rime = (noise(j, i, 4.0, seed + 5) + 0.8 * np.clip(np.abs(y - h / 2) / (h / 2), 0, 1) ** 3) > 1.05
+        c = np.where(rime[..., None], shade(PEARL, 0.62 + 0.3 * noise(j, i, 2.0, seed), 8), c)
+    band = np.zeros((h, W2), bool)
+    for yy in (22, h - 26):                                                      # two bands across, with nails
+        band |= np.abs(y - yy) < 7
+    if kind != "Reach":
+        t2 = 0.42 + 0.20 * (((y - 22) % (h - 48)) < -3) + 0.08 * (noise(j, i, 3.0, seed + 7) - 0.5) - 0.12 * ((np.abs(y - 22) > 5.6) & (np.abs(y - h + 26) > 5.6))
+        c = np.where(band[..., None], shade(IRON if kind == "Woods" else trim, t2, 10), c)
+        for yy in (22, h - 26):
+            for xx in range(12, W2, 23):
+                d = np.hypot(j - xx, i - yy)
+                c = np.where((d < 3.2)[..., None], shade(trim, np.full((h, W2), 0.66) + 0.2 * ((j - xx) + (i - yy) < 0), 8), c)
+    edge = np.minimum(np.abs(np.abs(x)), np.abs(np.abs(x) - w))
+    c = np.where((np.minimum(edge, np.minimum(y, h - y)) < 3.6)[..., None], shade(IRON if kind == "Woods" else trim, 0.34 + 0.26 * (y < 3.6) + 0.10 * (x < 0), 8), c)
+    tone, on = np.zeros((h, W2)), np.zeros((h, W2), bool)
+    mx, my = w, 0.47 * h
+    disc = np.hypot(j + 0.5 - mx, i + 0.5 - my)
+    c = np.where((disc < 55)[..., None], shade(IRON if kind != "Cold" else BLUE, 0.16 + 0.10 * (noise(j, i, 4.0, seed) - 0.5) + 0.22 * ((disc > 50) & (disc < 53)), 9), c)
+    c = np.where(((disc >= 53) & (disc < 57))[..., None], shade(trim, 0.60 + 0.24 * ((j - mx) + (i - my) < 0), 8), c)
+    laurel(tone, on, mx, my, 42, 250, 118, 8, 9.0, 0.02)
+    laurel(tone, on, mx, my, 42, 290, 422, 8, 9.0, 0.02)
+    d20(tone, on, mx, my, 27)
+    c = np.where(on[..., None], shade(trim, tone, 16), c)
+    return np.dstack([np.clip(np.round(c), 0, 255), np.full((h, W2), 255)]).astype(np.uint8)
+
+
+def beyond(kind, w=186, h=198, steps=6, seed=31):
+    """What shines through the gap as the leaves swing: the land's morning, a sun with its rays over two hills; and how it thins to nothing, so that he sees the road itself."""
+    g = GATES[kind]
+    cs = [np.array([int(v[k:k + 2], 16) for k in (1, 3, 5)], float) for v in g["sky"]]
+    i, j = np.mgrid[0:h, 0:w]
+    x, y = (j + 0.5) / w - 0.5, (i + 0.5) / h
+    q = np.clip(y / 0.72, 0, 1) * (len(cs) - 1)
+    n = np.clip(np.floor(q).astype(int), 0, len(cs) - 2)
+    f = np.floor((q - n) * 5) / 5.0
+    c = np.array(cs)[n] * (1 - f[..., None]) + np.array(cs)[n + 1] * f[..., None]
+    sx, sy = 0.0, 0.60
+    d, ang = np.hypot((x - sx) * w / h, y - sy), np.arctan2(y - sy, (x - sx) * w / h)
+    ray = (np.sin(ang * 13 + 0.4) > 0.35) & (d > 0.17)
+    c = np.where((ray & (y < sy + 0.05))[..., None], c * 0.72 + np.array((255, 250, 226.0)) * 0.28, c)
+    c = np.where((d < 0.150)[..., None], shade(g["lit"], np.clip(1.02 - 0.9 * d, 0, 1), 8), c)
+    for k, (base, amp, tone) in enumerate(((0.72, 0.050, 0.56), (0.84, 0.045, 0.36))):
+        ridge = base - amp * np.sin(5.2 * x + 1.1 + 2.3 * k) - 0.4 * amp * np.sin(12.7 * x + 2 * k)
+        m = y > ridge
+        c = np.where(m[..., None], shade(g["hill"][k], tone + 0.20 * ((y - ridge) < 0.018) + 0.10 * (noise(j, i, 5.0, seed + k) - 0.5) - 0.10 * (y - ridge) * 4, 9), c)
+    road = np.abs(x + 0.03 * np.sin(9 * y)) < 0.03 + 0.34 * np.clip(y - 0.80, 0, 1) * 1.6
+    c = np.where((road & (y > 0.80))[..., None], shade(SAND, 0.62 + 0.12 * (noise(j, i, 4.0, seed + 9) - 0.5), 8), c)
+    base, out_ = np.dstack([np.clip(np.round(c), 0, 255), np.full((h, w), 255)]).astype(np.uint8), []
+    grain = 0.55 * noise(j, i, 9.0, seed + 11) + 0.45 * noise(j, i, 3.5, seed + 12)
+    lo, hi = float(grain.min()), float(grain.max())
+    grain = (grain - lo) / max(1e-6, hi - lo)
+    for s in range(steps):
+        im = base.copy()
+        k = s / (steps - 1.0)
+        im[grain < 1.12 * k ** 1.2 + (0 if s else -1), 3] = 0
+        lit = (grain < 1.12 * k ** 1.2 + 0.07) & (im[..., 3] > 0) & (s > 0)
+        im[lit, :3] = np.round(shade(g["lit"], np.full((h, w), 0.92), 8))[lit]
+        out_.append(im)
+    return out_
+
+
+def solid(k, parent, at, size, painter, rot=B.QI, offset=(0, 0, 0), name=None, glow=False, cut=False, like=None, faces=None):
+    """A block of a standing thing painted by blowkit6's hands (chunk, gem, ember), lit by the world unless it glows. like: another of its size whose texture it shows."""
+    n = Node("", pivot=at, rot=rot, shape=Shape("box", size, offset=offset, shading="fullbright" if glow else "flat", painter=painter, transparent=cut, faces=faces))
+    parent.add(n)
+    k.keep(n, name)
+    if like and like != name:
+        k.twins = {**getattr(k, "twins", {}), name: like}
+    return n
+
+
+def flat_pic(k, parent, at, pics, wide, rot=B.QI, name=None, glow=True):
+    """A picture, or a strip of them, wide texels across in the world: seen from both its sides."""
+    h, w = pics[0].shape[:2]
+    n = Node("", pivot=at, rot=rot, shape=Shape("quad", (w, h, 0), stretch=(wide / float(w), wide / float(w), 1), transparent=True, shading="fullbright" if glow else "flat", frames=len(pics), double_sided=True, painter=lambda face, w_, h_, frame=None: pics[frame or 0]))
+    parent.add(n)
+    return k.keep(n, name)
+
+
+def gate(kind="Woods"):
+    """The gate of a land, twice as tall as they are. It stands shut; light stands in its gap, its two leaves swing away and the land's morning comes through, thins and leaves the road free. It stays till he is through."""
+    g = GATES[kind]
+    k = E6.Kit("Root", {"Woods": 21, "Reach": 23, "Cold": 25}[kind])
+    r = k.root
+    lift = k.joint(r, (0, 0, 0), name="Lift")
+    seed = 40
+    post = timber(seed + 1, 0.04, (12, 124)) if kind == "Woods" else chunk(g["post"], seed + 1, -0.02, 0.05, 0.10, 0.18)
+    for s in (-1, 1):
+        n = str(s + 1)
+        solid(k, lift, (s * 117, 30, 0), (52, 60, 50), chunk(ROCK if kind != "Reach" else SAND, seed + 5, -0.10, 0.06, 0.13, 0.18), name="Foot" + n, like="Foot0")
+        solid(k, lift, (s * 115, 132, 0), (38, 150, 38), post, name="Post" + n, like="Post0")
+        solid(k, lift, (s * 115, 212, 0), (54, 18, 52), chunk(BRASS if kind == "Reach" else WOOD if kind == "Woods" else ROCK, seed + 8, 0.04, 0.05, 0.08, 0.20), name="Cap" + n, like="Cap0")
+        solid(k, lift, (s * 75, 226, 0), (150, 28, 36), chunk(WOOD if kind == "Woods" else SAND if kind == "Reach" else ROCK, seed + 11, -0.02, 0.06, 0.12, 0.20), name="Beam" + n, like="Beam0")
+        solid(k, lift, (s * 44, 248, 0), (88, 18, 30), chunk(WOOD if kind == "Woods" else BRASS if kind == "Reach" else FROST, seed + 12, 0.04, 0.05, 0.10, 0.20), name="Crest" + n, like="Crest0")
+    solid(k, lift, (0, 230, 20), (30, 30, 12), ember(g["lit"], 3, 0.84, 0.44), rot=q_axis("z", 45), name="Stone", glow=True)
+    sways = []
+    if kind == "Woods":                                                          # leaves over it
+        for i, (x, y, z, big) in enumerate(((-128, 236, 2, 1), (128, 238, -2, 1), (-64, 262, 4, 0), (58, 268, 0, 1), (-4, 278, -4, 0), (-150, 190, 10, 0), (152, 196, 8, 0))):
+            solid(k, lift, (x, y, z), ((50, 34, 44), (64, 42, 54))[big], leafage(seed + big), rot=q_axis("y", (90 if i % 2 else 0) + 9 * i), name="Leaf%d" % i, cut=True, like="Leaf2" if not big and i != 2 else "Leaf0" if big and i else None)
+    elif kind == "Reach":                                                        # two long cloths, a sun of brass over it
+        for s in (-1, 1):
+            sways.append(hang(k, lift, (s * 152, 206, 6), banner_picture(CRIMSON, BRASS, 40, 120, 16, False), 4, "Cloth%s" % "AB"[s > 0]))
+        for i in range(7):
+            a = 90 + (i - 3) * 27
+            solid(k, lift, (40 * math.cos(math.radians(a)), 258 + 34 * math.sin(math.radians(a)), 0), (13, 34, 10), chunk(BRASS, seed + 20, 0.10), rot=q_axis("z", a - 90), name="Ray%d" % i, like="Ray0")
+    else:                                                                        # icicles, snow on what lies flat, marks that burn blue
+        for i, (x, big) in enumerate(((-84, 1), (-52, 0), (-20, 1), (22, 0), (56, 1), (86, 0))):
+            h = (26, 42)[big]
+            solid(k, lift, (x, 214 - h / 2, 15), (11, h, 10), gem(ICE, seed + 30, 0.06, 0.3), name="Ice%d" % i, glow=True, like="Ice1" if not big and i != 1 else "Ice0" if big and i else None)
+            solid(k, lift, (x, 214 - h - 5, 15), (6, 14, 6), gem(ICE, seed + 31, 0.14, 0.3), name="Tip%d" % i, glow=True, like="Tip0")
+        solid(k, lift, (0, 261, 0), (184, 9, 40), chunk(PEARL, seed + 33, 0.02, 0.04, 0.05, 0.10), name="Snow0")
+        for s in (-1, 1):
+            solid(k, lift, (s * 124, 243, 0), (58, 9, 50), chunk(PEARL, seed + 34, 0.02, 0.04, 0.05, 0.10), name="Cold%d" % (s + 1), like="Cold0")
+            solid(k, lift, (s * 115, 136, 20), (16, 96, 2), marks(seed, [tuple(int(v) for v in c) for c in ICE]), name="Mark%d" % (s + 1), cut=True, glow=True, like="Mark0")
+    pic = boards(g["post"], seed + 14, kind=kind)
+    side = chunk(IRON if kind == "Woods" else BRASS if kind == "Reach" else FROST, seed + 15, -0.10)
+    for n, s in enumerate((-1, 1)):
+        hinge = k.joint(lift, (s * 94, 106, 0), name="Hinge%d" % (n + 1))
+        solid(k, hinge, (0, 0, 0), (92, 196, 9), side, offset=(-s * 46, 0, 0), name="Leaf_%d" % (n + 1), like="Leaf_1", faces=["left", "right", "top", "bottom"])
+        door = flat_pic(k, hinge, (0, 0, 4.5), [pic[:, :92] if s < 0 else pic[:, 92:]], 92, name="Door%d" % (n + 1), glow=False)
+        door.shape.offset = (-s * 46.0, 0.0, 0.0)
+    seen = [np.asarray(Image.fromarray(im).resize((93, 99), Image.NEAREST)) for im in beyond(kind, steps=5)]
+    flat_pic(k, lift, (0, 107, -8), seen, 186, name="Sky")
+    light = []
+    for q in range(3):                                                           # light on the ground before it, wider as they swing
+        a = Art(4.6, 3.2, 18)
+        far = 1.46 * (q + 1) / 3.0
+        u = np.clip((1.52 - a.Y) / 3.0, 0, 1)
+        fan = np.abs(a.X) < (0.10 + 0.45 * q) + (0.24 + 0.50 * q) * u
+        on_ = fan & (a.Y < 1.52) & (a.Y > 1.52 - 2 * far) & ((np.sin(np.arctan2(a.X, 2.5 - a.Y) * 34 + q) > -0.45 + 1.1 * u ** 2))
+        a.lay(on_ & (noise(a.px, a.py, 3.0, 9) > 0.15 + 0.75 * u ** 2.2), 0.88 - 0.28 * u, g["lit"])
+        light.append(a.image())
+    flat_pic(k, lift, (0, 2, 118), light, 4.6 * PX, rot=q_axis("x", -90), name="Floor")
+    paints = [ember(g["mote"], 2, 0.74, 0.30) if kind != "Woods" else chunk(LEAF, seed + 50, 0.10), chunk(g["mote"], seed + 51, 0.16)]
+    for i in range(8):
+        solid(k, lift, (0, 100, 0), ((12, 3, 9), (9, 9, 9) if kind != "Woods" else (15, 3, 10))[i % 2], paints[i % 2], name="Mote%d" % i, glow=kind != "Woods", like="Mote%d" % (i % 2) if i > 1 else None)
+    k.done()
+    n = len(seen)
+
+    def motes(f, first=26):
+        d = {}
+        for i in range(8):
+            g_ = f - first - 5 * i
+            if g_ < 0 or g_ > 66:
+                d["Mote%d" % i] = {"seen": False}
+                continue
+            a = (i - 3.5) * 0.24
+            far = 172 * out(g_ / 66.0, 1.5) * (0.7 + 0.5 * D.rnd(i, 5))
+            d["Mote%d" % i] = {"seen": True, "pos": (far * math.sin(a) * 1.5, -30 + 84 * D.rnd(i, 6) + 26 * math.sin(0.09 * g_ + i), far * math.cos(a)), "rot": q_mul(q_axis("y", 8 * g_ + 30 * i), q_axis("x", 11 * g_)), "big": min(1.0, g_ / 5.0) * (1 - ease(50, 66, g_))}
+        return d
+
+    def cloths(t):
+        d = {}
+        for q, names in enumerate(sways):
+            d.update(waves(names, t, 4.0, phase=0.8 * q))
+        return d
+
+    def stand(f, swing, shows, floor_):
+        d = {"Hinge1": {"rot": q_axis("y", swing)}, "Hinge2": {"rot": q_axis("y", -swing)}, "Sky": {"seen": shows < n, "uv": (n // 2 - min(shows, n - 1)) * k.by["Sky"].shape.frame_stride()}, "Floor": {"seen": floor_ >= 0, "uv": (1 - max(0, floor_)) * k.by["Floor"].shape.frame_stride()}}
+        return d
+
+    def on(f):
+        all_, f = f / 158.0, f - 40                                              # it stands shut while he looks down the road (OnFoot.ARRIVES), and opens as the land's name falls
+        p = np.clip((f - 14) / 46.0, 0, 1)
+        swing = 104 * (p * p * (3 - 2 * p)) + 4 * math.exp(-max(0, f - 60) / 9.0) * math.sin(0.5 * max(0, f - 60)) - 1.2 * math.sin(0.9 * f) * (0 < f < 14)
+        shows = 0 if f < 66 else int(min(n, 1 + (f - 66) // 7))
+        d = stand(f, swing, shows, -1 if f < 16 or f > 88 else min(2, (f - 16) // 12))
+        d["Stone"] = {"big": 1 + 0.5 * math.exp(-((f - 12) / 7.0) ** 2)}
+        d.update(motes(f))
+        d.update(cloths(all_))
+        return d
+
+    def loop(f):
+        d = stand(f, 104, n, -1)
+        d.update({"Mote%d" % i: {"seen": False} for i in range(8)})
+        d.update(cloths(f / 150.0))
+        return d
+
+    def off(f):
+        d = loop(f)
+        d["Lift"] = {"pos": (0, -345 * ease(4, 46, f) ** 1.6, 0), "rot": q_axis("z", 0.5 * math.sin(1.7 * f) * (1 - f / 48.0))}
+        return d
+    return Thing("Gate_" + kind, k, (158, on), (150, loop), (48, off), gate.__doc__, tall=4.4, wide=5.2)
+
+
+def leafage(seed=1):
+    """A crown of leaves as a block of them: tufts, pale above, holes at its edge."""
+    def paint(side, w, h, frame=None):
+        i, j = np.mgrid[0:h, 0:w]
+        s = seed * 7 + hash_of(side)
+        n = 0.6 * noise(j, i, 5.0, s) + 0.4 * noise(j, i, 2.2, s + 1)
+        t = {"top": 0.62, "front": 0.46, "left": 0.52, "right": 0.30, "back": 0.30, "bottom": 0.16}[side] + 0.55 * (n - 0.5) - 0.14 * (i / h)
+        img = np.zeros((h, w, 4), np.uint8)
+        img[..., :3] = np.round(shade(LEAF, np.clip(t, 0.04, 0.82), 9))
+        edge = np.minimum(np.minimum(i, h - 1 - i), np.minimum(j, w - 1 - j))
+        img[..., 3] = np.where((edge < 4) & (noise(j, i, 2.4, s + 5) > 0.42 + 0.10 * edge), 0, 255)
+        return img
+    return paint
+
+
+def marks(seed, ramp):
+    """Old signs cut one under another, that burn."""
+    def paint(side, w, h, frame=None):
+        img = np.zeros((h, w, 4), np.uint8)
+        if side not in ("front", "back"):
+            return img
+        for k in range(h // 19):
+            pic = sign_pic(ramp, (seed * 3 + k) % 6)
+            pic = pic.image() if isinstance(pic, Art) else pic
+            pic = np.asarray(Image.fromarray(pic).resize((w, 16), Image.NEAREST))
+            img[2 + 19 * k:18 + 19 * k] = pic[:max(0, min(16, h - 2 - 19 * k))]
+        return img
+    return paint
+
+
+def fire_wakes(name="Fire_Wakes", seed=2701):
+    """The fire of the camp is lit: it leaps as high as a man, sparks go up into the evening, a ring of its light runs out over the grass; then it is a fire like any other."""
+    r = Rig(name, 118, ground=True, seed=seed)
+    times = [2, 5, 9, 14, 20, 28, 38, 50]
+    pics = []
+    for t in times:
+        a = Art(5.6, 5.6, 22)
+        q = (t - 2) / 56.0
+        d, ang = a.polar()
+        R = 0.5 + 2.2 * out(q, 2.0)
+        w = 0.42 * (1 - 0.75 * q)
+        m = (d < R) & (d > R - w) & (noise(a.px, a.py, 3.0, seed) > 0.10 + 0.72 * q)
+        a.lay(m, np.clip(0.94 - 0.42 * q - 0.9 * (R - d), 0.2, 1), HOT)
+        inner = (d < R - w) & (np.sin(ang * 17 + 0.4) > 0.55 + 0.5 * q) & (d > 0.4) & (noise(a.px, a.py, 3.0, seed + 1) > 0.25 + 0.8 * q)
+        a.lay(inner, 0.66 - 0.3 * q, HOT)
+        pics.append(a)
+    r.draw(pics, times, 62, name="Ring", flat=True, dense=22, y=1.5)
+    r.breaks = 62
+    kinds = [H.tongue(34, 86, salt=5 + 3 * k, hot=1.0, bend=0.05 * (1 - 2 * k)) for k in range(2)]
+    n = len(kinds[0])
+    for i, (x, z, tall, t0) in enumerate(((0, 4, 1.45, 0), (-16, 0, 1.05, 2), (17, -2, 1.12, 3), (-7, -10, 1.25, 1), (9, 10, 0.86, 4), (0, -4, 1.0, 6))):
+        def way(f, x=x, z=z, tall=tall, t0=t0, i=i):
+            g = f - t0
+            if g < 0 or g > 104:
+                return None
+            k = tall * (out(min(1.0, g / 9.0), 2.0) * (1 - 0.55 * ease(16, 54, g))) * (1 - ease(70, 104, g)) * (1 + 0.05 * math.sin(0.7 * g + i))
+            return None if k < 0.06 else (np.array((x, 14 + 42 * k, z)), 4 * math.sin(0.21 * g + i), (max(0.05, 0.55 + 0.45 * min(1.0, k)) * min(1.0, 3 * k), k, 1.0))
+        r.sprite("Tongue%d" % (i + 1), kinds[i % 2], way, lambda f, i=i: ((f + 3 * i) // 4) % n, like="Tongue%d" % (i % 2 + 1) if i > 1 else None, glow=True, dense=34)
+    for i in range(18):
+        b, t0, l = spread(18, (i * 7) % 18, seed + 3), 3 + 3 * (i % 9), int(rnd(i, seed + 4, 46, 74))
+        up, far = rnd(i, seed + 5, 2.2, 3.9), rnd(i, seed + 6, 14, 58)
+
+        def go(f, b=b, t0=t0, l=l, up=up, far=far, i=i):
+            g = f - t0
+            if g < 0 or g > l:
+                return None
+            p = g / float(l)
+            c = b + 1.4 * p + 0.4 * math.sin(0.2 * g + i)
+            return np.array((far * out(p, 1.5) * math.cos(c), 24 + up * g * (1 - 0.35 * p), far * out(p, 1.5) * math.sin(c))), q_mul(q_axis("y", 11 * g), q_axis("x", 9 * g)), max(0.03, (1 - p) ** 0.7 * min(1.0, g / 3.0))
+        r.block("Spark%d" % (i + 1), ((6, 6, 6), (4, 4, 4), (5, 8, 5))[i % 3], ember(HOT, i % 3, 0.88, 0.34), go, like="Spark%d" % (i % 3 + 1) if i > 2 else None, glow=True)
+    return r
+
+
+def lamplight():
+    """A lamp comes on: a star of light, and from then on small lights go round it, as they do on a warm evening."""
+    k = E6.Kit("Root", 31)
+    lift = k.joint(k.root, (0, 0, 0), name="Lift")
+    star = []
+    for q in (0.0, 0.34, 0.67, 1.0):
+        a = Art(1.7, 1.7, 26)
+        a.cut_star(0, 0, 8, 0.30 + 0.46 * out(q, 1.6), 0.10 * (1 - 0.75 * q), SUN, 0.98 - 0.22 * q, 1.0 - 0.65 * q, 0.4 + 0.15 * q, 1.7, 0.35, 5)
+        star.append(a.image())
+    for i in range(2):
+        flat_pic(k, lift, (0, 0, 0), star, 1.7 * PX, rot=q_axis("y", 45 - 90 * i), name="Star%d" % i)
+        if i:
+            k.twins = {**getattr(k, "twins", {}), "Star1": "Star0"}
+    for i in range(6):
+        solid(k, lift, (0, 0, 0), ((8, 8, 8), (6, 6, 6))[i % 2], ember(SUN, i % 2, 0.92, 0.42), name="Fly%d" % i, glow=True, like="Fly%d" % (i % 2) if i > 1 else None)
+    k.done()
+    n, size = 180, k.by["Star0"].shape
+
+    def flies(t, share=1.0, up=0.0):
+        d = {}
+        for i in range(6):
+            turns = (1, -1, 2, -1, 1, -2)[i]
+            a, R = TAU * (t * turns + i / 6.0), 30 + 7 * (i % 3)
+            d["Fly%d" % i] = {"pos": (R * math.cos(a) * share, (10 * math.sin(TAU * t * (1 + i % 2) + 1.3 * i) + 6 * (i % 3 - 1)) + up * (0.6 + 0.4 * (i % 3)), R * math.sin(a) * share), "rot": q_axis("y", 360 * t * turns), "big": max(0.02, 0.62 + 0.38 * math.sin(TAU * t * 3 + 2.1 * i))}
+        return d
+
+    def on(f):
+        q = min(3, f // 5)
+        d = flies(f / float(n), out(min(1.0, f / 24.0), 2.0))
+        for i in range(6):
+            d["Fly%d" % i]["big"] *= min(1.0, (f + 1) / 12.0)
+        for i in range(2):
+            d["Star%d" % i] = {"seen": f < 20, "uv": (2 - q) * k.by["Star0"].shape.frame_stride()}
+        return d
+
+    def loop(f):
+        d = flies((f + 36) / float(n))
+        for i in range(2):
+            d["Star%d" % i] = {"seen": False}
+        return d
+
+    def off(f):
+        d = flies((f + 36) / float(n), 1.0, 60 * ease(0, 40, f) ** 1.4)
+        for i in range(6):
+            d["Fly%d" % i]["big"] = max(0.02, d["Fly%d" % i]["big"] * (1 - ease(10, 40, f)))
+        for i in range(2):
+            d["Star%d" % i] = {"seen": False}
+        return d
+    return Thing("Lamplight", k, (36, on), (n, loop), (40, off), lamplight.__doc__, tall=0.8, wide=1.2)
+
+
+def spark(cls):
+    """What of a hero burns on while they lie there: a cut stone of their colour that turns over them, a ring of light on the ground, crumbs that rise. When they are raised it goes up and opens."""
+    ramp = CLASS[cls][0]
+    k = E6.Kit("Root", 41)
+    lift = k.joint(k.root, (0, 84, 0), name="Lift")
+    solid(k, lift, (0, 0, 0), (17, 17, 17), gem(ramp, 3, -0.08, 0.2), rot=CORNER, name="Gem", glow=True)
+    for i in range(4):                                                           # held in four claws of brass
+        a = 90 * i + 45
+        solid(k, lift, (19 * math.cos(math.radians(a)), 0, 19 * math.sin(math.radians(a))), (4, 20, 4), chunk(BRASS, 5, 0.10), rot=q_mul(q_axis("y", -a), q_axis("z", 14)), name="Claw%d" % i, like="Claw0")
+    pics = []
+    for q in range(2):
+        a = Art(2.1, 2.1, 30)
+        d, ang = a.polar()
+        m = (np.abs(d - 0.78) < 0.055) & (np.sin(6 * ang + q * 1.2) > -0.55)
+        a.lay(m, 0.72, ramp)
+        a.lay((np.abs(d - 0.92) < 0.030) & (np.sin(18 * ang) > 0.2), 0.52, ramp)
+        for i in range(6):
+            b = TAU * (i + 0.5 * q) / 6
+            a.lay(a.stroke(0.52 * math.cos(b), 0.52 * math.sin(b), 0.66 * math.cos(b), 0.66 * math.sin(b), 0.045, 0.02), 0.84, ramp)
+        a.rim(ramp, 0.04, 1)
+        pics.append(a.image())
+    flat_pic(k, k.root, (0, 2.0, 0), pics[:1], 2.1 * PX, rot=q_axis("x", -90), name="Ring")
+    for i in range(6):
+        solid(k, k.root, (0, 0, 0), ((6, 6, 6), (4, 7, 4))[i % 2], ember(ramp, i % 2, 0.86, 0.34), name="Crumb%d" % i, glow=True, like="Crumb%d" % (i % 2) if i > 1 else None)
+    k.done()
+    n = 150
+
+    def crumbs_(t, burst=0.0):
+        d = {}
+        for i in range(6):
+            p = (t + i / 6.0) % 1.0
+            b = TAU * i / 6 + 1.1 * p
+            R = 40 + 60 * burst
+            d["Crumb%d" % i] = {"pos": (R * math.cos(b), 4 + 92 * p, R * math.sin(b)), "rot": q_axis("y", 200 * p), "big": max(0.02, math.sin(math.pi * p) ** 0.7)}
+        return d
+
+    def loop(f):
+        t = f / float(n)
+        d = crumbs_(t)
+        d["Lift"] = {"pos": (0, 5 * math.sin(TAU * t), 0), "rot": q_axis("y", 360 * t)}
+        d["Ring"] = {"rot": q_axis("z", 60 * t)}
+        return d
+
+    def on(f):
+        d = loop(0)
+        p = out(min(1.0, f / 26.0), 2.2)
+        d["Lift"] = {"pos": (0, -70 * (1 - p), 0), "rot": q_axis("y", 420 * (p - 1)), "big": max(0.02, min(1.0, f / 12.0) * (1 + 0.5 * math.exp(-((f - 16) / 5.0) ** 2)))}
+        d["Ring"] = {"rot": q_axis("z", 80 * (p - 1)), "big": max(0.02, 0.3 + 0.7 * p)}
+        for i in range(6):
+            d["Crumb%d" % i]["big"] = max(0.02, d["Crumb%d" % i]["big"] * ease(16, 36, f))
+        return d
+
+    def off(f):
+        d = crumbs_(0, ease(0, 26, f))
+        d["Lift"] = {"pos": (0, 72 * ease(0, 22, f) ** 1.4, 0), "rot": q_axis("y", 34 * f), "big": max(0.02, (1 + 0.8 * ease(0, 16, f)) * (1 - ease(18, 30, f)))}
+        d["Ring"] = {"rot": q_axis("z", 6 * f), "big": max(0.02, (1 + 0.6 * ease(0, 20, f)) * (1 - ease(20, 32, f)))}
+        for i in range(6):
+            d["Crumb%d" % i]["big"] = max(0.02, d["Crumb%d" % i]["big"] * (1 - ease(14, 32, f)))
+        return d
+    return Thing("Spark_" + cls, k, (40, on), (n, loop), (34, off), spark.__doc__, tall=1.6, wide=2.0)
+
+
+def standard_falls():
+    """The band's standard when nobody holds it up any more: it shivers, leans, and goes down on its side in the grass; its cloth settles over it."""
+    t = standard()
+    k = t.kit
+    names, highs = ["Cloth%d" % (i + 1) for i in range(4)], [24, 24, 24, 24]
+
+    def lean(f):
+        if f < 24:
+            return 2.4 * math.sin(0.9 * f) * (f / 24.0)
+        p = np.clip((f - 24) / 40.0, 0, 1)
+        if p < 1:
+            return 2.4 * math.sin(0.9 * f) * (1 - p) + 84 * p ** 2.6
+        g = f - 64
+        return 84 - 7 * abs(math.sin(0.20 * g)) * math.exp(-g / 11.0)
+
+    def on(f):
+        a = lean(f)
+        d = waves(names, f / 90.0, 5.0 * (1 - 0.8 * ease(40, 80, f)))
+        for i, n in enumerate(names):                                            # it lies on the grass: the cloth falls to the ground's side
+            d[n] = {"rot": q_mul(d[n]["rot"], q_axis("z", -(10 - 2 * i) * ease(34, 74, f)))}
+        d["Lift"] = {"rot": q_mul(q_axis("y", 24 * ease(24, 64, f)), q_axis("z", -a)), "pos": (0, 5 * ease(40, 64, f), 0)}
+        d["Bar"] = {"rot": q_axis("z", 9 * ease(30, 66, f))}
+        return d
+
+    def loop(f):
+        d = on(140)
+        for i, n in enumerate(names):
+            d[n] = {"rot": q_mul(d[n]["rot"], q_axis("x", 1.6 * math.sin(TAU * f / 150.0 - 0.8 * i)))}
+        return d
+
+    def off(f):
+        d = loop(0)
+        d["Lift"] = {"rot": d["Lift"]["rot"], "pos": (0, 5 - 46 * ease(4, 40, f), 0)}
+        return d
+    return Thing("Standard_Falls", k, (140, on), (150, loop), (40, off), standard_falls.__doc__, tall=3.4)
+
+
+GATE_THINGS = {**{"Gate_" + n: (lambda n=n: gate(n)) for n in GATES}, "Lamplight": lamplight, "Standard_Falls": standard_falls, **{"Spark_" + c: (lambda c=c: spark(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}}
+
+
+THINGS = {"Standard": standard, **EMBLEMS, **GATE_THINGS, "Great_Die": great_die, **{"Great_" + c: (lambda c=c: planted(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, "Trophy_Tusk": tusk, "Trophy_Bell": bell, "Trophy_Eye": eye, "Trophy_Jar": jar,
           "Trophy_Rose": briar, "Trophy_Heart": heart_of_steel, "Trophy_Claws": claws, "Loot_Coin": loot_coin, "Loot_Potion": loot_potion, "Loot_Bread": loot_bread, "Loot_Die": loot_die, "Loot_Find": loot_find}
-PLAYS = {"Glory": glory, "Glory_Great": lambda: glory("Glory_Great", None, 210, 150, 13, 2.1, 16, 46, False, 220.0), "Sun_Opens": sun_opens, "Slam": slam, **ENTERS, **{"Level_" + c: (lambda c=c: level(c)) for c in CLASS}, **{"Gather_" + e.capitalize(): (lambda e=e: gather(e)) for e in ELEMENTS}}
+PLAYS = {"Glory": glory, "Glory_Great": lambda: glory("Glory_Great", None, 210, 150, 13, 2.1, 16, 46, False, 220.0), "Sun_Opens": sun_opens, "Slam": slam, "Fire_Wakes": fire_wakes, **ENTERS, **{"Level_" + c: (lambda c=c: level(c)) for c in CLASS}, **{"Gather_" + e.capitalize(): (lambda e=e: gather(e)) for e in ELEMENTS}}
 
 
 # ------------------------------------------------------------------------------------------------ the pack's files

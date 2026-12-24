@@ -3,7 +3,6 @@ package dev.fragment.rpg.world;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.stage.Pieces;
 import org.joml.Vector3d;
 
@@ -41,18 +40,8 @@ final class Grows {
 
     // ================================================================================= a level
 
-    /** What a call of the rules did: if it was a level, everybody shows it. True if so. */
-    boolean told(Journey.Told t) {
-        for (Journey.Change c : t.changes()) {
-            if (c.what() != Journey.What.LEVEL || c.to() <= c.from()) continue;
-            level(System.currentTimeMillis());
-            return true;
-        }
-        return false;
-    }
-
-    /** A level: his own hero first, the others one after another; whoever is not on the way anywhere is glad of it. */
-    void level(long now) {
+    /** A level, from so and so on (as its crest lands: OnFoot.level): his own hero first, the others one after another; whoever is not on the way anywhere is glad of it. */
+    void level(long from) {
         Store<EntityStore> store = o.world.getEntityStore().getStore();
         int n = o.band.members.size(), nth = 0;
         for (int i = 0; i < n; i++) {
@@ -60,9 +49,13 @@ final class Grows {
             BattleUnit u = o.band.members.get(seat);
             String what = there("level " + u.unit.name) ? "level " + u.unit.name : "level Warrior";       // (a friend who is no hero of ours: the warm one)
             if (!u.live() || !there(what)) continue;
-            long at = now + nth++ * EACH;
+            long at = from + nth++ * EACH;
             for (Pieces.Show s : Pieces.defaults().grows(what)) o.runners.add(new On(store, seat, s, at + s.at(), null));
-            o.band.rejoices(store, seat, Learners.JOY);
+            o.runners.add(now -> {
+                if (now < at) return true;
+                if (o.state != OnFoot.State.FIGHT && seat < o.band.members.size() && !o.band.glad(seat)) o.band.rejoices(store, seat, Learners.JOY);
+                return false;
+            });
         }
     }
 

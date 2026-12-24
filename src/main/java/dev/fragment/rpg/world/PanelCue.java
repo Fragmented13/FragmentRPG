@@ -122,6 +122,8 @@ final class PanelCue {
         b.hud.send(cmd);
         long until = now + Moment.LONG;
         b.bannerUntil = until;
+        b.crest = s;
+        b.crestAt = now;
         b.runners.add(Moment.play(b.kit, s, now, Moment.LONG, b.options.reduced, b.hud::send, () -> b.bannerUntil == until));
     }
 
