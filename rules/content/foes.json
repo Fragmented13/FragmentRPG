@@ -209,7 +209,7 @@
   "notch": "    the blade in {u}'s chest comes loose ({n} left)",
   "freed": "    {v} draws the blade: {u} is free",
   "rubble": "    {u} breaks to rubble",
-  "helps": "  the giant tears at {u}: {n} ({k} left)"
+  "helps": "  the giant tears at {u}: {n} ({k} left)", "last": "    {u} is the last one standing"
  },
  "over": {
   "joins": "",
@@ -274,6 +274,6 @@
   "notch": "{n} to go",
   "freed": "Free",
   "rubble": "Broken",
-  "helps": "-{n}"
+  "helps": "-{n}", "last": "Last one standing"
  }
 }

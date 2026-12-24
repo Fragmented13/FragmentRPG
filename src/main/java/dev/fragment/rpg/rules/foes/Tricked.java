@@ -144,7 +144,9 @@ public record Tricked(What what, Unit on, Unit other, int n, int left, String wo
         /** The Guardian was broken before the sword was out: nobody will help. on. */
         RUBBLE,
         /** A round starts and the freed giant strikes one of their front row. on: whom; n; left. */
-        HELPS;
+        HELPS,
+        /** The others of the band have fallen: from here on this one hits harder and is hit harder (Rules.LAST). on: the member. */
+        LAST;
 
         /** The model's name for it. */
         public final String key = name().toLowerCase(Locale.ROOT).replace('_', ' ');

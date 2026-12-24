@@ -495,6 +495,9 @@ D = dict(
     GROW_PLAIN=1,       # ... 0, no plain growth
     FOES=0,             # 2: the enemies of three lands (Claude's call, Dec 21; rules/foes.py and rules/content/foes.json): each
                         # with a trick of its own, in rooms by land and day; 0: today's enemies, roll for roll
+    LAST=1.0,           # (FOES) the last of the band still standing does this many times the damage, and takes this many times as much (1: nothing
+                        # new). Claude's call, Dec 23: every fight that ran to the limit of rounds was a Tank left alone, who shielded himself every
+                        # second turn and hit for 17: nobody could end it
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
@@ -961,7 +964,7 @@ SETS["play"].update({"MINIBOSS.hp": 1.1, "MINIBOSS.enrage": 0.667, "BOSS.hp": 2.
 # takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then for the rate (85 to 90% of
 # journeys for four heroes). The readings are in rules/results/d20/README.md
 SETS["foes"] = dict(SETS["play"], **{
-    "FOES": 2, "WOUNDS": 1,
+    "FOES": 2, "WOUNDS": 1, "LAST": 2.0,
     "RD.FOE1": 0.395, "RD.FOE2": 0.5, "RD.FOE3": 0.52, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
     "RD.FOEHP1D1": 0.7, "RD.FOEHP1D2": 1.05, "RD.FOEHP1D3": 1.35, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.85, "RD.FOEHP2D3": 0.85,
     "RD.FOEHP3D1": 0.85, "RD.FOEHP3D2": 0.85, "RD.FOEHP3D3": 0.9,       # 3.5, 4.4, 4.5 rounds in land 1, 5 to 5.6 after it
@@ -4005,7 +4008,7 @@ def foe(name, st, heroes, mods=None):
     u = Unit(name, tmpl, st["level"], 1, K["ENEMY_BASE"], mods=m, per=K["ENEMY_PER_LEVEL"])
     u.stage, u.big = st["stage"], mods is not None
     if D["FOES"]:
-        u.made, u.power0, u.enrage = (st, heroes), u.power, tmpl.get("enrage", u.enrage)
+        u.made, u.power0, u.enrage = (st, heroes), u.power, F.T[name].get("enrage", u.enrage)       # (today's creatures too: the Chieftain)
     return tricks(u)
 
 

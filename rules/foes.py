@@ -84,6 +84,7 @@ class Ring:
         self.state = state if state is not None else {"potions": 0}
         self.log = self.res = None
         self.fallen, self.mover, self.giant = [], None, None
+        self.last = None                # (LAST) the only one of the band still standing, once the others have fallen
 
     def tell(self, what, u=None, v=None, n=None, k=None, m=None):
         """One event: counted, and one line of the log."""
@@ -840,16 +841,18 @@ def odds(att, tgt, s, c):
 
 
 def factor(att, tgt):
-    """What a trick does to a blow's damage (rules_d20's damage)."""
+    """What a trick does to a blow's damage (rules_d20's damage); and what being the last of the band does."""
+    p = att if att.side == 0 else tgt
+    x = D["LAST"] if D["LAST"] != 1 and p.side == 0 and p.ring is not None and p.ring.last is p else 1.0
     if att.side != 0 or tgt.trk is None:
-        return 1.0
+        return x
     if tgt.trk == "door" and tgt.tk.left > 0:
-        return nums(tgt)["cut"]
+        return x * nums(tgt)["cut"]
     if tgt.trk == "iron":
-        return nums(tgt)["heat"][tgt.tk.n]
+        return x * nums(tgt)["heat"][tgt.tk.n]
     if tgt.trk == "stone" and not tgt.tk.on:
-        return nums(tgt)["cut"]
-    return 1.0
+        return x * nums(tgt)["cut"]
+    return x
 
 
 # ---- a blow has been read on a body
@@ -998,6 +1001,13 @@ def settle(foes, party):
                         lose(ring, x, x.hp, None, "own hurt")
         elif e.trk == "thread" and t.who is not None and t.who.hp <= 0:
             cut(e, ring)
+    if D["LAST"] != 1:                  # who is left alone hits harder and is hit harder: from the next action on, never within the blow that felled the other
+        up = [p for p in party if p.hp > 0]
+        one = up[0] if len(up) == 1 and len(party) > 1 and any(e.hp > 0 for e in foes) else None
+        if one is not ring.last:
+            ring.last = one
+            if one is not None:
+                ring.tell("last", one)
 
 
 def out_of_the_wound(e, ring):

@@ -313,6 +313,8 @@ public final class Rules {
      * share: 0.5 is half of it; 0: none.
      */
     public double WOUNDS;
+    /** (FOES, Dec 23) The last of the band still standing does this many times the damage, and takes this many times as much. 1: nothing new. */
+    public double LAST;
 
     /** (FOES) The lands' creatures as these rules play them: the jar's own, but for a number that was set ("FO.Goblin_Mace.hp"). */
     public dev.fragment.rpg.rules.foes.Foes foes() {
