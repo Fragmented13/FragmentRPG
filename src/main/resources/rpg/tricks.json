@@ -49,6 +49,7 @@
     "freed": {"of": "stone", "do": [{"show": "Rpg_Prop_Light_Hit"}, {"jolt": 1.6}, {"sound": "SFX_Golem_Earth_Wake"}]},
     "rubble": {"of": "stone", "do": [{"ground": "stones", "key": "rubble", "where": "spot"}, {"jolt": 1.2}, {"sound": "SFX_Golem_Earth_Death"}]},
     "helps": {"of": "stone", "do": [{"show": "Rpg_Prop_Earth_Hit"}, {"clip": "hurt"}, {"jolt": 0.6}, {"number": "damage"}, {"sound": "SFX_Golem_Earth_Swing_Impact"}]},
+    "last": {"do": [{"clip": "ready"}, {"jolt": 0.8}]},
     "arms": {"of": "spear", "do": [{"move": "regroup", "ms": 450}, {"sound": "SFX_Trork_Exertion"}]},
     "armed": {"of": "spear", "do": [{"move": "regroup", "ms": 450}, {"sound": "SFX_Drag_Weapons_Stone_Small"}]},
     "lands among": {"of": "among", "do": []},

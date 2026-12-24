@@ -126,13 +126,36 @@ final class Between {
                         aims(e, it, at);
                     }
                 }
-                case STARE, WITHIN -> Next.look(e, true);
+                case STARE -> Next.look(e, true);
+                case WITHIN -> {
+                    Next.look(e, true);
+                    if (t.on || e.hp > e.enrage * e.maxHp) break;
+                    t.on = true;                    // from here on nothing stands before it: whoever is left with a sword alone can end it (Dec 23)
+                    for (Unit x : new ArrayList<>(ring.side)) if (x.trk == Trick.WAY && x.hp > 0) lose(x, x.hp, null, What.OWN_HURT);
+                }
                 case THREAD -> {
                     if (t.who != null && t.who.hp <= 0) Blows.cut(e);
                 }
                 default -> { }
             }
         }
+        if (ring.k.LAST != 1.0) alone(ring);
+    }
+
+    /** (LAST) Who is left alone hits harder and is hit harder: from the next action on, never within the blow that felled the other. */
+    private static void alone(Ring ring) {
+        Unit one = null;
+        int up = 0;
+        for (Unit p : ring.party) if (p.hp > 0) {
+            one = p;
+            up++;
+        }
+        boolean fight = false;
+        for (Unit e : ring.side) fight |= e.hp > 0;
+        if (up != 1 || ring.party.size() < 2 || !fight) one = null;
+        if (one == ring.last) return;
+        ring.last = one;
+        if (one != null) ring.tell(What.LAST, one);
     }
 
     private static void kneels(Unit e) {

@@ -72,6 +72,11 @@ final class Paces {
 
     final Row[][] rows = new Row[3][KINDS.length];
     private int land, kind, asked;
+    /** The fights that took LONG rounds or more: where, how they ended, and who still stood then with how much health. */
+    final List<String> longest = new ArrayList<>();
+    static final int LONG = 20;
+    /** The journey they belong to, in the words of its command. */
+    String journey = "";
 
     Paces() {
         for (Row[] of : rows) for (int i = 0; i < of.length; i++) of[i] = new Row();
@@ -189,6 +194,7 @@ final class Paces {
         }
 
         private void ended(boolean win) {
+            if (rounds >= LONG) longest.add(journey + ", land " + (land + 1) + " " + KINDS[kind] + ": " + (win ? "won" : "lost") + " in " + rounds + " rounds | " + up(foes) + " | " + up(party));
             Row r = rows[land][kind];
             r.rounds.add(rounds);
             r.segments.add(asked);
@@ -205,6 +211,12 @@ final class Paces {
             r.broken += broken;
             if (falls > 0) r.fell++;
         }
+    }
+
+    private static String up(List<Unit> of) {
+        StringBuilder b = new StringBuilder();
+        for (Unit u : of) if (u.hp > 0) b.append(b.length() == 0 ? "" : ", ").append(u.name).append(' ').append(u.hp).append('/').append(u.maxHp);
+        return b.length() == 0 ? "nobody" : b.toString();
     }
 
     // ---- what it says

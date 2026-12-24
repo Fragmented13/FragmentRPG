@@ -27,6 +27,8 @@ public final class Ring {
     public Unit mover;
     /** The member who drew the sword out of the giant's chest: it stands with the band from then on. */
     public Unit giant;
+    /** (LAST) The only one of the band still standing, once the others have fallen; else null. */
+    public Unit last;
 
     Ring(Rules k, RulesData data, List<Unit> party, List<Unit> side, Supplies supplies, FightLog log, Fight.Result result) {
         this.k = k;

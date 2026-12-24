@@ -36,7 +36,7 @@ the tricks, one a creature, by the id its creature names. A trick is seen before
   learns     Voidtaken Bear: a blow of the same kind as the last one that landed only grazes it
   stone      Void Guardian: takes half; bent for a turn after its slam, each hit draws the blade out of its chest; drawn, it stands
              with the band, and the Great Void Eye climbs out of the wound
-  within     Great Void Eye: the stare, and Tentacles in the way
+  within     Great Void Eye: the stare, and Tentacles in the way, until a third of its health is gone: then they wither, and none comes
 
 A unit's trick is u.trk, its state u.tk (State): n counts the moves it has shown, or its heat; on: its state holds; who: whom it is
 about; left: a count that runs down; what: a word. A member carries u.tied (the Spider that holds him), u.pulled and u.lit.
@@ -84,6 +84,7 @@ class Ring:
         self.state = state if state is not None else {"potions": 0}
         self.log = self.res = None
         self.fallen, self.mover, self.giant = [], None, None
+        self.last = None                # (LAST) the only one of the band still standing, once the others have fallen
 
     def tell(self, what, u=None, v=None, n=None, k=None, m=None):
         """One event: counted, and one line of the log."""
@@ -383,7 +384,7 @@ def _toad(e, s, foes, rng):
 def _feastmaster(e, s, foes, rng):
     if s.on:
         return second(e, "Goblin Toss", "Belly Quake", "Big Fist", "Belly Quake")
-    x = second(e, "Big Fist", "Dinner Bell", "Belly Quake")
+    x = second(e, "Dinner Bell", "Big Fist", "Belly Quake")         # the bell first (Dec 23): he has had enough before a second move
     return x if x != "Dinner Bell" or room_left(e.ring) else "Big Fist"
 
 
@@ -404,6 +405,8 @@ def _necromancer(e, s, foes, rng):
 
 
 def _great_eye(e, s, foes, rng):
+    if s.on:
+        return second(e, "Void Ray", "Great Stare")
     x = second(e, "Void Ray", "Great Stare", "Reaches Out", "Great Stare")
     return x if x != "Reaches Out" or (standing(foes, "way") < 2 and room_left(e.ring)) else "Void Ray"
 
@@ -838,16 +841,18 @@ def odds(att, tgt, s, c):
 
 
 def factor(att, tgt):
-    """What a trick does to a blow's damage (rules_d20's damage)."""
+    """What a trick does to a blow's damage (rules_d20's damage); and what being the last of the band does."""
+    p = att if att.side == 0 else tgt
+    x = D["LAST"] if D["LAST"] != 1 and p.side == 0 and p.ring is not None and p.ring.last is p else 1.0
     if att.side != 0 or tgt.trk is None:
-        return 1.0
+        return x
     if tgt.trk == "door" and tgt.tk.left > 0:
-        return nums(tgt)["cut"]
+        return x * nums(tgt)["cut"]
     if tgt.trk == "iron":
-        return nums(tgt)["heat"][tgt.tk.n]
+        return x * nums(tgt)["heat"][tgt.tk.n]
     if tgt.trk == "stone" and not tgt.tk.on:
-        return nums(tgt)["cut"]
-    return 1.0
+        return x * nums(tgt)["cut"]
+    return x
 
 
 # ---- a blow has been read on a body
@@ -989,8 +994,20 @@ def settle(foes, party):
                         ring.tell("hangs over", e, it[1])
         elif e.trk in ("stare", "within"):
             look(e)
+            if e.trk == "within" and not t.on and e.hp <= e.enrage * e.max_hp:      # from here on nothing stands before it: whoever
+                t.on = True                                                         # is left with a sword alone can end it (Dec 23)
+                for x in list(foes):
+                    if x.trk == "way" and x.hp > 0:
+                        lose(ring, x, x.hp, None, "own hurt")
         elif e.trk == "thread" and t.who is not None and t.who.hp <= 0:
             cut(e, ring)
+    if D["LAST"] != 1:                  # who is left alone hits harder and is hit harder: from the next action on, never within the blow that felled the other
+        up = [p for p in party if p.hp > 0]
+        one = up[0] if len(up) == 1 and len(party) > 1 and any(e.hp > 0 for e in foes) else None
+        if one is not ring.last:
+            ring.last = one
+            if one is not None:
+                ring.tell("last", one)
 
 
 def out_of_the_wound(e, ring):

@@ -366,6 +366,7 @@ final class Deck {
             if (Tricks.stared(u.unit)) on.add("Stared at: every enemy rolls two dice against this hero and keeps the better one.");
             if (Tricks.crowded(u.unit)) on.add("Crowded: shots and spells from the back row keep the worse of two dice.");
             if (Tricks.inSpores(u.unit)) on.add("In the spores: no mana comes in here.");
+            if (Tricks.last(u.unit)) on.add("Last one standing: hits twice as hard, and is hit twice as hard.");
         }
         for (String m : u.marks) {
             String w = words.word(ON.getOrDefault(Statuses.parts(m)[0], ""));

@@ -29,6 +29,8 @@ E = {
     "freed": ("who", "The sword is out: the Guardian leaves their side and stands with the band from now on. on: it; other: the hero who drew it", "the last boss's moment: it straightens, turns round, walks over"),
     "rubble": ("who", "The Guardian was broken before the sword was out: nobody will help. on", "it falls to pieces"),
     "helps": ("who", "A round starts and the freed giant strikes one of their front row. on: whom; n; left", "the giant's blow, once a round, over the whole front row"),
+    "last": ("who", "The others of the band have fallen: from here on this one hits twice as hard and is hit twice as hard (LAST). on: the member",
+             "the hero readies himself, the word over him; his cards show the doubled numbers"),
     # where bodies stand
     "arms": ("where", "The Sentry has thrown and stands in its front row, without its spear. on", "it runs forward; the spear sticks in the ground"),
     "armed": ("where", "It has the spear again and stands in its back row. on", "it runs back"),

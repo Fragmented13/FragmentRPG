@@ -41,6 +41,7 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | `FREED` | The sword is out: the Guardian leaves their side and stands with the band from now on. on: it; other: the hero who drew it. | the last boss's moment: it straightens, turns round, walks over | Free |
 | `RUBBLE` | The Guardian was broken before the sword was out: nobody will help. on. | it falls to pieces | Broken |
 | `HELPS` | A round starts and the freed giant strikes one of their front row. on: whom; n; left. | the giant's blow, once a round, over the whole front row | -(n) |
+| `LAST` | The others of the band have fallen: from here on this one hits twice as hard and is hit twice as hard (LAST). on: the member. | the hero readies himself, the word over him; his cards show the doubled numbers | Last one standing |
 
 ### Where bodies stand
 
@@ -189,6 +190,7 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | `FREED` | `    {v} draws the blade: {u} is free` |
 | `RUBBLE` | `    {u} breaks to rubble` |
 | `HELPS` | `  the giant tears at {u}: {n} ({k} left)` |
+| `LAST` | `    {u} is the last one standing` |
 
 ## 4. Bodies that come, go and change places
 
@@ -225,11 +227,11 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | Long Leap | Fen Stalker | one hero of the back row | a blow, x1.0 |  |
 | Rake | Fen Stalker | one hero, the back row first | thrown, x0.8 |  |
 | Horn Toss | Mosshorn | one hero of the front row | a blow, x1.1 |  |
-| Stampede | Mosshorn | one hero of the front row and the one behind | a blow, x1.4, earth | a Stagger |
+| Stampede | Mosshorn | one hero of the front row and the one behind | a blow, x2.0, earth | a Stagger |
 | Root Lash | Root Spirit | one hero, the back row first | a spell, x0.9 |  |
 | Spore Cloud | Root Spirit | - | lays spores |  |
 | Thorn Rake | Hedera | one hero of the front row | a blow, x1.4 |  |
-| Shriek | Hedera | everybody | a blow, x0.7, chill | 2 hits, or a Stagger |
+| Shriek | Hedera | everybody | a blow, x1.75, chill | 3 hits, or a Stagger |
 | Sprout | Hedera | - | a small Root Spirit joins |  |
 | Stays Down | Trork Chieftain | - | does nothing |  |
 | Rises | Trork Chieftain | - | rises |  |
@@ -237,43 +239,43 @@ does (LOOT_BACK, THE_BAND_EATS, JOINS, SCARED); as his turn ends STEPS_BACK, OUT
 | Light Fingers | Goblin Thief | one hero, the back row first | thrown, x0.1 |  |
 | Packs Up | Goblin Thief | - | packs up |  |
 | Slips Away | Goblin Thief | - | is gone |  |
-| Lit Bomb | Goblin Lobber | the back row | a blow, x0.8, fire | 1 hit, or a Stagger |
-| Stone Toss | Goblin Lobber | one hero, the back row first | thrown, x0.7 |  |
+| Lit Bomb | Goblin Lobber | the back row | a blow, x1.6, fire | 2 hits, or a Stagger |
+| Stone Toss | Goblin Lobber | one hero, the back row first | thrown, x0.85 |  |
 | Pick Swing | Goblin Miner | one hero of the front row | a blow, x1.0 |  |
-| Downstrike | Goblin Miner | one hero of the front row | a blow, x1.9 |  |
+| Downstrike | Goblin Miner | one hero, the back row first | a blow, x1.5 | 3 hits, or a Stagger |
 | Door Shove | Goblin Guardian | one hero of the front row | a blow, x0.9 |  |
 | Door Slam | Goblin Guardian | one hero of the front row | a blow, x1.3, stagger |  |
 | Fire Spray | Goblin Burner | the front row | a spell, x0.5, fire, burn |  |
 | Cooling Off | Goblin Burner | - | does nothing |  |
-| Great Mace | Goblin Mace | the front row | a blow, x1.1, earth | 3 hits, or a Stagger |
+| Great Mace | Goblin Mace | the front row | a blow, x1.2, earth | 5 hits, or a Stagger |
 | Out of Breath | Goblin Mace | - | does nothing |  |
 | Headbutt | Magma Toad | one hero of the front row | a blow, x1.1 |  |
-| Long Tongue | Magma Toad | one hero, the back row first | thrown, x0.8 |  |
+| Long Tongue | Magma Toad | one hero, the back row first | thrown, x0.95 |  |
 | Iron Fist | Firesteel Golem | one hero of the front row | a blow, x1.3 |  |
-| Furnace Spin | Firesteel Golem | everybody | a blow, x1.0, fire | a Stagger |
-| Big Fist | Feastmaster | one hero of the front row | a blow, x1.5 |  |
-| Belly Quake | Feastmaster | the front row | a blow, x1.0, earth | 3 hits, or a Stagger |
+| Furnace Spin | Firesteel Golem | everybody | a blow, x1.5, fire | a Stagger |
+| Big Fist | Feastmaster | one hero of the front row | a blow, x1.35 |  |
+| Belly Quake | Feastmaster | everybody | a blow, x1.55, earth | 6 hits, or a Stagger |
 | Dinner Bell | Feastmaster | - | a Food Bearer joins |  |
-| Goblin Toss | Feastmaster | one hero, the back row first | thrown, x1.6 |  |
+| Goblin Toss | Feastmaster | one hero, the back row first | thrown, x1.15 |  |
 | Serves | Goblin Food Bearer | - | feeds the Feastmaster and leaves |  |
 | Nip | Void Larva | one hero of the front row | a blow, x0.7 |  |
 | Hatches | Void Larva | - | becomes a Crawler |  |
 | Burrow | Void Crawler | - | goes under the ground |  |
-| From Below | Void Crawler | the hero it feels | thrown, x1.6 |  |
-| Cold Hand | Void Spectre | one hero, the back row first | a spell, x1.6, chill |  |
+| From Below | Void Crawler | the hero it feels | a blow, x1.25 | nothing breaks it |
+| Cold Hand | Void Spectre | one hero, the back row first | a spell, x1.15, chill |  |
 | Drift | Void Spectre | - | does nothing |  |
 | Void Ray | Void Eye, Great Void Eye | the hero it stares at | a spell, x1.1 |  |
 | Grave Bolt | Void Necromancer | one hero, the back row first | a spell, x1.1 |  |
 | Call Back | Void Necromancer | - | calls back the last that fell | 2 hits, or a Stagger |
 | Lash | Void Tentacle | one hero of the front row | a blow, x0.9 |  |
 | Green Blade | Void Fiend | the front row | a blow, x0.8 |  |
-| Headsman | Void Fiend | whoever has the least health when it lands | a blow, x2.1 | 3 hits, or a Stagger |
+| Headsman | Void Fiend | whoever has the least health when it lands | a blow, x1.5 | 5 hits, or a Stagger |
 | Swipe | Voidtaken Bear | one hero of the front row | a blow, x1.4 |  |
 | Stomp | Voidtaken Bear | the front row | a blow, x0.9 |  |
-| Rift Roar | Voidtaken Bear | everybody | a blow, x0.9 | 4 hits, or a Stagger |
+| Rift Roar | Voidtaken Bear | everybody | a blow, x1.55 | 6 hits, or a Stagger |
 | Stone Fist | Void Guardian | one hero of the front row | a blow, x1.4 |  |
-| Mountain Slam | Void Guardian | everybody | a blow, x1.1, earth | nothing breaks it |
-| Great Stare | Great Void Eye | everybody | a spell, x0.9 | 4 hits, or a Stagger |
+| Mountain Slam | Void Guardian | everybody | a blow, x1.7, earth | nothing breaks it |
+| Great Stare | Void Eye, Great Void Eye | everybody | a spell, x1.75 | 6 hits, or a Stagger |
 | Reaches Out | Great Void Eye | - | a Tentacle joins |  |
 
 "x" is times the maker's Power (a spell: Magic). A told blow reads as today's Omen does: a hit takes one pip, a critical hit two; a hero who guards is only grazed.
@@ -348,40 +350,40 @@ Health and blows are beside a plain enemy's of that stage (1.0 is today's); Armo
 |---|---|---|---|---|---|---|---|---|
 | Wolf | front | 1.0 | 1.0 | 13 | 11 | 9 | fire | - |
 | Trork Warrior | front | 1.0 | 1.0 | 14 | 14 | 5 | storm | earth |
-| Aberrant Brute | front | 1.15 | 1.25 | 13 | 14 | 4 | light | earth |
+| Aberrant Brute | front | 0.95 | 1.05 | 13 | 14 | 4 | light | earth |
 | Zombie | front | 1.0 | 1.0 | 9 | 10 | 4 | fire, light | ice |
 | Ghoul | front | 1.0 | 1.0 | 14 | 12 | 8 | light | ice |
-| Skeleton Archer | back | 1.0 | 1.0 | 13 | 13 | 6 | earth, light | fire |
-| Trork Doctor Witch | back | 1.0 | 1.0 | 11 | 16 | 5 | earth | - |
-| Trork Chieftain | front | 1.25 | 1.4 | 15 | 15 | 5 | ice | fire |
+| Skeleton Archer | back | 1.0 | 0.85 | 13 | 13 | 6 | earth, light | fire |
+| Trork Doctor Witch | back | 1.0 | 0.87 | 11 | 16 | 5 | earth | - |
+| Trork Chieftain | front | 1.0 | 1.1 | 15 | 15 | 5 | ice | fire |
 | Trork Sentry | back | 0.95 | 0.8 | 12 | 13 | 6 | ice | - |
 | Spider | front | 1.0 | 1.0 | 12 | 10 | 7 | fire | - |
 | Fen Stalker | front | 1.1 | 0.95 | 12 | 11 | 9 | ice | - |
 | Mosshorn | front | 1.1 | 0.9 | 12 | 11 | 3 | storm | ice |
 | Root Spirit | back | 1.0 | 1.0 | 10 | 14 | 5 | fire | earth |
-| Hedera | front | 1.1 | 1.45 | 13 | 14 | 4 | fire | earth |
-| Goblin Scrapper | front | 0.95 | 0.95 | 12 | 10 | 8 | - | - |
+| Hedera | front | 0.88 | 1.0 | 13 | 14 | 4 | fire | earth |
+| Goblin Scrapper | front | 1.0 | 1.1 | 12 | 10 | 8 | - | - |
 | Goblin Thief | front | 1.1 | 0.8 | 13 | 11 | 9 | light | - |
-| Goblin Lobber | back | 0.85 | 1.0 | 11 | 12 | 6 | fire | - |
-| Goblin Miner | front | 1.2 | 1.05 | 13 | 11 | 6 | storm | earth |
+| Goblin Lobber | back | 0.95 | 1.0 | 11 | 12 | 6 | fire | - |
+| Goblin Miner | front | 1.2 | 0.95 | 13 | 11 | 6 | storm | earth |
 | Goblin Guardian | front | 1.1 | 1.05 | 13 | 13 | 3 | fire | - |
-| Goblin Burner | front | 0.9 | 0.6 | 13 | 12 | 5 | ice | fire |
-| Goblin Mace | front | 1.5 | 1.2 | 12 | 12 | 2 | ice | earth |
-| Magma Toad | front | 1.1 | 0.9 | 12 | 12 | 5 | ice | fire |
-| Firesteel Golem | front | 1.1 | 1.0 | 14 | 13 | 3 | ice | - |
-| Feastmaster | front | 1.15 | 1.8 | 13 | 14 | 4 | storm | - |
+| Goblin Burner | front | 1.0 | 1.0 | 13 | 12 | 5 | ice | fire |
+| Goblin Mace | front | 1.4 | 1.2 | 12 | 12 | 2 | ice | earth |
+| Magma Toad | front | 1.2 | 0.95 | 12 | 12 | 5 | ice | fire |
+| Firesteel Golem | front | 0.8 | 1.0 | 14 | 13 | 3 | ice | - |
+| Feastmaster | front | 0.64 | 1.0 | 13 | 14 | 4 | storm | - |
 | Goblin Food Bearer | back | 0.7 | 0.5 | 10 | 10 | 6 | - | - |
-| Void Larva | front | 0.8 | 1.0 | 10 | 10 | 6 | fire | - |
+| Void Larva | front | 0.95 | 1.15 | 10 | 10 | 6 | fire | - |
 | Void Crawler | front | 1.4 | 1.3 | 13 | 12 | 7 | storm | - |
 | Voidtaken Goblin | front | 1.0 | 1.0 | 12 | 11 | 7 | light | - |
 | Void Spectre | front | 1.1 | 1.1 | 11 | 12 | 7 | light | ice |
-| Void Eye | back | 0.9 | 0.95 | 11 | 13 | 6 | storm | - |
+| Void Eye | back | 1.0 | 0.95 | 11 | 13 | 6 | storm | - |
 | Void Necromancer | back | 0.95 | 0.95 | 11 | 14 | 5 | earth | - |
-| Void Tentacle | front | 0.95 | 0.85 | 11 | 12 | 2 | fire | - |
-| Void Fiend | front | 1.25 | 1.0 | 14 | 13 | 4 | light | earth |
-| Voidtaken Bear | front | 1.05 | 1.0 | 13 | 13 | 5 | - | - |
-| Void Guardian | front | 0.6 | 0.8 | 13 | 13 | 3 | - | - |
-| Great Void Eye | back | 0.45 | 0.75 | 12 | 14 | 6 | light | - |
+| Void Tentacle | front | 1.1 | 1.0 | 11 | 12 | 2 | fire | - |
+| Void Fiend | front | 1.0 | 1.0 | 14 | 13 | 4 | light | earth |
+| Voidtaken Bear | front | 0.66 | 1.0 | 13 | 13 | 5 | - | - |
+| Void Guardian | front | 0.6 | 0.95 | 13 | 13 | 3 | - | - |
+| Great Void Eye | back | 0.5 | 1.0 | 12 | 14 | 6 | light | - |
 
 ## 10. What the twin keeps to
 

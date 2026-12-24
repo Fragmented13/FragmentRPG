@@ -208,6 +208,7 @@
  "GROW_CARDS": 1,
  "GROW_PLAIN": 1,
  "FOES": 0,
+ "LAST": 1.0,
  "FORCE": "",
  "P_CAMP": 0.65,
  "P_BIG": 0.9,

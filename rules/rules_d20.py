@@ -495,6 +495,9 @@ D = dict(
     GROW_PLAIN=1,       # ... 0, no plain growth
     FOES=0,             # 2: the enemies of three lands (Claude's call, Dec 21; rules/foes.py and rules/content/foes.json): each
                         # with a trick of its own, in rooms by land and day; 0: today's enemies, roll for roll
+    LAST=1.0,           # (FOES) the last of the band still standing does this many times the damage, and takes this many times as much (1: nothing
+                        # new). Claude's call, Dec 23: nearly every fight that ran to the limit of rounds was a Tank left alone, who shielded himself every
+                        # second turn and hit for 17: nobody could end it
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
@@ -959,14 +962,15 @@ SETS["play082"] = dict(SETS["play"])
 SETS["play"].update({"MINIBOSS.hp": 1.1, "MINIBOSS.enrage": 0.667, "BOSS.hp": 2.65, "BOSS.enrage": 0.667, "BLOAT": 2})
 # ... and with the enemies of three lands in their place ("/rpg rules foes on"): their numbers were set for sizes first (a plain blow
 # takes 28 to 33% of the Mage, nobody goes from full to down in one round in more than 2% of fights), then for the rate (85 to 90% of
-# journeys for four heroes). The readings are in rules/results/d20/README.md
+# journeys for four heroes; since Dec 23, when they became the game's own enemies, 90 to 95%, with the shorter fights against the big ones of
+# "play": the lands' health is lower and their days' factors higher by as much, so that a big one's helpers are hardly sturdier than on the road).
+# The readings are in rules/results/d20/README.md
 SETS["foes"] = dict(SETS["play"], **{
-    "FOES": 2, "WOUNDS": 1,
-    "BLOAT": 3, "MINIBOSS.hp": 2.25, "MINIBOSS.enrage": 0.0, "BOSS.hp": 3.6, "BOSS.enrage": 0.5,        # the lands' big ones as they were tuned (their own shares: foes.json)
-    "RD.FOE1": 0.38, "RD.FOE2": 0.48, "RD.FOE3": 0.5, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.7, "RD.FOEHP3": 2.7,
-    "RD.FOEHP1D1": 0.7, "RD.FOEHP1D2": 1.05, "RD.FOEHP1D3": 1.35, "RD.FOEHP2D1": 0.9, "RD.FOEHP2D2": 0.85, "RD.FOEHP2D3": 0.85,
-    "RD.FOEHP3D1": 0.85, "RD.FOEHP3D2": 0.85, "RD.FOEHP3D3": 0.9,       # 3.5, 4.4, 4.5 rounds in land 1, 5 to 5.6 after it
-    "RD.FOE_Tank": 0.24, "RD.FOE_Warrior": -0.08, "RD.FOE_Mage": -0.2, "RD.FOE_Healer": 0.04, "RD.FOE_Ranger": -0.05,
+    "FOES": 2, "WOUNDS": 1, "LAST": 2.0,
+    "RD.FOE1": 0.42, "RD.FOE2": 0.5375, "RD.FOE3": 0.568, "RD.FOEHP1": 1.9, "RD.FOEHP2": 2.5, "RD.FOEHP3": 2.4,
+    "RD.FOEHP1D1": 0.7, "RD.FOEHP1D2": 1.05, "RD.FOEHP1D3": 1.35, "RD.FOEHP2D1": 0.97, "RD.FOEHP2D2": 0.92, "RD.FOEHP2D3": 0.92,
+    "RD.FOEHP3D1": 0.955, "RD.FOEHP3D2": 0.955, "RD.FOEHP3D3": 1.01,    # 3.5, 4.4, 4.5 rounds in land 1, 5 to 5.6 after it
+    "RD.FOE_Tank": 0.275, "RD.FOE_Warrior": 0.005, "RD.FOE_Mage": -0.235, "RD.FOE_Healer": -0.01, "RD.FOE_Ranger": -0.04,
     "RD.FOEHP_Tank": -0.11, "RD.FOEHP_Warrior": 0.01, "RD.FOEHP_Mage": 0.14, "RD.FOEHP_Healer": -0.06, "RD.FOEHP_Ranger": -0.04,
     "RD.FOE_ally": -0.09, "RD.FOEHP_ally": -0.152})         # without these a hero alone with three allies cleared 0 to 6%
 # play070 is what the fixtures older than growth are made on
@@ -4006,7 +4010,7 @@ def foe(name, st, heroes, mods=None):
     u = Unit(name, tmpl, st["level"], 1, K["ENEMY_BASE"], mods=m, per=K["ENEMY_PER_LEVEL"])
     u.stage, u.big = st["stage"], mods is not None
     if D["FOES"]:
-        u.made, u.power0, u.enrage = (st, heroes), u.power, tmpl.get("enrage", u.enrage)
+        u.made, u.power0, u.enrage = (st, heroes), u.power, F.T[name].get("enrage", u.enrage)       # (today's creatures too: the Chieftain)
     return tricks(u)
 
 

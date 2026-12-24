@@ -124,7 +124,7 @@ final class Next {
 
     private static String feastmaster(Unit e, State s) {
         if (s.on) return turn(s, "Goblin Toss", "Belly Quake", "Big Fist", "Belly Quake");
-        String x = turn(s, "Big Fist", "Dinner Bell", "Belly Quake");
+        String x = turn(s, "Dinner Bell", "Big Fist", "Belly Quake");           // the bell first (Dec 23): he has had enough before a second move
         return x.equals("Dinner Bell") && !Between.roomLeft(e.ring) ? "Big Fist" : x;
     }
 
@@ -134,6 +134,7 @@ final class Next {
     }
 
     private static String greatEye(Unit e, State s, List<Unit> foes) {
+        if (s.on) return turn(s, "Void Ray", "Great Stare");
         String x = turn(s, "Void Ray", "Great Stare", "Reaches Out", "Great Stare");
         return x.equals("Reaches Out") && (standing(foes, Trick.WAY) >= 2 || !Between.roomLeft(e.ring)) ? "Void Ray" : x;
     }

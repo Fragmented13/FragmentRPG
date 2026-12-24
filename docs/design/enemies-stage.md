@@ -70,6 +70,7 @@ it stands where that is not the creature itself. Times are ms after the moment. 
 | `FREED` | the last boss's moment: it straightens, turns round, walks over | at the body `Rpg_Prop_Light_Hit`; camera 1.6; *what stands* | `Golem_Earth_Wake` | Free |
 | `RUBBLE` | it falls to pieces | ground `stones` under itself; camera 1.2; *what stands* | `Golem_Earth_Death` | Broken |
 | `HELPS` | the giant's blow, once a round, over the whole front row | at the body `Rpg_Prop_Earth_Hit`; clip `hurt`; camera 0.6; number `damage` | `Golem_Earth_Swing_Impact` | -{n} |
+| `LAST` | the hero readies himself, the word over him; his cards show the doubled numbers | clip `ready`; camera 0.8 | - | Last one standing |
 | `ARMS` | it runs forward; the spear sticks in the ground | move `regroup` | `Trork_Exertion` | Unarmed |
 | `ARMED` | it runs back | move `regroup` | `Drag_Weapons_Stone_Small` | Armed again |
 | `LANDS_AMONG` | it crouches beside whoever it hit | - | - | In your back row |

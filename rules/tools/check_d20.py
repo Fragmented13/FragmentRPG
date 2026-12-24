@@ -2842,8 +2842,9 @@ check("play082: the Brute 96 x 2.25, never twice, bursts at three; the Chieftain
       [(216, 0, True, 3), (281, 140, True, 3)])
 check("play: the Brute 96 x 1.1, twice from two thirds, bursts at two; the Chieftain 78 x 2.65, twice from two thirds", _big("play"),
       [(106, 70, True, 2), (207, 138, True, 2)])
-check("the lands' big ones keep the numbers they were tuned with (SET=foes)", [M.SETS["foes"][k] for k in ("MINIBOSS.hp", "MINIBOSS.enrage", "BOSS.hp",
-      "BOSS.enrage", "BLOAT")], [2.25, 0.0, 3.6, 0.5, 3])
+check("the lands' big ones take play's numbers (SET=foes), but their Chieftain turns at half, as his text says; and the last one standing counts double",
+      ([M.SETS["foes"][k] for k in ("MINIBOSS.hp", "MINIBOSS.enrage", "BOSS.hp", "BOSS.enrage", "BLOAT")], M.F.T["Trork Chieftain"]["enrage"],
+       M.SETS["foes"]["LAST"], M.D["LAST"]), ([1.1, 0.667, 2.65, 0.667, 2], 0.5, 2.0, 1.0))
 
 # ---- the earlier states still play the same under their named sets
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

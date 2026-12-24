@@ -21,8 +21,9 @@ import java.util.function.Consumer;
  *                                     where journeys end; then a table, a line a band (short: the table alone;
  *                                     from=6000: other journeys than the first)
  *   hits [n=60] [bands] [moves]       rules/tools/hits_d20.py's own lines, on its seeds
- *   pace [n=400] [bands] [short]      how long its fights last, by land and kind (fight, elite, mini, boss): rounds, segments and seconds as the world
- *                                     counts them, how much the big one has left when it stands alone, what the band loses
+ *   pace [n=400] [bands] [short] [moves]  how long its fights last, by land and kind (fight, elite, mini, boss): rounds, segments and seconds as the world
+ *                                     counts them, how much the big one has left when it stands alone, what the band loses; moves: who still stood at the
+ *                                     end of each fight of 20 rounds or more, with the journey's seed for "log ... rolls=1"
  *   log seeds=1-50 [rolls=1]          whole journeys in words: rules/tools/run_log_journey_d20.py prints the same
  *   told seeds=1                      every call of a journey as the world gets it: the step, the lines, the die, the changes
  *   stream [n=1000]                   n journeys' logs from one Rng(77), for rules/tools/journey_d20.py's tables
@@ -74,7 +75,7 @@ public final class JourneySim {
             case "told" -> told(k, RulesData.defaults(), seeds, kinds, out);
             case "tune" -> tune(k, RulesData.defaults(), args.size() > 1 ? n : 400, kinds, keys, moves, brief, out);
             case "hits" -> hits(k, RulesData.defaults(), args.size() > 1 ? n : 60, kinds, moves, out);
-            case "pace" -> pace(k, RulesData.defaults(), args.size() > 1 ? n : 400, kinds, keys, brief, out);
+            case "pace" -> pace(k, RulesData.defaults(), args.size() > 1 ? n : 400, kinds, keys, moves, brief, out);
             case "stream" -> stream(k, RulesData.defaults(), n, kinds, out);
             default -> runs(k, RulesData.defaults(), n, kinds, gift, shut, out);
         }
@@ -216,8 +217,8 @@ public final class JourneySim {
         out.accept("wanted: " + WANTED);
     }
 
-    /** How long the fights last: a table a band, then all bands in one; short: that one alone. */
-    public static void pace(Rules k, RulesData data, int n, List<String> kinds, List<String> keys, boolean brief, Consumer<String> out) {
+    /** How long the fights last: a table a band, then all bands in one; short: that one alone; moves: each fight of 20 rounds or more, and who still stood at its end. */
+    public static void pace(Rules k, RulesData data, int n, List<String> kinds, List<String> keys, boolean moves, boolean brief, Consumer<String> out) {
         out.accept(n + " journeys a band, seeds " + first + " to " + (first + n - 1) + ", " + Fmt.f(Paces.SECONDS, 0, 1) + " s a segment" + (keys.isEmpty() ? "" : ", with " + String.join(" ", keys)));
         Paces all = new Paces();
         int cleared = 0;
@@ -230,11 +231,13 @@ public final class JourneySim {
             int won = 0;
             for (int i = 0; i < n; i++) {
                 j[0] = journey(k, data, kind, new Rng(first + i), null);
+                p.journey = kind + " seeds=" + (first + i);
                 if (t.play(j[0]).end().won()) won++;
             }
             cleared += won;
             out.accept(kind + ": " + Fmt.f(100.0 * won / n, 0, 1) + "% cleared");
             if (!brief) p.show(out);
+            if (moves) p.longest.forEach(x -> out.accept("  " + x));
             for (int l = 0; l < 3; l++) for (int x = 0; x < Paces.KINDS.length; x++) all.rows[l][x].lay(p.rows[l][x]);
         }
         if (kinds.size() > 1 || brief) {

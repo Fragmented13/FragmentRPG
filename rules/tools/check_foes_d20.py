@@ -694,18 +694,18 @@ def _():
 
 @check("feast: he rings, a bearer comes, serves on its turn and leaves; felled first, the band eats")
 def _():
-    s = Scene("Warrior Mage", "Feastmaster!", 0, 0, ("pick", 0))
+    s = Scene("Warrior Mage", "Feastmaster!", 0, 0)
     s.e[0].enrage = 0.0
     s.e[0].hp = 700
-    s.acts(0, 10)
-    eq("then", s.next(0), "Dinner Bell")
-    s.acts(0)
+    eq("the bell comes first", s.next(0), "Dinner Bell")
+    s.acts(0, ("pick", 0))
+    eq("then", s.next(0), "Big Fist")
     eq("a bearer", (s.e[1].name, M.rank_of(s.e[1])), ("Goblin Food Bearer", BACK))
     s.round()
     eq("the plate", (F.word(s.e[1]), s.next(1)), ("Brings dinner", "Serves"))
     s.acts(1)
     eq("9 in a hundred, and gone", (s.e[0].hp, s.e[1].hp, s.e[1].gone), (790, 0, True))
-    s.shows(0, "Dinner Bell").acts(0, ("pick", 0))
+    s.shows(0, "Dinner Bell").acts(0)
     s.p[0].hp, s.p[1].hp, s.e[2].hp = 100, 190, 1
     s.does(1, "Strike", 2, 10)
     eq("the band eats, 12 in a hundred of 200", ([p.hp for p in s.p], s.e[0].hp), ([124, 200], 790))
@@ -713,12 +713,12 @@ def _():
 
 @check("feast: at half he throws the goblin beside him, which loses half and is staggered; with none left he looks round")
 def _():
-    s = Scene("Warrior Mage", "Feastmaster!, Goblin Scrapper", 0, 0, ("pick", 0), ("pick", 0))
+    s = Scene("Warrior Mage", "Feastmaster!, Goblin Scrapper", 0, 0, ("pick", 0))
     s.e[0].enrage = 0.0
     s.e[0].hp = 550
     s.does(0, "Strike", 0, 10)
-    eq("enough", (s.e[0].tk.on, F.word(s.e[0]), s.next(0)), (True, "Throws goblins", "Big Fist"))
-    s.acts(0, 10, ("pick", 0))
+    eq("enough", (s.e[0].tk.on, F.word(s.e[0]), s.next(0)), (True, "Throws goblins", "Dinner Bell"))
+    s.shows(0, "Big Fist", 0).acts(0, 10, ("pick", 0))
     eq("it shows", (s.next(0), s.at(0)), ("Goblin Toss", "Mage"))
     s.acts(0, 10)
     eq("1.15 of 50, and the goblin's half", (s.p[1].hp, s.e[1].hp, s.e[1].stag), (143, 500, True))
@@ -968,7 +968,46 @@ def _():
     eq("two stand", s.next(0), "Void Ray")
 
 
+@check("within: a third of its health gone, its Tentacles wither, none is called again, and a sword reaches it")
+def _():
+    s = Scene("Warrior Mage", "Great Void Eye!, Void Tentacle", 0, 0, ("pick", 0))
+    eq("a sword reaches the Tentacle alone", s.names(0, "Strike"), ["Void Tentacle"])
+    s.e[0].hp = 761
+    s.does(1, "Strike", 0, 10)
+    eq("701 of 1000: it stands", (s.e[0].hp, s.names(0, "Strike")), (701, ["Void Tentacle"]))
+    s.does(1, "Strike", 0, 10)
+    eq("641: it is gone", (s.e[0].hp, s.e[1].hp, s.said("Void Tentacle loses 1000"), s.names(0, "Strike")), (641, 0, True, ["Great Void Eye"]))
+    eq("none comes again", [F.CHOOSE["within"](s.e[0], s.e[0].tk, s.e, s.rng) for _ in range(6)].count("Reaches Out"), 0)
+
+
 # ---- what holds for all
+
+@check("last: who is left alone hits twice as hard and is hit twice as hard, from the next action on, till somebody stands beside him")
+def _():
+    D["LAST"] = 2.0
+    try:
+        s = Scene("Warrior Mage", "Trork Warrior, Skeleton Archer", 0, 0, ("pick", 0), ("pick", 0), ("pick", 0))
+        s.does(0, "Strike", 0, 10)
+        eq("two stand: 100", (s.e[0].hp, s.ring.last), (900, None))
+        s.p[1].hp = 40
+        s.shows(1, "Shot", 1).acts(1, 10, ("pick", 0))
+        eq("the Mage is down", (s.p[1].hp, s.ring.last is s.p[0], s.said("Warrior is the last one standing")), (0, True, True))
+        s.does(0, "Strike", 0, 10)
+        eq("his blow: 200", s.e[0].hp, 700)
+        s.p[0].sides = 0
+        s.shows(0, "Bite", 0).acts(0, 10, ("pick", 0), ("pick", 0))
+        eq("theirs on him: 100 of 200", s.p[0].hp, 100)
+        s.p[1].hp = 100
+        s.does(0, "Guard")
+        eq("the Mage is up again", s.ring.last, None)
+        s.does(0, "Strike", 0, 10)
+        eq("100 as before", s.e[0].hp, 600)
+        s = Scene("Warrior", "Zombie", 0, 0, ("pick", 0), ("pick", 0))
+        s.does(0, "Strike", 0, 10)
+        eq("one who came alone is no last one", (s.e[0].hp, s.ring.last), (900, None))
+    finally:
+        D["LAST"] = 1.0
+
 
 @check("a full side takes nobody in: five stand at the most")
 def _():
@@ -1089,10 +1128,12 @@ def _():
 
 
 NUMBERS = {     # a number a sentence says in words or figures, and where the data has it
-    "Aberrant Brute": [("3 sword hits", lambda: D["BLOAT"], 3), ("2 hits stop it", lambda: SK["Burst"]["brace"], 2)],
+    "Aberrant Brute": [("2 sword hits", lambda: M.SETS["foes"]["BLOAT"], 2), ("2 hits stop it", lambda: SK["Burst"]["brace"], 2),
+                       ("lost a third", lambda: round(3 * (1 - M.SETS["foes"]["MINIBOSS.enrage"])), 1)],
+    "Hedera": [("A third of her health", lambda: round(3 * (1 - M.SETS["foes"]["MINIBOSS.enrage"])), 1)],
     "Zombie": [("11 or more", lambda: D["STAND"], 11), ("1 health", lambda: 1, 1)],
     "Skeleton Archer": [("double damage", lambda: D["BLUNT"], 2.0), ("Shield Bash and Slam", lambda: sorted(n for n, x in SK.items() if x["blunt"]), ["Shield Bash", "Slam"])],
-    "Trork Chieftain": [("half health", lambda: D["BOSS"]["enrage"], 0.5), ("twice a turn", lambda: 2, 2)],
+    "Trork Chieftain": [("half health", lambda: F.T["Trork Chieftain"]["enrage"], 0.5), ("twice a turn", lambda: 2, 2)],
     "Trork Doctor Witch": [("up to 4 higher", lambda: 4, 4)],
     "Goblin Thief": [("2 turns later", lambda: 2, 2)],
     "Goblin Lobber": [("a quarter", lambda: F.T["Goblin Lobber"]["n"]["own"], 0.25), ("Hit it twice", lambda: F.MOVES["Lit Bomb"]["brace"], 2)],
@@ -1244,7 +1285,7 @@ def _():
 
         def stage(self):
             return dict(act=self.act, kind=self.stop, day=self.day)
-    s = Scene("Tank Mage", "Feastmaster!, Goblin Miner", 0, 0, ("pick", 0), ("pick", 0))
+    s = Scene("Tank Mage", "Feastmaster!, Goblin Miner", 0, 0, ("pick", 0))
     was = dict(D["RD"])
     try:
         D["RD"].update(FOE=1.0, FOE2=0.5, FOEHP=1.0, FOEHP1=1.0, FOEHP2=2.0)

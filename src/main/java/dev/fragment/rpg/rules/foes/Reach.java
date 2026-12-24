@@ -173,15 +173,22 @@ final class Reach {
         return c;
     }
 
-    /** What a trick does to a blow's damage. */
+    /** What a trick does to a blow's damage; and what being the last of the band does. */
     static double factor(Unit att, Unit tgt) {
-        if (att.side != Unit.PARTY || tgt.trk == null) return 1.0;
+        Unit p = att.side == Unit.PARTY ? att : tgt;
+        double x = p.side == Unit.PARTY && last(p) ? p.ring.k.LAST : 1.0;
+        if (att.side != Unit.PARTY || tgt.trk == null) return x;
         return switch (tgt.trk) {
-            case DOOR -> tgt.tk.left > 0 ? tgt.tk.kind.num("cut") : 1.0;
-            case IRON -> tgt.tk.kind.heat(tgt.tk.n);
-            case STONE -> tgt.tk.on ? 1.0 : tgt.tk.kind.num("cut");
-            default -> 1.0;
+            case DOOR -> tgt.tk.left > 0 ? x * tgt.tk.kind.num("cut") : x;
+            case IRON -> x * tgt.tk.kind.heat(tgt.tk.n);
+            case STONE -> tgt.tk.on ? x : x * tgt.tk.kind.num("cut");
+            default -> x;
         };
+    }
+
+    /** (LAST) Is this member the only one of its band still standing, the others felled in this fight? */
+    static boolean last(Unit p) {
+        return p.ring != null && p.ring.last == p;
     }
 
     /** Does nothing move this body from where it is: under the ground, or rooted? */

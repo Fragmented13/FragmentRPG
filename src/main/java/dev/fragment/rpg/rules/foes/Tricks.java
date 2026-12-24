@@ -204,6 +204,11 @@ public final class Tricks {
         return Reach.inSpores(p);
     }
 
+    /** (LAST) Is this member the only one of its band still standing: it hits harder, and is hit harder? */
+    public static boolean last(Unit p) {
+        return Reach.last(p);
+    }
+
     /** Does an Eye stare at this member: every enemy keeps the higher of two dice against it? */
     public static boolean stared(Unit p) {
         for (Unit e : p.opp) if (e.hp > 0) return Reach.stared(e, p);

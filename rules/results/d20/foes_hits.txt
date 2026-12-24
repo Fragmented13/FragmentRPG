@@ -1,137 +1,118 @@
-Tank+Warrior+Mage+Healer, 3 runs: 100.0% cleared, 0.33 fights lost a run
+Tank+Warrior+Mage+Healer, 3 runs: 100.0% cleared, 0.00 fights lost a run
   land 1   19 fights
-    a plain blow takes   Tank 15% (31)  Warrior 21% (39)  Mage 29% (36)  Healer 24% (30)   the most 47%
-    a told blow takes    Tank 26% (26)  Warrior -  Mage -  Healer -   the most 53%
-    a fight              day 4.2 rounds, 0.00 down, 100% won;  mini-boss 8.3 rounds, 0.00 down, 100% won;  boss 10.0 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 36% of blows at one hero;   from range at Tank 54%, Warrior 3%, Mage 26%, Healer 17%
-      Mosshorn             Stampede         told  Tank 26%  Mage 53%
-      Trork Chieftain      Crush                  Tank 32%  Warrior 47%
-      Aberrant Brute       Heavy Swing            Tank 27%  Warrior 39%
-      Trork Warrior        Heavy Swing            Tank 23%  Warrior 34%
-      Trork Sentry         Spear Throw            Tank 17%  Mage 33%  Healer 30%
-      Trork Chieftain      Earthsplitter    told  Tank 22%  Warrior 33%
-      Trork Chieftain      Heavy Swing            Tank 31%
-      Trork Doctor Witch   Hex                    Tank 15%  Mage 29%  Healer 26%
-      Fen Stalker          Long Leap              Tank 15%  Mage 28%  Healer 23%
-      Skeleton Archer      Shot                   Mage 26%  Healer 24%
-      Hedera               Thorn Rake             Tank 22%
-      Aberrant Brute       Sweep                  Tank 15%  Warrior 22%
-      Root Spirit          Root Lash              Tank 12%  Mage 22%  Healer 18%
-      Trork Warrior        Bite                   Tank 15%  Warrior 21%
-      Trork Chieftain      Sweep                  Tank 14%  Warrior 21%
-      Wolf                 Bite                   Tank 18%  Warrior 21%
-      Fen Stalker          Claw                   Tank 15%  Warrior 21%
-      Zombie               Bite                   Tank 13%  Warrior 19%
-      Spider               Fangs                  Tank 14%
-      Mosshorn             Horn Toss              Tank 14%
-      Trork Sentry         Boot                   Tank  6%  Warrior  9%
-      Spider               Silk Thread            Tank  4%  Warrior  7%
-  land 2   17 fights
-    a plain blow takes   Tank 15% (25)  Warrior 23% (38)  Mage 31% (43)  Healer 26% (32)   the most 43%
-    a told blow takes    Tank 27% (29)  Warrior 44% (44)  Mage 57% (60)  Healer 50% (52)   the most 60%
-    a fight              day 6.4 rounds, 0.00 down, 100% won;  mini-boss 9.3 rounds, 0.67 down, 100% won;  boss 10.3 rounds, 1.67 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 43% of blows at one hero;   from range at Tank 75%, Warrior 1%, Mage 13%, Healer 11%
-      Goblin Lobber        Lit Bomb         told  Mage 58%  Healer 50%
-      Firesteel Golem      Furnace Spin     told  Tank 29%  Warrior 43%  Mage 57%  Healer 49%
-      Feastmaster          Belly Quake      told  Tank 27%  Warrior 44%  Mage 57%  Healer 50%
-      Feastmaster          Goblin Toss            Tank 20%  Mage 43%
-      Goblin Miner         Downstrike       told  Tank 28%  Warrior 43%
-      Skeleton Archer      Shot                   Tank 18%  Mage 38%  Healer 32%
-      Feastmaster          Big Fist               Tank 24%  Warrior 38%
-      Firesteel Golem      Iron Fist              Tank 25%  Warrior 37%
-      Magma Toad           Long Tongue            Tank 15%  Mage 34%  Healer 28%
-      Goblin Guardian      Door Slam              Tank 21%  Warrior 33%
-      Goblin Lobber        Stone Toss             Tank 15%  Mage 31%  Healer 26%
-      Goblin Miner         Pick Swing             Tank 19%  Warrior 28%
-      Magma Toad           Headbutt               Tank 17%  Warrior 28%
-      Ghoul                Bite                   Warrior 24%
-      Zombie               Bite                   Tank 16%  Warrior 24%
-      Goblin Scrapper      Club                   Tank 15%  Warrior 23%
-      Skeleton Archer      Volley                 Mage 22%  Healer 19%
-      Ghoul                Rend                   Tank 22%
-      Goblin Guardian      Door Shove             Tank 15%  Warrior 21%
-      Goblin Burner        Fire Spray             Tank  9%  Warrior 13%
-      Goblin Burner        Hasty Blow             Tank  9%
-      Goblin Lobber        Hasty Blow             Tank  9%
-      Goblin Scrapper      Hasty Blow             Tank  8%
-      Magma Toad           Hasty Blow             Tank  8%
-      Goblin Guardian      Hasty Blow             Tank  7%
-      Goblin Thief         Light Fingers          Tank  1%
-  land 3   18 fights
-    a plain blow takes   Tank 15% (23)  Warrior 24% (37)  Mage 34% (41)  Healer 29% (33)   the most 41%
-    a told blow takes    Tank 26% (26)  Warrior 41% (44)  Mage 57% (58)  Healer 48% (48)   the most 58%
-    a fight              day 5.5 rounds, 0.09 down, 100% won;  mini-boss 10.0 rounds, 0.00 down, 100% won;  boss 11.2 rounds, 2.00 down, 75% won
-    from full to down    in one round: 5.6% of fights;   the same again: 30% of blows at one hero;   from range at Tank 57%, Warrior 3%, Mage 27%, Healer 13%
-      Great Void Eye       Great Stare      told  Tank 26%  Warrior 44%  Mage 58%  Healer 48%
-      Void Eye             Great Stare      told  Tank 25%  Warrior 41%  Mage 57%  Healer 46%
-      Voidtaken Bear       Rift Roar        told  Tank 25%  Warrior 41%  Mage 55%  Healer 48%
-      Void Fiend           Headsman         told  Tank 24%  Mage 55%
-      Void Crawler         From Below       told  Tank 25%  Warrior 40%  Mage 53%  Healer 43%
-      Trork Warrior        Heavy Swing            Tank 27%  Warrior 41%
-      Void Spectre         Cold Hand              Tank 18%  Mage 41%  Healer 32%
-      Void Guardian        Mountain Slam    told  Tank 18%  Warrior 31%  Mage 41%  Healer 34%
-      Voidtaken Bear       Swipe                  Tank 23%  Warrior 37%
-      Void Guardian        Stone Fist             Tank 22%  Warrior 36%
-      Void Necromancer     Grave Bolt             Tank 15%  Mage 36%  Healer 29%
-      Void Eye             Void Ray               Tank 15%  Mage 34%  Healer 28%
-      Void Crawler         Claw                   Tank 19%  Warrior 31%
-      Great Void Eye       Void Ray               Tank 17%  Warrior 27%  Mage 26%  Healer 30%
-      Trork Doctor Witch   Hex                    Healer 30%
-      Void Tentacle        Lash                   Tank 14%  Warrior 24%
-      Voidtaken Bear       Stomp                  Tank 14%  Warrior 24%
-      Voidtaken Goblin     Club                   Tank 14%  Warrior 23%
-      Skeleton Archer      Volley                 Mage 21%  Healer 17%
-      Void Larva           Nip                    Tank 13%  Warrior 21%
-      Void Fiend           Green Blade            Tank 13%  Warrior 20%
-      Ghoul                Rend                   Tank 19%
-      Trork Warrior        Bite                   Tank 17%
-      Skeleton Archer      Shot                   Tank 16%
-      Ghoul                Bite                   Tank 14%
-      Void Larva           Hasty Blow             Tank 10%
-      Void Crawler         Hasty Blow             Tank  9%
-      Void Tentacle        Hasty Blow             Tank  9%
-      Voidtaken Goblin     Hasty Blow             Tank  8%
-      Void Fiend           Hasty Blow             Tank  8%
-      Void Eye             Hasty Blow             Tank  7%
-Ranger/Bear+Wolf+Owl, 3 runs: 66.7% cleared, 0.67 fights lost a run
-  land 1   20 fights
-    a plain blow takes   Ranger 11% (13)   the most 15%
-    a told blow takes    Ranger -   the most 20%
-    a fight              day 2.6 rounds, 0.00 down, 100% won;  mini-boss 6.0 rounds, 0.00 down, 100% won;  boss 7.0 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 0% of blows at one hero;   from range at Ranger 57%
-      Mosshorn             Stampede         told  Ranger 20%
-      Trork Sentry         Spear Throw            Ranger 13%
-      Trork Doctor Witch   Hex                    Ranger 11%
-      Fen Stalker          Long Leap              Ranger 11%
-      Skeleton Archer      Shot                   Ranger 10%
-      Wolf                 Pounce                 Ranger 10%
-      Root Spirit          Root Lash              Ranger  8%
+    a plain blow takes   Tank 17% (31)  Warrior 24% (45)  Mage 34% (41)  Healer 28% (33)   the most 45%
+    a told blow takes    Tank -  Warrior -  Mage -  Healer -   the most 49%
+    a fight              day 4.3 rounds, 0.08 down, 100% won;  mini-boss 6.0 rounds, 0.00 down, 100% won;  boss 6.7 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 20% of blows at one hero;   from range at Tank 28%, Warrior 10%, Mage 38%, Healer 23%
+      Mosshorn             Stampede         told  Warrior 49%
+      Aberrant Brute       Heavy Swing            Tank 31%  Warrior 45%
+      Trork Warrior        Heavy Swing            Tank 27%  Warrior 39%
+      Trork Sentry         Spear Throw            Tank 20%  Mage 38%  Healer 33%
+      Trork Chieftain      Earthsplitter    told  Tank 26%  Warrior 38%
+      Trork Chieftain      Crush                  Tank 37%
+      Wolf                 Pounce                 Tank 18%  Mage 34%  Healer 33%
+      Trork Doctor Witch   Hex                    Tank 17%  Mage 33%  Healer 30%
+      Skeleton Archer      Shot                   Tank 17%  Mage 30%  Healer 27%
+      Ghoul                Rend                   Tank 21%  Warrior 30%
+      Trork Chieftain      Heavy Swing            Tank 29%
+      Aberrant Brute       Burst            told  Tank 15%  Warrior 22%  Mage 27%  Healer 25%
+      Fen Stalker          Long Leap              Healer 26%
+      Fen Stalker          Rake                   Mage 26%
+      Hedera               Thorn Rake             Tank 25%
+      Aberrant Brute       Sweep                  Tank 17%  Warrior 25%
+      Trork Warrior        Bite                   Tank 17%  Warrior 25%
+      Root Spirit          Root Lash              Tank 14%  Mage 25%  Healer 22%
+      Trork Chieftain      Sweep                  Tank 16%  Warrior 24%
+      Wolf                 Bite                   Tank 20%  Warrior 24%
+      Zombie               Bite                   Tank 15%  Warrior 21%
+      Ghoul                Bite                   Tank 15%  Warrior 21%
+      Aberrant Brute       Bite                   Tank 19%
+      Mosshorn             Horn Toss              Tank 16%
+      Spider               Fangs                  Tank 15%
+      Trork Sentry         Boot                   Tank  7%  Warrior 10%
+      Spider               Silk Thread            Tank  4%  Warrior  6%
   land 2   15 fights
-    a plain blow takes   Ranger 11% (16)   the most 16%
-    a told blow takes    Ranger 22% (23)   the most 23%
-    a fight              day 4.4 rounds, 0.00 down, 100% won;  mini-boss 8.7 rounds, 0.33 down, 100% won;  boss 6.3 rounds, 0.00 down, 100% won
-    from full to down    in one round: 0.0% of fights;   the same again: 3% of blows at one hero;   from range at Ranger 49%
-      Firesteel Golem      Furnace Spin     told  Ranger 22%
-      Feastmaster          Belly Quake      told  Ranger 22%
-      Goblin Lobber        Lit Bomb         told  Ranger 21%
-      Feastmaster          Goblin Toss            Ranger 16%
-      Magma Toad           Long Tongue            Ranger 12%
-      Goblin Scrapper      Club                   Ranger 12%
-      Goblin Lobber        Stone Toss             Ranger 11%
-      Goblin Thief         Light Fingers          Ranger  1%
-  land 3   16 fights
-    a plain blow takes   Ranger 13% (15)   the most 15%
-    a told blow takes    Ranger 22% (22)   the most 22%
-    a fight              day 4.9 rounds, 0.00 down, 100% won;  mini-boss 10.0 rounds, 0.67 down, 100% won;  boss 16.8 rounds, 2.00 down, 50% won
-    from full to down    in one round: 0.0% of fights;   the same again: 9% of blows at one hero;   from range at Ranger 48%
-      Great Void Eye       Great Stare      told  Ranger 22%
-      Void Guardian        Mountain Slam    told  Ranger 22%
-      Void Crawler         From Below       told  Ranger 21%
-      Voidtaken Bear       Rift Roar        told  Ranger 21%
-      Void Eye             Great Stare      told  Ranger 20%
-      Void Spectre         Cold Hand              Ranger 14%
-      Skeleton Archer      Shot                   Ranger 14%
-      Great Void Eye       Void Ray               Ranger 14%
-      Void Eye             Void Ray               Ranger 13%
-      Void Necromancer     Grave Bolt             Ranger 13%
-      Skeleton Archer      Volley                 Ranger  8%
+    a plain blow takes   Tank 18% (29)  Warrior 26% (43)  Mage -  Healer -   the most 49%
+    a told blow takes    Tank 32% (33)  Warrior 51% (51)  Mage 67% (70)  Healer 57% (60)   the most 70%
+    a fight              day 4.8 rounds, 0.22 down, 100% won;  mini-boss 6.3 rounds, 0.67 down, 100% won;  boss 6.0 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 46% of blows at one hero;   from range at Tank 76%, Warrior 5%, Mage 10%, Healer 10%
+      Firesteel Golem      Furnace Spin     told  Tank 33%  Warrior 49%  Mage 67%  Healer 57%
+      Feastmaster          Belly Quake      told  Tank 32%  Warrior 51%  Mage 67%  Healer 57%
+      Goblin Lobber        Lit Bomb         told  Mage 66%  Healer 56%
+      Feastmaster          Goblin Toss            Tank 24%  Mage 49%  Healer 43%
+      Goblin Miner         Downstrike       told  Tank 33%  Warrior 49%
+      Goblin Mace          Great Mace       told  Tank 32%  Warrior 48%
+      Firesteel Golem      Iron Fist              Tank 29%  Warrior 43%
+      Goblin Guardian      Door Slam              Tank 25%  Warrior 38%
+      Goblin Lobber        Stone Toss             Tank 18%  Mage 36%  Healer 31%
+      Magma Toad           Long Tongue            Tank 17%  Healer 32%
+      Feastmaster          Big Fist               Tank 28%  Warrior 31%
+      Goblin Scrapper      Club                   Tank 18%  Warrior 27%
+      Goblin Guardian      Door Shove             Tank 16%  Warrior 25%
+      Goblin Miner         Pick Swing             Tank 22%
+      Magma Toad           Headbutt               Tank 20%
+      Goblin Burner        Fire Spray             Tank 10%  Warrior 15%
+      Goblin Thief         Light Fingers          Tank  1%
+  land 3   15 fights
+    a plain blow takes   Tank 17% (26)  Warrior 26% (43)  Mage 42% (44)  Healer -   the most 44%
+    a told blow takes    Tank 29% (31)  Warrior 48% (51)  Mage 67% (68)  Healer 57% (57)   the most 68%
+    a fight              day 5.9 rounds, 0.00 down, 100% won;  mini-boss 7.0 rounds, 0.00 down, 100% won;  boss 8.7 rounds, 0.33 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 31% of blows at one hero;   from range at Tank 57%, Warrior 8%, Mage 27%, Healer 8%
+      Great Void Eye       Great Stare      told  Tank 31%  Warrior 51%  Mage 68%  Healer 57%
+      Void Guardian        Mountain Slam    told  Tank 31%  Warrior 51%  Mage 68%  Healer 57%
+      Voidtaken Bear       Rift Roar        told  Tank 29%  Warrior 48%  Mage 65%  Healer 57%
+      Void Eye             Great Stare      told  Tank 29%  Warrior 47%  Mage 64%  Healer 54%
+      Void Crawler         From Below       told  Tank 29%  Warrior 47%  Healer 53%
+      Void Fiend           Headsman         told  Warrior 45%
+      Void Spectre         Cold Hand              Tank 21%  Mage 44%  Healer 38%
+      Voidtaken Bear       Swipe                  Tank 26%  Warrior 43%
+      Great Void Eye       Void Ray               Tank 20%  Mage 43%
+      Void Guardian        Stone Fist             Tank 26%  Warrior 42%
+      Void Necromancer     Grave Bolt             Tank 17%  Mage 42%  Healer 34%
+      Void Eye             Void Ray               Tank 19%  Warrior 30%  Mage 40%
+      Void Crawler         Claw                   Tank 23%  Warrior 36%
+      Void Tentacle        Lash                   Tank 19%  Warrior 28%
+      Voidtaken Bear       Stomp                  Tank 17%  Warrior 28%
+      Voidtaken Goblin     Club                   Tank 17%  Warrior 26%
+      Void Larva           Nip                    Tank 16%  Warrior 25%
+      Void Fiend           Green Blade            Tank 15%  Warrior 24%
+Ranger/Bear+Wolf+Owl, 3 runs: 100.0% cleared, 0.00 fights lost a run
+  land 1   20 fights
+    a plain blow takes   Ranger 12% (14)   the most 15%
+    a told blow takes    Ranger -   the most 0%
+    a fight              day 3.0 rounds, 0.00 down, 100% won;  mini-boss 4.0 rounds, 0.00 down, 100% won;  boss 6.3 rounds, 0.00 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 0% of blows at one hero;   from range at Ranger 49%
+      Trork Sentry         Spear Throw            Ranger 14%
+      Wolf                 Pounce                 Ranger 12%
+      Trork Doctor Witch   Hex                    Ranger 12%
+      Fen Stalker          Long Leap              Ranger 12%
+      Skeleton Archer      Shot                   Ranger 11%
+      Root Spirit          Root Lash              Ranger  9%
+  land 2   15 fights
+    a plain blow takes   Ranger 13% (15)   the most 18%
+    a told blow takes    Ranger 25% (25)   the most 26%
+    a fight              day 4.6 rounds, 0.00 down, 100% won;  mini-boss 7.3 rounds, 0.67 down, 100% won;  boss 6.0 rounds, 0.33 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 5% of blows at one hero;   from range at Ranger 43%
+      Firesteel Golem      Furnace Spin     told  Ranger 25%
+      Feastmaster          Belly Quake      told  Ranger 25%
+      Goblin Lobber        Lit Bomb         told  Ranger 24%
+      Feastmaster          Goblin Toss            Ranger 18%
+      Skeleton Archer      Shot                   Ranger 15%
+      Magma Toad           Long Tongue            Ranger 14%
+      Goblin Scrapper      Club                   Ranger 14%
+      Goblin Lobber        Stone Toss             Ranger 13%
+      Skeleton Archer      Volley                 Ranger  9%
+  land 3   17 fights
+    a plain blow takes   Ranger 15% (18)   the most 18%
+    a told blow takes    Ranger 24% (25)   the most 25%
+    a fight              day 5.7 rounds, 0.00 down, 100% won;  mini-boss 5.7 rounds, 0.00 down, 100% won;  boss 7.0 rounds, 0.33 down, 100% won
+    from full to down    in one round: 0.0% of fights;   the same again: 8% of blows at one hero;   from range at Ranger 43%
+      Great Void Eye       Great Stare      told  Ranger 25%
+      Void Guardian        Mountain Slam    told  Ranger 25%
+      Void Eye             Great Stare      told  Ranger 24%
+      Void Crawler         From Below       told  Ranger 24%
+      Voidtaken Bear       Rift Roar        told  Ranger 24%
+      Void Fiend           Headsman         told  Ranger 24%
+      Void Spectre         Cold Hand              Ranger 18%
+      Void Necromancer     Grave Bolt             Ranger 15%
+      Void Eye             Void Ray               Ranger 15%
