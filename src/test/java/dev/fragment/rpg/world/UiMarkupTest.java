@@ -337,9 +337,9 @@ class UiMarkupTest {
             StagePicture.turn(cmd, kit, look, names, classes, hero);
             n += check(cmd, ids, "the stage's picture of " + String.join(", ", names));
             pictures++;
-            // a class's mark and a creature's own picture, as a fight chooses them
+            // a class's mark and a creature's head, as a fight chooses them
             assertEquals(BattleHud.Face.piece("Face_Mage"), StagePicture.face(look, kit, "Mage", true));
-            assertNotNull(StagePicture.face(look, kit, "Wolf", false).asset(), "a creature shows the game's own picture of it");
+            assertEquals(BattleHud.Face.piece("Face_Wolf"), StagePicture.face(look, kit, "Wolf", false), "a creature shows our painting of its head");
         }
         System.out.println("UiMarkupTest: the stage's picture, " + pictures + " formations, " + n + " commands");
         assertTrue(pictures >= 15 && n > 2000);
