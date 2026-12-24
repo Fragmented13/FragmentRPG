@@ -1357,8 +1357,13 @@ The size of a hit is set first and the clear rate second. This answers your word
 | Deep wounds | What a told blow takes of a hero’s health cannot be healed before the fight is over | With the new enemies |
 | One told blow at a time | While one enemy winds up a told blow, the others do something else | With the new enemies |
 | What each hero brings | With a Tank in the band, blows are larger and enemies have less health; with a Mage it is the other way round | With the new enemies |
+| The big ones are over sooner | A mini-boss has half the health it had and a boss three quarters. Once a third of it is gone they attack twice a turn; before, only the boss did, at half. The Brute bursts after two sword hits, not three. Your first mini-boss took 14 rounds and six and a half minutes. In the simulator your four heroes now need 5 or 6 rounds for a mini-boss (before: 8 or 9) and 6 or 7 for a boss (before: 9) | Since 0.8.3 (Dec 23) |
+| Each land has its own enemies | 36 creatures, each with a trick of its own that its card explains. To play against the first eight again: /rpg rules foes off | Since 0.8.3 (Dec 23) |
+| How hard they hit | 30% softer than what suits a player who knows them, because you meet them for the first time. For full strength: /rpg rules hard on | Since 0.8.3 (Dec 23) |
+| The last one standing | When the others of your band are down, the one who is left hits twice as hard and is hit twice as hard, until somebody stands beside them again. Before, a Tank left alone could shield himself for twenty rounds and nobody could end the fight | With the new enemies |
+| The last boss can be reached | Once the Great Void Eye has lost a third of its health, the Tentacles in front of it wither and it calls no more | With the new enemies |
 
 How often the simulated player wins a whole journey of three lands with four heroes:
 
-- **Today’s enemies: 99.8 to 100%** (1,000 journeys for each of five bands). That is easy on purpose while the look is what you are testing. A person makes mistakes the simulated player does not.
-- **The new enemies: 85.4 to 88.1%** (2,000 for each band). They wait behind `/rpg rules foes on` until they have been seen in your game.
+- **The first eight enemies: 99.8 to 100%** (1,000 journeys for each of five bands). That is easy on purpose while the look is what you are testing. A person makes mistakes the simulated player does not.
+- **The lands’ own enemies: 100% for a careful player, 98% for one who wastes three turns in ten, 82% for one who wastes half of them** (your four heroes, 100 journeys each, blows 30% softer as they play since 0.8.3). At full strength it is 93.5, 67 and 17%.
