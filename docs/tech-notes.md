@@ -3562,3 +3562,39 @@ leaves, never by a task of the world he may leave (`OnFoot.waitsNoMore`). Whatev
 taken from a player is kept by his id (`Hotbars`, `Modes`, `Screens`) and given back wherever he turns up.
 
 **`EventTitleUtil.showEventTitleToPlayer`** says its second line may be null and fails when it is: send `Message.empty()`.
+
+## What one play of 43 minutes showed, and where the client writes its faults down (2026-12-23, Hytale 0.8.3, build 0.8.2-f)
+
+**The client keeps a log of its own**: `UserData/Logs/<date>_client.log`. It names what the server cannot know. After every play:
+`grep -a -v SingleplayerServer <log> | grep -a "WARN\|ERROR" | cut -d'|' -f2- | sort | uniq -c | sort -rn`. On Dec 23 it said, and no test here had:
+
+| Its line | What it was |
+|---|---|
+| `Could not find particle system settings: Rpg_Prop_Crit` (17 times) | A prop's name sent as a particle system (`NumberCue`). A prop is a body that is stood up; `EffectCue.particle` now refuses one |
+| `Texture width/height must be a multiple of 32 and at least 32x32: Items/.../Mote_Blood_Texture.png (256x16)` | Nine textures of motes, lines and worn things 16 or 8 px high. `prop3.write_model` pads them; `PropAssetsTest.everyTextureHasASizeTheClientTakes` |
+| `Missing third person animation for item: Rpg_Folk/Walk` and 100 more | An item set of ours without the movement clips; the body's own model has them, so nothing is missing on the screen |
+| `Couldn't find attachment target: R-Attachment` | One for each shot of the Skeleton Archer: the game's own bow clip |
+| `A Equipment packet had been received on the local player` | One for each time a hand is given something; nothing comes of it |
+
+**A shove on a player.** `KnockbackComponent` with `ChangeVelocityType.Set` and **no `VelocityConfig`** never slows down: 6 blocks a second threw him 60 blocks in 0.43 s, 15 the first time. Every blow of the game carries one
+(`Common_Melee_Damage`: air 0.97 and 0.96, ground 0.94 and 0.3, threshold 3, `Exp`). `Wander.push` carries the same now, and puts him back where he stood should it ever happen again.
+
+**Many of the game's particle systems never end.** `Effect_Heal`, `Aura_Heal`, `Buff_Windstrikes`, `Ability_Windstrikes`, `Effect_Poison`, `Void_Shield`, `Sword_Charge` have no `LifeSpan` and spawners with `TotalParticles` -1 or none:
+`ParticleUtil.spawnParticleEffect(..., duration 0, ...)` leaves them in the world for good. The crosses of every Mend stood on the road and in his eyes when he was given them back. `EffectCue.particle` gives everything an end (`MOST`, 2.5 s; `look.json` `seconds.land`, 1.1).
+
+**F on a block** is the game's unless `UseBlockEvent.Pre` is cancelled: the camp's furnace opened the game's window with his own bag in it. On a journey only a seat, a door and a lamp are left to it (`BlockUse`: a use whose interactions
+are all `ChangeStateInteraction`); anything else is taken as meant for the nearest thing of the place or station of the camp.
+
+**The abilities' slots** Q, E and R at the lower right are `HudComponent.Abilities`; hidden with the rest now.
+
+**A name over a head (`Nameplate`)** is as large as the world makes it: half a block away it goes across the whole screen. `world/Signs` takes it down within 4.2 blocks of his eyes and puts it back beyond 5.
+
+**The flame staff's fire** (`Weapon_Staff_Crystal_Flame`) is a third of the picture in his own hand; his staff on the road is the same model without particles (`Rpg_Road_Staff_Flame`).
+
+**A stance held with the wrong thing in the hand.** `Spear:Idle` is the battleaxe's (the set's parent): the shaft lies across the body, 27 px before it. With a staff it looked as if the Healer sat with it on her lap through every fight.
+How a held thing's long side lies in a clip: pose the player's skeleton (`tools/clip_times.py`, `Rig`) and turn (0, 1, 0) by `R-Attachment`. Upright (up 0.9 or more, clear of the body): `Staff:Idle`, `Longsword:Idle`,
+`Battleaxe:CastLeftCharging`; aslant in front of the body: `Spear:Guard`; level: `Sword:Idle`, `Bow:Idle`, `Club:Idle`, the bare `Idle`.
+
+**The wolf's face** on the turn bar stayed empty (its mask and its picture are in order and the client says nothing): creatures have painted heads of our own since (`design/render/creatures5.py`), so the bar needs no picture of the game's.
+
+**His PC while he played and filmed**: 99 degrees on the processor, by his own tool on the screen.

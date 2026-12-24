@@ -26,6 +26,8 @@ first. `reference.md` beside this file has the standing text; the tech notes' "D
    refuses clicks.
 7. **Reading what happened.** The newest `UserData/Saves/<world>/logs/*_server.log` has every line of ours. A click
    that did nothing is read there (check 15 logs each click) before the game is blamed.
+   The client's own log, `UserData/Logs/<date>_client.log`, names every texture, particle system and clip it could not use:
+   read its `WARN` lines after every play (tech notes, "What one play of 43 minutes showed").
 8. **Studying a clip.** `tools/study/` in the VM: `fight_video.py` (timeline, contact sheets, sound levels),
    `camera_motion.py`, `still_frames.py`, `frame_strip.py`, `fight_flashes.py`, `hit_times.py`.
 9. **Leaving.** Put back what the test changed, leave the world at the main menu if he is away, release the lock,
