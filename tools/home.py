@@ -234,6 +234,7 @@ def gate(h):
     # what hangs from it: a lamp from every land there is
     for x, n, lamp in ((-3, 2, KWEEBEC), (-2, 0, LAMP), (0, 1, DESERT), (1, 3, LAMP), (3, 1, TEMPLE)):
         h.hang(lamp, x, g + 9, z, n)
+    p.put(9, g + 9, z, 'Fragment_Rpg_Sign_Road', SOUTH)                      # and at its thin end the sign of the road, for whoever looks up from the fire
     # the great lantern
     great_lantern(p, -12, g + 2, z)
     for a, b in ((-1, 0), (1, 0)):
@@ -468,6 +469,8 @@ def signs(h):
     h.on('Halloween_Basket_Straw', 7, -15)
     h.on(CROOK, 3, -13, WEST)
     h.on('Furniture_Kweebec_Lantern', 3, -9)
+    for x, q in ((-3, -9), (4, -10)):                                         # the band's colours to either side of the way in
+        h.on('Fragment_Rpg_Camp_Banner', x, q, NORTH)
 
 
 def lights(h):
@@ -695,6 +698,7 @@ def stage5():
     put = lambda a, b, c, n, t=0: p.put(a, b, c, n, t)
     stall(put, 9, -9, 1, SOUTH, 'Red', ['Food_Pie_Apple', 'Food_Bread', 'Food_Cheese'])
     stall(put, 15, -9, 1, SOUTH, 'Green', ['Deco_Potion', 'Furniture_Royal_Magic_Potion_Glow', 'Deco_Scroll'])
+    put(12, 5, -8, 'Fragment_Rpg_Bunting', SOUTH)
     h.on('Halloween_Wagon', 15, -3, WEST)
     for a, b, n, up in ((12, -3, 'Furniture_Tavern_Barrel', 0), (11, -3, 'Halloween_Basket_Pumpkin', 0), (13, -9, 'Furniture_Village_Crate', 0), (12, -9, 'Furniture_Village_Crate', 0), (12, -9, 'Deco_Halloween_Pumpkin_Lamp_Orange', 1), (12, -10, 'Plant_Hay_Bundle', 0)):
         h.on(n, a, b, 0, up)
@@ -733,6 +737,10 @@ def stage5():
     festoon(p, (SHIP[0] + 1, 17, SHIP[2] + 6), (-3, 14, SHIP[2] + 6), [KWEEBEC, LAMP, KWEEBEC], 4)
     h.post('Wood_Redwood_Trunk', 6, -8, 1)
     h.post('Wood_Redwood_Beam', 6, -8, 8, up=1)
+    y0 = h.top(6, -8)
+    for q in (-7, -6, -5):                                                    # an arm of it over the lane, with the market's sign
+        p.put(6, y0 + 5, q, 'Wood_Redwood_Beam', 4)
+    p.put(6, y0 + 4, -6, 'Fragment_Rpg_Sign_Goods', WEST)
     festoon(p, (6, 9, -7), (x - 4, 12, -7), [LAMP, KWEEBEC, TEMPLE], 2)
     h.goals['hollow in the tree'] = [2.5, 6, 14.5]
     h.goals['market'] = [12.5, 2, -5.5]

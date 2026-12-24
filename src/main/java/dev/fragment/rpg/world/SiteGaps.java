@@ -30,7 +30,7 @@ final class SiteGaps {
         if (s.kind().equalsIgnoreCase("camp")) fill(r, c, stations, STATIONS);
         if (s.kind().equalsIgnoreCase("place") && s.id() != null) fill(r, c, things, THINGS.getOrDefault(s.id(), Map.of()));
         return new Site(s.kind().toLowerCase(Locale.ROOT), s.id(), s.stand(), s.face(), s.foes(), things, stations, s.seats() == null ? List.of() : s.seats(),
-                s.ways() == null ? List.of() : s.ways(), s.fightAt(), s.fightYaw());
+                s.ways() == null ? List.of() : s.ways(), s.fightAt(), s.fightYaw(), s.rooms());
     }
 
     /** A stop on ground that could not be dressed: its enemies in a row beyond the middle, a fork's ways where the road parts; fill has the rest. */

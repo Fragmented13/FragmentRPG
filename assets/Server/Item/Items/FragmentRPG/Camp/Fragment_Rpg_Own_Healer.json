@@ -1,0 +1,39 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.items.Fragment_Rpg_Own_Healer.name"
+  },
+  "Icon": "Icons/ItemsGenerated/Furniture_Crude_Brazier.png",
+  "Categories": [
+    "Blocks.Deco"
+  ],
+  "MaxStack": 1,
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/FragmentRPG/Camp/Own_Healer.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/FragmentRPG/Camp/Own_Healer.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "Flags": {
+      "IsStackable": false
+    },
+    "HitboxType": "Pumpkin",
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "BlockParticleSetId": "Wood",
+    "Light": {
+      "Color": "#a83",
+      "Radius": 5
+    }
+  }
+}

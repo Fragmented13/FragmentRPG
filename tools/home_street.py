@@ -224,6 +224,12 @@ def yard(p):
     p.put(cx + 3, 1, cz - 3, 'Deco_Iron_Stack')
     p.put(cx + 4, 1, cz - 2, 'Furniture_Tavern_Barrel')
     p.put(cx - 2, 1, cz - 4, 'Furniture_Lumberjack_Lamp', NORTH)
+    for y in range(1, 7):                                                     # and the sign for it, for whoever comes along the boards
+        p.put(cx + 5, y, cz - 1, 'Wood_Softwood_Beam')
+    for z in (cz - 5, cz - 4, cz - 3, cz - 2):
+        p.put(cx + 5, 7, z, 'Wood_Softwood_Beam', 4)
+    p.put(cx + 5, 7, cz - 1, 'Wood_Softwood_Beam')
+    p.put(cx + 5, 6, cz - 4, 'Fragment_Rpg_Sign_Train', EAST)
     for (x, z), t in sorted(i.tops.items()):
         e = i.edge(x, z)
         if .74 < e < .84 and not (z < cz - 1 and x > cx) and x < cx + 5 and p.free(x, t + 1, z) and (x + z) % 2 == 0:
