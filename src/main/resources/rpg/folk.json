@@ -1,5 +1,5 @@
 {
- "about": "Who stands at the stops of the road and is no enemy (Dec 22, 2026; Claude's call). Written by hand; tools/folk_rpg.py makes the models, roles, held things and clips from it, foot/Folks.java reads it and world/Folk.java plays it. people: dressed as the band is (heroes.json says how a person is written); only pieces of the game's whose files were read on Dec 21, and pieces of ours (design/render/folk3.py). creatures: a model of the game's, or one of ours, on a role of ours that has no mind of its own. stops: by kind and id, a row for everybody there. at: a spot of the site, or [right, ahead] from its middle as sites.json has it, with up and back where that is not enough; on: they stand in or on a thing; plate: a name over their head; face: a letter, [right, ahead], or the spot's own way; turns: body, head or none, toward him; see: how near he is noticed. does: what they do, by what is going on: wait, near (he has come near), ask (the question is open), and the moods a stop's ends name for each answer: one for an answer without a roll, else for the best, the good, the bare and the bad one. A step is a clip that goes on, a clip and its ms, '- ms' (stands), 'to right ahead [run]', 'face him|N|E|S|W', 'road [clip]' (off ahead along the road), 'up [clip]' (flies on ahead), 'off [clip]' (off into the land beside the road), 'sink ms', 'gone'. After the last step they wait on. stir: what they do now and then while they wait. loop: a small scene that plays while nobody is near: [ms, whose row, step]. heard: what is heard of a clip, from where they are: [a sound of ours, when in the clip, ms, how loud beside its own level]; every: how long a turn is where the clip goes round.",
+ "about": "Who stands at the stops of the road and is no enemy (Dec 22, 2026; Claude's call). Written by hand; tools/folk_rpg.py makes the models, roles, held things and clips from it, foot/Folks.java reads it and world/Folk.java plays it. people: dressed as the band is (heroes.json says how a person is written); only pieces of the game's whose files were read on Dec 21, and pieces of ours (design/render/folk3.py). creatures: a model of the game's, or one of ours, on a role of ours that has no mind of its own. size: how far to a side and how high somebody reaches as they are at their stop (the wolves lie, the climber lies on his back), where that is not a person standing or the box of a model of ours; world/Shot frames them by it. stops: by kind and id, a row for everybody there. at: a spot of the site, or [right, ahead] from its middle as sites.json has it, with up and back where that is not enough; on: they stand in or on a thing; plate: a name over their head; face: a letter, [right, ahead], or the spot's own way; turns: body, head or none, toward him; see: how near he is noticed. does: what they do, by what is going on: wait, near (he has come near), ask (the question is open), and the moods a stop's ends name for each answer: one for an answer without a roll, else for the best, the good, the bare and the bad one. A step is a clip that goes on, a clip and its ms, '- ms' (stands), 'to right ahead [run]', 'face him|N|E|S|W', 'road [clip]' (off ahead along the road), 'up [clip]' (flies on ahead), 'off [clip]' (off into the land beside the road), 'sink ms', 'gone'. After the last step they wait on. stir: what they do now and then while they wait. loop: a small scene that plays while nobody is near: [ms, whose row, step]. heard: what is heard of a clip, from where they are: [a sound of ours, when in the clip, ms, how loud beside its own level]; every: how long a turn is where the clip goes round.",
  "people": {
   "Tally": {"pronoun": "he", "age": 71, "scale": 1.13, "words": "tall, a grey hood and cape, dark skin, a white beard, eyes like lamps, a jar of bone dice at his belt, one mustard mitten, a long notched stick with a lantern hung from it",
    "skin": {"bodyCharacteristic": "Muscular.16", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Honey", "undertop": "LongSleeveShirt.Cream", "overtop": "TrenchCoat.Black", "pants": "LeatherPants.Black", "shoes": "Boots_Long.BrownDark"},
@@ -28,7 +28,7 @@
   "Water": {"pronoun": "she", "age": 40, "words": "dark skin, black hair in a knot, a blue robe, a yoke with a bucket at each end",
    "skin": {"bodyCharacteristic": "Default.16", "face": "Face_MakeUp_Mascara", "ears": "Default", "mouth": "Mouth_Soft_Smile", "eyes": "Medium_Eyes.Honey", "eyebrows": "Thin.Black", "haircut": "VikinManBun.Black", "undertop": "LongSleeveShirt.White", "overtop": "BulkyShirt_RoyalRobe.Blue", "pants": "DesertDress.Blue", "shoes": "LeatherBoots.Brown"},
    "ours": ["Yoke"]},
-  "Climber": {"pronoun": "he", "age": 31, "scale": 1.02, "words": "on his back, his hat laid over his face, a red vest, a coil of rope still on his shoulder",
+  "Climber": {"pronoun": "he", "age": 31, "scale": 1.02, "size": [0.95, 0.5], "words": "on his back, his hat laid over his face, a red vest, a coil of rope still on his shoulder",
    "skin": {"bodyCharacteristic": "Muscular.03", "face": "Face_Neutral", "ears": "Default", "mouth": "Mouth_Default", "eyes": "Medium_Eyes.Brown", "eyebrows": "Medium.Black", "haircut": "FrontFlick.Black", "undertop": "LongSleeveShirt.Blue", "overtop": "LeatherVest.Red", "pants": "LeatherPants.Black", "shoes": "Boots_Long.BrownDark"},
    "ours": ["RopeCoil", "HatOverFace"]}
  },
@@ -40,14 +40,14 @@
   "Rpg_Folk_Hook": {"model": "BoatHook", "moves": "Staff", "like": "Weapon_Staff_Mithril", "name": "A boat hook"}
  },
  "creatures": {
-  "Dicer1": {"model": "Trork_Brawler", "words": "the one who asks"},
-  "Dicer2": {"model": "Trork_Mauler", "words": "the one who wins"},
-  "Dicer3": {"model": "Trork_Hunter", "words": "the one who loses"},
-  "Runaway": {"model": "Trork_Hunter", "words": "a deserter with a sack of other people's things"},
-  "Owl": {"model": "Owl_Brown", "words": "the owl in the cage"},
-  "Raven": {"model": "Raven", "words": "the climber's raven"},
-  "Frog": {"model": "Frog_Green", "words": "whoever tasted it last"},
-  "Wolf": {"model": "Wolf_Black", "words": "asleep across the path"},
+  "Dicer1": {"model": "Trork_Brawler", "size": [0.85, 2.3], "words": "the one who asks"},
+  "Dicer2": {"model": "Trork_Mauler", "size": [0.85, 2.3], "words": "the one who wins"},
+  "Dicer3": {"model": "Trork_Hunter", "size": [0.85, 2.3], "words": "the one who loses"},
+  "Runaway": {"model": "Trork_Hunter", "size": [0.85, 2.3], "words": "a deserter with a sack of other people's things"},
+  "Owl": {"model": "Owl_Brown", "size": [0.48, 0.92], "words": "the owl in the cage"},
+  "Raven": {"model": "Raven", "size": [0.35, 0.6], "words": "the climber's raven"},
+  "Frog": {"model": "Frog_Green", "size": [0.4, 0.6], "words": "whoever tasted it last"},
+  "Wolf": {"model": "Wolf_Black", "size": [1.0, 0.9], "words": "asleep across the path"},
   "Hand": {"ours": "BoneHand", "scale": 1.5, "clips": "HAND", "box": [0.35, 0.35, 1.0], "words": "what twitches under the heap, a brass ring on it"},
   "Dice": {"ours": "BoneDice", "clips": "DICE", "box": [0.3, 0.3, 0.25], "words": "the Trorks' pair of bones"},
   "Rope": {"ours": "TollRope", "clips": "ROPE", "box": [0.3, 2.9, 1.4], "words": "the bridge keeper's, from post to post"}

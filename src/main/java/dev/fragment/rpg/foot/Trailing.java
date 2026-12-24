@@ -15,7 +15,8 @@ public final class Trailing {
     static final double STEP = 0.5;
     static final int KEPT = 60;
     /** A follower sets out when its place is this far off, and stands when it is this near. */
-    static final double SET_OUT = 1.1, THERE = 0.22;
+    public static final double SET_OUT = 1.1;
+    static final double THERE = 0.22;
     /** The fastest a follower runs, blocks a second (a sprinting player makes 7), and how quickly it gets there. */
     public static final double FAST = 8.2;
     static final double GAIN = 2.6, QUICKEN = 16;

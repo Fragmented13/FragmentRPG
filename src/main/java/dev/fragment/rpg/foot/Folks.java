@@ -85,8 +85,19 @@ public final class Folks {
         }
     }
 
-    /** Somebody's looks: their NPC role (tools/folk_rpg.py makes one for each), and what they are in words. */
-    public record Body(String who, String role, String words, boolean person) { }
+    /** Somebody's looks: their NPC role (tools/folk_rpg.py makes one for each), what they are in words, how far to a side and how high they reach as they are at their stop, blocks; body: not a thing with clips of its own (dice, a rope). */
+    public record Body(String who, String role, String words, boolean person, double half, double tall, boolean body) {
+        /** A person of the usual size (Look.PERSON). */
+        static final double HALF = 0.39, TALL = 1.89;
+
+        static Body read(String who, JsonObject o, boolean person) {
+            JsonArray size = o.getAsJsonArray("size"), box = o.getAsJsonArray("box");
+            double scale = number(o, "scale", 1);
+            return new Body(who, "Rpg_Folk_" + who, o.get("words").getAsString(), person,
+                    size != null ? size.get(0).getAsDouble() : box != null ? scale * Math.max(box.get(0).getAsDouble(), box.get(1).getAsDouble()) : scale * HALF,
+                    size != null ? size.get(1).getAsDouble() : box != null ? scale * box.get(2).getAsDouble() : scale * TALL, !o.has("ours") || person);
+        }
+    }
 
     /** What is heard of a clip: a sound of ours, when in the clip, ms, how loud beside its own level; every: how long a turn of a clip is that goes round, or 0. */
     public record Heard(String sound, int at, double loud, int every) { }
@@ -106,7 +117,7 @@ public final class Folks {
     Folks(JsonObject o) {
         for (String kind : List.of("people", "creatures")) {
             for (Map.Entry<String, JsonElement> e : o.getAsJsonObject(kind).entrySet()) {
-                bodies.put(e.getKey(), new Body(e.getKey(), "Rpg_Folk_" + e.getKey(), e.getValue().getAsJsonObject().get("words").getAsString(), kind.equals("people")));
+                bodies.put(e.getKey(), Body.read(e.getKey(), e.getValue().getAsJsonObject(), kind.equals("people")));
             }
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("heard").entrySet()) {

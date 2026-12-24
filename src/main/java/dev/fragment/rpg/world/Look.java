@@ -208,9 +208,11 @@ final class Look {
 
     /**
      * A part that is new to the client, and can be left out by look.json's "walk" should it ever be refused: "screen" (WayHud), "light" (Beacon),
-     * "bag" (the game's lock on a player's inventory while his hotbar is ours: Hotbars.take).
+     * "bag" (the game's lock on a player's inventory while his hotbar is ours: Hotbars.take). "shot": the picture of a question is chosen and cut to
+     * (OnFoot.picture); without it the camera glides out over his shoulder and back, as it did until Dec 23.
      */
     boolean walk(String part) {
+        if ("false".equals(System.getProperty("fragment.rpg.walk." + part))) return false;
         return !look.has("walk") || !look.getAsJsonObject("walk").has(part) || look.getAsJsonObject("walk").get(part).getAsBoolean();
     }
 
