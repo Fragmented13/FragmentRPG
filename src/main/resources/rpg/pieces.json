@@ -131,7 +131,8 @@
   "Taunt": {"model": "Rpg_Prop_Taunt", "ms": 1600, "tall": 1.5, "wide": 1.5},
   "Chant": {"model": "Rpg_Prop_Chant", "ms": 1600, "tall": 1.5, "wide": 1.5},
   "Edge": {"model": "Rpg_Prop_Edge", "ms": 1400, "tall": 1.5, "wide": 1.5},
-  "Bile": {"model": "Rpg_Prop_Bile_Splash", "ms": 1233, "tall": 1.5, "wide": 1.5}
+  "Bile": {"model": "Rpg_Prop_Bile_Splash", "ms": 1233, "tall": 1.5, "wide": 1.5},
+  "Bile_Gathers": {"model": "Rpg_Prop_Bile_Gathers", "ms": 1567, "tall": 1.5, "wide": 1.5}
  },
  "grows": {
   "level Mage": [{"at": 0, "piece": "Level_Mage", "where": "feet"}],

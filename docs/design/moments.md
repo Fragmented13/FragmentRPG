@@ -38,7 +38,7 @@ The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is
 | Boss | He sees | Length |
 |---|---|---|
 | Trork Chieftain | A wall of sharpened logs, roped together, fills the gap. It shakes at each of his three steps, harder each time; at 1.4 s **he walks through it**: the logs fly in two, the stumps stay. Then over the shoulder of whoever stands in front: the axe comes down and the ground splits from his feet to hers | 5.4 s |
-| Aberrant Brute | The belly, level with the eye; two slow steps, the grass goes wet; it swells, and gives: a splash of bile, the grass flies off the ground, all four start | 4.5 s |
+| Aberrant Brute | The belly, level with the eye; two slow steps, the grass goes wet. It swells: **bubbles of bile come up round him**, more and more; over the shoulder of whoever stands in front, quite still; and it gives: a great splash, the grass flies off the ground, all four start | 4.5 s |
 | Hedera | **A bud of roots** as thick as arms grows out of the grass where she is to stand; it swells, its thorns stand up; at 0.9 s it opens like a flower, leaves and petals burst out, and she stands in its middle | 3.6 s |
 | Firesteel Golem | Iron plates lie about it in the grass. One after another they lift, hang, turn, go red at their edges and **fly home** onto its chest, its shoulders, its arms, a ring and a star at each; at 1.5 s the furnace in it opens | 4.2 s |
 | Feastmaster | He comes up behind **his table**: a red cloth, a roast, pies, cups, two candles. It hops at each of his steps. At 2.1 s he brings both fists down on it, it breaks in the middle, and the feast flies | 4.9 s |

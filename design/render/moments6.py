@@ -2616,7 +2616,7 @@ AGAIN = {"Hawk": "Guest_Fire_Hawk", "Great_Shield": "Guest_Great_Shield:3", "Sta
          "Plates": "Worn_Plates:3", "Burn": "Worn_Burn", "Frozen": "Worn_Frozen", "Lantern": "Worn_Lantern", "Coin": "Worn_Coin", "Target": "Worn_Target:3", "Turned": "Worn_Turned", "Mist": "Worn_Mist", "Slabs": "Worn_Slabs:3", "Thorns": "Worn_Thorns",
          "Trail": "Worn_Trail", "Ribbon": "Worn_Ribbon", "Copper": "Worn_Copper", "Nail": "Worn_Nail", "Bomb": "Worn_Bomb:3", "Iron": "Worn_Iron:3", "Buffet": "Worn_Buffet", "Cracked_Die": "Worn_Cracked_Die", "Wounds": "Worn_Wounds:3",
          "Petals": "Worn_Petals", "Dizzy": "Worn_Dizzy", "Stagger": "Worn_Stagger", "Hearth": "Worn_Hearth", "Deep_Burn": "Worn_Deep_Burn", "Ash": "Worn_Ash", "Spear": "Worn_Spear", "Paw": "Worn_Marked", "Stone": "Worn_Stone:4",
-         "Shout": "Prop_Shout", "Undo": "Prop_Undo", "Sidestep": "Prop_Sidestep", "Quake": "Prop_Quake", "Taunt": "Prop_Taunt", "Chant": "Prop_Chant", "Edge": "Prop_Edge", "Bile": "Prop_Bile_Splash"}
+         "Shout": "Prop_Shout", "Undo": "Prop_Undo", "Sidestep": "Prop_Sidestep", "Quake": "Prop_Quake", "Taunt": "Prop_Taunt", "Chant": "Prop_Chant", "Edge": "Prop_Edge", "Bile": "Prop_Bile_Splash", "Bile_Gathers": "Prop_Bile_Gathers"}
 # an evolution: what gathers, and then each thing that is there: (word, where on them, size) or (word, where, size, (ahead, left, up))
 FORMS = {
     # the Mage

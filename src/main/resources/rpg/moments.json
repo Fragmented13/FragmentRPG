@@ -72,7 +72,7 @@
   "brute-comes": {"length": 4500, "beats": [
     {"at": 1360, "do": "sound", "as": "enters"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 900}, {"at": 0, "do": "shot", "shot": "belly", "speed": 1.0},
     {"at": 100, "do": "comes", "from": 3.5, "ms": 1400, "steps": [350, 1350], "loud": [0.35, 0.6], "jolt": [0.4, 0.8], "leaves": "wet"},
-    {"at": 1500, "do": "sound", "as": "voice"}, {"at": 2600, "do": "clip", "role": "enters", "lands": true}, {"at": 1700, "do": "title", "ms": 1950},
+    {"at": 1500, "do": "sound", "as": "voice"}, {"at": 1200, "do": "piece", "piece": "Bile_Gathers", "where": "it", "ahead": 0.5, "side": 0.12, "size": 1.05}, {"at": 2600, "do": "clip", "role": "enters", "lands": true}, {"at": 1700, "do": "title", "ms": 1950},
     {"at": 2420, "do": "shot", "shot": "shoulder", "speed": 1.0},
     {"at": 2600, "do": "sound", "as": "blow"}, {"at": 2600, "do": "lay", "look": "blown", "where": "around"}, {"at": 2600, "do": "shake", "jolt": 1.0, "ms": 200}, {"at": 2600, "do": "piece", "piece": "Bile", "where": "it", "ahead": 1.0, "size": 1.3},
     {"at": 2660, "do": "band", "who": "all", "role": "ready", "gap": 70, "ms": 1000},
