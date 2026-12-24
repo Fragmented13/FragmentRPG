@@ -56,8 +56,11 @@ final class Works {
         return out;
     }
 
-    /** Trodden ground half a block high: the edge of every step of a road is made of it, so that a road is walked and never jumped (Trail.ramp). */
-    static final String RAMP = "Soil_Pathway_Half";
+    /** A land's block of half a block's height ("step" in rpg/lands.json): the edge of every step of a road is made of it, so that a road is walked and never jumped (Trail.ramp). */
+    static String ramp(Lands.Def def) {
+        List<String> of = def.dress().get("step");
+        return of == null || of.isEmpty() ? "Soil_Pathway_Half" : of.getFirst();
+    }
 
     /**
      * The cells that turn the land into the plan between two columns of x: cut and filled ground, the road's own soil worn
@@ -70,7 +73,7 @@ final class Works {
         Shaper.Plan p = t.plan;
         int dirt = b.index(def.fill()), plank = b.index(def.planks());
         int[] path = ids(b, def.path()), side = ids(b, def.side());
-        int half = b.index(RAMP);
+        int half = b.index(ramp(def));
         for (int x = Math.max(x0, m.x0); x <= Math.min(x1, m.x0 + m.w - 1); x++) {
             for (int z = Math.max(z0, m.z0); z <= Math.min(z1, m.z0 + m.d - 1); z++) {
                 int i = m.i(x, z), want = p.want[i] == LandMap.NONE && p.wroteAs[i] != 0 ? m.ground[i] : p.want[i], have = p.wroteAs[i] != 0 ? p.wrote[i] : p.healed[i] != LandMap.NONE ? p.healed[i] : m.ground[i];

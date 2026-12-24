@@ -232,10 +232,10 @@ final class Sites {
         d.before.add(b.place(null, r.world(), null, null));
     }
 
-    /** What a camp gets once it stands (Camp.furnish), in one go; it goes again with the site. */
-    static void furnish(Realm r, Site site, List<Camp.Put> what) {
+    /** What a camp gets once it stands (Camp.furnish), in one go; it goes again with the site. Gives how much of it stands there then. */
+    static int furnish(Realm r, Site site, List<Camp.Put> what) {
         Dressed d = of(r, site);
-        if (d == null || what.isEmpty()) return;
+        if (d == null || what.isEmpty()) return 0;
         BlockSelection b = new BlockSelection();
         for (Camp.Put p : what) {
             BlockType t = BlockType.getAssetMap().getAsset(p.block());
@@ -248,6 +248,8 @@ final class Sites {
         }
         b.tryFixFiller(true);
         d.before.add(b.place(null, r.world(), null, null));
+        Cells now = new Cells(r.world());
+        return (int) what.stream().filter(p -> now.id(p.x(), p.y(), p.z()) == BlockType.getAssetMap().getIndex(p.block())).count();
     }
 
     /** Shows that a thing was used: a chest open, a seam broken, a notice torn, a pot on the fire. state: one of the block's own states. */

@@ -1396,7 +1396,10 @@ final class OnFoot implements Questions.Host {
         hourTo = 19.4;
         dress(c, "camp", null, null, List.of(), s -> {
             aim(s.fightAt());
-            if (raw != null) piece("the camp made theirs", () -> Sites.furnish(realm, raw, Camp.furnish(raw, journey.party().stream().map(u -> u.def.name).toList(), journey.beaten())));
+            if (raw != null) piece("the camp made theirs", () -> {
+                List<Camp.Put> theirs = Camp.furnish(raw, journey.party().stream().map(u -> u.def.name).toList(), journey.beaten());
+                log("the camp is theirs: %d of %d things stand, %d creatures beaten", Sites.furnish(realm, raw, theirs), theirs.size(), journey.beaten().size());
+            });
             Opens.next(realm, c, -1);
             then.run();
         });
