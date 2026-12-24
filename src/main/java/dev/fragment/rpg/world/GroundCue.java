@@ -136,6 +136,15 @@ final class GroundCue implements Runner, Grounds.Floor {
         if (look != null && u.place != null) lay(key(b, u, word), look, Grounds.Place.spot(Grounds.Foot.of(u.place).f(), u.place.r()), 0, feet(b), now);
     }
 
+    /** It stands in another seat now: what its statuses leave under it is there, and no longer where it stood. */
+    void stands(Battle b, BattleUnit u, long now) {
+        for (String word : List.copyOf(u.marks)) {
+            String look = state.left(word);
+            if (look == null || u.place == null) continue;
+            if (!lay(key(b, u, word), look, Grounds.Place.spot(Grounds.Foot.of(u.place).f(), u.place.r()), 0, feet(b), now)) lift(key(b, u, word), now);
+        }
+    }
+
     void gone(Battle b, BattleUnit u, String word, long now) {
         if (state.left(word) != null) lift(key(b, u, word), now);
     }

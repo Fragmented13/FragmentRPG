@@ -1176,6 +1176,18 @@ final class Battle {
 
     /** ... but for those who come to their new seats on a way of their own (MoveCue.Way): their seats are given and they are left alone. */
     void regroup(int ms, long now, java.util.Set<BattleUnit> own) {
+        regroup(ms, now, own, false);
+    }
+
+    /** How much nearer the eye must come for it to be worth their walk, of its distance to a whole formation. */
+    private static final double WORTH = 0.04;
+
+    /** Some of them have fallen: those that are left stand in the middle of their side, if the picture comes nearer to everybody by it. */
+    void closeUp(int ms, long now) {
+        regroup(ms, now, java.util.Set.of(), true);
+    }
+
+    private void regroup(int ms, long now, java.util.Set<BattleUnit> own, boolean nearer) {
         if (lineup == null || arena == null) return;
         List<BattleUnit> standing = new ArrayList<>();
         List<Stage.Size> sizes = new ArrayList<>();
@@ -1188,9 +1200,11 @@ final class Battle {
         }
         if (standing.isEmpty()) return;
         Lineup l = lineup.again(look, sizes, back);
+        if (nearer && l.shot.back() > lineup.shot.back() - WORTH) return;
         lineup = l;
         arena.enemySeats.clear();
         StringBuilder line = new StringBuilder();
+        List<BattleUnit> moved = new ArrayList<>();
         for (int i = 0; i < standing.size(); i++) {
             BattleUnit u = standing.get(i);
             Stage.Seat s = l.enemies.get(i);
@@ -1212,9 +1226,15 @@ final class Battle {
             Battle.pose(store(), u.ref, true);
             if (u.pos.distanceSquared(to) > 0.01) Battle.turn(store(), u.ref, Battle.yawToward(u.pos, to));
             MoveCue.slide(this, new MoveCue.Slide(this, u, new Vector3d(u.pos), to, now, Math.max(1, ms), false, true, null));
+            moved.add(u);
             line.append(String.format(" %s %.2f %.2f", u.unit.name, s.f(), s.r()));
         }
         reframe();
+        if (!moved.isEmpty()) runners.add(t -> {                // what burns or freezes the ground under one goes with it, once it is there
+            if (t < now + ms) return true;
+            if (state != State.DONE) for (BattleUnit u : moved) if (u.live() && !u.down) ground().stands(this, u, t);
+            return false;
+        });
         plugin.info("fight %s: the enemies stand again (f r):%s; eye %.1f %.1f %.1f", Long.toHexString(startedAt), line,
                 l.shot.eye()[0], l.shot.eye()[1], l.shot.eye()[2]);
     }

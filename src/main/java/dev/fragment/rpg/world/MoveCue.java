@@ -43,6 +43,10 @@ final class MoveCue {
             b.regroup(Math.max(1, c.lasts), now);
             return;
         }
+        if (c.what.equals("closeUp")) {         // fewer of them stand than a round ago
+            b.closeUp(Math.max(1, c.lasts), now);
+            return;
+        }
         BattleUnit u = b.of(c.unit);
         if (u == null || !u.live()) return;
         if (c.what.equals("comes")) {           // a boss walks into its scene (moments.json)

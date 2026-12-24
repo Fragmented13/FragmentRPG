@@ -206,6 +206,12 @@ final class Look {
                 o.get("left").getAsDouble(), o.get("right").getAsDouble(), Math.max(1, o.get("back").getAsDouble()));
     }
 
+    /** How near the overview may come where few stand (stage.json camera.columns.nearest): 1 is where a whole formation has it at its nearest. */
+    double nearest() {
+        JsonObject k = camera().getAsJsonObject("columns");
+        return k.has("nearest") ? Math.min(1, Math.max(0.5, k.get("nearest").getAsDouble())) : 1;
+    }
+
     /**
      * A part that is new to the client, and can be left out by look.json's "walk" should it ever be refused: "screen" (WayHud), "light" (Beacon),
      * "bag" (the game's lock on a player's inventory while his hotbar is ours: Hotbars.take). "shot": the picture of a question is chosen and cut to

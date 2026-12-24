@@ -127,7 +127,7 @@ final class Lineup {
         if (ranks == Stage.Ranks.COLUMNS) {
             Stage.Columns c = columns(new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), lens));
             seats = c.seats();
-            shot = c.shot();
+            shot = Stage.fit(seats, lens, ASPECT, look.rankNumbers(), look.nearest());
             partySpread = c.partySpread();
             enemySpread = c.enemySpread();
         } else {
@@ -171,7 +171,7 @@ final class Lineup {
         }
         // the columns' own eye and rows (0.1.33): a fall in the first d20 fights put the camera back on the echelon's
         // low overview, the horizon in the picture (seen Dec 12)
-        if (ranks == Stage.Ranks.COLUMNS) return Stage.fit(held, look.lens(ranks), ASPECT, look.rankNumbers());
+        if (ranks == Stage.Ranks.COLUMNS) return Stage.fit(held, look.lens(ranks), ASPECT, look.rankNumbers(), look.nearest());
         return Stage.fit(held, look.lens(ranks), ASPECT);
     }
 
@@ -189,7 +189,7 @@ final class Lineup {
         if (ranks == Stage.Ranks.COLUMNS) {
             Stage.Columns c = Stage.enemiesAgain(party, partySpread, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ASPECT);
             theirs = new ArrayList<>(c.seats().subList(party.size(), c.seats().size()));
-            s = c.shot();
+            s = Stage.fit(c.seats(), lens, ASPECT, look.rankNumbers(), look.nearest());
             spread = c.enemySpread();
         } else {
             List<Stage.Size> ours = new ArrayList<>();

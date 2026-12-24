@@ -269,6 +269,7 @@ public final class StagePlayer implements FightLog {
         had.clear();
         due.clear();
         hush = 0;
+        stood = -1;
         fresh = true;
         over = false;
         act = null;
@@ -635,6 +636,24 @@ public final class StagePlayer implements FightLog {
         roundShown = 0;
         put(roundAt, Cue.Kind.PANEL, "strip", null, null, 0, NONE, number, "round " + number);
         sound(roundAt, "round", 0, null);
+        closeUp(roundAt);
+    }
+
+    /** How many enemies stood as the last round opened; -1 before the first. */
+    private int stood = -1;
+
+    /**
+     * As a round opens and fewer of the enemies stand than when the last one did, those that are left close up, and the picture comes nearer to them (Dec 23:
+     * ten of the fourteen rounds of Angel's first mini-boss were one small Brute at the edge of an empty meadow). Nobody else moves then.
+     */
+    private void closeUp(int at) {
+        int stand = 0;
+        for (Unit e : foes) if (e.hp > 0 && !see(e).down) stand++;
+        boolean fewer = stand < stood && stand > 0;
+        stood = stand;
+        if (!fewer) return;
+        put(at, Cue.Kind.MOVE, "closeUp", null, null, actions.small("regroup", 1), NONE, NONE, null);
+        put(at + Actions.TICK, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);
     }
 
     @Override

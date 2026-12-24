@@ -919,8 +919,13 @@ public final class Stage {
      * in the middle of those rows; a formation deeper than the rows hold sends the eye further back.
      */
     public static Shot fit(List<Seat> seats, Lens lens, double aspect, RankNumbers rn) {
+        return fit(seats, lens, aspect, rn, 1);
+    }
+
+    /** nearest: how near the eye may come along its line, 1 being where a whole formation has it at its nearest; under 1 for the few that are left of one. */
+    public static Shot fit(List<Seat> seats, Lens lens, double aspect, RankNumbers rn, double nearest) {
         int w = 1920, h = (int) Math.round(w / aspect);
-        double back = 1;
+        double back = nearest;
         while (true) {
             double[] eye = eye(lens, back);
             double[] at = lookAt(seats, lens);

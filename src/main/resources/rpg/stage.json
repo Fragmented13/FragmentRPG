@@ -13,11 +13,11 @@
  },
 
  "camera": {
-  "about": "fov is the lens: ServerCameraSettings.baseFov, the picture's vertical angle in degrees (check 10; the client's own was 96 on Angel's PC). The overview looks at the formation's middle on the lane (at: f is added to that middle); its eye stands at f from along the lane and r, u from what it looks at, and backs off along that line, up to back times as far, until every unit is inside the picture's width less the left and right shares. tabFov is the lens the Motion tab's jolt was set at: a jolt's angle is scaled by tan(fov / 2) / tan(tabFov / 2) to stay the same share of the picture. glide, push, pull and followHeight are the Motion tab's.",
+  "about": "fov is the lens: ServerCameraSettings.baseFov, the picture's vertical angle in degrees (check 10; the client's own was 96 on Angel's PC). The overview looks at the formation's middle on the lane (at: f is added to that middle); its eye stands at f from along the lane and r, u from what it looks at, and backs off along that line, up to back times as far, until every unit is inside the picture's width less the left and right shares. columns: the eye of the two ranks; nearest: how near it may come where few stand, 1 being where a whole formation has it at its nearest (Dec 23). tabFov is the lens the Motion tab's jolt was set at: a jolt's angle is scaled by tan(fov / 2) / tan(tabFov / 2) to stay the same share of the picture. glide, push, pull and followHeight are the Motion tab's.",
   "fov": 44,
   "tabFov": 96,
   "overview": {"at": {"f": 0.0, "r": 0.3, "u": 0.35}, "from": {"f": -1.2, "r": 12.3, "u": 3.15}, "left": 0.04, "right": 0.04, "back": 2.2},
-  "columns": {"at": {"f": 0.0, "r": 0.0, "u": 0.7}, "from": {"f": -1.2, "r": 10.65, "u": 6.92}},
+  "columns": {"nearest": 0.72, "at": {"f": 0.0, "r": 0.0, "u": 0.7}, "from": {"f": -1.2, "r": 10.65, "u": 6.92}},
   "glide": 0.12,
   "jolt": 0.9,
   "push": 0.32,
