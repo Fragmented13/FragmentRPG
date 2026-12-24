@@ -48,7 +48,7 @@ final class Sent {
 
     /** left, top: null where the markup names none (it stands in the middle). */
     void place(String id, Integer left, Integer top, int w, int h) {
-        if (!fresh(id + ".Anchor", Arrays.asList(left, top, null, null, w, h))) return;
+        if (!fresh(id + ".Anchor", Arrays.asList(left, top, w, h))) return;
         Anchor a = size(w, h);
         if (left != null) a.setLeft(Value.of(left));
         if (top != null) a.setTop(Value.of(top));
