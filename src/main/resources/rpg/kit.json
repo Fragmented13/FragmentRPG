@@ -1479,6 +1479,46 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_GoblinBurner": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinFoodBearer": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinGuardian": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinLobber": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinMace": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinMiner": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinScrapper": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_GoblinThief": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Healer": {
   "border": 0,
   "h": 34,
@@ -1609,6 +1649,46 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_GoblinBurner": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinFoodBearer": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinGuardian": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinLobber": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinMace": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinMiner": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinScrapper": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GoblinThief": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Healer": {
   "border": 0,
   "h": 48,
@@ -1735,6 +1815,46 @@
   "w": 128
  },
  "Face_Ghoul": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinBurner": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinFoodBearer": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinGuardian": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinLobber": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinMace": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinMiner": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinScrapper": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GoblinThief": {
   "border": 0,
   "h": 128,
   "w": 128

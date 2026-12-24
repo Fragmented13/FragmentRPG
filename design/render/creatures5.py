@@ -72,6 +72,7 @@ P = dict(F.P, **S.pal(**{
     **ramp("board", "160e10", "30201a", "523824", "785632", "a07c4a", "c8a870"),
     **ramp("brass", "2c1408", "5c3410", "946018", "ca9430", "eec864", "fff0b4"),
     **ramp("soot", "06060a", "111218", "20222a", "343842", "525862", "868e96"),
+    **ramp("shade", "07060f", "120e22", "231b3a", "3a2e5a", "5a4b82", "8d7fb4"),
     **ramp("tuft", "1c3a40", "3c666a", "6a9a98", "a0c8c0", "d2ece2", "fafffc"),
     # eyes, from the rim to the core
     **ramp("hex", "1e5a14", "58c820", "b4ff5c", "f8ffd8"),
@@ -835,6 +836,338 @@ def owl(w):
     return b
 
 
+# ---- the goblin works: one head for them all (long ears, a nose like a root, a grin from ear to ear), then what each wears on it
+PEEP = [".oooo.", "oyyyyo", "yyppyy", "yyppyy", "oyyyyo", ".oooo."]
+WIDE = ["..oooo..", ".oyyyyo.", "oyyyyyyo", "oyyppyyo", "oyyppyyo", "oyyyyyyo", ".oyyyyo.", "..oooo.."]
+
+
+def goblin(b, key, cloth, eyes=("lamp", PEEP), head=(32, 21, 26), jaw=(29, 10, 25), grin=True, ears=1.0, nose=1.0, light=0.0, droop=0, teeth=8, up=16.4, apart=8.6):
+    """The head a goblin has, on a thin neck and in its clothes; returns its hide, for what else is made of it."""
+    warts = M3.spots(P, (key + "0", key + "1", key + "1", key + "2", key + "3"), size=6.0, radius=0.24, density=0.30, seed=4)
+    hide = lambda bias=0.0, seed=2, dec=(): b.mat(key, 1.3, bias - 0.13 + light, [mottle(4.5, 0.09, seed)], [*dec, bevel(key + "5", key + "0", 0.24, 0.28)], over=[warts])
+    b.torso(cloth, wide=30, neck=hide(-0.2, 5))
+
+    def face(ctx, rgb):
+        if ctx.face != "front":
+            return rgb
+        p = Pen(ctx, rgb)
+        y = int(round(6.5 + head[1] - up))                                    # the row the eyes lie on
+        for sx in (-1, 1):
+            j0 = int(p.cx + sx * apart) - 5
+            p.put(y - 5, y + 4, j0, j0 + 10, key + "0", 0.80)
+            p.put(y + 4, y + 5, j0 + 1, j0 + 9, key + "4", 0.5)
+        return p.out
+
+    def lips(ctx, rgb):
+        if ctx.face != "front" or not grin:
+            return rgb
+        p = Pen(ctx, rgb)
+        p.put(1, 6, 3, p.w - 3, "gum0", 0.96)
+        p.put(0, 2, 1, 4, "gum0", 0.96)
+        p.put(0, 2, p.w - 4, p.w - 1, "gum0", 0.96)
+        p.put(6, 7, 3, p.w - 3, key + "5", 0.45)
+        return p.out
+    b.head = b.add(b.chest, (0, 23, 1), head, hide(0.02, 2, [face]), offset=(0, 6.5 + head[1] / 2, 0), p=2.9)
+    b.jaw = b.add(b.head, (0, 0, 1.4), jaw, hide(0.0, 3, [lips]), offset=(0, 3.6, 0), p=2.9)
+    if grin:                                                                 # crooked teeth, from above and from below
+        rng = np.random.default_rng(teeth)
+        ivory = b.mat("bone", 1.15, 0.04)
+        for k in range(teeth):
+            x = -11.0 + 22.0 * k / (teeth - 1)
+            above = k % 2 == 0
+            b.add(b.head, (x, 6.9 if above else 3.2, jaw[2] / 2 + 1.8), (3 if k % 3 else 2, 3 + int(rng.integers(0, 2)), 2), ivory, rot=q_axis("z", float(rng.uniform(-12, 12))), p=2.6, cast=False)
+    if nose:
+        n = b.add(b.head, (0, up - 0.6, head[2] / 2 - 1), (6 * nose, 6 * nose, 8 * nose), hide(0.08, 8), offset=(0, 0, 4 * nose), rot=q_axis("x", 20), p=2.7)
+        b.add(n, (0, -1.0, 7.4 * nose), (8 * nose, 7 * nose, 6 * nose), hide(0.12, 9), rot=q_axis("x", 10), p=2.5)
+    if ears:
+        for sx in (1, -1):
+            r = q_mul(q_axis("z", sx * -(56 + droop)), q_axis("y", sx * -16))
+            b.curve(b.head, (sx * (head[0] / 2 - 2), up - 1.0, -2), r, [(w_ * ears, d_, l_ * ears, sx * t_, 0) for w_, d_, l_, t_ in ((9, 4, 5, 0), (12, 4, 6, -5), (9, 4, 5, -6), (6, 3, 5, -6), (3, 3, 4, -6))],
+                    [hide(-0.02 + 0.05 * k, 10 + k + sx) for k in range(5)], cast=False)
+            b.curve(b.head, (sx * (head[0] / 2 + 0.6), up + 0.4, 0.8), r, [(w_ * ears, 1, l_ * ears, sx * t_, 0) for w_, l_, t_ in ((5, 4, 0), (7, 6, -5), (4, 5, -6), (2, 3, -6))], b.mat("lobe", 1.3, -0.20), cast=False)
+    if eyes:
+        col, rows = eyes
+        for sx in (1, -1):
+            b.eye(b.head, (sx * apart, up, head[2] / 2 + 0.6), rows, dict(o=col + "1", y=col + "2", p="void"))
+            b.eye(b.head, (sx * apart - 1.6, up + 1.6, head[2] / 2 + 1.2), ["c"], dict(c="glint"))
+    return hide
+
+
+def scrapper(w):
+    """The goblin scrapper: the plain goblin, bare of head but for a tuft like dry grass; all eyes and teeth."""
+    b = Beast(w)
+    hide = goblin(b, "olive", b.mat("rag", 1.35, -0.18, [folds(4.0, 0.18, 5)]), eyes=("lamp", WIDE), up=17.0, apart=9.0)
+    for sx in (1, -1):
+        b.add(b.head, (sx * 9.0, 23.6, 13.0), (12, 3.4, 4), hide(0.12, 20 + sx), rot=q_axis("z", sx * 14), p=2.8)
+    for k, (z, long_, lean) in enumerate(((8, 7, 16), (2, 10, 4), (-4, 10, -10), (-10, 8, -24))):       # the tuft, front to back
+        b.curve(b.head, (0, 26, z), q_axis("x", -lean), [(8, 7, long_, 0, 0), (6, 5, 5, 8 if k % 2 else -8, 0), (3, 3, 4, 8 if k % 2 else -8, 0)], b.mat("tuft", 1.4, -0.14, [locks(2.4, 0.16, 30 + k)], [bevel("tuft5", "tuft0", 0.3)]))
+    b.add(b.head, (-9.5, 25.4, 4), (9, 5, 11), b.mat("cream", 1.2, -0.10, [folds(2.4, 0.14, 7)]), rot=q_axis("z", 12), p=3.0)      # a rag tied over one ear
+    return b
+
+
+def pot(b, y, wide, high, iron, legs=True):
+    """A cooking pot worn upside down: its rim at the brow, its belly, and the three feet it stood on, in the air."""
+    b.add(b.head, (0, y, 0), (wide + 4, 4, wide - 1), iron(0.12, 6), p=4.0)
+    n = b.block(b.head, (0, y + 1, 0), (wide, high, wide - 5), iron(0.0, 4), cut=3, offset=(0, high / 2, 0), p=2.6)
+    if legs:
+        for x, z in ((-9, 7), (9, 7), (0, -9)):
+            b.curve(b.head, (x, y + high, z), q_mul(q_axis("z", -x * 1.4), q_axis("x", z * 1.2)), [(6, 6, 5, 0, 0), (4, 4, 4, 0, 0)], iron(0.12, 9))
+    return n
+
+
+def mace(w):
+    """The goblin mace: the big one, a heavy jaw thrust out under a cooking pot, the pot's three feet in the air like horns."""
+    b = Beast(w)
+    iron = lambda bias=0.0, seed=4, dec=(): b.mat("soot", 1.7, bias - 0.10, [mottle(3.0, 0.13, seed)], [*dec, bevel("soot5", "soot0", 0.60)],
+                                                   over=[M3.spots(P, ("coat0", "coat1", "coat3", "orange2", "orange3"), size=6.0, radius=0.34, density=0.26, seed=6)])
+    hide = goblin(b, "ashen", b.mat("hide", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=("coalfire", [".oooooo.", "oyyppyyo", "yyyppyyy", "oyyyyyyo", ".oooooo."]), head=(34, 21, 27), jaw=(37, 13, 30), nose=1.1, teeth=6, up=16.0, apart=9.0, ears=0.9)
+    ivory = b.mat("bone", 1.15, 0.08)
+    for sx in (1, -1):                                                       # two teeth of the lower jaw that stand past the lip
+        b.curve(b.head, (sx * 12.5, 6.0, 16.6), q_axis("z", sx * -8), [(5, 5, 5, 0, 0), (4, 4, 4, sx * 4, 0), (2, 2, 3, sx * 4, 0)], ivory, cast=False)
+        b.add(b.head, (sx * 9.0, 21.6, 14.0), (13, 4, 5), hide(0.10, 20 + sx), rot=q_axis("z", sx * 12), p=2.8)
+    pot(b, 23.6, 36, 14, iron)
+    for sx in (1, -1):                                                       # the pot's handle, down past the ears and under the chin
+        b.add(b.head, (sx * 19.6, 27.5, 7), (3, 7, 7), iron(0.16, 10), p=3.0, cast=False)
+        b.add(b.head, (sx * 19.4, 11, 8), (2, 28, 2.6), iron(0.20, 11), p=4.0, cast=False)
+    b.add(b.head, (0, -3.0, 8), (39, 2, 2.6), iron(0.20, 12), p=4.0, cast=False)
+    for sx in (1, -1):
+        b.add(b.chest, (sx * 21, 14, 0), (17, 9, 25), iron(0.0, 9 + sx), offset=(sx * 1, 2, 0), rot=q_axis("z", sx * -14), p=2.8)
+    return b
+
+
+def goggles(b, y, apart, lens, frame, z=14.0, big=13):
+    """Two round glasses in brass, a strap behind."""
+    for sx in (1, -1):
+        b.add(b.head, (sx * apart, y, z), (big + 3, big + 3, 5), round_side(frame), p=2.6, cast=False)
+        glass = [("." * 9)] * 0 or ["...ddddd...", ".ddllllldd.", ".dlccllllld", "ddlcclllllm", "dllllllllmm", "dlllllllmmm", "dllllllmmmm", "ddllllmmmmd", ".dllmmmmmd.", ".ddmmmmmdd.", "...ddddd..."]
+        b.eye(b.head, (sx * apart, y, z + 2.8), glass, dict(d=lens + "0", l=lens + "1", m=lens + "2", c=lens + "3"))
+    b.add(b.head, (0, y, z - 0.6), (6, 4, 4), frame, p=4.0, cast=False)
+    b.add(b.head, (0, y, -0.5), (34.4, 5, 28), b.mat("hide", 1.3, -0.14), p=5.0, cast=False)
+
+
+def round_side(mat):
+    """A box whose front is cut to a round, its sides kept: a rim."""
+    def m(ctx):
+        res = mat(ctx)
+        if ctx.face != "front":
+            return res[0], np.zeros((ctx.h, ctx.w), np.float32)
+        i, j = np.mgrid[0:ctx.h, 0:ctx.w]
+        r = np.hypot((j + 0.5 - ctx.w / 2) / (ctx.w / 2), (i + 0.5 - ctx.h / 2) / (ctx.h / 2))
+        return res[0], (r <= 1.04).astype(np.float32)
+    m.lit = True
+    return m
+
+
+def lobber(w):
+    """The goblin lobber: ochre, a leather cap, round glasses with the fire of its fuse in them, a bomb at its cheek."""
+    b = Beast(w)
+    goblin(b, "ochre", b.mat("wine", 1.35, -0.20, [folds(4.0, 0.18, 5)]), eyes=None, up=16.6, apart=8.8, nose=0.95)
+    brass = b.mat("brass", 1.5, -0.06, [], [bevel("brass5", "brass0", 0.5)])
+    goggles(b, 17.2, 8.6, "coalfire", brass)
+    leather = lambda bias=0.0, seed=4: b.mat("hide", 1.45, bias - 0.16, [mottle(4.0, 0.10, seed)], [bevel("hide5", "hide0", 0.45)])
+    b.block(b.head, (0, 24, -0.5), (35, 10, 29), leather(0.0, 4), cut=2, offset=(0, 3, 0), p=2.7)
+    b.add(b.head, (0, 28, 0), (5, 9, 30), leather(0.10, 6), offset=(0, 1.6, 0), p=4.0, cast=False)
+    for sx in (1, -1):
+        b.add(b.head, (sx * 16.6, 14, 1), (3, 18, 13), leather(0.04, 7), offset=(0, 0, 0), p=3.6)
+    for k, (x, a) in enumerate(((-4, -160), (2, 178), (7, 160))):              # white hair out of the cap's top
+        b.spike(b.head, (x, 31, -4), a, [(7, 7, 6), (5, 5, 5, 8 - 8 * k), (3, 3, 4)], b.mat("tuft", 1.4, -0.10, [locks(2.4, 0.16, 30 + k)], [bevel("tuft5", "tuft0", 0.3)]), lean=-10)
+    # the bomb, its fuse lit
+    ball = b.block(b.chest, (17.5, 17, 15), (17, 17, 17), b.mat("soot", 1.8, -0.14, [], [bevel("soot5", "soot0", 0.5)]), cut=(2, 4), offset=(0, 5, 0), p=2.2)
+    b.add(ball, (1, 13.4, 0), (7, 4, 7), brass, p=3.4)
+    fuse = b.curve(ball, (1, 15, 1), q_axis("z", -20), [(2, 2, 4, 0, 0), (2, 2, 4, -24, 0)], b.mat("cream", 1.2, 0.0), cast=False)
+    b.eye(fuse, (0, 5.0, 3.0), ["..o..o.", "o.oyo..", ".oyyyo.", "oyycyyo", ".oyyyo.", "..oyo.o", ".o..o.."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
+    return b
+
+
+def guardian(w):
+    """The goblin guardian: a helm knocked together from a door, planks and iron straps, two eyes in its slot, ears out at the sides."""
+    b = Beast(w)
+
+    def planks(ctx, rgb):
+        if ctx.face in ("top", "bottom"):
+            return rgb
+        p = Pen(ctx, rgb)
+        for j in range(0, p.w, 7):
+            p.put(0, p.h, j, j + 1, "board0", 0.85)
+            p.put(0, p.h, j + 1, j + 2, "board5", 0.30)
+        rng = np.random.default_rng(p.w)
+        for _ in range(5):                                                   # knots and cracks
+            i, j = int(rng.integers(3, max(4, p.h - 6))), int(rng.integers(2, p.w - 3))
+            p.put(i, i + 4, j, j + 1, "board0", 0.6)
+        return p.out
+    wood = lambda bias=0.0, seed=4, dec=(): b.mat("board", 1.45, bias - 0.12, [mottle(3.4, 0.08, seed), locks(2.2, 0.06, seed, 0.3)], [*dec, bevel("board5", "board0", 0.45)])
+    iron = lambda bias=0.0, seed=4, dec=(): b.mat("iron", 1.6, bias - 0.12, [mottle(3.0, 0.13, seed)], [*dec, bevel("iron5", "iron0", 0.60)])
+    hide = goblin(b, "olive", b.mat("coat", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=None, grin=False, up=17.0, nose=0, ears=1.05, light=-0.02)
+
+    def slot(ctx, rgb):
+        rgb = planks(ctx, rgb)
+        if ctx.face != "front":
+            return rgb
+        p = Pen(ctx, rgb)
+        p.put(10, 19, 4, p.w - 4, "void", 0.98)
+        return p.out
+    b.add(b.head, (0, 0, 0.6), (37, 31, 31), wood(0.0, 4, [slot]), offset=(0, 15.0, 0), p=3.6)
+
+    def studs(ctx, rgb):
+        if ctx.face in ("top", "bottom") and ctx.w < 20:
+            return rgb
+        p = Pen(ctx, rgb)
+        if p.w >= p.h:
+            for j in range(3, p.w - 1, 6):
+                p.put(p.h // 2 - 1, p.h // 2 + 1, j, j + 2, "iron5", 0.9)
+        else:
+            for i in range(3, p.h - 1, 6):
+                p.put(i, i + 2, p.w // 2 - 1, p.w // 2 + 1, "iron5", 0.9)
+        return p.out
+    b.add(b.head, (0, 27.6, 0.6), (39, 5, 33), iron(0.10, 5, [studs]), p=4.0)
+    b.add(b.head, (0, 3.4, 0.6), (39, 5, 33), iron(0.02, 6, [studs]), p=4.0)
+    b.add(b.head, (0, 10.6, 16.8), (6, 13, 2.4), iron(0.12, 7, [studs]), p=4.0, cast=False)              # the strap down its middle, and a hinge over one brow
+    b.add(b.head, (0, 21.8, 16.6), (35, 2.6, 2.6), iron(0.16, 8), p=4.0)
+    b.add(b.head, (0, 11.0, 16.6), (35, 2.2, 2.2), iron(0.06, 9), p=4.0, cast=False)
+    for sx in (1, -1):
+        b.eye(b.head, (sx * 8.4, 16.2, 16.9), [".oooooo.", "oyyyyyyo", "yyyppyyy", "yyyppyyy", "oyyyyyyo", ".oooooo."], dict(o="lamp1", y="lamp2", p="void"))
+    top = b.add(b.head, (0, 30.5, 0), (30, 4, 24), wood(0.06, 9, [planks]), offset=(0, 1.6, 0), p=3.4)
+    b.add(top, (-7, 3.4, 4), (7, 6, 7), b.mat("cream", 1.25, -0.02), offset=(0, 2.4, 0), p=2.6)             # a stub of candle on it
+    b.eye(top, (-7, 12.4, 4.6), ["..y..", ".yy..", ".yyy.", "oycyo", "oycyo", ".ooo."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
+    for sx in (1, -1):
+        b.add(b.chest, (sx * 20, 14, 0), (16, 9, 24), wood(-0.04, 9 + sx), offset=(sx * 1, 2, 0), rot=q_axis("z", sx * -14), p=2.8)
+    return b
+
+
+def miner(w):
+    """The goblin miner: a dented iron hat with a lamp on its front that lights its nose, a grey beard, soot on its cheeks."""
+    b = Beast(w)
+
+    def smudge(ctx, rgb):
+        if ctx.face != "front":
+            return rgb
+        p = Pen(ctx, rgb)
+        for i, j, n in ((13, 1, 5), (14, 3, 6), (15, 2, 4), (12, 26, 5), (13, 25, 6)):
+            p.put(i, i + 1, j, j + n, "soot0", 0.55)
+        return p.out
+    hide = goblin(b, "teal", b.mat("coat", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=("lamp", PEEP), up=15.6, apart=8.6, grin=False, nose=1.1)
+    b.head.mass.material = M3.painted(P, K6("teal"), contrast=1.3, bias=-0.13, values=[mottle(4.5, 0.09, 2)], decorate=[smudge, bevel("teal5", "teal0", 0.24, 0.28)])
+    grey = lambda bias=0.0, seed=3: b.mat("silver", 1.45, bias - 0.30, [locks(2.6, 0.16, seed, 0.9)], [bevel("silver5", "silver0", 0.3)])
+    for k, (x, long_, lean) in enumerate(((-12, 12, 8), (-6.5, 16, 4), (0, 19, 0), (6.5, 16, -4), (12, 12, -8))):       # the beard, in five locks
+        b.add(b.head, (x, 6.5, 14.2), (8, long_, 5), ragged(grey(0.02 + 0.05 * (k % 2), 20 + k), depth=4, seed=40 + k), offset=(0, -long_ / 2 + 2, 0), rot=q_mul(q_axis("z", lean), q_axis("x", -6)), p=2.8)
+    for sx in (1, -1):
+        b.add(b.head, (sx * 15.4, 9, 3), (4, 15, 18), ragged(grey(-0.06, 30 + sx), depth=4, seed=50 + sx), p=3.6)
+        b.add(b.head, (sx * 6.0, 9.0, 16.4), (12, 5, 4), grey(0.14, 32 + sx), rot=q_axis("z", sx * -13), p=2.6)           # and the moustache over it
+        b.add(b.head, (sx * 8.6, 21.2, 13.4), (11, 3.4, 4), grey(0.12, 34 + sx), rot=q_axis("z", sx * 8), p=2.8)
+    iron = lambda bias=0.0, seed=4, dec=(): b.mat("iron", 1.65, bias - 0.22, [mottle(3.0, 0.14, seed)], [*dec, bevel("iron5", "iron0", 0.60)])
+    b.add(b.head, (0, 24.2, 1.5), (42, 3, 38), iron(0.08, 6), rot=q_axis("x", 4), p=5.0)
+    b.block(b.head, (0, 25, 0), (34, 11, 29), iron(0.0, 4), cut=(2, 4), offset=(0, 5, 0), p=2.5)
+    b.add(b.head, (0, 31, 0), (5, 12, 31), iron(0.12, 7), p=3.4, cast=False)
+    lamp = b.add(b.head, (0, 30, 16.6), (13, 13, 5), b.mat("brass", 1.5, -0.10, [], [bevel("brass5", "brass0", 0.5)]), p=2.8)
+    b.add(lamp, (0, 7.4, -0.6), (6, 3, 4), b.mat("brass", 1.5, -0.02), p=3.0, cast=False)
+    b.eye(lamp, (0, 0, 3.0), ["..yyyyy..", ".yyllllyy", "yylllllly", "yllccclly", "yllccclly", "yllccclly", "yylllllyy", ".yyyyyyy.", "..yyyyy.."], dict(y="lamp1", l="lamp2", c="lamp3"))
+    b.sc.glow(lamp, (0, -3, 8), P["lamp2"], 15.0, 0.55)
+    return b
+
+
+def thief(w):
+    """The goblin thief: a hood the colour of night, a cloth over its nose, two sly green eyes, and somebody's potion."""
+    b = Beast(w)
+    dusk = lambda bias=0.0, seed=3, dec=(): b.mat("shade", 1.55, bias - 0.20, [folds(3.6, 0.18, seed), mottle(4.0, 0.06, seed)], [*dec, bevel("shade5", "shade0", 0.40)])
+    goblin(b, "olive", dusk(-0.02, 5), eyes=None, up=17.4, apart=8.6, grin=False, nose=0, light=-0.10)
+    b.add(b.head, (0, 17.6, 12.9), (31, 11, 1), drawn(["k"], dict(k="void")), p=8.0, cast=False)
+    for sx in (1, -1):                                                       # two slits, their inner ends low
+        b.eye(b.head, (sx * 8.4, 17.6, 14.2), ["..oooooooo", ".oyyyyyyyy", "oyyyppyyyy", "yyyyppyyyo", ".oyyyyyoo."][::1] if sx < 0 else ["oooooooo..", "yyyyyyyyo.", "yyyyppyyyo", "oyyyppyyyy", ".ooyyyyyo."],
+              dict(o="hex1", y="hex2", p="void"), rot=q_axis("z", sx * 13))
+        b.eye(b.head, (sx * 8.4 - 2.4, 18.6, 14.9), ["c"], dict(c="hex3"))
+    cloth = lambda bias=0.0, seed=3: b.mat("wine", 1.45, bias - 0.34, [folds(3.0, 0.20, seed)], [bevel("wine5", "wine0", 0.32)])
+    b.add(b.head, (0, 6.0, 1.2), (33.4, 13, 28.4), ragged(cloth(0.0, 6), depth=3, seed=8), offset=(0, -0.6, 0), p=3.0)
+    b.add(b.head, (0, 9.8, 16.4), (11, 7, 7), cloth(0.10, 7), rot=q_axis("x", 14), p=2.5)                          # its nose under the cloth
+    for sx in (1, -1):
+        b.add(b.head, (sx * 8.8, 23.0, 14.0), (13, 4, 4), dusk(0.06, 20 + sx), rot=q_axis("z", sx * 13), p=2.8)
+    b.block(b.head, (0, 21.5, -1), (37, 12, 32), dusk(0.02, 4), cut=3, offset=(0, 4.5, 0), p=2.6)
+    b.add(b.head, (0, 24.4, 13.4), (36, 6, 8), dusk(0.12, 6), rot=q_axis("x", 10), p=2.8)
+    n = b.curve(b.head, (4, 31, -4), q_mul(q_axis("z", -24), q_axis("x", -12)), [(24, 22, 7, 0, 0), (17, 15, 7, -22, 0), (11, 10, 7, -28, 0), (6, 6, 7, -28, 0)], [dusk(0.04 + 0.03 * k, 8 + k) for k in range(4)])
+    b.add(n, (0, 8, 0), (5, 5, 5), b.mat("gold", 1.5, 0.0), p=2.4, cast=False)                                  # a coin sewn to its tip
+    for sx in (1, -1):
+        b.add(b.head, (sx * 17.6, 17, -5), (4, 22, 22), ragged(dusk(0.02, 12 + sx), depth=4, seed=14 + sx), offset=(0, -2, 0), p=3.4)
+    # the potion it took
+    glass = M3.painted(P, ("quill1", "quill2", "quill3", "quill4", "quill5"), contrast=1.5, bias=0.0, gloss="glint", gloss_size=(0.16, 0.3))
+    flask = b.block(b.chest, (18, 14, 17), (13, 12, 11), glass, cut=2, offset=(0, 6, 0), p=2.4)
+    b.add(flask, (0, 13.6, 0), (6, 5, 6), M3.painted(P, ("azure2", "azure3", "azure4", "azure5"), contrast=1.4), p=3.0, cast=False)
+    b.add(flask, (0, 17.0, 0), (5, 4, 5), b.mat("hide", 1.3, 0.02), p=3.0, cast=False)
+    return b
+
+
+def burner(w):
+    """The goblin burner: an iron mask full of holes with a fire behind it, a spout for a mouth, a flame out of the pipe at its back."""
+    b = Beast(w)
+    iron = lambda bias=0.0, seed=4, dec=(): b.mat("iron", 1.65, bias - 0.20, [mottle(3.0, 0.14, seed)], [*dec, bevel("iron5", "iron0", 0.60)],
+                                                   over=[M3.spots(P, ("soot0", "soot0", "soot1", "soot2"), size=8.0, radius=0.34, density=0.40, seed=5)])
+    goblin(b, "olive", b.mat("wine", 1.35, -0.22, [folds(4.0, 0.18, 5)]), eyes=None, grin=False, nose=0, up=16.0, light=-0.06, ears=0.95)
+
+    def holes(ctx, rgb):
+        if ctx.face not in ("front", "left"):
+            return rgb
+        p = Pen(ctx, rgb)
+        for a, i in enumerate(range(3, p.h - 3, 4)):
+            for j in range(3 + 2 * (a % 2), p.w - 3, 4):
+                near = math.hypot(i - p.h * 0.45, j - p.w * 0.5) / 18.0 if ctx.face == "front" else 1.0
+                p.put(i, i + 2, j, j + 2, "coalfire2" if near < 0.62 else "coalfire1" if near < 0.95 else "coalfire0", 0.95, 1.0, False)
+                p.put(i + 2, i + 3, j, j + 2, "iron5", 0.5)
+        return p.out
+    b.block(b.head, (0, 0, 0.4), (36, 30, 30), iron(0.0, 4, [holes]), cut=2, offset=(0, 13.6, 0), p=2.7)
+    b.add(b.head, (0, 28.4, 0), (29, 5, 24), iron(0.08, 5), offset=(0, 1.6, 0), p=2.6)
+    b.add(b.head, (0, 27.4, 16.0), (37, 3, 3), iron(0.18, 6), p=3.6)
+    for sx in (1, -1):
+        b.eye(b.head, (sx * 8.6, 17.0, 15.7), ["..kkkkkkk..", ".kkkkkkkkk.", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", ".kkkkkkkkk.", "..kkkkkkk.."], dict(k="soot0"), glow=False)
+        b.eye(b.head, (sx * 8.6, 17.0, 16.4), ["..ooooo..", ".oyyyyyo.", "oyyyyyyyo", "oyycccyyo", "oyycccyyo", "oyyyyyyyo", ".oyyyyyo.", "..ooooo.."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
+    brass = lambda bias=0.0, dec=(): b.mat("brass", 1.5, bias - 0.20, [], [*dec, bevel("brass5", "brass0", 0.5)])
+
+    def grille(ctx, rgb):
+        if ctx.face != "front":
+            return rgb
+        p = Pen(ctx, rgb)
+        p.put(2, p.h - 2, 2, p.w - 2, "soot0", 0.95)
+        for j in range(3, p.w - 2, 3):
+            p.put(2, p.h - 2, j, j + 1, "coalfire1", 0.95, 1.0, False)
+        return p.out
+    spout = b.add(b.head, (0, 4.6, 15), (15, 11, 7), brass(0.0), offset=(0, 0, 2.4), p=2.8)
+    b.add(spout, (0, 0, 7.0), (12, 9, 4), brass(0.12, [grille]), p=2.8)
+    hose = b.mat("soot", 1.6, -0.12, [M3.scales(size=3.0, depth=0.16, axis=1)])
+    for sx in (1, -1):                                                       # a hose from each side of the spout, down to its back
+        b.curve(b.head, (sx * 7, 4, 17), q_mul(q_axis("z", sx * -112), q_axis("y", sx * 30)), [(6, 6, 8, 0, 0), (6, 6, 7, sx * -26, 0), (6, 6, 9, sx * -24, 0)], hose, cast=False)
+    pipe = b.add(b.head, (-8, 29, 2), (9, 9, 9), iron(0.02, 9), offset=(0, 4, 0), rot=q_axis("z", 6), p=3.2)
+    b.add(pipe, (0, 8.0, 0), (11, 3, 11), iron(0.16, 10), p=3.4)
+    b.eye(pipe, (0, 14.6, 3.0), ["....o....", "...oo....", "..oyo..o.", ".ooyyo.o.", "ooyyyyoo.", "oyyccyyyo", "oyycccyyo", ".oyyccyo.", "..ooooo.."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
+    return b
+
+
+def bearer(w):
+    """The goblin that carries the food: a cook's tall white cap, a red cloth at its neck, round worried eyes, a leg of meat in the cap's band."""
+    b = Beast(w)
+    hide = goblin(b, "fresh", b.mat("cream", 1.3, -0.14, [folds(4.0, 0.16, 5)]), eyes=("lamp", WIDE), up=16.4, apart=9.0, grin=False, droop=26, light=-0.02)
+
+    def lip(ctx, rgb):
+        if ctx.face != "front":
+            return rgb
+        p = Pen(ctx, rgb)
+        for j in range(-8, 9):                                                # a mouth that wavers, two teeth on the lip
+            i = 3 + int(round(1.2 * math.sin(j * 1.15)))
+            p.put(i, i + 2, p.cx + j, p.cx + j + 1, "gum0", 0.95)
+        return p.out
+    b.jaw.mass.material = M3.painted(P, K6("fresh"), contrast=1.3, bias=-0.13, values=[mottle(4.5, 0.09, 3)], decorate=[lip, bevel("fresh5", "fresh0", 0.24, 0.28)])
+    for x in (-3.5, 3.0):
+        b.add(b.head, (x, 5.0, 14.8), (3, 4, 2), b.mat("bone", 1.15, 0.08), p=2.6, cast=False)
+    for sx in (1, -1):                                                       # brows that rise to the middle
+        b.add(b.head, (sx * 9.0, 23.2, 13.4), (11, 3, 4), hide(0.14, 20 + sx), rot=q_axis("z", sx * -16), p=2.8)
+    white = lambda bias=0.0, seed=4: b.mat("cream", 1.3, bias + 0.02, [folds(3.4, 0.13, seed)], [bevel("cream5", "cream1", 0.4, 0.3)])
+    b.add(b.head, (0, 25.6, 0), (34, 8, 28), white(-0.08, 4), offset=(0, 2, 0), p=3.8)
+    for k, (x, y, z, wx, wy, tilt) in enumerate(((-11, 37, 3, 20, 15, 14), (10, 37, 2, 20, 15, -12), (0, 41, 6, 22, 16, 2), (0, 40, -8, 28, 16, 0))):        # the cap's puffs
+        b.block(b.head, (x, y, z), (wx, wy, 18), white(0.02 + 0.02 * k, 6 + k), cut=3, rot=q_axis("z", tilt), p=2.3)
+    leg = b.curve(b.head, (13, 25, 12), q_mul(q_axis("z", -34), q_axis("x", -8)), [(3, 3, 6, 0, 0), (7, 6, 5, 0, 0), (10, 9, 7, 0, 0), (7, 7, 4, 0, 0)],
+                  [b.mat("bone", 1.2, 0.10), b.mat("ember", 1.4, -0.30, [mottle(3.0, 0.12, 5)]), b.mat("ember", 1.4, -0.26, [mottle(3.0, 0.12, 6)]), b.mat("ember", 1.4, -0.20)], cast=False)
+    b.add(b.chest, (0, 19, 3), (31, 7, 25), b.mat("quill", 1.4, -0.20, [folds(3.0, 0.18, 8)], [bevel("quill5", "quill0", 0.35)]), offset=(0, 1, 0), rot=q_axis("x", 5), p=2.6)
+    knot = b.add(b.chest, (4, 18, 17), (8, 7, 5), b.mat("quill", 1.4, -0.10, [folds(2.4, 0.18, 9)]), p=2.5)
+    b.add(knot, (3, -3, 0), (7, 13, 3), b.mat("quill", 1.4, -0.16, [folds(2.4, 0.18, 10)]), offset=(0, -5, 0), rot=q_axis("z", 18), p=3.0)
+    return b
+
+
 # who: how each is made, and how the picture is taken: span units tall at the height up, turned a little to `aside`
 CREATURES = {
     "Wolf": dict(make=wolf, span=69, up=35, aside=3.0, halo=0.85),
@@ -847,6 +1180,14 @@ CREATURES = {
     "Aberrant Brute": dict(make=brute, span=64, up=39.0, ground="mini"),
     "Bear": dict(make=bear, span=64, up=37.0, aside=1.0),
     "Owl": dict(make=owl, span=67, up=39.5),
+    "Goblin Scrapper": dict(make=scrapper, span=66, up=40.0, aside=1.0),
+    "Goblin Mace": dict(make=mace, span=69, up=43.0, aside=1.0),
+    "Goblin Lobber": dict(make=lobber, span=68, up=40.0, aside=2.5),
+    "Goblin Guardian": dict(make=guardian, span=68, up=41.0, aside=0.5),
+    "Goblin Miner": dict(make=miner, span=67, up=42.0, aside=1.0),
+    "Goblin Thief": dict(make=thief, span=67, up=40.5, aside=1.5),
+    "Goblin Burner": dict(make=burner, span=72, up=43.5, aside=0.5),
+    "Goblin Food Bearer": dict(make=bearer, span=72, up=46.0, aside=1.0),
 }
 # the grounds: dark, mid, the light behind the head
 GROUNDS = {"creature": ((6, 13, 20), (40, 72, 84), (120, 190, 206)), "mini": ((20, 8, 24), (92, 44, 84), (230, 130, 190)),
