@@ -42,6 +42,7 @@ import java.util.Map;
  * lies on the ground and stands there, by the stage's own cues on the board (world/Board). No game in it. A line of JSON a film.
  *
  *   java ... dev.fragment.rpg.world.Reel out.jsonl form "Fire Hawk" [n]        an evolution, in its scene that shows most (or in its nth)
+ *                                        folder forms [Mage] ["Fire Hawk" ...]  every evolution, or a class's, or those named: a file each
  *                                            trick "Goblin Lobber"           a creature of the lands, its trick's take
  *                                            move Mage "Lava Wave" [land] [Name+Name+Name]    a hero's move, on enemies of a land (or on these)
  *                                            move "Trork Chieftain" Earthsplitter [land]      an enemy's, on the band
@@ -59,6 +60,13 @@ public final class Reel {
 
     public static void main(String[] a) throws Exception {
         List<String> args = Arrays.asList(a);
+        if (args.get(1).equals("forms")) {                              // every evolution (or those named), a film each into the folder: one start of the machine for all of them
+            List<String> of = args.subList(2, args.size());
+            for (Growth.Form f : Rehearsal.forms(RulesData.defaults())) {
+                if (of.isEmpty() || of.contains(f.id) || of.contains(f.cls)) main(new String[]{args.get(0) + "/" + f.id.replace(' ', '_') + ".jsonl", "form", f.id});
+            }
+            return;
+        }
         Reel r = new Reel();
         String title = String.join(" ", args.subList(1, args.size()));
         switch (args.get(1)) {
