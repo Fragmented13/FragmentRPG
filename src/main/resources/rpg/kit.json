@@ -1534,6 +1534,11 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_GreatVoidEye": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Healer": {
   "border": 0,
   "h": 34,
@@ -1644,6 +1649,56 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_VoidCrawler": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidEye": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidFiend": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidGuardian": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidLarva": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidNecromancer": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidSpectre": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidTentacle": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidtakenBear": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_VoidtakenGoblin": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Warrior": {
   "border": 0,
   "h": 34,
@@ -1745,6 +1800,11 @@
   "w": 48
  },
  "FaceS_GoblinThief": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_GreatVoidEye": {
   "border": 0,
   "h": 48,
   "w": 48
@@ -1859,6 +1919,56 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_VoidCrawler": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidEye": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidFiend": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidGuardian": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidLarva": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidNecromancer": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidSpectre": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidTentacle": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidtakenBear": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_VoidtakenGoblin": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Warrior": {
   "border": 0,
   "h": 48,
@@ -1960,6 +2070,11 @@
   "w": 128
  },
  "Face_GoblinThief": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_GreatVoidEye": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -2070,6 +2185,56 @@
   "w": 128
  },
  "Face_TrorkWarrior": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidCrawler": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidEye": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidFiend": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidGuardian": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidLarva": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidNecromancer": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidSpectre": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidTentacle": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidtakenBear": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_VoidtakenGoblin": {
   "border": 0,
   "h": 128,
   "w": 128
