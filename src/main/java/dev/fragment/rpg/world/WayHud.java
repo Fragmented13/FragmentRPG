@@ -454,10 +454,11 @@ final class WayHud extends CustomUIHud {
             String pic = piece(size, x.piece);
             s.tex(id + "Pic", path(pic));
             s.place(id + "Pic", pad + (slim ? 4 : 10), pad + h - 26 - (int) Math.round(foot.get(1).getAsDouble()), side(pic), side(pic));
-            s.place(id + "Name", pad + text, pad + 14, w - text - 12, 34);
-            for (int k = 0; k < lines; k++) s.place(id + "L" + k, pad + text, pad + 49 + 26 * k, w - text - 6, 26);
-            s.text(id + "Name", cut(x.sign, n("fork", "name"), words));
             List<String> l = said.get(i);
+            int lead = pad + (int) Math.round(10.4 * ((low ? 2 : lines) - l.size()));       // few words stand nearer the sheet's middle
+            s.place(id + "Name", pad + text, lead + 14, w - text - 12, 34);
+            for (int k = 0; k < lines; k++) s.place(id + "L" + k, pad + text, lead + 49 + 26 * k, w - text - 6, 26);
+            s.text(id + "Name", cut(x.sign, n("fork", "name"), words));
             for (int k = 0; k < lines; k++) s.text(id + "L" + k, k < l.size() ? l.get(k) : "");
         }
     }
