@@ -100,6 +100,7 @@ BLOCKS = {
     "gold2": (hx("562438", "8c4a30", "c4822e", "ecb842", "ffdf74", "fff9c4"), 0.08, 0.08, 1, 0, "clay"),
     "gold3": (hx("3c1834", "642c30", "8e502a", "b8782c", "dca63e", "f8d470"), 0.11, 0.11, 1, 0, "clay"),
     "clay": (hx("38102c", "661e2c", "9a3a2c", "cc6438", "ec9454", "ffc88c"), 0.09, 0.12, 0, 0, None),
+    "dust": (hx("5a3444", "946058", "c8967c", "ecc8a4", "fff0d4", "ffffff"), 0.09, 0.06, 0, 0, "clay"),
     "leaf4": (hx("1c2434", "2c4434", "4c6a30", "7c9234", "b4bc48", "ecec88"), 0.09, 0.11, 3, 0, None),
     # the standing cold
     "tundra": (hx("152c50", "244c64", "3c706c", "66947a", "9cb890", "d8e0b8"), 0.09, 0.10, 1, 0, "stone"),
@@ -340,9 +341,8 @@ class Land:
                 break
         return out
 
-    def shot(self, over=2, **k):
-        rgba, glow = shoot(self.grid, self.mid, U * PXU, (int(LW * PXU), int(LH * PXU)), over=over, lamps=self.lamps, **k)
-        return rgba, glow
+    def shot(self, over=2, pxu=PXU, **k):
+        return shoot(self.grid, self.mid, U * pxu, (int(LW * pxu), int(LH * pxu)), over=over, lamps=self.lamps, **k)
 
 
 # ------------------------------------------------------------------------------------------------------ what grows and stands
@@ -387,25 +387,25 @@ def oak(seed, size=1.0, leaf="leaf", bark="bark"):
 
 
 def pine(seed, size=1.0, leaf="pine", snow="snow"):
-    """A fir in steps, snow on every one."""
+    """A fir in steps: each a dark skirt with a cap of snow drawn in from its edge."""
     r = np.random.default_rng(seed)
-    n = int(round(3 + size * 1.6 + r.random()))
-    w = int(round(2 + size * 1.5))
+    n = int(round(2.4 + size * 1.5 + 0.8 * r.random()))
+    w = 1.6 + size * 1.5
     parts, y = [(rod(1, 3, "bark"), 0, 0, 0)], 2
     for i in range(n):
-        k = max(0, int(round(w * (1 - i / n))))
-        g = np.zeros((2 * k + 1, 2, 2 * k + 1), np.uint8)
-        a, b = np.meshgrid(np.arange(2 * k + 1) - k, np.arange(2 * k + 1) - k, indexing="ij")
-        m = np.abs(a) + np.abs(b) <= k * 1.45 + 0.2
-        g[:, 0][m] = ID[leaf]
-        g[:, 1][m & (np.abs(a) + np.abs(b) <= max(0, k - 1) * 1.45 + 0.2)] = ID[leaf]
-        if snow:
-            lie = m & (r.random(m.shape) < 0.62)
-            g[:, 1][lie & (g[:, 1] > 0)] = ID[snow]
-            g[:, 0][m & (g[:, 1] == 0) & (r.random(m.shape) < 0.42)] = ID[snow]
+        k = max(1.0, w * (1 - i / (n + 0.4)))
+        q = int(math.ceil(k))
+        a, b = np.meshgrid(np.arange(2 * q + 1) - q, np.arange(2 * q + 1) - q, indexing="ij")
+        d = np.hypot(a, b)
+        g = np.zeros((2 * q + 1, 3, 2 * q + 1), np.uint8)
+        g[:, 0][d <= k + 0.2] = ID[leaf]
+        g[:, 1][d <= k + 0.2] = ID[leaf]
+        g[:, 2][d <= k - 0.75] = ID[snow] if snow else ID[leaf]
+        lean = r.random() * 6.28                            # the wind has laid more of it on one side
+        g[:, 1][(d <= k + 0.2) & (d > k - 1.1) & (a * math.cos(lean) + b * math.sin(lean) > 0.35 * k)] = ID[snow] if snow else ID[leaf]
         parts.append((g, 0, y, 0))
-        y += 2 if i % 2 == 0 or size > 1.2 else 1
-    parts.append((rod(1, 1, snow or leaf), 0, y, 0))
+        y += 2
+    parts.append((rod(1, 2, snow or leaf), 0, y, 0))
     return pile(*parts)
 
 
@@ -480,49 +480,327 @@ NODES = {
 GATE, FIRES, END = 0, (4, 8, 12), 13                         # which of the nodes are no stops
 
 
-def wood():
-    """The Waking Wood: green hills, a river with two bridges, old broad trees, here and there one that has turned."""
-    L = Land("wood", NODES["wood"], 11)
-    n1, n2 = L.field(300, 1), L.field(90, 2)
-    near = smooth(26, 120, L.road)
-    river, _ = curve([(470, -120), (436, 40), (432, 150), (392, 262), (352, 380), (366, 500), (300, 620), (270, 760)], 40)
+def shape(L, hills, dells, high, roughs):
+    """How high the ground lies: level along the road, hills in steps beside it, higher the farther from who looks."""
+    n1, n2 = L.field(260, 1), L.field(80, 2)
+    near = smooth(34, 120, L.road) * smooth(44, 110, L.stop)
+    far = smooth(230, -60, L.py)
+    h = near * (hills * smooth(0.45, 0.80, n1) - dells * smooth(0.40, 0.15, n1) + roughs * (n2 - 0.4) + high * far)
+    return H0 + np.round(h / 2.0) * 2.0 if roughs < 3 else H0 + h
+
+
+def water_at(L, points, half, lakes=()):
+    """How far each cell is from water's edge, in units: below 0 in it. points: a river's line; lakes: (x, y, wide, seed)."""
     from scipy.spatial import cKDTree
-    d, _i = cKDTree(np.column_stack([river[:, 0], river[:, 1] / EYE.sin])).query(np.column_stack([L.px.ravel(), L.py.ravel() / EYE.sin]))
-    wet = d.reshape(L.px.shape).astype(np.float32) + 10 * (L.field(40, 7) - 0.5)
-    lake = np.hypot((L.px - 1010) / 1.6, (L.py - 420) / EYE.sin * 1.05) + 60 * (L.field(120, 8) - 0.5)
-    wet = np.minimum(wet, lake - 62 + 20)
-    far = smooth(200, -40, L.py)                            # the hills rise away from who looks
-    h = H0 + near * (9.0 * smooth(0.42, 0.95, n1) + 5 * smooth(0.5, 1.0, n2) - 1.0 + 7 * far)
-    h = np.where(wet < 46, np.minimum(h, H0 + (h - H0) * smooth(20, 46, wet)), h)
-    water = wet < 20
+    out = np.full(L.px.shape, 1e3, np.float32)
+    if points:
+        line, _ = curve(points, 40)
+        d, _i = cKDTree(np.column_stack([line[:, 0], line[:, 1] / EYE.sin])).query(np.column_stack([L.px.ravel(), L.py.ravel() / EYE.sin]))
+        out = d.reshape(L.px.shape).astype(np.float32) - half + 12 * (L.field(40, 7) - 0.5)
+    for x, y, w, seed in lakes:
+        out = np.minimum(out, np.hypot((L.px - x) / 1.45, (L.py - y) / EYE.sin * 1.02) + 46 * (L.field(110, seed) - 0.5) - w)
+    return out
+
+
+def clear(L, tall):
+    """1 where something so many blocks tall hides neither the road nor a stop, 0 where it would: it stands before what lies behind it."""
+    ok = np.ones(L.px.shape, np.float32)
+    ys = np.arange(0, tall + 1, 1.0)
+    from scipy.spatial import cKDTree
+    e = EYE
+    t = cKDTree(np.column_stack([L.line[:, 0], L.line[:, 1]]))
+    n, last = cKDTree(np.array(L.nodes[1:END])), np.array(L.nodes[END])
+    lift = (L.h - H0) * U * e.cos
+    for y in ys[::2]:
+        p = np.column_stack([L.px.ravel(), (L.py - lift - y * U * e.cos).ravel()])
+        d, _ = t.query(p)
+        q, _ = n.query(p)
+        q = np.minimum(q, np.hypot(p[:, 0] - last[0], p[:, 1] - last[1]) - 26)
+        ok *= smooth(17, 34, d.reshape(ok.shape)) * smooth(36, 58, q.reshape(ok.shape))
+    return ok
+
+
+def wood():
+    """The Waking Wood: green hills, a river with bridges, old broad trees, here and there one that has turned."""
+    L = Land("wood", NODES["wood"], 11)
+    n2 = L.field(80, 2)
+    h = shape(L, 10, 3, 9, 2)
+    wet = water_at(L, [(470, -120), (436, 40), (432, 150), (392, 262), (352, 380), (366, 500), (300, 620), (270, 760)], 20, [(1036, 424, 62, 8)])
+    h = np.where(wet < 30, np.minimum(h, H0 + (h - H0) * smooth(2, 30, wet)), h)
+    water = wet < 0
     h = np.where(water, H0 - 2, h)
-    pathw = L.road + 7 * (L.field(26, 3) - 0.5)
-    k = lambda c, a, b: np.where(c, a, b)
-    top = np.full(L.px.shape, ID["grass"])
-    top = k(n2 > 0.60, ID["moss"], top)
-    top = k((L.stop < 58) | (L.road < 34), ID["glade"], top)
-    top = k(pathw < 17, ID["rim"], top)
-    top = k(pathw < 12.5, ID["path"], top)
-    top = k(water, ID["water"], top)
-    under = k(water, ID["earth"], np.full(L.px.shape, ID["earth"]))
-    L.ground(h, top, under)
+    lay(L, h, water, ("grass", "moss", "glade"), 0.62)
     bridges(L, water & (L.road < 15))
     plazas(L, "slab", "rim")
-    # the wood itself: thick where nobody walks
-    room = (L.road > 34) & (L.stop > 56) & (wet > 30)
-    want = np.where(room, 0.25 + 0.75 * smooth(0.30, 0.62, L.field(150, 5)), 0) * smooth(30, 62, L.road)
-    apart = 26 + 22 * L.field(200, 6)
-    for i, (x, z) in enumerate(L.places(want, apart, 1)):
-        big = apart[x, z] / 30.0 * (0.8 + 0.5 * L.rng.random())
-        leaf = "leaf3" if L.rng.random() < 0.07 else "leaf2" if L.rng.random() < 0.45 else "leaf"
+    # what stands alone and is known again: a great hollow oak, a stump as large as a house, a ring of caps, a boat
+    great(L, 292, 74, oak(5, 3.5, "leaf", "bark"))
+    great(L, 700, 372, stump())
+    great(L, 1196, 392, oak(8, 2.9, "leaf3", "bark"))
+    great(L, 60, 226, oak(9, 2.6, "leaf2", "bark"))
+    great(L, 1040, 436, boat(), H0 - 1)
+    great(L, 786, 246, caps())
+    great(L, 180, 586, caps())
+    free = clear(L, 9) * (L.road > 30) * (L.stop > 50) * (wet > 12) * (L.alone > 60)
+    grove = smooth(0.40, 0.62, L.field(120, 5))
+    apart = 24 + 20 * L.field(200, 6)
+    for i, (x, z) in enumerate(L.places(free * (0.06 + 0.94 * grove), apart, 1)):
+        big = apart[x, z] / 30.0 * (0.75 + 0.5 * L.rng.random())
+        leaf = "leaf3" if L.rng.random() < 0.06 else "leaf2" if L.rng.random() < 0.5 else "leaf"
         L.stamp(x, z, L.h[x, z], oak(i, big, leaf, "birch" if L.rng.random() < 0.10 else "bark"), i % 4)
-    free = np.where((L.road > 24) & (L.stop > 50) & (wet > 26), 1.0, 0)
-    for i, (x, z) in enumerate(L.places(free, np.full(L.px.shape, 85.0), 2)):
+    low = clear(L, 3) * (L.road > 26) * (L.stop > 46) * (wet > 8)
+    for i, (x, z) in enumerate(L.places(low, np.full(L.px.shape, 78.0), 2)):
         if L.grid[x, L.h[x, z], z] == 0:
             L.stamp(x, z, L.h[x, z], boulder(i, 0.7 + L.rng.random() * 0.8, "stone", "moss"), i % 4)
-    dots(L, free, ("bloom", "straw", "cap", "cloth"), 24, 3)
+    for i, (x, z) in enumerate(L.places(low, np.full(L.px.shape, 42.0), 4)):      # bushes
+        if L.grid[x, L.h[x, z], z] == 0:
+            L.stamp(x, z, L.h[x, z], ball(1.6 + L.rng.random(), 1.2, 1.6, "leaf2" if i % 3 else "leaf", i, 0.2, 0.3), 0)
+    dots(L, low, ("bloom", "straw", "cap", "cloth"), 26, 3)
     lamps(L)
     return L
+
+
+def lay(L, h, water, kinds, dark):
+    """The ground's tops: the land's grass, darker lumps in it, lighter beside the road; the road and its worn rim; water."""
+    k = lambda c, a, b: np.where(c, ID[a], b)
+    n2 = L.field(80, 2)
+    pathw = L.road + 7 * (L.field(26, 3) - 0.5)
+    top = k(n2 > dark, kinds[1], np.full(L.px.shape, ID[kinds[0]]))
+    top = k((L.stop < 56 + 14 * (n2 - 0.5)) | (L.road < 30 + 16 * (n2 - 0.5)), kinds[2], top)
+    way = "dust" if kinds[0] == "gold1" else "path"
+    top = k(pathw < 17, "rim" if way == "path" else "clay", top)
+    top = k(pathw < 12.5, way, top)
+    top = k(water, "water", top)
+    L.ground(h, top, np.full(L.px.shape, ID["earth" if kinds[0] == "grass" else "clay" if kinds[0] == "gold1" else "rock"]))
+    L.alone = np.full(L.px.shape, 1e3, np.float32)
+
+
+def great(L, x, y, model, high=None):
+    """One of the land's own great things, with room round it."""
+    cx, cz = L.cell(x, y)
+    h = int(L.h[cx, cz]) if high is None else high
+    L.stamp(cx, cz, h, model)
+    r = max(model.shape[0], model.shape[2]) / 2 * U
+    L.alone = np.minimum(L.alone, np.hypot(L.px - x, (L.py - y) / EYE.sin) - r + 60)
+
+
+def stump():
+    """The stump of a tree as large as a house, a door in it, a lamp."""
+    v = Vox()
+    for y in range(9):
+        v.disc(6.6 - (0.9 if y > 1 else 0) + (1.2 if y == 0 else 0), y, "bark")
+    v.disc(5.2, 9, "plank")
+    v.disc(3.2, 9, "straw", inner=2.2)
+    v.disc(1.0, 9, "straw")
+    v.box(-1, 0, 4, 1, 4, 6, "black")
+    v.box(3, 4, 4, 4, 5, 5, "lamp")
+    for a in range(5):
+        t = a * 1.256 + 0.3
+        v.rod((5 * math.cos(t), 1, 5 * math.sin(t)), (9 * math.cos(t), 0, 9 * math.sin(t)), "bark", 1)
+    v.ball(-4, 10, -3, 2.4, 1.6, 2.4, "leaf")
+    return v.g
+
+
+def caps():
+    """A ring of red caps."""
+    v = Vox()
+    for a in range(7):
+        t = a * 0.8976
+        x, z, h = int(round(6 * math.cos(t))), int(round(6 * math.sin(t))), 2 + a % 3
+        v.box(x, 0, z, x, h, z, "cloth")
+        v.box(x - 1, h + 1, z - 1, x + 1, h + 1, z + 1, "cap")
+        v.set(x, h + 2, z, "cap")
+        v.set(x + 1, h + 1, z + 1, "cloth")
+    return v.g
+
+
+def boat():
+    v = Vox()
+    v.box(-5, 0, -2, 5, 1, 2, "wood")
+    v.box(-4, 1, -1, 4, 1, 1, "plank")
+    v.box(5, 1, -1, 6, 2, 1, "wood")
+    v.box(-6, 1, -1, -6, 2, 1, "wood")
+    v.box(0, 1, 0, 0, 9, 0, "wood")
+    for y in range(3, 9):
+        v.box(1, y, 0, 1 + (8 - y), y, 0, "cloth")
+    return v.g
+
+
+def reach():
+    """The Golden Reach: dry grass that glows, red clay in steps, a canyon with a river far down, flat trees, bones."""
+    L = Land("reach", NODES["reach"], 23)
+    h = shape(L, 13, 2, 7, 2)
+    mesa = smooth(0.62, 0.66, L.field(210, 12)) * smooth(60, 96, L.road) * smooth(70, 100, L.stop)
+    h = np.where(mesa > 0.5, h + 7, h)
+    wet = water_at(L, [(470, 760), (452, 610), (436, 500), (420, 380), (380, 280), (392, 140), (440, 20), (430, -120)], 15, [(1200, 210, 40, 8)])
+    h = np.where(wet < 16, np.minimum(h, H0 - 1), h)
+    water = wet < 0
+    h = np.where(water, H0 - 5, h)
+    lay(L, h, water, ("gold1", "gold3", "gold2"), 0.60)
+    xs, zs = np.nonzero(mesa > 0.5)
+    L.grid[xs, L.h[xs, zs] - 1, zs] = ID["gold3"]
+    bridges(L, (wet < 6) & (L.road < 15))
+    plazas(L, "slab", "clay", "dust")
+    great(L, 276, 210, bones())
+    great(L, 1010, 250, bones())
+    great(L, 640, 372, windmill())
+    great(L, 96, 512, flat_tree(4, 2.0))
+    great(L, 1180, 330, flat_tree(5, 2.2))
+    great(L, 760, 560, flat_tree(6, 2.4))
+    great(L, 1004, 90, kites())
+    great(L, 236, 560, kites())
+    free = clear(L, 9) * (L.road > 30) * (L.stop > 52) * (wet > 12) * (L.alone > 60)
+    for i, (x, z) in enumerate(L.places(free, np.full(L.px.shape, 74.0) + 50 * L.field(200, 6), 1)):
+        L.stamp(x, z, L.h[x, z], flat_tree(i, 0.8 + 0.6 * L.rng.random()), i % 4)
+    low = clear(L, 3) * (L.road > 24) * (L.stop > 46) * (wet > 6)
+    for i, (x, z) in enumerate(L.places(low, np.full(L.px.shape, 16.0) + 16 * L.field(90, 9), 2, 9000)):          # the grass itself stands high
+        y = L.h[x, z]
+        if L.grid[x, y, z] == 0 and L.grid[x, y - 1, z] in (ID["gold1"], ID["gold2"], ID["gold3"]):
+            L.box(x, y, z, x + 1, y + 1 + i % 3, z + 1, "straw")
+            if i % 2:
+                L.box(x + 1, y, z, x + 2, y + 1, z + 1, "gold2")
+    for i, (x, z) in enumerate(L.places(low, np.full(L.px.shape, 80.0), 3)):
+        L.stamp(x, z, L.h[x, z], boulder(i, 0.8 + L.rng.random(), "clay" if i % 3 else "stone"), i % 4)
+    dots(L, low, ("red", "straw", "cap", "blue"), 44, 3)
+    lamps(L)
+    return L
+
+
+def bones():
+    """What is left of something as long as a street."""
+    v = Vox()
+    for i in range(6):
+        z, k = -11 + 4 * i, (7, 9, 10, 9, 7, 5)[i]
+        for y in range(k):
+            t = y / (k - 1.0)
+            o = 6 - (0 if t < 0.45 else int(round(5.2 * ((t - 0.45) / 0.55) ** 1.6)))
+            for s in (-1, 1):
+                v.set(s * o, y, z, "bone")
+                v.set(s * o, y, z + 1, "bone") if y < 2 else None
+    v.box(-3, 0, 11, 3, 6, 14, "bone")
+    v.box(-2, 0, 15, 2, 3, 15, "bone")
+    for i in (-1, 1):
+        v.box(i * 2, 3, 14, i * 3, 4, 14, "black")
+        for x, y in ((4, 5), (5, 6), (5, 7), (5, 8), (4, 9)):
+            v.set(i * x, y, 12, "bone")
+    return v.g
+
+
+def windmill():
+    v = Vox()
+    for y in range(20):
+        v.disc(6.0 - y * 0.15, y, "slab" if y < 15 else "plank")
+    for i, r in enumerate((4.6, 4.0, 3.0, 2.0, 1.0)):
+        v.disc(r, 20 + i, "red")
+    v.box(-1, 0, 4, 1, 4, 7, "black")
+    v.box(-1, 9, 4, 1, 11, 6, "lamp")
+    v.box(0, 17, 4, 0, 17, 8, "wood")
+    for i in range(1, 11):                                  # four sails, a frame and its cloth
+        for x, y, o in ((i, 0, (0, -1)), (-i, 0, (0, 1)), (0, i, (1, 0)), (0, -i, (-1, 0))):
+            v.set(x, 17 + y, 8, "wood")
+            if i > 2:
+                v.set(x + o[0], 17 + y + o[1], 8, "cloth")
+                v.set(x + 2 * o[0], 17 + y + 2 * o[1], 8, "cloth")
+    return v.g
+
+
+def kites():
+    """Poles with streamers: the wind never stops here."""
+    v = Vox()
+    for x, z, h, c in ((-5, 0, 12, "red"), (1, 3, 15, "blue"), (6, -2, 11, "cloth")):
+        v.box(x, 0, z, x, h, z, "wood")
+        for i in range(1, 8):
+            y = h - 1 + (1 if i % 4 in (1, 2) else 0)
+            v.box(x + i, y - (2 if i < 5 else 1), z, x + i, y, z, c)
+    return v.g
+
+
+def cold():
+    """The Standing Cold: snow, dark firs, old stones with a light in them, ice; at the end a ring that is not right."""
+    L = Land("cold", NODES["cold"], 37)
+    n2 = L.field(80, 2)
+    h = shape(L, 11, 3, 10, 2)
+    peak = np.hypot((L.px - 1110) / 1.2, (L.py - 60) / EYE.sin)
+    h = np.where((L.road > 60) & (L.stop > 80), h + 16 * smooth(170, 20, peak + 60 * (n2 - 0.5)), h)
+    wet = water_at(L, [(330, -120), (356, 60), (352, 210), (330, 300), (300, 440), (300, 620), (330, 760)], 15, [(640, 372, 58, 8), (1010, 330, 40, 9)])
+    h = np.where(wet < 24, np.minimum(h, H0 + (h - H0) * smooth(2, 24, wet)), h)
+    ice = wet < 0
+    h = np.where(ice, H0 - 1, h)
+    lay(L, h, ice, ("snow", "snow", "snow"), 0.6)
+    g = L.grid
+    tundra = (n2 > 0.63) & (L.road > 30) & (L.stop > 56) & ~ice
+    xs, zs = np.nonzero(tundra)
+    g[xs, L.h[xs, zs] - 1, zs] = ID["tundra"]
+    steep = np.zeros(L.px.shape, bool)
+    steep[1:-1, 1:-1] = (np.abs(L.h[2:, 1:-1] - L.h[:-2, 1:-1]) > 3) | (np.abs(L.h[1:-1, 2:] - L.h[1:-1, :-2]) > 3)
+    xs, zs = np.nonzero(steep & (L.road > 30))
+    g[xs, L.h[xs, zs] - 1, zs] = ID["rock"]
+    xs, zs = np.nonzero(ice)
+    g[xs, H0 - 2, zs] = np.where(L.field(30, 14)[xs, zs] > 0.60, ID["snow"], ID["ice"])
+    bridges(L, ice & (L.road < 15))
+    plazas(L, "slab", "rock")
+    great(L, 344, 392, ring())
+    great(L, 930, 260, ring())
+    great(L, 660, 380, ship(), H0 - 1)
+    great(L, 1186, 452, wall())
+    great(L, 90, 116, wall())
+    free = clear(L, 11) * (L.road > 30) * (L.stop > 52) * (wet > 10) * (L.alone > 60)
+    grove = smooth(0.46, 0.62, L.field(130, 5))
+    apart = 34 + 24 * L.field(200, 6)
+    for i, (x, z) in enumerate(L.places(free * (0.03 + 0.97 * grove), apart, 1)):
+        L.stamp(x, z, L.h[x, z], pine(i, 0.8 + 1.0 * L.rng.random()), 0)
+    for i, (x, z) in enumerate(L.places(free * (0.1 + 0.9 * (grove < 0.5)), np.full(L.px.shape, 92.0), 2)):
+        if L.grid[x, L.h[x, z], z] == 0:
+            L.stamp(x, z, L.h[x, z], menhir(i, 6 + i % 6, "rock", "rune" if i % 3 == 0 else None, "snow"), i % 4)
+            if i % 3 == 0:
+                L.lamps.append((x + 0.5, L.h[x, z] + 4.0, z + 2.5, 0.2, 0.9, 0.9, 7.0))
+    low = clear(L, 3) * (L.road > 26) * (L.stop > 46) * (wet > 6)
+    for i, (x, z) in enumerate(L.places(low, np.full(L.px.shape, 70.0), 3)):
+        if L.grid[x, L.h[x, z], z] == 0:
+            L.stamp(x, z, L.h[x, z], boulder(i, 0.8 + L.rng.random() * 0.8, "rock", "snow"), i % 4)
+    dots(L, low, ("cap", "tundra", "ice"), 46, 3)
+    lamps(L)
+    return L
+
+
+def ring():
+    """Seven old stones round a light."""
+    v = Vox()
+    for a in range(7):
+        t = a * 0.8976 + 0.2
+        x, z, h = int(round(8 * math.cos(t))), int(round(8 * math.sin(t))), 8 + (a * 5) % 5
+        v.box(x - 1, 0, z - 1, x + 1, h, z + 1, "rock")
+        v.box(x - 1, h + 1, z - 1, x + 1, h + 1, z + 1, "snow")
+        v.box(x, h - 4, z + 1, x, h - 2, z + 1, "rune")
+    v.disc(3.0, 0, "rune", inner=1.8)
+    return v.g
+
+
+def ship():
+    """A ship the ice has not let go."""
+    v = Vox()
+    for i in range(-10, 11):
+        w = int(round(3.4 * math.sqrt(max(0, 1 - (i / 11.0) ** 2))))
+        v.box(i, 0, -w, i, 2 + (abs(i) > 6) + (abs(i) > 8), w, "wood")
+        if w > 0:
+            v.box(i, 2, -w + 1, i, 2 + (abs(i) > 6) + (abs(i) > 8), w - 1, None)
+            v.box(i, 1, -w + 1, i, 1, w - 1, "snow")
+    v.box(0, 1, 0, 0, 15, 0, "wood")
+    v.box(-4, 12, 0, 4, 12, 0, "wood")
+    for y in range(6, 12):
+        v.box(-3 + (y % 2), y, 0, 2 - (y % 3), y, 0, "cloth")
+    v.box(-11, 4, 0, -11, 7, 0, "wood")
+    return v.g
+
+
+def wall():
+    """What is left of a wall somebody built against the cold."""
+    v = Vox()
+    for i in range(-13, 14):
+        h = int(round(6 + 3 * math.sin(i * 0.5) + (3 if abs(i + 8) < 3 else 0)))
+        v.box(i, 0, -1, i, h, 1, "slab")
+        v.box(i, h + 1, -1, i, h + 1, 1, "snow")
+    v.box(1, 0, -1, 4, 4, 1, None)
+    return v.g
 
 
 def bridges(L, over):
@@ -536,7 +814,7 @@ def bridges(L, over):
         L.h[x, z] = H0
 
 
-def plazas(L, stones, rim):
+def plazas(L, stones, rim, floor="path"):
     """A round of laid stone at every stop and every fire, and a wide one at the road's end."""
     d, w = L.stop + 2.5 * (L.field(16, 9) - 0.5), L.which
     for i in range(1, len(L.nodes)):
@@ -546,7 +824,7 @@ def plazas(L, stones, rim):
         for x, z in zip(xs, zs):
             q = L.stop[x, z]
             L.box(x, H0 - 1, z, x + 1, TOPS, z + 1, None)
-            L.grid[x, H0 - 1, z] = ID[rim if q > r - 6 else stones if (q > r - 12 or i == END) else "path" if i not in FIRES else "earth"]
+            L.grid[x, H0 - 1, z] = ID[rim if q > r - 6 else stones if (q > r - 12 or i == END) else floor if i not in FIRES else "earth"]
             L.h[x, z] = H0
 
 
@@ -579,7 +857,7 @@ def lamps(L):
             L.lamps.append((x + 0.5, y + 3.0, z + 0.5, 0.9, 0.55, 0.18, 7.0))
 
 
-LANDS = {"wood": wood}
+LANDS = {"wood": wood, "reach": reach, "cold": cold}
 
 
 def view(rgba, glow, sat=1.10, k=0.55):
@@ -1188,6 +1466,657 @@ def to_image(f):
     return Image.fromarray((np.clip(f, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
+# ---------------------------------------------------------------------------------------------------- paper, clouds, wood, brass
+CARDO = "/usr/share/fonts/truetype/google-fonts/ofl/cardo/Cardo-Bold.ttf"
+SHEET = (1560, 792)                                         # the whole sheet, in units; the land's window lies in it at WINDOW
+WINDOW = (80, 84)
+PAPER = hx("3a1a1e", "6a3626", "9c6234", "c08a4c", "d8ab68", "e8c688", "f2d9a4", "f9e9c2", "fff6de")
+TEX = 2                                                     # the paper's own grain: one step of it is two units wide
+
+
+def ramp_of(v, stops):
+    """0..1 to a colour of a ramp, in its own flat tones (as a hand mixes a few paints)."""
+    r = np.array(stops, np.float32)
+    x = np.clip(v, 0, 1) * (len(r) - 1)
+    k = np.floor(x + 0.5).astype(int)
+    return r[np.clip(k, 0, len(r) - 1)]
+
+
+def torn(shape, seed, depth, rough=1.0, box=None):
+    """A box with torn edges as a mask, in the paper's own steps. box: x0, y0, x1, y1 before it is torn; depth: how deep the tears go."""
+    h, w = shape
+    x0, y0, x1, y1 = box or (depth, depth, w - depth, h - depth)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    n = lumps((h, w), 34, seed, 4) - 0.5
+    m = lumps((h, w), 9, seed + 1, 2) - 0.5
+    out = np.minimum(np.minimum(x - x0, x1 - 1 - x), np.minimum(y - y0, y1 - 1 - y)) + depth * rough * (1.5 * n + 0.8 * m)
+    return out
+
+
+def paper(w, h, seed, window=None, depth=9.0, burn=1.0, folds=True):
+    """A sheet of old paper w by h units, torn at its edges (and round a window in it): RGBA uint8 at the paper's own steps."""
+    W, H = int(round(w / TEX)), int(round(h / TEX))
+    d = torn((H, W), seed, depth / TEX, 1.0, (depth / TEX, depth / TEX, W - depth / TEX, H - depth / TEX))
+    if window:
+        x0, y0, x1, y1 = (v / TEX for v in window)
+        e = torn((H, W), seed + 7, depth / TEX, 1.2, (x0, y0, x1, y1))
+        d = np.minimum(d, -e)
+    a = d > 0
+    big, mid, fine = lumps((H, W), 90, seed + 2, 3), lumps((H, W), 22, seed + 3, 3), np.random.default_rng(seed + 4).random((H, W)).astype(np.float32)
+    lines = lumps((H, W * 3), 7, seed + 5, 1)[:, ::3]
+    v = 0.76 + 0.20 * (big - 0.5) + 0.12 * (mid - 0.5) + 0.05 * (fine - 0.5) + 0.05 * (lines - 0.5)
+    v -= burn * (0.34 * np.exp(-np.maximum(d, 0) / 3.0) + 0.16 * np.exp(-np.maximum(d, 0) / 13.0))
+    if folds:
+        for q in (0.25, 0.5, 0.75):
+            c = int(W * q)
+            v[:, c] -= 0.10
+            v[:, min(W - 1, c + 1)] += 0.08
+        c = int(H * 0.5)
+        v[c] -= 0.08
+        v[min(H - 1, c + 1)] += 0.06
+    gy, gx = np.gradient(cv2.GaussianBlur(np.clip(d, -2, 6).astype(np.float32), (0, 0), 1.0))
+    lit = -(gx * -0.6 + gy * -0.8)                          # the tear's own thickness catches the light at the upper left
+    rim = (d > 0) & (d <= 1.6)
+    v = np.where(rim, 0.97 - 0.30 * (lit > 0.1) - 0.10 * fine, v)
+    v = np.where(rim & (lit < -0.1), 1.0, v)
+    rgb = ramp_of(v, PAPER)
+    out = np.zeros((H, W, 4), np.uint8)
+    out[..., :3] = rgb
+    out[..., 3] = np.where(a, 255, 0)
+    edge = cv2.dilate(a.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~a
+    out[edge] = (46, 18, 22, 255)
+    return out
+
+
+def under(im, dx, dy, k, soft):
+    """The shadow a cut-out throws, in the paper's steps: a hard one near it and a paler one round that. im is RGBA uint8; the answer is as large."""
+    a = (im[..., 3] > 127).astype(np.float32)
+    s = np.roll(np.roll(a, dy, 0), dx, 1)
+    s[:max(0, dy)] = 0
+    s[:, :max(0, dx)] = 0
+    wide = cv2.dilate(s, np.ones((2 * soft + 1, 2 * soft + 1), np.uint8))
+    v = np.maximum(s * k, wide * k * 0.45)
+    out = im.copy()
+    free = im[..., 3] < 128
+    out[free] = (22, 8, 24, 0)
+    out[..., 3] = np.where(free, (v * 255).astype(np.uint8), 255)
+    return out
+
+
+def big(a, k):
+    """Every step of a picture k pixels wide."""
+    return np.repeat(np.repeat(a, k, 0), k, 1)
+
+
+def frame(seed=5):
+    """The sheet with its window, the shade it throws on the land inside, and a fine ruled line round the window with corner marks: steps of TEX units."""
+    w, h = SHEET
+    x0, y0 = WINDOW
+    p = paper(w, h, seed, (x0, y0, x0 + LW, y0 + LH))
+    # ink: a double line round the window, broken where the pen ran dry
+    H, W = p.shape[:2]
+    rng = np.random.default_rng(seed)
+    ink = np.zeros((H, W), bool)
+    for o, thick in ((9, 2),):
+        a, b, c, d = x0 // TEX - o, y0 // TEX - o, (x0 + LW) // TEX + o, (y0 + LH) // TEX + o
+        for t in range(thick):
+            ink[b - t, a - t:c + t] = ink[d + t, a - t:c + t] = True
+            ink[b - t:d + t, a - t] = ink[b - t:d + t, c + t] = True
+    ink &= lumps((H, W), 12, seed + 9, 2) > 0.24
+    solid = p[..., 3] == 255
+    p[ink & solid, :3] = (p[ink & solid, :3] * 0.35 + np.array((86, 34, 26)) * 0.65).astype(np.uint8)
+    return p
+
+
+def cloud(seed, w, thin=0.0):
+    """A cloud of blocks w units wide, heaped, its underside in shade; thin: how much of it the wind has taken (0..1). RGBA float at PXU a unit."""
+    n = int(w / U)
+    d, hgt = max(12, int(n * 0.50)), max(9, int(n * 0.30))
+    rng = np.random.default_rng(seed)
+    x, y, z = np.meshgrid(np.arange(n), np.arange(hgt), np.arange(d), indexing="ij")
+    f = np.zeros(x.shape, np.float32)
+    k = 7
+    for i in range(k):
+        t = (i + 0.5) / k
+        r = n * (0.085 + 0.085 * math.sin(math.pi * t) * (0.55 + 0.9 * rng.random()))
+        cx, cz = n * (0.13 + 0.74 * t), d * (0.5 + 0.36 * (rng.random() - 0.5))
+        f = np.maximum(f, 1.25 - np.sqrt(((x - cx) / r) ** 2 + ((y - 1.5) / (r * 0.95)) ** 2 + ((z - cz) / r) ** 2))
+    q = np.random.default_rng(seed + 1).random((n // 4 + 3, hgt // 3 + 3, d // 4 + 3)).astype(np.float32)
+    from scipy.ndimage import zoom
+    q = zoom(q, (4, 3, 4), order=1)[:n, :hgt, :d]
+    f = f + 0.42 * (q - 0.5) - thin * (0.50 + 0.9 * q)
+    g = np.where(f > 0.24, ID["mist"], 0).astype(np.uint8)
+    size = int((w + 40) * PXU) // 2 * 2, int((d * U * EYE.sin + hgt * U * EYE.cos + 30) * PXU) // 2 * 2
+    rgba, glow = shoot(g, (n / 2, hgt * 0.40, d / 2), U * PXU, size, eye=Eye(0, 50), over=2, amb=0.62, key=0.34, reach=24, rim=0.35, looks=16)
+    return outlined(rgba, glow, line=2.0, colour=(74, 70, 128), k=0)
+
+
+BLOCKS["mist"] = (hx("4c4a8c", "6e70b0", "989fd2", "bfc8ea", "dfe8f8", "f8fbff"), 0.03, 0.04, 0, 0, None)
+NAMES.append("mist")
+ID["mist"] = len(NAMES) - 1
+MATS, RAMPS = tables()
+
+
+def plank_board(text, px=46, side=34, tall=78, font=CARDO, seed=1):
+    """A board of old wood with words of raised brass on it, drawn by the same light: RGBA float, PXU pixels a unit; one block is one unit."""
+    f = ImageFont.truetype(font, px)
+    tw = int(f.getlength(text)) + 4
+    w, h, D = tw + 2 * side, tall, 12
+    im = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(im).text((w / 2, h / 2 + 1), text, font=f, fill=255, anchor="mm")
+    letters = np.asarray(im) > 120
+    g = np.zeros((w, h, D), np.uint8)
+    rng = np.random.default_rng(seed)
+    grain = lumps((h, w), 26, seed, 3)
+    streak = cv2.resize(rng.random((h, w // 40 + 2)).astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+    for row in range(3):                                    # three boards, their ends sawn unevenly
+        a, b = row * h // 3, (row + 1) * h // 3
+        l, r = int(rng.integers(0, 10)), int(rng.integers(0, 10))
+        for y in range(a, b - 1):
+            jag = int(2 * grain[y, 5] + (y % 5 == 0))
+            for x in range(l + jag, w - r - jag):
+                g[x, h - 1 - y, 0:4 + (1 if grain[y, x] > 0.6 else 0)] = ID["wood" if streak[y, x] > 0.42 else "bark"]
+    for x in (side // 2 - 3, w - side // 2 - 3):             # iron straps with a stud
+        g[x:x + 8, 2:h - 2, 0:6] = ID["iron"]
+        for y in (h // 6, h // 2, h - h // 6):
+            g[x + 2:x + 6, y - 2:y + 2, 6:8] = ID["gold"]
+    ys, xs = np.nonzero(letters)
+    g[xs, h - 1 - ys, 4:8] = ID["gold"]
+    size = int((w + 24) * PXU) // 2 * 2, int((h + 24) * PXU) // 2 * 2
+    rgba, glow = shoot(g, (w / 2, h / 2, 4), PXU, size, eye=Eye(0, 14), over=2, amb=0.50, key=0.62, reach=10, texels=1, rim=0.5, spread=0.03)
+    return outlined(rgba, glow, line=2.4, k=0)
+
+
+def pip(on):
+    """A stone of the road: sunk and dark, or lit gold. RGBA float at twice its size of 14 units."""
+    n = 28
+    y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2.0
+    d = np.maximum(np.abs(x), np.abs(y)) * 0.55 + np.hypot(x, y) * 0.55
+    out = np.zeros((n, n, 4), np.float32)
+    def lay(r, c):
+        out[d <= r] = tuple(v / 255.0 for v in c) + (1.0,)
+    if on:
+        lay(13.4, (64, 12, 20))
+        lay(10.6, (222, 60, 36))
+        lay(7.2, (255, 176, 62))
+        out[(d <= 9.0) & (x + y < -7.5)] = (1.0, 0.62, 0.40, 1)
+        lay(4.0, (255, 246, 196))
+    else:
+        lay(9.6, (74, 40, 44))
+        lay(6.4, (128, 82, 66))
+        out[(d <= 6.4) & (x + y < -3)] = (0.36, 0.20, 0.20, 1)
+    return out
+
+
+def seal(kind):
+    """What became of a stop, pressed in wax: won (a tick on green), lost (a cross on red), found (a coin's ring on gold), past (a bar on blue-grey). 30 units, twice as large."""
+    n = 30
+    wax = {"won": hx("0c3420", "146038", "27964c", "58c866", "b0f0a0"), "lost": hx("3c0814", "7c1020", "b8242c", "e85848", "ffb090"),
+           "found": hx("4c2008", "94500c", "d88c1c", "ffc84c", "fff0b0"), "past": hx("1c2040", "343c68", "586494", "8c9cc4", "d0dcf0")}[kind]
+    y, x = np.mgrid[0:n, 0:n] - (n - 1) / 2.0
+    a = np.arctan2(y, x)
+    r = 12.4 + 1.1 * np.sin(a * 5 + 1.2) + 0.7 * np.sin(a * 9)
+    d = np.hypot(x, y)
+    v = np.where(d < 9.2, 2, 3 - (x + y > 2) * 2)
+    v = np.where((d >= 8.4) & (d < 9.4), np.where(x + y < 0, 1, 3), v)
+    marks = {"won": ["0000000001", "0000000011", "0000000110", "1000001100", "1100011000", "0110110000", "0011100000", "0001000000"],
+             "lost": ["1100000011", "0110000110", "0011001100", "0001111000", "0001111000", "0011001100", "0110000110", "1100000011"],
+             "found": ["0011111100", "0111111110", "1110000111", "1100110011", "1100110011", "1110000111", "0111111110", "0011111100"],
+             "past": ["0000000000", "0000000000", "0000000000", "1111111111", "1111111111", "0000000000", "0000000000", "0000000000"]}[kind]
+    out = np.zeros((n, n, 4), np.uint8)
+    solid = d <= r
+    out[solid, :3] = np.array(wax, np.uint8)[np.clip(v, 0, 4)][solid]
+    for j, row in enumerate(marks):
+        for i, c in enumerate(row):
+            if c == "1":
+                out[11 + j, 10 + i, :3] = wax[4]
+                if out[12 + j, 10 + i, 3] == 0 or (j + 1 < 8 and marks[j + 1][i] == "0") or j == 7:
+                    out[12 + j, 10 + i, :3] = wax[0]
+    out[solid, 3] = 255
+    edge = cv2.dilate(solid.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~solid
+    out[edge] = (20, 8, 18, 255)
+    return big(out, 2)
+
+
+def grade(L, img):
+    """The land under the light: bright and warm along the road, cooler and darker the farther from it."""
+    h, w = img.shape[:2]
+    from scipy.ndimage import distance_transform_edt
+    k = w / LW
+    m = np.ones((h // 4, w // 4), bool)
+    for x, y in L.line:
+        if 0 <= x * k / 4 < m.shape[1] and 0 <= y * k / 4 < m.shape[0]:
+            m[int(y * k / 4), int(x * k / 4)] = False
+    d = cv2.resize(distance_transform_edt(m).astype(np.float32) * 4 / k, (w, h), interpolation=cv2.INTER_LINEAR)
+    f = smooth(40, 175, d)[..., None]
+    cool = np.array((0.60, 0.68, 0.84), np.float32) if L.key != "reach" else np.array((0.74, 0.64, 0.72), np.float32)
+    return img * (1 - f) + img * cool * f
+
+
+def land_picture(key, over=2, pxu=PXU):
+    """A land's picture as the sheet's window shows it: RGB float."""
+    tag = hashlib.sha1((open(os.path.join(HERE, "map6.c")).read() + open(os.path.abspath(__file__)).read().split("# ---- paper", 1)[0].split("# -----------------------------------------------------------------------------------------------------", 1)[0]).encode()).hexdigest()[:10]
+    L = LANDS[key]()
+    rgba, glow = L.shot(over=over, pxu=pxu) if over > 1 else L.shot(over=1, pxu=pxu, looks=5, suns=3)
+    out = bloom(rgba, glow, 7.0 * pxu / 1.5, 0.45)[..., :3]
+    m = out.mean(axis=2, keepdims=True)
+    return L, np.clip(grade(L, np.clip(m + (out - m) * 1.08, 0, 1)), 0, 1)
+
+
+def pin():
+    """Where they are: a gold drop with room for a head of 34 units in it; its point is the middle of its foot. Steps of one unit."""
+    w, h = 52, 66
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    cx, cy, R = w / 2 - 0.5, 25.0, 23.0
+    d = np.hypot(x - cx, y - cy)
+    drop = (d <= R) | ((y > cy) & (np.abs(x - cx) <= np.maximum(0, (h - 3 - y) * 0.62)) & (y < h - 2) & (d > R - 8))
+    gold = np.array(hx("5c2408", "a4560c", "e09a20", "ffca4c", "fff2b0"), np.uint8)
+    out = np.zeros((h, w, 4), np.uint8)
+    lit = (x - cx) + (y - cy)
+    v = np.where(lit < -14, 3, np.where(lit > 15, 1, 2))
+    v = np.where((d > R - 1.6) & (lit < -8) & (y < cy + 12), 4, v)
+    v = np.where((d < R - 3.0) & (d > R - 5.2), np.where(lit < 0, 1, 3), v)
+    out[drop, :3] = gold[np.clip(v, 0, 4)][drop]
+    out[drop, 3] = 255
+    out[d < R - 4.6] = (22, 14, 40, 255)
+    edge = cv2.dilate(drop.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(bool) & ~drop
+    out[edge] = (30, 8, 14, 255)
+    return out
+
+
+def halo(w=150):
+    """The light under the stop they walk to: two broken rings of gold on the ground."""
+    h = int(w * 0.62)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    d = np.hypot((x - w / 2 + 0.5) / (w / 2), (y - h / 2 + 0.5) / (h / 2))
+    a = np.arctan2((y - h / 2) / h, (x - w / 2) / w)
+    out = np.zeros((h, w, 4), np.uint8)
+    out[(d > 0.60) & (d < 0.97)] = (255, 206, 90, 74)
+    out[(d > 0.86) & (d < 0.97) & (np.sin(a * 9) > -0.55)] = (255, 226, 120, 255)
+    out[(d > 0.90) & (d < 0.95) & (np.sin(a * 9) > -0.40)] = (255, 250, 214, 255)
+    return out
+
+
+TOKEN, NOW, SIDE = 2.5, 3.4, 1.7                            # units a block of a piece: on the map, the one they walk to, a way not taken
+
+
+def foot(u, eye=STAND):
+    """Where a piece's foot is in its picture, u units a block: from the picture's upper left corner, in units."""
+    n = piece_size(u)[0]
+    return n / 2, n / 2 + FOOT * eye.cos * u
+
+
+def dim(f):
+    """A way that was not taken, or a stop long behind: its colours sunk toward the paper's brown."""
+    g = f.copy()
+    m = g[..., :3].mean(axis=2, keepdims=True)
+    g[..., :3] = (0.45 * g[..., :3] + 0.55 * m * np.array((0.96, 0.84, 0.72))) * 0.80
+    return g
+
+
+def way_pips(nodes, leg, gap=17.0, clear_=34.0):
+    """Where the stones of one leg lie, from node leg to the next: evenly along the road, none under a stop."""
+    line, of = curve(nodes, 40)
+    on = (of >= leg) & (of <= leg + 1)
+    p = line[on]
+    e = EYE.sin
+    d = np.concatenate([[0], np.cumsum(np.hypot(np.diff(p[:, 0]), np.diff(p[:, 1]) / e))])
+    a = clear_ if leg > 0 else 4.0
+    b = clear_ + (14 if leg + 1 == END else 0)
+    n = max(1, int(round((d[-1] - a - b) / gap)))
+    at_ = np.linspace(a, d[-1] - b, n + 1)
+    return [(float(np.interp(t, d, p[:, 0])), float(np.interp(t, d, p[:, 1]))) for t in at_]
+
+
+def lay_on(board, im, x, y, k=PXU):
+    """A picture (already at the board's scale) with its upper left corner at x, y units."""
+    if im.dtype != np.uint8:
+        im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)
+    board.alpha_composite(Image.fromarray(im, "RGBA"), (max(0, int(round(x * k))), max(0, int(round(y * k)))))
+
+
+def scaled(im, k):
+    if im.dtype != np.uint8:
+        im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)
+    a = im.astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255.0
+    b = cv2.resize(a, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LINEAR)
+    b[..., :3] /= np.maximum(b[..., 3:], 1) / 255.0
+    return np.clip(b, 0, 255).astype(np.uint8)
+
+
+# ----------------------------------------------------------------------------------- the road's own screen: paper, brass and enamel
+PAD = 8                                                     # room round a paper piece for its shadow, in units
+BRASS = hx("3c1408", "7a3a0c", "b8701a", "e6a62e", "ffd66a", "fff6c4")
+CLASS = {"Mage": hx("1a0f4a", "3524a0", "5a4ae0", "9a8cff", "dcd4ff"), "Warrior": hx("3c0612", "841222", "c8282e", "f2604a", "ffb48c"),
+         "Healer": hx("4c2408", "9c5a10", "e09c24", "ffd25a", "fff4bc"), "Tank": hx("0c1e40", "1c4680", "3c7cc0", "7cb8ea", "cfeaff"),
+         "Ranger": hx("08300c", "145c20", "2c9034", "66c84c", "c4f29a"), "Keeper": hx("1c0c14", "3c1c1c", "5c3024", "7c4830", "a86c40")}
+
+
+def shaded(im, dx=1, dy=2, k=0.5, soft=1):
+    """A paper piece with room round it and its shadow, blown up to twice the unit."""
+    p = PAD // TEX
+    q = np.zeros((im.shape[0] + 2 * p, im.shape[1] + 2 * p, 4), np.uint8)
+    q[p:-p, p:-p] = im
+    return big(under(q, dx, dy, k, soft), TEX * 2)
+
+
+def ribbon(h, end=30, seed=2, tone=0.0, torn_=True):
+    """A strip of paper torn off at both ends, its middle even so that it can be drawn out: a 9-slice of border end + PAD."""
+    H, E = h // TEX, end // TEX
+    W = 2 * E + 4
+    p = paper(W * TEX, h, seed, depth=6.0 if torn_ else 2.0, burn=0.8, folds=False)
+    rng = np.random.default_rng(seed)
+    y = np.arange(H)
+    v = 0.80 + tone - 0.30 * np.exp(-y / 1.6) - 0.42 * np.exp(-(H - 1 - y) / 2.2) + 0.03 * (rng.random(H) - 0.5)
+    col = ramp_of(v, PAPER).astype(np.uint8)
+    col[0] = PAPER[8]
+    fine = np.random.default_rng(seed + 1).random((H, W)) < 0.10
+    out = np.zeros((H, W, 4), np.uint8)
+    out[..., :3] = col[:, None, :]
+    out[..., 3] = 255
+    out[fine, :3] = np.clip(out[fine, :3].astype(int) - 14, 0, 255)
+    out[:, E - 1:E + 5, :3] = col[:, None, :]
+    # the ends: torn, a light lip along the tear
+    for side in (0, 1):
+        n = lumps((H, 60), 7, seed + 3 + side, 3)[:, 30]
+        for j in range(H):
+            t = int(round(0.4 + 3.4 * n[j])) if torn_ else (2 if j in (0, H - 1) else 1 if j in (1, H - 2) else 0)
+            xs = np.arange(0, t) if side == 0 else np.arange(W - t, W)
+            out[j, xs] = 0
+            if torn_:
+                lip = t if side == 0 else W - 1 - t
+                out[j, lip, :3] = PAPER[8] if side else PAPER[7]
+                nxt = t + 1 if side == 0 else W - 2 - t
+                out[j, nxt, :3] = PAPER[4]
+    a = out[..., 3] > 0
+    # the outline lies in the strip's own first and last rows, and round its torn ends
+    ring = cv2.dilate((~np.pad(a, 1)).astype(np.uint8), np.ones((3, 3), np.uint8))[1:-1, 1:-1].astype(bool) & a
+    out[ring] = (52, 22, 24, 255)
+    return out
+
+
+def sheet_card(w, h, seed, lit=False):
+    """A torn sheet of its own size, for a way of a fork or what the hand can do; lit: gold light round it."""
+    p = paper(w, h, seed, depth=6.0, burn=0.8, folds=False)
+    if not lit:
+        return shaded(p, 1, 2, 0.5, 1)
+    q = np.zeros((p.shape[0] + 8, p.shape[1] + 8, 4), np.uint8)
+    q[4:-4, 4:-4] = p
+    a = q[..., 3] > 127
+    out = q.copy()
+    for r, c, k in ((4, (255, 170, 40), 90), (3, (255, 196, 70), 170), (2, (255, 236, 150), 255), (1, (120, 52, 10), 255)):
+        m = cv2.dilate(a.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))).astype(bool) & ~a
+        out[m] = c + (k,)
+    return big(out, TEX * 2)
+
+
+def smooth_px(draw, w, h, over=8):
+    """Draws at eight times the size and takes the middle: crisp steps of one unit, twice as large on the texture."""
+    im = Image.new("RGBA", (w * over, h * over), (0, 0, 0, 0))
+    draw(ImageDraw.Draw(im), over)
+    a = np.asarray(im)[over // 2::over, over // 2::over].copy()
+    return a
+
+
+def pointer(deg, n=48):
+    """The needle on a mark's ring: up is straight ahead, turned deg to the right. Half as many units as n."""
+    def tri(d, o):
+        c, a = n / 2, math.radians(deg)
+        f = lambda x, y: ((c + x * math.cos(a) - y * math.sin(a)) * o, (c + x * math.sin(a) + y * math.cos(a)) * o)
+        d.polygon([f(0, -23), f(19, 14), f(0, 7), f(-19, 14)], fill=(40, 6, 12, 255))
+        d.polygon([f(0, -18.5), f(14.5, 10), f(0, 4), f(-14.5, 10)], fill=(255, 240, 206, 255))
+        d.polygon([f(0, -13.5), f(-10.5, 7), f(0, 2)], fill=(255, 92, 60, 255))
+        d.polygon([f(0, -13.5), f(10.5, 7), f(0, 2)], fill=(190, 24, 34, 255))
+    im = Image.new("RGBA", (n * 6, n * 6), (0, 0, 0, 0))
+    tri(ImageDraw.Draw(im), 6)
+    return np.asarray(im.resize((n, n), Image.BOX))
+
+
+def compass(n=76):
+    """A mark's own ring: brass with eight ticks, a deep ground where a piece stands. n units, at twice."""
+    m = n * 2
+    y, x = np.mgrid[0:m, 0:m] - (m - 1) / 2.0
+    d, a = np.hypot(x, y), np.arctan2(y, x)
+    R = m / 2 - 6
+    out = np.zeros((m, m, 4), np.uint8)
+    lit = (-0.6 * x - 0.8 * y) / np.maximum(d, 1)
+    g = np.clip(1 - np.hypot(x, y + 18) / (R * 0.95), 0, 1)
+    ground = np.array((20, 26, 62))[None, None] * (1 - g[..., None]) + np.array((74, 104, 170))[None, None] * g[..., None]
+    q = (d // 1).astype(int)
+    out[d <= R, :3] = ground[d <= R]
+    out[d <= R, 3] = 255
+    b = np.array(BRASS, np.uint8)
+    band = (d <= R) & (d > R - 12)
+    v = np.where(d > R - 3, np.where(lit > 0.1, 4, 2), np.where(d > R - 9, np.where(lit > 0.35, 4, np.where(lit > -0.25, 3, 2)), np.where(lit > 0, 1, 4)))
+    out[band, :3] = b[np.clip(v, 0, 5)][band]
+    tick = band & (np.abs(((a / (math.pi / 4)) + 0.5) % 1 - 0.5) < 0.045) & (d < R - 2)
+    out[tick, :3] = b[0]
+    stud = [(R - 6) * np.array((math.cos(t), math.sin(t))) for t in (math.pi / 8 + k * math.pi / 4 for k in range(8))]
+    for sx, sy in stud:
+        e = np.hypot(x - sx, y - sy)
+        out[e < 3.2, :3] = b[1]
+        out[(e < 2.2), :3] = b[5]
+    ring = (d <= R + 4) & (d > R)
+    out[ring] = (34, 10, 14, 255)
+    inner = (d <= R - 12) & (d > R - 15)
+    out[inner, :3] = (12, 10, 30)
+    return out
+
+
+def head_frame(n, tone, thick, keeper=False):
+    """What lies round a head of n units: brass, a band of enamel in its owner's colour, a dark line; the middle is empty. At twice the unit."""
+    m, o = (n + 2 * thick) * 2, 0
+    y, x = np.mgrid[0:m, 0:m]
+    e = np.minimum.reduce([x, y, m - 1 - x, m - 1 - y])
+    cut = 8 if thick < 10 else 14                           # the corners go in steps
+    c = np.minimum.reduce([x + y, (m - 1 - x) + y, x + (m - 1 - y), (m - 1 - x) + (m - 1 - y)])
+    e = np.minimum(e, ((c - cut) // 4) * 4 // 2 + (e % 2))
+    T = thick * 2
+    b, k = np.array(BRASS, np.uint8), np.array(CLASS[tone], np.uint8)
+    lit = x + y < m
+    out = np.zeros((m, m, 4), np.uint8)
+    body = (e >= 0) & (e < T)
+    a, z = max(3, T // 4), max(6, T // 2)
+    v = np.where(e < a + 2, np.where(lit, 4, 2), 3)
+    out[body, :3] = b[np.clip(v, 0, 5)][body]
+    en = body & (e >= a + 2) & (e < T - a)
+    vv = np.where(e == a + 2, np.where(lit, 1, 0), np.where(e >= T - a - 1, np.where(lit, 2, 3), np.where((x // 2 + y // 2) % 9 == 0, 3, 2)))
+    out[en, :3] = k[np.clip(vv, 0, 4)][en]
+    inn = body & (e >= T - a)
+    out[inn, :3] = np.where(lit[..., None], b[1], b[4])[inn]
+    out[body, 3] = 255
+    out[(e >= 0) & (e < 2)] = (30, 8, 14, 255)
+    out[(e >= T - 2) & (e < T)] = (30, 8, 14, 255)
+    if thick >= 10:                                         # studs at the corners, or the keeper's notches down one side
+        for cx, cy in ((T // 2 + 8, T // 2 + 8), (m - T // 2 - 9, T // 2 + 8), (T // 2 + 8, m - T // 2 - 9), (m - T // 2 - 9, m - T // 2 - 9)):
+            q = np.hypot(x - cx, y - cy)
+            out[q < 8] = (30, 8, 14, 255)
+            out[q < 6.4, :3] = b[2]
+            out[(q < 6.4) & (x - cx + y - cy < 0), :3] = b[4]
+            out[q < 2.4, :3] = b[5]
+        if keeper:
+            for i in range(9):
+                yy = int(m * 0.20 + i * m * 0.07)
+                w = slice(4, T - 5) if i % 5 != 4 else slice(3, T - 3)
+                out[yy:yy + 3, w, :3] = (52, 18, 8)
+                out[yy + 3:yy + 5, w, :3] = b[5]
+    # the shade the frame throws on the head
+    sh = (e >= T) & ((x < T + 8) | (y < T + 8))
+    out[sh] = (14, 6, 24, 0)
+    out[sh, 3] = 96
+    return out
+
+
+def wood_strip(h=36, end=14, seed=4):
+    """A slat for a name: a 9-slice, its middle even."""
+    m, E = h * 2, end * 2
+    W = 2 * E + 8
+    w = np.array(BLOCKS["wood"][0], np.uint8)
+    rng = np.random.default_rng(seed)
+    v = np.clip(np.round(2.0 + 1.1 * (cv2.GaussianBlur(rng.random((m, 1)).astype(np.float32), (1, 5), 0) - 0.5) * 2.2), 1, 3).astype(int)[:, 0]
+    out = np.zeros((m, W, 4), np.uint8)
+    out[..., :3] = w[v][:, None]
+    out[..., 3] = 255
+    out[2:5, :, :3], out[m - 6:m - 2, :, :3] = w[4], w[0]
+    for x0 in (8, W - 14):                                  # a brass nail at each end
+        out[m // 2 - 4:m // 2 + 4, x0 - 1:x0 + 7, :3] = BRASS[0]
+        out[m // 2 - 3:m // 2 + 3, x0:x0 + 6, :3] = BRASS[3]
+        out[m // 2 - 3:m // 2, x0:x0 + 3, :3] = BRASS[5]
+    out[:2], out[-2:] = (30, 8, 14, 255), (30, 8, 14, 255)
+    out[:, :2], out[:, -2:] = (30, 8, 14, 255), (30, 8, 14, 255)
+    for a, b in ((0, 0), (0, 1), (1, 0)):
+        for ys in (slice(a * 2, a * 2 + 2), slice(m - a * 2 - 2, m - a * 2)):
+            for xs in (slice(b * 2, b * 2 + 2), slice(W - b * 2 - 2, W - b * 2)):
+                out[ys, xs] = 0
+    return out
+
+
+def keycap(letter, n=40):
+    """A key of brass with its letter, at twice the unit."""
+    m = n * 2
+    y, x = np.mgrid[0:m, 0:m]
+    e = np.minimum.reduce([x, y, m - 1 - x, m - 1 - y])
+    c = np.minimum.reduce([x + y, (m - 1 - x) + y, x + (m - 1 - y), (m - 1 - x) + (m - 1 - y)])
+    body = (c >= 8)
+    b = np.array(BRASS, np.uint8)
+    out = np.zeros((m, m, 4), np.uint8)
+    out[body] = tuple(BRASS[0]) + (255,)
+    out[body & (e >= 3), :3] = b[1]
+    top = body & (e >= 3) & (y < m - 14)
+    out[top, :3] = np.where((y < 9)[..., None], b[5], np.where((y > m - 20)[..., None], b[2], b[3]))[top]
+    face = (x > 10) & (x < m - 11) & (y > 11) & (y < m - 21)
+    out[face, :3] = b[4]
+    im = Image.fromarray(out, "RGBA")
+    d = ImageDraw.Draw(im)
+    d.text((m / 2, (m - 9) / 2 + 1), letter, font=ImageFont.truetype("/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-ExtraBold.ttf", int(n * 1.16)), fill=(58, 18, 10, 255), anchor="mm")
+    return np.asarray(im)
+
+
+def health(w, h, full):
+    """A line of health on paper: its sunk bed, or what is in it (drawn out to any width); at twice the unit."""
+    H = h * 2
+    if not full:
+        W = w * 2
+        out = np.zeros((H, W, 4), np.uint8)
+        out[:] = (40, 14, 20, 255)
+        out[2:-2, 2:-2] = (84, 40, 38, 255)
+        out[2:5, 2:-2] = (58, 24, 28, 255)
+        for ys in (slice(0, 2), slice(H - 2, H)):
+            for xs in (slice(0, 2), slice(W - 2, W)):
+                out[ys, xs] = 0
+        return out
+    r = hx("7c0c18", "b81c24", "e83c34", "ff7458", "ffc0a0")
+    out = np.zeros((H, 8, 4), np.uint8)
+    for y in range(H):
+        t = y / (H - 1.0)
+        out[y, :] = tuple(r[4 if t < 0.12 else 3 if t < 0.40 else 2 if t < 0.72 else 1]) + (255,)
+    return out
+
+
+# ---- what may be found, as small things of blocks
+def g_gold():
+    v = Vox()
+    for x, z, n in ((-5, -3, 5), (4, -2, 7), (-1, 4, 3)):
+        for k in range(n):
+            o = (k * 7 + n) % 3 - 1
+            v.disc(4.2, 2 * k, "plank", x + o * 0.4, z)
+            v.disc(4.6, 2 * k + 1, "gold", x + o * 0.4, z)
+        v.disc(2.8, 2 * n - 1, "straw", x + ((n - 1) * 7 + n) % 3 * 0.4 - 0.4, z, inner=1.4)
+    v.disc(4.6, 0, "gold", 8, 5)
+    v.disc(4.2, 1, "gold", 8, 5)
+    v.disc(2.6, 1, "straw", 8, 5, inner=1.4)
+    return v
+
+
+def g_food():
+    v = Vox()
+    v.ball(0, 3, 0, 10, 6, 6, "fur", 2)
+    v.ball(0, 1.4, 0, 9.6, 4, 6, "straw", 3)
+    v.box(-12, 0, -10, 12, 0, 10, None)
+    for x in (-6, -1, 4):                                   # cuts across its back, where the crust broke open
+        for z in range(-5, 6):
+            q = x + int(round(z * 0.5)) + 1
+            for w in (0, 1):
+                c = np.nonzero(v.g[q + w + v.R, :, z + v.R])[0]
+                if len(c) and c[-1] > 4:
+                    v.g[q + w + v.R, c[-1], z + v.R] = ID["cloth"]
+    return v
+
+
+def g_potions():
+    v = Vox()
+    v.ball(0, 5, 0, 6.4, 5.6, 6.0, "red", 3)
+    v.ball(0, 7, 0, 5.4, 3.4, 5.4, "eye", 3)
+    v.box(-2, 11, -2, 2, 13, 2, "ice")
+    v.box(-3, 14, -3, 3, 14, 3, "gold")
+    v.box(-1, 15, -1, 1, 17, 1, "wood")
+    v.box(-4, 7, 5, -3, 9, 5, "ice")
+    v.lamp(0, 8, 9, (1.0, 0.3, 0.2), 9, 0.5)
+    return v
+
+
+def g_redraws():
+    v = Vox()
+    for y in range(0, 17):
+        for x in range(-6, 7):
+            if (y < 14 or x < 3 + (y % 3)) and not (y == 0 and x % 3 == 0):
+                v.box(x, y, -1 + (y > 11), x, y, 0 + (y > 11), "cloth")
+    for y in (4, 7, 10, 13):
+        v.box(-4, y, 1 + (y > 11), 3 if y < 12 else 0, y, 1 + (y > 11), "violet")
+    v.box(-1, 1, 1, 1, 2, 1, "red")
+    return v
+
+
+def g_dice():
+    v = Vox()
+    v.box(-6, 0, -6, 6, 12, 6, "violet")
+    for a in ((-3, 9, 7), (3, 3, 7), (0, 6, 7)):
+        v.box(a[0] - 1, a[1] - 1, 6, a[0] + 1, a[1] + 1, 6, "gold")
+    for a in ((-3, -3), (3, 3), (-3, 3), (3, -3)):
+        v.box(a[0] - 1, 12, a[1] - 1, a[0] + 1, 12, a[1] + 1, "gold")
+    v.box(6, 5, -1, 6, 7, 1, "gold")
+    return v
+
+
+def g_level():
+    v = Vox()
+    for i in range(-9, 10):
+        for j in range(-9, 10):
+            a, r = math.atan2(j, i) + math.pi / 2, math.hypot(i, j)
+            k = abs(((a / (2 * math.pi / 5)) + 0.5) % 1 - 0.5) * 2
+            if r <= 9.4 - 5.2 * (1 - k) ** 0.0 * k ** 0.9:
+                v.box(i, 9 + j, -1 if r > 5 else -2, i, 9 + j, 1 if r > 4 else 2, "lamp" if r < 5 else "gold")
+    v.lamp(0, 9, 7, reach=10, k=0.8)
+    return v
+
+
+def g_health():
+    v = Vox()
+    for i in range(-8, 9):
+        for j in range(-8, 9):
+            x, y = i / 7.4, j / 7.4 + 0.1
+            if (x * x + y * y - 0.72) ** 3 - x * x * y ** 3 * 1.3 < 0:
+                v.box(i, 8 + j, -1, i, 8 + j, 1 + (abs(i) < 5 and -3 < j < 4), 0 or "red")
+    v.box(-5, 11, 3, -3, 12, 3, "cloth")
+    return v
+
+
+GOODS = {"gold": g_gold, "food": g_food, "potions": g_potions, "redraws": g_redraws, "dice": g_dice, "level": g_level, "health": g_health}
+
+
+def good(name, units, k=2):
+    """A found thing in a picture so many units a side, k pixels a unit: seen from a little above, cut out."""
+    v = GOODS[name]()
+    e, used = Eye(24, 28), np.argwhere(v.g > 0).astype(np.float32)
+    c = np.concatenate([used + np.array(q, np.float32) for q in np.ndindex(2, 2, 2)])
+    r, u = c @ e.r, c @ e.up
+    mid = e.r * (r.min() + r.max()) / 2 + e.up * (u.min() + u.max()) / 2
+    px = (units * k - 10) / max(r.max() - r.min(), u.max() - u.min())
+    rgba, glow = shoot(v.g, mid, px, (units * k, units * k), eye=e, over=3, lamps=v.lamps, amb=0.52, key=0.56, reach=14, rim=0.6)
+    return outlined(rgba, glow, line=max(1.4, units / 26.0), light=3)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "land":
@@ -1195,7 +2124,7 @@ if __name__ == "__main__":
         t = time.time()
         land = LANDS[a[1]]()
         t1 = time.time()
-        rgba, glow = land.shot(over=1 if "--quick" in a else 2)
+        rgba, glow = land.shot(over=1, pxu=1.0, looks=5, suns=3) if "--quick" in a else land.shot()
         print("built in %.1f s, drawn in %.1f s, grid %s" % (t1 - t, time.time() - t1, land.grid.shape))
         view(rgba, glow).save(a[2] if len(a) > 2 else "/tmp/y10-road/land.png")
     if a and a[0] == "pieces":
@@ -1213,3 +2142,54 @@ if __name__ == "__main__":
                 board.paste(im, (x + dx, y + dy), im)
             d.text((x + 130, y + 180), n, fill=(30, 20, 20), font=ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 14))
         board.save(a[1] if len(a) > 1 else "/tmp/y10-road/pieces.png")
+    if a and a[0] == "bits":
+        c = Image.new("RGB", (1700, 1500), (96, 132, 70))
+        def lay(f, x, y):
+            im = to_image(f) if f.dtype != np.uint8 else Image.fromarray(f, "RGBA")
+            c.paste(im, (x, y), im)
+            return im.size
+        y = 10
+        for q, name in enumerate(("The Waking Wood", "The Golden Reach", "The Standing Cold")):
+            sz = lay(plank_board(name, seed=q + 1), 10 + 560 * q if q < 3 else 0, y)
+        y += 170
+        x = 10
+        for t in (0.0, 0.35, 0.62, 0.84):
+            sz = lay(cloud(3, 260, t), x, y)
+            x += 410
+        y += 330
+        lay(under(paper(620, 220, 3), 3, 4, 0.5, 1).repeat(3, 0).repeat(3, 1)[:640], 10, y)
+        for q in range(2):
+            lay(np.repeat(np.repeat(pip(q == 0), 3, 0), 3, 1), 1000 + 100 * q, y)
+        for q, n in enumerate(("won", "lost", "found", "past")):
+            lay(big(seal(n), 2), 1000 + 130 * q, y + 120)
+        c.save(a[1] if len(a) > 1 else "/tmp/y10-road/bits.png")
+    if a and a[0] == "road":
+        c = Image.new("RGB", (1900, 1300), (96, 132, 70))
+
+        def lay(f, x, y):
+            im = to_image(f) if f.dtype != np.uint8 else Image.fromarray(f, "RGBA")
+            c.paste(im, (x, y), im)
+            return x + im.width + 14
+        x = lay(shaded(ribbon(56)), 10, 10)
+        x = lay(shaded(ribbon(30, 14, 5, 0.05, False)), x, 10)
+        x = lay(wood_strip(), x, 10)
+        for l in "F2":
+            x = lay(keycap(l), x, 10)
+        x = lay(compass(), x, 10)
+        for q in range(0, 360, 45):
+            x = lay(pointer(q), x, 30)
+        x = 10
+        for t in CLASS:
+            x = lay(head_frame(50, t, 6), x, 190)
+        for t in ("Warrior", "Healer", "Keeper"):
+            x = lay(head_frame(128, t, 12, t == "Keeper"), x, 190)
+        x = 10
+        for g in GOODS:
+            x = lay(good(g, 84), x, 520)
+        for g in GOODS:
+            x = lay(good(g, 34), x, 560)
+        x = lay(sheet_card(440, 190, 21), 10, 720)
+        x = lay(sheet_card(440, 190, 21, True), x, 720)
+        lay(health(60, 8, False), 10, 1150)
+        lay(np.repeat(health(60, 8, True), 12, 1), 160, 1150)
+        c.save(a[1] if len(a) > 1 else "/tmp/y10-road/road.png")
