@@ -67,11 +67,11 @@ P = dict(F.P, **S.pal(**{
     # the second land: goblin hides from olive to ochre, the lining of an ear, boards, brass, soot
     **ramp("olive", "12180c", "28341a", "485a24", "728432", "a2b048", "d4da88"),
     **ramp("ochre", "2a140c", "583410", "8c5c1a", "bc8a2a", "e0b850", "fae498"),
-    **ramp("ashen", "101814", "24342a", "425446", "68785e", "96a484", "ccd4b0"),
+    **ramp("ashen", "0c1a14", "1c382a", "345c44", "58845c", "8cb082", "c8deb0"),
     **ramp("teal", "0a1e20", "18403c", "2e6656", "58906c", "8ebc88", "c8e4b4"),
     **ramp("fresh", "122c12", "26561e", "44862e", "72b442", "aad86a", "defaa6"),
     **ramp("lobe", "240a1e", "4a1836", "7c2c52", "ac4c6c", "d47e90", "f2b8b8"),
-    **ramp("board", "160e10", "30201a", "523824", "785632", "a07c4a", "c8a870"),
+    **ramp("board", "180d0b", "3a2013", "663c1e", "95602c", "c08a48", "e4b97c"),
     **ramp("brass", "2c1408", "5c3410", "946018", "ca9430", "eec864", "fff0b4"),
     **ramp("soot", "06060a", "111218", "20222a", "343842", "525862", "868e96"),
     **ramp("shade", "07060f", "120e22", "231b3a", "3a2e5a", "5a4b82", "8d7fb4"),
@@ -972,7 +972,7 @@ def pot(b, y, wide, high, iron, legs=True):
 def mace(w):
     """The goblin mace: the big one, a heavy jaw thrust out under a cooking pot, the pot's three feet in the air like horns."""
     b = Beast(w)
-    iron = lambda bias=0.0, seed=4, dec=(): b.mat("soot", 1.7, bias - 0.10, [mottle(3.0, 0.13, seed)], [*dec, bevel("soot5", "soot0", 0.60)],
+    iron = lambda bias=0.0, seed=4, dec=(): b.mat("soot", 1.5, bias - 0.36, [mottle(3.0, 0.13, seed)], [*dec, bevel("soot5", "soot0", 0.60)],
                                                    over=[M3.spots(P, ("coat0", "coat1", "coat3", "orange2", "orange3"), size=6.0, radius=0.34, density=0.26, seed=6)])
     hide = goblin(b, "ashen", b.mat("hide", 1.35, -0.20, [folds(4.0, 0.16, 5)]), eyes=("coalfire", [".oooooo.", "oyyppyyo", "yyyppyyy", "oyyyyyyo", ".oooooo."]), head=(34, 21, 27), jaw=(37, 13, 30), nose=1.1, teeth=6, up=16.0, apart=9.0, ears=0.9)
     ivory = b.mat("bone", 1.15, 0.08)
@@ -993,7 +993,7 @@ def goggles(b, y, apart, lens, frame, z=14.0, big=13):
     """Two round glasses in brass, a strap behind."""
     for sx in (1, -1):
         b.add(b.head, (sx * apart, y, z), (big + 3, big + 3, 5), round_side(frame), p=2.6, cast=False)
-        glass = [("." * 9)] * 0 or ["...ddddd...", ".ddllllldd.", ".dlccllllld", "ddlcclllllm", "dllllllllmm", "dlllllllmmm", "dllllllmmmm", "ddllllmmmmd", ".dllmmmmmd.", ".ddmmmmmdd.", "...ddddd..."]
+        glass = ["...ddddd...", ".ddllllldd.", ".dlccllllld", "ddlcclllllm", "dllllllllmm", "dlllllllmmm", "dllllllmmmm", "ddllllmmmmd", ".dllmmmmmd.", ".ddmmmmmdd.", "...ddddd..."]
         b.eye(b.head, (sx * apart, y, z + 2.8), glass, dict(d=lens + "0", l=lens + "1", m=lens + "2", c=lens + "3"))
     b.add(b.head, (0, y, z - 0.6), (6, 4, 4), frame, p=4.0, cast=False)
     b.add(b.head, (0, y, -0.5), (34.4, 5, 28), b.mat("hide", 1.3, -0.14), p=5.0, cast=False)
@@ -1126,7 +1126,7 @@ def thief(w):
     goblin(b, "olive", dusk(-0.02, 5), eyes=None, up=17.4, apart=8.6, grin=False, nose=0, light=-0.10)
     b.add(b.head, (0, 17.6, 12.9), (31, 11, 1), drawn(["k"], dict(k="void")), p=8.0, cast=False)
     for sx in (1, -1):                                                       # two slits, their inner ends low
-        b.eye(b.head, (sx * 8.4, 17.6, 14.2), ["..oooooooo", ".oyyyyyyyy", "oyyyppyyyy", "yyyyppyyyo", ".oyyyyyoo."][::1] if sx < 0 else ["oooooooo..", "yyyyyyyyo.", "yyyyppyyyo", "oyyyppyyyy", ".ooyyyyyo."],
+        b.eye(b.head, (sx * 8.4, 17.6, 14.2), ["..oooooooo", ".oyyyyyyyy", "oyyyppyyyy", "yyyyppyyyo", ".oyyyyyoo."] if sx < 0 else ["oooooooo..", "yyyyyyyyo.", "yyyyppyyyo", "oyyyppyyyy", ".ooyyyyyo."],
               dict(o="hex1", y="hex2", p="void"), rot=q_axis("z", sx * 13))
         b.eye(b.head, (sx * 8.4 - 2.4, 18.6, 14.9), ["c"], dict(c="hex3"))
     cloth = lambda bias=0.0, seed=3: b.mat("wine", 1.45, bias - 0.34, [folds(3.0, 0.20, seed)], [bevel("wine5", "wine0", 0.32)])
@@ -1165,9 +1165,14 @@ def burner(w):
                 p.put(i, i + 2, j, j + 2, "coalfire2" if near < 0.62 else "coalfire1" if near < 0.95 else "coalfire0", 0.95, 1.0, False)
                 p.put(i + 2, i + 3, j, j + 2, "iron5", 0.5)
         return p.out
-    b.block(b.head, (0, 0, 0.4), (36, 30, 30), iron(0.0, 4, [holes]), cut=2, offset=(0, 13.6, 0), p=2.7)
-    b.add(b.head, (0, 28.4, 0), (29, 5, 24), iron(0.08, 5), offset=(0, 1.6, 0), p=2.6)
-    b.add(b.head, (0, 27.4, 16.0), (37, 3, 3), iron(0.18, 6), p=3.6)
+    b.block(b.head, (0, 0, 0.4), (34, 28, 30), iron(-0.04, 4, [holes]), cut=2, offset=(0, 13.0, 0), p=2.7)
+    b.add(b.head, (0, 26.0, 16.2), (31, 3, 3), iron(0.18, 6), p=3.6)
+    hood = lambda bias=0.0, seed=3: b.mat("quill", 1.5, bias - 0.36, [folds(3.6, 0.20, seed)], [bevel("quill4", "quill0", 0.35)])
+    b.block(b.head, (0, 28.4, -1), (39, 8, 33), hood(0.04, 5), cut=2, offset=(0, 1.0, 0), p=2.6)
+    b.add(b.head, (0, 28.0, 14.6), (37, 5, 6), hood(0.14, 6), p=2.8)
+    for sx in (1, -1):
+        b.add(b.head, (sx * 18.6, 29, 2), (4, 33, 27), ragged(hood(0.02, 7 + sx), depth=5, seed=7 + sx), offset=(0, -15, 0), rot=q_axis("z", sx * 3), p=3.4)
+        b.add(b.head, (sx * 17.8, 28, 15), (5, 27, 5), ragged(hood(0.12, 9 + sx), depth=5, seed=9 + sx), offset=(0, -12, 0), rot=q_axis("z", sx * 6), p=2.8)
     for sx in (1, -1):
         b.eye(b.head, (sx * 8.6, 17.0, 15.7), ["..kkkkkkk..", ".kkkkkkkkk.", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", "kkkkkkkkkkk", ".kkkkkkkkk.", "..kkkkkkk.."], dict(k="soot0"), glow=False)
         b.eye(b.head, (sx * 8.6, 17.0, 16.4), ["..ooooo..", ".oyyyyyo.", "oyyyyyyyo", "oyycccyyo", "oyycccyyo", "oyyyyyyyo", ".oyyyyyo.", "..ooooo.."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
@@ -1186,9 +1191,9 @@ def burner(w):
     hose = b.mat("soot", 1.6, -0.12, [M3.scales(size=3.0, depth=0.16, axis=1)])
     for sx in (1, -1):                                                       # a hose from each side of the spout, down to its back
         b.curve(b.head, (sx * 7, 4, 17), q_mul(q_axis("z", sx * -112), q_axis("y", sx * 30)), [(6, 6, 8, 0, 0), (6, 6, 7, sx * -26, 0), (6, 6, 9, sx * -24, 0)], hose, cast=False)
-    pipe = b.add(b.head, (-8, 29, 2), (9, 9, 9), iron(0.02, 9), offset=(0, 4, 0), rot=q_axis("z", 6), p=3.2)
-    b.add(pipe, (0, 8.0, 0), (11, 3, 11), iron(0.16, 10), p=3.4)
-    b.eye(pipe, (0, 14.6, 3.0), ["....o....", "...oo....", "..oyo..o.", ".ooyyo.o.", "ooyyyyoo.", "oyyccyyyo", "oyycccyyo", ".oyyccyo.", "..ooooo.."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
+    pipe = b.add(b.head, (-8, 32, 2), (9, 8, 9), iron(0.06, 9), offset=(0, 3, 0), rot=q_axis("z", 6), p=3.2)
+    b.add(pipe, (0, 6.6, 0), (11, 3, 11), iron(0.16, 10), p=3.4)
+    b.eye(pipe, (0, 13.0, 3.0), ["....o....", "...oo....", "..oyo..o.", ".ooyyo.o.", "ooyyyyoo.", "oyyccyyyo", "oyycccyyo", ".oyyccyo.", "..ooooo.."], dict(o="coalfire1", y="coalfire2", c="coalfire3"))
     return b
 
 
@@ -1465,7 +1470,7 @@ def stalker(w):
         for k, (turn, long_) in enumerate(((118, 1.0), (92, 1.15), (66, 0.9))):                                          # the fan at each side of its head
             b.spike(b.head, (sx * 16.5, 17 - 4 * k, -1 - k), sx * turn, [(8, 3, 7 * long_), (6, 3, 7 * long_), (3, 2, 5 * long_)], [fin(0.02, 30 + k), fin(0.10, 33 + k), fin(0.22, 36 + k)], lean=0)
     for k, (z, long_, lean) in enumerate(((11, 8, 24), (6, 11, 12), (0, 13, 0), (-6, 12, -14), (-12, 10, -28))):        # the comb
-        b.curve(b.head, (0, 28, z), q_axis("x", -lean + 0), [(4, 9, long_ * 0.6, 0, 0), (3, 7, long_ * 0.5, 0, -8), (2, 4, long_ * 0.4, 0, -8)], [fin(0.0, 40 + k), fin(0.12, 45 + k), fin(0.26, 50 + k)])
+        b.curve(b.head, (0, 28, z), q_axis("x", -lean), [(4, 9, long_ * 0.6, 0, 0), (3, 7, long_ * 0.5, 0, -8), (2, 4, long_ * 0.4, 0, -8)], [fin(0.0, 40 + k), fin(0.12, 45 + k), fin(0.26, 50 + k)])
     for sx in (1, -1):
         for k, (z, long_) in enumerate(((4, 8), (-4, 9))):
             b.curve(b.head, (sx * 9, 28, z), q_mul(q_axis("z", sx * -20), q_axis("x", 10 * k)), [(3, 7, long_ * 0.7, 0, 0), (2, 4, long_ * 0.6, 0, 0)], [fin(0.0, 60 + k), fin(0.18, 62 + k)])
@@ -1479,7 +1484,7 @@ def mosshorn(w):
     b.chest = b.block(b.root, (0, -4, -16), (60, 46, 40), coat(-0.10, 5), cut=(3, 7), offset=(0, 23, 0), p=2.5)
     b.head = b.block(b.root, (0, 8, 4), (40, 34, 28), coat(-0.06, 4), cut=(2, 4), offset=(0, 17, 0), p=2.6)
     moss = lambda bias=0.0, seed=3: b.mat("moss2", 1.45, bias - 0.12, [pelt(3.0, 5.0, 0.14, seed)], [bevel("moss25", "moss20", 0.4)])
-    b.add(b.head, (0, 17, 13.8), (36, 13, 2), b.mat("void2", 1.0, -0.3) if False else b.mat("soot", 1.0, -0.6), p=6.0, cast=False)       # the dark behind the fringe
+    b.add(b.head, (0, 17, 13.8), (36, 13, 2), b.mat("soot", 1.0, -0.6), p=6.0, cast=False)       # the dark behind the fringe
     for sx in (1, -1):
         b.eye(b.head, (sx * 9.2, 17.0, 15.8), [".oooooo.", "oyyyyyyo", "oyyppyyo", "oyyppyyo", "oyyyyyyo", ".oooooo."], dict(o="coalfire1", y="lamp2", p="void"))
         b.eye(b.head, (sx * 9.2 - 2.0, 18.4, 16.4), ["c"], dict(c="glint"))
@@ -1797,8 +1802,7 @@ def voideye(w):
     b = Beast(w)
     white = b.mat("mist", 1.3, 0.02, [mottle(6.0, 0.06, 3)], [bevel("mist5", "mist0", 0.2)], over=[M3.cracks(P, "vflesh4", size=9.0, width=0.30, seed=8)])
     lid = lambda bias=0.0, k=0: b.mat("scarab", 1.55, bias - 0.26, [mottle(4.0, 0.12, 5 + k)], [bevel("scarab5", "scarab0", 0.5)])
-    b.eyes_keys = dict(r="rose20", a="rose21", b="rose21", c="rose22", l="violet1", p="void", g="glint")
-    ball, up, low = eyeball(b, (0, 30, 0), (42, 40, 36), white, lid, b.eyes_keys, 25, 0.72, "rose21")
+    ball, up, low = eyeball(b, (0, 30, 0), (42, 40, 36), white, lid, dict(r="rose20", a="rose21", b="rose21", c="rose22", l="violet1", p="void", g="glint"), 25, 0.72, "rose21")
     red = lambda bias=0.0, seed=3: b.mat("vflesh", 1.45, bias - 0.22, [mottle(3.0, 0.12, seed)], [bevel("vflesh5", "vflesh0", 0.45)])
     cup = b.mat("vflesh", 1.2, 0.30)
     feelers(b, ball, ((-17, -15, 4, -46, -26, 11, 11), (-8, -20, 8, -14, 24, 11, 11), (5, -21, 8, 12, -22, 11, 11), (16, -16, 4, 44, 26, 11, 11), (-21, 0, -8, -92, -22, 10, 11), (21, 0, -8, 90, 24, 10, 11)), red, cup)
@@ -2017,7 +2021,7 @@ def greateye(w):
     white = b.mat("vflesh", 1.35, -0.06, [mottle(6.0, 0.08, 3)], [bevel("vflesh5", "vflesh0", 0.2)], over=[M3.cracks(P, "coalfire1", size=8.0, width=0.30, seed=8)])
     lid = lambda bias=0.0, k=0: b.mat("vhide", 1.6, bias - 0.34, [M3.plates(size=7.0, bevel=0.16, line=0.10, seed=5 + k), mottle(4.0, 0.08, 5 + k)], [bevel("vhide5", "vhide0", 0.5)])
     ball, up, low = eyeball(b, (0, 30, 0), (48, 46, 38), white, lid, dict(r="coalfire0", a="coalfire1", b="coalfire2", c="lamp2", l="ruby1", p="void", g="glint"), 31, 0.74, "coalfire2")
-    cup = b.mat("sea" if False else "mist", 1.2, 0.10)
+    cup = b.mat("mist", 1.2, 0.10)
     arm = lambda bias=0.0, seed=3: b.mat("vhide", 1.5, bias - 0.26, [mottle(3.0, 0.12, seed)], [bevel("vhide5", "vhide0", 0.5)])
     feelers(b, ball, ((-20, -16, 2, -50, -24, 13, 11), (-9, -22, 6, -16, 22, 13, 11), (6, -22, 6, 14, -22, 13, 11), (19, -17, 2, 48, 24, 13, 11)), arm, cup)
     horn = lambda k: b.mat("horn", 1.55, -0.12 + 0.06 * k, [mottle(3.0, 0.12, 50 + k)], [bevel("horn5", "horn0", 0.55)])
@@ -2030,18 +2034,28 @@ def greateye(w):
     return b
 
 
-# who: how each is made, and how the picture is taken: span units tall at the height up, turned a little to `aside`
+# who: how each is made, and how the picture is taken: span units tall at the height up, turned a little to `aside`; near: what of it
+# the small picture shows (left, top, side in the large one's 512), for those whose face is small in all they wear
 CREATURES = {
+    # the default road, and the beasts
     "Wolf": dict(make=wolf, span=69, up=35, aside=3.0, halo=0.85),
     "Zombie": dict(make=zombie, span=60, up=40.0),
-    "Ghoul": dict(make=ghoul, span=62, up=43.0),
+    "Ghoul": dict(make=ghoul, span=62, up=43.0, near=(66, 66, 388)),
     "Skeleton Archer": dict(make=archer, span=62, up=42.0),
     "Trork Warrior": dict(make=warrior, span=68, up=41.0),
-    "Trork Doctor Witch": dict(make=witch, span=72, up=46.0),
+    "Trork Doctor Witch": dict(make=witch, span=72, up=46.0, near=(64, 58, 392)),
     "Trork Chieftain": dict(make=chieftain, span=71, up=43.0, ground="boss"),
     "Aberrant Brute": dict(make=brute, span=64, up=39.0, ground="mini"),
     "Bear": dict(make=bear, span=64, up=37.0, aside=1.0),
     "Owl": dict(make=owl, span=67, up=39.5),
+    # the first land's own
+    "Trork Sentry": dict(make=sentry, span=69, up=43.0, aside=2.5),
+    "Spider": dict(make=spider, span=72, up=22.5, aside=0.5, halo=0.8),
+    "Fen Stalker": dict(make=stalker, span=72, up=41.0, aside=1.0, near=(68, 62, 388)),
+    "Mosshorn": dict(make=mosshorn, span=78, up=27.0, aside=1.0, near=(76, 58, 384)),
+    "Root Spirit": dict(make=rootling, span=72, up=38.0, aside=0.5, near=(66, 60, 388)),
+    "Hedera": dict(make=hedera, span=74, up=48.0, ground="mini", near=(66, 54, 390)),
+    # the second land's
     "Goblin Scrapper": dict(make=scrapper, span=66, up=40.0, aside=1.0),
     "Goblin Mace": dict(make=mace, span=69, up=43.0, aside=1.0),
     "Goblin Lobber": dict(make=lobber, span=68, up=40.0, aside=2.5),
@@ -2050,25 +2064,20 @@ CREATURES = {
     "Goblin Thief": dict(make=thief, span=67, up=40.5, aside=1.5),
     "Goblin Burner": dict(make=burner, span=72, up=43.5, aside=0.5),
     "Goblin Food Bearer": dict(make=bearer, span=72, up=46.0, aside=1.0),
-    "Magma Toad": dict(make=toad, span=74, up=28.0, aside=1.0),
-    "Firesteel Golem": dict(make=golem, span=72, up=41.0, ground="mini"),
-    "Trork Sentry": dict(make=sentry, span=69, up=43.0, aside=2.5),
-    "Spider": dict(make=spider, span=74, up=24.0, aside=0.5, halo=0.8),
-    "Fen Stalker": dict(make=stalker, span=72, up=41.0, aside=1.0),
-    "Mosshorn": dict(make=mosshorn, span=78, up=27.0, aside=1.0),
-    "Root Spirit": dict(make=rootling, span=72, up=38.0, aside=0.5),
-    "Hedera": dict(make=hedera, span=74, up=48.0, ground="mini"),
-    "Feastmaster": dict(make=feastmaster, span=77, up=44.0, aside=1.5, ground="boss"),
-    "Void Larva": dict(make=larva, span=70, up=23.0, aside=0.0, halo=0.8),
+    "Magma Toad": dict(make=toad, span=74, up=28.0, aside=1.0, near=(66, 60, 390)),
+    "Firesteel Golem": dict(make=golem, span=72, up=41.0, ground="mini", near=(68, 70, 384)),
+    "Feastmaster": dict(make=feastmaster, span=77, up=44.0, aside=1.5, ground="boss", near=(64, 48, 396)),
+    # the third land's
+    "Void Larva": dict(make=larva, span=70, up=23.0, aside=0.0, halo=0.8, near=(70, 62, 390)),
     "Void Crawler": dict(make=crawler, span=72, up=22.0, aside=2.0),
     "Voidtaken Goblin": dict(make=voidgoblin, span=66, up=41.0, aside=0.5),
-    "Void Spectre": dict(make=spectre, span=74, up=42.0, aside=0.5, halo=0.8),
+    "Void Spectre": dict(make=spectre, span=74, up=42.0, aside=0.5, halo=0.8, near=(66, 66, 384)),
     "Void Eye": dict(make=voideye, span=74, up=27.0, aside=0.0, halo=0.8, view=dict(az=-13.0, el=5.0)),
-    "Void Necromancer": dict(make=necromancer, span=76, up=44.0, aside=2.0),
-    "Void Tentacle": dict(make=tentacle, span=78, up=32.0, aside=1.0, halo=0.8),
-    "Void Fiend": dict(make=fiend, span=74, up=43.0, aside=1.5),
-    "Voidtaken Bear": dict(make=voidbear, span=72, up=40.0, aside=1.0, ground="mini"),
-    "Void Guardian": dict(make=voidguardian, span=80, up=42.0, aside=1.0, ground="boss"),
+    "Void Necromancer": dict(make=necromancer, span=69, up=42.0, aside=1.5, near=(70, 66, 384)),
+    "Void Tentacle": dict(make=tentacle, span=78, up=32.0, aside=1.0, halo=0.8, near=(74, 58, 388)),
+    "Void Fiend": dict(make=fiend, span=74, up=43.0, aside=1.5, near=(66, 70, 384)),
+    "Voidtaken Bear": dict(make=voidbear, span=72, up=40.0, aside=1.0, ground="mini", near=(66, 58, 392)),
+    "Void Guardian": dict(make=voidguardian, span=80, up=42.0, aside=1.0, ground="boss", near=(66, 58, 388)),
     "Great Void Eye": dict(make=greateye, span=86, up=31.0, aside=0.0, ground="boss", view=dict(az=-13.0, el=5.0)),
 }
 # the grounds: dark, mid, the light behind the head
@@ -2129,7 +2138,7 @@ def code_of(name):
     src = "\n".join(kept)
     h.update(src.encode())
     h.update(repr([(k, [float(x) for x in v]) for k, v in sorted(P.items()) if '"' + k.rstrip("0123456789") in src]).encode())
-    h.update(repr(sorted((k, v) for k, v in w.items() if k != "make")).encode())
+    h.update(repr(sorted((k, v) for k, v in w.items() if k not in ("make", "near"))).encode())
     for f in ("faces5.py", "bust3.py", "blocky.py", "sculpt.py", "mat3.py"):
         h.update(open(os.path.join(HERE, f), "rb").read())
     return h.hexdigest()[:16]
