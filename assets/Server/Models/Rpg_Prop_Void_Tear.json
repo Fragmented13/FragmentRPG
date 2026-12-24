@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Void_Tear.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Void_Tear_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.5,
+      "Y": 0.0,
+      "Z": -1.72
+    },
+    "Max": {
+      "X": 1.5,
+      "Y": 2.15,
+      "Z": 1.72
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Void_Tear/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

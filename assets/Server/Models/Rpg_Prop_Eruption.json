@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Eruption.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Eruption_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.99,
+      "Y": 0.0,
+      "Z": -2.5
+    },
+    "Max": {
+      "X": 1.99,
+      "Y": 1.1,
+      "Z": 2.5
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Eruption/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

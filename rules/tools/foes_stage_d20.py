@@ -100,6 +100,21 @@ def main():
     o += table(("Creature", "When", "Part and look"), rows)
     o += ["Besides: the word of the trick stands under its creature's bar (`rules/foes` `Plates.word`; a hero in it by the name on his plate), and what a creature does and what to do about it on its card.", "",
           "Moves that are a line from whoever makes them to whom they hit, as they land: %s." % ", ".join("%s `%s`" % (m, x["line"]) for m, x in T["shoots"].items()), ""]
+    lands, props = (json.load(open(os.path.join(ROOT, "src", "main", "resources", "rpg", x), encoding="utf-8")) for x in ("look.json", "props.json"))
+    lands = lands["lands"]
+    said = lambda pid: props[pid]["what"]
+    o += ["### What each blow lands as", "",
+          "`look.json` `lands`; the drawings are `design/render/blows6.py` and `scenes6.py`. A heavy one, a critical and the blow that ends a life also do something to the ground under whom they strike "
+          "(`look.json` `under`). Whatever is not named lands as its element.", ""]
+    rows = []
+    for c in F["creatures"]:
+        for i, (m, pid) in enumerate(lands.get(c["name"], {}).items()):
+            if m != "Strike":
+                rows.append([c["name"] if i == 0 else "", m, said(pid)])
+    o += table(("Creature", "Move", "It lands as"), rows)
+    o += ["### The great moves", "",
+          "Each is a scene (`tricks.json` `great`): it gathers at whoever makes it while it winds up, it strikes one after another, and something is left on the ground among them. Times are ms from the first blow.", ""]
+    o += table(("Move", "Piece", "Where", "At"), [[m if i == 0 else "", said(x["prop"]), {"it": "at its feet", "rank": "the struck rank's middle", "side": "the band's middle"}[x["where"]], str(x["at"])] for m, xs in T["great"].items() for i, x in enumerate(xs)])
     o += ["## 2. What happens once", "",
           "`Tricks.moment(told, party, foes, at)`: from the moment of the blow or the turn that brought it. The word over the body is the rules' (`over` in `foes.json`); *over* says over whom",
           "it stands where that is not the creature itself. Times are ms after the moment. *What stands*: something of section 1 comes, goes or counts with it.", ""]

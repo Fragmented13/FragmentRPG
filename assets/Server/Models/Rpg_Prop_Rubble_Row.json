@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Rubble_Row.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Rubble_Row_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -4.14,
+      "Y": 0.0,
+      "Z": -2.56
+    },
+    "Max": {
+      "X": 4.14,
+      "Y": 1.1,
+      "Z": 2.56
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Rubble_Row/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

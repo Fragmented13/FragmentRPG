@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Bile_Pool.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Bile_Pool_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.71,
+      "Y": 0.0,
+      "Z": -2.62
+    },
+    "Max": {
+      "X": 2.71,
+      "Y": 1.1,
+      "Z": 2.62
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Bile_Pool/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

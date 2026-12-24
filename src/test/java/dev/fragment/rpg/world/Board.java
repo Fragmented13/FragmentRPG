@@ -71,7 +71,11 @@ public final class Board implements Extras.Where {
     }
 
     /** Something that was struck a moment ago: which picture lands on whom. */
-    public record Landed(String what, String look, String element, Unit on, long at) { }
+    public record Landed(String what, String look, String element, Unit on, long at, double[] where, double size) {
+        Landed(String what, String look, String element, Unit on, long at) {
+            this(what, look, element, on, at, null, 1);
+        }
+    }
 
     public static final int TICK = 50;
     /** The lawn: flat, no plants. */
@@ -250,13 +254,21 @@ public final class Board implements Extras.Where {
             case EFFECT -> {
                 if (b != null && (c.what.equals("land") || c.what.equals("crit") || c.what.equals("kill") || c.what.equals("miss") || c.what.equals("guard"))) {
                     dev.fragment.rpg.stage.Beat act = playing == null ? null : playing.action(c.at);
-                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, act != null && act.unit != null && act.unit.side == c.unit.side, c.unit.side != Unit.ENEMIES && "up".equals(b.clip) && now - b.clipAt < 120) : this.look.effect(c.what, null);
+                    boolean aid = act != null && act.unit != null && act.unit.side == c.unit.side;
+                    String look = c.what.equals("land") ? this.look.landing(c.asset, act, c.text, aid, c.unit.side != Unit.ENEMIES && "up".equals(b.clip) && now - b.clipAt < 120) : this.look.effect(c.what, null);
                     lands(c.what, look, c.text, c.unit);
-                    if (c.what.equals("land") && act != null && act.unit != null && act.unit.side == c.unit.side && act != gave) {       // the one who gives is seen too
+                    if (c.what.equals("land") && aid && act != gave) {       // the one who gives is seen too
                         gave = act;
                         String gives = this.look.gives(act);
                         if (gives != null && bodies.get(act.unit) != null && !bodies.get(act.unit).down) lands("land", gives, c.text, act.unit);
                     }
+                    String under = c.what.equals("land") && !aid && playing != null ? this.look.under(look, dev.fragment.rpg.stage.Blow.at(playing, c.at)) : null;
+                    if (under != null) landed.add(new Landed("under", under, c.text, c.unit, now));
+                }
+                if (b != null && c.what.equals("scene")) {
+                    Grounds.Place p = place(c);
+                    if (Prop.def(c.asset) == null || p == null) throw new IllegalStateException("a piece of a great move that is not there: " + c);
+                    landed.add(new Landed("scene", c.asset, null, c.unit, now, new double[]{p.f(), p.r(), 0}, EffectCue.gathers(c, c.unit)));
                 }
                 if (b != null && c.what.equals("shield")) wear.struck(c.unit, now);
                 if (b != null && c.what.equals("travel") && !(c.other == null && wave(b, c))) {

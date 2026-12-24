@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Root_Grip.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Root_Grip_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.38,
+      "Y": 0.0,
+      "Z": -1.26
+    },
+    "Max": {
+      "X": 1.38,
+      "Y": 1.75,
+      "Z": 1.26
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Root_Grip/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

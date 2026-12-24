@@ -376,7 +376,7 @@ class PropAssetsTest {
         int flats = 0;
         for (Prop.Def d : Prop.all().values()) {
             if (d.ground()) {
-                assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0 && d.chest() == 0 && d.twin() == null, d.id() + " stands on the ground and is stood as it is");
+                assertTrue(d.fits() == 0 && d.front() == 0 && d.lean() == 0 && d.chest() == 0, d.id() + " stands on the ground and is stood as it is");
                 if (d.round() > 0) continue;                    // round a body: the next test
                 assertEquals(new dev.fragment.rpg.stage.Stage.HitPlace(1, 3, -0.5, 0, 0, 1), d.place(bear, true, false, new double[]{3, -0.5}, new double[]{-1, 13}, HIT));
                 assertEquals(new dev.fragment.rpg.stage.Stage.Hit(1, 0), d.fit(bear, true, HIT));
@@ -402,7 +402,8 @@ class PropAssetsTest {
                 double y = (node.getAsJsonObject("position").get("y").getAsDouble() + lifted) / 64.0;
                 double up = (y - d.chest()) / Math.cos(Math.toRadians(30));                      // so far up its plane
                 assertEquals(d.front(), z + up * Math.sin(Math.toRadians(30)), 0.01, d.id() + ": front is where " + node.get("name") + " hangs");
-                assertTrue(Math.abs(up) < 1, d.id() + ": its drawing lies " + up + " from its middle");
+                // (Dec 24: a drawing's strips are cut to what is drawn, so the middle of one may lie to the side of the whole)
+                assertTrue(Math.abs(up) < 1.7, d.id() + ": its drawing lies " + up + " from its middle");
             }
             assertTrue(drawings >= 1, d.id() + " has no drawing");
             assertTrue(Math.abs(d.lean()) <= 0.4, d.id() + ": the middle of its ink is " + d.lean() + " from its place");
@@ -410,8 +411,8 @@ class PropAssetsTest {
                     d.id() + " at the wolf it was drawn for is as it was built");
         }
         assertTrue(flats >= 2, "the ice impact and the claw swipe");
-        // measured by prop3.py from the drawings (0.1.18): the claw's three marks lean to one side, the ice burst does not
-        assertEquals(0.22, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
+        // measured by prop3.py from the drawings of its table (0.1.18); those of blows6.py are drawn about their own middle (Dec 24)
+        assertEquals(0.0, Prop.def("Rpg_Prop_Claw_Swipe").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Ice_Impact").lean(), 0.03);
         assertEquals(0.0, Prop.def("Rpg_Prop_Bite").lean(), 0.03, "a bite's jaws are even about its middle");
     }
@@ -469,7 +470,7 @@ class PropAssetsTest {
             assertEquals(names(a), names(b), t.id() + " has its prop's shapes");
             mirrored(a.getAsJsonArray("nodes").get(0).getAsJsonObject(), b.getAsJsonArray("nodes").get(0).getAsJsonObject(), t.id());
         }
-        assertEquals(5, twins, "a blade, a blunt blow, an arrow, a critical and a miss come from one side");
+        assertEquals(7, twins, "a blade and the cut it leaves in the ground, claws, a blunt blow, an arrow, a critical and a miss come from one side");
         assertEquals("Rpg_Prop_Ice_Impact", Prop.def("Rpg_Prop_Ice_Impact").from(true).id(), "ice looks the same from both");
     }
 
@@ -529,12 +530,54 @@ class PropAssetsTest {
         assertEquals("Rpg_Prop_Earth_Hit", land.get("earth").getAsString());
         assertEquals("Rpg_Prop_Storm_Hit", land.get("wind").getAsString());
         assertEquals("Rpg_Prop_Light_Hit", land.get("light").getAsString());
-        for (String unit : List.of("Mage", "Healer", "Owl")) assertEquals("Rpg_Prop_Arcane_Hit", lands.getAsJsonObject(unit).get("Strike").getAsString());
+        for (String unit : List.of("Mage", "Skald", "Owl")) assertEquals("Rpg_Prop_Arcane_Hit", lands.getAsJsonObject(unit).get("Strike").getAsString());
+        assertEquals("Rpg_Prop_Light_Touch", lands.getAsJsonObject("Healer").get("Strike").getAsString(), "the Healer strikes with light (Dec 24)");
         assertEquals("Rpg_Prop_Arrow_Hit", lands.getAsJsonObject("Skeleton Archer").get("Shot").getAsString());
-        for (String unit : List.of("Trork Warrior", "Trork Chieftain")) {
-            for (Map.Entry<String, JsonElement> e : lands.getAsJsonObject(unit).entrySet()) assertEquals("Rpg_Prop_Blade_Slash", e.getValue().getAsString(), unit + "'s " + e.getKey());
+        // a blade only where one is in the hand: the Trorks' battleaxes, and since Dec 24 the Warrior's and the Tank's own (heroes.json, right)
+        java.util.Set<String> blades = java.util.Set.of("Rpg_Prop_Blade_Slash", "Rpg_Prop_Axe_Chop", "Rpg_Prop_Great_Slash", "Rpg_Prop_Great_Blade", "Rpg_Prop_Fiend_Slash", "Rpg_Prop_Green_Blade");
+        java.util.Set<String> hold = java.util.Set.of("Trork Warrior", "Trork Chieftain", "Warrior", "Tank", "Void Fiend");
+        for (Map.Entry<String, JsonElement> unit : lands.entrySet()) {
+            if (!unit.getValue().isJsonObject()) continue;
+            for (Map.Entry<String, JsonElement> e : unit.getValue().getAsJsonObject().entrySet()) {
+                assertTrue(!blades.contains(e.getValue().getAsString()) || hold.contains(unit.getKey()), unit.getKey() + " holds no blade: " + e);
+            }
         }
-        for (String unit : List.of("Aberrant Brute", "Zombie", "Ghoul", "Warrior", "Tank")) assertFalse(lands.has(unit), unit + " holds no blade the game's files name");
+    }
+
+    /**
+     * Dec 24: whatever an enemy of the three lands strikes with has a landing of its own by name (look.json lands), but for the Witch's Hex,
+     * which is ice; every one is in the pack; and what a heavy blow does to the ground (under) is a prop that lies there.
+     */
+    @Test
+    void everyBlowOfAnEnemyHasItsLanding() throws IOException {
+        JsonObject look = read(DATA.resolve("look.json")), lands = look.getAsJsonObject("lands"), under = look.getAsJsonObject("under"), foes = read(DATA.resolve("foes.json"));
+        Map<String, JsonObject> moves = new java.util.HashMap<>(), old = new java.util.HashMap<>();
+        for (JsonElement e : foes.getAsJsonArray("moves")) moves.put(e.getAsJsonObject().get("id").getAsString(), e.getAsJsonObject());
+        for (JsonElement e : JsonParser.parseString(Files.readString(DATA.resolve("creatures.json"))).getAsJsonArray()) old.put(e.getAsJsonObject().get("name").getAsString(), e.getAsJsonObject());
+        List<String> none = new ArrayList<>();
+        int blows = 0;
+        for (JsonElement e : foes.getAsJsonArray("creatures")) {
+            JsonObject c = e.getAsJsonObject();
+            String who = c.get("name").getAsString();
+            List<String> its = new ArrayList<>();
+            if (c.has("moves")) for (JsonElement m : c.getAsJsonArray("moves")) its.add(m.getAsString());
+            else for (JsonElement m : old.get(who).getAsJsonArray("ai")) its.add(m.getAsJsonObject().get("move").getAsString());
+            for (String m : its) {
+                if (moves.containsKey(m) && moves.get(m).has("kind") || List.of("Howl", "Dark Mend", "Hex").contains(m)) continue;         // no blow; and ice
+                blows++;
+                JsonObject mine = lands.getAsJsonObject(who);
+                if (mine == null || !mine.has(m)) none.add(who + ": " + m);
+                else if (Prop.def(mine.get(m).getAsString()) == null) none.add(who + ": " + m + " is " + mine.get(m));
+            }
+        }
+        assertEquals(List.of(), none, "blows with no landing of their own");
+        assertTrue(blows >= 55, blows + " blows");
+        for (Map.Entry<String, JsonElement> e : under.entrySet()) {
+            if (e.getKey().equals("about")) continue;
+            Prop.Def d = Prop.def(e.getValue().getAsString());
+            assertTrue(Prop.def(e.getKey()) != null && !Prop.def(e.getKey()).ground(), e.getKey());
+            assertTrue(d != null && d.ground() && d.ms() >= 900 && d.ms() <= 1600, "what lies under " + e.getKey() + " is on the ground, and gone in a second and a half: " + e.getValue());
+        }
     }
 
     @Test

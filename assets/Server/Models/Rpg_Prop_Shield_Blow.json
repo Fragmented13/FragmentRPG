@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Shield_Blow.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Shield_Blow_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.23,
+      "Y": 0.0,
+      "Z": -1.86
+    },
+    "Max": {
+      "X": 2.23,
+      "Y": 1.78,
+      "Z": 1.86
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Shield_Blow/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

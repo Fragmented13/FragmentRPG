@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Rift_Rises.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Rift_Rises_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.12,
+      "Y": 0.0,
+      "Z": -2.08
+    },
+    "Max": {
+      "X": 2.12,
+      "Y": 2.38,
+      "Z": 2.08
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Rift_Rises/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -60,13 +60,19 @@ final class EffectCue {
                 // the action in play says whose blow it is: a wolf's Bite and a bear's Maul are claws (look.json lands)
                 dev.fragment.rpg.stage.Beat act = b.action(c);
                 boolean aid = act != null && act.unit != null && act.unit.side == u.unit.side;
-                land(b, b.look.landing(c.asset, act, key, aid, u.unit.side != Unit.ENEMIES && now - u.rose < 120), u, now);
+                String landing = b.look.landing(c.asset, act, key, aid, u.unit.side != Unit.ENEMIES && now - u.rose < 120);
+                land(b, landing, u, now);
                 if (aid && b.gave != act) {             // the first of those a move helps: the one who gives is seen too
                     b.gave = act;
                     BattleUnit by = b.of(act.unit);
                     String gives = b.look.gives(act);
                     if (gives != null && by != null && by.live() && !by.down) land(b, gives, by, now);
                 }
+                String under = aid || b.options.reduced || b.segment() == null ? null : b.look.under(landing, dev.fragment.rpg.stage.Blow.at(b.segment(), c.at));
+                if (under != null) land(b, under, u, now);          // a heavy one, to the ground beneath him
+            }
+            case "scene" -> {                       // a piece of a great move: it lies on the ground, where its word says; a calm fight has none
+                if (u != null && !b.options.reduced) scene(b, c, u, now);
             }
             // laid over a blow's own landing (a critical, the blow that ends a life), or in its place (a miss, a guard)
             case "crit", "kill", "miss", "guard" -> {
@@ -93,6 +99,25 @@ final class EffectCue {
             u.given = now;
             stand(b, prop, u, now);
         }
+    }
+
+    /** A piece of a great move (rpg/tricks.json, great): square to the lane, at the unit's feet or in the middle of its rank or its side as they stand now. */
+    private static void scene(Battle b, Cue c, BattleUnit u, long now) {
+        Prop.Def def = Prop.def(c.asset);
+        dev.fragment.rpg.stage.Grounds.Place at = b.arena == null ? null : GroundCue.place(b, c);
+        if (def == null || at == null) {
+            if (def == null) Quiet.note("no prop named " + c.asset + " for a great move");
+            return;
+        }
+        Vector3d floor = b.arena.at(at.f(), at.r(), 0);
+        Prop.Placed p = Prop.place(def, b.arena, new Vector3d(floor.x, u.pos.y, floor.z), u.place.size(), u.unit.side == Unit.ENEMIES, false, null, b.look.hit());
+        Prop.Standing s = Prop.stand(b.store(), def, p.floor(), p.yaw(), gathers(c, u.unit), true, now);
+        if (s != null) b.runners.add(s);
+    }
+
+    /** How large a piece of a great move is: what gathers round a mini-boss or a boss is larger, as they are; what lies among those it struck is as it was built. */
+    static double gathers(Cue c, Unit u) {
+        return "it".equals(c.word) && dev.fragment.rpg.stage.Moments.star(u) ? 1.3 : 1;
     }
 
     /** The system the cue names (actions.json's asset), or look.json's stand-in for its role and element. */

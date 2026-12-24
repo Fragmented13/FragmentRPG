@@ -431,6 +431,17 @@ final class Look {
         return by.has(move) ? by.get(move).getAsString() : null;
     }
 
+    /**
+     * What a blow does to the ground beneath whom it strikes, beside its landing (look.json under): a crack, a ring of dust or of
+     * flames; for a heavy one alone, by its weight or by how it came out (a critical, the blow that ends a life). Null: nothing.
+     */
+    String under(String landing, dev.fragment.rpg.stage.Blow blow) {
+        if (landing == null || blow == null || landing.equals("about")) return null;
+        boolean heavy = blow.heavy || blow.result == dev.fragment.rpg.stage.Blow.Result.CRIT || blow.result == dev.fragment.rpg.stage.Blow.Result.KILL;
+        JsonObject by = look.has("under") ? look.getAsJsonObject("under") : null;
+        return heavy && by != null && by.has(landing) ? by.get(landing).getAsString() : null;
+    }
+
     /** The landing of a move that has none: what comes of it shows by itself (a wall that rises, slabs that come round a body). */
     static final String NOTHING = "none";
 

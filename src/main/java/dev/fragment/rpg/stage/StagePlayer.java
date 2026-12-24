@@ -1980,6 +1980,9 @@ public final class StagePlayer implements FightLog {
             Set<Unit> struck = new LinkedHashSet<>();
             for (Hit h : x.hits) if (!h.miss) struck.add(h.target);
             cues.addAll(tricks.shoots(s.name, u, List.copyOf(struck), Math.min(tTravel, tHit - 200), tHit));
+            List<Unit> meant = new ArrayList<>();                   // and a great move is a scene: it gathers, and it leaves something
+            for (Hit h : x.hits) meant.add(h.target);
+            cues.addAll(tricks.great(s.name, u, meant, tWind, tHit));
         }
 
         // land
