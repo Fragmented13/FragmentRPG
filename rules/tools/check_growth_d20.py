@@ -2283,6 +2283,61 @@ def the_run():
     eq("whoever stands in for a front that has nobody keeps that Armour after an evolution", (s.armour, was - s.base_armour), (was, M.D["FRONT_ARMOUR"]))
 
 
+@check
+def one_after_another():
+    """The questions asked hero by hero (Asked.first). Nobody holds anything, so a deal is three picks; whoever holds one card with a step left: a unit, and a
+    pick for each slot whichever way it falls, four. PicksTest plays the same with the same number of draws."""
+    class Counts:                           # every draw is counted; a unit is high (no lean to the card held), a pick the first
+        n = 0
+
+        def unit(self):
+            self.n += 1
+            return 0.99
+
+        def pick(self, w):
+            self.n += 1
+            return 0
+    r = Counts()
+    a = G.Asked([M.hero(c, 3) for c in ("Tank", "Warrior", "Mage", "Healer")], {"grown": {}, "knotwait": {}}, r)
+    a.levels(3)
+    tank = a.table
+    eq("a card for each: the first in seat order is dealt his", (a.asks(), tank[1], len(tank[2]), r.n), (0, 3, 3, 3))
+    eq("the Mage is put first: hers are dealt", (a.first(2), a.asks(), r.n), (True, 2, 6))
+    a.levels(4)
+    eq("another level is due now: nobody's turn, nothing drawn", (a.asks(), a.table[1], r.n), (2, 3, 6))
+    a.take(0, worn=True)
+    eq("all of hers in a row: the next level's is dealt when the last is taken", (a.asks(), a.table[1], r.n), (2, 4, 10))
+    a.take(0, worn=True)
+    eq("then by seats again: the Tank finds the cards that lay before him, and nothing is drawn", (a.table, r.n), (tank, 10))
+    a.first(3)
+    healer = a.table
+    eq("he walks on to the Healer", (healer[:2], r.n), ((3, 3), 13))
+    a.first(0)
+    eq("and back: the same cards", (a.table, r.n), (tank, 13))
+    a.take(1, worn=True)
+    eq("the Tank's next", (a.asks(), a.table[1], r.n), (0, 4, 17))
+    late = a.table
+    a.first(3)
+    eq("the Healer's have waited too", (a.table, r.n), (healer, 17))
+    eq("who has nothing left cannot be put first: the first by the seats is asked", (a.first(2), a.table, r.n), (False, late, 17))
+    r = Counts()
+    b = G.Asked([M.hero(c, 5) for c in ("Tank", "Warrior", "Mage", "Healer")], {"grown": {}, "knotwait": {}}, r)
+    b.big()
+    b.levels(6)
+    eq("in seat order both kinds are open at once, as ever", (b.form[0], b.table[:2], r.n), (0, (0, 6), 3))
+    tank = b.table
+    b.first(1)
+    eq("hero by hero one question is open: the Warrior's form comes before his card", (b.form[0], b.table, r.n), (1, None, 3))
+    spell = b.party[1].kit[1]["name"]
+    b.become(spell, G.OF_SPELL[spell][0])
+    eq("then his card", (b.form, b.table[:2], r.n), (None, (1, 6), 6))
+    b.take(0)
+    eq("then the Tank's form", (b.form[0], b.table), (0, None))
+    spell = b.party[0].kit[1]["name"]
+    b.become(spell, G.OF_SPELL[spell][0])
+    eq("and the cards that lay before him", (b.table, r.n), (tank, 6))
+
+
 # ---- the content, and today's play
 
 def content_checks(classes):

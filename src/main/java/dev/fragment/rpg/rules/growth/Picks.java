@@ -649,7 +649,10 @@ public final class Picks {
             later.add(x);
         }
         o.add("cardsDue", later);
-        if (whose >= 0) o.addProperty("first", whose);
+        if (whose >= 0) {
+            o.addProperty("first", whose);
+            if (evolving != null) o.addProperty("asked", evolving.seat);        // (it may be another's than the one put first, who has a card due since)
+        }
         JsonArray f = new JsonArray();
         if (evolving != null) f.add(evolving.seat);     // the question itself is read off the hero again
         for (int s : formsDue) f.add(s);
@@ -683,6 +686,7 @@ public final class Picks {
         offer = null;
         evolving = null;
         whose = Json.whole(o, "first", -1);
+        form = Json.whole(o, "asked", -1);
         if (Json.has(o, "taken")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("taken").entrySet()) {
             JsonObject x = e.getValue().getAsJsonObject();
             Grown.Taken t = of(Integer.parseInt(e.getKey()));
@@ -729,9 +733,13 @@ public final class Picks {
         return on;
     }
 
+    /** Whose form was asked for as it was saved, where a hero was put first; -1: nobody's. */
+    private int form = -1;
+
     /** The party stands again after {@link #read}: the open question too. */
     public void resume() {
         if (whose >= 0) {
+            if (offer == null && evolving == null && form >= 0 && formsDue.removeFirstOccurrence(form)) evolving = formOf(form);
             byHero();
             return;
         }
