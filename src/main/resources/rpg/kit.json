@@ -1449,12 +1449,22 @@
   "h": 24,
   "w": 24
  },
+ "FaceR_AberrantBrute": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Amos": {
   "border": 0,
   "h": 34,
   "w": 34
  },
  "FaceR_Barnaby": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_Bear": {
   "border": 0,
   "h": 34,
   "w": 34
@@ -1504,6 +1514,11 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_Owl": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Quince": {
   "border": 0,
   "h": 34,
@@ -1529,6 +1544,21 @@
   "h": 34,
   "w": 34
  },
+ "FaceR_TrorkChieftain": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_TrorkDoctorWitch": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
+ "FaceR_TrorkWarrior": {
+  "border": 0,
+  "h": 34,
+  "w": 34
+ },
  "FaceR_Warrior": {
   "border": 0,
   "h": 34,
@@ -1549,12 +1579,22 @@
   "h": 34,
   "w": 34
  },
+ "FaceS_AberrantBrute": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Amos": {
   "border": 0,
   "h": 48,
   "w": 48
  },
  "FaceS_Barnaby": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_Bear": {
   "border": 0,
   "h": 48,
   "w": 48
@@ -1604,6 +1644,11 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_Owl": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Quince": {
   "border": 0,
   "h": 48,
@@ -1629,6 +1674,21 @@
   "h": 48,
   "w": 48
  },
+ "FaceS_TrorkChieftain": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_TrorkDoctorWitch": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
+ "FaceS_TrorkWarrior": {
+  "border": 0,
+  "h": 48,
+  "w": 48
+ },
  "FaceS_Warrior": {
   "border": 0,
   "h": 48,
@@ -1649,12 +1709,22 @@
   "h": 48,
   "w": 48
  },
+ "Face_AberrantBrute": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Amos": {
   "border": 0,
   "h": 128,
   "w": 128
  },
  "Face_Barnaby": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_Bear": {
   "border": 0,
   "h": 128,
   "w": 128
@@ -1704,6 +1774,11 @@
   "h": 128,
   "w": 128
  },
+ "Face_Owl": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
  "Face_Quince": {
   "border": 0,
   "h": 128,
@@ -1725,6 +1800,21 @@
   "w": 128
  },
  "Face_Tank": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_TrorkChieftain": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_TrorkDoctorWitch": {
+  "border": 0,
+  "h": 128,
+  "w": 128
+ },
+ "Face_TrorkWarrior": {
   "border": 0,
   "h": 128,
   "w": 128
