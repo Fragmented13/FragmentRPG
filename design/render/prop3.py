@@ -501,7 +501,7 @@ UNDER = 300                                 # how far under its place each piece
 # A landing of tools/fx_draw.py (Dec 21) names its book only: its times, its end and its own middle are the drawing's
 # (tools/fx_rpg.json), it is laid at 32 px a block (the density of the world's own blocks), and its strips are cut to
 # fit. twin: a blow that comes from one side has a second model, the same the other way round, for the enemies' blows.
-# (Dec 24: the ice impact, the claws, the bite, the blade, the blunt blow, the earth's and the light's have left this table: they are built in
+# (Dec 24: the ice impact, the claws, the bite, the blade, the blunt blow, the earth's, the light's and the critical have left this table: they are built in
 # blocks and painted anew with the enemies' own blows, blows6.py.)
 FLATS = {
     # Dec 5: Angel, shown the claw swipe on every blow of a wolf and a bear: "either claws or a bite would be better";
@@ -543,12 +543,6 @@ FLATS = {
         what="What the storm lands as: lightning forks down, goes dark, forks another way; two blades of wind run round the "
              "target; small arcs crackle on and off where it stood."),
     # laid over a landing, or in its place
-    "Rpg_Prop_Crit": dict(
-        model="Crit", seed=(181, 257), book="Trial_Crit", twin=True, front=38, back=-82,
-        flash=None,
-        bits=dict(n=7, size=(3, 6), material="gold", speed=(2.2, 4.2), up=(1.4, 3.8), spin=(16, 30), fall=42, at=8),
-        what="What a critical lays over its blow's own landing: a dark lens, a long white-gold star, and the star cut in two, its "
-             "halves sliding apart and breaking into shards, a crimson line between them."),
     "Rpg_Prop_Kill": dict(
         model="Kill", seed=(191, 263), book="Trial_Kill", front=34, back=-82, flash=None, bits=None,
         what="What the blow that ends a life lays over its landing: dashes close in from outside and meet in one cold point, and a "

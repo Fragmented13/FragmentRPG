@@ -387,8 +387,8 @@ def wheel(name="Furnace_Wheel", light=HOT, ash=SOOT, big=1.0, end=112, seed=1021
                 return None
             turn_ = 9.0 * f - 0.040 * f * f                                     # degrees: fast at first, then slower
             s = 0.45 + 0.55 * out(min(1.0, (f + 2) / 7.0), 2.2)
-            return np.array((0, 1.4 + 0.2 * k, 0)), q_mul(q_axis("y", turn_), q_axis("x", -90)), (s, s, 1.0)
-        r.card("Blades%d" % (k + 1), a, way, dense=a.d)
+            return np.array((0, 1.4 + 0.2 * k, 0)), turn_, (s, s, 1.0)
+        r.sprite("Blades%d" % (k + 1), [a], way, lambda f: 0, glow=True, dense=a.d, tilt=90)
     pics, times = [], [6, 24, 48, 72, 92]
     for i, t in enumerate(times):                                               # what it burns into the ground
         a = Art(5.2 * big, 5.2 * big, 26)
@@ -1050,14 +1050,14 @@ def rift_row(name="Rift_Row", seed=1301, end=122):
                 return None
             gone = ease(end - 34 - late, end - 12 - late, g)
             s = size * (1 + 0.03 * math.sin(0.21 * f + i))
-            return np.array((x, 88 * size, z)), turn, (s * max(0.06, 1 - 0.9 * gone), s * (0.35 + 0.65 * out(min(1.0, (g + 1) / 6.0), 2.4)) * (1 - 0.35 * gone), 1.0)
+            return np.array((x, 95 * size, z)), turn, (s * max(0.06, 1 - 0.9 * gone), s * (0.35 + 0.65 * out(min(1.0, (g + 1) / 6.0), 2.4)) * (1 - 0.35 * gone), 1.0)
         r.sprite("Gap%d" % (i + 1), books[i % 2], way, lambda f, late=late, i=i: min(3, max(0, (f - late) // 3)) if f - late < 16 else (3 if ((f + 5 * i) // 7) % 2 else 4) if f < end - 30 else 2 if f < end - 24 else 1,
                  like="Gap%d" % (i % 2 + 1) if i > 1 else None, glow=True, dense=26)
     for i in range(22):
         x, z, s, _t, late = gaps[i % 4]
         b, t0, l = 2.4 * i, 10 + int(64 * i / 22), int(rnd(i, seed + 5, 22, 34))
         R = rnd(i, seed + 6, 60, 130)
-        a0, a1 = np.array((x + R * math.cos(b), 0.0, z + 40 + 0.7 * R * abs(math.sin(b)))), np.array((x, 88 * s, z + 3))
+        a0, a1 = np.array((x + R * math.cos(b), 0.0, z + 40 + 0.7 * R * abs(math.sin(b)))), np.array((x, 95 * s, z + 3))
         size = ((6, 15, 6), (9, 10, 8), (4, 20, 4))[i % 3]
 
         def way(f, a0=a0, a1=a1, t0=t0, l=l, i=i):
