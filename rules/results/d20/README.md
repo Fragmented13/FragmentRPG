@@ -281,3 +281,10 @@ minutes and where journeys end:
 `mvn -o -q test-compile exec:java -Dexec.args="journey tune 2000 SET=foes short"` (without `short`: land by land; `moves`: each move;
 `from=6000`: other journeys). Both sets deal five places since the evening of Dec 22 (`RD.PLACES` 2: the Singing Stones and the Lantern Fox
 beside the three of 0.7.0); every older set deals the three, and its fixtures stand as they were.
+
+**The big ones over sooner (Dec 23).** `SET=play` has new numbers for the mini-boss and the boss (`MINIBOSS.hp`, `MINIBOSS.enrage`, `BOSS.hp`,
+`BOSS.enrage`, `BLOAT`), and `play_runs.txt`, `play_journeys.txt` and `play_hits.txt` were made again. What 0.8.0 to 0.8.2 played is `SET=play082`:
+`play082/` holds a run and a journey of each party and the old table of blows, from the same command. How long the fights last, by land and kind
+(rounds, segments and seconds as the game's log counts them, what the big one has left when it stands alone, what the band loses):
+`mvn -o -q test-compile exec:java -Dexec.args="journey pace 300"` (the five bands; party names and `KEY=value` as ever; `short`: all bands in one
+table; `SLIP=0.5`: a hasty player, who only strikes at random on half of its turns).
