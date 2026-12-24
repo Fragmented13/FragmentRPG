@@ -92,6 +92,10 @@ public final class Wear {
     private final Map<Object, double[]> holds = new IdentityHashMap<>();
     /** Whose shield a blow has just met: the cue that says what is left of it follows in the same instant. */
     private final Map<Object, Long> blows = new IdentityHashMap<>();
+    /** Whose shield has just held less with no blow told: when, and how it looked before. */
+    private final Map<Object, long[]> fell = new IdentityHashMap<>();
+    /** What is told within so long is told in one instant, ms. */
+    private static final int SAME = 60;
 
     private Wear(Map<String, Look> looks, Map<String, String> same, Map<String, String> shields, Map<String, double[]> heads, boolean calm) {
         this.looks = looks;
@@ -169,9 +173,23 @@ public final class Wear {
         }
     }
 
-    /** A blow has met this body's shield (the EFFECT shield cue): what is left of it is told next. */
+    /** A blow has met this body's shield (the EFFECT shield cue): what is left of it is told next, or was told just before (a form that makes a mend of what it took). */
     public void struck(Object who, long now) {
         blows.put(who, now);
+        long[] f = fell.remove(who);
+        if (f == null || now - f[0] > SAME || calm) return;
+        for (Worn w : worn.getOrDefault(who, Map.of()).values()) {
+            if (!w.look.shields()) continue;
+            if (w.left < 0) answer(w, (int) f[1], now);
+            else if (w.left >= f[0]) w.broken = true;
+        }
+    }
+
+    /** It answers a blow it held against; had: how it looked before. */
+    private static void answer(Worn w, int had, long now) {
+        w.fell = w.count == 1 && had > 1;
+        w.struck = now;
+        w.answers = now + (w.fell ? w.look.fall : w.look.hit);
     }
 
     /** Time stands still for the player for so long from now (a hit's stop): a clip that is on its way has as much longer to play. */
@@ -197,17 +215,15 @@ public final class Wear {
         }
         for (Worn w : List.copyOf(worn.getOrDefault(who, Map.of()).values())) {
             if (w.left >= 0 || !w.look.shields()) continue;
+            int had = w.count;
+            if (!blow && to < from) fell.put(who, new long[]{now, had});
             if (!(to > 0)) {
                 w.broken = blow && !calm;
                 off(who, w.key, now);
                 continue;
             }
-            int had = w.count;
             w.count = count(w.look, left(to, h[1]));
-            if (!blow || calm) continue;
-            w.fell = w.count == 1 && had > 1;
-            w.struck = now;
-            w.answers = now + (w.fell ? w.look.fall : w.look.hit);
+            if (blow && !calm) answer(w, had, now);
         }
     }
 
@@ -289,6 +305,7 @@ public final class Wear {
         all.clear();
         holds.clear();
         blows.clear();
+        fell.clear();
     }
 
     private static int count(Look look, int count) {

@@ -171,6 +171,21 @@ class WearTest {
         w.struck(mage, 7000);
         w.plate(mage, new Cue(0, Cue.Kind.PLATE, "shield", null, null, 0, 40, 0, null, Cue.OWN), "Bite", 7000);
         assertEquals("Break", w.clip(it, 7001));
+        // Soak says first what the shield gave, and the blow that took it in the same instant after that
+        w.plate(mage, plate(0, 160), "Ward", 9000);
+        it = w.worn(9000).get(0);
+        w.plate(mage, plate(160, 90), "Bite", 10000);
+        w.struck(mage, 10000);
+        w.plate(mage, plate(90, 90), "Bite", 10000);
+        assertTrue(w.clip(it, 10001).equals("Hit2") && w.clip(it, 10000 + it.look.hit()).equals("Loop2"));
+        w.plate(mage, plate(90, 0), "Bite", 11000);
+        w.struck(mage, 11000);
+        assertEquals("Break", w.clip(it, 11001));
+        w.plate(mage, plate(0, 160), "Ward", 13000);
+        it = w.worn(13000).get(0);
+        w.plate(mage, plate(160, 0), null, 14000);
+        w.struck(mage, 14900);
+        assertEquals("Off", w.clip(it, 14001), "its time was over: no blow took it");
     }
 
     @Test
