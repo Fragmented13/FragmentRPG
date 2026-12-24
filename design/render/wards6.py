@@ -1064,16 +1064,15 @@ def mend():
 
 
 def mend_big():
-    """A great mend (Circle, Revival): a larger flower of light under him, three chains of leaves, four buds that open round his head, and
-    leaves that come down after it."""
+    """A great mend (Circle, Revival): a larger flower of light under him, two chains of leaves, three buds that open round his head, and a
+    leaf that comes down after it."""
     g = Gift("Mend_Big", 108, mend_big.__doc__)
     opens(g, rosette_pics(BLOOM, 30, 10), 0, (0, 2, 4, 7, 28, 40, 47, 53, 58, 64), 2.35, spin=0.35)
     light = streaks_pics(BLOOM, 52, 66, 14, 12)
     g.flat(light, lambda f: standing(2.4, light[0].shape[0], -8), (4, 88), 2.4, frame=lambda f: (f - 4) / 6.0)
-    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 3, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)
+    chain(g, lambda j: leaf(LEAF, (42, 35)[j % 2], (13, 11)[j % 2], 0.06 * (j % 2)), 3, 2, 3, 9, 54, 68, 44, 128, 1.2, phase=0.05)       # a whole band gets one at once: 48 nodes
     buds(g, 3, 18, 7, blossom(r=11), 42, 40, 114, 94, 1.05)
     fallen(g, leaf(LEAF, 35, 11), 50, (34, 118, 20), (54, 34), 107, 1, "fallen")
-    fallen(g, leaf(LEAF, 35, 11), 58, (-36, 122, 14), (-46, 40), 107, -1, "fallen")
     return g
 
 
