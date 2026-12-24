@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Is_Bricks.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Is_Bricks_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.3,
+      "Y": 0.0,
+      "Z": -1.3
+    },
+    "Max": {
+      "X": 1.3,
+      "Y": 1.34,
+      "Z": 1.3
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Bricks/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Bricks/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Bricks/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

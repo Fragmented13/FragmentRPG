@@ -46,6 +46,8 @@ import java.util.Map;
  *                                            move Mage "Lava Wave" [land] [Name+Name+Name]    a hero's move, on enemies of a land (or on these)
  *                                            move "Trork Chieftain" Earthsplitter [land]      an enemy's, on the band
  *                                            fight 7 [land] [Name+Name]      a whole fight by lot
+ *                                            victory 7 [land] [Name+Name] [n]    the end of a fight by lot, the n-th won, and what it gives, in the player's own eyes
+ *                                            scene "Trork Chieftain" enters+falls+won [company+company] [n]    a boss's moments, one after another
  */
 public final class Reel {
     private static final Look LOOK = Look.load();
@@ -66,7 +68,9 @@ public final class Reel {
             case "trick" -> r.trick(args.get(2));
             case "move" -> r.move(args.get(2), args.get(3), args.size() > 4 ? Integer.parseInt(args.get(4)) : 0, args.size() > 5 ? List.of(args.get(5).split("\\+")) : null);
             case "fight" -> r.fight(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 ? List.of(args.get(4).split("\\+")) : null);
-            default -> throw new IllegalArgumentException("form, trick, move or fight");
+            case "victory" -> r.victory(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 && !args.get(4).equals("-") ? List.of(args.get(4).split("\\+")) : null, args.size() > 5 ? Integer.parseInt(args.get(5)) : 0);
+            case "scene" -> r.scene(args.get(2), List.of(args.get(3).split("\\+")), args.size() > 4 && !args.get(4).equals("-") ? List.of(args.get(4).split("\\+")) : List.of(), args.size() > 5 ? Integer.parseInt(args.get(5)) : 0);
+            default -> throw new IllegalArgumentException("form, trick, move, fight, victory or scene");
         }
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("title", title);
@@ -210,6 +214,102 @@ public final class Reel {
             board.to(seg.length, b -> frames.add(frame("")));
             if (u == null) return;
             Plays.answer(f, sim, u);
+        }
+    }
+
+    /** The last blow of a fight, its victory, and what it gives. */
+    private void victory(long seed, int land, List<String> named, int nth) {
+        Rules k = Rules.play();
+        k.lay("foes");
+        StagePlayer.Options opt = new StagePlayer.Options();
+        opt.won = nth;
+        for (long s = seed; s < seed + 60; s++) {
+            StagePlayer stage = new StagePlayer(k, Actions.defaults(), opt);
+            Fight f = set(k, stage, s, land, named != null ? named : List.of(THERE[land - 1]).subList(0, 3), "Mage", 0);
+            stage.watch(f.party, f.foes);
+            board = new Board(LOOK, f.party, f.foes, false);
+            SimPlayer sim = new SimPlayer(k, DATA);
+            List<Map<String, Object>> last = new ArrayList<>();
+            while (true) {
+                Unit u = f.advance();
+                Segment seg = stage.take();
+                board.begin(seg);
+                watch(seg);
+                last.clear();
+                if (u == null && System.getProperty("say") != null) {
+                    System.out.println(seg.length + " " + seg.beats);
+                    for (Cue c : seg.cues.subList(Math.max(0, seg.cues.size() - 14), seg.cues.size())) System.out.println(c);
+                }
+                board.to(seg.length, b -> last.add(frame("")));
+                if (u == null) break;
+                Plays.answer(f, sim, u);
+            }
+            if (!f.result.win || Dice.living(f.party).size() < 4) continue;
+            int from = Math.max(0, last.size() - 56);
+            frames.addAll(last.subList(from, last.size()));
+            spoils(stage, f, k);
+            return;
+        }
+        throw new IllegalArgumentException("no such fight was won with all four standing");
+    }
+
+    /** He has his own eyes again and walks on: what they won bursts up where the last enemy lay, and flies to them. */
+    private void spoils(StagePlayer stage, Fight f, Rules k) {
+        Board b = board;
+        Unit me = f.party.stream().filter(u -> u.name.equals("Tank")).findFirst().orElse(f.party.get(0));
+        double[] at = stage.fell() == null ? new double[]{3.5, 0, 0} : new double[]{b.bodies.get(stage.fell()).f, b.bodies.get(stage.fell()).r, 0};
+        List<dev.fragment.rpg.stage.Spoils.Bit> all = dev.fragment.rpg.stage.Spoils.of(9, 1, 1, 1, false, 4);
+        long t0 = b.now;
+        int ms = dev.fragment.rpg.stage.Spoils.length(all) + 300;
+        b.to(b.now - 0, null);
+        for (long t = 0; t < ms; t += Board.TICK) {
+            b.now += Board.TICK;
+            Map<String, Object> o = frame("");
+            double walk = Math.max(0, t - 200) * 0.0016;                                     // he takes a few steps meanwhile
+            double[] mine = b.feet(me);
+            o.put("eye", new double[]{mine[0] + 0.1 + walk, mine[1], 1.66});
+            o.put("at", new double[]{mine[0] + 6 + walk, mine[1] * 0.4 + at[1] * 0.6, 1.0});
+            o.put("fov", 62.0);
+            @SuppressWarnings("unchecked") List<Object> things = (List<Object>) o.get("things"), bodies = (List<Object>) o.get("bodies");
+            bodies.removeIf(x -> ((Map<?, ?>) x).get("name").equals(me.name));
+            int i = 0;
+            for (dev.fragment.rpg.stage.Spoils.Bit bit : all) {
+                Unit to = f.party.get(bit.to());
+                double[] c = to == me ? new double[]{mine[0] + walk, mine[1]} : b.feet(to), p = bit.at(t, new double[]{at[0], 0.25, at[1]}, new double[]{c[0], 1.05, c[1]});
+                i++;
+                if (p == null || bit.over(t)) continue;
+                Map<String, Object> x = new LinkedHashMap<>();
+                x.put("model", "Rpg_Moment_" + bit.piece());
+                x.put("clip", bit.landed(t) ? "Off" : "Loop");
+                x.put("ms", bit.landed(t) ? t - bit.lands() : t);
+                x.put("at", new double[]{p[0], p[2], p[1]});
+                x.put("size", 1.0);
+                x.put("yaw", i * 40.0);
+                things.add(x);
+            }
+            frames.add(o);
+        }
+    }
+
+    /** A boss's moments, each as the stage tells it, before the whole band. */
+    private void scene(String boss, List<String> which, List<String> company, int nth) {
+        Rules k = Rules.play();
+        k.lay("foes");
+        List<String> names = new ArrayList<>(List.of(boss));
+        names.addAll(company);
+        dev.fragment.rpg.rules.Stage st = stage(k, 1, dev.fragment.rpg.rules.Stage.Kind.BOSS);
+        List<Unit> mine = new ArrayList<>();
+        for (String c : List.of("Tank", "Warrior", "Mage", "Healer")) mine.add(Unit.hero(k, DATA.hero(c), 9));
+        List<Unit> foes = Foes.stand(k, DATA, names, st, 4);
+        StagePlayer.Options opt = new StagePlayer.Options();
+        opt.won = nth;
+        StagePlayer stage = new StagePlayer(k, Actions.defaults(), opt);
+        stage.watch(mine, foes);
+        board = new Board(LOOK, mine, foes, false);
+        for (Segment seg : stage.reel(which)) {
+            board.begin(seg);
+            watch(seg);
+            board.to(seg.length, b -> frames.add(frame("")));
         }
     }
 

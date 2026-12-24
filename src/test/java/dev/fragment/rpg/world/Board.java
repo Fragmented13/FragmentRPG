@@ -115,6 +115,17 @@ public final class Board implements Extras.Where {
     public final Map<Cue, Long> flewAt = new IdentityHashMap<>();
     public Stage.Shot shot;
     public double[] eye;
+    /** (y7) What a scene stands in the world, and where its camera is: null while the fight's own shot is on. */
+    public record Stood(dev.fragment.rpg.stage.Pieces.Look look, double[] at, double size, int stays, long since, double yaw) { }
+
+    public final List<Stood> pieces = new ArrayList<>();
+    public double[] camEye, camAt;
+    private double[] toEye, toAt;
+    private double lens = 1, turns, a0, r0, h0;
+    private long orbitAt = -1, joltAt = -1, skyAt = -1;
+    private int orbitMs, joltMs, skyMs;
+    private double[] orbits;
+    private double jolt, skyFrom = 12, skyTo = 12;
     public long now;
     private final double partySpread;
     private double enemySpread;
@@ -223,6 +234,7 @@ public final class Board implements Extras.Where {
             now += TICK;
             while (!due.isEmpty() && due.get(0).at <= now - began) cue(due.remove(0));
             for (Body b : bodies.values()) move(b);
+            films();
             glows.tick(grounds, wear, now);
             if (tick != null) tick.accept(this);
         }
@@ -308,10 +320,131 @@ public final class Board implements Extras.Where {
                     default -> grounds.lift(c.asset, now);
                 }
             }
+            case SCENE -> scene(c);
+            case CAMERA -> {
+                if (c.what.equals("jolt")) {
+                    joltAt = now;
+                    joltMs = Math.max(66, c.lasts);
+                    jolt = Double.isNaN(c.to) ? 1 : c.to;
+                } else if (camEye != null) {
+                    camEye = camAt = null;
+                    orbitAt = -1;
+                }
+            }
             case SHOT, GUEST, LINK, BODY, SKY -> {
                 if (!extras.play(c, now, 0)) throw new IllegalStateException("a form's cue with nothing to show for it: " + c);
             }
             default -> { }
+        }
+    }
+
+    /** (y7) As world/SceneCue plays it: the camera, the light and what stands there. */
+    private void scene(Cue c) {
+        Body u = c.unit == null ? null : bodies.get(c.unit), him = c.other == null ? null : bodies.get(c.other);
+        List<Stage.Seat> band = new ArrayList<>(), all = new ArrayList<>();
+        for (Body b : bodies.values()) {
+            if (b.gone || b.down && b != u) continue;
+            all.add(b.place);
+            if (b.unit.side == Unit.PARTY && !b.down) band.add(b.place);
+        }
+        switch (c.what) {
+            case "piece" -> {
+                dev.fragment.rpg.stage.Pieces.How how = dev.fragment.rpg.stage.Pieces.How.read(c.word);
+                double[] e = camEye != null ? toEye : eye, at = dev.fragment.rpg.stage.Pieces.place(c.text, new double[]{u.f, u.r}, c.unit.side == Unit.ENEMIES, band, c.from, c.to, e);
+                pieces.add(new Stood(dev.fragment.rpg.stage.Pieces.defaults().look(c.asset), new double[]{at[0], at[1], how.up()}, how.size(), c.lasts, now, Math.toDegrees(Math.atan2(e[0] - at[0], e[1] - at[1]))));
+            }
+            case "shot" -> {
+                dev.fragment.rpg.stage.Moments.Shot s = dev.fragment.rpg.stage.Moments.defaults().shot(c.text);
+                dev.fragment.rpg.stage.Shots.View v = s.band() ? dev.fragment.rpg.stage.Shots.band(s, band, eye[1], look.fov(), Lineup.ASPECT) : s.over() ? dev.fragment.rpg.stage.Shots.shoulder(u.place, him.place, all, eye[1], look.fov(), Lineup.ASPECT)
+                        : dev.fragment.rpg.stage.Shots.body(s, u.place, all, eye[1], look.fov(), Lineup.ASPECT);
+                if (v != null) goesTo(v.eye(), v.at(), c.to);
+            }
+            case "creep" -> {
+                if (camEye == null) return;
+                double[] e = new double[3];
+                for (int i = 0; i < 3; i++) e[i] = toEye[i] + (toAt[i] - toEye[i]) * c.from;
+                toEye = e;
+                lens = c.to;
+            }
+            case "overview" -> goesTo(shot.eye(), shot.at(), c.to);
+            case "orbit" -> {
+                double f = 0, r = 0;
+                for (Stage.Seat x : band) {
+                    f += x.f() / band.size();
+                    r += x.r() / band.size();
+                }
+                double[] e = camEye != null ? camEye : eye;
+                if (camEye == null) goesTo(shot.eye(), shot.at(), 1);
+                orbits = new double[]{f, r, Double.isNaN(c.from) ? 5.0 : c.from};
+                turns = c.to;
+                a0 = Math.atan2(e[1] - r, e[0] - f);
+                r0 = Math.hypot(e[0] - f, e[1] - r);
+                h0 = e[2];
+                orbitAt = now;
+                orbitMs = c.lasts;
+            }
+            case "light" -> {
+                skyFrom = hour();
+                skyTo = c.to;
+                skyAt = now;
+                skyMs = Math.max(1, c.lasts);
+            }
+            case "light-back" -> {
+                skyFrom = hour();
+                skyTo = 12;
+                skyAt = now;
+                skyMs = Math.max(1, c.lasts);
+            }
+            default -> { }
+        }
+    }
+
+    private void goesTo(double[] e, double[] a, double speed) {
+        if (camEye == null) {
+            camEye = shot.eye().clone();
+            camAt = shot.at().clone();
+        }
+        toEye = e.clone();
+        toAt = a.clone();
+        lens = speed;
+        if (speed >= 1) {
+            camEye = e.clone();
+            camAt = a.clone();
+        }
+        orbitAt = -1;
+    }
+
+    /** The hour the scene has the sky at. */
+    public double hour() {
+        if (skyAt < 0) return 12;
+        double p = Math.min(1, (now - skyAt) / (double) skyMs);
+        return skyFrom + (skyTo - skyFrom) * p * p * (3 - 2 * p);
+    }
+
+    /** The eye and what it looks at just now, shaken if it is; the fight's own where no scene has it. */
+    public double[][] seen() {
+        double[] e = (camEye != null ? camEye : shot.eye()).clone(), a = (camEye != null ? camAt : shot.at()).clone();
+        if (joltAt >= 0 && now - joltAt < joltMs * 2L) {
+            double k = 0.05 * jolt * (1 - (now - joltAt) / (joltMs * 2.0));
+            a[2] += ((now / TICK) % 2 == 0 ? 1 : -1) * k * 2;
+            a[0] += ((now / TICK) % 3 - 1) * k;
+        }
+        return new double[][]{e, a};
+    }
+
+    private void films() {
+        if (camEye == null) return;
+        if (orbitAt >= 0) {
+            double p = Math.max(0, Math.min(1, (now - orbitAt) / (double) orbitMs)), in = Math.min(1, p / 0.35), near = in * in * (3 - 2 * in), round = p * p * (3 - 2 * p);
+            double a = a0 + turns * 2 * Math.PI * round, r = r0 + (orbits[2] - r0) * near, h = h0 + (1.9 - h0) * near;
+            camEye = new double[]{orbits[0] + Math.cos(a) * r, orbits[1] + Math.sin(a) * r, h};
+            camAt = new double[]{orbits[0], orbits[1], 1.15};
+            return;
+        }
+        double k = 1 - Math.pow(1 - Math.min(1, lens), 3);
+        for (int i = 0; i < 3; i++) {
+            camEye[i] += (toEye[i] - camEye[i]) * k;
+            camAt[i] += (toAt[i] - camAt[i]) * k;
         }
     }
 
@@ -417,6 +550,10 @@ public final class Board implements Extras.Where {
                 return;
             }
             case "comes" -> {               // a boss walks into its scene, and stands in its seat at the end
+                double back = 4;
+                b.f = b.laid.f() + back;
+                b.r = b.laid.r();
+                slide(b, new double[]{b.laid.f(), b.laid.r()}, ms, false, true);
                 return;
             }
             case "dash" -> {

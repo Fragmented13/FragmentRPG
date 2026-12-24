@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Gather_Light.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Gather_Light_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.25,
+      "Y": 0.0,
+      "Z": -2.25
+    },
+    "Max": {
+      "X": 2.25,
+      "Y": 4.62,
+      "Z": 2.25
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Gather_Light/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

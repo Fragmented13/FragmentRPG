@@ -51,9 +51,11 @@ import dev.fragment.rpg.rules.Unit;
  * {@link #lasts} ms, 0 for its own time) ({@link Motes}).
  * <li>SCENE: what the moments round a fight do besides (rpg/moments.json; {@link Moments}): light (the hour in {@link #to},
  * running there for {@link #lasts}), light-back, panels (1 shown, 0 away), shot (its name in {@link #text}, over the shoulder of
- * {@link #other}; the camera's speed in {@link #to}), overview, creep, orbit (turns), title (the line under the name in
+ * {@link #other}; the camera's speed in {@link #to}), overview, creep, orbit (turns; how far off in {@link #from}), title (the line under the name in
  * {@link #text}), step (what it leaves where it treads, in {@link #text}; the how manieth in {@link #to}), slow (time's speed),
- * lift (the ground the scene broke goes back). A scene's own cues of any kind have {@link #scene} set.
+ * lift (the ground the scene broke goes back), piece (a thing of rpg/pieces.json, in {@link #asset}, stands where {@link #text} says: band,
+ * before, picture or it, of {@link #unit}; so far ahead in {@link #from} and to the side in {@link #to}, for {@link #lasts} if it stays; its size, its height and whether it
+ * outlives the scene in {@link #word}: {@link Pieces}). A scene's own cues of any kind have {@link #scene} set.
  * </ul>
  *
  * <p>For what growth does (Dec 22, {@link Evolved}):
@@ -188,6 +190,11 @@ public final class Cue {
     /** A line that stays between two bodies: see LINK. look null: it goes. */
     public static Cue link(int at, String key, String look, Unit from, Unit to) {
         return new Cue(at, Kind.LINK, look != null ? "on" : "off", from, to, 0, Double.NaN, Double.NaN, look, key, null);
+    }
+
+    /** A thing that stands in the world for a scene: see SCENE piece. */
+    public static Cue piece(int at, String piece, String where, Unit unit, int stays, double ahead, double side, Pieces.How how) {
+        return new Cue(at, Kind.SCENE, "piece", unit, null, stays, ahead, side, where, piece, how.write());
     }
 
     /** The hour the players see: see SKY. */

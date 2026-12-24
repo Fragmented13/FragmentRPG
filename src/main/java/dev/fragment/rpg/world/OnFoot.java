@@ -981,6 +981,9 @@ final class OnFoot implements Questions.Host {
         else piece("a fight's first words", () -> Battles.get(id).opens(opens));
     }
 
+    /** So long the others cheer on when a fight is won and he is his own again, ms. */
+    private static final long CHEERS = 1100;
+
     /** The Battle is over and has let go: the rules take the fight back, and the journey goes on from where everyone stands. */
     void fought(Battle b, long now) {
         Store<EntityStore> store = world.getEntityStore().getStore();
@@ -988,6 +991,7 @@ final class OnFoot implements Questions.Host {
         waiting = null;
         state = State.WALK;
         Journey.Told t = journey.fought(b.fight);
+        if (b.fight.result.win) band.cheersOn(store, CHEERS);
         band.back(store, b.party);
         arm(store, me);
         Player p = store.getComponent(me, Player.getComponentType());
@@ -1002,6 +1006,7 @@ final class OnFoot implements Questions.Host {
         drawBand(cmd);
         hud.send(cmd);
         note(t);
+        if (b.fight.result.win) piece("what they won", () -> spoils(store, b, t, now));
         if (!b.fight.result.win && journey.step() != Journey.Step.OVER) {      // the band has carried him back to last night's fire, or to the gate
             clearSite(store);
             Vector3d at = takeTo(store, me, startAt());
@@ -1009,6 +1014,18 @@ final class OnFoot implements Questions.Host {
             fetched = System.currentTimeMillis() + 3000;
         }
         onward();
+    }
+
+    /** What the fight gave bursts up where the last of them lay and flies to the band, while he walks on already (stage.Spoils). */
+    private void spoils(Store<EntityStore> store, Battle b, Journey.Told t, long now) {
+        if (!SpoilsCue.there()) return;
+        BattleUnit lay = b.stage == null || b.stage.fell() == null ? null : b.of(b.stage.fell());
+        List<dev.fragment.rpg.stage.Spoils.Bit> all = SpoilsCue.of(t, false, band.members.size());
+        if (lay == null || all.isEmpty()) return;
+        int[] heard = {0};
+        runners.add(new SpoilsCue(store, all, lay.pos, i -> band.members.get(Math.min(i, band.members.size() - 1)).pos, () -> {
+            if (heard[0]++ % 3 == 0) this.heard.role("find");
+        }, now));
     }
 
     /** What a lost fight is called: a small story, not a verdict (the lead, Dec 22). The ribbon has it in two lines. */
@@ -1210,7 +1227,7 @@ final class OnFoot implements Questions.Host {
     /** The picks on the bar: of the one hero in this seat, who was put first; -1: whatever the rules ask next (a lesson; one hero after another, look.json walk.picks "row"). */
     void picks(int seat) {
         Road r = Road.picks(journey, seat);
-        boolean[] form = {false};
+        List<String> forms = new ArrayList<>();
         ask(new Asks() {
             @Override
             public List<Road.Choice> choices() {
@@ -1240,16 +1257,17 @@ final class OnFoot implements Questions.Host {
             @Override
             public String pick(int i) {
                 boolean turns = Roadside.turns(Roadside.page(look, this), i);       // a spell's forms are looked at: the question stands
-                boolean evolves = r.step() == Road.Step.EVOLVE;
+                String becomes = r.step() == Road.Step.EVOLVE && i >= 0 && i < r.choices().size() ? r.choices().get(i).name() : null;
                 String why = r.pick(i);
                 if (why != null || turns) return why;
-                form[0] |= evolves;
+                if (becomes != null) forms.add(becomes);
                 learners.changed();
                 for (String l : r.news()) chat(seat < 0 ? l : learners.named(seat, l));
                 bind();
                 save();
                 boolean over = r.step() == Road.Step.OVER || seat < 0 && learners.here();      // (the lesson is given: from here on each hero is asked for their own)
-                if (over && seat >= 0) learners.through(world.getEntityStore().getStore(), seat, form[0]);
+                if (over && seat >= 0) learners.through(world.getEntityStore().getStore(), seat, !forms.isEmpty());
+                if (over && seat >= 0 && shows(seat, forms)) return null;               // (the page is closed: what the spell has become is seen, then the journey goes on)
                 if (over) onward();
                 else if (asking != null) {
                     asking.raised = -1;
@@ -1739,7 +1757,7 @@ final class OnFoot implements Questions.Host {
 
     void key(int cell) {
         if (state == State.ASK && asking != null) asking.key(cell);
-        else if (state == State.TELL) tablet.read();
+        else if (state == State.TELL) read();
         else if (cell == 0) use();
     }
 
@@ -1750,7 +1768,65 @@ final class OnFoot implements Questions.Host {
 
     void click(boolean left, float[] point) {
         if (state == State.ASK && asking != null) asking.click(left, point);
-        else if (state == State.TELL && left) tablet.read();
+        else if (state == State.TELL && left) read();
+    }
+
+    /** What is told, or shown on a hero, has been seen. */
+    private void read() {
+        if (!grows.seen()) tablet.read();
+    }
+
+    /** The heroes' levels and what their spells become, seen on them (Grows). */
+    private final Grows grows = new Grows(this);
+
+    /** A page is closed on which spells of theirs have become others: the camera is on that hero while it is shown, and then the journey goes on. False: nothing to show. */
+    private boolean shows(int seat, List<String> forms) {
+        if (forms.isEmpty()) return false;
+        boolean[] shown = {false};
+        piece("what a spell has become", () -> shown[0] = grows.forms(seat, forms, this::onward));
+        if (!shown[0]) return false;
+        state = State.TELL;
+        asking = null;
+        slideBar(false);
+        ribbonOff();
+        hint(null, null, true);
+        way.hide();
+        return true;
+    }
+
+    /** It has been shown, or clicked away. */
+    void shownOver(Runnable then) {
+        if (state != State.TELL) return;
+        state = State.WALK;
+        carefully("what comes after it was shown", then);
+    }
+
+    /** The camera on one of the band alone, with room over their head for what they show; where its eye is, or null if no picture can be had. */
+    Vector3d looksAt(int seat) {
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        Shot.View v;
+        try {
+            Vector3d me = band.members.get(band.mine).pos, on = seat == band.mine ? me : band.goes(seat);
+            double yaw = seat == band.mine ? headYaw(store, player.getReference()) : band.yaw(seat);
+            Shot.Box room = Shot.Box.body(on, 0.95, 3.5);
+            List<Shot.Box> near = new ArrayList<>();
+            for (int i = 0; i < band.members.size(); i++) if (i != seat && i != band.mine && band.members.get(i).live()) near.add(Shot.Box.body(band.goes(i), 0.45, 1.9));
+            Shot.Scene s = new Shot.Scene(name(seat), room, room.wider(0.3), List.of(), List.copyOf(near), seat == band.mine ? null : Shot.Box.body(me, 0.45, 1.9), yaw, new double[]{me.x, me.y + 1.6, me.z}, false);
+            v = Shot.best(new Cells(world).seen(), s, Shot.Frame.open(look.fov()));
+        } catch (RuntimeException e) {
+            Quiet.once("the picture of what a spell has become", e);
+            return null;
+        }
+        out = true;
+        easeAt = -1;
+        pictured = null;
+        int n = ++pictures;
+        boolean still = plugin.calm(id);
+        camera.cut(still ? v.eye() : v.from(), still ? v.at() : new Vector3d(v.at()).sub(v.eye()).add(v.from()), (float) look.fov());
+        if (!still) Compat.after(world, () -> {
+            if (out && n == pictures && state != State.FIGHT && state != State.DONE) camera.shot(v.eye(), v.at(), 0.12f);
+        }, 100);
+        return v.eye();
     }
 
     // ================================================================================= the questions' host
@@ -2040,6 +2116,9 @@ final class OnFoot implements Questions.Host {
         }
         if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
+        piece("a level gained", () -> {
+            if (grows.told(t)) heard.role("level");
+        });
     }
 
     /** Something stands on the tablet to be read; something is being told under what to do. */
@@ -2061,6 +2140,7 @@ final class OnFoot implements Questions.Host {
         long ms = 0;
         Telling big = hud.pages ? Telling.of(t, this::name, this::named) : null;
         heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, System.currentTimeMillis());
+        piece("a level gained", () -> grows.told(t));
         if (big != null && big.big()) {         // the die in sight, and what the band won, on the tablet (look.json kit.pages)
             if (t.die() != null) log("die: %s", t.die());
             if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));

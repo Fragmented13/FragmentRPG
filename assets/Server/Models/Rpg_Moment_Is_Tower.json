@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Is_Tower.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Is_Tower_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.62,
+      "Y": 0.0,
+      "Z": -0.62
+    },
+    "Max": {
+      "X": 0.62,
+      "Y": 2.91,
+      "Z": 0.62
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Tower/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Tower/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Tower/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Is_Coil.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Is_Coil_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.57,
+      "Y": 0.0,
+      "Z": -0.57
+    },
+    "Max": {
+      "X": 0.57,
+      "Y": 0.69,
+      "Z": 0.57
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Coil/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Coil/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Is_Coil/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

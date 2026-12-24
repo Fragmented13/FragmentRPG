@@ -45,7 +45,7 @@ final class SceneCue {
                 // empty lane between the two was a step in the dark (Angel's play of Dec 23)
                 if (!("last".equals(c.text) && b.foot != null)) CameraCue.overview(b, (float) c.to);
             }
-            case "orbit" -> b.runners.add(new Orbit(b, c.to, now, c.lasts));
+            case "orbit" -> b.runners.add(new Orbit(b, c.to, Double.isNaN(c.from) ? Orbit.RADIUS : c.from, now, c.lasts));
             case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
                 if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? Message.empty() : Message.raw(c.text), c.to > 0 ? EventTitleStyle.Default : EventTitleStyle.Major, null,
                         Math.max(0, c.lasts - Held.TITLE_IN) / 1000f, Held.TITLE_IN / 1000f, Held.TITLE_OUT / 1000f);
@@ -56,6 +56,7 @@ final class SceneCue {
                 b.ground().lay(Moments.OURS + "step" + (int) c.to, c.text, new Grounds.Place(at[0], at[1], at[0], at[1], 1.1, 1.1), 0, GroundCue.feet(b), now);
             }
             case "slow" -> b.runners.add(new Slow(b, (float) c.to, now, c.lasts));
+            case "piece" -> piece(b, u, c, now);
             case "lift" -> lift(b, now);
             default -> Quiet.note("a scene cue with nothing to do: " + c.what);
         }
@@ -101,8 +102,28 @@ final class SceneCue {
         }
     }
 
-    /** A scene is cut short: all it had taken is back at once. */
+    /** A thing of the scene's (rpg/pieces.json) is stood where the lane has it, on the ground that is there, its painted side to the eye that sees the scene. */
+    private static void piece(Battle b, BattleUnit u, Cue c, long now) {
+        if (b.arena == null || u == null || u.place == null) return;
+        List<Stage.Seat> band = new ArrayList<>();
+        for (BattleUnit o : b.party) if (o.place != null && o.live() && !o.down) band.add(o.place);
+        Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
+        double[] at = dev.fragment.rpg.stage.Pieces.place(c.text, b.arena.lane(u.pos), u.unit.side == dev.fragment.rpg.rules.Unit.ENEMIES, band, c.from, c.to, eye == null ? new double[]{0, 9} : b.arena.lane(eye));
+        dev.fragment.rpg.stage.Pieces.How how = dev.fragment.rpg.stage.Pieces.How.read(c.word);
+        Vector3d p = b.arena.at(at[0], at[1], 0);
+        double y = Feet.floor(b.world, p.x, u.pos.y, p.z, 1.3, 1.6);
+        p.y = (Double.isNaN(y) ? u.pos.y : y) + how.up();
+        PieceCue s = PieceCue.stand(b.store(), c.asset, p, eye == null ? Prop.yaw(b.arena) : PieceCue.toward(p, eye), how.size(), c.lasts, how.keep(), now);
+        if (s != null) b.runners.add(s);
+    }
+
+    /** A scene is cut short: all it had taken is back at once, and what it stood that was not to stay is gone. */
     static void cut(Battle b) {
+        for (int i = b.runners.size() - 1; i >= 0; i--) {
+            if (!(b.runners.get(i) instanceof PieceCue s) || s.keep) continue;
+            s.drop();
+            b.runners.remove(i);
+        }
         for (Held.Thing t : b.held.all()) give(b, t);
     }
 
@@ -165,7 +186,10 @@ final class SceneCue {
         List<Stage.Seat> all = new ArrayList<>();
         for (BattleUnit o : b.all()) if (o.place != null && o.live() && (!o.down || o == u)) all.add(o.place);
         double fov = b.camera.lens() != null ? b.camera.lens() : b.look.fov();
-        Shots.View v = !s.over() ? Shots.body(s, u.place, all, b.eyeLane[1], fov, Lineup.ASPECT)
+        List<Stage.Seat> band = new ArrayList<>();
+        if (s.band()) for (BattleUnit o : b.party) if (o.place != null && o.live() && !o.down) band.add(o.place);
+        if (s.band() && band.isEmpty()) return;
+        Shots.View v = s.band() ? Shots.band(s, band, b.eyeLane[1], fov, Lineup.ASPECT) : !s.over() ? Shots.body(s, u.place, all, b.eyeLane[1], fov, Lineup.ASPECT)
                 : him == null || him.place == null ? null : Shots.shoulder(u.place, him.place, all, b.eyeLane[1], fov, Lineup.ASPECT);
         if (v == null) {
             Quiet.note("no place for the shot " + name + " in this formation: the camera stays");
@@ -290,13 +314,14 @@ final class SceneCue {
     static final class Orbit implements Runner {
         private static final double RADIUS = 5.0, UP = 1.9, LOOK = 1.15;
         private final Battle b;
-        private final double turns, a0, r0, h0;
+        private final double turns, radius, a0, r0, h0;
         private final Vector3d middle = new Vector3d();
         private final long start;
         private final int ms;
 
-        Orbit(Battle b, double turns, long start, int ms) {
+        Orbit(Battle b, double turns, double radius, long start, int ms) {
             this.b = b;
+            this.radius = radius;
             this.turns = turns;
             this.start = start;
             this.ms = Math.max(1, ms);
@@ -318,7 +343,7 @@ final class SceneCue {
         public boolean run(long now) {
             double p = Math.max(0, Math.min(1, (now - start) / (double) ms));
             double in = Math.min(1, p / 0.35), near = in * in * (3 - 2 * in), round = p * p * (3 - 2 * p);
-            double a = a0 + turns * 2 * Math.PI * round, r = r0 + (RADIUS - r0) * near, h = h0 + (UP - h0) * near;
+            double a = a0 + turns * 2 * Math.PI * round, r = r0 + (radius - r0) * near, h = h0 + (UP - h0) * near;
             Vector3d at = new Vector3d(middle).add(0, LOOK, 0), eye = new Vector3d(middle.x + Math.cos(a) * r, middle.y + h, middle.z + Math.sin(a) * r);
             b.camera.shot(new Vector3d(at).lerp(eye, Math.max(0.4, Feet.free(b.world, at, eye))), at, 0.5f);
             return p < 1;

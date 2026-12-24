@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Loot_Find.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Loot_Find_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.33,
+      "Y": 0.0,
+      "Z": -0.33
+    },
+    "Max": {
+      "X": 0.33,
+      "Y": 0.5,
+      "Z": 0.33
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Loot_Find/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Loot_Find/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Loot_Find/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

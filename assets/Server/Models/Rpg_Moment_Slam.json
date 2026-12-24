@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Slam.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Slam_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.53,
+      "Y": 0.0,
+      "Z": -1.53
+    },
+    "Max": {
+      "X": 1.53,
+      "Y": 0.7,
+      "Z": 1.53
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Slam/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

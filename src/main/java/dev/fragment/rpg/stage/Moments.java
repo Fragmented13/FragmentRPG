@@ -34,6 +34,8 @@ public final class Moments {
     public static final String ENTERS = "enters", TOLD = "told", HALF = "half", FALLS = "falls";
     /** (FOES) What the lands' bosses have in place of a half: he drops to his knees, he rises raging, he has had enough, the giant is free. */
     public static final String KNEELS = "kneels", RISES = "rises", ENOUGH = "enough", FREED = "freed";
+    /** The fight is won. */
+    public static final String WON = "won";
     /** An ordinary enemy of a kind the player has never met is shown to him as the fight opens; no more than so many a fight. */
     public static final String MEETS = "meets";
     public static final int MEET_MOST = 2;
@@ -77,14 +79,18 @@ public final class Moments {
 
     /**
      * Where the camera stands for one body, in shares of its height: ahead of its face, to its left, above the floor, and how
-     * high on it it looks; or, over: behind the shoulder of the one of the band the scene has picked ({@link Shots}).
+     * high on it it looks; or, over: behind the shoulder of the one of the band the scene has picked; or, band: before the whole band, in blocks ({@link Shots}).
      */
-    public record Shot(double ahead, double side, double up, double look, boolean over) { }
+    public record Shot(double ahead, double side, double up, double look, boolean over, boolean band) {
+        public Shot(double ahead, double side, double up, double look, boolean over) {
+            this(ahead, side, up, look, over, false);
+        }
+    }
 
-    /** What one boss says of itself: a scene of its own by moment, the line that stands under its name in it, its sounds. */
-    public record Star(Map<String, String> scenes, Map<String, String> lines, Map<String, String> sounds, UnitDef.Role as) { }
+    /** What one boss says of itself: a scene of its own by moment, the line that stands under its name in it, its sounds, what they take of it (a piece of rpg/pieces.json). */
+    public record Star(Map<String, String> scenes, Map<String, String> lines, Map<String, String> sounds, UnitDef.Role as, String trophy) { }
 
-    private static final Star NOBODY = new Star(Map.of(), Map.of(), Map.of(), UnitDef.Role.NORMAL);
+    private static final Star NOBODY = new Star(Map.of(), Map.of(), Map.of(), UnitDef.Role.NORMAL, null);
 
     /** What the key of a look on the ground begins with: laid by a scene, to go with it; or kept until the fight is over. */
     public static final String OURS = "scene/", KEPT = "kept/";
@@ -97,12 +103,14 @@ public final class Moments {
     private final Map<String, Shot> shots = new LinkedHashMap<>();
     private final Map<String, Star> stars = new LinkedHashMap<>();
     private final Map<String, String> sounds, meets;
+    /** How a fight is won: the scenes for an ordinary one, a mini-boss's and a boss's, taken in turn. */
+    private final Map<String, List<String>> wins = new LinkedHashMap<>();
 
     private Moments(JsonObject o) {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("shots").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
-            shots.put(e.getKey(), new Shot(Json.num(s, "ahead", 1), Json.num(s, "side", 0), Json.num(s, "up", 0.5), Json.num(s, "look", 0.6), Json.flag(s, "over", false)));
+            shots.put(e.getKey(), new Shot(Json.num(s, "ahead", 1), Json.num(s, "side", 0), Json.num(s, "up", 0.5), Json.num(s, "look", 0.6), Json.flag(s, "over", false), Json.flag(s, "band", false)));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("scenes").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
@@ -118,7 +126,12 @@ public final class Moments {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("bosses").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
-            stars.put(e.getKey(), new Star(words(s, "scenes"), words(s, "lines"), words(s, "sounds"), Json.has(s, "as") ? Json.word(UnitDef.Role.class, Json.str(s, "as", null), FILE + ", " + e.getKey()) : UnitDef.Role.NORMAL));
+            stars.put(e.getKey(), new Star(words(s, "scenes"), words(s, "lines"), words(s, "sounds"), Json.has(s, "as") ? Json.word(UnitDef.Role.class, Json.str(s, "as", null), FILE + ", " + e.getKey()) : UnitDef.Role.NORMAL, Json.str(s, "trophy", null)));
+        }
+        for (String rank : List.of("fight", "mini", "boss")) {
+            List<String> all = new ArrayList<>();
+            for (JsonElement x : o.getAsJsonObject("wins").getAsJsonArray(rank)) all.add(x.getAsString());
+            wins.put(rank, List.copyOf(all));
         }
         sounds = words(o, "sounds");
         Map<String, String> m = new LinkedHashMap<>(words(o, "meets"));
@@ -168,6 +181,18 @@ public final class Moments {
     /** What it stands in the rules as; of the lands' creatures the rules do not say it, and the file does ("as"). */
     public static UnitDef.Role role(Unit u) {
         return u.def.role != UnitDef.Role.NORMAL ? u.def.role : defaults().about(u).as;
+    }
+
+    /** The scene a won fight ends with: a boss's own, else the next of those of its size; nth: how many the run has won before it, so that no two running are the same. */
+    public Scene won(Unit star, int nth) {
+        String own = star == null ? null : about(star).scenes.get(WON);
+        if (own != null) return scenes.get(own);
+        List<String> all = wins.get(star == null ? "fight" : role(star) == UnitDef.Role.BOSS ? "boss" : "mini");
+        return scenes.get(all.get(Math.floorMod(nth, all.size())));
+    }
+
+    public Map<String, List<String>> wins() {
+        return Collections.unmodifiableMap(wins);
     }
 
     /** What a run remembers of a boss's moment, so that it is not shown twice: "Trork Chieftain/enters". */

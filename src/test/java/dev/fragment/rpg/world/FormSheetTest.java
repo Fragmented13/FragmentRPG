@@ -279,10 +279,11 @@ class FormSheetTest {
     static Map<String, Object> frame(Board b, String title) {
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("title", title);
-        f.put("eye", b.shot.eye());
-        f.put("at", b.shot.at());
+        f.put("eye", b.seen()[0]);
+        f.put("at", b.seen()[1]);
         f.put("fov", LOOK.fov());
-        double hour = b.extras.hour(b.now, 12);
+        double hour = b.extras.hour(b.now, b.hour());
+        if (Double.isNaN(hour) && b.hour() != 12) hour = b.hour();
         if (!Double.isNaN(hour)) f.put("hour", hour);
         List<Object> bodies = new ArrayList<>(), things = new ArrayList<>(), ground = new ArrayList<>(), hits = new ArrayList<>();
         for (Board.Body x : b.bodies.values()) {
@@ -333,6 +334,10 @@ class FormSheetTest {
         for (Extras.Shown s : b.extras.shown(b.now, b)) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
         for (dev.fragment.rpg.stage.Waves.Cell c : b.cells) {                  // what runs along the ground: turned as the lane lies, not to the eye
             if (b.now >= c.at() && b.now < c.until()) things.add(thing(c.model(), dev.fragment.rpg.stage.Waves.CLIP, b.now - c.at(), new double[]{c.where(b.now)[0], c.where(b.now)[1], 0.02}, c.size(), 0, null));
+        }
+        for (Board.Stood p : b.pieces) {                                       // what a scene stands (stage/Pieces)
+            String clip = p.look().clip(b.now - p.since(), p.stays());
+            if (clip != null) things.add(thing(p.look().model(), clip, p.look().since(b.now - p.since(), p.stays()), p.at(), p.size(), p.yaw(), null));
         }
         for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {

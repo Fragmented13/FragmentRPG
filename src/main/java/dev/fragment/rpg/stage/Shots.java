@@ -72,6 +72,41 @@ public final class Shots {
         return best;
     }
 
+    /**
+     * The band as one picture: the eye before them, ahead and to the side the fight is watched from, so many blocks from their middle; of a few places round there the one
+     * from which most of them is seen, and most of what stands between them (their standard, as wide as a cloth). What a fight leaves standing beside them is no hindrance.
+     */
+    public static View band(Moments.Shot s, List<Stage.Seat> band, double watchR, double fov, double aspect) {
+        double f = 0, r = 0;
+        for (Stage.Seat b : band) {
+            f += b.f() / band.size();
+            r += b.r() / band.size();
+        }
+        double watch = watchR >= r ? 1 : -1, most = -1;
+        View best = null;
+        for (double k : new double[]{1, 0.7, 1.3, 0.4, 0.1, 1.6, -0.3, -0.7, -1}) {
+            View v = new View(new double[]{f + s.ahead(), r + watch * k * s.side(), Math.max(LOWEST, s.up())}, new double[]{f, r, s.look()});
+            if (!free(v.eye, band)) continue;
+            double sees = 0;
+            for (Stage.Seat b : band) sees += shown(v, b, band, fov, aspect) / band.size();
+            int open = 0, of = 0;
+            double ax = f - v.eye[0], ay = r - v.eye[1], d = Math.max(1e-6, Math.hypot(ax, ay));
+            for (int i = -2; i <= 2; i++) for (int j = 0; j < 4; j++) {
+                double[] p = {f - ay / d * 0.2 * i, r + ax / d * 0.2 * i, 1.4 + 0.35 * j};
+                boolean hidden = false;
+                for (Stage.Seat o : band) hidden |= crosses(v.eye, p, o);
+                of++;
+                if (!hidden) open++;
+            }
+            double worth = sees + 0.9 * open / of - 0.02 * Math.abs(k - 1);
+            if (worth > most + 1e-9) {
+                most = worth;
+                best = v;
+            }
+        }
+        return best;
+    }
+
     /** Whether the one a shot is about is seen from its eye: head, chest and belly in the picture with nobody before them. */
     public static boolean sees(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
         for (double share : new double[]{0.97, 0.6, 0.45}) {

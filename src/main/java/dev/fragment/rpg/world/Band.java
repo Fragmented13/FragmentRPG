@@ -273,6 +273,24 @@ final class Band {
         });
     }
 
+    /** A fight is won: the others go on cheering for so long, or until they set out after him, and let go of it then. */
+    void cheersOn(Store<EntityStore> store, long ms) {
+        long until = System.currentTimeMillis() + ms;
+        for (int i = 0; i < walkers.size(); i++) {
+            if (i == mine) continue;
+            int seat = i;
+            walkers.get(i).glad = until;
+            o.runners.add(now -> {
+                Walker w = seat < walkers.size() ? walkers.get(seat) : null;
+                if (w == null || w.glad != until) return false;
+                if (now < until && !w.feet.walking) return true;
+                w.glad = 0;
+                if (members.get(seat).live() && w.sent == null) ClipCue.release(store, members.get(seat).ref);
+                return false;
+            });
+        }
+    }
+
     /** Whether somebody is glad of something just now. */
     boolean glad(int seat) {
         return walkers.get(seat).glad != 0;

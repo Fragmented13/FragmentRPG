@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Level_Tank.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Level_Tank_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.58,
+      "Y": 0.0,
+      "Z": -1.58
+    },
+    "Max": {
+      "X": 1.58,
+      "Y": 4.03,
+      "Z": 1.58
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Level_Tank/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -459,6 +459,10 @@ final class Battle {
         if (fight != null) fight.close();       // (GROWTH)
         Battles.remove(this);
         for (Runner r : runners) {
+            if (foot != null && r instanceof PieceCue p && p.keep && p.there()) {       // the band's standard goes on standing while he walks on
+                foot.runners.add(p);
+                continue;
+            }
             try {
                 r.drop();
             } catch (RuntimeException e) {
@@ -1776,6 +1780,8 @@ final class Battle {
         dev.fragment.rpg.stage.Profile p = Profiles.load(plugin, id);
         met = p.met();
         options.seen = p.shown(runKey());
+        options.walks = foot != null;
+        options.won = foot != null ? foot.journey.where().passed() : road != null ? road.run().cleared() : (int) (seed & 0x7fffffff);
         Set<String> known = new java.util.HashSet<>(met);
         // whoever has met one of the first land's two big ones has fought the other six beside them (his journeys before 0.8.3 kept no list of those)
         if (met.contains(Unit.BRUTE) || met.contains(Unit.CHIEFTAIN)) for (dev.fragment.rpg.rules.UnitDef d : dev.fragment.rpg.rules.RulesData.defaults().enemies()) known.add(d.name);
@@ -2054,7 +2060,7 @@ final class Battle {
         }
         if (fight.over()) {
             state = State.ENDING;
-            endAt = now + 200;          // the stage's last scene was the moment to see it (moments.json won, lost)
+            endAt = now + (foot != null && fight.result.win ? 0 : 200);          // the stage's last scene was the moment to see it (moments.json won, lost)
             boolean won = fight.result.win;
             player.sendMessage(Message.raw(won ? "The fight is won." : "The fight is lost.").color(won ? "#9fe39a" : "#ff8a7a"));
             plugin.info("fight %s for %s: %s in %d rounds, %d segments, %d s", Long.toHexString(startedAt), player.getUsername(),

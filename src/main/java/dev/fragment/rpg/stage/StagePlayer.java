@@ -49,7 +49,14 @@ public final class StagePlayer implements FightLog {
         public Set<String> seen = Set.of();
         /** The enemies this player has met in any fight, by name: one of another kind is shown to him as the fight opens. Null: nobody is. The world keeps it. */
         public Set<String> met;
+        /** How many fights this run has won before this one: no two running end with the same scene. The world counts. */
+        public int won;
+        /** He walks on from where the fight was: a won one is over with its last scene, and whoever still cheers then does so on the road (world/Band). */
+        public boolean walks;
     }
+
+    /** Who of the band felled the last enemy that fell, and that enemy: the scene of a won fight is about them. */
+    private Unit felled, fell;
 
     private static final double NONE = Double.NaN;
 
@@ -391,7 +398,12 @@ public final class StagePlayer implements FightLog {
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
         int length = Math.max(cursor, hush);                        // a boss's fall may be the last there is
         for (Cue c : sorted) length = Math.max(length, c.at);       // a plate that hides after a fall may come last
+        int scene = length;
         sorted = bodies.pass(sorted, length);                       // the poses the bodies hold, told by their plates' words
+        if (over && won && opt.walks) {
+            sorted = new ArrayList<>(sorted);
+            sorted.removeIf(c -> c.at > scene);                     // (a cheer that would be let go of later: the road does that)
+        }
         for (Cue c : sorted) length = Math.max(length, c.at);
         Segment seg = new Segment(sorted, beats, length);
         cues.clear();
@@ -1445,6 +1457,7 @@ public final class StagePlayer implements FightLog {
         int at = begin(0);
         if (evolved != null) evolved.over(at);
         over = true;
+        won = win;
         put(at, Cue.Kind.MARK, "clear", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
@@ -1454,7 +1467,7 @@ public final class StagePlayer implements FightLog {
         for (Unit m : party) if (m.hp <= 0 || see(m).down) fallen = m;
         end("end", null, null, at, actions.small("end", opt.speed), -1);
         cursor = at;                    // the scene plays under the banner, from the same moment
-        play(moments.scene(win ? Moments.starOf(foes) != null ? "won-boss" : "won" : "lost"), win ? null : fallen, null);
+        play(win ? moments.won(Moments.starOf(foes), opt.won) : moments.scene("lost"), win ? null : fallen, null);
         cursor = Math.max(cursor, at + actions.small("end", opt.speed));
     }
 
@@ -1629,7 +1642,8 @@ public final class StagePlayer implements FightLog {
                     int i = 0;
                     String who = b.str("who");
                     for (Unit m : party) {
-                        if (m.hp <= 0 || see(m).down || "him".equals(who) && m != him || "others".equals(who) && m == him || clips.of(m, role, null, 0) == null) continue;
+                        Unit one = "hero".equals(who) || "friends".equals(who) ? hero() : him;
+                        if (m.hp <= 0 || see(m).down || ("him".equals(who) || "hero".equals(who)) && m != one || ("others".equals(who) || "friends".equals(who)) && m == one || clips.of(m, role, null, 0) == null) continue;
                         clip(t + i++ * (int) b.num("gap", 0), role, m, null, b.ms());
                     }
                 }
@@ -1640,8 +1654,11 @@ public final class StagePlayer implements FightLog {
                 case "title" -> {
                     if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, b.flag("small") ? 1 : NONE, line(star, moment));
                 }
+                case "piece" -> piece(b, t, star);
                 case "shot" -> {
-                    if (star != null) put(t, Cue.Kind.SCENE, "shot", star, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
+                    if (moments.shot(b.str("shot")).band()) {
+                        if (him != null) put(t, Cue.Kind.SCENE, "shot", him, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
+                    } else if (star != null) put(t, Cue.Kind.SCENE, "shot", star, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
                 }
                 case "panels" -> put(t, Cue.Kind.SCENE, "panels", null, null, 0, NONE, b.flag("show") ? 1 : 0, null);
                 case "overview" -> put(t, Cue.Kind.SCENE, "overview", null, null, 0, NONE, b.num("speed", 0.12), b.str("as"));
@@ -1659,7 +1676,7 @@ public final class StagePlayer implements FightLog {
                     if (!calm) put(t, Cue.Kind.SCENE, "creep", star, null, 0, b.num("share", 0.25), b.num("speed", 0.01), null);
                 }
                 case "orbit" -> {
-                    if (!calm) put(t, Cue.Kind.SCENE, "orbit", null, null, b.ms(), NONE, b.num("turns", 0.5), null);
+                    if (!calm) put(t, Cue.Kind.SCENE, "orbit", null, null, b.ms(), Json.has(b.says(), "radius") ? b.num("radius", 5) : NONE, b.num("turns", 0.5), null);
                 }
                 case "slow" -> {
                     if (!calm) put(t, Cue.Kind.SCENE, "slow", null, null, b.ms(), NONE, b.num("speed", 0.5), null);
@@ -1669,6 +1686,45 @@ public final class StagePlayer implements FightLog {
         }
         for (int i = from; i < cues.size(); i++) cues.set(i, cues.get(i).ofScene());
         beats.add(new Beat(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, more ? sc.on() : sc.length(), -1, star == null || moment == null ? null : Moments.key(star, moment)));
+    }
+
+    /** Who of the band struck the last blow, if they still stand; else the one a scene would pick. */
+    private Unit hero() {
+        return felled != null && felled.hp > 0 && !see(felled).down && party.contains(felled) ? felled : him();
+    }
+
+    /** Which enemy fell last: where it lay is where what is won comes from. Null before one has. */
+    public Unit fell() {
+        return fell;
+    }
+
+    /**
+     * A thing of a scene is stood (rpg/pieces.json), where the beat says: band, before (their front line), hero (whoever struck the last blow), each of them one after another,
+     * down (everyone who lies there), star (the one the scene is about), foe (the enemy that fell last). {cls}: the class of whoever struck the last blow; {trophy}: what is taken of this boss.
+     */
+    private void piece(Moments.Beat b, int t, Unit star) {
+        Unit h = hero(), boss = star != null ? star : Moments.starOf(foes);
+        String word = b.str("piece"), where = b.str("where") == null ? "band" : b.str("where");
+        if (word.contains("{trophy}")) word = boss == null || moments.about(boss).trophy() == null ? "Standard" : word.replace("{trophy}", moments.about(boss).trophy());
+        word = word.replace("{cls}", h == null ? "Warrior" : h.def.name);
+        if (Pieces.defaults().look(word) == null) word = b.str("else");
+        if (word == null) return;
+        Pieces.How how = new Pieces.How(b.num("size", 1), b.num("up", 0), b.flag("keep"));
+        List<Unit> of = new ArrayList<>();
+        switch (where) {
+            case "band", "before", "picture" -> of.add(him());
+            case "hero" -> of.add(h);
+            case "each" -> {
+                for (Unit m : party) if (m.hp > 0 && !see(m).down) of.add(m);
+            }
+            case "down" -> {
+                for (Unit m : party) if (m.hp <= 0 || see(m).down) of.add(m);
+            }
+            case "foe" -> of.add(fell);
+            default -> of.add(star);
+        }
+        int i = 0;
+        for (Unit u : of) if (u != null) cues.add(Cue.piece(t + i++ * (int) b.num("gap", 0), word, List.of("band", "before", "picture").contains(where) ? where : "it", u, b.ms(), b.num("ahead", 0), b.num("side", 0), how));
     }
 
     /** One of a scene's sounds, so loud. */
@@ -2460,6 +2516,10 @@ public final class StagePlayer implements FightLog {
     void down(Unit unit, int at) {
         Shown sh = see(unit);
         clip(at, "down", unit, null, 0);
+        if (unit.side == Unit.ENEMIES) {
+            fell = unit;
+            if (act != null && act.actor != null && act.actor.side == Unit.PARTY) felled = act.actor;
+        }
         if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
         safe(unit, at);
         Moments.Scene falls = opt.seen.contains(Moments.key(unit, Moments.FALLS)) ? null : moments.of(unit, Moments.FALLS);
@@ -2652,7 +2712,7 @@ public final class StagePlayer implements FightLog {
     }
 
     /** (GROWTH) The fight is over, and what stood went with it. */
-    private boolean over;
+    private boolean over, won;
 
     boolean over() {
         return over;

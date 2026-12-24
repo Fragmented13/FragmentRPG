@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Gather_Storm.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Gather_Storm_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.26,
+      "Y": 0.0,
+      "Z": -2.26
+    },
+    "Max": {
+      "X": 2.26,
+      "Y": 4.62,
+      "Z": 2.26
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Gather_Storm/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

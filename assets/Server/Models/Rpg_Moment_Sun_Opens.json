@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Sun_Opens.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Sun_Opens_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.45,
+      "Y": 0.0,
+      "Z": -2.45
+    },
+    "Max": {
+      "X": 2.45,
+      "Y": 1.1,
+      "Z": 2.45
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Sun_Opens/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Trophy_Heart.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Trophy_Heart_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.57,
+      "Y": 0.0,
+      "Z": -0.57
+    },
+    "Max": {
+      "X": 0.57,
+      "Y": 1.6,
+      "Z": 0.57
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Heart/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Heart/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Trophy_Heart/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#c52",
+    "Radius": 3
+  }
+}
