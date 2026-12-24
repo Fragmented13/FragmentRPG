@@ -103,12 +103,20 @@ class DayTest {
     /** What he does wrong before he does what he is told. */
     private enum Wrong { NOTHING, PAST, BACK, OFF, STANDS }
 
-    private static Journey journey(long seed) {
+    private static Journey journey(long seed, boolean learns) {
         RulesData data = RulesData.defaults();
         List<UnitDef> heroes = new ArrayList<>();
         for (String n : new String[]{"Tank", "Warrior", "Mage", "Healer"}) heroes.add(data.hero(n));
-        return new Journey(Rules.before(), data, heroes, List.of(), new Rng(seed), 2);
+        Rules k = Rules.before();
+        if (learns) {
+            k.set("GROWTH", 2);
+            k.set("RD.FIRST_FORM", 1);
+        }
+        return new Journey(k, data, heroes, List.of(), new Rng(seed), 2);
     }
+
+    /** The band's names, by their seats; he plays the Tank. */
+    private static final List<String> BAND = List.of("You", "Barnaby", "Yarrow", "Linnet");
 
     /** Drives a journey as OnFoot does, by the guide's word alone. */
     private static final class Walker {
@@ -122,9 +130,19 @@ class DayTest {
         final Map<Next.Kind, Integer> walked = new EnumMap<>(Next.Kind.class);
         final Set<String> lines = new TreeSet<>();
         Guide.Out out;
+        /** The band learns on foot (look.json walk.picks): where he became free, where each of the others stands, how many he talked to, how often he walked on without them. */
+        final boolean learns;
+        double[] spot;
+        final double[][] stands = new double[4][];
+        int talked, wentOn;
 
         Walker(long seed, Route r) {
-            j = journey(seed);
+            this(seed, r, false);
+        }
+
+        Walker(long seed, Route r, boolean learns) {
+            j = journey(seed, learns);
+            this.learns = learns;
             this.r = r;
             dice = new Random(seed);
             g.road(r);
@@ -154,8 +172,19 @@ class DayTest {
                         }
                     }
                     case PICK -> {
+                        if (learns && j.pick() != Journey.Pick.LESSON) {
+                            if (!j.byHero()) {
+                                j.first(0);
+                                spot = null;
+                            }
+                            if (j.step() != Journey.Step.PICK) continue;
+                            if (j.after() == Journey.Step.NIGHT && !atFire) return stand();
+                            if (!j.waiting().contains(0)) return stand();
+                            answers(0);                 // his own page opens by itself
+                            continue;
+                        }
                         Road road = Road.picks(j);
-                        while (road.step() != Road.Step.OVER) assertNull(road.pick(0));
+                        while (road.step() != Road.Step.OVER && (!learns || j.step() == Journey.Step.PICK && j.pick() == Journey.Pick.LESSON)) assertNull(road.pick(0));
                     }
                     case PLACE -> {
                         if (!j.place().id().equals("trader") && !j.place().id().equals("shrine")) return stand();
@@ -177,7 +206,41 @@ class DayTest {
             throw new AssertionError("asked for ever at " + j.step());
         }
 
+        /** All that one hero has to pick, on their page. */
+        private void answers(int seat) {
+            j.first(seat);
+            assertEquals(seat, j.asked());
+            Road road = Road.picks(j, seat);
+            for (int i = 0; road.step() != Road.Step.OVER; i++) {
+                assertTrue(i < 20, "asked for ever");
+                assertNull(road.pick(road.step() == Road.Step.EVOLVE ? road.choices().size() - 1 : 0));
+            }
+        }
+
+        private List<Integer> others() {
+            return j.waiting().stream().filter(s -> s != 0).toList();
+        }
+
+        /** Those who wait for him: where they are is theirs to say. */
+        private void people() {
+            g.people(others().stream().map(s -> new Trailing.Point(stands[s][0], 100, stands[s][1])).toList(), others().stream().map(BAND::get).toList());
+        }
+
         private Next stand() {
+            if (j.step() == Journey.Step.PICK) {
+                boolean night = j.after() == Journey.Step.NIGHT;
+                int i = j.where().passed() % Stops.LAND, c = night ? Stops.night(i, r.size()) : Stops.before(i, r.size());
+                Next n = Next.learn(c, others().stream().map(BAND::get).toList(), "her", night, atFire, "lantern");
+                g.step(n, way);
+                if (n.kind() != Next.Kind.LEARN) return n;
+                if (spot == null) {
+                    spot = night ? new double[]{r.stop(c).x(), r.stop(c).z()} : new double[]{x, z};
+                    for (int k = 1; k < 4; k++) stands[k] = new double[]{spot[0] + 5 * Math.sin(k * 2.1), spot[1] + 5 * Math.cos(k * 2.1)};
+                    g.aim(spot[0], 100, spot[1]);
+                }
+                people();
+                return n;
+            }
             Next n = Next.of(j, r.size(), atFire, "lantern");
             assertNotNull(n, "nothing leads at " + j.step());
             g.step(n, way);
@@ -186,7 +249,7 @@ class DayTest {
 
         double past() {                                 // how far past the edge of a clearing whose step waits he is
             Next n = g.next();
-            if (n.kind() == Next.Kind.FORK || n.kind() == Next.Kind.INSIDE || n.kind().out() || g.at() == null) return 0;
+            if (n.kind() == Next.Kind.FORK || n.kind() == Next.Kind.INSIDE || n.kind() == Next.Kind.LEARN || n.kind().out() || g.at() == null) return 0;
             Route.Stop s = r.stop(n.clearing());
             if (Math.hypot(s.x() - x, s.z() - z) <= s.half() + 2) return 0;         // in the clearing itself, whatever bend of the road is near
             return g.at().steps() - r.steps(n.clearing()) - r.stop(n.clearing()).half();
@@ -204,7 +267,11 @@ class DayTest {
             assertTrue(Next.words(out.line()) <= Next.WORDS, at + ": a line of " + Next.words(out.line()) + " words: " + out.line());
             lines.add(out.line());
             double d = Math.hypot(g.aim().x() - x, g.aim().z() - z), middle = Math.hypot(r.stop(n.clearing()).x() - x, r.stop(n.clearing()).z() - z);
-            boolean before = n.kind().ground() ? middle <= n.close() + 0.5 : d <= Math.max(4.5, n.kind() == Next.Kind.FORK ? n.close() + 1 : 0);
+            boolean before = n.kind().ground() ? middle <= n.close() + 0.5 : d <= Math.max(4.5, n.kind() == Next.Kind.FORK || n.kind() == Next.Kind.LEARN ? n.close() + 1 : 0);
+            if (n.kind() == Next.Kind.LEARN && d < n.close() - 1) {
+                assertEquals(others().size(), out.ways().size(), at + ": a mark over everyone who waits for him");
+                assertTrue(out.mark() == null && !out.light() && out.wisp() == null && out.chime() == 0, at + ": he is among them, nothing leads him");
+            }
             assertTrue(out.mark() != null || before, at + ": no mark, " + Math.round(d) + " blocks from it");
             if (out.mark() != null) points(at);
             assertFalse(out.carried(), at + ": lost altogether at " + x + " " + z);
@@ -282,6 +349,14 @@ class DayTest {
                 case CAMP -> {
                     return false;
                 }
+                case LEARN -> {                         // he goes on without them: they are asked one after another
+                    if (!out.there()) return false;
+                    double off = Math.hypot(x - spot[0], z - spot[1]);
+                    assertTrue(off > 8.9, "a few steps about are not walking on: " + off);
+                    for (int s : others()) answers(s);
+                    assertTrue(j.step() != Journey.Step.PICK || j.pick() == Journey.Pick.LESSON);
+                    wentOn++;
+                }
             }
             way = 0;
             return true;
@@ -345,6 +420,29 @@ class DayTest {
             while (true) {
                 assertTrue(time - t0 < 120, at + ": the mark does not bring him there; he stands at " + Math.round(x) + " " + Math.round(z) + ", " + out);
                 double speed = SPEED;
+                if (g.next().kind() == Next.Kind.LEARN && !others().isEmpty()) {          // up to the one the first mark stands over, and F; then the next
+                    int s = others().getFirst();
+                    if (Math.hypot(stands[s][0] - x, stands[s][1] - z) < 3) {
+                        answers(s);
+                        talked++;
+                        if (j.step() != Journey.Step.PICK || others().isEmpty()) {
+                            way = 0;
+                            return;
+                        }
+                        stand();
+                        continue;
+                    }
+                    Guide.Mark w = out == null || out.ways().isEmpty() ? null : out.ways().getFirst();
+                    if (w == null) {
+                        if (out != null && out.mark() != null) look(g.aim().x(), g.aim().z());
+                    } else {
+                        double err = w.side() != 0 ? w.side() * 1.5 : Math.atan((w.x() - Guide.WIDE / 2) / UNIT);
+                        yaw -= Math.max(-3.5 * DT, Math.min(3.5 * DT, err));
+                        if (Math.abs(err) > 0.5) speed = 0;
+                    }
+                    if (!tick(speed, at)) return;
+                    continue;
+                }
                 Guide.Mark m = out == null ? null : out.mark();
                 if (m == null) look(g.aim().x(), g.aim().z());
                 else {
@@ -401,8 +499,8 @@ class DayTest {
     }
 
     /** From the gate to the second morning's first stop, and in the long run to the land's end. */
-    private static Walker day(long seed, Route road, Wrong[] wrongs, int until) {
-        Walker w = new Walker(seed, road);
+    private static Walker day(long seed, Route road, Wrong[] wrongs, int until, boolean learns) {
+        Walker w = new Walker(seed, road, learns);
         while (true) {
             if (w.j.step() == Journey.Step.OVER || w.j.where().passed() >= until) return w;
             Next n = w.onward();
@@ -425,10 +523,12 @@ class DayTest {
         Route road = road();
         Set<Next.Kind> kinds = EnumSet.noneOf(Next.Kind.class);
         Set<String> lines = new TreeSet<>();
-        int pushes = 0, back = 0, calls = 0;
+        int pushes = 0, back = 0, calls = 0, talked = 0, wentOn = 0;
         double furthest = 0;
         for (Wrong e : Wrong.values()) for (long seed = 1; seed <= SEEDS; seed++) {
-            Walker w = day(seed, road, new Wrong[]{e}, Stops.LAND);
+            Walker w = day(seed, road, new Wrong[]{e}, Stops.LAND, seed > 1);
+            talked += w.talked;
+            wentOn += w.wentOn;
             kinds.addAll(w.walked.keySet());
             lines.addAll(w.lines);
             pushes += w.pushes;
@@ -439,6 +539,8 @@ class DayTest {
         kinds.add(Next.Kind.QUIET);                             // an ambush is the road's rare luck: the test after the next has it
         assertEquals(EnumSet.allOf(Next.Kind.class), kinds, "every kind of step was walked");
         assertTrue(pushes > 20 && back > 0 && calls > 20, pushes + " pushes, set back " + back + " times, called " + calls + " times");
+        assertTrue(talked > 20 && wentOn > 3, "talked to " + talked + " who waited for him, went on without them " + wentOn + " times");
+        System.out.println("DayTest: " + talked + " of the band had something to show and were walked up to; " + wentOn + " times he walked on, and they were asked in a row");
         System.out.println("DayTest: " + SEEDS * Wrong.values().length + " lands walked, " + pushes + " pushes, set back " + back + " times, never more than " + String.format("%.1f", furthest) + " blocks past what waits, called " + calls + " times; " + lines.size() + " lines: " + lines);
     }
 
@@ -446,7 +548,7 @@ class DayTest {
     void aWholeLandIsWalkedByOneWhoErrsAtEveryStep() {
         Route road = road();
         for (long seed = 11; seed < 11 + SEEDS; seed++) {
-            Walker w = day(seed, road, new Wrong[]{Wrong.PAST, Wrong.BACK, Wrong.OFF, Wrong.STANDS, Wrong.PAST}, Stops.LAND);
+            Walker w = day(seed, road, new Wrong[]{Wrong.PAST, Wrong.BACK, Wrong.OFF, Wrong.STANDS, Wrong.PAST}, Stops.LAND, true);
             assertTrue(w.j.where().passed() >= Stops.LAND || w.j.step() == Journey.Step.OVER, "he came to " + w.j.where());
         }
     }
@@ -460,7 +562,7 @@ class DayTest {
             if (t == null) continue;
             walked++;
             Route road = Route.of(t, t.stops.size());
-            for (Wrong e : new Wrong[]{Wrong.PAST, Wrong.BACK, Wrong.OFF}) day(land, road, new Wrong[]{e, Wrong.STANDS}, Stops.LAND);
+            for (Wrong e : new Wrong[]{Wrong.PAST, Wrong.BACK, Wrong.OFF}) day(land, road, new Wrong[]{e, Wrong.STANDS}, Stops.LAND, e != Wrong.OFF);
         }
         assertTrue(walked >= 2, "only " + walked + " lands had a road");
         System.out.println("DayTest: " + walked + " roads found in lands, each walked three times");
@@ -703,6 +805,11 @@ class DayTest {
                     }
                 }
             }
+        }
+        List<String> ten = dev.fragment.rpg.stage.Story.defaults().heroes().stream().map(dev.fragment.rpg.stage.Story.Hero::name).toList();
+        for (String a : ten) for (String b : ten) for (boolean night : new boolean[]{false, true}) for (List<String> who : List.of(List.<String>of(), List.of(a), List.of(a, b), List.of(a, b, "Otto"))) {
+            Next n = Next.learn(3, who, who.size() == 1 ? night ? "him" : null : null, night, true, "lantern");
+            all.addAll(List.of(n.far(), n.near(), n.shut(true), n.shut(false), n.call(0, false), n.call(1, true)));
         }
         for (String s : all) {
             assertTrue(Next.words(s) <= Next.WORDS, Next.words(s) + " words: " + s);

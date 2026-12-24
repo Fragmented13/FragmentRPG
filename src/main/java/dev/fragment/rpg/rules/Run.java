@@ -891,6 +891,11 @@ public final class Run {
         return l != null && growth != null && growth.whose() >= 0 && growth.whose() == party.indexOf(l.member()) && growth.asked() != growth.whose();
     }
 
+    /** What the hero in this seat still has to be asked. */
+    Journey.Due due(int seat) {
+        return new Journey.Due(growth == null ? 0 : growth.formsLeft(seat), growth == null ? 0 : growth.cardsLeft(seat), (int) asks.stream().filter(l -> party.indexOf(l.member()) == seat).count());
+    }
+
     /** Has the hero in this seat something to be asked, now or when its turn comes? */
     boolean waits(int seat) {
         return growth != null && growth.waits(seat) || asks.stream().anyMatch(l -> party.indexOf(l.member()) == seat);

@@ -272,6 +272,11 @@ final class Voices implements JourneyEar {
             band(o.band.members);
             if (gate != null) gate.band(o.journey.party());
             Journey.Step was = o.journey.step();
+            if (was == Journey.Step.PICK && o.learners.on()) {          // each of them speaks when he has come to them (learned)
+                due = false;
+                save();
+                return;
+            }
             if (was != Journey.Step.NIGHT) {
                 fire = false;
                 greeted.clear();
@@ -419,6 +424,14 @@ final class Voices implements JourneyEar {
     @Override
     public void calls(OnFoot o, int seat, String line) {
         guarded("somebody calls", () -> speech.say(o.band.members.get(seat).shown(), line, 0));
+    }
+
+    @Override
+    public void learned(OnFoot o, int seat, boolean form) {
+        guarded("a word on what was learned", () -> {
+            band(o.band.members);
+            speech.lay(voice.bark(o.journey.party().get(seat), form ? "evolve" : "learn", System.currentTimeMillis()));
+        });
     }
 
     @Override

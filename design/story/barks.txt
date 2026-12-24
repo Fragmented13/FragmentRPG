@@ -3,6 +3,7 @@
 # [..] at a line's end is when it holds: new (this hero and the player have only just met: the first two nights of their first
 # run), friends (they know each other: from the fourth night, or from an earlier run), hero=Otto that he walks too. At the gate: near (he comes up to them, they have never met), join (they fall in),
 # wait (he walked past), hello (to the next one met), again (a later run); who, what, fall (what they ask the keeper on the road).
+# evolve, learn: the player has walked up to them and chosen for them, what a spell becomes or a card.
 # The people are 22 to 34. A line is read aloud before it goes in: nobody explains, and nobody talks like their grandfather.
 @rules
 near 9 100 5 0
@@ -27,6 +28,7 @@ power 3 20 4 60
 react 3 22 5 60
 boss 7 90 5 0
 evolve 6 100 5 0
+learn 6 100 9 0
 camp 4 75 10 0
 find 4 60 6 0
 duo_call 7 100 10 0
@@ -83,6 +85,8 @@ boss: I read a book on those. It was wrong.
 boss: Huh. The drawing was much smaller.
 evolve: I've had a thought! Quick, stand back.
 evolve: Of course! I had it upside down.
+learn: Oh! That was it. That was the thing.
+learn: I'll remember this one. Which one?
 camp: So. What did the rest of you lose? [new]
 camp: A fire I didn't start. That's new.
 camp: Has anyone seen my staff? Ah. My hand.
@@ -144,6 +148,8 @@ boss: It looks well rested. I hate it.
 boss: Big. Loud. No. Not tonight.
 evolve: I thought of it at four in the morning.
 evolve: New spell. Same rings under my eyes.
+learn: Good. Something else to lie awake over.
+learn: I could do that asleep. If I slept.
 camp: Sleep. I won't rob you. I'd be bored. [new]
 camp: You sleep. I'll look at the dark.
 camp: I counted the sheep. They left.
@@ -204,6 +210,8 @@ boss: Hello. Is this a bad time?
 boss: Is there a smaller one?
 evolve: I've been practising. On a fence.
 evolve: Somebody taught me this. Loudly.
+learn: Sorry in advance, whoever that's for.
+learn: I'll try it on the next one. Gently.
 camp: I'm Barnaby. I hit things. And you? [new]
 camp: I'll do the pots. No, really. I like it.
 camp: Has everyone got a blanket? Have mine.
@@ -263,6 +271,8 @@ boss: Big doesn't mean right.
 boss: Somebody's about to be told.
 evolve: I've thought of a better argument.
 evolve: I was right before. Now I'm righter.
+learn: There. That settles it.
+learn: Let's hear them answer that.
 camp: I'll sleep facing you. Nothing personal. [new]
 camp: That log's mine. Don't start.
 camp: I'm not arguing. I'm explaining.
@@ -321,6 +331,8 @@ boss: [draws it. Runs out of slate.]
 boss: Nobody said BIG.
 evolve: New verse.
 evolve: Watch this. (Please.)
+learn: Got it. (I'd hum it if I could.)
+learn: Underlined. Twice.
 camp: Can you all read? [new]
 camp: Go on. I'm a good listener.
 camp: I'd sing. Give me a year.
@@ -379,6 +391,8 @@ boss: Open wide. No. Don't.
 boss: I'll need a bigger bandage. For us.
 evolve: New cure. You can go first.
 evolve: I read up on it. It said don't.
+learn: Took long enough. Next.
+learn: Fine. But nobody touches it.
 camp: Anyone hiding a wound? I'll find it. [new]
 camp: Show me. No, the other leg.
 camp: Broth isn't medicine. Drink it.
@@ -437,6 +451,8 @@ boss: State your business.
 boss: You won't fit. Try anyway.
 evolve: New hinge.
 evolve: I had a thought. Took a while.
+learn: That'll hold.
+learn: Hm. Good. Wasn't expecting good.
 camp: Don't know you yet. I'll keep watch. [new]
 camp: I'll take first watch. And the rest.
 camp: Good spot. Somebody should stand in it.
@@ -495,6 +511,8 @@ boss: Oh no. Oh no. Behind me, everyone.
 boss: Nothing's bigger than me. That is.
 evolve: I practised. With my eyes open!
 evolve: What if I stood even MORE in front?
+learn: I can do that? I can do that!
+learn: Stand behind me. No, further. There.
 camp: I ran, once. You should know that. [new]
 camp: What was that? Oh. The fire.
 camp: Is anyone else not sleeping?
@@ -552,6 +570,8 @@ boss: I've found something! It's bad!
 boss: That's not on my map. Nothing is.
 evolve: New route! It's longer!
 evolve: What if the arrow got lost on purpose?
+learn: I've wanted that since the last left.
+learn: Easy! Now, which way is the enemy?
 camp: I don't know any of you! It's great! [new]
 camp: We're here! Where's here?
 camp: I know exactly where we are. Outside.
@@ -610,6 +630,8 @@ boss: One. It just counts as more.
 boss: Eighteen arrows. Bring it here.
 evolve: I've worked it out. On my fingers.
 evolve: Same arrow. Better sums.
+learn: That makes one more. I keep count.
+learn: Noted. She'll want to hear of that one.
 camp: I counted the ways out. Both of them. [new]
 camp: All here. I counted. I counted twice.
 camp: How many nights is that? Anyone?

@@ -119,6 +119,17 @@ final class Motif {
         return new Scene("the band", main, main.wider(0.3), also, List.of(), null, his, new double[]{him.x, him.y + 1.6, him.z}, false);
     }
 
+    /**
+     * What the page of one hero is about: that one alone, their face before the lens, whoever else stands there out of its way. at, yaw: where they are and look; sits:
+     * they have a seat; him: his own feet, or null where the page is his own hero's; from: where he looks from.
+     */
+    static Scene one(String name, Vector3d at, double yaw, boolean sits, Vector3d him, double[] from, List<Who> others) {
+        Box main = sits ? Box.body(at, KNEES, SITS) : Box.body(at, Look.PERSON.halfWide(), Look.PERSON.tall());
+        List<Box> near = new ArrayList<>();
+        for (Who w : others) near.add(Box.body(w.at, w.half, w.tall));
+        return new Scene(name, main, main.wider(0.35), List.of(), List.copyOf(near), him == null ? null : Box.body(him, 0.45, 1.9), yaw, from, false);
+    }
+
     // ---- parts
 
     /** Everywhere somebody is while they walk to where they are going. */

@@ -216,6 +216,21 @@ final class Look {
         return !look.has("walk") || !look.getAsJsonObject("walk").has(part) || look.getAsJsonObject("walk").get(part).getAsBoolean();
     }
 
+    /**
+     * How the band's picks are asked: "foot", whoever has something to learn waits for the player and he walks up to them (Learners); "row", one page after another as
+     * it was until Dec 23. look.json "walk" "picks"; -Dfragment.rpg.walk.picks=row (or false) for one start.
+     */
+    boolean onFoot() {
+        String s = System.getProperty("fragment.rpg.walk.picks");
+        if (s == null) s = look.has("walk") && look.getAsJsonObject("walk").has("picks") ? look.getAsJsonObject("walk").get("picks").getAsString() : "foot";
+        return !s.equals("row") && !s.equals("false");
+    }
+
+    /** (Trials) That, while the server runs. */
+    void picks(String how) {
+        look.getAsJsonObject("walk").addProperty("picks", how);
+    }
+
     /** (Trials) The same, left out or taken in while the server runs. */
     void walk(String part, boolean on) {
         look.getAsJsonObject("walk").addProperty(part, on);

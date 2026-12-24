@@ -881,7 +881,7 @@ public final class Voice implements FightLog {
         return decide(list(keeper(trigger, facts().about(about.length > 0 ? List.of(about) : all()))), now, now, List.of());
     }
 
-    /** One of the band says a line of this kind (camp, find, evolve), if they may and will. */
+    /** One of the band says a line of this kind (camp, find, evolve, learn), if they may and will. */
     public Said bark(Unit by, String kind, long now) {
         inFight = false;
         Cand c = bark(by, kind, kind);

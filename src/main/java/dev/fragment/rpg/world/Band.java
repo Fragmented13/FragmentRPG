@@ -8,6 +8,7 @@ import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.entity.AnimationUtils;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
+import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.math.vector.Rotation3f;
@@ -40,6 +41,9 @@ final class Band {
         float yaw;
         int gait = -1;
         long lookNext;
+        /** Where their head is turned while they wait for him, and until when they are glad of something. */
+        float head;
+        long glad;
         /** Whether it stands before his eyes, and where it goes then. */
         final Room room = new Room();
 
@@ -119,7 +123,8 @@ final class Band {
         u.down = false;
         Ref<EntityStore> ref = u.player ? o.player.getReference() : u.ref;
         if (ref == null || !ref.isValid()) return;
-        ClipCue.release(store, ref);
+        Walker w = i < walkers.size() ? walkers.get(i) : null;
+        if (w == null || w.sent == null && w.glad == 0) ClipCue.release(store, ref);        // (who sits by the fire, or is glad, goes on with it)
         if (u.sign == null) u.sign = u.shown();
     }
 
@@ -160,6 +165,7 @@ final class Band {
             w.sent = null;
             w.there = null;
             w.arrived = false;
+            w.glad = 0;
             if (i != mine && members.get(i).live()) ClipCue.release(store, members.get(i).ref);
         }
     }
@@ -209,6 +215,67 @@ final class Band {
         ClipCue.release(store, members.get(seat).ref);
         move(store, seat, w);
         if (does != null) ClipCue.play(store, members.get(seat).ref, does);
+    }
+
+    // ---- whoever has something to learn waits for him (Learners)
+
+    /** How far a head turns on its shoulders, and how fast a body and a head turn, radians a second: as the folk's do. */
+    private static final double NECK = 1.15, TURNS = 4.2, HEAD = 6;
+
+    /** One who waits looks at whoever comes near: they turn to him if they stand; who sits looks round. */
+    void heeds(Store<EntityStore> store, int seat, Vector3d him, double sees, double dt) {
+        BattleUnit u = members.get(seat);
+        Walker w = walkers.get(seat);
+        if (seat == mine || !u.live() || w.feet.walking || w.sent != null && !w.arrived) return;
+        double dx = him.x - w.feet.x, dz = him.z - w.feet.z, off = Math.hypot(dx, dz);
+        boolean near = off < sees && off > 0.4, sits = w.there != null;
+        float at = Realm.yaw(dx, dz), yaw = w.yaw, head = w.head;
+        if (near && !sits) w.yaw = turn(w.yaw, at, (float) (TURNS * dt));
+        double side = Math.atan2(Math.sin(at - w.yaw), Math.cos(at - w.yaw));
+        double want = near && Math.abs(side) < 2.1 ? w.yaw + Math.max(-NECK, Math.min(NECK, side)) : w.yaw;
+        w.head = turn(w.head, (float) want, (float) (HEAD * dt));
+        if (Math.abs(w.yaw - yaw) < 1e-4 && Math.abs(w.head - head) < 1e-4) return;
+        TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+        if (tc != null) tc.setRotation(new Rotation3f(0f, w.yaw, 0f));
+        HeadRotation h = store.getComponent(u.ref, HeadRotation.getComponentType());
+        if (h != null) h.setRotation(new Rotation3f(0f, w.head, 0f));
+    }
+
+    /** Which way one of them looks. */
+    float yaw(int seat) {
+        return walkers.get(seat).yaw;
+    }
+
+    /** Whether one of them has a seat, and sits on it. */
+    boolean sits(int seat) {
+        Walker w = walkers.get(seat);
+        return w.sent != null && w.arrived && w.there != null;
+    }
+
+    /** Somebody is glad of what they have learned, for so long; then they sit on where they sat, or come along with him again. */
+    void rejoices(Store<EntityStore> store, int seat, long ms) {
+        BattleUnit u = members.get(seat);
+        Walker w = walkers.get(seat);
+        Look.Clip joy = clip(seat, "victory", "talk");
+        if (seat == mine || !u.live() || w.feet.walking || joy == null) return;
+        long until = w.glad = System.currentTimeMillis() + ms;
+        ClipCue.play(store, u.ref, joy);
+        o.runners.add(now -> {
+            if (now < until) return true;
+            BattleUnit v = seat < members.size() ? members.get(seat) : null;
+            Walker x = v == null ? null : walkers.get(seat);
+            if (x == null || x.glad != until) return false;
+            x.glad = 0;
+            if (!v.live()) return false;
+            if (x.sent != null && x.there != null) ClipCue.play(store, v.ref, x.there);
+            else call(store, seat);
+            return false;
+        });
+    }
+
+    /** Whether somebody is glad of something just now. */
+    boolean glad(int seat) {
+        return walkers.get(seat).glad != 0;
     }
 
     /** One follows again. */
@@ -368,6 +435,7 @@ final class Band {
         if (tc == null) return;
         tc.setPosition(new Vector3d(u.pos));
         Battle.turn(store, u.ref, w.yaw);
+        w.head = w.yaw;
     }
 
     /** 0 stands, 1 walks, 2 runs. */

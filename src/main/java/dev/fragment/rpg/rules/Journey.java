@@ -760,6 +760,18 @@ public final class Journey {
         };
     }
 
+    /** (GROWTH) PICK: somebody was put first already ({@link #first}): the band is asked hero by hero. */
+    public boolean byHero() {
+        return step == Step.PICK && run.growth() != null && run.growth().whose() >= 0;
+    }
+
+    /** (GROWTH) What one hero still has to pick: so many forms, cards, and skills to let go. */
+    public record Due(int forms, int cards, int skills) { }
+
+    public Due due(int seat) {
+        return step == Step.PICK ? run.due(seat) : new Due(0, 0, 0);
+    }
+
     /** (GROWTH) PICK: the heroes who still have something to be asked, by their seats. */
     public List<Integer> waiting() {
         List<Integer> out = new ArrayList<>();

@@ -460,6 +460,17 @@ public final class Picks {
         return false;
     }
 
+    /** How many forms this hero is still to be asked for, the open question among them, and how many cards. */
+    public int formsLeft(int seat) {
+        Map<String, String> want = growth.forced(k.FORCE).forms();
+        int n = (int) formsDue.stream().filter(s -> s == seat).count() + (evolving != null && evolving.seat == seat ? 1 : 0);
+        return Math.min(n, (int) plain(seat).stream().filter(s -> !want.containsKey(s)).count());
+    }
+
+    public int cardsLeft(int seat) {
+        return (int) cardsDue.stream().filter(d -> d.seat == seat).count() + (offer != null && offer.seat == seat ? 1 : 0);
+    }
+
     /** Would a deal at this level lay a card before this hero? (A knot alone may or may not come: none, then.) */
     private boolean any(int seat, int level) {
         Unit u = party.get().get(seat);
