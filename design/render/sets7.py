@@ -282,6 +282,15 @@ def t_metal(ramp="iron", seed=1, base=0.50):
     return np.where((rust > 0.70)[..., None], out * 0.55 + tone("autumn", quant(0.3 + (lumps(N, 16, seed + 3, 1) - 0.4) * 0.6, 9)) * 0.45, out)
 
 
+def t_brass(ramp="gold", seed=1, base=0.56):
+    """Metal that somebody polishes: nearly even, a few dents, no grain."""
+    n = PX
+    a, b = lumps(n, 3, seed), field(n, 9, seed + 4)
+    v = base + 0.16 * (a - 0.5) + 0.05 * (b - 0.5)
+    v = np.where(b < 0.13, v - 0.16, np.where(b > 0.90, v + 0.12, v))
+    return tone(ramp, quant(v, 15))
+
+
 def t_water(seed=1, base=0.30, ramp="water"):
     y, x = np.mgrid[0:N, 0:N].astype(np.float32)
     w = np.sin(y / N * 6.283 * 4 + (lumps(N, 3, seed) - 0.5) * 9)
@@ -301,10 +310,10 @@ TILES = {
     "leaves": lambda s: t_leaves("leaf", s), "dusk leaves": lambda s: t_leaves("dusk", s, 0.36), "autumn leaves": lambda s: t_leaves("autumn", s, 0.50), "pine leaves": lambda s: t_leaves("pine", s, 0.38, 0.24, 5.0), "rose leaves": lambda s: t_leaves("rose", s, 0.56),
     "planks": lambda s: t_planks("oak", s), "dark planks": lambda s: t_planks("ebony", s), "snow": lambda s: t_snow(s), "ice": lambda s: t_ice(s), "crystal": lambda s: t_crystal("violet", s), "blue crystal": lambda s: t_crystal("ice", s, 0.44),
     "gold crystal": lambda s: t_crystal("gold", s, 0.52), "red cloth": lambda s: t_cloth("cloth", s), "blue cloth": lambda s: t_cloth("blue", s), "gold cloth": lambda s: t_cloth("gold", s), "violet cloth": lambda s: t_cloth("violet", s, 0.42), "green cloth": lambda s: t_cloth("leaf", s, 0.46), "teal cloth": lambda s: t_cloth("mint", s, 0.36), "white cloth": lambda s: t_cloth("bone", s, 0.72), "dark cloth": lambda s: t_cloth("void", s, 0.40), "iron": lambda s: t_metal("iron", s),
-    "gold": lambda s: t_metal("gold", s, 0.60), "bone": lambda s: t_rock("bone", s, 3, 0.62, 1.2, 0.6), "water": lambda s: t_water(s), "marsh water": lambda s: t_water(s, 0.26, "marsh"), "void": lambda s: t_rock("void", s, 5, 0.44), "void stone": lambda s: t_rock("void", s, 5, 0.40),
+    "gold": lambda s: t_metal("gold", s, 0.60), "brass": lambda s: t_brass("gold", s), "tin": lambda s: t_brass("steel", s, 0.46), "red tin": lambda s: t_brass("blood", s, 0.50), "bone": lambda s: t_rock("bone", s, 3, 0.62, 1.2, 0.6), "water": lambda s: t_water(s), "marsh water": lambda s: t_water(s, 0.26, "marsh"), "void": lambda s: t_rock("void", s, 5, 0.44), "void stone": lambda s: t_rock("void", s, 5, 0.40),
 }
 # what each is made of, for the lens
-SORT = {"grass": "ground", "meadow": "ground", "moss": "ground", "dusk grass": "ground", "dry grass": "ground", "snow": "snow", "ice": "wet", "crystal": "glass", "blue crystal": "glass", "gold crystal": "glass", "iron": "steel", "gold": "gold", "water": "wet", "marsh water": "wet", "marble": "wet",
+SORT = {"grass": "ground", "meadow": "ground", "moss": "ground", "dusk grass": "ground", "dry grass": "ground", "snow": "snow", "ice": "wet", "crystal": "glass", "blue crystal": "glass", "gold crystal": "glass", "iron": "steel", "gold": "gold", "brass": "gold", "tin": "steel", "red tin": "steel", "water": "wet", "marsh water": "wet", "marble": "wet",
         "tile": "wet"}
 _TILES = {}
 
@@ -685,9 +694,9 @@ def t_skin(ramp="fair", seed=1, base=0.56):
     return tone(ramp, quant(v + 0.05 * (0.5 - y)[:, None], 14))
 
 
-def hand(s, at, turn, k=1.0, ramp="fair", sleeve="red cloth", shut=True, wrap=None, layer=5, trim="gold", seed=1, long_=1.0, left=False, spread=5.0, curl=16, glove=None, plate="iron"):
+def hand(s, at, turn, k=1.0, ramp="fair", sleeve="red cloth", shut=True, wrap=None, layer=5, trim="gold", seed=1, long_=1.0, left=False, spread=5.0, curl=16, glove=None, plate="iron", point=False):
     """A hand as large as one likes, of blocks: a fist whose knuckles look along +z with its back up, or an open one, palm up, its fingers along +z. The arm goes along -z.
-    wrap: a cloth tied round it; glove: what a glove without fingers is of, plate: the piece of metal on its back; left: the thumb is on the other side."""
+    wrap: a cloth tied round it; glove: what a glove without fingers is of, plate: the piece of metal on its back; point: its first finger is out and its thumb up; left: the thumb is on the other side."""
     at, sd = np.asarray(at, float), (-1 if left else 1)
     key = ("skin", ramp, seed)
     if key not in _TILES:
@@ -701,12 +710,21 @@ def hand(s, at, turn, k=1.0, ramp="fair", sleeve="red cloth", shut=True, wrap=No
         put(0, -0.02, 0.34, (0.92, 0.60, 0.36), tint=(0.42, 0.34, 0.38))                         # the dark between the fingers
         for i in range(4):
             x, y = -0.378 + 0.252 * i, (0.0, 0.035, 0.02, -0.03)[i]
+            if point and i == 0:                                     # this one shows somebody something
+                for j in range(3):
+                    put(x, 0.18 - 0.015 * j, 0.50 + 0.31 * j, (0.225 - 0.015 * j, 0.25 - 0.02 * j, 0.32))
+                    put(x, 0.31 - 0.02 * j, 0.36 + 0.31 * j, (0.19, 0.05, 0.10))
+                continue
             put(x, 0.17 + y, 0.45 + 0.04 * (i in (1, 2)), (0.205, 0.40, 0.27), F.about("x", 5 * (i - 1.5)))
             put(x, 0.36 + y, 0.40, (0.17, 0.10, 0.16), F.about("x", 24))                         # its knuckle
             put(x, -0.20, 0.42, (0.198, 0.34, 0.30))
             put(x, -0.42, 0.16 + 0.03 * (i in (1, 2)), (0.195, 0.20, 0.42), F.about("x", -4 * (i - 1.5)))
-        put(-0.17, -0.50, 0.40, (0.66, 0.21, 0.24), F.about("y", -14 * sd) @ F.about("z", 6 * sd))
-        put(-0.50, -0.30, 0.02, (0.22, 0.34, 0.56), F.about("y", -10 * sd))
+        if point:
+            put(-0.52, 0.10, 0.16, (0.23, 0.30, 0.44), F.about("x", -52))
+            put(-0.52, 0.42, 0.34, (0.21, 0.24, 0.36), F.about("x", -64))
+        else:
+            put(-0.17, -0.50, 0.40, (0.66, 0.21, 0.24), F.about("y", -14 * sd) @ F.about("z", 6 * sd))
+            put(-0.50, -0.30, 0.02, (0.22, 0.34, 0.56), F.about("y", -10 * sd))
     else:
         put(0, 0, 0, (0.96, 0.28, 0.90))
         for i in range(4):
@@ -737,6 +755,56 @@ def hand(s, at, turn, k=1.0, ramp="fair", sleeve="red cloth", shut=True, wrap=No
         if trim:
             put(0, 0, -0.61, (1.02, 0.84, 0.08), None, trim, "gold", edge=1.0)
         put(0, 0, -0.90 - 0.85 * long_, (0.86, 0.70, 1.7 * long_), None, sleeve, "cloth")
+
+
+def tower(s, at, turn=None, k=1.0, field_="blue cloth", trim="gold", sign="diamond", layer=2, seed=1, back="planks", glow=False):
+    """A shield as high as a man (1.1 by 1.9 blocks at k=1), its face along +z: boards behind, a field, a frame with its rivets, a sign in the middle."""
+    at, turn = np.asarray(at, float), np.eye(3) if turn is None else turn
+    metal = "gold" if trim == "gold" else "steel"
+
+    def put(x, y, z, size, name, tilt=None, mat=None, **o):
+        box(s, at + turn @ np.array((x, y, z)) * k, np.asarray(size, float) * k, name, turn if tilt is None else turn @ tilt, seed + int(abs(x * 7 + y * 13)), layer, mat, **o)
+    put(0, 0, -0.05, (1.06, 1.86, 0.08), back, edge=1.0)
+    put(0, 0, 0.02, (0.96, 1.76, 0.10), field_, mat=None if "cloth" in field_ else sort_of(field_), edge=0.8)
+    for x in (-0.52, 0.52):
+        put(x, 0, 0.03, (0.13, 1.92, 0.17), trim, mat=metal, edge=1.2)
+    for y in (-0.92, 0.92):
+        put(0, y, 0.03, (1.16, 0.13, 0.18), trim, mat=metal, edge=1.2)
+    put(0, 0.0, 0.07, (0.10, 1.72, 0.05), trim, mat=metal, edge=1.0)
+    put(0, 0.0, 0.07, (0.94, 0.10, 0.05), trim, mat=metal, edge=1.0)
+    for x in (-0.52, 0.52):
+        for y in (-0.92, 0.92):
+            put(x, y, 0.10, (0.19, 0.19, 0.14), "iron" if trim == "gold" else "gold", mat="steel" if trim == "gold" else "gold", edge=1.2)
+    if sign == "diamond":
+        put(0, 0, 0.13, (0.42, 0.42, 0.12), trim, about45, metal, edge=1.2)
+        put(0, 0, 0.20, (0.22, 0.22, 0.08), "blue crystal" if trim == "gold" else "gold", about45, "glass" if trim == "gold" else "gold", **(dict(glow=0.8, from_=0.3, to=0.9) if glow else {}))
+    elif sign == "boss":
+        put(0, 0, 0.13, (0.46, 0.46, 0.14), trim, None, metal, edge=1.2)
+        put(0, 0, 0.21, (0.28, 0.28, 0.10), trim, about45, metal, edge=1.2)
+
+
+about45 = F.about("z", 45)
+
+
+def number(text, ramp="lava", n=72, seed=1, rough=1.0, thick=0):
+    """A number by itself, scratched: a drawing on nothing."""
+    from PIL import Image, ImageDraw, ImageFont
+    key = ("number", str(text), str(ramp), n, seed, rough, thick)
+    if key not in _TILES:
+        im = Image.new("L", (n * 4, n * 4), 0)
+        t = str(text)
+        f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Black.otf", int(n * (3.6 if len(t) == 1 else 2.9)))
+        ImageDraw.Draw(im).text((n * 2, n * 2), t, font=f, fill=255, anchor="mm")
+        a = np.asarray(im, np.float32) / 255
+        y, x = np.mgrid[0:n * 4, 0:n * 4].astype(np.float32)
+        dx, dy = (cloudy(x / 22, y / 60, seed) - 0.5) * 7 * rough, (cloudy(x / 60, y / 18, seed + 3) - 0.5) * 9 * rough
+        a = cv2.resize(cv2.remap(a, (x + dx).astype(np.float32), (y + dy).astype(np.float32), cv2.INTER_LINEAR), (n, n), interpolation=cv2.INTER_AREA)
+        y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+        g = cloudy(x / 9, y / 9, seed + 7)
+        d = cv2.distanceTransform((a > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+        rgb = tone(ramp, quant(0.35 + 0.10 * d + 0.25 * g, 12))
+        _TILES[key] = np.ascontiguousarray(np.dstack([rgb, np.where(a > 0.5 + 0.12 * rough * (g - 0.5), 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
 
 
 def coin(s, at, r=0.3, turn=None, layer=5, face=None, ramp="gold", mat="gold", **o):
