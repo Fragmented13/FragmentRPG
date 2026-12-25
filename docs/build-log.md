@@ -4390,3 +4390,27 @@ Claude's own part: the sentence of a boss's coming-in stands 0.7 s longer; whate
 No fight and no step of a journey was played with this build, so his save is byte for byte the copy. What was to be looked at stands first in `docs/status.md`.
 
 **How a leave behaves**: asking for the system keys (Win+Alt+R) by a new request clears the leave for the whole screen, which then has to be asked for again; and each question waits until he looks at his phone (24 and 71 minutes this night). Ask for both at the very beginning of a session, the keys first.
+
+## 2026-12-25, 11:28 Central onward: he watches it played; smaller, quieter, richer
+11:28: "go ahead and continue". He had opened RPGTEST himself. Claude played 0.9.0-f in his game until 11:44, filmed whole (`Captures/Hytale 2026-12-25 11-30-03.mp4` on his PC, 849.5 s).
+
+**Seen of 0.9.0-f, and right**: the Chieftain's and the Brute's moments (`/rpg check 25`), a real fight with the Chieftain (close ranks; he is a giant now, his swings reach; told blows, Smite, Explosion), his fall with the crown, the won picture with the trophy, a card for each of the four, the next land's gate coming up, the map, the better weapons, the Golden Reach, a fight against goblins with their cards and Ember Swarm, the Golem's coming-in, the Feastmaster's fight, Black Hole learned.
+**Seen, and to be mended**: tall grass stands between the lens and the feet; the trophy's light paints the night red, and it vanishes when a card is chosen; "The Signature is not charged"; chat lines that say what is on the screen; `/rpg check 25` knew two bosses of eight.
+**Not seen**: the third land (Voidtaken Bear, Void Guardian, Great Void Eye), Hedera, elites, a fork, coming home after quitting, the last gate's row, `/rpg check 26 all`.
+
+**His words, 11:43**, while he watched, with two photos of his screen (a fight; the purse line): "Something I dont like is there still feels like theres to much words, like for one; on a good roll stagger.... dont stink it needs to say all of that, and thats just one example and I dont really like the allies talking, think the ui is too big maybe like 30% smaller anither thing i dont like is the enemies have all this clutter above their names. Still feel like the rewards are to empty like 25 gold and one bread doesnt feel like enough maybe other things?"
+**11:52**: "Didn't we talk about having the people level up their natural stats? Like giving plus 1 strength to the warrior/ attribute points? Another thing would be the art for the spell cards think they are not good enough like too little texture in a way. I was thinking maybe building a base of operations and their we could have everything; stats, upgrades, heros ability/stats/ and more, and lot more you can think of. Like other games. Also get more references more and more, think about ui, spacing, and more get more skills if you think they'd help. Pc will be off for like an hour"
+
+| He said | Made of it (rows in the main tab; Claude's calls marked there) |
+|---|---|
+| Too many words | At most 60 letters, the number first; the long sentence behind a right click |
+| The allies talking | Nobody talks unasked |
+| The interface too big | All of it at 70% |
+| Clutter over the enemies | A small picture with its number and a thin line for health; the chance to hit only for the enemy under the pointer |
+| Empty rewards | A chest after a won fight: three things float over it, the band takes one (weapons, charms, bottles, relics); timber, stone and crystal for the base |
+| Attribute points | One a level for each hero, placed by the player; steps at 3, 6 and 10; a page for each hero. Decided at the start of the project, never built until now |
+| The cards' art | Every picture made anew, as a lit scene of blocks painted over |
+| A base of operations | The island a journey ends on, with places raised from what comes home (the doc's new tab "The base") |
+
+His save went back at 11:44, the world closed. Eight lanes run since then from d790f287 and `build/0100`: s1-small, s2-words, s3-things, s4-chest, s5-points, s6-paint, s7-refs, s8-base (their pages: `prompts/dec25/` in the swarm's folder).
+Claude's own on `build/0100`: where a fight stands the grass is cut short (`Dresser.mown`; the test fails without it), and `/rpg check 25 <a word of its name>` shows any of the eight bosses with its own company.
