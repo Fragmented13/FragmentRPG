@@ -53,12 +53,18 @@ public final class Pages {
         Growth.Card c = growth.card(id);
         Skill s = changed(u, c, held, forms);
         if (c.knot()) {
-            return new Page.Big(Page.CARD + id, id, "From " + String.join(" and ", c.needs), words.marked(k, u, s, words.knot(id).say()), element(u, s), List.of(), 0, 0, List.of(), "Pair");
+            return new Page.Big(Page.CARD + id, id, "From " + String.join(" and ", c.needs), words.marked(k, u, s, words.knot(id).say()), element(u, s), List.of(), 0, 0, List.of(), "Pair", whole(u, s, words.knot(id).more()));
         }
         int step = Math.min(c.cap, held.getOrDefault(id, 0) + 1);
         List<Page.Step> others = new ArrayList<>();
         for (int i = 1; i <= c.cap; i++) if (i != step) others.add(new Page.Step(i, i < step, Words.plain(words.marked(k, u, s, words.step(id, i)))));
-        return new Page.Big(Page.CARD + id, id, changes(u, c, forms), words.marked(k, u, s, words.step(id, step)), element(u, s), List.of(), step, c.cap, others, step == 1 ? "New" : "Step " + step);
+        return new Page.Big(Page.CARD + id, id, changes(u, c, forms), words.marked(k, u, s, words.step(id, step)), element(u, s), List.of(), step, c.cap, others, step == 1 ? "New" : "Step " + step,
+                whole(u, s, List.of(words.stepMore(id, step))));
+    }
+
+    /** What a second look says: the long text with this hero's numbers, in one piece. */
+    private String whole(Unit u, Skill s, List<String> more) {
+        return String.join(" ", words.fill(k, u, s, more));
     }
 
     /**
@@ -130,7 +136,8 @@ public final class Pages {
         with.put(spell, form);
         Move m = growth.move(spell, with, held, u.def.name);
         boolean sig = u.def.sig != null && u.def.sig.name.equals(spell);
-        return new Page.Big(Page.FORM + form, form, spell + " becomes", Words.with(words.marked(k, u, m, words.form(form).say()), Words.also(m)), element(u, m), facts(u, m, sig), 0, 0, List.of(), null);
+        return new Page.Big(Page.FORM + form, form, spell + " becomes", Words.with(words.marked(k, u, m, words.form(form).say()), Words.also(m)), element(u, m), facts(u, m, sig), 0, 0, List.of(), null,
+                Words.with(whole(u, m, words.form(form).more()), Words.also(m)));
     }
 
     /** What the page of a new spell is called, before the spell's name. */
@@ -153,8 +160,10 @@ public final class Pages {
     private Page.Big known(Unit u, Skill s, Map<String, String> forms, Map<String, Integer> held, boolean grown, String tag) {
         String f = forms.get(s.name);
         Skill m = grown ? growth.move(s.name, forms, held, u.def.name) : s;
-        if (f != null) return new Page.Big(Page.FORM + f, f, "It was " + s.name, Words.with(words.marked(k, u, m, words.form(f).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
-        return new Page.Big(Road.SKILL + s.name, s.name, null, Words.with(words.marked(k, u, m, words.move(s.name, grown).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
+        if (f != null) return new Page.Big(Page.FORM + f, f, "It was " + s.name, Words.with(words.marked(k, u, m, words.form(f).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag,
+                Words.with(whole(u, m, words.form(f).more()), Words.also(m)));
+        return new Page.Big(Road.SKILL + s.name, s.name, null, Words.with(words.marked(k, u, m, words.move(s.name, grown).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag,
+                Words.with(whole(u, m, words.move(s.name, grown).more()), Words.also(m)));
     }
 
     /** What comes of a choice of that page: "Black Hole takes Ice Coffin's place", "Black Hole is not learned". */

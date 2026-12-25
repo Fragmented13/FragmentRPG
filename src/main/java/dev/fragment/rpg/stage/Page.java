@@ -41,11 +41,16 @@ public sealed interface Page {
     record Tab(String picture, String name) { }
 
     /**
-     * A large card. from: a word or two over its name (the spell it changes), or null; say: what it does, marked; tint: the element its
-     * numbers are of, or null; facts: what an evolved spell costs and reaches; step of steps: how far a card goes (0 of 0: no such thing);
-     * others: its other steps, small: those the hero has already, and those still to come; tag: "New", or null.
+     * A large card. from: a word or two over its name (the spell it changes), or null; say: what it does at a glance (60 letters at most), marked;
+     * tint: the element its numbers are of, or null; facts: what an evolved spell costs and reaches; step of steps: how far a card goes (0 of 0: no
+     * such thing); others: its other steps, small: those the hero has already, and those still to come; tag: "New", or null; more: the whole of it
+     * in sentences, for a second look (plain, "" for none).
      */
-    record Big(String picture, String name, String from, String say, Skill.Element tint, List<Fact> facts, int step, int steps, List<Step> others, String tag) { }
+    record Big(String picture, String name, String from, String say, Skill.Element tint, List<Fact> facts, int step, int steps, List<Step> others, String tag, String more) {
+        public Big(String picture, String name, String from, String say, Skill.Element tint, List<Fact> facts, int step, int steps, List<Step> others, String tag) {
+            this(picture, name, from, say, tint, facts, step, steps, others, tag, "");
+        }
+    }
 
     /** A step of a card beside the one on offer: its number, whether the hero has it, what it does. */
     record Step(int number, boolean has, String say) { }

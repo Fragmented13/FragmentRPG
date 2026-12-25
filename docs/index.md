@@ -56,6 +56,7 @@ short table; this is the long one. A new doc or section gets its row here.
 | The first boot of a build that has not been seen in his game: in what order to look, what is right, what switches each part off | `docs/first-boot.md` |
 | A real server without his PC, and the robot's trials (quit, crash, loss, commands, old saves) | `tools/boot/boot_here.py` (its own description), `docs/lanes-2026-12-22/robot-report.md` |
 | The people of the road (who stands at which stop and what each does) | `src/main/resources/rpg/folk.json`, `tools/folk_rpg.py`, `tools/folk_clips.py`, `docs/lanes-2026-12-22/folk-report.md` |
+| Every text a player reads: how short, in which words (Dec 25) | `docs/design/words.md`; `src/main/resources/rpg/words.json` (what each thing does, short and long), `rules/tools/check_words.py`, `WordsNumbersTest` |
 | Home, the island between journeys (five stages, the record of runs) | `docs/lanes-2026-12-22/home-report.md`, `tools/home.py` and its neighbours, `src/main/java/dev/fragment/rpg/home` |
 
 `docs/design/*.md` are copies of the claude.ai doc, taken on the date the build log gives. The doc is the original:

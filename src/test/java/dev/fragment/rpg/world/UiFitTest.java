@@ -59,11 +59,15 @@ class UiFitTest {
         none(wrong);
     }
 
-    /** Every text there is, with the largest numbers a hero has (level 15), on the move's card: inside it, and never over the bar. */
+    /**
+     * Every text there is, with the largest numbers a hero has (level 15), on the move's card: the short one inside it, and never over the bar; the long one whole in the
+     * small print over it, which a right click opens.
+     */
     @Test
     void everyTextFitsTheCard() {
         Rules k = Rules.before();
         Words words = Words.defaults();
+        Map<String, List<String>> longs = words.all(true);
         List<String> wrong = new ArrayList<>();
         Map<Integer, Integer> tall = new TreeMap<>();
         Unit u = Unit.hero(k, data.hero("Mage"), 15);
@@ -72,16 +76,19 @@ class UiFitTest {
         int n = 0;
         for (Map.Entry<String, List<String>> e : words.all().entrySet()) {
             String name = e.getKey().substring(e.getKey().indexOf('/') + 1);
-            for (String raw : e.getValue()) {
-                String text = raw.replace("{heal}", "{magic*3}").replace("{shield}", "{magic*3}").replaceAll("\\{(heal|shield)\\*", "{magic*");
-                String say = words.marked(k, u, hit, text);
+            for (int i = 0; i < e.getValue().size(); i++) {
+                String raw = e.getValue().get(i), whole = longs.containsKey(e.getKey()) ? longs.get(e.getKey()).get(i) : "It burns.";
+                String say = words.marked(k, u, hit, any(raw)), more = words.fill(k, u, hit, any(whole));
                 assertTrue(!say.isEmpty() && say.indexOf('{') < 0, e.getKey() + ": \"" + raw + "\" is not filled");
+                assertTrue(!more.isEmpty() && more.indexOf('{') < 0, e.getKey() + ": \"" + whole + "\" is not filled");
+                int lines = kit.places.wrap(more, BattleHud.MORE_PX, (int) (kit.places.at("RpgMoreL0").w() / 1.04)).size();
+                if (lines > BattleHud.MORE) wrong.add(e.getKey() + ": its long text takes " + lines + " lines: " + more);
                 UICommandBuilder cmd = start();
                 BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
                 BattleHud.barShown(cmd, true);
                 BattleHud.cardShown(cmd, true);
-                BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", name, say, BattleHud.BURN, facts, "Good against Zombie, Ghoul", "Evolved from Hold the Line", List.of(say.length() > 40 ? "It burns." : say),
-                        "Click as your turn starts", false, "Right-click: more"), false);
+                BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", name, say, BattleHud.BURN, facts, "Good against Zombie, Ghoul", "Evolved from Hold the Line", List.of(more),
+                        "Click as your turn starts", false, "Right-click: more"), n % 2 == 1);
                 fits(e.getKey(), cmd, wrong);
                 UiScreen s = new UiScreen(kit, cmd);
                 s.faults(1920, 1080);
@@ -95,6 +102,11 @@ class UiFitTest {
         assertTrue(n >= 330, "only " + n + " texts");
         System.out.println("UiFitTest: " + n + " texts on the card; its height in units, and how many are that tall: " + tall);
         none(wrong);
+    }
+
+    /** A text whose numbers any hero can fill: a mend's and a shield's as three times their Magic. */
+    private static String any(String text) {
+        return text.replace("{heal}", "{magic*3}").replace("{shield}", "{magic*3}").replaceAll("\\{(heal|shield)\\*", "{magic*");
     }
 
     /** Every class, every creature and every hero of the band by name, at every level, with every number at its largest. */
