@@ -93,19 +93,28 @@ public final class SimPlayer implements Player {
     public Quick quick(Fight f, Unit u) {
         if (u.classPower == UnitDef.Power.GRIT && u.uses > 0 && k.GRIT > 0 && u.hp < Param.param(k, u, "GRIT_BELOW") * u.maxHp) return Quick.POWER;
         if (f.supplies.potions > 0 && u.hp < k.QUICK_BELOW * u.maxHp && u.top() - u.hp >= 0.5 * k.POTION * u.maxHp) return Quick.POTION;
+        if (k.things() && grown(u) && !f.supplies.belt.isEmpty() && (pour = growth.reachesFor(f, u)) != null) return Quick.BOTTLE;       // (THINGS) or another bottle of the belt
         if (u.classPower == UnitDef.Power.DRAW_DEEP && u.uses > 0 && k.DRAW > 0 && u.mana < Param.param(k, u, "DRAW_BELOW") * u.maxMana) return Quick.POWER;
         if (u.classPower == UnitDef.Power.ENCORE && u.uses > 0
                 && (k.REFRAIN == 2 ? encorePays(u, f.foes, f.party) : Dice.encorePays(u, f.foes))) return Quick.POWER;      // (S2, S3)
         return Quick.NONE;
     }
 
-    /** The best action, then the slip: one draw for whether, and on a slip one more for the enemy it Strikes. */
+    private Pour pour;
+
+    @Override
+    public Pour bottle(Fight f, Unit u) {
+        return pour;
+    }
+
+    /** The best action, then the slip: one draw for whether, and on a slip one more for the enemy it Strikes ((THINGS) with nothing loaded the turn is gone, and it is loaded again). */
     @Override
     public Order order(Fight f, Unit u) {
         Order o = grown(u) ? growth.choose(f, u).order() : choose(f, u).order;
         if (k.SLIP > 0 && f.rng.unit() < k.SLIP) {
             List<Unit> pool = Dice.cands(k, u, data.strike(), f.foes);
             o = Order.skill(grown(u) ? u.kit.get(0) : data.strike(), pool.get(f.rng.pick(pool.size())));
+            if (grown(u) && !growth.free(u)) o = Order.guard();
         }
         // (R2) the Ranger's Steady, as the model's act() takes it: quick, on the shot it makes the higher of two
         if (o.kind == Order.Kind.SKILL && o.skill.kind == Skill.Kind.ATTACK && u.classPower == UnitDef.Power.STEADY && u.uses > 0

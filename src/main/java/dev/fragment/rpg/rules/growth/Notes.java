@@ -43,6 +43,10 @@ public final class Notes {
     public final List<Integer> owed = new ArrayList<>(0);
     /** The beat of Strike and spell he has reached (One-Two). */
     public int beat;
+    /** (THINGS) Sparks his next Strike throws; its shot is spent: any other move loads it; the turn he was left before he falls is not over yet. */
+    public int sparks;
+    public boolean empty;
+    public Candle candle = Candle.WHOLE;
 
     // ---- the rules' own
     /** Its fall has been told. */
@@ -76,6 +80,15 @@ public final class Notes {
     /** The enemies' health, by slot, at the start of his last turn, and of this one. */
     Map<Integer, Integer> seenLast = Map.of(), seenNow = Map.of();
     final Map<String, Integer> quick = new HashMap<>(0), times = new HashMap<>(0), nth = new HashMap<>(0);
+
+    /** (THINGS) What her last Strikes did waits for her next mend; whose word that is, and to how many it goes. Her place is before everyone's in round 1. */
+    final List<Double> bell = new ArrayList<>(0);
+    String bellSrc;
+    int bellN;
+    boolean first;
+
+    /** (LAST_ACT) The candle: whole; lit, his one more turn comes when the move in hand is over; now, that turn is his own of this round; out. */
+    public enum Candle { WHOLE, LIT, NOW, OUT }
 
     enum Did { NOTHING, STRIKE, SPELL }
 

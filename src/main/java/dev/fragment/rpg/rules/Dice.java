@@ -128,7 +128,7 @@ public final class Dice {
 
     /** (R2) A line's second target: the first living back-rank enemy behind a front-rank target (none behind a back one). */
     public static List<Unit> behind(Unit t) {
-        if (t.stands() != UnitDef.Rank.FRONT || t.team == null) return List.of();
+        if (t.stands() != UnitDef.Rank.FRONT || t.team == null || dev.fragment.rpg.rules.growth.Hooks.fog(t)) return List.of();       // (THINGS)
         for (Unit f : t.team) if (f.hp > 0 && f.stands() == UnitDef.Rank.BACK) return List.of(f);
         return List.of();
     }
@@ -148,12 +148,13 @@ public final class Dice {
 
     /** Whom a move on one target may reach in the other team. A leap lands in the back rank while there is one. */
     public static List<Unit> cands(Rules k, Unit u, Skill s, List<Unit> team) {
-        if (s.leap) {
+        boolean foggy = k.things() && dev.fragment.rpg.rules.growth.Hooks.fog(u);        // (THINGS) nobody reaches a back rank through it
+        if (s.leap && !foggy) {
             List<Unit> b = back(team);
             return b.isEmpty() ? front(team) : b;
         }
         boolean melee = reach(k, u, s) == Reach.MELEE;
-        List<Unit> pool = melee ? front(team) : living(team);
+        List<Unit> pool = melee || foggy ? front(team) : living(team);
         return k.FOES != 0 ? dev.fragment.rpg.rules.foes.Tricks.reached(u, pool, melee) : pool;       // (FOES) a thread, a Tentacle, a door, the ground
     }
 
@@ -175,7 +176,9 @@ public final class Dice {
         Skill.Area a = s.area;
         if (a == null && reach(k, u, s) == Reach.MELEE) a = Skill.Area.FRONT;
         List<List<Unit>> out = new ArrayList<>(2);
-        if (a == null || a == Skill.Area.BOTH) {
+        if (k.things() && dev.fragment.rpg.rules.growth.Hooks.fog(u)) {          // (THINGS) a move on the back rank finds nobody, one on more the front alone
+            out.add(a == Skill.Area.BACK && !back(team).isEmpty() ? new ArrayList<>() : front(team));
+        } else if (a == null || a == Skill.Area.BOTH) {
             out.add(living(team));
         } else if (a == Skill.Area.FRONT) {
             out.add(front(team));

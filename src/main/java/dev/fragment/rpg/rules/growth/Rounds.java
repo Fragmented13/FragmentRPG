@@ -105,8 +105,10 @@ public final class Rounds {
                 return;
             }
         }
+        if (round == 1 && k.things()) Gear.starts(field);
         for (Unit e : foes) while (e.hp > 0 && e.intents.size() < e.acts()) show(e);
         Turns.roundStarts(field);
+        if (k.things()) Gear.rounds(field);
         if (round == 1) {
             Turns.opens(field);
             theFallen();
@@ -190,6 +192,11 @@ public final class Rounds {
             u.cower--;
             res.cowering++;
             log.cowers(u);
+            return;
+        }
+        if (k.things() && u.side == Unit.PARTY && Gear.rests(u, round, field)) {        // (THINGS) its turn passes, and what counts turns counts it
+            Turns.turnEnds(u, field);
+            if (k.FOES != 0) Tricks.turnEnds(u);
             return;
         }
         boolean[] stood = standing(null);
@@ -295,6 +302,7 @@ public final class Rounds {
             log.power(u, UnitDef.Power.ONRUSH);
             more = 1;
         }
+        if (k.things()) more += Gear.rushes(u, round, field);
         while (true) {
             int felled = u.notes.felled;
             res.partyActions++;
@@ -320,14 +328,14 @@ public final class Rounds {
         if (k.FOES != 0) Tricks.turnEnds(u);        // (FOES) mana flows again, one pulled forward steps back, a fire jumps
     }
 
-    /** A member takes its action out of its turn, n times, with a quick action before the first (LAST_STRAW). */
-    void actNow(Unit p, int n) {
+    /** A member takes its action out of its turn, n times, with a quick action before the first (LAST_STRAW; (THINGS) or, without sip, with none). */
+    void actNow(Unit p, int n, boolean sip) {
         p.notes.strawNow = true;
         int felled = p.notes.felled;
         p.notes.rushing = Grown.own(p, Own.LAST_RUSH) != 0;
         for (int i = 0; i < n && p.hp > 0 && Bodies.any(p.opp); ) {
             field.turn++;
-            Key key = act(p, i > 0);
+            Key key = act(p, i > 0 || !sip);
             if (k.FOES != 0) Tricks.moved(p, key.kind == Order.Kind.GUARD);         // (FOES)
             i++;
             if (!p.notes.rushing) continue;
@@ -344,6 +352,7 @@ public final class Rounds {
             Asks.Act a = field.asks.act(u, quick);
             switch (a.kind()) {
                 case SIP -> sip(u);
+                case BOTTLE -> bottle(u, a.bottle(), a.at());
                 case POWER -> power(u);
                 case QUICK -> quick(u, a.order());
                 case ORDER -> {
@@ -359,8 +368,18 @@ public final class Rounds {
 
     private void sip(Unit u) {
         fight.supplies.potions--;
+        if (k.things() && u.hero && u.grown != null) {
+            Gear.sip(u, field);
+            return;
+        }
         u.hp = Math.min(u.top(), u.hp + Stats.round(k.POTION * u.maxHp));
         log.potion(u);
+    }
+
+    /** (THINGS) A bottle of the belt is opened. at: an enemy of the rank it is thrown at; the fallen it is for; else null. */
+    private void bottle(Unit u, Treasure.Item x, Unit at) {
+        if (x.potion) sip(u);
+        else Gear.open(u, x, x.aim == Treasure.Aim.ROW ? at.stands() : null, x.aim == Treasure.Aim.FALLEN ? at : null, field);
     }
 
     /** The quick class powers: the Tank's Grit, the Mage's Draw Deep. */
@@ -582,7 +601,8 @@ public final class Rounds {
                     return;
                 }
                 Unit t = at, taunter = null;
-                for (Unit p : party) if (taunter == null && p.hp > 0 && p.taunt > 0) taunter = p;
+                boolean foggy = k.things() && Gear.fog(e);
+                for (Unit p : party) if (taunter == null && p.hp > 0 && p.taunt > 0 && (!foggy || Dice.inFront(p))) taunter = p;
                 if (taunter != null) {
                     t = taunter;
                 } else if (e.goadN > 0 && e.goadBy != null && e.goadBy.hp > 0 && Dice.cands(k, e, s, party).contains(e.goadBy)) {
@@ -658,6 +678,7 @@ public final class Rounds {
         }
         if (s instanceof Move m) {
             if (m.quick >= 99) return s.label() + " is a quick action";
+            if (m.strike && u.notes.empty) return m.called() + " is not loaded: any other move loads it";        // (THINGS)
             if (m.coil != 0) for (Thing th : u.things) if (th.kind == Thing.Kind.COIL) return "the last " + s.label() + " still waits to fall";
         }
         String cost = costs(u, s);
@@ -694,6 +715,37 @@ public final class Rounds {
             case ENEMY -> t == null || t.hp <= 0 || !foes.contains(t) ? what + " needs an enemy that stands" : null;
             default -> t != null ? what + " takes no target" : null;
         };
+    }
+
+    /** (THINGS) The bottles on the belt this member may open now, each kind once, the red one first. */
+    public List<Treasure.Item> bottles(Unit u) {
+        if (!k.things() || !u.hero || u.grown == null) return List.of();
+        List<Treasure.Item> out = new ArrayList<>();
+        if (fight.supplies.potions > 0) out.add(data.treasure().red());
+        for (String b : fight.supplies.belt) {
+            Treasure.Item x = data.treasure().item(b);
+            if (!out.contains(x) && (!aimed(x) || !aims(u, x).isEmpty())) out.add(x);
+        }
+        return List.copyOf(out);
+    }
+
+    static boolean aimed(Treasure.Item x) {
+        return x.aim == Treasure.Aim.ROW || x.aim == Treasure.Aim.FALLEN;
+    }
+
+    /** At whom a bottle may be opened: any enemy of the rank meant, one of the fallen; empty for one that takes nobody. */
+    public List<Unit> aims(Unit u, Treasure.Item x) {
+        if (x.aim == Treasure.Aim.ROW) return Bodies.above(u);
+        List<Unit> out = new ArrayList<>();
+        if (x.aim == Treasure.Aim.FALLEN) for (Unit p : party) if (p.hp <= 0 && p.at != UnitDef.Rank.AWAY) out.add(p);
+        return out;
+    }
+
+    /** Why a member may not open this bottle so now, or null. */
+    public String bottleProblem(Unit u, Treasure.Item x, Unit at) {
+        if (!bottles(u).contains(x)) return x.id + " is not on the belt, or of no use now";
+        if (!aimed(x)) return at != null ? x.id + " takes no target" : null;
+        return at == null || !aims(u, x).contains(at) ? x.id + (x.aim == Treasure.Aim.ROW ? " needs an enemy that stands" : " needs one of the fallen") : null;
     }
 
     /** What a member may do as the turn's quick action beside a potion and a class power: each an order, still to be aimed. */

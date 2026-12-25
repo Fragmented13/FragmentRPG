@@ -198,6 +198,11 @@ public interface FightLog {
         hit(roll, r, damage, soaked, sidestepped || guarded, smitten, paintedCrit, more);
     }
 
+    /** (THINGS) An enemy's blow that landed, and nothing comes of it: no health, no status (the crown took it). crit: a reaction made it one. */
+    default void nothing(Roll roll, Roll.Reading r, boolean crit) {
+        miss(roll, r);
+    }
+
     /** (R2) The Ranger's Steady on this turn's shot. */
     default void steady(Unit ranger) { }
 

@@ -54,7 +54,7 @@ public final class Mark {
     public static final String WARY = "wary";
     /** Whoever strikes at him alone is Clumsy. */
     public static final String JEER = "jeer";
-    /** Nobody aims at her. */
+    /** Nobody aims at her. (THINGS) One that lasts until it is used counts her attacks: {@link #n} are left. */
     public static final String UNSEEN = "unseen";
     /** Its rolls keep the higher of two dice, and so do blows at it. */
     public static final String WILD = "wild";
@@ -76,6 +76,8 @@ public final class Mark {
     boolean leftover;
     double wander;
     int stead;
+    /** UNSEEN: the use of a move it has counted last. */
+    Cast cast;
 
     /** A wound that waits: whose blow, how much. */
     public record Wound(Unit from, double amount) { }

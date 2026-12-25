@@ -1125,6 +1125,21 @@ public final class StagePlayer implements FightLog {
         told(h);
     }
 
+    /** (THINGS) A blow that landed and does nothing: it plays as a miss with that word, as a frozen one does. */
+    @Override
+    public void nothing(Roll roll, Roll.Reading r, boolean crit) {
+        Act a = ofRoll(roll);
+        if (a == null) return;
+        Hit h = new Hit();
+        h.target = r.target;
+        h.miss = true;
+        h.degree = Dice.MISS;
+        h.kept = r.kept;
+        h.word = "Nothing " + r.kept;
+        a.hits.add(h);
+        told(h);
+    }
+
     /** The Seer placed a kept die on an enemy's next roll: a word over it as her turn opens. */
     @Override
     public void placed(Unit seer, int die, Unit enemy, Intent shown) {
@@ -1996,7 +2011,7 @@ public final class StagePlayer implements FightLog {
         Actions.Plan p = evolved == null ? actions.plan(k, u, s, again, opt.speed) : evolved.plan(x, s, again);
         boolean attack = s.kind == Skill.Kind.ATTACK;
         boolean holds = s.kind == Skill.Kind.HOLD;      // a Daybreak: a roll with no damage, read against each undead
-        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : evolved != null ? s.label() : s.name;
+        String name = x.payback ? (x.answer != null ? x.answer : "Payback") : x.free ? x.answer : x.power != null ? x.power.label : evolved != null ? s.called() : s.name;       // (THINGS) a Strike by its weapon's name
         boolean stays = !attack || evolved != null;        // an attack lingers only if it leaves something behind
         for (Hit h : x.hits) stays |= h.kw != null && h.applied || h.numbed || !h.again.isEmpty();
         // (R6) a Refrain on its roll: the first die, then "Refrain" and the second die, one short beat later; the move waits

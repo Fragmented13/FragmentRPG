@@ -149,7 +149,8 @@ final class Faces {
             Cast c = att.cast;
             if (way == Move.Reads.HALVES) deg = kept >= 11 ? Dice.CRIT : Dice.MISS;
             else if (way == Move.Reads.COUNT) deg = kept >= Dice.critFrom(k, att, t, s) ? Dice.CRIT : Dice.HIT;
-            if (low(att, t, kept) || gold(att, kept) || (c != null && (c.forced || (deg > Dice.MISS && c.pairs.contains(kept))))) deg = Dice.CRIT;
+            if (low(att, t, kept) || gold(att, kept) || (c != null && (c.forced || (deg > Dice.MISS && c.pairs.contains(kept))))
+                    || deg == Dice.HIT && Grown.step(att, Own.ALL_CRIT) != 0) deg = Dice.CRIT;
             return deg;
         }
         if (!att.worn.isEmpty()) {
@@ -157,6 +158,7 @@ final class Faces {
             if (att.worn.containsKey(Mark.PINNED)) deg = Math.min(deg, Dice.GRAZE);
         }
         if (t.side == Unit.PARTY && deg > Dice.MISS && shutBy(t, kept) != null) deg = Dice.MISS;
+        if (deg == Dice.HIT && Grown.step(t, Own.ALL_CRIT) == 1) deg = Dice.CRIT;
         return deg;
     }
 
@@ -197,7 +199,7 @@ final class Faces {
     }
 
     /** What is odd about a roll, beside its terms: the key its odds are kept under. */
-    private record Odd(int fate, Move.Reads read, boolean low, List<Integer> gold, int cracked, boolean pinned, TreeSet<Integer> shut,
+    private record Odd(int fate, Move.Reads read, boolean low, List<Integer> gold, int cracked, boolean pinned, TreeSet<Integer> shut, boolean allCrit,
                        int need, int rneed, int mode, int small, boolean spell, int frm) { }
 
     /** The eight odds of a roll with something odd about it, counted face by face through {@link #reading}; null: the plain odds hold. */
@@ -206,13 +208,14 @@ final class Faces {
         List<Integer> gold = List.of();
         Move.Reads read = null;
         int cracked = 0;
-        boolean pinned = false;
+        boolean pinned = false, allCrit;
         TreeSet<Integer> shut = null;
         if (att.side == Unit.PARTY) {
             read = s instanceof Move m ? m.read : null;
             low = tgt.side == Unit.ENEMIES && tgt.quarry > 0 && tgt.notes != null && tgt.notes.mark == Words.Quarry.LOW;
             gold = goldOf(att);
-            if (att.fate == 0 && read == null && !low && gold.isEmpty()) return null;
+            allCrit = Grown.step(att, Own.ALL_CRIT) != 0;
+            if (att.fate == 0 && read == null && !low && gold.isEmpty() && !allCrit) return null;
             Collections.sort(gold);
         } else {
             cracked = att.worn.containsKey(Mark.CRACKED) ? att.big || s.omen ? 2 : 1 : 0;
@@ -226,10 +229,11 @@ final class Faces {
                     if (shut.isEmpty()) shut = null;
                 }
             }
-            if (att.fate == 0 && cracked == 0 && !pinned && shut == null) return null;
+            allCrit = tgt.side == Unit.PARTY && Grown.step(tgt, Own.ALL_CRIT) == 1;
+            if (att.fate == 0 && cracked == 0 && !pinned && shut == null && !allCrit) return null;
         }
         int frm = Dice.critFrom(k, att, tgt, s), need = t.need() + t.off(), rneed = t.rneed() == Dice.NO_RIDER ? Dice.NO_RIDER : t.rneed() + t.off();
-        Odd key = new Odd(att.fate, read, low, gold, cracked, pinned, shut, need, rneed, t.mode(), t.small(), t.spell(), frm);
+        Odd key = new Odd(att.fate, read, low, gold, cracked, pinned, shut, allCrit, need, rneed, t.mode(), t.small(), t.spell(), frm);
         double[] got = k.odd().get(key);
         if (got != null) return got;
         int[] small = Dice.small(t.small());
@@ -410,6 +414,7 @@ final class Faces {
                 }
             }
             if (att.hero) paintGold(att, r.readings, f);
+            if (att.hero && f.k.things()) Gear.shows(att, c, f);
         } else {
             Mark cracked = att.worn.get(Mark.CRACKED);
             att.notes.blank = cracked != null && kept >= 11 && r.readings.get(0).degree == Dice.MISS;

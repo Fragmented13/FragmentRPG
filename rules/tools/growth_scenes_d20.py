@@ -60,6 +60,9 @@ def body(u):
         aegis=None if u.aegis is None else [u.aegis["src"], number(u.aegis["took"]), number(u.aegis["full"])],
         things=[[t.kind, t.turns, t.n, number(t.x), number(t.amt), t.src, slot(t.body), slot(t.other), t.rank] for t in u.things],
         intents=[shown(u, it) for it in u.intents], trophy=u.grown.get("trophy") if u.grown else None)
+    if M.D["THINGS"]:                     # (things_scenes_d20.py) what a thing counts on whoever wears it
+        out.update(sparks=g.get("sparks", 0), empty=bool(g.get("empty")), candle=g.get("candle"), first=bool(g.get("first")),
+                   bell=[number(x) for x in g.get("bell") or ()], bell_n=g.get("bell n", 0), max_mana=0 if u.side else u.max_mana)
     return {k: number(v) if isinstance(v, (float, bool)) else v for k, v in out.items()}
 
 
@@ -74,8 +77,11 @@ class Told(_Scene):
         self.f.told = self
         self.steps, self.was, self.said = [], None, 0
         self.doc = dict(check=NOW[0], heroes=[u.name for u in self.p], foes=foes, vigil=vigil, plain={
-            str(u.slot): dict(forms=dict(u.grown["forms"]), cards=dict(u.grown["cards"]), trophy=u.grown["trophy"]) for u in self.p if u.hero},
+            str(u.slot): dict(forms=dict(u.grown["forms"]), cards=dict(u.grown["cards"]), trophy=u.grown["trophy"],
+                              **{k: u.grown[k] for k in M.T.WORN if M.D["THINGS"] and u.grown.get(k)}) for u in self.p if u.hero},
             steps=self.steps)
+        if M.D["THINGS"]:
+            self.doc["things"] = 1
         self.was = self.snap()
         self.doc["start"] = [{k: v for k, v in b.items() if v not in (0, None, [], {})} for b in self.was]       # (what is not there: 0, nobody or nothing)
         SCENES.append(self)
@@ -246,15 +252,18 @@ C.Scene = Told                          # (a check asks for "Scene" by name)
 BASE_D = {}
 
 
-def play():
-    """Every check's scenes, as they were played."""
+def play(checks=C.CHECKS, **rules):
+    """Every check's scenes, as they were played (rules: numbers beside growth's own)."""
     was = dict(M.D)
     M.setting("SET", M.BEFORE)
     M.setting("GROWTH", "2")
+    for k, v in rules.items():
+        M.setting(k, str(v))
+    del SCENES[:]
     BASE_D.clear()
     BASE_D.update(M.D)
     try:
-        for fn in C.CHECKS:
+        for fn in checks:
             NOW[0] = fn.__name__
             fn()
     finally:

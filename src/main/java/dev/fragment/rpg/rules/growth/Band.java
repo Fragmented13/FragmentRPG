@@ -75,6 +75,7 @@ final class Band {
         double paid = pay(u, s, f);
         if (s.strike) u.mana = Math.min(u.maxMana, u.mana + f.k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * f.k.STRIKE_FLOW_BY.get(u.name, 1.0));
         beats(u, s, Param.sparam(u, s, "cost") > 0, f);
+        if (f.k.things()) Gear.uses(u, s, f);
         if (s.kind == Skill.Kind.ATTACK) {
             if (steady) {                       // Steady: quick, this turn's shot keeps the higher of two
                 u.uses--;
@@ -95,6 +96,7 @@ final class Band {
         } else {
             support(u, s, group, one, f, paid);
         }
+        if (f.k.things()) Gear.spell(u, s, f);
         f.whole();
     }
 
@@ -109,10 +111,11 @@ final class Band {
         n.did = now != Notes.Did.SPELL || paid ? now : Notes.Did.NOTHING;
     }
 
-    /** A Guard breaks the rhythm. */
+    /** A Guard breaks the rhythm; (THINGS) and it loads what must be loaded. */
     static void outOfStep(Unit u) {
         u.notes.did = u.notes.before = Notes.Did.NOTHING;
         u.notes.beat = 0;
+        Gear.loads(u, u.field);
     }
 
     /** Rings on an enemy: one for each use in a row of a move that counts them at the same body, three at the most; another body wipes them; his other moves leave them. */
@@ -292,6 +295,7 @@ final class Band {
             double amt = (s.magic ? u.magic : u.power) * s.mult * Harm.mendMore(u);
             for (Unit p : s.target == Skill.Target.ALLIES ? band : List.of(one)) mendOn(u, s, p, amt, f, src);
         }
+        if (f.k.things()) Gear.rings(u, s.target == Skill.Target.ALLY && s.ground == null ? one : null, f);
         if (s.lasts != 0) {
             Thing least = null;
             int mine = 0;
@@ -738,6 +742,7 @@ final class Band {
             Harm.shield(u, u, amt, s.turns, s.label(), s);
             f.tell(What.SHIELDED, u, s.label()).on(u).n(Stats.round(amt)).quiet();
         }
+        if (f.k.things()) Gear.spell(u, s, f);
         f.whole();
     }
 

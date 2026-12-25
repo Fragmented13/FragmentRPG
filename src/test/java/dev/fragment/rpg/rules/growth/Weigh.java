@@ -224,7 +224,9 @@ public final class Weigh {
             case TURN_FRONT -> 0.25 * turnWorth(e);
             case HEARTH -> 2.0 * mendWorth(u, bite(u));
             case MEND -> mendWorth(u, x * (d.of.equals("blow") ? 0.7 * damage(u, e, s) : basis(u, d)));
-            case SHIELD -> 0.6 * x * basis(u, d);
+            case SHIELD -> 0.6 * x * (d.of.equals("blow") ? 0.7 * damage(u, e, s) : basis(u, d));
+            case IGNITE -> Math.max(0.0, Math.min(e.hp, x * Gear.best(u) * d.turns) - e.burnT * e.burnD);
+            case STORE -> mendWorth(u, 0.7 * x * damage(u, e, s));
             case OWE -> 0.03 * d.n(0) * strong(u);
             case KEEN -> 0.3 * strong(u);
             case SIDE -> 0.5 * u.power;
@@ -243,6 +245,7 @@ public final class Weigh {
         return switch (d.of) {
             case "magic" -> u.magic * u.out;
             case "power" -> u.power * u.out;
+            case "best" -> Gear.best(u);
             case "bite" -> bite(u);
             case "health" -> u.maxHp;
             case "grit" -> Param.param(k, u, "GRIT") * u.maxHp;
@@ -397,7 +400,7 @@ public final class Weigh {
 
     /** The best place for an attack and what it is worth there. */
     private At best(Unit u, Move of, List<Unit> foes) {
-        Move s = of.borrowed && u.field != null ? Throws.asCast(u, of, u.field, true) : of;
+        Move s = u.field != null && (of.borrowed || of.strike && Grown.step(u, Own.SPARKS) != 0) ? Throws.asCast(u, of, u.field, true) : of;
         boolean wake = s.target != Skill.Target.ONE;
         List<Unit> pool = Dice.cands(k, u, s, foes);
         if (!wake) for (Unit e : pool) wake |= e.cower == 0;
@@ -448,7 +451,8 @@ public final class Weigh {
 
     private static double on(Unit p, double a, Worth.Incoming in) {
         if (p.hp <= 0) return 0.0;
-        return Math.min(a, p.top() - p.hp) * (doomed(p, in) ? 2.5 : p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
+        double v = Math.min(a, p.top() - p.hp) * (doomed(p, in) ? 2.5 : p.hp < 0.5 * p.maxHp ? 1.2 : 0.5);
+        return a >= 1.0 && Gear.dying(p) ? v + 0.6 * p.maxHp : v;              // (THINGS) his last turn: a mend, and it is not
     }
 
     /** What a mend is worth, and on whom. */
@@ -733,9 +737,14 @@ public final class Weigh {
         };
     }
 
-    /** May this move be a turn's action now? Not one that is a quick action only, and no second blow wound up while the last one still waits to fall. */
+    /** May its Strike be a turn's action now? */
+    public boolean free(Unit u) {
+        return free(u, (Move) u.kit.get(0));
+    }
+
+    /** May this move be a turn's action now? Not one that is a quick action only, no second blow wound up while the last one still waits to fall, (THINGS) nor a shot before it is loaded again. */
     private static boolean free(Unit u, Move s) {
-        if (s.quick >= 99) return false;
+        if (s.quick >= 99 || s.strike && u.notes.empty) return false;
         if (s.coil != 0) for (Thing th : u.things) if (th.kind == Thing.Kind.COIL) return false;
         return true;
     }
@@ -788,6 +797,58 @@ public final class Weigh {
     }
 
     // ---- something quick before it
+
+    /**
+     * (THINGS) The bottle it opens that is no potion, or null (the model's reaches_for). In the belt's order, the first it finds worth it: whoever has fallen
+     * stands up while the fight is not nearly won; its mana when it can pay for nothing; a rank that would burn for twice what it does itself, or whose shown
+     * blows a Stagger would weaken by as much as it does itself; fog when what is shown at their back rank would take a third of somebody there.
+     */
+    public Player.Pour reachesFor(Fight f, Unit u) {
+        List<Unit> party = f.party, live = Dice.living(f.foes);
+        double left = sum(live, e -> e.hp + e.shield), own = Gear.best(u);
+        for (String name : new java.util.LinkedHashSet<>(f.supplies.belt)) {
+            Treasure.Item x = data.treasure().item(name);
+            Row.Deed d = x.deeds.get(0);
+            Unit at = null;
+            boolean go;
+            switch (d.verb) {
+                case ROUSE -> {
+                    if (left > 3.0 * own) for (Unit p : party) {
+                        if (p.hp > 0 || p.at == UnitDef.Rank.AWAY) continue;
+                        if (at == null || (p.hero != at.hero ? p.hero : p.maxHp > at.maxHp)) at = p;
+                    }
+                    go = at != null;
+                }
+                case FILL -> {
+                    double least = Double.MAX_VALUE;
+                    for (Skill s : u.kit) if (Dice.costOf(k, u, s) > 0) least = Math.min(least, Dice.costOf(k, u, s));
+                    go = least < Double.MAX_VALUE && u.mana < least && left > 4.0 * own;
+                }
+                case FOG -> {
+                    Map<Unit, Double> one = Worth.incoming(k, party, f.foes, u).one();
+                    boolean hurt = false, front = false;
+                    for (Unit p : party) hurt |= !Dice.inFront(p) && p.hp > 0 && one.get(p) >= p.maxHp / 3.0;
+                    for (Unit e : live) front |= Dice.inFront(e);
+                    go = hurt && front;
+                }
+                default -> {
+                    boolean burns = d.verb == Words.Verb.IGNITE;
+                    double most = -1.0;
+                    for (UnitDef.Rank r : new UnitDef.Rank[]{UnitDef.Rank.FRONT, UnitDef.Rank.BACK}) {
+                        List<Unit> on = where(Bodies.above(u), e -> e.stands() == r);
+                        double w = burns ? sum(on, e -> Math.max(0.0, Math.min(e.hp, d.turns * d.x * own) - e.burnT * e.burnD))
+                                : sum(where(on, e -> e.steady == 0 && !e.stag), e -> Worth.stagger(k, e, party));
+                        if (w <= most) continue;
+                        most = w;
+                        at = on.isEmpty() ? null : on.get(0);
+                    }
+                    go = at != null && most >= (burns ? 2.0 : 1.0) * own;
+                }
+            }
+            if (go) return new Player.Pour(x, Rounds.aimed(x) ? at : null);
+        }
+        return null;
+    }
 
     /** A stolen move; Daybreak, when it is quick; a potion thrown; a move with a quick use left, if it is worth its mana. Null for none. */
     public Order quick(Fight f, Unit u) {

@@ -104,6 +104,7 @@ final class Scene {
         this.doc = doc;
         k = Rules.before();
         k.set("GROWTH", 2);
+        k.set("THINGS", doc.has("things") ? 1 : 0);
         int seat = 0;
         for (JsonElement n : doc.getAsJsonArray("heroes")) {
             String name = n.getAsString();
@@ -184,6 +185,13 @@ final class Scene {
         for (Map.Entry<String, JsonElement> e : plain.getAsJsonObject("forms").entrySet()) t.forms.put(e.getKey(), e.getValue().getAsString());
         for (Map.Entry<String, JsonElement> e : plain.getAsJsonObject("cards").entrySet()) t.cards.put(e.getKey(), e.getValue().getAsInt());
         t.trophy = plain.get("trophy").isJsonNull() ? null : plain.get("trophy").getAsString();
+        t.weapon = plain.has("weapon") ? plain.get("weapon").getAsString() : null;
+        t.charm = plain.has("charm") ? plain.get("charm").getAsString() : null;
+        if (plain.has("relics")) for (JsonElement e : plain.getAsJsonArray("relics")) t.relics.add(e.getAsString());
+        if (plain.has("great")) for (JsonElement e : plain.getAsJsonArray("great")) {
+            t.greatWeapon |= e.getAsString().equals("weapon");
+            t.greatCharm |= e.getAsString().equals("charm");
+        }
         List<String> names = bar;
         if (names == null) {
             names = new ArrayList<>(List.of(Skill.STRIKE));
@@ -338,6 +346,23 @@ final class Scene {
             case "more_actions" -> {
                 return Turns.moreActions(u, s.get("felled").getAsInt(), f);
             }
+            case "starts" -> Gear.starts(f);
+            case "rounds" -> Gear.rounds(f);
+            case "rushes" -> {
+                return Gear.rushes(u, s.get("round").getAsInt(), f);
+            }
+            case "rests" -> {
+                return Gear.rests(u, s.get("round").getAsInt(), f) ? 1 : 0;
+            }
+            case "sip" -> Gear.sip(u, f);
+            case "use" -> {
+                JsonArray belt = s.getAsJsonArray("belt");
+                fight.supplies.belt.clear();
+                for (JsonElement e : belt.get(0).getAsJsonArray()) fight.supplies.belt.add(e.getAsString());
+                Gear.open(u, data.treasure().item(s.get("bottle").getAsString()), s.has("rank") ? UnitDef.Rank.valueOf(s.get("rank").getAsString().toUpperCase(java.util.Locale.ROOT)) : null, at(s.get("at")), f);
+                assertEquals(plain(belt.get(1)), plain(list(fight.supplies.belt.toArray())), "what is left on the belt");
+            }
+            case "free_blow" -> Throws.freeBlow(f, u, s.get("src").getAsString(), s.get("share").getAsDouble(), at(s.get("at")));
             case "regrow" -> grow(u, s.getAsJsonObject("grown"), Growth.carried(u.def, u.level, Map.of(), k.CARRY));
             case "quick" -> {
                 fight.supplies.potions = s.getAsJsonArray("potions").get(0).getAsInt();
@@ -456,7 +481,7 @@ final class Scene {
         return out;
     }
 
-    static Map<String, JsonElement> body(Unit u) {
+    Map<String, JsonElement> body(Unit u) {
         Map<String, JsonElement> b = new LinkedHashMap<>();
         Notes n = u.notes;
         b.put("hp", js(u.hp));
@@ -540,6 +565,15 @@ final class Scene {
         }
         b.put("intents", shown);
         b.put("trophy", js(u.grown == null ? null : u.grown.taken.trophy));
+        if (k.things()) {
+            b.put("sparks", js(n.sparks));
+            b.put("empty", js(n.empty));
+            b.put("candle", js(n.candle == Notes.Candle.WHOLE ? null : n.candle.name().toLowerCase(java.util.Locale.ROOT)));
+            b.put("first", js(n.first));
+            b.put("bell", list(n.bell.toArray()));
+            b.put("bell_n", js(n.bellN));
+            b.put("max_mana", js(u.side == Unit.PARTY ? u.maxMana : 0));
+        }
         return b;
     }
 
@@ -616,6 +650,8 @@ final class Scene {
             case "killdraw" -> u.killdraw = n != 0;
             case "order" -> u.order = n;
             case "quarry" -> u.quarry = n;
+            case "empty" -> u.notes.empty = n != 0;
+            case "max_mana" -> u.maxMana = v.getAsDouble();
             case "stones" -> u.notes.stones = n;
             case "gold" -> {
                 u.gold.clear();

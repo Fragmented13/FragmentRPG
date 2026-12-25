@@ -32,6 +32,8 @@ final class Blow {
     Thing shut;
     /** The body was at full health. */
     boolean full;
+    /** A fall's: who felled it. */
+    Unit by;
 
     Blow(Unit u, Unit tgt, Skill skl, Cast cast) {
         this(u, tgt, skl, cast, tgt == null ? 0 : Harm.ills(tgt));

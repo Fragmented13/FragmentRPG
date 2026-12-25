@@ -122,13 +122,14 @@ public final class Intent {
     public static Unit pickTarget(Rules k, Unit e, Skill s, List<Unit> party, Rng rng, boolean acting) {
         List<Unit> alive = Dice.living(party);
         if (alive.isEmpty()) return null;
-        for (Unit p : alive) if (p.taunt > 0) return p;
+        boolean foggy = k.things() && dev.fragment.rpg.rules.growth.Hooks.fog(e);        // (THINGS)
+        for (Unit p : alive) if (p.taunt > 0 && (!foggy || Dice.inFront(p))) return p;
         if (k.GROWTH != 0) {                // (GROWTH) who is veiled or away is not aimed at
             party = dev.fragment.rpg.rules.growth.Hooks.seen(party);
             alive = Dice.living(party);
         }
         List<Unit> pool;
-        if (s.leap || Dice.reach(k, e, s) != Dice.Reach.MELEE) {
+        if (!foggy && (s.leap || Dice.reach(k, e, s) != Dice.Reach.MELEE)) {
             pool = Dice.back(party);
             if (pool.isEmpty()) pool = s.leap ? Dice.front(party) : alive;
         } else {

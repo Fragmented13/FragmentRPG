@@ -13,18 +13,23 @@ import java.util.List;
  * ({@link dev.fragment.rpg.rules.Fight#asks}); a simulated player answers at once.
  */
 public interface Asks {
-    /** What a waiting member does: something quick before its action (a potion, a quick class power, a quick move), or its action. */
-    record Act(Kind kind, Order order) {
-        public enum Kind { SIP, POWER, QUICK, ORDER }
+    /** What a waiting member does: something quick before its action (a potion, another bottle, a quick class power, a quick move), or its action. */
+    record Act(Kind kind, Order order, Treasure.Item bottle, Unit at) {
+        public enum Kind { SIP, BOTTLE, POWER, QUICK, ORDER }
 
-        public static final Act SIP = new Act(Kind.SIP, null), POWER = new Act(Kind.POWER, null);
+        public static final Act SIP = new Act(Kind.SIP, null, null, null), POWER = new Act(Kind.POWER, null, null, null);
+
+        /** (THINGS) at: an enemy of the rank it is thrown at, one of the fallen, or null. */
+        public static Act bottle(Treasure.Item x, Unit at) {
+            return new Act(Kind.BOTTLE, null, x, at);
+        }
 
         public static Act quick(Order o) {
-            return new Act(Kind.QUICK, o);
+            return new Act(Kind.QUICK, o, null, null);
         }
 
         public static Act order(Order o) {
-            return new Act(Kind.ORDER, o);
+            return new Act(Kind.ORDER, o, null, null);
         }
     }
 

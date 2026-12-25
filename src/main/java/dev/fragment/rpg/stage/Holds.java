@@ -128,7 +128,7 @@ final class Holds {
     private static boolean ours(Thing th) {
         return switch (th.kind) {
             case GROUND -> th.side == Unit.PARTY;
-            case WALL, POOL, SNARE, BANNER, DIE, BEAST, SHUT, STANCE, WATCH, COIL -> true;
+            case WALL, POOL, SNARE, BANNER, DIE, BEAST, SHUT, STANCE, WATCH, COIL, FOG -> true;
             default -> false;
         };
     }

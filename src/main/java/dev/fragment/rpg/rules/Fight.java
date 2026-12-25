@@ -481,6 +481,31 @@ public final class Fight {
         return true;
     }
 
+    // ---- (THINGS) the bottles of the belt
+
+    /** The bottles the waiting member may open now, as the turn's quick action, each kind once, the red one (a potion) first; empty: none, or that is gone. */
+    public List<dev.fragment.rpg.rules.growth.Treasure.Item> bottles() {
+        return grown == null || !quickLeft() ? List.of() : grown.rounds.bottles(waiting);
+    }
+
+    /** Whom one may be aimed at: any enemy of the rank meant, or one of the fallen; empty for one that takes nobody. */
+    public List<Unit> bottleAims(dev.fragment.rpg.rules.growth.Treasure.Item x) {
+        return grown == null || waiting == null ? List.of() : grown.rounds.aims(waiting, x);
+    }
+
+    /** Why this bottle may not be opened so, or null. */
+    public String bottleProblem(dev.fragment.rpg.rules.growth.Treasure.Item x, Unit at) {
+        if (grown == null || !quickLeft()) return "no quick action is left this turn";
+        return grown.rounds.bottleProblem(waiting, x, at);
+    }
+
+    /** Opens it, at the enemy or the fallen named (null for one that takes nobody). The order is asked for afterwards, as after a potion. */
+    public void open(dev.fragment.rpg.rules.growth.Treasure.Item x, Unit at) {
+        String problem = bottleProblem(x, at);
+        if (problem != null) throw new IllegalArgumentException(problem);
+        grown.quick(dev.fragment.rpg.rules.growth.Asks.Act.bottle(x, at));
+    }
+
     /** May the waiting member use its quick class power now: Grit or Draw Deep, with a use left? */
     public boolean canPower() {
         Unit u = waiting;
@@ -902,15 +927,23 @@ public final class Fight {
 
     /** The order of a round as it is played: round 1 opens with the side that surprised the other, if one did. */
     public List<Unit> orderOf(int round) {
-        return order(round != 1 ? -1 : met == Met.CAUGHT ? Unit.ENEMIES : met == Met.AMBUSH ? Unit.PARTY : -1);
+        return order(round != 1 ? -1 : met == Met.CAUGHT ? Unit.ENEMIES : met == Met.AMBUSH ? Unit.PARTY : -1, round);
     }
 
     private List<Unit> order(int opens) {
+        return order(opens, 0);
+    }
+
+    private List<Unit> order(int opens, int round) {
         List<Unit> order = new ArrayList<>();
         for (Unit u : party) if (u.hp > 0) order.add(u);
         for (Unit u : foes) if (u.hp > 0) order.add(u);
         order.sort((a, b) -> {
             int ka = a.order + (a.side == opens ? 1000 : 0), kb = b.order + (b.side == opens ? 1000 : 0);
+            if (k.things()) {                   // (THINGS) who goes first, whoever opens
+                ka += dev.fragment.rpg.rules.growth.Hooks.ahead(a, round);
+                kb += dev.fragment.rpg.rules.growth.Hooks.ahead(b, round);
+            }
             if (ka != kb) return kb - ka;
             if (a.side != b.side) return a.side - b.side;
             return a.slot - b.slot;

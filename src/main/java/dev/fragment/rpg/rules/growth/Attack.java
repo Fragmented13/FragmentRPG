@@ -173,6 +173,7 @@ final class Attack {
         } else {
             if (att.side == Unit.ENEMIES) Faces.turned(r, f);           // a flip of a hero's on it
             Faces.rolledOn(r, targets, c, f);
+            if (k.things()) Gear.glass(r, f);
             lost = att.side == Unit.ENEMIES && Hits.slips(att, r.readings.get(0).kept, f);       // ice under its feet
         }
         List<Unit> pays = new ArrayList<>(0);           // whose Paybacks answer
@@ -354,6 +355,11 @@ final class Attack {
                 }
                 if (!keeps) t.chill = 0;
             }
+        }
+        if (enemy && member && deg >= Dice.HIT && k.things() && Gear.crowned(t, dmg, f)) {          // (THINGS) the first big blow of a fight: no health, no status, no trick
+            f.log.nothing(r, o, crit);
+            if (k.FOES != 0) Tricks.landed(att, t, s, Dice.MISS, b.main);
+            return false;
         }
         if (s.omen && k.OMEN_GUARD != 0 && deg >= Dice.HIT && member && t.guard) {          // an Omen only grazes a Guard
             deg = Dice.GRAZE;

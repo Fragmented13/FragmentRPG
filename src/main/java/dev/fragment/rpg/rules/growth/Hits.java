@@ -338,7 +338,7 @@ final class Hits {
      * least health. With FOLLOW_CHAIN one that kills calls another.
      */
     static void follow(Unit r, Unit t, Field f, String src) {
-        List<Unit> live = Dice.living(Dice.cands(f.k, r, Grown.strikeOf(f, r), r.opp));
+        List<Unit> live = Dice.living(Dice.cands(f.k, r, Grown.strikeOf(f, r, true), r.opp));
         if (r.hp <= 0 || live.isEmpty()) return;
         Unit e = t != null && live.contains(t) ? t : null;
         if (e == null) for (Unit x : live) if (e == null || x.hp < e.hp || (x.hp == e.hp && x.slot < e.slot)) e = x;
@@ -498,7 +498,7 @@ final class Hits {
     /** A Payback, when the attack is done: his Strike at the attacker, or his Heavy Blow in the form it has (PAYBACK_HEAVY), thrown into either rank with PAYBACK_REACH. */
     static void payback(Unit h, Unit att, Field f) {
         if (h.hp <= 0 || att.hp <= 0) return;
-        Move s = Grown.strikeOf(f, h);
+        Move s = Grown.strikeOf(f, h, true);
         boolean thrown = Grown.own(h, Own.PAYBACK_REACH) != 0;
         if (thrown) s = s.with(d -> {
             d.thrown = true;
@@ -563,7 +563,8 @@ final class Hits {
     static void stepped(Unit t, Unit att, Field f) {
         if (!t.hero) return;
         Rows.event(t, Words.When.SIDESTEP, Blow.of(t, att), f);
-        if (Grown.step(t, Own.LIGHT_FEET) < 2) return;
+        Mark had = t.worn.get(Mark.UNSEEN);
+        if (Grown.step(t, Own.LIGHT_FEET) < 2 || had != null && had.turns >= Mark.UNTIL_USED) return;       // (THINGS: a cloak hides her longer)
         String src = Grown.cardOf(t, Own.LIGHT_FEET);
         f.wear(t, Mark.UNSEEN, 1, t, src);
         f.tell(What.WEARS, t, src).on(t).word(Mark.UNSEEN).n(1).say("nobody aims at " + t.name);

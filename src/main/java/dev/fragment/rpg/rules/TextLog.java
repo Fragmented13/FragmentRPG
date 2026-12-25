@@ -116,6 +116,12 @@ public final class TextLog implements FightLog {
     }
 
     @Override
+    public void nothing(Roll roll, Roll.Reading r, boolean crit) {
+        out.accept("  " + roll.actor.name + " " + roll.skill.called() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+                + (crit ? "crit" : Dice.WORD[r.degree]) + ", and nothing comes of it");
+    }
+
+    @Override
     public void reaction(React rx, String laid, Unit striker, Unit target) {
         out.accept("    " + rx.label + ": " + laid + " then " + striker.name);
     }

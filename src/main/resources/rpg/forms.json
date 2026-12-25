@@ -215,7 +215,7 @@
    "holds": [{"while": "shared", "do": "link", "look": "chain", "on": "all", "from": "chain"}], "on": {"SPLIT": [{"do": "mote", "look": "light", "on": "band", "from": "target", "ms": 220}]}},
   "Undying Light": {
    "of": "Revival", "tells": "A sun stands over the band. Who comes to the last of their health burns gold and stays up.", "plan": {"windup": 900, "linger": 700, "settle": 600},
-   "hit": [{"do": "sound", "look": "sun", "on": "by"}], "holds": [{"while": "undying", "do": "guest", "look": "sun", "on": "by", "where": "over"}],
+   "hit": [{"do": "sound", "look": "sun", "on": "by"}], "holds": [{"while": "undying", "do": "guest", "look": "sun", "on": "by", "where": "over"}, {"while": "fog", "do": "worn", "look": "mist", "on": "all"}],
    "on": {"CAUGHT": [{"do": "hit", "look": "Rpg_Prop_Rise"}, {"do": "jolt", "size": 1, "ms": 133}]}},
   "New Friend": {
    "of": "Revival", "tells": "The last one that fell gets up again and stands with your band.", "plan": {"windup": 900, "linger": 700, "settle": 600},
@@ -404,7 +404,7 @@
   "LUCKY": [{"do": "hit", "look": "Rpg_Prop_Die_Keen", "on": "by"}],
   "PLATE": [{"do": "mote", "look": "slab", "on": "by", "from": "target"}],
   "STOLEN": [{"do": "mote", "look": "storm", "on": "by", "from": "target", "n": 3}],
-  "TROPHY": [{"do": "mote", "look": "coin", "from": "other"}],
+  "TROPHY": [{"do": "mote", "look": "coin", "from": "other"}], "THING": [{"do": "hit", "look": "Rpg_Prop_Swift", "kin": "first"}, {"do": "hit", "look": "Rpg_Prop_Charge", "kin": "sparks"}, {"do": "hit", "look": "Rpg_Prop_Swift", "kin": "loaded"}, {"do": "hit", "look": "Rpg_Prop_Rise", "kin": "crown"}],
   "PIPS": [{"do": "hit", "look": "Rpg_Prop_Earth_Hit"}],
   "DEEPER": [{"do": "hit", "look": "Rpg_Prop_Arrow_Hit"}],
   "WALL_BEATEN": [{"do": "jolt", "size": 1.2, "ms": 133}],
@@ -489,7 +489,7 @@
   "lent": {"word": "lent die", "on": "A die more"},
   "wary": {"word": "wary", "on": "Warned"},
   "jeer": {"word": "jeers", "on": "Jeers"},
-  "unseen": {"word": "unseen", "on": "Unseen"},
+  "unseen": {"word": "unseen", "on": "Unseen", "used": "Seen again"},
   "wild": {"word": "wild", "on": "Wild"},
   "waits": {"word": "wounds wait", "on": "Its wounds wait"}
  },

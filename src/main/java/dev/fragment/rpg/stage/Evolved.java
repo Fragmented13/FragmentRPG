@@ -1224,6 +1224,30 @@ final class Evolved {
     /** Whom a moment is about: whose card or form it is, the body, the other body; how many; the word of the event. */
     private record Whom(Unit by, Unit target, Unit other, int n, Grew e) { }
 
+    /** (THINGS) A weapon, a charm, a relic or a bottle did what no other event tells: its name over whose it is, and what it did in a word or two. */
+    private void thing(Grew e, int at, boolean card) {
+        if (card) say(at, e.by(), e.src());
+        say(at, e.on(), switch (String.valueOf(e.word())) {
+            case "first" -> "Goes first";
+            case "taunt" -> "All aim here";
+            case "empty" -> "No mana";
+            case "stores" -> "+" + e.n() + " next heal";
+            case "rests" -> "No turn";
+            case "loaded" -> "Loaded";
+            case "sparks" -> e.n() == 1 ? "1 spark" : e.n() + " sparks";
+            case "out" -> "It goes out";
+            case "crown" -> "Nothing";
+            default -> null;                    // a crit is seen; a bottle's name says it
+        });
+        String sound = switch (String.valueOf(e.word())) {
+            case "opens", "first" -> "announce";
+            case "crown" -> "guard";
+            case "crit" -> null;
+            default -> "turn";
+        };
+        if (sound != null) p.sound(at, sound, 0, null);
+    }
+
     private void say(int at, Unit u, String word) {
         if (u == null || word == null) return;
         Integer last = said.get(u);
@@ -1297,7 +1321,7 @@ final class Evolved {
         Unit on = e.on(), by = e.by();
         int before = p.cues.size();
         String src = e.src();
-        boolean card = src != null && (x == null || x.skill == null || !src.equals(x.skill.label()));       // the move's own name stands on the ribbon already
+        boolean card = src != null && (x == null || x.skill == null || !src.equals(x.skill.label()) && !src.equals(x.skill.called()));       // the move's own name stands on the ribbon already
         switch (e.what()) {
             // a move's shape
             case EXTRA, AGAIN, FREE, SWINGS_AGAIN, LUCKY, DIVES -> {
@@ -1358,7 +1382,7 @@ final class Evolved {
             case WOUNDS_LAND -> harm(n, at, "struck", null, e.n(), "Its wounds");
             case PAID_BLOOD -> harm(n, at, "struck", null, e.n(), "Paid in health");
             case CAUGHT -> {
-                say(at, on, "undying".equals(e.word()) ? "Cannot fall" : "Clings on");
+                say(at, on, "undying".equals(e.word()) ? "Cannot fall" : !"candle".equals(e.word()) ? "Clings on" : e.n() == 1 ? "One more turn" : e.n() + " more turns");
                 p.effect(at, "land", on, null, 0, plain("light"), null);
             }
             case MENDED -> {
@@ -1495,6 +1519,7 @@ final class Evolved {
                 p.put(at, Cue.Kind.MARK, "ring", on, null, 0, NONE, NONE, null);
             }
             case ONE_MORE -> say(at, on, "One more action");
+            case THING -> thing(e, at, card);
             case POWER_KEPT -> say(at, on, e.word() + " is kept");
             case TROPHY -> say(at, on, e.word());
 

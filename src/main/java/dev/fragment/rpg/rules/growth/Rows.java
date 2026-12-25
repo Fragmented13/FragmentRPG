@@ -69,6 +69,7 @@ final class Rows {
         if (c.full && !b.full || c.rider && !b.rider || c.missed && b.deg != Dice.MISS) return false;
         if (c.closed && (b.shut == null || b.shut == Faces.SCAR) || c.scar && b.shut != Faces.SCAR || c.shieldTook && b.took <= 0) return false;
         if (c.goaded && !(t != null && t.worn.containsKey(Mark.GOADED) && t.goadBy == u)) return false;
+        if (c.felled && b.by != u) return false;
         if (c.hitBefore && (b.cast == null || !b.cast.struck.contains(t))) return false;
         if (c.mine && (t == null || t.burnBy != u.slot && t.notes.litBy != u)) return false;
         if (c.nth != null && !u.notes.nth.merge(r.key, 1, Integer::sum).equals(c.nth)) return false;
@@ -107,6 +108,7 @@ final class Rows {
             if (phase == Phase.PRE) {
                 crit = true;
                 f.count("fired:" + r.src);
+                if (f.k.things() && f.data.treasure().item(r.src) != null) f.tell(Grew.What.THING, u, r.src).on(b.tgt).word("crit").say("a crit");
             } else {
                 act(u, r, b, f);
             }

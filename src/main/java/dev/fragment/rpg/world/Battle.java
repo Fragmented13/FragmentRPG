@@ -1017,6 +1017,11 @@ final class Battle {
         }
 
         @Override
+        public void nothing(dev.fragment.rpg.rules.Roll roll, dev.fragment.rpg.rules.Roll.Reading r, boolean crit) {
+            stage.nothing(roll, r, crit);
+        }
+
+        @Override
         public void dazzled(Unit target) {
             stage.dazzled(target);
         }

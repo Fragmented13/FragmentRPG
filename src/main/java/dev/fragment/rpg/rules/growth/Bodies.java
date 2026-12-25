@@ -19,6 +19,7 @@ final class Bodies {
     /** The living bodies of the other side that something of u's can land on: (FOES) nobody under the ground while another stands. */
     static List<Unit> above(Unit u) {
         List<Unit> live = living(u.opp);
+        if (Gear.fog(u)) live.removeIf(e -> !dev.fragment.rpg.rules.Dice.inFront(e));       // (THINGS) nor anybody behind a front in the fog
         if (u.side == Unit.PARTY) live.removeIf(e -> e.at == UnitDef.Rank.UNDER && !dev.fragment.rpg.rules.foes.Tricks.stands(e));
         return live;
     }

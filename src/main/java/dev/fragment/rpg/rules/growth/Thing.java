@@ -24,10 +24,11 @@ public final class Thing {
      * {@link #body} stands before the hero. LINK: {@link #body} and {@link #other} suffer together (no other: the shaft
      * waits in the body). SHAFT: a shaft in {@link #body} that calls lightning. SHUT: faces of the enemies' dice do nothing,
      * 1 to {@link #n}, for the whole {@link #band} or for the hero. STANCE: {@link #stance} holds. GROUND: {@link #ground}
-     * lies under {@link #rank} of {@link #side}. LANTERN: a light on {@link #body}.
+     * lies under {@link #rank} of {@link #side}. LANTERN: a light on {@link #body}. FOG: (THINGS) nobody of either side reaches
+     * a back rank that has a front.
      */
     public enum Kind {
-        CAST, COIL, PERCH, BEAST, WALL, POOL, BANNER, DIE, SNARE, WATCH, HELD, LINK, SHAFT, SHUT, STANCE, GROUND, LANTERN;
+        CAST, COIL, PERCH, BEAST, WALL, POOL, BANNER, DIE, SNARE, WATCH, HELD, LINK, SHAFT, SHUT, STANCE, GROUND, LANTERN, FOG;
 
         public final String word = name().toLowerCase(Locale.ROOT);
     }

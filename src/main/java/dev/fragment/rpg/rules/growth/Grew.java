@@ -83,7 +83,7 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         BURNS,
         /** Afterglow on one enemy more. on; n; m: health left. */
         ECHO,
-        /** A blow that would have felled a member leaves it at 1. on; word: "undying" (the band's light) or "cling" (his own). */
+        /** A blow that would have felled a member leaves it at 1. on; word: "undying" (the band's light), "cling" (his own) or "candle" (THINGS: n turns more, then it falls if nobody mended it). */
         CAUGHT,
         /** Health given. on; n: how much it truly gained; m: health now; word: "soak" when its shield gives it, "leftover" when what is left of one does, "wound" when an enemy gives back what it took, else null; other: that enemy. */
         MENDED,
@@ -187,7 +187,7 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         CHARGE,
         /** Its next move costs nothing. on. */
         FREE_MOVE,
-        /** He acts at once, out of his turn. on. */
+        /** He acts at once, out of his turn. on; n: how often (0: as his card has it). */
         ACTS_NOW,
         /** One more action this turn. on. */
         ONE_MORE,
@@ -195,6 +195,15 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         POWER_KEPT,
         /** He wears a creature's trick from the next fight on. on; word: the trophy's name; other: the creature. */
         TROPHY,
+        /**
+         * (THINGS) A thing did what no other kind here tells; {@code by} whose it is, {@code src} which (a weapon, a charm, a relic, a bottle). on: on whom;
+         * word: what. "first": it acts before everyone in round 1. "taunt": every blow at one goes at it; n: its turns. "empty": its mana is gone.
+         * "stores": n waits for her next mend. "rests": no turn in this round. "loaded": its shot is ready again. "sparks": n of them wait for its next
+         * Strike. "out": the turn it was left is over, and it falls. "crit": what a hit alone would not be; on: who is hit. "crown": a blow of n at on
+         * does nothing. "opens": a bottle of the belt is opened; rank: the enemies' it is thrown at, on: one of the fallen it is for.
+         * (Everything else a thing does comes as the kind that tells it, with the thing's name as {@code src}.)
+         */
+        THING,
 
         // ---- what lies, stands or waits
         /** Something is laid ({@link Thing}: its kind, whose it is, where, how long). thing; on, other, rank: as it has them; n: its count. */

@@ -96,6 +96,7 @@ final class Turns {
     static void turnStarts(Unit u, Field f) {
         boolean burnt = u.notes.burn0 > 0 && u.side == Unit.ENEMIES && u.burnBy >= 0;
         Unit by = burnt && u.burnBy < u.opp.size() ? u.opp.get(u.burnBy) : null;
+        if (f.k.things() && u.hp <= 0 && u.hero) Gear.catches(u, f, true);          // (THINGS) a Burn that would fell him: this turn is the one more he has
         if (by != null && by.hero && by.hp > 0) {
             Rows.event(by, Words.When.BITE, new Blow(by, u, null, null).read(Dice.HIT, 20, Math.max(1, Stats.round(u.burnD))), f);
         }
@@ -122,6 +123,7 @@ final class Turns {
             Map<Integer, Integer> now = new java.util.HashMap<>();
             for (Unit e : u.opp) now.put(e.slot, e.hp);
             u.notes.seenNow = now;
+            if (Grown.step(u, Own.SPARKS) != 0) Gear.spark(u, f);
             runThings(u, f);
             if (u.hp > 0) Rows.event(u, Words.When.TURN, new Blow(u, null, null, null), f);
         }
@@ -213,6 +215,7 @@ final class Turns {
         }
         u.notes.ended = f.turn;
         f.whole();
+        if (f.k.things()) Gear.burnsDown(u, f, true);
     }
 
     /**
@@ -515,7 +518,7 @@ final class Turns {
         else p.notes.straw2 = true;
         f.count("last straw");
         f.tell(What.ACTS_NOW, p, Grown.cardOf(p, Own.LAST_STRAW)).on(p).say("he acts at once");
-        f.todo.add(() -> f.rounds.actNow(p, Grown.own(p, Own.LAST_RUSH) != 0 ? 2 : 1));
+        f.todo.add(() -> f.rounds.actNow(p, Grown.own(p, Own.LAST_RUSH) != 0 ? 2 : 1, true));
     }
 
     /**

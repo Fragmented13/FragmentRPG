@@ -91,10 +91,19 @@ public final class Scenes {
 
     /** Every scene, in the model's order. */
     public static List<One> all() {
+        return of("growth_scenes.jsonl");
+    }
+
+    /** Every scene of what heroes wear and bottles do (Rules.THINGS). */
+    public static List<One> things() {
+        return of("things_scenes.jsonl");
+    }
+
+    private static List<One> of(String file) {
         List<One> out = new ArrayList<>();
         String last = null;
         int n = 0;
-        for (String line : Fixtures.lines("rules", "results", "d20", "growth_scenes.jsonl")) {
+        for (String line : Fixtures.lines("rules", "results", "d20", file)) {
             JsonObject o = JsonParser.parseString(line).getAsJsonObject();
             String check = o.get("check").getAsString();
             n = check.equals(last) ? n + 1 : 1;

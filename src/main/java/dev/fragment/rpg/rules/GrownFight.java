@@ -195,7 +195,9 @@ final class GrownFight implements Asks {
         Act a = null;
         if (quick) {
             Player.Quick q = player.quick(fight, u);
+            Player.Pour b = q == Player.Quick.BOTTLE ? player.bottle(fight, u) : null;
             if (q == Player.Quick.POTION && fight.supplies.potions > 0) a = Act.SIP;
+            else if (b != null && fight.bottleProblem(b.bottle(), b.at()) == null) a = Act.bottle(b.bottle(), b.at());
             else if (q == Player.Quick.POWER && fight.canPower()) a = Act.POWER;
             else {
                 Order o = player.quickMove(fight, u);

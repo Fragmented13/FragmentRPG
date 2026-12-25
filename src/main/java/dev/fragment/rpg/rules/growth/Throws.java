@@ -35,9 +35,10 @@ final class Throws {
     /**
      * The move as it stands at this moment: a giant's blows at one are half as large again and strike the target's whole rank,
      * with their status; a borrowed element and its status are the last another hero's move carried (none yet: plain arrows).
-     * quiet: for the simulated player's sums, nothing is told.
+     * (THINGS) A Strike that throws sparks throws those its bearer has. quiet: for the simulated player's sums, nothing is told.
      */
     static Move asCast(Unit u, Move s, Field f, boolean quiet) {
+        if (s.strike && !s.bare && Grown.step(u, Own.SPARKS) != 0) s = Gear.sparks(u, s, quiet);
         if (s.kind == Skill.Kind.ATTACK && s.target == Skill.Target.ONE) {
             boolean giant = false;
             for (Thing th : u.things) giant |= th.kind == Thing.Kind.STANCE && th.stance == Words.Stance.GIANT;
@@ -133,6 +134,7 @@ final class Throws {
                 else rest.clear();
             }
             case ILL -> rest.removeIf(e -> Harm.ills(e) == 0);
+            case AIMING -> rest.removeIf(e -> !Gear.aimsAt(e, u));             // (THINGS) whose shown blow is at him alone
             case ALL -> { }
         }
         if (s.spread == Words.Spread.SIDES && s.splashTo == Words.Splash.BESIDE) return j < rest.size() ? List.of(rest.get(j)) : List.of();
@@ -406,7 +408,7 @@ final class Throws {
         if (p.hp <= 0) return;
         Move s = null;
         if (x.skill().equals(Skill.STRIKE)) {
-            s = Grown.strikeOf(f, p);
+            s = Grown.strikeOf(f, p, true);
         } else {
             for (Skill k : p.kit) if (s == null && k.name.equals(x.skill())) s = Move.full(k);
             if (s == null) s = f.growth.move(x.skill(), p.grown.taken.forms, p.grown.taken.cards, p.name);

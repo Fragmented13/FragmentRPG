@@ -85,6 +85,8 @@ final class Harm {
                 t.notes.clung++;
                 f.count("caught");
                 f.say(What.CAUGHT).on(t).word("cling").line("    " + t.name + " clings on (1 left)");
+            } else if (f.k.things()) {
+                Gear.catches(t, f, false);              // (THINGS) one more turn first
             }
         }
         if (ag != null && took > 0) {
@@ -160,6 +162,7 @@ final class Harm {
         if (t.side == Unit.PARTY) {
             for (Thing th : new ArrayList<>(t.things)) f.ends(th, 0);
             if (t.at == UnitDef.Rank.AWAY) t.at = null;
+            if (f.k.things()) Gear.friendFalls(t, by, f);
             return;
         }
         f.gone.add(t);
@@ -180,7 +183,10 @@ final class Harm {
         }
         Hits.markFalls(t, by, f);
         for (Unit h : t.opp) {
-            if (h.hp > 0 && h.grown != null && !h.grown.quiet()) Rows.event(h, Words.When.FALLS, new Blow(h, t, null, null, had), f);
+            if (h.hp <= 0 || h.grown == null || h.grown.quiet()) continue;
+            Blow x = new Blow(h, t, null, null, had);
+            x.by = by;
+            Rows.event(h, Words.When.FALLS, x, f);
         }
         Hits.followKill(t, by, f);
     }

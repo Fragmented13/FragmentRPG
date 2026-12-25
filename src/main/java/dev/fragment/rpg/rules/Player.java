@@ -6,8 +6,8 @@ package dev.fragment.rpg.rules;
  * this interface, so {@link Fight#play} and {@link Run#play} can run a fight or a run in one call.
  */
 public interface Player {
-    /** A turn's one quick action: nothing, a potion, or a quick class power (Grit, Draw Deep). */
-    enum Quick { NONE, POTION, POWER }
+    /** A turn's one quick action: nothing, a potion, another bottle of the belt ({@link #bottle}), or a quick class power (Grit, Draw Deep). */
+    enum Quick { NONE, POTION, BOTTLE, POWER }
 
     /** As a member's turn starts, before its action. Not asked before the second action of an Onrush. */
     Quick quick(Fight fight, Unit member);
@@ -84,6 +84,14 @@ public interface Player {
     /** A hero's card offer at an even level ({@link Run#cardOffer}): the slot it takes. By default the simulated player's pick, drawn with the offer. */
     default int card(Run run, CardRun.Offer offer) {
         return offer.slots().indexOf(offer.taken());
+    }
+
+    /** (THINGS) A bottle, and at whom: an enemy of the rank it is thrown at, one of the fallen, or null. */
+    record Pour(dev.fragment.rpg.rules.growth.Treasure.Item bottle, Unit at) { }
+
+    /** (THINGS) Which of {@link Fight#bottles} is opened, after {@link Quick#BOTTLE}. */
+    default Pour bottle(Fight fight, Unit member) {
+        return null;
     }
 
     /**

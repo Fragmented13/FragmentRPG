@@ -64,6 +64,15 @@ final class Verbs {
             case ALL -> {
                 return Bodies.above(u);
             }
+            case FRONT -> {
+                List<Unit> out = Bodies.above(u);
+                out.removeIf(e -> !Dice.inFront(e));
+                return out;
+            }
+            case NEXT_ALLY -> {                         // (THINGS) whoever of the band comes next and has no such roll waiting
+                for (Unit p : after(u)) if (!p.anthem) return List.of(p);
+                return List.of();
+            }
             case BURNING -> {
                 List<Unit> out = Bodies.above(u);
                 out.removeIf(e -> e.burnT <= 0);
@@ -92,6 +101,20 @@ final class Verbs {
         }
     }
 
+    /** The other members who stand, in the order they act before u's next turn: those after it this round, then those before it. */
+    private static List<Unit> after(Unit u) {
+        List<Unit> out = others(u);
+        out.sort((a, b) -> {
+            boolean x = comes(u, a), y = comes(u, b);
+            return x != y ? (x ? -1 : 1) : a.order != b.order ? b.order - a.order : a.slot - b.slot;
+        });
+        return out;
+    }
+
+    private static boolean comes(Unit u, Unit p) {
+        return p.order != u.order ? p.order < u.order : p.slot > u.slot;
+    }
+
     private static List<Unit> others(Unit u) {
         List<Unit> out = Dice.living(u.team);
         out.remove(u);
@@ -104,7 +127,7 @@ final class Verbs {
 
     /**
      * What a verb's x is a share of: the damage the blow did (blow); what a full hit of it would do (full); the hero's own
-     * Magic or Power; one bite of its Burn; its own full health; its arrows in the body; what a power gave; what the body has
+     * Magic or Power, or the larger of them (best); one bite of its Burn; its own full health; its arrows in the body; what a power gave; what the body has
      * lost since the start of the hero's last turn (round).
      */
     private static double basis(Unit u, Unit t, Row.Deed d, Blow b, Field f) {
@@ -113,6 +136,7 @@ final class Verbs {
             case "full" -> t.hp > 0 ? Dice.damage(f.k, u, t, b.skl) * b.share : 0.0;
             case "magic" -> u.magic * u.out;
             case "power" -> u.power * u.out;
+            case "best" -> Gear.best(u);
             case "bite" -> Harm.bite(f, u);
             case "health" -> u.maxHp;
             case "arrows" -> {
@@ -431,6 +455,19 @@ final class Verbs {
                     f.tell(What.WEARS, u, src).on(t).word(Mark.NAILED).n(Mark.UNTIL_USED).say(t.name + " acts last from now on");
                 }
             }
+            // (THINGS) what only a thing does
+            case ACT -> Gear.act(u, t, d, f, src);
+            case HIDE -> Gear.hide(u, t, d, f, src);
+            case FIRST -> Gear.first(u, t, f, src);
+            case TAUNT -> Gear.taunt(u, t, d, f, src);
+            case EMPTY -> Gear.empty(u, t, f, src);
+            case IGNITE -> Gear.ignite(u, t, d, f, src);
+            case FORESEE -> Harm.hold(u, t, f, src);
+            case STORE -> Gear.store(u, d, b, f, src);
+            case GULP -> Gear.gulp(u, t, f);
+            case FILL -> Gear.fill(u, t, f, src);
+            case FOG -> Gear.fog(u, d, f, src);
+            case ROUSE -> Gear.rouse(u, t, d, f, src);
         }
         return true;
     }

@@ -33,6 +33,16 @@ public final class Hooks {
         Harm.fallen(e, by, e.field, null);
     }
 
+    /** (THINGS) Does fog stand before the back ranks of the fight this unit is in? */
+    public static boolean fog(Unit u) {
+        return Gear.fog(u);
+    }
+
+    /** (THINGS) How far before everyone a unit's place in this round's order is, beside its number. */
+    public static int ahead(Unit u, int round) {
+        return Gear.ahead(u, round);
+    }
+
     // ---- what a roll asks
 
     /** What a move that costs c costs a hero with growth: nothing for a stolen or a freed one; half after a Strike (BEATS 2). */

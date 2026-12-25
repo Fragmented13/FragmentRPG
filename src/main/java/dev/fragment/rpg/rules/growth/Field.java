@@ -48,6 +48,8 @@ public final class Field {
     int nailed;
     /** The round and the turn, counted, for what happens once in one. */
     int round, turn;
+    /** (THINGS) The fight's first big blow has come to nothing (Own.CROWN). */
+    boolean crowned;
 
     record Lent(Skill.Element element, Unit by) { }
 
