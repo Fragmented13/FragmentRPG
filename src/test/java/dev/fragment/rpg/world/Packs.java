@@ -200,6 +200,13 @@ final class Packs {
         return out;
     }
 
+    /** How much of one's head nobody hides. */
+    static double head(List<Stage.Seat> seats, Stage.Shot shot, int i) {
+        double[][] shapes = new double[seats.size()][];
+        for (int k = 0; k < shapes.length; k++) shapes[k] = Crowd.outline(seats.get(k), shot, LOOK.fov(), 0);
+        return free(seats, shapes, i, Crowd.outline(seats.get(i), shot, LOOK.fov(), 1 - Crowd.HEAD), shot);
+    }
+
     /** How much of an outline of one of them is free of whoever stands nearer to the eye. */
     private static double free(List<Stage.Seat> seats, double[][] shapes, int i, double[] of, Stage.Shot shot) {
         double x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;

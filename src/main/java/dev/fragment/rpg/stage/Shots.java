@@ -39,6 +39,7 @@ public final class Shots {
                     View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + side * watch * k * s.side() * tall, up + over}, at);
                     if (asked == null) asked = v;
                     if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;
+                    if (far < 1 && Math.abs(above(v, new double[]{star.f(), star.r(), tall})) > 0.88 * Math.toRadians(fov) / 2) continue;       // nearer than asked only with a little air over its head
                     if (!s.alone() || alone(v, star, all, fov, aspect)) return v;
                     if (seen == null) seen = v;
                 }

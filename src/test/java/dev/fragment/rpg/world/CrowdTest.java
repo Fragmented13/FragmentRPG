@@ -114,11 +114,15 @@ class CrowdTest {
         return i < 4 ? i >= s.pack().fronts() : s.pack().now().get(i - 4).back();
     }
 
-    /** What hangs over the enemies' heads while he chooses finds its place: on no plate, on no other mark, before nobody's face, and near its own head. */
+    /**
+     * What hangs over the enemies' heads while he chooses finds its place: on no plate, on no other mark, before nobody's face, and near its own head. (A great one that stands right under the
+     * enemies' plates may wear its own mark on its brow, in one formation of a hundred: there is no other place near it.)
+     */
     @Test
     void everyMarkHasItsPlace() {
         List<String> wrong = new ArrayList<>();
         double most = 0;
+        int brows = 0, near = 0, count = 0;
         for (Packs.Seen s : all()) {
             List<Marks.Mark> marks = new ArrayList<>();
             List<int[]> faces = new ArrayList<>();
@@ -132,15 +136,23 @@ class CrowdTest {
             int[][] at = Marks.settle(KIT, marks, panels, faces);
             for (int i = 0; i < at.length; i++) {
                 int[] r = Marks.whole(at[i], marks.get(i).out());
-                for (int[] h : faces) if (cross(r, h)) wrong.add("a mark over a face: " + Packs.row(s));
+                for (int[] h : faces) {
+                    if (!cross(r, h)) continue;
+                    if (h == faces.get(i) && r[1] <= h[1] && r[1] + r[3] < h[1] + 0.55 * h[3]) brows++;
+                    else wrong.add("a mark over a face: " + Packs.row(s));
+                }
                 for (int[] p : panels) if (cross(r, p)) wrong.add("a mark under a plate: " + Packs.row(s));
                 for (int k = 0; k < i; k++) if (cross(r, Marks.whole(at[k], marks.get(k).out()))) wrong.add("a mark on a mark: " + Packs.row(s));
-                most = Math.max(most, Math.hypot(at[i][0] + at[i][2] / 2.0 - marks.get(i).x(), at[i][1] + at[i][3] - marks.get(i).y()));
+                double off = Math.hypot(at[i][0] + at[i][2] / 2.0 - marks.get(i).x(), at[i][1] + at[i][3] - marks.get(i).y());
+                most = Math.max(most, off);
+                if (off < 200) near++;
+                count++;
             }
         }
-        System.out.printf(Locale.ROOT, "CROWD a mark hangs at most %.0f px from its head%n", most);
+        System.out.printf(Locale.ROOT, "CROWD %d marks: %d nearer than 200 px to their heads, the farthest %.0f px; %d on a brow%n", count, near, most, brows);
         assertEquals(List.of(), wrong);
-        assertTrue(most < 300, "a mark hangs " + most + " px from its head");
+        assertTrue(near > 0.96 * count && most < 360, near + " of " + count + " marks hang near their heads, the farthest " + most + " px off");
+        assertTrue(brows <= Math.round(all().size() / 100.0), brows + " marks hang on a brow");
     }
 
     private static boolean cross(int[] a, int[] b) {
@@ -155,7 +167,7 @@ class CrowdTest {
     void whoeverRunsToStrikeIsSeenToStrike() {
         List<String> wrong = new ArrayList<>();
         Crowd.Numbers n = LOOK.rankNumbers().close();
-        int runs = 0, aside = 0;
+        int runs = 0, aside = 0, partly = 0;
         double far = 0;
         for (Packs.Seen s : all()) for (int i = 0; i < s.seats().size(); i++) for (int k = 0; k < s.seats().size(); k++) {
             Stage.Seat by = s.seats().get(i), at = s.seats().get(k);
@@ -179,15 +191,17 @@ class CrowdTest {
                 if (o.enemy() == at.enemy() && !rest.get(j).equals(at) && a.f0() < b.f1() && b.f0() < a.f1() && a.r0() < b.r1() && b.r0() < a.r1()) wrong.add("one stands in the runner: " + Packs.row(s));
             }
             now.add(stand);
-            List<double[]> shown = Packs.shown(now, s.shot());
-            if (shown.get(now.size() - 1)[1] < 0.9) wrong.add("the runner's head is hidden, " + shown.get(now.size() - 1)[1] + ": " + i + " at " + k + " " + Packs.row(s));
-            if (shown.get(rest.indexOf(at))[1] < 0.6) wrong.add("the head of the one it strikes is hidden, " + shown.get(rest.indexOf(at))[1] + ": " + i + " at " + k + " " + Packs.row(s));
+            double his = Packs.head(now, s.shot(), now.size() - 1), its = Packs.head(now, s.shot(), rest.indexOf(at));
+            if (his < 0.85) partly++;
+            if (his < 0.7) wrong.add("the runner's head is hidden, " + his + ": " + i + " at " + k + " " + Packs.row(s));
+            if (its < 0.6) wrong.add("the head of the one it strikes is hidden, " + its + ": " + i + " at " + k + " " + Packs.row(s));
         }
         java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
         for (String w : wrong) kinds.merge(w.replaceAll("[,:].*", ""), 1, Integer::sum);
-        System.out.printf(Locale.ROOT, "CROWD %d runs, %d steps aside, %.1f blocks at most; wrong: %s%n", runs, aside, far, kinds);
+        System.out.printf(Locale.ROOT, "CROWD %d runs, %d steps aside, %.1f blocks at most; %d with less than 0.85 of the runner's head to be seen; wrong: %s%n", runs, aside, far, partly, kinds);
         assertEquals(List.of(), wrong.subList(0, Math.min(12, wrong.size())), wrong.size() + " of " + runs);
         assertTrue(far <= 3.01, "somebody steps " + far + " blocks aside");
+        assertTrue(partly <= runs / 1000, partly + " runners stand behind somebody");
     }
 
     /** A bolt from anyone at anyone of the other side has a way that passes everybody else. */

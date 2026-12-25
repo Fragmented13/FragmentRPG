@@ -239,6 +239,9 @@ public final class Extras {
         int lead;
         Unit whom;
         double[] seat, target;
+        /** Where it drifts from and to, and since when; no goal while it hangs still. */
+        double[] from, goal;
+        long drifts = -DRIFTS;
 
         Guest(Forms.Guest look, String creature, Unit by, String where, double count, long came) {
             this.look = look;
@@ -256,7 +259,7 @@ public final class Extras {
         boolean show(long now, Where w, List<Shown> out) {
             int goes = look == null ? GOES : look.goes(), comes = calm ? 0 : look == null ? COMES : look.comes();
             if (left >= 0 && now >= left + goes) return false;
-            double[] s = seat(this, w);
+            double[] s = seat(this, w, now);
             if (s != null) seat = s;
             if (seat == null) return true;                      // nobody it could stand by, now
             double[] at = seat.clone(), to = null;
@@ -352,7 +355,7 @@ public final class Extras {
     }
 
     /** Where a guest stands: see {@link Forms.Guest}. */
-    private double[] seat(Guest g, Where w) {
+    private double[] seat(Guest g, Where w, long now) {
         double up = g.look == null ? 0 : g.look.up();
         double[] by = g.by == null ? null : w.feet(g.by);
         if (g.where.equals("perch")) {
@@ -361,9 +364,43 @@ public final class Extras {
             return on;
         }
         if (g.by == null) return null;
-        if (g.seat != null && (g.where.equals("over") || g.look != null && g.look.painted())) return g.seat;           // what is no creature stays where it came
+        if (g.seat != null && (g.where.equals("over") || g.look != null && g.look.painted())) return drift(g, w, now);           // what is no creature stays where it came
         double[] at = asked(g, up, by, w);
         return at == null || g.look == null || !g.look.painted() ? at : clear(g, at, w);
+    }
+
+    /** How long what hangs over a side takes to another place there, ms. */
+    private static final int DRIFTS = 700;
+
+    /** What hangs over a side stays where it came. When those under it have taken other places and it hangs before a head now, it drifts on to where it hides nobody. */
+    private double[] drift(Guest g, Where w, long now) {
+        if (g.goal == null && now - g.drifts > 2 * DRIFTS && g.where.equals("over") && g.look != null && g.look.painted() && g.look.box() != null && before(g, w) != null) {
+            double[] at = asked(g, g.look.up(), w.feet(g.by), w), to = at == null ? null : clear(g, at, w);
+            g.drifts = now;
+            if (to != null && Math.hypot(to[0] - g.seat[0], to[1] - g.seat[1]) + Math.abs(to[2] - g.seat[2]) > 0.1) {
+                g.from = g.seat;
+                g.goal = to;
+            }
+        }
+        if (g.goal == null) return g.seat;
+        double k = calm ? 1 : Math.max(0, Math.min(1, (now - g.drifts) / (double) DRIFTS));
+        k = k * k * (3 - 2 * k);
+        double[] at = {g.from[0] + (g.goal[0] - g.from[0]) * k, g.from[1] + (g.goal[1] - g.from[1]) * k, g.from[2] + (g.goal[2] - g.from[2]) * k};
+        if (k >= 1) g.goal = null;
+        return at;
+    }
+
+    /** Whose head a painted guest hides from the fight's eye where it stands; null for nobody's. */
+    private Unit before(Guest g, Where w) {
+        double[] eye = w.eye(), b = g.look.box();
+        double k = g.look.size();
+        if (eye == null) return null;
+        for (int side : new int[]{Unit.PARTY, Unit.ENEMIES}) for (Unit u : w.side(side)) {
+            double[] f = w.stands(u);
+            if (f != null && Shots.crosses(eye, new double[]{f[0], f[1], 0.92 * w.box(u).tall()}, new double[]{g.seat[0] - b[0] * k, g.seat[1] - b[1] * k, g.seat[2] + b[2] * k},
+                    new double[]{g.seat[0] + b[0] * k, g.seat[1] + b[1] * k, g.seat[2] + b[3] * k})) return u;
+        }
+        return null;
     }
 
     /** Where a guest hides nobody: of the places round the one it asks for the nearest from which it stands before no head, in nobody and in no other guest. */
@@ -466,19 +503,13 @@ public final class Extras {
         return new double[]{f, r - 1.25};
     }
 
-    /** Which of those who stand and are no creatures hide a head from the fight's eye: their word and whose head (for a test). */
+    /** Which of those who stand and are no creatures hide a head from the fight's eye: their word and whose head (for a test). One that is on its way out of it is not counted. */
     public List<String> hiding(Where w) {
         List<String> out = new ArrayList<>();
-        double[] eye = w.eye();
         for (Guest g : guests.values()) {
-            if (eye == null || g.seat == null || g.left >= 0 || g.look == null || !g.look.painted() || g.look.box() == null) continue;
-            double[] b = g.look.box();
-            double k = g.look.size();
-            for (int side : new int[]{Unit.PARTY, Unit.ENEMIES}) for (Unit u : w.side(side)) {
-                double[] f = w.stands(u);
-                if (f != null && Shots.crosses(eye, new double[]{f[0], f[1], 0.92 * w.box(u).tall()}, new double[]{g.seat[0] - b[0] * k, g.seat[1] - b[1] * k, g.seat[2] + b[2] * k},
-                        new double[]{g.seat[0] + b[0] * k, g.seat[1] + b[1] * k, g.seat[2] + b[3] * k})) out.add(g.look.word() + " before the " + u.name);
-            }
+            if (g.seat == null || g.left >= 0 || g.look == null || !g.look.painted() || g.look.box() == null || g.goal != null) continue;
+            Unit u = before(g, w);
+            if (u != null) out.add(g.look.word() + " before the " + u.name);
         }
         return out;
     }

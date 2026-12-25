@@ -133,7 +133,9 @@ class CastsTest {
                 assertEquals("Fly", gone.clip());
                 double[] a = last.get(0).at(), z = gone.at(), end = b.middle(to);
                 assertTrue(Math.abs(a[0] - z[0]) + Math.abs(a[1] - z[1]) + Math.abs(a[2] - z[2]) < 0.05, l.model() + " jumps as it leaves");
-                assertTrue(Math.hypot(there.at()[0] - end[0], there.at()[1] - end[1]) < 0.05 && Math.abs(there.at()[2] - end[2]) < 0.05, l.model() + " does not arrive");
+                // (where somebody stands before the target it lands on the side of it that faces the eye, Stage.path)
+                double aside = there.at()[1] - end[1];
+                assertTrue(Math.abs(there.at()[0] - end[0]) < 0.05 && aside > -0.05 && aside < 0.05 + 0.9 * b.box(to).halfWide() && Math.abs(there.at()[2] - end[2]) < 0.05, l.model() + " does not arrive");
                 assertTrue(Math.abs(half.at()[0] - z[0]) > 1, "it is on its way");
                 assertTrue(c.shown(2000, b).isEmpty(), l.model() + " is still there");
             }

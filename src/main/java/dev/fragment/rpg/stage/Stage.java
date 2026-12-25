@@ -376,7 +376,7 @@ public final class Stage {
         }
         double tall = 0;
         for (Seat s : other) tall = Math.max(tall, s.size().tall());
-        for (double up = tall + 0.5; up <= tall + 3.0001; up += 0.5) {
+        for (double up = tall + 0.5; up <= tall + 5.0001; up += 0.5) {
             // a curve passes half-way to the point it is drawn toward
             Path way = new Path(from, new double[]{(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 2 * up - (from[2] + to[2]) / 2}, to);
             int n = struck(way, other, margin, null);

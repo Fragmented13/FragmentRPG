@@ -1014,7 +1014,8 @@ final class OnFoot implements Questions.Host {
         List<double[]> sizes = new ArrayList<>();
         for (Unit u : foes) {
             Look.UnitLook l = look.unit(u.name);
-            sizes.add(l == null ? new double[]{1, 2} : new double[]{2 * l.box().halfWide(), l.box().tall()});
+            double k = l == null || l.scale() <= 0 ? 1 : l.scale();           // (the lands' bosses are drawn larger than their boxes, Dec 24)
+            sizes.add(l == null ? new double[]{1, 2} : new double[]{2 * k * l.box().halfWide(), k * l.box().tall()});
         }
         if (!realm.stands(clearing)) Compat.after(world, () -> {              // (the far part of the land is still being made: he is quicker than the game)
             if (state != State.DONE && n == asked && !realm.stands(clearing)) chat("The road ahead is still being laid: a moment.");
