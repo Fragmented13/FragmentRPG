@@ -106,7 +106,7 @@
   "bear-falls": {"length": 3700, "on": 3500, "down": 1400, "beats": [
     {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 19.2, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
     {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "clip", "role": "break"}, {"at": 0, "do": "piece", "piece": "Void_Leaves", "where": "it"}, {"at": 40, "do": "sound", "as": "tear"},
-    {"at": 120, "do": "sound", "as": "voice", "loud": 0.7}, {"at": 600, "do": "shake", "jolt": 0.5, "ms": 100}, {"at": 1400, "do": "lies", "model": "Bear_Grizzly", "idle": "Sleep", "size": 1.1, "ms": 9000},
+    {"at": 120, "do": "sound", "as": "voice", "loud": 0.7}, {"at": 600, "do": "shake", "jolt": 0.5, "ms": 100}, {"at": 1400, "do": "lies", "model": "Bear_Grizzly", "idle": "Sleep", "size": 1.1, "ms": 60000},
     {"at": 2033, "do": "sound", "as": "snap"}, {"at": 2033, "do": "sound", "as": "falls"}, {"at": 2033, "do": "shake", "jolt": 1.8, "ms": 266}, {"at": 2300, "do": "sound", "as": "crack", "loud": 0.4},
     {"at": 2350, "do": "sound", "as": "crack", "loud": 0.35}, {"at": 2400, "do": "sound", "as": "crack", "loud": 0.3}, {"at": 2700, "do": "light-back", "ms": 950, "last": true},
     {"at": 3500, "do": "overview", "speed": 1.0, "last": true}, {"at": 3560, "do": "panels", "show": true, "last": true}]},

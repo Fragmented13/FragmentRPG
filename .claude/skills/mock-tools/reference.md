@@ -56,7 +56,8 @@ they live in a folder outside the repository (the script refuses one inside) and
 - `design/render/moments6.py`: what stands in the world between the blows (Dec 24): the band's standard and great weapons, trophies, what is won, the ring of a level, what
   each of the 92 evolutions shows, the bosses' entrances, the lands' gates, a camp's lamps and fire. `look <word>[,<word>] [out.png]` draws one in its moments, `export
   [<word>,..]` writes the pack's files and `rpg/pieces.json` (never by hand). A scene through its own camera: `Reel out.jsonl victory <seed> <land> - <nth>`,
-  `scene "<boss>" enters|won|lost`, then `reel6.py`.
+  `scene "<boss>" enters|falls|won|lost`, then `reel6.py`. The last blow, the boss's fall and the victory in one: `victory` with `-Dreel.tail=230`.
+- `design/render/falls6.py`: what the eight bosses leave as they fall (a belly that bursts, a crown that rolls, ...); `moments6.py look|export` knows its words.
 - `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.
 - `design/render/map6.py` with `map6.c`: lands and small pieces built of blocks and drawn by casting a ray a pixel (sun, soft shadow, sky, lamps, block patterns).
   `land wood|reach|cold out.png [--quick]`, `pieces`, `bits` (paper, boards, seals, needles), `road`, `export [lands] [pieces] [paper]`; a land's raw picture is kept in

@@ -1168,7 +1168,12 @@ final class OnFoot implements Questions.Host {
         for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) taken.add(band.members.get(i).pos);
         int nth = 0, stands = 0;
         for (Runner r : runners) {
-            if (!(r instanceof PieceCue p) || !p.keep || !p.look.stays() || !p.there() || !p.ours()) continue;      // (the bear the Void let go of sleeps on where it lay)
+            if (!(r instanceof PieceCue p) || !p.keep || !p.look.stays() || !p.there()) continue;
+            if (!p.ours()) {
+                sleeps(p, at, eye, yaw);
+                taken.add(p.at);
+                continue;
+            }
             Vector3d to = aside(at, eye, yaw, nth++ % 2 == 0 ? 1 : -1, taken);
             if (to == null) {
                 p.goes(System.currentTimeMillis());                     // no room beside the way: it goes
@@ -1180,6 +1185,25 @@ final class OnFoot implements Questions.Host {
         }
         log("he looks along the road out of clearing %d, %d things of the scene beside it, %d had no room", c, stands, nth - stands);
     }
+
+    /** The bear the Void has let go of (SceneCue, "lies") sleeps on where it fell, but so far off the way he will walk that he does not go through it. */
+    private void sleeps(PieceCue p, Vector3d at, Vector3d eye, float yaw) {
+        double fx = -Math.sin(yaw), fz = -Math.cos(yaw), dx = p.at.x - at.x, dz = p.at.z - at.z;
+        double along = dx * fx + dz * fz, off = -dx * fz + dz * fx;
+        if (along < 0 || Math.abs(off) >= BESIDE) return;
+        for (int side : off < 0 ? new int[]{-1, 1} : new int[]{1, -1}) {
+            Vector3d to = new Vector3d(at.x + fx * along - fz * BESIDE * side, at.y, at.z + fz * along + fx * BESIDE * side);
+            double y = Feet.floor(world, to.x, at.y, to.z, 1.3, 1.6);
+            if (Double.isNaN(y)) continue;
+            to.y = y;
+            if (Feet.free(world, eye, new Vector3d(to).add(0, 1, 0)) < 0.97) continue;
+            p.moves(to, PieceCue.toward(to, eye));
+            return;
+        }
+    }
+
+    /** How far from the middle of his way it sleeps, blocks. */
+    private static final double BESIDE = 3.4;
 
     /** A place at the side of the way he looks, on one side first and then the other, seen from his eyes and with nobody in it; null if there is none. */
     private Vector3d aside(Vector3d at, Vector3d eye, float yaw, int first, List<Vector3d> taken) {
