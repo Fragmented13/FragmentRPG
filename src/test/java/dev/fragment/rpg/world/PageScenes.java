@@ -230,11 +230,7 @@ final class PageScenes {
         UICommandBuilder now = page(evo, evo.tabs().size(), null, mage);
         PageView.taken(now, kit, look, evo, 0, 9000, false);
         l.add(new HudScenes.Named("evolve_taken", now));
-        for (int t : new int[]{0, 220, 330, 420, 540, 700, 790, 835, 880, 970, 1105, 1150}) {
-            UICommandBuilder on = page(evo, evo.tabs().size(), null, mage);
-            PageView.taken(on, kit, look, evo, 0, t, false);
-            l.add(new HudScenes.Named("evolves_" + String.format("%04d", t), on));
-        }
+        for (int t : new int[]{0, 220, 330, 420, 540, 700, 790, 835, 880, 970, 1105, 1150}) l.add(new HudScenes.Named("evolves_" + String.format("%04d", t), evolves(t)));
         Asks[] found = new Asks[6];
         int[] raise = {1, -1, 0, 1, -1, 0};
         String[] names = {"event", "helper", "shrine", "station", "beds", "trader"};
@@ -355,6 +351,14 @@ final class PageScenes {
             four.add(PageView.starts(s, j.party().get(i), i == mine ? PageView.YOURS : dev.fragment.rpg.stage.Story.defaults().hero(s.name()).line()));
         }
         return PageView.begins(four, BAND[mine], dev.fragment.rpg.rules.RoadBook.defaults().lands.size(), j.where().stops(), j.lossesLeft());
+    }
+
+    /** A spell breaks open and its new form stands there, so many ms after it was taken. */
+    UICommandBuilder evolves(int ms) {
+        Page.Cards evo = evolve("Mage", 5, "Frost Bolt", Map.of(), held("Twin Flame", 1));
+        UICommandBuilder cmd = page(evo, evo.tabs().size(), null, i -> seat("Mage"));
+        PageView.taken(cmd, kit, look, evo, 0, ms, false);
+        return cmd;
     }
 
     UICommandBuilder first(long ms) {

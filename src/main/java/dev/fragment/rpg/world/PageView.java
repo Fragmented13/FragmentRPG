@@ -911,7 +911,7 @@ final class PageView {
     static Walker starts(Seat seat, dev.fragment.rpg.rules.Unit u, String said) {
         List<Became> knows = new ArrayList<>();
         for (Skill s : u.kit) if (knows.isEmpty() && s.cost > 0) knows.add(new Became(Road.SKILL + s.name, s.name, s.cost + " mana"));     // (a plain blow everybody has)
-        if (u.classPower != null) knows.add(new Became("Mini_" + Kit.key(u.classPower.label), u.classPower.label, "Twice a day"));
+        if (u.classPower != null) knows.add(new Became("Mini_" + Kit.key(u.classPower.label), u.classPower.label, u.usesMax == 1 ? "Once a day" : u.usesMax == 2 ? "Twice a day" : u.usesMax + " times a day"));     // (until the next camp, and a day ends at one)
         if (u.sig != null) knows.add(new Became(Road.SKILL + u.sig.name, u.sig.name, "At full charge"));
         return new Walker(seat, u.level, -1, List.copyOf(knows), said);
     }
