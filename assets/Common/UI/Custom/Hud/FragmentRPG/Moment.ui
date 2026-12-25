@@ -53,6 +53,19 @@ Group #RpgMoment {
       }
     }
 
+    Group #RpgRaysBlood {
+      Anchor: (Left: 650, Top: -80, Width: 620, Height: 620);
+      LayoutMode: Full;
+      Visible: false;
+
+      Sprite #RpgRaysBloodStrip {
+        Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
+        TexturePath: "Kit/Rays_Blood.png";
+        Frame: (Width: 128, Height: 128, PerRow: 6, Count: 24);
+        FramesPerSecond: 14;
+      }
+    }
+
     Group #RpgMotesGold {
       Anchor: (Left: 390, Top: 60, Width: 1140, Height: 320);
       LayoutMode: Full;
@@ -113,6 +126,36 @@ Group #RpgMoment {
       }
     }
 
+    Group #RpgMotesEmber {
+      Anchor: (Left: 390, Top: 636, Width: 1140, Height: 320);
+      LayoutMode: Full;
+      Visible: false;
+
+      Group #RpgMotesEmber0 {
+        Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+        LayoutMode: Full;
+
+        Sprite #RpgMotesEmber0Strip {
+          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          TexturePath: "Kit/Motes_Ember.png";
+          Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
+          FramesPerSecond: 12;
+        }
+      }
+
+      Group #RpgMotesEmber1 {
+        Anchor: (Left: 900, Top: 0, Width: 240, Height: 320);
+        LayoutMode: Full;
+
+        Sprite #RpgMotesEmber1Strip {
+          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          TexturePath: "Kit/Motes_Ember.png";
+          Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
+          FramesPerSecond: 12;
+        }
+      }
+    }
+
     Group #RpgMomentBlaze {
       Anchor: (Left: 603, Top: -127, Width: 714, Height: 714);
       Background: "Kit/TwentyOurs_0.png";
@@ -146,6 +189,59 @@ Group #RpgMoment {
       Anchor: (Left: 360, Top: 396, Width: 1200, Height: 42);
       Style: (FontSize: 30, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
+    }
+
+    Group #RpgMomentStrip {
+      Anchor: (Left: 554, Top: 954, Width: 812, Height: 74);
+      Background: (TexturePath: "Kit/SlabFoe.png", Border: 17);
+      Visible: false;
+    }
+
+    Group #RpgMomentSay {
+      Anchor: (Left: 590, Top: 966, Width: 740, Height: 48);
+      LayoutMode: Left;
+      Visible: false;
+
+      Label #RpgMomentSayA {
+        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 9, Height: 48);
+      }
+
+      Label #RpgMomentSayB {
+        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 9, Height: 48);
+      }
+
+      Label #RpgMomentSayC {
+        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 9, Height: 48);
+      }
+
+      Label #RpgMomentSayD {
+        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 9, Height: 48);
+      }
+
+      Label #RpgMomentSayE {
+        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
     }
   }
 }

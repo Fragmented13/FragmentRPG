@@ -236,7 +236,12 @@ public final class Moments {
         return own != null ? own : sounds.get(name);
     }
 
-    /** What a player is told of an ordinary enemy the first time he meets one, by its name in the rules. */
+    /** A line of a scene as it is read where none of it can be gold: without the stars round what to do about it (rpg/moments.json, meets). */
+    public static String plain(String said) {
+        return said == null ? null : said.replace("*", "");
+    }
+
+    /** What a player is told of an ordinary enemy the first time he meets one, by its name in the rules; what to do about it stands between two stars. */
     public Map<String, String> meets() {
         return meets;
     }
@@ -256,6 +261,12 @@ public final class Moments {
 
     public Shot shot(String name) {
         return shots.get(name);
+    }
+
+    /** The same, as it is for one creature: "whole: Goblin Guardian" is where he is seen whole from. In front of him he holds a door, and his card showed a door (his game, Dec 24). */
+    public Shot shot(String name, String creature) {
+        Shot own = shots.get(name + ": " + creature);
+        return own != null ? own : shots.get(name);
     }
 
     public Map<String, Scene> scenes() {

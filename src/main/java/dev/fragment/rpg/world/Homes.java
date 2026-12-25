@@ -98,6 +98,11 @@ final class Homes {
         }
         World back = r == null ? null : Universe.get().getWorld(r.getWorld());
         if (back != null && r.getReturnPoint() != null) return new Outside(back, r.getReturnPoint());
+        return own();
+    }
+
+    /** The world that is there without us, where one begins in it. */
+    private static Outside own() {
         World d = Universe.get().getDefaultWorld();
         Transform at = null;
         try {
@@ -265,6 +270,46 @@ final class Homes {
         land.leave(player).whenComplete((v, ex) -> {
             if (ex != null) Quiet.once("going home from a journey", ex);
         });
+    }
+
+    // ------------------------------------------------------------------------------------------ coming back into the game
+
+    /** So long after he sees a world again he is brought home, ms: what a fight or a land had of his is given back first. */
+    private static final long RETURNS = 1200;
+
+    /**
+     * Whoever quit in the middle of a journey: the land is gone, and the game puts him down where nothing speaks of it (0.8.3, a creative world: in a hall of portals of its own; his
+     * game, Dec 24). He is brought home, and walks out through its gate to go on. From there /rpg home back leads to his own world, not into that hall. False: home is shut.
+     */
+    static boolean returns(PlayerRef player, World world) {
+        UUID id = player.getUuid();
+        if (!on() || Realm.of(world) != null || of(world) != null) return false;
+        Compat.after(world, () -> {
+            Ref<EntityStore> ref = player.getReference();
+            if (ref == null || !ref.isValid() || ref.getStore() != world.getEntityStore().getStore() || Battles.get(id) != null || Journeys.get(id) != null || Journeys.waits(id) || Checks.running(id) || !WAITING.add(id)) return;
+            home(id, before(ref.getStore(), ref, world)).thenCompose(h -> h.enter(player)).whenComplete((v, ex) -> {
+                WAITING.remove(id);
+                if (ex == null) return;
+                Quiet.once("bringing home who had quit on a journey", ex);
+                Journeys.remind(player, world);
+            });
+        }, RETURNS);
+        return true;
+    }
+
+    /** Where he was before the journey he quit on: where he stands, if that is his own world; else what the game has kept of the way back; else where his own world begins. */
+    private static Outside before(Store<EntityStore> store, Ref<EntityStore> ref, World world) {
+        if (world == Universe.get().getDefaultWorld()) return outside(store, ref);
+        InstanceEntityConfig c = store.getComponent(ref, InstanceEntityConfig.getComponentType());
+        WorldReturnPoint r = c == null ? null : c.getReturnPoint();
+        World back = r == null ? null : Universe.get().getWorld(r.getWorld());
+        RpgPlugin.get().info("home: %s quit on a journey and is brought home out of %s; the game's way back leads to %s", id(store, ref), world.getName(), back == null ? "nowhere" : back.getName());
+        return back != null && back != world && r.getReturnPoint() != null ? new Outside(back, r.getReturnPoint()) : own();
+    }
+
+    private static String id(Store<EntityStore> store, Ref<EntityStore> ref) {
+        PlayerRef p = store.getComponent(ref, PlayerRef.getComponentType());
+        return p == null ? "somebody" : p.getUsername();
     }
 
     // ------------------------------------------------------------------------------------------ going there

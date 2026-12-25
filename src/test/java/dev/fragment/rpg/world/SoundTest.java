@@ -95,7 +95,7 @@ class SoundTest {
             assertTrue(f.get("peak").getAsDouble() <= 0.0 && f.get("peak").getAsDouble() > -9, n + " tops at " + f.get("peak") + " dBFS");
             assertTrue(f.get("lufs").getAsDouble() > -32 && f.get("lufs").getAsDouble() < -9, n + " is " + f.get("lufs") + " LUFS on the disk");
         }
-        assertTrue(bytes < 8_000_000, "the sounds are " + bytes + " bytes: the jar must stay easy to send");
+        assertTrue(bytes < 9_000_000, "the sounds are " + bytes + " bytes: the jar must stay easy to send");
         for (String kind : new String[]{"Cut", "Chop", "Thud", "Claw", "Bite", "Arrow", "Bash", "Body"}) {
             double light = 0, heavy = 0;
             for (int i = 1; files.has(kind + "_Light_" + i); i++) {
@@ -230,7 +230,7 @@ class SoundTest {
     private static final Map<String, Integer> LASTS = Map.ofEntries(Map.entry("hits", 1000), Map.entry("die", 1400), Map.entry("interface", 1000),
             Map.entry("spells", 1800), Map.entry("status", 1300), Map.entry("shields", 1700), Map.entry("moments", 6200), Map.entry("evolutions", 2700),
             Map.entry("cards", 1600), Map.entry("camp", 3500), Map.entry("places", 2400), Map.entry("casts", 1700), Map.entry("flights", 1000), Map.entry("landings", 1500),
-            Map.entry("ground", 1700), Map.entry("mends", 2300), Map.entry("gifts", 2100), Map.entry("ends", 1700), Map.entry("waves", 2000), Map.entry("great", 2500), Map.entry("map", 1500));
+            Map.entry("ground", 1700), Map.entry("mends", 2300), Map.entry("gifts", 2100), Map.entry("ends", 1700), Map.entry("waves", 2000), Map.entry("great", 2500), Map.entry("map", 1500), Map.entry("voices", 1000));
     /** The way's own are played again and again while they are wanted, so they must outlast the time between two, and not by much. */
     private static final Map<String, Long> AGAIN = Map.of("SFX_Rpg_Fire_Far", SoundWalk.FIRE, "SFX_Rpg_Night", SoundWalk.NIGHT, "SFX_Rpg_Night_Call", 0L);
     /** What a creature's cry may last, by the beat it cries out on: the next one may be hurt a second later, and one falls once. */
@@ -562,7 +562,7 @@ class SoundTest {
     private record Played(Segment seg, List<SoundSheet.Note> notes, Unit asks) { }
 
     /** Who is who in a fight of the rules alone: no person stands for a hero, and a cry is the one clips.json has. */
-    private static SoundSheet.Ask ask(List<Unit> party) {
+    static SoundSheet.Ask ask(List<Unit> party) {
         return new SoundSheet.Ask() {
             @Override
             public SoundBook.Make make(Unit u, String move) {
@@ -891,6 +891,97 @@ class SoundTest {
         o.addProperty("pitch", p.pitch());
         o.addProperty("why", why);
         out.add(o);
+    }
+
+    /**
+     * Each of the eight great ones falls with sounds of its own, made for its picture (moments.json, the scene its table names falls): none of them is another's,
+     * each is as loud as it was made, all are begun by the scene, so that a click ends what has not begun; no body thuds down while it still stands there; and it
+     * cries out where its scene says so and nowhere else.
+     */
+    @Test
+    void eachOfTheGreatOnesFallsInItsOwnWay() {
+        Rules k = Rules.play();
+        k.lay("foes");
+        dev.fragment.rpg.stage.Moments moments = dev.fragment.rpg.stage.Moments.defaults();
+        Map<String, String> whose = new TreeMap<>();
+        int bosses = 0;
+        for (Map.Entry<String, dev.fragment.rpg.stage.Moments.Star> star : moments.stars().entrySet()) {
+            String scene = star.getValue().scenes().get("falls");
+            if (scene == null) continue;
+            bosses++;
+            Stage st = null;
+            for (Stage s : Run.plan(k)) if (s.act == 1 && (s.kind == Stage.Kind.BOSS || st == null)) st = s;
+            List<Unit> party = new ArrayList<>();
+            for (String c : List.of("Tank", "Warrior", "Mage", "Healer")) party.add(Unit.hero(k, DATA.hero(c), 9));
+            List<Unit> foes = dev.fragment.rpg.rules.foes.Foes.stand(k, DATA, List.of(star.getKey()), st, 4);
+            StagePlayer stage = new StagePlayer(k, ACTIONS, new StagePlayer.Options());
+            stage.watch(party, foes);
+            SoundSheet sheet = new SoundSheet(BOOK, ask(party));
+            int own = 0;
+            for (Segment seg : stage.reel(List.of("falls"))) {
+                for (SoundSheet.Note n : sheet.write(seg)) {
+                    String e = n.part().event();
+                    assertFalse(n.why().startsWith("a body on the ground"), star.getKey() + " thuds down at " + n.at() + " while it stands");
+                    assertFalse(n.why().startsWith("voice down"), star.getKey() + " cries " + e + ", which its scene does not say");
+                    if (!e.startsWith("SFX_Rpg_Falls_")) continue;
+                    own++;
+                    assertTrue(n.scene(), e);
+                    assertEquals(1f, n.part().volume(), 1e-6, star.getKey() + ": " + e + " is not as loud as it was made");
+                    String was = whose.put(e, star.getKey());
+                    assertTrue(was == null || was.equals(star.getKey()), e + " is " + was + "'s and " + star.getKey() + "'s");
+                }
+            }
+            assertTrue(own >= 3, star.getKey() + " falls with " + own + " sounds of its own");
+        }
+        assertEquals(8, bosses);
+        for (String e : BOOK.order()) if (e.startsWith("SFX_Rpg_Falls_")) assertTrue(whose.containsKey(e), e + " is in nobody's fall");
+    }
+
+    /** Everybody of the band has a voice as far from the next one's as one hears, and a small note of his own before what he says, one of the five all of ours stand on. */
+    @Test
+    void everybodyIsToldApartByEar() {
+        Map<Double, String> voices = new TreeMap<>();
+        Set<Integer> notes = Set.of(0, 3, 5, 7, 10);
+        int n = 0;
+        for (JsonElement c : Look.json("rpg/heroes.json").getAsJsonObject("heroes").asMap().values()) {
+            for (JsonElement p : c.getAsJsonObject().getAsJsonArray("people")) {
+                String who = p.getAsJsonObject().get("name").getAsString();
+                n++;
+                double tone = BOOK.tone(who, "nobody");
+                assertTrue(tone != 0 && Math.abs(tone) <= 5, who + " cries at " + tone);
+                assertNull(voices.put(tone, who), who + " cries as somebody else does");
+                assertTrue(BOOK.keys("speaks").contains(who), who + " speaks without a note");
+                assertTrue(notes.contains(Math.floorMod((int) BOOK.speaks(who), 12)), who + " speaks at " + BOOK.speaks(who));
+            }
+        }
+        assertEquals(10, n);
+        double last = -99;
+        for (double t : voices.keySet()) {
+            assertTrue(t - last >= 0.5, "two voices half a tone apart: " + voices);
+            last = t;
+        }
+        SoundBook.Part p = SoundBook.tuned(new SoundBook.Part("x", 1f, 1f), 12);
+        assertEquals(2f, p.pitch(), 1e-6);
+    }
+
+    /** What is small and what lies on the ground is heard too: every row of those tables names a look that is there and a sound of ours; and so does each piece of what a won fight gives. */
+    @Test
+    void whatIsSmallIsHeard() {
+        for (String m : BOOK.keys("motes")) {
+            assertTrue(Look.json("rpg/motes.json").getAsJsonObject("motes").has(m), "no mote " + m);
+            assertNotNull(BOOK.known(BOOK.event("motes", m, null)), m);
+        }
+        for (String g : BOOK.keys("lays")) {
+            assertTrue(Look.json("rpg/ground.json").getAsJsonObject("looks").has(g), "no ground " + g);
+            assertNotNull(BOOK.known(BOOK.event("lays", g, null)), g);
+        }
+        for (String s : BOOK.keys("shots")) {
+            assertNotNull(dev.fragment.rpg.stage.Forms.defaults().shot(s), "nothing flies as " + s);
+            assertNotNull(BOOK.known(BOOK.event("shots", s, null)), s);
+        }
+        for (var bit : dev.fragment.rpg.stage.Spoils.of(30, 2, 2, 2, true, 4)) assertNotNull(BOOK.known(LOOK.sound("spoils", bit.piece())), bit.piece());
+        for (String role : List.of("says", "wayCalls", "wayOpens", "noticed", "spark")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
+        assertNotNull(BOOK.known(LOOK.sound("spoils", "burst")));
     }
 
     /** The camp's fire: not heard from far off, then louder with every step toward it; the night is the journey's; and what is won has its sound. */

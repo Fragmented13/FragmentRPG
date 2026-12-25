@@ -73,4 +73,17 @@ class RoomTest {
             assertEquals(0, steps[0]);
         }
     }
+
+    /** In a road cut into the ground neither side has room: they go behind him, each a step farther than the one before, and nobody stands in what he sees (his game, Dec 24). */
+    @Test
+    void betweenTwoWallsTheyGoBehindHim() {
+        double last = 0;
+        for (int n = 0; n < 3; n++) {
+            Trailing.Follower f = new Trailing.Follower(1.8, 0, n % 2 == 0 ? 0.9 : -0.9);
+            double[] at = after(f, new Room(n), 1.8, n % 2 == 0 ? 0.9 : -0.9, 1, 0, 5, (x, z) -> Math.abs(z) < 1.6, new int[1]);
+            assertTrue(at[0] < -1.2, "the " + (n + 1) + ". stands at " + at[0]);
+            assertTrue(at[0] < last - 0.5, "two of them stand in one another");
+            last = at[0];
+        }
+    }
 }

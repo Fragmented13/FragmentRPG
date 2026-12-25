@@ -61,6 +61,9 @@ public final class Reel {
     private final List<Map<String, Object>> frames = new ArrayList<>();
     /** What was struck, said and hurt a moment ago; and since when each body plays the clip it plays. */
     private final List<Object[]> numbers = new ArrayList<>();
+    /** What is heard with it, as the fight's own sheet writes it (world/SoundSheet), by the clock the frames have in ms: reel6.py film --sound lays it under the pictures. */
+    private final List<Map<String, Object>> sounds = new ArrayList<>();
+    private SoundSheet sheet;
     private Board board;
 
     public static void main(String[] a) throws Exception {
@@ -92,6 +95,7 @@ public final class Reel {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("title", title);
         row.put("tick", Board.TICK * EVERY);
+        row.put("sounds", r.sounds);
         row.put("frames", r.frames);
         try (PrintWriter w = new PrintWriter(args.get(0), "UTF-8")) {
             w.println(new Gson().toJson(row));
@@ -430,7 +434,14 @@ public final class Reel {
         dev.fragment.rpg.rules.Stage st = stage(k, 1, dev.fragment.rpg.rules.Stage.Kind.BOSS);
         List<Unit> mine = new ArrayList<>();
         for (String c : List.of("Tank", "Warrior", "Mage", "Healer")) mine.add(Unit.hero(k, DATA.hero(c), 9));
+        Map<Integer, Unit.Affix> words = new java.util.HashMap<>();             // ("Swift Trork Warrior": an elite)
+        for (int i = 0; i < names.size(); i++) for (Unit.Affix a : Unit.Affix.values()) {
+            if (!names.get(i).toLowerCase(java.util.Locale.ROOT).startsWith(a.word + " ")) continue;
+            words.put(i, a);
+            names.set(i, names.get(i).substring(a.word.length() + 1));
+        }
         List<Unit> foes = Foes.stand(k, DATA, names, st, 4);
+        words.forEach((i, a) -> foes.get(i).affix = a);
         StagePlayer.Options opt = new StagePlayer.Options();
         opt.won = nth;
         StagePlayer stage = new StagePlayer(k, Actions.defaults(), opt);
@@ -479,6 +490,16 @@ public final class Reel {
     private void watch(Segment seg) {
         long t0 = board.now;
         for (Cue c : seg.cues) if (c.kind == Cue.Kind.NUMBER) numbers.add(new Object[]{t0 + c.at, c});
+        if (sheet == null) sheet = new SoundSheet(LOOK.book(), SoundTest.ask(board.bodies.keySet().stream().filter(u -> u.side != Unit.ENEMIES).toList()));
+        for (SoundSheet.Note n : sheet.write(seg)) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            o.put("at", t0 + n.at());
+            o.put("event", n.part().event());
+            o.put("volume", n.part().volume());
+            o.put("pitch", n.part().pitch());
+            o.put("why", n.why());
+            sounds.add(o);
+        }
     }
 
     private Map<String, Object> frame(String step) {

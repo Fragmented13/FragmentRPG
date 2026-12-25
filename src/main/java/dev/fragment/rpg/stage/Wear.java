@@ -37,10 +37,16 @@ import java.util.Map;
  */
 public final class Wear {
     /**
-     * One thing that can be worn. at: feet (round the body, on the floor), head, or body (its near side). steps: the counts it has a look
-     * for (0: none). hit, fall, bursts: how long a shield answers a blow, comes down to its last plate, goes to pieces, ms (0: it is no shield).
+     * One thing that can be worn. at: feet (round the body, on the floor), head, body (its near side) or whole (drawn for one body: at its feet, turned as it is). steps: the
+     * counts it has a look for (0: none). hit, fall, bursts: how long a shield answers a blow, comes down to its last plate, goes to pieces, ms (0: it is no shield). tall: of
+     * what is whole, how tall the body is that it was drawn for, blocks.
      */
-    public record Look(String word, String model, boolean beast, String at, int on, int loop, int off, int steps, int hit, int fall, int bursts) {
+    public record Look(String word, String model, boolean beast, String at, int on, int loop, int off, int steps, int hit, int fall, int bursts, double tall) {
+        /** It looks where its body looks, and not at the fight's eye. */
+        public boolean whole() {
+            return at.equals("whole");
+        }
+
         /** A shield: how much of it is left is seen. */
         public boolean shields() {
             return hit > 0;
@@ -127,7 +133,7 @@ public final class Wear {
                 JsonObject o = e.getValue().getAsJsonObject();
                 looks.put(e.getKey(), new Look(e.getKey(), o.get("model").getAsString(), o.get("beast").getAsBoolean(), o.get("at").getAsString(),
                         o.get("on").getAsInt(), o.get("loop").getAsInt(), o.get("off").getAsInt(), o.get("steps").getAsInt(),
-                        o.has("hit") ? o.get("hit").getAsInt() : 0, o.has("fall") ? o.get("fall").getAsInt() : 0, o.has("bursts") ? o.get("bursts").getAsInt() : 0));
+                        o.has("hit") ? o.get("hit").getAsInt() : 0, o.has("fall") ? o.get("fall").getAsInt() : 0, o.has("bursts") ? o.get("bursts").getAsInt() : 0, o.has("tall") ? o.get("tall").getAsDouble() : 0));
             }
             Map<String, double[]> heads = new LinkedHashMap<>();
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("heads").entrySet()) {
@@ -510,6 +516,7 @@ public final class Wear {
                 double[] h = head(name, box);
                 yield new Anchor(h[0], h[1], h[2]);
             }
+            case "whole" -> new Anchor(0, 0, look.tall > 0 ? box.tall() / look.tall : 1);
             default -> null;
         };
     }

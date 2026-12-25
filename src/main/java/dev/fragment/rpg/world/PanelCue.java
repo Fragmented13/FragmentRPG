@@ -221,6 +221,7 @@ final class PanelCue {
                 if (!in && first) {
                     BattleHud.cardShown(cmd, false);
                     if (b.hud.pages) PageView.hide(cmd);
+                    if (b.held.has(dev.fragment.rpg.stage.Held.Thing.PANELS)) BattleHud.show(cmd, "#RpgParty", false);        // (a page that goes brings the band's plates back: they stood in the whole picture of a victory won in the middle of a turn, his game, Dec 24)
                 }
                 if (!in && done == STEPS) BattleHud.barShown(cmd, false);
                 b.hud.send(cmd);

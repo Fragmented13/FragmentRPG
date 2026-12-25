@@ -28,7 +28,9 @@ that fails and mend its cause, never the check. `reference.md` beside this file 
    anything into the VM needs Angel's word, unless he gave it for the session.
 6. **Stage.** Copy the jar to `/mnt/user-data/outputs/FragmentRPG-<version>-<letter>.jar` and `device_commit_files`
    it to `UserData/FragmentDev/` under a name never used before (a reused name sends the old bytes). A jar over
-   about 16 MB goes in parts: `split -b 6m`, one part a call, `cat` on the device. Check the sha256 on the device.
+   about 16 MB goes as what differs from the last one that lies there: `python3 tools/jardelta.py make <the last jar> <the new jar> x.delta` here, `apply` on the
+   device (a copy of the script lies in `FragmentDev/`); the jar comes out byte for byte the same (1.5 MB for 41 on Dec 24). Without an earlier jar there: `split -b 6m`, one part a
+   call, `cat` on the device. Check the sha256 on the device.
 7. **Validation boot**, in the VM:
    `cd ~/val && mkdir -p ext ext_old && mv ext/*.jar ext_old/ 2>/dev/null; cp ~/mnt/Hytale/UserData/FragmentDev/<jar> ext/ && timeout 170 ~/jdk/<jdk>/bin/java -jar ~/game/HytaleServer.jar --bare --disable-sentry --disable-file-watcher --assets ~/game/Assets.zip --mods ./ext --validate-assets --shutdown-after-validate > val.log 2>&1; echo "exit $?"`
    Exit 0 or 124 with no `FAIL` line and no error naming Fragment is a pass. Exit 6 on FAIL lines that name only

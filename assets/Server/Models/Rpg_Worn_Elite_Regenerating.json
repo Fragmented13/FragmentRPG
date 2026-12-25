@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Worn_Elite_Regenerating.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Worn_Elite_Regenerating_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.07,
+      "Y": -0.5,
+      "Z": -1.07
+    },
+    "Max": {
+      "X": 1.07,
+      "Y": 1.29,
+      "Z": 1.07
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Elite_Regenerating/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Elite_Regenerating/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Elite_Regenerating/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

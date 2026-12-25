@@ -414,6 +414,7 @@ def ribbon():
 # ------------------------------------------------------------------------------------------------- the great moments
 HALO = 900                                                                      # the wheel of light behind a card
 MOMENT_TOP, MOMENT_X, MOMENT_Y, RAYS, MOTES_AT = 92, W // 2, 230, 620, (330, 60)           # the crest's top, its light's middle, how wide that is, how far from the middle the sparks begin and how high
+FOE_STRIP, FOE_EMBERS, TOLD_PX = (960, 62), 636, 36                             # a boss's crest stands at the picture's foot, so that he is seen over it: the strip under it (its top, how high), the top of its embers, how large what is told of an enemy is
 
 
 def moment():
@@ -424,19 +425,44 @@ def moment():
     mw, mh = shown("Motes_Gold")
     round_ = lambda n: at(MOMENT_X - n // 2, MOMENT_Y - n // 2, n, n)
     motes = []
-    for k in ("Gold", "Ash"):
-        x, y = MOTES_AT
+    for k in ("Gold", "Ash", "Ember"):
+        x, y = MOTES_AT if k != "Ember" else (MOTES_AT[0], FOE_EMBERS)
         motes.append(group("RpgMotes" + k, at(MOMENT_X - x - mw, y, 2 * (x + mw), mh),
                            *[group("RpgMotes%s%d" % (k, j), at(j * (2 * x + mw), 0, mw, mh), sprite("RpgMotes%s%dStrip" % (k, j), "Motes_" + k, mw, mh, 12)) for j in range(2)], visible=False))
     return group("RpgMoment", at(0, 0, right=0, bottom=0), group("RpgMomentVeil", at(full=0), bg=tex("VeilGold_2")),
                  group("RpgMomentAll", at(top=0, w=W, h=H),
-                       *[group("RpgRays" + k, round_(RAYS), sprite("RpgRays%sStrip" % k, "Rays_" + k, RAYS, RAYS, 14), visible=False) for k in ("Gold", "Plum", "Pale")],
+                       *[group("RpgRays" + k, round_(RAYS), sprite("RpgRays%sStrip" % k, "Rays_" + k, RAYS, RAYS, 14), visible=False) for k in ("Gold", "Plum", "Pale", "Blood")],
                        *motes,
                        group("RpgMomentBlaze", round_(int(blaze * 1.7)), bg=tex("TwentyOurs_0"), visible=False),
                        group("RpgCrest", at((W - cw) // 2, MOMENT_TOP, cw, ch), bg=tex("Crest_Victory")),
                        *[group("RpgCrestD%d" % k, at(W // 2 - 42 + 42 * k, 100, 42, 52), bg=tex("DieNoOurs_1"), visible=False) for k in range(2)],
                        group("RpgMomentShard", round_(int(shard * 1.9)), bg=tex("Shatter_0"), visible=False),
-                       label("RpgMomentLine", at(360, MOMENT_TOP + ch - 26, 1200, 42), 30, INK, "", "Center")),
+                       label("RpgMomentLine", at(360, MOMENT_TOP + ch - 26, 1200, 42), 30, INK, "", "Center"),
+                       # what is told of a boss as he comes in: on a strip of the enemies' own red, as wide as its words (Moment.java)
+                       sliced("RpgMomentStrip", "SlabFoe", 560, FOE_STRIP[0], 800, FOE_STRIP[1], visible=False),
+                       runs("RpgMomentSay", 590, FOE_STRIP[0] + 6, 740, FOE_STRIP[1] - 14, TOLD_PX, BRIGHT)),
+                 visible=False)
+
+
+# --------------------------------------------------------------------------------------------- what a scene tells of an enemy
+TITLE_W, TITLE_H, TITLE_TOP, TITLE_LINE, TITLE_LINES = 1240, 276, 62, 44, 2       # the place it has at the screen's foot, how far under that place's top its plate begins, a line of its sentence, how many
+CARD_PAD, CARD_LEFT, WORDS_AT, MEDAL_AT = 8, 150, (162, 68), (-64, -59)            # (design/render/foe6.py) the plate's own room; where the plate begins; in it its words and its medal
+
+
+def title():
+    """An enemy's own card (Title.java): its head in a ring before the red pennant it has in the turn rail, its name cut in bone, and under that what it does and, in gold, what to
+    do about it, a line each. It stands where the skill bar stands in a fight. The plate is two pictures: the right one lies over the left, so far along as the words need."""
+    (cw, ch), (mw, mh), (nw, nh) = size("FoeCardL"), size("Foe_Zombie"), size("Name_Zombie")
+    x, y = CARD_LEFT, TITLE_TOP
+    return group("RpgTitle", at(bottom=0, w=TITLE_W, h=TITLE_H),
+                 group("RpgTitleAll", at(0, 0, TITLE_W, TITLE_H),
+                       group("RpgTitleShade", at(x - 30, y - 22, 1000, ch + 32), bg=patch("FoeShade")),
+                       group("RpgTitleLeft", at(x - CARD_PAD, y - CARD_PAD, cw, ch), bg=tex("FoeCardL")),
+                       group("RpgTitleRight", at(x + 940 - cw + CARD_PAD, y - CARD_PAD, cw, ch), bg=tex("FoeCardR")),
+                       group("RpgTitleName", at(x + WORDS_AT[0], y + 7, nw, nh), bg=tex("Name_Zombie")),
+                       label("RpgTitleNamed", at(x + WORDS_AT[0], y + 10, 640, 50), 36, INK, visible=False),
+                       *[runs("RpgTitleS%d" % i, x + WORDS_AT[0], y + WORDS_AT[1] + TITLE_LINE * i, 740, TITLE_LINE, TOLD_PX, BRIGHT) for i in range(TITLE_LINES)],
+                       group("RpgTitleFace", at(x + MEDAL_AT[0], y + MEDAL_AT[1], mw, mh), bg=tex("Foe_Zombie")), piece=True),
                  visible=False)
 
 
@@ -869,6 +895,7 @@ FILES = [("Rail.ui", rail, "The turn rail (top centre). It rolls: who acts stand
          ("Card.ui", card, "The skill card (bottom right): the chosen skill's picture and name, what it does, and what to do now."),
          ("Pick.ui", pick, "What a hero grows by: a card, or a spell's new form, as large cards over the dimmed world; one look again, and what the hero holds."),
          ("Moment.ui", moment, "A great moment: a victory, a defeat, a level, a new land. A band of dark across the upper third, the moment's crest in it, its light behind it. Moment.java draws it."),
+         ("Title.ui", title, "What a scene tells of an enemy (bottom centre, where the skill bar stands in a fight): its head on a red pennant, its name, what it does and what to do about it. Title.java draws it."),
          ("Panel.ui", panel, "Something to answer, at the right: an event, a station of the night, a trader. A row for each thing to do."),
          ("Tell.ui", tell, "The die in sight and what came of it; what was found."),
          ("End.ui", ending, "The end of a run: a title, a line of the story, the four who walked it, four numbers."),

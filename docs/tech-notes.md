@@ -3652,10 +3652,23 @@ How a held thing's long side lies in a clip: pose the player's skeleton (`tools/
 | Walk | `hold_key` w, a, s, d. While he walks the pointer is caught: `left_mouse_down` and `left_mouse_up` without moving, not `left_click` |
 | Be anywhere on a journey | `/rpg journey jump <land> <day> <stop>`, `/rpg journey night <land> <day>`; the last boss of a land is day 4, stop 1 |
 | See evolutions, enemies, the band | `/rpg check 26 all`, `Tank` or a name; `/rpg check 21 foes [land]`; `/rpg check 22 band 1` |
-| End a fight won | `/rpg win` |
+| End a fight won | `/rpg win` (twice for the Void Guardian, whose heart goes on without him) |
+| Stand before whatever waits next | `/rpg journey here` (0.9.0-e): some twelve blocks before it, looking at it, the band round him |
 | Film it | Win+Alt+R (`super+alt+r`, the system-keys grant). The file runs about 2.8 s ahead of the clock the Game Bar shows. **Look for its widget with the running clock at the top right**: once the key did nothing and half an hour was not filmed |
 | The moments round a boss | `/rpg check 25 chieftain enters half falls won`, `/rpg check 25 brute lost`, at home on flat ground |
 | Another land of the same journey | `/rpg journey back`, then `/rpg journey jump 3 4 1`: a jump out of one land into another is refused |
 **A journey's save is his**: `/rpg journey new`, `jump` and `night` write over it, and a journey won in a test builds on his home (`home/`). Copy all of `mods/Fragment_RPG/` of the world aside first, and put it back with the world closed.
 **Full control is kept until the very end**: `computer_release_full_control` clears the approval, and only he can give it again.
 
+## What his game showed of 0.9.0-d and -e (2026-12-24, 20:37 to 21:47 Central, Hytale 0.8.3; three recordings, 38 minutes)
+- **The client's lens goes by the world's slowed time too.** A cut (a shot with lerp 1) that is sent while `TimeDilation` is on is a swing of four to five pictures. Time runs again first, then the cut (`SceneCue`, "arc": `Slow` ends, `timeRuns`, then the camera).
+- **Whoever quits inside an instance world of ours comes back into a hall of portals of the game's own** (`instance-Defaults-CreativeHub-...`, "Crossroads"; chat: `Failed to find "instance-...". World has been reset to ...`). Nothing there says that his journey is saved. So a journey sets a mark on disk
+  (`journeys/<id>.out`) from its first step until it is left by a way of ours; whoever has it at a login is brought home to the island 1.2 s after he sees a world (`Homes.returns`), told there that the journey is saved, and `/rpg home back` leads to his own world. The game keeps no way back for him: `InstanceEntityConfig`'s return
+  point is gone or leads into the hall, so the default world's own spawn is the last resort. `boot_here.py trial quit`, `leave`, `crash` hold it.
+- **How large a body stands is `scale` in `clips.json`, "units"** (Void Guardian 0.65: 3.04 blocks instead of 4.67). The films of `reel6.py` had asked a table in the tests that knew five names and said 1.0 for all others, so a boss's scene was made for a body half as large again as his game shows.
+- **`PageView.hide` shows the band's plates again.** Whatever slides the bar away in the middle of a picture must keep them hidden itself (`PanelCue.slide`, `Held.Thing.PANELS`).
+- **What stands at a place is not always what one goes to.** The gold light and the count of steps stood at the tall thing over a clearing, ten steps before the enemies: they looked missing. Both stand at the pack itself now (`OnFoot.aim`).
+- **Three of eighteen forks hung their signs over each other's ways.** Where the next clearing lay as far to a side as ahead, the outer way had no room on its own side and ran over the others. Such a clearing costs more now (`RoadFinder.across`), and a fork whose ways do not lie left, middle, right as far as one sees is looked for again
+  elsewhere (`Trail.ordered`; only on the worst ground it stays).
+- **The client turned away sixteen old trial pictures** (`Particles/FragmentRPG/Trial_*.png`): their sizes are no multiples of 32. A line each in its log and nothing else; no fight uses them.
+- A jar of 41 MB goes to his PC as a delta against the one that lies there: `tools/jardelta.py make <old.jar> <new.jar> <delta>` here, `apply` there, byte for byte the same jar (1.5 MB from -d to -e).

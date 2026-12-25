@@ -2346,6 +2346,27 @@ def gate(kind="Woods"):
     return Thing("Gate_" + kind, k, (158, on), (150, loop), (48, off), gate.__doc__, tall=4.4, wide=5.2)
 
 
+def way(kind):
+    """The gate of the next land, at the end of a land that is won: it comes up out of the road before him, stands shut for a breath, and opens on the light of that land,
+    which stays in it: he walks into it, and is there."""
+    t = gate(kind)
+    shut, comes = 0, 26                                                          # (so much of a gate's own waiting is left out, none: its sound is the gate's; so long it takes to rise)
+
+    def on(f, whole=t.on[1]):
+        d = whole(f + shut)
+        up = out(min(1.0, f / float(comes)), 2.0)
+        d["Lift"] = {"pos": (0, -345 * (1 - up) - 5 * bump(comes, comes + 9, f), 0), "rot": q_axis("z", 0.7 * math.sin(1.9 * f) * (1 - up))}
+        return lit(d, f) if f >= 96 else d
+    sky, floor_ = t.kit.by["Sky"].shape, t.kit.by["Floor"].shape
+
+    def lit(d, f):
+        """The light stands in it, whole, and lies on the road before it."""
+        return {**d, "Sky": {"seen": True, "uv": sky.frames // 2 * sky.frame_stride()}, "Floor": {"seen": True, "uv": -floor_.frame_stride()}}
+    t.loop = (t.loop[0], lambda f, whole=t.loop[1]: lit(whole(f), f))
+    t.name, t.on, t.what = "Way_" + kind, (t.on[0] - shut, on), " ".join(way.__doc__.split())
+    return t
+
+
 def leafage(seed=1):
     """A crown of leaves as a block of them: tufts, pale above, holes at its edge."""
     def paint(side, w, h, frame=None):
@@ -2615,7 +2636,7 @@ def given(name):
     return Thing("Lost_" + name, k, (60, on), (n, loop), (36, off), given.__doc__, tall=1.5, wide=1.0)
 
 
-GATE_THINGS = {**{"Lost_" + n: (lambda n=n: given(n)) for n in LOST}, **{"Gate_" + n: (lambda n=n: gate(n)) for n in GATES}, "Lamplight": lamplight, "Standard_Falls": standard_falls, **{"Spark_" + c: (lambda c=c: spark(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}}
+GATE_THINGS = {**{"Lost_" + n: (lambda n=n: given(n)) for n in LOST}, **{"Gate_" + n: (lambda n=n: gate(n)) for n in GATES}, **{"Way_" + n: (lambda n=n: way(n)) for n in GATES if n != "Woods"}, "Lamplight": lamplight, "Standard_Falls": standard_falls, **{"Spark_" + c: (lambda c=c: spark(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}}
 
 
 THINGS = {"Standard": standard, **EMBLEMS, **GATE_THINGS, "Great_Die": great_die, **{"Great_" + c: (lambda c=c: planted(c)) for c in ("Mage", "Warrior", "Healer", "Tank", "Ranger")}, "Trophy_Tusk": tusk, "Trophy_Bell": bell, "Trophy_Eye": eye, "Trophy_Fist": fist, "Trophy_Crown": helm,

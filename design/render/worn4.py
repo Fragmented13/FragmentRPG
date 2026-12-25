@@ -896,6 +896,8 @@ def export():
     last6.export()                      # the evolutions seen once more: what flies, who stands there, the lines (Dec 24)
     import camp6                        # signs over the ways and the camp's stations, each class's bed and things, the trophies
     camp6.export()
+    import halves6                      # what a boss wears from its half on, and what marks an elite: into rpg/worn.json after the others
+    halves6.export()
     import moments6                     # what stands in the world between the blows: victories, levels, evolutions, entrances, gates (Dec 24); it reads the others' models, so it is the last
     moments6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")

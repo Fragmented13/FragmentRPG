@@ -108,6 +108,66 @@ final class Between {
         });
     }
 
+    // ================================================================================= a land is behind them
+
+    /** So far before him the next land's gate comes up; he is through it so far beyond its sill; and so long he has for it at the most, ms: nobody holds his feet. */
+    private static final double[] AHEAD = {9, 8, 10.5, 7};
+    private static final double SILL = 0.7;
+    static final int WAITS = 4200;
+
+    /**
+     * A land is won: the gate of the next one comes up out of the road before him, stands shut for a breath, and opens. He goes on as he likes; through is called when he is
+     * through it, or has seen it long enough. False: there is no such gate, or no place for one, and nobody waits for anything.
+     */
+    boolean farewell(String land, Runnable through) {
+        String word = GATES.getOrDefault(land, "").replace("Gate_", "Way_");
+        if (word.isEmpty() || Pieces.defaults().look(word) == null) return false;
+        Vector3d him = new Vector3d(him()), eye = new Vector3d(him).add(0, 1.6, 0), place = null;
+        com.hypixel.hytale.server.core.modules.entity.component.HeadRotation head = store().getComponent(o.player.getReference(), com.hypixel.hytale.server.core.modules.entity.component.HeadRotation.getComponentType());
+        float out = o.realm.clearings().getLast().yawOut();
+        double fx = 0, fz = 0;
+        for (float yaw : head == null ? new float[]{out} : new float[]{head.getRotation().yaw(), out}) {        // where he looks; else at the way out of here
+            fx = -Math.sin(yaw);
+            fz = -Math.cos(yaw);
+            for (double far : AHEAD) {
+                Vector3d p = new Vector3d(him.x + fx * far, him.y, him.z + fz * far);
+                p.y = Feet.floor(o.world, p.x, p.y, p.z, 1.6, 2.4);
+                double left = Feet.floor(o.world, p.x - fz * 1.8, him.y, p.z + fx * 1.8, 2, 3), right = Feet.floor(o.world, p.x + fz * 1.8, him.y, p.z - fx * 1.8, 2, 3);
+                if (Double.isNaN(p.y) || Double.isNaN(left) || Double.isNaN(right) || Math.abs(left - p.y) > 1.1 || Math.abs(right - p.y) > 1.1) continue;     // (its two posts stand too)
+                if (!Realm.lives(store(), p) || Feet.free(o.world, eye, new Vector3d(p).add(0, 2, 0)) < 0.97) continue;
+                place = p;
+                break;
+            }
+            if (place != null) break;
+        }
+        if (place == null) return false;
+        Vector3d p = place;
+        double ax = fx, az = fz;
+        long began = System.currentTimeMillis();
+        PieceCue gate = PieceCue.stand(store(), word, p, PieceCue.toward(p, him), 1, 600_000, false, began);
+        if (gate == null) return false;
+        o.log("the gate of the next land (%s) comes up %.1f blocks before him", land, Math.hypot(p.x - him.x, p.z - him.z));
+        sound("gate", null, p, 1.0);
+        boolean[] told = {false};
+        o.runners.add(new Runner() {
+            @Override
+            public boolean run(long t) {
+                Vector3d h = him();
+                if (!told[0] && ((h.x - p.x) * ax + (h.z - p.z) * az > SILL || t - began > WAITS)) {
+                    told[0] = true;
+                    through.run();
+                }
+                return gate.run(t);
+            }
+
+            @Override
+            public void drop() {
+                gate.drop();
+            }
+        });
+        return true;
+    }
+
     // ================================================================================= night, and day
 
     /** A camp has been put up: where its lamps and its fire are. It is still dark in it. */
@@ -270,10 +330,16 @@ final class Between {
         if (ending != null) return false;
         Vector3d eye = o.looksAtAll();
         if (eye == null) return false;
+        o.abreast(eye);
         ending = new Ending(eye, who, then);
         o.runners.add(ending);
         o.log("the journey's end is shown, %d ms", ENDS);
         return true;
+    }
+
+    /** Whether the last gate stands and the band before it. */
+    boolean ending() {
+        return ending != null && !ending.over;
     }
 
     /** A click or a key while the end is shown: it has been seen. True if there was something to end. */

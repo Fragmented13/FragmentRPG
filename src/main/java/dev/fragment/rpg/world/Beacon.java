@@ -26,6 +26,8 @@ final class Beacon {
      * files: 1.7 s and -30 LUFS; 4.8 s and -26). Heard from this near at the farthest: a sound of the game carries 16 blocks and more.
      */
     static final String CALL = "SFX_Stamina_Potion_Success", OPENS = "SFX_Memories_Unlock_Local";
+    /** Ours for the two since the night of Dec 24 (look.json sounds wayCalls, wayOpens): the call is heard every few seconds of the way, and was a potion's. */
+    private final Look look;
     private static final double NEAR = 5;
 
     private final boolean lights;
@@ -34,8 +36,15 @@ final class Beacon {
     private long next;
 
     /** lights: false where the walk goes without them (look.json walk.light); what waits is still heard. */
-    Beacon(boolean lights) {
+    Beacon(boolean lights, Look look) {
         this.lights = lights;
+        this.look = look;
+    }
+
+    /** A sound of ours by its role, while ours are played; else the game's. */
+    String sound(String role, String theirs) {
+        String ours = look != null && look.ours() ? look.sound(role, null) : null;
+        return ours == null ? theirs : ours;
     }
 
     /** The light stands here from now on; null: nowhere. A new place begins with a flare. */
@@ -90,9 +99,10 @@ final class Beacon {
     void call(Store<EntityStore> store, Ref<EntityStore> me, Vector3d ears, Vector3d from, double loud) {
         double dx = from.x - ears.x, dz = from.z - ears.z, l = Math.max(1e-6, Math.hypot(dx, dz)), d = Math.min(NEAR, l);
         try {
-            int i = SoundEvent.getAssetMap().getIndex(CALL);
+            String call = sound("wayCalls", CALL);
+            int i = SoundEvent.getAssetMap().getIndex(call);
             if (i == Integer.MIN_VALUE || i == 0) {
-                Quiet.note("no sound named " + CALL);
+                Quiet.note("no sound named " + call);
                 return;
             }
             SoundUtil.playSoundEvent3dToPlayer(me, i, SoundCategory.SFX, ears.x + dx / l * d, ears.y + 1.5, ears.z + dz / l * d, (float) (1.6 * loud), 1f, store);

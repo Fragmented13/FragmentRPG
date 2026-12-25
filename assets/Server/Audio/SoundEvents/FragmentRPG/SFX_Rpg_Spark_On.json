@@ -1,0 +1,15 @@
+{
+ "Volume": -16.7,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Spark_On_1.ogg"
+   ],
+   "StartDelay": 0.103
+  }
+ ]
+}

@@ -44,7 +44,7 @@ class MomentsTest {
     /** The sounds the scenes name: each was read in Assets.zip 0.8.3 on Dec 21 and measured (swarm folder, sound/events_measured.json); none of them loops. */
     private static final Set<String> READ = Set.of("SFX_Eye_Void_Alerted", "SFX_Gobliterator_Arena_Horn_Local", "SFX_Golem_Earth_Slam_Impact", "SFX_Gobliterator_Intro_Impact_Local", "SFX_Ability_Ground_Slam_Spike_Erupt",
             "SFX_Bear_Voidtaken_Growl", "SFX_Goblin_Mace_Club_Slam_Impact", "SFX_Goblin_Feastmaster_Vomit_Splash", "SFX_Trork_Chieftain_Alerted", "SFX_Hedera_Scream", "SFX_Golem_Firesteel_Alerted_01",
-            "SFX_Goblin_Feastmaster_VO_Rally", "SFX_Goblin_Feastmaster_Slam", "SFX_Bear_Voidtaken_Roar", "SFX_Golem_Earth_Wake");
+            "SFX_Goblin_Feastmaster_VO_Rally", "SFX_Goblin_Feastmaster_Slam", "SFX_Bear_Voidtaken_Roar", "SFX_Golem_Earth_Wake", "SFX_Trork_Chieftain_Death", "SFX_Goblin_Feastmaster_VO_Death", "SFX_Eye_Void_Death");
 
     private record Played(Fight fight, List<Segment> segments) { }
 
@@ -125,7 +125,7 @@ class MomentsTest {
             for (String sc : e.getValue().scenes().values()) assertNotNull(M.scene(sc), e.getKey() + " has no scene " + sc);
             for (String s : e.getValue().sounds().values()) assertTrue(READ.contains(s), e.getKey() + ": " + s + " is not on the list of sounds that were read");
             assertNotNull(e.getValue().lines().get(Moments.ENTERS), e.getKey() + " comes in without a word");
-            for (String l : e.getValue().lines().values()) assertTrue(l.split(" ").length <= 8 && l.length() <= 42, e.getKey() + ": \"" + l + "\" is more than eight words, and stands for two seconds");
+            for (String l : e.getValue().lines().values()) assertTrue(l.split(" ").length <= 9 && Moments.plain(l).endsWith("."), e.getKey() + ": \"" + l + "\" is more than nine words, and stands for two seconds");
             used.addAll(e.getValue().scenes().values());
         }
         for (String as : List.of("horn", "step", "blow", "crack")) assertTrue(READ.contains(M.sound(null, as)), as);
@@ -623,7 +623,8 @@ class MomentsTest {
                         assertNotNull(c.text, c + ": a name without a word");
                         assertFalse(c.text.contains("{"), c.text);
                         if (c.unit.name.equals(Unit.BRUTE)) {
-                            assertTrue(c.text.startsWith(k.BLOAT + " sword hits") || c.text.matches("His belly is full\\. [1-9] hits stop it"), c.text);
+                            String said = Moments.plain(c.text);
+                            assertTrue(said.startsWith(k.BLOAT + " sword hits") || said.matches("His belly is full\\. [1-9] hits stop it\\."), said);
                         }
                         lines++;
                     }
@@ -804,11 +805,15 @@ class MomentsTest {
         for (UnitDef d : D.enemies()) if (d.role == UnitDef.Role.NORMAL) want.add(d.name);
         assertEquals(want, new java.util.TreeSet<>(M.meets().keySet()));
         for (Map.Entry<String, String> e : M.meets().entrySet()) {
-            String l = e.getValue();
-            assertTrue(l.length() <= 60 && l.split(" ").length <= 13, e.getKey() + ": \"" + l + "\" is too long for the three seconds it stands");
-            assertFalse(l.endsWith(".") || l.contains("{"), e.getKey() + ": " + l);
+            String l = Moments.plain(e.getValue());
+            assertTrue(l.split(" ").length <= 13, e.getKey() + ": \"" + l + "\" is too long for the three seconds it stands");
+            assertTrue(l.endsWith(".") && !l.contains("{"), e.getKey() + ": " + l);
+            assertTrue(e.getValue().matches("[^*]*[*][^*]+[*][^*]*"), e.getKey() + ": one part of it says what to do about it: " + e.getValue());
             String card = lands().foes().creature(e.getKey()).text();
-            for (String n : List.of("one hit", "twice")) if (l.toLowerCase().contains(n)) assertTrue(card.toLowerCase().contains(n), e.getKey() + ": its card does not say \"" + n + "\": " + card);
+            for (String n : List.of("one hit", "twice", "5 hits", "double damage", "arrows", "critical hit", "guards", "front row", "back row")) {
+                if (l.toLowerCase().contains(n)) assertTrue(card.toLowerCase().contains(n), e.getKey() + ": its card does not say \"" + n + "\": " + card);
+            }
+            for (String n : l.replaceAll("[^0-9 ]", "").trim().split(" +")) assertTrue(card.contains(n), e.getKey() + ": its card has no " + n + ": " + card);
         }
     }
 

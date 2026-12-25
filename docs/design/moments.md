@@ -30,7 +30,7 @@ goblin thrown) is one call where the rules tell it: `StagePlayer.moment(unit, "k
 ## Where the camera stands
 `stage/Shots`, plain maths over the seats that are there: before one body (low, belly, near, wide), or over the shoulder of the one of the front row the enemies look at most.
 The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is watched from; nobody stands before the one a shot is about, and its head is in the picture
-(`ShotsTest`, over the formations a boss's fight has). Where a name comes up over it (belly, near) the head stays under the upper quarter of the picture. In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
+(`ShotsTest`, over the formations a boss's fight has). What is told of it stands at the picture's foot, a boss's crest as he comes in, a card for everything else (`world/Title`), and its face is always seen over that (`itsTitleNeverLiesOnItsFace`). In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
 
 # The scenes, one line a second
 
@@ -87,25 +87,30 @@ stones go up and open, and they get up. It keeps him from nothing: when he walks
 | 0.2 | ABERRANT BRUTE, "His belly is full. 2 hits stop it" (the number is the blow's own) | |
 | 1.7 | The camera goes back, the panels follow; his plate says "winds up 2" and the red rims lie under everyone | |
 
-## The Brute has lost a third of his health (since Dec 23, where the rules make him act twice a round: `MINIBOSS.enrage`): 2.3 s
+## Their halves (Dec 24, fourth round; Claude's call): one picture each, 2.6 to 2.8 s
+A boss's second act is one sign on its body: its entrance has the beginning of it, its fall takes it up. Where the rules have it strike twice a turn from there on, what comes on it strikes, beats or kicks twice as it comes.
+The panels go, dusk falls, the eye glides before it (`half`, `half near`, `half back`; nobody of the band before it, its head under the upper quarter, which is the name's), its line stands large. What it wears stays till it falls
+(`wears`: `boss ...` in worn.json, drawn for that boss's own box, so it grows with the body), also where a click cuts the scene short, and where the run has shown the scene before.
 
-| s | He sees | He hears |
-|---|---|---|
-| 0 | The move that did it is over. The panels go, the camera glides to his chest | |
-| 0.2 | He throws his arms up (`Alerted`) | His growl |
-| 0.2 | ABERRANT BRUTE, "He attacks twice a turn now" | |
-| 1 | The picture jumps | A heavy step |
-| 1.7 | The camera goes back, at 2 the panels; from the next round on two moves stand over him | |
+| Boss | In the rules from here on | He sees | It wears from then on | Its fall |
+|---|---|---|---|---|
+| Aberrant Brute, a third lost | twice a turn | something in his belly kicks, left, right; light bursts from the seams | the belly with light in its seams | it bursts |
+| Trork Chieftain, half lost | down until each has had a turn, every hit on him critical | his crown is struck off, turns over twice and lies before him, a tusk broken | (lying there) the crown, shining | |
+| ... and as he gets up | twice a turn, two dice; so do you against him | he snatches it up and jams it on; two rings of heat | the crown, crooked, one tusk short | it is struck off and rolls to the band |
+| Hedera, a third lost | twice a turn | two arms of thorn break out of the ground at her shoulders and strike, one, two | both, a red rose on each, over her | her bud shuts over all of it |
+| Firesteel Golem, a seventh lost | twice a turn | a plate flies from its chest, the furnace stands open and beats, one, two | the open furnace, beating | the other plates, and the heart rolls out |
+| Feastmaster, two dishes stopped | he throws the goblins beside him | a silver dish over his shoulder; a goblin looks out of it, the lid comes down, somebody knocks, twice | the dish, two ears under its lid | under his own table |
+| Voidtaken Bear, two fifths lost | twice a turn | its back splits, two claws of black glass come out and strike, one, two | both claws, raised | the Void takes them back; they break off on the edge |
+| Void Guardian, half lost | nothing new: he is told once more what helps ("Pull the blade out and it helps you") | the crust breaks from its chest, twice, light stands in the stone | the lines of light that run to the blade | the light runs along them, one flash |
+| Great Void Eye, a third lost | its tentacles wither, twice a turn | two lids open in the air beside it, behind each an eye; they look at him, one, two | both eyes, looking about | the sky's lids take all of it |
 
-## The Chieftain has lost a third of his health (half of it until Dec 23; the share is the rules': `BOSS.enrage`): 2.7 s
+## An elite is met (Dec 24, fourth round; Claude's call)
+An enemy with a word before its name shows it as the fight opens (after a boss's coming in, before a stranger is shown): a ring goes out from its feet, its word stands over it, and its sign stays on it, small, for the fight.
+Armoured: two shoulder plates with a spike. Swift: wings at its heels. Regenerating: green shoots round its feet, small crosses rising. Vengeful: a ring of thorns that are red-hot at their points. Splitting: a pale mask in two halves, one at each side.
 
-| s | He sees | He hears |
-|---|---|---|
-| 0 | The move that did it is over. The panels go, dusk falls in half a second, the camera glides to his chest | |
-| 0.2 | He throws both arms and the axe over his head and shakes | His roar |
-| 0.5 | TRORK CHIEFTAIN, "He attacks twice a turn now" | |
-| 1 | The ground round him breaks to stone in a ring and **stays broken for the rest of the fight**; his company answers him with weapons raised | A boom |
-| 1.9 | The light and the camera come back, at 2.3 the panels; his plate says "bloodrage" | |
+## A land is behind them (Dec 24, fourth round; Claude's call): 4 s, and nobody holds his feet
+Its boss is down and everybody has picked: the gate of the next land comes up out of the road eight to ten blocks before him, where he looks, stands shut for a breath, and its leaves open on the light of the other land. The strip says "Behind you: The Waking Wood. Ahead: The Golden Reach".
+He walks through it, or stands and looks; at 4.2 s at the latest he is there, where the same gate stands before him and opens. Once a land; the third land has the journey's end instead. (`Between.farewell`, pieces `Way_Reach` and `Way_Cold`.)
 
 ## Their falls (Dec 24: one of its own for each of the eight; 3.4 to 4.3 s, a click ends each)
 The last blow lands (time runs at 0.4 for a sixth of a second before it and stands for 0.4 s on it), then the picture is cut to the boss alone. **The fall begins clean** (`clean`):
@@ -125,8 +130,9 @@ field and no panels between; if its company still stands, the light, the overvie
 | Great Void Eye | The lids in the sky open behind it and look at it; it is drawn in, round and round, smaller and smaller; they shut, a line of light, a point, nothing; their lashes break like glass | the sun, through where the hole was | 3.9 s |
 
 The things of the falls are drawn by `design/render/falls6.py` (exported by `moments6.py`), one clip each, timed to the beats: a sound that belongs to a thing of a fall has its time from that thing's frames.
-Sounds wanted, the nearest is used now: a bell that falls and rings out (the anvil), a crown that rolls (a coin), a bud that withers (what goes to wood), plates that
-burst off (an iron shield that breaks), a sky that shuts (the great rift's strike).
+Each falls with sounds of its own (since the night of Dec 24; `tools/sfx_recipes7.py`, `FALLS`), three to five of them, begun by the scene at the frames in which its things move, so that a click ends
+what has not begun: the belly's three swells and the burst, the crown, her cry that is shut in, the heart that beats twice, the bell that strikes the ground and rings out, a bear's breath, the wind
+through the hollow giant, the sun. What all eight had in common (`falls`: a boom and a bell) is only heard where a boss has no fall of its own. The scene says a boss's last cry too (`dies`).
 
 ## An enemy he has never met (since 0.8.3): 3.8 s, two of them 7 s
 *What it tells: what this one does, and what to do about it. The three lands have 28 ordinary creatures, each with a trick of its own; nobody reads 28 cards before a fight.*
@@ -135,11 +141,11 @@ burst off (an iron shield that breaks), a sky that shuts (the great rift's strik
 |---|---|---|
 | 0 | The fight has opened, the band stands ready. The panels go, the camera glides to the stranger: whole from head to foot, over the heads of those before it if it stands in the back row (`whole`) | |
 | 0.25 | It gathers for its blow and holds it | Its own voice |
-| 0.3 to 3 | In the game's smaller title: GOBLIN THIEF, "Steals a potion and runs. Kill it before it is gone" | |
+| 0.3 to 3.2 | At the picture's foot, where the skill bar stands, its own card comes up: its head in a ring before the red pennant it has in the turn rail, its name, "Steals a potion and runs." and a moment later "**Kill it** before it is gone.", what to do in gold. It stands whole over it. (Until 0.9.0 the game's own title, which cut the sentence short.) | |
 | 3.2 | If a second kind is new too, the camera goes straight on to it; else back over the fight, and the panels follow | |
 
 Two kinds a fight at the most (the third waits for its next fight); a click cuts each short; once for good, by the player's profile (`met`). Whoever has met the Brute or the Chieftain knows the first eight.
-The lines stand in `moments.json` under `meets`, sixty letters at the most, and say what the creature's card says. What led into the fight ("You strike first. ...") waits until the last is over.
+The lines stand in `moments.json` under `meets`, thirteen words at the most, what to do between two stars, and say what the creature's card says. What led into the fight ("You strike first. ...") waits until the last is over.
 
 ## Round every fight
 | Moment | Length | He sees |

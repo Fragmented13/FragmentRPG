@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Way_Cold.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Way_Cold_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.1,
+      "Y": 0.0,
+      "Z": -3.1
+    },
+    "Max": {
+      "X": 3.1,
+      "Y": 4.25,
+      "Z": 3.1
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Way_Cold/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Way_Cold/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Way_Cold/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

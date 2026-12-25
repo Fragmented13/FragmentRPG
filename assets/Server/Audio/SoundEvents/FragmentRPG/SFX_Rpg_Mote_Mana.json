@@ -1,0 +1,21 @@
+{
+ "Volume": -16.8,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Mote_Mana_1.ogg"
+   ],
+   "StartDelay": 0.019,
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5,
+    "MinPitch": -0.3,
+    "MaxPitch": 0.3
+   }
+  }
+ ]
+}

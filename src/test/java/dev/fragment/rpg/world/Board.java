@@ -192,7 +192,9 @@ public final class Board implements Extras.Where {
 
     private Stage.Size size(Unit x) {
         Look.UnitLook l = look.unit(x.name);
-        return l == null || l.box() == null ? look.player.box() : l.box().scaled(x.side == Unit.ENEMIES || !x.hero ? StageTable.scale(x.name) : 1);
+        String asked = System.getProperty("reel.scale." + x.name);          // (a film of a body at another size than it has: -Dreel.scale.<name>=1.0)
+        if (l != null && l.box() != null && asked != null) return l.box().scaled(Double.parseDouble(asked));
+        return l == null || l.box() == null ? look.player.box() : l.box().scaled(x.side != Unit.ENEMIES && x.hero ? 1 : l.scale() > 0 ? l.scale() : StageTable.scale(x.name));
     }
 
     // ---- where the bodies are
@@ -434,11 +436,12 @@ public final class Board implements Extras.Where {
         switch (c.what) {
             case "piece" -> {
                 dev.fragment.rpg.stage.Pieces.How how = dev.fragment.rpg.stage.Pieces.How.read(c.word);
-                double[] e = camEye != null ? toEye : eye, at = dev.fragment.rpg.stage.Pieces.place(c.text, new double[]{u.f, u.r}, c.unit.side == Unit.ENEMIES, band, c.from, c.to, e);
-                pieces.add(new Stood(dev.fragment.rpg.stage.Pieces.defaults().look(c.asset), new double[]{at[0], at[1], how.up()}, how.size(), c.lasts, now, Math.toDegrees(Math.atan2(e[0] - at[0], e[1] - at[1]))));
+                double by = how.by(u.place.size().tall());
+                double[] e = camEye != null ? toEye : eye, at = dev.fragment.rpg.stage.Pieces.place(c.text, new double[]{u.f, u.r}, c.unit.side == Unit.ENEMIES, band, c.from * by, c.to * by, e);
+                pieces.add(new Stood(dev.fragment.rpg.stage.Pieces.defaults().look(c.asset), new double[]{at[0], at[1], how.up() * by}, how.size() * by, c.lasts, now, Math.toDegrees(Math.atan2(e[0] - at[0], e[1] - at[1]))));
             }
             case "shot" -> {
-                dev.fragment.rpg.stage.Moments.Shot s = dev.fragment.rpg.stage.Moments.defaults().shot(c.text);
+                dev.fragment.rpg.stage.Moments.Shot s = dev.fragment.rpg.stage.Moments.defaults().shot(c.text, u == null ? null : u.unit.def.name);
                 dev.fragment.rpg.stage.Shots.View v = s.band() ? dev.fragment.rpg.stage.Shots.band(s, band, eye[1], look.fov(), Lineup.ASPECT) : s.over() ? dev.fragment.rpg.stage.Shots.shoulder(u.place, him.place, all, eye[1], look.fov(), Lineup.ASPECT)
                         : dev.fragment.rpg.stage.Shots.body(s, u.place, all, eye[1], look.fov(), Lineup.ASPECT);
                 if (v != null) {

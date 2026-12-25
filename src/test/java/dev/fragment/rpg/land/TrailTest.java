@@ -177,6 +177,36 @@ class TrailTest {
         }
     }
 
+    /** The sign on the left hangs over the way that leads to the left, and the one on the right over the one to the right, as far as one sees (his game, Dec 24: three of eighteen forks did not). */
+    @Test
+    void theWaysOfAForkLieInTheOrderTheirSignsHave() {
+        int forks = 0;
+        for (long seed = 1; seed <= 16; seed++) {
+            Trail t = road(seed);
+            if (t == null) continue;
+            for (int leg : t.ways.keySet()) {
+                int[] p = t.parting(leg);
+                double[] last = new double[3];
+                for (double far : new double[]{12, 16, 20, 24}) for (int k = 0; k < 3; k++) {
+                    int road = new int[]{1, 0, 2}[k];                       // left, middle, right
+                    boolean past = false;
+                    double b = Double.NaN;
+                    for (int[] q : t.way(leg, road).way()) {
+                        double d = Math.hypot(q[0] - p[0], q[1] - p[2]);
+                        past |= d < 1;
+                        if (!past || d < far) continue;
+                        b = Math.toDegrees(Math.atan2(q[1] - p[2], q[0] - p[0]));
+                        break;
+                    }
+                    if (k > 0) assertTrue(b > last[k - 1], "land " + seed + ", the fork after clearing " + leg + ": " + far + " blocks out its ways do not lie from left to right");
+                    last[k] = b;
+                }
+                forks++;
+            }
+        }
+        assertTrue(forks > 30, "only " + forks + " forks");
+    }
+
     @Test
     void theMouthsLieJustOutsideTheFloor() {
         Trail t = road(3);

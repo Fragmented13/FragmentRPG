@@ -1427,7 +1427,7 @@ def veil(kind, stage, stages=3):
     return Image.fromarray(np.dstack([c.clip(0, 255), a * 255]).round().astype(np.uint8), "RGBA")
 
 
-RAYS = {"Gold": ((255, 252, 224), (255, 206, 92), (244, 132, 34)), "Plum": ((252, 236, 255), (212, 144, 255), (124, 62, 226)), "Pale": ((255, 255, 255), (190, 224, 255), (84, 140, 220))}
+RAYS = {"Gold": ((255, 252, 224), (255, 206, 92), (244, 132, 34)), "Plum": ((252, 236, 255), (212, 144, 255), (124, 62, 226)), "Pale": ((255, 255, 255), (190, 224, 255), (84, 140, 220)), "Blood": ((255, 214, 132), (240, 50, 28), (112, 6, 20))}
 
 
 @kept
@@ -2249,7 +2249,7 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "Flag", "Step", "HaloEdge", "Rift", "Turn", "Tab", "MarkAim", "MarkAimTold", "CellEvolved", "CellBlaze", "CellPoor", "CellShut", "ToldPlate", "ToldFire", "Fuse", "WardPip", "Forecast", "PaperHead", "PaperSide", "PaperFoot", "Plank", "LeafRow", "LeafOn", "PillWood") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "Flag", "Step", "HaloEdge", "Rift", "Turn", "Tab", "MarkAim", "MarkAimTold", "CellEvolved", "CellBlaze", "CellPoor", "CellShut", "ToldPlate", "ToldFire", "Fuse", "WardPip", "Forecast", "PaperHead", "PaperSide", "PaperFoot", "Plank", "LeafRow", "LeafOn", "PillWood") + ("Board", "BoardHead", "BoardFoot", "Foe", "FoeCardL", "FoeCardR", "FoeShade", "Name")      # soft edges: the 256 colours are shared over colour and clearness
 
 
 def pieces(only=()):
@@ -2371,6 +2371,9 @@ def pieces(only=()):
     if want("Motes_"):
         for k in ("Gold", "Ash"):
             o["Motes_" + k] = (strip(small(motes(k)), 8), 0)
+    if want("Foe", "Name_", "Crest_", "VeilFoe", "Motes_"):          # what the enemies are introduced with
+        import foe6
+        o.update(foe6.pieces(want, small))
     return o
 
 

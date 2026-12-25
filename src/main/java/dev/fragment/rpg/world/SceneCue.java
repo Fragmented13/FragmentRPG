@@ -1,12 +1,9 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle;
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Grounds;
 import dev.fragment.rpg.stage.Held;
@@ -21,7 +18,7 @@ import java.util.List;
 /**
  * SCENE cues: what the moments round a fight do besides clips and sounds (rpg/moments.json): the player's sky runs to an
  * hour, the camera stands under a boss's chin, behind a shoulder or goes round the band, the boss walks to its seat and the
- * ground breaks where it treads, its name stands on the screen in the game's own title, time runs slowly, the fight's panels
+ * ground breaks where it treads, its crest or its card stands on the screen (Title), time runs slowly, the fight's panels
  * make room. All of it is the player's alone, and all of it is given back: by the scene's own last beats; by the fight's own
  * clock when one of those was lost ({@link #due}); by {@link #cut} when a click ends the scene early; by {@link #leave} when the
  * player goes, dies or the plugin stops. What is out is kept by stage.Held, which has no game in it and is tested.
@@ -47,12 +44,7 @@ final class SceneCue {
                 looks(b, false, now);
             }
             case "orbit" -> b.runners.add(new Orbit(b, c.to, Double.isNaN(c.from) ? Orbit.RADIUS : c.from, now, c.lasts));
-            case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
-                // what to know about it stands large and its name small over that: the game writes the second line so small that nobody read it (his game, Dec 24)
-                String tells = c.text == null || c.text.isBlank() ? null : c.text;
-                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(tells != null ? tells : u.shown()), tells != null ? Message.raw(u.shown()) : Message.empty(), c.to > 0 ? EventTitleStyle.Default : EventTitleStyle.Major, null,
-                        Math.max(0, c.lasts - Held.TITLE_IN) / 1000f, Held.TITLE_IN / 1000f, Held.TITLE_OUT / 1000f);
-            }
+            case "title" -> Title.show(b, u, c, now);
             case "step" -> {
                 if (u == null || b.arena == null || c.text == null) return;
                 double[] at = b.arena.lane(u.pos);
@@ -64,12 +56,15 @@ final class SceneCue {
             case "lies" -> {                                        // what it was before lies there in its place, and sleeps (the bear, when the Void has let go of it)
                 if (u == null || u.player || !u.live() || b.arena == null) return;
                 dev.fragment.rpg.stage.Pieces.Look was = new dev.fragment.rpg.stage.Pieces.Look(c.asset, c.asset, 0, 2000, 0, 0, 1, 1, c.text, c.text);
-                PieceCue s = PieceCue.stand(b.store(), was, new Vector3d(u.pos), Battle.yawToward(u.pos, b.arena.middle), c.to, c.lasts, true, now);
+                PieceCue s = PieceCue.stand(b.store(), was, new Vector3d(u.pos), Battle.yawToward(u.pos, b.arena.middle), c.to * (c.from > 0 && u.place != null ? u.place.size().tall() / c.from : 1), c.lasts, true, now);
                 if (s == null) return;                              // (there is no such creature in this game: then it lies there as it is)
                 b.runners.add(s);
                 gone(u, now);
             }
             case "arc" -> {
+                end(b, Slow.class);
+                b.timeRuns(now);                // (the last blow's slow time: the client's lens goes by it too, and the cut to the band was a swing of five pictures; his game, Dec 24)
+                b.held.back(Held.Thing.TIME);
                 clean(b);
                 arc(b, c.text);
             }
@@ -242,7 +237,7 @@ final class SceneCue {
                 end(b, Slow.class);
                 b.timeRuns(System.currentTimeMillis());
             };
-            case TITLE -> () -> EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
+            case TITLE -> () -> Title.hide(b);
             case PANELS -> () -> panels(b, true);
             case GROUND -> () -> lift(b, System.currentTimeMillis());
             case BODY -> () -> {
@@ -272,12 +267,13 @@ final class SceneCue {
         List<Stage.Seat> band = new ArrayList<>();
         for (BattleUnit o : b.party) if (o.place != null && o.live() && !o.down) band.add(o.place);
         Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
-        double[] at = dev.fragment.rpg.stage.Pieces.place(c.text, b.arena.lane(u.pos), u.unit.side == dev.fragment.rpg.rules.Unit.ENEMIES, band, c.from, c.to, eye == null ? new double[]{0, 9} : b.arena.lane(eye));
         dev.fragment.rpg.stage.Pieces.How how = dev.fragment.rpg.stage.Pieces.How.read(c.word);
+        double by = how.by(u.place.size().tall());              // what stands on a boss's body is as large as that body is drawn
+        double[] at = dev.fragment.rpg.stage.Pieces.place(c.text, b.arena.lane(u.pos), u.unit.side == dev.fragment.rpg.rules.Unit.ENEMIES, band, c.from * by, c.to * by, eye == null ? new double[]{0, 9} : b.arena.lane(eye));
         Vector3d p = b.arena.at(at[0], at[1], 0);
         double y = Feet.floor(b.world, p.x, u.pos.y, p.z, 1.3, 1.6);
-        p.y = (Double.isNaN(y) ? u.pos.y : y) + how.up();
-        PieceCue s = PieceCue.stand(b.store(), c.asset, p, eye == null ? Prop.yaw(b.arena) : PieceCue.toward(p, eye), how.size(), c.lasts, how.keep(), now);
+        p.y = (Double.isNaN(y) ? u.pos.y : y) + how.up() * by;
+        PieceCue s = PieceCue.stand(b.store(), c.asset, p, eye == null ? Prop.yaw(b.arena) : PieceCue.toward(p, eye), how.size() * by, c.lasts, how.keep(), now);
         if (s != null) b.runners.add(s);
     }
 
@@ -314,7 +310,7 @@ final class SceneCue {
             try {
                 switch (t) {
                     case SKY -> Light.clear(b.player);
-                    case TITLE -> EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
+                    case TITLE -> Title.leaves(b);
                     default -> { }                      // time is given back by every end of a fight; the rest goes with the fight
                 }
             } catch (RuntimeException e) {
@@ -370,7 +366,7 @@ final class SceneCue {
 
     /** Where stage.Shots has the camera stand for a shot, in the world; nearer where something solid stands behind it. It stays where it is if there is no such place. */
     private static void shot(Battle b, BattleUnit u, BattleUnit him, String name, float speed) {
-        Moments.Shot s = Moments.defaults().shot(name);
+        Moments.Shot s = Moments.defaults().shot(name, u == null ? null : u.unit.def.name);
         if (s == null || u == null || u.place == null || b.arena == null || b.eyeLane == null) return;
         List<Stage.Seat> all = new ArrayList<>();
         for (BattleUnit o : b.all()) if (o.place != null && o.live() && (!o.down || o == u)) all.add(o.place);
@@ -392,8 +388,21 @@ final class SceneCue {
             return;
         }
         if (free < 1) eye = new Vector3d(at).lerp(eye, free);
+        eye.y += Shots.rise(new double[]{eye.x, eye.y, eye.z}, new double[]{at.x, at.y, at.z}, feet(b, s.band() ? null : u, eye),
+                (p, q) -> Feet.free(b.world, new Vector3d(p[0], p[1], p[2]), new Vector3d(q[0], q[1], q[2])) >= 1);
         b.camera.shot(eye, at, speed);
         looks(b, true, System.currentTimeMillis());
+    }
+
+    /** What has to be seen of one body, or of the whole band (null), down at the ground: its middle and both its sides, across the way it is looked at. */
+    private static List<double[]> feet(Battle b, BattleUnit u, Vector3d eye) {
+        List<double[]> out = new ArrayList<>();
+        for (BattleUnit o : u == null ? b.party : List.of(u)) {
+            if (o.place == null || !o.live() || u == null && o.down) continue;
+            double dx = o.pos.x - eye.x, dz = o.pos.z - eye.z, d = Math.max(1e-6, Math.hypot(dx, dz)), half = 0.7 * o.place.size().halfWide();
+            for (int k = -1; k <= 1; k++) out.add(new double[]{o.pos.x - dz / d * half * k, o.pos.y + 0.4, o.pos.z + dx / d * half * k});
+        }
+        return out;
     }
 
     // ---- what runs

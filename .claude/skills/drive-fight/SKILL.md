@@ -17,9 +17,12 @@ first. `reference.md` beside this file has the standing text; the tech notes' "D
 3. **The world.** RPGTEST opens by a double click on its tile in Worlds. Escape, then Quit to main menu (move the
    pointer onto it first) leaves it. Neither needs a question.
 4. **Chat commands.** Return, type, Return; one command for each time the chat is opened. `/rpg fight`,
-   `/rpg run [coop] [seed]`, `/rpg skip <stage>`, `/rpg win`, `/rpg stage`, `/rpg check <n> ...`, `/rpg stop`.
+   `/rpg run [coop] [seed]`, `/rpg skip <stage>`, `/rpg win`, `/rpg stage`, `/rpg check <n> ...`, `/rpg stop`. On a journey: `/rpg journey new`,
+   `/rpg journey here` (some twelve blocks before whatever waits next), `/rpg journey jump <land> <day> <stop> [seed]`, `/rpg journey night <land> <day>`. The last
+   three write over his saved journey: copy `mods/Fragment_RPG/` of the world aside first and put it back with the world closed.
 5. **Keys and clicks.** A number key counts only when it changes the slot in hand: look at which cell is raised
-   first, and send the key with `hold_key` for 0.15 s. A cell can also be clicked. A batch whose waits add up to
+   first, and send the key with `hold_key` for 0.15 s. A cell can also be clicked. The Claude window lies unseen over the right of the picture: from about x 900
+   of 1389 a click reaches nobody, so aim at what stands left of it. A batch whose waits add up to
    more than 50 s is refused whole.
 6. **Recording.** Win+Alt+R starts and stops the Game Bar; clips land in `~/mnt/Captures` in the VM. Record
    everything the session needs before the lock is released: the Game Bar's widget comes forward afterwards and

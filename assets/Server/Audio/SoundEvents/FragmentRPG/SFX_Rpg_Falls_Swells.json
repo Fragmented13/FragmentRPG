@@ -1,0 +1,15 @@
+{
+ "Volume": -11.7,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Swells_1.ogg"
+   ],
+   "StartDelay": 0.063
+  }
+ ]
+}

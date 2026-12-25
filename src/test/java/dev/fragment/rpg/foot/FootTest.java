@@ -73,8 +73,30 @@ class FootTest {
         }
         assertTrue(most <= Trailing.FAST * 0.033 + 1e-9, "a step of " + most);
         t.lead(500, 0, 500);
-        Trailing.Point p = t.place(4, 0);
-        assertEquals(500, p.x(), 1e-9, "nobody runs across the land after a teleport");
+        assertNull(t.place(4, 0), "nobody runs across the land after a teleport");
+    }
+
+    /** He has not taken a step since the trail began (a fight's end, a clearing he was set down in): nobody walks into him, and whoever was left far behind comes to his side. */
+    @Test
+    void whileHeStandsNobodyWalksIntoHim() {
+        Trailing t = new Trailing();
+        t.lead(10, 64, 10);
+        double[][] stand = {{8.7, 10.2}, {11.2, 10.1}, {12.4, 9.8}, {30, 10}, {29, 11.5}, {30, 8}};
+        List<double[]> stood = new ArrayList<>();
+        for (int i = 0; i < stand.length; i++) {
+            Trailing.Follower f = new Trailing.Follower(stand[i][0], 64, stand[i][1]);
+            for (int k = 0; k < 400; k++) {
+                Trailing.Point to = t.place(2 + i, 0);
+                assertNull(to);
+                f.toward(Trailing.close(f, 10, 64, 10, i % 3), 0.033);
+            }
+            assertFalse(f.walking);
+            double d = Math.hypot(f.x - 10, f.z - 10);
+            if (i < 3) assertEquals(stand[i][0], f.x, 1e-9, "who is with him stays where they stand");
+            else assertTrue(d > 2 && d < Trailing.FAR, "one who was far off stands " + d + " from him");
+            for (double[] o : stood) if (i >= 3 && o[2] >= 3) assertTrue(Math.hypot(o[0] - f.x, o[1] - f.z) > 0.9, "two of them stand in one another");
+            stood.add(new double[]{f.x, f.z, i});
+        }
     }
 
     /** Seconds until they are sure of a player who stands still or walks at a distance, dead ahead of their eyes or behind their backs. */

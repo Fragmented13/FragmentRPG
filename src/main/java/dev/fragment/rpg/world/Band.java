@@ -45,9 +45,10 @@ final class Band {
         float head;
         long glad;
         /** Whether it stands before his eyes, and where it goes then. */
-        final Room room = new Room();
+        final Room room;
 
-        Walker(Vector3d at, float yaw) {
+        Walker(int seat, Vector3d at, float yaw) {
+            room = new Room(seat);
             feet = new Trailing.Follower(at.x, at.y, at.z);
             this.yaw = yaw;
         }
@@ -92,7 +93,7 @@ final class Band {
             }
             u.pos.set(p);
             members.add(u);
-            walkers.add(new Walker(p, yaw));
+            walkers.add(new Walker(i, p, yaw));
             lies(store, i);
         }
         return true;
@@ -449,7 +450,7 @@ final class Band {
             Route.Pose goes = ahead && w.sent == null ? o.lead.place(o.guide, place) : null;
             Trailing.Point to = w.sent != null ? new Trailing.Point(w.sent.at().x, w.sent.at().y, w.sent.at().z)
                     : goes != null ? new Trailing.Point(goes.x(), goes.y(), goes.z()) : trail.place(p[0], p[1]);
-            if (to == null) continue;
+            if (to == null) to = Trailing.close(w.feet, him.x, him.y, him.z, place);
             if (w.sent != null || !eyes) w.room.clear();
             else {
                 double[] aside = w.room.tick(dt, him.x, him.z, lx, lz, w.feet.x, w.feet.z, to.x(), to.z(), (ax, az) -> !Double.isNaN(Feet.floor(o.world, ax, w.feet.y, az, 1.3, 1.6)));

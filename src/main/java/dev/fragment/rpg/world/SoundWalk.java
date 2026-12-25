@@ -116,6 +116,11 @@ final class SoundWalk {
         if (ours) SoundCue.role(player, look, role, key, 1f);
     }
 
+    /** ... a little higher or lower than it is (1: as it is). */
+    void role(String role, String key, float pitch) {
+        if (ours) SoundCue.role(player, look, role, key, pitch);
+    }
+
     /** What a call did, as it is told: coins, a level, something found. die: one was thrown and lands so long from now, ms (below 0: none). */
     void told(dev.fragment.rpg.rules.Journey.Told t, long die, java.util.List<Runner> runners, long now) {
         if (!ours) return;

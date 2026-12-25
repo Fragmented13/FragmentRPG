@@ -285,7 +285,7 @@ final class RpgCommand extends AbstractCommandCollection {
             String why = Homes.go(plugin, store, ref, player, world, w, player.hasPermission(ADMIN));
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "what", "which", "how"));
-        addSubCommand(new Simple("journey", "A whole run on foot with your band: /rpg journey goes on with the saved one or begins, new begins another, back goes home; for testers jump <land> <day> <stop> and night <land> <day>", (ctx, store, ref, player, world, w) -> {
+        addSubCommand(new Simple("journey", "A whole run on foot with your band: /rpg journey goes on with the saved one or begins, new begins another, back goes home; for testers jump <land> <day> <stop>, night <land> <day> and here (a few steps before what waits)", (ctx, store, ref, player, world, w) -> {
             String why = Journeys.go(plugin, store, ref, player, world, w);
             if (why != null) ctx.sendMessage(Message.raw(why).color("#ff8a7a"));
         }, "what", "land", "day", "stop", "seed"));

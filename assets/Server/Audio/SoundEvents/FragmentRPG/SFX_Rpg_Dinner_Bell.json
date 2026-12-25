@@ -1,0 +1,18 @@
+{
+ "Volume": -11.5,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Dinner_Bell_1.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   }
+  }
+ ]
+}

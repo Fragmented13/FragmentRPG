@@ -11,11 +11,13 @@ import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
+import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.DefaultEntityStatTypes;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
+import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,12 +87,19 @@ final class Own {
 
     /** Everything in a world that is no player: how many of what. */
     static Map<String, Integer> others(Store<EntityStore> store) {
+        return others(store, null, 0);
+    }
+
+    /** The same, only of what stands within so many blocks of a place; at null: everywhere. */
+    static Map<String, Integer> others(Store<EntityStore> store, Vector3d at, double within) {
         Map<String, Integer> out = new TreeMap<>();
         store.forEachChunk((chunk, buffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
                 if (chunk.getComponent(i, Player.getComponentType()) != null) continue;
                 NPCComponent n = chunk.getComponent(i, NPCComponent.getComponentType());
                 ModelComponent m = chunk.getComponent(i, ModelComponent.getComponentType());
+                TransformComponent t = at == null ? null : chunk.getComponent(i, TransformComponent.getComponentType());
+                if (at != null && (t == null || t.getPosition().distance(at) > within)) continue;
                 out.merge(n != null ? "creature " + n.getRoleName() : m != null && m.getModel() != null ? "thing " + m.getModel().getModelAssetId() : "other", 1, Integer::sum);
             }
         });

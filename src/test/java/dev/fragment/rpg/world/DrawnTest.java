@@ -58,8 +58,8 @@ class DrawnTest {
     private static List<Integer> stops(Trail t, String key) {
         if (key.startsWith("camp")) return Trail.CAMPS;
         List<Integer> out = new ArrayList<>();
-        for (int i = 1; i < t.stops.size() - 1; i++) if (!Trail.CAMPS.contains(i)) out.add(i);
-        return System.getProperty("fragment.lands.all") != null ? out : List.of(out.get(1), out.get(4), out.getLast());
+        for (int i = 1; i < t.stops.size() - 1; i++) if (!Trail.CAMPS.contains(i) && PlacePlan.get(key).fits(t, i)) out.add(i);         // (where it has no room the small plan of sites.json stands in for it)
+        return System.getProperty("fragment.lands.all") != null || out.size() <= 3 ? out : List.of(out.get(1), out.get(out.size() / 2), out.getLast());
     }
 
     @ParameterizedTest

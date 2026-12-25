@@ -1,0 +1,26 @@
+{
+ "Volume": -5.0,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Sky_1.ogg"
+   ]
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Glass/Glass_Break_01.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_02.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_03.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_04.ogg",
+    "Sounds/Blocks/Glass/Glass_Break_05.ogg"
+   ],
+   "Volume": -5.1,
+   "StartDelay": 0.53,
+   "RoundRobinHistorySize": 3
+  }
+ ]
+}
