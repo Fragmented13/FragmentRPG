@@ -68,7 +68,7 @@ final class GroundCue implements Runner, Grounds.Floor {
         switch (c.what) {
             case "lay" -> {
                 Grounds.Place at = place(b, c);
-                if (at != null) lay(c.asset, c.text, at, Double.isNaN(c.to) ? 0 : (int) c.to, Double.isNaN(c.from) ? 1 : c.from, feet(b), now);
+                if (at != null) lay(c.asset, c.text, at, Double.isNaN(c.to) ? Grounds.rows(state.looks().get(c.text), b.of(c.unit).place.size()) : (int) c.to, Double.isNaN(c.from) ? 1 : c.from, feet(b), now);
             }
             case "rows" -> rows(c.asset, (int) c.to, now);
             case "lift" -> lift(c.asset, now);
@@ -126,9 +126,10 @@ final class GroundCue implements Runner, Grounds.Floor {
         };
     }
 
+    /** Who stands there; and of the band whoever has fallen as well, for it may be raised, and stood behind a wall that had not counted it (Dec 24). */
     static List<Grounds.Foot> feet(Battle b) {
         List<Grounds.Foot> out = new ArrayList<>();
-        for (BattleUnit o : b.all()) if (o.place != null && o.live()) out.add(Grounds.Foot.of(o.place));
+        for (BattleUnit o : b.all()) if (o.place != null && (o.live() || !o.place.enemy())) out.add(Grounds.Foot.of(o.place));
         return out;
     }
 
@@ -174,6 +175,19 @@ final class GroundCue implements Runner, Grounds.Floor {
 
     void lift(String key, long now) {
         state.lift(key, now);
+        changed = true;
+    }
+
+    /** The fight is over: what stands up from the ground goes down for good. */
+    void over(long now) {
+        state.over(now);
+        changed = true;
+    }
+
+    /** A scene's own eye looks (or not any more): what stands up from the ground is out of its way. */
+    void scene(boolean on, long now) {
+        if (on) state.low(now);
+        else state.high(now);
         changed = true;
     }
 

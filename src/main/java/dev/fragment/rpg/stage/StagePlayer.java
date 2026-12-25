@@ -57,6 +57,8 @@ public final class StagePlayer implements FightLog {
 
     /** Who of the band felled the last enemy that fell, and that enemy: the scene of a won fight is about them. */
     private Unit felled, fell;
+    /** When it fell, in the segment that is being told; -1: none has. */
+    private int fellAt = -1;
 
     private static final double NONE = Double.NaN;
 
@@ -415,6 +417,7 @@ public final class StagePlayer implements FightLog {
         hush = 0;
         cursor = 0;
         settleAt = -1;
+        fellAt = -1;
         if (evolved != null) evolved.taken();
         return seg;
     }
@@ -1458,7 +1461,10 @@ public final class StagePlayer implements FightLog {
         if (evolved != null) evolved.whole();
         close();
         int at = begin(0);
-        if (evolved != null) evolved.over(at);
+        // what the fight has put on bodies, on the ground and beside the band goes as the last enemy falls: the scene of the victory begins with none of it (Dec 24)
+        int bare = win && fellAt >= 0 ? Math.min(at, fellAt) : at;
+        put(bare, Cue.Kind.WORN, "over", null, null, 0, NONE, NONE, null);
+        if (evolved != null) evolved.over(at, bare);
         over = true;
         won = win;
         put(at, Cue.Kind.MARK, "clear", null, null, 0, NONE, NONE, null);
@@ -2533,6 +2539,7 @@ public final class StagePlayer implements FightLog {
         clip(at, "down", unit, null, 0);
         if (unit.side == Unit.ENEMIES) {
             fell = unit;
+            fellAt = at;
             if (act != null && act.actor != null && act.actor.side == Unit.PARTY) felled = act.actor;
         }
         if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again

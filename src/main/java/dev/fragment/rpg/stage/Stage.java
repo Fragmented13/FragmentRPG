@@ -949,6 +949,65 @@ public final class Stage {
         }
     }
 
+    /** A corner of the picture (1920 by 1080) that is the interface's: all that is right of its left edge and over its bottom. */
+    public record Corner(double left, double bottom) { }
+
+    /** So much of a body has to be clear of the corner, from its top down: its head. */
+    static final double HEAD = 0.34;
+
+    /**
+     * A shot in which the plates cover no enemy's head (Dec 24: a boss's block with the rows under it lay over the witch behind him for a whole fight). The same
+     * shot where none is covered. Else what the eye looks at moves to the right and the camera across the lane, as little as clears them, within the margins the
+     * others keep; and where that is not enough the eye goes a little farther back. No way: the shot as it was.
+     */
+    public static Shot clear(Shot shot, List<Seat> seats, Lens lens, RankNumbers rn, Corner c) {
+        int w = 1920, h = 1080;                             // (the interface's own measure, whatever shape the fit allows for)
+        if (c == null || !covers(shot, seats, lens, w, h, c)) return shot;
+        double focal = 0.5 * h / Math.tan(Math.toRadians(lens.fov()) / 2);
+        for (double back = shot.back(); back <= lens.maxBack(); back += 0.02) {
+            double k = back / shot.back();
+            double[] eye = shot.eye().clone(), at = shot.at().clone();
+            for (int i = 0; i < 3; i++) eye[i] = at[i] + (eye[i] - at[i]) * k;
+            double far = Math.hypot(eye[1] - at[1], eye[2] - at[2]), down = (eye[2] - at[2]) / far;
+            Shot best = null;
+            double least = Double.MAX_VALUE;
+            for (int right = 0; right <= 320; right += 16) for (int low = 0; low <= 320; low += 16) {
+                double cost = right + low;
+                if (cost >= least) continue;
+                double f = right * far / focal, r = -low * far / focal / Math.max(0.1, down);
+                Shot s = new Shot(new double[]{eye[0], eye[1] + r, eye[2]}, new double[]{at[0] + f, at[1] + r, at[2]}, back);
+                double[] span = {Double.MAX_VALUE, -Double.MAX_VALUE}, rows = rows(seats, s.eye(), s.at(), lens);
+                View v = new View(s.eye(), s.at(), lens.fov(), w, h);
+                for (Seat x : seats) for (double[] p : corners(x)) {
+                    double[] q = v.project(p);
+                    span[0] = Math.min(span[0], q[0]);
+                    span[1] = Math.max(span[1], q[0]);
+                }
+                if (span[0] < 0.4 * w * lens.left() || rows[1] > rn.bottom() + 1 || covers(s, seats, lens, w, h, c)) continue;
+                least = cost;
+                best = s;
+            }
+            if (best != null) return best;
+        }
+        return shot;
+    }
+
+    /** Whether the head of an enemy lies in the corner, or nearer to it than a few pixels. */
+    public static boolean covers(Shot shot, List<Seat> seats, Lens lens, int w, int h, Corner c) {
+        View v = new View(shot.eye(), shot.at(), lens.fov(), w, h);
+        for (Seat s : seats) {
+            if (!s.enemy()) continue;
+            double right = -1e9, top = 1e9;
+            for (double u : new double[]{(1 - HEAD) * s.size().tall(), s.size().tall()}) for (double f : new double[]{s.f0(), s.f1()}) for (double r : new double[]{s.r0(), s.r1()}) {
+                double[] p = v.project(new double[]{f, r, u});
+                right = Math.max(right, p[0]);
+                top = Math.min(top, p[1]);
+            }
+            if (right > c.left - 8 && top < c.bottom + 6) return true;
+        }
+        return false;
+    }
+
     /** The rows the units span in a picture 1080 high: {topmost, lowest}. */
     private static double[] rows(List<Seat> seats, double[] eye, double[] at, Lens lens) {
         View v = new View(eye, at, lens.fov(), 1920, 1080);

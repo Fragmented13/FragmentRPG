@@ -1119,15 +1119,18 @@ final class Battle {
             threat.add(party.get(i).unit.def.threat);
             if (party.get(i).player) hero = i;
         }
+        List<Unit> all = new ArrayList<>();
+        for (BattleUnit u : foes) all.add(u.unit);
+        Stage.Corner corner = BattleHud.corner(kit, Moments.starOf(all) != null, foes.size());
         if (middleAt != null) {         // on foot the middle is given: the hero's seat, which the lane is laid from, follows from it
-            Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks());
+            Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks(), corner);
             Stage.Seat h = first.party.get(hero);
             double fx = -Math.sin(facing), fz = -Math.cos(facing), rx = Math.cos(facing), rz = -Math.sin(facing);
             middleAt = clearMiddle(first.all(), fx, fz, rx, rz);
             feet.set(middleAt.x + fx * h.f() + rx * h.r(), middleAt.y, middleAt.z + fz * h.f() + rz * h.r());
         }
         // the d20 rules' two ranks, stood as Angel picked them on Dec 11 (stage.json seats.ranks: columns)
-        Lineup l = Lineup.lay(look, world, feet, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks());
+        Lineup l = Lineup.lay(look, world, feet, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks(), corner);
         lineup = l;
         arena = l.arena;
         overEye = l.eye;

@@ -318,6 +318,7 @@ class FormSheetTest {
                 at = new double[]{p.f(), p.r(), x.u + p.up()};
                 df = p.toF();
                 dr = p.toR();
+                scale = Wear.side(box);
             } else {
                 at[0] += (u.side == Unit.ENEMIES ? -1 : 1) * on.ahead();
                 at[2] += on.up();

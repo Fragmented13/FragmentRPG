@@ -915,6 +915,17 @@ final class BattleHud extends CustomUIHud {
         return out;
     }
 
+    /**
+     * The corner so many enemies' plates take on the screen at their largest: a boss's block with a blow wound up and the rest two by two under it, or a column of rows; every
+     * row with its trick's word. What no enemy's head is put under (Stage.clear).
+     */
+    static dev.fragment.rpg.stage.Stage.Corner corner(Kit kit, boolean star, int foes) {
+        Places.At first = kit.places.at("RpgF0"), o = kit.places.at("RpgBossOmen");
+        int gap = kit.places.at("RpgF1").top() - first.top() - first.h(), rows = star ? (foes) / 2 : foes, high = first.h() + TRICK_H + gap;
+        int[] block = kit.places.screen("RpgBoss"), row = kit.places.screen("RpgF0");
+        return star ? new dev.fragment.rpg.stage.Stage.Corner(block[0], block[1] + o.top() + o.h() + 4 + gap + rows * high) : new dev.fragment.rpg.stage.Stage.Corner(row[0], row[1] + rows * high);
+    }
+
     /** How much taller the row of an enemy is that says its trick's word under its bar. */
     static final int TRICK_H = 20;
 

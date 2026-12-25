@@ -37,6 +37,8 @@ final class Lineup {
     final Vector3d eye, at;
     /** Stood as columns: the blocks between two rows on the party's side and on the enemies' (Stage.columns chose them); else 0. */
     double partySpread, enemySpread;
+    /** Where the enemies' plates lie on the screen; null: there are none. */
+    private Stage.Corner corner;
 
     private Lineup(Arena arena, List<Stage.Seat> party, List<Stage.Seat> enemies, Stage.Shot shot, Stage.Ranks ranks) {
         this.arena = arena;
@@ -113,6 +115,12 @@ final class Lineup {
      */
     static Lineup lay(Look look, World world, Vector3d feet, double yaw, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, int hero,
                       List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Ranks ranks) {
+        return lay(look, world, feet, yaw, party, partyBack, threat, hero, enemies, enemyBack, ranks, null);
+    }
+
+    /** ... corner: where the enemies' plates lie on the screen (BattleHud.corner): no enemy's head is put under them; null for a picture without plates. */
+    static Lineup lay(Look look, World world, Vector3d feet, double yaw, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, int hero,
+                      List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Ranks ranks, Stage.Corner corner) {
         List<Integer> order = order(threat);
         List<Stage.Size> front = new ArrayList<>();
         List<Boolean> frontBack = new ArrayList<>();
@@ -127,7 +135,7 @@ final class Lineup {
         if (ranks == Stage.Ranks.COLUMNS) {
             Stage.Columns c = columns(new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), lens));
             seats = c.seats();
-            shot = Stage.fit(seats, lens, ASPECT, look.rankNumbers(), look.nearest());
+            shot = Stage.clear(Stage.fit(seats, lens, ASPECT, look.rankNumbers(), look.nearest()), seats, lens, look.rankNumbers(), corner);
             partySpread = c.partySpread();
             enemySpread = c.enemySpread();
         } else {
@@ -142,6 +150,7 @@ final class Lineup {
         Lineup l = new Lineup(arena, List.of(mine), new ArrayList<>(seats.subList(party.size(), seats.size())), shot, ranks);
         l.partySpread = partySpread;
         l.enemySpread = enemySpread;
+        l.corner = corner;
         return l;
     }
 
@@ -171,7 +180,7 @@ final class Lineup {
         }
         // the columns' own eye and rows (0.1.33): a fall in the first d20 fights put the camera back on the echelon's
         // low overview, the horizon in the picture (seen Dec 12)
-        if (ranks == Stage.Ranks.COLUMNS) return Stage.fit(held, look.lens(ranks), ASPECT, look.rankNumbers(), look.nearest());
+        if (ranks == Stage.Ranks.COLUMNS) return Stage.clear(Stage.fit(held, look.lens(ranks), ASPECT, look.rankNumbers(), look.nearest()), held, look.lens(ranks), look.rankNumbers(), corner);
         return Stage.fit(held, look.lens(ranks), ASPECT);
     }
 
@@ -189,7 +198,7 @@ final class Lineup {
         if (ranks == Stage.Ranks.COLUMNS) {
             Stage.Columns c = Stage.enemiesAgain(party, partySpread, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ASPECT);
             theirs = new ArrayList<>(c.seats().subList(party.size(), c.seats().size()));
-            s = Stage.fit(c.seats(), lens, ASPECT, look.rankNumbers(), look.nearest());
+            s = Stage.clear(Stage.fit(c.seats(), lens, ASPECT, look.rankNumbers(), look.nearest()), c.seats(), lens, look.rankNumbers(), corner);
             spread = c.enemySpread();
         } else {
             List<Stage.Size> ours = new ArrayList<>();
@@ -206,6 +215,7 @@ final class Lineup {
         Lineup l = new Lineup(arena, party, theirs, s, ranks);
         l.partySpread = partySpread;
         l.enemySpread = spread;
+        l.corner = corner;
         return l;
     }
 
