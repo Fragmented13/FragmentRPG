@@ -357,7 +357,7 @@
    "roles": {"about": "The level of a role that plays by itself where its event is not written at it: one of the game's own, or a part of a hit without its blow.", "sip": -30, "power": -31,
              "hit": -26, "miss": -31, "echo": -29, "hit-heavy": -27, "hit-crit": -25, "hit-kill": -24, "fall": -28},
    "voices": {"about": "A creature's own voice (clips.json sounds), by the beat it cries out on.", "windup": -28, "attack": -27, "hurt": -29, "down": -26, "*": -28},
-   "scenes": {"about": "What a scene or a trick names itself (moments.json, tricks.json), by what it is there for.", "voice": -21, "horn": -23, "step": -24, "blow": -20, "crack": -25, "trick": -27, "enters": -21, "told": -24, "half": -21, "falls": -20, "*": -25}
+   "scenes": {"about": "What a scene or a trick names itself (moments.json, tricks.json), by what it is there for. A word of a scene that is not here and names a sound of ours (how a great one falls) is as loud as that was made.", "voice": -21, "dies": -24, "horn": -23, "step": -24, "blow": -20, "crack": -25, "trick": -27, "enters": -21, "told": -24, "half": -21, "falls": -20, "*": -25}
   },
   "die": {"roll": "SFX_Rpg_Die_Air", "far": "SFX_Rpg_Die_Air_Long", "land": "SFX_Rpg_Die_Dish", "flip": "SFX_Rpg_Die_Flip", "twenty": "SFX_Rpg_Die_Twenty", "twentyFoe": "SFX_Rpg_Die_Twenty_Foe", "one": "SFX_Rpg_Die_One",
           "pair": "SFX_Rpg_Die_Pair", "wins": "SFX_Rpg_Die_Wins", "fails": "SFX_Rpg_Die_Fails", "waits": "SFX_Rpg_Die_Waits", "taken": "SFX_Rpg_Die_Taken", "faces": "SFX_Rpg_Die_Flip"},

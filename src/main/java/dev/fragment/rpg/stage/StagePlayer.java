@@ -2608,7 +2608,7 @@ public final class StagePlayer implements FightLog {
         for (Map.Entry<Unit, List<Unit>> t : threats.entrySet()) {       // and it is under no blow any more
             if (t.getValue().remove(unit)) put(at, Cue.Kind.MARK, "safe", unit, t.getKey(), 0, NONE, NONE, null);
         }
-        sound(at, "fall", 0, null);
+        if (falls == null) sound(at, "fall", 0, null);              // (a great one still stands there: its scene says when it comes down)
         put(at, Cue.Kind.MARK, "clear", unit, null, 0, NONE, NONE, null);
         put(at + actions.small("fall", 1), Cue.Kind.PLATE, "hide", unit, null, 0, NONE, NONE, null);
         sh.plate = false;

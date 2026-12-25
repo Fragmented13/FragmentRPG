@@ -1,0 +1,14 @@
+{
+ "Volume": -7.1,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Crown_Off_1.ogg"
+   ]
+  }
+ ]
+}

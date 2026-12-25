@@ -1,0 +1,55 @@
+{
+ "Volume": -5.7,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Giant_1.ogg"
+   ]
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Stone/Stone_Hit_07.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_08.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_09.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_10.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_11.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_12.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_13.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_14.ogg"
+   ],
+   "Volume": 3.6,
+   "StartDelay": 0.417,
+   "RoundRobinHistorySize": 6
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Stone/Stone_Hit_07.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_08.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_09.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_10.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_11.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_12.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_13.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_14.ogg"
+   ],
+   "Volume": 4.6,
+   "StartDelay": 0.69,
+   "RoundRobinHistorySize": 6
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_01.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_02.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_03.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_Debris_04.ogg"
+   ],
+   "Volume": 1.6,
+   "StartDelay": 0.8,
+   "RoundRobinHistorySize": 2
+  }
+ ]
+}

@@ -562,7 +562,7 @@ class SoundTest {
     private record Played(Segment seg, List<SoundSheet.Note> notes, Unit asks) { }
 
     /** Who is who in a fight of the rules alone: no person stands for a hero, and a cry is the one clips.json has. */
-    private static SoundSheet.Ask ask(List<Unit> party) {
+    static SoundSheet.Ask ask(List<Unit> party) {
         return new SoundSheet.Ask() {
             @Override
             public SoundBook.Make make(Unit u, String move) {

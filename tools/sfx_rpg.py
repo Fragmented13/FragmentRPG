@@ -37,6 +37,7 @@ sys.path.insert(0, HERE)
 import sfx_kit as K          # noqa: E402
 import sfx_recipes as R      # noqa: E402
 import sfx_recipes6 as Q     # noqa: E402
+import sfx_recipes7 as Z     # noqa: E402
 
 REPO = os.path.dirname(HERE)
 FILES = os.path.join(REPO, "assets", "Common", "Sounds", "FragmentRPG")
@@ -168,6 +169,10 @@ for _n in Q.EVOLVES:
 ENTERS = {"Wall": "through a wall", "Plates": "plate by plate", "Feast": "through his own table", "Air": "out of the torn air", "Stone": "a giant wakes", "Sky": "the sky opens", "Roots": "out of the roots"}
 for _n in ENTERS:
     timed("Enters_" + _n, getattr(Q, "enters_" + _n.lower()), (), 1)
+
+# ---- the night of Dec 24 (tools/sfx_recipes7.py): how the eight great ones fall
+for _n, (_f, _, _) in Z.FALLS.items():
+    timed("Falls_" + _n, _f, (), 1)
 
 # ------------------------------------------------------------------------------------------------ 2. the events
 # name: group, what it is for, how loud (LUFS as played, volume 1), the mix it goes through, its layers, how much it is allowed
@@ -414,6 +419,13 @@ event("Way_Lifts", "map", "a way's sheet lifts", -35.0, UI, [("Way_Lifts", 0)], 
 event("Found", "map", "what is found hops up", -29.0, UI, [("Found", 0)], (0, 0))
 for _n, _a, _w in (("Climbs", -26, "the lava wolf climbs out"), ("Bites", -25, "he runs, and bites"), ("Sinks", -30, "the lava takes him back")):
     event("Wolf_" + _n, "evolutions", _w, float(_a), SPELLS, [("Wolf_" + _n, 0)], (0.4, 0.3))
+
+# ---- the night of Dec 24: how the eight great ones fall. moments.json, sounds, gives each its word. Where the game has a recording of the stuff itself, it lies under ours, softly.
+STONES_, IRONS_, PLANKS_, GLASSES_ = "@Blocks/Stone/Stone_Hit_{7-14}", "@Blocks/Metal/Metal_Hit_{1-3}", "@Blocks/Wood/Wood_Hit_{1-5}", "@Blocks/Glass/Glass_Break_{1-5}"
+UNDER = {"Bell": [(IRONS_, -13)], "Blades": [("@Weapons/Sword/T2/Impacts/Sword_T2_Impact_{1-3}", -11, .033)], "Plates": [(IRONS_, -9), (IRONS_, -13, .60)], "Table": [(PLANKS_, -8), (PLANKS_, -12, .55)], "Giant": [(STONES_, -8, .417), (STONES_, -7, .69), ("@Blocks/Stone/Stone_Hit_Debris_{1-4}", -10, .80)],
+         "Sky": [(GLASSES_, -11, .53)], "Shuts": [(PLANKS_, -9, 1.033)], "Gap": [(GLASSES_, -14, .30)], "Withers": [("@Blocks/Wood/Branch_Break_{1-3}", -12, .23)], "Heart": [(STONES_, -8)]}
+for _n, (_, _a, _w) in Z.FALLS.items():
+    event("Falls_" + _n, "moments", _w, float(_a), BIG, [("Falls_" + _n, 0)] + UNDER.get(_n, []), (0, 0), most=2)
 
 # ------------------------------------------------------------------------------------------------ 3. the mix
 # Channels of our own under the game's, so that the player's sliders hold and one number moves a whole group.

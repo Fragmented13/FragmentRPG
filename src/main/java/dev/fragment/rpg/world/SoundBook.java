@@ -260,6 +260,12 @@ final class SoundBook {
         return new Part(event, volume(event, lufs), pitch);
     }
 
+    /** The same of a boss's scene: a word that the ladder does not have and that is an event of ours (how one of them falls) is as loud as that event was made. */
+    Part moment(String event, String as, double times, float pitch) {
+        if (event == null || mix.getAsJsonObject("scenes").has(as) || !order.contains(event)) return scene(event, as, times, pitch);
+        return new Part(event, (float) Math.min(1, Math.max(0.05, times)), pitch);
+    }
+
     /** A creature's own cry on a beat of its body, at the level the ladder gives that beat. */
     Part voice(String event, String beat) {
         if (event == null) return null;

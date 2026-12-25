@@ -198,7 +198,7 @@ final class SoundSheet {
         if (c.unit == null) return;
         if (Moments.star(c.unit) && Moments.role(c.unit).ordinal() > against.ordinal()) against = Moments.role(c.unit);
         String beat = c.what.equals("hurt-burn") ? "hurt" : c.what;
-        if (!gone.contains(c.unit)) add(c, c.at, book.voice(ask.voice(c.unit, beat), beat), "voice " + beat + " " + c.unit.name);
+        if (!gone.contains(c.unit) && !(beat.equals("down") && ownFall(c))) add(c, c.at, book.voice(ask.voice(c.unit, beat), beat), "voice " + beat + " " + c.unit.name);
         switch (c.what) {
             case "down" -> {
                 gone.add(c.unit);
@@ -210,6 +210,15 @@ final class SoundSheet {
             case "up", "stand" -> gone.remove(c.unit);               // (one of ours who stands up again: his picture says so)
             default -> { }
         }
+    }
+
+    /** Whether a great one goes down here in a scene of its own (stage/Moments: it begins with clean): that scene says all of it, its last cry too. */
+    private boolean ownFall(Cue c) {
+        for (Cue o : seg.cues) {
+            if (o.at > c.at) break;
+            if (o.kind == Cue.Kind.SCENE && o.what.equals("clean") && o.unit == c.unit) return true;
+        }
+        return false;
     }
 
     private void plate(Cue c) {
@@ -348,7 +357,8 @@ final class SoundSheet {
     private void own(Cue c) {
         if (covered(c)) return;
         if (!said.add(c.at + " " + c.asset)) return;
-        SoundBook.Part p = book.scene(c.asset, c.what, Double.isNaN(c.from) ? 1 : c.from, bent(c));
+        double times = Double.isNaN(c.from) ? 1 : c.from;
+        SoundBook.Part p = c.scene ? book.moment(c.asset, c.what, times, bent(c)) : book.scene(c.asset, c.what, times, bent(c));
         add(c, c.at, p, (c.scene ? "scene " : "") + c.what);
     }
 
