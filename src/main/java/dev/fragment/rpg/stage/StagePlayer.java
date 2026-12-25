@@ -1664,6 +1664,9 @@ public final class StagePlayer implements FightLog {
                     if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, b.flag("small") ? 1 : NONE, line(star, moment));
                 }
                 case "piece" -> piece(b, t, star);
+                case "arc" -> {
+                    if (him != null) put(t, Cue.Kind.SCENE, "arc", him, null, 0, NONE, NONE, b.str("shot"));
+                }
                 case "shot" -> {
                     if (moments.shot(b.str("shot")).band()) {
                         if (him != null) put(t, Cue.Kind.SCENE, "shot", him, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
@@ -1721,7 +1724,7 @@ public final class StagePlayer implements FightLog {
         Pieces.How how = new Pieces.How(b.num("size", 1), b.num("up", 0), b.flag("keep"));
         List<Unit> of = new ArrayList<>();
         switch (where) {
-            case "band", "before", "picture" -> of.add(him());
+            case "band", "before", "picture", "end", "other end" -> of.add(him());
             case "hero" -> of.add(h);
             case "each" -> {
                 for (Unit m : party) if (m.hp > 0 && !see(m).down) of.add(m);
@@ -1733,7 +1736,7 @@ public final class StagePlayer implements FightLog {
             default -> of.add(star);
         }
         int i = 0;
-        for (Unit u : of) if (u != null) cues.add(Cue.piece(t + i++ * (int) b.num("gap", 0), word, List.of("band", "before", "picture").contains(where) ? where : "it", u, b.ms(), b.num("ahead", 0), b.num("side", 0), how));
+        for (Unit u : of) if (u != null) cues.add(Cue.piece(t + i++ * (int) b.num("gap", 0), word, List.of("band", "before", "picture", "end", "other end").contains(where) ? where : "it", u, b.ms(), b.num("ahead", 0), b.num("side", 0), how));
     }
 
     /** One of a scene's sounds, so loud. */

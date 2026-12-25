@@ -294,7 +294,7 @@ class FormSheetTest {
             o.put("name", x.unit.name);
             o.put("foe", enemy);
             o.put("at", new double[]{x.f, x.r, x.u});
-            o.put("turns", x.turns + (enemy && b.behindThem() ? 0.5 : 0));
+            o.put("turns", x.turns + x.faces + (enemy && b.behindThem() ? 0.5 : 0));
             o.put("box", new double[]{s.nose(), s.tail(), s.halfWide(), s.tall()});
             o.put("down", x.down);
             if (b.extras.tint(x.unit) != null) o.put("tint", b.extras.tint(x.unit));

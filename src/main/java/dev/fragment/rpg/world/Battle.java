@@ -470,7 +470,7 @@ final class Battle {
             Fallen.rises(u, over);
         }
         for (Runner r : runners) {
-            if (foot != null && r instanceof PieceCue p && p.keep && p.there()) {       // the band's standard goes on standing while he walks on
+            if (foot != null && r instanceof PieceCue p && p.keep && p.look.stays() && p.there()) {       // the band's standard goes on standing while he walks on (beside his way: OnFoot.looksOn)
                 foot.runners.add(p);
                 continue;
             }
@@ -499,10 +499,12 @@ final class Battle {
             u.madeWay = false;
             if (u.pos.distanceSquared(u.seat) < 1e-4) continue;
             u.pos.set(u.seat);
-            if (u.player) place(store, me, u.seat);
+            u.yaw = (float) facing;             // (after a won scene they looked into its lens)
+            if (u.player) placeFacing(store, me, u.seat, u.yaw);
             else if (u.live()) {
                 TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
                 if (tc != null) tc.setPosition(u.origin(u.seat));
+                turn(store, u.ref, u.yaw);
                 pose(store, u.ref, false);
             }
         }
