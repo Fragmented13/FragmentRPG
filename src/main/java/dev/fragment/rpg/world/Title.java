@@ -23,20 +23,20 @@ import java.util.List;
 final class Title {
     private Title() { }
 
-    /** A card: its picture in the kit, whether that is a boss's own ring, its name (cut in bone if the kit has it), its lines, how wide its plate is. */
-    record Card(String face, boolean boss, String name, String named, List<List<Lines.Run>> lines, int wide) { }
+    /** A card: its picture in the kit, its name (cut in ivory if the kit has it), its lines, how wide its plate is. */
+    record Card(String face, String name, String named, List<List<Lines.Run>> lines, int wide) { }
 
     /** How large its sentence is set (tools/hud_ui.py TOLD_PX), its colour, and the colour of what to do. */
-    static final int PX = 32;
+    static final int PX = 36;
     static final String SAYS = BattleHud.BRIGHT, DO = "#ffce60";
     /** The plate (design/render/foe6.py): how long each of its two pictures is without its room, that room, and how far from its far end the words end. */
     private static final int END = 560, PAD = 8, FAR = 50, LONGEST = 1120;
-    /** Where the middle of a medal's ring lies in its picture, and in a boss's (kit6.py boss_head). */
-    private static final int[] RING = {102, 130}, RING_BOSS = {75, 85};
+    /** Where the middle of a medal's ring lies in its picture. */
+    private static final int[] RING = {112, 143};
 
     /** A step, ms; how it comes up from the picture's foot and goes down there again, units; its medal's leap; in which step its name and its two lines are there. */
     static final int STEP = Moment.STEP, GOES = 3 * STEP;
-    private static final int[] COMES = {190, 84, 18, -9, -3}, LEAVES = {14, 70, 190}, THERE = {3, 4, 9};
+    private static final int[] COMES = {214, 92, 20, -10, -3}, LEAVES = {14, 78, 214}, THERE = {3, 4, 9};
     private static final double[] LEAPS = {0, 0, 0.72, 1.24, 0.95, 1.03};
     private static final int LAST = 10;
     /** How long it stands after its beat's own time is up: until just before stage.Held asks for it. */
@@ -45,14 +45,14 @@ final class Title {
     // ---- what stands on it
 
     /** The card of an enemy with this name that says this; null where the kit has no face for it. */
-    static Card of(Kit kit, String name, String said, boolean boss) {
-        String key = Kit.key(name), face = (boss ? "Boss_" : "Foe_") + key, cut = "Name_" + key;
+    static Card of(Kit kit, String name, String said) {
+        String key = Kit.key(name), face = "Foe_" + key, cut = "Name_" + key;
         if (!kit.has(face)) return null;
         int room = LONGEST - in(kit) - FAR;
         List<List<Lines.Run>> lines = said == null ? List.of() : lines(kit.places, said, PX, room, 2);
-        double words = kit.has(cut) ? kit.get(cut).w() - 8 : kit.places.width(name, 32) * Lines.CLIENT;
+        double words = kit.has(cut) ? kit.get(cut).w() - 8 : kit.places.width(name, 36) * Lines.CLIENT;
         for (List<Lines.Run> l : lines) words = Math.max(words, Lines.drawn(kit.places, l, PX));
-        return new Card(face, boss, name, kit.has(cut) ? cut : null, lines, Math.clamp((int) Math.ceil(words) + in(kit) + FAR, END, LONGEST));
+        return new Card(face, name, kit.has(cut) ? cut : null, lines, Math.clamp((int) Math.ceil(words) + in(kit) + FAR, END, LONGEST));
     }
 
     /** How far into its plate its words begin. */
@@ -146,12 +146,11 @@ final class Title {
         // its head, which leaps out of the ring as the plate has come to its place
         double size = k < LEAPS.length ? LEAPS[k] : 1;
         Kit.Piece face = kit.get(c.face());
-        int[] ring = c.boss() ? RING_BOSS : RING;
         int mx = medal.left() + RING[0] + by, my = medal.top() + RING[1];
         BattleHud.show(cmd, "#RpgTitleFace", size > 0);
         if (size > 0) {
             BattleHud.tex(cmd, "#RpgTitleFace", c.face());
-            BattleHud.place(cmd, "#RpgTitleFace", mx - (int) Math.round(ring[0] * size), my - (int) Math.round(ring[1] * size), (int) Math.round(face.w() * size), (int) Math.round(face.h() * size));
+            BattleHud.place(cmd, "#RpgTitleFace", mx - (int) Math.round(RING[0] * size), my - (int) Math.round(RING[1] * size), (int) Math.round(face.w() * size), (int) Math.round(face.h() * size));
         }
         // its name; what it does; a moment later what to do about it
         int one = c.lines().size() < 2 ? 12 : 0;
@@ -182,7 +181,7 @@ final class Title {
         String said = c.text == null || c.text.isBlank() ? null : c.text;
         boolean ours = b.look.titles() && b.hud != null;
         Moment.Show crest = ours && c.from > 0 ? Moment.boss(b.kit, u.unit.def.name, said) : null;
-        Card card = ours && crest == null ? of(b.kit, u.unit.def.name, said, Moments.star(u.unit)) : null;
+        Card card = ours && crest == null ? of(b.kit, u.unit.def.name, said) : null;
         long ms = c.lasts + AFTER, mine = now + ms;
         b.titled = mine;
         if (crest != null) b.runners.add(Moment.play(b.kit, crest, now, ms, b.options.reduced, b.hud::send, () -> b.titled == mine));
@@ -228,6 +227,11 @@ final class Title {
             if (b.crest == null || System.currentTimeMillis() > b.crestAt + Moment.LONG) Moment.none(cmd);      // (a won fight's own crest is left where it stands)
             b.hud.send(cmd);
         }
+        leaves(b);
+    }
+
+    /** The player goes, or the fight's screen does, and our own cards with it: only the game's title could stay behind. */
+    static void leaves(Battle b) {
         EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
     }
 }

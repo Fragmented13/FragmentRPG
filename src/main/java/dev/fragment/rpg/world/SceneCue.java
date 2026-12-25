@@ -306,7 +306,7 @@ final class SceneCue {
             try {
                 switch (t) {
                     case SKY -> Light.clear(b.player);
-                    case TITLE -> Title.hide(b);
+                    case TITLE -> Title.leaves(b);
                     default -> { }                      // time is given back by every end of a fight; the rest goes with the fight
                 }
             } catch (RuntimeException e) {

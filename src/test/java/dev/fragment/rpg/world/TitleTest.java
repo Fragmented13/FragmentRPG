@@ -27,7 +27,7 @@ class TitleTest {
     private static final List<TitleScenes.Told> ALL = TitleScenes.all();
 
     private Title.Card card(TitleScenes.Told t) {
-        return Title.of(kit, t.name(), t.said(), t.star());
+        return Title.of(kit, t.name(), t.said());
     }
 
     @Test
@@ -51,7 +51,7 @@ class TitleTest {
         assertEquals(m.meets().keySet(), cards);
         assertEquals(m.stars().keySet(), crests);
         // whom the kit does not know has the game's own title (Title.show)
-        assertNull(Title.of(kit, "Somebody", "Says something.", false));
+        assertNull(Title.of(kit, "Somebody", "Says something."));
         assertNull(Moment.boss(kit, "Somebody", "Says something."));
     }
 
@@ -83,13 +83,13 @@ class TitleTest {
                 assertTrue(c.wide() <= 1120, where + ": its plate is " + c.wide() + " long");
                 for (List<Lines.Run> l : lines) {
                     double w = Lines.drawn(p, l, Title.PX);
-                    assertTrue(w <= c.wide() - 150 - 50 + 1, where + ": \"" + l + "\" is " + w + " wide on a plate of " + c.wide());
+                    assertTrue(w <= c.wide() - 162 - 50 + 1, where + ": \"" + l + "\" is " + w + " wide on a plate of " + c.wide());
                     if (w > longest) {
                         longest = w;
                         who = where;
                     }
                 }
-                assertTrue(kit.get(c.named()).w() <= c.wide() - 150 - 40, where + ": its name is longer than its plate");
+                assertTrue(kit.get(c.named()).w() <= c.wide() - 162 - 40, where + ": its name is longer than its plate");
             }
             // nothing of the sentence is lost on the way, the stars are gone, and no line has more colours than there are labels
             StringBuilder b = new StringBuilder();

@@ -86,7 +86,7 @@ final class TitleScenes {
         for (String f : BattleHud.FILES) cmd.append(BattleHud.DIR + f);
         for (String panel : SceneCue.PANELS) BattleHud.show(cmd, panel, false);
         if (t.great()) Moment.draw(cmd, kit, Moment.boss(kit, t.name(), t.said()), since, t.ms(), calm);
-        else Title.draw(cmd, kit, Title.of(kit, t.name(), t.said(), t.star()), since, t.ms(), calm);
+        else Title.draw(cmd, kit, Title.of(kit, t.name(), t.said()), since, t.ms(), calm);
         return cmd;
     }
 
