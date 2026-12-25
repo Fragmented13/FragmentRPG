@@ -87,7 +87,23 @@ final class Kept implements Blocks, Dresser.Hands {
                 out.put(c[0], new Fact(c[1].equals("1"), Arrays.stream(c[2].split(" ")).mapToDouble(Double::parseDouble).toArray()));
             }
         }
+        ours(out);
         return out;
+    }
+
+    /** The pack's own blocks, which may be younger than the list of the game's: with a body, or nothing at all, as their files say. */
+    private static void ours(Map<String, Fact> out) throws IOException {
+        Path own = Path.of("assets/Server/Item/Items/FragmentRPG");
+        if (!Files.isDirectory(own)) return;
+        try (java.util.stream.Stream<Path> all = Files.walk(own)) {
+            for (Path f : all.filter(q -> q.toString().endsWith(".json")).sorted().toList()) {
+                JsonObject o = JsonParser.parseString(Files.readString(f)).getAsJsonObject();
+                if (!o.has("BlockType")) continue;
+                boolean body = !"Empty".equals(o.getAsJsonObject("BlockType").get("Material").getAsString());
+                String name = f.getFileName().toString().replace(".json", "");
+                out.putIfAbsent(name, new Fact(body, name.contains("_Bed_") ? new double[]{0.1, 0, 0, 0.9, 0.3, 1.95} : new double[]{0.1, 0, 0.1, 0.9, 1, 0.9}));
+            }
+        }
     }
 
     static Kept read(Path land, Path folder) throws IOException {

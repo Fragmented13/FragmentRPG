@@ -173,6 +173,8 @@ public final class Journey {
     private int[] flipsBefore;
     /** While a fight is in hand: the journey as it was before its first roll. */
     private JsonObject before;
+    /** Every kind of creature this journey has beaten, by name, in the order they first fell. A record: nothing is rolled or ruled by it (the camp shows it). */
+    private final java.util.LinkedHashSet<String> beaten = new java.util.LinkedHashSet<>();
     /** Lessons waiting for who takes them. */
     private int lessons;
     // the last fire (or the land's gate): Run keeps the band's part
@@ -423,6 +425,11 @@ public final class Journey {
     /** The band's growth: its cards, forms and skills, as the road's questions read them. */
     public Run run() {
         return run;
+    }
+
+    /** What this journey has beaten so far, each kind once, the first first. */
+    public List<String> beaten() {
+        return List.copyOf(beaten);
     }
 
     /** Lost fights the run can still take before the next one ends it. */
@@ -1125,6 +1132,7 @@ public final class Journey {
                 lost();
                 return;
             }
+            for (Unit u : p.foes) beaten.add(u.name);
             List<String> up = new ArrayList<>();
             for (Unit u : party()) {                // the fallen are helped up, and that is all
                 if (u.hp > 0) continue;
@@ -2127,6 +2135,7 @@ public final class Journey {
         o.addProperty("at", at);
         o.addProperty("fails", fails);
         o.add("lostAt", wholes(lostAt.stream().mapToInt(Integer::intValue).toArray()));
+        if (!beaten.isEmpty()) o.add("beaten", strings(new ArrayList<>(beaten)));
         o.addProperty("minutes", minutes);
         o.addProperty("won", won);
         o.addProperty("lessons", lessons);
@@ -2216,6 +2225,7 @@ public final class Journey {
         j.at = Json.whole(o, "at", 0);
         j.fails = Json.whole(o, "fails", 0);
         for (int s : Json.wholes(o.get("lostAt"), "lostAt")) j.lostAt.add(s);
+        if (Json.has(o, "beaten")) j.beaten.addAll(RoadBook.strings(o, "beaten"));
         j.minutes = Json.num(o, "minutes", 0);
         j.won = Json.flag(o, "won", false);
         j.lessons = Json.whole(o, "lessons", 0);
@@ -2327,6 +2337,8 @@ public final class Journey {
             for (Run.Learn l = run.learning(); l != null; l = run.learning()) run.leave(l.member().def.letGo(l.member().kit, l.learned()));
         }
         for (Unit u : party()) u.rest();
+        if (k.FOES != 0) for (dev.fragment.rpg.rules.foes.Foes.Room q : k.foes().rooms())      // as if all that may be met on the way had been
+            if (q.land() < land || q.land() == land && (q.day().equals("boss") ? 4 : q.day().equals("mini") ? 2 : Integer.parseInt(q.day())) < day) beaten.addAll(q.foes());
         notes();
     }
 

@@ -203,6 +203,10 @@ final class Dresser {
 
     /** A single block of a plan into the cells that are gathered. */
     private void lay(String what, int x, int y, int z, char face) {
+        if (what.equals("water")) {                             // in a basin of its own: a build holds it on every side
+            cells.water(x, y, z);
+            return;
+        }
         Thing h = thing(what, face, x, z + y * 31);
         if (h != null && !h.prefab()) set(h.name(), x, y, z, h.turn());
     }
@@ -317,6 +321,7 @@ final class Dresser {
                 case "sight" -> sight(s);
                 case "shot" -> shot();
                 case "block" -> block(s);
+                case "crossing" -> crossing();
                 default -> Quiet.note("a step that is not known: " + s.what());
             }
         });
@@ -432,6 +437,119 @@ final class Dresser {
             if (!others.contains(col(x, z))) kept.set(x, y, z, id, turn);
         });
         this.cells = kept;
+    }
+
+    // ---- the frame over a fork's ways
+
+    /** Where the frame stands: so many columns beyond the middle of the parting, or a little on or back where one of its posts would stand in a way; its posts so far to either side, its beam so much farther, and the signs over the ways to the left and right. */
+    private static final int[] FRAME_AT = {12, 13, 11, 14, 10};
+    /** Where a post may stand between two signs, from the middle way outward; and past the last sign, where the land leaves no room between the ways. */
+    private static final int[] FRAME_POSTS = {5, 4, 6, 3, 10, 11, 12, 13, 14};
+    private static final int FRAME_BEAM = 11, FRAME_SIGN = 8;
+    /** The beam lies so high over the highest ground under it that a sign hangs clear of every head; and never more than this over the parting's own ground. */
+    private static final int FRAME_OVER = 7, FRAME_MOST = 12;
+
+    /** The frame of the fork whose ways part at {x, ground y, z}: {the column its posts stand in, the y of its beam, how far to the north its left post stands, how far to the south its right one}; 0 for a post there is no room for. */
+    static int[] frame(Trail t, int[] parting) {
+        int[] best = null;
+        int least = Integer.MAX_VALUE;
+        for (int k = 0; k < FRAME_AT.length; k++) {
+            int x = parting[0] + FRAME_AT[k], cost = k;
+            int[] at = new int[2];
+            for (int side = 0; side < 2; side++) {
+                int j = 0;
+                while (j < FRAME_POSTS.length && t.open(x, parting[2] + (side == 0 ? -FRAME_POSTS[j] : FRAME_POSTS[j]))) j++;
+                at[side] = j < FRAME_POSTS.length ? FRAME_POSTS[j] : 0;
+                cost += 3 * j;
+            }
+            if (cost >= least) continue;
+            least = cost;
+            best = new int[]{x, 0, at[0], at[1]};
+        }
+        int high = parting[1];
+        for (int z = parting[2] - FRAME_SIGN - 1; z <= parting[2] + FRAME_SIGN + 1; z++) if (t.floor(best[0], z) != LandMap.NONE) high = Math.max(high, t.floor(best[0], z));
+        best[1] = Math.min(high + FRAME_OVER, parting[1] + FRAME_MOST);
+        return best;
+    }
+
+    /** Two posts and a long beam over all the ways of the fork here, lamps along it: the first thing one sees of a fork, whatever way the land lies behind it. */
+    private void crossing() {
+        flushNow();
+        int[] f = frame(t, new int[]{cx, cy - 1, cz});
+        int x = f[0], top = f[1];
+        Patch room = Works.open(b, t, cx - 2, x + 1, cz - FRAME_BEAM - 2, cz + FRAME_BEAM + 2, top + 3);
+        if (!room.isEmpty()) hands.lay(room);
+        for (int side = -1; side <= 1; side += 2) {
+            int far = f[side < 0 ? 2 : 3];
+            if (far > 0) {
+                int z = cz + side * far, foot = ground(x, z);
+                if (foot == LandMap.NONE) foot = cy - 1;
+                for (int y = foot + 1; y < top; y++) lay(y == foot + 1 ? "@brick" : "@bark", x, y, z, 'S');
+                for (int k = -1; k <= 1; k += 2) if (Math.abs(far + k) <= FRAME_BEAM) lay("@bark@4", x, top - 1, z + k, 'S');        // a shoulder to either side of it carries the beam
+                lay("@lantern", x, top + 1, z, 'S');
+                taken.add(col(x, z));
+            }
+            for (int z : new int[]{cz + side * (far > 0 ? far : 5), cz + side * (FRAME_BEAM + 1)}) {            // and a lamp low down on either side of every way, so that the ground of it is seen by night
+                int g = ground(x - 1, z);
+                if (g == LandMap.NONE || t.open(x - 1, z) || !taken.add(col(x - 1, z))) continue;
+                lay("@lantern", x - 1, g + 1, z, 'S');
+            }
+            for (int z : new int[]{cz + side * FRAME_BEAM, cz + side * 3}) {                                      // the others hang low between the signs, where their light reaches the ground
+                if (Math.abs(Math.abs(z - cz) - far) <= 1) continue;
+                lay("Deco_Rope", x, top - 1, z, 'S');
+                lay("Deco_Rope", x, top - 2, z, 'S');
+                lay("@hang", x, top - 3, z, 'S');
+            }
+        }
+        for (int z = cz - Math.max(FRAME_BEAM, f[2]); z <= cz + Math.max(FRAME_BEAM, f[3]); z++) lay("@bark@4", x, top, z, 'S');
+        flushNow();
+    }
+
+    /** A post beside the way here with an arm over it, and on the arm the sign of what waits beyond: read from all over the clearing before. */
+    void post(String sign) {
+        work.add(() -> {
+            for (int side : new int[]{1, -1}) for (int aside = Shaper.WIDE + 2; aside <= Shaper.WIDE + 4; aside++) {
+                int z = cz + side * aside, foot = ground(cx, z);
+                if (foot == LandMap.NONE || Math.abs(foot - cy + 1) > 3 || t.open(cx, z) || inLine(new int[][]{{0, 0}}, cx, z) || taken.contains(col(cx, z))) continue;
+                int y = Math.max(cy - 1, foot) + FRAME_OVER;
+                Patch room = Works.open(b, t, cx - 3, cx + 1, Math.min(z, cz) - 1, Math.max(z, cz) + 1, y + 2);
+                if (!room.isEmpty()) hands.lay(room);
+                for (int u = foot + 1; u < y; u++) lay(u == foot + 1 ? "@brick" : "@bark", cx, u, z, 'S');
+                for (int k = 0; k <= aside; k++) lay("@bark@4", cx, y, z - side * k, 'S');
+                lay("@bark@4", cx, y - 1, z - side, 'S');
+                lay("@lantern", cx, y + 1, z, 'S');
+                lay("@hang", cx, y - 1, z - side * aside, 'S');
+                set(sign, cx, y - 1, z - side * (aside - 2), 3);
+                taken.add(col(cx, z));
+                flushNow();
+                return;
+            }
+        });
+    }
+
+    /** Where the last sign was hung: the middle of its lower edge, for the word under it; null while none was. */
+    double[] hung;
+
+    /** Hangs a way's sign on the frame of its fork, over where it goes off: one looks at it coming in from the west. The narrow way, off to the south, has a post of its own. */
+    void hang(String sign, int[] parting, int road) {
+        work.add(() -> {
+            int[] f = frame(t, parting);
+            int x = f[0], y = f[1] - 1, z = parting[2] + (road == Lights.LEFT ? -FRAME_SIGN : road == Lights.RIGHT ? FRAME_SIGN : 0);
+            if (road == Lights.NARROW) {
+                x = parting[0] + 4;
+                z = parting[2] + Trail.PARTING + 2;
+                int foot = ground(x, z);
+                if (foot == LandMap.NONE) return;
+                y = foot + FRAME_OVER - 1;
+                for (int u = foot + 1; u <= y; u++) lay(u == foot + 1 ? "@brick" : "@bark", x, u, z, 'S');
+                for (int k = 0; k <= 5; k++) lay("@bark@5", x - k, y + 1, z, 'S');
+                lay("@hang", x - 5, y, z, 'S');
+                x -= 3;
+            }
+            set(sign, x, y, z, road == Lights.NARROW ? 2 : 3);
+            hung = road == Lights.NARROW ? new double[]{x + 0.5, y - 2.4, z - 0.1} : new double[]{x - 0.1, y - 2.4, z + 0.5};
+            flushNow();
+        });
     }
 
     /** The columns a thing stands on, from the one it is set on. */
@@ -688,13 +806,17 @@ final class Dresser {
         }
     }
 
-    /** Lays the ground of a box with something, n columns in a hundred (0: all). */
+    /** Lays the ground of a box with something, n columns in a hundred (0: all); what grew low there goes, so that nothing lies hidden in tall grass. */
     private void soil(SitePlans.Step s) {
         for (int x = x(s.a()); x <= x(s.a2()); x++) {
             for (int z = z(s.r()); z <= z(s.r2()); z++) {
                 int y = ground(x, z);
                 if (y == LandMap.NONE || s.n() > 0 && chance(x, z, 13) * 100 >= s.n()) continue;
                 lay(s.of(), x, y, z, 'S');
+                for (int k = 1; k <= 2; k++) {
+                    int id = b.id(x, y + k, z);
+                    if (id > 0 && (b.kind(id) & (Blocks.LOW | Blocks.PLANT)) != 0 && (b.kind(id) & Blocks.WOOD) == 0) cells.set(x, y + k, z, 0, 0);
+                }
             }
         }
     }

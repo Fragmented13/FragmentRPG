@@ -27,6 +27,14 @@ public final class Trail {
     public static final int PARTING = 8;
     /** The ways of a fork keep their middles so far apart: two roads and two blocks of the land between them. */
     private static final int APART = 2 * Shaper.WIDE + 3;
+    /**
+     * What a column costs a road that should be kept off (RoadFinder.Off): a clearing's own floor; and the ground near another way of the same fork, first
+     * as far from the parting as one sees from it, where ways that cross are no ways one can choose between, and then beyond, where they may meet again.
+     */
+    private static final double FLOORS = 60, CROSSED = 200, MEET = 5;
+    private static final int SEEN = 36;
+    /** The last blocks before the next clearing: there the ways are one again, on the middle one's line, so what is built at the clearing keeps its ground. */
+    private static final int ENDS = 26;
     /** How much a road bends over open ground (RoadFinder.walk). */
     static final double BEND = 1.4;
     /** Level blocks from the middle of a stop to its edge: both ranks of both sides, the ground between and what the fight's camera sees round them; the gate's, and the last fight's. */
@@ -200,7 +208,7 @@ public final class Trail {
     private RoadFinder.Leg between(LandMap.Spot a, int ha, LandMap.Spot b, int hb, long seed) {
         int ox = a.x() + ha + GATE, ix = b.x() - hb - GATE;
         RoadFinder.Leg over = RoadFinder.walk(map, ox, a.z(), ix, b.z(), 30, BEND, seed,
-                (x, z) -> Math.hypot(x - a.x(), z - a.z()) < ha + GATE - 0.5 || Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5);
+                (x, z) -> Math.hypot(x - a.x(), z - a.z()) < ha + GATE - 0.5 || Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5 ? FLOORS : 0);
         if (over == null) return null;
         List<int[]> way = new ArrayList<>();
         for (int x = a.x(); x < ox; x++) way.add(new int[]{x, a.z()});
@@ -212,10 +220,20 @@ public final class Trail {
     /** The other ways of a fork: each leaves the parting's middle on its own side, keeps well off the others and comes into the next clearing by the same west; the fourth joins the third. */
     private List<RoadFinder.Leg> part(LandMap.Spot a, int ha, LandMap.Spot b, int hb, RoadFinder.Leg middle, long seed) {
         int px = a.x() + ha + GATE + PARTING, ix = b.x() - hb - GATE;
-        Set<Long> near = new HashSet<>();
-        for (int[] q : middle.way()) if (q[0] > px + PARTING && q[0] < ix - APART - 2) for (int dx = -APART; dx <= APART; dx++) for (int dz = -APART; dz <= APART; dz++) near.add(key(q[0] + dx, q[1] + dz));
-        RoadFinder.Off off = (x, z) -> near.contains(key(x, z)) || Math.hypot(x - px, z - a.z()) < PARTING + 1.5
-                || Math.hypot(x - a.x(), z - a.z()) < ha + GATE || Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5;
+        Set<Long> near = new HashSet<>(), line = new HashSet<>();
+        for (int[] q : middle.way()) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) line.add(key(q[0] + dx, q[1] + dz));
+        // all of the middle way but its two ends, wherever it turns: where the next clearing lies more to the side than ahead, it runs across the land
+        for (int[] q : middle.way()) if (q[0] > px && Math.hypot(q[0] - px, q[1] - a.z()) > PARTING && Math.hypot(q[0] - ix, q[1] - b.z()) > APART + 2)
+            for (int dx = -APART; dx <= APART; dx++) for (int dz = -APART; dz <= APART; dz++) near.add(key(q[0] + dx, q[1] + dz));
+        RoadFinder.Off off = (x, z) -> {
+            double far = Math.hypot(x - px, z - a.z());
+            if (far < PARTING + 1.5 || Math.hypot(x - a.x(), z - a.z()) < ha + GATE) return CROSSED;
+            if (Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5) return FLOORS;
+            boolean by = near.contains(key(x, z));
+            if (by && far < SEEN) return CROSSED;
+            if (Math.hypot(x - ix, z - b.z()) < ENDS) return line.contains(key(x, z)) ? 0 : MEET;
+            return by ? MEET : 0;
+        };
         List<RoadFinder.Leg> out = new ArrayList<>();
         for (int side = -1; side <= 1; side += 2) {
             List<int[]> way = new ArrayList<>();
@@ -418,6 +436,17 @@ public final class Trail {
     /** Whether the road goes over a column, its edges included; across a floor only the path itself. */
     public boolean trodden(int x, int z) {
         return map.in(x, z) && free[map.i(x, z)] == 2;
+    }
+
+    /**
+     * Whether a road goes up at a column by half a block first: it is the edge of a step, and lies a block over the road beside
+     * it. With its top at half its height nobody has to jump, whichever way they walk.
+     */
+    public boolean ramp(int x, int z) {
+        if (!map.in(x, z) || worn[map.i(x, z)] == 0 || mark(x, z) != Shaper.Plan.ROAD && mark(x, z) != Shaper.Plan.FLOOR || drawn(x, z)) return false;
+        int y = floor(x, z);
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (trodden(x + d[0], z + d[1]) && floor(x + d[0], z + d[1]) == y - 1) return true;
+        return false;
     }
 
     /** Whether a column belongs to a road or to the strip beside it in which no trunk, rock or fence may stand. */

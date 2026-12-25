@@ -21,7 +21,7 @@ final class Feet {
         int from = (int) Math.floor(y + up), to = (int) Math.floor(y - down) - 1;
         for (int by = from; by >= to; by--) {
             if (by < 1 || !solid(c, x, by + 0.5, z) || solid(c, x, by + 1.5, z) || solid(c, x, by + 2.5, z)) continue;
-            return by + 1;
+            return by + (solid(c, x, by + 0.9, z) ? 1 : solid(c, x, by + 0.7, z) ? 0.75 : 0.5);          // a road's ramp, a stair, a rug's edge: on it, not over it
         }
         return Double.NaN;
     }
