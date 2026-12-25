@@ -28,8 +28,8 @@ public final class Words {
      */
     public enum Spread { ROUND, ONE, SIDES }
 
-    /** Which other bodies a splash reaches: the next beside; the rank; the next behind; the other rank; all; whoever has an ill. */
-    public enum Splash { BESIDE, RANK, BEHIND, OTHER, ALL, ILL }
+    /** Which other bodies a splash reaches: the next beside; the rank; the next behind; the other rank; all; whoever has an ill; (THINGS) whoever aims at him alone. */
+    public enum Splash { BESIDE, RANK, BEHIND, OTHER, ALL, ILL, AIMING }
 
     /** What lies under a rank. */
     public enum Ground {
@@ -76,11 +76,12 @@ public final class Words {
      * turn starts), STRUCK (an enemy's hit or crit at the hero), SPARED (its graze or miss), ALLY_SPARED, FALLS (an enemy
      * falls, whatever felled it), COMBO (the hero's move set off a reaction between seats), REACT (its reaction fired), POWER
      * (its class power was used), SIDESTEP, STONE, GUARD, BITE (a Burn of the hero's bites), SPRUNG (an enemy fell into the
-     * hero's pit).
+     * hero's pit); (THINGS) START (the fight begins, before the enemies show a move), ROUND (each round, their moves shown), SPELL
+     * (a move that is no Strike is whole), FRIEND_FALLS (another of the band falls).
      */
     public enum When {
         ANY, LANDS, HIT, CRIT, GRAZE, MISS, KILL, CAST, WHOLE, TURN, STRUCK, SPARED, ALLY_SPARED, FALLS, COMBO, REACT, POWER,
-        SIDESTEP, STONE, GUARD, BITE, SPRUNG;
+        SIDESTEP, STONE, GUARD, BITE, SPRUNG, START, ROUND, SPELL, FRIEND_FALLS;
 
         /** A moment of a move's; the others are the fight's. */
         boolean ofMove() {
@@ -94,19 +95,19 @@ public final class Words {
     /** What a row may ask beside its moment ({@link Row.Cond}). */
     static final Set<String> IFS = Set.of("skill", "reach", "tgt_status", "tgt_big", "tgt_told", "tgt_aims", "tgt_full", "alone",
             "lone_rank", "no_back", "splash", "worn", "self_under", "times", "once", "hit_before", "mine", "closed", "missed",
-            "goaded", "guards", "taunts", "shield_took", "scar", "rider", "nth", "same");
+            "goaded", "guards", "taunts", "shield_took", "scar", "rider", "nth", "same", "felled");
 
     /** How often a row may fire. */
     enum Once { CAST, TURN, ROUND, FIGHT }
 
     /** On whom a verb is done, seen from the body the row is about ({@link Verbs#whom}). */
     enum Who {
-        BESIDE, NEXT, RANK, NEARRANK, BEHIND, OTHERRANK, OTHERS, ANOTHER, ALL, ALL_HIT, BURNING, SELF, HURT, HURT_OTHER, NEIGHBOUR,
-        BAND, ALLIES, ALLY, LAYER, THREATENED;
+        BESIDE, NEXT, RANK, NEARRANK, BEHIND, OTHERRANK, OTHERS, ANOTHER, ALL, ALL_HIT, BURNING, FRONT, SELF, HURT, HURT_OTHER, NEIGHBOUR,
+        BAND, ALLIES, ALLY, LAYER, THREATENED, NEXT_ALLY;
 
         /** Does it name enemies? */
         boolean enemies() {
-            return ordinal() <= BURNING.ordinal();
+            return ordinal() <= FRONT.ordinal();
         }
     }
 
@@ -117,7 +118,9 @@ public final class Words {
         ROUT("n"), SKIP, VOID, FREEZE, FLOAT, HUSH, CRACK("turns"), TURNCOAT("x"), LANTERN("x", "turns"), BARB("x", "max"), HEARTH,
         LINK("x"), SHAFT("x"), HOLD_DIE, GOAD, SHOVE, PULL, HURL, SWAP, HOLD("x"), PIPS("n"), PLATE("n", "max"), REAP("x"), STEAL("x"),
         DISARM("x"), WILD, TROPHY, COWER, MEND("x", "of", "n", "cleanse"), SHIELD("x", "of", "turns", "n"), MANA("x", "of"), OWE("n"), KEEN,
-        FLIP("max"), SIDE, STONE, SIG("n"), FREE, SCAR, TURN_FRONT, LAST;
+        FLIP("max"), SIDE, STONE, SIG("n"), FREE, SCAR, TURN_FRONT, LAST,
+        // (THINGS) what only a thing does (Gear); the last four are bottles'
+        ACT("quick", "n"), HIDE("n"), FIRST, TAUNT("turns"), EMPTY, IGNITE("x", "turns"), FORESEE, STORE("x", "max", "n"), GULP, FILL, FOG("turns"), ROUSE("x");
 
         final Set<String> args;
 
@@ -128,7 +131,7 @@ public final class Words {
         /** Done to the hero itself when the row names nobody. */
         boolean onAllies() {
             return switch (this) {
-                case MEND, SHIELD, MANA, OWE, KEEN, FLIP, SIDE, STONE, SIG, STRIKE, FREE, SCAR, WILD -> true;
+                case MEND, SHIELD, MANA, OWE, KEEN, FLIP, SIDE, STONE, SIG, STRIKE, FREE, SCAR, WILD, ACT, HIDE, FIRST, TAUNT, EMPTY, STORE -> true;
                 default -> false;
             };
         }

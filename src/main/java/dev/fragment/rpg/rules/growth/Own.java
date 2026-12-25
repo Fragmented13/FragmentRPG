@@ -1,6 +1,6 @@
 package dev.fragment.rpg.rules.growth;
 
-/** A hero's own numbers that only growth reads, by name, and what they are without a card (the model's OWN). */
+/** A hero's own numbers that only growth reads, by name, and what they are without a card or a thing (the model's OWN). */
 public enum Own {
     /** How many Burns of the hero's one body holds, all on one clock. */
     BURN_FLAMES(1),
@@ -77,7 +77,22 @@ public enum Own {
     /** 1: Step In covers him as well. */
     STEP_SELF(0),
     /** A face that hit him never does again: 1 him, 2 his rank, 3 the band. */
-    SCARS(0);
+    SCARS(0),
+    // (THINGS) what only a thing gives (Gear)
+    /** His Strike throws a spark of each turn, so many at most. */
+    SPARKS(0),
+    /** 1: his Strike must be loaded again after each shot: any other move does it. */
+    LOADED(0),
+    /** 1: what fells him leaves him one turn first, once a fight. */
+    LAST_ACT(0),
+    /** 1: what he drinks the friend who needs it most has too. */
+    SHARE_DRINK(0),
+    /** 1: his hits are crits, and hits on him. */
+    ALL_CRIT(0),
+    /** 1: two actions in round 1, none in round 2. */
+    RUSH(0),
+    /** 1: the first blow of a fight that would take SIDE_AT of a member's health does nothing. */
+    CROWN(0);
 
     /** What it is without a card. */
     public final double plain;

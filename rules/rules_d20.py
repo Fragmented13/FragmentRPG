@@ -499,6 +499,8 @@ D = dict(
                         # new). Claude's call, Dec 23: nearly every fight that ran to the limit of rounds was a Tank left alone, who shielded himself every
                         # second turn and hit for 17: nobody could end it
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
+    THINGS=0,           # 1: what a won fight leaves (Claude's call, Dec 25; rules/things.py and rules/content/things.json, over GROWTH): weapons,
+                        # charms, relics and a belt of bottles, out of a chest; 0: a potion is a potion, and nothing lies there, roll for roll
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
     P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
@@ -535,6 +537,10 @@ D = dict(
         LOOKS=1,        # (GROWTH) how often a land lets the band turn an offer of cards over for three others
         # the trader (at every camp), his cart on the road, a shrine
         P_POTION=30, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=0.25, BOWL=20, BOWL_DIE=1,
+        P_THING=60, P_BOTTLE=25, OLD=10, UNTOUCHED=10,      # (THINGS) ... a weapon or a charm at the trader's, a bottle; what one brings that another
+                                        # takes the place of; what a chest leaves the band for each thing it could have taken and did not
+        GREAT=0.5,      # ... the chance that a chest from the second land on holds the great version of one that is worn, while somebody has an empty place
+        STAR_ROUNDS=3, STAR_BIG=6,      # ... a star for a fight won in so many rounds, one against a mini-boss or a boss in so many
         # the places. PLACES: 1, the three of 0.7.0; 2, with the Singing Stones and the Lantern Fox (Dec 22; road.json's "set")
         PLACES=1,
         QUIET=15, ROOF=5, RICH=15, STONES=0.1, SHORT=0.35, LONG=0.08, FALL=0.15,
@@ -1000,6 +1006,7 @@ class Unit(R0.Unit):
         # (GROWTH) its forms, cards and trophy; its rows of the fight's moments; its numbers only growth reads; the gold
         # faces of its die, kept from fight to fight; the use of a move in hand
         self.grown, self.ev, self.own, self.own_by, self.gold, self.cast = None, {}, {}, {}, [], None
+        self.bare = None                    # ... its Strike as a card calls it (THINGS: beside a weapon that lands late)
         # (FOES) its trick and the trick's state, the fight's Ring; a mana flow the spores hold back; how it was made, its Power
         # then; called back once, gone without a fall
         self.trk = self.tk = self.ring = self.flow_was = self.made = None
@@ -1624,7 +1631,7 @@ def bolt(u):
 
 def behind(t):
     """A line's second target: the first living enemy of the back rank behind a front-rank target (none behind a back)."""
-    if (t.at or t.rank) != "front":
+    if (t.at or t.rank) != "front" or (D["THINGS"] and T.fog(t)):
         return []
     return [f for f in t.team if f.hp > 0 and (f.at or f.rank) == "back"][:1]
 
@@ -1674,10 +1681,11 @@ def cost_of(u, s):
 
 def cands(u, skl, team):
     """Whom a move on one target may reach. A Pounce is a blow that lands in the back rank while there is one."""
-    if skl["leap"]:
+    foggy = bool(D["THINGS"]) and T.fog(u)      # (THINGS) nobody reaches a back rank through it
+    if skl["leap"] and not foggy:
         return back(team) or front(team)
     melee = reach(u, skl) == "melee"
-    pool = front(team) if melee else [x for x in team if x.hp > 0]
+    pool = front(team) if melee or foggy else [x for x in team if x.hp > 0]
     return F.reached(u, skl, pool, melee) if D["FOES"] else pool
 
 
@@ -1737,6 +1745,8 @@ def _areas(u, skl, team):
     a = skl["area"] or "all"
     if a == "all" and reach(u, skl) == "melee":
         a = "front"
+    if D["THINGS"] and T.fog(u):        # (THINGS) a move on the back rank finds nobody, one on more the front alone
+        return [[] if a == "back" and back(team) else front(team)]
     if a == "front":
         return [front(team)]
     if a == "back":
@@ -2158,6 +2168,11 @@ def outcome(att, targets, skl, dice, chill, bless, buffs, terms=None, again=0, s
     return out
 
 
+def called(skl):
+    """What the log calls a move: its form, or what the Strike is struck with, or its own name."""
+    return skl.get("form") or skl.get("weapon") or skl["name"]
+
+
 def worth(out):
     """What the simulated player sees in a roll: the damage that counts, and a kill above all."""
     return sum(min(o[2], o[0].hp + o[0].shield) + (1000.0 if o[8] else 0.0) for o in out)
@@ -2398,6 +2413,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             out = G.turned(att, group, skl, dice, chill, bless, buffs, terms, shares, out, gf)      # a flip of a hero's on it
         if gf is not None and out:
             G.rolled_on(att, group, out, dice, cast, gf)
+            if D["THINGS"]:
+                T.glass(att, skl, out, gf)
             if att.side == 1 and G.slips(att, out[0][6], gf):       # ice under its feet
                 continue
         if att.side == 1 and out and D["CARDS"] and gf is None:
@@ -2454,7 +2471,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             elif tgt.react == "Payback" and not tgt.paid and att.side == 1 and kept <= param(tgt, "PAYBACK"):
                 pay = tgt                   # a clumsy blow at the Warrior: he answers it when it is done
             if deg == MISS:
-                log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, skl.get("form") or skl["name"], tgt.name, roll, need))
+                log and log("  %s %s %s: rolls %s, needs %d: a miss" % (att.name, called(skl), tgt.name, roll, need))
                 if c is not None:
                     paint(att, c, "post", log, res)
                 if gb is not None:
@@ -2489,6 +2506,11 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                         deg, word = CRIT, "crit"
                     if not keeps:
                         tgt.chill = 0
+            if D["THINGS"] and gf is not None and att.side == 1 and deg >= HIT and tgt.side == 0 and T.crowned(tgt, dmg, gf):
+                log and log("  %s %s %s: rolls %s, needs %d: %s, and nothing comes of it" % (att.name, called(skl), tgt.name, roll, need, word))
+                if D["FOES"]:               # (THINGS) the first big blow of a fight: no health, no status, no trick
+                    F.landed(att, tgt, skl, MISS)
+                continue
             if skl["omen"] and D["OMEN_GUARD"] and deg >= HIT and tgt.side == 0 and tgt.guard:
                 deg, dmg = GRAZE, max(1, int(damage(att, tgt, skl) * D["GRAZE_DMG"] * sh + 0.5))     # (B4) an Omen only
                 word += ", guarded: a graze"                                                    # grazes a Guard
@@ -2564,7 +2586,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                         break
             tgt.sigc = min(100, tgt.sigc + K["SIG_PER_HIT"])
             log and log("  %s %s %s: rolls %s, needs %d: %s for %d (%d left)" % (
-                att.name, skl.get("form") or skl["name"], tgt.name, roll, need, word, dmg, tgt.hp))
+                att.name, called(skl), tgt.name, roll, need, word, dmg, tgt.hp))
             if D["FOES"]:                       # what the blow does to a trick: cuts a thread, breaks a door, draws a blade
                 F.landed(att, tgt, skl, deg, gb is None or gb.main)
             if rx:
@@ -2820,7 +2842,8 @@ def pick_target(e, skl, party, rng, acting=False):
     alive = [p for p in party if p.hp > 0]
     if not alive:
         return None
-    taunters = [p for p in alive if p.taunt > 0]
+    foggy = bool(D["THINGS"]) and T.fog(e)
+    taunters = [p for p in alive if p.taunt > 0 and (not foggy or in_front(p))]
     if taunters:
         return taunters[0]
     if D["GROWTH"]:                     # (GROWTH) who is veiled or away is not aimed at
@@ -2828,10 +2851,10 @@ def pick_target(e, skl, party, rng, acting=False):
         alive = [p for p in party if p.hp > 0]
     # an enemy with range aims at the back rank, and so does a Pounce; any other blow reaches the front only.
     # Within the rank, the move's own aim: the weakest (an archer's Shot), or by Threat
-    if skl["leap"]:
+    if skl["leap"] and not foggy:
         pool = back(party) or front(party)
     else:
-        pool = front(party) if reach(e, skl) == "melee" else ((D["AIM_BACK"] and back(party)) or alive)
+        pool = front(party) if foggy or reach(e, skl) == "melee" else ((D["AIM_BACK"] and back(party)) or alive)
     pool = spread(e, pool, acting)
     if skl["aim"] == "weak":
         return min(pool, key=lambda p: (p.hp / p.max_hp, p.slot))
@@ -2920,7 +2943,7 @@ def enemy_act(e, party, foes, rng, log, res):
             elif tg:
                 attack(e, tg, skl, rng, log, res)
         else:
-            taunters = [p for p in party if p.hp > 0 and p.taunt > 0]
+            taunters = [p for p in party if p.hp > 0 and p.taunt > 0 and not (D["THINGS"] and T.fog(e) and not in_front(p))]
             if taunters:
                 tgt = taunters[0]
             elif e.goad_n > 0 and e.goad_by is not None and e.goad_by.hp > 0 and e.goad_by in cands(e, skl, party):
@@ -3572,8 +3595,13 @@ def act(u, party, foes, rng, state, log, res, again=False):
     if not quick and state["potions"] > 0 and u.hp < K["QUICK_BELOW"] * u.max_hp and top(u) - u.hp >= 0.5 * K["POTION"] * u.max_hp:
         quick = True
         state["potions"] -= 1           # a quick sip before the action, once a turn
-        u.hp = min(top(u), u.hp + int(K["POTION"] * u.max_hp + 0.5))
-        log and log("  %s drinks a potion (%d)" % (u.name, u.hp))
+        if D["THINGS"] and grown:
+            T.sip(u, G.field(u, rng, log, res))
+        else:
+            u.hp = min(top(u), u.hp + int(K["POTION"] * u.max_hp + 0.5))
+            log and log("  %s drinks a potion (%d)" % (u.name, u.hp))
+    if not quick and D["THINGS"] and grown and state.get("belt"):       # (THINGS) or another bottle of the belt
+        quick = T.reaches_for(u, party, foes, state, G.field(u, rng, log, res))
     if not quick and u.cp == "Draw Deep" and u.cp_uses > 0 and D["DRAW"] > 0 and u.mana < param(u, "DRAW_BELOW") * u.max_mana:
         u.cp_uses -= 1
         u.mana = min(u.max_mana, u.mana + param(u, "DRAW") * u.max_mana)
@@ -3598,6 +3626,8 @@ def act(u, party, foes, rng, state, log, res, again=False):
     if K["SLIP"] > 0 and rng.unit() < K["SLIP"]:        # a slip: a plain Strike on a random enemy in reach
         pool = cands(u, SK["Strike"], foes)
         kind, s, tgt = "skill", G.strike_of(u) if grown else SK["Strike"], pool[rng.pick([1] * len(pool))]
+        if grown and not G.free(u, s):      # (THINGS) nothing is loaded: the turn is gone, and it is loaded again
+            kind, s, tgt = "guard", None, None
     if kind == "guard":
         u.guard, u.guard_sided = True, False
         u.mana = min(u.max_mana, u.mana + K["GUARD_FLOW"] * u.flow)
@@ -3840,11 +3870,15 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
             if not any(f.hp > 0 for f in foes):
                 res["win"] = True
                 return res
+        if rnd == 1 and D["THINGS"]:
+            T.starts(field)
         for e in foes:
             while e.hp > 0 and len(e.intents) < e.acts():
                 e.intents.append(choose_intent(e, party, foes, rng))
         if D["GROWTH"]:
             G.round_starts(field)
+            if D["THINGS"]:
+                T.rounds(field)
             if rnd == 1:
                 G.opens(field)
                 the_fallen(foes, party, log)
@@ -3852,7 +3886,7 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                     res["win"] = True
                     return res
         order = [u for u in party + foes if u.hp > 0]
-        order.sort(key=lambda u: (-(u.order + (1000 if rnd == 1 and u.side == opens else 0)), u.side, u.slot))
+        order.sort(key=lambda u: (-(u.order + (1000 if rnd == 1 and u.side == opens else 0) + (T.ahead(u, rnd) if D["THINGS"] else 0)), u.side, u.slot))
         turns = [(u, True) for u in order] + [(u, False) for u in order if u.acts() > 1]
         while turns:
             u, first = turns.pop(0)
@@ -3913,6 +3947,11 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                     if len(u.intents) < u.acts():
                         u.intents.append(choose_intent(u, party, foes, rng))
                 continue
+            if D["THINGS"] and u.side == 0 and T.rests(u, rnd, field):      # (THINGS) its turn passes, and what counts turns counts it
+                G.turn_ends(u, field)
+                if ring is not None:
+                    F.turn_ends(u)
+                continue
             before = [p.hp > 0 for p in party]
             if u.side == 0 and u.style == "seer" and u.portent and min(u.portent) <= param(u, "SEER_LOW"):
                 shown = [(expect(e, it[1], it[0]), e) for e in foes if e.hp > 0 and e.fate is None and e.intents
@@ -3937,6 +3976,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                         u.sides = min(u.sides_max, u.sides + 1)
                     log and log("  %s: Onrush" % u.name)
                     more = 1                    # the turn's actions still to come after this one
+                if D["THINGS"]:
+                    more += T.rushes(u, rnd, field)
                 while True:
                     if D["GROWTH"]:
                         felled = u.gn.get("felled", 0)
@@ -5701,6 +5742,8 @@ import growth as G                      # growth's second version (rules/growth.
 G.bind(sys.modules[__name__])
 import foes as F                        # (FOES) the enemies of three lands (rules/foes.py); it reads this file as M too
 F.bind(sys.modules[__name__])
+import things as T                      # (THINGS) what a won fight leaves (rules/things.py); and this one too
+T.bind(sys.modules[__name__])
 
 if __name__ == "__main__":
     for a in sys.argv[1:]:

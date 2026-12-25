@@ -329,6 +329,7 @@ public final class Words {
             case OTHER -> " to the other row.";
             case ALL -> " to everyone else.";
             case ILL -> " to all with a bad effect.";
+            case AIMING -> " to whoever aims at you.";              // (THINGS)
         };
     }
 

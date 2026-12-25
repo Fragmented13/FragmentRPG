@@ -24,7 +24,8 @@ import rules_v0 as R
 HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg")
 CHECK = "--check" in sys.argv[1:]
 OUT = tempfile.mkdtemp(prefix="export_d20_") if CHECK else HOME
-FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json", "road.json", "events.json", "growth.json", "foes.json")
+FILES = ("rules.json", "skills.json", "classes.json", "creatures.json", "cards.json", "play.json", "road.json", "events.json", "growth.json", "foes.json",
+         "things.json")
 # what the d20 rules still read of rules_v0's K
 FROM_K = """HERO_BASE ALLY_BASE ENEMY_BASE PER_LEVEL ENEMY_PER_LEVEL HP_BASE HP_PER_VIT STAT_BASE MANA_PER_SPI FLOW_BASE
 FLOW_PER_SPI CRITPOW_BASE CRITPOW_PER_MIGHT START_MANA STRIKE_FLOW GUARD_FLOW STRIKE_MAGIC SIG_PER_ACTION SIG_PER_HIT
@@ -57,6 +58,8 @@ HELD.update(EV_RECENT=0.25, HELP_DIE=4, EV_STATUS_TURNS=2)
 # rules/content/growth.json as it is
 # the enemies of three lands (Dec 21; rules/foes.py): Java plays them (rules.foes) while FOES is 2; foes.json is
 # rules/content/foes.json as it is
+# what a won fight leaves (Dec 25; rules/things.py): Java plays it (rules.growth.Treasure) while THINGS is 1; things.json is
+# rules/content/things.json as it is
 assert M.D["DOORS"] in (0, 1), "the Java rules play today's doors (DOORS 1) or none; DOORS=2 is the model's alone"
 # numbers that only those switches read (START: a hero starts a run in a style; the Java rules take that from the
 # game, Run.startIn, and not from rules.json)
@@ -214,6 +217,8 @@ with open(M.G.FILE, encoding="utf-8") as f:       # growth's content (Dec 21), c
     write("growth.json", f.read())
 with open(M.F.FILE, encoding="utf-8") as f:       # the lands' creatures (Dec 21), copied as they are
     write("foes.json", f.read())
+with open(M.T.FILE, encoding="utf-8") as f:
+    write("things.json", f.read())
 write("creatures.json", rows([unit(n, t, extra=ROLE[n], enemy=True) for n, t in M.ENEMIES.items()]))
 # the set the game plays (Dec 16): the model's SETS[PLAY], its keys as setting() takes them (KIND.key for an enemy
 # kind's number); Java's Rules.play() lays it over the defaults, which every test and fixture still uses

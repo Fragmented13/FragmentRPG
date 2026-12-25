@@ -8,6 +8,10 @@ import java.util.TreeMap;
 /** What the party carries from fight to fight. */
 public final class Supplies {
     public int potions;
+    /** (THINGS) The other bottles on the belt, by name, in the order they came: the potions are its red ones ({@link dev.fragment.rpg.rules.growth.Hoard}). */
+    public final List<String> belt = new ArrayList<>(3);
+    /** (THINGS) What the band has won in the lands' halls, by name, in that order. */
+    public final List<String> relics = new ArrayList<>(3);
     /** Potions bought at camps so far in this run. */
     public int bought;
     /** A camp costs one. */

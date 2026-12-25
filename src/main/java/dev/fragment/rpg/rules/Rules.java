@@ -296,6 +296,17 @@ public final class Rules {
     }
 
     /**
+     * What a won fight leaves ({@link dev.fragment.rpg.rules.growth.Treasure}; Claude's call of Dec 25, over GROWTH): 1, weapons, charms, relics and a
+     * belt of bottles, out of a chest; 0, a potion is a potion, and nothing of it is called.
+     */
+    public int THINGS;
+
+    /** Does a won fight leave a chest? */
+    public boolean things() {
+        return THINGS != 0 && GROWTH != 0;
+    }
+
+    /**
      * The enemies of three lands ({@link dev.fragment.rpg.rules.foes.Tricks}; Claude's call of Dec 21): 2, each new creature with its
      * trick, in rooms chosen by hand; 0, nothing of it is called. Their own numbers are in {@link #foes()}.
      */

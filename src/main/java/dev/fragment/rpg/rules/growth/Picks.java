@@ -128,6 +128,37 @@ public final class Picks {
         return of(seat).trophy;
     }
 
+    /** (THINGS) The weapon or the charm the hero in this seat has on, by name; null for none. */
+    public String wears(int seat, Treasure.Kind kind) {
+        return kind == Treasure.Kind.WEAPON ? of(seat).weapon : kind == Treasure.Kind.CHARM ? of(seat).charm : null;
+    }
+
+    /** (THINGS) Is that one the great one? */
+    public boolean great(int seat, Treasure.Kind kind) {
+        return kind == Treasure.Kind.WEAPON ? of(seat).greatWeapon : kind == Treasure.Kind.CHARM && of(seat).greatCharm;
+    }
+
+    /** (THINGS) The band's relics it has a part in, by name, as they were won. */
+    List<String> relics(int seat) {
+        return Collections.unmodifiableList(of(seat).relics);
+    }
+
+    /** (THINGS) It has this from now on: a weapon or a charm in the place of its last one, or the great one of what it has; a relic beside the others. ({@link #dress} puts it on.) */
+    void puts(int seat, Treasure.Item x, boolean great) {
+        Grown.Taken t = of(seat);
+        switch (x.kind) {
+            case WEAPON -> {
+                t.greatWeapon = great;
+                t.weapon = x.id;
+            }
+            case CHARM -> {
+                t.greatCharm = great;
+                t.charm = x.id;
+            }
+            default -> t.relics.add(x.id);
+        }
+    }
+
     /** The offers since a knot could first be taken that showed none. */
     public int knotWait(int seat) {
         return knotWait.getOrDefault(seat, 0);
@@ -640,6 +671,11 @@ public final class Picks {
             x.add("cards", c);
             if (t.trophy != null) x.addProperty("trophy", t.trophy);
             if (t.bar != null) x.add("bar", words(t.bar));
+            if (t.weapon != null) x.addProperty("weapon", t.weapon);
+            if (t.charm != null) x.addProperty("charm", t.charm);
+            if (t.greatWeapon) x.addProperty("greatWeapon", true);
+            if (t.greatCharm) x.addProperty("greatCharm", true);
+            if (!t.relics.isEmpty()) x.add("relics", words(t.relics));
             all.add(Integer.toString(e.getKey()), x);
         }
         o.add("taken", all);
@@ -718,6 +754,11 @@ public final class Picks {
                 t.trophy = null;
             }
             if (Json.has(x, "bar")) t.bar = Move.words(x.get("bar"));
+            t.weapon = thing(Json.str(x, "weapon", null), lost);
+            t.charm = thing(Json.str(x, "charm", null), lost);
+            t.greatWeapon = t.weapon != null && Json.flag(x, "greatWeapon", false);
+            t.greatCharm = t.charm != null && Json.flag(x, "greatCharm", false);
+            if (Json.has(x, "relics")) for (String r : Move.words(x.get("relics"))) if (thing(r, lost) != null) t.relics.add(r);
         }
         if (Json.has(o, "knotWait")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("knotWait").entrySet()) knotWait.put(Integer.parseInt(e.getKey()), e.getValue().getAsInt());
         looks = Json.whole(o, "looks", 0);
@@ -735,6 +776,13 @@ public final class Picks {
             if (Json.has(x, "cards") && !known(x).isEmpty()) dealt.put(d, List.copyOf(known(x)));
         }
         if (Json.has(o, "formsDue")) for (JsonElement e : o.getAsJsonArray("formsDue")) formsDue.add(e.getAsInt());
+    }
+
+    /** (THINGS) A thing in a save: its name, or null for one the game no longer has. */
+    private String thing(String id, List<String> lost) {
+        if (id == null || growth.treasure().item(id) != null) return id;
+        lost.add("the thing \"" + id + "\" is no longer in the game: dropped");
+        return null;
     }
 
     /** The cards of an offer in a save that the game still has. */

@@ -171,6 +171,10 @@ public final class Move extends Skill {
     // filled in by the engine
     /** The form it has; null for the plain spell. */
     public final String form;
+    /** (THINGS) What this Strike is struck with ({@link Treasure.Item#id}); null for a hero's plain one, and for every other move. */
+    public final String weapon;
+    /** (THINGS) The Strike a card calls, of a weapon that lands late or must be loaded: nothing of the weapon is in it. */
+    public final boolean bare;
     /** Its element and its status are the last another hero's move carried (Borrowed Fire). */
     public final boolean borrowed;
     /** Who lent them, once it is cast. */
@@ -254,6 +258,8 @@ public final class Move extends Skill {
         public int taunts = 0;
         public Words.Quarry mark = null;
         public String form = null;
+        public String weapon = null;
+        public boolean bare = false;
         public boolean borrowed = false;
         public Unit lender = null;
         public boolean freeUse = false;
@@ -329,6 +335,8 @@ public final class Move extends Skill {
                 taunts = m.taunts;
                 mark = m.mark;
                 form = m.form;
+                weapon = m.weapon;
+                bare = m.bare;
                 borrowed = m.borrowed;
                 lender = m.lender;
                 freeUse = m.freeUse;
@@ -436,7 +444,7 @@ public final class Move extends Skill {
 
     static {
         List<String> other = List.of("magic", "aimWeak", "arrow", "thrown", "read", "againstDie", "kwOn", "shutBy", "shutBand", "shutBeaten", "kw",
-                "element", "splashKw", "splashStatus", "borrowed", "freeUse");
+                "element", "splashKw", "splashStatus", "borrowed", "freeUse", "bare");
         for (Field f : Draft.class.getFields()) {
             Class<?> t = f.getType();
             if ((t == int.class || t == double.class || t == boolean.class || t.isEnum()) && !other.contains(f.getName())) {
@@ -539,6 +547,8 @@ public final class Move extends Skill {
         taunts = d.taunts;
         mark = d.mark;
         form = d.form;
+        weapon = d.weapon;
+        bare = d.bare;
         borrowed = d.borrowed;
         lender = d.lender;
         freeUse = d.freeUse;
@@ -560,6 +570,11 @@ public final class Move extends Skill {
     @Override
     public String label() {
         return form != null ? form : name;
+    }
+
+    @Override
+    public String called() {
+        return form == null && weapon != null ? weapon : label();
     }
 
     /** Which card or form gave it this field (the model's name of it), else {@code otherwise}. */
