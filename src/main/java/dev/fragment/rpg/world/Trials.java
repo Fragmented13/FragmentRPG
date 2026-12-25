@@ -1344,6 +1344,17 @@ final class Trials {
         if (!a.sets("rpg journey jump 3 4 1 " + (words.length > 0 ? words[0] : "11"))) return;
         if (!a.plays(300, (o, b) -> o == null || o.journey.step() == Journey.Step.OVER)) fault("the last fight never ended the journey: %s", a.where());
         else if (a.foot() != null && !a.foot().journey.end().won()) fault("the last boss fell and the journey is not won");
+        if (!waits(() -> a.foot() == null || a.foot().between.ending(), 30) || a.foot() == null) {
+            fault("the last gate never stood: %s", a.where());
+        } else {
+            for (int i = 0; i < 6; i++) {                               // (the band stands before it, each in a place of their own, all the time it is looked at)
+                sleep(700);
+                String wrong = a.foot() == null ? null : a.on((store, ref, w) -> a.foot() == null ? null : a.foot().crowd());
+                if (wrong == null) continue;
+                fault("before the last gate: %s", wrong);
+                break;
+            }
+        }
         if (!waits(() -> a.foot() == null, 60)) fault("the page of the end never goes: %s", a.where());
         fromIsland(a, "home after the won journey");
         a.isHome("home after the won journey");

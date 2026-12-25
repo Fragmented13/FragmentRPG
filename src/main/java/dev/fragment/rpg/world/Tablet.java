@@ -25,6 +25,13 @@ final class Tablet {
         this.o = o;
     }
 
+    private long later;
+
+    /** What is shown next begins so much later: a crest that stands in its place has to go first. */
+    void after(long ms) {
+        later = System.currentTimeMillis() + ms;
+    }
+
     /** When what stands there has been read; past where nothing does. */
     long until() {
         return until;
@@ -58,7 +65,7 @@ final class Tablet {
 
     /** Shows it from now on; how long that takes, ms. */
     long show(Telling t, IntFunction<PageView.Seat> seats) {
-        long id = ++shown, from = System.currentTimeMillis(), ms = time(t);
+        long id = ++shown, from = Math.max(System.currentTimeMillis(), later), ms = time(t);
         dev.fragment.rpg.stage.Throw die = PageView.thrown(t);
         until = from + ms;
         readable = from + (die != null ? ROLL : 0) + SEEN;
@@ -70,6 +77,7 @@ final class Tablet {
             public boolean run(long now) {
                 if (shown != id) return false;
                 long at = now - from;
+                if (at < 0) return true;
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (at >= ms) {
                     PageView.untell(cmd);
@@ -100,6 +108,6 @@ final class Tablet {
                 return true;
             }
         });
-        return ms;
+        return until - System.currentTimeMillis();
     }
 }

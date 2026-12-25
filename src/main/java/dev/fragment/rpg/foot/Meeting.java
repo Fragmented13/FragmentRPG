@@ -43,8 +43,11 @@ public final class Meeting {
         }
     }
 
-    /** An S along the way from where he arrives to the stones, so near its middle that nobody can be walked past by accident. */
-    private static final Place[] PLACES = {new Place(-1.5, -4), new Place(3.5, 4.2), new Place(9, -3.6), new Place(6.5, 5.5)};
+    /**
+     * An S along the way from where he arrives to the stones, so near its middle that nobody can be walked past by accident. The third stands right in the open gate of the
+     * land (Between.GATE before him): at 3.6 to its left he stood behind its post (his game, Dec 24).
+     */
+    static final Place[] PLACES = {new Place(-1.5, -4), new Place(3.5, 4.2), new Place(9, -1.2), new Place(6.5, 5.5)};
     /** How near he must come for a word, and for one who knows him; how far on from the middle he has left the clearing. */
     static final double NEAR = 5.6, KNOWN = 8.5, OUT = 13.5;
     /** What the band asks the keeper, each after so many blocks on foot since the four stood together, and his answers. */

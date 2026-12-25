@@ -35,8 +35,8 @@ final class Pops {
     /** The word each came with, and where it came in. */
     private final String[] said = new String[SLOTS];
     private final double[][] came = new double[SLOTS][];
-    /** How far each reaches over the place on its body where they all begin, px: what comes after it stands over that. */
-    private final int[] reaches = new int[SLOTS];
+    /** How far each reaches over the place on its body where they all begin, px: what comes after it stands over that. And in which column beside that place: 0 over it, 1 and more to the right, below 0 to the left. */
+    private final int[] reaches = new int[SLOTS], columns = new int[SLOTS];
     private long turn;
 
     Pops(Battle b) {
@@ -59,19 +59,27 @@ final class Pops {
         for (int i = 0; i < SLOTS && w != null; i++) if (who[i] != u && until[i] > now && twice(w, here[0], here[1], said[i], came[i])) w = null;
         if (number == null && w == null) return;
         String word = w;
-        int slot = 0, over = 0;
+        int slot = 0;
         for (int i = 1; i < SLOTS; i++) if (until[i] < until[slot]) slot = i;           // the one that ends first gives its place up
-        for (int i = 0; i < SLOTS; i++) if (i != slot && who[i] == u && until[i] > now) over = Math.max(over, reaches[i]);
         long id = ++turn, end = now + ms;
         until[slot] = end;
         who[slot] = u;
         said[slot] = word;
         came[slot] = here;
         int high = high(b.kit, tone, number, word), low = low(b.kit, number, word);
-        // a full line over the one before it (Dec 24: "7 Afterglow" lay on "13 Hit"); where that would be under the move's ribbon, beside it
-        boolean fits = over == 0 || here[1] - over - low - GAP - high > TOP;
-        int mine = slot, rise = over == 0 ? 0 : fits ? over + low + GAP : 0, aside = over == 0 || fits ? 0 : (here[0] < 960 ? 1 : -1) * BESIDE;
-        reaches[slot] = fits ? rise + high : over;
+        // a full line over the one before it (Dec 24: "7 Afterglow" lay on "13 Hit"); where that would be under the move's ribbon, beside it, then on the other side (five stings lay three deep on each other, his game, Dec 24)
+        int[] over = new int[COLUMNS];
+        long[] frees = new long[COLUMNS];
+        for (int i = 0; i < SLOTS; i++) {
+            if (i == slot || who[i] != u || until[i] <= now) continue;
+            over[column(columns[i])] = Math.max(over[column(columns[i])], reaches[i]);
+            frees[column(columns[i])] = Math.max(frees[column(columns[i])], until[i]);
+        }
+        int c = place(over, frees, here[1] - low - GAP - high, here[0] < 960 ? 1 : -1), under = over[column(c)];
+        boolean fits = under == 0 || here[1] - under - low - GAP - high > TOP;
+        int mine = slot, rise = under == 0 || !fits ? 0 : under + low + GAP, aside = c * BESIDE;
+        columns[slot] = c;
+        reaches[slot] = fits ? rise + high : under;
         b.runners.add(new Runner() {
             int step = -1, lastX = Integer.MIN_VALUE, lastY;
 
@@ -100,6 +108,26 @@ final class Pops {
                 return true;
             }
         });
+    }
+
+    /** So many columns there are: the one over the body, and two to each side of it. */
+    private static final int COLUMNS = 5;
+
+    private static int column(int c) {
+        return c + COLUMNS / 2;
+    }
+
+    /**
+     * In which column the next one stands: the first with room, the one over the body before those beside it, first toward the middle of the picture (side), near before far;
+     * with room in none, the one that is free first. over: how far each is filled, px; frees: when each is empty again; top: where the head of the new one would be over an empty one.
+     */
+    static int place(int[] over, long[] frees, double top, int side) {
+        int best = 0;
+        for (int c : new int[]{0, side, -side, 2 * side, -2 * side}) {
+            if (over[column(c)] == 0 || top - over[column(c)] > TOP) return c;
+            if (frees[column(c)] < frees[column(best)]) best = c;
+        }
+        return best;
     }
 
     /** Until when nothing is said over a body: a boss falls. */

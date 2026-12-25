@@ -117,7 +117,7 @@ final class Journeys {
         tell(player, Homes.of(world) != null ? "Your journey is saved where you left it: walk out through the gate to go on with it." : "Your journey is saved where you left it: /rpg journey goes on with it.", false);
     }
 
-    static final String USAGE = "/rpg journey [new] [seed], /rpg journey jump <land> <day> <stop>, /rpg journey night <land> <day>, /rpg journey back.";
+    static final String USAGE = "/rpg journey [new] [seed], /rpg journey jump <land> <day> <stop>, /rpg journey night <land> <day>, /rpg journey here, /rpg journey back.";
 
     /** /rpg journey: goes on with the saved one or begins another; jump and night put a fresh one at a stop or a camp; back goes home. Null, or why not. */
     static String go(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w) {
@@ -131,6 +131,7 @@ final class Journeys {
             on.stop(store, "The journey is saved: /rpg journey goes on with it.");
             return null;
         }
+        if (first.equals("here")) return on == null ? "You are on no journey." : on.here(store);            // a tester's: he stands a few steps before what waits
         if (first.isEmpty() && waits(id) && STAYS.remove(id)) return "All right, you go after all: your land is still being made, a moment.";
         boolean jump = first.equals("jump"), night = first.equals("night"), fresh = first.equals("new") || jump || night;
         int[] at = new int[3];
