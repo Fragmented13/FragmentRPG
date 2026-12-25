@@ -53,6 +53,31 @@ public final class Journey {
 
     public enum What { HEALTH, FLIPS, SIDESTEPS, POWER, GOLD, FOOD, POTIONS, REDRAWS, DICE, LEVEL, METER, SWINGS }
 
+    /**
+     * Who keeps count of what a band does, for the deeds at home (home/Tally has the words): every fight is heard beside whoever plays it, and
+     * what is done on the road is told the moment it has happened. It changes nothing and nothing of it is saved here.
+     */
+    public interface Witness {
+        /** A fight begins: who listens to it. Asked anew for each. */
+        FightLog fight();
+
+        /** It is over; its pay is not given yet. */
+        void fought(Kind kind, Fight f);
+
+        /** Something was done on the road: what, and how often; "purse": the gold there is now. */
+        void did(String what, int n);
+    }
+
+    private Witness witness;
+
+    public void witness(Witness w) {
+        witness = w;
+    }
+
+    private void did(String what, int n) {
+        if (witness != null) witness.did(what, n);
+    }
+
     // ================================================================================= what a call gives back
 
     /** What a call did: up to a few short lines for the screen, the die rolled in sight (null: none), every number that changed. */
@@ -893,6 +918,7 @@ public final class Journey {
         Stay here = stay;
         call.run();
         notes();
+        did("purse", r.gold);
         int[] now = visible();
         List<Change> changes = new ArrayList<>();
         for (int i = 0; i < now.length; i++) {
@@ -1138,6 +1164,7 @@ public final class Journey {
         struck = how == Met.AMBUSH ? foe : -1;
         striker = how == Met.AMBUSH ? seat : -1;
         step = Step.FIGHT;
+        if (how == Met.AMBUSH) did("surprise", 1);
         if (how == Met.AMBUSH) line("You strike first." + (foe >= 0 ? " The " + p.foes.get(foe).name + " reels: its next roll is weak." : ""));
         else if (how == Met.SEEN) line("They see you. Everyone rolls for who goes first.");
         else if (p.kind == Kind.PLACE) line(stay.id.equals("ruin") ? "The patrol heard you, and strikes first." : stay.id.equals("stones") ? "The dead under the ring wake, and strike first." : "They are awake, and strike first.");
@@ -1162,6 +1189,7 @@ public final class Journey {
             else flipsBefore[s] = -1;
         }
         start.addAll(base.starts());
+        if (witness != null) log = FightLog.both(log, witness.fight());
         fight = new Fight(k, data, p, met.foes, rng, run.supplies, log, new Opening(how, struck, striker, List.copyOf(start)));
         return fight;
     }
@@ -1179,6 +1207,7 @@ public final class Journey {
                 say("  " + how.word + " -> " + (res.win ? "won" : "lost") + " in " + res.rounds + " rounds, turns " + res.partyActions + " and " + res.enemyActions
                         + ", repeats " + res.repeats + ", flips " + res.flips + ", downs " + res.downs + " | " + health());
             }
+            if (witness != null) witness.fought(met.kind, f);
             Pack p = met;
             met = null;
             if (!res.win) {
@@ -1358,6 +1387,7 @@ public final class Journey {
     /** The stop is behind the band: the next one, a dusk, a feast and the next land, or the end. */
     private void passed() {
         RoadBook.Stop was = stop();
+        if (was.stop().equals("boss")) did("land", 1);
         at++;
         sight = null;
         stay = null;
@@ -1612,6 +1642,7 @@ public final class Journey {
             }
         }
         if (what != null) line(the(seat) + what);
+        did("night " + task.word, 1);
         camp.done.add(new Done(seat, task, other, card));
         say("  " + p.name + ": " + task.word + more);
     }
@@ -1621,6 +1652,7 @@ public final class Journey {
         at(Step.NIGHT);
         return tell(() -> {
             for (int s : List.copyOf(camp.free)) sent(s, Task.SLEEP, -1, null);
+            if (camp.done.stream().noneMatch(d -> d.task() == Task.SLEEP)) did("sleepless", 1);
             for (Unit p : party()) if (!p.hero) p.hp = Math.min(p.maxHp, p.hp + Stats.round(n("SLEEP") * (p.maxHp - p.hp)));
             boolean watched = camp.watched || base.watches();
             if (!watched) run.dice(run.dice() + (int) n("DIE"));
@@ -1672,6 +1704,7 @@ public final class Journey {
             case REDRAW -> r.redraws++;
         }
         say("  buys a " + w.word + " for " + cost);
+        did("bought", 1);
         line(wareName(w) + " for " + cost + " gold.");
     }
 
@@ -1682,6 +1715,7 @@ public final class Journey {
         if (run.supplies.potions <= 0 || p.hp <= 0) throw new IllegalArgumentException("nothing to drink");
         return tell(() -> {
             run.supplies.potions--;
+            did("drunk", 1);
             int was = p.hp;
             p.hp = Math.min(p.maxHp, p.hp + Stats.round(k.POTION * p.maxHp));
             say("  " + p.name + " drinks (" + p.hp + "/" + p.maxHp + ")");
@@ -1927,6 +1961,8 @@ public final class Journey {
         it.open = true;
         say("    " + it.id + ": " + Word.told(it.holds));
         base.finds(stay.id, stay.items.indexOf(it));
+        did("thing", 1);
+        if (stay.items.stream().allMatch(x -> x.open)) did("whole " + stay.id, 1);
         String takes = plain.takes("take", it.holds);
         if (takes != null) line(takes);
         hush = true;
@@ -1939,6 +1975,7 @@ public final class Journey {
 
     private void shrine(String thing) {
         stay.over = true;
+        did(thing, 1);
         if (thing.equals("kneel")) {
             line(plain.kneel());
             word(new Word("heal", 0, n("SHRINE"), "each", null, List.of()), -1, -1);
@@ -2024,6 +2061,7 @@ public final class Journey {
             int deg = Dice.degree(k, kept, kept + small, need, false, Dice.critFrom(k, party().get(roller)));
             List<Word> words = a.outcomes().get(deg);
             answered = new Answered(e.id(), a.id(), Events.DEGREES.get(deg));
+            did("answer " + Events.DEGREES.get(deg), 1);
             say("  " + e.id() + ": " + a.id() + ", " + party().get(roller).name + " rolls " + faces.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining("/"))
                     + (helper >= 0 ? " +" + small + " (" + party().get(helper).name + ")" : "") + ", needs " + need + ": " + Events.DEGREES.get(deg) + " -> " + Word.told(words));
             die = new Die(roller, List.copyOf(faces), kept, k.BONUS, small, need + k.BONUS, Events.DEGREES.get(deg));

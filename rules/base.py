@@ -122,6 +122,17 @@ def errors(data):
         text("burden %s" % x["id"], x["text"])
         if x["id"] not in KNOWN or set(x) - {"id", "name", "text", "pays"} - set(KNOWN.get(x["id"], ())) or not x["pays"] > 0:
             err.append("burden %s: not one the model plays, or a field" % x["id"])
+    # what no journey reads: Amos's board, the hall's gifts, what the ship brings (dev.fragment.rpg.home)
+    if len(data["deeds"]) != 36 or len({x["id"] for x in data["deeds"]}) != 36:
+        err.append("deeds: six rows of six")
+    for x in data["deeds"]:
+        text("deed %s" % x["id"], x["text"])
+        if set(x) != {"id", "text", "what", "n", "in", "pays"} or x["in"] not in ("fight", "won", "all", "most") or set(x["pays"]) - set(stuff) or not x["n"] > 0:
+            err.append("deed %s: fields" % x["id"])
+    if len({g["name"] for g in data["gifts"]}) != len(data["gifts"]) or any(g["kind"] not in ("cloak", "hat", "dye", "drink", "tune", "picture") for g in data["gifts"]):
+        err.append("gifts: a kind, or a name twice")
+    if [b["id"] for b in data["boats"]] != stuff or any(b["n"] <= 0 for b in data["boats"]):
+        err.append("boats: one line for each kind of stuff")
     return err
 
 

@@ -38,6 +38,7 @@ import java.util.function.Consumer;
  *   letsgo [n=10000]    which skill a hero lets go when a level brings one past the bar (rules/tools/lets_go_d20.py)
  *   foes                every room of the lands' enemies played whole (rules/tools/run_log_foes_d20.py); seeds=1,2 and party names
  *   journey ...         the journey (ROAD=2): {@link JourneySim}'s commands
+ *   home ...            the base of operations: {@link HomeSim}'s commands
  * </pre>
  *
  * Party names choose the parties (coop solo coop-nh solo-nh). A trailing KEY=value, or KIND.key=value as in BOSS.dmg=1.9,
@@ -51,6 +52,10 @@ public final class Sim {
     public static void main(String[] argv) {
         if (argv.length > 0 && argv[0].equals("journey")) {       // the journey's own commands: journey runs 1000, journey log seeds=1-50
             JourneySim.main(java.util.Arrays.copyOfRange(argv, 1, argv.length));
+            return;
+        }
+        if (argv.length > 0 && argv[0].equals("home")) {          // the base of operations: home deeds 300, home careers 200
+            HomeSim.main(java.util.Arrays.copyOfRange(argv, 1, argv.length));
             return;
         }
         // "play" (or SET=play): the set the game plays, SET=foes: with the new enemies, SET=play070: what it played before growth; laid first, other KEY=value over it

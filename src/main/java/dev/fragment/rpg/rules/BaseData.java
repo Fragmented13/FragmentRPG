@@ -66,6 +66,26 @@ public final class BaseData {
     /** What the lighthouse can turn a fight into. */
     public record Turn(String id, String name) { }
 
+    /**
+     * A square of Amos's board, by its number (row by row, six to a row): what to do, what is counted (a word of home/Tally), how much of it, and in: "fight" so
+     * many in one fight, "won" in one that is won, "all" together, "most" at one time; its pay by kind of stuff.
+     */
+    public record Deed(int at, String id, String text, String what, int n, String in, int[] pays) {
+        /** Does this one lie beside another (above, below, left or right of it)? */
+        public boolean beside(Deed o) {
+            return Math.abs(at / ROW - o.at / ROW) + Math.abs(at % ROW - o.at % ROW) == 1;
+        }
+    }
+
+    /** What the hall gives: cloak, hat, dye, drink, tune or picture, and its name. */
+    public record Gift(String kind, String name) { }
+
+    /** What a boat may be sent for, and how much of it it brings. */
+    public record Boat(String id, String name, int n) { }
+
+    /** The squares in a row of Amos's board. */
+    public static final int ROW = 6;
+
     public final List<Stuff> stuff = new ArrayList<>();
     public final Map<String, Place> places = new LinkedHashMap<>();
     public final Map<String, Meal> meals = new LinkedHashMap<>();
@@ -76,8 +96,11 @@ public final class BaseData {
     /** The stop of every land that is turned (counted from 0), and into what it can be. */
     public final int turned;
     public final List<Turn> turns = new ArrayList<>();
-    /** What the shortest journey brings of the first land's stuff; so many of one kind for one of another. */
-    public final int least, swap;
+    public final List<Deed> deeds = new ArrayList<>();
+    public final List<Gift> gifts = new ArrayList<>();
+    public final List<Boat> boats = new ArrayList<>();
+    /** What the shortest journey brings of the first land's stuff; so many of one kind for one of another; so many new things in the hall's book for a gift. */
+    public final int least, swap, every;
     /** The file itself, for whoever reads what stands in it beside these. */
     public final JsonObject file;
 
@@ -118,6 +141,12 @@ public final class BaseData {
         for (JsonObject x : RoadBook.objects(t, "kinds")) turns.add(new Turn(Json.str(x, "id", null), Json.str(x, "name", "")));
         least = Json.whole(o, "least", 0);
         swap = Json.whole(o, "swap", 3);
+        every = Json.whole(o, "every", 5);
+        for (JsonObject x : RoadBook.objects(o, "deeds")) {
+            deeds.add(new Deed(deeds.size(), Json.str(x, "id", null), Json.str(x, "text", ""), Json.str(x, "what", null), Json.whole(x, "n", 1), Json.str(x, "in", "all"), amounts(x.getAsJsonObject("pays"))));
+        }
+        for (JsonObject x : RoadBook.objects(o, "gifts")) gifts.add(new Gift(Json.str(x, "kind", null), Json.str(x, "name", "")));
+        for (JsonObject x : RoadBook.objects(o, "boats")) boats.add(new Boat(Json.str(x, "id", null), Json.str(x, "name", ""), Json.whole(x, "n", 1)));
     }
 
     /** Amounts of stuff written by name ({"timber": 8}), in the order of the kinds. */

@@ -11,6 +11,21 @@ public interface FightLog {
     /** A listener that ignores everything. */
     FightLog NONE = new FightLog() { };
 
+    /** Two who listen to one fight; either may be null. What the second throws is the caller's too: it must not. */
+    static FightLog both(FightLog a, FightLog b) {
+        if (a == null || b == null) return a == null ? b : a;
+        return (FightLog) java.lang.reflect.Proxy.newProxyInstance(FightLog.class.getClassLoader(), new Class<?>[]{FightLog.class}, (proxy, m, args) -> {
+            if (m.getDeclaringClass() == Object.class) return m.getName().equals("equals") ? (Object) (proxy == args[0]) : m.invoke(a, args);
+            try {
+                m.invoke(a, args);
+                m.invoke(b, args);
+            } catch (java.lang.reflect.InvocationTargetException e) {
+                throw e.getCause();
+            }
+            return null;
+        });
+    }
+
     /** The order is rolled: those who stand, first to last. In an ambush the enemies all act first in round 1. */
     default void begins(List<Unit> order, boolean ambush) { }
 

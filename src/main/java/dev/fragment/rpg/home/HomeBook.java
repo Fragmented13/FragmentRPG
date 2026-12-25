@@ -38,6 +38,18 @@ public final class HomeBook {
     private final Set<String> heard = new LinkedHashSet<>();
     /** Who was asked along on the next journey. */
     private final Set<String> asked = new LinkedHashSet<>();
+    /** What the base is worth: stores, places, deeds, the pack of last time. */
+    private BaseBook base = new BaseBook();
+
+    public BaseBook base() {
+        return base;
+    }
+
+    /** What has come in on the water so far, told to the base: the ship and the lighthouse can be raised once they are there. */
+    public HomeBook moors(HomePlan plan) {
+        base.moored(plan.stages().stream().filter(s -> s.steps() <= steps()).map(HomePlan.Stage::key).toList());
+        return this;
+    }
 
     public List<Walked> runs() {
         return List.copyOf(runs);
@@ -135,6 +147,7 @@ public final class HomeBook {
         o.add("runs", a);
         if (!heard.isEmpty()) o.addProperty("heard", String.join(" ", heard));
         if (!asked.isEmpty()) o.addProperty("asked", String.join(" ", asked));
+        o.add("base", base.write());
         return o;
     }
 
@@ -148,6 +161,7 @@ public final class HomeBook {
         b.seen = o.has("seen") ? o.get("seen").getAsInt() : 0;
         if (o.has("heard")) b.heard.addAll(List.of(o.get("heard").getAsString().split(" ")));
         if (o.has("asked")) b.asked.addAll(List.of(o.get("asked").getAsString().split(" ")));
+        if (o.has("base")) b.base = BaseBook.read(o.getAsJsonObject("base"));
         return b;
     }
 }
