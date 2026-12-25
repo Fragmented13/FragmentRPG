@@ -258,7 +258,11 @@ final class Home {
         String who = b.is.who(), seat = seat(who);
         boolean comes = seat != null && !book.asked().contains(who);
         String says = HomePeople.line(b.is, comes ? "asked" : "stays");
-        if (says != null) Speech.of(player).say(b.is.plate(), says, 0);
+        if (says == null && seat == null) says = people.says(b);          // no seat to be asked for: he has walked up to them all the same, and they have a word
+        if (says != null) {
+            Speech.of(player).say(b.is.plate(), says, 0);
+            people.speaks(store, b);
+        }
         info("%s asks %s along: %s", player.getUsername(), who, seat == null ? "no seat" : comes ? "yes" : "not after all");
         if (seat == null) return;
         List<String> same = new ArrayList<>();
@@ -447,8 +451,8 @@ final class Home {
         Homes.keep(owner, book);
         if (who.equals(HomePlan.KEEPER)) Voices.named(owner);
         if (t == null) return;
-        long ms = 0;
-        for (PlayerRef p : near) ms = Math.max(ms, Speech.of(p).talk(t.lines(), p.getUsername()));
+        long ms = 0;                        // (whoever wants nobody to talk sees the two of them stand there with it)
+        for (PlayerRef p : near) if (!Voices.quiet(p.getUuid())) ms = Math.max(ms, Speech.of(p).talk(t.lines(), p.getUsername()));
         talking = now + ms + 1500;
         back = true;
         info("%s and what is theirs again: %d lines, %.1f s", who, t.lines().size(), ms / 1000.0);
@@ -526,7 +530,7 @@ final class Home {
             back = false;
             stand(store);
         }
-        if (now > talking) people.tick(store, here, now, (p, said) -> {
+        if (now > talking) people.tick(store, here, now, p -> !Voices.quiet(p.getUuid()), (p, said) -> {
             if (!walkers.containsKey(p.getUuid())) return;
             Speech.of(p).say(said[0], said[1], 0);
             info("%s to %s: %s", said[0], p.getUsername(), said[1]);
@@ -616,6 +620,10 @@ final class Home {
             say.put("stone", "Run " + (i + 1) + (w.won() ? ", won" : ", lost") + (w.stops() > 0 ? w.won() ? "" : " at stop " + w.stops() : "") + (w.band().isEmpty() ? "" : ": " + String.join(", ", w.band())));
             break;
         }
+        if (now < ownedUntil) {
+            want.put("owned", ownedAt);
+            say.put("owned", owned);
+        }
         for (String s : List.copyOf(words.keySet())) if (!want.containsKey(s)) Label.take(store, words.remove(s));
         want.forEach((s, v) -> {
             Ref<EntityStore> l = words.get(s);
@@ -630,6 +638,12 @@ final class Home {
         words.values().removeIf(java.util.Objects::isNull);
     }
 
+    /** Whose chest or bed he has just laid a hand on, and until when that hangs over it. */
+    private static final long OWNED = 2600;
+    private String owned;
+    private Vector3d ownedAt;
+    private long ownedUntil;
+
     private void unhang(Store<EntityStore> store) {
         for (Ref<EntityStore> l : words.values()) Label.take(store, l);
         words.clear();
@@ -640,15 +654,21 @@ final class Home {
         return BlockUse.leaves(world, at, false);
     }
 
-    /** F on something that is only looked at here: whose it is, the keeper knows. */
+    /** F on something that is only looked at here: whose it is hangs over it for a moment, and the keeper has a word on it for whoever wants to hear him unasked. */
     void used(PlayerRef player, Vector3i at) {
         String name = Cells.name(new Cells(world).id(at.x, at.y, at.z));
         if (name == null || !walkers.containsKey(player.getUuid())) return;
         List<String> all = plan.everybody();
         String whose = all.get(Math.floorMod(at.x * 31 + at.z * 17 + at.y, all.size()));
         boolean his = whose.equals(HomePlan.KEEPER);
-        if (name.contains("Chest")) Speech.of(player).say(keeper(), his ? "That one's mine. There's nothing in it. I looked." : "That one's " + whose + "'s. I keep the keys.", 0);
-        else if (name.contains("Bed")) Speech.of(player).say(keeper(), his ? "That's my bed. I'm never in it." : "That's " + whose + "'s bed. Ask first.", 0);
+        String what = name.contains("Chest") ? "chest" : name.contains("Bed") ? "bed" : null;
+        if (what == null) return;
+        if (Voices.quiet(player.getUuid())) {
+            owned = whose + "'s " + what;
+            ownedAt = new Vector3d(at.x + 0.5, at.y + 1.5, at.z + 0.5);
+            ownedUntil = System.currentTimeMillis() + OWNED;
+        } else if (what.equals("chest")) Speech.of(player).say(keeper(), his ? "That one's mine. There's nothing in it. I looked." : "That one's " + whose + "'s. I keep the keys.", 0);
+        else Speech.of(player).say(keeper(), his ? "That's my bed. I'm never in it." : "That's " + whose + "'s bed. Ask first.", 0);
     }
 
     /** The hour of the day, at once, for everybody here. */

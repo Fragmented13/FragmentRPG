@@ -235,10 +235,12 @@ final class Packs {
     /** What of the screen is the interface's while a fight is on: {left, top, width, height}. */
     static List<int[]> plates(Stage.Corner corner) {
         List<int[]> out = new ArrayList<>();
-        out.add(new int[]{390, 0, 1140, 158});                                             // the order of the turns, with the name under it
-        out.add(new int[]{0, KIT.places.screen("RpgP0")[1], 322, 320});                    // the band's plates
-        out.add(new int[]{476, 864, 968, 216});                                            // the moves and whose turn it is
-        out.add(new int[]{1476, 780, 444, 300});                                           // the card
+        double z = Zoom.ALL;
+        double[] rail = KIT.places.real("RpgRail"), band = KIT.places.real("RpgP0"), bar = KIT.places.real("RpgBarPanel"), card = KIT.places.real("RpgCardAll");
+        out.add(new int[]{(int) rail[0], 0, (int) rail[2], (int) (158 * z)});                                  // the order of the turns, with the name under it
+        out.add(new int[]{0, (int) band[1], (int) (322 * z), (int) (320 * z)});                                // the band's plates
+        out.add(new int[]{(int) bar[0], (int) (bar[1] - 32 * z), (int) bar[2], (int) (bar[3] + 60 * z)});      // the moves and whose turn it is
+        out.add(new int[]{(int) card[0], (int) card[1], (int) (1920 - card[0]), (int) (1080 - card[1])});      // the card
         if (corner != null) out.add(new int[]{(int) corner.left(), 0, 1920 - (int) corner.left(), (int) corner.bottom()});
         return out;
     }

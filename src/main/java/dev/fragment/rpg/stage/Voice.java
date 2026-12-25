@@ -52,20 +52,24 @@ import java.util.function.Predicate;
  * <li>A talk is only between two who are there, stand and are awake.
  * </ul>
  *
+ * <p>Since Dec 25 nobody talks unasked (Angel, 11:43: "I dont really like the allies talking"): the setting is {@link Mode#OFF} for everybody until
+ * they ask for the voices with /rpg voice on. Then only whoever is walked up to and asked has a word ({@link #asked}).
+ *
  * <p>Use: {@link #band} whenever the party's units change, {@link #opens} before a fight, itself as a listener beside the
  * stage player, {@link #speak} on each segment as it begins to play; on a journey {@link #begins(Journey, boolean, long)}, {@link #step},
  * {@link #strolls}, {@link #fire} and {@link #talk}, on the older run's road {@link #begins(Run, boolean, long)}, {@link #road} and {@link #tell}.
  */
 public final class Voice implements FightLog {
-    /** What the player wants to hear. BOSSES: only a mini-boss, a boss, and how a run ends. */
+    /** What the player wants to hear. BOSSES: only a mini-boss, a boss, and how a run ends. OFF: nobody who was not asked. */
     public enum Mode {
         ALL, BOSSES, OFF;
 
         public final String word = name().toLowerCase(Locale.ROOT);
 
+        /** By its word; "on" is ALL. */
         public static Mode of(String s) {
             for (Mode m : values()) if (m.word.equalsIgnoreCase(s)) return m;
-            return null;
+            return "on".equalsIgnoreCase(s) ? ALL : null;
         }
     }
 
@@ -84,8 +88,9 @@ public final class Voice implements FightLog {
 
     /** What a player has heard, and how their runs went: one a player, kept between runs. A field of a newer game is kept as it was. */
     public static final class Memory {
-        public static final int VERSION = 1;
-        public Mode mode = Mode.ALL;
+        /** 2: the voices are off until somebody asks for them; what an older file says of that does not count. */
+        public static final int VERSION = 2;
+        public Mode mode = Mode.OFF;
         /** Runs ended, how many of them won, questions asked of the keeper, notches won from him. */
         public int runs, wins, asked, notches;
         /** The keeper's name has been found. */
@@ -97,6 +102,13 @@ public final class Voice implements FightLog {
         /** How often each hero's card was shown, and how many runs each has walked to their end with this player. */
         final Map<String, Integer> met = new TreeMap<>(), walks = new TreeMap<>();
         private final JsonObject unknown = new JsonObject();
+
+        /** A new player who wants to hear everybody. */
+        public static Memory speaking() {
+            Memory m = new Memory();
+            m.mode = Mode.ALL;
+            return m;
+        }
 
         public JsonObject toJson() {
             JsonObject o = unknown.deepCopy();
@@ -133,11 +145,12 @@ public final class Voice implements FightLog {
         /** Reads what is there; what is missing or cannot be read is as for a new player. */
         public static Memory fromJson(JsonObject o) {
             Memory m = new Memory();
+            boolean chosen = version(o) >= 2;           // (before that everybody heard all of them, asked or not)
             for (Map.Entry<String, JsonElement> e : o.entrySet()) {
                 try {
                     JsonElement v = e.getValue();
                     switch (e.getKey()) {
-                        case "mode" -> m.mode = Mode.of(v.getAsString()) != null ? Mode.of(v.getAsString()) : Mode.ALL;
+                        case "mode" -> m.mode = chosen && Mode.of(v.getAsString()) != null ? Mode.of(v.getAsString()) : Mode.OFF;
                         case "runs" -> m.runs = v.getAsInt();
                         case "wins" -> m.wins = v.getAsInt();
                         case "asked" -> m.asked = v.getAsInt();
@@ -158,6 +171,14 @@ public final class Voice implements FightLog {
                 }
             }
             return m;
+        }
+
+        private static int version(JsonObject o) {
+            try {
+                return o.has("v") ? o.get("v").getAsInt() : 1;
+            } catch (RuntimeException unreadable) {
+                return 1;
+            }
         }
 
         /** How many runs this hero has walked to their end with the player: 0, and they have only just met. */
@@ -235,6 +256,11 @@ public final class Voice implements FightLog {
 
     public Memory memory() {
         return memory;
+    }
+
+    /** Nobody speaks who was not asked: no word in a fight, on the road, at the gate, by the fire. */
+    public boolean quiet() {
+        return memory.mode == Mode.OFF;
     }
 
     /** The keeper's name, as his plate says it: his own once it is found. */
@@ -886,6 +912,23 @@ public final class Voice implements FightLog {
         inFight = false;
         Cand c = bark(by, kind, kind);
         return c == null ? null : decide(List.of(c), now, now, List.of());
+    }
+
+    /**
+     * One of the band whom he has walked up to and asked says a line of this kind, whatever the setting is and whoever has just spoken: he wants to hear it. None comes
+     * again before all of theirs that hold have been heard. Null for one with no name of the story, or no line for it.
+     */
+    public Said asked(Unit by, String kind, long now) {
+        inFight = false;
+        Cand c = bark(by, kind, kind);
+        List<Story.Line> all = c == null ? null : lines(c);
+        if (all == null) return null;
+        Story.Line l = pick(all, c.facts);
+        if (l == null) {                                // all of them heard in this run: from the beginning
+            for (Story.Line x : all) heard.remove(x.id());
+            l = pick(all, c.facts);
+        }
+        return l == null ? null : said(c, l, now, reads(l.text()), Kind.BARK, null);
     }
 
     /** The player has not moved for this long: the keeper may say so. */

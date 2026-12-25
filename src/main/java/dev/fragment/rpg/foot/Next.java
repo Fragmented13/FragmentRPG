@@ -41,8 +41,8 @@ public record Next(Kind kind, int clearing, String what, String is, String pictu
         }
     }
 
-    /** The most words the line has: a line longer than this is not read. */
-    public static final int WORDS = 8;
+    /** The most words the line has: a line longer than this is not read. And the most letters (Angel, Dec 25: "theres to much words"). */
+    public static final int WORDS = 8, LETTERS = 28;
 
     /** How far round its middle a place, and a camp, still is that place: to the last chest in the beast's jaws, to the beds under the oak (rpg/sites). */
     public static final double PLACE = 32, CAMP = 21;

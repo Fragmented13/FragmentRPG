@@ -10,9 +10,20 @@ import java.util.Map;
 
 /**
  * What a screen of ours shows, kept so that only what changes goes out: whoever draws says every tick how it is to be, and nothing is sent twice. Only the
- * properties the client has been seen to take from the code (tech notes, check 11).
+ * properties the client has been seen to take from the code (tech notes, check 11). One of the doors where units of ours become the client's ({@link Zoom}).
  */
 final class Sent {
+    private final double zoom;
+
+    Sent() {
+        this(Zoom.ALL);
+    }
+
+    /** zoom: of what this one draws. */
+    Sent(double zoom) {
+        this.zoom = zoom;
+    }
+
     private UICommandBuilder cmd = new UICommandBuilder();
     private final Map<String, Object> was = new HashMap<>();
 
@@ -47,7 +58,20 @@ final class Sent {
     }
 
     /** left, top: null where the markup names none (it stands in the middle). */
-    void place(String id, Integer left, Integer top, int w, int h) {
+    void place(String id, Integer left, Integer top, double w, double h) {
+        at(id, left == null ? null : out(left), top == null ? null : out(top), out(w), out(h));
+    }
+
+    /** The same where no unit of ours is whole (a hair line's room). */
+    void place(String id, double left, double top, double w, double h) {
+        at(id, out(left), out(top), out(w), out(h));
+    }
+
+    private int out(double v) {
+        return Zoom.out(v, zoom);
+    }
+
+    private void at(String id, Integer left, Integer top, int w, int h) {
         if (!fresh(id + ".Anchor", Arrays.asList(left, top, w, h))) return;
         Anchor a = size(w, h);
         if (left != null) a.setLeft(Value.of(left));

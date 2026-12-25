@@ -7,11 +7,12 @@ import org.joml.Vector3d;
 /**
  * Where a fighter stands on the player's picture now, in the interface's units: the camera's pose (BattleCamera.picture) and
  * the unit's box at its seat (lying, if it is down), as Stage sees them. What a click is read against, and what the marks and
- * the numbers over a body are laid by. The picture is taken as 1920 by 1080; a window of another shape shows the same height
- * and more or less at its sides, so what is laid by this stands in a group centred on the screen (Marks.ui, Pops.ui).
+ * the numbers over a body are laid by. The picture is taken as one of 16 to 9; a window of another shape shows the same height
+ * and more or less at its sides, so what is laid by this stands in a group centred on the screen (Marks.ui, Pops.ui). What says "of a fight" answers in
+ * units of ours ({@link Zoom}), as everything of the interface is laid; what is given a seat and a shot (the tests' too) in the picture's own 1920 by 1080, as the stage counts.
  */
 final class Sight {
-    static final int W = 1920, H = 1080;
+    static final int W = Zoom.WIDE, H = Zoom.HIGH;
 
     private Sight() { }
 
@@ -38,12 +39,22 @@ final class Sight {
      * this: over a giant's box, as wide as his arms reach, it hung a head's height too high.
      */
     static double[] body(Battle b, BattleUnit u, double[][] eye, double from) {
-        return box(b, u, eye) == null ? null : body(u.place, new Stage.Shot(eye[0], eye[1], 1), b.camera.lens(), from);
+        return box(b, u, eye) == null ? null : ours(body(u.place, new Stage.Shot(eye[0], eye[1], 1), b.camera.lens(), from));
     }
 
     /** Where its face is, {left, top, width, height}; null if it is not to be seen. */
     static int[] face(Battle b, BattleUnit u, double[][] eye) {
-        return box(b, u, eye) == null ? null : face(u.place, new Stage.Shot(eye[0], eye[1], 1), b.camera.lens());
+        if (box(b, u, eye) == null) return null;
+        int[] f = face(u.place, new Stage.Shot(eye[0], eye[1], 1), b.camera.lens());
+        double[] o = ours(new double[]{f[0], f[1], f[2], f[3]});
+        return new int[]{(int) o[0], (int) o[1], (int) o[2], (int) o[3]};
+    }
+
+    /** Places in the picture's 1920 by 1080, in units of ours. */
+    static double[] ours(double[] picture) {
+        double[] out = new double[picture.length];
+        for (int i = 0; i < out.length; i++) out[i] = picture[i] / Zoom.ALL;
+        return out;
     }
 
     static int[] face(Stage.Seat s, Stage.Shot shot, double fov) {

@@ -121,11 +121,12 @@ class WayHudTest {
                 named.add(name + "@2x.png");
                 assertEquals(one.getWidth(), large.getWidth() / 2, name);
                 assertEquals(one.getHeight(), large.getHeight() / 2, name);
-                assertEquals(piece(name).get("w").getAsInt(), one.getWidth(), name);
+                assertEquals(piece(name).getAsJsonArray("file").get(0).getAsInt(), one.getWidth(), name);
+                assertEquals(Zoom.out(piece(name).get("w").getAsInt(), Zoom.ALL), one.getWidth(), 0.01, name + " is not as large as it is drawn");
                 assertTrue(2 * piece(name).get("border").getAsInt() < Math.min(one.getWidth(), one.getHeight()), name + " has no middle left to draw out");
             } else assertTrue(piece(name).has("once"), name + ": a whole picture is one file");
             double a = large.getWidth() / (double) piece(name).get("w").getAsInt();
-            assertTrue(a > 0.98 && a < 2.1, name + ": " + a + " pixels a unit; a screen of 1920 by 1080 draws one (more have no room: tools/atlas.py)");
+            assertTrue(a > 0.98 && a < 1.5, name + ": " + a + " pixels a unit of ours; his screen draws 0.93 (more have no room: tools/atlas.py)");
             assertTrue(large.getWidth() <= 2048 && large.getHeight() <= 2048, name + " is " + large.getWidth() + " by " + large.getHeight());
         }
         long bytes = 0;
@@ -302,10 +303,10 @@ class WayHudTest {
 
     @Test
     void theMarksRowIsWhereTheGuideThinksItIsAndTheWordsFit() {
-        assertEquals(Guide.ROW, WayHud.DATA.getAsJsonObject("mark").get("row").getAsDouble(), "foot.Guide.ROW and tools/way_ui.py");
+        assertEquals(Guide.ROW, WayHud.DATA.getAsJsonObject("mark").get("row").getAsDouble() * Zoom.ALL, 0.6, "foot.Guide.ROW and tools/way_ui.py");
         int markW = WayHud.DATA.getAsJsonObject("mark").get("w").getAsInt();
         // his window is 1847 units wide: the row of 1920 stands in its middle
-        assertTrue(Guide.EDGE >= markW / 2.0 + (1920 - 1846) / 2.0 - 10, "at the screen's edge the mark's words are cut");
+        assertTrue(Guide.EDGE >= markW / 2.0 * Zoom.ALL + (1920 - 1846) / 2.0 - 10, "at the screen's edge the mark's words are cut");
         for (String s : List.of("The Fallen Climber: 100 steps", "The Hermit's Lesson: 88 steps", "Trork Chieftain: 88 steps")) assertTrue(WayHud.plate("tag", s) <= markW, s + " is " + WayHud.plate("tag", s) + " wide");
         assertTrue(WayHud.strip("Come on! The Hermit's Lesson is right ahead.") < 900);
         assertTrue(WayHud.width("iiii", 20) < WayHud.width("mmmm", 20));
@@ -385,10 +386,11 @@ class WayHudTest {
             all.putAll(read(m.taken()));
         }
         int x0 = WayHud.n("sheet", "x"), y0 = WayHud.n("sheet", "y");
+        java.util.function.ToDoubleFunction<com.google.gson.JsonElement> ours = v -> v.getAsInt() / Zoom.MAP;
         for (Map.Entry<String, String> e : all.entrySet()) {
             if (!e.getKey().matches("#RpgMap(Stop|Way|Old|Here|Seal)\\d*\\.Anchor")) continue;
             JsonObject a = JsonParser.parseString(e.getValue()).getAsJsonObject();
-            int x = a.get("Left").getAsInt() + a.get("Width").getAsInt() / 2, y = a.get("Top").getAsInt() + a.get("Height").getAsInt() / 2;
+            double x = ours.applyAsDouble(a.get("Left")) + ours.applyAsDouble(a.get("Width")) / 2, y = ours.applyAsDouble(a.get("Top")) + ours.applyAsDouble(a.get("Height")) / 2;
             assertTrue(x > x0 + 20 && x < x0 + 1380 && y > y0 && y < y0 + 640, e.getKey() + " lies off the land: " + a);
         }
         if (s.split()) {                                    // the ways, large, each with the name on its sign, and none over another

@@ -1,31 +1,55 @@
 {
  "Aim_All": {
   "border": 0,
+  "file": [
+   21,
+   21
+  ],
   "h": 30,
   "w": 30
  },
  "Aim_Back": {
   "border": 0,
+  "file": [
+   21,
+   21
+  ],
   "h": 30,
   "w": 30
  },
  "Aim_Front": {
   "border": 0,
+  "file": [
+   21,
+   21
+  ],
   "h": 30,
   "w": 30
  },
  "Aim_Self": {
   "border": 0,
+  "file": [
+   21,
+   21
+  ],
   "h": 30,
   "w": 30
  },
  "ArrowDown": {
   "border": 0,
+  "file": [
+   25,
+   17
+  ],
   "h": 24,
   "w": 36
  },
  "ArrowRight": {
   "border": 0,
+  "file": [
+   28,
+   20
+  ],
   "h": 28,
   "w": 40
  },
@@ -2121,6 +2145,10 @@
  },
  "Bad": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
@@ -3105,99 +3133,108 @@
   "w": 460
  },
  "Board_Band": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "Board_Healer": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "Board_Mage": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "Board_Ranger": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "Board_Skald": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "Board_Tank": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "Board_Warrior": {
-  "border": 62,
+  "border": 44,
   "file": [
-   144,
-   144
+   101,
+   101
   ],
   "h": 144,
-  "once": true,
   "pad": 10,
   "w": 144
  },
  "BossBlade_Off": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
  "BossBlade_On": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
  "BossBloat_Off": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
  "BossBloat_On": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
@@ -3218,21 +3255,37 @@
  },
  "BossHeat_Off": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
  "BossHeat_On": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
  "BossNotch": {
   "border": 0,
+  "file": [
+   14,
+   27
+  ],
   "h": 38,
   "w": 20
  },
  "BossNotchOff": {
   "border": 0,
+  "file": [
+   14,
+   27
+  ],
   "h": 38,
   "w": 20
  },
@@ -3362,11 +3415,19 @@
  },
  "Brace": {
   "border": 0,
+  "file": [
+   10,
+   10
+  ],
   "h": 14,
   "w": 14
  },
  "BraceOff": {
   "border": 0,
+  "file": [
+   10,
+   10
+  ],
   "h": 14,
   "w": 14
  },
@@ -3532,6 +3593,10 @@
  },
  "Cards": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
@@ -3552,43 +3617,75 @@
  },
  "CellEvolved": {
   "border": 0,
+  "file": [
+   67,
+   67
+  ],
   "h": 96,
   "w": 96
  },
  "CellPoor": {
   "border": 0,
+  "file": [
+   53,
+   53
+  ],
   "h": 76,
   "w": 76
  },
  "CellShadow": {
   "border": 0,
+  "file": [
+   67,
+   67
+  ],
   "h": 96,
   "pad": 12,
   "w": 96
  },
  "CellShadowUp": {
   "border": 0,
+  "file": [
+   67,
+   67
+  ],
   "h": 96,
   "pad": 12,
   "w": 96
  },
  "CellShut": {
   "border": 0,
+  "file": [
+   53,
+   53
+  ],
   "h": 76,
   "w": 76
  },
  "CellVeil": {
   "border": 0,
+  "file": [
+   50,
+   50
+  ],
   "h": 72,
   "w": 72
  },
  "Charge": {
   "border": 0,
+  "file": [
+   8,
+   8
+  ],
   "h": 12,
   "w": 12
  },
  "ChargeOff": {
   "border": 0,
+  "file": [
+   8,
+   8
+  ],
   "h": 12,
   "w": 12
  },
@@ -3654,11 +3751,19 @@
  },
  "Coin": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "Countdown": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
@@ -3854,401 +3959,721 @@
  },
  "Dice": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "DieCrack": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "DieNoBest_0": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_1": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_2": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_3": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_4": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_5": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_6": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_7": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_8": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoBest_9": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_0": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_1": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_2": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_3": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_4": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_5": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_6": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_7": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_8": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoeDim_9": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_0": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_1": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_2": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_3": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_4": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_5": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_6": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_7": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_8": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoFoe_9": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_0": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_1": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_2": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_3": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_4": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_5": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_6": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_7": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_8": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOursDim_9": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_0": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_1": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_2": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_3": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_4": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_5": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_6": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_7": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_8": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoOurs_9": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_0": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_1": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_2": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_3": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_4": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_5": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_6": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_7": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_8": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieNoWorst_9": {
   "border": 0,
+  "file": [
+   29,
+   36
+  ],
   "h": 52,
   "w": 42
  },
  "DieS_FoeDim": {
   "border": 0,
+  "file": [
+   36,
+   36
+  ],
   "h": 52,
   "w": 52
  },
  "DieS_OursDim": {
   "border": 0,
+  "file": [
+   36,
+   36
+  ],
   "h": 52,
   "w": 52
  },
  "Die_Best": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "Die_Foe": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "Die_FoeDim": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "Die_Ours": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "Die_OursDim": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "Die_Worst": {
   "border": 0,
+  "file": [
+   80,
+   80
+  ],
   "h": 114,
   "w": 114
  },
  "Digit_0": {
   "border": 0,
+  "file": [
+   16,
+   22
+  ],
   "h": 32,
   "w": 23
  },
  "Digit_1": {
   "border": 0,
+  "file": [
+   13,
+   22
+  ],
   "h": 31,
   "w": 19
  },
  "Digit_2": {
   "border": 0,
+  "file": [
+   17,
+   22
+  ],
   "h": 31,
   "w": 24
  },
  "Digit_3": {
   "border": 0,
+  "file": [
+   16,
+   22
+  ],
   "h": 32,
   "w": 23
  },
  "Digit_4": {
   "border": 0,
+  "file": [
+   16,
+   22
+  ],
   "h": 31,
   "w": 23
  },
  "Digit_5": {
   "border": 0,
+  "file": [
+   15,
+   22
+  ],
   "h": 32,
   "w": 22
  },
  "Digit_6": {
   "border": 0,
+  "file": [
+   16,
+   22
+  ],
   "h": 32,
   "w": 23
  },
  "Digit_7": {
   "border": 0,
+  "file": [
+   16,
+   22
+  ],
   "h": 31,
   "w": 23
  },
  "Digit_8": {
   "border": 0,
+  "file": [
+   14,
+   22
+  ],
   "h": 32,
   "w": 20
  },
  "Digit_9": {
   "border": 0,
+  "file": [
+   16,
+   22
+  ],
   "h": 32,
   "w": 23
  },
@@ -4274,6 +4699,10 @@
  },
  "Drop": {
   "border": 0,
+  "file": [
+   14,
+   14
+  ],
   "h": 20,
   "w": 20
  },
@@ -4289,576 +4718,1036 @@
  },
  "El_Earth": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "El_Fire": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "El_Ice": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "El_Light": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "El_Steel": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "El_Storm": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "El_Void": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "FaceR_AberrantBrute": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Amos": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Barnaby": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Bear": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Cobb": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Feastmaster": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_FenStalker": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_FiresteelGolem": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Ghoul": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinBurner": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinFoodBearer": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinGuardian": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinLobber": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinMace": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinMiner": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinScrapper": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GoblinThief": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_GreatVoidEye": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Healer": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Hedera": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Hester": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Kit": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Linnet": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Mage": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_MagmaToad": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Mosshorn": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Nell": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Otto": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Owl": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Quince": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Ranger": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_RootSpirit": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Skald": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_SkeletonArcher": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Spider": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Tank": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_TrorkChieftain": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_TrorkDoctorWitch": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_TrorkSentry": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_TrorkWarrior": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidCrawler": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidEye": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidFiend": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidGuardian": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidLarva": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidNecromancer": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidSpectre": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidTentacle": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidtakenBear": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_VoidtakenGoblin": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Warrior": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Wolf": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Yarrow": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceR_Zombie": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "FaceS_AberrantBrute": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Amos": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Barnaby": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Bear": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Cobb": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Feastmaster": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_FenStalker": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_FiresteelGolem": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Ghoul": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinBurner": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinFoodBearer": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinGuardian": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinLobber": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinMace": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinMiner": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinScrapper": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GoblinThief": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_GreatVoidEye": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Healer": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Hedera": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Hester": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Kit": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Linnet": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Mage": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_MagmaToad": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Mosshorn": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Nell": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Otto": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Owl": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Quince": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Ranger": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_RootSpirit": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Skald": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_SkeletonArcher": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Spider": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Tank": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_TrorkChieftain": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_TrorkDoctorWitch": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_TrorkSentry": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_TrorkWarrior": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidCrawler": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidEye": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidFiend": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidGuardian": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidLarva": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidNecromancer": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidSpectre": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidTentacle": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidtakenBear": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_VoidtakenGoblin": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Warrior": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Wolf": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Yarrow": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "FaceS_Zombie": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
@@ -5404,86 +6293,154 @@
  },
  "Fell": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "FillBoss": {
   "border": 3,
+  "file": [
+   34,
+   14
+  ],
   "h": 20,
   "w": 48
  },
  "FillBossLost": {
   "border": 3,
+  "file": [
+   34,
+   14
+  ],
   "h": 20,
   "w": 48
  },
  "FillFoeHp": {
-  "border": 2,
-  "h": 7,
-  "w": 22
+  "border": 1,
+  "file": [
+   18,
+   4
+  ],
+  "h": 6,
+  "w": 26
  },
  "FillGain": {
   "border": 2,
+  "file": [
+   15,
+   7
+  ],
   "h": 10,
   "w": 22
  },
  "FillHp": {
-  "border": 2,
-  "h": 10,
-  "w": 22
+  "border": 1,
+  "file": [
+   18,
+   6
+  ],
+  "h": 9,
+  "w": 26
  },
  "FillLost": {
-  "border": 2,
-  "h": 10,
-  "w": 22
+  "border": 1,
+  "file": [
+   18,
+   6
+  ],
+  "h": 9,
+  "w": 26
  },
  "FillMarkHp": {
-  "border": 2,
-  "h": 5,
-  "w": 22
+  "border": 1,
+  "file": [
+   18,
+   3
+  ],
+  "h": 4,
+  "w": 26
  },
  "FillMp": {
-  "border": 2,
-  "h": 5,
-  "w": 22
+  "border": 1,
+  "file": [
+   18,
+   3
+  ],
+  "h": 4,
+  "w": 26
  },
  "FillRoom": {
   "border": 2,
-  "h": 10,
-  "w": 22
+  "file": [
+   18,
+   6
+  ],
+  "h": 9,
+  "w": 26
  },
  "FillTake": {
   "border": 1,
-  "h": 5,
-  "w": 24
+  "file": [
+   20,
+   3
+  ],
+  "h": 4,
+  "w": 29
  },
  "FillWalkHp": {
-  "border": 2,
-  "h": 7,
-  "w": 22
+  "border": 1,
+  "file": [
+   18,
+   4
+  ],
+  "h": 6,
+  "w": 26
  },
  "Flag_New": {
   "border": 0,
+  "file": [
+   73,
+   31
+  ],
   "h": 44,
   "w": 104
  },
  "Flag_Pair": {
   "border": 0,
+  "file": [
+   73,
+   31
+  ],
   "h": 44,
   "w": 104
  },
  "Flag_Step": {
   "border": 0,
+  "file": [
+   73,
+   31
+  ],
   "h": 44,
   "w": 104
  },
  "Flask": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "Flip": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
@@ -5508,7 +6465,11 @@
   "w": 568
  },
  "FoeShade": {
-  "border": 40,
+  "border": 28,
+  "file": [
+   78,
+   78
+  ],
   "h": 112,
   "w": 112
  },
@@ -5874,6 +6835,10 @@
  },
  "Food": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
@@ -5889,157 +6854,272 @@
  },
  "Fuse_1": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_2": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_3": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_4": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_5": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_6": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_7": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_8": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Fuse_9": {
   "border": 0,
+  "file": [
+   43,
+   43
+  ],
   "h": 62,
   "w": 62
  },
  "Gate_10": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_11": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_12": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_13": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_14": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_15": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_16": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_17": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_18": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_19": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_2": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_20": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_3": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_4": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_5": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_6": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_7": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_8": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Gate_9": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Good": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "HaloEdge": {
-  "border": 78,
+  "border": 55,
   "file": [
-   176,
-   176
+   123,
+   123
   ],
   "h": 176,
-  "once": true,
   "pad": 46,
   "w": 176
  },
@@ -6064,9 +7144,13 @@
   "w": 128
  },
  "Head": {
-  "border": 6,
-  "h": 24,
-  "w": 24
+  "border": 4,
+  "file": [
+   18,
+   18
+  ],
+  "h": 26,
+  "w": 26
  },
  "HeadMask_0_34_62": {
   "border": 0,
@@ -6140,153 +7224,273 @@
  },
  "Heart": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Incoming": {
   "border": 0,
+  "file": [
+   13,
+   13
+  ],
   "h": 18,
   "w": 18
  },
  "KeyF": {
   "border": 0,
-  "h": 32,
-  "w": 32
+  "file": [
+   24,
+   24
+  ],
+  "h": 34,
+  "w": 34
  },
  "KeyOff_1": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_2": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_3": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_4": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_5": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_6": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_7": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_8": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOff_9": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_1": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_2": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_3": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_4": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_5": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_6": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_7": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_8": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "KeyOn_9": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_1": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_2": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_3": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_4": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_5": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_6": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_7": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_8": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Key_9": {
   "border": 0,
-  "h": 28,
-  "w": 28
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "LandFoe_0": {
   "border": 0,
@@ -6369,24 +7573,40 @@
   "w": 230
  },
  "LeafOn": {
-  "border": 12,
+  "border": 9,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "LeafRow": {
-  "border": 12,
+  "border": 9,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "Lip": {
-  "border": 12,
-  "h": 40,
-  "w": 40
+  "border": 9,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
  },
  "LipGold": {
-  "border": 13,
-  "h": 40,
-  "w": 40
+  "border": 9,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
  },
  "MarkAim": {
   "border": 0,
@@ -6410,21 +7630,37 @@
  },
  "Mark_Bear": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Mark_Skull": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Mark_Trork": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
  "Mark_Wolf": {
   "border": 0,
+  "file": [
+   31,
+   31
+  ],
   "h": 44,
   "w": 44
  },
@@ -9285,526 +10521,946 @@
  },
  "NotchFoe_1": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_10": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_11": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_12": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_13": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_14": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_15": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_16": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_17": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_18": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_19": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_2": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_20": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_3": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_4": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_5": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_6": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_7": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_8": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchFoe_9": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_1": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_10": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_11": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_12": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_13": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_14": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_15": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_16": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_17": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_18": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_19": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_2": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_20": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_3": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_4": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_5": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_6": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_7": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_8": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NotchOurs_9": {
   "border": 0,
+  "file": [
+   28,
+   28
+  ],
   "h": 40,
   "w": 40
  },
  "NumCrit_0": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_1": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_2": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_3": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_4": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_5": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_6": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_7": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_8": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_9": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumCrit_Bang": {
   "border": 0,
+  "file": [
+   18,
+   42
+  ],
   "h": 53,
   "w": 22
  },
  "NumCrit_Minus": {
   "border": 0,
+  "file": [
+   26,
+   42
+  ],
   "h": 53,
   "w": 33
  },
  "NumCrit_Plus": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_0": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_1": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_2": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_3": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_4": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_5": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_6": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_7": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_8": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_9": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHeal_Bang": {
   "border": 0,
+  "file": [
+   18,
+   42
+  ],
   "h": 53,
   "w": 22
  },
  "NumHeal_Minus": {
   "border": 0,
+  "file": [
+   26,
+   42
+  ],
   "h": 53,
   "w": 33
  },
  "NumHeal_Plus": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_0": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_1": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_2": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_3": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_4": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_5": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_6": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_7": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_8": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_9": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHit_Bang": {
   "border": 0,
+  "file": [
+   18,
+   42
+  ],
   "h": 53,
   "w": 22
  },
  "NumHit_Minus": {
   "border": 0,
+  "file": [
+   26,
+   42
+  ],
   "h": 53,
   "w": 33
  },
  "NumHit_Plus": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_0": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_1": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_2": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_3": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_4": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_5": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_6": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_7": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_8": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_9": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumHurt_Bang": {
   "border": 0,
+  "file": [
+   18,
+   42
+  ],
   "h": 53,
   "w": 22
  },
  "NumHurt_Minus": {
   "border": 0,
+  "file": [
+   26,
+   42
+  ],
   "h": 53,
   "w": 33
  },
  "NumHurt_Plus": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_0": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_1": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_2": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_3": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_4": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_5": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_6": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_7": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_8": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_9": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
  "NumShield_Bang": {
   "border": 0,
+  "file": [
+   18,
+   42
+  ],
   "h": 53,
   "w": 22
  },
  "NumShield_Minus": {
   "border": 0,
+  "file": [
+   26,
+   42
+  ],
   "h": 53,
   "w": 33
  },
  "NumShield_Plus": {
   "border": 0,
+  "file": [
+   34,
+   42
+  ],
   "h": 53,
   "w": 42
  },
@@ -9900,31 +11556,55 @@
  },
  "PennantBack_Ally": {
   "border": 0,
+  "file": [
+   43,
+   56
+  ],
   "h": 80,
   "w": 62
  },
  "PennantBack_Foe": {
   "border": 0,
+  "file": [
+   43,
+   56
+  ],
   "h": 80,
   "w": 62
  },
  "PennantBack_NowAlly": {
   "border": 0,
+  "file": [
+   57,
+   74
+  ],
   "h": 106,
   "w": 82
  },
  "PennantBack_NowFoe": {
   "border": 0,
+  "file": [
+   57,
+   74
+  ],
   "h": 106,
   "w": 82
  },
  "PennantDone_Ally": {
   "border": 0,
+  "file": [
+   43,
+   56
+  ],
   "h": 80,
   "w": 62
  },
  "PennantDone_Foe": {
   "border": 0,
+  "file": [
+   43,
+   56
+  ],
   "h": 80,
   "w": 62
  },
@@ -9979,6 +11659,10 @@
    8,
    50
   ],
+  "file": [
+   43,
+   56
+  ],
   "h": 80,
   "w": 62
  },
@@ -9988,6 +11672,10 @@
    6,
    8,
    50
+  ],
+  "file": [
+   43,
+   56
   ],
   "h": 80,
   "w": 62
@@ -9999,6 +11687,10 @@
    10,
    66
   ],
+  "file": [
+   57,
+   74
+  ],
   "h": 106,
   "w": 82
  },
@@ -10009,38 +11701,66 @@
    10,
    66
   ],
+  "file": [
+   57,
+   74
+  ],
   "h": 106,
   "w": 82
  },
  "Pill": {
-  "border": 7,
-  "h": 24,
-  "w": 24
+  "border": 5,
+  "file": [
+   18,
+   18
+  ],
+  "h": 26,
+  "w": 26
  },
  "PillWarn": {
-  "border": 14,
-  "h": 38,
-  "pad": 4,
-  "w": 44
+  "border": 11,
+  "file": [
+   34,
+   30
+  ],
+  "h": 43,
+  "pad": 4.2857,
+  "w": 49
  },
  "PillWood": {
-  "border": 11,
+  "border": 8,
+  "file": [
+   21,
+   21
+  ],
   "h": 30,
   "w": 30
  },
  "PipNew": {
   "border": 0,
+  "file": [
+   22,
+   22
+  ],
   "h": 32,
   "pad": 5,
   "w": 32
  },
  "PipOff": {
   "border": 0,
+  "file": [
+   11,
+   11
+  ],
   "h": 16,
   "w": 16
  },
  "PipOn": {
   "border": 0,
+  "file": [
+   11,
+   11
+  ],
   "h": 16,
   "w": 16
  },
@@ -10066,13 +11786,21 @@
  },
  "Probe": {
   "border": 0,
+  "file": [
+   96,
+   48
+  ],
   "h": 48,
   "w": 96
  },
  "Rail": {
-  "border": 3,
+  "border": 2,
+  "file": [
+   16,
+   7
+  ],
   "h": 10,
-  "w": 20
+  "w": 23
  },
  "Rays_Blood": {
   "border": 0,
@@ -10136,46 +11864,82 @@
  },
  "Reach_All": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Back": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Friend": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Friends": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Front": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Line": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_One": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Row": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Reach_Self": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
@@ -10211,11 +11975,19 @@
  },
  "RingAlly": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "RoadDie": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
@@ -10291,811 +12063,1459 @@
  },
  "Seal": {
   "border": 0,
+  "file": [
+   34,
+   34
+  ],
   "h": 48,
   "w": 48
  },
  "SegFoe_Gold1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Gold9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Half9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Lit9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegFoe_Shut9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Gold9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Half9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Lit9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut1": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut10": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut11": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut12": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut13": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut14": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut15": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut16": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut17": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut18": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut19": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut2": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut20": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut3": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut4": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut5": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut6": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut7": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut8": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "SegOurs_Shut9": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
  "Shade": {
-  "border": 10,
+  "border": 7,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28
  },
@@ -12740,243 +15160,407 @@
   "w": 72
  },
  "Slab": {
-  "border": 18,
-  "h": 56,
-  "pad": 6,
-  "w": 56
+  "border": 13,
+  "file": [
+   40,
+   40
+  ],
+  "h": 57,
+  "pad": 5.7143,
+  "w": 57
  },
  "SlabAlly": {
-  "border": 17,
-  "h": 52,
-  "pad": 6,
-  "w": 52
+  "border": 12,
+  "file": [
+   38,
+   38
+  ],
+  "h": 54,
+  "pad": 5.7143,
+  "w": 54
  },
  "SlabDim": {
-  "border": 18,
-  "h": 56,
-  "pad": 6,
-  "w": 56
+  "border": 13,
+  "file": [
+   40,
+   40
+  ],
+  "h": 57,
+  "pad": 5.7143,
+  "w": 57
  },
  "SlabFoe": {
-  "border": 17,
-  "h": 46,
-  "pad": 6,
-  "w": 52
+  "border": 12,
+  "file": [
+   38,
+   36
+  ],
+  "h": 51,
+  "pad": 5.7143,
+  "w": 54
  },
  "SlabFoeOn": {
-  "border": 25,
-  "h": 64,
-  "pad": 12,
-  "w": 72
+  "border": 18,
+  "file": [
+   52,
+   48
+  ],
+  "h": 69,
+  "pad": 12.8571,
+  "w": 74
  },
  "SlabGold": {
-  "border": 25,
-  "h": 72,
-  "pad": 12,
-  "w": 72
+  "border": 18,
+  "file": [
+   52,
+   52
+  ],
+  "h": 74,
+  "pad": 12.8571,
+  "w": 74
  },
  "SlotOn": {
-  "border": 24,
-  "h": 82,
-  "pad": 12,
-  "w": 82
+  "border": 19,
+  "file": [
+   62,
+   62
+  ],
+  "h": 89,
+  "pad": 12.8571,
+  "w": 89
  },
  "St_Anthem": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "anthem"
  },
  "St_Armoured": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "armoured"
  },
  "St_Bloat": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "bloat"
  },
  "St_Bloodrage": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "bloodrage"
  },
  "St_Broken": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "broken"
  },
  "St_Burn": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "burn"
  },
  "St_Chant": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "chanting"
  },
  "St_Chill": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "chill"
  },
  "St_Cover": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "cover"
  },
  "St_Cowers": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "cowers"
  },
  "St_Dazzled": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "dazzled"
  },
  "St_Exposed": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "buffet"
  },
  "St_Goaded": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "goaded"
  },
  "St_Guard": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "guard"
  },
  "St_Marked": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "marked"
  },
  "St_Numb": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "numb"
  },
  "St_Omen": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "winds up"
  },
  "St_Quarry": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "quarry"
  },
  "St_Rally": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "rally"
  },
  "St_Regenerating": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "regenerating"
  },
  "St_Shield": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "shield"
  },
  "St_Splitting": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "splitting"
  },
  "St_Stagger": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "stagger"
  },
  "St_Swift": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "swift"
  },
  "St_Taunt": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "taunt"
  },
  "St_Tempo": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "tempo"
  },
  "St_Vengeful": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "vengeful"
  },
  "St_Verses": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "verses"
  },
  "St_Wound": {
   "border": 0,
+  "file": [
+   20,
+   20
+  ],
   "h": 28,
   "w": 28,
   "word": "wound"
  },
  "Star": {
   "border": 0,
+  "file": [
+   17,
+   17
+  ],
   "h": 24,
   "w": 24
  },
  "Step_Has": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "Step_None": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "Step_Now": {
   "border": 0,
+  "file": [
+   24,
+   24
+  ],
   "h": 34,
   "w": 34
  },
  "Stud": {
   "border": 0,
+  "file": [
+   28,
+   8
+  ],
   "h": 11,
   "w": 40
  },
@@ -13306,34 +15890,58 @@
   "w": 196
  },
  "TrackBoss": {
-  "border": 5,
+  "border": 4,
+  "file": [
+   34,
+   17
+  ],
   "h": 24,
   "w": 48
  },
  "TrackFoeHp": {
-  "border": 3,
+  "border": 2,
+  "file": [
+   20,
+   6
+  ],
   "h": 9,
-  "w": 24
+  "w": 29
  },
  "TrackHp": {
   "border": 3,
-  "h": 12,
-  "w": 24
+  "file": [
+   20,
+   8
+  ],
+  "h": 11,
+  "w": 29
  },
  "TrackMarkHp": {
-  "border": 3,
+  "border": 2,
+  "file": [
+   20,
+   5
+  ],
   "h": 7,
-  "w": 24
+  "w": 29
  },
  "TrackMp": {
-  "border": 3,
+  "border": 2,
+  "file": [
+   20,
+   5
+  ],
   "h": 7,
-  "w": 24
+  "w": 29
  },
  "TrackWalkHp": {
-  "border": 3,
+  "border": 2,
+  "file": [
+   20,
+   6
+  ],
   "h": 9,
-  "w": 24
+  "w": 29
  },
  "Tumble_Foe": {
   "border": 0,
@@ -13662,11 +16270,19 @@
  },
  "WardPip_Off": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
  "WardPip_On": {
   "border": 0,
+  "file": [
+   18,
+   18
+  ],
   "h": 26,
   "w": 26
  },
@@ -15782,6 +18398,10 @@
  },
  "WoundHp": {
   "border": 0,
+  "file": [
+   92,
+   7
+  ],
   "h": 10,
   "w": 132
  }

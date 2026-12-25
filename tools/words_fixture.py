@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Every text of words.json as a level 5 hero reads it, filled by the model (rules/tools/check_words.py), for the Java to be held
 to: rules/results/words_level5.json. Each has whose it is, the move its numbers are of (an evolution's own, not the plain
-spell's) and the text with its numbers in. WordsNumbersTest fills the same texts with stage.Words and compares.
+spell's), whether it is a big move, and its two texts with their numbers in: the short one (filled) and the one a right click opens
+(long). WordsNumbersTest fills the same texts with stage.Words and compares.
 
     python3 tools/words_fixture.py [the rules folder that has check_words.py]        default: this repository's own
 """
@@ -25,10 +26,11 @@ def main():
     with open(WORDS, encoding="utf-8") as fh:
         w = json.load(fh)
     heroes, texts = {}, []
-    for sec, name, step, text, _facts, s, u, _rows in W.entries(w):
+    for sec, name, step, text, _facts, s, u, _rows, long in W.entries(w):
         if name == "Strike":                    # a Strike's mana is the class's own (the rules' STRIKE_FLOW_BY), which the model's fill leaves at a turn's
-            text = text.replace("{flow}", "%d" % int(M.K["STRIKE_FLOW"] * u.flow * M.D["STRIKE_FLOW_BY"].get(u.name, 1.0) + 0.5))
-        t = dict(section=sec, name=name, step=step, cls=u.name if u is not None else None, move=None, filled=W.fill(text, u, s) if u is not None else None)
+            text, long = (x.replace("{flow}", "%d" % int(M.K["STRIKE_FLOW"] * u.flow * M.D["STRIKE_FLOW_BY"].get(u.name, 1.0) + 0.5)) for x in (text, long))
+        t = dict(section=sec, name=name, step=step, cls=u.name if u is not None else None, move=None, great=W.great(s),
+                 filled=W.fill(text, u, s) if u is not None else None, long=W.fill(long, u, s) if u is not None else None)
         if s is not None:
             t["move"] = {k: s[k] for k in MOVE if s.get(k) is not None}
         if u is not None and u.name not in heroes:

@@ -1646,9 +1646,10 @@ final class OnFoot implements Questions.Host {
 
     private void atCamp(Vector3d at) {
         if (seated < 0) settle(world.getEntityStore().getStore(), journey.night().done());      // near enough to the fire they go and sit down
-        String s = station(at);
+        int friend = friend(at);
+        String s = friend < 0 ? station(at) : null;
         if (s == null) {
-            hint(null, null, true);
+            hint(friend < 0 ? null : name(friend), friend < 0 ? null : "Say hello.", true);
             return;
         }
         switch (s) {
@@ -1662,6 +1663,29 @@ final class OnFoot implements Questions.Host {
                 }
             }
         }
+    }
+
+    /** So near one of the band F at the fire is for them, blocks. */
+    private static final double FRIEND = 2.6;
+
+    /** Whoever of the band he stands before at the camp, awake, and nearer to him than what there is to do there; -1: nobody. */
+    int friend(Vector3d at) {
+        int best = -1;
+        double d = FRIEND;
+        for (int i = 0; i < band.members.size(); i++) {
+            BattleUnit u = band.members.get(i);
+            double x = u.live() && !u.player && u.unit.hp > 0 && Math.abs(u.pos.y - at.y) <= STOREY ? flat(at, u.pos) : 1e6;
+            if (x > d || sleeps(i)) continue;
+            d = x;
+            best = i;
+        }
+        String s = best < 0 ? null : station(at);
+        return s != null && flat(at, site.stations().get(s).at()) < d ? -1 : best;
+    }
+
+    private boolean sleeps(int seat) {
+        for (Journey.Done done : journey.night().done()) if (done.seat() == seat && done.task() == Journey.Task.SLEEP) return true;
+        return false;
     }
 
     private String station(Vector3d at) {
@@ -2042,8 +2066,10 @@ final class OnFoot implements Questions.Host {
                 }
             }
             case NIGHT -> {
-                String s = station(at);
-                if (s != null) useStation(s);
+                int friend = friend(at);
+                String s = friend < 0 ? station(at) : null;
+                if (friend >= 0) ear.asked(this, friend);                // voice: the one time somebody speaks
+                else if (s != null) useStation(s);
             }
             default -> { }
         }
@@ -2459,7 +2485,7 @@ final class OnFoot implements Questions.Host {
             picturedOf = of;
             picturedCards = cards;
             long t = System.nanoTime();
-            v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPaper")[0]));
+            v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.real("RpgStnPaper")[0]));
             log("a picture of %s from %s, %d of %d with it, in %d ms%s", s.what(), Shot.words(s, v), v.seen(), s.also().size(), (System.nanoTime() - t) / 1_000_000, v.good() ? "" : "; no good place: " + String.join(", ", v.wrong()));
         } catch (RuntimeException e) {
             Quiet.once("the picture of a question", e);
@@ -2477,9 +2503,9 @@ final class OnFoot implements Questions.Host {
         return true;
     }
 
-    /** The right edge of three large cards on the interface's screen. */
+    /** The right edge of three large cards on the client's screen of 1920 by 1080. */
     private double cardsEnd() {
-        int[] c = kit.places.screen("RpgC2");
+        double[] c = kit.places.real("RpgC2");
         return c[0] + c[2];
     }
 
@@ -2875,7 +2901,7 @@ final class OnFoot implements Questions.Host {
         for (int i = 0; i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
             boolean waits = learners.waits(i);
-            if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, waits ? Learners.MARK : u.sign, eye, waits ? 0.5 : 1);
+            if (!u.player && u.live()) Signs.put(store, u.ref, u.pos, waits ? Learners.MARK : u.sign, eye, waits || ear.holds(this, i) ? 0.5 : 1);     // (at the gate their names are all they say)
         }
         for (Folk.Group g : folk.groups) for (Folk.One w : g.who) if (w.live()) Signs.put(store, w.ref, w.pos, w.row.plate(), eye);
     }

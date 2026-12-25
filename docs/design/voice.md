@@ -3,6 +3,11 @@
 Angel, Dec 21, 21:41: the heroes are young and "just meeting each other for the first time ... the opportunity was right and fate led them together".
 So a first run begins with three strangers at a gate, and the road has a keeper, Tally, who plays against the band and hopes to lose.
 
+**Off since Dec 25.** Angel, Dec 25, 11:43: "I dont really like the allies talking". So nobody speaks who was not asked: no word in a fight, on the road, at a fork, after a
+win, by the fire, on the island (`Voice.Mode.OFF`, everybody's setting; a file from before that day does not bring the voices back). At the gate they stand with their names
+and what they are over them ("Nell, Tank"), he comes near, they turn to him and come along. Whoever he walks up to at the camp or on the island says one line when he presses F
+(`Voice.asked`). `/rpg voice on` brings back all that is written below, for a tester. `boot_here.py trial silent` listens to a whole day of it.
+
 ## The pieces
 | What | Where |
 |---|---|
@@ -16,7 +21,7 @@ So a first run begins with three strangers at a gate, and the road has a keeper,
 | What listens to fights and journeys | `world/Voices`, called at the places marked `// voice` in `Battle` and `OnFoot` (`JourneyEar`) |
 
 Hear a run without the game: `python3 tools/story_rpg.py run [seed=1] [who=Nell,Hester,-,Linnet] [runs=26]` prints it as the screen would show it
-(needs `mvn test-compile`). In the game: `/rpg voice all | bosses | off`, and `/rpg voice again` to be new to the road.
+(needs `mvn test-compile`). In the game: `/rpg voice on | bosses | off`, and `/rpg voice again` to be new to the road.
 
 ## The rules it keeps (`VoiceTest`, over whole runs)
 1. One voice at a time, seven seconds of quiet after it; nobody twice within ten seconds, but in a talk.

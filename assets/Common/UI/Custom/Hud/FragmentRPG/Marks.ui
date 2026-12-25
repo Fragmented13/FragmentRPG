@@ -5,12 +5,12 @@ Group #RpgMarks {
   LayoutMode: Full;
 
   Group #RpgI0 {
-    Anchor: (Left: 200, Top: 260, Width: 164, Height: 62);
+    Anchor: (Left: 140, Top: 182, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI0Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -20,53 +20,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI0CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI0CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI0CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI0CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI0CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI0CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI0Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI0Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI0FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -74,104 +74,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI0Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI0Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI0Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI0Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI0At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI0HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI0HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI0Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI0B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI0B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI0B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI0B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI0Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI0AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI0Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI0Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI1 {
-    Anchor: (Left: 410, Top: 260, Width: 164, Height: 62);
+    Anchor: (Left: 287, Top: 182, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI1Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -181,53 +181,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI1CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI1CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI1CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI1CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI1CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI1CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI1Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI1Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI1FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -235,104 +235,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI1Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI1Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI1Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI1Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI1At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI1HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI1HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI1Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI1B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI1B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI1B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI1B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI1Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI1AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI1Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI1Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI2 {
-    Anchor: (Left: 620, Top: 260, Width: 164, Height: 62);
+    Anchor: (Left: 434, Top: 182, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI2Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -342,53 +342,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI2CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI2CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI2CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI2CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI2CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI2CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI2Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI2Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI2FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -396,104 +396,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI2Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI2Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI2Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI2Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI2At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI2HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI2HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI2Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI2B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI2B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI2B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI2B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI2Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI2AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI2Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI2Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI3 {
-    Anchor: (Left: 830, Top: 260, Width: 164, Height: 62);
+    Anchor: (Left: 581, Top: 182, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI3Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -503,53 +503,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI3CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI3CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI3CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI3CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI3CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI3CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI3Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI3Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI3FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -557,104 +557,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI3Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI3Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI3Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI3Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI3At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI3HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI3HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI3Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI3B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI3B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI3B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI3B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI3Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI3AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI3Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI3Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI4 {
-    Anchor: (Left: 1040, Top: 260, Width: 164, Height: 62);
+    Anchor: (Left: 728, Top: 182, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI4Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -664,53 +664,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI4CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI4CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI4CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI4CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI4CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI4CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI4Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI4Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI4FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -718,104 +718,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI4Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI4Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI4Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI4Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI4At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI4HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI4HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI4Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI4B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI4B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI4B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI4B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI4Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI4AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI4Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI4Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI5 {
-    Anchor: (Left: 200, Top: 420, Width: 164, Height: 62);
+    Anchor: (Left: 140, Top: 294, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI5Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -825,53 +825,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI5CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI5CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI5CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI5CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI5CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI5CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI5Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI5Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI5FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -879,104 +879,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI5Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI5Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI5Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI5Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI5At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI5HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI5HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI5Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI5B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI5B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI5B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI5B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI5Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI5AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI5Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI5Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI6 {
-    Anchor: (Left: 410, Top: 420, Width: 164, Height: 62);
+    Anchor: (Left: 287, Top: 294, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI6Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -986,53 +986,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI6CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI6CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI6CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI6CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI6CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI6CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI6Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI6Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI6FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -1040,104 +1040,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI6Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI6Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI6Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI6Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI6At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI6HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI6HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI6Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI6B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI6B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI6B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI6B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI6Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI6AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI6Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI6Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI7 {
-    Anchor: (Left: 620, Top: 420, Width: 164, Height: 62);
+    Anchor: (Left: 434, Top: 294, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI7Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -1147,53 +1147,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI7CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI7CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI7CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI7CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI7CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI7CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI7Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI7Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI7FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -1201,104 +1201,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI7Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI7Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI7Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI7Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI7At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI7HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI7HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI7Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI7B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI7B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI7B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI7B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI7Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI7AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI7Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI7Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgI8 {
-    Anchor: (Left: 830, Top: 420, Width: 164, Height: 62);
+    Anchor: (Left: 581, Top: 294, Width: 115, Height: 43);
     LayoutMode: Full;
     Visible: false;
 
     Group #RpgI8Cast {
-      Anchor: (Left: 0, Top: 60, Width: 164, Height: 40);
+      Anchor: (Left: 0, Top: 42, Width: 115, Height: 28);
       LayoutMode: Full;
       Visible: false;
 
@@ -1308,53 +1308,53 @@ Group #RpgMarks {
       }
 
       Group #RpgI8CastDie {
-        Anchor: (Left: 8, Top: 3, Width: 28, Height: 28);
+        Anchor: (Left: 6, Top: 2, Width: 20, Height: 20);
         Background: "Kit/DieS_OursDim.png";
       }
 
       Label #RpgI8CastNeed {
-        Anchor: (Left: 38, Top: 2, Width: 44, Height: 31);
-        Style: (FontSize: 22, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 27, Top: 1, Width: 31, Height: 22);
+        Style: (FontSize: 15, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI8CastUp {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Good.png";
         Visible: false;
       }
 
       Group #RpgI8CastDown {
-        Anchor: (Left: -5, Top: -7, Width: 22, Height: 22);
+        Anchor: (Left: -3, Top: -5, Width: 15, Height: 15);
         Background: "Kit/Bad.png";
         Visible: false;
       }
 
       Group #RpgI8CastEl {
-        Anchor: (Left: 88, Top: 5, Width: 24, Height: 24);
+        Anchor: (Left: 62, Top: 4, Width: 17, Height: 17);
         Background: "Kit/El_Fire.png";
       }
 
       Label #RpgI8CastBlow {
-        Anchor: (Left: 114, Top: 2, Width: 46, Height: 31);
-        Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Anchor: (Left: 80, Top: 1, Width: 32, Height: 22);
+        Style: (FontSize: 16, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group #RpgI8Fell {
-        Anchor: (Left: 144, Top: -8, Width: 28, Height: 28);
+        Anchor: (Left: 101, Top: -6, Width: 20, Height: 20);
         Background: "Kit/Fell.png";
         Visible: false;
       }
     }
 
     Group #RpgI8Fire {
-      Anchor: (Left: -16, Top: -32, Width: 196, Height: 38);
+      Anchor: (Left: -11, Top: -22, Width: 137, Height: 27);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgI8FireStrip {
-        Anchor: (Left: 0, Top: 0, Width: 196, Height: 38);
+        Anchor: (Left: 0, Top: 0, Width: 137, Height: 27);
         TexturePath: "Kit/ToldFire.png";
         Frame: (Width: 196, Height: 38, PerRow: 5, Count: 10);
         FramesPerSecond: 12;
@@ -1362,104 +1362,104 @@ Group #RpgMarks {
     }
 
     Group #RpgI8Plate {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 52);
-      Background: (TexturePath: "Kit/Pill.png", Border: 7);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 36);
+      Background: (TexturePath: "Kit/Pill.png", Border: 5);
     }
 
     Group #RpgI8Warn {
-      Anchor: (Left: -16, Top: -6, Width: 196, Height: 64);
+      Anchor: (Left: -11, Top: -4, Width: 137, Height: 45);
       Background: "Kit/ToldPlate.png";
       Visible: false;
     }
 
     Group #RpgI8Pic {
-      Anchor: (Left: 5, Top: 5, Width: 42, Height: 42);
+      Anchor: (Left: 4, Top: 4, Width: 29, Height: 29);
       Background: "Kit/Mini_Bite.png";
     }
 
     Label #RpgI8Num {
-      Anchor: (Left: 50, Top: 0, Width: 66, Height: 51);
-      Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 35, Top: 0, Width: 46, Height: 36);
+      Style: (FontSize: 22, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgI8At {
-      Anchor: (Left: 117, Top: 6, Width: 40, Height: 40);
+      Anchor: (Left: 82, Top: 4, Width: 28, Height: 28);
       Background: "Kit/FaceR_Mage.png";
     }
 
     Group #RpgI8HpBack {
-      Anchor: (Left: 3, Top: 54, Width: 158, Height: 7);
+      Anchor: (Left: 2, Top: 38, Width: 111, Height: 5);
       LayoutMode: Full;
-      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 3);
+      Background: (TexturePath: "Kit/TrackMarkHp.png", Border: 2);
 
       Group #RpgI8HpTake {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
         Background: (TexturePath: "Kit/FillTake.png", Border: 1);
       }
 
       Group #RpgI8Hp {
-        Anchor: (Left: 1, Top: 1, Width: 156, Height: 5);
-        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 2);
+        Anchor: (Left: 1, Top: 1, Width: 109, Height: 3);
+        Background: (TexturePath: "Kit/FillMarkHp.png", Border: 1);
       }
     }
 
     Group #RpgI8B0 {
-      Anchor: (Left: 26, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 18, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI8B1 {
-      Anchor: (Left: 54, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 38, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI8B2 {
-      Anchor: (Left: 82, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 57, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI8B3 {
-      Anchor: (Left: 110, Top: -21, Width: 26, Height: 26);
+      Anchor: (Left: 77, Top: -15, Width: 18, Height: 18);
       Background: "Kit/WardPip_On.png";
       Visible: false;
     }
 
     Group #RpgI8Aim {
-      Anchor: (Left: -7, Top: -7, Width: 168, Height: 64);
+      Anchor: (Left: -5, Top: -5, Width: 118, Height: 45);
       Background: "Kit/MarkAim.png";
       Visible: false;
     }
 
     Group #RpgI8AimTold {
-      Anchor: (Left: -23, Top: -13, Width: 210, Height: 78);
+      Anchor: (Left: -16, Top: -9, Width: 147, Height: 55);
       Background: "Kit/MarkAimTold.png";
       Visible: false;
     }
 
     Group #RpgI8Far {
-      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
-      Background: (TexturePath: "Kit/Shade.png", Border: 10);
+      Anchor: (Left: 0, Top: 0, Width: 115, Height: 43);
+      Background: (TexturePath: "Kit/Shade.png", Border: 7);
       Visible: false;
     }
 
     Group #RpgI8Count {
-      Anchor: (Left: -62, Top: -8, Width: 62, Height: 62);
+      Anchor: (Left: -43, Top: -6, Width: 43, Height: 43);
       Background: "Kit/Fuse_1.png";
       Visible: false;
     }
   }
 
   Group #RpgMine {
-    Anchor: (Left: 400, Top: 400, Width: 64, Height: 74);
+    Anchor: (Left: 280, Top: 280, Width: 45, Height: 52);
     LayoutMode: Full;
     Visible: false;
 
     Sprite #RpgMineStrip {
-      Anchor: (Left: 0, Top: 0, Width: 64, Height: 74);
+      Anchor: (Left: 0, Top: 0, Width: 45, Height: 52);
       TexturePath: "Kit/Turn_Ours.png";
       Frame: (Width: 64, Height: 74, PerRow: 5, Count: 10);
       FramesPerSecond: 12;

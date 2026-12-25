@@ -15,6 +15,8 @@ import java.util.function.Consumer;
  * A boss comes in with one too ({@link #boss}), in the enemies' colours: his head before a sun of iron, his name, what is told of him on a strip as wide as its words. It
  * stands at the picture's foot, because he is what is to be seen over it.
  *
+ * <p>It belongs to the picture, and is drawn a little larger than the interface ({@link Zoom#MOMENT}): its places are on a screen of that zoom's own units.
+ *
  * <p>The drawing says what the screen shows at an instant and nothing of how it got there, so a step that is missed costs nothing; the clock is a runner.
  * Reduced motion: the crest stands there, without the fall, the wheel and the sparks.
  */
@@ -123,7 +125,7 @@ final class Moment {
         BattleHud.show(cmd, "#RpgMomentVeil", s.veil() != null);
         if (s.veil() != null) BattleHud.tex(cmd, "#RpgMomentVeil", s.veil() + "_" + (calm ? VEIL - 1 : out >= 0 ? Math.max(0, VEIL - 1 - out) : Math.min(VEIL - 1, k)));
         // the crest falls out of the light to its place
-        int mid = Sight.W / 2, cy = s.top() + s.h() / 2, y = s.y();
+        int mid = Zoom.wide(Zoom.MOMENT) / 2, cy = s.top() + s.h() / 2, y = s.y();
         double size = calm ? 1 : out >= 2 ? 0 : out >= 0 ? 1.06 : k < 2 ? 0 : FALL[Math.min(FALL.length - 1, k - 2)];
         BattleHud.show(cmd, "#RpgCrest", size > 0);
         if (size > 0) {
@@ -175,7 +177,7 @@ final class Moment {
         Places.At strip = kit.places.at("RpgMomentStrip"), say = kit.places.at("RpgMomentSay");
         BattleHud.show(cmd, "#RpgMomentStrip", open > 0);
         if (open > 0) {
-            int w = (int) Math.round(strip(kit, s) * open) + 2 * kit.get("SlabFoe").pad();
+            int w = (int) Math.round(strip(kit, s) * open + 2 * kit.get("SlabFoe").pad());
             BattleHud.place(cmd, "#RpgMomentStrip", mid - w / 2, strip.top(), w, strip.h());
         }
         boolean said = open > 0 && (calm || fell >= OPENS.length - 1);

@@ -76,8 +76,9 @@ class MomentTest {
     @Test
     void aLevelStandsOverItsTablet() {
         Moment.Show s = Moment.level(kit, 7);
-        int[] tablet = kit.places.screen("RpgTellAll"), who = kit.places.screen("RpgTellWho");
-        assertTrue(s.top() + s.h() <= tablet[1] + 4, "the crest ends at " + (s.top() + s.h()) + ", the tablet begins at " + tablet[1]);
-        assertTrue(s.top() + s.h() < who[1]);
+        double[] tablet = kit.places.real("RpgTellAll"), who = kit.places.real("RpgTellWho");
+        double foot = (s.top() + s.h()) * Zoom.MOMENT;
+        assertTrue(foot <= tablet[1] + 4, "the crest ends at " + foot + ", the tablet begins at " + tablet[1]);
+        assertTrue(foot < who[1]);
     }
 }

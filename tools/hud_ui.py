@@ -3,9 +3,14 @@ src/main/resources/rpg/hud.json (where every element lies on a screen of 1920 by
 are). Run it after changing a place or a size here; the Java sets texts, textures, visibility and anchors by the ids
 written here, reads its places from hud.json (world/Places), and UiMarkupTest holds the two together.
 
-Look 5 of the art pass (Dec 21, 2026): thin slate panels from design/render/thin5.py, gold for one thing at a time, no
-text under 16 px, nothing over bodies but numbers and intent. One unit here is the window's height over 1080, so on a
-screen 1440 px high a unit is a pixel and a third (measured in the game's own frames).
+Look 5 of the art pass (Dec 21, 2026): thin slate panels from design/render/thin5.py, gold for one thing at a time,
+nothing over bodies but numbers and intent. One unit of the client's is the window's height over 1080, so on a screen
+1440 px high it is a pixel and a third (measured in the game's own frames).
+
+THE SIZE (Dec 25: "the ui is too big maybe like 30% smaller"). Every number here is in units of ours, of which the screen has
+1920 / Z by 1080 / Z: tools/zoom.py has the one Z and says who turns ours into the client's. Here that is El.text, and nothing
+else. A root may have a zoom of its own (the numbers over bodies, the great moments); what stands in it is laid on a screen of its own size.
+No letter comes out smaller than zoom.LEAST. What must be a whole number of the client's units (a rim, a hair line) is asked for by zoom.units.
 
 Every size of a kit piece comes from src/main/resources/rpg/kit.json (written by design/render/kit3.py), so no size is
 typed twice. Each file's root is anchored to its own edge of the screen (a root with a Width and no Left or Right is
@@ -23,14 +28,18 @@ Common/UI/Custom ("Hud/FragmentRPG/Kit/Slab.png"); an AssetImage's fallback is n
     python3 tools/hud_ui.py
 """
 import json
+import math
 import os
+
+import zoom
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG")
 RPG = os.path.join(HERE, "..", "src", "main", "resources", "rpg")
 KIT = json.load(open(os.path.join(RPG, "kit.json")))
 FALLBACK = "UI/Custom/Hud/FragmentRPG/Kit/%s.png"
-W, H = 1920, 1080
+W, H = (int(round(v)) for v in zoom.screen())                                  # the screen in units of ours (2743 by 1543)
+HAIR = 1 / zoom.Z                                                              # one unit of the client's
 
 INK, DIM, GOLD, NUM, DARK = "#f2ead6", "#a4aec0", "#e2ac4a", "#ffecbe", "#1c1408"
 RED, BLUE, GREEN, SIG = "#ff7a66", "#7cc4ff", "#a6e88e", "#ffce60"
@@ -50,17 +59,19 @@ class El:
     def __init__(self, kind, id_, anchor, lines=(), kids=(), layout=None, piece=False):
         self.kind, self.id, self.anchor, self.lines, self.kids, self.layout, self.piece = kind, id_, anchor, list(lines), list(kids), layout, piece
 
-    def text(self, indent=0):
+    def text(self, indent=0, z=None):
+        """What the file says of it: here ours become the client's units, by the zoom of its root."""
+        z = z or zoom.of(self.id)
         pad = "  " * indent
         out = [pad + ("%s #%s {" % (self.kind, self.id) if self.id else self.kind + " {")]
         if self.anchor:
-            out.append(pad + "  Anchor: (%s);" % ", ".join("%s: %d" % kv for kv in self.anchor))
+            out.append(pad + "  Anchor: (%s);" % ", ".join("%s: %d" % (k, zoom.out(v, z)) for k, v in self.anchor))
         if self.layout:
             out.append(pad + "  LayoutMode: %s;" % self.layout)
-        out += [pad + "  " + l for l in self.lines]
+        out += [pad + "  " + (l(z) if callable(l) else l) for l in self.lines]
         for k in self.kids:
             out.append("")
-            out.append(k.text(indent + 1))
+            out.append(k.text(indent + 1, z))
         out.append(pad + "}")
         return "\n".join(out)
 
@@ -90,7 +101,7 @@ def at(left=None, top=None, w=None, h=None, right=None, bottom=None, full=None):
         a.append(("Full", full))
     for key, v in (("Left", left), ("Top", top), ("Right", right), ("Bottom", bottom), ("Width", w), ("Height", h)):
         if v is not None:
-            a.append((key, int(v)))
+            a.append((key, v))
     return a
 
 
@@ -103,21 +114,19 @@ def group(id_, anchor, *kids, bg=None, visible=None, layout=None, piece=False):
     return El("Group", id_, anchor, (["Background: %s;" % bg] if bg else []) + vis(visible), kids, layout or ("Full" if kids else None), piece)
 
 
-def label(id_, anchor, px, colour, text="", align=None, bold=True, spacing=0, upper=False, shade=SHADE, visible=None):
-    assert px >= 16, "%s: %d px: no text under 16" % (id_, px)
-    st = ["FontSize: %d" % px, "TextColor: %s" % colour]
+def label(id_, anchor, px, colour, text="", align=None, bold=True, upper=False, shade=SHADE, visible=None):
+    """px: how large its letters are, in ours; the client is told zoom.type_ of it."""
+    st = ["TextColor: %s" % colour]
     if shade:
         st.append("OutlineColor: %s" % shade)
     if bold:
         st.append("RenderBold: true")
     if upper:
         st.append("RenderUppercase: true")
-    if spacing:
-        st.append("LetterSpacing: %d" % spacing)
     if align:
         st.append("HorizontalAlignment: %s" % align)
     st.append("VerticalAlignment: Center")
-    return El("Label", id_, anchor, ["Style: (%s);" % ", ".join(st), 'Text: "%s";' % text] + vis(visible))
+    return El("Label", id_, anchor, [lambda z: "Style: (FontSize: %d, %s);" % (zoom.type_(px, z), ", ".join(st)), 'Text: "%s";' % text] + vis(visible))
 
 
 def picture(id_, anchor, fallback="Mark_Skull", visible=False):
@@ -154,12 +163,13 @@ def flat(id_, name, left, top, w, h, visible=None):
 
 
 def track(id_, name, left, top, w, extras=(), visible=None, scar=False):
-    """A bar: its sunk track, and inside it the fill (and what was lost, draining behind it, or what would be taken), 1 px in.
+    """A bar: its sunk track, and inside it the fill (and what was lost, draining behind it, or what would be taken), a unit of the client's in.
     scar: a deep wound can take its end (Dec 22): the hatching as long as the whole bar, and over it the room that is left."""
-    th, fh = KIT["Track" + name]["h"], KIT["Fill" + name]["h"]
-    body = [flat(id_ + "Wound", "WoundHp", 1, 1, w - 2, fh, visible=False), group(id_ + "Room", at(1, 1, w - 2, fh), bg=patch("FillRoom"), visible=False)] if scar else []
-    body += [group(id_ + e, at(1, 1, w - 2, fh), bg=patch({"Take": "FillTake", "Gain": "FillGain"}.get(e, "FillLost")), visible=False if e == "Gain" else None) for e in extras]
-    body.append(group(id_, at(1, 1, w - 2, fh), bg=patch("Fill" + name)))
+    th = KIT["Track" + name]["h"]
+    inside = (HAIR, HAIR, w - 2 * HAIR, th - 2 * HAIR)
+    body = [flat(id_ + "Wound", "WoundHp", *inside, visible=False), group(id_ + "Room", at(*inside), bg=patch("FillRoom"), visible=False)] if scar else []
+    body += [group(id_ + e, at(*inside), bg=patch({"Take": "FillTake", "Gain": "FillGain"}.get(e, "FillLost")), visible=False if e == "Gain" else None) for e in extras]
+    body.append(group(id_, at(*inside), bg=patch("Fill" + name)))
     return group(id_ + "Back", at(left, top, w, th), *body, bg=patch("Track" + name), visible=visible)
 
 
@@ -200,10 +210,10 @@ def rail():
                 group("RpgRoundD0", at(46 - dw // 2, 46 - dh // 2, dw, dh), bg=tex("Digit_1")),
                 group("RpgRoundD1", at(46, 46 - dh // 2, dw, dh), bg=tex("Digit_1"), visible=False),
                 visible=False, piece=True)
-    turn = group("RpgTurn", at(0, RAIL_TOP, 66, 62),
-                 sliced("RpgTurnPlate", "SlabDim", 0, 0, 66, 62),
-                 label("RpgTurnWord", at(6, 7, 54, 20), 16, DIM, "Round", "Center", shade=None),
-                 label("RpgTurnNo", at(6, 27, 54, 28), 23, GOLD, "2", "Center"),
+    turn = group("RpgTurn", at(0, RAIL_TOP, 74, 62),
+                 sliced("RpgTurnPlate", "SlabDim", 0, 0, 74, 62),
+                 label("RpgTurnWord", at(6, 7, 62, 20), 16, DIM, "Round", "Center", shade=None),
+                 label("RpgTurnNo", at(6, 27, 62, 28), 23, GOLD, "2", "Center"),
                  visible=False, piece=True)
     bar = sliced("RpgRailBar", "Rail", 150, 10, 400, 10, visible=False)
     tag = group("RpgRailTag", at(0, 126, 120, 32),
@@ -214,7 +224,7 @@ def rail():
 
 # -------------------------------------------------------------------------------------------------- the party's plates
 PARTY_W, PARTY_H, PARTY_X, PLATE_W, PLATE_H, PLATE_PITCH, PARTY_FOOT = 620, 320, 16, 306, 70, 75, 12
-PBAR_X, PBAR_W, PSTEP = 76, 134, 12
+PBAR_X, PBAR_W, PSTEP = 76, 124, 12
 
 
 def party():
@@ -252,8 +262,9 @@ def party():
 
 
 # ------------------------------------------------------------------------------------------------------ the skill bar
-BAR_W, BAR_H, BAR_PANEL, CELL, CELL_PITCH, CELL_GAP = 976, 206, (10, 42, 956, 150), 76, 101, 18
+BAR_W, BAR_H, BAR_PANEL, CELL, CELL_PITCH, CELL_GAP = 976, 206, (10, 42, 956, 154), 77, 100, 20
 CELL_TOP = BAR_PANEL[1] + 16
+SLOT = zoom.units(3)                                                           # how far the gold ring of the raised cell stands out round it
 SIGNATURE = 7
 
 
@@ -271,7 +282,7 @@ def skillbar():
         pips = [group("%sC%d" % (k, j), at(CELL // 2 - 32 + 13 * j, CELL - 10, 12, 12), bg=tex("ChargeOff"), visible=False) for j in range(CHARGES)] if i == SIGNATURE else []
         plate = [sliced(k + "PipPlate", "Pill", CELL // 2 - 38, CELL - 14, 76, 20, visible=False)] if i == SIGNATURE else []
         cells.append(group(k, at(cell_left(i), CELL_TOP, CELL, CELL),
-                           sliced(k + "Slot", "SlotOn", -5, -5, CELL + 10, CELL + 10, visible=False),
+                           sliced(k + "Slot", "SlotOn", -SLOT, -SLOT, CELL + 2 * SLOT, CELL + 2 * SLOT, visible=False),
                            group(k + "Shadow", at(-round(sp * k0), -round(sp * k0), round((72 + 2 * sp) * k0), round((72 + 2 * sp) * k0)), bg=tex("CellShadow")),
                            group(k + "Pic", at(full=0), bg=tex("Skill_Lock")),
                            group(k + "Veil", at(full=0), bg=tex("CellVeil"), visible=False),
@@ -289,7 +300,7 @@ def skillbar():
         nw = CELL + 24
         names.append(group("RpgName%d" % i, at(cell_left(i) - 12, CELL_TOP + CELL + 12, nw, 44),
                            label("RpgN%d" % i, at(0, 11, nw, 22), 18, INK, "", "Center"), label("RpgM%d" % i, at(0, 19, nw, 22), 18, INK, "", "Center", visible=False),
-                           label("RpgNs%d" % i, at(-2, 11, nw + 4, 22), 16, INK, "", "Center", visible=False)))
+                           label("RpgNs%d" % i, at(-8, 11, nw + 16, 22), 16, INK, "", "Center", visible=False)))
     # whose skills they are, over the bar's left end: their face in a ring, their name on their class's cloth
     tw, th = size("Tab_Mage")
     tab = group("RpgTab", at(20, BAR_PANEL[1] - th + 8, tw, th), bg=tex("Tab_Mage"), visible=False)
@@ -299,7 +310,7 @@ def skillbar():
 
 
 # ----------------------------------------------------------------------------------------------------- the move's card
-CARD_W, CARD_H, CARD_AT, MORE_LINE = 462, 640, (18, 340, 424, 284), 24
+CARD_W, CARD_H, CARD_AT, MORE_LINE = 500, 640, (18, 340, 462, 284), 24
 SAY_PX, WHY_PX, RUNS = 21, 17, 5
 
 
@@ -310,7 +321,7 @@ def runs(id_, left, top, w, h, px, colour, bold=True):
     kids = []
     for i in range(RUNS):
         if i:
-            kids.append(group(None, at(w=max(3, round(0.26 * px)), h=h)))
+            kids.append(group(None, at(w=zoom.gap(px), h=h)))
         kids.append(label("%s%s" % (id_, "ABCDE"[i]), None, px, colour, "", bold=bold))
     return group(id_, at(left, top, w, h), *kids, layout="Left", visible=False)
 
@@ -413,8 +424,9 @@ def ribbon():
 
 # ------------------------------------------------------------------------------------------------- the great moments
 HALO = 900                                                                      # the wheel of light behind a card
-MOMENT_TOP, MOMENT_X, MOMENT_Y, RAYS, MOTES_AT = 92, W // 2, 230, 620, (330, 60)           # the crest's top, its light's middle, how wide that is, how far from the middle the sparks begin and how high
-FOE_STRIP, FOE_EMBERS, TOLD_PX = (960, 62), 636, 36                             # a boss's crest stands at the picture's foot, so that he is seen over it: the strip under it (its top, how high), the top of its embers, how large what is told of an enemy is
+MW, MH = (int(round(v)) for v in zoom.screen(zoom.of("RpgMoment")))             # the screen they are laid on, in units of their own zoom
+MOMENT_TOP, MOMENT_X, MOMENT_Y, RAYS, MOTES_AT = 92, MW // 2, 230, 620, (330, 60)          # the crest's top, its light's middle, how wide that is, how far from the middle the sparks begin and how high
+FOE_STRIP, FOE_EMBERS, TOLD_PX = (MH - 120, 62), MH - 444, 36                   # a boss's crest stands at the picture's foot, so that he is seen over it: the strip under it (its top, how high), the top of its embers, how large what is told of an enemy is
 
 
 def moment():
@@ -430,17 +442,17 @@ def moment():
         motes.append(group("RpgMotes" + k, at(MOMENT_X - x - mw, y, 2 * (x + mw), mh),
                            *[group("RpgMotes%s%d" % (k, j), at(j * (2 * x + mw), 0, mw, mh), sprite("RpgMotes%s%dStrip" % (k, j), "Motes_" + k, mw, mh, 12)) for j in range(2)], visible=False))
     return group("RpgMoment", at(0, 0, right=0, bottom=0), group("RpgMomentVeil", at(full=0), bg=tex("VeilGold_2")),
-                 group("RpgMomentAll", at(top=0, w=W, h=H),
+                 group("RpgMomentAll", at(top=0, w=MW, h=MH),
                        *[group("RpgRays" + k, round_(RAYS), sprite("RpgRays%sStrip" % k, "Rays_" + k, RAYS, RAYS, 14), visible=False) for k in ("Gold", "Plum", "Pale", "Blood")],
                        *motes,
                        group("RpgMomentBlaze", round_(int(blaze * 1.7)), bg=tex("TwentyOurs_0"), visible=False),
-                       group("RpgCrest", at((W - cw) // 2, MOMENT_TOP, cw, ch), bg=tex("Crest_Victory")),
-                       *[group("RpgCrestD%d" % k, at(W // 2 - 42 + 42 * k, 100, 42, 52), bg=tex("DieNoOurs_1"), visible=False) for k in range(2)],
+                       group("RpgCrest", at((MW - cw) // 2, MOMENT_TOP, cw, ch), bg=tex("Crest_Victory")),
+                       *[group("RpgCrestD%d" % k, at(MW // 2 - 42 + 42 * k, 100, 42, 52), bg=tex("DieNoOurs_1"), visible=False) for k in range(2)],
                        group("RpgMomentShard", round_(int(shard * 1.9)), bg=tex("Shatter_0"), visible=False),
-                       label("RpgMomentLine", at(360, MOMENT_TOP + ch - 26, 1200, 42), 30, INK, "", "Center"),
+                       label("RpgMomentLine", at((MW - 1200) // 2, MOMENT_TOP + ch - 26, 1200, 42), 30, INK, "", "Center"),
                        # what is told of a boss as he comes in: on a strip of the enemies' own red, as wide as its words (Moment.java)
-                       sliced("RpgMomentStrip", "SlabFoe", 560, FOE_STRIP[0], 800, FOE_STRIP[1], visible=False),
-                       runs("RpgMomentSay", 590, FOE_STRIP[0] + 6, 740, FOE_STRIP[1] - 14, TOLD_PX, BRIGHT)),
+                       sliced("RpgMomentStrip", "SlabFoe", (MW - 800) // 2, FOE_STRIP[0], 800, FOE_STRIP[1], visible=False),
+                       runs("RpgMomentSay", (MW - 740) // 2, FOE_STRIP[0] + 6, 740, FOE_STRIP[1] - 14, TOLD_PX, BRIGHT)),
                  visible=False)
 
 
@@ -492,7 +504,7 @@ def boss():
                  sliced(b + "On", "SlotOn", px - 3, py - 3, pw + 6, ph + 6, visible=False),
                  group(b + "Word", at(BOSS_IN + 2, py + 5, 240, 36), bg=tex("Word_TrorkChieftain"), visible=False), label(b + "Title", at(BOSS_IN + 2, py + 5, 240, 36), 26, NUM, visible=False),
                  label(b + "HpNow", at(bx + bw - 92, py + 9, 92, 32), 26, INK, "", "End"),
-                 group(b + "HpBack", at(bx, by, bw, bh), group(b + "HpLoss", at(2, 2, bw - 4, bh - 4), bg=patch("FillBossLost")), group(b + "Hp", at(2, 2, bw - 4, bh - 4), bg=patch("FillBoss")), bg=patch("TrackBoss")),
+                 group(b + "HpBack", at(bx, by, bw, bh), group(b + "HpLoss", at(2 * HAIR, 2 * HAIR, bw - 4 * HAIR, bh - 4 * HAIR), bg=patch("FillBossLost")), group(b + "Hp", at(2 * HAIR, 2 * HAIR, bw - 4 * HAIR, bh - 4 * HAIR), bg=patch("FillBoss")), bg=patch("TrackBoss")),
                  *[group("%sNotch%d" % (b, k), at(bx + bw // 2 - nw // 2, by + bh // 2 - nh // 2, nw, nh), bg=tex("BossNotch"), visible=False) for k in range(2)],
                  *[group("%sPip%d" % (b, k), at(bx + 28 * k, by + bh + 5, 26, 26), bg=tex("BossBloat_Off"), visible=False) for k in range(BOSS_PIPS)],
                  label(b + "Trick", at(bx + 2, by + bh + 4, 230, 28), 18, GOLD, visible=False), *sts,
@@ -572,7 +584,8 @@ def pops():
                          *[group("%sD%d" % (o, k), at(50 * k, 0, 50, 72), bg=tex("NumHit_8"), visible=False) for k in range(5)],
                          label(o + "Word", at(0, 88, 340, 38), 30, INK, "", "Center", shade="#000000(0.85)", visible=False),
                          visible=False))                # (no piece: what floats over a body may pass over another)
-    return group("RpgPops", at(top=0, w=W, h=H), *out)
+    pw, ph = (int(round(v)) for v in zoom.screen(zoom.of("RpgPops")))
+    return group("RpgPops", at(top=0, w=pw, h=ph), *out)
 
 
 # ------------------------------------------------------------------------------------------- a page: the picks between fights
@@ -581,6 +594,7 @@ def dims(id_):
     return group(id_, at(full=0), bg=tex("Dusk"), visible=False)
 
 
+PAGE_H, PAGE_TOP = 1110, (H - 1110) // 2                                        # a page in the middle is laid on a sheet so high, which hangs so far under the screen's upper edge
 BOARD_PAD, CLASSES = 10, ("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Band")
 BIG_W, BIG_H, BIG_GAP, BIG_TOP, BIG_M, BIG_SAY, BIG_WHY, BIG_LINES = 440, 700, 46, 190, 34, 23, 20, 6
 SIGHT, FIGURE, SASH_AT, STEP_SIDE = (24, 24, 392, 246), (60, -36, 320), (-14, 236), 34      # a card's window, the figure that stands out of it (left, top, side), its name's cloth
@@ -593,7 +607,7 @@ def spread(i, n, w, gap):
 
 def whose(id_, top):
     """Whose moment it is, small, over what is asked, in the title face; the portrait before them. The Java sets the three in the middle."""
-    return group(id_, at(610, top, 700, 92),
+    return group(id_, at((W - 700) // 2, top, 700, 92),
                  *framed(id_, 0, 2, 88, "Face_Mage"),
                  label(id_ + "Who", at(108, 4, 590, 26), 20, GOLD),
                  group(id_ + "Word", at(108, 32, 300, 56), bg=tex("Big_PickACard"), visible=False),
@@ -623,7 +637,7 @@ def big(i):
                  group(c + "Sash", at(*SASH_AT, sw, sh), bg=tex("Sash_Mage")),
                  group(c + "Word", at(m, y - 22, w - 2 * m, 44), bg=tex("Word_Strike"), visible=False), label(c + "Title", at(m, y - 24, w - 2 * m, 46), 30, NUM, "", "Center", visible=False),
                  *[group("%sP%d" % (c, k), at(w // 2 - 51 + STEP_SIDE * k, 291, STEP_SIDE, STEP_SIDE), bg=tex("Step_None"), visible=False) for k in range(3)],
-                 label(c + "From", at(m - 12, 304, w - 2 * m + 24, 26), 18, GOLD, "", "Center", visible=False),
+                 label(c + "From", at(m - 18, 304, w - 2 * m + 36, 26), 18, GOLD, "", "Center", visible=False),
                  *[runs("%sS%d" % (c, k), m, 334 + 30 * k, w - 2 * m, 30, BIG_SAY, BRIGHT) for k in range(BIG_SAYS)],
                  *[runs("%sW%d" % (c, k), m, 460 + 26 * k, w - 2 * m, 26, BIG_WHY, CALM, bold=False) for k in range(BIG_LINES)],
                  fact(c + "Cost", m, "Drop", 20), fact(c + "Reach", 150, "Reach_One", 24), fact(c + "El", 280, "El_Fire", 24),
@@ -660,31 +674,31 @@ def pick():
     for i in range(TABS):
         v = "RpgV%d" % i
         tabs.append(group(v, at(spread(i, TABS, TAB_W, TAB_PITCH - TAB_W), TAB_TOP, TAB_W, TAB_H),
-                          sliced(v + "Slot", "SlotOn", x0 - 5, -5, CELL + 10, CELL + 10, visible=False),
+                          sliced(v + "Slot", "SlotOn", x0 - SLOT, -SLOT, CELL + 2 * SLOT, CELL + 2 * SLOT, visible=False),
                           group(v + "Shadow", at(x0 - round(sp * k0), -round(sp * k0), round((72 + 2 * sp) * k0), round((72 + 2 * sp) * k0)), bg=tex("CellShadow")),
                           group(v + "Pic", at(x0, 0, CELL, CELL), bg=tex("Skill_Fireball")),
                           group(v + "Key", at(x0 - 9, -9, 28, 28), bg=tex("Key_%d" % (i + 1))),
                           label(v + "Name", at(-6, 84, TAB_W + 12, 26), 19, INK, "", "Center"), visible=False, piece=True))
     for i in range(HELD):
         h = "RpgH%d" % i
-        held.append(group(h, at(160 + 146 * i, 6, 142, 66), flat(h + "Pic", "Mini_Fireball", 48, 0, 40, 40),
-                          *[group("%sP%d" % (h, k), at(93, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
-                          label(h + "Name", at(0, 42, 142, 23), 18, INK, "", "Center", shade=None, bold=False), visible=False))
+        held.append(group(h, at(160 + 152 * i, 6, 148, 66), flat(h + "Pic", "Mini_Fireball", 51, 0, 40, 40),
+                          *[group("%sP%d" % (h, k), at(96, 26 - 13 * k, 12, 12), bg=tex("PipOff"), visible=False) for k in range(3)],
+                          label(h + "Name", at(0, 42, 148, 23), 18, INK, "", "Center", shade=None, bold=False), visible=False))
     # (the picture that moves stands in a group, and the group is what is shown and hidden: his client has never read a word about hiding a sprite)
     halo = group("RpgHalo", at(W // 2 - HALO // 2, 500 - HALO // 2, HALO, HALO), sprite("RpgHaloSheet", "Rays_Gold", HALO, HALO, 12), visible=False)
     blaze = size("TwentyOurs_0")[0] * 2
     return group("RpgPick", at(0, 0, right=0, bottom=0), dims("RpgDim"),
-                 group("RpgPickAll", at(top=0, w=W, h=H), halo, whose("RpgHead", 34), *tabs, group("RpgBurst", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_0"), visible=False),
+                 group("RpgPickAll", at(top=PAGE_TOP, w=W, h=PAGE_H), halo, whose("RpgHead", 34), *tabs, group("RpgBurst", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_0"), visible=False),
                        *[big(i) for i in range(PICKS)], *[known(i) for i in range(KNOWN)], group("RpgBits", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_6"), visible=False),
-                       group("RpgSide", at(800, 820, 320, 46), sliced("RpgSidePlate", "Slab", 0, 0, 320, 46), sliced("RpgSideOn", "SlabGold", 0, 0, 320, 46, visible=False),
+                       group("RpgSide", at((W - 320) // 2, 820, 320, 46), sliced("RpgSidePlate", "Slab", 0, 0, 320, 46), sliced("RpgSideOn", "SlabGold", 0, 0, 320, 46, visible=False),
                              group("RpgSideKey", at(9, 9, 28, 28), bg=tex("Key_4")), label("RpgSideText", at(47, 0, 260, 45), 19, INK), visible=False, piece=True),
-                       group("RpgHeld", at(360, 950, W - 720, 70), label("RpgHeldWord", at(0, 6, 150, 40), 19, INK, "", "End"), *held, visible=False, piece=True),
-                       label("RpgPickDo", at(360, 1026, 1200, 34), 22, GOLD, "", "Center")),
+                       group("RpgHeld", at((W - 1400) // 2, 976, 1400, 70), label("RpgHeldWord", at(0, 6, 150, 40), 19, INK, "", "End"), *held, visible=False, piece=True),
+                       label("RpgPickDo", at((W - 1200) // 2, 1056, 1200, 34), 22, GOLD, "", "Center")),
                  visible=False)
 
 
 # --------------------------------------------------------------- a page of rows, at the right: an event, a station, a trader
-STN_W, STN_H, STN_AT, STN_M = 648, 1000, (1214, 40), 28                            # (its right edge is inside a window of 2558 by 1496, which is 1847 wide in these units)
+STN_W, STN_H, STN_AT, STN_M = 648, 1000, (W - 706, 40), 28                         # (its right edge is inside a window of 2558 by 1496, which is 1847 of the client's units wide)
 
 
 def panel():
@@ -718,7 +732,7 @@ def panel():
 
 
 # ------------------------------------------------------------------------------- the die in sight, and what came of it
-TELL_W, TELL_H, TELL_TOP = 860, 250, 240
+TELL_W, TELL_H, TELL_TOP = 860, 250, 258
 TELL_X, TELL_Y, TELL_M = 108, 112, 218                                          # the dish's middle in the tablet, and where its words begin
 
 
@@ -771,7 +785,7 @@ def ending():
         stats.append(group(q, at(x0 + (END_COL + 12) * k, 603, END_COL, 74), label(q + "No", at(0, 0, END_COL, 46), 38, RUBRIC, "", "Center", shade=None), label(q + "Word", at(0, 44, END_COL, 26), 19, WRIT, "", "Center", shade=None), visible=False))
     cw, ch = size("Crest_RoadIsYours")
     return group("RpgEnd", at(0, 0, right=0, bottom=0), dims("RpgEndDim"),
-                 group("RpgEndAll", at(top=0, w=W, h=H), group("RpgEndRays", at(W // 2 - 380, 150 - 380, 760, 760), sprite("RpgEndRaysStrip", "Rays_Gold", 760, 760, 12), visible=False),
+                 group("RpgEndAll", at(top=PAGE_TOP, w=W, h=PAGE_H), group("RpgEndRays", at(W // 2 - 380, 150 - 380, 760, 760), sprite("RpgEndRaysStrip", "Rays_Gold", 760, 760, 12), visible=False),
                        group("RpgEndPage", at((W - END_W) // 2, END_TOP, END_W, END_H), paper("RpgEndPaper", "Wide", END_W, END_H),
                              label("RpgEndLine", at(60, 86, END_W - 120, 34), 24, WRIT, "", "Center", shade=None),
                              *cols, *stats, rule("RpgEndRule", 40, 692, END_W - 80, "#7a4a30(0.60)"), label("RpgEndDo", at(60, 700, END_W - 120, 34), 21, RUBRIC, "", "Center", shade=None), piece=True),
@@ -859,15 +873,22 @@ def places(el, box, parent, out):
         px, pw = span(x, w, a.get("Left"), a.get("Right"), a.get("Width"))
         py, ph = span(y, h, a.get("Top"), a.get("Bottom"), a.get("Height"))
         r = (px, py, pw, ph)
+    n = lambda v: int(math.floor(v + 0.5))
     if el.id:
         assert el.id not in out, "the id %s is there twice" % el.id
-        out[el.id] = [parent or "", r[0] - x, r[1] - y, r[2], r[3]]
+        out[el.id] = [parent or "", n(r[0] - x), n(r[1] - y), n(r[2]), n(r[3])]
     for k in el.kids:
         if el.layout == "Left":
             if k.id:                                    # (what only parts two others has no name)
-                out[k.id] = [el.id, 0, dict(k.anchor or []).get("Top", 0), r[2], r[3]]
+                out[k.id] = [el.id, 0, n(dict(k.anchor or []).get("Top", 0)), n(r[2]), n(r[3])]
         else:
             places(k, r, el.id, out)
+
+
+def side(el):
+    """Which edge of the screen a root keeps to: what hangs on the middle or on the right lies elsewhere in a window of another shape."""
+    a = dict(el.anchor)
+    return "left" if "Left" in a and "Right" not in a else "right" if "Right" in a and "Left" not in a else "middle"
 
 
 def pieces(el, out):
@@ -905,13 +926,15 @@ FILES = [("Rail.ui", rail, "The turn rail (top centre). It rolls: who acts stand
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    known, blocks = {}, []
+    known, blocks, roots = {}, [], {}
     for f in sorted(os.listdir(OUT)):
         if f.endswith(".ui") and f not in [n for n, _m, _t in FILES]:
             os.remove(os.path.join(OUT, f))
     for name, make, about in FILES:
         el = make()
-        places(el, (0, 0, W, H), None, known)
+        z = zoom.of(el.id)
+        places(el, (0, 0, *(int(round(v)) for v in zoom.screen(z))), None, known)
+        roots[el.id] = [z, side(el)]
         pieces(el, blocks)
         text = "// %s\n// GENERATED by tools/hud_ui.py from rpg/kit.json: edit it there, never here.\n%s\n" % (about, el.text())
         assert all(ord(c) < 128 for c in text), name
@@ -919,7 +942,7 @@ def main():
         with open(os.path.join(OUT, name), "w", encoding="ascii") as f:
             f.write(text)
     with open(os.path.join(RPG, "hud.json"), "w", encoding="utf-8") as f:
-        f.write('{\n "about": "GENERATED by tools/hud_ui.py. places: an element, its parent, and its left, top, width and height in it, on a screen of 1920 by 1080. pieces: the things a screen is made of, none of which may lie over another. letters: how wide the game\'s letters are, in thousandths of their size.",\n "places": {\n')
+        f.write('{\n "about": "GENERATED by tools/hud_ui.py. zoom: how many of the client\'s units one of ours is, and least: the smallest letter, in the client\'s (tools/zoom.py). roots: each file\'s root, its own zoom, and the edge of the screen it keeps to. places: an element, its parent, and its left, top, width and height in it, in units of ours, of which the screen has 1920 by 1080 over the root\'s zoom. pieces: the things a screen is made of, none of which may lie over another. letters: how wide the game\'s letters are, in thousandths of their size.",\n "zoom": %s,\n "least": %d,\n "roots": %s,\n "places": {\n' % (zoom.Z, zoom.LEAST, json.dumps(roots)))
         f.write(",\n".join('  %s: %s' % (json.dumps(k), json.dumps(v)) for k, v in sorted(known.items())))
         f.write('\n },\n "pieces": %s,\n "letters": %s\n}\n' % (json.dumps(blocks), json.dumps(letters(), ensure_ascii=False)))
     print("wrote", len(FILES), "files,", len(known), "elements,", len(blocks), "pieces")

@@ -5,92 +5,92 @@ Group #RpgPlates {
   LayoutMode: Full;
 
   Group #RpgQ0 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ0Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }
 
   Group #RpgQ1 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ1Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }
 
   Group #RpgQ2 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ2Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }
 
   Group #RpgQ3 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ3Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }
 
   Group #RpgQ4 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ4Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }
 
   Group #RpgQ5 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ5Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }
 
   Group #RpgQ6 {
-    Anchor: (Left: 0, Top: 0, Width: 120, Height: 24);
+    Anchor: (Left: 0, Top: 0, Width: 84, Height: 17);
     LayoutMode: Full;
     Background: #101820(0.82);
     Visible: false;
 
     Label #RpgQ6Text {
-      Anchor: (Left: 6, Top: 0, Right: 4, Bottom: 0);
-      Style: (FontSize: 16, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Anchor: (Left: 4, Top: 0, Right: 3, Bottom: 0);
+      Style: (FontSize: 13, TextColor: #ffffff, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
   }

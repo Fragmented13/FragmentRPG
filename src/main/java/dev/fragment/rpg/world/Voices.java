@@ -37,6 +37,9 @@ import java.util.function.Supplier;
  * screen ({@link Speech}), and plays the meeting at the gate and the talks at the fire with the band's bodies. {@link Battle} and
  * {@link OnFoot} call it at a few places marked "voice" and know nothing of it. A fault in here is noted once and costs a line,
  * never a fight or a step. What a player has heard is kept between runs ({@code voices/<uuid>.json} in the plugin's data folder).
+ *
+ * <p>Off for everybody since Dec 25 (Angel: "I dont really like the allies talking"): nobody speaks who was not asked. At the gate they stand with their names and what
+ * they are, and come along; at the fire whoever he walks up to says one line when he presses F ({@link #asked}). {@code /rpg voice on} brings all of it back.
  */
 final class Voices implements JourneyEar {
     private static final Map<UUID, Voices> ALL = new ConcurrentHashMap<>();
@@ -67,6 +70,12 @@ final class Voices implements JourneyEar {
 
     static Voices get(UUID player) {
         return ALL.get(player);
+    }
+
+    /** Nobody speaks to this player who was not asked. (Away from a journey it is read from his file: ask only when somebody would speak.) */
+    static boolean quiet(UUID player) {
+        Voices v = ALL.get(player);
+        return (v != null ? v.memory : load(player)).mode == Voice.Mode.OFF;
     }
 
     /** Whoever listens to this player's journey. */
@@ -256,11 +265,28 @@ final class Voices implements JourneyEar {
                     default -> (float) (g.yawOut() + Math.PI);
                 };
                 o.band.wait(store, i, new Spot("gate:" + i, at, yaw, 0, null), o.band.clip(i, does, "watch"));
-                if (!voice.knows(o.band.members.get(i).unit)) o.band.members.get(i).sign = "?";
+                BattleUnit u = o.band.members.get(i);
+                if (voice.quiet()) u.sign = called(u);
+                else if (!voice.knows(u.unit)) u.sign = "?";
             }
             o.log("the gate: %s", gate.goal());
         });
     }
+
+    /** Who somebody is, in two words: "Nell, Mage". At the gate it stands over them in place of all they would have said. */
+    static String called(BattleUnit u) {
+        return u.shown() + ", " + (u.person != null ? u.person.cls() : u.unit.def.name);
+    }
+
+    /** They walk with him, and he has left the gate's clearing: from here on a name is enough over each of them. */
+    private void names(OnFoot o, Vector3d at) {
+        if (gate != null || !named || OnFoot.flat(at, o.realm.clearings().getFirst().middle()) <= Meeting.OUT) return;
+        named = false;
+        for (BattleUnit u : o.band.members) u.sign = u.shown();
+    }
+
+    /** What they are stands beside their names: they have just been met. */
+    private boolean named;
 
     /** A place of the gate's clearing on the ground: so far on along the road, so far to the right of it. */
     private static Vector3d at(OnFoot o, Clearing g, double on, double right) {
@@ -291,7 +317,7 @@ final class Voices implements JourneyEar {
             } else {
                 talks(o, now);
             }
-            due = was == Journey.Step.NIGHT && !byTheFire(o);           // what is said at a fire is said when he is there
+            due = !voice.quiet() && was == Journey.Step.NIGHT && !byTheFire(o);           // what is said at a fire is said when he is there
             if (!due) speech.lay(voice.step(o.journey, now));
             save();
         });
@@ -324,6 +350,8 @@ final class Voices implements JourneyEar {
     public void tick(OnFoot o, Store<EntityStore> store, long now, Vector3d at, boolean calm) {
         guarded("the voice on foot", () -> {
             if (gate != null) meeting(o, store, now, at, calm);
+            names(o, at);
+            if (voice.quiet()) return;
             Journey.Step step = o.journey.step();
             if (step == Journey.Step.NIGHT && calm) night(o, now, at);
             else if (step == Journey.Step.WALK && calm && (gate == null || gate.over()) && now >= nextStroll) {
@@ -356,11 +384,12 @@ final class Voices implements JourneyEar {
             switch (a.what()) {
                 case TURN -> {
                     BattleUnit u = o.band.members.get(a.seat());
-                    u.sign = u.shown();
+                    named = voice.quiet();
+                    u.sign = named ? called(u) : u.shown();
                     o.band.turn(store, a.seat(), Battle.yawToward(u.pos, at), o.band.clip(a.seat(), "talk"));
                 }
                 case JOIN -> {
-                    o.band.members.get(a.seat()).sign = o.band.members.get(a.seat()).shown();
+                    if (!voice.quiet()) o.band.members.get(a.seat()).sign = o.band.members.get(a.seat()).shown();
                     o.band.call(store, a.seat());
                     o.log("%s walks with you", o.band.members.get(a.seat()).shown());
                 }
@@ -436,8 +465,24 @@ final class Voices implements JourneyEar {
 
     @Override
     public boolean calls(OnFoot o, int seat, String line) {
-        return guarded("somebody calls", () -> {
+        return !voice.quiet() && guarded("somebody calls", () -> {
             speech.say(o.band.members.get(seat).shown(), line, 0);
+            return true;
+        }, false);
+    }
+
+    /** One line of theirs, now; whoever was speaking makes way. */
+    @Override
+    public boolean asked(OnFoot o, int seat) {
+        return guarded("a word at the fire", () -> {
+            long now = System.currentTimeMillis();
+            band(o.band.members);
+            Voice.Said word = voice.asked(o.journey.party().get(seat), "camp", now);
+            if (word == null) return false;
+            speech.clear();
+            speech.lay(word);
+            greeted.add(seat);
+            save();
             return true;
         }, false);
     }
@@ -502,7 +547,7 @@ final class Voices implements JourneyEar {
 
     // ================================================================================= /rpg voice
 
-    static final String USAGE = "/rpg voice all | bosses | off: who speaks on the road and in the fights. /rpg voice again forgets what you have heard.";
+    static final String USAGE = "/rpg voice on | bosses | off: who speaks unasked, on the road and in the fights. /rpg voice again forgets what you have heard.";
 
     /** /rpg voice: the setting, or a word on it. */
     static String command(PlayerRef player, String[] w) {
@@ -511,7 +556,9 @@ final class Voices implements JourneyEar {
         if (w.length == 0) return "The voices are " + (m.mode == Voice.Mode.ALL ? "on" : m.mode == Voice.Mode.OFF ? "off" : "on for bosses only") + ". " + USAGE;
         if (w[0].equalsIgnoreCase("again")) {
             if (v != null) return "You are on a journey: the next one can begin as your first, /rpg voice again asks for it at home.";
-            save(player.getUuid(), new Voice.Memory());
+            Voice.Memory fresh = new Voice.Memory();
+            fresh.mode = m.mode;                            // (who speaks is a setting, nothing one has heard)
+            save(player.getUuid(), fresh);
             return "You are new to the road again: at the next gate they are strangers.";
         }
         Voice.Mode mode = Voice.Mode.of(w[0]);
@@ -519,6 +566,6 @@ final class Voices implements JourneyEar {
         m.mode = mode;
         save(player.getUuid(), m);
         if (v != null && mode != Voice.Mode.ALL) v.speech.cut(System.currentTimeMillis());
-        return mode == Voice.Mode.ALL ? "The band and the keeper speak." : mode == Voice.Mode.OFF ? "Nobody speaks any more." : "They speak at bosses, and when a run is won or lost.";
+        return mode == Voice.Mode.ALL ? "The band and the keeper speak." : mode == Voice.Mode.OFF ? "Nobody speaks unasked." : "They speak at bosses, and when a run is won or lost.";
     }
 }

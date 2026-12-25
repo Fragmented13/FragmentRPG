@@ -24,6 +24,7 @@ import cv2
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 import atlas
+import zoom
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1829,12 +1830,15 @@ CLASS = {"Mage": hx("1a0f4a", "3524a0", "5a4ae0", "9a8cff", "dcd4ff"), "Warrior"
          "Ranger": hx("08300c", "145c20", "2c9034", "66c84c", "c4f29a"), "Skald": hx("3c0a34", "84186c", "c43898", "f07cc4", "ffd0ee"), "Other": hx("1c2034", "3c4664", "6c7c9c", "a4b4c8", "e4ecf4"), "Keeper": hx("1c0c14", "3c1c1c", "5c3024", "7c4830", "a86c40")}
 
 
-def shaded(im, dx=1, dy=2, k=0.5, soft=1):
-    """A paper piece with room round it and its shadow, blown up to twice the unit."""
+def shaded(im, dx=1, dy=2, k=0.5, soft=1, px=TEX * 2):
+    """A paper piece with room round it and its shadow, blown up to twice the unit; px: how many px one step of the paper is."""
     p = PAD // TEX
     q = np.zeros((im.shape[0] + 2 * p, im.shape[1] + 2 * p, 4), np.uint8)
     q[p:-p, p:-p] = im
-    return big(under(q, dx, dy, k, soft), TEX * 2)
+    return big(under(q, dx, dy, k, soft), px)
+
+
+GRAIN = 3                                                   # px a step of the paper in a 9-slice's larger file: a unit and a half of the client's, two whole px on his screen (Dec 25)
 
 
 def ribbon(h, end=30, seed=2, tone=0.0, torn_=True):
@@ -2402,9 +2406,10 @@ def fitted(im, w, h):
 
 
 def refit():
-    """The road's pictures as they lie there, brought to what tools/atlas.py allows them, without painting one again."""
+    """The road's pictures as they lie there, brought to what tools/atlas.py allows them, without painting one again; its 9-slices are painted anew."""
     data = json.load(open(DATA, encoding="utf-8"))
     p = Pack(data["pieces"])
+    strips(p)
     for name, m in sorted(data["pieces"].items()):
         path = os.path.join(OUT, name + ".png")
         if m.get("border") or not os.path.exists(path):
@@ -2413,7 +2418,11 @@ def refit():
         k = im.shape[1] / m["w"]
         if atlas.way(m["w"], m["h"], k) < k - 0.02:
             p.save(name, im, (m["w"], m["h"]), m.get("pad", 0))
-    print("the road has", len(p.pieces), "pieces")
+    data["pieces"] = p.pieces
+    with open(DATA, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=None, separators=(", ", ": "), ensure_ascii=False)
+        f.write("\n")
+    print("the road has", len(p.pieces), "pieces (now tools/way_ui.py)")
 
 
 class Pack:
@@ -2423,7 +2432,8 @@ class Pack:
     def __init__(self, was=None):
         self.pieces = dict(was or {})
 
-    def save(self, name, im, units, pad=0, border=0, colours=256):
+    def save(self, name, im, units, pad=0, border=0, colours=256, true=False):
+        """units: how large it is drawn, in ours (tools/zoom.py). true: a 9-slice painted in the client's own units, which units, pad and border are counted in then."""
         if im.dtype != np.uint8:
             im = (np.clip(im, 0, 1) * 255 + 0.5).astype(np.uint8)
         im = im.copy()
@@ -2439,7 +2449,18 @@ class Pack:
         other = os.path.join(OUT, name + "@2x.png")
         if not border and os.path.exists(other):
             os.remove(other)
-        self.pieces[name] = {"w": int(round(units[0])), "h": int(round(units[1])), **({"pad": pad} if pad else {}), **({"border": border} if border else {"once": True})}
+        assert true == bool(border), name + ": a 9-slice is painted in the client's own units, and nothing else is"
+        own = zoom.Z if true else 1
+        self.pieces[name] = {"w": int(round(units[0] / own)), "h": int(round(units[1] / own)), **({"pad": round(pad / own, 4)} if pad else {}), **({"border": border, "file": [im.shape[1] // 2, im.shape[0] // 2]} if border else {"once": True})}
+
+
+def strips(p):
+    """The road's 9-slices, painted in the client's own units: the strip, a small tag, a slat of wood. Their steps are GRAIN px."""
+    for name, rib, border in (("Strip", ribbon(52, 28), 24), ("Tag", ribbon(28, 14, 5, 0.05, False), 15)):
+        im = shaded(rib, px=GRAIN)
+        p.save(name, im, (im.shape[1] / 2, im.shape[0] / 2), PAD // TEX * GRAIN / 2, border, true=True)
+    w = wood_strip(26, 10)
+    p.save("Slat", w, (w.shape[1] / 2, w.shape[0] / 2), 0, 11, true=True)
 
 
 LAND_PX = 1.0                                               # pixels a unit of a land's picture (tools/atlas.py: there is one atlas for everything)
@@ -2499,10 +2520,7 @@ def export(parts=("lands", "pieces", "paper")):
         p.save("Compass", compass(), (76, 76))
         for i in range(24):
             p.save("Needle%02d" % i, pointer(15 * i, 56), (28, 28))
-        p.save("Strip", shaded(ribbon(56)), (ribbon(56).shape[1] * TEX + 2 * PAD, 56 + 2 * PAD), PAD, 34)
-        p.save("Tag", shaded(ribbon(28, 14, 5, 0.05, False)), (ribbon(28, 14, 5, 0.05, False).shape[1] * TEX + 2 * PAD, 28 + 2 * PAD), PAD, 20)
-        w = wood_strip()
-        p.save("Slat", w, (w.shape[1] / 2, w.shape[0] / 2), 0, 14)
+        strips(p)
         for n, (cw, ch, seed) in {"Hand": (660, 112, 31), "Found": (430, 104, 37), "Wide": (580, 194, 41), "Mid": (520, 194, 42), "Slim": (424, 194, 43)}.items():
             p.save(n, sheet_card(cw, ch, seed), (cw + 2 * PAD, ch + 2 * PAD), PAD)
             if n in ("Wide", "Mid", "Slim"):                # (the one he walks at has a gold edge; Low: where no way has more than two lines to say)

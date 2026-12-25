@@ -11,15 +11,18 @@ Art/Keeper.png beside them is painted by design/render/tally5.py. On the road th
 frame of its class's enamel, the name on a slat of wood, the words on torn paper; the keeper's on his tally stick (design/render/map6.py draws them). Every construct is one the fight's interface has shown in his game:
 a string Background, a 9-slice, a Label's style, Anchor, Visible.
 
-The places are for a screen 1080 units high. The letters' widths are Nunito Sans Bold's (the game's own face), 1000 to an em; the client
-draws them some 2% wider than that (measured by the interface lane), and MARGIN covers it.
+The places are in units of ours, of which the screen has 1080 / Z (tools/zoom.py): here, in group and label, they become the client's; world/SpeechHud reads them as they
+are. A 9-slice is painted in the client's own units, a whole piece at its own size and brought down once. The letters' widths are Nunito Sans Bold's (the game's own face),
+1000 to an em; the client draws them some 2% wider than that (measured by the interface lane), and MARGIN covers it.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "design" / "render"))
 import map6                                                 # the road's own hand
+import zoom                                                 # how large the interface is drawn
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -33,8 +36,9 @@ EXTRA = "/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-ExtraBold.ttf"
 S = 2                                                       # everything is drawn at twice its size; the small one is the half of it
 
 # ---- places, in units: the caption's own box is W by H, centred, its top at TOP; the plate begins under the face
-W, H, TOP = 1040, 92, 770                                # (its foot over the tab that says whose turn it is: hud_ui.py, RpgTab)
-TOP_FOOT = 784                                              # on foot, where the hand's words (what F does) begin at 892
+SCREEN = int(round(zoom.screen()[1]))                       # how high the screen is
+W, H, TOP = 1040, 92, SCREEN - 310                          # (its foot over the tab that says whose turn it is: hud_ui.py, RpgTab)
+TOP_FOOT = SCREEN - 296                                     # on foot, where the hand's words (what F does) begin 188 over the screen's foot
 FACE, PLATE_H, PLATE_TOP, UNDER = 84, 72, 10, 40            # the face, the plate beside it, how far the plate reaches under the face
 TEXT_LEFT, TEXT_RIGHT = 62, 30                              # from the plate's left edge to the words, and after them
 NAME_PX, TAG_PX, TEXT_PX, KEY = 18, 16, 25, 30
@@ -50,7 +54,7 @@ SLATE, SLATE_LO = (40, 52, 54), (30, 40, 44)
 
 def steps(x0, y0, x1, y1, c, n=2):
     """A box whose corners are cut in n block steps, c px deep in all."""
-    k = max(1, c // n)
+    k = max(1, int(c) // n)
     tl = []
     for i in range(n):
         tl += [(x0 + i * k, y0 + (n - i) * k), (x0 + (i + 1) * k, y0 + (n - i) * k)]
@@ -75,15 +79,15 @@ def wash(size, top, bot, y0=0, y1=None):
     return Image.fromarray(np.repeat(a, w, axis=1).astype(np.uint8), "RGB")
 
 
-def plate(w, h, tone, field, c=6, rim=2, pad=6, alpha=238):
-    """A thin panel: a dark line, a lip lit from above, a dark line, a flat field; a hard shadow down and to the right."""
+def plate(w, h, tone, field, c=4, rim=1.5, pad=4, alpha=238):
+    """A thin panel in the client's own units: a dark line, a lip lit from above, a dark line, a flat field; a hard shadow down and to the right (as thin5.slab)."""
     ww, hh = (w + 2 * pad) * S, (h + 2 * pad) * S
     o = pad * S
-    cut = lambda i: steps(o + i, o + i, o + w * S - 1 - i, o + h * S - 1 - i, c * S)
+    cut = lambda i: steps(o + int(i), o + int(i), o + w * S - 1 - int(i), o + h * S - 1 - int(i), c * S)
     m0 = mask((ww, hh), cut(0))
     out = Image.new("RGBA", (ww, hh), (0, 0, 0, 0))
     d = Image.new("RGBA", (ww, hh), (3, 4, 10, 0))
-    d.putalpha(ImageChops.offset(m0, 2 * S, 3 * S).point(lambda v: v // 2))
+    d.putalpha(ImageChops.offset(m0, S * 3 // 2, 2 * S).point(lambda v: v // 2))
     out = Image.alpha_composite(out, d)
     body, hi, lo = tone
     out.paste(EDGE + (255,), (0, 0), m0)
@@ -96,11 +100,11 @@ def plate(w, h, tone, field, c=6, rim=2, pad=6, alpha=238):
     return Image.alpha_composite(Image.composite(Image.new("RGBA", (ww, hh), (0, 0, 0, 0)), out, hole), f)
 
 
-def lip(n, tone, c=6, rim=3):
-    """What lies over a face: a rim whose stepped corners are filled, and the shade it throws on the picture; its middle is empty."""
+def lip(n, tone, c=4, rim=2):
+    """What lies over a face, in the client's own units: a rim whose stepped corners are filled, and the shade it throws on the picture; its middle is empty."""
     w = n * S
     out = Image.new("RGBA", (w, w), (0, 0, 0, 0))
-    k = S + rim * S
+    k = int(S + rim * S)
     outer, inner = mask((w, w), steps(0, 0, w - 1, w - 1, c * S)), mask((w, w), steps(k, k, w - 1 - k, w - 1 - k, c * S))
     ring = ImageChops.subtract(outer, inner)
     sh = ImageChops.subtract(inner, ImageChops.offset(inner, 3 * S, 4 * S)).filter(ImageFilter.GaussianBlur(1.5 * S))
@@ -117,8 +121,7 @@ def lip(n, tone, c=6, rim=3):
 
 def slate():
     """Linnet's: a wooden frame, a dark stone in it, a little chalk left in the grain."""
-    im = plate(44, 44, WOOD, (SLATE, SLATE_LO), c=4, rim=4, alpha=250)
-    return im
+    return plate(32, 32, WOOD, (SLATE, SLATE_LO), c=3, rim=3, alpha=250)
 
 
 def key():
@@ -135,18 +138,32 @@ def key():
 
 
 # on the road: the head in its frame, the sheet that begins behind it, a slat with the name on the sheet's upper edge
-R = {"w": 1320, "h": 156, "top": 700, "face": 124, "frame": 148, "frameTop": 3, "plateH": 112, "plateTop": 30, "under": 40, "textLeft": 66, "textRight": 34, "pad": map6.PAD,
+R = {"w": 1320, "h": 156, "top": SCREEN - 380, "face": 124, "frame": 148, "frameTop": 3, "plateH": 112, "plateTop": 30, "under": 40, "textLeft": 66, "textRight": 34, "pad": round(map6.PAD // map6.TEX * map6.GRAIN / 2 / zoom.Z, 4),
      "name": 21, "tag": 17, "text": 30, "key": 40, "slat": 36, "slatTop": 9, "slatLeft": 52, "least": 220}
 
-PIECES = {"Plate": (lambda: plate(44, 44, RIM, (FIELD, FIELD_LO)), 18, 6), "PlateHis": (lambda: plate(44, 44, LAMP, ((40, 34, 36), (26, 22, 26))), 18, 6), "Slate": (slate, 18, 6),
-          "Lip": (lambda: lip(FACE, RIM), 0, 0), "LipHis": (lambda: lip(FACE, LAMP), 0, 0), "KeyF": (key, 0, 0),
-          "Paper": (lambda: Image.fromarray(map6.shaded(map6.ribbon(R["plateH"], 36, 11)), "RGBA"), 40, map6.PAD), "Stick": (lambda: Image.fromarray(map6.stick(R["plateH"]), "RGBA"), 40, map6.PAD),
-          "Board": (lambda: Image.fromarray(map6.wood_strip(R["slat"]), "RGBA"), 14, 0), "KeyRoad": (lambda: Image.fromarray(map6.keycap("F"), "RGBA"), 0, 0)}
+
+def down(im):
+    """A piece painted at two px a unit of ours, brought to two px a unit of the client's."""
+    im = im if isinstance(im, Image.Image) else Image.fromarray(im, "RGBA")
+    return im.resize((zoom.out(im.width / 2) * 2, zoom.out(im.height / 2) * 2), Image.LANCZOS)
+
+
+PLATE_PAD, PAPER_PAD = 4, map6.PAD // map6.TEX * map6.GRAIN / 2                 # the room round a plate and round a sheet, in the client's units
+# each: how it is painted, its border and its pad in the client's units
+PIECES = {"Plate": (lambda: plate(32, 32, RIM, (FIELD, FIELD_LO)), 13, PLATE_PAD), "PlateHis": (lambda: plate(32, 32, LAMP, ((40, 34, 36), (26, 22, 26))), 13, PLATE_PAD), "Slate": (slate, 13, PLATE_PAD),
+          "Lip": (lambda: lip(zoom.out(FACE), RIM), 0, 0), "LipHis": (lambda: lip(zoom.out(FACE), LAMP), 0, 0), "KeyF": (lambda: down(key()), 0, 0),
+          "Paper": (lambda: Image.fromarray(map6.shaded(map6.ribbon(104, 34, 11), px=map6.GRAIN), "RGBA"), 30, PAPER_PAD), "Stick": (lambda: down(map6.stick(R["plateH"])), 28, map6.PAD * zoom.Z),
+          "Board": (lambda: Image.fromarray(map6.wood_strip(26, 10), "RGBA"), 11, 0), "KeyRoad": (lambda: down(map6.keycap("F")), 0, 0)}
 
 
 # ------------------------------------------------------------------------------------------------------------ the markup
+def anchor(at):
+    """A place written in units of ours, as the client is told it."""
+    return re.sub(r"-?[\d.]+", lambda m: "%d" % zoom.out(float(m.group())), at)
+
+
 def group(name, at, bg=None, visible=None, kids=(), layout=False):
-    out = ["Group #%s {" % name, "  Anchor: (%s);" % at]
+    out = ["Group #%s {" % name, "  Anchor: (%s);" % anchor(at)]
     if layout:
         out.append("  LayoutMode: Full;")
     if bg:
@@ -159,8 +176,8 @@ def group(name, at, bg=None, visible=None, kids=(), layout=False):
 
 
 def label(name, at, px, colour, shade=True):
-    return "\n".join(["Label #%s {" % name, "  Anchor: (%s);" % at,
-                      "  Style: (FontSize: %d, TextColor: %s, %sRenderBold: true, VerticalAlignment: Center);" % (px, colour, "OutlineColor: #000000(0.6), " if shade else ""),
+    return "\n".join(["Label #%s {" % name, "  Anchor: (%s);" % anchor(at),
+                      "  Style: (FontSize: %d, TextColor: %s, %sRenderBold: true, VerticalAlignment: Center);" % (zoom.type_(px), colour, "OutlineColor: #000000(0.6), " if shade else ""),
                       '  Text: "";', "}"])
 
 
@@ -183,7 +200,7 @@ def markup():
 def road():
     """The same caption on the road."""
     p, w = R["pad"], 900
-    plate_ = "Left: %d, Top: %d, Width: %d, Height: %d" % (R["frame"] - R["under"] - p, R["plateTop"] - p, w + 2 * p, R["plateH"] + 2 * p)
+    plate_ = "Left: %g, Top: %g, Width: %g, Height: %g" % (R["frame"] - R["under"] - p, R["plateTop"] - p, w + 2 * p, R["plateH"] + 2 * p)
     x = R["frame"] - R["under"] + R["textLeft"]
     kids = [group("SpeechRoadPaper", plate_, patch("Paper")), group("SpeechRoadStick", plate_, patch("Stick"), False), group("SpeechRoadSlate", plate_, patch("Slate"), False),
             group("SpeechRoadBoard", "Left: %d, Top: %d, Width: 200, Height: %d" % (x - 14, R["slatTop"], R["slat"]), patch("Board")),
@@ -197,8 +214,8 @@ def road():
 
 def measures():
     f = ImageFont.truetype(BOLD, 1000)
-    return {"about": "The caption's measures, written by tools/speech_ui.py: places in units (a screen is 1080 high), the widths of the letters from space to ~ at 1000 an em. world/SpeechHud.java reads it.",
-            "w": W, "h": H, "top": TOP, "topFoot": TOP_FOOT, "face": FACE, "plateH": PLATE_H, "plateTop": PLATE_TOP, "under": UNDER, "textLeft": TEXT_LEFT, "textRight": TEXT_RIGHT, "pad": 6,
+    return {"about": "The caption's measures, written by tools/speech_ui.py: places in units of ours (tools/zoom.py), the widths of the letters from space to ~ at 1000 an em. world/SpeechHud.java reads it.",
+            "w": W, "h": H, "top": TOP, "topFoot": TOP_FOOT, "face": FACE, "plateH": PLATE_H, "plateTop": PLATE_TOP, "under": UNDER, "textLeft": TEXT_LEFT, "textRight": TEXT_RIGHT, "pad": round(PLATE_PAD / zoom.Z, 4),
             "name": NAME_PX, "tag": TAG_PX, "text": TEXT_PX, "key": KEY, "margin": MARGIN, "road": R, "letters": [round(f.getlength(chr(c))) for c in range(32, 127)]}
 
 
