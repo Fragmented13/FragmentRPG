@@ -180,9 +180,10 @@ class Stage(F3.Scene):
         self.lights.append([1, *way, *c, math.radians(wide), 0, -1, 0, 0, 0, 0, 0, 0])
 
     # ---- the picture
-    def shoot(self, eye, look, fov, size=(784, 612), spp=16, open_=0.0, focus=None, roll=0.0, shift=(0, 0), only=None, rows=None, bounces=3, seed=1, threads=2):
+    def shoot(self, eye, look, fov, size=(784, 612), spp=16, open_=0.0, focus=None, roll=0.0, shift=(0, 0), only=None, rows=None, bounces=3, seed=1, threads=2, cut=None):
         """size in px; fov: the picture's height in degrees; open_: how wide the lens is (blocks), focus: how far off it is sharp (None: at look); shift: the middle moved,
-        shares of the picture; only: the layers the eye sees (the others still give light and shadow); rows: a part of the picture alone."""
+        shares of the picture; only: the layers the eye sees (the others still give light and shadow); rows: a part of the picture alone;
+        cut: (x, y, half): the same eye on a part of its picture, its middle and half its height in shares of the whole picture's height, measured from the whole's middle."""
         L = lib()
         self.pad(self.now)
         W, H = size
@@ -201,7 +202,11 @@ class Stage(F3.Scene):
             c, s = math.cos(math.radians(roll)), math.sin(math.radians(roll))
             right, up = right * c + up * s, up * c - right * s
         focal = (H / 2) / math.tan(math.radians(fov) / 2)
-        cam = np.array([*eye, *right, *up, *ahead, focal, open_, focus or float(np.linalg.norm(look - eye)), W * (0.5 + shift[0]), H * (0.5 + shift[1])], np.float32)
+        axis = (W * (0.5 + shift[0]), H * (0.5 + shift[1]))
+        if cut is not None:
+            focal *= 0.5 / cut[2]
+            axis = (W / 2 - cut[0] * H * 0.5 / cut[2], H / 2 - cut[1] * H * 0.5 / cut[2])
+        cam = np.array([*eye, *right, *up, *ahead, focal, open_, focus or float(np.linalg.norm(look - eye)), *axis], np.float32)
         lamps = np.array(self.lights, np.float32).reshape(-1, 16) if self.lights else np.zeros((1, 16), np.float32)
         k = self.sky
         env = np.array([*k["up"], *k["side"], *k["down"], k["k"], 0, 0], np.float32)

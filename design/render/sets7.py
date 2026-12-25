@@ -18,6 +18,10 @@ import lens7 as L
 PX = 64
 
 
+def chance(seed):
+    return np.random.default_rng(abs(int(seed)))
+
+
 def hx(*s):
     return np.array([[int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)] for c in s], np.float32)
 
@@ -38,6 +42,8 @@ RAMPS = {
     "void": hx("05030c", "0f0820", "1d1138", "302057", "4a367c", "6f57a6", "a08cd0"), "gold": hx("3a140c", "74340f", "b1641a", "e09a2c", "f8cb56", "ffea9c", "fffce0"),
     "bone": hx("2e2230", "5b484c", "8f7b6c", "c0ab8c", "e2d2b0", "f6edd4", "ffffff"), "iron": hx("0b0d18", "1b2030", "30394c", "4c586c", "707e90", "9eabb8", "d6dfe4"),
     "cloth": hx("240613", "4f0e1f", "851c2b", "b93634", "dd5b46", "f28d6a", "ffcfa6"), "blue": hx("080e2e", "122058", "1f3b8e", "3563c2", "5f94e6", "9ac4fa", "dcefff"),
+    "steel": hx("1c2440", "46567c", "7f92b8", "b4c4de", "dfe8f5", "f6faff", "ffffff"), "storm": hx("0a2c4c", "12609c", "2fa4dc", "7fe0f4", "ccfaff", "f4ffff", "ffffff"), "mint": hx("06302e", "0f6a5e", "26ac84", "6fe0a6", "c0fad0", "f0fff2", "ffffff"),
+    "light": hx("5a2e08", "a8640e", "e8a422", "ffd75a", "ffefa4", "fffbe0", "ffffff"), "blood": hx("22040e", "5a0a1c", "9c1526", "d8323a", "f56a5c", "ffb09a", "ffece0"), "mana": hx("081046", "102c82", "1854c4", "3488f0", "78c0ff", "c8e8ff", "ffffff"), "venom": hx("0e1f0c", "24461a", "4c7d22", "8fb82f", "cfe05a", "f3f7b0", "ffffff"),
     "marsh": hx("0c1418", "1a2a26", "2f4433", "4c6340", "74834e", "a3a868", "d8d29a"), "water": hx("061426", "0b2a44", "124a68", "1f7390", "44a3b4", "8bd3d3", "dcf7ee"),
 }
 
@@ -54,7 +60,7 @@ def tone(name, v):
 # ------------------------------------------------------------------------------------------------ a tile's reliefs: each goes on over its edges
 def field(n, cells, seed):
     """Smooth lumps, so many to a side."""
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     g = rng.random((cells, cells)).astype(np.float32)
     g = np.pad(g, 2, mode="wrap")
     k = n / cells
@@ -74,7 +80,7 @@ def lumps(n, cells, seed, octaves=3):
 
 def stones(n, count, seed, square=1.0, even=0.75):
     """A tile cut into stones: which one a texel is of, how far it is from the joint (texels), where it lies in it."""
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     side = int(round(math.sqrt(count)))
     gx, gy = np.meshgrid(np.arange(side), np.arange(side))
     p = (np.stack([gx.ravel(), gy.ravel()], 1) + 0.5 + (rng.random((side * side, 2)) - 0.5) * even) * n / side
@@ -93,7 +99,7 @@ def stones(n, count, seed, square=1.0, even=0.75):
 
 
 def per(who, seed, lo=0.0, hi=1.0):
-    r = np.random.default_rng(seed).random(int(who.max()) + 1)
+    r = chance(seed).random(int(who.max()) + 1)
     return lo + (hi - lo) * r[who]
 
 
@@ -145,7 +151,7 @@ def t_brick(ramp="stone", seed=1, rows=4, base=0.50, mossy=0.0, worn=1.0):
 
 
 def t_grass(ramp="grass", seed=1, base=0.44, flowers=0):
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     v = base + (lumps(N, 5, seed) - 0.5) * 0.42
     y, x = np.mgrid[0:N, 0:N]
     out = np.array(v)
@@ -167,7 +173,7 @@ def t_grass(ramp="grass", seed=1, base=0.44, flowers=0):
 
 def t_soil(ramp="soil", seed=1, base=0.42, pebbles=9, wet=0.0):
     v = base + (lumps(N, 6, seed) - 0.5) * 0.5 + lit(lumps(N, 14, seed + 1), 1.2) * 0.22
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:N, 0:N]
     for _ in range(pebbles):
         px, py, r, k = rng.integers(0, N), rng.integers(0, N), rng.uniform(1.6, 3.8), rng.uniform(0.02, 0.2)
@@ -196,7 +202,7 @@ def t_bark(ramp="bark", seed=1, base=0.42, mossy=0.0):
 
 def t_leaves(ramp="leaf", seed=1, base=0.44, holes=0.24, size=6.5):
     """Leaves over leaves, with holes between them."""
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:N, 0:N] + 0.5
     v, z = np.full((N, N), base - 0.30), np.zeros((N, N))
     seen = np.zeros((N, N), bool)
@@ -234,7 +240,7 @@ def t_planks(ramp="oak", seed=1, boards=4, base=0.48, across=False):
 
 def t_snow(seed=1, base=0.70, ramp="snow"):
     v = base + (lumps(N, 4, seed) - 0.5) * 0.36 + lit(lumps(N, 9, seed + 1), 0.9) * 0.12
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     v[rng.integers(0, N, 46), rng.integers(0, N, 46)] = 1.0
     return tone(ramp, quant(v, 21))
 
@@ -265,7 +271,7 @@ def t_cloth(ramp="cloth", seed=1, base=0.50, folds=3):
 
 def t_metal(ramp="iron", seed=1, base=0.50):
     y, x = np.mgrid[0:N, 0:N].astype(np.float32)
-    streak = np.random.default_rng(seed).random(N)[:, None] * 0.14
+    streak = chance(seed).random(N)[:, None] * 0.14
     rust = lumps(N, 5, seed + 2)
     v = base + streak - 0.07 + (lumps(N, 6, seed) - 0.5) * 0.3
     e = np.minimum(np.minimum(x, y), np.minimum(N - 1 - x, N - 1 - y))
@@ -285,7 +291,7 @@ def t_water(seed=1, base=0.30, ramp="water"):
 TILES = {
     "grass": lambda s: t_grass("grass", s), "meadow": lambda s: t_grass("grass", s, 0.48, 2 if s % 2 else 0), "dusk grass": lambda s: t_grass("dusk", s, 0.40), "dry grass": lambda s: t_grass("autumn", s, 0.46),
     "moss": lambda s: t_grass("moss", s, 0.40), "soil": lambda s: t_soil("soil", s), "mud": lambda s: t_soil("marsh", s, 0.30, 5), "sand": lambda s: t_soil("sand", s, 0.56, 4), "ash": lambda s: t_soil("basalt", s, 0.44, 8),
-    "rock": lambda s: t_rock("stone", s), "warm rock": lambda s: t_rock("warm", s), "slate": lambda s: t_rock("slate", s, 6, 0.42), "red rock": lambda s: t_rock("autumn", s, 5, 0.36),
+    "rock": lambda s: t_rock("stone", s), "boulder": lambda s: t_rock("stone", s, 1, 0.56, 1.0, 1.1), "pale boulder": lambda s: t_rock("warm", s, 1, 0.62, 1.0, 1.1), "warm rock": lambda s: t_rock("warm", s), "slate": lambda s: t_rock("slate", s, 6, 0.42), "red rock": lambda s: t_rock("autumn", s, 5, 0.36),
     "basalt": lambda s: t_rock("basalt", s, 6, 0.42), "ember rock": lambda s: t_rock("basalt", s, 6, 0.40, 2.0, 1.0, "lava"), "lava": lambda s: tone("lava", quant(0.52 + (lumps(N, 5, s) - 0.5) * 0.9, 9)),
     "brick": lambda s: t_brick("stone", s), "mossy brick": lambda s: t_brick("stone", s, 4, 0.46, 0.44), "warm brick": lambda s: t_brick("warm", s, 4, 0.52), "marble": lambda s: t_brick("marble", s, 2, 0.60, 0.0, 0.6),
     "dark brick": lambda s: t_brick("slate", s, 4, 0.40), "sandstone": lambda s: t_brick("sand", s, 3, 0.52), "void brick": lambda s: t_brick("void", s, 4, 0.44), "tile": lambda s: t_brick("slate", s, 2, 0.44, 0.10, 0.7),
@@ -324,6 +330,7 @@ def box(s, at, size, name, turn=None, seed=0, layer=None, mat=None, tint=None, t
     """One block of any size (blocks), its middle at a place, painted at 64 texels to a block."""
     size = np.asarray(size, float)
     turn = np.eye(3) if turn is None else turn
+    full = o.pop("full", mat == "light")
     v, n, l = [], [], []
     rng = np.random.default_rng(int(abs(hash((round(at[0], 2), round(at[1], 2), round(at[2], 2), seed))) % (1 << 31)))
     a = tex if tex is not None else tile(name, seed)
@@ -336,7 +343,7 @@ def box(s, at, size, name, turn=None, seed=0, layer=None, mat=None, tint=None, t
         tw, th = max(2, min(a.shape[1], round(w * PX))), max(2, min(a.shape[0], round(h * PX)))
         l.append((int(rng.integers(0, a.shape[1] - tw + 1)), int(rng.integers(0, a.shape[0] - th + 1)), tw, th))
     with s.use(mat or sort_of(name), layer, **o):
-        s.faces((np.array(v), np.array(n), np.array(l, np.float32), np.zeros(len(v), np.uint8)), a, at=at, tint=tint)
+        s.faces((np.array(v), np.array(n), np.array(l, np.float32), np.full(len(v), F3.FULL if full else 0, np.uint8)), a, at=at, tint=tint)
 
 
 def pane(w, h, seed=1, ramp="ice", deep=0.20, cracks=5, rim=2.6, frost=0.5):
@@ -344,7 +351,7 @@ def pane(w, h, seed=1, ramp="ice", deep=0.20, cracks=5, rim=2.6, frost=0.5):
     key = ("pane", w, h, seed, str(ramp), deep, cracks, rim, frost)
     if key in _TILES:
         return _TILES[key]
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
     e = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
     n = cloudy(x / 11 + seed, y / 11, seed) * 0.6 + cloudy(x / 4.5, y / 4.5 + seed, seed + 1) * 0.4
@@ -387,7 +394,7 @@ class Land:
 
     def __init__(self, seed=1):
         self.at, self.seed = {}, seed
-        self.rng = np.random.default_rng(seed)
+        self.rng = chance(seed)
 
     def put(self, x, y, z, name, top=None):
         self.at[(int(x), int(y), int(z))] = (name, top)
@@ -444,11 +451,252 @@ def quad(s, at, wide, tall, tex, face=(0, 0, 1), roll=0.0, layer=6, mat="light",
         s.faces((v, f[None], np.array([[0, 0, tex.shape[1], tex.shape[0]]], np.float32), np.array([F3.TWO | (F3.FULL if full else 0)], np.uint8)), tex, at=at, tint=tint)
 
 
+def strip(s, a, b, wide, tex, eye, layer=6, mat="light", tint=None, full=True, cast=False, **o):
+    """A drawing drawn out from a to b (its left end at a, its right end at b), so wide, turned to the eye as far as it can be."""
+    a, b, eye = (np.asarray(v, float) for v in (a, b, eye))
+    u = (b - a) / 2
+    n = np.cross(u, np.cross(eye - (a + b) / 2, u))
+    n /= max(1e-9, np.linalg.norm(n))
+    v = np.cross(n, u)
+    v = v / np.linalg.norm(v) * wide / 2
+    c = np.array([[-u - v, u - v, u + v, -u + v]]) * PX
+    with s.use(mat, layer, cast=cast, **o):
+        s.faces((c, n[None], np.array([[0, 0, tex.shape[1], tex.shape[0]]], np.float32), np.array([F3.TWO | (F3.FULL if full else 0)], np.uint8)), tex, at=(a + b) / 2, tint=tint)
+
+
+def bolt(seed=1, w=256, h=64, ramp="storm", forks=3, thick=2.6):
+    """A flash of lightning from the left end to the right: a white heart, a cold rim, a few arms that die away."""
+    key = ("bolt", seed, w, h, str(ramp), forks, thick)
+    if key in _TILES:
+        return _TILES[key]
+    rng = chance(seed)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    heat = np.zeros((h, w), np.float32)
+
+    def line(px, py, qx, qy, k):
+        nonlocal heat
+        ln = max(1e-3, math.hypot(qx - px, qy - py))
+        t = np.clip(((x - px) * (qx - px) + (y - py) * (qy - py)) / (ln * ln), 0, 1)
+        d = np.hypot(x - px - t * (qx - px), y - py - t * (qy - py))
+        heat = np.maximum(heat, np.clip(1.30 - d / (thick * k), 0, 1.25) * (0.55 + 0.45 * k))
+    n = max(5, w // 22)
+    ys = [h / 2] + [h * (0.5 + float(np.clip(rng.normal(0, 0.17), -0.33, 0.33))) for _ in range(n - 1)] + [h / 2]
+    xs = [w * i / n + (rng.uniform(-0.3, 0.3) * w / n if 0 < i < n else 0) for i in range(n + 1)]
+    for i in range(n):
+        line(xs[i], ys[i], xs[i + 1], ys[i + 1], 1.0)
+    for _ in range(forks):
+        i = int(rng.integers(1, n))
+        px, py, k, up = xs[i], ys[i], 0.62, rng.choice([-1, 1])
+        for _q in range(int(rng.integers(2, 5))):
+            qx, qy = px + rng.uniform(8, 20), py + up * rng.uniform(3, 10)
+            line(px, py, qx, qy, k)
+            px, py, k = qx, qy, k * 0.72
+    seen = heat > 0.12
+    _TILES[key] = np.ascontiguousarray(np.dstack([tone(ramp, quant(0.16 + 0.84 * np.clip(heat, 0, 1) ** 0.8, 12)), np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
+
+
+def ring(n=128, seed=1, ramp="violet", r=0.80, thick=0.10, teeth=0, steps=11, broken=0.0):
+    """A ring of light, seen whole: teeth: marks along it; broken: how much of it is missing."""
+    key = ("ring", n, seed, str(ramp), r, thick, teeth, steps, broken)
+    if key in _TILES:
+        return _TILES[key]
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
+    dx, dy = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
+    q, a = np.hypot(dx, dy), np.arctan2(dy, dx)
+    wob = (cloudy(np.cos(a) * 3 + 9, np.sin(a) * 3 + 9, seed) - 0.5) * thick * 0.9
+    heat = np.clip(1.30 - np.abs(q - r + wob) / (thick * 0.5), 0, 1.25)
+    if teeth:
+        t = np.abs(((a / (2 * math.pi) * teeth) % 1) - 0.5) * 2
+        heat = np.maximum(heat, np.clip(1.2 - np.abs(q - r + 1.5 * thick) / (thick * 0.55), 0, 1.0) * (t > 0.62))
+        heat = np.maximum(heat, np.clip(1.2 - np.abs(q - r + 2.5 * thick) / (thick * 0.22), 0, 1.0) * 0.8)
+    if broken:
+        heat *= cloudy(np.cos(a) * 4 + 3, np.sin(a) * 4 + 5, seed + 3) > broken
+    seen = heat > 0.14
+    _TILES[key] = np.ascontiguousarray(np.dstack([tone(ramp, quant(0.14 + 0.86 * np.clip(heat, 0, 1) ** 0.8, steps)), np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
+
+
+def slash(w=192, h=192, seed=1, ramp="steel", arc=150, thick=0.20, steps=12):
+    """The track of a blade: a crescent, white along its outer edge, thinning to both ends, torn on the inside."""
+    key = ("slash", w, h, seed, str(ramp), arc, thick, steps)
+    if key in _TILES:
+        return _TILES[key]
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
+    dx, dy = (x - w / 2) / (w / 2), (y - h / 2) / (h / 2)
+    q, a = np.hypot(dx, dy), np.degrees(np.arctan2(-dy, dx))
+    t = np.clip(np.abs(a) / (arc / 2), 0, 1)
+    wide = thick * (1 - t ** 2.2)
+    k = (0.96 - q) / np.maximum(wide, 1e-3)                        # 0 at the outer edge, 1 at the inner
+    n = cloudy(np.degrees(np.arctan2(dy, dx)) / 5 + 40, q * 26, seed)
+    seen = (k > 0) & (k < 1.0 - 0.75 * np.clip(n - 0.42, 0, 1) * 1.6) & (t < 1)
+    v = np.clip(1.05 - k * 1.1 + (n - 0.5) * 0.3, 0.08, 1)
+    _TILES[key] = np.ascontiguousarray(np.dstack([tone(ramp, quant(v, steps)), np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
+
+
+# ------------------------------------------------------------------------------------------------ the die
+def _ico():
+    f = (1 + math.sqrt(5)) / 2
+    v = np.array([(-1, f, 0), (1, f, 0), (-1, -f, 0), (1, -f, 0), (0, -1, f), (0, 1, f), (0, -1, -f), (0, 1, -f), (f, 0, -1), (f, 0, 1), (-f, 0, -1), (-f, 0, 1)], float)
+    v /= np.linalg.norm(v[0])
+    t = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    return v, t
+
+
+def side_of_die(number, ramp="gold", ink="gold", ink_at=0.10, n=72, seed=1, base=0.52, glow=False, rim=0.94, crack=0):
+    """One side of a d20 as a texture laid askew (its triangle is where u + v <= 1): a worn rim, a field with its own stone, the number cut into it."""
+    from PIL import Image, ImageDraw, ImageFont
+    key = ("die", number, str(ramp), str(ink), ink_at, n, seed, base, rim, crack)
+    if key in _TILES:
+        return _TILES[key]
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
+    u, v = x / n, 1 - y / n
+    X, Y = u + 0.5 * v, v * 0.8660254                               # the place in a true triangle, its foot 1 long
+    d = np.minimum(np.minimum(Y, 0.8660254 * X - 0.5 * Y), 0.8660254 * (1 - X) - 0.5 * Y)      # how far from the nearest edge
+    g = cloudy(X * 9 + seed, Y * 9, seed) * 0.6 + cloudy(X * 23, Y * 23 + seed, seed + 1) * 0.4
+    val = base + 0.20 * (g - 0.5) + 0.16 * (Y - 0.35) - 0.10 * (X - 0.5) + 0.07 * (((X * 1.3 + Y * 0.6 + seed * 0.37) % 0.33) < 0.07)
+    val = np.where(d < 0.030, rim - 0.12 * g, np.where(d < 0.052, base - 0.34, val))
+    rgb = tone(ramp, quant(val, 17))
+    if crack:
+        c = np.abs(cloudy(X * 4 + crack, Y * 4, crack) - 0.5)
+        rgb = np.where((c < 0.022)[..., None], tone(ramp, np.full((n, n), 0.03)), np.where((c < 0.05)[..., None], tone(ramp, quant(np.full((n, n), 0.92), 9)), rgb))
+    if number is not None:
+        N_ = 512
+        im = Image.new("L", (N_, N_), 0)
+        dr = ImageDraw.Draw(im)
+        text = str(number)
+        f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Black.otf", 190 if len(text) == 1 else 158)
+        dr.text((N_ * 0.5, N_ * (1 - 0.300)), text, font=f, fill=255, anchor="mm")
+        if text in ("6", "9"):
+            dr.rectangle([N_ * 0.42, N_ * 0.865, N_ * 0.58, N_ * 0.888], fill=255)
+        a = np.asarray(im, np.float32) / 255
+        m = cv2.remap(a, (X * N_).astype(np.float32), ((1 - Y) * N_).astype(np.float32), cv2.INTER_AREA) > 0.5
+        e = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        rgb = np.where((e & ~m)[..., None], tone(ramp, quant(np.full((n, n), min(1.0, base + 0.36)), 9)), rgb)
+        rgb = np.where(m[..., None], tone(ink, quant(ink_at + 0.10 * (g - 0.5), 21)), rgb)
+    seen = u + v <= 1.0 + 0.6 / n
+    _TILES[key] = np.ascontiguousarray(np.dstack([rgb, np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
+
+
+NEXT = (8, 14, 2, 17, 11, 5, 19, 7, 16, 3, 13, 10, 1, 9, 18, 4, 12, 6, 15)
+
+
+def d20(s, at, r=0.8, turn=None, show=20, ramp="gold", ink="gold", ink_at=0.10, mat="gold", layer=2, numbers=None, full=False, base=0.52, crack=0, only=None, burst_=0.0, tint=None, **o):
+    """A d20 of our own: its number shown is on the side that looks at us before turn. ramp, ink, mat: one, or a function of a side's middle (x, y, z in -1..1); burst_: how far its sides
+    have come apart, in shares of r."""
+    v, t = _ico()
+    c0 = v[list(t[0])].mean(0)
+    z = c0 / np.linalg.norm(c0)
+    y = v[t[0][2]] - c0
+    y = y / np.linalg.norm(y)
+    B_ = np.stack([np.cross(y, z), y, z])                           # its first side to us, the third corner up
+    v = v @ B_.T
+    turn = np.eye(3) if turn is None else turn
+    order = sorted(range(20), key=lambda i: -v[list(t[i])].mean(0)[2])
+    nums = {order[0]: show}
+    rest = [k for k in (numbers or NEXT) if k != show]
+    for i, k in zip(order[1:], rest + [20] * 20):
+        nums[i] = k
+    pick_ = lambda f, m: f(m) if callable(f) else f
+    for i, tri in enumerate(t):
+        A, B2, C = (v[k] for k in tri)
+        m = (A + B2 + C) / 3
+        # the corner that is highest is the number's top
+        k = int(np.argmax([A[1], B2[1], C[1]]))
+        A, B2, C = ((B2, C, A), (C, A, B2), (A, B2, C))[k]
+        if only and not only(m):
+            continue
+        n = np.cross(B2 - A, C - A)
+        if n @ m < 0:
+            A, B2 = B2, A
+            n = -n
+        n /= np.linalg.norm(n)
+        tex = side_of_die(nums[i], pick_(ramp, m), pick_(ink, m), pick_(ink_at, m), seed=i + 1, base=base, crack=crack + i if crack else 0)
+        off = m * burst_
+        quad_ = np.array([[A + off, B2 + off, B2 + C - A + off, C + off]]) * r * PX
+        with s.use(pick_(mat, m), layer, cast=True, **o):
+            s.faces((quad_ @ turn.T, (turn @ n)[None], np.array([[0, 0, tex.shape[1], tex.shape[0]]], np.float32), np.array([(F3.FULL if full else 0) | (F3.TWO if burst_ else 0)], np.uint8)), tex, at=at, tint=tint)
+
+
+def clover(n=96, seed=1, ramp="grass", leaves=4):
+    """A leaf of clover, drawn: so many hearts round a stalk, a pale line down each, a pale bow across."""
+    key = ("clover", n, seed, str(ramp), leaves)
+    if key in _TILES:
+        return _TILES[key]
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
+    dx, dy = (x - n / 2) / (n / 2), (n * 0.46 - y) / (n / 2)
+    v, seen = np.zeros((n, n), np.float32), np.zeros((n, n), bool)
+    st = (np.abs(dx - 0.10 * np.sin((dy + 1) * 3) * (dy < 0)) < 0.045) & (dy < 0) & (dy > -0.98)
+    v, seen = np.where(st, 0.42, v), seen | st
+    for i in range(leaves):
+        a = 2 * math.pi * i / leaves + math.pi / leaves
+        u, w = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        q = u / 0.86
+        half = 0.52 * np.sin(np.clip(q, 0, 1) ** 0.72 * math.pi * 0.80) ** 0.8
+        notch = q > 0.98 - 0.26 * np.clip(1 - np.abs(w) / 0.20, 0, 1)
+        m = (q > 0.02) & (np.abs(w) < half) & ~notch
+        e = np.minimum((half - np.abs(w)) / 0.10, 1) * np.clip((0.99 - q) / 0.08, 0, 1)
+        t = 0.50 + 0.16 * dy - 0.08 * dx + 0.20 * (np.abs(np.abs(q) - 0.58 - 0.24 * np.abs(w)) < 0.05) + 0.16 * (np.abs(w) < 0.022) + 0.12 * (cloudy(x / 6, y / 6, seed + i) - 0.5) - 0.24 * (e < 0.7)
+        v, seen = np.where(m, t, v), seen | m
+    _TILES[key] = np.ascontiguousarray(np.dstack([tone(ramp, quant(v, 15)), np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
+
+
+def side_of_coin(ramp="gold", sign="die", n=48, seed=1):
+    """A coin's face: a rim, a ring of dots, a sign (die, heart, sword or star) that stands out."""
+    key = ("coin", str(ramp), sign, n, seed)
+    if key in _TILES:
+        return _TILES[key]
+    y, x = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
+    dx, dy = (x - n / 2) / (n / 2), (n / 2 - y) / (n / 2)
+    r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
+    oct_ = np.maximum(np.maximum(np.abs(dx), np.abs(dy)), (np.abs(dx) + np.abs(dy)) * 0.7071)
+    v = 0.52 + 0.12 * (dy - dx) + 0.10 * (cloudy(x / 5, y / 5, seed) - 0.5)
+    v = np.where(oct_ > 0.84, 0.80 + 0.14 * (dy - dx), np.where(oct_ > 0.76, 0.24, v))
+    if sign == "die":
+        m = np.abs(dx) * 0.88 + np.abs(dy) * 0.5 < 0.44
+        m &= np.abs(dy) < 0.52
+        q = (np.abs(dy - 0.06 - np.abs(dx) * -1.5 + 0.30) < 0.06) | (np.abs(dy + 0.20) < 0.05) & (np.abs(dx) < 0.36)
+    elif sign == "heart":
+        q = np.zeros_like(m := ((dx * 1.5) ** 2 + (dy * 1.45 + 0.10 - 0.72 * np.sqrt(np.abs(dx * 1.4))) ** 2 < 0.40))
+    elif sign == "sword":
+        m = (np.abs(dx) < 0.10) & (np.abs(dy) < 0.60) | (np.abs(dy + 0.26) < 0.08) & (np.abs(dx) < 0.34)
+        q = np.zeros_like(m)
+    else:
+        m = r < 0.30 + 0.26 * np.abs(((a / (2 * math.pi) * 5 + 0.25) % 1) - 0.5) * 2
+        q = np.zeros_like(m)
+    e = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    v = np.where(e & ~m, 0.20, np.where(m, 0.90 - 0.16 * r, v))
+    v = np.where(m & q, 0.34, v)
+    seen = oct_ < 0.99
+    _TILES[key] = np.ascontiguousarray(np.dstack([tone(ramp, quant(v, 15)), np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
+    return _TILES[key]
+
+
+def coin(s, at, r=0.3, turn=None, layer=5, face=None, ramp="gold", mat="gold", **o):
+    """A coin of eight sides, r its half."""
+    turn = np.eye(3) if turn is None else turn
+    face = side_of_coin(ramp) if face is None else face
+    d = r * 0.18
+    with s.use(mat, layer, **o):
+        for z, f in ((d, 1), (-d, -1)):
+            c = np.array([[(-r, -r, z), (r, -r, z), (r, r, z), (-r, r, z)]], float)
+            if f < 0:
+                c = c[:, [1, 0, 3, 2]]
+            s.faces((c * PX @ turn.T, (turn @ np.array((0, 0, f), float))[None], np.array([[0, 0, face.shape[1], face.shape[0]]], np.float32), np.zeros(1, np.uint8)), face, at=at)
+    w = r * 0.828
+    for i in range(8):
+        tn = turn @ F3.about("z", 45 * i)
+        box(s, np.asarray(at, float) + tn @ np.array((0, r * 0.955, 0)), (w, r * 0.08, d * 2), "gold", tn, i, layer, mat, tex=None if ramp == "gold" else tile("iron"), **o)
+
+
 # ------------------------------------------------------------------------------------------------ what grows and stands there
 def tuft(ramp="grass", seed=0, tall=26, flower=None):
     key = ("tuft", str(ramp), seed, tall, flower)
     if key not in _TILES:
-        rng = np.random.default_rng(100 + seed)
+        rng = chance(100 + seed)
         a = np.zeros((40, 40, 4), np.uint8)
         for i in range(17):
             x, h, lean, k = rng.uniform(6, 34), int(rng.integers(tall // 2, tall + 10)), rng.uniform(-0.6, 0.6), rng.uniform(0.30, 0.62)
@@ -470,7 +718,7 @@ def tuft(ramp="grass", seed=0, tall=26, flower=None):
 def tufts(s, spots, ramp="grass", tall=0.62, flower=None, layer=1, seed=0, tint=None):
     """Grass where it is asked for: (x, y, z) feet."""
     for i, (x, y, z) in enumerate(spots):
-        rng = np.random.default_rng(seed * 977 + i)
+        rng = chance(seed * 977 + i)
         t, k, d = tuft(ramp, int(rng.integers(0, 5)), flower=flower if i % 3 == 0 else None), tall * rng.uniform(0.75, 1.3), rng.uniform(0, 180)
         for a in (d, d + 90):
             quad(s, (x, y + k / 2 - 0.02, z), k, k, t, (math.sin(math.radians(a)), 0, math.cos(math.radians(a))), layer=layer, mat="leaf", full=False, cast=True, tint=tint)
@@ -478,7 +726,7 @@ def tufts(s, spots, ramp="grass", tall=0.62, flower=None, layer=1, seed=0, tint=
 
 def scatter(n, x, z, seed=1, y=0.0, keep=None):
     """n places on the ground between x = (x0, x1) and z = (z0, z1); keep(x, z): whether it may stand there."""
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     out = []
     for _ in range(n * 6):
         a, b = rng.uniform(*x), rng.uniform(*z)
@@ -491,7 +739,7 @@ def scatter(n, x, z, seed=1, y=0.0, keep=None):
 
 def tree(l, x, z, y=0, high=7, trunk="bark", leaves="leaves", wide=1, crown=3, seed=1):
     """A tree of blocks: a trunk so wide with roots, a crown of leaves in lumps."""
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     for h in range(high):
         for a in range(wide):
             for b in range(wide):
@@ -526,7 +774,7 @@ def pine(l, x, z, y=0, high=9, trunk="ebony", leaves="pine leaves", snow=None, s
 
 def pillar(l, x, z, y=0, high=6, name="warm brick", cap=True, broken=0, seed=1):
     """A square pillar two blocks thick, broken off above so high."""
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     for a in range(2):
         for b in range(2):
             top = high - (int(rng.integers(0, broken + 1)) if broken else 0)
@@ -540,9 +788,9 @@ def pillar(l, x, z, y=0, high=6, name="warm brick", cap=True, broken=0, seed=1):
                     l.put(x + a, y + high + 1, z + b, name)
 
 
-def shards(s, at, n=7, r=0.5, high=(0.5, 1.6), name="blue crystal", seed=1, lean=26, layer=1, mat=None, glow=None, wide=(0.12, 0.30), tint=None):
-    """Crystals that grow out of a place, each with a point; glow: they give light of their own."""
-    rng = np.random.default_rng(seed)
+def shards(s, at, n=7, r=0.5, high=(0.5, 1.6), name="blue crystal", seed=1, lean=26, layer=1, mat=None, wide=(0.12, 0.30), tint=None, **o):
+    """Crystals that grow out of a place, each with a point; mat="light", glow=...: they give light of their own."""
+    rng = chance(seed)
     for i in range(n):
         a, d = rng.uniform(0, 6.283), r * math.sqrt(rng.random())
         h, w = rng.uniform(*high) * (1 - 0.45 * d / max(r, 1e-3)), rng.uniform(*wide)
@@ -550,14 +798,14 @@ def shards(s, at, n=7, r=0.5, high=(0.5, 1.6), name="blue crystal", seed=1, lean
         t = F3.turned(math.degrees(a)) @ F3.about("x", tilt) @ F3.turned(rng.uniform(0, 90))
         foot = np.asarray(at, float) + (d * math.sin(a), -0.05, d * math.cos(a))
         up = t @ np.array((0, 1.0, 0))
-        box(s, foot + up * h * 0.44, (w, h * 0.88, w), name, t, i, layer, mat, tint=tint)
+        box(s, foot + up * h * 0.44, (w, h * 0.88, w), name, t, i, layer, mat, tint=tint, **o)
         p = t @ F3.turned(45) @ F3.about("x", 0)
         for k, (q, c) in enumerate(((0.74, 0.90), (0.42, 0.975))):
-            box(s, foot + up * h * c, (w * q, h * 0.10, w * q), name, p if k else t, i + 1, layer, mat, tint=tint)
+            box(s, foot + up * h * c, (w * q, h * 0.10, w * q), name, p if k else t, i + 1, layer, mat, tint=tint, **o)
 
 
 def rubble(s, at, n=12, r=1.0, size=(0.10, 0.34), name="rock", seed=1, layer=1, flat=True):
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     for i in range(n):
         a, d, k = rng.uniform(0, 6.283), r * math.sqrt(rng.random()), rng.uniform(*size)
         t = F3.turned(rng.uniform(0, 90)) @ F3.about("x", rng.uniform(-22, 22)) @ F3.about("z", rng.uniform(-22, 22))
@@ -576,7 +824,7 @@ def fire(w=96, h=128, seed=1, tongues=5, ramp="lava", lean=0.0, hot=1.0, tight=1
     key = ("fire", w, h, seed, tongues, str(ramp), lean, hot, tight, steps)
     if key in _TILES:
         return _TILES[key]
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
     up = 1 - y / h                                              # 0 at the foot, 1 above
     X, Y = warp(x + lean * w * up ** 1.4, y * 0.8, seed, 26 * up ** 0.8 + 3, 26)
@@ -607,7 +855,7 @@ def puff(n=64, seed=1, ramp="stone", low=0.30, high=0.92, steps=11, way=(-0.5, -
     key = ("puff", n, seed, str(ramp), low, high, steps, way, count, thin)
     if key in _TILES:
         return _TILES[key]
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
     X, Y = warp(x, y, seed, 0.09 * n, n / 7)
     v, seen = np.zeros((n, n), np.float32), np.zeros((n, n), bool)
@@ -634,7 +882,7 @@ def burst(n=128, seed=1, ramp="lava", rays=13, core=0.20, thin=0.05, steps=12, r
     key = ("burst", n, seed, str(ramp), rays, core, thin, steps, reach)
     if key in _TILES:
         return _TILES[key]
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:n, 0:n].astype(np.float32) + 0.5
     dx, dy = (x - n / 2) / (n / 2), (y - n / 2) / (n / 2)
     r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
@@ -658,7 +906,7 @@ def comet(w=192, h=64, seed=1, ramp="lava", strands=9, taper=0.75, steps=13):
     key = ("comet", w, h, seed, str(ramp), strands, taper, steps)
     if key in _TILES:
         return _TILES[key]
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
     back = 1 - x / w                                             # 0 at the head
     X, Y = warp(x * 0.7, y + 0.0, seed, 3 + 15 * back, 24)
@@ -703,6 +951,21 @@ def gradient(shot, stops, sun=None, seed=1, clouds=0.0, cloud=(1, 1, 1)):
     return out.astype(np.float32)
 
 
+def calm(shot, dark, mid, light=None, at=(0.5, 0.52), reach=0.62, seed=1):
+    """The ground a single thing stands before in a small picture: light behind it, dark to the edges, a few broad lumps."""
+    h, w = shot.h, shot.w
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot((x / w - at[0]) * w / h, y / h - at[1]) / reach
+    n = (cloudy(x / w * 3.1 + seed, y / h * 3.1 + 7, seed) - 0.5) * 0.30 + (cloudy(x / w * 7 + seed, y / h * 7, seed + 1) - 0.5) * 0.14
+    t = np.clip(1 - r + n, 0, 1)[..., None] ** 1.25
+    a, b = L.lin(dark), L.lin(mid)
+    out = a * (1 - t) + b * t
+    if light is not None:
+        k = np.clip(1 - r * 2.0 + n, 0, 1)[..., None] ** 1.5
+        out = out + L.lin(light) * k * 0.6
+    return out.astype(np.float32)
+
+
 def moon(sky, shot, at, r, col="#dfe9ff", dark="#8fa6e0", seed=3, k=1.6, halo=0.5, step=None):
     """A moon as the game would have it, its rim in steps: at: its middle, shares of the picture; r: its half, share of the height."""
     h, w = shot.h, shot.w
@@ -723,7 +986,7 @@ def moon(sky, shot, at, r, col="#dfe9ff", dark="#8fa6e0", seed=3, k=1.6, halo=0.
 def stars(shape, seed=1, many=1.0, step=2):
     """Stars as the game would have them, small squares of a few sizes: how bright each pixel is, 0..1."""
     h, w = shape
-    rng = np.random.default_rng(seed)
+    rng = chance(seed)
     out = np.zeros((h, w), np.float32)
     for _ in range(int(46 * many * h * w / 600000.0)):
         x, y, k = int(rng.integers(0, w - 6)), int(rng.integers(0, h - 6)), rng.random() ** 2.2

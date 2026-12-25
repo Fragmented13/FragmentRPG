@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, "..", "..", "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Kit")
 RPG = os.path.join(HERE, "..", "..", "src", "main", "resources", "rpg")
 F_ = "/usr/share/fonts/opentype/inter/Inter-%s.otf"
-ART = (430, 290)                                                # px on his screen: the picture of a card of the pick page (the lead, Dec 25)
+ART = (400, 267)                                                # px on his screen: the window of a card of the pick page (s1-small, Dec 25)
 RAISED, CELL = 150, 80                                          # the raised move's picture, a cell of the bar
 
 
@@ -177,7 +177,44 @@ def manners(keys, out, which=("film", "oil", "ink"), size=(Z.WIDE, Z.HIGH), spp=
     print(out, b.size)
 
 
+def lay(b, rgba, at, size):
+    """A painting on a board at the size it is shown at."""
+    w, h = size
+    k = w / rgba.shape[1]
+    pre = (np.dstack([rgba[..., :3] * rgba[..., 3:], rgba[..., 3]]) if rgba.shape[2] == 4 else np.dstack([rgba, np.ones(rgba.shape[:2])])).astype(np.float32)
+    q = cv2.resize(pre, (w, h), interpolation=cv2.INTER_AREA)
+    a = np.clip(q[..., 3:], 1e-4, 1)
+    im = Image.fromarray((np.clip(np.dstack([q[..., :3] / a, q[..., 3]]), 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+    b.paste(im, at, im)
+
+
+def true(keys, out, k=0.5, spp=8, cols=3, lenses=True):
+    """Each move as his screen shows it: the pick card's window, the raised move's square, the bar's cell. For looking while one works."""
+    cw, ch = 400 + (176 if lenses else 10), 350
+    b = Image.new("RGB", (cols * cw + 10, ((len(keys) + cols - 1) // cols) * ch + 6), (24, 26, 34))
+    d = ImageDraw.Draw(b)
+    for i, key in enumerate(keys):
+        x, y = 10 + i % cols * cw, 6 + i // cols * ch
+        t = Z.take(key)
+        c = t.scene_picture(k=k, spp=spp)
+        d.rectangle([x - 4, y + 52, x + 403, y + 330], fill=(120, 92, 60))
+        lay(b, c, (x, y), (400, 327))
+        if lenses:
+            c = t.near_picture(n=int(300 * max(0.5, k)), spp=spp)
+            d.rectangle([x + 410, y + 20 + 12, x + 410 + 153, y + 20 + 154], fill=(120, 92, 60))
+            lay(b, c, (x + 412, y + 20), (150, 150))
+            c = t.cell_picture(n=int(320 * max(0.5, k)), spp=spp)
+            lay(b, c, (x + 412, y + 184), (80, 80))
+            lay(b, c, (x + 500, y + 184), (37, 37))
+        d.text((x + (412 if lenses else 4), y + (300 if lenses else 334)), key, font=font("SemiBold", 14), fill=(236, 230, 214))
+        b.save(out)
+        print(key, flush=True)
+    print(out, b.size)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "manners":
         manners(a[1].split(","), a[2], tuple(a[3].split(",")) if len(a) > 3 else ("film", "oil", "ink"))
+    elif a[0] == "true":                                        # python3 board7.py true <Key,...> <out> [--fine]
+        true(a[1].split(","), a[2], *((0.5, 7) if "--fine" not in a else (1.0, 14)))

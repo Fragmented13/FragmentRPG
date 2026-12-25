@@ -17,11 +17,15 @@ import blocky as B
 import fast3 as F
 import hand7 as H
 import lens7 as L
+import places7 as W
 import sets7 as S
 from blocky import q_axis, q_euler, q_mul
 
 FLAT = (0.0, 0.0, 0.0)
-WIDE, HIGH, OVER = 860, 710, 130                      # px of a master: twice what the pick page shows on Angel's screen (430 by 290) and what may stand over its window
+# px of a master: something over twice what Angel's screen shows. The pick page's card shows 300 by 245 units of it (400 by 327 px, Scene_): its window, 300 by 200, and over that a strip of 45
+# units where only who breaks out of the window is seen
+WIDE, HIGH, OVER = 860, 702, 129
+NEAR, NEAR_OVER = 150, 14                             # Near_: the raised move's square, px on his screen, and the strip at its top for what breaks out
 SCENES = {}
 
 
@@ -43,6 +47,21 @@ def kept_gear(what, step):
     return _GEAR[what, step]
 
 
+_CAST = {}
+
+
+def turned_to(atlas, ramp, lo=0.06, hi=0.98, keep_glow=0.0):
+    """A texture as if its thing were of another matter: its light and dark on another ramp."""
+    key = (id(atlas), str(ramp), lo, hi)
+    if key not in _CAST:
+        rgb = atlas[..., :3].astype(np.float32) / 255
+        y = rgb @ np.array([0.30, 0.59, 0.11], np.float32)
+        a, b = np.percentile(y[atlas[..., 3] > 127], (2, 98))
+        c = S.tone(ramp, lo + (hi - lo) * np.clip((y - a) / max(1e-3, b - a), 0, 1))
+        _CAST[key] = np.ascontiguousarray(np.dstack([c, atlas[..., 3]]).clip(0, 255).astype(np.uint8))
+    return _CAST[key]
+
+
 def quat(m):
     """A turn as a matrix, as a quaternion (w, x, y, z)."""
     t = np.trace(m)
@@ -55,6 +74,14 @@ def quat(m):
     q = [0.0, 0.0, 0.0, 0.0]
     q[0], q[1 + i], q[1 + j], q[1 + l] = (m[l, j] - m[j, l]) / k, k / 4, (m[j, i] + m[i, j]) / k, (m[l, i] + m[i, l]) / k
     return tuple(q)
+
+
+def toward(d, roll=0.0):
+    """A turn that has a model's own way ahead (+z) go along d."""
+    z = np.asarray(d, float) / np.linalg.norm(d)
+    x = np.cross((0, 1.0, 0), z)
+    x /= max(1e-9, np.linalg.norm(x))
+    return np.column_stack([x, np.cross(z, x), z]) @ F.about("z", roll)
 
 
 def facing(r):
@@ -76,6 +103,9 @@ class Take:
         self.glints = []                               # (place in the scene, size, colour, turn)
         self.who, self.other, self.front = (2, 3), (4,), (5, 6, 7)
         self.after = []                                # what is drawn over the painting: f(c, shot, hand) -> c
+        self.one = None                                # the ONE thing: (place, how many blocks from its middle to the picture's edge): what the raised move's square is about
+        self.cell = None                               # the same for the bar's cell, nearer: (place, half[, the layers that are seen])
+        self.hue = ("#120a24", "#4a3a8a")              # the cell's calm ground: its dark, its middle[, a light in it]
 
     # ---- things
     def model(self, name, clip=None, ms=0, at=(0, 0, 0), turn=None, size=1.0, layer=2, mat="plain", bend=None, aim=None, middle=None, hide=(), tint=None, cast=None, metal=None, **o):
@@ -172,9 +202,9 @@ class Take:
                     s.add(m, pose, way @ r, size, base + way @ c * size / 64)
         return spots
 
-    def foe(self, name, at, yaw=0.0, high=2.0, turns=None, lean=(0, 0), layer=4, hide=(), tint=None, mat="cloth", metal="steel", foot=True, face=None, **o):
+    def foe(self, name, at, yaw=0.0, high=2.0, turns=None, lean=(0, 0), layer=4, hide=(), tint=None, mat="cloth", metal="steel", foot=True, face=None, ramp=None, **o):
         """A creature with its body (foes7.py). high: blocks; turns: {ArmR: (x, y, z), ...}; lean: the whole body back or ahead and to a side; foot: it stands on at (else at is
-        its chest). Returns where some of it is."""
+        its chest); ramp: it is of another matter (sets7.RAMPS: "ice", "stone" ...). Returns where some of it is."""
         import foes7
         m = foes7.foe(name)
         p = {n: (FLAT, B.q_mul(B.q_mul(q_axis("z", r[2]), q_axis("y", r[1])), q_axis("x", r[0])), {}) for n, r in (turns or {}).items()}
@@ -190,8 +220,8 @@ class Take:
         at = np.asarray(at, float)
         if foot:
             at = at - (0, float((f[0].reshape(-1, 3) @ way.T)[:, 1].min()) * size / 64, 0)
-        with self.s.use(mat, layer, metal=metal, **o):
-            self.s.faces(f, m.atlas, way, size, at, tint)
+        with self.s.use(mat, layer, metal=metal if ramp is None else None, **o):
+            self.s.faces(f, m.atlas if ramp is None else turned_to(m.atlas, ramp), way, size, at, tint)
         return {n: at + way @ (m.last[1][m.index[n][0]] + m.last[0][m.index[n][0]] @ m.off[m.index[n][0]]) * size / 64 for n in ("Head", "Chest", "HandR", "HandL", "FootR", "FootL") if n in m.index}
 
     def embers(self, n, lo, hi, ramp="lava", heat=(0.45, 0.95), size=(0.012, 0.045), glow=5.0, layer=6, seed=None, mat="light"):
@@ -249,6 +279,20 @@ class Take:
             o = dict(dict(glow=glow, from_=0.05, to=0.70, gives=0.35), **o)
         S.quad(self.s, at, high * tex.shape[1] / tex.shape[0], high, tex, np.asarray(self.eye, float) - np.asarray(at, float) if face is None else face, roll, layer, mat, tint, full, **o)
 
+    def trail(self, head, way, long_, wide, ramp="lava", seed=1, strands=9, glow=1.2, layer=6, n=1, spread=0.16, w=192, h=64, **o):
+        """What something that flies draws behind it: head: where it is; way: where it goes; n: how many lie over one another."""
+        way = np.asarray(way, float) / np.linalg.norm(way)
+        head = np.asarray(head, float)
+        o = dict(dict(gives=0.35, from_=0.05, to=0.70), **o)
+        for i in range(n):
+            d = way + self.rng.normal(0, spread, 3) * (i > 0)
+            d /= np.linalg.norm(d)
+            S.strip(self.s, head - d * long_ * (1 - 0.16 * i), head, wide * (1 - 0.12 * i), S.comet(w, h, seed + 7 * i, ramp, strands), self.eye, layer, glow=glow, **o)
+
+    def flash(self, a, b, wide=0.7, seed=1, ramp="storm", glow=3.0, layer=6, forks=3, w=256, h=64, **o):
+        """Lightning from a to b."""
+        S.strip(self.s, a, b, wide, S.bolt(seed, w, h, ramp, forks), self.eye, layer, **dict(dict(glow=glow, gives=0.4, from_=0.05, to=0.70), **o))
+
     # ---- the picture
     def draft(self, size=(WIDE // 2, HIGH // 2)):
         """Where things stand, in a tenth of a second: fast3's own picture through this lens (its roll aside)."""
@@ -265,14 +309,15 @@ class Take:
     def light_of(self, shot):
         return shot.light(sky=self.sky(shot) if self.sky else None)
 
-    def painted(self, manner="film", size=(WIDE, HIGH), spp=14, keep=None):
-        shot = self.shot(size, spp)
-        light = self.light_of(shot)
+    def painted(self, manner="film", size=(WIDE, HIGH), spp=14, keep=None, cut=None, only=None, sky=None, near=1.0, paint=None):
+        """The picture in paint, H W 3 in 0..1. cut, only: as Stage.shoot has them; sky: another ground behind it; near: how much finer the brush is (a part seen larger)."""
+        shot = self.shot(size, spp, cut=cut, only=only)
+        light = shot.light(sky=sky(shot)) if sky else self.light_of(shot)
         if keep is not None:
             keep["shot"], keep["light"] = shot, light
-        h = H.Hand(shot, light, self.who, self.other, self.front)
-        c = getattr(h, manner)(**self.paint)
-        if self.stars:
+        h = H.Hand(shot, light, self.who, self.other, self.front, scale=shot.w / WIDE * near)
+        c = getattr(h, manner)(**dict(self.paint, **(paint or {})))
+        if self.stars and not sky:
             y = np.linspace(1.25, 0.0, shot.h)[:, None]
             a = np.clip(S.stars((shot.h, shot.w), self.seed, self.stars, max(1, int(round(3 * h.k)))) * shot.a[..., 31] * np.clip(y, 0, 1), 0, 1)
             c = 1 - (1 - c) * (1 - a[..., None] * np.array([0.86, 0.93, 1.0], np.float32))
@@ -284,6 +329,40 @@ class Take:
         self.last = (shot, h)
         return c
 
+    # ---- the three lenses of a move
+    def aimed(self, what, over=0.0):
+        """The cut of the picture whose middle is a place in the scene and whose edge is so many blocks from it; over: a strip on top, share of the whole square."""
+        at, half = np.asarray(what[0], float), what[1]
+        eye, look = np.asarray(self.eye, float), np.asarray(self.look, float)
+        ahead = (look - eye) / np.linalg.norm(look - eye)
+        right = np.cross(ahead, (0, 1, 0))
+        right /= np.linalg.norm(right)
+        up = np.cross(right, ahead)
+        if self.roll:
+            c, s = math.cos(math.radians(self.roll)), math.sin(math.radians(self.roll))
+            right, up = right * c + up * s, up * c - right * s
+        d = at - eye
+        z, k = float(d @ ahead), 0.5 / math.tan(math.radians(self.fov) / 2)
+        h = half * k / z                                                   # shares of the picture's height
+        return (float(d @ right) * k / z, -float(d @ up) * k / z - h * over, h)
+
+    def scene_picture(self, manner="film", k=1.0, spp=14):
+        """RGBA: the pick card's window and the strip above it."""
+        return self.cutout(self.painted(manner, (int(WIDE * k), int(HIGH * k)), spp))
+
+    def near_picture(self, manner="film", n=300, spp=16):
+        """RGBA: a square about the one thing, its upper strip for what stands out."""
+        one = self.one or ((0, 1.6, 0), 1.2)
+        over = NEAR_OVER / NEAR
+        return self.cutout(self.painted(manner, (n, n), spp, cut=self.aimed(one, over), near=1.5), over)
+
+    def cell_picture(self, manner="film", n=288, spp=20):
+        """RGB: the one thing alone before a calm ground."""
+        cell = self.cell or ((self.one[0], self.one[1] * 0.92) if self.one else ((0, 1.6, 0), 1.1))
+        only = cell[2] if len(cell) > 2 else (2, 3, 4, 5, 6)
+        hue = self.hue
+        return self.painted(manner, (n, n), spp, cut=self.aimed(cell), only=only, sky=lambda shot: S.calm(shot, *hue, seed=self.seed), near=1.7, paint=dict(vignette=0.35, lines=0.95))
+
     def figure(self):
         """How much of each pixel belongs to who it is about, with the line round it: what may stand over the window's edge."""
         shot, h = self.last
@@ -293,134 +372,26 @@ class Take:
     def cutout(self, c, over=OVER / HIGH, corner=8):
         """The painting as the card takes it: whole in its window, and over the window's upper edge only who it is about. RGBA 0..1."""
         a = self.figure()
-        y = int(round(over * c.shape[0]))
+        hh, ww = a.shape
+        y = int(round(over * hh))
+        m = max(2, int(round(0.018 * ww)))                                 # nothing may touch the strip's own edges: it runs out before them
+        x_, y_ = np.arange(ww, dtype=np.float32), np.arange(hh, dtype=np.float32)
+        a = a * np.clip((np.minimum(x_, ww - 1 - x_) - 0.35 * m) / m, 0, 1)[None, :] * np.clip((y_ - 0.35 * m) / m, 0, 1)[:, None]
         a[y:] = 1
         return np.dstack([c, a])
 
 
 def take(key):
+    if not SCENES:
+        import acts7_healer, acts7_mage, acts7_ranger, acts7_tank, acts7_warrior      # noqa: F401  (each puts its scenes into SCENES)
     t = Take(1 + sum(ord(c) for c in key) % 97)
     SCENES[key](t)
     return t
 
 
-# ------------------------------------------------------------------------------------------------ the mage
-@scene
-def FireHawk(t):
-    """It strikes out of a wood at night, wings wide, claws ahead."""
-    t.eye, t.look, t.fov, t.open_, t.focus = (0.35, 0.95, 5.9), (0.02, 1.95, 0), 41, 0.05, 5.3
-    yaw, roll, pitch = -16, 17, -58
-    turn = F.turned(yaw) @ F.about("z", roll) @ F.about("x", pitch)
-    t.model("Guest_Fire_Hawk", "Fly", 98, (0.05, 2.12, 0.5), turn, 2.35, 2, "light", dict(ArmL=(0, -30, 4, "before"), ArmR=(0, 30, -4, "before"), LegL=(-34, 0, 10), LegR=(-34, 0, -10)), dict(Head=F.turned(-42) @ F.about("x", 6) @ F.about("z", 6)), (0, 27, 0),
-            glow=0.62, from_=0.16, to=0.98, gain=0.8, relief=0.2, edge=0.35)
-    # what its wings and tail draw behind them
-    for i, (x, y, z, h, r) in enumerate(((1.75, 2.55, 0.0, 1.0, 196), (2.3, 3.0, -0.1, 0.9, 212), (-1.7, 1.95, 0.1, 0.8, 160), (0.95, 0.95, -0.1, 1.0, 118), (1.3, 1.9, -0.2, 0.8, 182))):
-        t.card(S.comet(192, 64, i + 3, "lava", 7), (x, y, z), h, r, 6, 0.55)
-    l = S.Land(3)
-    for i, (x, z, h) in enumerate(((-8, -5, 6), (6, -5, 5), (-4, -9, 6), (9, -8, 8), (2, -11, 5), (-11, -9, 9), (-1, -14, 7), (13, -13, 11), (6, -15, 8), (-7, -15, 9), (-15, -15, 12), (3, -5, 3))):
-        S.pine(l, x, z, -5, h, seed=i)
-    l.lay(t.s, layer=0)
-    t.embers(56, (-3.4, 0.2, -2.5), (3.4, 4.2, 2.4))
-    t.s.sun((-0.5, 0.7, -0.9), "#9ab8ff", 3.6)
-    t.s.lamp((0.0, 1.5, 0.4), "#ff8a2a", 40, 0.3)
-    t.s.sky = dict(up=(0.05, 0.09, 0.22), side=(0.07, 0.14, 0.26), down=(0.02, 0.03, 0.05), k=0.9)
-    t.s.air = dict(thick=0.03, colour=(0.6, 0.85, 1.0), ahead=0.45, low=-1.0, high=2.0, lumps=0.8, grain=0.45, ambient=1.0, near=0.3)
-    t.sky = lambda sh: S.moon(S.gradient(sh, [(-1, "#16405a"), (0, "#3f8a9a"), (0.12, "#2c5c96"), (0.35, "#1c2a6c"), (1, "#070a26")], seed=4, clouds=0.40, cloud="#38609c"), sh, (0.52, 0.37), 0.33, "#a9c2f4", "#5f7fd0", k=0.62, halo=0.35)
-    t.stars = 1.0
-    t.paint = dict(ex=1.1, bloom_=0.8, tint="#ff6a18", dark="#141048", rim="#9cc0ff", rim_way=(0.8, -0.6), rim_k=0.45)
-
-
-def coffin(t, at, wide=1.55, high=2.5, deep=1.35, turn=0.0, seed=1, layer=3, ramp="ice"):
-    """A block of clear ice as it froze: one great piece, its corners cut by smaller ones."""
-    at = np.asarray(at, float)
-    y = F.turned(turn)
-    S.iceblock(t.s, at + (0, high / 2, 0), (wide, high, deep), y, seed, layer, ramp, through=0.84, deep=0.34, tr=0.78, tg=0.94)
-    for sx, z, h, k, a in ((-1, 0.36, 0.52, 0.52, 24), (1, 0.30, 0.36, 0.60, -21)):
-        S.iceblock(t.s, at + y @ np.array((sx * wide * 0.50, high * h / 2, deep * z)), (k, high * h, k), F.turned(turn + a) @ F.about("z", -sx * 6), seed + 3 + sx, layer, ramp, cracks=2, rime=0.8, through=0.80, deep=0.38, tr=0.74, tg=0.92)
-
-
-@scene
-def IceCoffin(t):
-    """Caught in the middle of a throw, in a block of ice: even the spark of its fuse stands still."""
-    t.eye, t.look, t.fov, t.open_, t.focus = (0.5, 0.95, 6.3), (0.0, 1.50, 0), 37, 0.05, 5.7
-    t.foe("Goblin Lobber", (0.02, 0.08, 0.0), 12, 2.35, dict(ArmR=(-158, 0, 34), ForeR=(-18, 0, 0), ArmL=(-84, 0, 18), ForeL=(-22, 0, 0), LegR=(-34, 0, -6), LegL=(18, 0, 8), ShinR=(30, 0, 0)), lean=(-6, 5), face=(10, 6, 0), glow=6.0)
-    coffin(t, (0.02, -0.05, 0.05), 2.05, 2.95, 1.5, 11, 3)
-    for x, z, n, r, h, sd in ((-1.15, 0.35, 6, 0.36, (0.4, 1.0), 4), (1.18, 0.25, 6, 0.40, (0.4, 1.15), 5), (0.1, 1.0, 5, 0.5, (0.2, 0.46), 6), (-0.6, 0.9, 4, 0.3, (0.2, 0.5), 7), (1.7, -0.5, 4, 0.3, (0.3, 0.8), 8)):
-        S.shards(t.s, (x, 0, z), n, r, h, "blue crystal", sd, 30, 1, "snow")
-    l = S.Land(9)
-    l.ground(-13, 13, -20, 3, lambda x, z: 0.6 * max(0, -z - 7) * 0.5 + 0.4 * math.sin(x * 0.7) * (z < -4), "slate", "snow")
-    for i, (x, z, h) in enumerate(((-5, -6, 8), (4, -7, 9), (-8, -9, 11), (8, -9, 10), (1, -12, 9), (-3, -13, 12), (11, -12, 13), (-12, -12, 13), (5, -16, 12))):
-        S.pine(l, x, z, 1, h, snow="snow", seed=i)
-    l.lay(t.s, 0)
-    t.embers(90, (-3.2, 0.1, -2.5), (3.2, 3.8, 2.6), "snow", (0.8, 1.0), (0.012, 0.035), 0.9)
-    t.s.lamp((0.15, 1.9, -0.95), "#7fe0ff", 20, 0.3, hard=False)
-    t.s.lamp((-1.3, 0.4, 1.5), "#3f8cff", 5, 0.3)
-    t.s.sun((-0.7, 0.75, 0.35), "#9cc4ff", 1.3, 3)
-    t.s.sun((0.8, 0.4, -0.7), "#8ff0ff", 2.4, 3)
-    t.s.sky = dict(up=(0.06, 0.12, 0.30), side=(0.08, 0.16, 0.32), down=(0.10, 0.14, 0.24), k=0.7)
-    t.s.air = dict(thick=0.06, colour=(0.6, 0.85, 1.0), ahead=0.4, low=0.0, high=1.5, lumps=0.8, grain=0.5, ambient=0.8, near=6.6)
-    t.sky = lambda sh: S.gradient(sh, [(-1, "#1c4a78"), (0, "#2f86a8"), (0.12, "#1f5a94"), (0.35, "#142c68"), (1, "#080c30")], seed=8, clouds=0.42, cloud="#2a6a9a")
-    t.stars = 1.2
-    t.glints = [((-0.62, 2.45, 0.9), 70, "#e8fbff", 12), ((0.95, 1.15, 0.8), 46, "#d8f6ff", 30)]
-    t.paint = dict(ex=1.05, bloom_=0.8, dark="#0c1450", rim="#c8f4ff", rim_way=(0.8, -0.5), rim_k=0.35)
-
-
-# ------------------------------------------------------------------------------------------------ the tank
-@scene
-def BatteringRam(t):
-    """The shield has become a ram's head, and what it meets leaves the ground."""
-    t.eye, t.look, t.fov, t.open_, t.focus, t.roll = (-0.4, 0.8, 6.4), (-0.05, 1.62, 0), 38, 0.05, 6.0, -5
-    t.model("Prop_Ram_Head", "Play", 150, (-0.72, 1.80, 1.05), F.turned(180 + 30) @ F.about("z", 8), 0.86, 5, "stone", hide=("F23", "F24", "F25"), middle=(37, 74, 17), relief=0.7, edge=0.9, glow=2.5, metal="gold")
-    t.card(S.burst(144, 4), (-1.12, 1.80, -0.1), 2.7, 8, 0, 1.6, gives=0.5)
-    t.hero("Nell", 3, (1.72, 0.52, -0.70), -50, "guard", 300, turns={"R-Thigh": (26, 0, 0), "L-Thigh": (-24, 0, 0), "R-Calf": (24, 0, 0), "R-Arm": (50, 0, -20), "L-Arm": (48, 0, 0)}, right=(150, 0, 0), lean=(20, 0), cape=(48, 22, -14), size=1.40, face=(-46, 4, 4))
-    t.foe("Trork Warrior", (-1.78, 1.70, 0.35), 40, 2.5, dict(ArmR=(70, 0, -70), ForeR=(-20, 0, 0), ArmL=(-20, 0, 84), ForeL=(-50, 0, 0), LegR=(-70, 0, -8), LegL=(-40, 0, 12), ShinR=(44, 0, 0), ShinL=(50, 0, 0), Jaw=(18, 0, 0)), lean=(-22, 22), foot=False, face=(34, 4, 16))
-    l = S.Land(5)
-    l.ground(-12, 13, -18, 3, lambda x, z: 0, "marble", "tile")
-    for x, z, h, br in ((-6, -8, 9, 0), (-1, -12, 10, 4), (5, -11, 12, 0), (-10, -13, 12, 0), (11, -14, 12, 3)):
-        S.pillar(l, x, z, 0, h, "marble", True, br, x + 20)
-    l.lay(t.s, 0)
-    S.rubble(t.s, (0.6, 0.05, -1.0), 16, 2.2, (0.10, 0.34), "slate", 4)
-    t.debris(22, (-1.0, 1.7, 0.3), (0.0, 0.7, 0.3), (0.6, 2.0), 0.8, (0.04, 0.14), "slate", 6)
-    for i, (x, y, z, h) in enumerate(((1.9, 0.12, 0.6, 0.8), (1.0, 0.14, 0.9, 0.7), (0.2, 0.10, 0.5, 0.6), (2.4, 0.4, -0.6, 1.0))):
-        t.card(S.puff(64, i + 2, "warm", 0.45, 1.0), (x, y, z), h, 0, 5, full=False, mat="cloth", cast=False)
-    t.s.sun((0.55, 0.42, -0.75), "#ffb070", 3.0, 2)
-    t.s.sun((-0.7, 0.5, -0.7), "#4fb8ff", 1.6, 3)
-    t.s.lamp((-0.9, 2.0, 1.9), "#ffd890", 13, 0.3)
-    t.s.lamp((0.7, 3.2, 2.2), "#ffcf9a", 8, 0.4)
-    t.s.sky = dict(up=(0.08, 0.18, 0.40), side=(0.14, 0.26, 0.42), down=(0.08, 0.06, 0.12), k=0.7)
-    t.s.air = dict(thick=0.035, colour=(1.0, 0.80, 0.66), ahead=0.55, low=0.0, high=6.0, lumps=0.6, grain=0.5, ambient=0.6, near=7.4)
-    t.sky = lambda sh: S.gradient(sh, [(-1, "#f0a060"), (0, "#f09a58"), (0.08, "#d8685c"), (0.20, "#4c62ac"), (0.5, "#1c3f8a"), (1, "#102458")], sun=((0.35, 0.10, -1), "#ffc890", 9, 0.8), seed=5, clouds=0.45, cloud="#b85a70")
-    t.paint = dict(ex=1.0, bloom_=0.7, dark="#14144e", rim="#8fd8ff", rim_way=(-0.7, -0.6), rim_k=0.4, sat=1.22, contrast=1.22)
-
-
-# ------------------------------------------------------------------------------------------------ the healer
-@scene
-def Lantern(t):
-    """Its light finds whoever hides in the dark, and it is warm for everybody else."""
-    t.eye, t.look, t.fov, t.open_, t.focus = (-0.2, 1.25, 5.6), (0.0, 1.72, 0), 36, 0.05, 4.7
-    t.model("Worn_Lantern", "Loop", 600, (0.80, 1.86, 1.0), F.turned(-14) @ F.about("z", -9), 1.30, 5, "steel", middle="mid", glow=1.0, metal="steel", from_=0.30, to=0.98)
-    t.foe("Skeleton Archer", (-0.98, 0.0, -0.3), 46, 2.55, dict(ArmL=(-104, 0, -20), ForeL=(-58, 0, 0), ArmR=(-74, 0, 40), ForeR=(-62, 0, 0), LegR=(20, 0, -4), LegL=(-22, 0, 6)), lean=(-14, 8), face=(38, -2, 8))
-    l = S.Land(4)
-    l.ground(-12, 12, -18, 3, lambda x, z: 0.3 * math.sin(x * 0.9 + z * 0.5) * (z < -2), "soil", "moss")
-    for i, (x, z, h, w) in enumerate(((-6, -5, 10, 2), (3, -6, 11, 1), (6, -8, 12, 2), (-3, -10, 12, 1), (1, -13, 13, 2), (-9, -10, 13, 2), (10, -12, 13, 2))):
-        S.tree(l, x, z, 0, h, "ebony", "dusk leaves", w, 3, i)
-    l.lay(t.s, 0)
-    S.tufts(t.s, S.scatter(46, (-4, 4), (-5, 1.6), 4, 0.0, lambda x, z: abs(x - 0.6) > 0.3 or z < 0), "marsh", 0.62)
-    t.embers(46, (-2.4, 0.4, -1.0), (2.2, 3.2, 2.2), "gold", (0.6, 1.0), (0.014, 0.04), 4.0)
-    t.s.lamp((0.45, 1.85, 1.45), "#ffc050", 24, 0.18)
-    t.s.lamp((0.85, 1.9, -0.2), "#ffb040", 14, 0.2)
-    t.s.sun((-0.8, 0.5, -0.8), "#8f7cff", 2.2, 3)
-    t.s.sky = dict(up=(0.05, 0.05, 0.16), side=(0.09, 0.07, 0.20), down=(0.02, 0.03, 0.03), k=0.7)
-    t.card(S.fire(48, 64, 9, 3, "gold"), (0.73, 1.92, 1.62), 0.62, 6, 6, 1.1, gives=0.1)
-    t.s.air = dict(thick=0.045, colour=(0.95, 0.85, 1.0), ahead=0.4, low=0.0, high=2.5, lumps=0.9, grain=0.5, ambient=0.8, near=5.6)
-    t.sky = lambda sh: S.gradient(sh, [(-1, "#1a1a3a"), (0, "#4a4684"), (0.12, "#362f74"), (0.4, "#17164a"), (1, "#070620")], seed=3, clouds=0.4, cloud="#4b3f8a")
-    t.stars = 1.2
-    t.glints = [((0.80, 1.90, 1.5), 110, "#fff0b0", 0)]
-    t.paint = dict(ex=1.05, bloom_=0.9, tint="#ffb040", dark="#160c40", rim="#a890ff", rim_way=(-0.8, -0.5), rim_k=0.4)
-
-
 if __name__ == "__main__":
     import time
+    sys.modules["scenes7"] = sys.modules["__main__"]                  # (the acts import this file by its name: one register for all)
     from PIL import Image
     a = sys.argv[1:]
     if a[0] == "draft":                                               # python3 scenes7.py draft <Key>,... [out.png]
