@@ -1129,8 +1129,11 @@ final class OnFoot implements Questions.Host {
         if (b.crest != null && now < b.crestAt + Moment.LONG) piece("the fight's crest", () -> crest(b.crest, b.crestAt));       // (a won fight is over before its crest is)
         else Moment.none(cmd);
         BattleHud.tab(cmd, kit, null, null, null);
-        drawBand(cmd);
-        slated = true;
+        for (String panel : SceneCue.PANELS) BattleHud.show(cmd, panel, true);          // (a won scene leaves them away to its end)
+        victory = b.fight.result.win;
+        slated = !victory;
+        if (slated) drawBand(cmd);
+        else noBand(cmd);
         hud.send(cmd);
         note(t);
         if (b.fight.result.win) {
@@ -1837,7 +1840,8 @@ final class OnFoot implements Questions.Host {
         way.quiet(crest, now);
         if (crest && saidUntil > now) saidUntil += (long) (dt * 1000);
         if (state != State.ASK && !firstPage() && !crest) tell(now);
-        slate(!walks);
+        if (walks || state == State.ASK) victory = false;
+        slate(!walks && !victory);
         carries(walks && !firstPage(), now);
         way.send(now);
         if (!look.walk("screen") && state != State.ASK) plainly(way.now());
@@ -2497,8 +2501,15 @@ final class OnFoot implements Questions.Host {
         slated = on;
         UICommandBuilder cmd = new UICommandBuilder();
         if (on) drawBand(cmd);
-        else for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
+        else noBand(cmd);
         hud.send(cmd);
+    }
+
+    /** A fight is won and its picture still stands: nobody's plate comes into it until he walks or is asked something. */
+    private boolean victory;
+
+    private void noBand(UICommandBuilder cmd) {
+        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
     }
 
     /** What has come of a step nobody was asked for (dusk, a level): whole in the chat, one line after another on the screen. The tablet keeps what it shows. */

@@ -283,12 +283,21 @@ final class SceneCue {
 
     /** A scene is cut short: all it had taken is back at once, and what it stood that was not to stay is gone. */
     static void cut(Battle b) {
+        cut(b, false);
+    }
+
+    /** won: it was the fall that won the fight, and the band's picture begins with the next tick: the eye, the sky and the panels are left to that. */
+    static void cut(Battle b, boolean won) {
         for (int i = b.runners.size() - 1; i >= 0; i--) {
             if (!(b.runners.get(i) instanceof PieceCue s) || s.keep) continue;
             s.drop();
             b.runners.remove(i);
         }
-        for (Held.Thing t : b.held.all()) give(b, t);
+        long now = System.currentTimeMillis();
+        for (Held.Thing t : b.held.all()) {
+            if (won && (t == Held.Thing.CAMERA || t == Held.Thing.SKY || t == Held.Thing.PANELS)) b.held.take(t, now);
+            else give(b, t);
+        }
     }
 
     /** The fight is over and what comes after goes on with the player's camera (a journey): all but the camera, and what goes with the enemies' bodies. */
@@ -333,6 +342,7 @@ final class SceneCue {
     static final List<String> PANELS = List.of("#RpgRail", "#RpgParty", "#RpgFoes");
 
     static void panels(Battle b, boolean shown) {
+        if (shown && b.parting) return;                 // (seen in his game, Dec 24: the band's plates stood in the last of the victory's picture)
         UICommandBuilder cmd = new UICommandBuilder();
         for (String panel : PANELS) BattleHud.show(cmd, panel, shown);
         if (!shown) {                                   // (they come and go by themselves with the turns; but a fight won out of a turn, /rpg win, left them standing before a boss's fall)
