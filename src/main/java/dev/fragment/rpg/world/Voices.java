@@ -193,9 +193,15 @@ final class Voices implements JourneyEar {
             if (b.state != Battle.State.CHOOSING) v.thinks = 0;
             else if (v.thinks == 0) v.thinks = now;
             else v.speech.lay(v.voice.idle(now - v.thinks, now));       // he takes his time: the keeper may say so
+            // where the caption stands an enemy's card does: whoever would speak waits for it, or is not heard (Title)
+            v.speech.hush(b.held.has(dev.fragment.rpg.stage.Held.Thing.TITLE), now, v.ticked > 0 ? now - v.ticked : 0);
+            v.ticked = now;
             v.speech.tick(b.store(), now, false);
         });
     }
+
+    /** When the fight's last tick was. */
+    private long ticked;
 
     /** Since when the fight has waited for his order; 0 while it does not. */
     private long thinks;

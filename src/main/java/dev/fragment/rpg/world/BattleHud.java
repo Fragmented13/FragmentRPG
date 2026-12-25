@@ -22,7 +22,7 @@ import java.util.List;
 final class BattleHud extends CustomUIHud {
     static final String KEY = "FragmentRPG:Battle";
     static final String DIR = "Hud/FragmentRPG/";
-    static final String[] FILES = {"Marks.ui", "Rail.ui", "Party.ui", "Foes.ui", "Ribbon.ui", "Bar.ui", "Card.ui", "Pops.ui", "Moment.ui"};
+    static final String[] FILES = {"Marks.ui", "Rail.ui", "Party.ui", "Foes.ui", "Ribbon.ui", "Bar.ui", "Card.ui", "Pops.ui", "Moment.ui", "Title.ui"};
     /** What lies over all that between the fights: a pick, a page of rows, the die in sight, the end of a run (PageView). */
     static final String[] PAGES = {"Panel.ui", "Tell.ui", "Pick.ui", "End.ui"};
     static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, FOE_STATUSES = 3, CHARGES = 5, MORE = 7;

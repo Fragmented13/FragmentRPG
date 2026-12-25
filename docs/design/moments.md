@@ -30,7 +30,7 @@ goblin thrown) is one call where the rules tell it: `StagePlayer.moment(unit, "k
 ## Where the camera stands
 `stage/Shots`, plain maths over the seats that are there: before one body (low, belly, near, wide), or over the shoulder of the one of the front row the enemies look at most.
 The eye is over the grass (1.35 blocks), inside nobody, on the side the fight is watched from; nobody stands before the one a shot is about, and its head is in the picture
-(`ShotsTest`, over the formations a boss's fight has). Where a name comes up over it (belly, near) the head stays under the upper quarter of the picture. In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
+(`ShotsTest`, over the formations a boss's fight has). What is told of it stands at the picture's foot, a boss's crest as he comes in, a card for everything else (`world/Title`), and its face is always seen over that (`itsTitleNeverLiesOnItsFace`). In the world a tree or a rise behind the eye brings it nearer; with too little room the shot is left out.
 
 # The scenes, one line a second
 
@@ -140,11 +140,11 @@ burst off (an iron shield that breaks), a sky that shuts (the great rift's strik
 |---|---|---|
 | 0 | The fight has opened, the band stands ready. The panels go, the camera glides to the stranger: whole from head to foot, over the heads of those before it if it stands in the back row (`whole`) | |
 | 0.25 | It gathers for its blow and holds it | Its own voice |
-| 0.3 to 3 | In the game's smaller title: GOBLIN THIEF, "Steals a potion and runs. Kill it before it is gone" | |
+| 0.3 to 3.2 | At the picture's foot, where the skill bar stands, its own card comes up: its head in a ring before the red pennant it has in the turn rail, its name, "Steals a potion and runs." and a moment later "**Kill it** before it is gone.", what to do in gold. It stands whole over it. (Until 0.9.0 the game's own title, which cut the sentence short.) | |
 | 3.2 | If a second kind is new too, the camera goes straight on to it; else back over the fight, and the panels follow | |
 
 Two kinds a fight at the most (the third waits for its next fight); a click cuts each short; once for good, by the player's profile (`met`). Whoever has met the Brute or the Chieftain knows the first eight.
-The lines stand in `moments.json` under `meets`, sixty letters at the most, and say what the creature's card says. What led into the fight ("You strike first. ...") waits until the last is over.
+The lines stand in `moments.json` under `meets`, thirteen words at the most, what to do between two stars, and say what the creature's card says. What led into the fight ("You strike first. ...") waits until the last is over.
 
 ## Round every fight
 | Moment | Length | He sees |
