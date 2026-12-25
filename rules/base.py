@@ -26,11 +26,14 @@ feast, until the band walks out again, with the same pack filled anew or with an
   form      (seat, spell, form) (a journey's start alone)
   meals     ids. A meal lasts until the band is home again
   turn      a kind of stop: trader, shrine, place, elite
-  bottles, weapons, relics, points      other files' things, by their ids
+  bottles   ids, one for each. Without THINGS each is a potion. The belt is filled up to them whenever the band sets out
+  weapons   {seat: id}, relics: ids (THINGS): put on as the band sets out; at home the relics of the last pack are laid down for the new one's
+  lands     so many lands were walked, won or lost, when the pack was made: the chests' stock (things.stock), which grows with every land that falls
+            on the way; without it everything is in them
   burdens   ids. Each pays "pays" more of a land's stuff from every chest
 
-What it brings back ("stuff"): from the chest of a won fight, by its kind, and from the last things of a place (finds). Nothing of it
-is lost by a lost fight, and no die is drawn for it: it is told at the end, not step by step.
+What it brings back ("stuff"): from the chest of a won fight, by its kind, a piece more for each of its stars (THINGS), and from the last
+things of a place (finds). Nothing of it is lost by a lost fight, and no die is drawn for it: it is told at the end, not step by step.
 
 Draws: none of its own, but for a burden: with "elites" each pack without an elite gets one as it is made (rules_d20's affix: a unit
 for which, a pick for whom), after what waited for it and before the road's dice; "late" brings two more with no draw.
@@ -172,11 +175,16 @@ def pack_errors(pack, party):
         err.append("turn %r" % pack["turn"])
     if len(pack.get("bottles") or ()) > o.get("bottles", 0):
         err.append("%d bottles" % len(pack["bottles"]))
+    arms, relics = {int(s): w for s, w in (pack.get("weapons") or {}).items()}, list(pack.get("relics") or ())
+    if len(arms) > o.get("weapons", 0) or len(relics) > o.get("relics", 0) or (arms or relics) and not M.D["THINGS"]:
+        err.append("%d weapons, %d relics" % (len(arms), len(relics)))
+    err += ["weapon %s %r" % (s, w) for s, w in arms.items() if s not in heroes or M.T.ITEMS.get(w, {}).get("cls") != heroes[s].name]
+    err += ["thing %r" % x for kind in ("relic", "bottle") for x in pack.get(kind + "s") or () if M.D["THINGS"] and M.T.ITEMS.get(x, {}).get("kind") != kind]
     err += ["burden %r" % b for b in pack.get("burdens") or () if b not in BURDENS]
     return err
 
 
-FIELDS = ("open", "first", "form", "meals", "turn", "bottles", "weapons", "relics", "points", "burdens")
+FIELDS = ("open", "first", "form", "meals", "turn", "bottles", "weapons", "relics", "lands", "burdens")
 
 
 def starts_with(u, first=None):
@@ -191,6 +199,7 @@ class Carried:
     def __init__(self, j, pack):
         self.j, self.on = j, pack is not None
         self.stuff = [0, 0, 0]              # timber, stone, crystal, as they were picked up: a lost fight takes none back
+        self.lent, self.given = [], {}      # (THINGS) the relics on the band and the weapons in its hands that came out of the pack
         self._take(pack or {})
 
     def _take(self, pack):
@@ -199,6 +208,8 @@ class Carried:
         self.first = {int(s): n for s, n in (pack.get("first") or {}).items()}
         self.form, self.meals, self.kind = pack.get("form"), tuple(x for x in MEALS if x in (pack.get("meals") or ())), pack.get("turn")
         self.bottles = list(pack.get("bottles") or ())
+        self.weapons = {int(s): w for s, w in sorted((pack.get("weapons") or {}).items())}
+        self.relics, self.since = list(pack.get("relics") or ()), 0
 
     # ---- setting out
 
@@ -214,7 +225,7 @@ class Carried:
         if self.form:
             self.grown(self.form[0])["forms"][self.form[1]] = self.form[2]
         self._fills()
-        if self.first or self.form or self.meals:
+        if self.first or self.form or self.meals or self.weapons or self.relics:
             M.wear(self.j.party, self.j.state)
             for p in self.j.party:                  # it was made a moment ago: whole, whatever its numbers are now
                 p.hp, p.flips = p.max_hp, p.flips_max
@@ -240,10 +251,50 @@ class Carried:
         j, o = self.j, self.open
         if o.get("food"):
             j.state["food"] = max(j.state["food"], min(int(M.D["FOOD_MAX"]), int(R.n("FOOD_START")) + o["food"]))
-        j.state["potions"] = max(j.state["potions"], min(int(M.K["POTIONS_MAX"]), len(self.bottles)))
+        if M.D["THINGS"]:
+            self._puts()
+        else:
+            j.state["potions"] = max(j.state["potions"], min(int(M.K["POTIONS_MAX"]), len(self.bottles)))
+        self._stocks()
         j.state["offer"] = o.get("offer")
         j.state["late"] = (BURDENS["late"]["round"], BURDENS["late"]["come"]) if self.burden("late") else None
         self.lays(self.meals)
+
+    def _stocks(self):
+        """(THINGS) The chests hold what a player finds in them who has walked so many lands: those the pack was made after, and those that fell since."""
+        if "lands" in self.pack:
+            self.j.stock = M.T.stock(self.pack["lands"] + self.since)
+
+    def _puts(self):
+        """(THINGS) What is packed is on the band: the belt filled up to it, as far as there is room; each weapon in its hero's hand, but for one the
+        same pack gave before (what was found since stays in the hand); the relics. What the last pack gave and this one does not is laid down."""
+        st, band = self.j.state, self.j._band()
+        st["holds"] = self.open.get("belt")
+        self._bottles(len(self.bottles))
+        for seat, w in self.given.items():
+            g = self.grown(seat)
+            if self.weapons.get(seat) != w and g.get("weapon") == w and "weapon" not in (g.get("great") or ()):
+                del g["weapon"]
+        for seat, w in self.weapons.items():
+            if self.given.get(seat) != w and self.grown(seat).get("weapon") != w:
+                M.T.put(st, dict(id=w, seat=seat), band)
+        self.given = dict(self.weapons)
+        for x in [x for x in self.lent if x not in self.relics]:
+            st["relics"].remove(x)
+            for seat, _ in band:
+                if x in self.grown(seat).get("relics", ()):
+                    self.grown(seat)["relics"].remove(x)
+        self.lent = [x for x in self.relics if x in self.lent or x not in st["relics"]]
+        for x in [x for x in self.lent if x not in st["relics"]]:
+            M.T.put(st, dict(id=x, seat=None), band)
+
+    def _bottles(self, most):
+        """So many at the most of the pack's bottles that are not on the belt are hung there, in the pack's order, while there is room."""
+        st = self.j.state
+        for i, b in enumerate(self.bottles):
+            if most > 0 and M.T.room(st) > 0 and M.T.belt(st).count(b) < self.bottles[:i + 1].count(b):
+                M.T.put(st, dict(id=b, seat=None), self.j._band())
+                most -= 1
 
     def grown(self, seat):
         return self.j.state["grown"].setdefault(seat, {"forms": {}, "cards": {}, "trophy": None})
@@ -273,7 +324,10 @@ class Carried:
             p.hp = min(hp, p.max_hp)
 
     def land(self, home):
-        """A land's boss is down. home: the band goes home, and its meals are over; else they serve in the next land too, with its numbers."""
+        """A land's boss is down: the chests hold more from now on. home: the band goes home, and its meals are over; else they serve in the next
+        land too, with its numbers."""
+        self.since += 1
+        self._stocks()
         if not self.j.state.get("meals"):
             return
         self.lays([] if home else self.meals)
@@ -308,8 +362,10 @@ class Carried:
         return bool(self.open.get("watch"))
 
     def refills(self):
-        """A bottle is filled again as the fire is lit: a red one, up to what was taken along."""
-        if self.open.get("refill") and self.j.state["potions"] < min(M.K["POTIONS_MAX"], len(self.bottles)):
+        """A bottle is filled again as the fire is lit: the first of those taken along that is not on the belt."""
+        if self.open.get("refill") and M.D["THINGS"]:
+            self._bottles(int(self.open["refill"]))
+        elif self.open.get("refill") and self.j.state["potions"] < min(M.K["POTIONS_MAX"], len(self.bottles)):
             self.j.state["potions"] += 1
 
     # ---- the burdens
@@ -342,15 +398,18 @@ class Carried:
         return self.burden("dice")
 
     def chest(self):
-        """How many things a chest holds."""
-        return self.open.get("chest", CHEST) - (1 if self.burden("chests") else 0)
+        """How many things a chest holds; 0: as many as the file says."""
+        return self.open.get("chest", CHEST) - (1 if self.burden("chests") else 0) if self.on else 0
 
     # ---- what it brings home
 
+    def worth(self, kind, more=0):
+        """What a won fight's chest holds of its land's stuff, by the fight's kind; more: what the winner finds there besides."""
+        return DATA["brings"][kind] + sum(BURDENS[b]["pays"] for b in self.burdens) + more
+
     def brings(self, kind, more=0):
-        """A won fight's chest, by the fight's kind; more: what the winner finds there besides."""
         if self.on:
-            self.stuff[self.j.land() - 1] += DATA["brings"][kind] + sum(BURDENS[b]["pays"] for b in self.burdens) + more
+            self.stuff[self.j.land() - 1] += self.worth(kind, more)
 
     def find(self, place, things):
         """How much of the land's stuff lies in these things of a place (their numbers in its order)."""
@@ -382,7 +441,8 @@ LEVELS = dict(none={}, half=dict(yard=1, forge=2, library=2, kitchen=2, still=1,
 
 def words(args, kind):
     """The pack these words of a command line name, and the other words. base=none | half | all | yard:3,forge:1 ...; meals=soup+tea; turn=shrine;
-    burdens=haste+dice; bottles=2; first=Mage:Frost_Bolt (a class of the band's); form=Mage:Fireball:Fire_Hawk. No such word: None."""
+    burdens=haste+dice; bottles=2 (red ones) or Red_Bottle+Firepot; weapons=Tank:Heavy_Mace,Mage:Quick_Wand; relics=Feast_Bell; lands=4;
+    first=Mage:Frost_Bolt (a class of the band's); form=Mage:Fireball:Fire_Hawk. No such word: None."""
     pack, rest = {}, []
     heroes = list(M.PARTIES[kind][0])
     for a in args:
@@ -394,9 +454,13 @@ def words(args, kind):
         elif k == "turn":
             pack[k] = v
         elif k == "bottles":
-            pack["bottles"] = ["Red Bottle"] * int(v)
-        elif k == "first":
-            pack["first"] = {heroes.index(x.partition(":")[0]): x.partition(":")[2].replace("_", " ") for x in v.split(",")}
+            pack["bottles"] = ["Red Bottle"] * int(v) if v.isdigit() else v.replace("_", " ").split("+")
+        elif k == "relics":
+            pack["relics"] = v.replace("_", " ").split("+")
+        elif k == "lands":
+            pack["lands"] = int(v)
+        elif k in ("first", "weapons"):
+            pack[k] = {heroes.index(x.partition(":")[0]): x.partition(":")[2].replace("_", " ") for x in v.split(",")}
         elif k == "form":
             who, spell, fid = v.replace("_", " ").split(":")
             pack["form"] = (heroes.index(who), spell, fid)

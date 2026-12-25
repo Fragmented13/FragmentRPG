@@ -609,7 +609,8 @@ class Journey:
         pay = {"elite": n("PAY_ELITE"), "mini": n("PAY_MINI"), "boss": n("PAY_BOSS")}.get(a["kind"], n("PAY_FIGHT"))
         r["gold"] += int(pay)
         say("  gold +%d", pay)
-        self.base.brings(a["kind"], a.get("stuff", 0))
+        lid = r.get("chest")                    # (THINGS, BASE) each star of a well fought fight is one piece of the land's stuff more
+        self.base.brings(a["kind"], a.get("stuff", 0) + (lid["stars"] if lid and lid["at"] == self.at else 0))
         self._pay_more(a)
         if a["kind"] in ("mini", "boss"):
             self.word({"do": "food", "n": int(n("FOOD_MINI") if a["kind"] == "mini" else n("FOOD_BOSS"))})
@@ -619,15 +620,17 @@ class Journey:
 
     # ---- (THINGS) the chest
 
-    def _pays(self, a):
-        """What a won fight's chest holds beside its things, as words, for whoever shows it: its gold, what a fork promised, a big one's food. (They are
-        paid where they always were, _fight; what else a land gives with its chests is told here too.)"""
+    def _pays(self, a, stars=0):
+        """What a won fight's chest holds beside its things, as words, for whoever shows it: its gold, what a fork promised, a big one's food, its land's
+        stuff for home (BASE). (They are paid where they always were, _fight.)"""
         k = a["kind"]
         out = [{"do": "gold", "n": int({"elite": n("PAY_ELITE"), "mini": n("PAY_MINI"), "boss": n("PAY_BOSS")}.get(k, n("PAY_FIGHT")))}]
         if a["pay"] and a["pay"] != "lesson":
             out.append({"do": a["pay"], "n": int(n("N_" + a["pay"].upper()))})
         if k in ("mini", "boss"):
             out.append({"do": "food", "n": int(n("FOOD_MINI") if k == "mini" else n("FOOD_BOSS"))})
+        if self.base.on:
+            out.append({"do": B.DATA["stuff"][self.land() - 1]["id"], "n": self.base.worth(k, a.get("stuff", 0) + stars)})
         return out
 
     def _band(self):
@@ -652,8 +655,9 @@ class Journey:
         """A chest where the last enemy fell: things.chest's three, open until the band walks on or has taken what it may."""
         plan = self._plan(a)
         left = [x for kept in self.r["left"] for x in kept]
-        on = M.T.chest(plan, [f.name for f in a["foes"]], self._band(), self.state, left, self.rng, self.land(), self.stock)
-        self.r["chest"] = dict(box=M.T.DATA["chests"][plan]["box"], at=self.at, take=M.T.DATA["chests"][plan]["take"], stars=self._stars(a, res), holds=self._pays(a), on=on)
+        on = M.T.chest(plan, [f.name for f in a["foes"]], self._band(), self.state, left, self.rng, self.land(), self.stock, self.base.chest())
+        stars = self._stars(a, res)
+        self.r["chest"] = dict(box=M.T.DATA["chests"][plan]["box"], at=self.at, take=M.T.DATA["chests"][plan]["take"], stars=stars, holds=self._pays(a, stars), on=on)
         if M.NOTE:
             say("  a chest (%s, stars %d): %s", self.r["chest"]["box"], self.r["chest"]["stars"], " | ".join(self.told_of(x) for x in on))
 

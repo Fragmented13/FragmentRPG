@@ -475,9 +475,9 @@ def fog(u):
 
 # ---- 5. bottles
 
-def size():
-    """How many bottles the belt holds."""
-    return int(DATA["belt"])
+def size(state):
+    """How many bottles the belt holds. holds: (BASE) so many on this journey."""
+    return int(state.get("holds") or DATA["belt"])
 
 
 def belt(state):
@@ -487,7 +487,7 @@ def belt(state):
 
 def most(state):
     """How many red ones there may be, beside the others."""
-    return max(0, size() - len(state.get("belt", ())))
+    return max(0, size(state) - len(state.get("belt", ())))
 
 
 def room(state):
@@ -594,11 +594,18 @@ def one_great(kinds, heroes, state, on, rng):
     return dict(id=state["grown"][seat][k], seat=seat, great=1)
 
 
-def chest(kind, foes, heroes, state, left, rng, land=1, stock_=None):
+def slots(kind, n):
+    """What a chest of this kind holds, by its slots. n: (BASE) so many things in place of the file's: one more of the first slot's kind each, or
+    the first ones less."""
+    out = list(DATA["chests"][kind]["things"])
+    return out if not n else out[:1] * (n - len(out)) + out if n >= len(out) else out[len(out) - n:]
+
+
+def chest(kind, foes, heroes, state, left, rng, land=1, stock_=None, n=0):
     """What rises out of a chest: [{"id", "seat"}], seat None for the band's; great: 1, the great version of what that hero wears. kind: fight, elite,
     mini, boss. foes: the names of who was beaten there. heroes: (seat, class) in seat order. left: what the last two chests kept."""
-    on, slots = [], DATA["chests"][kind]["things"]
-    for i, slot in enumerate(slots):
+    on, lies = [], slots(kind, n)
+    for i, slot in enumerate(lies):
         one = None
         if slot == "relic":
             had = has(state, heroes) | {o["id"] for o in on}
@@ -608,7 +615,7 @@ def chest(kind, foes, heroes, state, left, rng, land=1, stock_=None):
                 pool = [x for x in pool if x["id"] not in left] or pool
                 mine = pool[rng.pick([1] * len(pool))] if pool else None
             one = dict(id=mine["id"], seat=None) if mine else None
-        elif i == len(slots) - 1 and land > 1:
+        elif i == len(lies) - 1 and land > 1:
             one = one_great(("weapon",) if slot == "weapon" else ("weapon", "charm"), heroes, state, on, rng)
         if one is None and slot != "relic":
             if slot in ("any", "worn"):

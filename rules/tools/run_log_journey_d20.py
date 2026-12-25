@@ -19,7 +19,7 @@ M.NOTE = print
 M.lay_set(sys.argv[1:])
 M.setting("ROAD", 2)
 keys, seeds, kinds, foot = [], [1], ["coop"], False
-of_pack = ("base", "meals", "turn", "burdens", "bottles", "first", "form")
+of_pack = ("base", "meals", "turn", "burdens", "bottles", "first", "form", "weapons", "relics", "lands")
 packed = [a for a in sys.argv[1:] if a.partition("=")[0] in of_pack]
 for a in sys.argv[1:]:
     if a in packed:

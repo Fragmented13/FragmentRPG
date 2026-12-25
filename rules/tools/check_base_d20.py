@@ -330,10 +330,102 @@ def brings():
     check("without a pack nothing is counted", (fights(j := journey()) and j.base.stuff), [0, 0, 0])
 
 
+def things():
+    """The treasure (THINGS) in a pack: weapons, relics, bottles, what a chest holds and pays, and the stock in the chests."""
+    T = M.T
+    worn = lambda j: [j.state["grown"].get(s, {}).get("weapon") for s in range(4)]
+    check("no weapon in a pack while there is no treasure", "weapons" in refuses(lambda: journey(pack({"forge": 1}, weapons={0: "Heavy Mace"}))))
+    M.setting("THINGS", 1)
+    for p, word in ((pack(weapons={0: "Heavy Mace"}), "1 weapons"), (pack({"forge": 1}, weapons={0: "Heavy Mace", 2: "Quick Wand"}), "2 weapons"),
+                    (pack({"forge": 2}, weapons={0: "Quick Wand"}), "weapon 0"), (pack({"forge": 2}, weapons={1: "Black Ribbon"}), "weapon 1"),
+                    (pack({"hall": 2}, relics=["Feast Bell", "Void Eye"]), "2 relics"), (pack({"hall": 2}, relics=["Fog Bottle"]), "thing"),
+                    (pack({"still": 1}, bottles=["Feast Bell"]), "thing")):
+        check("a band cannot set off with %r" % word, word in refuses(lambda: journey(p)))
+
+    # the forge's weapons and the hall's relics: on from the first step, whole for it, and off again when the pack no longer has them
+    M.setting("RD.HOME", 1)
+    plain = journey(pack())
+    j = journey(pack({"forge": 2, "hall": 3}, weapons={0: "Heavy Mace", 2: "Quick Wand"}, relics=["Feast Bell", "Chief's Horn"]))
+    check("forge 2, hall 3: in hand and on the band", (worn(j), j.state["relics"]), (["Heavy Mace", None, "Quick Wand", None], ["Feast Bell", "Chief's Horn"]))
+    check("... and whole", [(p.hp, p.flips) for p in j.party], [(p.max_hp, p.flips_max) for p in j.party])
+    T.put(plain.state, dict(id="Heavy Mace", seat=0), plain._band())
+    M.wear(plain.party, plain.state)
+    check("... the weapon does what it does in the hand of who found it", j.party[0].kit == plain.party[0].kit != journey(pack()).party[0].kit)
+    T.put(j.state, dict(id="Long Spear", seat=1), j._band())
+    T.put(j.state, dict(id="Crystal Staff", seat=2), j._band())
+    j.at = 11
+    j._feast()
+    j.sets_out()
+    check("home and out with the same pack: what was found stays in the hand", (worn(j), j.state["relics"]), (["Heavy Mace", "Long Spear", "Crystal Staff", None], ["Feast Bell", "Chief's Horn"]))
+    T.put(j.state, dict(id="Golem's Heart", seat=None), j._band())
+    j.at = 23
+    j._feast()
+    j.sets_out(pack({"forge": 2, "hall": 3}, weapons={3: "Bell Mace"}, relics=["Void Eye", "Golem's Heart"]))
+    check("another pack: its weapon in, the last one's out, what was found stays", worn(j), [None, "Long Spear", "Crystal Staff", "Bell Mace"])
+    check("... the relics too, the one that was won is no loan", (sorted(j.state["relics"]), j.base.lent), (["Golem's Heart", "Void Eye"], ["Void Eye"]))
+    check("... on the heroes as well", [sorted(j.state["grown"][s].get("relics", [])) for s in range(4)],
+          [sorted(x for x in ("Golem's Heart", "Void Eye") if T.ITEMS[x]["each"] or s == 0) for s in range(4)])
+    j = journey(pack({"forge": 1}, weapons={0: "Heavy Mace"}))
+    T.put(j.state, dict(id="Heavy Mace", seat=0, great=1), j._band())
+    j.at = 11
+    j._feast()
+    j.sets_out(pack({"forge": 1}, weapons={3: "Bell Mace"}))
+    check("a great one of the same weapon was found, and stays", worn(j), ["Heavy Mace", None, None, "Bell Mace"])
+    M.setting("RD.HOME", 0)
+
+    # the stillroom's belt
+    three = ["Red Bottle", "Firepot", "Firepot"]
+    j = journey(pack({"still": 2}, bottles=three[:2]))
+    check("still 1: two bottles of what was found", (j.state["potions"], j.state["belt"]), (1, ["Firepot"]))
+    check("still 2: a belt of four", (T.room(j.state), T.room(journey(pack({"still": 1})).state)), (2, 3))
+    j = journey(pack({"still": 3}, bottles=["Firepot", "Fog Bottle"]))
+    T.off(j.state, "Fog Bottle")
+    j.at = 3
+    j._dusk()
+    check("still 3: the first that is missing is filled as the fire is lit", sorted(j.state["belt"]), ["Firepot", "Fog Bottle"])
+    j._dusk()
+    check("... no more than were taken along", sorted(j.state["belt"]), ["Firepot", "Fog Bottle"])
+    T.off(j.state, "Firepot")
+    for _ in range(3):
+        T.put(j.state, dict(id="Red Bottle", seat=None), j._band())
+    j._dusk()
+    check("... and none on a full belt", (T.room(j.state), sorted(j.state["belt"])), (0, ["Fog Bottle"]))
+
+    # a chest: how many lie in it, what it pays, from which stock
+    def lies(kind="fight", **chosen):
+        j = journey(pack(chosen.pop("levels", None), **chosen))
+        j.at = {"mini": 5, "boss": 9}.get(kind, 0)
+        fights(j, kind)
+        return j, j.r["chest"]
+    count = lambda *a, **k: len(lies(*a, **k)[1]["on"])
+    check("a chest holds three, four with forge 3, two under its burden, three with both",
+          (count(), count(levels={"forge": 3}), count(burdens=["chests"]), count(levels={"forge": 3}, burdens=["chests"])), (3, 4, 2, 3))
+    check("... an elite's and a boss's as well", [count(k, levels={"forge": 3}) for k in ("elite", "mini", "boss")], [4] * 3)
+    check("the kinds by slot: one more of the first, or the first less", [T.slots("fight", n) for n in (0, 2, 3, 4)],
+          [["any", "any", "worn"], ["any", "worn"], ["any", "any", "worn"], ["any", "any", "any", "worn"]])
+    j, chest = lies(burdens=["falls"])
+    here = B.DATA["brings"]["fight"] + 1 + chest["stars"]
+    check("it says what it holds of the land's stuff: the fight's, a burden's, one a star", (chest["stars"] > 0, chest["holds"][-1]), (True, {"do": "timber", "n": here}))
+    check("... and that is what the band has", j.base.stuff, [here, 0, 0])
+    j = journey()
+    fights(j)
+    check("... without a pack it says nothing of it", [w["do"] for w in j.r["chest"]["holds"]], ["gold"])
+    first = T.stock(0)
+    check("without a count everything is in the chests", journey(pack()).stock, None)
+    j = journey(pack({}, lands=0))
+    check("the first journey's chests hold the first ten of each", (j.stock == first, len(first)), (True, 20))
+    j.at = 11
+    j._feast()
+    check("... and one more of each after a land", (j.stock == T.stock(1), len(j.stock)), (True, 22))
+    j = journey(pack({}, lands=3))
+    check("... whoever has walked three finds what is in them then", j.stock == T.stock(3))
+    M.setting("THINGS", 0)
+
+
 if __name__ == "__main__":
     M.lay_set(sys.argv[1:])
     M.setting("ROAD", 2)
-    for part in (content, places, meals, burdens, brings, lambda: same(int(next((a for a in sys.argv[1:] if a.isdigit()), 20)))):
+    for part in (content, places, meals, burdens, brings, things, lambda: same(int(next((a for a in sys.argv[1:] if a.isdigit()), 20)))):
         part()
     print("%d checks pass, %d fail" % tuple(ok))
     sys.exit(1 if ok[1] else 0)

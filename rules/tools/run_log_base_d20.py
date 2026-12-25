@@ -34,6 +34,15 @@ PACKS = (
     "base=all meals=soup+roast bottles=2 turn=shrine %s RD.HOME=1" % FULL,
     "base=all meals=stew+tea bottles=2 turn=elite %s RD.HOME=1 SLIP=0.5" % FULL,
     "base=none %s SLIP=0.5" % FULL,
+    # with the treasure (rules/things.py)
+    "THINGS=1 base=none lands=0",
+    "THINGS=1 base=forge:3 weapons=Tank:Heavy_Mace,Warrior:Long_Spear,Mage:Quick_Wand,Healer:Bell_Mace lands=0 RD.HOME=1",
+    "THINGS=1 base=forge:2 weapons=Tank:Wall_Shield,Mage:Crystal_Staff burdens=chests+falls lands=3 SLIP=0.5",
+    "THINGS=1 base=still:3,hall:3 bottles=Firepot+Red_Bottle relics=Feast_Bell+Golem's_Heart lands=2 RD.HOME=1 SLIP=0.5",
+    "THINGS=1 base=still:2,hall:2 bottles=Smelling_Salts+Thunder_Jar relics=Thorn_Rose burdens=late",
+    "THINGS=1 base=all meals=roast+stew bottles=Fog_Bottle+Blue_Bottle weapons=Warrior:Twin_Daggers,Healer:Lamp_Staff relics=Void_Eye+Chief's_Horn turn=trader "
+    "burdens=chests+bosses lands=6 RD.HOME=1",
+    "THINGS=1 base=all meals=tea+soup bottles=2 weapons=Mage:Spellbook relics=Stone_Crown turn=elite %s+chests RD.HOME=1 SLIP=0.5" % FULL,
 )
 
 if __name__ == "__main__":
