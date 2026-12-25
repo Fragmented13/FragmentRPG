@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Worn_Boss_Platter.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Worn_Boss_Platter_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.25,
+      "Y": -0.5,
+      "Z": -2.25
+    },
+    "Max": {
+      "X": 2.25,
+      "Y": 3.72,
+      "Z": 2.25
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Boss_Platter/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Boss_Platter/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Boss_Platter/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

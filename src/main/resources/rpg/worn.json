@@ -1,5 +1,5 @@
 {
- "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's. A shield (hit, fall, bursts: how long its clips Hit3 .. Hit1, Fall1 and Break are, ms; design/render/wards6.py) has a Loop for how much of it is left: 3 whole, 2 cracked, 1 its last plate.",
+ "about": "What a body wears (stage/Wear.java, world/WornCue.java). Written by design/render/worn3.py; never by hand. worn, by word: model, a model asset of the pack with the clips On, Loop and Off (beast: a second one, _Beast, for a body longer than it is tall); at: feet (round the body, on the floor), head (at its head) or body (on its near side, facing the fight's eye); whole (halves6.py): drawn in blocks for a body so tall (tall), at its feet and turned as it is turned. on, loop and off: how long the clips are, ms; steps: the counts it has a Loop for (Loop1 ...), 0 for one with none. same: a plate's word that wears another's. shields: what a shield is made of, by the move that lays it (any other: ward). heads: where a creature's head is, in blocks from its feet (ahead, up) and its size beside a person's. A shield (hit, fall, bursts: how long its clips Hit3 .. Hit1, Fall1 and Break are, ms; design/render/wards6.py) has a Loop for how much of it is left: 3 whole, 2 cracked, 1 its last plate.",
  "worn": {
   "burn": {
    "what": "Burn: flames stand on coals round its feet and lick up its sides; sparks climb past it.",
@@ -711,6 +711,155 @@
    "hit": 433,
    "fall": 667,
    "bursts": 667
+  },
+  "boss belly": {
+   "what": "The Brute's belly has swollen till its seams stand open: light shows in them, and whatever is alive in there kicks, left, right. It is as large as his fall finds it.",
+   "model": "Rpg_Worn_Boss_Belly",
+   "beast": false,
+   "at": "whole",
+   "on": 1400,
+   "loop": 2000,
+   "off": 300,
+   "steps": 0,
+   "tall": 2.67
+  },
+  "boss crown down": {
+   "what": "The blow that brought the Chieftain to his knees has struck the crown from his head: it turns over twice, rings on the ground before him and lies there, one tusk broken, and shines: as long as it lies there every hit on him is critical.",
+   "model": "Rpg_Worn_Boss_Crown_Down",
+   "beast": false,
+   "at": "whole",
+   "on": 1233,
+   "loop": 1833,
+   "off": 267,
+   "steps": 0,
+   "tall": 2.31
+  },
+  "boss crown": {
+   "what": "He has snatched his crown up and jammed it back on: it sits crooked, one tusk short, and will not come straight again. Two rings of heat go out from it.",
+   "model": "Rpg_Worn_Boss_Crown",
+   "beast": false,
+   "at": "whole",
+   "on": 1167,
+   "loop": 2667,
+   "off": 267,
+   "steps": 0,
+   "tall": 2.31
+  },
+  "boss thorns": {
+   "what": "Two arms of thorn as thick as a man have broken out of the ground at Hedera's shoulders, a red rose open on each: they strike, one, two, and stand over her.",
+   "model": "Rpg_Worn_Boss_Thorns",
+   "beast": false,
+   "at": "whole",
+   "on": 1500,
+   "loop": 3000,
+   "off": 400,
+   "steps": 0,
+   "tall": 3.22
+  },
+  "boss furnace": {
+   "what": "A plate has burst from the Golem's chest and is gone; behind it the furnace stands open, and its heart beats: twice, and twice again.",
+   "model": "Rpg_Worn_Boss_Furnace",
+   "beast": false,
+   "at": "whole",
+   "on": 1467,
+   "loop": 2000,
+   "off": 300,
+   "steps": 0,
+   "tall": 2.89
+  },
+  "boss platter": {
+   "what": "The Feastmaster's kitchen has failed him: over his shoulder he carries a silver dish now, and what sticks out under its lid are a goblin's ears. Somebody knocks, twice.",
+   "model": "Rpg_Worn_Boss_Platter",
+   "beast": false,
+   "at": "whole",
+   "on": 1333,
+   "loop": 2500,
+   "off": 333,
+   "steps": 0,
+   "tall": 2.94
+  },
+  "boss claws": {
+   "what": "The hide of the Voidtaken Bear has split along its back: out of the slit two more claws have grown, black glass with violet edges. They strike, one, two, and stay raised.",
+   "model": "Rpg_Worn_Boss_Claws",
+   "beast": false,
+   "at": "whole",
+   "on": 1433,
+   "loop": 2667,
+   "off": 300,
+   "steps": 0,
+   "tall": 2.2
+  },
+  "boss crust": {
+   "what": "The crust of the giant breaks where it was hit: its slabs fall, and in the stone under them stands violet light, in lines that all run to the blade in its chest.",
+   "model": "Rpg_Worn_Boss_Crust",
+   "beast": false,
+   "at": "whole",
+   "on": 1667,
+   "loop": 2333,
+   "off": 300,
+   "steps": 0,
+   "tall": 4.67
+  },
+  "boss eyes": {
+   "what": "Its tentacles have withered, and the Great Void Eye does not need them any more: on both sides of it a lid opens in the air, and behind each is another eye. They look at you, one, two.",
+   "model": "Rpg_Worn_Boss_Eyes",
+   "beast": false,
+   "at": "whole",
+   "on": 1267,
+   "loop": 3333,
+   "off": 333,
+   "steps": 0,
+   "tall": 3.49
+  },
+  "elite armoured": {
+   "what": "Armoured: two shoulder plates of iron, a spike on each, a stud of brass: they slam on from both sides.",
+   "model": "Rpg_Worn_Elite_Armoured",
+   "beast": false,
+   "at": "feet",
+   "on": 700,
+   "loop": 2000,
+   "off": 267,
+   "steps": 0
+  },
+  "elite swift": {
+   "what": "Swift: a pair of wings at its heels, the colour of wind, that never stand still.",
+   "model": "Rpg_Worn_Elite_Swift",
+   "beast": false,
+   "at": "feet",
+   "on": 733,
+   "loop": 800,
+   "off": 233,
+   "steps": 0
+  },
+  "elite regenerating": {
+   "what": "Regenerating: green shoots stand round its feet, and small crosses of light rise from them.",
+   "model": "Rpg_Worn_Elite_Regenerating",
+   "beast": false,
+   "at": "feet",
+   "on": 733,
+   "loop": 1500,
+   "off": 267,
+   "steps": 0
+  },
+  "elite vengeful": {
+   "what": "Vengeful: a ring of iron thorns turns about it, each red-hot at its point: whoever fells it is struck.",
+   "model": "Rpg_Worn_Elite_Vengeful",
+   "beast": false,
+   "at": "feet",
+   "on": 733,
+   "loop": 4000,
+   "off": 233,
+   "steps": 0
+  },
+  "elite splitting": {
+   "what": "Splitting: a pale mask that has come apart down its middle; its halves hang at its two sides, and would be two.",
+   "model": "Rpg_Worn_Elite_Splitting",
+   "beast": false,
+   "at": "feet",
+   "on": 767,
+   "loop": 1833,
+   "off": 233,
+   "steps": 0
   }
  },
  "same": {

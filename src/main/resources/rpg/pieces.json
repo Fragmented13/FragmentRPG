@@ -100,6 +100,8 @@
   "Crown_Rolls": {"model": "Rpg_Moment_Crown_Rolls", "ms": 3567, "tall": 3.34, "wide": 4.69},
   "Rose_Closes": {"model": "Rpg_Moment_Rose_Closes", "ms": 3767, "tall": 2.36, "wide": 5.92},
   "Fire_Goes_Out": {"model": "Rpg_Moment_Fire_Goes_Out", "ms": 3533, "tall": 3.07, "wide": 6.06},
+  "Way_Reach": {"model": "Rpg_Moment_Way_Reach", "on": 2633, "loop": 2500, "off": 800, "tall": 4.83, "wide": 5.38},
+  "Way_Cold": {"model": "Rpg_Moment_Way_Cold", "on": 2633, "loop": 2500, "off": 800, "tall": 4.15, "wide": 4.78},
   "Hawk": {"model": "Rpg_Guest_Fire_Hawk", "on": 1000, "loop": 2400, "off": 600, "tall": 1.5, "wide": 1.5},
   "Great_Shield": {"model": "Rpg_Guest_Great_Shield", "on": 533, "loop": 2000, "off": 333, "idle": "Loop3", "tall": 1.5, "wide": 1.5},
   "Standing_Arrows": {"model": "Rpg_Guest_Standing_Arrows", "on": 533, "loop": 2000, "off": 333, "idle": "Loop6", "tall": 1.5, "wide": 1.5},
