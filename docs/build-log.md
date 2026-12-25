@@ -4281,3 +4281,55 @@ the profile remembers it for good. The scene and its lines: `moments.json` (`mee
 
 **A wrong tool of ours**: `boot_here.py` had stopped with exit 6 since the staff of the road got a parent interaction; its stand-in for an interaction had no type. Mended (f4d8dfe7).
 
+
+## 2026-12-23, 21:30 to 2026-12-24, 02:05 Central: the art pass for everything, eleven lanes
+
+**His word.** Dec 23, 21:12: "If you want instead of going to the pc, try to do the art pass for everything, seems like you are a bit already"; 22:57: "? The entire art pass for everything? Including ai is done? Like I said to do?" (read as "including the UI"). So every part of the game got
+its look, in lanes that each had one kind of thing, the elements' colours and matter fixed for all of them on one page. The five-hour limit of his plan stopped every agent a little after 2:00; nothing was lost.
+
+| Lane | What it made |
+|---|---|
+| casts | What gathers in the hand is what flies: a body of blocks for each element, ten kinds of arrow, stones and bombs that are lobbed |
+| wards | Shields of iron, light and rock that crack and burst, eight mends, nineteen gifts |
+| marks | What a status looks like on a body, waves that run over the ground row by row, what is left on the ground, how a body goes when it dies |
+| blows | Every blow lands as its own (34 pictures), the big ones' great moves as scenes |
+| screens | The whole interface: the die in its dish, the plates, cards with a painting each, pages, the crests of the great moments |
+| heroes | The band's clothes and weapons in three steps, one a land |
+| scenes | The moments between the blows: five ways of winning, a level, 92 evolutions shown as they are taken, eight bosses' entrances, the gates of the lands, the journey's end |
+| sounds | 271 new sounds, made to what is seen |
+| camp | The camp as the band's own: signs, corners, trophies of what was beaten, five places rebuilt, forks with painted signs |
+| road | The map of the journey, the ways' sheets, what the strip shows, footsteps, what is found |
+| forms | All 92 evolutions looked at twice; over thirty drawn again |
+
+Their reports: `docs/lanes-2026-12-24/`. The tool that made it possible without his PC is `design/render/reel6.py`: it plays any move, any evolution or a whole fight through the stage's own cues and films it, 0.15 s a picture (with `world/Reel` in the tests). Joined on `join/090` as each was done.
+**Claude's calls in it, his to overrule**: the band's gear grows a step with each land; whoever has something to learn waits on foot for him (row mode is the old way); blows of the lands' own enemies 35% softer (`Switches.GENTLE` .65, it was 30%); at a land's gate its name comes first, then the map;
+the gem over whom a blow is meant for is red gold, whoever aims, and blue-white only for a friend's help.
+
+## 2026-12-24, 16:29 Central onward: Claude plays his game while he is away
+
+**His words.** 16:29 "Continue"; 16:31 "yea so do all that, swarm/run agents, go ahead and run hytale your self to test, ill be away for a few moments"; 17:42 "I wont be here anymore when you take control, so that section might block you. Do whatever maybe it wont". It did not.
+
+**0.9.0-a went in, and half of its interface was red crosses.** The client packs all custom interface pictures into one atlas of 134 M px and draws a red cross for whatever finds no room; ours had grown from 38 to 121 M px and 1,622 pictures were turned away. No test here could have known. The interface's
+lane cut them to 44 M px with nothing lost on a 1920 by 1080 screen, and `AtlasTest` holds the sum at 60. **0.9.0-b** (32,070,484 bytes, sha256 `69890234...`) was installed at about 18:08 and shows every picture; the client's log has no new line about it.
+
+**Seen in his game** (two recordings of 16 minutes in `Videos/Captures`, 17:22 and 18:11): 18 of the Mage's evolutions, all of the Tank's and the Healer's; a land's crest and the map; a camp at night; the whole fight against the Feastmaster (his entrance, his anger, Dinner Bell, Belly Quake); a won fight; the page
+"Evolve a spell"; the band in its second set of clothes. It ran smoothly (no picture stood still for 0.09 s in the 110 s measured) and it is what the film tool had shown.
+
+**What only his game could show, and what was done about it**
+
+| Seen | Done |
+|---|---|
+| Red crosses in place of the small pictures | The atlas, above; proven in his game |
+| His own hair and clothes gone from the moment he turned Giant | Sent again with every change of size (`FormCue.clothes`); proven in his game |
+| A Ward she cast on herself sent purple crystals up round the enemies | What one casts on oneself flies nowhere (`StagePlayerTest`) |
+| "Turn the 6 into a 15?": a hit for 70, and a hit for 70 | The card says what Afterglow adds |
+| "Stands" over every enemy that Daybreak had dazzled | "Dazzled", and "Resists" where it failed |
+| "Deep wound" and "Sidestep" four times over one another when all four are struck | One word for neighbours who are struck by the same blow; everybody's number stays |
+| The stone of the turn hung over the number on a die that is held (Coiled Blow) | It hangs over the die |
+| The staff in his hand over an eighth of the picture | 0.7 of its size on the road, the axe 0.8 |
+| The strip at the top over a land's name; a speech over the map; the same sentence said twice; a card that names an enemy out of reach | The interface's lane |
+| Noon lit the ground green and blue: midnight, and the place's own lamps | The evolutions' lane: straight to midday, one gold |
+| "Let one skill go" is still the old bar with a stiff text; Sanctuary's card cut its line short | The interface's lane |
+| A crater's rim before the lens as the boss fell; a mage's stones still round him in the won scene; four things at once on one enemy | A new lane, `eyes`, looks at whole fights |
+
+**A test that had failed since the camp's lane** (`DayTest.onRoadsFoundInLandsToo`) was right: since a fork's ways are made to part, a quarter of them ran round behind the next clearing and some over the road that leaves it. They come from its west again (`Trail` `BEHIND`, `TrailTest`, twelve lands).
