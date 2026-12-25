@@ -1449,6 +1449,7 @@ final class Battle {
 
     /** The same, the model drawn at a size of our choosing (clips.json "scale"); 0: as the game would draw it. */
     static Ref<EntityStore> spawnAs(Store<EntityStore> store, String role, String model, double scale, Vector3d at, Rotation3f rot) {
+        if (!Realm.lives(store, at)) return null;           // it would come back later, by itself and with nobody holding it
         NPCPlugin npc = NPCPlugin.get();
         if (model != null) {
             ModelAsset asset = ModelAsset.getAssetMap().getAsset(model);

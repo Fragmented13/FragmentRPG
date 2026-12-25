@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.protocol.packets.inventory.DropItemStack;
@@ -92,6 +93,7 @@ final class Trials {
         TRIALS.put("foes", Trials::foes);
         TRIALS.put("switch", Trials::switches);
         TRIALS.put("elsewhere", Trials::elsewhere);
+        TRIALS.put("strangers", Trials::strangers);
     }
 
     private final RpgPlugin plugin;
@@ -903,6 +905,66 @@ final class Trials {
             if (store.getComponent(ref, DeathComponent.getComponentType()) != null) DeathComponent.respawn(store, ref);
             return null;
         });
+    }
+
+    // ================================================================================= ground that does not live yet
+
+    /**
+     * What is asked to stand where the ground does not live yet is not there, and does not come by itself later either: the game keeps such a body with the ground and
+     * gives it back with a mind of its own and nobody holding it (his game, Dec 24: three Warriors, an eye and a spectre too many beside the last boss).
+     */
+    private void strangers() {
+        Guest a = new Guest(31, "Counter");
+        a.comes();
+        a.dresses();
+        a.hands.quick = true;
+        if (!a.sets("rpg journey new 7")) return;
+        Vector3d far = a.on((store, ref, w) -> new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition()).add(700, 0, 0));
+        int cx = ChunkUtil.chunkCoordinate(far.x), cy = ChunkUtil.chunkCoordinate(far.y), cz = ChunkUtil.chunkCoordinate(far.z);
+        a.on((store, ref, w) -> w.getChunkStore().getChunkSectionReferenceAsync(cx, cy, cz));
+        if (!waits(() -> Boolean.TRUE.equals(a.on((store, ref, w) -> w.getChunkStore().getChunkSectionReference(cx, cy, cz) != null)), 20)) {
+            fault("the ground far off is never made: this trial proves nothing");
+            return;
+        }
+        int before = creatures(a);
+        boolean lives = a.on((store, ref, w) -> Realm.lives(store, far));
+        if (lives) fault("the ground 700 blocks off lives already: this trial proves nothing");
+        boolean stood = a.on((store, ref, w) -> {
+            Ref<EntityStore> r = Battle.spawnAs(store, "Trork_Warrior", null, new Vector3d(far), new com.hypixel.hytale.math.vector.Rotation3f());
+            return r != null && r.isValid();
+        });
+        if (stood) fault("a body stands on ground that does not live");
+        a.on((store, ref, w) -> {
+            a.foot().realm.live(far);
+            return null;
+        });
+        if (!waits(() -> Boolean.TRUE.equals(a.on((store, ref, w) -> Realm.lives(store, far))), 20)) fault("the ground far off never lives");
+        sleep(1500);
+        if (creatures(a) != before) fault("%d creatures more once the ground far off lives: %s", creatures(a) - before, a.on((store, ref, w) -> Own.others(store)));
+        else say("nobody came by himself once the ground far off lived");
+        for (String to : words.length > 0 ? List.of(String.join(" ", words)) : List.of("1 4 1", "2 4 1", "3 4 1", "3 1 1")) {
+            a.says("rpg journey back");
+            a.isHome("before " + to);
+            if (!a.sets("rpg journey jump " + to)) return;
+            if (!waits(() -> a.foot() != null && (a.foot().waits() || a.fight() != null), 40)) {
+                fault("%s: nobody ever waits there: %s", to, a.where());
+                continue;
+            }
+            for (int i = 0; i < 8 && a.fight() == null; i++) {
+                sleep(500);
+                int all = creatures(a), ours = a.on((store, ref, w) -> a.foot() == null ? -1 : a.foot().bodies());
+                if (a.fight() != null || ours < 0 || all <= ours) continue;
+                fault("%s: %d creatures stand there and %d are ours: %s", to, all, ours, a.on((store, ref, w) -> Own.others(store)));
+                break;
+            }
+            say("%s: %d creatures", to, creatures(a));
+        }
+        a.says("rpg journey back");
+        a.isHome("at the end");
+    }
+
+    private static int creatures(Guest a) {
+        return a.on((store, ref, w) -> Own.others(store).entrySet().stream().filter(e -> e.getKey().startsWith("creature ")).mapToInt(Map.Entry::getValue).sum());
     }
 
     // ================================================================================= something breaks

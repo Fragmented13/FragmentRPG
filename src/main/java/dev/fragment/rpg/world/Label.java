@@ -33,6 +33,7 @@ final class Label {
                 Quiet.note("no model named " + MODEL + ": the words over things do not show");
                 return null;
             }
+            if (!Realm.lives(store, at)) return null;
             Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
             h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(at), new Rotation3f()));
             h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));

@@ -18,6 +18,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.ClientEffectWorldSettings;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.spawn.GlobalSpawnProvider;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
@@ -354,6 +355,17 @@ final class Realm {
             for (int y = 0; y < 10; y++) s[y] = w.getChunkStore().getChunkSectionReferenceAsync(cx, y, cz, GetChunkFlags.NONE);
             return CompletableFuture.allOf(s);
         }, w);
+    }
+
+    /**
+     * Whether the ground at a place lives (its section is made and ticks). What is put on ground that does not is not refused by the game: it is
+     * taken out of the world, kept with the section, and put back by itself once that ticks, as the game's own creature with a mind of its own and
+     * nobody of ours holding it. In his game on Dec 24 the last boss had four strangers with him for that: whoever puts something down asks first.
+     */
+    static boolean lives(Store<EntityStore> store, Vector3d at) {
+        ChunkStore chunks = store.getExternalData().getWorld().getChunkStore();
+        Ref<ChunkStore> section = chunks.getChunkSectionReference(ChunkUtil.chunkCoordinate(at.x), ChunkUtil.chunkCoordinate(at.y), ChunkUtil.chunkCoordinate(at.z));
+        return section != null && section.isValid() && !chunks.getStore().getArchetype(section).contains(ChunkStore.REGISTRY.getNonTickingComponentType());
     }
 
     /** The ground round a place lives from now on, though nobody has been near it yet: a body stood where it does not is not taken by the world. */
