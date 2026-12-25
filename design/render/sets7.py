@@ -13,6 +13,7 @@ import numpy as np
 
 import blocky as B
 import fast3 as F3
+import fast3 as F
 import lens7 as L
 
 PX = 64
@@ -44,6 +45,7 @@ RAMPS = {
     "cloth": hx("240613", "4f0e1f", "851c2b", "b93634", "dd5b46", "f28d6a", "ffcfa6"), "blue": hx("080e2e", "122058", "1f3b8e", "3563c2", "5f94e6", "9ac4fa", "dcefff"),
     "steel": hx("1c2440", "46567c", "7f92b8", "b4c4de", "dfe8f5", "f6faff", "ffffff"), "storm": hx("0a2c4c", "12609c", "2fa4dc", "7fe0f4", "ccfaff", "f4ffff", "ffffff"), "mint": hx("06302e", "0f6a5e", "26ac84", "6fe0a6", "c0fad0", "f0fff2", "ffffff"),
     "light": hx("5a2e08", "a8640e", "e8a422", "ffd75a", "ffefa4", "fffbe0", "ffffff"), "blood": hx("22040e", "5a0a1c", "9c1526", "d8323a", "f56a5c", "ffb09a", "ffece0"), "mana": hx("081046", "102c82", "1854c4", "3488f0", "78c0ff", "c8e8ff", "ffffff"), "venom": hx("0e1f0c", "24461a", "4c7d22", "8fb82f", "cfe05a", "f3f7b0", "ffffff"),
+    "fair": hx("4a1a20", "80392f", "b86644", "de9763", "f4c08c", "fcdcb4", "fff4e0"), "brown": hx("1a0a12", "381a1c", "5e3027", "874d38", "ae6e4e", "d49a76", "f4cfac"), "goblin": hx("0f1c10", "223a1a", "3f6426", "648f34", "92b84a", "c4da74", "f0f6b8"),
     "marsh": hx("0c1418", "1a2a26", "2f4433", "4c6340", "74834e", "a3a868", "d8d29a"), "water": hx("061426", "0b2a44", "124a68", "1f7390", "44a3b4", "8bd3d3", "dcf7ee"),
 }
 
@@ -298,7 +300,7 @@ TILES = {
     "bark": lambda s: t_bark("bark", s), "mossy bark": lambda s: t_bark("bark", s, 0.42, 0.42), "birch": lambda s: t_bark("pale", s, 0.62), "ebony": lambda s: t_bark("ebony", s),
     "leaves": lambda s: t_leaves("leaf", s), "dusk leaves": lambda s: t_leaves("dusk", s, 0.36), "autumn leaves": lambda s: t_leaves("autumn", s, 0.50), "pine leaves": lambda s: t_leaves("pine", s, 0.38, 0.24, 5.0), "rose leaves": lambda s: t_leaves("rose", s, 0.56),
     "planks": lambda s: t_planks("oak", s), "dark planks": lambda s: t_planks("ebony", s), "snow": lambda s: t_snow(s), "ice": lambda s: t_ice(s), "crystal": lambda s: t_crystal("violet", s), "blue crystal": lambda s: t_crystal("ice", s, 0.44),
-    "gold crystal": lambda s: t_crystal("gold", s, 0.52), "red cloth": lambda s: t_cloth("cloth", s), "blue cloth": lambda s: t_cloth("blue", s), "gold cloth": lambda s: t_cloth("gold", s), "violet cloth": lambda s: t_cloth("violet", s, 0.42), "iron": lambda s: t_metal("iron", s),
+    "gold crystal": lambda s: t_crystal("gold", s, 0.52), "red cloth": lambda s: t_cloth("cloth", s), "blue cloth": lambda s: t_cloth("blue", s), "gold cloth": lambda s: t_cloth("gold", s), "violet cloth": lambda s: t_cloth("violet", s, 0.42), "green cloth": lambda s: t_cloth("leaf", s, 0.46), "teal cloth": lambda s: t_cloth("mint", s, 0.36), "white cloth": lambda s: t_cloth("bone", s, 0.72), "dark cloth": lambda s: t_cloth("void", s, 0.40), "iron": lambda s: t_metal("iron", s),
     "gold": lambda s: t_metal("gold", s, 0.60), "bone": lambda s: t_rock("bone", s, 3, 0.62, 1.2, 0.6), "water": lambda s: t_water(s), "marsh water": lambda s: t_water(s, 0.26, "marsh"), "void": lambda s: t_rock("void", s, 5, 0.44), "void stone": lambda s: t_rock("void", s, 5, 0.40),
 }
 # what each is made of, for the lens
@@ -673,6 +675,68 @@ def side_of_coin(ramp="gold", sign="die", n=48, seed=1):
     seen = oct_ < 0.99
     _TILES[key] = np.ascontiguousarray(np.dstack([tone(ramp, quant(v, 15)), np.where(seen, 255, 0)]).clip(0, 255).astype(np.uint8))
     return _TILES[key]
+
+
+def t_skin(ramp="fair", seed=1, base=0.56):
+    """Skin as blocks have it: nearly plain, darker toward its edges, a few lines."""
+    n = PX
+    v = base + 0.10 * (lumps(n, 3, seed) - 0.5) + 0.05 * (lumps(n, 12, seed + 5) - 0.5)
+    y = (np.arange(n) + 0.5) / n
+    return tone(ramp, quant(v + 0.05 * (0.5 - y)[:, None], 14))
+
+
+def hand(s, at, turn, k=1.0, ramp="fair", sleeve="red cloth", shut=True, wrap=None, layer=5, trim="gold", seed=1, long_=1.0, left=False, spread=5.0, curl=16, glove=None, plate="iron"):
+    """A hand as large as one likes, of blocks: a fist whose knuckles look along +z with its back up, or an open one, palm up, its fingers along +z. The arm goes along -z.
+    wrap: a cloth tied round it; glove: what a glove without fingers is of, plate: the piece of metal on its back; left: the thumb is on the other side."""
+    at, sd = np.asarray(at, float), (-1 if left else 1)
+    key = ("skin", ramp, seed)
+    if key not in _TILES:
+        _TILES[key] = np.ascontiguousarray(np.dstack([t_skin(ramp, seed + i) for i in range(1)] + [np.full((PX, PX), 255.0)]).clip(0, 255).astype(np.uint8))
+    tex = _TILES[key]
+
+    def put(x, y, z, size, tilt=None, name=None, mat="skin", **o):
+        box(s, at + turn @ np.array((x * sd, y, z)) * k, np.asarray(size, float) * k, name, turn if tilt is None else turn @ tilt, int(abs(x) * 90) + seed, layer, mat, tex=tex if name is None else None, **dict(dict(edge=0.7), **o))
+    if shut:
+        put(0, 0, 0, (0.98, 0.74, 0.70))
+        put(0, -0.02, 0.34, (0.92, 0.60, 0.36), tint=(0.42, 0.34, 0.38))                         # the dark between the fingers
+        for i in range(4):
+            x, y = -0.378 + 0.252 * i, (0.0, 0.035, 0.02, -0.03)[i]
+            put(x, 0.17 + y, 0.45 + 0.04 * (i in (1, 2)), (0.205, 0.40, 0.27), F.about("x", 5 * (i - 1.5)))
+            put(x, 0.36 + y, 0.40, (0.17, 0.10, 0.16), F.about("x", 24))                         # its knuckle
+            put(x, -0.20, 0.42, (0.198, 0.34, 0.30))
+            put(x, -0.42, 0.16 + 0.03 * (i in (1, 2)), (0.195, 0.20, 0.42), F.about("x", -4 * (i - 1.5)))
+        put(-0.17, -0.50, 0.40, (0.66, 0.21, 0.24), F.about("y", -14 * sd) @ F.about("z", 6 * sd))
+        put(-0.50, -0.30, 0.02, (0.22, 0.34, 0.56), F.about("y", -10 * sd))
+    else:
+        put(0, 0, 0, (0.96, 0.28, 0.90))
+        for i in range(4):
+            x, a = -0.375 + 0.25 * i, (i - 1.5) * spread * sd
+            tn = F.about("y", a) @ F.about("x", -curl)
+            q = np.array((x * sd, 0.02, 0.44))
+            for j, l in enumerate((0.36, 0.30)):
+                t2 = tn @ F.about("x", -curl * 0.9 * j)
+                c = q + t2 @ np.array((0, 0, l * 0.5))
+                box(s, at + turn @ c * k, np.array((0.215 - 0.02 * j, 0.22 - 0.03 * j, l + 0.03)) * k, None, turn @ t2, i + 3 * j, layer, "skin", tex=tex, edge=0.7)
+                q = q + t2 @ np.array((0, 0, l))
+        tn = F.about("y", -46 * sd) @ F.about("x", -24)
+        put(-0.60, 0.10, 0.10, (0.24, 0.24, 0.62), F.about("y", -40 * sd) @ F.about("x", -20))
+    if glove:
+        h = (0.80, 0.02) if shut else (0.36, 0.0)
+        put(0, h[1], -0.07, (1.04, h[0], 0.50), None, glove, "cloth")
+        put(0, h[1], 0.17, (1.06, h[0] + 0.03, 0.06), None, trim or glove, "gold" if trim else "cloth", edge=1.0)
+        if plate and shut:
+            put(0, 0.44, -0.06, (0.62, 0.09, 0.36), F.about("x", 3), plate, "gold" if plate == "gold" else "steel", edge=1.2)
+            put(0, 0.49, -0.06, (0.20, 0.07, 0.20), F.about("y", 45), "gold" if plate != "gold" else "iron", "gold", edge=1.0)
+    if wrap:
+        for i in range(3):
+            put(0.0, 0.01, -0.16 + 0.17 * i, (1.03 if shut else 1.0, 0.79 if shut else 0.33, 0.13), F.about("y", 7 * (i - 1)), wrap, "cloth")
+        put(0.42, 0.30 if shut else 0.12, -0.32, (0.10, 0.34, 0.10), F.about("z", 34 * sd), wrap, "cloth")
+    put(0, -0.01, -0.50, (0.74, 0.58, 0.36))
+    if sleeve:
+        put(0, 0, -0.76, (0.98, 0.80, 0.30), None, sleeve, "cloth")
+        if trim:
+            put(0, 0, -0.61, (1.02, 0.84, 0.08), None, trim, "gold", edge=1.0)
+        put(0, 0, -0.90 - 0.85 * long_, (0.86, 0.70, 1.7 * long_), None, sleeve, "cloth")
 
 
 def coin(s, at, r=0.3, turn=None, layer=5, face=None, ramp="gold", mat="gold", **o):

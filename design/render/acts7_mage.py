@@ -577,8 +577,8 @@ def EndlessFire(t):
     for i in range(130):                                             # the rain, slanting, and where it meets him it is steam
         at = np.array((t.rng.uniform(-3.2, 3.2), t.rng.uniform(0.0, 4.2), t.rng.uniform(-2.5, 2.8)))
         S.box(t.s, at, (0.012, t.rng.uniform(0.25, 0.6), 0.012), "ice", F.about("z", -14), i, 6, "light", glow=0.9, from_=0.0, to=0.5, cast=False, gives=0.0)
-    for i in range(7):
-        t.card(S.puff(64, 140 + i, "snow", 0.45, 0.95, thin=0.34), (t.rng.uniform(-1.3, 1.3), t.rng.uniform(2.6, 3.5), t.rng.uniform(-0.8, 0.0)), t.rng.uniform(0.7, 1.2), 0, 0, full=False, mat="cloth", cast=False)
+    for i in range(5):                                               # steam goes up beside the flame
+        t.card(S.puff(64, 140 + i, "storm", 0.30, 0.86, count=8), ((-1.35, 1.40, -1.05, 1.15, 1.62)[i], (2.35, 2.55, 3.05, 3.20, 1.95)[i], -0.9), (0.62, 0.70, 0.46, 0.42, 0.40)[i], 40 * i, 0, full=False, mat="cloth", cast=False, leak=0.4)
     S.box(t.s, (0, -0.02, -0.5), (26, 0.06, 10), "tile", None, 2, 1, "wet", rough=0.12, shine=0.10)
     W.graves(t, 36)
     hour(t, "storm", ex=1.1, tint="#ff7a24")
@@ -621,7 +621,7 @@ def Ablaze(t):
     b = t.hero("Quince", 3, (0.0, -0.15, 0.0), 10, None, turns={"R-Arm": (-30, 0, -72), "L-Arm": (-30, 0, 72), "R-Forearm": (-62, 0, 0), "L-Forearm": (-62, 0, 0)}, hold=[], size=1.10, face=(8, -2, -4), lean=(4, 0), cape=(-34, -30, -20))
     for hand, sd in (("R-Hand", 3), ("L-Hand", 8)):
         p = b[hand]
-        t.card(S.fire(96, 128, sd, 4), p + (0, 0.50, 0.10), 1.30, 0, 6, 0.70, gives=0.7)
+        t.card(S.fire(96, 128, sd, 4), p + (-0.24 if hand == "R-Hand" else 0.24, 0.32, 0.10), 0.92, 12 if hand == "R-Hand" else -12, 6, 0.70, gives=0.7)
         t.s.lamp(p + (0, 0.4, 0.5), "#ff8a2c", 5, 0.15, hard=False)
     for i, (x, y, z, h, r, sd) in enumerate(((0.0, 1.95, -0.62, 3.6, 0, 21), (-0.55, 2.2, -0.45, 2.2, 14, 24), (0.62, 2.25, -0.45, 2.2, -14, 27), (-0.30, 0.95, 0.40, 0.8, 6, 31), (0.36, 0.88, 0.40, 0.7, -6, 33), (0.18, 2.86, -0.1, 1.0, -8, 35))):
         t.card(S.fire(96, 128, sd, 5), (x, y, z), h, r, 0 if i < 3 else 6, 0.60, gives=0.35)
@@ -894,7 +894,6 @@ def Jackpot(t):
     t.eye, t.look, t.fov, t.open_, t.focus = (0.0, 1.35, 5.6), (0.0, 1.62, 0), 40, 0.05, 5.2
     for i, (x, y, z, r, a, b, c) in enumerate(((-1.28, 1.28, 0.25, 0.74, 14, 8, 10), (0.0, 1.92, 0.45, 0.86, -4, 2, -5), (1.30, 1.30, 0.2, 0.74, -16, 6, -12))):
         S.d20(t.s, (x, y, z), r, F.turned(a) @ F.about("x", b) @ F.about("z", c), 7, "gold", "blood", 0.22, "gold", 2, edge=1.0)
-    import scenes7
     coin = S.side_of_coin()
     for i in range(46):
         k = t.rng.uniform(0.13, 0.24)

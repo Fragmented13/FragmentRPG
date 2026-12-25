@@ -22,6 +22,9 @@ import sets7 as S
 from blocky import q_axis, q_euler, q_mul
 
 FLAT = (0.0, 0.0, 0.0)
+# how a creature hangs in the air when it is thrown, and how it takes a blow standing (turns for Take.foe)
+THROWN = dict(ArmR=(-70, 0, -70), ForeR=(-20, 0, 0), ArmL=(-110, 0, 60), LegR=(-60, 0, -14), LegL=(10, 0, 18), ShinR=(50, 0, 0), ShinL=(30, 0, 0), Jaw=(16, 0, 0))
+STRUCK = dict(ArmR=(-50, 0, -70), ForeR=(-30, 0, 0), ArmL=(-60, 0, 70), ForeL=(-30, 0, 0), LegR=(-36, 0, -8), LegL=(8, 0, 10), Jaw=(18, 0, 0))
 # px of a master: something over twice what Angel's screen shows. The pick page's card shows 300 by 245 units of it (400 by 327 px, Scene_): its window, 300 by 200, and over that a strip of 45
 # units where only who breaks out of the window is seen
 WIDE, HIGH, OVER = 860, 702, 129
@@ -139,10 +142,10 @@ class Take:
             self.s.add(m, p, turn, size, at, tint)
         return m, p
 
-    def hero(self, name, step, at, yaw=0.0, act=None, since=300, ms=400, turns=None, right=None, left=None, lean=(0, 0), hold=None, worn=None, cape=(10, 8, 6), size=1.0, layer=2, body=None, face=None):
+    def hero(self, name, step, at, yaw=0.0, act=None, since=300, ms=400, turns=None, right=None, left=None, lean=(0, 0), hold=None, worn=None, cape=(10, 8, 6), size=1.0, layer=2, body=None, face=None, ramp=None):
         """One of the ten, as band6 stands them, with more to say about it. act: a role of the stage's clips (windup, attack, guard, victory); turns: {bone: (x, y, z)} on top of
         it, or ("=", x, y, z) in its place; right, left: how the held things lie; lean: the whole body ahead and to a side; hold: other things in the hands [(model, hand)];
-        cape: how far each length of it is blown out; face: (yaw, pitch, roll) the head looks in the scene, whatever the body does. Returns where each bone is: {bone: place}."""
+        cape: how far each length of it is blown out; face: (yaw, pitch, roll) the head looks in the scene, whatever the body does; ramp: a likeness of them in one matter's colours. Returns where each bone is: {bone: place}."""
         import band6 as N
         import gear6 as G
         cls = N.CLASS[name]
@@ -159,6 +162,13 @@ class Take:
         lane = F.turned(yaw) @ tilt
         way = F.turned(yaw + (p.get("body", 0) if body is None else body)) @ tilt
         s = self.s
+
+        def add(m, pose, turn, k, at_):
+            own = m.atlas
+            if ramp is not None:
+                m.atlas = turned_to(own, ramp)
+            s.add(m, pose, turn, k, at_)
+            m.atlas = own
         faces = flesh.faces({b: (FLAT, q, {}) for b, q in p["turns"].items()})
         if face is not None:
             p["turns"]["Head"] = quat(flesh.node("Chest")[0].T @ way.T @ facing(face))
@@ -168,7 +178,7 @@ class Take:
         spots = {}
         tank = cls == "Tank"
         with s.use("cloth" if not tank else "plain", layer, metal="steel" if tank else None):
-            s.faces(faces, flesh.atlas, way, size, base)
+            s.faces(faces, flesh.atlas if ramp is None else turned_to(flesh.atlas, ramp), way, size, base)
 
         def bone(n):
             r, t = flesh.node(n)
@@ -178,7 +188,7 @@ class Take:
             spots[n] = base + way @ c * size / 64
         r, c = bones["Head"]
         with s.use("skin", layer):
-            s.add(head, None, way @ r, k * size, base + way @ (c - r @ off * k) * size / 64)
+            add(head, None, way @ r, k * size, base + way @ (c - r @ off * k) * size / 64)
         with s.use("plain", layer):
             for what, hand in ((G.OWN.get(name) or G.GEAR[cls](step)) if hold is None else hold):
                 m = kept_gear(what, step) if isinstance(what, str) else what
@@ -186,7 +196,7 @@ class Take:
                 grip = ch + rh @ np.array((0, -1.0, 0))
                 q = p.get(hand)
                 lie = lane @ B.q_to_mat(q)[:3, :3] if q is not None else way @ rh @ F.about("x", 90)
-                s.add(m, m.pose("Loop", ms) if m.clips else None, lie, size, base + way @ grip * size / 64)
+                add(m, m.pose("Loop", ms) if m.clips else None, lie, size, base + way @ grip * size / 64)
                 spots[hand] = (base + way @ grip * size / 64, lie)
             for what in (G.WEARS[cls](step, name) if worn is None else worn):
                 for m, node in G.worn_model(what):
@@ -197,10 +207,21 @@ class Take:
                     if "Cape1" in m.index:
                         pose = {"Cape%d" % (i + 1): (FLAT, q_axis("x", a), {}) for i, a in enumerate(cape)}
                         with s.use("cloth", layer):
-                            s.add(m, pose, way @ r, size, base + way @ c * size / 64)
+                            add(m, pose, way @ r, size, base + way @ c * size / 64)
                         continue
-                    s.add(m, pose, way @ r, size, base + way @ c * size / 64)
+                    add(m, pose, way @ r, size, base + way @ c * size / 64)
         return spots
+
+    def gear(self, what, step, at, turn=None, size=1.0, layer=2, middle=None, **o):
+        """A thing one of the ten holds, lying or standing by itself. middle: "mid" for its middle at at, else its grip."""
+        m = kept_gear(what, step)
+        turn, at = np.eye(3) if turn is None else turn, np.asarray(at, float)
+        p = m.pose("Loop", 300) if m.clips else {}
+        if middle == "mid":
+            v = m.faces(p)[0].reshape(-1, 3)
+            at = at - turn @ ((v.min(0) + v.max(0)) / 2 * size / 64)
+        with self.s.use("plain", layer, **o):
+            self.s.add(m, p, turn, size, at)
 
     def foe(self, name, at, yaw=0.0, high=2.0, turns=None, lean=(0, 0), layer=4, hide=(), tint=None, mat="cloth", metal="steel", foot=True, face=None, ramp=None, **o):
         """A creature with its body (foes7.py). high: blocks; turns: {ArmR: (x, y, z), ...}; lean: the whole body back or ahead and to a side; foot: it stands on at (else at is
@@ -292,6 +313,17 @@ class Take:
     def flash(self, a, b, wide=0.7, seed=1, ramp="storm", glow=3.0, layer=6, forks=3, w=256, h=64, **o):
         """Lightning from a to b."""
         S.strip(self.s, a, b, wide, S.bolt(seed, w, h, ramp, forks), self.eye, layer, **dict(dict(glow=glow, gives=0.4, from_=0.05, to=0.70), **o))
+
+    def arc(self, at, high, roll=0.0, ramp="steel", arc=170, thick=0.24, glow=0.9, seed=1, face=None, layer=6, n=192, **o):
+        """The track a blade leaves: a crescent about a place, its middle to the right before roll."""
+        self.card(S.slash(n, n, seed, ramp, arc, thick), at, high, roll, layer, glow, face=face, **dict(dict(gives=0.3), **o))
+
+    def crowd(self, names, at, yaw=0.0, high=2.0, apart=1.0, layer=4, **o):
+        """Several of a kind side by side, each a little different."""
+        for i, n in enumerate(names):
+            r = self.rng
+            self.foe(n, (at[0] + (i - (len(names) - 1) / 2) * apart, at[1], at[2] + r.uniform(-0.25, 0.25)), yaw + r.uniform(-14, 14), high * r.uniform(0.94, 1.06),
+                     dict(ArmR=(r.uniform(-60, 10), 0, r.uniform(-20, 0)), ArmL=(r.uniform(-60, 10), 0, r.uniform(0, 20)), LegR=(r.uniform(-24, 24), 0, -4), LegL=(r.uniform(-24, 24), 0, 4)), layer=layer, **o)
 
     # ---- the picture
     def draft(self, size=(WIDE // 2, HIGH // 2)):
