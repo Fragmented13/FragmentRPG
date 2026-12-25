@@ -65,6 +65,9 @@ final class Between {
 
     // ================================================================================= a land begins
 
+    /** So often the gate has been asked for, every half second, where the ground would not take it yet. */
+    private int asked;
+
     /** He stands at the beginning of a land: its gate is before him, shut, and opens as its name comes (the clip has that beat of waiting in it: moments6.gate). */
     void gate() {
         String word = GATES.get(o.realm.land());
@@ -76,6 +79,11 @@ final class Between {
         if (Double.isNaN(y)) return;
         p.y = y;
         long now = System.currentTimeMillis();
+        if (!Realm.lives(store(), p)) {                     // the ground there does not live yet: a moment later, as long as he stands before it
+            o.realm.live(p);
+            if (++asked <= 24) o.later(500, this::gate);
+            return;
+        }
         PieceCue gate = PieceCue.stand(store(), word, p, PieceCue.toward(p, him), 1, 600_000, false, now);
         if (gate == null) return;
         o.log("the land's gate stands at %.0f %.0f %.0f", p.x, p.y, p.z);

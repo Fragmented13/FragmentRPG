@@ -166,6 +166,15 @@ final class OnFoot implements Questions.Host {
         return waiting != null;
     }
 
+    /** (Trials) How many creatures of this world are ours just now: the band without him, who waits at the stop, the folk. */
+    int bodies() {
+        int n = 0;
+        for (BattleUnit u : band.members) if (!u.player && u.live()) n++;
+        if (waiting != null) for (BattleUnit u : waiting.foes) if (u.live()) n++;
+        for (Folk.Group g : folk.groups) for (Folk.One w : g.who) if (w.live()) n++;
+        return n;
+    }
+
     /** The game of the place he is in, or null (JourneyCheck). */
     PlaceGame game() {
         return game;
@@ -2617,9 +2626,7 @@ final class OnFoot implements Questions.Host {
             return;
         }
         if (text == null || text.isEmpty()) return;
-        Ref<EntityStore> r = Label.hang(store, at, "");
-        if (r == null) return;
-        labels.put(key, r);
+        labels.put(key, Label.hang(store, at, ""));         // null where the ground does not live yet (Realm.lives): it is hung as he comes near (signs)
         words.put(key, text);
         hung.put(key, new Vector3d(at));
     }
@@ -2637,7 +2644,11 @@ final class OnFoot implements Questions.Host {
 
     /** Every name in the world as it is seen from here; eye null: he looks through another camera, and there is none. */
     private void signs(Store<EntityStore> store, Vector3d eye) {
-        for (Map.Entry<String, Ref<EntityStore>> e : labels.entrySet()) Signs.put(store, e.getValue(), hung.get(e.getKey()), words.get(e.getKey()), eye);
+        for (Map.Entry<String, Ref<EntityStore>> e : labels.entrySet()) {
+            Vector3d at = hung.get(e.getKey());
+            if ((e.getValue() == null || !e.getValue().isValid()) && eye != null && eye.distance(at) < Signs.FAR + 6) e.setValue(Label.hang(store, at, ""));
+            Signs.put(store, e.getValue(), at, words.get(e.getKey()), eye);
+        }
         for (int i = 0; i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
             boolean waits = learners.waits(i);

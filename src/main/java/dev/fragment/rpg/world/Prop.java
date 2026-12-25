@@ -278,6 +278,7 @@ final class Prop {
                 Quiet.note("the model " + def.id() + " has no animation set named " + def.clip());
                 return null;
             }
+            if (!Realm.lives(store, floor)) return null;
             Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
             h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(floor).add(0, LIFT, 0), new Rotation3f(0f, yaw, 0f)));
             h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));
