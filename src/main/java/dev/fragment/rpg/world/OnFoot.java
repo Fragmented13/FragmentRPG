@@ -231,6 +231,7 @@ final class OnFoot implements Questions.Host {
         }
         if (!bandComes(store, me, from)) return;
         Journeys.put(this);
+        FootSaves.out(id, true);
         String why;
         try {
             why = setUp(store, me);
@@ -477,6 +478,7 @@ final class OnFoot implements Questions.Host {
         if (me != null && me.isValid() && me.getStore() == store) giveBack(store, me);
         log("ends%s", reason == null ? "" : ": " + reason);
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
+        if (reason != null && !reason.startsWith(RpgPlugin.STOPS)) FootSaves.out(id, false);        // (one who quits, and a server that ends, leave him out there: Homes.returns)
         if (reason != null && reason.contains("saved")) Journeys.told(id);
         if (beyond != null) beyond.thenAccept(Realm::remove);       // (the next land, made for nobody now)
         Homes.leave(player, realm, ended);

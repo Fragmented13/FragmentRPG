@@ -45,9 +45,10 @@ final class Band {
         float head;
         long glad;
         /** Whether it stands before his eyes, and where it goes then. */
-        final Room room = new Room();
+        final Room room;
 
-        Walker(Vector3d at, float yaw) {
+        Walker(int seat, Vector3d at, float yaw) {
+            room = new Room(seat);
             feet = new Trailing.Follower(at.x, at.y, at.z);
             this.yaw = yaw;
         }
@@ -92,7 +93,7 @@ final class Band {
             }
             u.pos.set(p);
             members.add(u);
-            walkers.add(new Walker(p, yaw));
+            walkers.add(new Walker(i, p, yaw));
             lies(store, i);
         }
         return true;
