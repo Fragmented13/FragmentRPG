@@ -228,8 +228,8 @@ class ShotsTest {
                             }
                         }
                         for (double[] t : things) {
-                            double[] on = Stage.onScreen(new Stage.Seat(t[0], t[1], new Stage.Size(t[2], t[2], t[2], t[3]), false), e, v.at(), LOOK.fov(), 1920, 1080);
-                            assertTrue(on != null && on[0] > -40 && on[2] < 1960, sc.name() + " with " + who + " and " + trophy + ": what stands beside them is out of the picture, " + java.util.Arrays.toString(on));
+                            double[] on = Stage.onScreen(new Stage.Seat(t[0], t[1], new Stage.Size(Math.min(0.45, t[2]), Math.min(0.45, t[2]), t[2], t[3]), false), e, v.at(), LOOK.fov(), 1920, 1080);
+                            assertTrue(on != null && on[0] > -40 && on[2] < 1960 && on[3] < 1080, sc.name() + " with " + who + " and " + trophy + ": what stands beside them is out of the picture, " + java.util.Arrays.toString(on));
                         }
                     }
                 }
