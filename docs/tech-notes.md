@@ -3635,6 +3635,12 @@ How a held thing's long side lies in a clip: pose the player's skeleton (`tools/
   and rocks before the lens. A move that takes the hour to midnight (`Extras.MIDNIGHT`) lets every coloured lamp of the place light the ground.
 - **Smooth.** In the first 110 s of the first recording (240 pictures a second in the file) no picture stood still for 0.09 s or longer.
 - **An item has a size** (`Item.Scale`, a number, inherited): `Rpg_Road_Staff_*` 0.7 and `Rpg_Road_Battleaxe_*` 0.8, because the staff stood over an eighth of the picture all the way (`tools/hands_rpg.py` `SMALLER`).
+- **What is put on ground that does not live yet comes back by itself, with a mind of its own** (0.8.3, `UpdateLocationSystems.updateEntityInChunk`): an entity added in a section that is there but not ticking is taken out of the store at once, kept
+  with the section, and added again when that ticks. The reference is dead, so our code took it for a refusal and tried once more, with a stand-in and then with a Warrior of ours: beside the last boss stood three Warriors, an Eye, a Spectre and two skeletons that nobody held; they fought, died and
+  left their bones and scraps in his bag. `Realm.lives(store, at)` asks first, everywhere something of ours is put down (`spawnAs`, props, words, captions, bolts, worn things). `boot_here.py trial strangers` holds it: with the question left out it finds the stranger, with it none.
+- **A step that is counted by the clock can be missed.** The skill bar slides in five steps of 45 ms and its card was to go "at step 1"; after a late tick the first step is the second, and the card stood there through all the enemies' turns. What is to happen once at the beginning is asked as "the first time", not as a number
+  (`PanelCue.slide`).
+- **The second line of the game's event title is small capitals of about 13 px on 1080 lines.** What a player must read stands on the first line (`SceneCue` "title": what to know about an enemy large, its name small over it).
 - **A flip that is offered for the Afterglow alone** read "a hit for 70 ... a hit for 70". The card says what comes of it now (`Flips.tells`: ", and 35 more from Afterglow").
 
 ### Driving his game without his hand on the mouse (what worked on Dec 24)
@@ -3647,6 +3653,9 @@ How a held thing's long side lies in a clip: pose the player's skeleton (`tools/
 | Be anywhere on a journey | `/rpg journey jump <land> <day> <stop>`, `/rpg journey night <land> <day>`; the last boss of a land is day 4, stop 1 |
 | See evolutions, enemies, the band | `/rpg check 26 all`, `Tank` or a name; `/rpg check 21 foes [land]`; `/rpg check 22 band 1` |
 | End a fight won | `/rpg win` |
-| Film it | Win+Alt+R (`super+alt+r`, the system-keys grant). The file runs about 2.8 s ahead of the clock the Game Bar shows |
-**A journey's save is his**: `/rpg journey jump` and `night` write over it. Copy `mods/Fragment_RPG/{journeys,profiles,voices}` of the world aside first, and put them back with the world closed.
+| Film it | Win+Alt+R (`super+alt+r`, the system-keys grant). The file runs about 2.8 s ahead of the clock the Game Bar shows. **Look for its widget with the running clock at the top right**: once the key did nothing and half an hour was not filmed |
+| The moments round a boss | `/rpg check 25 chieftain enters half falls won`, `/rpg check 25 brute lost`, at home on flat ground |
+| Another land of the same journey | `/rpg journey back`, then `/rpg journey jump 3 4 1`: a jump out of one land into another is refused |
+**A journey's save is his**: `/rpg journey new`, `jump` and `night` write over it, and a journey won in a test builds on his home (`home/`). Copy all of `mods/Fragment_RPG/` of the world aside first, and put it back with the world closed.
+**Full control is kept until the very end**: `computer_release_full_control` clears the approval, and only he can give it again.
 

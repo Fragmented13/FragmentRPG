@@ -262,8 +262,9 @@ class WearTest {
                         assertEquals(e.getValue(), new HashSet<>(w.keys(e.getKey())), e.getKey().name + " at stage " + stageNo);
                         if (e.getKey().hp <= 0 && e.getKey().side == Unit.ENEMIES) assertEquals(Set.of(), Set.copyOf(w.keys(e.getKey())).stream().filter(x -> !x.equals("shield")).collect(java.util.stream.Collectors.toSet()), "the fallen wear no status");
                     }
-                    int worn = w.worn(now).size();
-                    assertEquals(plates.values().stream().mapToInt(Set::size).sum(), worn, "what has gone is forgotten");
+                    w.worn(now);                                    // (who has to make room begins to fold as it is asked; a while later it has)
+                    int worn = w.worn(now + 20000).size() + plates.keySet().stream().mapToInt(x -> w.folded(x).size()).sum();
+                    assertEquals(plates.values().stream().mapToInt(Set::size).sum(), worn, "what has gone is forgotten; what makes room is on the plate alone");
                     if (u == null) break;
                     Plays.answer(fight, player, u);
                 }

@@ -3,7 +3,7 @@
 ## Where things are
 | What | File |
 |---|---|
-| Every model of these moments (90 of ours; with those of other lanes that are shown again 143 names) | `design/render/moments6.py`; `export()` runs last in `worn4.py export` (it reads the other lanes' models) |
+| Every model of these moments (91 of ours; those of other lanes that are shown again are in `AGAIN`) | `design/render/moments6.py`; `export()` runs last in `worn4.py export` (it reads the other lanes' models) |
 | Their names, the length of their clips, and what each level and each of the 92 evolutions shows | `src/main/resources/rpg/pieces.json` (generated) |
 | The scenes (hand-written) | `src/main/resources/rpg/moments.json`: verb `piece`, `wins`, shots `band ...`, `gate`, `giant`; `trophy` per boss |
 | Plain | `stage/Pieces` (which clip shows at an age, where a thing stands on a body, beside the band, in the picture), `stage/Spoils` (flights of what was won), `Moments.won`, `Shots.band` |
@@ -37,3 +37,12 @@
 
 ## Films without the game
 `Reel out.jsonl victory <seed> <land> - <nth>` (with what is won, in his own eyes), `scene "<boss>" enters|won|lost - <nth>`; the board (`Board`) now plays SCENE cues: shots, creep, orbit, light, pieces, and the stone over the fallen. `tools/strip.py`, `crested.py`, `films.py`, `board.py` in this folder draw them.
+
+## Second round
+- **`arc`** (moments.json, a won scene's first beat, `shot`: the picture it is for) cleans and places. `Shots.arc` is plain and by seat; the world (`SceneCue.arc`) moves `pos`, `place` and `yaw`, never `seat`: `Battle.letGo` puts everybody back into the seats. The shot comes two ticks later, so that nobody is seen sliding from near.
+- `where` **`end`** and **`other end`** (`Pieces.place`): beyond the last of the band on the picture's right or left, however many they are.
+- The fight's lens is **44 degrees** high, not 62 (62 is the look of his own eyes in the films): work a picture out with `LOOK.fov()`.
+- `OnFoot.looksOn` cuts to his eyes 120 ms after his turn is sent (`easeAt`); `HeadRotation` still says the old direction in that tick, so nothing may fly the lens there by `headYaw`.
+- `Band.halt` ends by itself when `OnFoot.away()` is false, or when somebody is sent, waits or is gathered.
+- A growth's `turn` (pieces.json `grows`): degrees its painted side is turned from the eye. A shot of the pack has one clip, `Fly`: `AGAIN` takes it as its loop.
+- Films: `tools/won.py out.png a.jsonl,... ms ...` (won scenes with the crest over them), `tools/board2.py`, `tools/film2.py [v0 ...]` (segments).
