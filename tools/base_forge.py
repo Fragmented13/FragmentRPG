@@ -70,7 +70,7 @@ def open_hearth(b):
         for z in (-5, -1):
             b.post(x, 1, z, 4, 'Wood_Darkwood_Beam')
         b.box(x, 5, -4, x, 5, -2, 'Wood_Darkwood_Beam', DEEPER)
-    top = b.gable(-4, 4, -5, -1, 4, RED, ends=lambda x, y, z: None)
+    b.gable(-4, 4, -5, -1, 4, RED)
     for x in range(-3, 4):
         b.put(x, 4, -3, 'Wood_Darkwood_Beam', LONG)
     b.put(-4, 4, -3, 'Wood_Darkwood_Planks')
@@ -87,7 +87,6 @@ def open_hearth(b):
     b.put(-4, 1, -2, 'Furniture_Village_Crate')
     b.put(3, 1, -5, 'Bench_Trough')
     b.goal('hearth', .5, 1, -4.5)
-    return top
 
 
 BRICK = [('Soil_Clay_Brick', 1)]
@@ -157,7 +156,7 @@ def house(b):
     b.put(6, 1, -5, COAL)
     b.put(5, 1, -5, 'Furniture_Village_Crate')
     b.put(5, 1, -4, 'Deco_Iron_Stack')
-    sign(b, -4, 4, 0)
+    sign(b, 4, 4, 0)
     b.put(4, 1, 0, 'Deco_Lantern')
     b.put(-4, 1, 0, 'Furniture_Village_Crate')
     b.put(-4, 2, 0, 'Deco_Lantern')
@@ -232,5 +231,5 @@ def tower(b):
     for x in (-4, 4):
         b.put(x, 1, 1, 'Rock_Stone_Cobble_Wall')
         b.put(x, 2, 1, 'Furniture_Village_Brazier')
-    sign(b, -5, 5, 1)
+    sign(b, 4, 5, 1)
     b.goal('armoury', .5, 6, -3.5)

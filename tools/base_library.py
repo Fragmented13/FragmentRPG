@@ -88,8 +88,7 @@ def loft(b):
     for x in (-4, 0, 4):
         for z in (-13, -6):
             b.post(x, 1, z, 6, 'Wood_Darkwood_Beam')
-    y, top = b.hip(-4, 4, -13, -6, 7, BLUE, 1)
-    b.box(top[0], y, top[2], top[1], y, top[3], BLUE + '_Flat') if top[0] <= top[1] and top[2] <= top[3] else None
+    b.close(*b.hip(-4, 4, -13, -6, 7, BLUE), BLUE)
     for z in (-13, -6):                                                       # beams from post to post, and one along the middle with the lamps
         b.box(-3, 6, z, 3, 6, z, 'Wood_Darkwood_Beam', LONG)
     b.box(-3, 7, -10, 3, 7, -10, 'Wood_Darkwood_Beam', LONG)
@@ -241,7 +240,7 @@ def tower(b):
                         b.put(x, y, z, 'Wood_Oak_Trunk' if post else WHITE if y < 21 else 'Wood_Darkwood_Planks')
                 b.put(x, 21, z, 'Wood_Darkwood_Planks')
     y, top = b.hip(-3, 3, -13, -7, 22, BLUE, 1, stop=3)
-    b.box(top[0], y, top[2], top[1], y, top[3], BLUE + '_Flat')
+    b.close(y, top, BLUE)
     b.put(0, y + 1, -10, 'Rock_Gold_Brick_Wall')
     b.put(0, y + 2, -10, 'Rock_Gold_Brick_Beam')
     # the spyglass: a tube of brass on a stand, out through the open front

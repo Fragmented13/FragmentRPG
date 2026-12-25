@@ -158,10 +158,11 @@ def head(p, end):
 
 
 def rock(p):
-    i = Land([(0, 0, 8.4, 7.8), (4, 3, 6.5, 6.0)], 15, 611, wild=.2)
+    i = Land([(0, 0, 8.4, 7.8), (4, 3, 6.5, 6.0), (-7.4, -6, 6.4, 5.6)], 13, 611, wild=.2)
     i.rolls = 1.6
     i.lifts = [lambda x, z: 2.4 * max(0, 1 - math.hypot(x - 5, z - 6) / 4)]
-    i.floors = [(lambda x, z: max(0.0, math.hypot(x, z) - 5.6), 0, 2.2), (lambda x, z: max(0.0, abs(z) - 1.6) if x < 0 else 9, 0, 2.0)]
+    i.floors = [(lambda x, z: max(0.0, math.hypot(x, z) - 5.6), 0, 2.2), (lambda x, z: max(0.0, abs(z) - 1.6) if x < 0 else 9, 0, 2.0),
+                (lambda x, z: math.hypot(max(-13 - x, 0, x + 3), max(-11 - z, 0, z + 2)), 0, 1.5)]       # where the chart room stands (base_light)
     i.build(p, 'Soil_Grass', 'Rock_Stone', [('Rock_Stone', 5), ('Rock_Stone_Mossy', 3), ('Rock_Shale', 2)], [('Rock_Shale', 3), ('Rock_Slate', 4)], [(('Plant_Vine_Hanging', 4), 6), (('Plant_Roots_Leafy', 1), 2), (None, 5)])
     for (x, z), t in i.tops.items():
         r = cell(31, x, z)
@@ -178,7 +179,7 @@ def lighthouse():
         del p[(x, y, z)]
     end = tower(p)
     panes = head(p, end)
-    keep = {(x, z) for x in range(-9, 0) for z in (-1, 0, 1)}
+    keep = {(x, z) for x in range(-9, 0) for z in (-1, 0, 1)} | {(x, z) for x in range(-13, -3) for z in range(-11, -1)}
     for x, z in ((-7, 0), (-8, 0), (-7, 1), (-6, 1), (-6, -1), (-7, -1)):
         if (x, z) in i.tops:
             p.put(x, i.tops[(x, z)], z, pick(['Rock_Stone_Cobble', 'Rock_Stone_Cobble_Mossy', 'Soil_Pathway'], cell(33, x, z)))

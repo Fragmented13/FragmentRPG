@@ -5,7 +5,7 @@ A place is drawn in cells of its own: x to the right, z toward whoever comes to 
 in the open before it, at the same spot, with its keeper behind it, so that one finds it again and sees the gold arrow over it from the gate.
 
 What a level gives (Built): its blocks; `touch`, the middle of the thing one touches; `stand`, where one stands for it; `works`, where its keeper works and at
-what; `shows`, spots for what was found or won, by key; `goals`, what one must be able to walk to in it.
+what; `shows`, spots for what was found or won, by key; `goals`, what one must be able to walk to in it; `used`, spots where the others of the band make use of it.
 """
 from homekit import EAST, NORTH, SOUTH, WEST, Part, Place, cell, noise, pick, runs, spun, state
 
@@ -20,6 +20,7 @@ class Built(Part):
     def __init__(self, at, turn, level):
         super().__init__(at, turn)
         self.level, self.touch, self.stand, self.works, self.shows, self.goals, self.up = level, None, None, [], {}, {}, 0.0
+        self.used = []
 
     def touches(self, x, y, z, stand=2.1, up=0.0):
         """The thing one touches: the middle of it, seen from its front; one stands so far before it. up: how much higher than usual the arrow hangs."""
@@ -34,6 +35,10 @@ class Built(Part):
     def keeps(self, x, y, z, lx, lz, does):
         """Where its keeper works, what they look at, and at what (a motion by name: look.json knows its clips); the first is what they do most."""
         self.works.append(self.spot(x, y, z) + self.look(lx, lz) + [does])
+
+    def uses(self, does, x, y, z, lx, lz):
+        """A spot where somebody of the band who has nothing else to do makes use of the place: eats, reads, hits the dummy, fishes, sleeps."""
+        self.used.append([does] + self.spot(x, y, z) + self.look(lx, lz))
 
     def show(self, key, x, y, z, lx, lz):
         """A spot for something found: its middle, and where its front looks."""
@@ -63,6 +68,11 @@ class Built(Part):
                 e = min(x - x0, x1 - x, z1 - z)
                 if e > 0 or cell(71, *self.to(x, 0, z)) < share:
                     self.put(x, y, z, pick(of, cell(72, *self.to(x, 0, z))))
+
+    def close(self, y, top, roof):
+        """What a hipped roof leaves open at its top (as hip gives it), covered flat."""
+        if top[0] <= top[1] and top[2] <= top[3]:
+            self.box(top[0], y, top[2], top[1], y, top[3], roof + '_Flat')
 
     def lamp(self, x, y, z, name=LAMP):
         self.put(x, y, z, name)
@@ -106,12 +116,25 @@ def drawing(b, x, z):
 # ------------------------------------------------------------------------------------------------ the eight, in the order of the builder's board
 
 from base_forge import forge                                                  # noqa: E402  (they take Built from here)
+from base_hall import hall                                                    # noqa: E402
+from base_kitchen import kitchen                                              # noqa: E402
 from base_library import library                                              # noqa: E402
+from base_light import light                                                  # noqa: E402
+from base_ship import ship                                                    # noqa: E402
+from base_still import still                                                  # noqa: E402
+from base_yard import yard                                                    # noqa: E402
 
-# key: name, who keeps it, where its front stands (x, y, z of the island), which way it looks, from which stage of the home on, the least level it has, its builder
+# key: name, who keeps it, where its front stands (x, y, z of the island), which way it looks, from which stage of the home on, the least level it has, the highest that is
+# drawn (tops: above that it stands as it does there), its builder. The keys are home/Base.java's.
 PLACES = {
-    'forge': dict(name='The forge', keeper='Hester', at=(-14, 0, -10), turn=EAST, since=1, least=0, build=forge),
-    'library': dict(name='The library', keeper='Quince', at=(13, 1, 8), turn=NORTH, since=1, least=0, build=library),
+    'yard': dict(name='The training yard', keeper='Nell', at=(10, 0, -12), turn=WEST, since=1, least=1, tops=2, build=yard),
+    'forge': dict(name='The forge', keeper='Hester', at=(-17, 0, -8), turn=EAST, since=1, least=0, tops=3, build=forge),
+    'library': dict(name='The library', keeper='Quince', at=(13, 1, 8), turn=NORTH, since=1, least=0, tops=3, build=library),
+    'kitchen': dict(name='The kitchen', keeper='Cobb', at=(-17, 0, 6), turn=EAST, since=1, least=0, tops=2, build=kitchen),
+    'still': dict(name='The stillroom', keeper='Linnet', at=(14, 0, 1), turn=WEST, since=1, least=0, tops=2, build=still),
+    'hall': dict(name='The hall', keeper='Otto', at=(-11, 1, 11), turn=NORTH, since=1, least=0, tops=2, build=hall),
+    'ship': dict(name='The harbour', keeper='Kit', at=(-28, 0, -4), turn=EAST, since=2, least=0, tops=2, build=ship),
+    'light': dict(name='The chart room', keeper='Yarrow', at=(32, 1, 4), turn=WEST, since=3, least=0, tops=2, build=light),
 }
 
 
