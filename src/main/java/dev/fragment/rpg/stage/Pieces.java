@@ -66,9 +66,10 @@ public final class Pieces {
 
     /**
      * One thing a hero shows when they grow: when, which piece, or a model of the pack by its asset's name and the clips it has; where on them (hand, arm, over,
-     * chest, before, side, feet), its size, how long it stays; to: it goes there from where it was stood, over so many ms.
+     * chest, before, side, feet), its size, how long it stays; off: so far from there; turn: how far its painted side is turned away from the eye, degrees (what
+     * was made to be seen from its side, a harpoon, a row of stones).
      */
-    public record Show(int at, String piece, String where, double size, int stays, double[] off) { }
+    public record Show(int at, String piece, String where, double size, int stays, double[] off, double turn) { }
 
     /** Where a thing is on a body, in shares of its height: ahead, to its left, up. */
     private static final Map<String, double[]> ON = Map.of("feet", new double[]{0, 0, 0}, "hand", new double[]{0.10, -0.24, 0.98}, "arm", new double[]{0.16, 0.36, 0.62}, "over", new double[]{0, 0, 1.42},
@@ -88,7 +89,7 @@ public final class Pieces {
                 JsonObject s = x.getAsJsonObject();
                 double[] off = {0, 0, 0};
                 if (s.has("off")) for (int i = 0; i < 3; i++) off[i] = s.getAsJsonArray("off").get(i).getAsDouble();
-                all.add(new Show(Json.whole(s, "at", 0), Json.str(s, "piece", null), Json.str(s, "where", "feet"), Json.num(s, "size", 1), Json.whole(s, "ms", 0), off));
+                all.add(new Show(Json.whole(s, "at", 0), Json.str(s, "piece", null), Json.str(s, "where", "feet"), Json.num(s, "size", 1), Json.whole(s, "ms", 0), off, Json.num(s, "turn", 0)));
             }
             grows.put(e.getKey(), List.copyOf(all));
         }

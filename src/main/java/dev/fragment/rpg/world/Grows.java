@@ -189,7 +189,7 @@ final class Grows {
             double[] on = Pieces.on(s, o.band.sits(seat) ? SITS : Look.PERSON.tall());
             Vector3d p = new Vector3d(u.pos.x + dx * on[0] + dz * on[1], u.pos.y + on[2], u.pos.z + dz * on[0] - dx * on[1]);
             Vector3d to = eye != null ? eye : mine ? new Vector3d(p).add(dx, 0, dz) : o.band.members.get(o.band.mine).pos;
-            float turned = PieceCue.toward(p, to);
+            float turned = PieceCue.toward(p, to) + (float) Math.toRadians(s.turn());
             if (!stood) {
                 stood = true;
                 piece = PieceCue.stand(store, s.piece(), p, turned, s.size(), s.stays(), false, now);
