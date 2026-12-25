@@ -3662,6 +3662,16 @@
   "h": 34,
   "w": 34
  },
+ "Crest_AberrantBrute": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
+  "once": true,
+  "w": 760
+ },
  "Crest_CarriedBack": {
   "border": 0,
   "file": [
@@ -3689,6 +3699,46 @@
    330
   ],
   "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_Feastmaster": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
+  "once": true,
+  "w": 760
+ },
+ "Crest_FiresteelGolem": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
+  "once": true,
+  "w": 760
+ },
+ "Crest_GreatVoidEye": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
+  "once": true,
+  "w": 760
+ },
+ "Crest_Hedera": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
   "once": true,
   "w": 760
  },
@@ -3752,6 +3802,16 @@
   "once": true,
   "w": 760
  },
+ "Crest_TrorkChieftain": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
+  "once": true,
+  "w": 760
+ },
  "Crest_Victory": {
   "border": 0,
   "file": [
@@ -3759,6 +3819,26 @@
    330
   ],
   "h": 330,
+  "once": true,
+  "w": 760
+ },
+ "Crest_VoidGuardian": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
+  "once": true,
+  "w": 760
+ },
+ "Crest_VoidtakenBear": {
+  "border": 0,
+  "file": [
+   760,
+   364
+  ],
+  "h": 364,
   "once": true,
   "w": 760
  },
@@ -5406,6 +5486,311 @@
   "border": 0,
   "h": 24,
   "w": 24
+ },
+ "FoeCardL": {
+  "border": 0,
+  "file": [
+   568,
+   162
+  ],
+  "h": 162,
+  "once": true,
+  "w": 568
+ },
+ "FoeCardR": {
+  "border": 0,
+  "file": [
+   568,
+   162
+  ],
+  "h": 162,
+  "once": true,
+  "w": 568
+ },
+ "FoeShade": {
+  "border": 40,
+  "h": 112,
+  "w": 112
+ },
+ "Foe_FenStalker": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_Ghoul": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinBurner": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinFoodBearer": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinGuardian": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinLobber": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinMace": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinMiner": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinScrapper": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_GoblinThief": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_MagmaToad": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_Mosshorn": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_RootSpirit": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_SkeletonArcher": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_Spider": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_TrorkDoctorWitch": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_TrorkSentry": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_TrorkWarrior": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidCrawler": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidEye": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidFiend": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidLarva": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidNecromancer": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidSpectre": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidTentacle": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_VoidtakenGoblin": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_Wolf": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
+ },
+ "Foe_Zombie": {
+  "border": 0,
+  "file": [
+   184,
+   220
+  ],
+  "h": 220,
+  "once": true,
+  "w": 184
  },
  "Food": {
   "border": 0,
@@ -8428,6 +8813,21 @@
   ],
   "w": 1152
  },
+ "Motes_Ember": {
+  "border": 0,
+  "h": 384,
+  "sheet": [
+   144,
+   192,
+   8,
+   16
+  ],
+  "show": [
+   240,
+   320
+  ],
+  "w": 1152
+ },
  "Motes_Gold": {
   "border": 0,
   "h": 384,
@@ -8442,6 +8842,366 @@
    320
   ],
   "w": 1152
+ },
+ "Name_AberrantBrute": {
+  "border": 0,
+  "file": [
+   313,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 313
+ },
+ "Name_Feastmaster": {
+  "border": 0,
+  "file": [
+   244,
+   45
+  ],
+  "h": 45,
+  "once": true,
+  "w": 244
+ },
+ "Name_FenStalker": {
+  "border": 0,
+  "file": [
+   238,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 238
+ },
+ "Name_FiresteelGolem": {
+  "border": 0,
+  "file": [
+   324,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 324
+ },
+ "Name_Ghoul": {
+  "border": 0,
+  "file": [
+   138,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 138
+ },
+ "Name_GoblinBurner": {
+  "border": 0,
+  "file": [
+   303,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 303
+ },
+ "Name_GoblinFoodBearer": {
+  "border": 0,
+  "file": [
+   405,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 405
+ },
+ "Name_GoblinGuardian": {
+  "border": 0,
+  "file": [
+   349,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 349
+ },
+ "Name_GoblinLobber": {
+  "border": 0,
+  "file": [
+   304,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 304
+ },
+ "Name_GoblinMace": {
+  "border": 0,
+  "file": [
+   268,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 268
+ },
+ "Name_GoblinMiner": {
+  "border": 0,
+  "file": [
+   285,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 285
+ },
+ "Name_GoblinScrapper": {
+  "border": 0,
+  "file": [
+   334,
+   61
+  ],
+  "h": 61,
+  "once": true,
+  "w": 334
+ },
+ "Name_GoblinThief": {
+  "border": 0,
+  "file": [
+   272,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 272
+ },
+ "Name_GreatVoidEye": {
+  "border": 0,
+  "file": [
+   317,
+   61
+  ],
+  "h": 61,
+  "once": true,
+  "w": 317
+ },
+ "Name_Hedera": {
+  "border": 0,
+  "file": [
+   157,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 157
+ },
+ "Name_MagmaToad": {
+  "border": 0,
+  "file": [
+   274,
+   62
+  ],
+  "h": 62,
+  "once": true,
+  "w": 274
+ },
+ "Name_Mosshorn": {
+  "border": 0,
+  "file": [
+   208,
+   49
+  ],
+  "h": 49,
+  "once": true,
+  "w": 208
+ },
+ "Name_RootSpirit": {
+  "border": 0,
+  "file": [
+   231,
+   57
+  ],
+  "h": 57,
+  "once": true,
+  "w": 231
+ },
+ "Name_SkeletonArcher": {
+  "border": 0,
+  "file": [
+   334,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 334
+ },
+ "Name_Spider": {
+  "border": 0,
+  "file": [
+   139,
+   61
+  ],
+  "h": 61,
+  "once": true,
+  "w": 139
+ },
+ "Name_TrorkChieftain": {
+  "border": 0,
+  "file": [
+   331,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 331
+ },
+ "Name_TrorkDoctorWitch": {
+  "border": 0,
+  "file": [
+   419,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 419
+ },
+ "Name_TrorkSentry": {
+  "border": 0,
+  "file": [
+   272,
+   61
+  ],
+  "h": 61,
+  "once": true,
+  "w": 272
+ },
+ "Name_TrorkWarrior": {
+  "border": 0,
+  "file": [
+   304,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 304
+ },
+ "Name_VoidCrawler": {
+  "border": 0,
+  "file": [
+   281,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 281
+ },
+ "Name_VoidEye": {
+  "border": 0,
+  "file": [
+   195,
+   61
+  ],
+  "h": 61,
+  "once": true,
+  "w": 195
+ },
+ "Name_VoidFiend": {
+  "border": 0,
+  "file": [
+   235,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 235
+ },
+ "Name_VoidGuardian": {
+  "border": 0,
+  "file": [
+   307,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 307
+ },
+ "Name_VoidLarva": {
+  "border": 0,
+  "file": [
+   233,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 233
+ },
+ "Name_VoidNecromancer": {
+  "border": 0,
+  "file": [
+   389,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 389
+ },
+ "Name_VoidSpectre": {
+  "border": 0,
+  "file": [
+   266,
+   61
+  ],
+  "h": 61,
+  "once": true,
+  "w": 266
+ },
+ "Name_VoidTentacle": {
+  "border": 0,
+  "file": [
+   294,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 294
+ },
+ "Name_VoidtakenBear": {
+  "border": 0,
+  "file": [
+   325,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 325
+ },
+ "Name_VoidtakenGoblin": {
+  "border": 0,
+  "file": [
+   372,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 372
+ },
+ "Name_Wolf": {
+  "border": 0,
+  "file": [
+   115,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 115
+ },
+ "Name_Zombie": {
+  "border": 0,
+  "file": [
+   169,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 169
  },
  "NotchFoe_1": {
   "border": 0,
@@ -9233,6 +9993,21 @@
   "border": 3,
   "h": 10,
   "w": 20
+ },
+ "Rays_Blood": {
+  "border": 0,
+  "h": 512,
+  "sheet": [
+   128,
+   128,
+   6,
+   24
+  ],
+  "show": [
+   320,
+   320
+  ],
+  "w": 768
  },
  "Rays_Gold": {
   "border": 0,
@@ -12684,6 +13459,36 @@
   "h": 420,
   "once": true,
   "w": 420
+ },
+ "VeilFoe_0": {
+  "border": 0,
+  "file": [
+   300,
+   169
+  ],
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilFoe_1": {
+  "border": 0,
+  "file": [
+   300,
+   169
+  ],
+  "h": 135,
+  "once": true,
+  "w": 240
+ },
+ "VeilFoe_2": {
+  "border": 0,
+  "file": [
+   300,
+   169
+  ],
+  "h": 135,
+  "once": true,
+  "w": 240
  },
  "VeilGold_0": {
   "border": 0,

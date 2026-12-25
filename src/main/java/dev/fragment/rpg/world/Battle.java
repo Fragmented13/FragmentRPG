@@ -212,6 +212,8 @@ final class Battle {
     /** The great moment the fight ends with (PanelCue), and since when: the road plays it to its end, he walks on under it. */
     Moment.Show crest;
     long crestAt;
+    /** Which of the things a scene tells of an enemy is the newest, by when it ends (Title); 0: none. */
+    long titled;
     long startedAt;
     int segments;
 
@@ -661,6 +663,7 @@ final class Battle {
         BattleHud.cardShown(cmd, false);
         dice.away();
         Moment.none(cmd);
+        Title.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         // the camera starts in front of the eyes and glides out to the battle
@@ -2544,6 +2547,7 @@ final class Battle {
         BattleHud.cardShown(cmd, false);
         dice.away();
         Moment.none(cmd);
+        Title.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         Voices.opens(this);                         // voice
@@ -2762,6 +2766,7 @@ final class Battle {
         drawFoes(cmd);
         dice.away();
         Moment.none(cmd);
+        Title.none(cmd);
         BattleHud.ribbon(cmd, kit, null, null, null);
         hud.send(cmd);
         fight.close();

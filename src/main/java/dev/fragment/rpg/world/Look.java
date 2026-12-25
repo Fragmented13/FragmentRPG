@@ -615,6 +615,12 @@ final class Look {
         return kit == null || !kit.has("dice") || kit.get("dice").getAsBoolean();
     }
 
+    /** Whether a scene tells of an enemy on a card and a crest of our own (kit.titles), or in the game's event title as it did until 0.9.0. */
+    boolean titles() {
+        JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;
+        return kit == null || !kit.has("titles") || kit.get("titles").getAsBoolean();
+    }
+
     /** Whether a pick, an event and a night's station are shown as pages (kit.pages), or on the bar's cells as they were until 0.7. */
     boolean pages() {
         JsonObject kit = look.has("kit") ? look.getAsJsonObject("kit") : null;

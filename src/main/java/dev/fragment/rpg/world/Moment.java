@@ -2,6 +2,7 @@ package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -11,6 +12,8 @@ import java.util.function.Consumer;
  * moment's own crest falls into it, and as it lands light bursts from behind it and stays, turning, while sparks rise beside it (after a defeat the stone in the
  * crest breaks, and ash comes down). A level's number is on the crest's die: the one the band had, and then the new one falls on it. A victory looked like a
  * line of text before that. Nothing of it stands over the band, which is in the middle and below, and all of it is gone in two seconds and a half.
+ * A boss comes in with one too ({@link #boss}), in the enemies' colours: his head before a sun of iron, his name, what is told of him on a strip as wide as its words. It
+ * stands at the picture's foot, because he is what is to be seen over it.
  *
  * <p>The drawing says what the screen shows at an instant and nothing of how it got there, so a step that is missed costs nothing; the clock is a runner.
  * Reduced motion: the crest stands there, without the fall, the wheel and the sparks.
@@ -26,8 +29,13 @@ final class Moment {
      * @param from  a level's number before, and after it: 0 for a moment that has none
      * @param line  a line under it, or null
      * @param top   where its crest hangs, and how large it is
+     * @param told  what is told of a boss who comes in, in its colours, or null; foe: it is an enemy's
      */
-    record Show(String crest, String veil, String rays, String motes, int from, int to, String line, int top, int w, int h) {
+    record Show(String crest, String veil, String rays, String motes, int from, int to, String line, int top, int w, int h, List<Lines.Run> told, boolean foe) {
+        Show(String crest, String veil, String rays, String motes, int from, int to, String line, int top, int w, int h) {
+            this(crest, veil, rays, motes, from, to, line, top, w, h, null, false);
+        }
+
         boolean level() {
             return to > 0;
         }
@@ -39,7 +47,7 @@ final class Moment {
 
         /** The middle of its light: the stone in its middle. */
         int y() {
-            return top + (int) Math.round(h * 0.415);
+            return top + (int) Math.round(h * (foe ? 0.434 : 0.415));
         }
     }
 
@@ -49,7 +57,11 @@ final class Moment {
     static final long LONG = 2500, LEVEL = 2600, LAND = 3600;
     private static final double[] FALL = {1.55, 1.24, 1.0, 0.95, 1.02, 1.0}, POP = {1.7, 1.25, 0.94, 1.0};
     private static final int VEIL = 3, SHATTER = 6;
-    private static final String[][] WHEELS = {{"Gold", "#RpgRaysGold"}, {"Plum", "#RpgRaysPlum"}, {"Pale", "#RpgRaysPale"}}, MOTES = {{"Gold", "#RpgMotesGold"}, {"Ash", "#RpgMotesAsh"}};
+    private static final String[][] WHEELS = {{"Gold", "#RpgRaysGold"}, {"Plum", "#RpgRaysPlum"}, {"Pale", "#RpgRaysPale"}, {"Blood", "#RpgRaysBlood"}},
+            MOTES = {{"Gold", "#RpgMotesGold"}, {"Ash", "#RpgMotesAsh"}, {"Ember", "#RpgMotesEmber"}};
+    /** The strip under a boss's name: how much of it is there from step to step as his crest lands, how far its words keep from its ends, how far it lies over the crest's foot. */
+    private static final double[] OPENS = {0, 0.34, 0.78, 1.03, 1.0};
+    private static final int ENDS = 30, UNDER = 14;
     /** What is said in more than one word, and what its crest is called. */
     private static final Map<String, String> SAID = Map.of("Carried back", "CarriedBack", "The road ends here", "TheRoadEndsHere", "The road is yours", "RoadIsYours", "Carried home", "CarriedHome");
 
@@ -69,6 +81,20 @@ final class Moment {
         if (to < 2 || !kit.has("Crest_Level")) return null;
         Kit.Piece p = kit.get("Crest_Level");
         return new Show("Crest_Level", null, "Plum", "Gold", to - 1, to, null, 18, p.w(), p.h());
+    }
+
+    /** A boss comes in: his crest, and what is told of him (Title.lines), or null. Null where the kit has no crest for him. */
+    static Show boss(Kit kit, String name, String said) {
+        String c = "Crest_" + Kit.key(name);
+        if (!kit.has(c)) return null;
+        Kit.Piece p = kit.get(c);
+        List<Lines.Run> told = said == null ? null : Title.lines(kit.places, said, Title.PX, Integer.MAX_VALUE, 1).getFirst();
+        return new Show(c, "VeilFoe", "Blood", "Ember", 0, 0, null, kit.places.at("RpgMomentStrip").top() + UNDER - p.h(), p.w(), p.h(), told, true);
+    }
+
+    /** How wide the strip under his name is: as wide as its words. */
+    static int strip(Kit kit, Show s) {
+        return (int) Math.ceil(Lines.drawn(kit.places, s.told(), Title.PX)) + 2 * ENDS;
     }
 
     // ---- the drawing
@@ -118,7 +144,7 @@ final class Moment {
         BattleHud.show(cmd, "#RpgMomentBlaze", blaze);
         if (blaze) {
             int side = (int) Math.round(kit.get("TwentyOurs_0").w() * (s.level() ? 1.15 : 1.7));
-            BattleHud.tex(cmd, "#RpgMomentBlaze", "TwentyOurs_" + burst);
+            BattleHud.tex(cmd, "#RpgMomentBlaze", (s.foe() ? "TwentyFoe_" : "TwentyOurs_") + burst);
             BattleHud.place(cmd, "#RpgMomentBlaze", mid - side / 2, y - side / 2, side, side);
         }
         boolean breaks = !calm && s.broken() && fell >= 0 && fell < SHATTER && out < 0;
@@ -144,6 +170,17 @@ final class Moment {
         }
         BattleHud.show(cmd, "#RpgMomentLine", s.line() != null && (calm || fell >= 2) && out < 0);
         if (s.line() != null) BattleHud.text(cmd, "#RpgMomentLine", s.line());
+        // what is told of a boss: the strip opens from its middle as his crest lands, and then its words are there
+        double open = s.told() == null || out >= 0 ? 0 : calm ? 1 : fell < 0 ? 0 : OPENS[Math.min(OPENS.length - 1, fell)];
+        Places.At strip = kit.places.at("RpgMomentStrip"), say = kit.places.at("RpgMomentSay");
+        BattleHud.show(cmd, "#RpgMomentStrip", open > 0);
+        if (open > 0) {
+            int w = (int) Math.round(strip(kit, s) * open) + 2 * kit.get("SlabFoe").pad();
+            BattleHud.place(cmd, "#RpgMomentStrip", mid - w / 2, strip.top(), w, strip.h());
+        }
+        boolean said = open > 0 && (calm || fell >= OPENS.length - 1);
+        int wide = s.told() == null ? 0 : strip(kit, s) - 2 * ENDS;
+        Lines.draw(cmd, "#RpgMomentSay", said ? s.told() : null, mid - (int) Math.round(wide / Lines.CLIENT / 2), say.top(), wide + ENDS, say.h());
     }
 
     // ---- the clock

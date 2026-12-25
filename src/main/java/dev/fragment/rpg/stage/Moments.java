@@ -236,7 +236,12 @@ public final class Moments {
         return own != null ? own : sounds.get(name);
     }
 
-    /** What a player is told of an ordinary enemy the first time he meets one, by its name in the rules. */
+    /** A line of a scene as it is read where none of it can be gold: without the stars round what to do about it (rpg/moments.json, meets). */
+    public static String plain(String said) {
+        return said == null ? null : said.replace("*", "");
+    }
+
+    /** What a player is told of an ordinary enemy the first time he meets one, by its name in the rules; what to do about it stands between two stars. */
     public Map<String, String> meets() {
         return meets;
     }

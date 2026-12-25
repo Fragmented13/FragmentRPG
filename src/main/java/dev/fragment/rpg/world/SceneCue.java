@@ -1,12 +1,9 @@
 package dev.fragment.rpg.world;
 
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.protocol.packets.interface_.EventTitleStyle;
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Grounds;
 import dev.fragment.rpg.stage.Held;
@@ -21,7 +18,7 @@ import java.util.List;
 /**
  * SCENE cues: what the moments round a fight do besides clips and sounds (rpg/moments.json): the player's sky runs to an
  * hour, the camera stands under a boss's chin, behind a shoulder or goes round the band, the boss walks to its seat and the
- * ground breaks where it treads, its name stands on the screen in the game's own title, time runs slowly, the fight's panels
+ * ground breaks where it treads, its crest or its card stands on the screen (Title), time runs slowly, the fight's panels
  * make room. All of it is the player's alone, and all of it is given back: by the scene's own last beats; by the fight's own
  * clock when one of those was lost ({@link #due}); by {@link #cut} when a click ends the scene early; by {@link #leave} when the
  * player goes, dies or the plugin stops. What is out is kept by stage.Held, which has no game in it and is tested.
@@ -47,12 +44,7 @@ final class SceneCue {
                 looks(b, false, now);
             }
             case "orbit" -> b.runners.add(new Orbit(b, c.to, Double.isNaN(c.from) ? Orbit.RADIUS : c.from, now, c.lasts));
-            case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
-                // what to know about it stands large and its name small over that: the game writes the second line so small that nobody read it (his game, Dec 24)
-                String tells = c.text == null || c.text.isBlank() ? null : c.text;
-                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(tells != null ? tells : u.shown()), tells != null ? Message.raw(u.shown()) : Message.empty(), c.to > 0 ? EventTitleStyle.Default : EventTitleStyle.Major, null,
-                        Math.max(0, c.lasts - Held.TITLE_IN) / 1000f, Held.TITLE_IN / 1000f, Held.TITLE_OUT / 1000f);
-            }
+            case "title" -> Title.show(b, u, c, now);
             case "step" -> {
                 if (u == null || b.arena == null || c.text == null) return;
                 double[] at = b.arena.lane(u.pos);
@@ -242,7 +234,7 @@ final class SceneCue {
                 end(b, Slow.class);
                 b.timeRuns(System.currentTimeMillis());
             };
-            case TITLE -> () -> EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
+            case TITLE -> () -> Title.hide(b);
             case PANELS -> () -> panels(b, true);
             case GROUND -> () -> lift(b, System.currentTimeMillis());
             case BODY -> () -> {
@@ -314,7 +306,7 @@ final class SceneCue {
             try {
                 switch (t) {
                     case SKY -> Light.clear(b.player);
-                    case TITLE -> EventTitleUtil.hideEventTitleFromPlayer(b.player, 0.1f);
+                    case TITLE -> Title.hide(b);
                     default -> { }                      // time is given back by every end of a fight; the rest goes with the fight
                 }
             } catch (RuntimeException e) {

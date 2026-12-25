@@ -1699,7 +1699,8 @@ public final class StagePlayer implements FightLog {
                     if (star != null) cues.add(Cue.lay(t, (b.flag("keep") ? Moments.KEPT : Moments.OURS) + sc.name() + "/" + b.at(), b.str("look"), b.str("where"), star, him, 0));
                 }
                 case "title" -> {
-                    if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, b.flag("small") ? 1 : NONE, line(star, moment));
+                    // (from: a boss comes in, which is worth a crest; to: an ordinary enemy's card)
+                    if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), Moments.ENTERS.equals(moment) ? 1 : NONE, b.flag("small") ? 1 : NONE, line(star, moment));
                 }
                 case "piece" -> piece(b, calm ? t + late(sc, b.at()) : t, star);
                 case "clean" -> put(t, Cue.Kind.SCENE, "clean", star, null, more ? sc.on() : sc.length(), NONE, more ? 1 : 0, null);

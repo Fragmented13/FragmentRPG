@@ -428,6 +428,8 @@
     "pages": true,
     "dice": true,
     "diceAbout": "A move's die as a stone in its dish under the turn rail (world/Throws.java); false: its numbers in words on the ribbon, as until 0.8.3 (Dec 24, 2026).",
+    "titles": true,
+    "titlesAbout": "What a scene tells of an enemy (moments.json, title): true: a card of our own the first time it is met, a crest as a boss comes in (world/Title.java, world/Moment.java); false: the game's own event title, as until 0.9.0 (Dec 24, 2026).",
     "intents": "heads",
     "intentsAbout": "Where an enemy's next move is shown while the player chooses: heads, over its body, placed by the camera's own picture; list, as the first picture of its row in the list at the right (also taken by itself where there is no picture to place it by) (Dec 22, 2026).",
     "numbersAbout": "Who draws a blow's number and its word: hud, the interface, over the body, in digits of our own; game, Hytale's own damage number (Dec 21, 2026).",
