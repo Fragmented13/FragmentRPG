@@ -3181,13 +3181,16 @@ final class Battle {
         List<double[]> others = new ArrayList<>();
         for (BattleUnit u : party) {
             double[] box = eye == null ? null : Sight.box(this, u, eye);
-            if (u.unit == acting) mine = box;
+            if (u.unit == acting) mine = box == null ? null : new double[]{box[0], box[1] - (u.place != null && worn != null && worn.state.die(u) ? DIE * (box[3] - box[1]) / u.place.size().tall() : 0), box[2], box[3]};
             else if (box != null) others.add(box);
         }
         Marks.mine(cmd, kit, mine, others);
         int[] coming = Marks.incoming(k, party, foes);
         for (int i = 0; i < coming.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? coming[i] : 0);
     }
+
+    /** How far a die that lies open over a head (a blow that is wound up) stands over it, blocks: the stone of the turn hangs over the die. */
+    private static final double DIE = 1.05;
 
     /** Whether the move somebody has raised can hit this enemy: 1 it can, -1 it cannot (behind the front row, tied to another), 0: no move is raised that is aimed at one. */
     private int aims(BattleUnit e) {
