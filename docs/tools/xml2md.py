@@ -88,7 +88,8 @@ def inline(el):
 
 
 def para(el):
-    return "".join(inline(c) + (c.tail or "") for c in el).strip() if len(el) else (el.text or "").strip()
+    text = "".join(inline(c) + (c.tail or "") for c in el).strip() if len(el) else (el.text or "").strip()
+    return text.replace("****", "")         # two bold runs side by side are one
 
 
 def block(el, out, depth=0):

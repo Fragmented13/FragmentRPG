@@ -326,9 +326,9 @@ The three games round by round, and the dice box that rolled the second and the 
 
 The core of this draft went into a rules model beside v0.3 on Dec 10 and was tuned to today's target. Both test parties cleared 66% of runs. This section is the record of that step. Your calls on it and the first slice are in the section after it. Rules v0.3 is untouched and stays the game's rules.
 
-**In the model**** at that step****:** the die and its four results, two dice, small dice for Chill and Buffet, the flip, the rolled order, two ranks with cover, enemies with range aiming at the back rank, going on, the breather and the camp, food, the Dungeon's dice, and doors.
+**In the model at that step:** the die and its four results, two dice, small dice for Chill and Buffet, the flip, the rolled order, two ranks with cover, enemies with range aiming at the back rank, going on, the breather and the camp, food, the Dungeon's dice, and doors.
 
-**Not in it ****at that step****:** class powers, reactions, trophies, dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
+**Not in it at that step:** class powers, reactions, trophies, dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
 
 | The enemies' numbers | Rules v0.3 | The d20 core, tuned |
 | --- | --- | --- |
@@ -1366,5 +1366,5 @@ The size of a hit is set first and the clear rate second. This answers your word
 
 How often the simulated player wins a whole journey of three lands with four heroes:
 
-- **T****he first eight**** enemies: 99.8 to 100%** (1,000 journeys for each of five bands). That is easy on purpose while the look is what you are testing. A person makes mistakes the simulated player does not.
-- **The ****lands’ own enemies: 1****00****%**** for ****a careful player, 9****9% for one who wastes three turns in ten, 86****% for one who wastes half of them** (your four heroes, 300 journeys each, blows 35% softer as they play from 0.9.0 on). At full strength it is 92, 66 and 14%.
+- **The first eight enemies: 99.8 to 100%** (1,000 journeys for each of five bands). That is easy on purpose while the look is what you are testing. A person makes mistakes the simulated player does not.
+- **The lands’ own enemies: 100% for a careful player, 99% for one who wastes three turns in ten, 86% for one who wastes half of them** (your four heroes, 300 journeys each, blows 35% softer as they play from 0.9.0 on). At full strength it is 92, 66 and 14%.
