@@ -487,6 +487,10 @@ class UiMarkupTest {
                 Skill s = Deck.skillAt(u, slot);
                 String good = s == null ? null : deck.good(u, s, all);
                 if (good == null) continue;
+                if (s.target == Skill.Target.ONE && s.area != Skill.Area.LINE && !good.endsWith("of them")) {              // only whom it can reach now (his game, Dec 24: "Good against Skeleton Archer" on a blade)
+                    java.util.List<String> near = dev.fragment.rpg.rules.Dice.cands(k, u, s, all).stream().map(f -> f.name).toList();
+                    for (String n : good.substring("Good against ".length()).split(", ")) assertTrue(near.contains(n), u.name + "'s " + s.name + " cannot reach the " + n);
+                }
                 Places.At chip = kit.places.at("RpgCardGood"), text = kit.places.at("RpgCardGoodText");
                 assertTrue(chip.left() + text.left() + kit.places.width(good, BattleHud.CHIP_PX) + 12 <= kit.places.at("RpgCardAll").w() - 8, good);
                 if (good.endsWith("of them")) counted++;

@@ -272,13 +272,21 @@ final class Deck {
         return p == UnitDef.Power.ENCORE ? "Your verses fill up. Doesn't use up your turn." : "Doesn't use up your turn.";
     }
 
-    /** "Good against Zombie, Ghoul", of the foes that stand; "Good against 3 of them" where the names do not fit; null for none. */
+    /** Whether a move can hit this enemy now, wherever it is aimed: not one behind the front row for a blade, nor one of the row it does not go to, nor one a trick keeps from it. */
+    boolean reaches(Unit u, Skill s, Unit f, List<Unit> foes) {
+        if (f.team != null && outOfReach(u, s, f) != null) return false;        // (out of a fight nobody is in the way)
+        if (s.area == Skill.Area.LINE) return true;                          // (it goes through the first to the one behind)
+        if (s.target == Skill.Target.ONE) return Dice.cands(k, u, s, foes).contains(f);
+        return s.area == Skill.Area.FRONT ? f.stands() == UnitDef.Rank.FRONT : s.area != Skill.Area.BACK || f.stands() == UnitDef.Rank.BACK;
+    }
+
+    /** "Good against Zombie, Ghoul", of the foes that stand and can be hit now; "Good against 3 of them" where the names do not fit; null for none. */
     String good(Unit u, Skill s, List<Unit> foes) {
         if (foes == null || s.kind != Skill.Kind.ATTACK) return null;
         List<String> weak = new ArrayList<>();
         int n = 0;
         for (Unit f : foes) {
-            if (f.hp <= 0 || Dice.weakTo(k, u, f, s) <= 0) continue;
+            if (f.hp <= 0 || Dice.weakTo(k, u, f, s) <= 0 || !reaches(u, s, f, foes)) continue;
             n++;
             if (!weak.contains(f.name)) weak.add(f.name);
         }

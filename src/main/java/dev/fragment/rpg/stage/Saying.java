@@ -65,6 +65,22 @@ public final class Saying {
         laid.replaceAll(s -> s.kind() == Voice.Kind.TALK && s.at() > now - ms ? new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), s.ms(), s.trigger(), s.at() + ms) : s);
     }
 
+    /**
+     * Something else has the screen, so long since the last call: what is said in passing meanwhile passes unheard; the keeper's word and a talk wait, and the line that
+     * showed is said again from its beginning once the screen is free.
+     */
+    public void waits(long now, long ms) {
+        laid.removeIf(s -> s.kind() != Voice.Kind.HUSH && s == read || s.kind() == Voice.Kind.BARK && s.at() <= now);
+        long late = ms;
+        for (Voice.Said s : laid) if (s.kind() != Voice.Kind.HUSH && s.at() <= now) {
+            late = now + 1 - s.at();
+            break;
+        }
+        long by = late;
+        laid.replaceAll(s -> s.kind() == Voice.Kind.HUSH || s.kind() == Voice.Kind.BARK ? s : new Voice.Said(s.kind(), s.by(), s.unit(), s.text(), s.tag(), s.ms(), s.trigger(), s.at() + by));
+        laid.sort(java.util.Comparator.comparingLong(Voice.Said::at));
+    }
+
     /** The player passed over a scene so long: what was laid for after it comes so much sooner, and the quiet kept for it is over. */
     public void sooner(long now, long ms) {
         laid.replaceAll(s -> {

@@ -708,16 +708,17 @@ final class OnFoot implements Questions.Host {
         String scene = ear.goal(this);              // voice: the meeting at the gate says what to do while it lasts
         if (scene == null && game != null && journey.step() == Journey.Step.PLACE) scene = game.line(journey.place());
         String about = scene != null && game != null ? Next.picture(Journey.Kind.PLACE, journey.place().id()) : guide.next().picture();
-        way.line(scene != null ? scene : g.line(), about, now);
-        way.mark(g.mark());
-        way.ways(g.ways());
         if (g.call() != null && scene == null) {
             int s = band.calls(store, g.call(), now);
-            if (s >= 0) ear.calls(this, s, g.call());       // voice
+            voiced = s >= 0 && !taken() && ear.calls(this, s, g.call()) ? g.call() : null;       // voice
             log("%s calls: \"%s\"", s < 0 ? "nobody" : name(s), g.call());
             beacon.flare(store, me);
             beacon.call(store, me, at, spot(guide.aim()), 1);
         }
+        String does = scene != null ? scene : g.line();
+        way.line(does != null && does.equals(voiced) ? null : does, about, now);           // (what somebody says aloud does not stand on the strip as well)
+        way.mark(g.mark());
+        way.ways(g.ways());
         if (g.carried()) {
             if (now < fetched) return true;
             fetched = now + 4000;
@@ -738,6 +739,14 @@ final class OnFoot implements Questions.Host {
             } else if (Math.hypot(t.dx(), t.dz()) > 0.5) Wander.push(store, me, t.dx() * 6, 3.0, t.dz() * 6);
         }
         return !came(g);
+    }
+
+    /** What one of the band has called to him last, aloud. */
+    private String voiced;
+
+    /** Something else than the road has the screen: the map, a page to be answered, the first page. Nobody speaks over it. */
+    boolean taken() {
+        return state == State.ASK || map != null && map.up() || firstPage();
     }
 
     /** Until when he is not set back or fetched again: a teleport takes a moment. */
@@ -1664,7 +1673,7 @@ final class OnFoot implements Questions.Host {
         piece("the evening's light", () -> light(store, dt));
         piece("the road's sounds", () -> heard.tick(store, me, at, fire(), skyHour(), now));
         standDue(store, now);
-        piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && !firstPage() && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
+        piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && !taken() && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
         piece("the first page", () -> first(at, now));
         switch (state) {
             case WALK -> {
@@ -1688,7 +1697,10 @@ final class OnFoot implements Questions.Host {
         mapped(at, now);
         if (!walks || map.up() || firstPage()) way.hide();
         else way.hand(hintA, hintB, hintKey);
-        if (state != State.ASK && !firstPage()) tell(now);
+        boolean crest = now < crestUntil;                       // (a land's name or a level stands where the strip does)
+        way.quiet(crest, now);
+        if (crest && saidUntil > now) saidUntil += (long) (dt * 1000);
+        if (state != State.ASK && !firstPage() && !crest) tell(now);
         slate(!walks);
         carries(walks && !firstPage(), now);
         way.send(now);
@@ -2263,6 +2275,8 @@ final class OnFoot implements Questions.Host {
 
     /** The moment that shows: a newer one takes its place. */
     private long moment;
+    /** Until when it does. */
+    private long crestUntil;
 
     /** He has asked for less motion (/rpg motion). */
     boolean calm() {
@@ -2272,6 +2286,7 @@ final class OnFoot implements Questions.Host {
     private void moment(Moment.Show s, long wait, long ms) {
         if (s == null) return;
         long mine = ++moment;
+        crestUntil = System.currentTimeMillis() + wait + ms;
         runners.add(Moment.play(kit, s, System.currentTimeMillis() + wait, ms, calm(), hud::send, () -> moment == mine && state != State.FIGHT));
     }
 

@@ -38,8 +38,10 @@ interface JourneyEar {
         return false;
     }
 
-    /** The one of this seat calls out to the player where to go: whoever listens may show it. */
-    default void calls(OnFoot o, int seat, String line) { }
+    /** The one of this seat calls out to the player where to go: whoever listens may show it, and says so (true): then it stands nowhere else. */
+    default boolean calls(OnFoot o, int seat, String line) {
+        return false;
+    }
 
     /** One of the band has just learned something the player chose for them (form: a spell of theirs has become another; else a card): they may say a word. */
     default void learned(OnFoot o, int seat, boolean form) { }
