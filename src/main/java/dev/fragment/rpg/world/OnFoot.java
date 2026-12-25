@@ -27,6 +27,7 @@ import dev.fragment.rpg.foot.Leading;
 import dev.fragment.rpg.foot.Next;
 import dev.fragment.rpg.foot.Questions;
 import dev.fragment.rpg.foot.Route;
+import dev.fragment.rpg.foot.Row;
 import dev.fragment.rpg.foot.Stops;
 import dev.fragment.rpg.foot.Telling;
 import dev.fragment.rpg.foot.Trailing;
@@ -2201,6 +2202,36 @@ final class OnFoot implements Questions.Host {
         Shot.Box room = Shot.Box.body(mid, 2.6, 3.9);
         for (BattleUnit u : band.members) if (u.live() && flat(u.pos, mid) < 5) room = room.with(Shot.Box.body(u.pos, 0.5, 1.9));
         return pictureOf(new Shot.Scene("the band at the end", room, room.wider(0.5), List.of(), List.of(), null, yaw, new double[]{me.x, me.y + 1.6, me.z}, false));
+    }
+
+    /** All of them stand side by side before an eye and look into it, each on the side it stood on (Row). */
+    void abreast(Vector3d eye) {
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        Ref<EntityStore> me = player.getReference();
+        if (me == null || !me.isValid()) return;
+        Vector3d mid = middle();
+        List<Integer> who = new ArrayList<>();
+        List<double[]> at = new ArrayList<>();
+        for (int i = 0; i < band.members.size(); i++) {
+            BattleUnit u = band.members.get(i);
+            if (!u.live()) continue;
+            Vector3d p = flat(u.pos, mid) < 8 ? u.pos : mid;                    // who is still far off comes into the row too
+            who.add(i);
+            at.add(new double[]{p.x, p.z});
+        }
+        List<double[]> to = Row.before(eye.x, eye.z, at, (x, z) -> !Double.isNaN(Feet.floor(world, x, mid.y, z, 1.6, 2.2)));
+        if (to == at) return;
+        for (int k = 0; k < who.size(); k++) {
+            int seat = who.get(k);
+            double x = to.get(k)[0], z = to.get(k)[1];
+            Vector3d p = new Vector3d(x, Feet.floor(world, x, mid.y, z, 1.6, 2.2), z);
+            float yaw = Realm.yaw(eye.x - x, eye.z - z);
+            if (seat != band.mine) band.wait(store, seat, new Spot("row" + k, p, yaw, 1, null), null);
+            else {
+                Battle.placeFacing(store, me, p, yaw);
+                band.members.get(seat).pos.set(p);
+            }
+        }
     }
 
     /** For a trial: who of the band stands in another of them, or has something of a fight's picture right beside them; null when each has a place of their own. */

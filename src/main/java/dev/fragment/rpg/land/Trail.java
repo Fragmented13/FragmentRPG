@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public final class Trail {
     /** What a clearing must be: how far from the one before it, how many level blocks from its middle to its edge, how high something stands there that the one before should see (0: nothing), and whether a fight may be fought there. */
-    public record Wish(double min, double max, int half, int tall, boolean fought) { }
+    public record Wish(double min, double max, int half, int tall, boolean fought, boolean fork) { }
 
     /** The clearings of LAND a fork leads to: the road before each is longer, with room for four ways to part and to meet again. */
     public static final List<Integer> FORKS = List.of(2, 6, 11);
@@ -62,7 +62,7 @@ public final class Trail {
         List<Wish> w = new ArrayList<>();
         for (int i = 0; i < LEAST.length; i++) {
             boolean camp = CAMPS.contains(i), fork = FORKS.contains(i);
-            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 14 : 22), i == 0 ? GATE_HALF : i == LEAST.length - 1 ? LAST_HALF : HALF, i == 0 || fork ? 0 : camp ? 22 : 9, i > 0 && !camp));
+            w.add(new Wish(LEAST[i], i == 0 ? 0 : LEAST[i] + (camp ? 14 : 22), i == 0 ? GATE_HALF : i == LEAST.length - 1 ? LAST_HALF : HALF, i == 0 || fork ? 0 : camp ? 22 : 9, i > 0 && !camp, fork));
         }
         return List.copyOf(w);
     }
@@ -159,6 +159,13 @@ public final class Trail {
 
     /** The first keep clearings of this road and new ones up to upTo; where two of them cannot be joined, others are taken. Null if there are none. */
     private Trail with(Map<Integer, List<LandMap.Spot>> spots, int upTo, int worth, int keep) {
+        boolean[] crossed = {false};
+        Trail t = with(spots, upTo, worth, keep, crossed);
+        return t != null || !crossed[0] || worth < GOOD ? t : with(spots, upTo, worth, keep, null);          // a fork with crossing ways is better than no road, once the good grounds have been tried
+    }
+
+    /** crossed: whether a fork was given up because its ways cross (ordered); null: such a fork is taken as it is. */
+    private Trail with(Map<Integer, List<LandMap.Spot>> spots, int upTo, int worth, int keep, boolean[] crossed) {
         List<Wish> ask = wishes.subList(Math.max(0, keep - 1), upTo);
         Set<RoadFinder.Pair> not = new HashSet<>();
         Map<Object, List<RoadFinder.Leg>> known = new HashMap<>();
@@ -166,6 +173,7 @@ public final class Trail {
             List<LandMap.Spot> found = RoadFinder.chain(map, spots, ask, keep == 0 ? null : stops.get(keep - 1), WORTH[worth][3], not, digs);
             if (found.size() < ask.size()) return null;
             Trail t = new Trail(map, wishes, seed, this, keep);
+            t.crossed = crossed;
             t.stops.addAll(keep == 0 ? found : found.subList(1, found.size()));
             int bad = t.lay(keep, known);
             if (bad == 0) return t;
@@ -203,7 +211,44 @@ public final class Trail {
         List<RoadFinder.Leg> others = part(a, half(i - 1), b, half(i), l, seed + i), all = new ArrayList<>(List.of(l));
         if (others == null) return List.of();
         all.addAll(others);
-        return all;
+        int px = a.x() + half(i - 1) + GATE + PARTING;
+        if (crossed == null || ordered(all, px, a.z(), b.x() - half(i) - GATE, b.z())) return all;
+        crossed[0] = true;
+        return List.of();
+    }
+
+    /** While a road is looked for: where it is noted that a fork's ways did not lie as their signs hang, and two other clearings are to be taken; null where such a fork may stay. */
+    private boolean[] crossed;
+
+    /**
+     * Whether the three ways of a fork lie from left to right in the order their signs have, as far as one sees from where they part, (px, pz), or to where they come together
+     * again before (ix, iz). An outer one that finds no room on its own side runs over the others, and then the sign on the right leads to the left (his game, Dec 24).
+     */
+    static boolean ordered(List<RoadFinder.Leg> ways, int px, int pz, int ix, int iz) {
+        double end = Math.min(SEEN - 6, Math.hypot(ix - px, iz - pz) - 0.6 * ENDS);
+        for (double far = 12; far <= end; far += 3) {
+            double left = bearing(ways.get(1), px, pz, far), middle = bearing(ways.get(0), px, pz, far), right = bearing(ways.get(2), px, pz, far);
+            if (!(left < middle && middle < right)) return false;
+        }
+        return true;
+    }
+
+    /** In which direction a way lies from (px, pz) where it is first so far from there, radians, 0 on along the land and less to the left. */
+    private static double bearing(RoadFinder.Leg l, int px, int pz, double far) {
+        int from = 0;
+        double least = Double.MAX_VALUE;
+        for (int k = 0; k < l.way().size(); k++) {
+            double d = Math.hypot(l.way().get(k)[0] - px, l.way().get(k)[1] - pz);
+            if (d < least) {
+                least = d;
+                from = k;
+            }
+        }
+        for (int k = from; k < l.way().size(); k++) {
+            int[] q = l.way().get(k);
+            if (Math.hypot(q[0] - px, q[1] - pz) >= far) return Math.atan2(q[1] - pz, q[0] - px);
+        }
+        return Double.NaN;
     }
 
     /** Straight out of one clearing by its east, the easiest way over the land, and straight into the next by its west. */

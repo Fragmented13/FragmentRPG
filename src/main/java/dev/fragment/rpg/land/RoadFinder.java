@@ -88,6 +88,17 @@ public final class RoadFinder {
     /** Two clearings, one after the other. */
     record Pair(Spot a, Spot b) { }
 
+    /** So much farther aside than ahead may a fork's next clearing lie, seen from where its ways part, and what each block more costs. */
+    private static final double ASIDE = 0.8, ACROSS = 8;
+
+    /**
+     * What it costs that a fork leads across the land instead of along it. Its three ways leave the parting to the left, straight on and to the right; where the next clearing lies more
+     * to a side than ahead, the outer one has no room on its own side and runs over the others, and its sign hangs over another's way (his game, Dec 24: three of eighteen forks).
+     */
+    static double across(double ahead, double aside) {
+        return ACROSS * Math.max(0, Math.abs(aside) - ASIDE * Math.max(0, ahead));
+    }
+
     /**
      * The cheapest chain of clearings going up in x, one for each wish: as far from the one before as it says, on a floor
      * as wide as it says, and with room between the two floors to leave the one by its east and reach the other by its
@@ -133,6 +144,7 @@ public final class RoadFinder {
                     double climb = Math.abs(b.y() - a.y()), room = Math.hypot(b.x() - a.x() - floors, b.z() - a.z());
                     if (climb > (more < 40 ? 0.6 * room : room - 1)) continue;                // room to climb between the two floors, and to climb gently wherever the land allows it
                     double c = cost[step - 1][i] + digs.computeIfAbsent(b, q -> dig(m, q, w.half())) + Math.abs(b.z() - mid) / 60 + 2 * Math.max(0, climb - room / 4);
+                    if (w.fork()) c += across(b.x() - a.x() - wishes.get(step - 1).half() - Trail.GATE - Trail.PARTING, b.z() - a.z());
                     if (c >= cost[step][j] || !not.isEmpty() && not.contains(new Pair(a, b))) continue;
                     c += straight(m, a, b) + (w.tall() > 0 ? 5 * hidden(m, a, wishes.get(step - 1).half(), b, w.tall()) : 0);
                     if (c >= cost[step][j]) continue;

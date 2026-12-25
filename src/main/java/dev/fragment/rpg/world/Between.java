@@ -270,6 +270,7 @@ final class Between {
         if (ending != null) return false;
         Vector3d eye = o.looksAtAll();
         if (eye == null) return false;
+        o.abreast(eye);
         ending = new Ending(eye, who, then);
         o.runners.add(ending);
         o.log("the journey's end is shown, %d ms", ENDS);
