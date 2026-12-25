@@ -304,6 +304,7 @@ class Journey:
         self.state = dict(potions=M.K["POTIONS_START"], food=int(n("FOOD_START")), dice=0, breathed=False, bought=0,
                           styles=tuple((i, p.style) for i, p in enumerate(self.party) if p.hero and p.style),
                           portent={}, camps2=0, ranks={}, ups={}, cards={}, knotwait={}, evos={}, cdeeds={}, grown={})
+        M.P.begin(self.party, self.state)       # (POINTS) what the heroes bring along
         # what the road keeps: gold and redraws (the band's), the deal's pity, places and events met, bonds by pair,
         # what lasts until dusk (today), and what waits for the next pack, fork, fire or trader
         self.r = dict(gold=0, redraws=0, looks=int(n("LOOKS")), pity={k: 0 for k in KINDS}, places=[], events=[], bonds={},
@@ -632,6 +633,7 @@ class Journey:
         if self.foot and M.D["GROWTH"]:
             self._hero_by_hero(level)
             return
+        M.P.level_up(self.party, self.state, self.level, level)         # (POINTS)
         cards = self.state["cards"]
         had = {s: dict(cards.get(s, {})) for s in self.heroes()}
         first = len(self.state.get("offers", ()))
@@ -672,6 +674,7 @@ class Journey:
             a.big() if left == "form" else a.levels(was)
             goes()
         a.levels(*lvs)
+        a.points(M.P.due(self.state, was, level) if M.D["POINTS"] else 0)
         late = lvs or left                      # (a form of the stop's is for a spell the hero had there: what the level teaches comes after it)
         if not late:                            # nobody has anything to be asked before it: the band is a level up at once
             self._risen(level)
@@ -687,7 +690,9 @@ class Journey:
         while a.asks() is not None:
             if not a.waits(self.asked):
                 goes()
-            if a.form:
+            if a.point is not None:
+                a.place(M.P.chosen(self.party[a.point].name, self.state["grown"].get(a.point, {})))
+            elif a.form:
                 may = a.form[1]
                 spell = list(may)[self.rng.pick([1] * len(may))]
                 a.become(spell, may[spell][self.rng.pick([M.G.FORMS[x].get("w", 1) for x in may[spell]])])

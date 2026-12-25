@@ -499,6 +499,17 @@ D = dict(
                         # new). Claude's call, Dec 23: nearly every fight that ran to the limit of rounds was a Tank left alone, who shielded himself every
                         # second turn and hit for 17: nobody could end it
     FORCE="",           # ... "Fireball:Meteor,Twin Flame:3,Cleave:plain": the simulated player's forms and cards, for measuring
+    # attribute points (Claude's call, Dec 25, on Angel's "Like giving plus 1 strength to the warrior"; rules/points.py and rules/content/points.json)
+    POINTS=0,           # 1: a hero places one point a level in one of six attributes, in place of the three hidden ones a level; 3, 6 and 10 of
+                        # one teach it something. With GROWTH alone. 0: as before, roll for roll
+    PLACE="",           # ... where the simulated player puts them (points.chosen): "plan", "first", an attribute, "even", "might3,vitality3,luck"
+    PT=dict(
+        AUTO=1.0,       # the points a level that still go by the class's weights, unasked
+        # what one placed point is: a weapon's fighter's Power; a caster's Strike alone; a caster's Magic; so much less from a spell for whoever has
+        # none; health; mana and flow; sidesteps and flips from fire to fire
+        MIGHT=2, ARM=3, MIND=2, MAIL=2, HEALTH=12, MANA=8, FLOW=1, SIDE=1, FLIP=1,
+        START=0,        # points a hero of the simulated player's brings along from before the run (0 to 10)
+    ),
     # the simulated player between fights
     P_CAMP=0.65,        # it camps when the party's health is under this share
     P_BIG=0.9,          # ... or under this share before a mini-boss or a boss
@@ -1035,6 +1046,7 @@ class Unit(R0.Unit):
         self.base_mana, self.base_flips, self.base_cp = self.max_mana, self.flips_max, self.cp_max
         self.base_armour, self.base_ward, self.base_hp, self.base_sides = self.armour, self.wardn, self.max_hp, self.sides_max
 
+    raw, arm, mail = None, 0, 0             # (POINTS) its numbers before any point; more on a caster's Strike; less from a spell
     wound = 0                               # (WOUNDS) health that nothing mends before the fight is over
     aimed = None                            # (AIM_SPREAD) an enemy's: whom its last move on one member went at
     hpx = 1.0                               # (ROAD) the journey's factor on this enemy's health, for whoever joins it
@@ -1973,7 +1985,7 @@ def damage(att, tgt, skl):
     """What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward."""
     stat = att.magic if skl["stat"] == "magic" else att.power
     if skl["name"] == "Strike" and bolt(att):
-        stat = K["STRIKE_MAGIC"] * att.magic
+        stat = K["STRIKE_MAGIC"] * att.magic + att.arm
     b, mul = sparts(att, skl, "mult")      # the skill's mult as att uses it: its base, then its "mul" modifiers
     raw = stat * b
     if mul != 1.0:
@@ -2010,7 +2022,7 @@ def damage(att, tgt, skl):
         raw *= D["RESIST_DMG"]
     if D["ELEMENTS"] and tgt.weak and elem(att, skl) in tgt.weak:          # a weakness (the second draft)
         raw *= D["WEAK_DMG"]
-    return raw
+    return P.felt(att, tgt, skl, raw) if D["POINTS"] else raw
 
 
 def sidesteps(tgt, dmg):
@@ -2300,6 +2312,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             dice = [d20(rng)]
             if any(modes):
                 dice.append(d20(rng))
+        over = P.turns_over(att, dice) if D["POINTS"] and gf is not None and fate is None else ""       # (POINTS) a low die on its other side
         ice = att.chill > 0 and att.side == 1 and icy(att)
         chill = d4(rng) if att.chill > 0 and not ice else 0
         bless = d4(rng) if att.side == 1 and chanted(att) else 0
@@ -2430,6 +2443,9 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
         for tgt, deg, dmg, face, rneed, spell, kept, need, kill in out:
             rx = None
             was_stag = tgt.stag
+            if D["POINTS"] and att.side == 1 and deg >= HIT and P.dodges(tgt, att, skl, dmg, gf):       # (POINTS) a sidestep out of all of it
+                res["re"]["side"] += 1
+                deg, dmg = MISS, 0
             if skl["omen"] and deg > MISS:      # (B1) an Omen landing: guarded or eaten, and its damage
                 res["st"]["omen_guarded" if tgt.guard else "omen_eaten"] = res["st"].get(
                     "omen_guarded" if tgt.guard else "omen_eaten", 0) + 1
@@ -2444,7 +2460,7 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
             res["deg"][att.side][deg] += 1
             if tgt.side == 0:
                 res["at"][0 if in_front(tgt) else 1] += 1
-            roll = "%s%s%s" % ("/".join(str(d) for d in dice), flipped, (" %+d" % (face - kept)) if face != kept else "")
+            roll = "%s%s%s" % ("/".join(str(d) for d in dice), over + flipped, (" %+d" % (face - kept)) if face != kept else "")
             if (skl["rest_best_side"] or skl.get("other_side")) and tgt is not out[0][0] and kept not in dice and kept != again:     # a turned die, marked as a flip is
                 roll += ", reads a %d" % kept
             if gf is not None and att.side == 1 and tgt.side == 0:
@@ -2607,6 +2623,8 @@ def attack(att, targets, skl, rng, log, res, free=False, follow=False, cast=None
                 tgt.hp, tgt.killer = 1, None
                 res["tr"]["stood"] += 1
                 log and log("    %s stands back up at 1" % tgt.name)
+            if D["POINTS"] and att.side == 0:           # (POINTS) whom a hit leaves with next to nothing, it fells
+                P.finish(att, tgt, deg, gf)
             if tgt.hp == 0 and tgt.side == 1 and tgt.chill > 0:
                 res["deeds"].add("ice")
             if tgt.hp == 0 and att.hero:
@@ -3605,6 +3623,8 @@ def act(u, party, foes, rng, state, log, res, again=False):
         if grown:
             G.out_of_step(u)
             G.event(u, "guard", G.Blow(u, None), G.field(u, rng, log, res))
+            if D["POINTS"]:
+                P.guards(u, u.f)
     elif kind == "power":
         u.cp_uses -= 1
         u.dawned = True
@@ -3937,6 +3957,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                         u.sides = min(u.sides_max, u.sides + 1)
                     log and log("  %s: Onrush" % u.name)
                     more = 1                    # the turn's actions still to come after this one
+                if D["POINTS"]:
+                    more += P.more_actions(u, rnd, True)
                 while True:
                     if D["GROWTH"]:
                         felled = u.gn.get("felled", 0)
@@ -3954,6 +3976,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
                         G.whole(field)
                         if declared and u.hero and u.grown is not None:
                             more += G.more_actions(u, felled)
+                        if D["POINTS"]:
+                            more += P.more_actions(u, rnd, False)
                     the_fallen(foes, party, log)
                     if D["ONRUSH_BEFORE"]:
                         if more <= 0 or u.hp <= 0 or not any(f.hp > 0 for f in foes):
@@ -4091,9 +4115,12 @@ def carried(name, level, style=None):
 SIG_OF = {"Ranger": "Skyfall"}      # a class whose Signature is not in its template
 
 
-def hero(name, level):
+def hero(name, level, placed=None, since=1):
+    """A hero of this class at this level. (POINTS) placed: what it has put into its attributes (None: as its class's plan has it), since: the
+    level a run began to have points at."""
     style = started(name)
-    u = Unit(name, template(name, style), level, 0, K["HERO_BASE"], gear=R0.gear(level), traits=level // K["HERO_TRAIT_EVERY"], hero=True)
+    base, gear = (K["HERO_BASE"], R0.gear(level)) if not D["POINTS"] else (P.hidden(level, since) - K["PER_LEVEL"] * (level - 1), 0)
+    u = Unit(name, template(name, style), level, 0, base, gear=gear, traits=level // K["HERO_TRAIT_EVERY"], hero=True)
     if D["CARRY"]:
         u.kit = [SK[n] for n in carried(name, level, style)]
     if name == "Ranger":
@@ -4112,7 +4139,9 @@ def hero(name, level):
         restat(u)
         u.flips, u.sides = u.flips_max, u.sides_max
     if D["GROWTH"] and name != "Skald":
-        G.grow(u, None)
+        G.grow(u, {"placed": P.planned(name, level) if placed is None else placed} if D["POINTS"] else None)
+        if D["POINTS"]:
+            u.flips, u.sides = u.flips_max, u.sides_max
     return u
 
 
@@ -4182,7 +4211,8 @@ def party_scale(kind):
 
 def make_party(kind, level, old=None, state=None):
     heroes, allies = PARTIES[kind]
-    party = [hero(n, level) for n in heroes] + [ally(n, level) for n in allies]
+    party = [hero(n, level) if state is None or not D["POINTS"] else hero(n, level, P.of(state, i), state.get("since", 1))
+             for i, n in enumerate(heroes)] + [ally(n, level) for n in allies]
     if state is not None:               # the run's styles and upgrades first, so that what is carried fits them
         wear(party, state)
     if old:
@@ -5057,6 +5087,7 @@ def pick_ups(party, state, frm, to, rng):
     and takes the first of UP_PICK's order among them (the simulated player's pick). With CARDS: the cards' offer; with
     GROWTH: the second version's."""
     if D["GROWTH"]:
+        P.level_up(party, state, frm, to)
         for lv in range(frm + 1, to + 1):
             if lv % 2 == 0:
                 for seat, p in enumerate(party):
@@ -5252,7 +5283,8 @@ def cards_copy(state):
     out = dict(cards={k: dict(v) for k, v in state["cards"].items()}, knotwait=dict(state["knotwait"]),
                evos={k: list(v) for k, v in state["evos"].items()}, cdeeds={k: dict(v) for k, v in state["cdeeds"].items()})
     if "grown" in state:                # (GROWTH) each seat's forms by spell and cards by step
-        out["grown"] = {k: {"forms": dict(v["forms"]), "cards": dict(v["cards"]), "trophy": v.get("trophy")}
+        out["grown"] = {k: dict({"forms": dict(v["forms"]), "cards": dict(v["cards"]), "trophy": v.get("trophy")},
+                                **({"placed": dict(v["placed"]), "last": v["last"]} if v.get("placed") else {}))
                         for k, v in state["grown"].items()}
     return out
 
@@ -5288,6 +5320,8 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
                  shrine=0, fight=0, trader=0, road=0, shown={k: 0 for k in DOORS2}, deals=0, notfirst=0,
                  ambush=0, affix=0, pw={"Grit": 0, "Onrush": 0, "Draw Deep": 0, "Daybreak": 0},
                  styles={st: 0 for st in STYLE_NAME}, style_at=[], deed_at={})
+
+    P.begin(party, state)
 
     def snap(i):
         return (i, level, [(p.hp / float(p.max_hp), p.sigc, p.flips, p.cp_uses, p.sides, p.vigils) for p in party],
@@ -5671,8 +5705,8 @@ def cmd_trace(seed):
 def setting(key, val):
     """KEY=value or KIND.key=value: a number of D, or of rules_v0's K. SET=name: a named set of them (SETS)."""
     G.forget()
-    if key == "FORCE":                  # a word, not a number
-        D["FORCE"] = val
+    if key in ("FORCE", "PLACE"):       # a word, not a number
+        D[key] = val
     elif key == "SET":
         for k, v in SETS[val].items():
             setting(k, v)
@@ -5699,6 +5733,8 @@ def setting(key, val):
 
 import growth as G                      # growth's second version (rules/growth.py); it reads this file as M
 G.bind(sys.modules[__name__])
+import points as P                      # (POINTS) attribute points (rules/points.py); it reads this file as M, and growth as G
+P.bind(sys.modules[__name__])
 import foes as F                        # (FOES) the enemies of three lands (rules/foes.py); it reads this file as M too
 F.bind(sys.modules[__name__])
 

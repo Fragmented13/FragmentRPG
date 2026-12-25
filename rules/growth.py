@@ -104,6 +104,7 @@ FIELDS = dict(
     jeer=0,             # 1: a taunt under which whoever strikes at him alone is Clumsy
     taunts=0,           # so many of his turns every enemy blow at one comes at him, beside what else the move does
     mark=None,          # what a quarry does (MARKS)
+    plus=0,             # (POINTS) so much more, flat, in each of its blows, its mend, its shield
     # filled in by the engine
     form=None, rows=(), ev=(), by=None,
 )
@@ -502,6 +503,8 @@ def regrow(u):
     trophy = TROPHIES.get(g.get("trophy"))
     if trophy:
         given.append((trophy["name"], 1, trophy))
+    if D["POINTS"]:                         # what its attributes have taught it
+        given += [(src, 1, x) for src, x in M.P.steps(g.get("placed"))]
     nums, u.own_by = {}, {}
     for src, step, x in given:
         for k, op, v in changes(x.get("mods", ()), step):
@@ -2847,6 +2850,8 @@ def killed(att, b, f):
         b.cast.kills += 1
         att.gn["felled"] = att.gn.get("felled", 0) + (not b.cast.free)
         read(att, b, "kill", f)
+        if D["POINTS"]:
+            M.P.killed(att, b, f)
         if b.skl["perch"] and b.main:
             f.todo.append(lambda: dive(att, perched(b.skl, b.share), b.tgt, f, b.skl["form"] or b.skl["name"]))
     fallen(b.tgt, att, f, b)
@@ -2868,6 +2873,8 @@ def after(att, b, f):
             told_of(att, b, f)
         return
     c, s = b.cast, b.skl
+    if D["POINTS"] and b.deg == CRIT and att.hero and not c.free:
+        M.P.crit(att)
     first = t not in c.paid_for
     c.paid_for.append(t)
     if not b.main and isinstance(s["splash_kw"], str) and b.deg >= HIT and t.hp > 0 and (b.rider or M.reach(att, s) == "spell"):
@@ -3230,6 +3237,8 @@ def fight_starts(f):
             u.flips = min(u.flips, u.flips_max) + own(u, "FLIP_FREE")
             if own(u, "GOLD") < 3:
                 u.gold = []
+            if D["POINTS"]:
+                M.P.fight_starts(u)
 
 
 def opens(f):
@@ -3309,6 +3318,8 @@ def turn_starts(u, f):
         if u.shield < most:
             u.shield = min(most, u.shield + u.aegis["grow"] * u.max_hp)
             f.tell(u.aegis["by"], u.aegis["src"], "%s's stone grows (%d)" % (u.name, u.shield))
+    if D["POINTS"] and u.side == 0:
+        M.P.turn_starts(u)
     if u.hero:
         seen = u.gn.get("seen", ({}, {}))
         u.gn["seen"] = (seen[1], {e.slot: e.hp for e in u.opp})     # their health at the start of his last turn, and of this one
@@ -3674,6 +3685,8 @@ def move_cost(u, s, c):
     """What a move costs a hero with growth: nothing for a stolen or a freed one; half after a Strike (BEATS 2)."""
     if s.get("free_use") or (c > 0 and u.gn.get("next free")):
         return 0
+    if c > 0 and D["POINTS"] and M.P.on_the_house(u, s):
+        return 0
     if c > 0 and own(u, "BEATS") >= 2 and u.gn.get("did") == "Strike" and s is not u.sig:
         return c // 2
     return c
@@ -3695,7 +3708,7 @@ def pay(u, s, f):
     hp = blood_price(u, c)
     if c > 0:
         u.gn.pop("next free", None)
-    elif u.gn.get("next free") and M.sparam(u, s, "cost") > 0:
+    elif u.gn.get("next free") and M.sparam(u, s, "cost") > 0 and not (D["POINTS"] and M.P.on_the_house(u, s)):
         u.gn.pop("next free", None)
         f.count("freed")
     if hp is None:
@@ -3717,8 +3730,12 @@ def play(u, s, tgt, used, f):
     """A hero's action as growth has it: what it costs, the move, and what waited for it to be whole."""
     if s is u.sig:
         u.sigc = -K["SIG_PER_ACTION"]
+        if D["POINTS"] and own(u, "HALF_CUP"):
+            u.sigc += 50
     f.count("cast:" + (s["form"] or s["name"]))
     paid = pay(u, s, f)
+    if D["POINTS"]:
+        s = M.P.spell_cast(u, s, f)
     if s["name"] == "Strike":
         u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * M.ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
     beats(u, s, M.sparam(u, s, "cost") > 0, f)
@@ -3739,6 +3756,8 @@ def play(u, s, tgt, used, f):
             roll(u, s, targets_at(u, s, ("body", t0)), 0.5, Cast(u, s, True), f)
     else:
         play_support(u, s, tgt, f, paid)
+    if D["POINTS"]:
+        M.P.struck_out(u, s, f)
     whole(f)
 
 
@@ -3842,7 +3861,10 @@ def quick(u, party, foes, state, used, f):
             if v >= mana_worth(u, M.cost_of(u, s), foes) * M.cost_of(u, s):
                 u.gn[k] = u.gn.get(k, 0) + 1
                 f.count("quick:" + (s["form"] or s["name"]))
-                play_support(u, s, tgt, f, pay(u, s, f))
+                paid = pay(u, s, f)
+                if D["POINTS"]:
+                    s = M.P.spell_cast(u, s, f)
+                play_support(u, s, tgt, f, paid)
                 if own(u, "QUICK_SELF") and s["kind"] == "shield" and tgt is not u:
                     shield(u, u, 0.5 * u.magic * s["mult"] * M.shield_more(u), int(s["turns"]), f, s["form"] or s["name"], s)
                 whole(f)
@@ -3895,6 +3917,7 @@ def mend_on(u, s, p, amt, f, src):
     """A mend lands on an ally and, with a splash, on those in the seats beside it (the one with the smaller share of health;
     both with splash_n 2) at that share; an ill leaves each, if the move ends one; whoever it reached may be warned (WARY)."""
     got = [(p, 1.0)]
+    amt += s["plus"]
     if s["splash"]:
         near = sorted((x for x in p.team if x is not p and x.hp > 0 and abs(x.slot - p.slot) == 1),
                       key=lambda x: (x.hp / float(x.max_hp), x.slot))
@@ -3972,14 +3995,14 @@ def play_support(u, s, tgt, f, paid=0.0):
         if s["hold"]:
             wear(tgt, "waits", 99, u, src, wounds=[], x=s["hold"], left=int(s["turns"]), **{k: s[k] for k in ("leftover", "stead", "wander")})
         else:
-            amt = u.magic * s["mult"] * M.shield_more(u)
+            amt = u.magic * s["mult"] * M.shield_more(u) + s["plus"]
             shield(u, tgt, amt, int(s["turns"]), f, src, s)
             for p in allies if s["share_shield"] and s["share_to"] == "band" else ():
                 if p is not tgt:
                     shield(u, p, amt * s["share_shield"], int(s["turns"]), f, src, s)
         f.say("  %s %s on %s" % (u.name, src, tgt.name))
     elif k == "bulwark":
-        amt = s["mult"] * u.max_hp * M.shield_more(u)
+        amt = s["mult"] * u.max_hp * M.shield_more(u) + s["plus"]
         if s["share_to"] == "pool":
             for th in things(u.team, "pool"):
                 ends(th)
@@ -4543,7 +4566,7 @@ def trait_worth(s):
 
 def heal_worth(u, s, party, foes, inc):
     """What a mend is worth, and on whom."""
-    amt = u.magic * s["mult"] * M.mend_more(u)
+    amt = u.magic * s["mult"] * M.mend_more(u) + s["plus"]
     late_ = standing_later(u)
 
     def on(p, a):
@@ -4618,7 +4641,7 @@ def support_worth(u, s, party, foes, inc=None, one=None):
     if k in ("heal", "revive"):
         return heal_worth(u, s, party, foes, inc)
     if k == "shield":
-        amt = u.magic * s["mult"] * M.shield_more(u)
+        amt = u.magic * s["mult"] * M.shield_more(u) + s["plus"]
         if s["hold"]:
             return max(((0.65 * inc[id(p)] * (2.0 if doomed(p) else 1.0) if "waits" not in p.worn else 0.0, p) for p in allies),
                        key=lambda x: (x[0], -x[1].slot))
@@ -4629,7 +4652,7 @@ def support_worth(u, s, party, foes, inc=None, one=None):
             v += sum(min(amt * s["share_shield"], inc[id(p)]) for p in allies if p is not t and p.shield == 0)
         return v, t
     if k == "bulwark":
-        amt = s["mult"] * u.max_hp * M.shield_more(u)
+        amt = s["mult"] * u.max_hp * M.shield_more(u) + s["plus"]
         if s["share_to"] == "pool":
             return (min(amt, due) * (1.5 if any(doomed(p) for p in allies) else 1.0) if not things(party, "pool") else 0.0), None
         v = min(amt, inc[id(u)]) * (2.0 if doomed(u) else 1.0) * trait_worth(s) if u.shield < 0.5 * amt else 0.0
@@ -4738,7 +4761,10 @@ def choose(u, party, foes, state, worth_only=False):
     for s in kit:
         if not free(u, s):
             continue
-        v, tgt = best_attack(u, s, foes) if s["kind"] == "attack" else support_worth(u, s, party, foes, inc, one)
+        x = M.P.fresh(u, s) if D["POINTS"] else s
+        v, tgt = best_attack(u, x, foes) if s["kind"] == "attack" else support_worth(u, x, party, foes, inc, one)
+        if D["POINTS"] and v > 0:
+            v += M.P.spell_worth(u, s, mine) + (M.P.strike_worth(u, mine) if s["name"] == "Strike" else 0.0)
         c = M.cost_of(u, s)
         hp = blood_price(u, c)
         if c <= u.mana or (hp is not None and v > 2.0 * hp and mine < u.hp - hp):
@@ -4754,7 +4780,8 @@ def choose(u, party, foes, state, worth_only=False):
         return 0.5 * best_locked * min(1.0, g / short) if short > 0 and g > 0 else 0.0
     if mine > 0 or not opts:
         doomed = mine >= u.hp + u.shield
-        consider((mine - grd) * (2.5 if doomed and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow), "guard")
+        consider((mine - grd) * (2.5 if doomed and grd < u.hp + u.shield else 0.5) + gain(K["GUARD_FLOW"] * u.flow) + (
+            M.P.guard_worth(u) if D["POINTS"] else 0.0), "guard")
     if strike_at is not None:
         v, o, kind, s, tgt = opts[strike_at]
         opts[strike_at] = (v + gain(K["STRIKE_FLOW"] * u.flow * M.ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0)), o, kind, s, tgt)
@@ -4801,6 +4828,9 @@ def grow(u, g):
         if CARDS[cid]["cls"] == u.name:
             cards.setdefault(cid, step)
     u.grown = {"forms": forms, "cards": cards, "trophy": g.get("trophy")}
+    if D["POINTS"]:                         # (POINTS) its own numbers with what it has placed
+        u.grown["placed"] = dict(g.get("placed") or {})
+        M.P.put(u, u.grown["placed"])
     regrow(u)
     M.restat(u)
     u.armour += stood
@@ -4932,9 +4962,10 @@ class Asked:
     is this; the runs here answer at once, with evolve and offer). After a mini-boss and a boss each hero takes a form for a spell (big), at an even
     level each takes a card (levels): in seat order, forms before cards, and a card is dealt when its turn comes, after the answer before it. Those
     are the draws of evolve and deal.
-    first(seat): this hero's questions come before the others', its forms, then its cards, one after another; then the others', each hero's together,
-    by their seats; and at any time another may be put first. Cards that lie before a hero and are not taken stay that hero's, by its seat and their
-    level: who goes on to somebody else and comes back finds the same. Where nobody is ever put first, nothing is asked in another order."""
+    (POINTS) A level brings points as well (points): they are asked for before anything else, a point a question, seat by seat.
+    first(seat): this hero's questions come before the others', its points, its forms, then its cards, one after another; then the others', each hero's
+    together, by their seats; and at any time another may be put first. Cards that lie before a hero and are not taken stay that hero's, by its seat and
+    their level: who goes on to somebody else and comes back finds the same. Where nobody is ever put first, nothing is asked in another order."""
 
     def __init__(self, party, state, rng):
         self.party, self.state, self.rng = party, state, rng
@@ -4942,6 +4973,7 @@ class Asked:
         self.dealt = {}                         # (seat, level): the cards put back untaken
         self.whose = None                       # the hero put first
         self.form = self.table = None           # what is asked now: (seat, {spell: its forms}), (seat, level, the cards on the table)
+        self.points_due, self.point = {}, None  # (POINTS) how many each seat has to place; whose is asked for now
 
     def _state(self, seat):
         return self.state["grown"].setdefault(seat, {"forms": {}, "cards": {}, "trophy": None})
@@ -4952,6 +4984,29 @@ class Asked:
             self.forms += [s for s, u in enumerate(self.party) if u.hero]
         if self.form is None:
             self._next_form()
+
+    def points(self, n):
+        """(POINTS) Each hero has so many to place."""
+        if n and D["POINTS"]:
+            for s, u in enumerate(self.party):
+                if u.hero:
+                    self.points_due[s] = self.points_due.get(s, 0) + n
+            if self.asks() is None:
+                self._next_point()
+
+    def _next_point(self):
+        self.point = None
+        if self.whose is not None:
+            self._by_hero()
+        else:
+            self.point = min((s for s, n in self.points_due.items() if n), default=None)
+
+    def place(self, attr):
+        """The answer to a point: the attribute it goes into."""
+        seat = self.point
+        self.points_due[seat] -= 1
+        M.P.place(self.party[seat], seat, attr, self.state)
+        self._next_point()
 
     def levels(self, *lvs):
         """These levels bring a card each."""
@@ -4968,18 +5023,18 @@ class Asked:
             self.dealt[s, lv] = on
         if self.form:
             self.forms.insert(0, self.form[0])
-        self.form = self.table = None
+        self.form = self.table = self.point = None
         self.whose = seat
         self._by_hero()
         return self.asks() == seat
 
     def asks(self):
         """Whose question is open; None: nobody's."""
-        return self.form[0] if self.form else self.table[0] if self.table else None
+        return self.point if self.point is not None else self.form[0] if self.form else self.table[0] if self.table else None
 
     def waits(self, seat):
         """Has this hero something to be asked, now or when its turn comes?"""
-        if self.form and self.form[0] == seat or self.table and self.table[0] == seat:
+        if self.form and self.form[0] == seat or self.table and self.table[0] == seat or self.points_due.get(seat):
             return True
         want, given = forced()
         if seat in self.forms and any(n not in want for n in self._plain(seat)):
@@ -5013,10 +5068,13 @@ class Asked:
             self.table = self._deal(*self.cards.pop(0))
 
     def _by_hero(self):
-        while self.form is None and self.table is None and (self.forms or self.cards):
-            due = set(self.forms) | {s for s, _ in self.cards}
+        owed = {s for s, n in self.points_due.items() if n}
+        while self.form is None and self.table is None and self.point is None and (self.forms or self.cards or owed):
+            due = set(self.forms) | {s for s, _ in self.cards} | owed
             seat = self.whose if self.whose in due else min(due)
-            if seat in self.forms:
+            if seat in owed:
+                self.point = seat
+            elif seat in self.forms:
                 self.forms.remove(seat)
                 self.form = self._forms(seat)
             else:
@@ -5089,3 +5147,5 @@ def after_fight(party, state):
                 grow(u, g)
                 u.hp = min(hp, u.max_hp)
                 M.NOTE and M.NOTE("  %s wears %s" % (u.name, TROPHIES[g["trophy"]]["name"]))
+    if D["POINTS"]:
+        M.P.after_fight(party)

@@ -65,16 +65,17 @@ def body(u):
 
 class Told(_Scene):
     """A scene that writes down what it is told."""
-    def __init__(self, heroes, foes, grow="", dice=(), vigil=True):
+    def __init__(self, heroes, foes, grow="", dice=(), vigil=True, placed=None):
         DEPTH[0] += 1
         try:
-            _Scene.__init__(self, heroes, foes, grow, dice, vigil)
+            _Scene.__init__(self, heroes, foes, grow, dice, vigil, placed)
         finally:
             DEPTH[0] -= 1
         self.f.told = self
         self.steps, self.was, self.said = [], None, 0
         self.doc = dict(check=NOW[0], heroes=[u.name for u in self.p], foes=foes, vigil=vigil, plain={
-            str(u.slot): dict(forms=dict(u.grown["forms"]), cards=dict(u.grown["cards"]), trophy=u.grown["trophy"]) for u in self.p if u.hero},
+            str(u.slot): dict({"forms": dict(u.grown["forms"]), "cards": dict(u.grown["cards"]), "trophy": u.grown["trophy"]},
+                              **({"placed": dict(u.grown["placed"])} if u.grown.get("placed") else {})) for u in self.p if u.hero},
             steps=self.steps)
         self.was = self.snap()
         self.doc["start"] = [{k: v for k, v in b.items() if v not in (0, None, [], {})} for b in self.was]       # (what is not there: 0, nobody or nothing)

@@ -36,8 +36,9 @@ class Dice:
 
 class Scene:
     """Heroes and enemies on their places. heroes: "Mage Tank"; foes: "f f b F" (front, back, a capital a big one); grow:
-    "Meteor, Twin Flame:2" (a form, or a card at a step) for whoever it belongs to."""
-    def __init__(self, heroes, foes, grow="", dice=(), vigil=True):
+    "Meteor, Twin Flame:2" (a form, or a card at a step) for whoever it belongs to. placed: (POINTS; check_points_d20.py) the points the first
+    hero has placed, for what they have taught it: its numbers stay a scene's."""
+    def __init__(self, heroes, foes, grow="", dice=(), vigil=True, placed=None):
         SEEN.update(w.split(":")[0].strip() + ":" + (w.split(":") + ["0"])[1] for w in grow.split(",") if w.strip())
         self.log, self.rng = [], Dice()
         self.p, self.e = [], []
@@ -54,6 +55,8 @@ class Scene:
             u.flips = u.flips_max = u.base_flips = u.sides = u.sides_max = u.base_sides = 0
             if u.hero:
                 g = {"forms": {}, "cards": {}, "trophy": None}
+                if placed and not self.p:
+                    g["placed"] = dict(placed)
                 for w in want:
                     x = G.FORMS.get(w[0]) or G.CARDS.get(w[0])
                     if x is None and w[0] not in G.TROPHIES:
