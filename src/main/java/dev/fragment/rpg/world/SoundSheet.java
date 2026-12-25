@@ -339,7 +339,7 @@ final class SoundSheet {
             if (o.kind == Cue.Kind.SOUND && o.what.equals("won")) return true;
             String e = o.kind == Cue.Kind.SCENE && o.what.equals("piece") ? book.event("pieces", o.asset, null) : null;
             SoundBook.Known k = e == null ? null : book.known(e);
-            if (k != null && c.at < o.at + k.ms()) return true;
+            if (k != null && c.at < o.at + k.top() + LATE) return true;            // (up to its great moment; a body that lands after it is heard)
         }
         return false;
     }

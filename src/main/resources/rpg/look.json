@@ -397,7 +397,7 @@
   "level":    "SFX_Rpg_Level",
   "found":    "SFX_Rpg_Found",
   "mapOpens": "SFX_Rpg_Map_Opens", "mapStone": "SFX_Rpg_Map_Stone", "mapFolds": "SFX_Rpg_Map_Folds", "wayLifts": "SFX_Rpg_Way_Lifts",
-  "tooth":    "SFX_Rpg_Boss_Tooth", "fireWakes": "SFX_Rpg_Fire_Wakes", "lamp": "SFX_Rpg_Lamp_Lit",
+  "tooth":    "SFX_Rpg_Boss_Tooth", "gate": "SFX_Rpg_Gate_Opens", "fireWakes": "SFX_Rpg_Fire_Wakes", "lamp": "SFX_Rpg_Lamp_Lit",
   "evolution": {"about": "A spell becomes another, by the element it gathers from (fire, ice, storm, light, earth, mend, steel, void, wind, arcane).", "plain": "SFX_Rpg_Evolve_Arcane", "fire": "SFX_Rpg_Evolve_Fire", "ice": "SFX_Rpg_Evolve_Ice", "storm": "SFX_Rpg_Evolve_Storm", "light": "SFX_Rpg_Evolve_Light", "earth": "SFX_Rpg_Evolve_Earth", "mend": "SFX_Rpg_Evolve_Mend", "steel": "SFX_Rpg_Evolve_Steel", "void": "SFX_Rpg_Evolve_Void", "wind": "SFX_Rpg_Evolve_Wind", "arcane": "SFX_Rpg_Evolve_Arcane"},
   "enters":   {"about": "What a great one comes in through (design/render/moments6.py): for a scene to name.", "wall": "SFX_Rpg_Enters_Wall", "plates": "SFX_Rpg_Enters_Plates", "feast": "SFX_Rpg_Enters_Feast", "air": "SFX_Rpg_Enters_Air", "stone": "SFX_Rpg_Enters_Stone", "sky": "SFX_Rpg_Enters_Sky", "roots": "SFX_Rpg_Enters_Roots"},
   "stations": {"about": "A place at the camp that is gone up to, by its word (rules/Journey.Task, and the trader, the pack).", "cook": "SFX_Rpg_Cook", "sharpen": "SFX_Rpg_Anvil", "train": "SFX_Rpg_Train", "scout": "SFX_Rpg_Watch",

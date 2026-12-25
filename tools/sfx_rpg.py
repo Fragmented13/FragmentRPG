@@ -150,7 +150,7 @@ for _n, _f, _k in (("Frozen_On", Q.frozen_on, 1), ("Frozen_Off", Q.frozen_off, 1
                    ("Spores_Off", Q.spores_off, 1), ("Mist_On", Q.mist_on, 1), ("Ash_On", Q.ash_on, 1), ("Petals_On", Q.petals_on, 1), ("Bared", Q.bared, 1), ("Bleeds", Q.bleeds, 1), ("Turned", Q.turned, 1), ("Cowers", Q.cowers, 2), ("Rim_Tight", Q.rim_tightens, 2),
                    ("Rim_White", Q.rim_white, 1), ("Row_Fire", Q.row_fire, 4), ("Row_Ice", Q.row_ice, 3), ("Row_Earth", Q.row_earth, 3), ("Row_Storm", Q.row_storm, 4), ("Row_Arcane", Q.row_arcane, 2), ("Row_Light", Q.row_light, 2), ("Row_Void", Q.row_void, 3),
                    ("Row_Spores", Q.row_spores, 3), ("Row_Arrows", Q.row_arrows, 3), ("Whirls", Q.whirls, 2), ("Wave_Blast", Q.heart_blast, 2), ("Wave_Hole", Q.heart_hole, 1),
-                   ("Die_Dish", Q.die_dish, 4), ("Die_Twenty", Q.die_best, 1), ("Die_One", Q.die_worst, 1), ("Victory_Small", Q.victory_small, 1), ("Victory_Great", Q.victory_great, 1), ("Victory_Land", Q.victory_land, 1), ("Victory_Die", Q.victory_die, 1), ("Journey_Won", Q.journey_won, 1), ("Standard_Falls", Q.standard_falls, 1), ("Fire_Wakes", Q.fire_wakes, 1), ("Lamp_Lit", Q.lamp_lit, 3),
+                   ("Die_Dish", Q.die_dish, 4), ("Die_Twenty", Q.die_best, 1), ("Die_One", Q.die_worst, 1), ("Victory_Small", Q.victory_small, 1), ("Victory_Great", Q.victory_great, 1), ("Victory_Land", Q.victory_land, 1), ("Victory_Die", Q.victory_die, 1), ("Journey_Won", Q.journey_won, 1), ("Gate_Opens", Q.gate_opens, 1), ("Standard_Falls", Q.standard_falls, 1), ("Fire_Wakes", Q.fire_wakes, 1), ("Lamp_Lit", Q.lamp_lit, 3),
                    ("Level", Q.level_up, 1), ("Boss_Tooth", Q.boss_tooth, 1), ("Map_Opens", Q.map_opens, 1), ("Map_Stone", Q.map_stone, 2), ("Map_Folds", Q.map_folds, 1), ("Way_Lifts", Q.way_lifts, 2), ("Found", Q.found_hops, 1),
                    ("Wolf_Climbs", Q.wolf_climbs, 1), ("Wolf_Bites", Q.wolf_bites, 2), ("Wolf_Sinks", Q.wolf_sinks, 1)):
     timed(_n, _f, (), _k)
@@ -397,6 +397,7 @@ for _n, _a, _w in (("Small", -22, "a fight is won: the standard in the ground"),
     event("Victory_" + _n, "moments", _w, float(_a), BIG, [("Victory_" + _n, 0)], (0, 0), most=1)
 event("Victory_Die", "moments", "a fight is won: the great die", -22.0, BIG, [("Victory_Die", 0)], (0, 0), most=1)
 event("Journey_Won", "moments", "the whole way is walked: the gate, ten lights, the sun", -20.0, BIG, [("Journey_Won", 0)], (0, 0), most=1)
+event("Gate_Opens", "moments", "the gate of a land opens before them", -26.0, BIG, [("Gate_Opens", 0)], (0, 0), most=1)
 event("Standard_Falls", "moments", "nobody holds the standard up any more", -27.0, BIG, [("Standard_Falls", 0)], (0, 0), most=1)
 event("Fire_Wakes", "camp", "the camp's fire is lit", -26.0, PLACE, [("Fire_Wakes", 0)], (0, 0), most=2)
 event("Lamp_Lit", "camp", "one lamp more is lit", -36.0, PLACE, [("Lamp_Lit", 0)], (0.5, 0), most=9)

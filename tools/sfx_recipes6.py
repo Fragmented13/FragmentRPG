@@ -1761,6 +1761,18 @@ def journey_won():
     return hall(room(y, wet=-16, long=.5), long=2.3, wet=-10)
 
 
+def gate_opens():
+    """The gate of a land stands shut before them, and light grows in its gap; then its two leaves swing away, heavy, on old iron (1.38 to 2.35 s), and the morning comes through."""
+    d = 3.0
+    swing = lines(d, (0, 0), (1.34, 0), (1.42, 1), (1.85, .78), (2.25, .55), (2.38, 0), (d, 0))
+    wind = lines(d, (0, .05), (1.3, .35), (2.1, 1), (d, 0))
+    y = mix(d, (creak(d, lines(d, (0, 20), (1.38, 40), (1.8, 23), (2.35, 11), (d, 11)), (150, 330, 700, 1360, 2350), (0, -1, -3, -7, -11), (.022, .015, .010, .007, .004), .42) * swing, 0, 0),
+            (whistle(d, lines(d, (0, 610), (1.4, 640), (1.7, 760), (2.35, 560), (d, 560)), .02, 24, .5, swing ** 1.5), 0, -14), (thump(.35, 104, 44, .03, .07, .003, 2.4), 1.38, -5), (hit(.2, touches(3, .01, .02, .0008), matter(300, 3400, 30, -2.5, (.03, .008))), 1.38, -6),
+            (_slab(.60, .16), 2.36, -3), (thump(.6, 92, 38, .04, .12, .003, 2.4), 2.36, -2), (air(d, lines(d, (0, 700), (2.1, 3600), (d, 2400)), .6, wind * (.7 + .3 * wander(d, 5))), 0, -8), (sum(voice(note(nm), 2.8, 1.2, .9) for nm in ("F3", "C4", "F4")), 0, -9),
+            *[(chime(note(nm), 1.2, .32, -32), 1.62 + .20 * i, -13 + i) for i, nm in enumerate(("F5", "A5", "C6"))])
+    return hall(room(y, wet=-15, long=.6), long=1.4, wet=-13)
+
+
 def standard_falls():
     """Nobody holds it up any more: the cloth shivers, the pole leans and creaks, goes down in the grass (1.07 s), knocks once more, and the cloth comes down over it."""
     d = 2.05

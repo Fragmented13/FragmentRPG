@@ -1,0 +1,15 @@
+{
+ "Volume": -8.4,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 1,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Gate_Opens_1.ogg"
+   ],
+   "StartDelay": 0.224
+  }
+ ]
+}
