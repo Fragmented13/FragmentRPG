@@ -28,14 +28,14 @@ def library(b, level):
             b.put(x, 1, -9, 'Rock_Stone_Cobble')
         b.put(1, 1, -11, 'Deco_Book_Pile_Large')
         b.put(2, 1, -11, 'Furniture_Village_Bookcase')
-        drawing(b, 2, 1)
+        drawing(b, 2, 1, low=1)
         desk(b, 5, -1, EAST)
         b.keeps(4.2, 1, -.5, 8, -.5, 'read')
         return
     b.put(3, 1, 1, DESK)                                                      # the desk before the porch, and what lies on it
     b.put(3, 2, 1, 'Furniture_Ancient_Candle')
     b.put(2, 2, 1, 'Deco_Book_Pile_Small', SOUTH)
-    b.touches(3, 1.3, 1.5, 2.1)
+    b.touches(3, 1.3, 1.5, 2.1, low=1)
     b.keeps(3, 1, .2, 3, 6, 'read')
     b.put(5, 1, -1, 'Deco_Book_Pile_Large', EAST)
     b.put(5, 1, -2, 'Furniture_Village_Bookcase', WEST)
@@ -61,14 +61,11 @@ def sail(b):
 
 
 def porch(b):
-    """The same in blue shingles, once there is a house to lean on: a beam in front, boards under it, two lamps."""
+    """The same in blue shingles, once there is a house to lean on: two lamps under it."""
     for x in range(X0 - 1, X1 + 2):
-        b.put(x, 6, -5, 'Wood_Darkwood_Planks')
         b.put(x, 7, -5, BLUE + '_Flat')
         b.put(x, 6, -4, BLUE + '_Shallow')
         b.put(x, 5, -2, BLUE + '_Shallow')
-    for x in range(X0, X1 + 1):
-        b.put(x, 5, -3, 'Wood_Darkwood_Beam', LONG)
     b.lamp(-1, 4, -3)
     b.lamp(4, 4, -3)
 
@@ -125,7 +122,7 @@ def ground_floor(b, x0, x1, z0, z1):
     """The room behind the shelf: books to the ceiling on three sides, a round table with an open one, two chairs, a carpet; its door is beside the porch, toward the tree."""
     books(b, [(x, z0 + 1) for x in range(x0 + 1, x1)], SOUTH, 4)
     books(b, [(x0 + 1, z) for z in range(z0 + 2, z1 - 1)], EAST, 4, seed=1)
-    books(b, [(x, z1 - 1) for x in range(x0 + 2, x1 - 1)], NORTH, 4, seed=2)
+    books(b, [(x, z1 - 1) for x in range(x0 + 2, x1 - 2)], NORTH, 4, seed=2)
     b.put(-1, 1, z0 + 3, 'Furniture_Royal_Magic_Carpet')
     b.put(1, 1, z0 + 4, 'Furniture_Human_Ruins_Table')
     b.put(1, 2, z0 + 4, 'Deco_Book_Pile_Small')
@@ -133,9 +130,9 @@ def ground_floor(b, x0, x1, z0, z1):
     b.put(-1, 1, z0 + 5, 'Furniture_Royal_Magic_Chair', EAST)
     b.lamp(0, 4, z0 + 3)
     for y in (1, 2):                                                          # the door: to the way past the hill
-        b.cut(x1, y, z1 - 2, x1, y, z1 - 2)
-    b.put(x1, 1, z1 - 2, 'Furniture_Village_Door', EAST)
-    b.put(x1 + 1, 0, z1 - 2, 'Rock_Stone_Cobble')
+        b.cut(x1, y, z1 - 1, x1, y, z1 - 1)
+    b.put(x1, 1, z1 - 1, 'Furniture_Village_Door', EAST)
+    b.put(x1 + 1, 0, z1 - 1, 'Rock_Stone_Cobble')
     b.goal('books', -.5, 1, z0 + 3.5)
 
 
@@ -177,7 +174,7 @@ def upstairs(b, x0, x1, z0, z1):
         b.put(x1 - 1, 1 + k, z, 'Wood_Hardwood_Stairs', SOUTH)
     b.box(x1 - 1, 6, z1 - 1, x1 - 1, 6, z1 - 1, 'Wood_Goldenwood_Fence', SOUTH)
     books(b, [(x, z0 + 1) for x in range(x0 + 1, 1)], SOUTH, 3, y=6, seed=3)
-    books(b, [(x, z1 - 1) for x in (x0 + 1, x0 + 2, 2)], NORTH, 3, y=6, seed=5)
+    books(b, [(x, z1 - 1) for x in (x0 + 1, x0 + 2)], NORTH, 3, y=6, seed=5)
     b.put(0, 6, z0 + 3, 'Furniture_Royal_Magic_Carpet')
     b.put(x0 + 1, 6, z0 + 3, 'Bench_Arcane', EAST)
     b.put(1, 6, z1 - 1, 'Furniture_Village_Bench', NORTH)
@@ -245,10 +242,9 @@ def tower(b):
     b.put(0, y + 2, -10, 'Rock_Gold_Brick_Beam')
     # the spyglass: a tube of brass on a stand, out through the open front
     b.post(0, 19, -9, 1, 'Metal_Bronze_Decorative')
-    for z in range(-11, -3):
+    for z in range(-12, -3):
         b.put(0, 20, z, 'Metal_Bronze_Pipe_Large', 4)
     b.put(0, 20, -3, 'Metal_Bronze_Pipe_Large_Mouthpiece', 4)
-    b.put(0, 20, -12, 'Metal_Bronze_Pipe_Short', 4)
-    b.lamp(2, 20, -11)
+    b.put(2, 19, -11, 'Deco_Lantern')
     for x in (-3, 3):
         b.banner(x, 9, -5, 'Blue', 3)

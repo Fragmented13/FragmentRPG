@@ -27,7 +27,7 @@ def still(b, level):
     b.apron(-5, 0, -1, 2, GRAVEL, .7)
     b.put(-3, 1, 1, STILL)                                                    # two cells wide, x and x - 1; the pond lies before the other half of the front
     b.touches(-3, 1.3, 1.5, 2.1)
-    b.keeps(-3, 1, .1, -3, 6, 'brew')
+    b.keeps(-3, 1, .35, -3, 6, 'brew')
     [None, bench, glass, glass][level](b)
 
 
@@ -46,7 +46,7 @@ def copper(b, x, z, y1):
     b.put(x, 3, z, 'Metal_Copper_Pipe_Large_Mouthpiece')
     for y in range(4, y1 + 1):
         b.put(x, y, z, 'Metal_Copper_Pipe_Large')
-    b.put(x + 1, 2, z, 'Metal_Copper_Pipe_Short', LONG)
+    b.put(x + 1, 2, z, 'Metal_Copper_Pipe_Large', LONG)
     b.put(x + 2, 1, z, BOWL)
 
 
@@ -62,9 +62,9 @@ def bench(b):
         b.box(-4, 4, z, 4, 4, z, 'Wood_Greenwood_Beam', LONG)
     b.gable(-4, 4, -5, -1, 4, CLOTH)
     copper(b, -2, -4, 3)
-    b.put(1, 1, -4, 'Furniture_Village_Counter')
+    b.put(2, 1, -4, 'Furniture_Village_Counter')
     for k, n in enumerate(('Potion_Health_Large', 'Potion_Mana_Large')):
-        b.put(k, 2, -4, n)
+        b.put(1 + k, 2, -4, n)
     b.box(-3, 4, -3, 3, 4, -3, 'Deco_Rope', LONG)                             # the line, and what dries on it
     for k, x in enumerate((-3, -1, 1, 3)):
         b.put(x, 3, -3, 'Plant_Vine_Green_Hanging' if k % 2 else 'Plant_Vine_Red_Hanging')
@@ -144,8 +144,8 @@ def glass(b):
     bed(b, 5, -3, 3, 1)
     bed(b, -5, -8, 4, 3)
     bed(b, -5, -3, 2, 4)
-    b.put(-4, 1, 0, 'Furniture_Feran_Planter')
-    b.put(-4, 2, 0, 'Plant_Flower_Bushy_White')
+    b.put(1, 1, 0, 'Furniture_Feran_Planter')
+    b.put(1, 2, 0, 'Plant_Flower_Bushy_White')
     b.put(-4, 4, 0, 'Wood_Greenwood_Beam', DEEPER)
     b.put(-4, 4, -1, 'Wood_Greenwood_Beam', DEEPER)
     b.put(-4, 3, 0, 'Fragment_Rpg_Sign_Brew', EAST)

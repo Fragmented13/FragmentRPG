@@ -32,7 +32,7 @@ def kitchen(b, level):
     b.apron(-4, 0, 6, 5, FLOOR, .7)
     b.put(-2, 1, 1, POT)
     b.touches(-1.5, 1.3, 1.5, 2.1)
-    b.keeps(-1.5, 1, .1, -1.5, 6, 'stir')
+    b.keeps(-1.5, 1, .35, -1.5, 6, 'stir')
     b.put(-4, 1, 1, 'Furniture_Tavern_Barrel')
     b.put(-4, 1, 0, 'Furniture_Ancient_Sack')
     [None, hearth, house, house][level](b)

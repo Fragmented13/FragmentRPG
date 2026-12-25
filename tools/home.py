@@ -12,6 +12,7 @@ import math
 import os
 import sys
 
+import home_base
 from home_base import PLACES, built
 from home_bell import FLOOR, festoon, stall, tower
 from home_light import DARK, LIT, bridge, lighthouse
@@ -130,7 +131,7 @@ def main_isle(h):
     i.rolls = 0.9
     i.lifts = [hump(TREE[0], TREE[1], 3.2, 7.4, 5.2)]
     i.floors = [(lambda x, z: max(0.0, z + 20 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 5 else 2.6)), HIGH, 2.6), (oval(0, -1, 18, 13), 0, 4.0),
-                (block(-26, -17, -11, 12), 0, 2.0), (block(-17, 10, -5, 26), 1, 1.4), (block(7, 8, 19, 21), 1, 1.6), (block(13, -5, 23, 6), 0, 2.0), (block(9, -19, 21, -7), 0, 2.0), (oval(RING[0], RING[1], 8.6, 12.4), 0, 2.0),
+                (block(-26, -17, -11, 12), 0, 2.0), (block(-15, 10, -5, 26), 1, .6), (block(7, 8, 19, 21), 1, 1.6), (block(13, -5, 23, 6), 0, 2.0), (block(9, -19, 21, -7), 0, 2.0), (oval(RING[0], RING[1], 8.6, 12.4), 0, 2.0),
                 (block(-3, -20, 3, 9), 0, .6), (lambda x, z: 0.0 if abs(x) < 6 and z <= -20 else 9, HIGH, 1)]
     i.build(h.own, GRASS, DIRT, STONE, DEEP, HANG)
     h.isles['main'] = i
@@ -374,6 +375,19 @@ def shelf(h):
         p.post(x, g + 1, z + 1, 5, 'Wood_Darkwood_Beam')
 
 
+def corner(h):
+    """By the fire: the mirror, a chest with cloaks and a hat somebody has left on a post; and on the throne's other side a drum."""
+    x, z = MIRROR
+    for a in range(x - 1, x + 3):
+        for b in range(z - 2, z + 1):
+            if (a, b) != (x + 2, z - 2):
+                h.soil(a, b, 'Cloth_Block_Wool_Red' if a in (x, x + 1) and b == z - 1 else 'Wood_Hardwood_Planks')
+    h.on('Fragment_Rpg_Mirror', x, z, NORTH)
+    h.on('Furniture_Christmas_Chest_Small_Red', x + 1, z, NORTH)
+    h.on('Deco_Kweebec_Plush', x + 1, z, NORTH, up=1)
+    h.on('Fragment_Rpg_Drum', *DRUM)
+
+
 def table(h):
     """Tally's table by the gate, where the pack for the next journey lies: four packs in a row, the map, an empty chair across from him, and behind him the lost property nobody has sorted."""
     x, z = TABLE
@@ -388,15 +402,15 @@ def table(h):
     h.on('Deco_Scroll', x + 1, z, up=1)
     h.on('Deco_Mug', x + 2, z, up=1)
     h.on('Furniture_Tavern_Chair', x - 2, z, EAST)
-    for a, b, n, r, up in ((-4, -2, 'Furniture_Ancient_Wardrobe', SOUTH, 0), (-3, 2, 'Deco_Moving_Box', 0, 0), (-3, 2, 'Deco_Bat_Plush', SOUTH, 1), (-2, -3, 'Deco_Moving_Box', 0, 0), (-1, -3, 'Furniture_Christmas_Chest_Small', SOUTH, 0),
-                          (0, -3, 'Furniture_Tavern_Barrel', 0, 0), (-2, -3, 'Deco_Kweebec_Plush', SOUTH, 1), (1, -3, 'Deco_Book_Pile_Large', 0, 0), (-4, 0, 'Deco_Trash_Pile_Large', 0, 0), (-1, -3, 'Deco_Goblin_Plush', SOUTH, 1)):
+    for a, b, n, r, up in ((-4, -1, 'Furniture_Ancient_Wardrobe', SOUTH, 0), (-3, 2, 'Deco_Moving_Box', 0, 0), (-3, 2, 'Deco_Bat_Plush', SOUTH, 1), (-2, -3, 'Deco_Moving_Box', 0, 0), (-1, -3, 'Furniture_Christmas_Chest_Small', SOUTH, 0),
+                          (0, -3, 'Furniture_Tavern_Barrel', 0, 0), (-2, -3, 'Deco_Kweebec_Plush', SOUTH, 1), (1, -3, 'Deco_Book_Pile_Large', 0, 0), (-4, 1, 'Deco_Trash_Pile_Large', 0, 0), (-1, -3, 'Deco_Goblin_Plush', SOUTH, 1)):
         h.on(n, x + a, z + b, r, up)
     h.on('Deco_Bucket', x + 4, z + 2)
 
 
 def board(h):
     """Barnaby's board on the gate's ground: what one can build next, chosen where one looks down on all of it. It faces the way; behind it his chopping block, round it
-    what has been brought home: timber, stone, crystal (the heaps are home_base.stores)."""
+    what has been brought home: timber, stone, crystal (the heaps are home_base.heap)."""
     x, z = BOARD
     p, y = h.own, HIGH
     for a in range(x - 3, x + 4):
@@ -410,7 +424,7 @@ def board(h):
     p.box(x, y + 1, z - 1, x, y + 1, z + 1, 'Wood_Hardwood_Planks')
     p.box(x, y + 2, z - 1, x, y + 3, z + 1, 'Wood_Goldenwood_Planks')
     p.box(x, y + 4, z - 1, x, y + 4, z + 1, 'Wood_Hardwood_Planks')
-    p.put(x - 1, y + 2, z, 'Furniture_Village_Painting_3x2', WEST)
+    p.put(x - 1, y + 2, z, 'Fragment_Rpg_Board', WEST)
     for b in range(z - 3, z + 4):
         p.put(x - 1, y + 5, b, 'Wood_Softwood_Roof', WEST)
         p.put(x, y + 5, b, 'Wood_Hardwood_Planks')
@@ -418,27 +432,30 @@ def board(h):
         p.put(x, y + 6, b, 'Wood_Softwood_Roof_Flat', EAST)
     for b in (z - 2, z + 2):
         h.hang(LAMP, x - 1, y + 5, b, 0)
-    h.on('Bench_Builders', x - 1, z + 4, NORTH)
+    h.on('Bench_Builders', x + 2, z - 2, EAST)
     h.on('Bench_Lumbermill', x + 2, z + 1, EAST)
+    for a in range(STORES[0] - 1, STORES[1] + 2):                              # where the stores lie, beside it: a floor of rough boards, seen from the steps
+        for b in (z + 4, z + 5):
+            if (a, b) in h.isles['main'].tops and h.top(a, b) == HIGH:
+                h.soil(a, b, 'Wood_Softwood_Planks' if cell(46, a, b) < .7 else 'Wood_Hardwood_Planks')
 
 
 def notice(h):
-    """Amos's list: three things to do on the next journey, on a post by the head of the steps, with a stool and a stick with too many notches."""
+    """Amos's list: three things to do on the next journey, on a board beside the steps that looks at whoever comes in, with his stool under it."""
     x, z = LIST
     p, y = h.own, HIGH
-    for a in (x - 1, x + 2):
-        p.post(a, y + 1, z, 3, 'Wood_Softwood_Beam')
-        h.keep.add((a, z))
-    for a in range(x, x + 2):
-        p.box(a, y + 2, z, a, y + 3, z, 'Wood_Softwood_Planks')
-        h.keep.add((a, z))
-    for a, b in ((x, 3), (x + 1, 3), (x + 1, 2)):
-        p.put(a, y + b, z - 1, 'Furniture_Village_Painting_1x1', NORTH)
-    for a in range(x - 1, x + 3):
-        p.put(a, y + 4, z, 'Wood_Hardwood_Roof_Flat')
-    h.on('Furniture_Tavern_Stool', x - 2, z - 1)
-    h.on('Furniture_Tavern_Barrel', x + 3, z)
-    h.on('Deco_Inkwell', x + 3, z, up=1)
+    p.post(x, y + 1, z - 1, 3, 'Wood_Softwood_Beam')
+    h.keep.add((x, z - 1))
+    for b in range(z, z + 2):
+        p.box(x, y + 1, b, x, y + 3, b, 'Wood_Softwood_Planks')
+        h.keep |= {(x, b), (x + 1, b)}
+    for b, up in ((z, 3), (z + 1, 3), (z, 2)):
+        p.put(x + 1, y + up, b, 'Furniture_Village_Painting_1x1', EAST)
+    for b in range(z - 1, z + 2):
+        p.put(x, y + 4, b, 'Wood_Hardwood_Roof_Flat')
+    h.on('Furniture_Tavern_Stool', x + 1, z + 1)
+    h.on('Furniture_Tavern_Barrel', x, z - 2)
+    h.on('Deco_Inkwell', x, z - 2, up=1)
 
 
 TREES = ['Trees/Amber/Stage_00/Amber_Stage00_001', 'Trees/Amber/Stage_0/Amber_Stage0_001', 'Trees/Amber/Stage_1/Amber_Stage1_001', 'Trees/Amber/Stage_2/Amber_Stage2_001', 'Trees/Amber/Stage_3/Jungle1_Stage3_001']
@@ -446,6 +463,7 @@ TREES = ['Trees/Amber/Stage_00/Amber_Stage00_001', 'Trees/Amber/Stage_0/Amber_St
 
 def tree(h):
     x, z = TREE
+    h.keep |= {(x + a, z + b) for a in range(-3, 4) for b in range(-3, 4)}
     h.bring('tree', TREES[0], x, h.top(x, z), z)
     for a, b, t in ((-2, 0, WEST), (2, 0, EAST), (0, 2, SOUTH), (-2, -1, WEST), (2, 1, EAST), (1, 2, SOUTH), (-2, 1, WEST), (2, -1, EAST), (-1, 2, SOUTH)):
         h.on('Wood_Softwood_Fence', x + a, z + b, t)
@@ -509,8 +527,8 @@ def pond(h):
 
 def signs(h):
     """Kit's signposts, which point at each other, the road's first stone, and luggage somebody means to come back for."""
-    h.on('Furniture_Lumberjack_Sign', 5, -20, EAST)
-    h.on('Furniture_Lumberjack_Sign', 7, -20, WEST)
+    h.on('Furniture_Lumberjack_Sign', 5, -32, EAST)
+    h.on('Furniture_Lumberjack_Sign', 7, -32, WEST)
     h.on('Rock_Stone_Mossy', 4, -25)
     h.on('Rock_Stone_Brick_Pillar_Base', 4, -25, up=1)
     h.on('Furniture_Crude_Candle', 4, -25, up=2)
@@ -537,6 +555,9 @@ def balustrade(h):
                 break
             carve(h, *c, HIGH, 'Rock_Stone_Brick')
             h.keep.add(c)
+            for q in (-20, -21):                                               # the gate's ground reaches up to it
+                if i.tops.get((s * x, q), HIGH) != HIGH:
+                    carve(h, s * x, q, HIGH, 'Soil_Grass_Full')
             if x % 3 == 1:
                 p.put(c[0], HIGH + 1, c[1], 'Rock_Stone_Brick_Pillar_Base')
                 p.put(c[0], HIGH + 2, c[1], 'Deco_Lantern' if x % 2 else 'Rock_Stone_Brick_Half')
@@ -564,7 +585,7 @@ def lights(h):
         if (x, z) in i.tops and p.free(x, i.tops[(x, z)] + 1 + up, z):
             p.put(x, i.tops[(x, z)] + 1 + up, z, 'Fragment_Rpg_Glow')
     for (x, y, z), (n, _) in list(p.items()):
-        if n in ('Rock_Slate', 'Rock_Shale') and y < -5 and abs(x) < 24 and abs(z) < 26 and p.free(x, y - 1, z) and cell(99, x, y, z) < 0.012:
+        if n in ('Rock_Slate', 'Rock_Shale') and y < -5 and abs(x) < 24 and abs(z) < 26 and p.free(x, y - 1, z) and cell(99, x, y, z) < 0.006:
             p.put(x, y - 1, z, pick(['Rock_Crystal_Yellow_Large', 'Rock_Crystal_Yellow_Medium', 'Rock_Crystal_Cyan_Medium', 'Rock_Crystal_Blue_Large'], cell(100, x, z)), DOWN)
 
 
@@ -632,6 +653,9 @@ def dress(h):
 
 SHELF = (10, 12)                              # the first place's column
 TABLE, BOARD, LIST = (-9, -25), (10, -25), (-9, -21)     # Tally's table by the gate, Barnaby's board, Amos's list: all on the gate's ground
+STORES = (8, 13)                              # from, to: what has been brought home lies beside the board, in two rows on this side of it
+MIRROR = (4, 2)                               # by the fire, its face to the gate
+DRUM = (-4, 1)
 QUAY = (-34, -27, -12, 6)                     # x from, to, z from, to
 EMPTY = 'Furniture_Village_Painting_1x1'      # what hangs in a place nothing has come home to yet
 
@@ -644,6 +668,7 @@ def stage1():
     h.road = road(h.own)
     fire(h)
     shelf(h)
+    corner(h)
     table(h)
     board(h)
     notice(h)
@@ -665,7 +690,7 @@ def stage1():
     h.who('Tally', TABLE[0] + 1.5, y, TABLE[1] - .6, (TABLE[0] + 1.5, 0), 'dice')
     h.who('Otto', 3.5, y, GATE + 1.6, (3.5, GATE - 13), 'guard', True)
     h.who('Barnaby', BOARD[0] + 3.5, y, BOARD[1] + 1.4, (BOARD[0] + 2, BOARD[1] + 1.4), 'chop', True)
-    h.who('Amos', LIST[0] - 1.5, y, LIST[1] - .4, (LIST[0] - 1.5, LIST[1] - 9), 'sit')
+    h.who('Amos', LIST[0] + 1.5, y + .5, LIST[1] + 1.5, (LIST[0] + 9, LIST[1] + 1), 'perch')
     return h
 
 
@@ -783,7 +808,7 @@ def stage4():
 # ---------------------------------------------------------------- stage 5: the village
 
 BELL = (-26, HIGH, -27)                         # beside the gate, on a level with it; its door looks to the east: it is the tower of home_bell turned round
-STALL = (9, -12)                                # Pockets' stall, at the foot of the steps
+STALL = (-9, -15)                               # Pockets' stall, on the lawn at the foot of the steps
 
 
 def about(cells):
@@ -814,6 +839,7 @@ def stage5():
     stall(put, sx, sz, 0, SOUTH, 'Red', ['Food_Pie_Apple', 'Deco_Potion', 'Deco_Scroll'])
     for a, b, n, up in ((sx + 4, sz, 'Furniture_Tavern_Barrel', 0), (sx + 4, sz - 1, 'Halloween_Basket_Pumpkin', 0), (sx - 3, sz - 1, 'Furniture_Village_Crate', 0), (sx - 3, sz - 1, 'Deco_Halloween_Pumpkin_Lamp_Orange', 1), (sx - 3, sz, 'Furniture_Village_Crate', 0)):
         h.on(n, a, b, 0, up)
+    p.pop((TREE[0] - 3, h.top(TREE[0] - 3, TREE[1] - 1) + 1, TREE[1] - 1), None)      # the old lamp stood where the hollow is now
     # the tree over all of it: its roots have taken the hill, the way up goes through them, and there is room in it
     tx, tz = TREE
     h.bare(tx - 5, tz - 4, tx + 6, tz + 4, 6, 12)
@@ -835,7 +861,7 @@ def stage5():
     p.put(tx, 6, tz + 1, 'Furniture_Village_Bench', NORTH)
     p.put(tx - 3, 6, tz, 'Deco_Book_Pile_Small')
     # lamps from the gate to the tree, from the mast to the tree
-    festoon(p, (1, HIGH + 9, GATE + 3), (1, 14, 10), [LAMP, KWEEBEC, DESERT], 4)
+    festoon(p, (1, HIGH + 9, GATE + 3), (1, 14, 10), [LAMP, KWEEBEC, DESERT], 4, 5)
     h.goals['hollow in the tree'] = [.5, 6, 13.5]
     h.goals['market'] = [sx + .5, 1, sz + 3.5]
     h.goals['bell'] = [x + 5.5, y + 1, z + .5]
@@ -866,6 +892,15 @@ SPOTS = {'arrive': [0.5, HIGH + 1, -21.4, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE 
          'sign:gate': [0.5, HIGH + 3.4, GATE + 0.5, 0.5, 0], 'sign:shelf': [SHELF[0] + 3.0, 7.2, SHELF[1] - 1.0, SHELF[0] + 3, -4], 'sign:quay': [QUAY[0] + .5, 2.8, -2.5, -40, -2.5],
          # the ring: its middle, and which way the band looks in a fight (north: the fight's camera then stands over the edge in the east, with the green behind them)
          'ring': [RING[0] + .5, 1, RING[1] + .5, RING[0] + .5, RING[1] - 20]}
+
+# What has a page beside the eight places (home/Base.java's STATIONS): its name, the thing one touches (its middle), where one stands for it and what one looks at from
+# there, from which stage on it is there, and how much higher than over a place's thing the gold arrow hangs.
+STATIONS = {
+    'board': dict(name="Barnaby's board", touch=[BOARD[0] - .4, HIGH + 3.0, BOARD[1] + .5], stand=[BOARD[0] - 2.4, HIGH + 1, BOARD[1] + .5], since=1, up=.4),
+    'table': dict(name='Your pack', touch=[TABLE[0] + 1.0, HIGH + 2.0, TABLE[1] + .5], stand=[TABLE[0] + 1.0, HIGH + 1, TABLE[1] + 2.6], since=1, up=0),
+    'list': dict(name="Amos's list", touch=[LIST[0] + 1.1, HIGH + 3.2, LIST[1] + 1.0], stand=[LIST[0] + 3.3, HIGH + 1, LIST[1] + .6], since=1, up=.1),
+    'mirror': dict(name='The mirror', touch=[MIRROR[0] + .5, 2.0, MIRROR[1] + .4], stand=[MIRROR[0] + .5, 1, MIRROR[1] - 1.6], since=1, up=.4),
+    'stall': dict(name="Pockets' stall", touch=[STALL[0] + .5, 2.0, STALL[1] + .5], stand=[STALL[0] + .5, 1, STALL[1] + 2.6], since=5, up=.9)}
 
 # What somebody says to whoever walks up to them, in turn; "won|", "lost|", "grown|", "first|" before a line: once, when that has just happened
 # (a run was won or lost, something large has moored, nobody has walked yet); "asked|", "stays|": when one asks them along on the next
@@ -1000,6 +1035,34 @@ def whole(hs, n):
     return h
 
 
+def places(palette_of):
+    """The base for whoever reads it: every place with its levels, what else has a page, and the heaps of what was brought home; and their cells, by a key."""
+    out, cells, seen = {}, {}, {}
+    near = lambda v: [round(k, 2) + 0.0 for k in v]
+    for key, q in PLACES.items():
+        levels = []
+        for n in range(4):
+            b = built(key, n)
+            mine = palette_of(b.p)
+            word = '%s:%d' % (key, n)
+            same = next((w for w, c in seen.get(key, {}).items() if c == mine), None)       # (a level not drawn yet stands as the one below it)
+            if same is None:
+                cells[word] = mine
+                seen.setdefault(key, {})[word] = mine
+            levels.append({'cells': same or word, 'touch': near(b.touch), 'arrow': near([b.touch[0], b.touch[1] + 1.75 + b.up, b.touch[2]]), 'stand': near(b.stand),
+                           'works': [near(w[:5]) + [w[5]] for w in b.works], 'used': [near(w[1:6]) + [w[0]] for w in b.used],
+                           'shows': {k: near(v) for k, v in b.shows.items()}, 'goals': {k: near(v) for k, v in b.goals.items()}})
+        out[key] = {'name': q['name'], 'keeper': q['keeper'], 'since': q['since'], 'least': q['least'], 'levels': levels}
+    stations = {k: {'name': s['name'], 'since': s['since'], 'touch': near(s['touch']), 'arrow': near([s['touch'][0], s['touch'][1] + 1.55 + s['up'], s['touch'][2]]),
+                    'stand': near(s['stand'] + [s['touch'][0], s['touch'][2]])} for k, s in STATIONS.items()}
+    stores = {}
+    for kind in home_base.STORES:
+        for n in range(1, len(home_base.HEAPS) + 1):
+            cells['%s:%d' % (kind, n)] = palette_of(home_base.heap(kind, n))
+        stores[kind] = list(home_base.HEAPS)
+    return {'places': out, 'stations': stations, 'stores': stores}, cells
+
+
 def data():
     """home.json and home_cells.json."""
     hs = homes()
@@ -1030,15 +1093,21 @@ def data():
                 same[0]['to'] = n
             else:
                 people.append(dict(q, **{'from': n, 'to': n, 'lines': SAYS.get(q['who'], [])}))
+    for key, q in PLACES.items():                                             # whoever keeps a place is there from the day its plot is (HomePlan.people puts them where its level has them)
+        if all(o['who'] != q['keeper'] for o in people):
+            x, y, z, lx, lz, does = built(key, q['least']).works[0]
+            people.append({'who': q['keeper'], 'at': [round(v, 2) for v in (x, y, z)], 'looks': [round(lx, 2), round(lz, 2)], 'does': does, 'arms': False, 'from': q['since'], 'to': len(hs), 'lines': SAYS.get(q['keeper'], [])})
     plan = {'about': 'Home, the Near End, as tools/home.py writes it: change that and run it again. y 0 is the ground, x grows east, z south.',
             'stages': [dict(key=k, name=a, line=b, steps=s) for k, a, b, s in NAMES[:len(hs)]],
             'spots': SPOTS, 'seats': SEATS, 'band': BAND, 'things': {k: list(v) for k, v in THINGS.items()}, 'path': stones(hs[-1]), 'shelf': shelf_places(), 'pieces': pieces, 'people': people}
     plan['goals'] = {k: v + [min(n for n, h in enumerate(hs, 1) if k in h.goals)] for k, v in hs[-1].goals.items()}
     plan['found'] = found(hs)
+    more, theirs = places(palette_of)
+    plan.update(more)
     lamp = next((h for h in hs if hasattr(h, 'panes')), None)
     if lamp:                                                              # the light that turns: its columns in their order, two of them open at a time
         plan['lamp'] = {'from': hs.index(lamp) + 1, 'lit': LIT, 'dark': DARK, 'round': [[list(c) for c in column] for column in lamp.panes]}
-    return plan, {'about': 'Written by tools/home.py. A stage holds only what differs from the one before; runs are x, y, z, how many along x, which of the palette.', 'stages': cells, 'pieces': moving}
+    return plan, {'about': 'Written by tools/home.py. A stage holds only what differs from the one before; runs are x, y, z, how many along x, which of the palette.', 'stages': cells, 'pieces': moving, 'places': theirs}
 
 
 def text(d):
@@ -1047,7 +1116,9 @@ def text(d):
         return json.dumps(v, ensure_ascii=False, separators=(', ', ': '))
     out = []
     for k, v in d.items():
-        if isinstance(v, list) and v and isinstance(v[0], dict):
+        if k in ('places', 'found', 'stations') and isinstance(v, dict):               # a line for each of them
+            out.append('%s: {\n    %s\n  }' % (one(k), ',\n    '.join('%s: %s' % (one(a), json.dumps(b, ensure_ascii=False, separators=(',', ':') if 'runs' in b else (', ', ': '))) for a, b in v.items())))
+        elif isinstance(v, list) and v and isinstance(v[0], dict):
             out.append('%s: [\n    %s\n  ]' % (one(k), ',\n    '.join(json.dumps(q, ensure_ascii=False, separators=(',', ':') if k == 'stages' and 'runs' in q else (', ', ': ')) for q in v)))
         else:
             out.append('%s: %s' % (one(k), one(v)))

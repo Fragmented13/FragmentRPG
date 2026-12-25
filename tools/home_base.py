@@ -22,15 +22,12 @@ class Built(Part):
         self.level, self.touch, self.stand, self.works, self.shows, self.goals, self.up = level, None, None, [], {}, {}, 0.0
         self.used = []
 
-    def touches(self, x, y, z, stand=2.1, up=0.0):
-        """The thing one touches: the middle of it, seen from its front; one stands so far before it. up: how much higher than usual the arrow hangs."""
-        self.touch, self.stand, self.up = self.spot(x, y, z), self.spot(x, self.floor(x, z + stand), z + stand) + self.look(x, z), up
+    def touches(self, x, y, z, stand=2.1, up=0.0, low=0):
+        """The thing one touches: the middle of it, seen from its front; one stands so far before it, so much lower than its floor. up: how much higher than usual the arrow hangs."""
+        self.touch, self.stand, self.up = self.spot(x, y, z), self.spot(x, 1 - low, z + stand) + self.look(x, z), up
 
     def look(self, x, z):
         return [self.spot(x, 0, z)[k] for k in (0, 2)]
-
-    def floor(self, x, z):
-        return 1
 
     def keeps(self, x, y, z, lx, lz, does):
         """Where its keeper works, what they look at, and at what (a motion by name: look.json knows its clips); the first is what they do most."""
@@ -107,10 +104,35 @@ def plot(b, x0, z0, x1, z1, heap=(), gate=True):
                 b.put(x + 1, 2, z - a, 'Wood_Birch_Trunk', LONG)
 
 
-def drawing(b, x, z):
+def drawing(b, x, z, low=0):
     """The board with the picture of what will stand here."""
     b.put(x, 1, z, 'Fragment_Rpg_Plan_' + b.key.capitalize())
-    b.touches(x + .5, 1.4, z + .5, 1.9)
+    b.touches(x + .5, 1.4, z + .5, 1.9, low=low)
+
+
+# ------------------------------------------------------------------------------------------------ what has been brought home
+
+STORES = {'crystal': (8, 5, -21), 'stone': (9, 5, -21), 'timber': (11, 5, -21)}       # the first cell of each heap: two or three wide, two deep, up to four high
+HEAPS = (1, 8, 20, 40)                         # from so many on, each heap is a size larger
+
+
+def heap(kind, size):
+    """What lies beside the builder's board for so much brought home: size 0 (nothing) to 4."""
+    p, (x, y, z) = Place(), STORES[kind]
+    if kind == 'timber':                                                      # trunks laid side by side, their ends to whoever comes in
+        for k, (up, b) in enumerate([(0, 1), (0, 0), (1, 1), (1, 0), (2, 1), (2, 0), (3, 1)][:[0, 2, 4, 6, 7][size]]):
+            for a in range(3 if up < 2 else 2):
+                p.put(x + a, y + up, z + b, 'Wood_Birch_Trunk' if k in (1, 4, 6) else 'Wood_Oak_Trunk', LONG)
+    elif kind == 'stone':                                                     # never higher than two, or it hides the timber
+        put = [(0, 0, 1, 'Rock_Stone_Cobble'), (1, 0, 0, 'Rubble_Stone_Medium'), (1, 0, 0, 'Rock_Stone_Brick_Smooth'), (0, 0, 0, 'Rubble_Stone_Medium'), (1, 0, 1, 'Rock_Stone_Brick_Smooth'), (0, 0, 0, 'Rock_Stone_Cobble'),
+               (1, 1, 1, 'Rock_Stone_Brick_Smooth'), (0, 1, 1, 'Rubble_Stone_Medium'), (1, 1, 0, 'Rock_Stone_Cobble'), (0, 1, 1, 'Rock_Stone_Brick_Smooth')]
+        for a, up, b, n in put[:[0, 2, 5, 8, 10][size]]:
+            p.put(x + a, y + up, z + b, n)
+    else:                                                                     # and these no higher than one
+        put = [(0, 1, 'Small'), (0, 1, 'Medium'), (0, 0, 'Small'), (0, 1, 'Large'), (0, 0, 'Medium'), (0, 0, 'Large'), (-1, 1, 'Medium')]
+        for k, (a, b, n) in enumerate(put[:[0, 1, 3, 5, 7][size]]):
+            p.put(x + a, y, z + b, 'Rock_Crystal_%s_%s' % ('Blue' if b else 'Cyan', n))
+    return p
 
 
 # ------------------------------------------------------------------------------------------------ the eight, in the order of the builder's board

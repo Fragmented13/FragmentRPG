@@ -21,12 +21,14 @@ def hall(b, level):
         plot(b, -5, -14, 5, -1, [(-4, -5), (2, -9)])
         b.box(1, 1, -4, 3, 1, -3, 'Rock_Stone_Brick')
         b.put(2, 2, -4, 'Rock_Stone_Brick')
-        drawing(b, 0, 1)
+        drawing(b, 0, 1, low=1)
         b.keeps(2.4, 1, .4, 2.4, 6, 'guard')
         return
-    b.apron(-4, 0, 4, 3, FLAGS, .7)
+    b.apron(-4, 0, 4, 1, FLAGS, .7)
+    for x in range(-4, 5):                                                    # it stands a step higher than the green
+        b.put(x, 0, 2, 'Rock_Stone_Brick_Stairs' if cell(26, x) < .7 else 'Rock_Stone_Cobble_Stairs', SOUTH)
     b.put(1, 1, 1, BOOK)                                                      # two cells wide, x and x - 1
-    b.touches(1, 1.4, 1.5, 2.1)
+    b.touches(1, 1.4, 1.5, 2.3, low=1)
     b.keeps(2.7, 1, 1.4, .8, 1.6, 'page')
     [None, posts, house, house][level](b)
 

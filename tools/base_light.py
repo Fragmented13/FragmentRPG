@@ -25,7 +25,7 @@ def light(b, level):
     b.put(0, 1, 1, TABLE)
     b.put(2, 1, 1, 'Deco_Lantern')
     b.touches(0, 1.4, 1.5, 2.0)
-    b.keeps(0, 1, .2, 0, 6, 'chart')
+    b.keeps(0, 1, .35, 0, 6, 'chart')
     [None, roof, room, room][level](b)
 
 

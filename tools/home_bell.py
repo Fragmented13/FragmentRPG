@@ -139,8 +139,8 @@ def stall(put, x, z, y, looks, cloth, goods):
         put(x - 1 + k, y + 2, front, n)
 
 
-def festoon(p, a, b, lamps, drop=3):
-    """A rope from one place to another along x or z, and what hangs from it. It only takes cells that are free."""
+def festoon(p, a, b, lamps, drop=3, every=3):
+    """A rope from one place to another along x or z, and what hangs from it, a lamp every so many blocks. It only takes cells that are free."""
     (x0, y0, z0), (x1, y1, z1) = a, b
     n = max(abs(x1 - x0), abs(z1 - z0))
     dx, dz = (x1 > x0) - (x1 < x0), (z1 > z0) - (z1 < z0)
@@ -161,7 +161,7 @@ def festoon(p, a, b, lamps, drop=3):
         if p.free(x, y, z):
             p.put(x, y, z, r, t)
     flat = [c for c in cells if c[3] == 'Deco_Rope']
-    for k, c in enumerate(flat[1::3]):
+    for k, c in enumerate(flat[1::every]):
         m = (k * 7 + 3) % 3
         for q in range(m):
             if p.free(c[0], c[1] - 1 - q, c[2]):

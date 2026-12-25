@@ -253,8 +253,57 @@ def drum():
     return t.done()
 
 
-THINGS = {**{"Plan_" + k.capitalize(): (lambda k=k: plan(k)) for k in PLACES}, **{"Sign_" + k: (lambda k=k: sign(k)) for k in PICTURES}, "Wheel": wheel, "Mirror": mirror, "Drum": drum}
-NAMES = {**{"Plan_" + k.capitalize(): "What will stand here" for k in PLACES}, **{"Sign_" + k: "A sign of the base" for k in PICTURES}, "Wheel": "A ship's wheel", "Mirror": "A mirror", "Drum": "A drum"}
+def small(key, w, h):
+    """A place's drawing, made small."""
+    f = os.path.join(HERE, "plans7", key + ".png")
+    return Image.open(f).convert("RGB").crop((3, 2, 57, 50)).resize((w, h), Image.BOX) if os.path.exists(f) else Image.new("RGB", (w, h), (232, 214, 172))
+
+
+def board():
+    """The builder's board: one large sheet, three blocks wide and two high, with the eight places drawn on it round a fire, a gate over them and a tree under them, pinned to
+    the planks behind it. It hangs in the middle of the six cells and reaches over all of them."""
+    t = Thing(5, ambient=0.70)
+    wood = paint(OAK, 1.35, 0.02, 0.10, [edge("o5", 0.6)])
+    t.box((0, 32, -13), (96, 62, 3), paint(OAK, 1.2, -0.22, 0.12))
+    for s in (-1, 1):
+        t.box((s * 47, 32, -12), (4, 66, 6), wood)
+        t.box((0, 32 + s * 31, -12), (92, 4, 6), wood)
+    w, h = 90, 58
+    rng = np.random.default_rng(5)
+    a = np.array([232, 214, 172], np.float32) * (0.94 + .10 * rng.random((h // 2, w // 2)).repeat(2, 0).repeat(2, 1))[..., None]
+    a[4::8] *= .96
+    a[:, 4::8] *= .96
+    ink, sand = np.array([96, 62, 42]), np.array([206, 176, 122])
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+    d = ImageDraw.Draw(im)
+    spots = {"ship": (2, 4), "light": (66, 4), "forge": (2, 22), "yard": (66, 22), "kitchen": (2, 40), "still": (66, 40), "hall": (24, 40), "library": (45, 40)}
+    for k, (x, y) in spots.items():                                                        # the ways from the fire, dotted
+        cx, cy = x + 10, y + 8
+        n = int(math.hypot(cx - 45, cy - 24) // 3)
+        for q in range(2, n):
+            if q % 2:
+                px, py = 45 + (cx - 45) * q / n, 24 + (cy - 24) * q / n
+                d.rectangle((px, py, px + 1, py), fill=tuple(int(v) for v in ink))
+    for k, (x, y) in spots.items():
+        im.paste(small(k, 21, 17), (x, y))
+        d.rectangle((x - 1, y - 1, x + 21, y + 17), outline=tuple(int(v) for v in sand))
+    for x in (36, 53):                                                                     # the gate
+        d.rectangle((x, 4, x + 2, 13), fill=tuple(int(v) for v in ink))
+    d.rectangle((34, 3, 57, 5), fill=(188, 92, 44))
+    d.polygon([(45, 17), (49, 25), (41, 25)], fill=(226, 104, 40))                          # the fire
+    d.polygon([(45, 20), (47, 25), (43, 25)], fill=(250, 206, 92))
+    d.line((40, 26, 50, 26), fill=tuple(int(v) for v in ink), width=1)
+    b = np.dstack([np.array(im), np.full((h, w), 255, np.uint8)])
+    for x, y, cw, ch in ((0, 0, 3, 2), (w - 4, 0, 4, 2), (0, h - 3, 2, 3), (w - 3, h - 2, 3, 2), (40, 0, 5, 1)):       # a worn edge
+        b[y:y + ch, x:x + cw, 3] = 0
+    quad(t, (0, 32, -11.2), Image.fromarray(b), shading="flat")
+    for x, y in ((-41, 57), (41, 56), (-42, 7), (41, 6)):
+        t.box((x, y, -10.6), (3, 3, 2), paint(RED, 1.2, 0.2, 0.0))
+    return t.done()
+
+
+THINGS = {**{"Plan_" + k.capitalize(): (lambda k=k: plan(k)) for k in PLACES}, **{"Sign_" + k: (lambda k=k: sign(k)) for k in PICTURES}, "Wheel": wheel, "Mirror": mirror, "Drum": drum, "Board": board}
+NAMES = {**{"Plan_" + k.capitalize(): "What will stand here" for k in PLACES}, **{"Sign_" + k: "A sign of the base" for k in PICTURES}, "Wheel": "A ship's wheel", "Mirror": "A mirror", "Drum": "A drum", "Board": "The builder's board"}
 LIGHT = {"Sign_" + k: {"Color": "#753", "Radius": 6} for k in PICTURES}
 
 
@@ -276,7 +325,7 @@ def build(name):
 
 
 def item(name):
-    hung = name.startswith("Sign_")
+    hung = name.startswith("Sign_") or name == "Board"
     block = {"Material": "Empty" if hung else "Solid", "DrawType": "Model", "Opacity": "Transparent", "CustomModel": "Blocks/FragmentRPG/Base/%s.blockymodel" % name,
              "CustomModelTexture": [{"Texture": "Blocks/FragmentRPG/Base/%s.png" % name, "Weight": 1}], "VariantRotation": "NESW", "Flags": {"IsStackable": False}}
     if not hung:
@@ -312,6 +361,43 @@ def export():
     print("the base's things: %d models" % len(THINGS))
 
 
+# ------------------------------------------------------------------------------------------------ the gold arrow: a body, not a block
+
+GOLD = [(74, 34, 8), (148, 80, 14), (214, 138, 26), (250, 190, 48), (255, 222, 96), (255, 246, 178)]
+
+
+def arrow():
+    """It points down at whatever has something to do for you: a stem and a head in three steps, 0.45 blocks wide and 0.62 high, its own light in it, dark at its edge. It
+    rises and sinks a little and turns once in four seconds. Returns the model, its texture and its clip."""
+    root = Node("Arrow", pivot=(0, 20, 0))
+
+    def gold(face, w, h, top=0.0):
+        a = np.zeros((h, w, 4), np.uint8)
+        for y in range(h):
+            for x in range(w):
+                rim = min(x, y, w - 1 - x, h - 1 - y)
+                k = 5 if face == "top" else 1 if face == "bottom" else 4 if y < h * .35 else 3 if x < w * .66 else 2
+                a[y, x] = (*GOLD[max(0, k - 2) if rim == 0 and min(w, h) > 5 else k], 255)
+        return a
+    rows = [("Stem", (0, 25, 0), (13, 22, 10)), ("Head1", (0, 9.5, 0), (30, 9, 12)), ("Head2", (0, 1.5, 0), (20, 7, 12)), ("Head3", (0, -5, 0), (10, 6, 12))]
+    for name, at, size in rows:
+        root.add(Node(name, pivot=at, shape=Shape("box", size, painter=gold, shading="fullbright")))
+    model = B.to_json([root])
+    atlas, w, h = B.pack_atlas([root], width=128)
+    a = B.Anim(240)                                                                        # frames, 60 to a second
+    for k in range(9):
+        a.pos("Arrow", 30 * k, (0, 5.5 * math.sin(math.pi * k / 2), 0), smooth=True)
+        a.rot("Arrow", 30 * k, q_axis("y", 45 * (k % 8)), smooth=False)
+    return model, atlas, {"Loop": a.to_json()}
+
+
+def export_arrow():
+    import prop3 as P
+    model, atlas, clips = arrow()
+    P.write_model("Base_Arrow", "Rpg_Base_Arrow", model, atlas, clips, "Base_Arrow", {"Min": {"X": -0.3, "Y": 0.0, "Z": -0.3}, "Max": {"X": 0.3, "Y": 0.8, "Z": 0.3}}, loops=("Loop",))
+    print("the arrow")
+
+
 def look(words, size=300, cols=6):
     names = [n for n in THINGS if not words or any(w.lower() in n.lower() for w in words)]
     rows = -(-len(names) // cols)
@@ -337,7 +423,9 @@ def look(words, size=300, cols=6):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["export"]:
+    if sys.argv[1:] == ["arrow"]:
+        export_arrow()
+    elif sys.argv[1:] == ["export"]:
         export()
     else:
         look(sys.argv[1:])

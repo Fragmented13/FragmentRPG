@@ -26,7 +26,7 @@ def forge(b, level):
         b.put(3, 1, -3, 'Furniture_Tavern_Barrel')
         b.put(1, 1, -4, 'Deco_Iron_Stack')
         drawing(b, 0, 1)
-        b.keeps(2.6, 1, -.4, 0, 6, 'whet')
+        b.keeps(2.6, 1, .35, 0, 6, 'whet')
         return
     b.apron(-5, 0, 4, 3, YARD)
     b.put(1, 1, 1, SMITH)
@@ -204,7 +204,7 @@ def tower(b):
     for k, z in enumerate((-7, -6, -5, -3, -2, -1)):
         b.show('weapon:%d' % (k + 7), 4.7, 7.4, z + .5, 0, z + .5)
         b.show('weapon:%d' % (k + 13), -3.7, 7.4, z + .5, 0, z + .5)
-    b.put(4, 6, -7, 'Furniture_Village_Chest_Large', WEST)
+    b.put(4, 6, -6, 'Furniture_Village_Chest_Large', WEST)
     b.put(1, 6, -7, 'Bench_Armour', SOUTH)
     b.put(-4, 6, -2, 'Bench_WorkBench', EAST)
     b.put(4, 6, -4, 'Furniture_Village_Crate')
@@ -216,7 +216,7 @@ def tower(b):
     # the great chimney, toward the gate, with fire in its mouth
     chimney(b, 6, -8, 1, 16, 3)
     b.ring(6, -8, 8, -6, 17, 17, 'Rock_Stone_Brick_Smooth')
-    b.box(7, 13, -7, 7, 16, -7, 'Empty')
+    b.box(7, 13, -7, 7, 15, -7, 'Empty')
     b.put(7, 17, -7, 'Furniture_Village_Brazier')
     b.put(7, 19, -7, SMOKE)
     for x, z in ((6, -8), (8, -8), (6, -6), (8, -6)):
