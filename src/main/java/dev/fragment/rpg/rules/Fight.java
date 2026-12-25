@@ -294,6 +294,10 @@ public final class Fight {
                 case STAGGER -> {
                     if (u.steady == 0) u.stag = true;
                 }
+                case SHIELD -> {                            // a meal's: it stands till it is used up
+                    u.shield = Math.max(u.shield, x.share());
+                    u.shieldT = 99;
+                }
             }
             log.starts(u, x);
         }
@@ -930,6 +934,7 @@ public final class Fight {
             p.paid = false;
             p.vigiled = false;
         }
+        if (ring != null && round == supplies.lateRound) Tricks.reinforce(ring, supplies.lateCome);       // (a burden from home)
         if (ring != null && Tricks.roundStarts(ring)) {     // (FOES) the giant that was freed stands with the band
             theFallen();
             if (!anyAlive(foes)) {

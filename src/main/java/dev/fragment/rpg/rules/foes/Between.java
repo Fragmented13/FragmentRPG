@@ -49,6 +49,18 @@ final class Between {
         return c;
     }
 
+    /** So many more come, of those the fight began with that are no big ones, in turn; nobody comes into a fight that is won. */
+    static void reinforce(Ring ring, int n) {
+        Unit like = null;
+        List<String> names = new java.util.ArrayList<>();
+        for (Unit f : ring.side) {
+            if (like == null && f.hp > 0) like = f;
+            if (!f.big && f.slot < ring.party.size() + ring.began) names.add(f.name);
+        }
+        if (names.isEmpty()) names.add(ring.side.get(0).name);
+        for (int i = 0; like != null && i < n; i++) join(ring, names.get(i % names.size()), like, 1.0, false, true);
+    }
+
     /** It is gone without having fallen: nobody felled it, and nothing that waits for a fall happens. */
     static void leave(Unit e) {
         e.hp = 0;

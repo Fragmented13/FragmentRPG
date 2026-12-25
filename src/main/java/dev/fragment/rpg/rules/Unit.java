@@ -40,7 +40,7 @@ public final class Unit {
     public final double critPow;
     public final double threat;
     /** At or under this share of health the unit acts twice a round. 0: never. */
-    public final double enrage;
+    public double enrage;
     /** Traits: the multiplier on damage dealt, and on damage taken. */
     public final double out, inn;
     /** The number a blade, a claw or an arrow must reach, and the number a spell must reach. */

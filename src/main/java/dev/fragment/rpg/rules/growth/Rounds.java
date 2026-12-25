@@ -97,6 +97,7 @@ public final class Rounds {
             p.stepped = p.followed = p.paid = p.vigiled = false;
             p.stepsRound = 0;
         }
+        if (k.FOES != 0 && round == fight.supplies.lateRound) Tricks.reinforce(fight.ring(), fight.supplies.lateCome);     // (a burden from home)
         if (k.FOES != 0 && Tricks.roundStarts(fight.ring())) {      // (FOES) the giant that was freed stands with the band
             theFallen();
             if (!Bodies.any(foes)) {

@@ -66,6 +66,8 @@ public final class Picks {
     public static final int FIRST = 2;
     /** (RD.FIRST_FORM) A journey's: a spell of each evolves at that level, and the first mini-boss leaves the card it would have brought. */
     private boolean first;
+    /** So many cards lie on the table on this journey (0: Rules.UP_OFFER). */
+    private int offers;
 
     private final ArrayDeque<Due> cardsDue = new ArrayDeque<>();
     private final ArrayDeque<Integer> formsDue = new ArrayDeque<>();
@@ -98,6 +100,7 @@ public final class Picks {
         c.knotWait.putAll(knotWait);
         c.looks = looks;
         c.first = first;
+        c.offers = offers;
         c.cardsDue.addAll(cardsDue);
         c.formsDue.addAll(formsDue);
         c.offer = offer;
@@ -142,6 +145,30 @@ public final class Picks {
         int hp = u.hp;
         Grown.put(k, growth, u, of(seat));
         if (!anew) u.hp = Math.min(hp, u.maxHp);
+    }
+
+    // ================================================================================= what a journey sets off with from home ({@code Carried})
+
+    /** The spell this hero begins with in the place of its class's first, which comes when this one would have. It stands anew once it is dressed. */
+    public void beginsWith(int seat, String spell) {
+        of(seat).first = spell;
+    }
+
+    /** A spell of this hero is evolved from the start. */
+    public void evolved(int seat, String spell, String form) {
+        of(seat).forms.put(spell, form);
+    }
+
+    /** So many cards on the table at every level-up; 0: as the rules have it. */
+    public void offers(int n) {
+        offers = n;
+    }
+
+    /** What every hero has eaten, each as a trophy is written, in place of what it had. */
+    public void band(List<JsonObject> dishes) {
+        List<Growth.Trophy> all = dishes.stream().map(Growth.Trophy::new).toList();
+        List<Unit> p = party.get();
+        for (int seat = 0; seat < p.size(); seat++) if (p.get(seat).hero && (!all.isEmpty() || taken.containsKey(seat))) of(seat).band = all;
     }
 
     // ================================================================================= what the run says
@@ -240,12 +267,12 @@ public final class Picks {
      */
     public List<Skill> learns(Unit u, int seat, int from) {
         Grown.Taken t = of(seat);
-        List<String> bar = t.bar != null ? new ArrayList<>(t.bar) : Growth.carried(u.def, from, t.forms, k.CARRY);
+        List<String> bar = t.bar != null ? new ArrayList<>(t.bar) : Growth.carried(u.def, from, t.forms, k.CARRY, t.first);
         List<Skill> past = new ArrayList<>();
         for (int lv = from + 1; lv <= u.level; lv++) {
             for (UnitDef.Learn l : u.def.kit) {
                 String n = l.skill.name;
-                if (l.level != lv || bar.contains(n)) continue;
+                if (Growth.at(u.def, l, t.first) != lv || bar.contains(n)) continue;
                 if (bar.size() < 1 + k.CARRY) bar.add(n);
                 else past.add(growth.move(n, t.forms, t.cards, u.name));
             }
@@ -274,7 +301,7 @@ public final class Picks {
     /** One spell goes and the one just learned takes its place on the bar; the learned one itself: the bar stays as it was. */
     public void letsGo(Unit u, int seat, String learned, String gone) {
         Grown.Taken t = of(seat);
-        List<String> bar = new ArrayList<>(t.bar != null ? t.bar : Growth.carried(u.def, u.level, t.forms, k.CARRY));
+        List<String> bar = new ArrayList<>(t.bar != null ? t.bar : Growth.carried(u.def, u.level, t.forms, k.CARRY, t.first));
         int at = bar.indexOf(gone);
         if (!gone.equals(learned)) {
             if (at < 1) throw new IllegalArgumentException(u.name + " does not carry " + gone);
@@ -552,8 +579,8 @@ public final class Picks {
     /** The bar this hero will have at a level it is on the way to: what it carries, and what it learns by then in its class's way. */
     private List<String> carriedAt(Unit u, int seat, int level) {
         Grown.Taken t = of(seat);
-        return t.bar == null ? Growth.carried(u.def, level, t.forms, k.CARRY)
-                : Growth.learn(u.def, new ArrayList<>(t.bar), u.level, level, t.forms, k.CARRY);
+        return t.bar == null ? Growth.carried(u.def, level, t.forms, k.CARRY, t.first)
+                : Growth.learn(u.def, new ArrayList<>(t.bar), u.level, level, t.forms, k.CARRY, t.first);
     }
 
     /**
@@ -593,7 +620,7 @@ public final class Picks {
         }
         List<Growth.Card> left = new ArrayList<>(others);
         left.removeAll(slots);
-        while (slots.size() < k.UP_OFFER - (knot != null ? 1 : 0)) {
+        while (slots.size() < (offers > 0 ? offers : k.UP_OFFER) - (knot != null ? 1 : 0)) {
             if (left.isEmpty()) {
                 left.addAll(cards);
                 left.removeAll(slots);
@@ -640,6 +667,12 @@ public final class Picks {
             x.add("cards", c);
             if (t.trophy != null) x.addProperty("trophy", t.trophy);
             if (t.bar != null) x.add("bar", words(t.bar));
+            if (t.first != null) x.addProperty("first", t.first);
+            if (!t.band.isEmpty()) {
+                JsonArray b = new JsonArray();
+                t.band.forEach(d -> b.add(d.said));
+                x.add("band", b);
+            }
             all.add(Integer.toString(e.getKey()), x);
         }
         o.add("taken", all);
@@ -647,6 +680,7 @@ public final class Picks {
         for (Map.Entry<Integer, Integer> e : knotWait.entrySet()) w.addProperty(Integer.toString(e.getKey()), e.getValue());
         o.add("knotWait", w);
         o.addProperty("looks", looks);
+        if (offers > 0) o.addProperty("offers", offers);
         if (offer != null) {
             JsonObject x = due(offer.seat, offer.level);
             x.add("cards", words(offer.cards));
@@ -718,9 +752,12 @@ public final class Picks {
                 t.trophy = null;
             }
             if (Json.has(x, "bar")) t.bar = Move.words(x.get("bar"));
+            t.first = Json.str(x, "first", null);
+            if (Json.has(x, "band")) t.band = x.getAsJsonArray("band").asList().stream().map(b -> new Growth.Trophy(b.getAsJsonObject())).toList();
         }
         if (Json.has(o, "knotWait")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("knotWait").entrySet()) knotWait.put(Integer.parseInt(e.getKey()), e.getValue().getAsInt());
         looks = Json.whole(o, "looks", 0);
+        offers = Json.whole(o, "offers", 0);
         if (Json.has(o, "offer")) {
             JsonObject x = o.getAsJsonObject("offer");
             List<String> on = known(x);

@@ -17,8 +17,9 @@ public final class TextLog implements FightLog {
     @Override
     public void starts(Unit member, Opening.Start with) {
         out.accept("  " + member.name + " starts with " + switch (with.what()) {
-            case MANA -> String.format(java.util.Locale.ROOT, "%+d%% mana", Math.round(100 * with.share()));
+            case MANA -> String.format(java.util.Locale.ROOT, "%+d%% mana", (long) Math.rint(100 * with.share()));      // (a half to the even one, as the model prints it)
             case EDGE -> "two dice on its first roll";
+            case SHIELD -> "a shield of " + (int) with.share();
             default -> "a " + with.what().name().toLowerCase(java.util.Locale.ROOT);
         });
     }

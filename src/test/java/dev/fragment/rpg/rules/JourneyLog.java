@@ -9,7 +9,12 @@ public final class JourneyLog {
     private JourneyLog() { }
 
     public static Journey heard(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed, Consumer<String> log) {
-        return new Journey(k, data, heroes, allies, rng, failsAllowed, Set.of(), log);
+        return heard(k, data, heroes, allies, rng, failsAllowed, log, null);
+    }
+
+    /** ... that sets off with a pack from home. */
+    public static Journey heard(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed, Consumer<String> log, HomePack pack) {
+        return new Journey(k, data, heroes, allies, rng, failsAllowed, Set.of(), log, pack);
     }
 
     /** NIGHT: what a task does, for nobody's night. */

@@ -25,6 +25,10 @@ public final class Grown {
         public String trophy;
         /** The spells on the bar, the Strike first, as the player chose when one came past it; null: as the class lets go. */
         public List<String> bar;
+        /** The spell its player had it begin with; null: its class's. */
+        public String first;
+        /** What the whole band has eaten that changes its heroes, each read as a trophy is. */
+        public List<Growth.Trophy> band = List.of();
 
         public Taken copy() {
             Taken t = new Taken();
@@ -32,6 +36,8 @@ public final class Grown {
             t.cards.putAll(cards);
             t.trophy = trophy;
             t.bar = bar == null ? null : List.copyOf(bar);
+            t.first = first;
+            t.band = band;
             return t;
         }
     }
@@ -101,7 +107,7 @@ public final class Grown {
     /** A hero's moves, Signature, numbers and event rows, made from its forms, its cards and its trophy. */
     static void make(Rules k, Growth g, Unit u, Taken t) {
         List<Move> kit = new ArrayList<>();
-        for (String n : t.bar != null ? t.bar : Growth.carried(u.def, u.level, t.forms, k.CARRY)) kit.add(g.move(n, t.forms, t.cards, u.name));
+        for (String n : t.bar != null ? t.bar : Growth.carried(u.def, u.level, t.forms, k.CARRY, t.first)) kit.add(g.move(n, t.forms, t.cards, u.name));
         make(g, u, t, kit);
     }
 
@@ -119,8 +125,10 @@ public final class Grown {
         }
         Growth.Trophy tr = g.trophy(t.trophy);
         if (tr != null) x.take(u, tr.name, 1, tr.mods, tr.rows, nums, steps);
+        for (Growth.Trophy b : t.band) x.take(u, b.name, 1, b.mods, b.rows, nums, steps);
         nums.forEach((what, list) -> x.own[what.ordinal()] = folded(what.plain, list, steps));
         if (tr != null) for (int i = 0; i < kit.size(); i++) kit.set(i, g.worn(kit.get(i), tr, u.name));      // read by every move of his, made last
+        for (Growth.Trophy b : t.band) for (int i = 0; i < kit.size(); i++) kit.set(i, g.worn(kit.get(i), b, u.name));
         u.kit = List.<Skill>copyOf(kit);
         u.sig = sig;
         for (Move s : kit) x.add(s.ev);

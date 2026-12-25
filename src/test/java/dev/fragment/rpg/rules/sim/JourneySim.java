@@ -3,10 +3,12 @@ package dev.fragment.rpg.rules.sim;
 import dev.fragment.rpg.rules.FightLog;
 import dev.fragment.rpg.rules.Journey;
 import dev.fragment.rpg.rules.JourneyLog;
+import dev.fragment.rpg.rules.HomePack;
 import dev.fragment.rpg.rules.Rng;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.TextLog;
+import dev.fragment.rpg.rules.UnitDef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +34,8 @@ import java.util.function.Consumer;
  *                                     the stations the player never uses itself; against the same without the gift
  * </pre>
  *
+ * base=all meals=soup burdens=haste+dice ...: every journey sets off with that pack from home ({@link HomePack#words}); foot=1 ("log"): the band is asked hero by hero.
+ *
  * Party names and KEY=value (RD.KEY=value too) as {@link Sim}'s; SET=foes: the game with the new enemies, SET=play070: as it was before growth. {@code mvn -o -q test-compile exec:java
  * -Dexec.args="journey runs 1000"}.
  */
@@ -41,6 +45,7 @@ public final class JourneySim {
     public static void main(String[] argv) {
         Rules k = Sim.laid(List.of(argv).stream().filter(a -> a.startsWith("SET=")).map(a -> a.substring(4)).findFirst().orElse("play"));
         List<String> args = new ArrayList<>(), kinds = new ArrayList<>(), keys = new ArrayList<>();
+        packed.clear();
         List<Long> seeds = new ArrayList<>(List.of(1L));
         boolean rolls = false, moves = false, brief = false;
         String gift = null, shut = "";
@@ -54,6 +59,8 @@ public final class JourneySim {
             else if (a.startsWith("from=")) first = Long.parseLong(a.substring(5));
             else if (a.startsWith("gift=")) gift = a.substring(5);
             else if (a.startsWith("shut=")) shut = a.substring(5);
+            else if (a.equals("foot=1")) onFoot = true;
+            else if (HomePack.word(a)) packed.add(a);
             else if (eq > 0) {
                 k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
@@ -72,7 +79,7 @@ public final class JourneySim {
         };
         int n = args.size() > 1 ? Integer.parseInt(args.get(1)) : 1000;
         switch (args.isEmpty() ? "runs" : args.get(0)) {
-            case "log" -> log(k, RulesData.defaults(), seeds, kinds, keys, rolls, out);
+            case "log" -> log(k, RulesData.defaults(), seeds, kinds, keys, rolls, onFoot, out);
             case "told" -> told(k, RulesData.defaults(), seeds, kinds, out);
             case "tune" -> tune(k, RulesData.defaults(), args.size() > 1 ? n : 400, kinds, keys, moves, brief, out);
             case "hits" -> hits(k, RulesData.defaults(), args.size() > 1 ? n : 60, kinds, moves, out);
@@ -93,9 +100,14 @@ public final class JourneySim {
         return out;
     }
 
+    /** The words of the pack every journey here sets off with ({@link HomePack#words}); none: it sets off with nothing. */
+    public static final List<String> packed = new ArrayList<>();
+    private static boolean onFoot;
+
     /** A journey for this party, from this generator, its log heard. */
     public static Journey journey(Rules k, RulesData data, String kind, Rng rng, Consumer<String> log) {
-        return JourneyLog.heard(k, data, Parties.heroes(data, kind), Parties.allies(data, kind), rng, 2, log);
+        List<UnitDef> heroes = Parties.heroes(data, kind);
+        return JourneyLog.heard(k, data, heroes, Parties.allies(data, kind), rng, 2, log, HomePack.words(packed, heroes.stream().map(h -> h.name).toList()));
     }
 
     private static String end(String kind, Journey j) {
@@ -118,8 +130,13 @@ public final class JourneySim {
         if (rolls) t.rolls = () -> new TextLog(out);
         for (long seed : seeds) {
             for (String kind : kinds) {
-                out.accept("run " + kind + ", seed " + seed + (keys.isEmpty() ? "" : " " + String.join(" ", keys)));
-                out.accept(end(kind, t.play(journey(k, data, kind, new Rng(seed), out))));
+                List<String> said = new ArrayList<>(keys);
+                said.addAll(packed);
+                out.accept("run " + kind + ", seed " + seed + (said.isEmpty() ? "" : " " + String.join(" ", said)));
+                Journey j = t.play(journey(k, data, kind, new Rng(seed), out));
+                out.accept(end(kind, j));
+                int[] home = j.broughtHome();
+                if (!packed.isEmpty()) out.accept("brings home timber " + home[0] + " stone " + home[1] + " crystal " + home[2]);
             }
         }
     }

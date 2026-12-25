@@ -12,6 +12,8 @@ public final class Supplies {
     public int bought;
     /** A camp costs one. */
     public int food;
+    /** (A burden from home, {@link HomePack}) As this round of every fight begins, so many more enemies come; 0: none do. */
+    public int lateRound, lateCome;
     /**
      * Each Seer's kept dice, by her seat (her index in the party; Dec 16, as the model keeps them): two d20 rolled at
      * each camp while she is a Seer, kept from fight to fight until they are placed (on an enemy's shown attack, or as

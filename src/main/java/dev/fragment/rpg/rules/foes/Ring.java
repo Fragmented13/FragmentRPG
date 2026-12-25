@@ -29,6 +29,8 @@ public final class Ring {
     public Unit giant;
     /** (LAST) The only one of the band still standing, once the others have fallen; else null. */
     public Unit last;
+    /** How many creatures there were at the start. */
+    final int began;
 
     Ring(Rules k, RulesData data, List<Unit> party, List<Unit> side, Supplies supplies, FightLog log, Fight.Result result) {
         this.k = k;
@@ -39,6 +41,7 @@ public final class Ring {
         this.supplies = supplies;
         this.log = log;
         this.result = result;
+        began = side.size();
     }
 
     /** One of the lands' own moves. */

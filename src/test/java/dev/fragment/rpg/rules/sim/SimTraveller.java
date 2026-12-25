@@ -49,6 +49,8 @@ public final class SimTraveller {
     /** To measure what things are worth: stations it never uses itself, and what is laid on the journey every night for nothing ({@link #given}). */
     public final java.util.Set<Journey.Task> shut = java.util.EnumSet.noneOf(Journey.Task.class);
     public String gift;
+    /** What it sets out with again when it is home between two lands; null, or giving null: the same pack filled anew. */
+    public java.util.function.Function<Journey, dev.fragment.rpg.rules.HomePack> packs;
     /** The picks go through the stage's road, as the player's do (Road.picks). */
     public boolean byRoad;
     /** (GROWTH) The band is on foot and is asked hero by hero (Journey.first), as the model's _hero_by_hero has it: whom it goes to next, and who was asked last. */
@@ -95,6 +97,7 @@ public final class SimTraveller {
             case EVENT -> answer();
             case PICK -> pick();
             case NIGHT -> night();
+            case HOME -> did(j.setsOut(packs == null ? null : packs.apply(j)));
             default -> throw new IllegalStateException();
         }
         return j;
@@ -264,6 +267,7 @@ public final class SimTraveller {
 
     private double fightCost(boolean elite, Met met) {
         double c = n(elite ? "C_ELITE" : "C_FIGHT");
+        met = j.meets(met);
         c *= met == Met.AMBUSH ? n("M_AMBUSH") : met == Met.CAUGHT ? n("M_CAUGHT") : 1.0;
         double risk = n("R_LOSS") * Math.max(0.0, n("R_FROM") - (Run.share(j.party()) - c));
         return c * dayWorth() + risk;

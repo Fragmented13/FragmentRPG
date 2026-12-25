@@ -8,10 +8,10 @@ import java.util.List;
  * cooked supper's mana, a sharpened blade), in order.
  */
 public record Opening(Met met, int struck, int seat, List<Start> starts) {
-    /** One thing a member starts the fight with (the model's ev_start). share: MANA's, of its pool; it may be below 0. */
+    /** One thing a member starts the fight with (the model's ev_start). share: MANA's, of its pool; it may be below 0. SHIELD's is how much it takes. */
     public record Start(What what, int seat, double share) { }
 
-    public enum What { MANA, EDGE, CHILL, STAGGER }
+    public enum What { MANA, EDGE, CHILL, STAGGER, SHIELD }
 
     public static final Opening PLAIN = new Opening(Met.SEEN, -1, -1, List.of());
 

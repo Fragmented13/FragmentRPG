@@ -166,8 +166,11 @@ public final class Growth {
         public final String id, name, line;
         final List<Change> mods;
         final List<JsonObject> rows;
+        /** As it was written. */
+        final JsonObject said;
 
         Trophy(JsonObject o) {
+            said = o;
             id = Json.str(o, "id", null);
             name = Json.str(o, "name", null);
             line = Json.str(o, "line", "");
@@ -439,15 +442,34 @@ public final class Growth {
      * Explosion stands beside her Fireball). d: the class as it is played (a subclass's price is in its kit).
      */
     public static List<String> carried(UnitDef d, int level, Map<String, String> formOf, int carry) {
-        return learn(d, new ArrayList<>(), 0, level, formOf, carry);
+        return carried(d, level, formOf, carry, null);
+    }
+
+    /** ... with another first spell than its class's (null: its class's). */
+    static List<String> carried(UnitDef d, int level, Map<String, String> formOf, int carry, String first) {
+        return learn(d, new ArrayList<>(), 0, level, formOf, carry, first);
+    }
+
+    /**
+     * The spells a class learns, each with its level; first: the one its player has it begin with (null: as the class does), and what it takes
+     * the place of comes when that one would have. The level each has is {@link #at}.
+     */
+    static int at(UnitDef d, UnitDef.Learn l, String first) {
+        if (first == null || l.skill.strike) return l.level;
+        UnitDef.Learn was = null, one = null;
+        for (UnitDef.Learn x : d.kit) {
+            if (was == null && x.level == 1 && !x.skill.strike) was = x;
+            if (x.skill.name.equals(first)) one = x;
+        }
+        return one == null || was == null ? l.level : l == one ? 1 : l == was ? one.level : l.level;
     }
 
     /** ... from the bar it had at level {@code from}, which is changed and returned. */
-    static List<String> learn(UnitDef d, List<String> bar, int from, int level, Map<String, String> formOf, int carry) {
+    static List<String> learn(UnitDef d, List<String> bar, int from, int level, Map<String, String> formOf, int carry, String first) {
         for (int lv = from + 1; lv <= level; lv++) {
             for (UnitDef.Learn l : d.kit) {
                 String n = l.skill.name;
-                if (l.level != lv || bar.contains(n)) continue;
+                if (at(d, l, first) != lv || bar.contains(n)) continue;
                 if (bar.size() < 1 + carry) {
                     bar.add(n);
                     continue;

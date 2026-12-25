@@ -56,6 +56,11 @@ public final class Tricks {
         return true;
     }
 
+    /** (A burden from home) So many more come as a round begins, of those the fight began with that are no big ones, in turn; from the first that stands. */
+    public static void reinforce(Ring ring, int n) {
+        Between.reinforce(ring, n);
+    }
+
     /** Before a unit's upkeep. */
     public static void turnStarts(Unit u) {
         Between.turnStarts(u);
