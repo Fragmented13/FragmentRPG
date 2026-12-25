@@ -2121,7 +2121,6 @@ final class Battle {
             state = State.ENDING;
             endAt = now + 200;          // the stage's last scene was the moment to see it (moments.json won, lost)
             boolean won = fight.result.win;
-            player.sendMessage(Message.raw(won ? "The fight is won." : "The fight is lost.").color(won ? "#9fe39a" : "#ff8a7a"));
             plugin.info("fight %s for %s: %s in %d rounds, %d segments, %d s", Long.toHexString(startedAt), player.getUsername(),
                     won ? "won" : "lost", fight.result.rounds, segments, (now - startedAt) / 1000);
             return;
@@ -2241,7 +2240,7 @@ final class Battle {
         if (state != State.CHOOSING || asking()) return "Wait for your turn.";
         if (supplies.potions <= 0) return "No potions left.";
         if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
-        if (!fight.sip()) return "One quick action a turn: a potion or a quick power.";
+        if (!fight.sip()) return "One free move a turn.";
         play(stage.take(), System.currentTimeMillis());
         return null;
     }
@@ -2253,28 +2252,28 @@ final class Battle {
     String power() {
         if (state != State.CHOOSING || asking()) return "Wait for your turn.";
         Unit u = fight.waiting();
-        if (u == null || u.classPower == null) return "No class power.";
+        if (u == null || u.classPower == null) return "Nothing on this key.";
         if (u.classPower == UnitDef.Power.ONRUSH) {
-            if (fight.asks() != Fight.Ask.ONRUSH) return u.uses > 0 ? "An Onrush is declared as the turn starts." : "No Onrush left until the next camp.";
+            if (fight.asks() != Fight.Ask.ONRUSH) return u.uses > 0 ? "Use it before you act." : "Used up until camp.";
             fight.onrush(true);
             play(stage.take(), System.currentTimeMillis());
             return null;
         }
         if (u.classPower == UnitDef.Power.DAYBREAK) return order(Order.power());
         if (u.classPower == UnitDef.Power.STEADY) {     // (R3) quick, and taken with the shot: armed now, spent by the order
-            if (u.uses <= 0) return "No use of Steady is left until the next camp.";
-            if (!fight.quickLeft()) return "One quick action a turn: a potion or a quick power.";
+            if (u.uses <= 0) return "Used up until camp.";
+            if (!fight.quickLeft()) return "One free move a turn.";
             steadyNext = !steadyNext;
-            return steadyNext ? "Steady: your shot this turn keeps the higher of two" : "Steady put back";
+            return steadyNext ? "Steady. Now shoot." : "Steady is put back.";
         }
         if (fight.asks() == Fight.Ask.ONRUSH) fight.onrush(false);
         if (!fight.power()) {
-            if (u.uses <= 0) return "No use of " + u.classPower.label + " is left until the next camp.";
-            return "One quick action a turn: a potion or a quick power.";
+            if (u.uses <= 0) return "Used up until camp.";
+            return "One free move a turn.";
         }
         play(stage.take(), System.currentTimeMillis());
         // (R6) the Skald's Encore: quick, her pool full; the note says so, as Steady's does
-        if (u.classPower == UnitDef.Power.ENCORE) return "Encore: your Verses are full (" + u.verses + "), and you still act";
+        if (u.classPower == UnitDef.Power.ENCORE) return "Your verses are full.";
         return null;
     }
 

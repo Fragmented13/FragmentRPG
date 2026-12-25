@@ -935,7 +935,7 @@ public final class StagePlayer implements FightLog {
         if (evolved != null) closeActs();
         int at = begin(0);
         clip(at, "dazed", unit, null, 0);
-        say(at, unit, "Loses its action");
+        say(at, unit, "Loses its turn");
         sound(at, "stagger", 0, null);
         sync(unit, at);
         int length = actions.small("stagger", opt.speed);

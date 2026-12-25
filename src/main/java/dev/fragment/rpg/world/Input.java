@@ -12,6 +12,7 @@ import dev.fragment.rpg.rules.growth.Choice;
 import dev.fragment.rpg.rules.growth.Grown;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * The player's input while a party member waits for its order (prompt P2, point 3; the Motion tab's Inputs; the d20
@@ -240,6 +241,7 @@ final class Input {
         if (!left) {
             Order last = b.lastOrders.get(w);
             problem = last == null ? "Nothing to repeat yet." : b.order(last);
+            if (problem != null && last != null) problem = brief(b, w, last.skill, last.target, problem);
             if (problem != null) note(b, m, problem);
             return;
         }
@@ -262,7 +264,7 @@ final class Input {
             // the cell is raised only because that slot was in the player's hand before the fight: a first click
             // must not drink a potion or spend the turn on Guard
             if (foeCard(b, plate)) return;
-            note(b, m, "Pick a move first");
+            note(b, m, "Pick a move first.");
             return;
         }
         if (s == POTION) {
@@ -275,7 +277,7 @@ final class Input {
         } else {
             Skill skill = skillAt(w, s);
             if (skill == null) {
-                problem = "Pick a move first";
+                problem = "Pick a move first.";
             } else {
                 Unit aim = null;
                 // the game names the first entity it meets on its way from the camera, which can be a member standing
@@ -295,7 +297,7 @@ final class Input {
                         if (plate != null && plate.unit.side == Unit.PARTY && foeCard(b, plate)) return;      // a look at a friend's plate is no order
                         BattleUnit only = alone(b);         // the last enemy that stands need not be found
                         if (only == null || clicked != null && clicked.unit.side == Unit.PARTY) {
-                            no(b, m, "Click an enemy to use it", skill.label() + " is for an enemy", "Click one, or its row on the right.");
+                            no(b, m, "Click an enemy.");
                             return;
                         }
                         clicked = only;
@@ -306,7 +308,7 @@ final class Input {
                     BattleUnit pick = clicked != null ? clicked : b.party.stream().filter(p -> p.unit.hp > 0).count() == 1 ? m : null;
                     if (pick == null || pick.unit.side != Unit.PARTY) {
                         if (foeCard(b, plate)) return;
-                        no(b, m, "Click a friend to use it", "Who gets " + skill.label() + "?", "Click a friend, or their row on the left.");
+                        no(b, m, "Click a friend.");
                         return;
                     }
                     aim = pick.unit;        // one who has fallen too: the rules know which move lifts whom (Undo does, and was never asked: Dec 23)
@@ -316,13 +318,14 @@ final class Input {
                 }
                 problem = b.order(Order.skill(skill, aim));
                 if (problem != null) {
-                    String[] why = refusal(b, w, skill, aim, problem);
-                    no(b, m, problem, why[0], why[1]);
+                    String call = brief(b, w, skill, aim, problem);
+                    if (!call.equals(problem)) refused(b, m, problem);           // (the log keeps the rules' own reason)
+                    no(b, m, call);
                     return;
                 }
             }
         }
-        if (problem != null) note(b, m, problem);
+        if (problem != null) note(b, m, brief(problem, 0));
     }
 
     /** The one enemy that still stands, or null where there are more. */
@@ -336,26 +339,46 @@ final class Input {
         return one;
     }
 
-    /** Why a move was not taken, in two lines as one would tell a friend: what is in the way, and what does work. */
-    static String[] refusal(Battle b, Unit u, Skill s, Unit t, String problem) {
-        String move = s.label();
-        if (t != null && t.side == Unit.PARTY && t.hp <= 0) return new String[]{shownAs(b, t) + " is down", lifts(b, s)};
-        if (problem.contains("behind the front rank")) return new String[]{move + " only reaches the front row", "The " + shownAs(b, t) + " stands behind it. Shots and spells get there."};
-        if (problem.startsWith("not enough mana")) {
-            return new String[]{"Not enough mana for " + move, "It costs " + (int) dev.fragment.rpg.rules.Dice.costOf(b.k, u, s) + ", " + shownAs(b, u) + " has " + (int) u.mana + ". Strike or Guard gives some back."};
-        }
-        return new String[]{Character.toUpperCase(problem.charAt(0)) + problem.substring(1), null};
+    /** The most letters a call in a fight has: why a move was not taken, what to click now (Angel, Dec 25: "theres to much words"). */
+    static final int CALL = 24;
+
+    /** Why a move was not taken, in a few words over the fight and on its card. */
+    private static String brief(Battle b, Unit u, Skill s, Unit t, String problem) {
+        if (t != null && t.side == Unit.PARTY && t.hp <= 0 && !problem.contains("too late")) return shownAs(b, t) + " is down.";
+        return brief(problem, s == null || u == null ? 0 : (int) Math.ceil(dev.fragment.rpg.rules.Dice.costOf(b.k, u, s) - u.mana));
     }
 
-    /** What gets a fallen friend up, now that this move does not. */
-    private static String lifts(Battle b, Skill s) {
-        if (s instanceof dev.fragment.rpg.rules.growth.Move g && g.undo) return s.label() + " only takes back a hit since your last turn.";
-        for (BattleUnit p : b.party) {
-            Skill sig = p.unit.sig;
-            if (p.unit.hp <= 0 || sig == null || sig.kind != Skill.Kind.REVIVE) continue;
-            return p.unit.sigc >= 100 ? sig.label() + " gets everyone up again, and it is ready." : sig.label() + " gets everyone up again, once it is full.";
-        }
-        return "They get up again when the fight is won.";
+    /** What the rules' own reasons are called on the screen, by a piece of each: theirs are sentences for the log (Fight.problem, Rounds.problem). */
+    private static final Map<String, String> BRIEF = new java.util.LinkedHashMap<>();
+
+    static {
+        BRIEF.put("behind the front rank", "Front row only.");
+        BRIEF.put("does not reach", "Out of reach.");
+        BRIEF.put("Signature is not charged", "Not charged yet.");
+        BRIEF.put("is numb", "Numb: Strike or Guard.");
+        BRIEF.put("no use of", "Used up until camp.");
+        BRIEF.put("no undead", "No undead here.");
+        BRIEF.put("is a quick action", "One free move a turn.");
+        BRIEF.put("no quick action is left", "One free move a turn.");
+        BRIEF.put("still waits to fall", "It is still wound up.");
+        BRIEF.put("somebody must stay in sight", "One row must stay.");
+        BRIEF.put("too late to undo", "Too late to undo.");
+        BRIEF.put("needs an enemy", "Click an enemy.");
+        BRIEF.put("needs a party member", "Click a friend.");
+        BRIEF.put("needs a member", "Click a friend.");
+        BRIEF.put("needs somebody", "Click who gets it.");
+        BRIEF.put("thrown at another", "Click a friend.");
+        BRIEF.put("takes no target", "Click anywhere.");
+        BRIEF.put("no potion to throw", "No potions left.");
+        BRIEF.put("does not know", "Not learned yet.");
+        BRIEF.put("nobody is waiting", "Wait for your turn.");
+    }
+
+    /** The same by the rules' words alone. mana: how much of it is missing. A reason that is short already stays as it is; any other is "Not now." */
+    static String brief(String problem, int mana) {
+        if (problem.startsWith("not enough mana")) return "Needs " + Math.max(1, mana) + " more mana.";
+        for (Map.Entry<String, String> e : BRIEF.entrySet()) if (problem.contains(e.getKey())) return e.getValue();
+        return problem.length() <= CALL && Character.isUpperCase(problem.charAt(0)) ? problem : "Not now.";
     }
 
     /**
@@ -368,7 +391,7 @@ final class Input {
         int[] alt = r.alt(die);
         UICommandBuilder cmd = new UICommandBuilder();
         b.drawMarks(cmd, false);
-        BattleHud.card(cmd, b.kit, flipCard(b.k, b.deck, r, die, shownAs(b, r.actor)), false);
+        BattleHud.card(cmd, b.kit, flipCard(b.k, b.deck, r, die), false);
         b.hud.send(cmd);
         PanelCue.ribbon(b, null, turns(r.dice[die], alt[die]), null, now, 120_000);
         b.plugin.info("fight %s: %s may flip a %d to a %d", Long.toHexString(b.startedAt), r.actor.name, r.dice[die], alt[die]);
@@ -380,9 +403,9 @@ final class Input {
         return x == null ? u.name : x.shown();
     }
 
-    /** The two sides of a die in two sentences: as it lies, and turned over. */
-    static String rolled(String who, String lies, String turned) {
-        return who + " rolled " + lies + ". Turned over it is " + turned + ".";
+    /** The two sides of a die: as it lies, and turned over. */
+    static String rolled(String lies, String turned) {
+        return "Now " + lies + ". Turned over " + turned + ".";
     }
 
     /** What the ribbon asks about a die: "Turn the 3 into an 18?" */
@@ -391,10 +414,10 @@ final class Input {
     }
 
     /** The card of a flip: what the die says as it lies, what it would say turned over, and how many flips are left. */
-    static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die, String who) {
+    static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die) {
         int[] alt = r.alt(die);
-        String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
-        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps it, right turns it", false, "");
+        String say = rolled(Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
+        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps, right turns", false, "");
     }
 
     /**
@@ -407,18 +430,18 @@ final class Input {
         if (!b.barUp) PanelCue.barUp(b, m, now);
         UICommandBuilder cmd = new UICommandBuilder();
         b.drawMarks(cmd, false);
-        BattleHud.card(cmd, b.kit, turnCard(b.k, b.deck, r, m.unit, die, foe, shownAs(b, r.actor)), false);
+        BattleHud.card(cmd, b.kit, turnCard(b.k, b.deck, r, m.unit, die, foe), false);
         b.hud.send(cmd);
         PanelCue.ribbon(b, null, foe ? "Thread Turner" : "Second Sight", ask(r.actor, shownAs(b, r.actor)), now, 120_000);
         b.plugin.info("fight %s: %s may turn %s's %d to a %d", Long.toHexString(b.startedAt), m.unit.name, r.actor.name, r.dice[die], 21 - r.dice[die]);
     }
 
     /** The card of a turn of another's die: the die as it lies and turned, and the holder's flips. */
-    static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe, String who) {
+    static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe) {
         int[] alt = r.alt(die);
-        String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
+        String say = rolled(Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
-                "Left keeps it, right turns it", false, "");
+                "Left keeps, right turns", false, "");
     }
 
     /**
@@ -432,7 +455,7 @@ final class Input {
         UICommandBuilder cmd = new UICommandBuilder();
         b.drawMarks(cmd, false);
         lights(cmd, b, m, m.unit == c.who() ? cellOf(m.unit, c.src()) : -1);
-        BattleHud.card(cmd, b.kit, choiceCard(b.deck, c, shownAs(b, c.who()), c.foe() == null ? null : shownAs(b, c.foe())), false);
+        BattleHud.card(cmd, b.kit, choiceCard(b.deck, c, c.foe() == null ? null : shownAs(b, c.foe())), false);
         b.hud.send(cmd);
         PanelCue.ribbon(b, null, c.src(), choiceAsk(c), now, 120_000);
         b.plugin.info("fight %s: %s is asked %s for %s: %d or %d, on %d", Long.toHexString(b.startedAt), c.who().name, c.kind(), c.src(), c.face(), c.turned(), c.bodies().size());
@@ -453,22 +476,21 @@ final class Input {
     }
 
     /** Its card: what is asked in a sentence or two, and what each click does. who, foe: what the hero and the enemy are called on the screen. */
-    static BattleHud.Card choiceCard(Deck deck, Choice c, String who, String foe) {
+    static BattleHud.Card choiceCard(Deck deck, Choice c, String foe) {
         String die = num(c.face()), other = num(c.turned());
         String say = switch (c.kind()) {
-            case TURN -> who + " rolled " + die + ". Turned over it is " + other + ".";
-            case TAKE -> foe == null ? "A die on the table shows " + die + ". " + who + " may take it for this roll."
-                    : "The " + foe + " will roll " + die + " next. " + who + " may take that number for this roll.";
-            case STONES -> who + (c.face() == 1 ? " has a stone circling. Thrown now, it hits the " : " has " + c.face() + " stones circling. Thrown now, they hit the ") + foe + ".";
-            case SIDES -> "The die shows " + die + ", its other side " + other + ". Each enemy row gets one of the two.";
-            case FALL -> who + "'s blow is wound up and shows " + die + ". It can fall now, or wait and grow.";
+            case TURN -> "Now " + c.face() + ". Turned over " + c.turned() + ".";
+            case TAKE -> foe == null ? "Take the " + c.face() + " on the table, or roll?" : "The " + foe + " rolls " + die + " next. Take it?";
+            case STONES -> (c.face() == 1 ? "Throw your stone at the " : "Throw your " + c.face() + " stones at the ") + foe + "?";
+            case SIDES -> "One row gets " + die + ", the other " + other + ".";
+            case FALL -> "It shows " + die + ". Hit now, or wait: it grows.";
         };
         String todo = switch (c.kind()) {
-            case TURN -> "Left keeps it, right turns it";
-            case TAKE -> "Left rolls a die, right takes it";
-            case STONES -> "Left keeps them, right throws them";
-            case SIDES -> "Left: front row " + c.face() + ". Right: front row " + c.turned() + ".";
-            case FALL -> "Click an enemy. Right waits a turn.";
+            case TURN -> "Left keeps, right turns";
+            case TAKE -> "Left rolls, right takes";
+            case STONES -> "Left keeps, right throws";
+            case SIDES -> "Front row: left " + c.face() + ", right " + c.turned();
+            case FALL -> "Click an enemy, right waits";
         };
         Skill spell = c.who().kit.get(0);           // the picture of the spell or form that asks, if it is one
         for (Skill s : c.who().kit) if (s.label().equals(c.src())) spell = s;
@@ -484,7 +506,7 @@ final class Input {
     static String choiceAsk(Choice c) {
         return switch (c.kind()) {
             case TURN -> turns(c.face(), c.turned());
-            case TAKE -> "Take the " + c.face() + " for this roll?";
+            case TAKE -> "Take the " + c.face() + "?";
             case STONES -> c.face() == 1 ? "Throw the stone?" : "Throw the " + c.face() + " stones?";
             case SIDES -> "Which row gets the " + c.face() + "?";
             case FALL -> "Let it fall now?";
@@ -496,9 +518,9 @@ final class Input {
         return new BattleHud.Fact("Charge", u.flips + (u.flips == 1 ? " flip left" : " flips left"), BattleHud.SIG);
     }
 
-    /** The ribbon's question for a turn of another's die: "Turn the Bear's die with your flip?" */
+    /** The ribbon's question for a turn of another's die: "Flip Barnaby's die?" */
     static String ask(Unit roller, String who) {
-        return "Turn " + (roller.side == Unit.ENEMIES ? "the " : "") + who + "'s die with your flip?";
+        return roller.side == Unit.ENEMIES ? "Flip the enemy's die?" : "Flip " + who + "'s die?";
     }
 
     /** An order that was not taken, and why, in the log: on Dec 17 eight clicks for a move did nothing and nothing said why. */
@@ -506,16 +528,15 @@ final class Input {
         RpgPlugin.get().info("fight %s: an order%s was not taken: %s", Long.toHexString(b.startedAt), m == null ? "" : " for " + m.unit.name, why);
     }
 
-    /** An order that was not taken, said where he looks: two lines on the ribbon over the fight, and short on the card. */
-    private static void no(Battle b, BattleUnit m, String brief, String what, String how) {
-        note(b, m, brief);
-        PanelCue.ribbon(b, null, what, how, System.currentTimeMillis(), 2800);
+    /** An order that was not taken, said where he looks: over the fight, and on the card. */
+    private static void no(Battle b, BattleUnit m, String call) {
+        note(b, m, call);
+        PanelCue.ribbon(b, null, call, null, System.currentTimeMillis(), 1800);
     }
 
     private static void note(Battle b, BattleUnit m, String text) {
         if (text != null && !text.isEmpty()) refused(b, m, text);
-        // the rules' own reasons start small ("not enough mana for Fireball"): on the card they start a line
-        b.note = text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+        b.note = text;
         showBar(b, m);
         b.desk.refused();
     }

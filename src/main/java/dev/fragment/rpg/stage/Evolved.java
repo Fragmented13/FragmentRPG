@@ -1331,7 +1331,7 @@ final class Evolved {
                 say(at, by, src);
             }
             case WATCHED -> say(at, on, "Seen");
-            case ILL_BREAKS -> say(at, on, cap(e.word()) + " breaks");
+            case ILL_BREAKS -> say(at, on, "Bursts");
             case COMES_AT -> p.put(at, Cue.Kind.MARK, "target", e.other(), null, 0, NONE, NONE, null);
 
             // where bodies stand
@@ -1405,7 +1405,7 @@ final class Evolved {
                 if (p.see(on).words.contains(word)) p.put(at, Cue.Kind.PLATE, "keyword-again", on, null, 0, NONE, NONE, word);
                 p.sound(at, "keyword", 0, null, e.word());
             }
-            case ILLS_END -> say(at, on, on.side == Unit.PARTY ? "Healed of " + e.word() : cap(e.word()) + " spent");
+            case ILLS_END -> say(at, on, on.side == Unit.PARTY ? "Cured" : USED_UP.getOrDefault(e.word(), "Gone"));
             case FLAMES -> say(at, on, e.n() > 1 ? e.n() + " flames" : "Burns on");
             case BURN_JUMPS -> p.sound(at, "keyword", 0, null, "burn");
             case WEARS -> {
@@ -1437,10 +1437,10 @@ final class Evolved {
                 if (runs) gone(n, at + 120, "flees", 700);
             }
             case PIPS -> {
-                say(at, on, e.n() == 1 ? "One pip off" : e.n() + " pips off");
+                say(at, on, e.n() == 1 ? "1 hit closer" : e.n() + " hits closer");
                 p.sound(at, "stagger", 0, null);
             }
-            case PLATE -> say(at, on, "Armour " + e.n());
+            case PLATE -> say(at, on, on.side == Unit.PARTY ? "Harder to hit" : "Easier to hit");
             case STOLEN -> say(at, by, "Takes " + e.word());
             case TURNS_TO -> say(at, on, "Turns to " + e.other().name);
 
@@ -1476,8 +1476,8 @@ final class Evolved {
                 p.mana(on, at);
                 say(at, on, "+" + e.n() + " mana");
             }
-            case OWED -> say(at, on, "+d" + e.n());
-            case KEEN -> say(at, on, "Two dice next");
+            case OWED -> say(at, on, "Up to +" + e.n());
+            case KEEN -> say(at, on, "Best of two dice");
             case FLIP_BACK -> say(at, on, "+1 flip");
             case SIDESTEP_BACK -> say(at, on, "+1 sidestep");
             case STONE -> p.sound(at, "guard", 0, null);
@@ -1487,9 +1487,9 @@ final class Evolved {
             }
             case CHARGE -> {
                 p.charge(on, at);
-                say(at, on, "Signature " + e.n());
+                say(at, on, "Big move fills");
             }
-            case FREE_MOVE -> say(at, on, "Next move is free");
+            case FREE_MOVE -> say(at, on, "No mana needed");
             case ACTS_NOW -> {
                 say(at, on, "Acts at once");
                 p.put(at, Cue.Kind.MARK, "ring", on, null, 0, NONE, NONE, null);
@@ -1520,7 +1520,7 @@ final class Evolved {
             }
             case BARE_HANDS -> say(at, on, "Bare hands");
             case TURNS_ON -> say(at, on, "Turns on its own");
-            case LOSES_SIGHT -> say(at, on, "Loses sight of its prey");
+            case LOSES_SIGHT -> say(at, on, "Loses its target");
             case FALLS_IN -> say(at, on, "Falls in");
             case TAKES_ALONE -> say(at, on, "Takes it alone");
             case IN_THE_WAY -> say(at, on, "In the way");
@@ -1561,10 +1561,14 @@ final class Evolved {
                 if (e.on() != null) dice(at, e, DiceShow.of(DiceShow.What.WAITS, DiceShow.Die.of(e.n(), DiceShow.How.PLAIN)));
                 else p.sound(at, "stagger", 0, null);
             }
-            case BANNER -> say(at, e.by(), "The band rolls +d" + e.n());
+            case BANNER -> say(at, e.by(), "The band: up to +" + e.n());
             default -> p.sound(at, "keyword", 0, null, "burn");
         }
     }
+
+    /** What is said over an enemy whose ill a move has used up, by the rules' word for it (docs/design/words.md). */
+    private static final Map<String, String> USED_UP = Map.of("burn", "Fire used up", "chill", "Chill used up", "buffet", "No longer exposed", "stagger", "No longer staggered",
+            "dazzle", "No longer dazzled", "clumsy", "No longer clumsy");
 
     private static String cap(String w) {
         return w == null || w.isEmpty() ? w : Character.toUpperCase(w.charAt(0)) + w.substring(1);

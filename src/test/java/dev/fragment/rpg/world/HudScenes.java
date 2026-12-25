@@ -591,7 +591,7 @@ public final class HudScenes {
         BattleHud.cardShown(cmd, true);
         Unit h = f.waiting();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(h, i, 2), false);
-        BattleHud.card(cmd, kit, Input.flipCard(k, deck, f.roll(), f.turnDie(), "Hester"), false);
+        BattleHud.card(cmd, kit, Input.flipCard(k, deck, f.roll(), f.turnDie()), false);
         BattleHud.ribbon(cmd, kit, null, "Turn the 3 into an 18?", null);
         return cmd;
     }

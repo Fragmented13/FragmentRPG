@@ -125,7 +125,10 @@ class MomentsTest {
             for (String sc : e.getValue().scenes().values()) assertNotNull(M.scene(sc), e.getKey() + " has no scene " + sc);
             for (String s : e.getValue().sounds().values()) assertTrue(READ.contains(s), e.getKey() + ": " + s + " is not on the list of sounds that were read");
             assertNotNull(e.getValue().lines().get(Moments.ENTERS), e.getKey() + " comes in without a word");
-            for (String l : e.getValue().lines().values()) assertTrue(l.split(" ").length <= 9 && Moments.plain(l).endsWith("."), e.getKey() + ": \"" + l + "\" is more than nine words, and stands for two seconds");
+            for (String l : e.getValue().lines().values()) {
+                String read = Moments.plain(l).replaceAll("\\{[a-z]+}", "2");
+                assertTrue(read.length() <= 34 && read.endsWith("."), e.getKey() + ": \"" + read + "\" has " + read.length() + " letters, 34 at the most: it stands for two seconds");
+            }
             used.addAll(e.getValue().scenes().values());
         }
         for (String as : List.of("horn", "step", "blow", "crack")) assertTrue(READ.contains(M.sound(null, as)), as);
@@ -624,7 +627,7 @@ class MomentsTest {
                         assertFalse(c.text.contains("{"), c.text);
                         if (c.unit.name.equals(Unit.BRUTE)) {
                             String said = Moments.plain(c.text);
-                            assertTrue(said.startsWith(k.BLOAT + " sword hits") || said.matches("His belly is full\\. [1-9] hits stop it\\."), said);
+                            assertTrue(said.startsWith(k.BLOAT + " sword hits") || said.matches("He bursts next\\. [1-9] hits stop it\\."), said);
                         }
                         lines++;
                     }
@@ -806,10 +809,11 @@ class MomentsTest {
         assertEquals(want, new java.util.TreeSet<>(M.meets().keySet()));
         for (Map.Entry<String, String> e : M.meets().entrySet()) {
             String l = Moments.plain(e.getValue());
-            assertTrue(l.split(" ").length <= 13, e.getKey() + ": \"" + l + "\" is too long for the three seconds it stands");
+            java.util.regex.Matcher two = java.util.regex.Pattern.compile("([^*]+[.]) [*]([^*]+[.])[*]").matcher(e.getValue());
+            assertTrue(two.matches(), e.getKey() + ": what it does, then what to do about it between two stars: " + e.getValue());
+            assertTrue(two.group(1).length() <= 26 && two.group(2).length() <= 24, e.getKey() + ": " + two.group(1).length() + " and " + two.group(2).length() + " letters, 26 and 24 at the most (Angel, Dec 25)");
             assertTrue(l.endsWith(".") && !l.contains("{"), e.getKey() + ": " + l);
-            assertTrue(e.getValue().matches("[^*]*[*][^*]+[*][^*]*"), e.getKey() + ": one part of it says what to do about it: " + e.getValue());
-            String card = lands().foes().creature(e.getKey()).text();
+            String card = lands().foes().creature(e.getKey()).text().replace("twice", "2 hits");
             for (String n : List.of("one hit", "twice", "5 hits", "double damage", "arrows", "critical hit", "guards", "front row", "back row")) {
                 if (l.toLowerCase().contains(n)) assertTrue(card.toLowerCase().contains(n), e.getKey() + ": its card does not say \"" + n + "\": " + card);
             }

@@ -35,6 +35,10 @@ class FoesHudTest {
             int why = Lines.of(s.kit.places, half[1], BattleHud.WHY_PX, w, BattleHud.CALM, BattleHud.tints(BattleHud.RED)).size();
             assertTrue(say <= BattleHud.SAYS && why <= BattleHud.WHYS, c.name() + ": " + say + " and " + why + " lines: " + card.say());
             assertTrue(!half[1].isEmpty(), c.name() + " does not say what it does: " + card.say());
+            String read = Words.plain(card.say());
+            assertTrue(read.length() <= 92, c.name() + "'s card has " + read.length() + " letters: " + read);         // (what comes next, 26 or so; what it does and what to do, 51)
+            assertTrue(read.contains(s.deck.does(e)) || !e.intents.isEmpty() && e.intents.stream().anyMatch(i -> i.told), c.name() + ": " + read);
+            assertTrue(card.more().stream().anyMatch(m -> m.length() > 60), c.name() + ": the whole of it is not in the small print: " + card.more());
             int small = 0;
             for (String m : card.more()) small += s.kit.places.wrap(m, BattleHud.MORE_PX, (int) (s.kit.places.at("RpgMoreL0").w() / 1.04)).size();
             assertTrue(small <= BattleHud.MORE, c.name() + ": " + small + " lines of small print");
@@ -97,6 +101,6 @@ class FoesHudTest {
         assertTrue(say.startsWith("Deep wound: 12 health") && say.contains("Spider") && say.contains("Chilled"), say);
         assertEquals(12, u.wound());
         // and an enemy out of reach says which trick is the reason
-        assertEquals("Tied up: only the Spider is in reach", s.deck.outOfReach(u.unit, u.unit.kit.get(0), f.foes().get(1).unit));
+        assertEquals("Tied to the Spider.", s.deck.outOfReach(u.unit, u.unit.kit.get(0), f.foes().get(1).unit));
     }
 }

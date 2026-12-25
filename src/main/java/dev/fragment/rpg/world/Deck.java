@@ -160,7 +160,7 @@ final class Deck {
         if (slot == POWER && u.classPower != null) {
             UnitDef.Power p = u.classPower;
             Words.Text t = words.move(p.label, growth());
-            String todo = u.uses <= 0 ? "Used up until you camp" : p == UnitDef.Power.ONRUSH ? "Click as your turn starts" : p == UnitDef.Power.STEADY ? "Click, then shoot" : "Click anywhere";
+            String todo = u.uses <= 0 ? "Used up until camp" : p == UnitDef.Power.ONRUSH ? "Click as your turn starts" : p == UnitDef.Power.STEADY ? "Click, then shoot" : "Click anywhere";
             return new BattleHud.Card(powerPiece(p), p.label, say(u, null, t.say(), power(p)), BattleHud.BLOW,
                     List.of(new BattleHud.Fact("Charge", u.uses + " left", u.uses > 0 ? BattleHud.SIG : BattleHud.RED), p == UnitDef.Power.DAYBREAK ? reach("All") : reach("Self")),
                     null, null, words.fill(k, u, null, t.more()), todo, u.uses <= 0, note);
@@ -176,10 +176,10 @@ final class Deck {
                     words.fill(k, u, null, t.more()), potions > 0 ? "Click anywhere" : "No potions left", potions <= 0, note);
         }
         Skill s = skillAt(u, slot);
-        if (s == null) return BattleHud.Card.plain("Skill_Strike", who + "'s turn", "Pick a move. Keys 1 to 9, or click a picture.", "Pick a move", note);
+        if (s == null) return BattleHud.Card.plain("Skill_Strike", who + "'s turn", "Pick a move.", "Pick a move", note);
         int cost = cost(u, s);
         boolean sig = slot == SIGNATURE, poor = !sig && cost > u.mana;
-        String todo = sig && u.sigc < 100 ? "Fills as you fight" : poor ? "Needs " + (int) Math.ceil(cost - u.mana) + " more mana" : switch (s.target) {
+        String todo = sig && u.sigc < 100 ? "Fills as you fight" : poor ? (int) Math.ceil(cost - u.mana) + " more mana" : switch (s.target) {
             case ONE, ENEMY -> "Click an enemy";
             case ALLY -> "Click a friend";
             case ALL -> s.kind == Skill.Kind.ATTACK && s.area != null ? "Click a row" : "Click anywhere";
@@ -301,8 +301,8 @@ final class Deck {
     // ------------------------------------------------------------------------------------------------ an enemy's card
 
     /**
-     * An enemy's card, where a click on its plate aims nothing: what it does next and to whom, the one thing to know about it, what it is
-     * weak to, and in the small print the numbers a die has to reach. at: whom its shown move is meant for, by the name on their plate.
+     * An enemy's card, where a click on its plate aims nothing: what it does next and to whom, the one thing to know about it (the line its title told him when they
+     * met), what it is weak to; and in the small print all of its trick, and the numbers a die has to reach. at: whom its shown move is meant for, by the name on their plate.
      */
     BattleHud.Card foeCard(Unit e, String at) {
         Intent it = null;
@@ -310,35 +310,67 @@ final class Deck {
             it = x;
             break;
         }
-        String told = told(e), say = next(e, it, at) + (told == null ? "" : " " + told);
+        String told = told(e), does = told != null || k.FOES == 0 ? "" : does(e), say = next(e, it, at) + (told == null ? "" : " " + told) + (does.isEmpty() ? "" : " " + does);
         List<String> more = new ArrayList<>();
-        if (k.FOES != 0) {                                  // (FOES) what this creature does and what to do about it
+        if (k.FOES != 0) {                                  // (FOES) what this creature does and what to do about it, whole
             String trick = Tricks.says(k, data(), e, false), small = Tricks.says(k, data(), e, true);
-            if (trick != null) say += " " + trick;
+            if (trick != null) more.add(trick);
             if (small != null) more.add(small);
         }
-        if (it != null && it.skill.kw != null && words.word(cap(it.skill.kw.word)) != null) more.add(shown(e, it.skill) + " can leave you " + left(it.skill.kw) + ".");
         if (k.FOES == 0 && e.enrage > 0 && e.acts() == 1 && !e.name.equals(Unit.CHIEFTAIN)) more.add("Once " + gone(e) + " of its health is gone it attacks twice a turn.");
-        more.add("Weapons need " + e.armour + " or more on the die to hit it, spells " + e.ward + " or more.");
+        more.add("To hit it: " + e.armour + " or more with weapons, " + e.ward + " with spells.");
         if (k.ELEMENTS != 0 && !e.resist.isEmpty()) more.add("Shrugs off " + words(e.resist) + ".");
+        if (it != null && it.skill.kw != null) more.add(shown(e, it.skill) + " can leave you " + left(it.skill.kw) + ".");
+        more = whole(more);
         String weak = k.ELEMENTS != 0 && !e.weak.isEmpty() ? "Weak to " + words(e.weak) : null;
         boolean front = e.rank == UnitDef.Rank.FRONT;
         return new BattleHud.Card(it == null ? "Skill_Strike" : now("Skill_", e, it.skill), e.name, say, BattleHud.RED, List.of(new BattleHud.Fact(front ? "Reach_Front" : "Reach_Back", front ? "Front row" : "Back row", BattleHud.INK)),
                 weak, null, more, "Pick a move first", false, "");
     }
 
-    /** What an enemy does next, in a sentence with its number: "Next, Bite hits Nell for 16 damage." */
+    /** Of these lines of small print those that stand there whole, the first ones first: the slab has room for so many, and half a sentence helps nobody. */
+    private List<String> whole(List<String> lines) {
+        List<String> out = new ArrayList<>();
+        int n = 0;
+        for (String l : lines) {
+            int takes = kit.places.wrap(l, BattleHud.MORE_PX, (int) (kit.places.at("RpgMoreL0").w() / 1.04)).size();
+            if (n + takes > BattleHud.MORE) continue;
+            n += takes;
+            out.add(l);
+        }
+        return out;
+    }
+
+    /** What an enemy does next, with its number: "Next: 16 to Nell." */
     private String next(Unit e, Intent it, String at) {
-        if (it == null) return "It has nothing planned.";
+        if (it == null) return "Next: nothing.";
         Skill s = it.skill;
-        String what = "Next, " + shown(e, s);
         return switch (s.kind) {
-            case ATTACK -> words.marked(k, e, s, what + " hits " + (s.target == Skill.Target.ONE ? at == null ? "one of you" : at : s.area == Skill.Area.FRONT ? "your front row" : s.area == Skill.Area.BACK ? "your back row" : "all of you")
-                    + " for {dmg} damage.");
-            case HEAL, REVIVE -> words.marked(k, e, s, what + " heals its side for {heal} health.");
-            case SHIELD, BULWARK -> words.marked(k, e, s, what + " puts a shield of {shield} on its side.");
-            default -> what + " helps its side.";
+            case ATTACK -> words.marked(k, e, s, "Next: {dmg} to " + (s.target == Skill.Target.ONE ? at == null ? "one of you" : at : s.area == Skill.Area.FRONT ? "your front row" : s.area == Skill.Area.BACK ? "your back row" : "all of you")
+                    + ".");
+            case HEAL, REVIVE -> words.marked(k, e, s, "Next: heals its side for {heal}.");
+            case SHIELD, BULWARK -> words.marked(k, e, s, "Next: a shield of {shield} for its side.");
+            default -> "Next: helps its side.";
         };
+    }
+
+    /**
+     * (FOES) What an enemy does and what to do about it, in one line: the words its title told him when they met (rpg/moments.json), a boss's by how it stands now. "" for one
+     * nobody has written of.
+     */
+    String does(Unit e) {
+        dev.fragment.rpg.stage.Moments m = dev.fragment.rpg.stage.Moments.defaults();
+        String line = m.meets().get(e.def.name);
+        dev.fragment.rpg.stage.Moments.Star star = m.stars().get(e.def.name);
+        if (star != null) {
+            boolean kneels = e.trk == Trick.KNEEL && e.tk.n == 1, second = e.trk == Trick.KNEEL && e.tk.n == 2 || e.trk == Trick.FEAST && e.tk.on || e.acts() > 1;
+            for (String moment : kneels ? List.of(dev.fragment.rpg.stage.Moments.KNEELS) : second ? List.of(dev.fragment.rpg.stage.Moments.ENOUGH, dev.fragment.rpg.stage.Moments.HALF) : List.<String>of()) {
+                if (star.lines().containsKey(moment)) return dev.fragment.rpg.stage.Moments.plain(star.lines().get(moment));
+            }
+            line = star.lines().get(dev.fragment.rpg.stage.Moments.ENTERS);
+        }
+        if (line == null || line.contains("{bloat}") && k.BLOAT == 0) return "";
+        return dev.fragment.rpg.stage.Moments.plain(line.replace("{bloat}", Integer.toString(k.BLOAT)));
     }
 
     private dev.fragment.rpg.rules.RulesData data;
@@ -352,13 +384,13 @@ final class Deck {
     String outOfReach(Unit u, Skill s, Unit t) {
         if (u == null || s == null || t == null || t.side != Unit.ENEMIES || t.hp <= 0) return null;
         Unit spider = Tricks.tied(u);
-        if (spider != null && t != spider) return "Tied up: only the " + spider.name + " is in reach";
-        if (!Tricks.stands(t)) return "It is under the ground: nobody can hit it";
+        if (spider != null && t != spider) return "Tied to the " + spider.name + ".";
+        if (!Tricks.stands(t)) return "It is under the ground.";
         boolean melee = Dice.reach(k, u, s) == Dice.Reach.MELEE;
         for (Unit f : t.team) {
             if (f == t || f.hp <= 0 || f.trk == null) continue;
-            if (melee && f.trk == Trick.WAY) return "The Tentacle is in the way of your swords";
-            if (f.trk == Trick.DOOR && f.tk.left > 0 && f.stands() == UnitDef.Rank.FRONT && t.stands() == UnitDef.Rank.BACK) return "Behind the door: break the door first";
+            if (melee && f.trk == Trick.WAY) return "The Tentacle blocks it.";
+            if (f.trk == Trick.DOOR && f.tk.left > 0 && f.stands() == UnitDef.Rank.FRONT && t.stands() == UnitDef.Rank.BACK) return "Break the door first.";
         }
         return null;
     }
@@ -366,23 +398,23 @@ final class Deck {
     /** What is on a member, in one sentence each, in the order of its icons: what its card says when its plate is clicked and nothing is to be aimed at it. */
     BattleHud.Card mateCard(BattleUnit u, int coming) {
         List<String> on = new ArrayList<>();
-        if (coming > 0) on.add("The enemies aim " + coming + " damage at " + u.shown() + " this round (the red number).");
+        if (coming > 0) on.add(coming + " damage is coming this round.");
         int wound = u.wound();
-        if (wound > 0) on.add("Deep wound: " + wound + " health can't come back until this fight is over.");
+        if (wound > 0) on.add("Deep wound: " + wound + " health can't heal in this fight.");
         if (k.FOES != 0) {
             Unit spider = Tricks.tied(u.unit);
-            if (spider != null) on.add("Tied up: can only attack the " + spider.name + " until a hit on it cuts the thread.");
-            if (Tricks.stared(u.unit)) on.add("Stared at: every enemy rolls two dice against this hero and keeps the better one.");
-            if (Tricks.crowded(u.unit)) on.add("Crowded: shots and spells from the back row keep the worse of two dice.");
-            if (Tricks.inSpores(u.unit)) on.add("In the spores: no mana comes in here.");
-            if (Tricks.last(u.unit)) on.add("Last one standing: hits twice as hard, and is hit twice as hard.");
+            if (spider != null) on.add("Tied: can only attack the " + spider.name + ".");
+            if (Tricks.stared(u.unit)) on.add("Stared at: attacks on this hero are the best of two dice.");
+            if (Tricks.crowded(u.unit)) on.add("Crowded: shots and spells from here are the worst of two dice.");
+            if (Tricks.inSpores(u.unit)) on.add("In the spores: gets no mana.");
+            if (Tricks.last(u.unit)) on.add("Last one standing: deals and takes double.");
         }
         for (String m : u.marks) {
             String w = words.word(ON.getOrDefault(Statuses.parts(m)[0], ""));
             if (w != null && !on.contains(w)) on.add(w);
         }
-        if (u.shownShield >= 1) on.add("A shield soaks up the next " + Math.round(u.shownShield) + " damage.");
-        String say = on.isEmpty() ? "Nothing is wrong and nothing is helping." : String.join(" ", on);
+        if (u.shownShield >= 1) on.add("Shield: takes the next " + Math.round(u.shownShield) + " damage.");
+        String say = on.isEmpty() ? "Nothing good or bad is on them." : String.join(" ", on);
         boolean front = u.unit.rank == UnitDef.Rank.FRONT;
         return new BattleHud.Card(skillPiece(u.unit, "Strike"), u.shown(), say, BattleHud.BLOW,
                 List.of(new BattleHud.Fact(front ? "Reach_Front" : "Reach_Back", front ? "Front row" : "Back row", BattleHud.INK)), null, u.calling(), List.of(), "Pick a move first", false, "");
@@ -407,24 +439,23 @@ final class Deck {
     String told(Unit e) {
         for (Intent it : e.intents) {
             if (!it.told) continue;
-            if (it.broken) return "You broke it: its next turn does nothing.";
+            if (it.broken) return "Broken: it loses its next turn.";
             int pips = Math.max(0, it.pips);
-            return it.brace <= 0 ? "Stagger it to stop it." : pips == 1 ? "One more hit stops it, or a stagger." : pips + " more hits stop it, or a stagger.";
+            return it.brace <= 0 ? "A stagger stops it." : pips == 1 ? "1 more hit stops it, or a stagger." : pips + " more hits stop it, or a stagger.";
         }
         if (k.FOES != 0) return null;                       // (FOES) its own two sentences say the rest
         if (k.BLOAT != 0 && e.name.equals(Unit.BRUTE)) {
-            return (e.burstDue ? "It is swollen up: it bursts next." : "Every weapon hit swells it. After " + k.BLOAT + " it bursts (" + e.bloat + " so far).")
+            return (e.burstDue ? "It bursts next." : "After " + k.BLOAT + " weapon hits it bursts (" + e.bloat + " so far).")
                     + (e.acts() > 1 ? " It attacks twice a turn now." : "");
         }
         if (k.CHIEF_WILD == 2 && e.name.equals(Unit.CHIEFTAIN)) {
-            return Dice.bloodrage(k, e) ? "It has gone wild: two attacks a turn, and it hits more often. So do you."
-                    : "Once " + gone(e) + " of its health is gone it goes wild: two attacks a turn, and everyone hits more often.";
+            return Dice.bloodrage(k, e) ? "Wild: two attacks a turn, and it is easier to hit." : "Once " + gone(e) + " of its health is gone it goes wild.";
         }
         if (k.AURA == 2 && e.name.equals(Unit.WITCH)) {
             boolean shows = !e.intents.isEmpty() && e.intents.get(0).skill.kind == Skill.Kind.CHANT;
-            return e.chantLeft > 0 ? "Its chant helps its side roll higher now." : shows ? "Its chant will help its side roll higher." : "It chants to help its side roll higher.";
+            return e.chantLeft > 0 ? "Its chant helps the others now." : shows ? "Its chant will help the others." : "It chants to help the others.";
         }
-        if (k.STAND >= 16 && e.stands) return "It stands up again unless fire, light or a critical hit finishes it.";
+        if (k.STAND >= 16 && e.stands) return "It gets up again, unless fire, light or a crit ends it.";
         if (k.NUMB_ANY != 0 && e.numbs) return "Its claws leave you numb.";
         return null;
     }

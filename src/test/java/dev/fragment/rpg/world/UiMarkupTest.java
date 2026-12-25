@@ -436,24 +436,62 @@ class UiMarkupTest {
         assertTrue(cards > 400, cards + " cards");
     }
 
-    /** The question about a die: every pair there is, at the most it can say of both sides, for the longest names; and the ribbon's words, "an" before 8, 11 and 18. */
+    /** The question about a die: every pair there is, at the most it can say of both sides; and the ribbon's words, "an" before 8, 11 and 18. */
     @Test
-    void theDiesQuestionIsWhole() throws IOException {
-        RulesData data = RulesData.defaults();
-        List<String> names = new ArrayList<>(List.of("Barnaby", "Healer"));
-        for (UnitDef d : data.enemies()) names.add(d.name);
-        names.sort((a, b) -> kit.places.width(b, BattleHud.SAY_PX) - kit.places.width(a, BattleHud.SAY_PX));
-        Places p = kit.places;
+    void theDiesQuestionIsWhole() {
         for (int a = 1; a <= 20; a++) for (int b = 0; b <= 20; b++) for (int degree : new int[]{dev.fragment.rpg.rules.Dice.MISS, dev.fragment.rpg.rules.Dice.GRAZE, dev.fragment.rpg.rules.Dice.HIT, dev.fragment.rpg.rules.Dice.CRIT}) {
             int[] lies = b == 0 ? new int[]{a} : new int[]{a, b}, turned = b == 0 ? new int[]{21 - a} : new int[]{21 - a, b};
             boolean hits = degree > dev.fragment.rpg.rules.Dice.MISS;
             String one = Flips.tells(lies, degree, hits ? 288 : 0, hits ? 3 : 0, hits ? 144 : 0), other = Flips.tells(turned, dev.fragment.rpg.rules.Dice.CRIT, 288, 3, 144);
-            for (String who : List.of(names.get(0), names.get(1), "Mage")) whole(BattleHud.Card.plain("Skill_Strike", "Turn the die over?", Input.rolled(who, one, other), "Left keeps it, right turns it", ""), who);
+            whole(BattleHud.Card.plain("Skill_Strike", "Turn the die over?", Input.rolled(one, other), "Left keeps, right turns", ""), a + " and " + b);
             String asks = Input.turns(a, 21 - a);
             int into = 21 - a;
             assertTrue(asks.endsWith((into == 8 || into == 11 || into == 18 ? " an " : " a ") + into + "?"), asks);
         }
         assertEquals("Turn the 3 into an 18?", Input.turns(3, 18));
+        assertEquals("Now 7: misses. Turned over 14: hits for 23.", Input.rolled(Flips.tells(new int[]{7}, dev.fragment.rpg.rules.Dice.MISS, 0, 0, 0), Flips.tells(new int[]{14}, dev.fragment.rpg.rules.Dice.HIT, 23, 0, 0)));
+    }
+
+    /**
+     * Why a move was not taken is said in 24 letters at the most (Angel, Dec 25): every reason the rules can give, read out of the two classes that give them, has a call of its
+     * own; nobody ever reads "Signature", a quick action or a rank; and so are the calls the world side makes, and the questions a die asks.
+     */
+    @Test
+    void everyCallIsShort() throws IOException {
+        java.util.regex.Pattern reason = java.util.regex.Pattern.compile("\"([^\"]*[a-z][^\"]* [^\"]*)\"");
+        int n = 0;
+        for (String f : List.of("Fight", "growth/Rounds")) {
+            String text = Files.readString(Path.of("src/main/java/dev/fragment/rpg/rules", f + ".java"));
+            for (String method : List.of("public String problem(", "private String costs(", "private String aims(", "public String quickProblem(")) {
+                int from = text.indexOf(method);
+                if (from < 0) continue;
+                String body = text.substring(from, text.indexOf("\n    }\n", from));
+                for (String line : body.split("\n")) {
+                    java.util.regex.Matcher m = reason.matcher(line.contains("//") ? line.substring(0, line.indexOf("//")) : line);
+                    while (m.find()) {
+                        String why = m.group(1).startsWith(" ") ? "Heavy Blow" + m.group(1) : m.group(1), call = Input.brief(why, 188);
+                        if (why.equals("no order") || why.equals(" until the next camp")) continue;
+                        assertTrue(call.length() <= Input.CALL && call.endsWith("."), why + ": " + call);
+                        assertFalse(call.matches(".*(Signature|quick|rank|party member|target).*"), why + ": " + call);
+                        n++;
+                    }
+                }
+            }
+        }
+        assertTrue(n >= 30, "only " + n + " reasons were found in the rules");
+        assertEquals("Needs 12 more mana.", Input.brief("not enough mana for Fireball", 12));
+        assertEquals("Not charged yet.", Input.brief("the Signature is not charged", 0));
+        for (String f : List.of("Battle", "Input", "Deck")) {            // what the world side itself refuses with
+            String text = Files.readString(Path.of("src/main/java/dev/fragment/rpg/world", f + ".java"));
+            for (String method : f.equals("Battle") ? List.of("    String order(", "    String sip(", "    String power(") : f.equals("Deck") ? List.of("    String outOfReach(") : List.of("    private static final Map<String, String> BRIEF")) {
+                int from = text.indexOf(method);
+                assertTrue(from > 0, f + method);
+                String body = text.substring(from, text.indexOf("\n    }\n", from));
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile(f.equals("Input") ? ", \"([^\"]+)\"\\)" : "\"([A-Z][^\"]*)\"").matcher(body);
+                while (m.find()) assertTrue(m.group(1).length() <= Input.CALL, f + ": " + m.group(1));
+            }
+        }
+        for (int a = 1; a <= 20; a++) assertTrue(Input.turns(a, 21 - a).length() <= Input.CALL, Input.turns(a, 21 - a));
     }
 
     /**
@@ -592,7 +630,7 @@ class UiMarkupTest {
                 e.intents.clear();
                 e.intents.add(dev.fragment.rpg.rules.Intent.omen(s, null, 2));
                 BattleHud.Card next = deck.foeCard(e, "Barnaby");
-                assertTrue(next.say().startsWith("Next, "), e.name + ": " + next.say());
+                assertTrue(next.say().startsWith("Next: "), e.name + ": " + next.say());
                 card(cmd, next, e.name + " with " + s.name);
                 told++;
             }
@@ -660,7 +698,7 @@ class UiMarkupTest {
             assertEquals(dev.fragment.rpg.rules.Fight.Ask.FLIP, f.asks());
             boolean foe = f.turning() == dev.fragment.rpg.rules.Fight.Turning.FOE;
             UICommandBuilder cmd = new UICommandBuilder();
-            card(cmd, Input.turnCard(k, deck, f.roll(), f.waiting(), f.turnDie(), foe, "Barnaby"), "a die turned over");
+            card(cmd, Input.turnCard(k, deck, f.roll(), f.waiting(), f.turnDie(), foe), "a die turned over");
             BattleHud.ribbon(cmd, kit, null, foe ? "Thread Turner" : "Second Sight", Input.ask(f.roll().actor, f.roll().actor.name));
             check(cmd, ids, "a die turned over");
         }
@@ -690,8 +728,9 @@ class UiMarkupTest {
                 Unit foe = Unit.enemy(k, d, st, k.NORMAL, false, 1), hero = Unit.hero(k, data.hero("Healer"), 9);
                 for (int face : new int[]{1, 8, 18}) {
                     var c = new dev.fragment.rpg.rules.growth.Choice(kind, hero, names.get(face), foe, face, 21 - face, List.of(foe), 0);
-                    BattleHud.Card card = Input.choiceCard(deck, c, "Barnaby", d.name);
+                    BattleHud.Card card = Input.choiceCard(deck, c, d.name);
                     assertTrue(card.todo().split(" ").length <= 8, card.todo());
+                    assertTrue(Input.choiceAsk(c).length() <= Input.CALL && dev.fragment.rpg.stage.Words.plain(card.say()).length() <= 60, card.say());
                     assertTrue(kit.places.fits(Input.choiceAsk(c), BattleHud.DIE_PX, room), Input.choiceAsk(c) + " is cut on the ribbon");
                     UICommandBuilder cmd = new UICommandBuilder();
                     card(cmd, card, kind + " " + d.name);
@@ -701,7 +740,7 @@ class UiMarkupTest {
             }
         }
         var die = new dev.fragment.rpg.rules.growth.Choice(dev.fragment.rpg.rules.growth.Choice.Kind.TAKE, Unit.hero(k, data.hero("Mage"), 9), "All In", null, 16, 5, List.of(), 1);
-        assertEquals("A die on the table shows a 16. Lin may take it for this roll.", Input.choiceCard(deck, die, "Lin", null).say());
+        assertEquals("Take the 16 on the table, or roll?", Input.choiceCard(deck, die, null).say());
     }
 
     /** A second net under the first: no "#Rpg..." written anywhere in the world's code is a name no markup starts an id with. */
