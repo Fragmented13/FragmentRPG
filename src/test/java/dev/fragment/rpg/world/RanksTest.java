@@ -19,7 +19,14 @@ import org.junit.jupiter.api.Test;
  * interface.
  */
 class RanksTest {
-    private final Look look = Look.load();
+    private final Look look = before();
+
+    /** The numbers with the ranks standing as they did until Dec 24 (stage.json close.on 0): what this class holds. How they stand since is CrowdTest's. */
+    private static Look before() {
+        Look l = Look.load();
+        assertNull(l.set("close.on", 0));
+        return l;
+    }
 
     @Test
     void theFileShipsTheTrialsNumbers() {
@@ -37,7 +44,7 @@ class RanksTest {
 
     @Test
     void aWordSetsTheWayAndOnlyForTheCopyItIsSetOn() {
-        Look l = Look.load();
+        Look l = before();
         assertNull(l.set("seats.ranks", 2));
         assertEquals(Stage.Ranks.COLUMNS, l.ranks());
         assertNull(l.set("seats.ranks", 1));
@@ -120,7 +127,7 @@ class RanksTest {
         assertEquals(2.6, c.partySpread(), 1e-9);
         assertEquals(1.0, c.enemySpread(), 1e-9);
         // and the plain rule, every row at the widest spread (the sketch's "wide"): no spread nearer is tried
-        Look wide = Look.load();
+        Look wide = before();
         assertNull(wide.set("twoRanks.tight", 2.6));
         StageTable.Stood w = sameAsTheSketch(wide, Stage.Ranks.COLUMNS, new double[]{-1.632, 14.903, 10.111}, 1.36, new double[]{-0.033, 0.419},
                 new Row("Bear", false, -4.634, -1.7165, 148.4), new Row("Wolf", false, -4.275, 2.203, 103.5),
@@ -248,7 +255,7 @@ class RanksTest {
      */
     @Test
     void theSpreadsAreChosenForTheNearestEye() {
-        Look wide = Look.load();
+        Look wide = before();
         assertNull(wide.set("twoRanks.tight", wide.rankNumbers().spread()));
         double[] gain = new double[FIGHTS.length];
         for (int i = 0; i < FIGHTS.length; i++) {

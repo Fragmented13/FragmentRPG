@@ -112,7 +112,7 @@ final class Battle {
     Arena arena;
     /** The ground this fight may use; no other fight is started on it. */
     ArenaBox box;
-    /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r}. */
+    /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r, up}. */
     Vector3d overEye, overAt;
     double[] eyeLane;
     /** The formation as it was laid; null in a fight that has not been laid out yet. */
@@ -1105,11 +1105,18 @@ final class Battle {
         return out;
     }
 
+    /** Where the plates of these enemies lie on the screen at their largest. */
+    private static Stage.Corner corner(Kit kit, List<BattleUnit> foes) {
+        List<Unit> all = new ArrayList<>();
+        for (BattleUnit u : foes) all.add(u.unit);
+        return BattleHud.corner(kit, Moments.starOf(all) != null, foes.size());
+    }
+
     /** A band and those who wait for it on the road: how they will stand is worked out before they meet. */
-    static void foresee(Look look, Store<EntityStore> store, List<BattleUnit> band, List<BattleUnit> foes) {
+    static void foresee(Look look, Kit kit, Store<EntityStore> store, List<BattleUnit> band, List<BattleUnit> foes) {
         List<Double> threat = new ArrayList<>();
         for (BattleUnit u : band) threat.add(u.unit.def.threat);
-        Lineup.ahead(look, sizes(store, band), backs(band), threat, sizes(store, foes), backs(foes));
+        Lineup.ahead(look, sizes(store, band), backs(band), threat, sizes(store, foes), backs(foes), corner(kit, foes));
     }
 
     /**
@@ -1125,9 +1132,7 @@ final class Battle {
             threat.add(party.get(i).unit.def.threat);
             if (party.get(i).player) hero = i;
         }
-        List<Unit> all = new ArrayList<>();
-        for (BattleUnit u : foes) all.add(u.unit);
-        Stage.Corner corner = BattleHud.corner(kit, Moments.starOf(all) != null, foes.size());
+        Stage.Corner corner = corner(kit, foes);
         if (middleAt != null) {         // on foot the middle is given: the hero's seat, which the lane is laid from, follows from it
             Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks(), corner);
             Stage.Seat h = first.party.get(hero);
@@ -1141,7 +1146,7 @@ final class Battle {
         arena = l.arena;
         overEye = l.eye;
         overAt = l.at;
-        eyeLane = new double[]{l.shot.eye()[0], l.shot.eye()[1]};
+        eyeLane = l.shot.eye().clone();
         for (int i = 0; i < party.size(); i++) seat(party.get(i), l.party.get(i), arena.partySeats);
         for (int i = 0; i < foes.size(); i++) seat(foes.get(i), l.enemies.get(i), arena.enemySeats);
         StringBuilder line = new StringBuilder();
@@ -1221,7 +1226,7 @@ final class Battle {
     }
 
     /** How much nearer the eye must come for it to be worth their walk, of its distance to a whole formation. */
-    private static final double WORTH = 0.04;
+    static final double WORTH = 0.04;
 
     /** Some of them have fallen: those that are left stand in the middle of their side, if the picture comes nearer to everybody by it. */
     void closeUp(int ms, long now) {
@@ -1233,14 +1238,16 @@ final class Battle {
         List<BattleUnit> standing = new ArrayList<>();
         List<Stage.Size> sizes = new ArrayList<>();
         List<Boolean> back = new ArrayList<>();
+        List<Stage.Seat> was = new ArrayList<>();
         for (BattleUnit u : foes) {
             if (!u.live() || u.down || u.unit.hp <= 0 || u.removeAt >= 0) continue;
             standing.add(u);
             sizes.add(u.look.box().scaled(Lineup.scale(store(), u.ref)));
             back.add(u.row() == UnitDef.Rank.BACK);
+            was.add(u.comes != null ? null : u.laid != null ? u.laid : u.place);
         }
         if (standing.isEmpty()) return;
-        Lineup l = lineup.again(look, sizes, back);
+        Lineup l = lineup.again(look, sizes, back, was, corner(kit, standing));
         if (nearer && l.shot.back() > lineup.shot.back() - WORTH) return;
         lineup = l;
         arena.enemySeats.clear();
@@ -1305,7 +1312,7 @@ final class Battle {
         Stage.Shot s = lineup.shot(look, was, is, more);
         overEye = arena.at(s.eye()[0], s.eye()[1], s.eye()[2]);
         overAt = arena.at(s.at()[0], s.at()[1], s.at()[2]);
-        eyeLane = new double[]{s.eye()[0], s.eye()[1]};
+        eyeLane = s.eye().clone();
     }
 
     private void seat(BattleUnit u, Stage.Seat s, List<Vector3d> seats) {
@@ -3230,15 +3237,18 @@ final class Battle {
         marksEye = eye;
         marksNext = now + 90;
         List<Marks.Mark> list = new ArrayList<>();
+        List<int[]> faces = new ArrayList<>();
         int up = 0;
         for (BattleUnit u : foes) {
             if (u.fallen || u.unit.hp <= 0) continue;
             up++;
-            double[] box = look.intentsOverHeads() ? Sight.box(this, u, eye) : null;
+            double[] box = look.intentsOverHeads() ? Sight.body(this, u, eye, 0) : null;
+            int[] face = box == null ? null : Sight.face(this, u, eye);
+            if (face != null) faces.add(face);
             Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u), raisedBy, raised);
             if (m != null && list.size() < Marks.SLOTS) list.add(m.aimed(aims(u)));
         }
-        Marks.draw(cmd, kit, list, k.FOES == 0 ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates())));
+        Marks.draw(cmd, kit, list, k.FOES == 0 ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates())), faces);
         double[] mine = null;
         List<double[]> others = new ArrayList<>();
         for (BattleUnit u : party) {

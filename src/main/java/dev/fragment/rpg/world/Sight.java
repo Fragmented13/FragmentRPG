@@ -1,5 +1,6 @@
 package dev.fragment.rpg.world;
 
+import dev.fragment.rpg.stage.Crowd;
 import dev.fragment.rpg.stage.Stage;
 import org.joml.Vector3d;
 
@@ -30,5 +31,34 @@ final class Sight {
     static double[] box(Battle b, BattleUnit u, double[][] eye) {
         if (eye == null || u.place == null || !u.player && !u.live()) return null;
         return Stage.onScreen(u.down ? Stage.lying(u.place) : u.place, eye[0], eye[1], b.camera.lens(), W, H);
+    }
+
+    /**
+     * A unit's body on the picture as it is seen, without what stands out from it (Crowd), from a share of its height up: {left, top, right, bottom}. What hangs over a head hangs by
+     * this: over a giant's box, as wide as his arms reach, it hung a head's height too high.
+     */
+    static double[] body(Battle b, BattleUnit u, double[][] eye, double from) {
+        return box(b, u, eye) == null ? null : body(u.place, new Stage.Shot(eye[0], eye[1], 1), b.camera.lens(), from);
+    }
+
+    /** Where its face is, {left, top, width, height}; null if it is not to be seen. */
+    static int[] face(Battle b, BattleUnit u, double[][] eye) {
+        return box(b, u, eye) == null ? null : face(u.place, new Stage.Shot(eye[0], eye[1], 1), b.camera.lens());
+    }
+
+    static int[] face(Stage.Seat s, Stage.Shot shot, double fov) {
+        double[] f = Crowd.face(s, shot, fov);
+        return new int[]{(int) f[0], (int) f[1], (int) (f[2] - f[0]), (int) (f[3] - f[1])};
+    }
+
+    static double[] body(Stage.Seat s, Stage.Shot shot, double fov, double from) {
+        double[] h = Crowd.outline(s, shot, fov, from), out = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (int k = 0; k < h.length; k += 2) {
+            out[0] = Math.min(out[0], h[k]);
+            out[1] = Math.min(out[1], h[k + 1]);
+            out[2] = Math.max(out[2], h[k]);
+            out[3] = Math.max(out[3], h[k + 1]);
+        }
+        return out;
     }
 }

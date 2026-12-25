@@ -54,27 +54,26 @@ class CloserTest {
             List<Stage.Size> theirs = new ArrayList<>();
             List<Boolean> back = new ArrayList<>();
             for (String n : r.foes()) {
-                theirs.add(LOOK.unit(n).box());
+                theirs.add(LOOK.unit(n).box().scaled(StageTable.scale(n)));
                 UnitDef d = k.foes().creature(n).def();
                 back.add((d == null ? D.enemy(n) : d).rank == UnitDef.Rank.BACK);
             }
-            Stage.Columns c = Stage.columns(mine, mineBack, theirs, back, LOOK.numbers(), LOOK.rankNumbers(), LENS, Lineup.ASPECT);
+            Stage.Columns c = Stage.columns(mine, mineBack, theirs, back, LOOK.numbers(), LOOK.rankNumbers(), LENS, Lineup.ASPECT, null, LOOK.nearest());
             double was = 0, near = 9;
             for (int left = r.foes().size(); left >= 1; left--) {
                 List<Stage.Seat> seats = left == r.foes().size() ? c.seats()
-                        : Stage.enemiesAgain(c.seats().subList(0, 4), c.partySpread(), theirs.subList(0, left), back.subList(0, left), LOOK.numbers(), LOOK.rankNumbers(), LENS, Lineup.ASPECT).seats();
-                Stage.Shot s = Stage.fit(seats, LENS, Lineup.ASPECT, LOOK.rankNumbers(), LOOK.nearest());
+                        : Stage.enemiesAgain(c.seats().subList(0, 4), c.partySpread(), theirs.subList(0, left), back.subList(0, left), null, LOOK.numbers(), LOOK.rankNumbers(), LENS, Lineup.ASPECT, null, LOOK.nearest()).seats();
+                Stage.Shot s = Lineup.overview(LOOK, seats, null);
                 if (s.back() > near - 0.04) continue;           // not worth their walk (Battle.closeUp)
                 near = s.back();
                 String where = r.id() + " with " + left + " left";
                 assertTrue(s.back() >= LOOK.nearest() - 1e-9, where);
-                double tall = 0;
-                for (Stage.Seen x : Stage.covered(seats, s, LOOK.fov(), 1920, 1080, 8)) {
-                    least = Math.min(least, x.shown());
-                    tall += x.tallPx();
-                    assertTrue(x.x0() >= 1920 * LENS.left() - 2 && x.x1() <= 1920 * (1 - LENS.right()) + 2 || s.back() > LENS.maxBack() - 0.03, where + ": out of the picture");
+                for (double[] x : Packs.shown(seats, s)) least = Math.min(least, x[0]);
+                for (Stage.Seat x : seats) {                    // (bodies, not boxes: a tentacle may reach over the edge)
+                    double[] on = Sight.body(x, s, LOOK.fov(), 0);
+                    assertTrue(on[0] >= 60 && on[2] <= 1860 && on[1] > 230 && on[3] < 860, where + ": out of the picture, " + java.util.Arrays.toString(on));
                 }
-                tall = Stage.covered(seats, s, LOOK.fov(), 1920, 1080, 8).get(0).tallPx();
+                double tall = Stage.covered(seats, s, LOOK.fov(), 1920, 1080, 8).get(0).tallPx();
                 assertTrue(tall >= was * 0.97, where + ": the band is seen smaller, " + tall + " after " + was);
                 was = tall;
                 if (left == r.foes().size()) first += tall;
@@ -83,7 +82,7 @@ class CloserTest {
             rooms++;
         }
         System.out.printf(Locale.ROOT, "CLOSER: %d rooms, a hero of the front %.0f px tall as they open, %.0f with one enemy left; the most covered shows %.2f of itself%n", rooms, first / rooms, last / rooms, least);
-        assertTrue(last > 1.2 * first, first / rooms + " to " + last / rooms);
+        assertTrue(last > 1.08 * first, first / rooms + " to " + last / rooms);       // (1.2 until the ranks stood close, Dec 24: a fight is seen from near as it opens, 181 px where it was 151)
         assertTrue(least > 0.7, "somebody is hidden: " + least);
     }
 

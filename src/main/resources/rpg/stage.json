@@ -12,6 +12,12 @@
   "lineGap": 1.2, "spread": 2.6, "tight": 1.0, "columnGap": 0.5, "apart": 8, "top": 248, "bottom": 790
  },
 
+ "close": {
+  "about": "How two ranks stand since Dec 24 (dev.fragment.rpg.stage.Crowd), so that a great fight is seen from as near as a small one: a rank is a zigzag of short lines, two abreast (the band's band blocks apart across the lane, the enemies' rows at the most and least at the least), the next line at least half a step behind. front: the first line's noses from the lane's middle; apart: the ground between two bodies; behind: between the front rank's far edge and the back rank, step: the same for the band; legs: how much of a body, from the ground up, whoever stands nearer to the eye may hide; markWide, markHigh: what hangs over an enemy's head while the player chooses (half its width, its height, px). picture: what of a picture 1920 by 1080 the bodies may use: under top, over bottom, side px free at the left and the right, not under the band's plates (platesRight, platesTop) nor the card (cardLeft, cardTop). on: 0 brings back how they stood until Dec 24 (twoRanks).",
+  "on": 1, "front": 2.6, "band": 3.2, "rows": 3.5, "least": 2.3, "half": 0.7, "apart": 0.15, "behind": 0.45, "step": 1.2, "legs": 0.38, "markWide": 84, "markHigh": 70,
+  "picture": {"top": 240, "bottom": 856, "side": 24, "platesRight": 324, "platesTop": 768, "cardLeft": 1474, "cardTop": 775}
+ },
+
  "camera": {
   "about": "fov is the lens: ServerCameraSettings.baseFov, the picture's vertical angle in degrees (check 10; the client's own was 96 on Angel's PC). The overview looks at the formation's middle on the lane (at: f is added to that middle); its eye stands at f from along the lane and r, u from what it looks at, and backs off along that line, up to back times as far, until every unit is inside the picture's width less the left and right shares. columns: the eye of the two ranks; nearest: how near it may come where few stand, 1 being where a whole formation has it at its nearest (Dec 23). tabFov is the lens the Motion tab's jolt was set at: a jolt's angle is scaled by tan(fov / 2) / tan(tabFov / 2) to stay the same share of the picture. glide, push, pull and followHeight are the Motion tab's.",
   "fov": 44,

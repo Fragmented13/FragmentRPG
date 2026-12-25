@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Cue;
+import dev.fragment.rpg.stage.Crowd;
 import dev.fragment.rpg.stage.Stage;
 
 import java.io.InputStream;
@@ -102,7 +103,12 @@ final class Look {
         Stage.Size box = PERSON;
         if (o.has("box")) {
             var b = o.getAsJsonArray("box");
-            box = new Stage.Size(b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble(), b.get(3).getAsDouble());
+            Stage.Trunk trunk = null;
+            if (o.has("trunk")) {
+                var t = o.getAsJsonArray("trunk");
+                trunk = new Stage.Trunk(t.get(0).getAsDouble(), t.get(1).getAsDouble(), t.get(2).getAsDouble(), t.get(3).getAsDouble());
+            }
+            box = new Stage.Size(b.get(0).getAsDouble(), b.get(1).getAsDouble(), b.get(2).getAsDouble(), b.get(3).getAsDouble(), trunk);
         }
         // a model of ours (model), or one of the game's (wears: at a size of our choosing, or on another creature's role)
         String model = o.has("model") ? o.get("model").getAsString() : o.has("wears") ? o.get("wears").getAsString() : null;
@@ -203,7 +209,17 @@ final class Look {
     Stage.RankNumbers rankNumbers() {
         JsonObject t = stage.getAsJsonObject("twoRanks");
         return new Stage.RankNumbers(t.get("lineGap").getAsDouble(), t.get("spread").getAsDouble(), t.get("tight").getAsDouble(), t.get("columnGap").getAsDouble(),
-                t.get("apart").getAsDouble(), t.get("top").getAsDouble(), t.get("bottom").getAsDouble());
+                t.get("apart").getAsDouble(), t.get("top").getAsDouble(), t.get("bottom").getAsDouble(), close());
+    }
+
+    /** How two ranks have stood since Dec 24 (stage.json "close"); null with its "on" at 0: as they stood until then. */
+    private Crowd.Numbers close() {
+        if (!stage.has("close") || stage.getAsJsonObject("close").get("on").getAsDouble() <= 0) return null;
+        JsonObject c = stage.getAsJsonObject("close"), p = c.getAsJsonObject("picture");
+        return new Crowd.Numbers(c.get("front").getAsDouble(), c.get("band").getAsDouble(), c.get("rows").getAsDouble(), c.get("least").getAsDouble(), c.get("half").getAsDouble(), c.get("apart").getAsDouble(), c.get("behind").getAsDouble(), c.get("step").getAsDouble(),
+                c.get("legs").getAsDouble(), c.get("markWide").getAsDouble(), c.get("markHigh").getAsDouble(),
+                new Crowd.Picture(p.get("top").getAsDouble(), p.get("bottom").getAsDouble(), p.get("side").getAsDouble(), p.get("platesRight").getAsDouble(), p.get("platesTop").getAsDouble(),
+                        p.get("cardLeft").getAsDouble(), p.get("cardTop").getAsDouble()));
     }
 
     /** The overview's lens for a way of standing the ranks: the columns have an eye of their own (stage.json camera.columns). */

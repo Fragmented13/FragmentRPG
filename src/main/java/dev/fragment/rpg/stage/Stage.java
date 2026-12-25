@@ -20,10 +20,25 @@ import java.util.List;
 public final class Stage {
     private Stage() { }
 
-    /** A unit's box around its feet: how far it reaches ahead (nose) and behind (tail), to each side, and up. */
-    public record Size(double nose, double tail, double halfWide, double tall) {
+    /** What of a body its picture is made of, round its feet as its box is: without what stands out from it, tentacles, claws, a pole on its back. */
+    public record Trunk(double nose, double tail, double halfWide, double tall) { }
+
+    /**
+     * A unit's box around its feet: how far it reaches ahead (nose) and behind (tail), to each side, and up; and the trunk of it, where the box is more than that (null: it is
+     * not). Whatever happens to a body (a hit, a run, a hold) goes by its box; what hides whom in the picture goes by its trunk.
+     */
+    public record Size(double nose, double tail, double halfWide, double tall, Trunk trunk) {
+        public Size(double nose, double tail, double halfWide, double tall) {
+            this(nose, tail, halfWide, tall, null);
+        }
+
         public Size scaled(double s) {
-            return new Size(nose * s, tail * s, halfWide * s, tall * s);
+            return new Size(nose * s, tail * s, halfWide * s, tall * s, trunk == null ? null : new Trunk(trunk.nose * s, trunk.tail * s, trunk.halfWide * s, trunk.tall * s));
+        }
+
+        /** Its trunk alone, as a box. */
+        public Size body() {
+            return trunk == null ? this : new Size(trunk.nose, trunk.tail, trunk.halfWide, trunk.tall);
         }
     }
 
@@ -56,6 +71,11 @@ public final class Stage {
 
         public Seat at(double f, double r) {
             return new Seat(f, r, size, enemy);
+        }
+
+        /** The same place with its trunk alone. */
+        public Seat body() {
+            return size.trunk() == null ? this : new Seat(f, r, size.body(), enemy);
         }
     }
 
@@ -356,7 +376,7 @@ public final class Stage {
         }
         double tall = 0;
         for (Seat s : other) tall = Math.max(tall, s.size().tall());
-        for (double up = tall + 0.5; up <= tall + 3.0001; up += 0.5) {
+        for (double up = tall + 0.5; up <= tall + 5.0001; up += 0.5) {
             // a curve passes half-way to the point it is drawn toward
             Path way = new Path(from, new double[]{(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, 2 * up - (from[2] + to[2]) / 2}, to);
             int n = struck(way, other, margin, null);
@@ -378,10 +398,12 @@ public final class Stage {
     public static int struck(Path way, List<Seat> other, double margin, List<Seat> hit) {
         int n = Math.max(80, (int) Math.ceil(way.length() / 0.05)), count = 0;
         boolean[] seen = new boolean[other.size()];
+        Seat[] bodies = new Seat[other.size()];                 // (past the tip of a tentacle a bolt may fly)
+        for (int j = 0; j < bodies.length; j++) bodies[j] = other.get(j).body();
         for (int i = n / 20; i <= n - n / 20; i++) {
             double[] p = way.at(i / (double) n);
             for (int j = 0; j < other.size(); j++) {
-                Seat s = other.get(j);
+                Seat s = bodies[j];
                 if (p[0] > s.f0() - margin && p[0] < s.f1() + margin && p[1] > s.r0() - margin && p[1] < s.r1() + margin
                         && p[2] < s.size().tall() + margin) {
                     count++;
@@ -577,12 +599,22 @@ public final class Stage {
      * A camera. (f, r, u) is a left-handed frame (forward, right, up), so every point becomes (f, -r, u) for the
      * maths; without that the picture comes out mirrored, with the party on the right.
      */
-    private static final class View {
+    static final class View {
         final double[] eye, fw, rt, up;
-        final double focal;
+        final double focal, back;
         final int w, h;
 
         View(double[] eyeLane, double[] atLane, double fov, int w, int h) {
+            this(eyeLane, atLane, fov, w, h, 1);
+        }
+
+        /** How far back this one stands, of its nearest. */
+        double back() {
+            return back;
+        }
+
+        View(double[] eyeLane, double[] atLane, double fov, int w, int h, double back) {
+            this.back = back;
             this.w = w;
             this.h = h;
             eye = rh(eyeLane);
@@ -623,9 +655,13 @@ public final class Stage {
      * (columns tries the spreads between them). columnGap: the blocks between the front rank's far edge and the back
      * rank's noses. apart: the px two units' outlines keep between them in a picture 1080 high. top and bottom: the
      * rows of that picture the units stand between under the columns' eye (the move's ribbon above them, the party's
-     * plates and the card below).
+     * plates and the card below). close: how two ranks have stood since Dec 24 (Crowd), which uses none of the others; null: as they stood until then.
      */
-    public record RankNumbers(double lineGap, double spread, double tight, double columnGap, double apart, double top, double bottom) { }
+    public record RankNumbers(double lineGap, double spread, double tight, double columnGap, double apart, double top, double bottom, Crowd.Numbers close) {
+        public RankNumbers(double lineGap, double spread, double tight, double columnGap, double apart, double top, double bottom) {
+            this(lineGap, spread, tight, columnGap, apart, top, bottom, null);
+        }
+    }
 
     /** The step between two spreads that columns tries. */
     public static final double SPREAD_STEP = 0.4;
@@ -642,6 +678,13 @@ public final class Stage {
      */
     public static Columns columns(List<Size> party, List<Boolean> partyBack, List<Size> enemies, List<Boolean> enemyBack,
                                   Numbers n, RankNumbers rn, Lens lens, double aspect) {
+        return columns(party, partyBack, enemies, enemyBack, n, rn, lens, aspect, null, 1);
+    }
+
+    /** ... corner: where the enemies' plates lie on the screen (null: there are none); nearest: how near the eye may come. Both count since Dec 24 (Crowd). */
+    public static Columns columns(List<Size> party, List<Boolean> partyBack, List<Size> enemies, List<Boolean> enemyBack,
+                                  Numbers n, RankNumbers rn, Lens lens, double aspect, Corner corner, double nearest) {
+        if (rn.close() != null) return Crowd.lay(Crowd.band(party, partyBack, lens, rn.close()), enemies, enemyBack, null, lens, rn.close(), corner, nearest);
         View[] views = views(lens);
         List<Double> spreads = spreads(rn);
         List<List<Seat>> ours = new ArrayList<>(), theirs = new ArrayList<>();
@@ -670,6 +713,13 @@ public final class Stage {
      */
     public static Columns enemiesAgain(List<Seat> party, double partySpread, List<Size> enemies, List<Boolean> enemyBack,
                                        Numbers n, RankNumbers rn, Lens lens, double aspect) {
+        return enemiesAgain(party, partySpread, enemies, enemyBack, null, n, rn, lens, aspect, null, 1);
+    }
+
+    /** ... was: where each of them stands now, null for one who comes in (all of it: nobody says); corner, nearest: as columns has them. */
+    public static Columns enemiesAgain(List<Seat> party, double partySpread, List<Size> enemies, List<Boolean> enemyBack, List<Seat> was,
+                                       Numbers n, RankNumbers rn, Lens lens, double aspect, Corner corner, double nearest) {
+        if (rn.close() != null) return Crowd.lay(party, enemies, enemyBack, was, lens, rn.close(), corner, nearest);
         View[] views = views(lens);
         Columns best = null;
         for (double s : spreads(rn)) {
@@ -924,6 +974,7 @@ public final class Stage {
 
     /** nearest: how near the eye may come along its line, 1 being where a whole formation has it at its nearest; under 1 for the few that are left of one. */
     public static Shot fit(List<Seat> seats, Lens lens, double aspect, RankNumbers rn, double nearest) {
+        if (rn.close() != null) return Crowd.fit(seats, lens, rn.close(), null, nearest, Double.MAX_VALUE);
         int w = 1920, h = (int) Math.round(w / aspect);
         double back = nearest;
         while (true) {
@@ -962,6 +1013,7 @@ public final class Stage {
      */
     public static Shot clear(Shot shot, List<Seat> seats, Lens lens, RankNumbers rn, Corner c) {
         int w = 1920, h = 1080;                             // (the interface's own measure, whatever shape the fit allows for)
+        if (c != null && rn.close() != null) return Crowd.fit(seats, lens, rn.close(), c, shot.back(), Double.MAX_VALUE);
         if (c == null || !covers(shot, seats, lens, w, h, c)) return shot;
         double focal = 0.5 * h / Math.tan(Math.toRadians(lens.fov()) / 2);
         for (double back = shot.back(); back <= lens.maxBack(); back += 0.02) {

@@ -68,7 +68,7 @@ final class Lineup {
     }
 
     /** All that two columns are worked out from, by value: the same question has the same answer. */
-    private record Asked(List<Stage.Size> party, List<Boolean> partyBack, List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Numbers n, Stage.RankNumbers rn, Stage.Lens lens) { }
+    private record Asked(List<Stage.Size> party, List<Boolean> partyBack, List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Numbers n, Stage.RankNumbers rn, Stage.Lens lens, Stage.Corner corner, double nearest) { }
 
     /**
      * The last formations worked out. One takes longer than a tick, and the world's thread asked for it twice at the beginning of
@@ -85,7 +85,7 @@ final class Lineup {
         CompletableFuture<Stage.Columns> mine = new CompletableFuture<>(), was = KNOWN.putIfAbsent(a, mine);
         if (was != null) return was.join();             // done, or nearly: whoever began it is quicker than beginning again
         try {
-            mine.complete(Stage.columns(a.party, a.partyBack, a.enemies, a.enemyBack, a.n, a.rn, a.lens, ASPECT));
+            mine.complete(Stage.columns(a.party, a.partyBack, a.enemies, a.enemyBack, a.n, a.rn, a.lens, ASPECT, a.corner, a.nearest));
         } catch (RuntimeException e) {
             KNOWN.remove(a);
             mine.completeExceptionally(e);
@@ -94,7 +94,7 @@ final class Lineup {
     }
 
     /** These will meet: their formation is worked out beside the world's thread, so that it is there when the fight begins. */
-    static void ahead(Look look, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, List<Stage.Size> enemies, List<Boolean> enemyBack) {
+    static void ahead(Look look, List<Stage.Size> party, List<Boolean> partyBack, List<Double> threat, List<Stage.Size> enemies, List<Boolean> enemyBack, Stage.Corner corner) {
         if (look.ranks() != Stage.Ranks.COLUMNS || party.isEmpty() || enemies.isEmpty()) return;
         List<Stage.Size> front = new ArrayList<>();
         List<Boolean> frontBack = new ArrayList<>();
@@ -102,7 +102,7 @@ final class Lineup {
             front.add(party.get(i));
             frontBack.add(partyBack.get(i));
         }
-        Asked a = new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS));
+        Asked a = new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), corner, look.nearest());
         CompletableFuture.runAsync(() -> columns(a)).whenComplete((v, ex) -> {
             if (ex != null) Quiet.once("working out a formation ahead", ex);
         });
@@ -133,9 +133,9 @@ final class Lineup {
         Stage.Shot shot;
         double partySpread = 0, enemySpread = 0;
         if (ranks == Stage.Ranks.COLUMNS) {
-            Stage.Columns c = columns(new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), lens));
+            Stage.Columns c = columns(new Asked(List.copyOf(front), List.copyOf(frontBack), List.copyOf(enemies), List.copyOf(enemyBack), look.numbers(), look.rankNumbers(), lens, corner, look.nearest()));
             seats = c.seats();
-            shot = Stage.clear(Stage.fit(seats, lens, ASPECT, look.rankNumbers(), look.nearest()), seats, lens, look.rankNumbers(), corner);
+            shot = overview(look, seats, corner);
             partySpread = c.partySpread();
             enemySpread = c.enemySpread();
         } else {
@@ -180,8 +180,14 @@ final class Lineup {
         }
         // the columns' own eye and rows (0.1.33): a fall in the first d20 fights put the camera back on the echelon's
         // low overview, the horizon in the picture (seen Dec 12)
-        if (ranks == Stage.Ranks.COLUMNS) return Stage.clear(Stage.fit(held, look.lens(ranks), ASPECT, look.rankNumbers(), look.nearest()), held, look.lens(ranks), look.rankNumbers(), corner);
+        if (ranks == Stage.Ranks.COLUMNS) return overview(look, held, corner);
         return Stage.fit(held, look.lens(ranks), ASPECT);
+    }
+
+    /** The two columns' overview of these: as near as it holds everybody, no enemy under the plates. */
+    static Stage.Shot overview(Look look, List<Stage.Seat> seats, Stage.Corner corner) {
+        Stage.Lens lens = look.lens(Stage.Ranks.COLUMNS);
+        return Stage.clear(Stage.fit(seats, lens, ASPECT, look.rankNumbers(), look.nearest()), seats, lens, look.rankNumbers(), corner);
     }
 
     /**
@@ -189,16 +195,18 @@ final class Lineup {
      * the party's seats as they are, the enemies' seats worked out by Stage for the enemies given, in their order, and
      * the overview fitted to everyone. Stood as columns, the side's spread is chosen again (Stage.enemiesAgain); the
      * line and the echelon lay the whole formation again with the party's sizes from its seats and keep the enemies'.
+     * was: where each of them stands now, null for one that has just come in: nobody walks farther than he must. corner: where
+     * the plates lie that are left of them.
      */
-    Lineup again(Look look, List<Stage.Size> enemies, List<Boolean> enemyBack) {
+    Lineup again(Look look, List<Stage.Size> enemies, List<Boolean> enemyBack, List<Stage.Seat> was, Stage.Corner corner) {
         Stage.Lens lens = look.lens(ranks);
         List<Stage.Seat> theirs;
         Stage.Shot s;
         double spread = enemySpread;
         if (ranks == Stage.Ranks.COLUMNS) {
-            Stage.Columns c = Stage.enemiesAgain(party, partySpread, enemies, enemyBack, look.numbers(), look.rankNumbers(), lens, ASPECT);
+            Stage.Columns c = Stage.enemiesAgain(party, partySpread, enemies, enemyBack, was, look.numbers(), look.rankNumbers(), lens, ASPECT, corner, look.nearest());
             theirs = new ArrayList<>(c.seats().subList(party.size(), c.seats().size()));
-            s = Stage.clear(Stage.fit(c.seats(), lens, ASPECT, look.rankNumbers(), look.nearest()), c.seats(), lens, look.rankNumbers(), corner);
+            s = overview(look, c.seats(), corner);
             spread = c.enemySpread();
         } else {
             List<Stage.Size> ours = new ArrayList<>();

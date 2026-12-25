@@ -11,6 +11,7 @@ import java.util.List;
  * Prints how named fights stand at stage.json's numbers: each unit's seat, how much of it shows and how tall it is at
  * 1920 by 1080. A tool for tuning away from the game and for the notes (what /rpg stage prints in it):
  * java -cp target/classes:target/test-classes:(gson) dev.fragment.rpg.world.StageTable [key=value ...]
+ * How near every pack of the lands is seen, the worst first, is Packs' table (dev.fragment.rpg.world.Packs [journeys] [key=value ...]).
  * where key is a path in stage.json (camera.fov=50), or one of echelon, line and columns: how the two ranks stand (a
  * trial; ranks by the d20 rules). A test helper: game code never calls it.
  */
@@ -25,15 +26,23 @@ public final class StageTable {
             {{"duel"}, {"Mage"}, {"Wolf"}},
     };
 
+    /** The size a creature stands at in his game, beside its box: the one its look names (clips.json scale), else the middle of what the game draws its role at (its model asset's MinScale and MaxScale, 0.8.3). */
     static double scale(String unit) {
+        Look.UnitLook l = LOOK.unit(unit);
+        if (l != null && l.scale() > 0) return l.scale();
         return switch (unit) {
             case "Wolf" -> 0.85;
             case "Bear" -> 1.075;
-            case "Trork Warrior", "Trork Doctor Witch", "Aberrant Brute" -> 1.1;
-            case "Trork Chieftain" -> 1.15;
+            case "Trork Warrior", "Trork Doctor Witch", "Aberrant Brute", "Trork Sentry", "Goblin Guardian" -> 1.1;
+            case "Trork Chieftain", "Goblin Miner" -> 1.15;
+            case "Goblin Burner" -> 1.2;
+            case "Goblin Mace" -> 1.4;
             default -> 1.0;
         };
     }
+
+    private static final Look LOOK = Look.load();
+    private static final Kit KIT = Kit.load();
 
     /** A formation as Lineup stands it, away from the game: its names (the party by threat, then the enemies), seats, ranks and shot. */
     record Stood(List<String> names, List<Boolean> back, List<Stage.Seat> seats, Stage.Shot shot, int party, double partySpread, double enemySpread) { }
@@ -80,7 +89,8 @@ public final class StageTable {
         List<Boolean> back = new ArrayList<>(mineBack);
         back.addAll(theirsBack);
         if (ranks == Stage.Ranks.COLUMNS) {
-            Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), lens, Lineup.ASPECT);
+            Stage.Corner corner = look.rankNumbers().close() == null ? null : BattleHud.corner(KIT, java.util.Arrays.stream(enemies).anyMatch(n -> dev.fragment.rpg.stage.Moments.defaults().stars().containsKey(n)), enemies.length);
+            Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), lens, Lineup.ASPECT, corner, look.rankNumbers().close() == null ? 1 : look.nearest());
             return new Stood(names, back, c.seats(), c.shot(), mine.size(), c.partySpread(), c.enemySpread());
         }
         List<Stage.Seat> seats = ranks == Stage.Ranks.ECHELON ? Stage.formation(mine, theirs, look.numbers(), lens)

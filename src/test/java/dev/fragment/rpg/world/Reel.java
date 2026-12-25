@@ -50,6 +50,7 @@ import java.util.Map;
  *                                            road 7 5 [Tank+Ranger+Mage+Healer]    (q1) the fifth fight of a simulated journey, whole, with the forms and cards its band has by then; or "Feastmaster": the one against him
  *                                            roads 1 20 [Tank+Ranger+Mage+Healer]  (q1) no film: every fight of the journeys 1 to 20 in a line each, with how it ended and what the band had
  *                                            victory 7 [land] [Name+Name] [n]    the end of a fight by lot, the n-th won, and what it gives, in the player's own eyes
+ *                                            stands "Void Guardian+Void Spectre" [...]    (r2) no film: how these packs stand as their fight opens, a picture each
  *                                            scene "Trork Chieftain" enters+falls+won [company+company] [n]    a boss's moments, one after another
  */
 public final class Reel {
@@ -87,6 +88,7 @@ public final class Reel {
             case "road" -> r.road(Long.parseLong(args.get(2)), args.get(3), args.size() > 4 ? args.get(4) : "coop");
             case "fight" -> r.fight(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 ? List.of(args.get(4).split("\\+")) : null);
             case "victory" -> r.victory(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 && !args.get(4).equals("-") ? List.of(args.get(4).split("\\+")) : null, args.size() > 5 ? Integer.parseInt(args.get(5)) : 0);
+            case "stands" -> r.stands(args.subList(2, args.size()));
             case "scene" -> r.scene(args.get(2), List.of(args.get(3).split("\\+")), args.size() > 4 && !args.get(4).equals("-") ? List.of(args.get(4).split("\\+")) : List.of(), args.size() > 5 ? Integer.parseInt(args.get(5)) : 0);
             default -> throw new IllegalArgumentException("form, trick, move, fight, victory or scene");
         }
@@ -406,6 +408,19 @@ public final class Reel {
                 x.put("yaw", i * 40.0);
                 things.add(x);
             }
+            frames.add(o);
+        }
+    }
+
+    /** (r2) How packs stand as their fight opens, seen as the fight sees them: a picture each. */
+    private void stands(List<String> packs) {
+        for (String p : packs) {
+            Rules k = Rules.play();
+            k.lay("foes");
+            Fight f = set(k, new StagePlayer(k, Actions.defaults(), null), 1, 1, List.of(p.split("\\+")), "Mage", 0);
+            board = new Board(LOOK, f.party, f.foes, false);
+            Map<String, Object> o = frame(p);
+            o.put("back", board.shot.back());
             frames.add(o);
         }
     }

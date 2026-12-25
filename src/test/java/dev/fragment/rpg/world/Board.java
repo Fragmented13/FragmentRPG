@@ -137,7 +137,6 @@ public final class Board implements Extras.Where {
     private double jolt, skyFrom = 12, skyTo = 12;
     public long now;
     private final double partySpread;
-    private double enemySpread;
     private final List<Cue> due = new ArrayList<>();
     /** The words and shields of the plates: they are worn until the fight is put away, as ever. */
     private final java.util.Set<String> statuses = new java.util.HashSet<>();
@@ -163,9 +162,8 @@ public final class Board implements Extras.Where {
             theirs.add(size(x));
             theirsBack.add(x.rank == UnitDef.Rank.BACK);
         }
-        Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+        Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT, corner(foes), look.nearest());
         partySpread = c.partySpread();
-        enemySpread = c.enemySpread();
         order.addAll(foes);
         for (int i = 0; i < order.size(); i++) {
             Body b = new Body(order.get(i));
@@ -174,20 +172,22 @@ public final class Board implements Extras.Where {
             b.r = b.place.r();
             bodies.put(b.unit, b);
         }
-        see(c.shot());
+        see(foes);
     }
 
-    /** Where the enemies' plates lie, as the fight begins (Battle.lay). */
-    private Stage.Corner corner;
     private static final Kit KIT = Kit.load();
 
-    private void see(Stage.Shot s) {
+    /** Where the plates of these enemies lie (Battle.corner). */
+    private static Stage.Corner corner(List<Unit> of) {
+        return BattleHud.corner(KIT, dev.fragment.rpg.stage.Moments.starOf(of) != null, of.size());
+    }
+
+    /** The fight's own shot of everybody who stands there, clear of the plates of these (Battle.lay, Battle.regroup). */
+    private void see(List<Unit> of) {
         List<Stage.Seat> all = new ArrayList<>();
         for (Body b : bodies.values()) if (!b.gone && !(b.down && b.unit.side == Unit.ENEMIES)) all.add(b.laid);
-        if (corner == null) corner = BattleHud.corner(KIT, dev.fragment.rpg.stage.Moments.starOf(foes) != null, foes.size());
-        s = Stage.clear(s, all, look.lens(Stage.Ranks.COLUMNS), look.rankNumbers(), corner);
-        shot = s;
-        eye = s.eye();
+        shot = Lineup.overview(look, all, corner(of));
+        eye = shot.eye();
     }
 
     private Stage.Size size(Unit x) {
@@ -304,6 +304,7 @@ public final class Board implements Extras.Where {
             case MOVE -> {
                 if (c.what.equals("comes") && b != null) b.gone = false;
                 if (c.what.equals("arrive")) arrive(c);
+                else if (c.what.equals("closeUp")) regroup(Math.max(1, c.lasts), null, true);
                 else if (b != null && !b.gone) goes(b, c);
             }
             case CLIP -> {
@@ -693,7 +694,9 @@ public final class Board implements Extras.Where {
 
     private double[] stance(Body b, Body t) {
         if (t.away() && t.way.way.equals("among")) return Paths.atAmong(b.place, t.place, look.clear());
-        double[] st = Stage.stance(b.place, t.place, new double[]{eye[0], eye[1]}, look.clear());
+        List<Stage.Seat> rest = new ArrayList<>();
+        for (Body o : bodies.values()) if (o != b && o != t && !o.gone && !o.down && !o.away()) rest.add(o.place);
+        double[] st = look.rankNumbers().close() != null ? dev.fragment.rpg.stage.Crowd.stance(b.place, t.place, rest, eye, look.clear(), look.rankNumbers().close()) : Stage.stance(b.place, t.place, new double[]{eye[0], eye[1]}, look.clear());
         if (b.away() && !b.way.way.equals("pulled")) st[0] = t.place.f0() + t.place.f1() - st[0];
         return st;
     }
@@ -865,20 +868,29 @@ public final class Board implements Extras.Where {
     }
 
     private void regroup(int ms, Body own) {
+        regroup(ms, own, false);
+    }
+
+    /** nearer: only if everybody is seen from nearer by it (Battle.closeUp). */
+    private void regroup(int ms, Body own, boolean nearer) {
         List<Body> standing = new ArrayList<>();
         List<Stage.Size> sizes = new ArrayList<>();
         List<Boolean> back = new ArrayList<>();
+        List<Stage.Seat> was = new ArrayList<>();
+        List<Unit> left = new ArrayList<>();
         for (Unit x : foes) {
             Body b = bodies.get(x);
             if (b.down || b.gone) continue;
             standing.add(b);
             sizes.add(size(x));
             back.add(b.row() == UnitDef.Rank.BACK);
+            was.add(b.laid);
+            left.add(x);
         }
         List<Stage.Seat> mine = new ArrayList<>();
         for (Unit x : party) mine.add(bodies.get(x).laid);
-        Stage.Columns c = Stage.enemiesAgain(mine, partySpread, sizes, back, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
-        enemySpread = c.enemySpread();
+        Stage.Columns c = Stage.enemiesAgain(mine, partySpread, sizes, back, was, look.numbers(), look.rankNumbers(), look.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT, corner(left), look.nearest());
+        if (standing.isEmpty() || nearer && Lineup.overview(look, c.seats(), corner(left)).back() > shot.back() - Battle.WORTH) return;
         for (int i = 0; i < standing.size(); i++) {
             Body b = standing.get(i);
             b.laid = c.seats().get(mine.size() + i);
@@ -886,7 +898,7 @@ public final class Board implements Extras.Where {
             if (b == own || b.way != null || Math.hypot(b.f - b.laid.f(), b.r - b.laid.r()) < 0.01) continue;
             slide(b, new double[]{b.laid.f(), b.laid.r()}, ms, false, true);
         }
-        see(c.shot());
+        see(left);
     }
 
     private void move(Body b) {

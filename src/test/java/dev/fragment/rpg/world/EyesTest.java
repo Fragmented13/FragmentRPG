@@ -41,7 +41,7 @@ import java.util.TreeSet;
  * Is what matters seen (Dec 24)? The fights of whole simulated journeys, with the forms and cards their bands have by then, are played on the board, and at
  * every fifth of a second it is held that nothing of ours gets in the way: no block, nothing worn and nobody beside the band stands between a scene's eye and the
  * one it shows; no body shows more states at its head, at its feet or on its side than it has room for; nobody wears anything into the scene of a victory; the
- * plates of the enemies lie over none of their heads; and no more models and nodes are there at once than his PC is known to bear.
+ * plates lie over nobody; and no more models and nodes are there at once than his PC is known to bear.
  */
 class EyesTest {
     private static final Look LOOK = Look.load();
@@ -176,16 +176,12 @@ class EyesTest {
         }
     }
 
-    /**
-     * No enemy's head lies under the plates as a fight begins, whoever is met on ten journeys; and the eye goes no farther back for it than a seventh on the average (he
-     * wants them large).
-     */
+    /** Nobody of either side lies under a plate as a fight begins, whoever is met on ten journeys: the enemies' (q1, Dec 24: their heads), and since the ranks stand close the band's and the card as well. */
     @Test
-    void noHeadIsUnderThePlates() {
+    void noBodyIsUnderThePlates() {
         Kit kit = Kit.load();
-        Stage.Lens lens = LOOK.lens(Stage.Ranks.COLUMNS);
         Map<String, String> under = new TreeMap<>();
-        int[] n = {0, 0};
+        int[] n = {0};
         double[] back = {0, 0};
         String[] far = {""};
         for (String band : BANDS) for (long seed = 1; seed <= 5; seed++) {
@@ -194,26 +190,24 @@ class EyesTest {
             Reel.travel(k, seed, band, (j, nth) -> {
                 Fight f = j.fight(null);
                 Board b = new Board(LOOK, f.party, f.foes, false);
-                List<Stage.Seat> all = new ArrayList<>();
-                for (Board.Body x : b.bodies.values()) all.add(x.laid);
                 Stage.Corner c = BattleHud.corner(kit, Moments.starOf(f.foes) != null, f.foes.size());
-                Stage.Shot was = Stage.fit(all, lens, Lineup.ASPECT, LOOK.rankNumbers(), LOOK.nearest()), now = Stage.clear(was, all, lens, LOOK.rankNumbers(), c);
+                String who = f.foes.stream().map(u -> u.name).toList().toString();
                 n[0]++;
-                if (Stage.covers(was, all, lens, 1920, 1080, c)) {
-                    n[1]++;
-                    back[0] += now.back() / was.back() - 1;
-                    if (now.back() / was.back() - 1 > back[1]) far[0] = f.foes.stream().map(u -> u.name).toList().toString();
-                    back[1] = Math.max(back[1], now.back() / was.back() - 1);
+                back[0] += b.shot.back();
+                if (b.shot.back() > back[1]) far[0] = who;
+                back[1] = Math.max(back[1], b.shot.back());
+                for (Board.Body x : b.bodies.values()) {
+                    double[] on = Sight.body(x.laid, b.shot, LOOK.fov(), 0);
+                    for (int[] r : Packs.plates(c)) if (on[0] < r[0] + r[2] - 3 && on[2] > r[0] + 3 && on[1] < r[1] + r[3] - 3 && on[3] > r[1] + 3 && Packs.lies(x.laid, b.shot, r)) under.put(who, x.unit.name);
                 }
-                if (Stage.covers(now, all, lens, 1920, 1080, c)) under.merge(f.foes.stream().map(u -> u.name).toList().toString(), "1", (x, y) -> x + "1");
                 f.play(new SimPlayer(k, DATA));
                 j.fought(f);
                 return true;
             });
         }
-        System.out.println("EyesTest: " + n[0] + " fights framed, " + n[1] + " with a head under the plates before; the eye goes back by " + Math.round(100 * back[0] / Math.max(1, n[1])) + "% for them, at most " + Math.round(100 * back[1]) + "% (" + far[0] + "); still under them: " + under);
-        assertEquals(Map.of(), under, "an enemy's head under the plates");
-        assertTrue(back[0] / Math.max(1, n[1]) < 0.15, "the eye goes too far back for it");
+        System.out.println("EyesTest: " + n[0] + " fights framed, seen from " + String.format("%.2f", back[0] / n[0]) + " times the nearest on the average, " + String.format("%.2f", back[1]) + " at most (" + far[0] + "); under a plate: " + under);
+        assertEquals(Map.of(), under, "a body under a plate");
+        assertTrue(back[1] <= 1.16, "a fight is seen from " + back[1] + " times back: " + far[0]);
     }
 
     private void cost(Board b, String at) {

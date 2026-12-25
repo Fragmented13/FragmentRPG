@@ -371,7 +371,7 @@ class LookTest {
         }
         assertEquals(1, seen, "one unit wears a model of ours: the Ghoul");
         Stage.Size ghoul = look.unit("Ghoul").box();
-        assertEquals(new Stage.Size(1.04, 0.38, 0.69, 2.19), ghoul, "the Ghoul's box is its stand's (tools/stand_rpg.py)");
+        assertEquals(new Stage.Size(1.04, 0.38, 0.69, 2.19), new Stage.Size(ghoul.nose(), ghoul.tail(), ghoul.halfWide(), ghoul.tall()), "the Ghoul's box is its stand's (tools/stand_rpg.py)");
     }
 
     /**
