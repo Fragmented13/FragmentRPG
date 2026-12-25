@@ -44,6 +44,8 @@ HELD = 'Items/FragmentRPG/Heroes'                   # our weapons' models, under
 MORE = {'Sword': {'Utility': {'Compatible': True}}, 'Shield': {'Utility': {'Usable': True}}}
 ICONS = {'Staff': 'Weapon_Staff_Mithril', 'Battleaxe': 'Weapon_Battleaxe_Adamantite', 'Longsword': 'Weapon_Longsword_Iron', 'Sword': 'Weapon_Sword_Steel', 'Shield': 'Weapon_Shield_Praetorian', 'Bow': 'Weapon_Bow_Iron'}
 # the game's weapon each of ours is a child of on the road, by the set of clips it is held by; a bow is its short bow, whose rig ours has
+# how large it is on the road, where he looks past it all day: the staff stood over an eighth of the picture (seen Dec 24)
+SMALLER = {'Staff': 0.7, 'Battleaxe': 0.8}
 STRIKES = {'Staff': 'Weapon_Staff_Mithril', 'Battleaxe': 'Weapon_Battleaxe_Adamantite', 'Sword': 'Weapon_Sword_Steel', 'Bow': 'Weapon_Shortbow_Combat'}
 
 
@@ -65,7 +67,7 @@ def in_steps():
             out['Hand_%s_%d' % (name, n)] = {'TranslationProperties': words, 'Quality': 'Common', 'MaxStack': 1, 'Icon': icon, **of(name), 'PlayerAnimationsId': kind, **MORE.get(kind, {})}
             if any(h[0] == name for h in classes):          # (a class's own weapon, in the right hand: what a player has)
                 calm = name + '_Road' if os.path.exists(os.path.join(ROOT, 'assets/Common', HELD, '%s_Road_%d.blockymodel' % (name, n))) else name
-                out['Road_%s_%d' % (name, n)] = {'Parent': STRIKES[kind], 'TranslationProperties': words, 'Quality': 'Common', 'Icon': icon, **of(calm)}
+                out['Road_%s_%d' % (name, n)] = {'Parent': STRIKES[kind], 'TranslationProperties': words, 'Quality': 'Common', 'Icon': icon, **of(calm), **({'Scale': SMALLER[kind]} if kind in SMALLER else {})}
     return out
 
 

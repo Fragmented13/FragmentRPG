@@ -7,5 +7,6 @@
  "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Adamantite.png",
  "Model": "Items/FragmentRPG/Heroes/Battleaxe_2.blockymodel",
  "Texture": "Items/FragmentRPG/Heroes/Battleaxe_2.png",
- "Animation": "Items/FragmentRPG/Heroes/Battleaxe_2.blockyanim"
+ "Animation": "Items/FragmentRPG/Heroes/Battleaxe_2.blockyanim",
+ "Scale": 0.8
 }
