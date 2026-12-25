@@ -1,0 +1,11 @@
+{
+ "Parent": "Weapon_Staff_Mithril",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_spear_longspear.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+ "Model": "Items/FragmentRPG/Found/LongSpear.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/LongSpear.png",
+ "Scale": 0.7
+}

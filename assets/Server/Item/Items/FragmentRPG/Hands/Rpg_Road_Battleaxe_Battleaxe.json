@@ -1,0 +1,11 @@
+{
+ "Parent": "Weapon_Battleaxe_Adamantite",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_battleaxe_battleaxe.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Adamantite.png",
+ "Model": "Items/FragmentRPG/Found/Battleaxe.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/Battleaxe.png",
+ "Scale": 0.8
+}

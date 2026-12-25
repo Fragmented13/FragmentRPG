@@ -1,0 +1,11 @@
+{
+ "Parent": "Weapon_Staff_Mithril",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_staff_crystalstaff.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+ "Model": "Items/FragmentRPG/Found/CrystalStaff.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/CrystalStaff.png",
+ "Scale": 0.7
+}

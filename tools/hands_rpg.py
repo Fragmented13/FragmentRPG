@@ -71,6 +71,53 @@ def in_steps():
     return out
 
 
+# ---- what a chest gives (Dec 25, 2026): fifteen weapons of ours, one model each (design/render/things6.py writes them, and rpg/treasure.json, which says how each is held)
+FOUND = 'Items/FragmentRPG/Found'
+LIKE = {'Mace': 'Battleaxe', 'Club': 'Sword', 'Daggers': 'Sword', 'Spear': 'Staff', 'Wand': 'Staff', 'Spellbook': 'Staff'}       # whose icon a set without one of ours borrows
+ROAD_SCALE = {'Great Mace': 0.8, 'Battleaxe': 0.8, 'Long Spear': 0.7, 'Crystal Staff': 0.7, 'Lamp Staff': 0.7, 'Old Rifle': 0.85, 'Bell Mace': 0.85, 'Grudge Club': 0.9}      # (SMALLER, above)
+PARENTS = {'Great Mace': 'Battleaxe', 'Battleaxe': 'Battleaxe', 'Long Spear': 'Staff', 'Quick Wand': 'Staff', 'Spellbook': 'Staff', 'Crystal Staff': 'Staff', 'Hymn Book': 'Staff', 'Lamp Staff': 'Staff', 'Bell Mace': 'Sword',
+           'Grudge Club': 'Sword', 'Twin Daggers': 'Sword', 'Throwing Knives': 'Sword', 'Crossbow': 'Longsword', 'Old Rifle': 'Longsword'}      # the road's is a child of the game's weapon of that kind (STRIKES)
+
+
+def found():
+    """The items of the chest's weapons, and what each is called: Rpg_Hand_<set>_<Name> for a fight, Rpg_Road_<set>_<Name> for the road."""
+    with open(os.path.join(ROOT, 'src/main/resources/rpg/treasure.json'), encoding='utf-8') as f:
+        things = json.load(f)['things']
+    out, names = {}, {}
+    for name, t in things.items():
+        if t['kind'] != 'weapon':
+            continue
+        whole = t['hand'][len('Rpg_Hand_'):]
+        kind, own = whole.split('_')
+        words = {'Name': 'fragmentrpg.item.%s.name' % t['hand'].lower()}
+        names['item.%s.name' % t['hand'].lower()] = name
+        look = {'Model': '%s/%s.blockymodel' % (FOUND, own), 'Texture': '%s/%s.png' % (FOUND, own)}
+        icon = 'Icons/ItemsGenerated/%s.png' % ICONS[LIKE.get(kind, kind)]
+        out['Hand_' + whole] = {'TranslationProperties': words, 'Quality': 'Common', 'MaxStack': 1, 'Icon': icon, **look, 'PlayerAnimationsId': kind, **MORE.get(kind, {})}
+        if 'road' in t:
+            out['Road_' + whole] = {'Parent': {**STRIKES, 'Longsword': 'Weapon_Longsword_Iron'}[PARENTS[name]], 'TranslationProperties': words, 'Quality': 'Common', 'Icon': icon, **look,
+                                    **({'Scale': ROAD_SCALE[name]} if name in ROAD_SCALE else {})}
+    return out, names
+
+
+MARKS = ("# what a chest gives (written by tools/hands_rpg.py from rpg/treasure.json)", "# (what a chest gives, to here)")
+LANG = os.path.join(ROOT, 'assets/Server/Languages/en-US/fragmentrpg.lang')
+
+
+def named(names):
+    """The language file with the found weapons' names put in, or put in again."""
+    with open(LANG, encoding='utf-8') as f:
+        lines = f.read().rstrip('\n').split('\n')
+    block = [MARKS[0]] + ['%s = %s' % n for n in names.items()] + [MARKS[1]]
+    if MARKS[0] in lines:
+        a, b = lines.index(MARKS[0]), lines.index(MARKS[1])
+        lines[a:b + 1] = block
+    else:
+        lines += [''] + block
+    with open(LANG, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = {}
@@ -81,6 +128,9 @@ def main():
         if name in ROAD:
             made['Road_' + name] = {'Parent': ROAD[name], **o}
     made.update(in_steps())
+    more, names = found()
+    made.update(more)
+    named(names)
     for name, o in made.items():
         with open(os.path.join(OUT, 'Rpg_%s.json' % name), 'w') as f:
             json.dump(o, f, indent=1)

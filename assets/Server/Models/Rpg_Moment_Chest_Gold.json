@@ -1,0 +1,52 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Chest_Gold.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Chest_Gold_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.68,
+      "Y": 0.0,
+      "Z": -1.68
+    },
+    "Max": {
+      "X": 1.68,
+      "Y": 1.87,
+      "Z": 1.68
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#541",
+    "Radius": 2
+  }
+}

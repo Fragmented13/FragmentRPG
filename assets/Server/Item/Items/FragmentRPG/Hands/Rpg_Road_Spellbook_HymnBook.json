@@ -1,0 +1,10 @@
+{
+ "Parent": "Weapon_Staff_Mithril",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_spellbook_hymnbook.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
+ "Model": "Items/FragmentRPG/Found/HymnBook.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/HymnBook.png"
+}

@@ -1,0 +1,10 @@
+{
+ "Parent": "Weapon_Sword_Steel",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_daggers_twindaggers.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Sword_Steel.png",
+ "Model": "Items/FragmentRPG/Found/TwinDaggers.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/TwinDaggers.png"
+}

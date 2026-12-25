@@ -1,0 +1,11 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_longsword_crossbow.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Longsword_Iron.png",
+ "Model": "Items/FragmentRPG/Found/Crossbow.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/Crossbow.png",
+ "PlayerAnimationsId": "Longsword"
+}

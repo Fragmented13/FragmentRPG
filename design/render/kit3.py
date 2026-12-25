@@ -376,6 +376,8 @@ def pieces():
     assert not set(more) & set(out), sorted(set(more) & set(out))[:5]
     out.update(more)
     MAT.update(kit6.mats())
+    import things6                                              # what a chest gives: each drawn from its own model
+    out.update(things6.kit_pieces())
     return out
 
 

@@ -165,3 +165,21 @@ items.Fragment_Rpg_Camp_Banner.name = The band's banner
 items.Fragment_Rpg_Spring_Fall.name = Water from the rock
 items.Fragment_Rpg_Den_Eyes.name = Eyes in the dark
 items.Fragment_Rpg_Loot_Heap.name = Other people's things
+
+# what a chest gives (written by tools/hands_rpg.py from rpg/treasure.json)
+item.rpg_hand_mace_greatmace.name = Great Mace
+item.rpg_hand_shield_wallshield.name = Wall Shield
+item.rpg_hand_club_grudgeclub.name = Grudge Club
+item.rpg_hand_battleaxe_battleaxe.name = Battleaxe
+item.rpg_hand_daggers_twindaggers.name = Twin Daggers
+item.rpg_hand_spear_longspear.name = Long Spear
+item.rpg_hand_wand_quickwand.name = Quick Wand
+item.rpg_hand_spellbook_spellbook.name = Spellbook
+item.rpg_hand_staff_crystalstaff.name = Crystal Staff
+item.rpg_hand_spellbook_hymnbook.name = Hymn Book
+item.rpg_hand_mace_bellmace.name = Bell Mace
+item.rpg_hand_staff_lampstaff.name = Lamp Staff
+item.rpg_hand_longsword_crossbow.name = Crossbow
+item.rpg_hand_daggers_throwingknives.name = Throwing Knives
+item.rpg_hand_longsword_oldrifle.name = Old Rifle
+# (what a chest gives, to here)

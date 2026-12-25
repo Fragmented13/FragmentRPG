@@ -1,0 +1,11 @@
+{
+ "Parent": "Weapon_Sword_Steel",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_mace_bellmace.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Adamantite.png",
+ "Model": "Items/FragmentRPG/Found/BellMace.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/BellMace.png",
+ "Scale": 0.85
+}

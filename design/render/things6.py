@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 import blocky as B
 import blowkit6 as W6
 import gear6 as E6
+import prop3 as P3
 import moments6 as M                                                             # (it brings its paints: horn, obs, bile, brute, helm, rose, brass)
 import sculpt as S
 import fx_draw as D
@@ -44,6 +45,8 @@ P.update(S.pal(**{
     **six("bste", "0c1830", "223e64", "426a94", "7aa2c2", "bcd6e6", "ffffff"),   # blued steel
     **six("jade", "06241e", "0f4c3c", "1f7e5c", "48b482", "96e0b0", "e4ffe8"),   # jade
     **six("page", "6a5238", "a08660", "cdb68a", "eadcb4", "faf2d8", "ffffff"),   # a book's leaves
+    **six("noir", "040309", "0d0a16", "1b1628", "352c4c", "63558c", "b4a6dc"),  # black silk, violet where it shines
+    **six("basalt", "0a080c", "18141a", "2a252c", "443c44", "675c62", "9a8e90"),  # a stone that lay in fire
     **six("skin", "10261a", "24502c", "427a3c", "6fa24e", "a4c874", "daeab0"),   # a goblin's
 }))
 
@@ -247,28 +250,40 @@ def long_candle():
 
 
 def black_ribbon():
-    """Black Ribbon: a great bow of black silk, a violet stone where it is tied, silver along its hems; its two ends hang and are cut like a swallow's tail."""
+    """Black Ribbon: a great bow of black silk, full and soft, a small violet stone where it is tied; its two tails hang and are cut like a swallow's."""
     k = kit(5)
 
-    def silk(b, s, hems=()):
-        def f(ctx, c):
+    def silk(b, part, hems=()):
+        """Its folds run on from piece to piece: out of the knot in a loop, down its length in a tail. No block shows an edge of its own."""
+        def fold(ctx, v):
+            x, y, z = ctx.P[..., 0], ctx.P[..., 1], ctx.P[..., 2]
+            if part == "loop":
+                r, a = np.hypot(x, y - 1), np.arctan2(y - 1, np.abs(x) + 4)
+                w = np.sin(a * 11 + 0.5 * np.sin(r * 0.16)) * np.clip(r / 16.0, 0.3, 1)
+                sheen = np.exp(-((r - 27 - 3 * np.sin(a * 5)) / 6.0) ** 2)
+                return v + 0.13 * w + 0.27 * sheen - 0.16 * np.clip((13 - r) / 9.0, 0, 1) - 0.10 * (np.abs(z) < 2)
+            if part == "tail":
+                q = mid(ctx)[..., 0]
+                return v + 0.17 * np.sin(q * 1.05 + 0.10 * y) + 0.16 * np.sin(y * 0.22 + x * 0.1)
+            return v + 0.12 * np.sin(y * 0.9 + 0.4 * np.sin(x * 0.5))
+
+        def hem(ctx, c):
             q = mid(ctx)
             for axis, side in hems:
-                c = np.where((np.abs(q[..., axis] - side * (ctx.mass.half[axis] - 1.6)) < 0.9)[..., None] & (ctx.face in ("front", "back")), P["silver3"], c)
+                c = np.where((np.abs(q[..., axis] - side * (ctx.mass.half[axis] - 1.4)) < 0.8)[..., None] & (ctx.face in ("front", "back")), P["silver2"] * 0.5 + P["noir5"] * 0.5, c)
             return c
-        return mat("black", 1.55, -0.26 + b, [E6.folds(3.6, 0.26, s), mottle(7.0, 0.06, s)], [f])
+        return E6.M3.painted(P, keys("noir"), contrast=1.50, bias=b - 0.30, values=[fold, mottle(7.0, 0.05, 3)], decorate=[hem])
     for s in (-1, 1):
-        for i, (x, y, w, h, d) in enumerate(((9, 1, 10, 13, 13), (17, 2, 10, 22, 17), (26, 3, 10, 31, 19), (34, 3.4, 8, 35, 16))):                 # a loop: narrow where it is tied, full at its end
-            k.add(k.t, (s * x, y, 0), (w, h, d), silk(0.05 * i, 3 + i + 6 * (s > 0), [(1, 1), (1, -1)] if i else ()), rot=q_axis("z", s * 9), p=5.0, cast=False)
-        k.add(k.t, (s * 39, 4, 0), (4, 29, 12), silk(0.26, 8, [(0, s)]), rot=q_axis("z", s * 9), p=5.0)
-        k.add(k.t, (s * 24, 2, 9.6), (18, 5, 2), silk(-0.34, 9), rot=q_axis("z", s * 12), p=5.0)
-        for i, (x, y, w, h, a) in enumerate(((8, -16, 12, 20, 22), (15, -31, 15, 19, 26))):
-            k.add(k.t, (s * x, y, 1.5 * s), (w, h, 4), silk(0.05 - 0.05 * i, 9 + i, [(0, 1), (0, -1)]), rot=q_axis("z", s * a), p=5.0, cast=False)
+        for i, (x, y, w, h, d) in enumerate(((8, 1.5, 8, 12, 14), (14, 3, 8, 19, 18), (21, 4.4, 9, 26, 21), (29, 5, 9, 30, 21), (36, 4.4, 7, 28, 17), (41, 3.4, 5, 21, 11))):       # a loop: gathered at the knot, full further out, round at its end
+            k.add(k.t, (s * x, y, 0), (w, h, d - i % 2), silk(0.02, "loop", [(0, s)] if i == 5 else ()), rot=q_axis("z", s * (10 - 4 * i)), p=6.0, cast=False)
+        for i, (x, y, w, h, a) in enumerate(((6, -13, 11, 15, 16), (10.5, -25, 13, 15, 24), (14.5, -37, 14, 14, 12))):                                                       # a tail
+            k.add(k.t, (s * x, y, 3 + 1.2 * i), (w, h, 4), silk(0.06 - 0.03 * i, "tail", [(0, 1), (0, -1)]), rot=q_axis("z", s * a), p=6.0, cast=False)
         for q in (-1, 1):
-            k.add(k.t, (s * 20 + q * 4.4, -42.5 + (q * s) * 2.0, 1.5 * s), (7, 10, 4), silk(0.02, 12 + q, [(0, q)]), rot=q_axis("z", s * 26 + q * 9), p=5.0, cast=False)
-    k.add(k.t, (0, 1, 1), (15, 20, 22), silk(0.22, 14), p=4.0)
-    k.add(k.t, (0, 1, 12), (13, 13, 4), metal("silver", 0.02, 5), rot=q_axis("z", 45), p=3.0)
-    gem(k, (0, 1, 13), 9, 9, hexes(VOID), lo=0.40, hi=0.92, rot=q_axis("x", 90))
+            k.add(k.t, (s * 16 + q * 4.0, -47 + (q * s) * 0.8, 6.2), (7, 9 - 2 * (q * s > 0), 4), silk(0.02, "tail", [(0, q)]), rot=q_axis("z", s * 8 + q * 10), p=6.0, cast=False)
+    k.add(k.t, (0, 1.5, 0), (13, 17, 23), silk(0.10, "knot"), p=4.0)
+    k.add(k.t, (0, 1.5, 0), (10, 20, 20), silk(0.02, "knot"), p=4.0)
+    k.add(k.t, (0, 1.5, 12), (9, 9, 3), metal("silver", 0.0, 5), rot=q_axis("z", 45), p=3.0)
+    k.lit(k.t, (0, 1.5, 13.4), (6, 6, 3), glows(hexes(VOID), heart(0.44, 0.90, 5)), rot=q_axis("z", 45))
     return k
 
 
@@ -839,59 +854,70 @@ BOTTLES = {"Red Bottle": red_bottle, "Blue Bottle": blue_bottle, "Firepot": fire
 
 # ------------------------------------------------------------------------------------------------ the relics: what the eight rulers left, small, and set in gold
 def chiefs_horn():
-    """Chief's Horn: the Chieftain's own, black and taller than an arm, bound three times in gold, his four tusks round its mouth, red feathers on it."""
+    """Chief's Horn: the one the Chieftain called his own with: a great black horn, taller than an arm, its mouth and its two bands of gold, a broad red strap across it."""
     k = kit(61)
-    pts = [(-37, 27), (-40, 10), (-36, -8), (-24, -23), (-7, -30), (9, -25), (18, -11), (20, 6), (17, 22)]
-    sizes = (6, 8, 11, 15, 19, 23, 27, 31)
-    ridge = lambda ctx, c: np.where((np.abs((mid(ctx)[..., 1] + 60) % 6.0 - 3) < 0.8)[..., None] & (ctx.face not in ("top", "bottom")), c * 0.55, c)
-    m = lambda i: mat("coal", 1.7, -0.02 + 0.02 * (i % 2), [mottle(3.4, 0.16, i), E6.grain(1.5, 0.12, i)], [ridge])
-    curve(k, pts, sizes, m, more=6)
-    g = lambda b, s: metal("gold", b, s)
-    k.add(k.t, (-36, 31, 0), (12, 7, 12), g(0.08, 3), rot=q_axis("z", -12), p=3.0)
-    k.add(k.t, (-35, 36, 0), (8, 5, 8), g(0.14, 4), rot=q_axis("z", -12), p=3.0)
-    for i in (2, 4, 6):
+    pts = [(-41, 33), (-45, 13), (-40, -8), (-26, -25), (-6, -31), (13, -24), (24, -7), (27, 13), (25, 27)]
+    sizes = (6, 9, 13, 18, 23, 28, 33, 36)
+
+    def rings_(ctx, c):                                                              # it grew ring by ring, paler where it was handled
+        if ctx.face in ("top", "bottom"):
+            return c
+        y = mid(ctx)[..., 1] + 60
+        c = np.where((y % 7.0 < 1.3)[..., None], c * 0.52, c)
+        return np.where(((y % 7.0 >= 1.3) & (y % 7.0 < 2.4))[..., None], c + (255 - c) * 0.16, c)
+    m = lambda i: mat("coal", 1.75, -0.10 + 0.03 * (i < 2), [mottle(3.6, 0.12, i), E6.grain(1.5, 0.14, i)], [rings_])
+    curve(k, pts, sizes, m, more=7)
+    g = lambda b, s, dec=(): metal("gold", b, s, dec)
+    k.add(k.t, (-40, 37, 0), (12, 7, 12), g(0.06, 3), rot=q_axis("z", -12), p=3.0)
+    k.add(k.t, (-39, 42.5, 0), (8, 5, 8), g(0.14, 4), rot=q_axis("z", -12), p=3.0)
+    for i in (2, 5):
         (xa, ya), (xb, yb) = pts[i - 1], pts[i + 1]
-        w = sizes[i - 1] + 6
-        k.add(k.t, (pts[i][0], pts[i][1], 0), (w, 7, w), g(0.02, 6 + i), rot=q_axis("z", math.degrees(math.atan2(yb - ya, xb - xa)) - 90), p=4.0)
-    j = k.joint(k.t, (16.5, 24, 0), q_axis("z", 12), name="Mouth")
-    k.add(j, (0, 2, 0), (42, 9, 42), g(0.02, 4), p=4.0)
-    k.add(j, (0, 1.6, 0), (39, 8, 39), g(0.08, 5), rot=q_axis("y", 45), p=4.0)
-    k.add(j, (0, 6.8, 0), (32, 1, 32), mat("coal", 1.2, -0.36), p=4.0)
-    for a in (90, 270):                                                                    # two of his tusks at its sides
-        q = k.joint(j, (0, 0, 0), q_axis("y", a))
-        k.add(q, (0, 8, 26), (8, 17, 8), M.ivory(0.06, 4 + a), rot=q_axis("x", 26), p=4.0)
-        k.add(q, (0, 20, 30), (5, 13, 5), M.ivory(0.16, 6 + a), rot=q_axis("x", -8), p=4.0)
-    for i, (x, y, a, n) in enumerate(((-6, -44, 172, 26), (-15, -41, 196, 24), (3, -41, 150, 24))):   # three feathers hang from it
-        k.add(k.t, (x, y, 3 + i), (9, n, 3), mat("crim", 1.5, 0.02 + 0.05 * (i % 2), [mottle(3.0, 0.12, i)], [lambda ctx, c: np.where((np.abs(mid(ctx)[..., 0]) < 0.7)[..., None], P["crim5"], c)]), rot=q_axis("z", a), p=4.0)
+        w = sizes[i - 1] + 7
+        a = math.degrees(math.atan2(yb - ya, xb - xa)) - 90
+        k.add(k.t, (pts[i][0], pts[i][1], 0), (w, 9, w), g(0.0, 6 + i, [rivets("gold", 8, 4.0, 1.2)]), rot=q_axis("z", a), p=4.0)
+    j = k.joint(k.t, (25, 30, 0), q_axis("z", 5), name="Mouth")
+    k.add(j, (0, 0, 0), (45, 11, 45), g(-0.02, 4, [rivets("crim", 9, 5.0, 1.8)]), p=5.0)
+    k.add(j, (0, -0.4, 0), (42, 10, 42), g(0.04, 5), rot=q_axis("y", 45), p=5.0)
+    k.add(j, (0, 7.4, 0), (49, 4, 49), g(0.12, 7), p=5.0)
+    k.add(j, (0, 7.2, 0), (46, 4, 46), g(0.08, 8), rot=q_axis("y", 45), p=5.0)
+    k.add(j, (0, 9.2, 0), (36, 1, 36), mat("coal", 1.2, -0.40), p=5.0)
+    st = lambda i: mat("crim", 1.6, 0.02, [E6.grain(1.8, 0.12, i)], [lambda ctx, c: np.where((np.abs(np.abs(mid(ctx)[..., 0]) - ctx.mass.half[0] + 1.6) < 0.8)[..., None], P["gold4"], c)])
+    curve(k, [(-41, -4), (-28, 11), (-12, 16), (2, 6), (13, -16)], (11, 11, 11, 11), st, deep=(4, 4, 4, 4), more=5)      # the strap, slack between its two bands
+    k.add(k.t, (-20, 14, 3), (9, 9, 4), g(0.12, 9), rot=q_axis("z", 62), p=3.0)
     return k
 
 
 def golems_heart():
-    """Golem's Heart: a heart of blued steel plates, riveted, two golden pipes out of its top; behind the bars in its middle the coal still beats."""
+    """Golem's Heart: a lump of black stone that lay in the Firesteel Golem, cracked all through, fire in every crack; two claws of iron hold it, and it still beats."""
     k = kit(63)
-    st = lambda b, s, dec=(): metal("steel", -0.12 + b, s, dec)
-    riv = rivets("gold", 13, 2.6, 1.0)
-    h = k.joint(k.t, (0, 2, 0), name="Heart")
-    for i, (y, n, w, d) in enumerate(((7, 17, 62, 28), (-6, 11, 56, 30), (-16, 11, 44, 28), (-26, 11, 29, 25), (-35, 9, 13, 20))):       # plate under plate, down to its point
-        k.add(h, (0, y, 0), (w, n, d), st(0.03 * (i % 2) - 0.02 * i, 3 + i, [riv] if i in (1, 2, 3) else ()), p=6.0)
-    for s in (-1, 1):                                                                       # its two halves above
-        k.add(h, (s * 16, 19, 0), (28, 13, 27), st(0.08, 8 + s), p=4.0)
-        k.add(h, (s * 16, 27, 0), (18, 7, 20), st(0.16, 10 + s), p=4.0)
-        k.add(h, (s * 30, 8, 0), (6, 12, 20), st(0.04, 12 + s), p=4.0)
-    f = glows(D.HOT, lambda p: 0.66 - 0.026 * np.hypot(p[..., 1], p[..., 0]) - 0.14 * (W6.noise(p[..., 1] * 1.3 + 40, p[..., 0] + p[..., 2] + 40, 3.0, 5) > 0.60))
-    c = k.joint(h, (0, 0, 0), name="Core")
-    k.lit(c, (0, 0, 0), (23, 23, 35), f, rot=q_axis("z", 45))
-    for z in (-1, 1):                                                                       # the bars before it, and their frame
-        for x in (-6, 0, 6):
-            k.add(h, (x, 0, z * 19.0), (3, 27 - int(abs(x) * 1.9), 3), metal("black", -0.10, 9 + x), p=4.0)
-        for i in range(4):
-            q = k.joint(h, (0, 0, z * 17), q_axis("z", 45 + 90 * i))
-            k.add(q, (0, 13.0, 0), (31, 5, 7), metal("gold", 0.04, 4 + i), p=4.0)
-    for x, y, a, n in ((-13, 37, 10, 15), (15, 40, -14, 20)):                               # its pipes
-        k.add(h, (x, y, 0), (11, n, 11), metal("gold", 0.0, 20 + x), rot=q_axis("z", a), p=4.0)
-        k.add(h, (x - 0.0175 * a * n * 0.55, y + n / 2.0, 0), (15, 5, 15), metal("gold", 0.10, 22 + x), rot=q_axis("z", a), p=4.0)
-    for x, y in ((-36, -14), (34, -20), (38, 26)):                                           # sparks out of its seams
-        k.lit(k.t, (x, y, 6), (4, 4, 4), glows(D.HOT, lambda p: 0.70), rot=q_axis("z", 45))
+    f = glows(D.HOT, lambda p: 0.60 + 0.12 * (W6.noise(p[..., 1] * 1.2 + 40, p[..., 0] + p[..., 2] + 40, 4.0, 5) - 0.5) - 0.004 * np.abs(p[..., 1]))
+    c = k.joint(k.t, (0, 5, 0), name="Core")
+    k.lit(c, (0, 0, 0), (42, 38, 34), f)
+    k.lit(c, (0, 0, 0), (34, 46, 30), f)
+
+    def chip(ctx, c_):                                                               # broken faces: a pale edge above, a hot one where it borders the fire
+        i, j = np.mgrid[0:ctx.h, 0:ctx.w]
+        e = np.minimum(np.minimum(i, ctx.h - 1 - i), np.minimum(j, ctx.w - 1 - j))
+        c_ = np.where(((e < 1) & (ctx.face in ("front", "back", "left", "right")))[..., None], c_ * 0.4 + np.array((236, 96, 26), np.float32) * 0.6, c_)
+        n = W6.noise(j * 1.0 + 7, i * 1.0 + 3, 5.0, 11)
+        return np.where(((np.abs(n - 0.5) < 0.035) & (e > 1))[..., None], np.array((255, 138, 40), np.float32), c_)
+    s_ = lambda b, s: mat("basalt", 1.7, -0.14 + b, [mottle(5.0, 0.16, s), mottle(2.0, 0.08, s + 5)], [chip])
+    front = ((-12, 13, 25, 26, -6), (13, 17, 21, 19, 9), (16, -4, 17, 20, -5), (-15, -13, 19, 21, 7), (5, -17, 19, 19, -8), (2, 1, 9, 13, 14))      # its pieces, no two alike, a gap between each and the next
+    for z in (1, -1):
+        for i, (x, y, w, h, a) in enumerate(front):
+            k.add(c, (x * z, y, z * (13 + (i % 3))), (w, h, 14 - i % 2), s_(0.05 * (i % 3) - 0.05, 3 + i + 9 * (z < 0)), rot=q_mul(q_axis("z", a * z), q_axis("y", (i % 3 - 1) * 8)), p=4.0, cast=False)
+    for s in (-1, 1):
+        k.add(c, (s * 22, 3 * s, 0), (9, 34, 19), s_(0.02, 28 + s), rot=q_axis("z", s * 8), p=4.0)
+    k.add(c, (-3, 26, 0), (25, 8, 24), s_(0.08, 30), rot=q_axis("z", 6), p=4.0)
+    ir = lambda b, s, dec=(): metal("helm", -0.26 + b, s, dec)
+    for s in (-1, 1):                                                                # the two claws: thick at the root, a point at the end
+        curve(k, [(s * 5, -34), (s * 25, -33), (s * 38, -18), (s * 42, 2), (s * 37, 21), (s * 26, 34)], (12, 11, 9, 7, 5), lambda i: ir(0.03 * i, 5 + i + s), deep=(16, 14, 12, 9, 6), more=6)
+        k.add(k.t, (s * 22, 38, 0), (3, 9, 4), ir(0.24, 12 + s), rot=q_axis("z", s * 52), p=3.0)
+        k.add(k.t, (s * 32, -26.5, 0), (15, 6, 17), metal("gold", 0.02, 14 + s), rot=q_axis("z", s * -43 + 90), p=4.0)
+    k.add(k.t, (0, -35, 0), (20, 14, 22), ir(-0.04, 9), p=4.0)
+    k.add(k.t, (0, -44, 0), (14, 7, 16), metal("gold", 0.04, 10), p=4.0)
+    k.add(k.t, (0, -35, 11.5), (9, 9, 3), metal("gold", 0.12, 11), rot=q_axis("z", 45), p=3.0)
+    fire(k, (-2, 30, 0), 9, 18)
     return k
 
 
@@ -930,9 +956,9 @@ def thorn_rose():
     red = lambda b, s: mat("rose", 1.55, -0.40 + b, [mottle(4.0, 0.08, s)], [lambda ctx, c: np.where((mid(ctx)[..., 1] > ctx.mass.half[1] - 2.2)[..., None] & (ctx.face in ("front", "back")), c * 0.72 + P["rose3"] * 0.28, c)])
     vine = lambda i: mat("vine", 1.5, 0.0 + 0.05 * (i % 2), [mottle(4.0, 0.12, i), E6.grain(1.6, 0.10, i)])
     torus(k, 32, 12, 7, 8, vine, at=(0, 6, -5))
-    torus(k, 32, 9, 4, 5, lambda i: mat("bark", 1.5, 0.04, [mottle(3.0, 0.1, i)]), at=(0, 6, -3), tilt=q_mul(q_axis("x", 8), q_axis("y", -9)))
-    for i in range(7):
-        a = 51.4 * i + 20
+    torus(k, 32, 5, 4, 5, lambda i: mat("bark", 1.5, 0.04, [mottle(3.0, 0.1, i)]), at=(0, 6, -3), tilt=q_mul(q_axis("x", 8), q_axis("y", -9)))
+    for i in range(5):
+        a = 72 * i + 20
         q = k.joint(k.t, (0, 6, -5), q_axis("z", a))
         k.add(q, (38, 0, 0), (12, 5, 5), mat("horn", 1.4, 0.0), rot=q_axis("z", 24), p=3.0)
     h = k.joint(k.t, (0, 7, 2), q_axis("x", -10), name="Bloom")
@@ -1003,27 +1029,26 @@ def bear_claw():
 
 
 def stone_crown():
-    """Stone Crown: the Void Guardian's crown, seven stones that nobody could lift off it; moss on them, and in each a violet stone that shines."""
+    """Stone Crown: the Void Guardian's, cut from one grey stone: a broad band and four tall points, a violet stone in its front and a spark on each point; moss has begun at its foot."""
     k = kit(73)
 
-    def moss(ctx, c):
+    def moss(ctx, c):                                                                # only at its foot
+        if ctx.face in ("top", "bottom"):
+            return c
         i, j = np.mgrid[0:ctx.h, 0:ctx.w]
-        n = W6.noise(j, i, 4.0, 5)
-        on = (n > 0.50) if ctx.face == "top" else ((n > 0.52) & (i < ctx.h * 0.42))
-        return np.where(on[..., None], c * 0.35 + np.array((98, 142, 52), np.float32) * 0.65, c)
-    st = lambda b, s, dec=(): mat("stone", 1.55, b, [mottle(4.0, 0.14, s), mottle(1.8, 0.08, s + 9)], [cracks("stone0", s, 8.0, 0.09)] + list(dec))
-    tilt = q_axis("x", 14)
-    j = k.joint(k.t, (0, -6, 0), tilt)
-    torus(k, 27, 8, 11, 17, lambda i: st(0.02 * (i % 2), 3 + i), on=j, flat=True, a0=22.5, a1=382.5)
-    torus(k, 28, 8, 13, 5, lambda i: metal("gold", 0.02 + 0.04 * (i % 2), i), at=(0, -9, 0), on=j, flat=True, a0=22.5, a1=382.5)
-    for i in range(8):
-        a = 45 * i - 90
-        q = k.joint(j, (0, 0, 0), q_axis("y", -a))
-        h = (24, 15)[i % 2] + (6 if i == 0 else 0)
-        k.add(q, (27, 8 + h / 2.0 - 1, 0), (12, h, 16 if i % 2 == 0 else 12), st(0.05, 12 + i, [moss]), rot=q_axis("z", -7), p=4.0)
-        if i % 2 == 0:
-            k.lit(q, (33.5, 13, 0), (5, 9, 9), glows(hexes(VOID), heart(0.44, 0.94, 7)), rot=q_axis("x", 45))
-            k.lit(q, (28 + 0.12 * h, 8 + h + 3, 0), (5, 7, 5), glows(hexes(VOID), lambda p: 0.72 + 0.03 * p[..., 1]), rot=q_axis("y", 45))
+        n = W6.noise(j + 11, i, 4.0, 5)
+        return np.where(((ctx.h - i) < 3 + 7 * n)[..., None], c * 0.35 + np.array((92, 138, 50), np.float32) * 0.65, c)
+    st = lambda b, s, dec=(): mat("stone", 1.55, 0.04 + b, [mottle(5.0, 0.10, s), mottle(1.8, 0.05, s + 9)], list(dec))
+    j = k.joint(k.t, (0, -14, 0), q_axis("x", 8))
+    torus(k, 28, 12, 9, 20, lambda i: st(0.03 * (i % 2), 3 + i, [moss]), on=j, flat=True)
+    torus(k, 29, 12, 11, 4, lambda i: metal("gold", 0.02 + 0.04 * (i % 2), i), at=(0, 10, 0), on=j, flat=True)
+    for i in range(4):
+        q = k.joint(j, (0, 0, 0), q_axis("y", -(90 * i - 90)))
+        for n, (y, h, w, d) in enumerate(((17, 13, 25, 10), (28, 13, 18, 9), (39, 12, 11, 8), (48, 9, 6, 6))):                  # a point, step by step
+            k.add(q, (28 - 0.6 * n, y, 0), (d, h, w), st(0.06 + 0.03 * n, 12 + i + 4 * n), p=5.0)
+        k.lit(q, (26, 55, 0), (7, 7, 7), glows(hexes(VOID), heart(0.50, 0.94, 6)), rot=q_mul(q_axis("y", 45), q_axis("z", 45)))
+        k.add(q, (33.2, 0, 0), (3, 17, 17), metal("gold", 0.06, 20 + i), rot=q_axis("x", 45), p=4.0)
+        k.lit(q, (34.6, 0, 0), (4, 11, 11), glows(hexes(VOID), heart(0.44, 0.94, 9)), rot=q_axis("x", 45))
     return k
 
 
@@ -1505,7 +1530,7 @@ def one_knife(k, on, i=0):
     st = lambda b, s, dec=(): _st(b, s, dec)
     k.add(on, (0, 2, 0), (4, 15, 5), wound("black", 2, 0.14, i + 3), p=5.0)
     q = k.joint(on, (0, -10, 0), q_axis("y", 90))
-    torus(k, 4.4, 6, 3, 4, lambda n: st(0.06, n + i), at=(0, 0, 0), on=q)
+    torus(k, 4.0, 4, 3, 4, lambda n: st(0.06, n + i), at=(0, 0, 0), on=q)
     k.add(on, (0, 11, 0), (6, 4, 8), _g(0.04, 5 + i), p=4.0)
     for n, (y, h, w) in enumerate(((19, 13, 9), (30, 12, 11), (39, 8, 8), (45, 6, 4))):
         k.add(on, (0, y, 0), (4 - n // 2, h, w), st(0.02 + 0.03 * n, 6 + n + i, [fuller("steel", None, 0.8)]), p=6.0)
@@ -1869,17 +1894,21 @@ KINDS = {"bottle": ["#06301e", "#0e6a3a", "#22b05a", "#6ef08c", "#d8ffd8"], "cha
          "weapon": ["#200a4a", "#4c1a9a", "#8a40e4", "#c890ff", "#f8ecff"], "relic": ["#5a2404", "#b05c0a", "#f0a01e", "#ffd860", "#fffbe0"]}
 
 
-def pillar(kind):
-    """The light a thing stands on: a ring on the ground and a pillar out of it, in the colour of its kind."""
+def dimmed(ramp, by):
+    return ["#%02x%02x%02x" % tuple(int(round(v * by)) for v in c) for c in rgb(ramp)]
+
+
+def pillar(kind, night=False):
+    """The light a thing stands on: a ring on the ground and a pillar out of it, in the colour of its kind. By night, when nothing else is lit, it is a quieter one."""
     k = E6.Kit("Root", 90)
-    ramp = KINDS[kind]
+    ramp = KINDS[kind] if not night else dimmed(KINDS[kind], 0.62)
     lift = k.joint(k.root, (0, 0, 0), name="Lift")
     for r, n, w, h, t in ((21, 12, 4, 3, 0.62), (14, 8, 3, 2, 0.86)):
         j = k.joint(lift, (0, 1.6, 0), name="Ring%d" % r)
         torus(k, r, n, w, h, lambda i, t=t: glows(ramp, lambda p: t), on=j, flat=True, lit=True)
     for i in range(3):
         k.lit(lift, (0, 2, 0), (22 - 5 * (i == 2), 52, 2), beam(ramp), offset=(0, 26, 0), rot=q_axis("y", 60 * i), name="Beam%d" % i, cut=True)
-    k.lit(lift, (0, 2, 0), (7, 58, 7), beam(ramp[1:] + ["#ffffff"]), offset=(0, 29, 0), rot=q_axis("y", 45), name="Core", cut=True)
+    k.lit(lift, (0, 2, 0), (7, 58, 7), beam(ramp[1:] + ["#ffffff"] if not night else ramp), offset=(0, 29, 0), rot=q_axis("y", 45), name="Core", cut=True)
     motes = []
     for i in range(4):
         q = k.joint(lift, (0, 0, 0), q_axis("y", 90 * i + 20), name="Orbit%d" % i)
@@ -1898,7 +1927,7 @@ def pillar(kind):
             t = (f / float(N) + 0.25 * i) % 1.0
             d[m] = {"pos": (0, 40 * t * up - 11 * i, 0), "seen": up > 0.5 and t < 0.92}
         return d
-    return M.Thing("Thing_Light_" + kind.capitalize(), k, (24, lambda f: look_(f, M.out(min(1.0, f / 22.0), 2.4))), (N, lambda f: look_(f)), (16, lambda f: look_(f, 1 - M.ease(0, 15, f))), pillar.__doc__, tall=1.0, wide=0.6)
+    return M.Thing("Thing_Light_" + kind.capitalize() + "_Night" * night, k, (24, lambda f: look_(f, M.out(min(1.0, f / 22.0), 2.4))), (N, lambda f: look_(f)), (16, lambda f: look_(f, 1 - M.ease(0, 15, f))), pillar.__doc__, tall=1.0, wide=0.6)
 
 
 # ------------------------------------------------------------------------------------------------ what a chest holds for the base: one kind a land
@@ -1961,7 +1990,9 @@ def loot_crystal():
 
 STUFF = {"Loot_Timber": loot_timber, "Loot_Stone": loot_stone, "Loot_Crystal": loot_crystal}
 CHESTS = {"Chest_Wood": wooden_chest, "Chest_Iron": iron_chest, "Chest_Gold": golden_chest}
-PILLARS = {"Thing_Light_" + n.capitalize(): (lambda n=n: pillar(n)) for n in KINDS}
+PILLARS = {"Thing_Light_" + n.capitalize() + "_Night" * night: (lambda n=n, night=night: pillar(n, night)) for n in KINDS for night in (False, True)}
+# what glimmers in an open chest falls on the ground before it, no further than a man's length: a colour's three levels (0 to 15) are how far it reaches (tech notes, ColorLight)
+LIGHTS = {"Chest_Wood": {"Color": "#320", "Radius": 2}, "Chest_Iron": {"Color": "#430", "Radius": 2}, "Chest_Gold": {"Color": "#541", "Radius": 2}}
 
 
 # ------------------------------------------------------------------------------------------------ to look at
@@ -2052,8 +2083,8 @@ LOOKED = {"weapon": (24, 8, -38, 1.0, 0.5), "charm": (24, 14, -6, 1.02, 0.5), "b
           "Long Spear": (24, 8, -42, 2.25, 0.84), "Quick Wand": (24, 8, -34, 1.12, 0.60), "Spellbook": (30, 14, -10, 1.0, 0.5), "Crystal Staff": (24, 8, -32, 1.72, 0.78), "Hymn Book": (20, 12, -7, 1.03, 0.5),
           "Bell Mace": (24, 6, -30, 1.60, 0.74), "Lamp Staff": (24, 10, -28, 1.72, 0.80), "Crossbow": (22, 14, -40, 1.08, 0.52), "Throwing Knives": (16, 8, 8, 1.06, 0.52), "Old Rifle": (26, 8, -46, 1.42, 0.58),
           "Long Candle": (24, 12, -9, 1.02, 0.5), "War Horn": (18, 10, 4, 1.06, 0.5), "Lucky Coin": (24, 6, -10, 1.02, 0.5), "Thorn Collar": (14, 10, -8, 1.06, 0.5), "Mirror Shard": (16, 8, -16, 1.06, 0.5),
-          "Red Tooth": (18, 8, 4, 1.06, 0.48), "Iron Boots": (32, 14, 0, 1.02, 0.5), "Black Ribbon": (14, 8, -8, 1.04, 0.5), "Void Eye": (16, 6, -10, 1.02, 0.5), "Bear Claw": (14, 6, -8, 1.04, 0.5),
-          "Stone Crown": (22, 22, -6, 1.02, 0.5), "Glass Ring": (22, 10, -14, 1.04, 0.5), "Ember Ring": (22, 10, 10, 1.04, 0.5), "Dancing Shoes": (8, 10, -4, 1.03, 0.5)}
+          "Red Tooth": (18, 8, 4, 1.06, 0.48), "Iron Boots": (32, 14, 0, 1.02, 0.5), "Black Ribbon": (12, 8, -7, 1.08, 0.5), "Chief's Horn": (10, 14, -4, 1.10, 0.5), "Golem's Heart": (22, 10, -5, 1.06, 0.5), "Void Eye": (16, 6, -10, 1.02, 0.5), "Bear Claw": (14, 6, -8, 1.04, 0.5),
+          "Stone Crown": (22, 16, -6, 1.06, 0.5), "Glass Ring": (22, 10, -14, 1.04, 0.5), "Ember Ring": (22, 10, 10, 1.04, 0.5), "Dancing Shoes": (8, 10, -4, 1.03, 0.5)}
 
 
 def alone(name, px, seen=None, turn=0.0):
@@ -2186,6 +2217,187 @@ def pictures(names, path, cols=8):
     print(path, board.size)
 
 
+# ------------------------------------------------------------------------------------------------ the pack's files
+# The forty-five things move alike: one set of clips on their joint Turn serves them all.
+def risen(f, n=40):
+    """It has just come up out of the chest: it spins fast, slower, and stands with its face to the front."""
+    t = min(1.0, f / float(n))
+    return {"Turn": {"rot": q_axis("y", -900.0 * (1 - t) ** 2.4), "pos": (0, 5.0 * math.sin(math.pi * t) * (1 - t), 0)}}
+
+
+def turning(f, n=480):
+    """It turns slowly, and lingers where its face is seen."""
+    a = 360.0 * f / n
+    return {"Turn": {"rot": q_axis("y", a - 24.0 * math.sin(math.radians(2 * a))), "pos": (0, 2.6 * math.sin(TAU * 3 * f / n), 0)}}
+
+
+def carried(f, n=240):
+    """It hangs in the air beside whoever has it."""
+    return {"Turn": {"rot": q_mul(q_axis("y", 15 * math.sin(TAU * f / n)), q_axis("z", 3.5 * math.sin(TAU * 2 * f / n + 0.8))), "pos": (0, 2.4 * math.sin(TAU * 2 * f / n), 0)}}
+
+
+def fires(f, n=50):
+    """It does what it is there for: up with a whirl, a moment high, down again."""
+    t = min(1.0, f / float(n))
+    up = math.sin(math.pi * min(1.0, t * 1.15)) if t * 1.15 < 1 else 0.0
+    return {"Turn": {"rot": q_axis("y", 720.0 * M.out(t, 2.6)), "pos": (0, 26.0 * up, 0)}}
+
+
+def leaving(f, n=16):
+    t = min(1.0, f / float(n))
+    return {"Turn": {"rot": q_axis("y", 300.0 * t * t), "pos": (0, 6.0 * t, 0)}}
+
+
+CLIPS = {"On": (40, risen, False), "Loop": (480, turning, True), "Worn": (240, carried, True), "Fires": (50, fires, False), "Off": (16, leaving, False)}
+PIECES = {**CHESTS, **PILLARS, **STUFF}                                             # what moments6 exports with its own (its words)
+NO_ROAD = ("Wall Shield",)                                                            # what is held beside his own weapon has no item for the road (the others: tools/hands_rpg.py found)
+FOUND = os.path.join(P3.REPO, "assets", "Common", "Items", "FragmentRPG", "Found")
+ABOUT = ("What a won fight leaves, as it is seen (rules: rpg/things.json, by the same names). Written by design/render/things6.py; never by hand. things: word, its piece in rpg/pieces.json as it floats over the chest (its middle is what is placed; clips "
+         "On, Loop, Off, and Worn and Fires as a hero carries it); model; kit, its picture in the interface's kit; kind; tall, wide, blocks; for a weapon whose it is, its item for a fight (hand) and for the road (road), and whether it goes in the off hand (off). "
+         "chests, by what was won; lights, by kind; stuff, what a chest holds for the base.")
+
+
+def key(name):
+    """A thing's name as its files have it: Chief's Horn is ChiefsHorn."""
+    return "".join(c for c in name if c.isalnum())
+
+
+def item_of(name):
+    """What follows Rpg_Hand_ in a found weapon's item: the first word is the set of clips it is held by (world/Hands)."""
+    return "%s_%s" % (WEAPONS[name][1], key(name))
+
+
+def shared_clips():
+    k = kit(1)
+    return {n: M.clip_of(k.roots, frames, how, loops) for n, (frames, how, loops) in CLIPS.items()}
+
+
+def kit_pieces():
+    """Every thing's picture for the interface's kit (kit3.pieces), painted once for as long as its model stays as it is."""
+    import hashlib
+    import kit6
+    src = hashlib.sha1(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read() for f in ("things6.py", "gear6.py"))).hexdigest()[:16]
+    out = {}
+    for n in MAKES:
+        path = os.path.join(kit6.CACHE, "got-%s-%s.png" % (src, key(n)))
+        if not os.path.exists(path):
+            os.makedirs(kit6.CACHE, exist_ok=True)
+            cell(n).save(path)
+        out["Got_" + key(n)] = (Image.open(path).convert("RGBA"), 0)
+    return out
+
+
+def export():
+    """The things' models with their clips, the weapons as they are held, what moments6 writes for us, the pictures, and rpg/treasure.json."""
+    import kit3
+    common = os.path.join(P3.REPO, "assets", "Common", "Items", "FragmentRPG", "Props")
+    models = os.path.join(P3.REPO, "assets", "Server", "Models")
+    for folder, begins in ((common, "Thing_"), (models, "Rpg_Thing_")):                 # what is made no more goes
+        for f in os.listdir(folder):
+            if f.startswith(begins):
+                os.remove(os.path.join(folder, f))
+    where = os.path.join(common, "Animations", "Thing")
+    os.makedirs(where, exist_ok=True)
+    clips = shared_clips()
+    for n, c in clips.items():
+        with open(os.path.join(where, n + ".blockyanim"), "w") as f:
+            json.dump(c, f)
+            f.write("\n")
+    sets = {n: {"Animations": [{"Animation": "Items/FragmentRPG/Props/Animations/Thing/%s.blockyanim" % n, "Looping": CLIPS[n][2], "BlendingDuration": 0}]} for n in CLIPS}
+    rows, held_ = {}, set()
+    for n in MAKES:
+        model, atlas, _c, nodes = made(n)
+        assert nodes <= 64 and max(atlas.shape[:2]) <= 512 and not atlas.shape[0] % 32 and not atlas.shape[1] % 32, (n, nodes, atlas.shape)
+        lo, hi = extent(n)
+        name = "Thing_" + key(n)
+        with open(os.path.join(common, name + ".blockymodel"), "w") as f:
+            json.dump(model, f)
+            f.write("\n")
+        Image.fromarray(atlas, "RGBA").save(os.path.join(common, name + "_Texture.png"), optimize=True)
+        reach = max(abs(float(v)) for v in (lo[0], hi[0], lo[2], hi[2])) / 64
+        w, d, u = round(min(1.5, reach) + 0.05, 2), round(float(lo[1]) / 64 - 0.05, 2), round(float(hi[1]) / 64 + 0.05, 2)
+        asset = {"Model": "Items/FragmentRPG/Props/%s.blockymodel" % name, "Texture": "Items/FragmentRPG/Props/%s_Texture.png" % name, "EyeHeight": 0.9, "MinScale": 1.0, "MaxScale": 1.0,
+                 "HitBox": {"Min": {"X": -w, "Y": d, "Z": -w}, "Max": {"X": w, "Y": u, "Z": w}}, "AnimationSets": sets}
+        with open(os.path.join(models, "Rpg_%s.json" % name), "w") as f:
+            json.dump(asset, f, indent=2)
+            f.write("\n")
+        row = {"word": name, "model": "Rpg_" + name, "kit": "Got_" + key(n), "kind": KIND[n], "tall": round(float(hi[1] - lo[1]) / 64, 2), "wide": round(2 * reach, 2)}
+        line = "%-16s %2d nodes, %dx%d" % (n, nodes, atlas.shape[1], atlas.shape[0])
+        if n in WEAPONS:
+            for width in (128, 256, 512):
+                try:
+                    m, at, _c, count = E6.finish(held(n).done(), width)
+                except AssertionError:
+                    continue
+                if at.shape[0] <= width:
+                    break
+            assert count <= 64 and max(at.shape[:2]) <= 512, (n, count, at.shape)
+            held_ |= E6.write(FOUND, key(n), json.loads(json.dumps(m)), at)
+            row.update(cls=WEAPONS[n][0], hand="Rpg_Hand_" + item_of(n))
+            if n not in NO_ROAD:
+                row["road"] = "Rpg_Road_" + item_of(n)
+            if WEAPONS[n][2][0][1] == "L-Attachment":
+                row["off"] = True
+            line += ", held %d nodes, %dx%d" % (count, at.shape[1], at.shape[0])
+        rows[n] = row
+        print(line)
+    for f in set(os.listdir(FOUND)) - held_:
+        os.remove(os.path.join(FOUND, f))
+    with open(os.path.join(M.RPG, "treasure.json"), "w") as f:
+        f.write('{\n "about": %s,\n "things": {\n' % json.dumps(ABOUT))
+        f.write(",\n".join("  %s: %s" % (json.dumps(k), json.dumps(v)) for k, v in rows.items()))
+        f.write("\n },\n")
+        f.write(' "chests": {"wood": "Chest_Wood", "iron": "Chest_Iron", "gold": "Chest_Gold"},\n "lights": %s,\n' % json.dumps({k: "Thing_Light_" + k.capitalize() for k in KINDS}))
+        f.write(' "stuff": {"timber": "Loot_Timber", "stone": "Loot_Stone", "crystal": "Loot_Crystal"}\n}\n')
+    M.export(tuple(PIECES))
+    man = json.load(open(kit3.MANIFEST))
+    for old in [k for k in man if k.startswith("Got_")]:
+        del man[old]
+    for f in os.listdir(kit3.PACK):
+        if f.startswith("Got_"):
+            os.remove(os.path.join(kit3.PACK, f))
+    size = sum(kit3.put(n, im, border, kit3.PACK, man) for n, (im, border) in kit_pieces().items())
+    json.dump(man, open(kit3.MANIFEST, "w"), indent=1, sort_keys=True)
+    print(len(rows), "things,", len(PIECES), "pieces,", size // 1024, "KB of pictures")
+
+
+def in_hands(name):
+    """A found weapon as band6 stands somebody with it: (a model, which hand) for each of its roots."""
+    m, atlas, _c, _n = E6.finish(held(name).done(), 512)
+    return [(F3.Model({**m, "nodes": [n]}, atlas), "left" if n["name"].startswith("L") else "right") for n in m["nodes"]]
+
+
+CARRIED = (-0.50, 1.58, 0.26, 0.42)                              # where a charm hangs beside its hero, seen by the fight's eye: behind, up, toward the eye, blocks; how large
+
+
+def the_band(path, block=120.0, cell_=(250, 300), kinds=("meadow", "earth", "sand"), charms=True):
+    """Each class with each of its three weapons, a charm beside them, as the fight's eye sees them."""
+    import band6
+    by = {}
+    for n in WEAPONS:
+        by.setdefault(WEAPONS[n][0], []).append(n)
+    ch = list(CHARMS)
+    board = Image.new("RGB", (cell_[0] * 5, cell_[1] * 3), (18, 20, 28))
+    i = 0
+    for x, (cls, names) in enumerate(by.items()):
+        for y, n in enumerate(names):
+            s = F3.Scene()
+            s.add(E6.ground_model(kinds[y]))
+            gear = in_hands(n)
+            if n == "Wall Shield":
+                gear = [("sword", "right")] + gear
+            band6.stand(s, band6.FIRST[cls], y + 1, gear=gear)
+            if charms:
+                c = ch[i % len(ch)]
+                m, atlas, _c, _k = made(c)
+                s.add(F3.Model(m, atlas), None, F3.turned(24), CARRIED[3], CARRIED[:3])
+                i += 1
+            board.paste(E6.view(s, (0.10, 1.18, 0), None, block, (cell_[0] - 2, cell_[1] - 2)), (x * cell_[0], y * cell_[1]))
+            E6.text(board, (x * cell_[0] + 6, y * cell_[1] + 5), "%s%s" % (n, " + " + c if charms else ""), 13)
+    board.save(path)
+    print(path, board.size)
+
+
 def film(words, path, shots=(("On", 5), ("On", 13), ("On", 30), ("On", 46), ("On", 60), ("On", 66), ("On", 78), ("Loop", 40), ("Off", 8), ("Off", 24)), size=(300, 300), eye=(1.5, 2.3, 5.4), at=(0, 0.75, 0), fov=30, hour=12, cols=5):
     """A thing that comes and goes, at moments of its clips, on a lawn."""
     rows = []
@@ -2210,6 +2422,10 @@ def film(words, path, shots=(("On", 5), ("On", 13), ("On", 30), ("On", 46), ("On
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     a = sys.argv[1:]
+    if a[:1] == ["band"]:
+        the_band(a[1] if len(a) > 1 else OUT + "band.png")
+    if a[:1] == ["export"]:
+        export()
     if a[:1] == ["pictures"]:
         which = [n for n in MAKES if len(a) < 2 or a[1] in (KIND[n], "all") or n in a[1].split(",")]
         pictures(which, a[2] if len(a) > 2 else OUT + "pictures.png")

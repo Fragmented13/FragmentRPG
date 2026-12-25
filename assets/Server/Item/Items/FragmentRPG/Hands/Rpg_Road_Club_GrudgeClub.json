@@ -1,0 +1,11 @@
+{
+ "Parent": "Weapon_Sword_Steel",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_club_grudgeclub.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Sword_Steel.png",
+ "Model": "Items/FragmentRPG/Found/GrudgeClub.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/GrudgeClub.png",
+ "Scale": 0.9
+}

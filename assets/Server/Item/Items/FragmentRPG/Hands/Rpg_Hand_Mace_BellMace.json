@@ -1,0 +1,11 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_mace_bellmace.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Battleaxe_Adamantite.png",
+ "Model": "Items/FragmentRPG/Found/BellMace.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/BellMace.png",
+ "PlayerAnimationsId": "Mace"
+}

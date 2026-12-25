@@ -2647,12 +2647,22 @@ PLAYS = {"Glory": glory, "Glory_Great": lambda: glory("Glory_Great", None, 210, 
 def more():
     """What the bosses' falls, their halves and the lands' farewells need is drawn in falls6.py (it builds on this module, so it is taken in when it is asked for)."""
     import falls6
+    import things6                                                              # the treasure's chests, their lights, what they hold for the base
     PLAYS.update(falls6.PLAYS)
     THINGS.update(falls6.THINGS)
+    THINGS.update(things6.PIECES)
+    LIGHTS.update(things6.LIGHTS)
+    AGAIN.update({"Thing_" + things6.key(n): "Thing_" + things6.key(n) for n in things6.MAKES})
+
+
+def stays(t):
+    """Whether it is a thing that stands (a Thing), whichever copy of this file made it."""
+    return type(t).__name__ == "Thing"
 
 
 # ------------------------------------------------------------------------------------------------ the pack's files
-LIGHTS = {"Trophy_Heart": {"Color": "#c52", "Radius": 3}, "Trophy_Crown": {"Color": "#82c", "Radius": 3}, "Trophy_Eye": {"Color": "#92c", "Radius": 3}}     # what burns or shines by itself throws a light of its own (a camp by night)
+LIGHTS = {"Trophy_Heart": {"Color": "#410", "Radius": 2}, "Trophy_Crown": {"Color": "#213", "Radius": 2}, "Trophy_Eye": {"Color": "#314", "Radius": 2}}     # what burns or shines by itself throws a light of its own (a camp by night). A colour's
+#          digits are levels from 0 to 15 and a level fades by one a block: with a red of 12 a whole camp and the faces in it were red (Angel's game, Dec 25), with 4 it is the ground about it
 ABOUT = ("What stands in the world in the moments between the blows (stage/Pieces, world/PieceCue). Written by design/render/moments6.py; never by hand. pieces, by word: model, a model asset of the "
          "pack; on, loop, off: the lengths of its three clips, ms, for what stays (idle, goes: their names where they are others); ms: the length of Play, for what happens once; tall, wide: blocks. grows: what a hero shows as they gain a level "
          "(level and their class) or as a spell of theirs becomes another (its name): at, ms from its beginning; piece; where on them (feet, hand, arm, over, chest, before, side, other side, head); off: so far "
@@ -2689,10 +2699,10 @@ def export(only=()):
         if only and word not in only:
             continue
         t = make()
-        if isinstance(t, Thing):
+        if stays(t):
             model, atlas, clips, n = t.build()
         else:
-            model, atlas, clip, n = t.finish() if isinstance(t, Gift) else t.build()
+            model, atlas, clip, n = t.finish() if (type(t).__name__ == "Gift") else t.build()
             clips = {"Play": clip}
         assert n <= 64 and max(atlas.shape[:2]) <= 512, (word, n, atlas.shape)
         tall, wide = bounds(model, clips)
@@ -2706,7 +2716,7 @@ def export(only=()):
                 json.dump(asset, f, indent=2)
                 f.write("\n")
         row = {"model": "Rpg_Moment_" + word}
-        if isinstance(t, Thing):
+        if stays(t):
             row.update(on=ms_of(clips["On"]["duration"]), loop=ms_of(clips["Loop"]["duration"]), off=ms_of(clips["Off"]["duration"]))
         else:
             row.update(ms=ms_of(clips["Play"]["duration"]))
@@ -2857,7 +2867,7 @@ def model_of(word):
         m, atlas, clips, n = t.build()
     else:
         t = PLAYS[word]()
-        out_ = t.finish() if isinstance(t, Gift) else t.build()
+        out_ = t.finish() if (type(t).__name__ == "Gift") else t.build()
         m, atlas, clips, n = out_[0], out_[1], {"Play": out_[2]}, out_[3]
     keys_ = sum(len(v) for c in clips.values() for tr in c["nodeAnimations"].values() for v in tr.values())
     print("%-16s %2d nodes, texture %s, %s frames, %d keys" % (word, n, atlas.shape[1::-1], {k: c["duration"] for k, c in clips.items()}, keys_))

@@ -1,0 +1,52 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Chest_Iron.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Chest_Iron_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.29,
+      "Y": 0.0,
+      "Z": -1.29
+    },
+    "Max": {
+      "X": 1.29,
+      "Y": 1.78,
+      "Z": 1.29
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Iron/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Iron/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Iron/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#430",
+    "Radius": 2
+  }
+}

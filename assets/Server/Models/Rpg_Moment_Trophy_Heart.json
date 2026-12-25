@@ -46,7 +46,7 @@
     }
   },
   "Light": {
-    "Color": "#c52",
-    "Radius": 3
+    "Color": "#410",
+    "Radius": 2
   }
 }
