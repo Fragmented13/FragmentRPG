@@ -99,6 +99,17 @@ class MeetingTest {
         }
     }
 
+    /** The land's gate stands 10.5 blocks before him as he arrives (world/Between.GATE), somewhere from 8 to 4 blocks before the middle; its posts and their feet are 1.3 to 3.1 blocks from its middle. */
+    @Test
+    void nobodyWaitsBehindThePostsOfTheGate() {
+        for (double from = -8; from <= -4; from += 0.5) for (Place p : Meeting.PLACES) {
+            double gate = from + 10.5;
+            if (p.on() <= gate + 0.5) continue;
+            double seen = Math.abs(p.right()) * 10.5 / (p.on() - from);
+            assertTrue(seen < 1.3 || seen > 3.1, "from " + from + " whoever waits at " + p + " is seen " + seen + " beside the gate's middle");
+        }
+    }
+
     @Test
     void whoWalksFromOneToTheNextMeetsThemAll() {
         for (int b = 0; b < BANDS.size(); b++) {

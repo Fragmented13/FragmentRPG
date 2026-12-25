@@ -336,6 +336,11 @@ final class Between {
         return true;
     }
 
+    /** Whether the last gate stands and the band before it. */
+    boolean ending() {
+        return ending != null && !ending.over;
+    }
+
     /** A click or a key while the end is shown: it has been seen. True if there was something to end. */
     boolean seen() {
         if (ending == null || ending.over) return false;
