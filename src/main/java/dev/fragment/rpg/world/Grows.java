@@ -37,12 +37,13 @@ final class Grows {
 
     // ================================================================================= a level
 
-    /** A level, from so and so on (as its crest lands: OnFoot.level): his own hero first, the others one after another; whoever is not on the way anywhere is glad of it. */
+    /** A level, from so and so on (as its crest lands: OnFoot.level): his friends one after another; whoever is not on the way anywhere is glad of it. */
     void level(long from) {
         Store<EntityStore> store = o.world.getEntityStore().getStore();
         int n = o.band.members.size(), nth = 0;
         for (int i = 0; i < n; i++) {
             int seat = (o.band.mine + i) % n;
+            if (seat == o.band.mine) continue;                    // he looks out of his own eyes: the rings would run up through the lens (seen on Dec 25). The crest tells him
             BattleUnit u = o.band.members.get(seat);
             String what = there("level " + u.unit.name) ? "level " + u.unit.name : "level Warrior";       // (a friend who is no hero of ours: the warm one)
             if (!u.live() || !there(what)) continue;
