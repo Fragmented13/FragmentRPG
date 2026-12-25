@@ -1128,7 +1128,7 @@ public final class StagePlayer implements FightLog {
         h.held = cowers;
         h.degree = reading.degree;
         h.kept = reading.kept;
-        h.word = (cowers ? "Cowers" : "Stands") + " " + reading.kept;
+        h.word = (cowers ? "Cowers" : reading.degree < Dice.HIT ? "Resists" : roll.skill.grown() ? "Dazzled" : "Stands") + " " + reading.kept;
         a.hits.add(h);
         told(h);
     }

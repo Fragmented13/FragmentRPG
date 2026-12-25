@@ -30,21 +30,39 @@ final class Pops {
     private final Battle b;
     private final long[] until = new long[SLOTS];
     private final BattleUnit[] who = new BattleUnit[SLOTS];
+    /** The word each came with, and where it came in. */
+    private final String[] said = new String[SLOTS];
+    private final double[][] came = new double[SLOTS][];
     private long turn;
 
     Pops(Battle b) {
         this.b = b;
     }
 
-    /** A number (null: none) and a word (null: none) over a body, for a moment. */
-    void show(BattleUnit u, Tone tone, String number, String word, String hex, long now, long ms) {
+    /** Two that say the same stand on each other when they are nearer than this, across for each letter and down (a blow that struck all four said "Sidestep" and "Deep wound" four times over, Dec 24). */
+    static final int LETTER = 10, NEAR = 130;
+
+    /** Whether a word said here would lie on the same word over a neighbour. */
+    static boolean twice(String word, double x, double y, String other, double[] at) {
+        return word != null && word.equals(other) && at != null && Math.abs(at[0] - x) < LETTER * word.length() + 8 && Math.abs(at[1] - y) < NEAR;
+    }
+
+    /** A number (null: none) and a word (null: none) over a body, for a moment. A word that stands over somebody close beside is not said again: the number is enough. */
+    void show(BattleUnit u, Tone tone, String number, String said1, String hex, long now, long ms) {
         if (b.hud == null) return;
+        double[] here = where(u, now);
+        String w = said1;
+        for (int i = 0; i < SLOTS && w != null; i++) if (who[i] != u && until[i] > now && twice(w, here[0], here[1], said[i], came[i])) w = null;
+        if (number == null && w == null) return;
+        String word = w;
         int slot = 0, over = 0;
         for (int i = 1; i < SLOTS; i++) if (until[i] < until[slot]) slot = i;           // the one that ends first gives its place up
         for (int i = 0; i < SLOTS; i++) if (i != slot && who[i] == u && until[i] > now) over++;
         long id = ++turn, end = now + ms;
         until[slot] = end;
         who[slot] = u;
+        said[slot] = word;
+        came[slot] = here;
         int mine = slot, rise = over * 62;
         b.runners.add(new Runner() {
             int step = -1, lastX = Integer.MIN_VALUE, lastY;
