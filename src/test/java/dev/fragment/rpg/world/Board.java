@@ -435,7 +435,10 @@ public final class Board implements Extras.Where {
                 toEye = e;
                 lens = c.to;
             }
-            case "overview" -> goesTo(shot.eye(), shot.at(), c.to);
+            case "overview" -> {
+                if ("last".equals(c.text)) return;          // (on the road the picture stands until his own eyes are back: SceneCue)
+                goesTo(shot.eye(), shot.at(), c.to);
+            }
             case "orbit" -> {
                 double f = 0, r = 0;
                 for (Stage.Seat x : band) {
