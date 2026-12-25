@@ -1400,11 +1400,11 @@ def earth_rolls():
 def ripple():
     """A ripple: a round wave of green light sets out from her feet and runs out over the whole field, under friend and foe, as high as a knee, sparks of gold over it; a second one follows."""
     r = Live("Ripple", 72, 256)
-    n = 22
+    n = 18
     long_ = 62
     s = (long_, 26, 16)
     wave = matter(s, D.MINT, 3, base=0.24, rise=0.44, planes=(11.0, 0.10), rim=0.10, grain=0.03, sides=0.6)
-    for ring_, (born, end, many, tall) in enumerate(((0, 52, n, 1.0), (12, 66, 12, 0.72))):
+    for ring_, (born, end, many, tall) in enumerate(((0, 52, n, 1.0), (12, 66, 10, 0.72))):
         far = lambda f, born=born, end=end: 26 + 620 * ((f - born) / float(end - born)) ** 0.92
         for i in range(many):
             a = TAU * (i + 0.5 * ring_) / many
@@ -1414,7 +1414,7 @@ def ripple():
                 rad = far(max(born, f))
                 arc = TAU * rad / many / long_ * (1.04 if many == n else 0.62)
                 high = tall * min(1.0, 5 * g) * (1.25 - 0.95 * g) * (1 + 0.18 * math.sin(TAU * (3 * g + i / 3.7)))
-                return (rad * math.cos(a), 9 * high, rad * math.sin(a)), q_mul(q_axis("y", 90 - math.degrees(a)), q_axis("x", 20)), (min(3.4, max(0.1, arc)), max(0.03, high), 1.0), born <= f < end
+                return (rad * math.cos(a), 9 * high, rad * math.sin(a)), q_mul(q_axis("y", 90 - math.degrees(a)), q_axis("x", 20)), (min(4.0, max(0.1, arc)), max(0.03, high), 1.0), born <= f < end
             r.blocks([Box((0, 0, 0), s, wave, None, False, True, ROUND)], play)
     w = 72
     d = D.Ink(w, w)
@@ -1426,8 +1426,8 @@ def ripple():
     d.contour(1, 0)
     bloom = pics(d, D.MINT)
     r.flat(bloom, lambda f: ((0, 1.6, 0), q_mul(q_axis("y", 1.2 * f), LIE), line((0, 0.2), (6, 1.15), (12, 1.0), (40, 1.1), (56, 0.05))(f), f < 56), k=2.6, rest=LIE, both=True)
-    for i in range(12):
-        a = TAU * i / 12 + 0.2
+    for i in range(9):
+        a = TAU * i / 9 + 0.2
         r.blocks([mote(D.LIGHT, 7)], lambda f, a=a, i=i: (((40 + 10.6 * f) * math.cos(a), 24 + 14 * math.sin(f / 6.0 + i), (40 + 10.6 * f) * math.sin(a)), CORNER, 1 - ease(34, 52, f), f < 52))
     return r
 
@@ -1639,14 +1639,14 @@ def pins(body=None):
     """Arrows that stay in it: ash and steel, red vanes and white, each at the slant it came at, one for each, up to nine; they quiver as it breathes."""
     r = Own("Pins", loop=120, on=20, off=20, steps=9)
     r.first = 9
-    shaft_, vane = (5, 5, 46), (1, 13, 20)
+    shaft_, vane = (5, 5, 46), (1, 27, 20)                                            # (two vanes that cross in the shaft: they read as four)
     wood = matter(shaft_, OAK, 3, base=0.52, rise=0.1, planes=(9.0, 0.08), rim=0.24, grain=0.06)
-    cut = lambda face, w, h: (np.add.outer(np.arange(h), np.arange(w)) < 6) if w > 6 and h > 6 else np.zeros((h, w), bool)
+    cut = lambda face, w, h: (np.minimum(np.add.outer(np.arange(h), np.arange(w)), np.add.outer(np.arange(h)[::-1], np.arange(w))) < 6) if w > 6 and h > 6 else np.zeros((h, w), bool)
     red, pale = matter(vane, VANE, 4, base=0.40, rise=0.06, planes=None, rim=0.1, grain=0.06, cut=cut), matter(vane, VANE, 5, base=0.72, rise=0.06, planes=None, rim=0.1, grain=0.06, cut=cut)
     where = ((2, 6, -22, 8), (-17, -14, -30, -12), (16, -8, -14, 14), (-9, 24, -36, 26), (13, 24, -20, 32), (-24, 8, -44, 4), (2, -26, -18, -20), (25, 8, -4, 10), (-20, 32, -40, 38))
     for i, (x, y, yaw, pitch) in enumerate(where):
         q = q_mul(q_axis("y", yaw), q_axis("x", -pitch))                              # its own +Z points out of the body, at the eye and to a side
-        parts = [Box((0, 0, 21), shaft_, wood, q_axis("z", 45), False, False, ROUND)] + [Box(turned(q_axis("z", 120 * v), (0, 7, 33)), vane, red if v == 0 else pale, q_axis("z", 120 * v), False, False, ("left", "right")) for v in range(3)]
+        parts = [Box((0, 0, 21), shaft_, wood, q_axis("z", 45), False, False, ROUND)] + [Box((0, 0, 33), vane, red if v == 0 else pale, q_axis("z", 45 + 90 * v), False, False, ("left", "right")) for v in range(2)]
         r.blocks(parts, still(x, y, -4), turn=lambda t, q=q, i=i: q_mul(q, q_mul(q_axis("x", 1.6 * math.sin(TAU * (2 * t + i / 5.0))), q_axis("y", 1.4 * math.sin(TAU * (t + i / 4.0))))), least=i + 1, late=0.05 * i, comes=tuple(turned(q, (0, 0, 60))), rises=0.4, pop=1.15)
     return r
 
