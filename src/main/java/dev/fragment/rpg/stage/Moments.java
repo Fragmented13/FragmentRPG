@@ -277,6 +277,28 @@ public final class Moments {
         return Collections.unmodifiableMap(stars);
     }
 
+    /** The boss a tester means by these words ("golem", "void guardian", "eye"): the one whose name has most of them, or null. */
+    public String boss(List<String> words) {
+        String best = null;
+        int most = 0;
+        for (String name : stars.keySet()) {
+            List<String> own = List.of(name.toLowerCase(java.util.Locale.ROOT).split(" "));
+            int n = (int) words.stream().filter(w -> own.contains(w.toLowerCase(java.util.Locale.ROOT))).count();
+            if (n > most) {
+                best = name;
+                most = n;
+            }
+        }
+        return best;
+    }
+
+    /** All moments a boss has, in the order they come, and the won picture. */
+    public List<String> momentsOf(String boss) {
+        List<String> out = new ArrayList<>(stars.getOrDefault(boss, NOBODY).scenes().keySet());
+        out.add("won");
+        return out;
+    }
+
     /**
      * Which hour of the day a scene's light runs to: that hour of the evening, or its mirror in the morning (the sun as low on
      * the other side), whichever is nearer. So a fight at dawn is not taken through a whole night and back.

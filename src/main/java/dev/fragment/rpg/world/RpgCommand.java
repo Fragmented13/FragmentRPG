@@ -198,9 +198,11 @@ final class RpgCommand extends AbstractCommandCollection {
             }
             if (n == 25) {                  // the moments round a fight, on a fight's own stage (moments.json)
                 List<String> words = new java.util.ArrayList<>(List.of(w).subList(1, w.length));
-                String boss = words.remove("chieftain") ? dev.fragment.rpg.rules.Unit.CHIEFTAIN : dev.fragment.rpg.rules.Unit.BRUTE;
-                words.remove("brute");
-                String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? List.of("enters", "told", "half", "falls", "won") : words);
+                dev.fragment.rpg.stage.Moments all = dev.fragment.rpg.stage.Moments.defaults();
+                String named = all.boss(words), boss = named != null ? named : dev.fragment.rpg.rules.Unit.BRUTE;
+                List<String> own = List.of(boss.toLowerCase(java.util.Locale.ROOT).split(" "));
+                words.removeIf(x -> own.contains(x.toLowerCase(java.util.Locale.ROOT)));
+                String said = Battle.moments(plugin, store, ref, player, world, boss, words.isEmpty() ? all.momentsOf(boss) : words);
                 if (said != null) ctx.sendMessage(Message.raw(said).color("#ff8a7a"));
                 return;
             }

@@ -1600,7 +1600,7 @@ public final class StagePlayer implements FightLog {
                     play(moments.scene("opens"), null, null);
                     elites(begins + 250);
                 }
-                case Moments.ENTERS, Moments.TOLD, Moments.HALF, Moments.KNEELS, Moments.RISES, Moments.ENOUGH -> {
+                case Moments.ENTERS, Moments.TOLD, Moments.HALF, Moments.KNEELS, Moments.RISES, Moments.ENOUGH, Moments.FREED -> {
                     if (star == null || see(star).down || moments.of(star, m) == null) continue;
                     if (m.equals(Moments.KNEELS) || m.equals(Moments.RISES)) clip(begin(0), m.equals(Moments.KNEELS) ? "break" : "rise", star, null, 0);     // (in a fight the trick tells it)
                     play(moments.of(star, m), star, m);

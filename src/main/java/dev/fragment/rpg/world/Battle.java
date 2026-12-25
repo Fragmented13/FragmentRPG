@@ -539,6 +539,13 @@ final class Battle {
         return start(plugin, store, ref, player, world, from >= 0 ? from : seed, false, null, null, against);
     }
 
+    /** A boss and those who stand by it in the lands' own rooms (rpg/foes.json); alone, if it has none. */
+    static String[] company(String boss) {
+        for (dev.fragment.rpg.rules.foes.Foes.Room r : dev.fragment.rpg.rules.foes.Foes.defaults().rooms())
+            if (!r.foes().isEmpty() && r.foes().getFirst().equals(boss)) return r.foes().toArray(String[]::new);
+        return new String[]{boss};
+    }
+
     /** The first seed from this one whose fight against this boss waits for its first order with the boss's blow wound up; -1 for none near. */
     static long woundUp(String against, long seed) {
         Rules k = Rules.play();
@@ -577,7 +584,7 @@ final class Battle {
             foesNamed = new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"};
         }
         if (against != null) foesNamed = new String[]{against, against.equals(Unit.BRUTE) ? "Zombie" : "Wolf"};
-        if (reelOf != null) foesNamed = against.equals(Unit.BRUTE) ? new String[]{against, "Zombie", "Zombie"} : new String[]{against, "Trork Warrior", "Trork Doctor Witch"};
+        if (reelOf != null) foesNamed = company(against);
         int heroCount = 0;
         for (Unit u : heroes) if (u.hero) heroCount++;
         List<Unit> enemies = new ArrayList<>();

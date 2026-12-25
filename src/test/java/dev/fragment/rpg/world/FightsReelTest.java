@@ -17,6 +17,21 @@ class FightsReelTest {
         }
     }
 
+    /** /rpg check 25 <any boss>: the words a tester types find it, it comes with its own company, and every moment it has is shown. */
+    @Test
+    void everyBossIsFoundByItsWords() {
+        dev.fragment.rpg.stage.Moments m = dev.fragment.rpg.stage.Moments.defaults();
+        for (String[] w : new String[][]{{"brute", Unit.BRUTE}, {"chieftain", Unit.CHIEFTAIN}, {"hedera", "Hedera"}, {"golem", "Firesteel Golem"}, {"feastmaster", "Feastmaster"}, {"bear", "Voidtaken Bear"},
+                {"guardian", "Void Guardian"}, {"void guardian", "Void Guardian"}, {"eye", "Great Void Eye"}, {"great void eye", "Great Void Eye"}}) {
+            org.junit.jupiter.api.Assertions.assertEquals(w[1], m.boss(java.util.List.of(w[0].split(" "))), w[0]);
+            org.junit.jupiter.api.Assertions.assertEquals(w[1], Battle.company(w[1])[0]);
+            java.util.List<String> all = m.momentsOf(w[1]);
+            assertTrue(all.contains("enters") && all.contains("falls") && all.getLast().equals("won"), w[1] + ": " + all);
+        }
+        assertNull(m.boss(java.util.List.of("enters", "half")));
+        assertTrue(Battle.company("Firesteel Golem").length == 5);
+    }
+
     /** It lays its beats out for every fighter, and fits the film. */
     @Test
     void everyFighterInUnderFourMinutes() {
