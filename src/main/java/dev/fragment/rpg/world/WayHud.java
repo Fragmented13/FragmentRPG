@@ -198,12 +198,14 @@ final class WayHud extends CustomUIHud {
             s.tex("#RpgWayPic", path(piece("Pin", picture)));
         }
         int to = want != null ? ROLL : 0;
+        boolean rises = open <= to;
         open = calm ? to : open < to ? open + 1 : open > to ? open - 1 : open;
         if (on != null) {
-            double k = open / (double) ROLL, e = 1 - (1 - k) * (1 - k);
+            // it comes quickly and settles, with its words before the last step; and it goes at once, never a wide strip with nothing on it (his game, Dec 24)
+            double k = open / (double) ROLL, e = rises ? 1 - (1 - k) * (1 - k) : k * k;
             int pad = n("line", "pad"), full = strip(on), rolled = n("line", "rolled");
             s.place("#RpgWayLine", null, n("line", "top"), rolled + (int) Math.round((full - rolled) * e) + 2 * pad, n("line", "h"));
-            s.show("#RpgWayNow", open == ROLL);
+            s.show("#RpgWayNow", open >= (rises ? ROLL - 1 : ROLL));
         }
         s.show("#RpgWayLine", open > 0);
         if (open == 0) on = null;
