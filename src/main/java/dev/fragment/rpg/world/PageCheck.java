@@ -95,15 +95,15 @@ final class PageCheck {
         }
         page(out, at, 4000, "its first form raised", kit, look, ice, 3, seats);
         taken(out, at, 3000, kit, look, ice, 0);
-        Page.Rows rows = new Page.Rows("Check 30", "A page of rows", List.of("This is how an event, a station of the night and a trader look."), "What do you do?", List.of(
-                Page.Row.of("foot-yes", "Do it", "A thing that needs no die. It costs gold.").price(Page.Price.GOLD, "15"),
-                Page.Row.of("foot-die", "Roll for it", "Roll 10 or more: it works. Lower: it goes badly, and here is a second line to see it break.").price(Page.Price.DIE, "10 or more").by(0),
-                Page.Row.of("class-Healer", seats.apply(3).name(), "One of the band, with what sleep gives back.").face(3).price(Page.Price.HEAL, "+27"),
-                Page.Row.of("foot-cook", "The pot", "Cooks for everyone.").unless("No food is left")), new Page.Purse(78, 3, 1), "Click again to choose");
+        Page.Rows rows = new Page.Rows("Check 30", "A page of rows", List.of("This is how an event, the night and a trader look."), "What do you do?", List.of(
+                Page.Row.of("foot-yes", "Do it", "-15 gold, +1 food.").price(Page.Price.GOLD, "15"),
+                Page.Row.of("foot-die", "Roll for it", "+30 gold. If not: -6 health, next fight they strike first.").price(Page.Price.DIE, "10 or more").by(0),
+                Page.Row.of("class-Healer", seats.apply(3).name(), "+27 health, +1 flip.").face(3).price(Page.Price.HEAL, "+27"),
+                Page.Row.of("foot-cook", "The pot", "-1 food. After tomorrow's first win: +10 to 18 health each.").unless("No food to cook")), new Page.Purse(78, 3, 1), "Click it again");
         page(out, at, 2500, "a page of rows", kit, look, rows, 1, seats);
         at[0] += 6000;
         long rolls = at[0];
-        Telling die = new Telling(0, List.of(17, 4), Telling.Mood.PLAIN, seats.apply(0).name() + " rolls two dice", "It works.", 10, "Rolled 17, needed 10", List.of("You get 20 gold and a potion."),
+        Telling die = new Telling(0, List.of(17, 4), Telling.Mood.PLAIN, seats.apply(0).name() + ", best of two dice", "It works.", 10, "Rolled 17, needed 10", List.of("Next fight they strike first."),
                 List.of(new Telling.Chip("gold", -1, 20), new Telling.Chip("potions", -1, 1), new Telling.Chip("health", 0, -6)));
         dev.fragment.rpg.stage.Throw thrown = PageView.thrown(die);
         out.add(new Shown(rolls, "a die is thrown", cmd -> {
@@ -127,12 +127,12 @@ final class PageCheck {
             }));
         }
         at[0] += 5500;
-        Telling found = new Telling(-1, List.of(), Telling.Mood.PLAIN, null, "You win 25 gold and 1 food.", 0, null, List.of("You reach level 7."), List.of(new Telling.Chip("gold", -1, 25), new Telling.Chip("food", -1, 1), new Telling.Chip("level", -1, 7)));
+        Telling found = new Telling(-1, List.of(), Telling.Mood.PLAIN, null, null, 0, null, List.of(), List.of(new Telling.Chip("gold", -1, 25), new Telling.Chip("food", -1, 1), new Telling.Chip("level", -1, 7)));
         out.add(new Shown(at[0], "what was found", cmd -> PageView.tell(cmd, kit, found, false, seats)));
         at[0] += 4500;
         out.add(new Shown(at[0], "the night beside the plates", cmd -> {
             PageView.untell(cmd);
-            PageView.evenings(cmd, kit, List.of(new PageView.Evening(null, "Still free", true), new PageView.Evening("Thing_Cook", "Cooks for everyone", false), new PageView.Evening("Thing_Sleep", "Sleeps until dawn", false), new PageView.Evening("Thing_Watch", "Keeps watch", false)));
+            PageView.evenings(cmd, kit, List.of(new PageView.Evening(null, "Still free", true), new PageView.Evening("Thing_Cook", "Cooks", false), new PageView.Evening("Thing_Sleep", "Sleeps", false), new PageView.Evening("Thing_Watch", "Keeps watch", false)));
         }));
         at[0] += 5000;
         out.add(new Shown(at[0], "a run's end", cmd -> {

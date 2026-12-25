@@ -2,9 +2,9 @@
  "version": 1,
  "note": "The journey (ROAD=2; rules/road_d20.py): what a land is made of. Names, looks and lines are the screen's words; stops, doings, finds and places are read by the rules, here and in Java (rpg/road.json is this file, copied by export_d20.py). Numbers that are tuned live in the model's RD, not here. road_errors() checks it. The lands' names are the lead's of Dec 21.",
  "lands": [
-  {"name": "The Waking Wood", "gate": "The road runs into the trees."},
-  {"name": "The Golden Reach", "gate": "The trees end. Dry golden grass goes on for ever."},
-  {"name": "The Standing Cold", "gate": "Snow lies between old standing stones."}
+  {"name": "The Waking Wood"},
+  {"name": "The Golden Reach"},
+  {"name": "The Standing Cold"}
  ],
  "stops": [
   {"day": 1, "stop": "fight", "level": 1, "stage": 1},
@@ -19,9 +19,9 @@
   {"day": 4, "stop": "boss", "level": 5, "stage": 9}
  ],
  "doings": [
-  {"id": "asleep", "w": 2, "creep": 0.75, "line": "asleep round a cold fire"},
-  {"id": "eating", "w": 3, "creep": 0.55, "line": "eating, heads down"},
-  {"id": "sharpening", "w": 3, "creep": 0.4, "line": "sharpening their blades"},
+  {"id": "asleep", "w": 2, "creep": 0.75, "line": "asleep"},
+  {"id": "eating", "w": 3, "creep": 0.55, "line": "eating"},
+  {"id": "sharpening", "w": 3, "creep": 0.4, "line": "sharpening blades"},
   {"id": "watching", "w": 2, "creep": 0.2, "line": "on watch"}
  ],
  "ways": {
@@ -49,11 +49,11 @@
   {"id": "train", "name": "The training post"},
   {"id": "sharpen", "name": "The anvil"},
   {"id": "scout", "name": "The lookout"},
-  {"id": "watch", "name": "The edge of the light"},
+  {"id": "watch", "name": "The night watch"},
   {"id": "talk", "name": "The fire"}
  ],
  "places": [
-  {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "They sleep round three chests. Open what you dare: at the third noise they wake and strike first.",
+  {"id": "camp", "name": "The Sleeping Camp", "look": "a cold fire, and snoring", "line": "3 chests. The 3rd noise wakes them, and they strike first.",
    "ask": "One more chest, or go?", "meter": "noises", "at": 3, "foes": ["Trork Warrior", "Trork Warrior", "Trork Doctor Witch"],
    "light": ["Ranger"],
    "things": [
@@ -61,7 +61,7 @@
     {"id": "middle", "name": "The bound chest", "where": "by the fire", "slip": 0.25, "holds": [{"do": "find"}]},
     {"id": "far", "name": "The chief's chest", "where": "under his arm", "slip": 0.4, "holds": [{"do": "gold", "n": 20}, {"do": "find"}]}
    ], "box": []},
-  {"id": "seam", "name": "The Old Seam", "look": "a dark hole, and a cart on rails", "line": "You have five swings to free three seams. On a 5 or less the roof shakes; the second time, the dead wake and strike first.",
+  {"id": "seam", "name": "The Old Seam", "look": "a dark hole, and a cart on rails", "line": "5 swings for 3 seams. If the roof shakes twice, the dead wake.",
    "ask": "One more swing, or go?", "meter": "shakes", "at": 2, "swings": 5, "foes": ["Zombie", "Skeleton Archer", "Ghoul"],
    "strong": ["Tank", "Warrior"],
    "things": [
@@ -69,7 +69,7 @@
     {"id": "thick", "name": "The thick seam", "where": "past the cart", "need": 4, "holds": [{"do": "gold", "n": 20}]},
     {"id": "deep", "name": "The deep seam", "where": "at the end", "need": 6, "holds": [{"do": "gold", "n": 30}, {"do": "find"}]}
    ], "box": [{"do": "find"}]},
-  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "Climb a broken tower for what lies on its ledges. At the third fall the patrol hears you and strikes first.",
+  {"id": "ruin", "name": "The Watch Ruin", "look": "a broken tower against the sky", "line": "Climb for what lies up there. The 3rd fall brings a patrol.",
    "ask": "Climb higher, or go?", "meter": "noises", "at": 3, "foes": ["Skeleton Archer", "Ghoul", "Wolf"], "light": ["Ranger", "Warrior"],
    "things": [
     {"id": "ledge", "name": "The first ledge", "where": "a satchel", "holds": [{"do": "gold", "n": 8}]},
@@ -77,7 +77,7 @@
     {"id": "top", "name": "The top", "where": "the whole road", "holds": [{"do": "view"}]}
    ], "box": [{"do": "gold", "n": 12}, {"do": "find"}]},
   {"id": "stones", "set": 2, "name": "The Singing Stones", "look": "five tall stones that hum",
-   "line": "The stones sing a tune. Step on their plates in the same order. The second wrong note wakes the dead, and they strike first.",
+   "line": "Step on the stones in the order they sing. 2 mistakes wake the dead.",
    "ask": "One more tune, or go?", "meter": "wrong notes", "at": 2, "slips": "a wrong note", "strike": false, "foes": ["Zombie", "Zombie", "Skeleton Archer"], "light": [],
    "things": [
     {"id": "three", "name": "The first tune", "where": "three notes", "notes": 3, "slip": 0.05, "holds": [{"do": "gold", "n": 8}]},
@@ -86,7 +86,7 @@
     {"id": "six", "name": "The last tune", "where": "six notes", "notes": 6, "slip": 0.35, "holds": [{"do": "gold", "n": 15}, {"do": "find"}]}
    ], "box": [{"do": "gold", "n": 8}]},
   {"id": "fox", "set": 2, "name": "The Lantern Fox", "look": "a small light that looks back at you",
-   "line": "A fox with a lantern digs up gifts for whoever keeps up. Fall behind and it is gone. The last gift lies in a den of wolves.",
+   "line": "Keep up with the fox: it digs up gifts. The last is in a wolf den.",
    "ask": "Follow it on, or go?", "meter": "lost", "at": 1, "slips": "the fox is gone", "gone": true, "strike": false, "foes": ["Wolf"], "light": ["Ranger"],
    "things": [
     {"id": "root", "name": "Under the roots", "where": "the first hole", "slip": 0.05, "holds": [{"do": "gold", "n": 8}]},

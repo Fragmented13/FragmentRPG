@@ -756,11 +756,11 @@ def homes():
 
 
 # what a stage is called, what a player is told of it, and how many steps lead to it (a lost run is one, a won run two)
-NAMES = [('gate', 'The gate and the fire', 'A gate, a fire, and a shelf with nothing on it yet.', 0),
-         ('ship', 'The ship', 'A lost ship has tied up at the quay. There are bunks for everybody.', 2),
-         ('light', 'The lighthouse', 'A lighthouse has come in on its own rock. Somebody has lit it.', 5),
-         ('street', 'The street', 'Three houses have come in, each on the ground it stood on.', 10),
-         ('village', 'The village', 'A bell tower has come in. Now there is a bell to come home to.', 16)]
+NAMES = [('gate', 'The gate and the fire', 'A gate, a fire, an empty shelf.', 0),
+         ('ship', 'The ship', 'A lost ship is at the quay.', 2),
+         ('light', 'The lighthouse', 'A lighthouse came in.', 5),
+         ('street', 'The street', 'Three houses came in.', 10),
+         ('village', 'The village', 'A bell tower came in.', 16)]
 
 # where one comes in and looks; the gate's middle; both as x, y, z, and the column looked at
 SPOTS = {'arrive': [0.5, HIGH + 1, -13.5, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE + 0.5, 0.5, GATE - 20], 'fire': [FIRE[0] + 0.5, 1, FIRE[1] + 0.5, 0.5, 0],

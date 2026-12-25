@@ -1,11 +1,11 @@
 {
   "about": "Home, the Near End, as tools/home.py writes it: change that and run it again. y 0 is the ground, x grows east, z south.",
   "stages": [
-    {"key": "gate", "name": "The gate and the fire", "line": "A gate, a fire, and a shelf with nothing on it yet.", "steps": 0},
-    {"key": "ship", "name": "The ship", "line": "A lost ship has tied up at the quay. There are bunks for everybody.", "steps": 2},
-    {"key": "light", "name": "The lighthouse", "line": "A lighthouse has come in on its own rock. Somebody has lit it.", "steps": 5},
-    {"key": "street", "name": "The street", "line": "Three houses have come in, each on the ground it stood on.", "steps": 10},
-    {"key": "village", "name": "The village", "line": "A bell tower has come in. Now there is a bell to come home to.", "steps": 16}
+    {"key": "gate", "name": "The gate and the fire", "line": "A gate, a fire, an empty shelf.", "steps": 0},
+    {"key": "ship", "name": "The ship", "line": "A lost ship is at the quay.", "steps": 2},
+    {"key": "light", "name": "The lighthouse", "line": "A lighthouse came in.", "steps": 5},
+    {"key": "street", "name": "The street", "line": "Three houses came in.", "steps": 10},
+    {"key": "village", "name": "The village", "line": "A bell tower came in.", "steps": 16}
   ],
   "spots": {"arrive": [0.5, 3, -13.5, 0.5, 4], "gate": [0.5, 3, -16.5, 0.5, -37], "fire": [0.5, 1, -2.5, 0.5, 0], "shelf:owner": [9.4, 2, 1.3, 9.4, 4], "shelf:keeper": [11.1, 2, 1.0, 9.4, 1.3], "arrive:2": [-1.5, 3, -12.5, -26, 4], "arrive:3": [1.5, 3, -12.5, 29, 14], "arrive:4": [-2.5, 3, -12.5, -12, 36], "arrive:5": [1.5, 3, -12.5, 26, -5], "sign:gate": [0.5, 5.4, -16.5, 0.5, 0], "sign:shelf": [10.0, 7.2, 2.0, 10, -4], "sign:quay": [-21.5, 2.8, 1.5, -30, 1.5]},
   "seats": [[-2.7, 1, -5.0, 0.5, -2.5], [-2.7, 1, -2.0, 0.5, -2.5], [3.7, 1, -5.0, 0.5, -2.5], [3.7, 1, -2.0, 0.5, -2.5]],

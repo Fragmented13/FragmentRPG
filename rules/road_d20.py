@@ -128,7 +128,8 @@ WORDS = {"gold": ("n",), "food": ("n",), "potion": ("n",), "find": ("n",), "view
          "hurt": ("share", "who"), "mana": ("share", "who"), "flip": ("n", "who"), "dice": ("n",), "ways": ("n",),
          "caught": (), "unseen": (), "elite": (), "join": ("name",), "edge": ("who",), "status": ("s", "who"),
          "redraw": ("n",), "lesson": ("n",), "price": ("share",), "late": (), "pay_or": ("n", "else")}
-LINE = 48                               # the longest line of an event's or a place's text, for a phone
+LINE = 48                               # the longest line of an event's text
+SAID, ANSWER, ASK = 70, 22, 28          # and in all (Angel, Dec 25: too many words): what an event or a place says, an answer, what a place asks next
 PLACE_KEYS = {"id", "set", "name", "look", "line", "ask", "meter", "at", "slips", "gone", "strike", "swings", "foes", "light", "strong", "things", "box"}
 THING_KEYS = {"id", "name", "where", "slip", "notes", "need", "den", "holds"}
 
@@ -182,6 +183,8 @@ def event_errors(events):
         text = e.get("text")
         if not isinstance(text, list) or not 1 <= len(text) <= 2 or any(not isinstance(t, str) or not t or len(t) > LINE for t in text):
             err.append("%s: text is one or two lines of at most %d characters" % (at, LINE))
+        elif len(" ".join(text)) > SAID:
+            err.append("%s: text is longer than %d" % (at, SAID))
         ans = e.get("answers", [])
         if not 2 <= len(ans) <= 3:
             err.append("%s: two or three answers" % at)
@@ -192,8 +195,8 @@ def event_errors(events):
         fits = set()
         for a in ans:
             aa = "%s/%s" % (at, a.get("id"))
-            if not isinstance(a.get("text"), str) or not a["text"]:
-                err.append("%s: text" % aa)
+            if not isinstance(a.get("text"), str) or not 0 < len(a["text"]) <= ANSWER:
+                err.append("%s: text is at most %d characters" % (aa, ANSWER))
             for k in ("pay", "hold"):
                 for x, v in a.get(k, {}).items():
                     if x not in ("gold", "food") or not isinstance(v, int) or v <= 0:
@@ -261,7 +264,7 @@ def road_errors(book):
             err.append("find %s" % f["id"])
     for p in book["places"]:
         at = "place %s" % p["id"]
-        for k, most in (("line", 125), ("ask", LINE)):          # line: what a place does, in one or two plain sentences
+        for k, most in (("line", SAID), ("ask", ASK)):          # line: what a place does; ask: once something was touched, the walk's line
             if len(p[k]) > most:
                 err.append("%s: %s is longer than %d" % (at, k, most))
         for x in p["foes"]:

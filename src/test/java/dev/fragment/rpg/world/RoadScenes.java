@@ -138,29 +138,29 @@ final class RoadScenes {
         Guide.Mark fork = new Guide.Mark(1010, 0, 4, 26, "The fork: 26 steps", "fork"), side = new Guide.Mark(1920 - Guide.EDGE, 1, 104, 28, "The road on: 28 steps", "road");
         for (long t : new long[]{66, 400, 6900}) l.add(walk("walk_line_" + t, t, four(well), false, purse, (w, now) -> {
             w.mark(fork);
-            w.line("Walk on: the road splits ahead.", "fork", 1_000_000 + now);
+            w.line("Walk on: the road splits.", "fork", 1_000_000 + now);
         }));
         l.add(walk("walk_place", 900, four(well), false, purse, (w, now) -> {
             w.mark(side);
             w.line("Follow it on, or go?", "fox", 1_000_000 + now);
-            w.status("Shown 1 of 4");
+            w.status("1 of 4 gifts");
         }));
         for (long t : new long[]{90, 900}) l.add(walk("walk_found_" + t, t, four(well), false, new int[]{56, 1, 0}, (w, now) -> {
             w.mark(side);
-            w.status("Shown 1 of 4");
+            w.status("1 of 4 gifts");
             if (now == 0) {
                 w.purse(new int[]{48, 1, 0}, 1_000_000);
-                w.found("gold", "+8 gold", "You take 8 gold.", 1_000_000);
+                w.found("gold", "+8 gold", "", 1_000_000);
             }
         }));
         l.add(walk("walk_hurt", 900, four(hurt), false, purse, (w, now) -> {
             w.mark(new Guide.Mark(620, 0, -24, 9, "3 enemies: 9 steps", "elite"));
-            w.line("They eat. Creep up and strike first.", "elite", 1_000_000 + now);
-            w.hand("Strike first", "Hit it, or press F. Your band acts first.", true);
+            w.line("Creep up and strike first.", "elite", 1_000_000 + now);
+            w.hand("Strike first", "Hit it, or press F.", true);
         }));
-        l.add(walk("walk_camp", 900, four(hurt, "Still free", "Talks with Mage", "Talks with " + NAMES[1], "Sharpens the weapons"), true, purse, (w, now) -> {
-            w.line("Choose what each hero does tonight.", "night", 1_000_000 + now);
-            w.hand("The fire", "Two heroes sit together. In every fight tomorrow each has a flip more, to turn a bad die over.", true);
+        l.add(walk("walk_camp", 900, four(hurt, "Still free", "Talks with Mage", "Talks with " + NAMES[1], "Sharpens"), true, purse, (w, now) -> {
+            w.line("Give each hero a task.", "night", 1_000_000 + now);
+            w.hand("The fire", "Two talk: +1 flip each in tomorrow's fights.", true);
         }));
         for (int n : new int[]{2, 3, 4}) {
             Journey j = (Journey) until(k, data, x -> x.step() == Journey.Step.FORK && x.fork().ways().size() == Math.min(3, n), 21 + n)[0];
@@ -169,12 +169,12 @@ final class RoadScenes {
             List<WayHud.Way> ways = new ArrayList<>();
             List<Guide.Mark> marks = new ArrayList<>();
             for (Journey.Way w : all) {
-                ways.add(new WayHud.Way(Next.picture(w.kind(), w.id()), w.sign(), String.join(" ", w.lines())));
-                marks.add(new Guide.Mark(500 + marks.size() * (n == 2 ? 820 : n == 3 ? 430 : 310), 0, -30 + 40 * marks.size(), 12, w.sign(), Next.picture(w.kind(), w.id())));
+                ways.add(new WayHud.Way(Next.picture(w.kind(), w.id()), w.what(), String.join(" ", w.lines())));
+                marks.add(new Guide.Mark(500 + marks.size() * (n == 2 ? 820 : n == 3 ? 430 : 310), 0, -30 + 40 * marks.size(), 12, w.what(), Next.picture(w.kind(), w.id())));
             }
             l.add(walk("walk_fork_" + n, 900, four(well), false, purse, (w, now) -> {
                 w.ways(marks);
-                w.line("Walk into the way you choose.", "fork", 1_000_000 + now);
+                w.line("Pick a way: walk into it.", "fork", 1_000_000 + now);
                 w.fork(ways, 1);
             }));
         }
@@ -245,22 +245,22 @@ final class RoadScenes {
         for (String f : WayHud.FILES) s.file(WayHud.DIR + f);
         s.add(SpeechScenes.shown(SpeechScenes.line(kit, look, "Barnaby", null, "Morning. I packed bread.", false), true));
         List<WayHud.Member> four = four(new int[]{104, 70, 55, 66});
-        List<WayHud.Way> ways = List.of(new WayHud.Way("trader", "Peddler's Loop", "A trader with food, potions and a torn page."), new WayHud.Way("fight", "Wolf's Rest", "A fight. You win 45 gold."));
+        List<WayHud.Way> ways = List.of(new WayHud.Way("trader", "A trader", "Cheap: a potion is 18 gold, not 30."), new WayHud.Way("fight", "A fight", "+45 gold."));
         return frames(s, 11_500, t -> {
             long now = s.now + t;
             boolean fork = t > 7200;
             double turn = Math.min(1, t / 1900.0), x = 1330 - 370 * (1 - (1 - turn) * (1 - turn));
             if (!fork) {
                 w.mark(new Guide.Mark(x, 0, 34 * (1 - turn), (int) Math.max(3, 31 - t / 260), "The fork: " + (int) Math.max(3, 31 - t / 260) + " steps", "fork"));
-                w.line("Walk on: the road splits ahead.", "fork", now);
+                w.line("Walk on: the road splits.", "fork", now);
             } else {
                 w.mark(null);
-                w.ways(List.of(new Guide.Mark(610, 0, -26, 9, "Peddler's Loop", "trader"), new Guide.Mark(1310, 0, 24, 9, "Wolf's Rest", "fight")));
-                w.line("Walk into the way you choose.", "fork", now);
+                w.ways(List.of(new Guide.Mark(610, 0, -26, 9, "A trader", "trader"), new Guide.Mark(1310, 0, 24, 9, "A fight", "fight")));
+                w.line("Pick a way: walk into it.", "fork", now);
                 w.fork(ways, t < 8600 ? -1 : t < 9900 ? 0 : 1);
             }
             int gold = t < 5000 ? 48 : 56;
-            if (t / 33 == 5016 / 33) w.found("gold", "+8 gold", "You take 8 gold.", now);
+            if (t / 33 == 5016 / 33) w.found("gold", "+8 gold", "", now);
             w.band(four, false, now);
             w.purse(new int[]{gold, 1, 0}, now);
             w.tick(now);

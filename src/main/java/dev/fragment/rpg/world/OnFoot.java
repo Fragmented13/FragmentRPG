@@ -217,7 +217,7 @@ final class OnFoot implements Questions.Host {
         }
         int from = startAt();
         if (from >= realm.clearings().size()) {         // the far half of the land is still being found: he waits at the gate
-            player.sendMessage(Message.raw("The road to your camp is still being laid...").color("#9fe39a"));
+            player.sendMessage(Message.raw("A moment: your road is still growing.").color("#9fe39a"));
             realm.ready(from).whenComplete((v, ex) -> world.execute(() -> {
                 if (ex == null) begin();
                 else {
@@ -258,7 +258,7 @@ final class OnFoot implements Questions.Host {
         });
     }
 
-    static final String NO_ROAD = "The road ends too soon in this land, so you are home. The journey is saved: /rpg journey goes on with it in another one like it.";
+    static final String NO_ROAD = "The road ends too soon here. Your journey is saved: /rpg journey goes on with it.";
 
     /** This land has no road as far as the journey needs: it is saved for another land of the kind, or going on with it would end at the same place for ever. */
     private void elsewhere() {
@@ -285,7 +285,7 @@ final class OnFoot implements Questions.Host {
     private int broken;
     /** So many ticks may break one after another before the journey ends for it: about two seconds. */
     static final int BROKEN = 60;
-    static final String BROKE = "Something on this road is broken, so you are home. The journey is saved: /rpg journey tries again, /rpg journey new begins another.";
+    static final String BROKE = "This road broke. Your journey is saved: /rpg journey tries again.";
 
     /** Does a part of the journey. If it breaks he is not left standing before a road that shows nothing: he goes home, and the journey is saved where it was. */
     private void carefully(String what, Runnable part) {
@@ -327,7 +327,7 @@ final class OnFoot implements Questions.Host {
         }
         piece("the band goes again", () -> band.remove(store));
         if (++askedIn > ASKED_IN) {
-            stop(store, "Your band could not be brought in, so you are home. /rpg journey tries it again.");
+            stop(store, "Your band could not come. /rpg journey tries again.");
             return false;
         }
         if (askedIn == 1) log("the ground at clearing %d takes nobody yet: the band is asked in again", at);
@@ -478,7 +478,7 @@ final class OnFoot implements Questions.Host {
         Ref<EntityStore> me = player.getReference();
         if (me != null && me.isValid() && me.getStore() == store) giveBack(store, me);
         log("ends%s", reason == null ? "" : ": " + reason);
-        if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
+        if (reason != null && !ended) player.sendMessage(Message.raw(reason).color("#ffcf7a"));       // (that it is over the last page has said)
         if (reason != null && !reason.startsWith(RpgPlugin.STOPS)) FootSaves.out(id, false);        // (one who quits, and a server that ends, leave him out there: Homes.returns)
         if (reason != null && reason.contains("saved")) Journeys.told(id);
         if (beyond != null) beyond.thenAccept(Realm::remove);       // (the next land, made for nobody now)
@@ -607,8 +607,6 @@ final class OnFoot implements Questions.Host {
         if (was != null && was.kind() == n.kind() && was.clearing() == n.clearing()) return;
         log("leads to clearing %d, %s: \"%s\", open to step %.0f of the road", n.clearing(), n.what(), n.far(), guide.aimSteps());
         opened = true;
-        if (n.kind() == Next.Kind.LEARN) chat(n.near());
-        else if (journey.step() != Journey.Step.PICK) chat(journey.todo());         // the screen has it in eight words; the chat keeps it whole
         // the way to it opens; a place's own way on is open while he is in it, and the camp's when all have had their night
         Opens.next(realm, n.kind() == Next.Kind.FORK || n.kind() == Next.Kind.LEARN || n.kind().out() ? Math.min(realm.size() - 1, n.clearing() + 1) : n.clearing(), mouth);
     }
@@ -778,7 +776,7 @@ final class OnFoot implements Questions.Host {
             log("is %s off this step's road at %.0f %.0f %.0f: the band finds him", g.mark() == null ? "far" : g.mark().steps() + " steps", at.x, at.y, at.z);
             Vector3d to = takeTo(store, me, startAt());
             band.gather(store, to, realm.clearings().get(startAt()).yawOut());
-            say("The band has found you.", null);
+            say("Your band found you.", null);
             return true;
         }
         Guide.Turn t = g.turn();
@@ -894,8 +892,7 @@ final class OnFoot implements Questions.Host {
         beacon.stand(null);
         shut();
         String next = Journeys.landOf(journey), name = Lands.get(next).name();
-        say("Behind you: " + Lands.get(realm.land()).name() + ". Ahead", name);
-        if (!beyond.isDone()) player.sendMessage(Message.raw("The road goes on into " + name + ". A moment: it is still being made.").color("#9fe39a"));
+        say("Next: " + name + (beyond.isDone() ? "" : ", in a moment"), null);
         Journeys.waits(id, true);
         Runnable goes = () -> beyond.whenComplete((r, ex) -> world.execute(() -> cross(r, ex)));
         boolean[] stands = {false};
@@ -920,7 +917,7 @@ final class OnFoot implements Questions.Host {
         Store<EntityStore> store = world.getEntityStore().getStore();
         if (ex != null) {
             Quiet.once("making the next land", ex);
-            stop(store, "The next land could not be made. The journey is saved: /rpg journey tries again.");
+            stop(store, "The next land would not open. Your journey is saved: /rpg journey tries again.");
             return;
         }
         state = State.DONE;
@@ -935,7 +932,7 @@ final class OnFoot implements Questions.Host {
             if (x != null) {                        // he still stands in the old land, or nowhere: home it is
                 Quiet.once("walking into the next land", x);
                 r.remove();
-                player.sendMessage(Message.raw("The way into the next land did not open, so you are home. The journey is saved: /rpg journey goes on with it.").color("#ffcf7a"));
+                player.sendMessage(Message.raw("The next land would not open. Your journey is saved: /rpg journey goes on with it.").color("#ffcf7a"));
                 realm.leave(player).whenComplete((q, xx) -> realm.remove());
                 return;
             }
@@ -946,7 +943,7 @@ final class OnFoot implements Questions.Host {
                     return;
                 }
                 log("he asked to go home on the way over");           // (the journey is saved at this land's gate already, and his things are his)
-                player.sendMessage(Message.raw("The journey is saved: /rpg journey goes on with it.").color("#ffcf7a"));
+                player.sendMessage(Message.raw("Your journey is saved: /rpg journey goes on with it.").color("#ffcf7a"));
                 Journeys.told(id);
                 Homes.leave(player, r, false);
             });
@@ -1018,7 +1015,7 @@ final class OnFoot implements Questions.Host {
             sizes.add(l == null ? new double[]{1, 2} : new double[]{2 * k * l.box().halfWide(), k * l.box().tall()});
         }
         if (!realm.stands(clearing)) Compat.after(world, () -> {              // (the far part of the land is still being made: he is quicker than the game)
-            if (state != State.DONE && n == asked && !realm.stands(clearing)) chat("The road ahead is still being laid: a moment.");
+            if (state != State.DONE && n == asked && !realm.stands(clearing)) say("A moment: the road is growing.", null);
         }, 1500);
         realm.ready(clearing).thenComposeAsync(v -> Sites.dress(realm, clearing, kind, id, doing, sizes), world).whenComplete((s, ex) -> world.execute(() -> {
             if (state == State.DONE || n != asked) return;
@@ -1181,7 +1178,7 @@ final class OnFoot implements Questions.Host {
             onward();
             return;
         }
-        note(t);
+        note(t, b.fight.result.win);
         if (b.fight.result.win) {
             piece("he looks along the road", () -> looksOn(store, me));
             piece("what they won", () -> spoils(store, b, t, now));
@@ -1201,13 +1198,12 @@ final class OnFoot implements Questions.Host {
     }
 
     /**
-     * The last boss is down: what it brought is said in the chat alone, since nobody buys anything any more, and what the band had put up for the picture goes with it. In his
+     * The last boss is down: what it brought goes into the log alone, since nobody buys anything any more, and what the band had put up for the picture goes with it. In his
      * game (Dec 24) he stood among them for four seconds with a face before his eyes, and the boss's trophy hid all four of them before the last gate.
      */
     private void bare(Journey.Told t) {
         chart.told(journey, t);
-        if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
-        if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
+        keeps(t);
         bind();
         for (int i = runners.size() - 1; i >= 0; i--) {
             if (!(runners.get(i) instanceof PieceCue p)) continue;
@@ -1313,7 +1309,7 @@ final class OnFoot implements Questions.Host {
         wayShown = -1;
         int c = Stops.before(index(), realm.size());
         StringBuilder b = new StringBuilder();
-        for (Journey.Way w : fork.ways()) b.append(b.isEmpty() ? "" : " | ").append(w.sign()).append(": ").append(String.join(", ", w.lines()));
+        for (Journey.Way w : fork.ways()) b.append(b.isEmpty() ? "" : " | ").append(w.sign()).append(" (").append(w.what()).append("): ").append(String.join(" ", w.lines()));
         log("a fork at the way out of clearing %d: %s", c, b);
         clearSite(store);
         dress(c, "fork", String.valueOf(fork.ways().size()), null, List.of(), s -> {
@@ -1324,7 +1320,7 @@ final class OnFoot implements Questions.Host {
             }
             List<Trailing.Point> mouths = new ArrayList<>();
             for (int i = 0; i < fork.ways().size() && i < s.ways().size(); i++) mouths.add(new Trailing.Point(s.ways().get(i).at().x, s.ways().get(i).at().y, s.ways().get(i).at().z));
-            if (!mouths.isEmpty()) guide.mouths(mouths, fork.ways().stream().map(Journey.Way::sign).toList(), fork.ways().stream().map(w -> Next.picture(w.kind(), w.id())).toList());
+            if (!mouths.isEmpty()) guide.mouths(mouths, fork.ways().stream().map(Journey.Way::what).toList(), fork.ways().stream().map(w -> Next.picture(w.kind(), w.id())).toList());
             Opens.next(realm, Math.min(realm.size() - 1, c + 1), -1);
         });
     }
@@ -1349,7 +1345,7 @@ final class OnFoot implements Questions.Host {
         if (near != wayShown && near >= 0) heard.role("wayLifts");
         wayShown = near;
         List<WayHud.Way> ways = new ArrayList<>();
-        for (Journey.Way w : fork.ways()) ways.add(new WayHud.Way(Next.picture(w.kind(), w.id()), w.sign(), String.join(" ", w.lines())));
+        for (Journey.Way w : fork.ways()) ways.add(new WayHud.Way(Next.picture(w.kind(), w.id()), w.what(), String.join(" ", w.lines())));
         way.fork(ways, near);
     }
 
@@ -1465,7 +1461,7 @@ final class OnFoot implements Questions.Host {
             for (String way : new String[]{"short", "long"}) {
                 Spot s = site.things().get(way);
                 if (flat(at, s.at()) > Math.max(1.6, s.reach())) continue;
-                hint(way.equals("short") ? "The short way" : "The long way", way.equals("short") ? "Up over broken ledges. A fall is heard below." : "Round by the old stair. Safe, but you come late to your fire.", true);
+                hint(way.equals("short") ? "The short way" : "The long way", way.equals("short") ? Questions.SHORT : Questions.LONG, true);
                 return;
             }
         }
@@ -1478,7 +1474,7 @@ final class OnFoot implements Questions.Host {
         }
         Journey.Thing near = thing(p, at);
         if (near != null) hint(near.name(), near.may() ? near.touch() : near.why(), near.may());
-        else if (p.mayStrike() && waiting != null && waiting.within(at, 2.6) >= 0) hint("Strike first", "Hit it, or press F. Your band acts first.", true);
+        else if (p.mayStrike() && waiting != null && waiting.within(at, 2.6) >= 0) hint("Strike first", STRIKE, true);
         else hint(null, null, true);
     }
 
@@ -1653,10 +1649,10 @@ final class OnFoot implements Questions.Host {
             return;
         }
         switch (s) {
-            case "sleep" -> hint("The beds", "Send a hero to sleep until dawn.", true);
-            case "trader" -> hint("The trader", "Buy something for the road.", true);
+            case "sleep" -> hint("The beds", "Send a hero to sleep.", true);
+            case "trader" -> hint("The trader", "Buy something.", true);
             case "pack" -> hint("The pack", "Drink a potion.", true);
-            case "road" -> hint("The road out", journey.night().free().isEmpty() ? "Break camp, or just walk on." : "Break camp. Whoever has nothing to do sleeps.", true);
+            case "road" -> hint("The road out", journey.night().free().isEmpty() ? "Break camp." : "Break camp. The rest sleep.", true);
             default -> {
                 for (Journey.Station st : journey.night().stations()) {
                     if (st.task().word.equals(s)) hint(st.name(), st.open() ? st.line() : st.why(), st.open());
@@ -1664,6 +1660,9 @@ final class OnFoot implements Questions.Host {
             }
         }
     }
+
+    /** What F does before enemies who do not see him. */
+    private static final String STRIKE = "Hit it, or press F.";
 
     /** So near one of the band F at the fire is for them, blocks. */
     private static final double FRIEND = 2.6;
@@ -1805,8 +1804,7 @@ final class OnFoot implements Questions.Host {
         ended = true;
         String gives = e.won() ? Homes.brings(id, walked()) : "";                       // (asked before it is written down: after that it is on the shelf)
         Homes.over(player, world.getEntityStore().getStore(), e.won(), e.stops(), seed, walked());
-        for (String l : e.lines()) chat(l);
-        log("over: %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.stops(), e.losses(), e.minutes());
+        log("over: %s %s, %d stops, %d losses, %.0f minutes by the rules' clock", e.won() ? "won" : "lost", e.lines(), e.stops(), e.losses(), e.minutes());
         boolean[] shown = {false};
         if (e.won()) piece("the journey's end", () -> shown[0] = between.ends(gives, () -> lastPage(e)));
         if (shown[0]) tells();                                  // it is looked at first, then the page comes over it; the run is written down already, whoever leaves in the middle of it
@@ -1978,7 +1976,7 @@ final class OnFoot implements Questions.Host {
                     meet(how, -1);
                     return;
                 }
-                if (waiting.met.mayStrike() && waiting.within(at, 3.2) >= 0) hint("Strike first", "Hit it, or press F. Your band acts first.", true);
+                if (waiting.met.mayStrike() && waiting.within(at, 3.2) >= 0) hint("Strike first", STRIKE, true);
                 else hint(null, null, true);
             }
             case FORK -> atFork(at);
@@ -2287,7 +2285,7 @@ final class OnFoot implements Questions.Host {
     /** What a won journey brings home, said once: "Barnaby's temper" stands there in a jar, and nobody would know. */
     void broughtBack(String who) {
         dev.fragment.rpg.stage.Story.Hero h = dev.fragment.rpg.stage.Story.defaults().hero(who);
-        chat(h == null || h.lost() == null ? "Something that was lost goes home with you." : "What " + who + " had lost was at the far end: " + h.lost() + ". It goes home with you.");
+        say(h == null || h.lost() == null ? "Something lost comes home." : who + "'s again: " + h.lost() + ".", null);
     }
 
     /** All of them lift what they carry. */
@@ -2639,16 +2637,12 @@ final class OnFoot implements Questions.Host {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
     }
 
-    /** What has come of a step nobody was asked for (dusk, a level): whole in the chat, one line after another on the screen. The tablet keeps what it shows. */
+    /** What has come of a step nobody was asked for (dusk, a level), one line after another on the screen. The tablet keeps what it shows. */
     void tells(Journey.Told t) {
         chart.told(journey, t);
         if (t.lines().isEmpty() && t.changes().isEmpty()) return;
-        String all = named(String.join(" ", t.lines()));
-        if (!all.isBlank()) {
-            chat(all);
-            for (String s : Telling.sentences(all)) say(s, null);
-        }
-        if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
+        keeps(t);
+        for (String s : Telling.sentences(named(String.join(" ", t.lines())))) say(s, null);
         bind();
         long up = level(t);
         if (up >= 0) runners.add(now -> {
@@ -2738,9 +2732,11 @@ final class OnFoot implements Questions.Host {
         return !says.isEmpty() || System.currentTimeMillis() < saidUntil;
     }
 
-    private void chat(String s) {
-        player.sendMessage(Message.raw(s).color("#ffcf7a"));
-        log("says: %s", s);
+    /** What a call told, whole in the log. The chat window stays empty on a journey: the pictures and their numbers say it (Angel, Dec 25). */
+    private void keeps(Journey.Told t) {
+        if (t.die() != null) log("die: %s", t.die());
+        if (!t.lines().isEmpty()) log("says: %s", named(String.join(" ", t.lines())));
+        if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
     }
 
     /** Something found while he walks: the thing itself hops up beside its number (WayHud), and he walks on. */
@@ -2752,6 +2748,18 @@ final class OnFoot implements Questions.Host {
         String line = !rest.isEmpty() ? String.join(", ", rest) : big.word() != null ? big.word() : big.lines().isEmpty() ? "" : big.lines().getFirst();
         foundUntil = System.currentTimeMillis() + way.found(first.what(), said(first), line, System.currentTimeMillis());
         return foundUntil - System.currentTimeMillis();
+    }
+
+    /** What changed, where no tablet shows it and there is nothing else to say: "+1 potion, -20 gold", "Barnaby +17 health, +1 flip". (A level has its own crest.) */
+    private String numbers(Telling t) {
+        List<String> out = new ArrayList<>();
+        int who = -1;
+        for (Telling.Chip c : t.chips()) {
+            if (c.what().equals("level")) continue;
+            out.add((c.seat() < 0 || c.seat() == who ? "" : name(c.seat()) + " ") + said(c));
+            who = c.seat();
+        }
+        return String.join(", ", out);
     }
 
     /** "+8 gold", "+1 potion", "Level 3". */
@@ -2772,16 +2780,18 @@ final class OnFoot implements Questions.Host {
         return Math.max(tablet.until(), foundUntil);
     }
 
-    /** Shows what a call did: the die first, then its lines; the band's plates as they are now. How long that takes, ms. */
     private long note(Journey.Told t) {
+        return note(t, true);
+    }
+
+    /** Shows what a call did: the die first, then its lines, or its numbers alone where there are none; the band's plates as they are now. How long that takes, ms. */
+    private long note(Journey.Told t, boolean counts) {
         chart.told(journey, t);
         long ms = 0;
         Telling big = hud.pages ? Telling.of(t, this::name, this::named) : null;
         heard.told(t, big != null && big.big() ? Tablet.ROLL : 0, runners, levels(t) ? Math.max(System.currentTimeMillis(), crestUntil) : System.currentTimeMillis());
+        keeps(t);
         if (big != null && big.big()) {         // the die in sight, and what the band won, on the tablet (look.json kit.pages)
-            if (t.die() != null) log("die: %s", t.die());
-            if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
-            if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
             bind();
             level(t);
             if (state == State.WALK && !out && big.faces().isEmpty()) return finds(big);
@@ -2793,14 +2803,11 @@ final class OnFoot implements Questions.Host {
             int total = d.kept() + d.bonus() + d.help();
             String b = d.needs() > 0 ? (total == d.kept() ? "" : "makes " + total + ", ") + "needs " + d.needs() + ": " + d.degree() : d.degree();
             say(name(d.seat()) + " rolls " + faces, b);
-            log("die: %s", d);
         }
-        if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));       // the rules cut their lines for the screen; the chat has them whole
-        String all = t.lines().isEmpty() ? "" : named(String.join(" ", t.lines()));
+        String all = named(String.join(" ", t.lines()));
         if (journey.step() == Journey.Step.FIGHT) opening = all;                  // it opens the fight, on the fight's own ribbon
-        else for (String told : Telling.sentences(all)) say(told, null);
+        else for (String told : Telling.sentences(all.isEmpty() && counts && t.die() == null && big != null ? numbers(big) : all)) say(told, null);
         for (Say s : says) ms += s.ms();
-        if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
         bind();
         return ms;
     }

@@ -249,17 +249,17 @@ final class Ring extends PlaceGame {
     @Override
     String line(Journey.Place p) {
         if (verse >= p.things().size()) return null;
-        if (System.currentTimeMillis() < busy) return wrong ? "That was the wrong stone." : "They answer!";
+        if (System.currentTimeMillis() < busy) return wrong ? "Wrong stone." : "They answer!";
         return switch (song.state()) {
-            case SINGS -> "Listen and look: the stones sing.";
-            case HIS -> "Your turn: walk the tune. " + song.walked() + " of " + song.notes();
-            case REST -> wrong ? "The round plate sings it to you again." : verse == 0 ? "Stand on the round plate: they will sing." : p.ask();
+            case SINGS -> "Watch which stones sing.";
+            case HIS -> "Your turn: " + song.walked() + " of " + song.notes() + " stones.";
+            case REST -> wrong || verse == 0 ? "Step on the round plate." : p.ask();
         };
     }
 
     @Override
     String status(Journey.Place p) {
-        if (p.meter() > 0) return p.meter() + " of " + p.meterMax() + " wrong notes. One more wakes the dead.";
+        if (p.meter() > 0) return p.meter() + " of " + p.meterMax() + " mistakes.";
         return null;
     }
 

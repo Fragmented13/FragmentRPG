@@ -235,12 +235,12 @@ final class FoxRun extends PlaceGame {
     @Override
     String line(Journey.Place p) {
         if (p.meter() >= p.meterMax()) return null;
-        if (lair) return "Go into the den, or walk on.";
+        if (lair) return "Go into the den, or go on.";
         return switch (chase.state()) {
-            case SITS -> told == 0 ? "A light among the roots. Walk up to it." : p.ask();
+            case SITS -> told == 0 ? "Go to the light." : p.ask();
             case RUNS -> "Keep up with the light!";
-            case LOOKS -> "It looks for you. Hurry! " + (int) Math.ceil(chase.patience());
-            case DIGS -> "It digs something up for you.";
+            case LOOKS -> "Hurry! It waits: " + (int) Math.ceil(chase.patience());
+            case DIGS -> "It digs. Wait.";
             case TROTS -> p.ask();
             default -> null;
         };
@@ -248,13 +248,13 @@ final class FoxRun extends PlaceGame {
 
     @Override
     String status(Journey.Place p) {
-        return p.meter() >= p.meterMax() ? null : "Shown " + told + " of " + p.things().size();
+        return p.meter() >= p.meterMax() ? null : told + " of " + p.things().size() + " gifts";
     }
 
     @Override
     String[] hint(Journey.Place p, Vector3d at) {
         if (gone || told >= p.things().size() || chase.state() != Chase.State.SITS || chase.off(at.x, at.z) > 11) return null;
-        return new String[]{"The fox", told == p.things().size() - 1 ? "It runs to its den now. Somebody else lives there." : p.things().get(told).touch()};
+        return new String[]{"The fox", told == p.things().size() - 1 ? "It runs to a den of wolves." : p.things().get(told).touch()};
     }
 
     /** The den, once the fox is in it and he has seen whose it is. */

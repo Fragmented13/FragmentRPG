@@ -44,7 +44,7 @@ abstract class PlaceGame {
     /** One tick while he walks about in it. It may move the journey on (told): then it is not asked again before the next one. */
     abstract void tick(Store<EntityStore> store, Ref<EntityStore> me, Journey.Place p, long now, double dt, Vector3d at);
 
-    /** What to do now, in eight words at the most; null: what the guide says. */
+    /** What to do now, in 28 letters at the most (foot.Next.LETTERS); null: what the guide says. */
     abstract String line(Journey.Place p);
 
     /** What is counted, for the small line under it, or null. */

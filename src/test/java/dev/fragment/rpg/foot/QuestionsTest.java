@@ -12,9 +12,12 @@ import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.stage.Asks;
+import dev.fragment.rpg.stage.Page;
 import dev.fragment.rpg.stage.Road;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -56,7 +59,8 @@ class QuestionsTest {
         final Random r;
         Asks asks;
         int told, asked, closed;
-        final Set<String> pictures = new TreeSet<>(), names = new TreeSet<>();
+        final Set<String> pictures = new TreeSet<>(), names = new TreeSet<>(), texts = new TreeSet<>();
+        String longest = "";
 
         Walker(long seed) {
             RulesData data = RulesData.defaults();
@@ -69,6 +73,7 @@ class QuestionsTest {
         @Override
         public void told(Journey.Told t) {
             told++;
+            for (String l : t.lines()) texts.add("told | " + l);
             asks = null;
         }
 
@@ -102,6 +107,22 @@ class QuestionsTest {
                 assertTrue(c.lines().size() <= 4, c.title() + " has " + c.lines().size() + " lines");
                 for (Road.Line l : c.lines()) assertTrue(l.name().length() <= 7 && l.value().length() <= 34, l.toString());
             }
+            if (q.page() instanceof Page.Rows p) short_(p);
+        }
+
+        /** A page is read at a glance (Angel, Dec 25: "theres to much words"): one sentence at the head, a number and its word in a row. */
+        private void short_(Page.Rows p) {
+            texts.add("page | " + p.from() + " | " + p.title() + " | " + String.join(" ", p.say()) + " | " + p.ask());
+            for (Page.Row r : p.rows()) texts.add("row | " + r.name() + " | " + r.say() + " | " + (r.word() == null ? "" : r.word()) + (r.why() == null ? "" : " | shut: " + r.why()));
+            assertTrue(p.title().length() <= 28 && (p.ask() == null || p.ask().length() <= 28), p.title() + " | " + p.ask());
+            int most = p.title().startsWith("Who helps") ? 120 : 70;                 // (there what the answer does stands over it)
+            assertTrue(String.join(" ", p.say()).length() <= most, p.say().toString());
+            for (Page.Row r : p.rows()) {
+                assertTrue(r.name().length() <= 22, r.name());
+                assertTrue(r.say().length() <= 120 && !r.say().contains("%") && !r.say().contains("null"), r.say());
+                assertTrue(r.why() == null || r.why().length() <= 24, r.why());
+                longest = r.say().length() > longest.length() ? r.say() : longest;
+            }
         }
 
         /** Answers what is asked with open cells drawn by chance, until something was told or closed. */
@@ -132,6 +153,7 @@ class QuestionsTest {
                 }
                 case FORK -> {
                     for (Journey.Way w : j.fork().ways()) {
+                        texts.add("way | " + w.what() + " | " + String.join(" ", w.lines()));
                         Road.Choice c = Questions.way(w);
                         assertTrue(!c.lines().isEmpty() && c.lines().size() <= 4 && c.name().length() <= 14, c.toString());
                         for (Road.Line l : c.lines()) assertTrue(l.value().length() <= 34, l.toString());
@@ -153,6 +175,7 @@ class QuestionsTest {
                     if (p.id().equals("trader") || p.id().equals("shrine")) answer(Questions.wares(j, this));
                     else if (p.choosesWay()) answer(Questions.wayUp(j, this));
                     else {
+                        for (Journey.Thing x : p.things()) texts.add("thing | " + p.name() + " | " + x.name() + " | " + x.touch() + (x.why() == null ? "" : " | shut: " + x.why()));
                         Journey.Thing t = p.things().stream().filter(Journey.Thing::may).findFirst().orElse(null);
                         told(t == null || r.nextInt(3) == 0 ? j.leave() : j.touch(t.id(), 2));
                     }
@@ -191,10 +214,12 @@ class QuestionsTest {
     }
 
     @Test
-    void wholeJourneysArePlayedThroughTheBarAndEveryTextFits() {
+    void wholeJourneysArePlayedThroughTheBarAndEveryTextFits() throws java.io.IOException {
         Set<String> pictures = new TreeSet<>();
         Set<Journey.Step> steps = EnumSet.noneOf(Journey.Step.class);
         int asked = 0, won = 0;
+        String longest = "";
+        Set<String> texts = new TreeSet<>();
         for (long seed = 1; seed <= 40; seed++) {
             Walker w = new Walker(seed);
             for (int i = 0; w.j.step() != Journey.Step.OVER; i++) {
@@ -205,10 +230,14 @@ class QuestionsTest {
             won += w.j.end().won() ? 1 : 0;
             asked += w.asked;
             pictures.addAll(w.pictures);
+            if (w.longest.length() > longest.length()) longest = w.longest;
+            texts.addAll(w.texts);
         }
+        String file = System.getProperty("road.words");          // every text once, for whoever reads them over
+        if (file != null) Files.write(Path.of(file), texts);
         assertEquals(40, won, "every fight was won by hand");
         assertEquals(EnumSet.complementOf(EnumSet.of(Journey.Step.OVER)), steps, "every step was met");
-        System.out.println("QuestionsTest: " + asked + " questions in 40 journeys, pictures asked for: " + pictures);
+        System.out.println("QuestionsTest: " + asked + " questions in 40 journeys, the longest row " + longest.length() + " letters: " + longest + "; pictures asked for: " + pictures);
     }
 
     @Test

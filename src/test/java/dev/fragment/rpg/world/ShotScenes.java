@@ -160,7 +160,7 @@ final class ShotScenes {
         Route road = Route.of(p.t, p.t.stops.size());
         Guide g = new Guide();
         g.road(road);
-        g.step(new Next(Next.Kind.MEET, i, "It", "It is", "voice", "Go on.", "Go closer.", 16, 5, false), 0);
+        g.step(new Next(Next.Kind.MEET, i, "It", "voice", "Go on.", "Go closer.", 16, 5, false), 0);
         double[] top = p.tops.get(i);
         LandMap.Spot m = p.t.stops.get(i);
         Vector3d is = site.things().containsKey("speaker") ? site.things().get("speaker").at() : site.fightAt();

@@ -35,11 +35,11 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         /** "+30", "-6 health"; a level by its number. */
         public String text() {
             if (what.equals("level")) return "Level " + by;
-            if (what.equals("dice")) return (by > 0 ? "+" : "") + by + (Math.abs(by) == 1 ? " road die" : " road dice");
+            if (what.equals("dice")) return (by > 0 ? "+" : "") + by + (Math.abs(by) == 1 ? " strong enemy" : " strong enemies");       // (each die of the road makes one of those ahead stronger)
             return (by > 0 ? "+" : "") + by + (seat < 0 && !each ? "" : what.equals("flips") && Math.abs(by) == 1 ? " flip" : " " + what);
         }
 
-        /** Good for the band. (The road's dice are not: each makes an enemy ahead stronger.) */
+        /** Good for the band. (The road's dice are not.) */
         public boolean gain() {
             return what.equals("dice") ? by < 0 : by > 0;
         }
@@ -97,14 +97,10 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         List<Integer> faces = List.of();
         int needs = 0;
         if (d != null) {
-            if (word != null && !lines.isEmpty() && lines.getFirst().startsWith(word)) {        // (the first line says how it went: once is enough)
-                String rest = lines.removeFirst().substring(word.length()).strip();
-                if (!rest.isEmpty()) lines.addFirst(rest);
-            }
             List<Integer> f = new ArrayList<>(d.faces());
             f.sort((a, b) -> Boolean.compare(b == d.kept(), a == d.kept()));
             faces = List.copyOf(f.subList(0, Math.min(2, f.size())));
-            who = name.apply(d.seat()) + (faces.size() > 1 ? " rolls two dice" : " rolls") + (d.help() > 0 ? ", with help" : "");
+            who = name.apply(d.seat()) + (faces.size() > 1 ? ", best of two dice" : d.help() > 0 ? ", with help" : "");
             needs = Math.max(0, d.needs() - d.bonus());
             if (d.needs() > 0) sum = (d.help() > 0 ? d.kept() + " + " + d.help() + " = " + (d.kept() + d.help()) : "Rolled " + d.kept()) + ", needed " + needs;
         } else if (!lines.isEmpty()) {
@@ -125,15 +121,15 @@ public record Telling(int seat, List<Integer> faces, Mood mood, String who, Stri
         return new Telling(d == null ? -1 : d.seat(), faces, mood, who, word, needs, sum, List.copyOf(lines), chips);
     }
 
-    /** How a die went, in a few words, where the journey's own lines do not say it. */
+    /** How a die went, in a word or two. */
     static String said(String degree) {
         return switch (degree) {
-            case "crit" -> "It could not go better.";
+            case "crit" -> "Perfect!";
             case "hit" -> "It works.";
-            case "graze" -> "It only just works.";
-            case "miss" -> "It goes badly.";
+            case "graze" -> "Just enough.";
+            case "miss" -> "It fails.";
             case "quiet" -> "Not a sound.";
-            case "heard" -> "Something heard that.";
+            case "heard" -> "Heard!";
             case "rich" -> "A rich vein!";
             case "good" -> "It comes loose.";
             case "roof" -> "The roof shakes.";

@@ -49,6 +49,31 @@ In `rpg/words.json`: `say` (a card: `steps`) is the short one, `more` the long o
 | **frozen**, **numb** | Frozen: it can't act. Numb: only Strike or Guard | |
 | **almost dead** | Under a fifth of its health (a friend: under a third) | low, executed |
 
+## On the road
+
+A thing on the road is told as a number and the word its picture stands for: "+30 gold", "-6 health", "+1 flip each". For a die: what it brings, then "If not:"
+what it costs; the number it has to show stands on the die beside it. What he sees happen is not told, nor any number that flies to him with its picture: a call
+of the journey says only what he could not know by looking ("Next fight they strike first."). The chat window stays empty on a journey. `rules/Plain.java` builds
+these from the rules' own words, `foot/Next.java` holds the line that says what to do.
+
+| Word | What it means | Not |
+|---|---|---|
+| **strong enemy** | An enemy with something extra (armoured, swift, ...). "+1 strong enemy ahead" is one die more that the road holds | road die, elite, affix |
+| **next fight** | What the next one begins with: "they strike first", "you can strike first", "+1 Wolf", "you start chilled" | the next enemies lie in wait |
+| **a find** | A potion, food, gold or a torn page, by luck | something useful, loot |
+| **torn page** | Shows other cards, once | redraw, new draw |
+| **card step** | A card he holds goes one step up (each has three) | lesson, a step further, rank |
+| **the fire** | Where the day ends. "Heals less": he comes late | rest |
+| **evolve** | A spell takes another form for the rest of the run | becomes, changes |
+
+| Length | Letters at most |
+|---|---|
+| The line that says what to do now | 28 |
+| What an event or a place says | 70 |
+| An answer; why something is not possible | 22; 24 |
+| An enemy's card: what it does, what to do about it | 26, 24 |
+| A boss's line; a call or a refusal in a fight | 34; 24 |
+
 On the screen beside the texts: **health**, **mana**, **gold**, **food**, **torn page**, **camp**, **potion**.
 
 ## A good roll, exactly

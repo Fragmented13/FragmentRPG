@@ -302,7 +302,7 @@ class PageTest {
                             assertFalse(s.contains("\u2026"), what + ": cut short: " + s);
                             assertFalse(s.matches(".*\\b[Tt]he (Tank|Warrior|Mage|Healer)\\b.*"), what + " calls a hero by their class: " + s);
                         }
-                        if (r.price() == Page.Price.DIE) assertTrue(r.say().contains("Roll " + r.word()), what + ": the pill says " + r.word() + ", the text " + r.say());
+                        if (r.price() == Page.Price.DIE) assertTrue(r.say().contains(". If not: "), what + ": the pill says " + r.word() + ", the text not what else: " + r.say());
                         if (r.seat() < 0) assertTrue(!PageView.piece(S.kit, S.look, "Skill_", r.picture()).equals("Skill_Lock"), what + ": no picture for " + r.picture());
                     }
                     asked.merge(j.step().name(), 1, Integer::sum);
@@ -573,7 +573,7 @@ class PageTest {
     void theNightStandsBesideThePlates() {
         Journey j = PageScenes.evening(Rules.play(), S.data);
         List<PageView.Evening> all = PageView.evenings(S.kit, S.look, j.night(), PageScenes.BAND.length, s -> PageScenes.NAMES[s]);
-        assertEquals(List.of("Still free", "Cooks for everyone", "Still free", "Keeps watch"), all.stream().map(PageView.Evening::text).toList());
+        assertEquals(List.of("Still free", "Cooks", "Still free", "Keeps watch"), all.stream().map(PageView.Evening::text).toList());
         assertEquals(List.of(true, false, true, false), all.stream().map(PageView.Evening::free).toList());
         List<String> wrong = new ArrayList<>();
         UICommandBuilder cmd = S.start();
@@ -596,7 +596,7 @@ class PageTest {
         reads("the first page", S.first(-1), wrong);
         PageView.Four page = S.band(2);
         wrong.addAll(PageView.cut(S.kit, page));
-        assertEquals("You play the Mage. Three walk with you.", page.line());
+        assertEquals("You play the Mage.", page.line());
         assertTrue(S.kit.has(page.crest()), page.crest());
         for (dev.fragment.rpg.stage.Story.Hero h : dev.fragment.rpg.stage.Story.defaults().heroes()) {
             PageView.Walker w = page.walkers().getFirst();

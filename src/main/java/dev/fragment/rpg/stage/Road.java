@@ -1208,7 +1208,7 @@ public final class Road implements Asks {
         if (learner < 0) {
             for (int s : learners()) {
                 int n = lessons(s).size();
-                rows.add(Page.Row.of(classPicture(run.party.get(s).name), run.party.get(s).name, n == 1 ? "One card can go a step further." : n + " cards can go a step further.").face(s));
+                rows.add(Page.Row.of(classPicture(run.party.get(s).name), run.party.get(s).name, n == 1 ? "1 card can go a step up." : n + " cards can go a step up.").face(s));
             }
         } else {
             for (Journey.Lesson l : lessons(learner)) {
@@ -1219,9 +1219,9 @@ public final class Road implements Asks {
                 Cards.Card c = Cards.defaults().card(l.card());
                 rows.add(Page.Row.of(cardPicture(c), l.card(), sentence(c.text().get(Math.min(l.to(), c.text().size()) - 1))).price(Page.Price.WORD, "Step " + l.to()));
             }
-            if (learners().size() > 1) rows.add(Page.Row.of("walk", "Someone else", "Another hero learns."));
+            if (learners().size() > 1) rows.add(Page.Row.of("walk", "Someone else", ""));
         }
-        return new Page.Rows("A lesson", learner < 0 ? "Who learns?" : "Which card?", List.of("One card goes a step further."), null, rows, null, "Click again to choose");
+        return new Page.Rows("A lesson", learner < 0 ? "Who learns?" : "Which card?", learner < 0 ? List.of("1 card goes a step up.") : List.of(), null, rows, null, "Click it again");
     }
 
     /** What a hero holds of the cards, with how far each has come. */

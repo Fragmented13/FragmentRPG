@@ -21,7 +21,7 @@ import java.util.Map;
 public final class RoadBook {
     public static final String FILE = "rpg/road.json";
 
-    public record Land(String name, String gate) { }
+    public record Land(String name) { }
 
     /** One stop of a land: its day (4: the dawn of the boss), what it is, its level, its stage on the fights' scale of nine. */
     public record Stop(int day, String stop, int level, int stage) { }
@@ -74,7 +74,7 @@ public final class RoadBook {
     }
 
     public RoadBook(JsonObject o) {
-        for (JsonObject x : objects(o, "lands")) lands.add(new Land(Json.str(x, "name", ""), Json.str(x, "gate", "")));
+        for (JsonObject x : objects(o, "lands")) lands.add(new Land(Json.str(x, "name", "")));
         for (JsonObject x : objects(o, "stops")) {
             stops.add(new Stop(Json.whole(x, "day", 1), Json.str(x, "stop", null), Json.whole(x, "level", 1), Json.whole(x, "stage", 1)));
         }

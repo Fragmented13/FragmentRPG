@@ -199,22 +199,17 @@ public final class Chart {
         return switch (j.step()) {
             case WALK -> {
                 Journey.Ahead a = j.ahead();
-                String next = a.kind() == Journey.Kind.BOSS ? "The end of this land: " + a.name() + "." : a.hidden() ? "Next: nobody knows. The road is too quiet."
-                        : a.kind().pack() ? "Next: " + lower(a.kind() == Journey.Kind.MINI ? a.name() : a.look()) + "." : "Next: " + Next.in(a.name()) + ".";
+                String next = a.kind() == Journey.Kind.BOSS ? "The boss: " + a.name() + "." : "Next: " + (a.hidden() ? "nobody knows" : Next.in(a.kind().pack() && a.kind() != Journey.Kind.MINI ? a.look() : a.name())) + ".";
                 yield i == Stops.LAND - 1 ? next : next + " " + until(left);
             }
-            case FORK -> "The road splits here. Walk into the way you choose.";
-            case NIGHT, PICK -> j.where().day() >= 4 ? "At dawn you fight the boss." : "Your fire. At dawn the road goes on.";
+            case FORK -> "Pick a way. " + until(left);
+            case NIGHT, PICK -> j.where().day() >= 4 ? "At dawn: the boss." : "Your fire.";
             default -> i == Stops.LAND - 1 ? "The end of this land." : "Here. " + until(left);
         };
     }
 
     private static String until(int left) {
-        return left <= 0 ? "Then your fire." : left == 1 ? "One more stop, then your fire." : "Two more stops, then your fire.";
-    }
-
-    private static String lower(String s) {
-        return Next.in(s.startsWith("It has seen") ? "a strong enemy" : s);
+        return left <= 0 ? "Then your fire." : left == 1 ? "1 stop more, then your fire." : left + " stops more, then your fire.";
     }
 
     // ------------------------------------------------------------------------------------------------- kept with the journey

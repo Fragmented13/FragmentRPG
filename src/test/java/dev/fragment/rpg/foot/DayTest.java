@@ -230,7 +230,7 @@ class DayTest {
             if (j.step() == Journey.Step.PICK) {
                 boolean night = j.after() == Journey.Step.NIGHT;
                 int i = j.where().passed() % Stops.LAND, c = night ? Stops.night(i, r.size()) : Stops.before(i, r.size());
-                Next n = Next.learn(c, others().stream().map(BAND::get).toList(), "her", night, atFire, "lantern");
+                Next n = Next.learn(c, others().stream().map(BAND::get).toList(), night, atFire, "lantern");
                 g.step(n, way);
                 if (n.kind() != Next.Kind.LEARN) return n;
                 if (spot == null) {
@@ -264,7 +264,7 @@ class DayTest {
             Next n = g.next();
             walked.merge(n.kind(), 1, Integer::sum);
             assertNotNull(out.line(), at + ": no line");
-            assertTrue(Next.words(out.line()) <= Next.WORDS, at + ": a line of " + Next.words(out.line()) + " words: " + out.line());
+            assertTrue(out.line().length() <= Next.LETTERS, at + ": a line of " + out.line().length() + " letters: " + out.line());
             lines.add(out.line());
             double d = Math.hypot(g.aim().x() - x, g.aim().z() - z), middle = Math.hypot(r.stop(n.clearing()).x() - x, r.stop(n.clearing()).z() - z);
             boolean before = n.kind().ground() ? middle <= n.close() + 0.5 : d <= Math.max(4.5, n.kind() == Next.Kind.FORK || n.kind() == Next.Kind.LEARN ? n.close() + 1 : 0);
@@ -292,7 +292,7 @@ class DayTest {
             sinceCall += DT;
             if (out.call() != null) {
                 assertTrue(sinceCall >= Guide.AGAIN - 0.2, at + ": called again after " + sinceCall + " s");
-                assertTrue(Next.words(out.call()) <= Next.WORDS, out.call());
+                assertTrue(out.call().length() <= Next.LETTERS, out.call());
                 lines.add(out.call());
                 sinceCall = 0;
                 calls++;
@@ -574,7 +574,7 @@ class DayTest {
         for (double off : new double[]{0, 7, 12, 20, 30}) {
             Guide g = new Guide();
             g.road(road());
-            g.step(new Next(Next.Kind.QUIET, 5, "The road", "The road is", "quiet", "Walk on. The road is too quiet.", "Walk on. The road is too quiet.", 20, 12, false), 0);
+            g.step(new Next(Next.Kind.QUIET, 5, "The road", "quiet", "Too quiet. Be ready.", "Too quiet. Be ready.", 20, 12, false), 0);
             Route r = g.road();
             boolean met = false;
             for (double s = r.steps(4); s < r.steps(5) + 12 && !met; s += SPEED * DT) {
@@ -591,7 +591,7 @@ class DayTest {
     private static Guide at(Next.Kind k) {
         Guide g = new Guide();
         g.road(road());
-        g.step(new Next(k, 4, "The fire", "The fire is", "fire", "Night falls. Go to the fire.", "Night falls. Go to the fire.", 9, 0, false), 0);
+        g.step(new Next(k, 4, "The fire", "fire", "Night. Go to the fire.", "Night. Go to the fire.", 9, 0, false), 0);
         return g;
     }
 
@@ -736,7 +736,7 @@ class DayTest {
     void theBandNeverWalksIntoThePack() {
         Guide g = new Guide();
         g.road(road());
-        g.step(new Next(Next.Kind.FOES, 5, "3 on the road", "They are", "blades", "Walk on: something moves ahead.", "They sleep. Creep up and strike first.", 26, 17, false), 0);
+        g.step(new Next(Next.Kind.FOES, 5, "3 on the road", "blades", "Walk on: enemies ahead.", "Creep up and strike first.", 26, 17, false), 0);
         Leading lead = new Leading();
         Route r = g.road();
         for (double s = r.steps(4); s < g.aimSteps(); s += SPEED * DT) {
@@ -756,7 +756,7 @@ class DayTest {
     void whoIsTakenAwayIsFound() {
         Guide g = new Guide();
         g.road(road());
-        g.step(new Next(Next.Kind.MEET, 9, "The Old Seam", "The Old Seam is", "place", "Walk on: an old mine lies ahead.", "Go in and look round.", 16, 5, false), 0);
+        g.step(new Next(Next.Kind.MEET, 9, "The Old Seam", "place", "Walk on: an old mine.", "Go in.", 16, 5, false), 0);
         Route r = g.road();
         assertTrue(g.tick(r.stop(0).x(), 100, r.stop(0).z(), 0, 0, true, DT).carried());
         assertFalse(g.tick(r.stop(8).x(), 100, r.stop(8).z(), 0, 0, true, DT).carried());
@@ -773,19 +773,19 @@ class DayTest {
         Route half = new Route(stops, legs);
         Guide g = new Guide();
         g.road(half);
-        g.step(new Next(Next.Kind.FOES, 5, "3 on the road", "They are", "blades", "Walk on: something moves ahead.", "One is on watch. Come from behind.", 26, 17, false), 0);
+        g.step(new Next(Next.Kind.FOES, 5, "3 on the road", "blades", "Walk on: enemies ahead.", "Come at them from behind.", 26, 17, false), 0);
         Guide.Out o = g.tick(stops.get(3).x(), 100, stops.get(3).z(), 0, 0, true, DT);
-        assertEquals("Wait here. The road is still growing.", o.line());
+        assertEquals("Wait: the road is growing.", o.line());
         assertNotNull(o.mark());
         assertFalse(o.light());
         g.road(whole);
-        assertEquals("Walk on: something moves ahead.", g.tick(stops.get(4).x(), 100, stops.get(4).z(), 0, 0, true, DT).line());
+        assertEquals("Walk on: enemies ahead.", g.tick(stops.get(4).x(), 100, stops.get(4).z(), 0, 0, true, DT).line());
         assertEquals(whole.steps(5), g.aimSteps(), 0.5);
     }
 
     /** Every line a journey can say, over many journeys. */
     @Test
-    void noLineHasMoreThanEightWords() {
+    void noLineHasMoreThan28Letters() {
         Set<String> all = new TreeSet<>();
         for (long seed = 1; seed <= 25; seed++) {
             Walker w = new Walker(seed, road());
@@ -808,12 +808,12 @@ class DayTest {
         }
         List<String> ten = dev.fragment.rpg.stage.Story.defaults().heroes().stream().map(dev.fragment.rpg.stage.Story.Hero::name).toList();
         for (String a : ten) for (String b : ten) for (boolean night : new boolean[]{false, true}) for (List<String> who : List.of(List.<String>of(), List.of(a), List.of(a, b), List.of(a, b, "Otto"))) {
-            Next n = Next.learn(3, who, who.size() == 1 ? night ? "him" : null : null, night, true, "lantern");
+            Next n = Next.learn(3, who, night, true, "lantern");
             all.addAll(List.of(n.far(), n.near(), n.shut(true), n.shut(false), n.call(0, false), n.call(1, true)));
         }
         for (String s : all) {
-            assertTrue(Next.words(s) <= Next.WORDS, Next.words(s) + " words: " + s);
-            assertTrue(s.length() <= 52, s.length() + " letters: " + s);
+            assertTrue(s.length() <= Next.LETTERS, s.length() + " letters: " + s);
+            assertTrue(".!?".indexOf(s.charAt(s.length() - 1)) >= 0, s);
         }
         System.out.println("DayTest: " + all.size() + " lines in 25 journeys, the longest " + all.stream().mapToInt(String::length).max().orElse(0) + " letters");
     }

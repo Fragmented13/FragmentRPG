@@ -26,9 +26,9 @@ class GroundTest {
 
     private static Next step(Next.Kind k, int c) {
         return switch (k) {
-            case CAMP -> new Next(k, c, "The fire", "The fire is", "fire", "Go back to the fire.", "Choose what each hero does tonight.", Next.CAMP, 0, true);
-            case INSIDE -> new Next(k, c, "The Singing Stones", "The Singing Stones are", "place", "Go back, or walk on.", "Stand on the round plate: they will sing.", Next.PLACE, 0, true);
-            default -> new Next(k, c, "The road on", "The road is", "road", "One more tune, or go?", "One more tune, or go?", 6, 1, true);
+            case CAMP -> new Next(k, c, "The fire", "fire", "Go back to the fire.", "Give each hero a task.", Next.CAMP, 0, true);
+            case INSIDE -> new Next(k, c, "The Singing Stones", "place", "Go back, or walk on.", "Step on the round plate.", Next.PLACE, 0, true);
+            default -> new Next(k, c, "The road on", "road", "One more tune, or go?", "One more tune, or go?", 6, 1, true);
         };
     }
 
@@ -98,7 +98,7 @@ class GroundTest {
                 Guide g = new Guide();
                 g.ground((c, x, z) -> c == i && p.own(t, c, x, z));
                 g.road(road);
-                g.step(new Next(Next.Kind.FIRE, i, "The fire", "The fire is", "fire", "Night falls. Go to the lantern.", "Night falls. Go to the fire.", 9, 0, false), 0);
+                g.step(new Next(Next.Kind.FIRE, i, "The fire", "fire", "Night. Go to the lantern.", "Night. Go to the fire.", 9, 0, false), 0);
                 PlacePlan.Point fire = p.spots.get("fire");
                 if (fire != null) g.aim(m.x() + fire.x(), m.y() + 1, m.z() + fire.z());
                 boolean there = false;

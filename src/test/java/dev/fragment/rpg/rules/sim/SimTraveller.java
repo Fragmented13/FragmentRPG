@@ -342,7 +342,7 @@ public final class SimTraveller {
                     v = gold(n("PAY_ELITE")) + find(shown ? idOf(w.find(), "gold=purse", "food=food", "potion=potion", "page=page") : null);
                     if (n("E_LESSON") > 0) v += worth(List.of(word("lesson", (int) n("E_LESSON"))), -1, -1);
                 } else {
-                    String pay = idOf(w.pay(), "gold=gold", "food=food", "potion=potion", "lesson=lesson");
+                    String pay = idOf(w.pay(), "gold=gold", "food=food", "potion=potion", "card step=lesson");
                     v = gold(n("PAY_FIGHT")) + worth(List.of(word(pay, (int) n("N_" + pay.toUpperCase(java.util.Locale.ROOT)))), -1, -1);
                 }
                 RoadBook.Doing d = null;

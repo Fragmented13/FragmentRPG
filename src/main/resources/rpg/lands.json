@@ -31,7 +31,7 @@
       "name": "The Waking Wood", "line": "The road runs into the trees.", "instance": "Regions/Zone1_Seedling_Woods", "weather": "Zone1_Sunny_Fireflies"
     },
     "steppe": {
-      "name": "The Golden Reach", "line": "The trees end. Dry grass to the edge of the sky.", "instance": "Regions/Zone2_Golden_Steppes", "weather": "Zone2_Sunny", "hour": 7.2,
+      "name": "The Golden Reach", "line": "Dry grass to the edge of the sky.", "instance": "Regions/Zone2_Golden_Steppes", "weather": "Zone2_Sunny", "hour": 7.2,
       "side": ["Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Pathway", "Soil_Dirt_Dry", ""], "fill": "Soil_Dirt_Dry", "lampEvery": 13, "lampAside": 5,
       "dress": {
         "roadlamp": ["Furniture_Desert_Lantern_Tall"], "lantern": ["Furniture_Desert_Lantern"], "lamp": ["Furniture_Desert_Lantern_Tall"], "torch": ["Furniture_Desert_Torch"],

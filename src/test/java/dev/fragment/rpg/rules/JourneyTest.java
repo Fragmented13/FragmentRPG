@@ -156,7 +156,7 @@ class JourneyTest {
         assertNull(j.after(), "the mini-boss still lies there");
         assertEquals(3, j.run().level());
         Journey.Told told = j.first(2);
-        assertTrue(String.join(" ", told.lines()).startsWith("Night falls."), told.lines().toString());
+        assertTrue(told.changes().stream().anyMatch(c -> c.what() == Journey.What.HEALTH), "dusk has given back what it gives: " + told.changes());
         assertEquals(Journey.Step.NIGHT, j.after());
         assertEquals(List.of(0, 1, 2, 3), j.waiting());
         assertEquals(2, j.asked());
@@ -268,17 +268,15 @@ class JourneyTest {
         assertTrue(longest.lastKey() <= Journey.LINE, longest.lastEntry().toString());
     }
 
-    /** A sentence that says what something does (Angel, Dec 21): whole sentences, no percentage, no longer than a friend would talk. */
+    /** What something does, at a glance (Angel, Dec 25: "theres to much words"): a number and its word where a number does, no percentage. */
     private static void plain(String s, int most) {
-        assertFalse(s.isBlank() || s.contains("%") || s.contains("null") || s.contains("NaN"), s);
+        assertFalse(s.isBlank() || s.contains("%") || s.contains("null") || s.contains("NaN") || s.contains("  ") || s.contains(", ,") || s.contains(".."), s);
         assertTrue(s.length() <= most, s.length() + ": " + s);
-        assertTrue(s.endsWith(".") && (Character.isUpperCase(s.charAt(0)) || Character.isDigit(s.charAt(0))), s);
+        assertTrue(s.endsWith(".") && (Character.isUpperCase(s.charAt(0)) || Character.isDigit(s.charAt(0)) || "+-".indexOf(s.charAt(0)) >= 0), s);
     }
 
     private static void look(Journey j, TreeMap<Integer, String> longest) {
         List<String> all = new ArrayList<>(List.of(j.where().line(), j.where().name()));
-        if (j.step() == Journey.Step.PLACE) all.add(j.todo());               // "One more chest, or go?"
-        else plain(j.todo(), 61);
         switch (j.step()) {
             case WALK -> {
                 Journey.Ahead a = j.ahead();
@@ -295,9 +293,10 @@ class JourneyTest {
                 Set<Journey.Kind> kinds = EnumSet.noneOf(Journey.Kind.class);
                 for (Journey.Way w : f.ways()) {
                     assertTrue(kinds.add(w.kind()), "two ways of a kind");
-                    all.addAll(List.of(w.sign(), w.mouth()));
-                    if (w.kind() == Journey.Kind.EVENT && f.shown()) assertTrue(String.join(" ", w.lines()).length() <= 170, w.lines().toString());    // their own words
-                    else plain(String.join(" ", w.lines()), 170);
+                    all.addAll(List.of(w.what(), w.sign(), w.mouth()));
+                    assertTrue(w.what().length() <= 22, w.what());
+                    if (w.kind() == Journey.Kind.EVENT && f.shown()) assertTrue(String.join(" ", w.lines()).length() <= Events.SAID, w.lines().toString());    // their own words
+                    else plain(String.join(" ", w.lines()), f.shown() && w.kind().pack() ? 100 : Events.SAID);
                     if (w.pay() != null) all.add(w.pay());
                     if (w.find() != null) all.add(w.find());
                     assertTrue(w.lines().size() <= 4 && w.lines().stream().allMatch(x -> x.length() <= Journey.TEXT), w.lines().toString());
@@ -306,12 +305,13 @@ class JourneyTest {
             }
             case PLACE -> {
                 Journey.Place p = j.place();
-                all.addAll(List.of(p.name(), p.ask()));
-                plain(p.line(), 125);
+                all.add(p.name());
+                assertTrue(p.ask() == null || p.ask().length() <= Events.ASK, p.ask());
+                plain(p.line(), Events.SAID);
                 for (Journey.Thing t : p.things()) {
                     all.add(t.name());
-                    plain(t.touch(), 125);
-                    if (!t.may()) all.add(t.why());
+                    plain(t.touch(), Events.SAID);
+                    if (!t.may()) assertTrue(!t.why().isBlank() && t.why().length() <= 24, t.why());
                 }
             }
             case EVENT -> {
@@ -321,10 +321,10 @@ class JourneyTest {
                 assertTrue(s.answers().stream().anyMatch(Journey.Answer::open), s.id());
                 for (Journey.Answer a : s.answers()) {
                     all.add(a.text());
-                    plain(a.does(), 210);
+                    plain(a.does(), 120);
                     assertEquals(a.rolls(), !a.more().isEmpty());
-                    for (String m : a.more()) plain(m, 210);
-                    if (!a.open()) all.add(a.why());
+                    for (String m : a.more()) plain(m, 120);
+                    if (!a.open()) assertTrue(!a.why().isBlank() && a.why().length() <= 24, a.why());
                 }
             }
             case NIGHT -> {
@@ -332,16 +332,15 @@ class JourneyTest {
                 assertEquals(6, n.stations().size());
                 for (Journey.Station s : n.stations()) {
                     all.add(s.name());
-                    plain(s.line(), 125);
-                    if (!s.open()) all.add(s.why());
+                    plain(s.line(), Events.SAID);
+                    if (!s.open()) assertTrue(!s.why().isBlank() && s.why().length() <= 24, s.why());
                     for (Journey.Seat x : s.seats()) {
-                        if (x.may()) plain(x.line(), 125);
-                        else all.add(x.why());
+                        if (x.may()) plain(x.line(), Events.SAID);
+                        else assertTrue(!x.why().isBlank() && x.why().length() <= 24, x.why());
                     }
                 }
-                for (Journey.Sleeper x : n.free()) plain(x.line(), 125);
-                for (Journey.Good x : n.goods()) plain(x.line(), 125);
-                plain(n.way(), Journey.LINE);
+                for (Journey.Sleeper x : n.free()) plain(x.line(), 40);
+                for (Journey.Good x : n.goods()) plain(x.line(), 40);
             }
             default -> { }
         }
@@ -612,7 +611,7 @@ class JourneyTest {
         Journey.Told t = h.j.slip(MAGE);
         assertEquals(1, h.j.place().meter());
         assertEquals(hp, h.j.party().stream().map(u -> u.hp).toList(), "a wrong note costs nothing but the hum");
-        assertEquals(List.of("That was the wrong stone. One more wakes the dead."), t.lines());
+        assertEquals(List.of("One more mistake wakes the dead."), t.lines());
         h.j.touch("four", MAGE);
         g = gold(h);
         h.j.slip(MAGE);
@@ -642,7 +641,7 @@ class JourneyTest {
         Here h = since("fox");
         for (String t : List.of("root", "log", "bush")) h.j.touch(t, MAGE);
         assertFalse(h.j.place().mayStrike());
-        assertTrue(h.j.place().things().get(3).touch().startsWith("Wolves live in here, and they are awake."), h.j.place().things().get(3).touch());
+        assertTrue(h.j.place().things().get(3).touch().startsWith("Wolves live here. +20 gold"), h.j.place().things().get(3).touch());
         int g = gold(h);
         h.j.touch("den", MAGE);
         assertEquals(Met.SEEN, h.j.meeting().met(), "they are awake, and see him come");
@@ -699,8 +698,8 @@ class JourneyTest {
         String said = h.j.place().things().get(0).touch();
         Journey.Told t = h.j.touch("kneel", TANK);
         int got = t.changes().stream().filter(c -> c.what() == Journey.What.HEALTH).mapToInt(c -> c.to() - c.from()).sum();
-        assertEquals("You get " + got + " health back between you.", said);
-        assertEquals(List.of(said), t.lines());
+        assertEquals("+" + got + " health.", said);
+        assertEquals(List.of(), t.lines(), "its number goes by itself, with its picture");
         assertEquals(30 + Math.min(lack, Stats.round(h.j.n("SHRINE") * p(h, TANK).maxHp)), p(h, TANK).hp);
         assertThrows(IllegalArgumentException.class, () -> h.j.touch("bowl", TANK));
         Here o = way(Journey.Kind.SHRINE);
@@ -719,16 +718,16 @@ class JourneyTest {
         Journey.Answer heave = h.j.event().answers().get(0);
         int best = heave.best(), lose = Stats.round(0.15 * p(h, best).maxHp), mage = Stats.round(0.15 * p(h, MAGE).maxHp);
         assertTrue(heave.fits().contains(best), "one of the strong heaves");
-        assertEquals("Roll 10 or more: you get 30 gold. Lower: the " + p(h, best).name + " loses " + lose + " health. The next enemies lie in wait and strike first.", heave.does());
-        assertTrue(heave.more().contains("The Tank and the Warrior roll two dice and keep the better."), heave.more().toString());
-        assertTrue(h.j.does(0, MAGE).contains("the Mage loses " + mage + " health"), h.j.does(0, MAGE));
-        assertTrue(h.j.more(0, MAGE).get(3).startsWith("Somebody else may help: 1 to 4 more on the die"), h.j.more(0, MAGE).toString());
+        assertEquals("+30 gold. If not: -" + lose + " health, next fight they strike first.", heave.does());
+        assertTrue(heave.more().contains("Best of two dice: the Tank and the Warrior."), heave.more().toString());
+        assertTrue(h.j.does(0, MAGE).contains("-" + mage + " health"), h.j.does(0, MAGE));
+        assertTrue(h.j.more(0, MAGE).get(3).startsWith("A helper adds 1 to 4"), h.j.more(0, MAGE).toString());
         int was = p(h, MAGE).hp;
         h.dice.d20(2);
         Journey.Told t = h.j.answer(0, MAGE, -1);
         assertEquals("miss", t.die().degree());
         assertEquals(was - mage, p(h, MAGE).hp);
-        assertTrue(String.join(" ", t.lines()).startsWith("It goes badly. The Mage loses " + mage + " health. The next enemies lie in wait and strike first."), t.lines().toString());
+        assertEquals(List.of("Next fight they strike first."), t.lines(), "what the die and the numbers do not show");
     }
 
     // ---- the night
@@ -741,22 +740,19 @@ class JourneyTest {
         return h;
     }
 
-    /** The day is over: the line says so and where to go; at the fire the next one says what a hero may do; then where dawn is. */
+    /** The day is over: what the fire gives and the level go by with their own pictures, and nothing is told of them. */
     @Test
-    void theNightSaysWhereToGoAndWhatToDo() {
+    void dusk() {
         Here h = place("camp", "coop");
         p(h, TANK).hp -= 20;
         Journey.Told t = h.j.leave();
-        assertEquals("Night falls. The fire is lit up ahead: go to it.", t.lines().get(0));
-        assertEquals("It gives 10 health back between you. You reach level 2.", t.lines().get(1));
+        assertEquals(List.of(), t.lines());
+        assertTrue(t.changes().stream().filter(c -> c.what() == Journey.What.HEALTH).mapToInt(c -> c.to() - c.from()).sum() >= 10, "half of what the Tank lacks, and the level's: " + t.changes());
+        assertTrue(t.changes().stream().anyMatch(c -> c.what() == Journey.What.LEVEL && c.to() == 2), t.changes().toString());
         Journey j = picked(h.j);
-        assertEquals(t.lines().get(0), j.night().way());
-        assertEquals("Each hero does one thing before dawn: sleep, or one of these.", j.todo());
         for (int s = 0; s < 4; s++) j.sleep(s);
-        assertEquals("Everyone has a task. Take the road out: it is dawn.", j.todo());
-        for (Journey.Station s : j.night().stations()) assertEquals("Everyone has a task tonight", s.why());
-        j.dawn();
-        assertTrue(j.todo().startsWith("Enemies ahead") || j.ahead().hidden(), j.todo());
+        for (Journey.Station s : j.night().stations()) assertEquals("All have a task", s.why());
+        assertEquals(List.of("+1 strong enemy ahead."), j.dawn().lines());
     }
 
     @Test
@@ -993,7 +989,7 @@ class JourneyTest {
         int food = h.j.purse().food();
         h.j.arrive(Met.SEEN, -1, -1);
         Journey.Told t = lose(h.j);
-        assertEquals(List.of("The band falls. You wake at your last fire.", "Lose once more, and the run is over."), t.lines());
+        assertEquals(List.of("One more loss ends the run."), t.lines());
         assertEquals(Journey.Step.NIGHT, h.j.step());
         assertEquals(6, h.j.night().stations().stream().filter(s -> s.open() || s.task() == Journey.Task.TRAIN).count(), "every task is there to choose again");
         assertEquals(food, h.j.purse().food());

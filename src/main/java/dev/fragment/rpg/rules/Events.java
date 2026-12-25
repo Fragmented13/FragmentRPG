@@ -21,8 +21,8 @@ public final class Events {
     public static final String FILE = "rpg/events.json";
     /** The outcomes by degree, in {@link Dice}'s order. */
     public static final List<String> DEGREES = List.of("miss", "graze", "hit", "crit");
-    /** The longest line of an event's text, for a phone. */
-    public static final int LINE = 48;
+    /** The longest line of an event's text. And in all (Angel, Dec 25: too many words): what an event or a place says, an answer, what a place asks next. */
+    public static final int LINE = 48, SAID = 70, ANSWER = 22, ASK = 28;
     private static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald");
 
     public record Event(String id, String name, String speaker, List<String> text, List<Answer> answers) { }
@@ -98,6 +98,7 @@ public final class Events {
             boolean fine = text.size() == 1 || text.size() == 2;
             for (String t : text) fine &= !t.isEmpty() && t.length() <= LINE;
             if (!fine) err.add(at + ": text is one or two lines of at most " + LINE + " characters");
+            else if (String.join(" ", text).length() > SAID) err.add(at + ": text is longer than " + SAID);
             List<JsonObject> ans = RoadBook.objects(e, "answers");
             if (ans.size() < 2 || ans.size() > 3) err.add(at + ": two or three answers");
             Set<String> aids = new HashSet<>(), mine = new HashSet<>();
@@ -117,7 +118,7 @@ public final class Events {
 
     private static List<String> answer(String at, JsonObject a, Set<String> known, Set<String> creatures) {
         List<String> err = new ArrayList<>();
-        if (Json.str(a, "text", "").isEmpty()) err.add(at + ": text");
+        if (Json.str(a, "text", "").isEmpty() || Json.str(a, "text", "").length() > ANSWER) err.add(at + ": text is at most " + ANSWER + " characters");
         for (String x : List.of("pay", "hold")) {
             for (Map.Entry<String, Integer> c : costs(a, x).entrySet()) {
                 if (!Set.of("gold", "food").contains(c.getKey()) || c.getValue() <= 0) err.add(at + ": " + x + " " + c.getKey());

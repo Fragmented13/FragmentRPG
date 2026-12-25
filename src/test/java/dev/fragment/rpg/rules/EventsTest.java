@@ -42,6 +42,8 @@ class EventsTest {
         finds("no graze", broken(e -> answer(e, 0).remove("graze")));
         finds("no answer without a roll", broken(e -> e.getAsJsonArray("answers").remove(2)));
         finds("text is one or two lines", broken(e -> e.getAsJsonArray("text").add("x".repeat(Events.LINE + 1))));
+        finds("text is longer than 70", broken(e -> e.add("text", com.google.gson.JsonParser.parseString("[\"" + "x".repeat(40) + "\", \"" + "y".repeat(40) + "\"]"))));
+        finds("text is at most 22 characters", broken(e -> answer(e, 0).addProperty("text", "x".repeat(Events.ANSWER + 1))));
         finds("fits 'Crusader'", broken(e -> answer(e, 0).getAsJsonObject("check").getAsJsonArray("fits").add("Crusader")));
         finds("gold takes n", broken(e -> answer(e, 0).getAsJsonArray("hit").get(0).getAsJsonObject().addProperty("who", "each")));
         finds("dc", broken(e -> answer(e, 0).getAsJsonObject("check").addProperty("dc", 40)));
@@ -58,7 +60,7 @@ class EventsTest {
         assertEquals(6, b.stations.size());
         for (RoadBook.Place p : b.places.values()) {
             for (String f : p.foes()) assertTrue(D.enemy(f) != null, f);
-            assertTrue(p.line().length() <= 125 && p.ask().length() <= Events.LINE, p.id());        // line: one or two plain sentences
+            assertTrue(p.line().length() <= Events.SAID && p.ask().length() <= Events.ASK, p.id());
         }
         assertEquals("gold 30+hurt 10% roller", Word.told(Events.defaults().event("cart").answers().get(0).outcomes().get(1)));
     }

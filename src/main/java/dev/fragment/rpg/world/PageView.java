@@ -1116,9 +1116,9 @@ final class PageView {
 
     /** The first page of a journey: who walks it, and what lies before them. lands and stops: how many there are; left: how many fights may be lost and the road goes on. */
     static Four begins(List<Walker> four, String mine, int lands, int stops, int left) {
-        String line = "You play the " + mine + ". " + List.of("Nobody", "One", "Two", "Three", "Four", "Five").get(Math.max(0, Math.min(5, four.size() - 1))) + (four.size() <= 2 ? " walks" : " walk") + " with you.";
+        String line = "You play the " + mine + ".";
         return new Four("Crest_YourBand", false, line, four, List.of(new String[]{String.valueOf(lands), lands == 1 ? "land to cross" : "lands to cross"},
-                new String[]{String.valueOf(stops), "stops on the way"}, new String[]{String.valueOf(left), left == 1 ? "fight you may lose" : "fights you may lose"}), "Walk on when you are ready");
+                new String[]{String.valueOf(stops), "stops on the way"}, new String[]{String.valueOf(left), left == 1 ? "fight you may lose" : "fights you may lose"}), "Walk on when ready");
     }
 
     /** What the end's title says already, where the journey's own last line ends with it. */

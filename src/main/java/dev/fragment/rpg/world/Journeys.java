@@ -37,7 +37,7 @@ final class Journeys {
         return WAITING.contains(player);
     }
 
-    static final String MAKING = "A land is being made for you already: a moment (/rpg journey back if you would rather stay here).";
+    static final String MAKING = "Your land is opening: a moment. (/rpg journey back: stay here.)";
     /** Who has asked for a journey from home and waits for its land; and who of them has changed his mind meanwhile. */
     private static final Set<UUID> ASKED = ConcurrentHashMap.newKeySet(), STAYS = ConcurrentHashMap.newKeySet();
 
@@ -114,7 +114,7 @@ final class Journeys {
         Long t = TOLD.get(id);
         if (t != null && System.currentTimeMillis() - t < 60_000) return;
         told(id);
-        tell(player, Homes.of(world) != null ? "Your journey is saved where you left it: walk out through the gate to go on with it." : "Your journey is saved where you left it: /rpg journey goes on with it.", false);
+        tell(player, Homes.of(world) != null ? "Your journey is saved. Walk through the gate to go on." : "Your journey is saved: /rpg journey goes on with it.", false);
     }
 
     static final String USAGE = "/rpg journey [new] [seed], /rpg journey jump <land> <day> <stop>, /rpg journey night <land> <day>, /rpg journey here, /rpg journey back.";
@@ -197,9 +197,9 @@ final class Journeys {
         ASKED.add(id);
         Homes.Outside out = Homes.outside(store, ref);              // where he stands; from home, where he came home from
         Lands.Def d = Lands.get(land);
-        tell(player, d.name() + " is being made: some ten seconds. Your band is waiting there. Your hotbar and your bag stay shut until you are home again.", false);
+        tell(player, d.name() + " opens in about ten seconds. Your things are safe until you are home.", false);
         long asked = System.nanoTime();
-        Realm.make(land, landSeed, out.world(), out.at(), s -> tell(player, s, false)).thenCompose(r -> {
+        Realm.make(land, landSeed, out.world(), out.at(), s -> plugin.info("journey: %s for %s: %s", d.name(), player.getUsername(), s)).thenCompose(r -> {
             plugin.info("journey: %s made for %s in %.1f s", d.name(), player.getUsername(), (System.nanoTime() - asked) / 1e9);
             if (STAYS.remove(id)) {
                 r.remove();

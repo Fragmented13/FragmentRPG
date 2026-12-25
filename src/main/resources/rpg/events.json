@@ -7,8 +7,8 @@
    "name": "The Sunken Cart",
    "speaker": "A carter",
    "text": [
-    "My cart's sunk to the axles.",
-    "Heave it out and the load is half yours."
+    "My cart is stuck.",
+    "Heave it out, and half the load is yours."
    ],
    "answers": [
     {
@@ -127,8 +127,7 @@
    "name": "The Rope Toll",
    "speaker": "A bridge keeper",
    "text": [
-    "This rope bridge is mine.",
-    "Fifteen gold to cross."
+    "My bridge. 15 gold to cross."
    ],
    "answers": [
     {
@@ -182,7 +181,7 @@
     },
     {
      "id": "ford",
-     "text": "Wade the ford",
+     "text": "Wade across",
      "check": {
       "dc": 15,
       "fits": [
@@ -225,8 +224,7 @@
    "name": "The Weeping Saint",
    "speaker": "A stone saint",
    "text": [
-    "Water runs from the saint's stone eyes.",
-    "They say it heals those who kneel."
+    "Her tears heal whoever kneels."
    ],
    "answers": [
     {
@@ -297,8 +295,7 @@
    "name": "The Trork Dicers",
    "speaker": "A Trork dicer",
    "text": [
-    "Two Trorks squat over a pair of bones.",
-    "Twenty gold says you roll lower."
+    "20 gold says you roll lower than me."
    ],
    "answers": [
     {
@@ -343,8 +340,8 @@
    "name": "The Caged Owl",
    "speaker": "A caged owl",
    "text": [
-    "An owl beats its wings in a trapper's cage.",
-    "Free it, and it may fly ahead for you."
+    "An owl in a trap.",
+    "Free it, and it may scout for you."
    ],
    "answers": [
     {
@@ -395,7 +392,7 @@
     },
     {
      "id": "snares",
-     "text": "Rob the snares",
+     "text": "Rob the traps",
      "do": [
       {
        "do": "gold",
@@ -410,8 +407,8 @@
    "name": "The Cold Forge",
    "speaker": "An old smith",
    "text": [
-    "The forge is cold, the whetstone still true.",
-    "Sharpen, or sit by the ashes a while?"
+    "Sharpen your blades on my stone,",
+    "or rest a while."
    ],
    "answers": [
     {
@@ -484,8 +481,8 @@
    "name": "The Bone Heap",
    "speaker": "A rattle in the dark",
    "text": [
-    "A heap of bones, a satchel under it.",
-    "Something in the heap still twitches."
+    "A bag lies under the bones.",
+    "Something in there still moves."
    ],
    "answers": [
     {
@@ -628,8 +625,8 @@
    "name": "The Fallen Tunnel",
    "speaker": "A miner",
    "text": [
-    "The tunnel's come down.",
-    "Dig through, or take the long way round?"
+    "The tunnel fell in.",
+    "Dig through, or go the long way round."
    ],
    "answers": [
     {
@@ -777,8 +774,8 @@
    "name": "The Rock Spring",
    "speaker": "A water seller",
    "text": [
-    "Clear water wells from the rock.",
-    "Drink your fill, or bottle it?"
+    "Clear water from the rock.",
+    "Drink it, or bottle it?"
    ],
    "answers": [
     {
@@ -847,13 +844,13 @@
    "name": "The Trork Runaway",
    "speaker": "A Trork runaway",
    "text": [
-    "A Trork with a pack of stolen goods.",
-    "Keep quiet and I'll sell you cheap."
+    "Don't give me away, and the next trader",
+    "sells to you cheap."
    ],
    "answers": [
     {
      "id": "bargain",
-     "text": "Bargain",
+     "text": "Make a deal",
      "check": {
       "dc": 15,
       "fits": [
@@ -916,7 +913,7 @@
    "speaker": "An empty hut",
    "text": [
     "A pot bubbles on a dead fire.",
-    "It may bring luck. It may be poison."
+    "Luck, or poison?"
    ],
    "answers": [
     {
@@ -981,8 +978,8 @@
    "name": "The Hooded Keeper",
    "speaker": "A hooded keeper",
    "text": [
-    "Give me food, and I take 2 dice off the road.",
-    "Or play me for 3."
+    "Feed me, and fewer strong enemies wait",
+    "for you. Or play me."
    ],
    "answers": [
     {
@@ -1000,7 +997,7 @@
     },
     {
      "id": "dice",
-     "text": "Dice with him",
+     "text": "Play dice",
      "check": {
       "dc": 15,
       "fits": [
@@ -1048,9 +1045,9 @@
   {
    "id": "climber",
    "name": "The Fallen Climber",
-   "speaker": "A climber's raven",
+   "speaker": "A fallen climber",
    "text": [
-    "A climber lies where the rope gave way.",
+    "He fell when the rope broke.",
     "His pack is still full."
    ],
    "answers": [

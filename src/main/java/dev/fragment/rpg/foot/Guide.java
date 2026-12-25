@@ -331,9 +331,11 @@ public final class Guide {
         return middle > stop.half() + 1.5 && on.steps() > route.steps(next.clearing()) + stop.half() + 1.5 && (on.off() < 4 || middle > Next.PLACE + 4);
     }
 
+    static final String GROWS = "Wait: the road is growing.";
+
     private String line(boolean in) {
-        if (unknown) return "Wait here. The road is still growing.";
-        if (alarmed && next.kind() == Next.Kind.FOES) return "They have seen you! Meet them.";
+        if (unknown) return GROWS;
+        if (alarmed && next.kind() == Next.Kind.FOES) return "They saw you. Fight!";
         return in ? next.near() : next.far();
     }
 
@@ -350,7 +352,7 @@ public final class Guide {
         String not = null;
         if (next.kind() == Next.Kind.FORK && !unknown && on.leg() == next.clearing()) {       // a way that is none of this fork's
             end = route.parting(on.leg()) + CHOSEN;
-            not = "No way through there. Choose another.";
+            not = "No way there. Pick another.";
         }
         double beyond = in ? 0 : on.steps() - end;
         double behind = Math.min(lo - on.steps(), off - ROUND);          // the road he came by may bend round the clearing: only who is really away from it is behind it
@@ -360,7 +362,7 @@ public final class Guide {
         String said = null;
         if (saidWhy > 5) {
             saidWhy = 0;
-            said = unknown ? "Wait here. The road is still growing." : not != null ? not : next.shut(past);
+            said = unknown ? GROWS : not != null ? not : next.shut(past);
         }
         double open = past ? end : lo;
         if (d > FIRM) {

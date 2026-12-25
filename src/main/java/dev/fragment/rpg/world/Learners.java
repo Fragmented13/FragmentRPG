@@ -118,7 +118,7 @@ final class Learners {
     Next next(int at, String mark) {
         List<Integer> left = left();
         List<String> who = left.contains(mine()) ? List.of() : left.stream().map(o::name).toList();
-        return Next.learn(at, who, who.isEmpty() ? null : her(left.getFirst()), night(), o.byFire(), mark);
+        return Next.learn(at, who, night(), o.byFire(), mark);
     }
 
     /** How one of them is spoken of, as the story has it: "her"; null for whoever has no name there. */
@@ -191,17 +191,17 @@ final class Learners {
         }
         o.guide.people(marks, names);
         if (next < 0) o.hint(null, null, true);
-        else o.hint(o.name(next), by ? shows(next) : "Walk up to " + (her(next) == null ? "them" : her(next)) + ", or press F from here.", true);
+        else o.hint(o.name(next), by ? shows(next) : "Go " + (her(next) == null ? "there" : "to " + her(next)) + ", or press F.", true);
     }
 
     /** What F does before one of them: what there is to pick, in the order it comes. */
     private String shows(int seat) {
         Journey.Due d = o.journey.due(seat);
         List<String> what = new ArrayList<>();
-        if (d.forms() > 0) what.add("what a spell becomes");
-        if (d.cards() > 0) what.add(d.cards() == 1 ? "a card" : d.cards() == 2 ? "two cards" : d.cards() + " cards");
-        if (d.skills() > 0) what.add("a spell to let go");
-        return what.isEmpty() ? "See what they have learned." : "Pick " + String.join(", then ", what) + ".";
+        if (d.forms() > 0) what.add("Evolve a spell.");
+        if (d.cards() > 0) what.add(d.cards() == 1 ? "Pick a card." : "Pick " + d.cards() + " cards.");
+        if (d.skills() > 0) what.add("Drop a spell.");
+        return what.isEmpty() ? "Learned something." : String.join(" ", what);
     }
 
     /** The one he means: whoever stands nearest; whoever is left, if none of them is there to be seen. */

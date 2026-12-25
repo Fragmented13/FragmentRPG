@@ -350,8 +350,8 @@ final class Home {
         boolean his = player.getUuid().equals(owner), news = his && book.seen() < book.runs().size();
         later(1200, () -> {
             if (!ref.isValid()) return;
-            player.sendMessage(Message.raw("Out through the gate begins a journey. /rpg home back goes to your own world.").color("#9fe39a"));
-            EventTitleUtil.showEventTitleToPlayer(player, Message.raw("The Near End"), Message.raw(his ? plan.stage(stage).line() : "Somebody else's home. Look all you like."), true, null, 4.5f, 1.2f, 1.2f);
+            player.sendMessage(Message.raw("Through the gate: a journey. /rpg home back: your own world.").color("#9fe39a"));
+            EventTitleUtil.showEventTitleToPlayer(player, Message.raw("The Near End"), Message.raw(his ? plan.stage(stage).line() : "Somebody else's home."), true, null, 4.5f, 1.2f, 1.2f);
         });
         info("%s is home: stage %d, %d of %d runs on the path", player.getUsername(), stage, path.size(), book.runs().size());
         if (news) {
@@ -418,7 +418,7 @@ final class Home {
     }
 
     private void came(String who) {
-        tell("Something has come home", who.equals(HomePlan.KEEPER) ? "It is Tally's name. He is at the shelf with it." : "It is " + who + "'s. " + who + " is at the shelf with it.");
+        tell("Something has come home", (who.equals(HomePlan.KEEPER) ? "Tally's name" : who + "'s") + ". See the shelf.");
     }
 
     /** How near one comes to the two at the shelf until they go on talking, and whoever is in earshot reads it. */
@@ -472,8 +472,7 @@ final class Home {
 
     /** What is to come, in plain words. */
     private String next() {
-        if (left <= 0) return "Everything that was out there has come in.";
-        return left == 1 ? "One more run, and what drifts out there is here." : "What drifts out there needs " + left + " more steps: a lost run is one, a won run is two.";
+        return left <= 0 ? "All of it has come in." : left == 1 ? "Next: 1 more run." : "Next: " + left + " steps. A lost run is 1, a won run 2.";
     }
 
     /** Turns what stands into another state: whole at once, or layer by layer from below. */
@@ -549,7 +548,7 @@ final class Home {
             if (at.y < HomeBlocks.GROUND - DEEP) {
                 info("%s fell at %.0f %.0f and stands at the gate again", p.getUsername(), at.x, at.z);
                 store.putComponent(ref, Teleport.getComponentType(), Teleport.createForPlayer(arrival()));
-                if (now - w.told > 6000) EventTitleUtil.showEventTitleToPlayer(p, Message.raw("The road puts you back at its gate"), Message.raw("It does that. Nobody knows why."), false, null, 2.5f, 0.4f, 0.8f);
+                if (now - w.told > 6000) EventTitleUtil.showEventTitleToPlayer(p, Message.raw("Back at the gate"), Message.raw("The road does that."), false, null, 2.5f, 0.4f, 0.8f);
                 w.told = now;
                 w.out = false;
                 continue;
@@ -602,8 +601,8 @@ final class Home {
             if (o == null || Math.hypot(o.x() - at.x, o.z() - at.z) > READ) continue;
             want.put(s, new Vector3d(o.x(), o.y() + HomeBlocks.GROUND, o.z()));
             say.put(s, switch (s) {
-                case "gate" -> FootSaves.any(owner) ? "Your journey goes on through here" : "A journey begins through here" + (book.asked().isEmpty() ? "" : ", with " + String.join(" and ", book.asked()));
-                case "shelf" -> book.brought().isEmpty() ? "Eleven empty places: a won run fills one" : book.brought().size() + " of " + plan.shelf().size() + " lost things are home";
+                case "gate" -> FootSaves.any(owner) ? "Go on with your journey" : "Begin a journey" + (book.asked().isEmpty() ? "" : " with " + String.join(" and ", book.asked()));
+                case "shelf" -> book.brought().size() + " of " + plan.shelf().size() + " lost things home";
                 default -> next();
             });
         }

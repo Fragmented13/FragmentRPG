@@ -361,7 +361,7 @@ class WayHudTest {
                     int wide = WayHud.words(j.fork().ways().size());
                     List<String> l = WayHud.wrap(String.join(" ", w.lines()), WayHud.n("fork", "px"), wide, WayHud.n("fork", "lines"));
                     assertFalse(l.getLast().endsWith("..."), "a way's words are cut: " + w.lines());
-                    assertEquals(w.sign(), WayHud.cut(w.sign(), WayHud.n("fork", "name"), wide));
+                    assertEquals(w.what(), WayHud.cut(w.what(), WayHud.n("fork", "name"), wide));
                 }
                 if (seed <= 6 && (step++ % 3 == 0 || s.split())) sheet(s, line, (step & 1) == 0);
                 now[0] = t.step(j);
