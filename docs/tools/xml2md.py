@@ -1,11 +1,14 @@
 """Turns a saved read of a design-doc tab (JSON holding the tab's xml) into Markdown, for the copies kept in the repo.
-python3 xml2md.py <saved read.json> <out.md>"""
+python3 xml2md.py <saved read.json> [<the next part.json> ...] <out.md>
+A long tab comes in parts: read on with the "next" each part names (first the rest of a list or a table, then the rest of the tab) and
+give all of them, in order."""
 import json
 import sys
 import xml.etree.ElementTree as ET
 
 
 def load(path):
+    """The xml of one part, its revision, and what comes after it (None: nothing)."""
     raw = open(path, encoding="utf-8").read()
     arr = json.loads(raw)
     for part in arr:
@@ -13,10 +16,54 @@ def load(path):
         if t.lstrip().startswith("{"):
             obj, _ = json.JSONDecoder().raw_decode(t.lstrip())
             if "data" in obj and "xml" in obj["data"]:
-                if obj["data"].get("complete") is False:        # a long tab comes in parts: a copy made of the first would lose the rest
-                    raise SystemExit("only a part of the tab was read; go on with " + json.dumps(obj["data"].get("next")) + ", or make the same edits in the copy")
-                return obj["data"]["xml"], obj["data"]["rev"]
+                return obj["data"]["xml"], obj["data"]["rev"], obj["data"].get("next") if obj["data"].get("complete") is False else None
     raise SystemExit("no xml in " + path)
+
+
+def whole(el, last=None):
+    """Ids are printed short after the first of a session (.90): all in full, so that a list which goes on in the next part is known again."""
+    last = last if last is not None else [""]
+    i = el.get("id")
+    if i:
+        if i.startswith("."):
+            el.set("id", last[0] + i)
+        else:
+            last[0] = i.rsplit(".", 1)[0]
+    for c in el:
+        whole(c, last)
+    return el
+
+
+def together(paths):
+    """The parts of a tab as one."""
+    root, revs, rest = None, set(), None
+    for path in paths:
+        xml, rev, rest = load(path)
+        el = whole(ET.fromstring(xml))
+        revs.add(rev)
+        blocks = [b for b in el if b.tag != "gap"]
+        if root is None:
+            root = ET.Element("doc")
+        have = {b.get("id"): b for b in root}
+        for b in blocks:
+            old = have.get(b.get("id"))
+            if old is None:
+                root.append(b)
+                continue
+            for g in [g for g in old if g.tag == "gap"]:        # the list or table that was cut short goes on
+                old.remove(g)
+            items = {c.get("id") for c in old}
+            for c in b:
+                if c.tag != "gap" and c.get("id") not in items:
+                    old.append(c)
+    if rest is not None:            # a copy made of a part would lose the rest
+        raise SystemExit("only a part of the tab was read; go on with " + json.dumps(rest))
+    if len(revs) > 1:
+        raise SystemExit("the parts are of different revisions, %s: read it again" % sorted(revs))
+    left = [b.tag for b in root.iter() if b.tag == "gap"]
+    if left:
+        raise SystemExit("%d gaps are left: a part is missing" % len(left))
+    return root, revs.pop()
 
 
 def inline(el):
@@ -98,10 +145,9 @@ def block(el, out, depth=0):
             out.append(text)
 
 
-xml, rev = load(sys.argv[1])
-root = ET.fromstring(xml)
+root, rev = together(sys.argv[1:-1])
 out = []
 for el in root:
     block(el, out)
-open(sys.argv[2], "w", encoding="utf-8").write("\n\n".join(out) + "\n")
-print(sys.argv[2], "rev", rev, len(out), "blocks")
+open(sys.argv[-1], "w", encoding="utf-8").write("\n\n".join(out) + "\n")
+print(sys.argv[-1], "rev", rev, len(out), "blocks")
