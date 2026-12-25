@@ -326,7 +326,9 @@ final class Voices implements JourneyEar {
             }
         });
         guarded("the caption on foot", () -> {
-            if (last > 0 && (o.state == OnFoot.State.ASK || o.state == OnFoot.State.TELL)) speech.hold(now, now - last);
+            boolean taken = o.taken();
+            speech.hush(taken, now, last > 0 ? now - last : 0);
+            if (last > 0 && !taken && o.state == OnFoot.State.TELL) speech.hold(now, now - last);
             last = now;
             speech.tick(store, now, o.state != OnFoot.State.ASK);
             Voice.Said s = speech.speaks(now);
@@ -417,13 +419,21 @@ final class Voices implements JourneyEar {
     }
 
     @Override
+    public boolean speaks(OnFoot o) {
+        return speech.busy();
+    }
+
+    @Override
     public boolean holds(OnFoot o, int seat) {
         return gate != null && gate.place(seat) != null;
     }
 
     @Override
-    public void calls(OnFoot o, int seat, String line) {
-        guarded("somebody calls", () -> speech.say(o.band.members.get(seat).shown(), line, 0));
+    public boolean calls(OnFoot o, int seat, String line) {
+        return guarded("somebody calls", () -> {
+            speech.say(o.band.members.get(seat).shown(), line, 0);
+            return true;
+        }, false);
     }
 
     @Override

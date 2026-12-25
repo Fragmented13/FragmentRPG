@@ -483,8 +483,6 @@ def pieces():
     o["SlabAlly"] = (slab(40, 40, "ally"), 11)
     o["SlabDim"] = (slab(44, 44, field=((20, 25, 33), (13, 17, 24)), alpha=236), 12)
     o["Head"] = (fill(24, 24, HEAD, HEAD_LO, foot=(58, 86, 124)), 6)
-    o["Row"] = (fill(24, 24, (38, 50, 70), (31, 42, 59), alpha=235, c=3), 6)
-    o["RowOn"] = (fill(28, 28, (72, 62, 44), (52, 44, 34), alpha=245, c=3, edge=GOLD), 7)
     o["Pill"] = (fill(24, 24, (13, 18, 27), (9, 13, 20), alpha=206, c=4), 7)
     o["PillWarn"] = (slab(36, 30, "ember", c=5, rim=2, pad=4, field=((62, 22, 12), (36, 11, 8)), alpha=238), 10)
     o["Lip"] = (lip(40, 40), 12)

@@ -177,6 +177,14 @@ final class WayHud extends CustomUIHud {
         picture = piece;
     }
 
+    /** A crest stands where the strip does (a land's name, a level): the strip is away for as long, and says what it had to say after it. */
+    private boolean quiet;
+
+    void quiet(boolean on, long now) {
+        quiet = on;
+        if (on && line != null) news = now + NEWS;
+    }
+
     /** What has just happened, or null for nothing: it takes the strip for as long as it is told. */
     void told(String t) {
         said = t == null || t.isBlank() ? null : t;
@@ -190,7 +198,7 @@ final class WayHud extends CustomUIHud {
     }
 
     private void unroll(long now) {
-        String want = said != null ? said : line != null && now < news ? line : null;
+        String want = quiet ? null : said != null ? said : line != null && now < news ? line : null;
         if (want != null && !want.equals(on)) {
             if (on != null && open > ROLL / 2) open = ROLL / 2;                 // the next thing: the strip starts out of itself again, so that it is seen
             on = want;
@@ -209,7 +217,7 @@ final class WayHud extends CustomUIHud {
         }
         s.show("#RpgWayLine", open > 0);
         if (open == 0) on = null;
-        if (counts == null) {
+        if (counts == null || quiet) {
             s.show("#RpgWayTold", false);
             return;
         }

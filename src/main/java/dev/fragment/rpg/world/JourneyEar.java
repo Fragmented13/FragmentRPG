@@ -28,13 +28,20 @@ interface JourneyEar {
         return null;
     }
 
+    /** Somebody is saying something, or is about to. */
+    default boolean speaks(OnFoot o) {
+        return false;
+    }
+
     /** One of the band has something else to do for now (they wait at the gate to be met): nobody sends them anywhere. */
     default boolean holds(OnFoot o, int seat) {
         return false;
     }
 
-    /** The one of this seat calls out to the player where to go: whoever listens may show it. */
-    default void calls(OnFoot o, int seat, String line) { }
+    /** The one of this seat calls out to the player where to go: whoever listens may show it, and says so (true): then it stands nowhere else. */
+    default boolean calls(OnFoot o, int seat, String line) {
+        return false;
+    }
 
     /** One of the band has just learned something the player chose for them (form: a spell of theirs has become another; else a card): they may say a word. */
     default void learned(OnFoot o, int seat, boolean form) { }

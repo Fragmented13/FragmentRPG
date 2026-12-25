@@ -326,9 +326,9 @@ The three games round by round, and the dice box that rolled the second and the 
 
 The core of this draft went into a rules model beside v0.3 on Dec 10 and was tuned to today's target. Both test parties cleared 66% of runs. This section is the record of that step. Your calls on it and the first slice are in the section after it. Rules v0.3 is untouched and stays the game's rules.
 
-**In the model**** at that step****:** the die and its four results, two dice, small dice for Chill and Buffet, the flip, the rolled order, two ranks with cover, enemies with range aiming at the back rank, going on, the breather and the camp, food, the Dungeon's dice, and doors.
+**In the model at that step:** the die and its four results, two dice, small dice for Chill and Buffet, the flip, the rolled order, two ranks with cover, enemies with range aiming at the back rank, going on, the breather and the camp, food, the Dungeon's dice, and doors.
 
-**Not in it ****at that step****:** class powers, reactions, trophies, dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
+**Not in it at that step:** class powers, reactions, trophies, dice as gear, weapon properties, rank passives, styles, each creature's trick, camp actions, events as checks, the nemesis. With none of the heroes' tools in, none of the enemies' tricks is in either.
 
 | The enemies' numbers | Rules v0.3 | The d20 core, tuned |
 | --- | --- | --- |
@@ -812,7 +812,7 @@ The other five stand as measured in "Styles in the simulator". A style is offere
 
 **The retune.** Styles lift heroes and not allies, so the step that makes enemies hit harder for each hero after the first goes from 20% to 22.3%. Two fails allowed, 1,000 runs:
 
-| | Four heroes | A hero, three allies | Four heroes, no healer | A hero, no healer |
+|  | Four heroes | A hero, three allies | Four heroes, no healer | A hero, no healer |
 | --- | --- | --- | --- | --- |
 | Before styles | 65.1 | 65.4 | 56.3 | 61.6 |
 | Styles, retuned | 66.9 | 66.6 | 66.1 | 62.5 |
@@ -1010,19 +1010,19 @@ You asked on Dec 16 for the game to be reviewed and built on without questions. 
 
 In the model this is the key `CARDS`. With it off, the rules of Dec 13 play as they did, roll for roll. The cards themselves are one data file that the model and the game both read, so a new card is a row and not new code. Measured at 1,000 runs: with the cards at the enemies' numbers of Dec 13, four heroes clear 70.2% and the Mage with allies 71.8%. With enemies 2% harder, 67.7% and 66.4%: that was 0.2.0. Since 0.2.1 an evolution asks for its card at rank II, because rank III and a deed had put it out of reach (0.28 evolutions a run for four heroes and 0.01 for the Mage with allies; now 1.77 and 0.26). Enemies were tuned again to that, to 1.832 and the bosses to 2.098: four heroes clear 67.8% and the Mage with allies 66.0% at 3,000 runs. That is what the game plays since 0.2.1 (installed Dec 16, booted, not yet seen in your game), as a named set of the model called play; the model's own defaults are still the rules of Dec 13 until the tables are made again.
 
-## Elements, a chosen defence and enemies that read the party (Claude's call, Dec 16; yours to overrule)
+## Elements, a chosen defence and enemies that read the party (Claude’s call, Dec 16; yours to overrule)
 
-Since 0.3.0 the game plays everything in this section on top of the cards. Each part is one key in the model, and with the key off the rules play as 0.2.1 had them. The model's set `play021` holds the old numbers.
+Since 0.3.0 the game plays everything in this section on top of the cards. Each part is one key in the model, and with the key off the rules play as 0.2.1 had them. The model’s set `play021` holds the old numbers.
 
 | Part | What plays | Key |
 | --- | --- | --- |
-| Elements | A move is fire, ice, earth, storm, light or plain. The Healer's Strike is light | `ELEMENTS` |
-| Weak | The status lands for sure, even on a graze. The blow does a quarter more. Half the move's mana comes back | `WEAK_DMG` 1.25, `WEAK_MANA` 0.5 |
+| Elements | A move is fire, ice, earth, storm, light or plain. The Healer’s Strike is light | `ELEMENTS` |
+| Weak | The status lands for sure, even on a graze. The blow does a quarter more. Half the move’s mana comes back | `WEAK_DMG` 1.25, `WEAK_MANA` 0.5 |
 | Resists | Half the damage. The status is read as on any target | `RESIST_DMG` 0.5, `RESIST_RIDER` 0 |
-| Reactions | One seat's status, then another seat's element. Icebreak (Chill, earth): the hit is a crit and the Chill ends. Sunburst (Burn, light): the rest of the Burn lands at once. Topple (Stagger, storm): it loses its next action; a boss does 70% on its next move instead. Wildfire (Burn, storm): the Burn spreads along its rank. A plain Strike sets nothing off | `REACT`, `REACT_STRIKE` 0, `TOPPLE_BOSS` 0.7 |
-| Dazzle | The Healer's Strike dazzles for 2 turns when its die meets the Ward, as any status does: blows on that enemy crit one face lower | `DAZZLE_TURNS` 2, `DAZZLE_FACE` 1 |
-| Guard | A guarding member's first blow that would take a third of its health grazes instead, at no cost | `GUARD_SIDE` |
-| The Warrior's Strike | Brings half again as much mana | `STRIKE_FLOW_BY.Warrior` 1.5 |
+| Reactions | One seat’s status, then another seat’s element. Icebreak (Chill, earth): the hit is a crit and the Chill ends. Sunburst (Burn, light): the rest of the Burn lands at once. Topple (Stagger, storm): it loses its next action; a boss does 70% on its next move instead. Wildfire (Burn, storm): the Burn spreads along its rank. A plain Strike sets nothing off | `REACT`, `REACT_STRIKE` 0, `TOPPLE_BOSS` 0.7 |
+| Dazzle | The Healer’s Strike dazzles for 2 turns when its die meets the Ward, as any status does: blows on that enemy crit one face lower | `DAZZLE_TURNS` 2, `DAZZLE_FACE` 1 |
+| Guard | A guarding member’s first blow that would take a third of its health grazes instead, at no cost | `GUARD_SIDE` |
+| The Warrior’s Strike | Brings half again as much mana | `STRIKE_FLOW_BY.Warrior` 1.5 |
 | The first boss | 12% less damage | `BOSS1` 0.88 |
 | Nobody in front | The sturdiest member stands in front with 2 more Armour | `FRONT_STAND` |
 | Enemies read the party | The next heading | `SEATS` |
@@ -1038,17 +1038,17 @@ Since 0.3.0 the game plays everything in this section on top of the cards. Each 
 | Aberrant Brute | Light | Earth |
 | Trork Chieftain | Ice | Fire |
 
-On the screen, with a move raised, each enemy's plate says Weak or Resists for that move, the move's card counts them, and the word is said over the target when the blow lands. A reaction's name is said over whoever struck.
+On the screen, with a move raised, each enemy’s plate says Weak or Resists for that move, the move’s card counts them, and the word is said over the target when the blow lands. A reaction’s name is said over whoever struck.
 
 ### Enemies read the party
 
-The weights and readings under this heading are 0.3.0's. Since 0.4.0 the Healer's seat is 0.90, the boss's damage is 1.95 and twelve of the sixteen lone weights have moved: the numbers that play now are in the next section, under "The numbers that changed with the keys".
+The weights and readings under this heading are 0.3.0’s. Since 0.4.0 the Healer’s seat is 0.90, the boss’s damage is 1.95 and twelve of the sixteen lone weights have moved: the numbers that play now are in the next section, under “The numbers that changed with the keys”.
 
-Enemies used to grow by the number of heroes and nothing else. Measured at 1,000 runs, that left a Tank alone with Bear, Wolf and Owl at 14.9% and a Healer at 38.6%, beside the Warrior's 58.5% and the Mage's 64.8%. Now each seat has a weight, and enemy damage grows by 26.7% for each weight past the first (`SEAT_STEP`).
+Enemies used to grow by the number of heroes and nothing else. Measured at 1,000 runs, that left a Tank alone with Bear, Wolf and Owl at 14.9% and a Healer at 38.6%, beside the Warrior’s 58.5% and the Mage’s 64.8%. Now each seat has a weight, and enemy damage grows by 26.7% for each weight past the first (`SEAT_STEP`).
 
 **Several heroes.** Tank 0.68, Warrior 1.08, Mage 1.30, Healer 0.94, an ally -0.20 (`SEAT_W`). The four classes together weigh 4.0, as four heroes did. The weights were fitted to the eleven measured parties that have no class twice.
 
-**A hero alone.** What an ally is worth depends on the hero it walks with: two Wolves and an Owl are the Tank's best company and the Mage's worst. No sum of weights fits that, so each of the sixteen parties the game offers has its own number (`SEAT_LONE`), found by measuring that party at several enemy strengths. Under a weight of 1 the enemies also lose health in step (`SEAT_HP_LOW` 1.0): a party short of damage needs enemies that fall sooner more than enemies that hit softer.
+**A hero alone.** What an ally is worth depends on the hero it walks with: two Wolves and an Owl are the Tank’s best company and the Mage’s worst. No sum of weights fits that, so each of the sixteen parties the game offers has its own number (`SEAT_LONE`), found by measuring that party at several enemy strengths. Under a weight of 1 the enemies also lose health in step (`SEAT_HP_LOW` 1.0): a party short of damage needs enemies that fall sooner more than enemies that hit softer.
 
 | Alone with | Tank | Warrior | Mage | Healer |
 | --- | --- | --- | --- | --- |
@@ -1061,9 +1061,9 @@ Enemies used to grow by the number of heroes and nothing else. Measured at 1,000
 | Bears: the weight | 0.52 | 0.91 | 1.02 | 0.80 |
 | Bears: clears, and a full run | 70.8%, 128 min | 66.8%, 124 min | 67.1%, 118 min | 66.8%, 187 min |
 
-Mixed is Bear, Wolf, Owl; Wolves is two Wolves and the Owl; Pack is the Bear and two Wolves; Bears is two Bears and the Owl. Read in the Java simulator at 2,000 runs a party; the minutes are the simulator's own count of a whole run. Four heroes (Tank, Warrior, Mage, Healer) clear 65.8% in 106 minutes.
+Mixed is Bear, Wolf, Owl; Wolves is two Wolves and the Owl; Pack is the Bear and two Wolves; Bears is two Bears and the Owl. Read in the Java simulator at 2,000 runs a party; the minutes are the simulator’s own count of a whole run. Four heroes (Tank, Warrior, Mage, Healer) clear 65.8% in 106 minutes.
 
-Since every class now clears about what the Mage does alone, a run played alone asks the class and the company first (`firstQuestion` 2 in the stage's file).
+Since every class now clears about what the Mage does alone, a run played alone asks the class and the company first (`firstQuestion` 2 in the stage’s file).
 
 **Still off.**
 
@@ -1072,11 +1072,11 @@ Since every class now clears about what the Mage does alone, a run played alone 
 | A class twice in a party | Two Mages with a Tank and a Healer 21.7%, with a Tank and a Warrior 36.4%; two Warriors with a Mage and a Healer 41.2% | A second hero of a class adds less than the first, and the weights count it whole. Needs a rule of its own |
 | One hero in front of three in the back | A Mage, a Warrior, a Mage and a Healer 1.9% | Every blade goes at the Warrior. The game should say so when the party is chosen |
 | A Tank and a Healer with Bear and Owl | 47.9% | Nobody deals damage |
-| The Healer alone is slow | 129 to 187 minutes a run against the Mage's 96 to 118 | Her kit has one attacking skill beside the Strike. Her cards and a second attack are the cure, not softer enemies |
+| The Healer alone is slow | 129 to 187 minutes a run against the Mage’s 96 to 118 | Her kit has one attacking skill beside the Strike. Her cards and a second attack are the cure, not softer enemies |
 
 The other parties of two and three heroes that were measured clear between 59.6% and 79.2%.
 
-## Enemies that ask for an answer (Claude's call, Dec 16; yours to overrule)
+## Enemies that ask for an answer (Claude’s call, Dec 16; yours to overrule)
 
 Two big enemies show a blow a whole round before it lands, and the party can stop it or blunt it. The rules are in the model and in Java, each behind a key. 0.4.0 plays them, and to go back is one set in the model (play031).
 
@@ -1088,7 +1088,7 @@ An Omen is a move shown like any other, a turn ahead, with pips beside its name.
 | --- | --- |
 | The roll | One roll, read by every target against Ward. It never misses outright. From the front rank it still rolls one die. |
 | Pips | Each hit on its maker takes one pip, a crit two, a graze none. |
-| The break | With every pip gone, or when a Stagger lands on its maker, the Omen breaks. Its maker's turn does nothing and it is Buffeted. |
+| The break | With every pip gone, or when a Stagger lands on its maker, the Omen breaks. Its maker’s turn does nothing and it is Buffeted. |
 | A Guard | A member who guards is only grazed by it: a quarter of what a hit would do, and no rider. |
 
 ### The two Omens
@@ -1108,17 +1108,17 @@ No Bloat is added while Burst is due or shown. A move already shown is never rep
 | Ghoul | Rend numbs on any hit, and Rend is two of his four moves. | `NUMB_ANY` 1 |
 | Trork Doctor Witch | Built and left off: a Chant shown a turn ahead gives her side a d4 for a round, and a Stagger on her cancels it. Parties clear 6 to 12 points more with it, so it waits for a tuning of its own. | `AURA` 2 |
 
-The Zombie's harder stand (`STAND` 16) is also left off.
+The Zombie’s harder stand (`STAND` 16) is also left off.
 
 ### What the player is shown
 
-- The Omen's name over its maker as it is shown, and "Winds up 3" on its plate, counting down.
-- "Broken" over it when it breaks. "Bloat 2/3", then "Bloated". "Bloodrage" while it holds.
-- A line on the enemy's card, such as "3 hits or a Stagger break Earthsplitter", and on the Guard's own card "Only grazes you while you guard".
+- The Omen’s name over its maker as it is shown, and “Winds up 3” on its plate, counting down.
+- “Broken” over it when it breaks. “Bloat 2/3”, then “Bloated”. “Bloodrage” while it holds.
+- A line on the enemy’s card, such as “3 hits or a Stagger break Earthsplitter”, and on the Guard’s own card “Only grazes you while you guard”.
 
 All of it uses pieces the HUD already had. The client parses nothing new.
 
-**What the installed builds leave untold (found Dec 17).** In 0.4.0 and 0.5.0 the game does not pass every fight event on to the stage. The rules apply in full and the fight plays on, but the player is not shown an Omen breaking (the word Broken and its maker's lost turn), the word Bloated on the Brute, or the turn a maker spends winding up, which passes with nothing said. The Omen's name over its maker and the words on the plate (Winds up 3) do show. 0.5.2 passes every event on, and a test holds that it does. 0.5.2 is tested and waits for the PC to be booted and installed.
+**What the installed builds leave untold (found Dec 17).** In 0.4.0 and 0.5.0 the game does not pass every fight event on to the stage. The rules apply in full and the fight plays on, but the player is not shown an Omen breaking (the word Broken and its maker’s lost turn), the word Bloated on the Brute, or the turn a maker spends winding up, which passes with nothing said. The Omen’s name over its maker and the words on the plate (Winds up 3) do show. 0.5.2 passes every event on, and a test holds that it does. 0.5.2 is tested and waits for the PC to be booted and installed.
 
 ### The simulated player
 
@@ -1140,24 +1140,24 @@ Java simulator, the four keys on, the mean of six parties (four heroes with and 
 | And an Omen only grazes a Guard | 62.2% | 1,000 |
 | The played set without the keys | 66.2% | 1,000 |
 
-A forced Guard cost the party more turns than it saved. A Burst that replaced a shown move landed before anybody could answer, which also broke the rule that an enemy's intent is shown a turn ahead.
+A forced Guard cost the party more turns than it saved. A Burst that replaced a shown move landed before anybody could answer, which also broke the rule that an enemy’s intent is shown a turn ahead.
 
 ### The keys
 
 | Key | Set to | What it turns on |
 | --- | --- | --- |
-| `OMEN` | 1 | The Omen's rules |
-| `BLOAT` | 3 | The Brute's Bloat and Burst, at this many pips |
-| `EARTHSPLIT` | 1 | The Chieftain's Earthsplitter |
+| `OMEN` | 1 | The Omen’s rules |
+| `BLOAT` | 3 | The Brute’s Bloat and Burst, at this many pips |
+| `EARTHSPLIT` | 1 | The Chieftain’s Earthsplitter |
 | `CHIEF_WILD` | 2 | Bloodrage (1 is the old draft: wild all fight) |
-| `NUMB_ANY` | 1 | The Ghoul's sure Numb |
+| `NUMB_ANY` | 1 | The Ghoul’s sure Numb |
 | `OMEN_GUARD` | 1 | An Omen only grazes a Guard (0: it lands on a Guard as any blow) |
 
-Burst's and Earthsplitter's own numbers are fields of the two skills: `mult`, `brace` (the pips) and `wind` (the turns it winds up, 1).
+Burst’s and Earthsplitter’s own numbers are fields of the two skills: `mult`, `brace` (the pips) and `wind` (the turns it winds up, 1).
 
 ### The numbers that changed with the keys
 
-With the keys on and nothing else changed, four heroes cleared 61.5% (3,000 runs) against 65.8% before. The Healer alone lost 17 to 20 points and the Tank with two Wolves 14. Three numbers answer that. The model's set `play031` keeps the old ones.
+With the keys on and nothing else changed, four heroes cleared 61.5% (3,000 runs) against 65.8% before. The Healer alone lost 17 to 20 points and the Tank with two Wolves 14. Three numbers answer that. The model’s set `play031` keeps the old ones.
 
 | Number | Was | Is | Why |
 | --- | --- | --- | --- |
@@ -1189,9 +1189,9 @@ Read in the Java simulator at 2,000 runs a party, with the set as it now plays.
 
 Four heroes meet 6.3 Omens a run. They break 2.4 by pips and 2.0 by a Stagger, and 1.2 land. The rest end with the fight. A hero alone meets 7 to 13.
 
-Guard is 2% to 7% of the party's actions. The review hoped for 10% to 15%. The break is the answer the simulated player takes, and a Guard is what it falls back on when a member would fall.
+Guard is 2% to 7% of the party’s actions. The review hoped for 10% to 15%. The break is the answer the simulated player takes, and a Guard is what it falls back on when a member would fall.
 
-## The Ranger (Claude's call, Dec 16; yours to overrule)
+## The Ranger (Claude’s call, Dec 16; yours to overrule)
 
 The Ranger is a fifth class. She stands in the back rank and shoots any enemy from there. Her rules, her cards and her pictures are built behind a key (`RANGER`). Since 0.5.0 the key is on in the set that plays: she is the fifth cell of the class question, and her moves play on the stage as shots from where she stands.
 
@@ -1203,7 +1203,7 @@ Armour 12, Ward 13, Speed 7, back rank. Her Strike is an arrow: it reaches any e
 | --- | --- | --- | --- |
 | 1 | Aimed Shot | 6 | 1.7 on one enemy |
 | 3 | Pinning Shot | 8 | 1.1, and a Stagger where the die meets the Ward |
-| 5 | Arrow Rain | 12 | 0.7 on the enemy's back rank |
+| 5 | Arrow Rain | 12 | 0.7 on the enemy’s back rank |
 | 7 | Quarry | 6 | No blow. For 3 turns the whole party crits 2 faces lower on that enemy, never below 16 |
 | 9 | Piercing Shot | 10 | 1.5 on the target and on the one behind it |
 | Signature | Skyfall | none | 1.3 on every enemy |
@@ -1214,7 +1214,7 @@ Armour 12, Ward 13, Speed 7, back rank. Her Strike is an arrow: it reaches any e
 | --- | --- |
 | Kill Draw | A shot that kills gives its mana back, once a move, and her next shot keeps the higher of two dice |
 | Follow Shot, her reaction | A blow that brings an enemy under a fifth of its health calls a free Strike from her, once a round |
-| Steady, her power | Twice a rest, as a quick action: this turn's shot keeps the higher of two dice |
+| Steady, her power | Twice a rest, as a quick action: this turn’s shot keeps the higher of two dice |
 
 None of them adds to a roll. Two dice are a tool she earns in the moment, as the rule under all growth allows.
 
@@ -1223,15 +1223,15 @@ None of them adds to a roll. Two dice are a tool she earns in the moment, as the
 | Card | Tag | Ranks | What it does |
 | --- | --- | --- | --- |
 | Keen Fletching | Bow | 3 | Aimed Shot does 10%, 20%, 30% more |
-| Barbed Heads | Bow | 3 | Pinning Shot's Stagger is read 2, 3, 4 lower; at rank III it also lands on a graze |
+| Barbed Heads | Bow | 3 | Pinning Shot’s Stagger is read 2, 3, 4 lower; at rank III it also lands on a graze |
 | Warning Shot | Hunt | 3 | A shot that hits on 16, 15, 14 or more Staggers an enemy whose shown move aims at your back rank |
 | Deep Quiver | Hunt | 3 | 10%, 20%, 30% more mana |
-| Second Shaft | Hunt | 2 | A crit of her shot gives her next shot the higher of two dice; at rank II also half the shot's mana back |
+| Second Shaft | Hunt | 2 | A crit of her shot gives her next shot the higher of two dice; at rank II also half the shot’s mana back |
 | Swift Nock | Hunt | 3 | Follow Shot answers an enemy brought under 25%, 30%, 35% of its health |
 | Steadier | Fate | 2 | Steady once, twice more a rest |
-| Chain of Kills, a knot of Second Shaft and Keen Fletching | Hunt | | The shot after a Kill Draw costs nothing |
-| Pinning Rain, a knot of Barbed Heads and Deep Quiver | Bow | | Arrow Rain Staggers each enemy it hits on 15 or more |
-| Marked Prey, a knot of Swift Nock and Warning Shot | Mark | | Her Follow Shot that hits her Quarry or a staggered enemy is a crit |
+| Chain of Kills, a knot of Second Shaft and Keen Fletching | Hunt |  | The shot after a Kill Draw costs nothing |
+| Pinning Rain, a knot of Barbed Heads and Deep Quiver | Bow |  | Arrow Rain Staggers each enemy it hits on 15 or more |
+| Marked Prey, a knot of Swift Nock and Warning Shot | Mark |  | Her Follow Shot that hits her Quarry or a staggered enemy is a crit |
 
 | Evolution | Of | Needs | What it does |
 | --- | --- | --- | --- |
@@ -1242,11 +1242,11 @@ Two rows differ from the first draft. Quarry is the skill the simulated player l
 
 ### What the installed build shows of her
 
-In 0.5.0 the rules apply her whole kit, but the game leaves four parts unshown: Quarry plays no move and puts no mark on its target's plate, her Follow Shot's action is not played, and the words Steady and Kill Draw are not said. 0.5.2 shows all four. It is tested and waits for the PC to be booted and installed.
+In 0.5.0 the rules apply her whole kit, but the game leaves four parts unshown: Quarry plays no move and puts no mark on its target’s plate, her Follow Shot’s action is not played, and the words Steady and Kill Draw are not said. 0.5.2 shows all four. It is tested and waits for the PC to be booted and installed.
 
 ### How she measures
 
-Java simulator, the set that plays with her key on. Her skills keep the review's numbers.
+Java simulator, the set that plays with her key on. Her skills keep the review’s numbers.
 
 | Alone with | Her weight | Clears | A full run | Runs |
 | --- | --- | --- | --- | --- |
@@ -1259,19 +1259,19 @@ At a plain weight of 1 she cleared 54.4%, 20.9%, 65.3% and 43.8% (1,000 runs eac
 
 | With other heroes (1,000 runs) | Clears |
 | --- | --- |
-| Tank, Warrior, Ranger, Healer: she takes the Mage's seat | 68.1% |
-| Tank, Warrior, Mage, Ranger: she takes the Healer's seat | 58.4% |
-| Tank, Ranger, Mage, Healer: she takes the Warrior's seat | 39.6% |
+| Tank, Warrior, Ranger, Healer: she takes the Mage’s seat | 68.1% |
+| Tank, Warrior, Mage, Ranger: she takes the Healer’s seat | 58.4% |
+| Tank, Ranger, Mage, Healer: she takes the Warrior’s seat | 39.6% |
 | Two heroes with Bear and Owl: with the Warrior, the Tank, the Healer, the Mage | 75.2%, 71.1%, 61.1%, 50.8% |
 | Tank, Ranger, Healer and a Bear | 67.3% |
 
-Her seat weighs a plain 1 among several heroes. In the Mage's seat she clears what four heroes do. In the Warrior's seat the party has one hero in front of three, the weak shape named under "Still off" above.
+Her seat weighs a plain 1 among several heroes. In the Mage’s seat she clears what four heroes do. In the Warrior’s seat the party has one hero in front of three, the weak shape named under “Still off” above.
 
 Aimed Shot stays at 1.7. At 2.0 she read 12 to 17 points better alone in the model (300 runs), but her weights already level her alone, and in a party she needs no help.
 
 ## Cards that change what a move does (the first draft, Dec 21)
 
-Every upgrade changes what a move does, and none only raises a number. This is your pattern of Dec 21 ("it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage ... and then evolution could take that a step further"), worked through the five classes by Claude at your word ("do what you think would be best/fun no need to ask me"). Every card below is Claude's call of Dec 21 and yours to overrule. Since Dec 22 the game plays the evolutions and cards that grew out of this list; the tab “Cards and evolutions” has them as they are.
+Every upgrade changes what a move does, and none only raises a number. This is your pattern of Dec 21 (“it could be +1 fireball or bigger fireball, or fire spreads, more aoe damage, longer lasting fire tick damage ... and then evolution could take that a step further”), worked through the five classes by Claude at your word (“do what you think would be best/fun no need to ask me”). Every card below is Claude’s call of Dec 21 and yours to overrule. Since Dec 22 the game plays the evolutions and cards that grew out of this list; the tab “Cards and evolutions” has them as they are.
 
 ### The five rules
 
@@ -1286,10 +1286,10 @@ Every upgrade changes what a move does, and none only raises a number. This is y
 | Card | I | II | III |
 | --- | --- | --- | --- |
 | Twin Flame, for Kindle | Fireball throws a second bolt at another enemy, for half | The second bolt strikes in full | A third bolt, for half |
-| Blast, for Spark Tap | The enemy beside Fireball's target takes half | The target's whole rank takes half | The splash can Burn |
+| Blast, for Spark Tap | The enemy beside Fireball’s target takes half | The target’s whole rank takes half | The splash can Burn |
 | Wildfire, for Deep Well | When a burning enemy falls, its Burn jumps to a neighbour | It jumps to the whole rank | A Burn that jumps starts over |
 | Long Burn, new | Burn lasts a turn longer | Two turns longer | Its last tick strikes twice |
-| Afterglow's Reach, for Long Glow | Afterglow also fires when your spell fells an enemy, on another | Its echo leaps on to a second enemy | The echo carries the spell's status |
+| Afterglow’s Reach, for Long Glow | Afterglow also fires when your spell fells an enemy, on another | Its echo leaps on to a second enemy | The echo carries the spell’s status |
 
 Frostbite, Scorch and the three knots stay. Undertow stays as whole mana back on a kill. New evolution, **Meteor**: Fireball becomes one great bolt on a whole rank and leaves burning ground there for two turns.
 
@@ -1303,7 +1303,7 @@ Frostbite, Scorch and the three knots stay. Undertow stays as whole mana back on
 | Grudge, reworked | An enemy that hits you on 15 or more is marked: your next blow that hits it is a crit | The mark waits until you use it | You hold two marks |
 | Bloodletter, for Keen Edge | Your crit Buffets its target | A crit on a buffeted target Staggers it | A crit gives back your sidestep |
 
-Riposte, Hot Blood and the knots stay. New evolution, **Avalanche**: a Heavy Blow's carried damage Buffets everyone it reaches, and it goes on for as long as enemies fall.
+Riposte, Hot Blood and the knots stay. New evolution, **Avalanche**: a Heavy Blow’s carried damage Buffets everyone it reaches, and it goes on for as long as enemies fall.
 
 ### Healer
 
@@ -1330,7 +1330,7 @@ Goad, Watchman and the knots stay. New evolution, **Bastion**: Bulwark covers th
 
 | Card | I | II | III |
 | --- | --- | --- | --- |
-| Split Shaft, for Keen Fletching | Aimed Shot's arrow passes into the enemy behind its target, for half | In full | A kill with it nocks a second Aimed Shot at once, free |
+| Split Shaft, for Keen Fletching | Aimed Shot’s arrow passes into the enemy behind its target, for half | In full | A kill with it nocks a second Aimed Shot at once, free |
 | Volley, for Deep Quiver | Arrow Rain falls on both ranks | It falls twice on the rank you choose | Enemies it hits cannot sidestep next round |
 | Swift Nock, reworked | Follow Shot answers a foe brought under a quarter of its health | It also answers when an ally fells a foe, at another | It answers twice a round |
 
@@ -1359,11 +1359,12 @@ The size of a hit is set first and the clear rate second. This answers your word
 | What each hero brings | With a Tank in the band, blows are larger and enemies have less health; with a Mage it is the other way round | With the new enemies |
 | The big ones are over sooner | A mini-boss has half the health it had and a boss three quarters. Once a third of it is gone they attack twice a turn; before, only the boss did, at half. The Brute bursts after two sword hits, not three. Your first mini-boss took 14 rounds and six and a half minutes. In the simulator your four heroes now need 5 or 6 rounds for a mini-boss (before: 8 or 9) and 6 or 7 for a boss (before: 9) | Since 0.8.3 (Dec 23) |
 | Each land has its own enemies | 36 creatures, each with a trick of its own that its card explains. To play against the first eight again: /rpg rules foes off | Since 0.8.3 (Dec 23) |
-| How hard they hit | 30% softer than what suits a player who knows them, because you meet them for the first time. For full strength: /rpg rules hard on | Since 0.8.3 (Dec 23) |
+| How hard they hit | 35% softer than what suits a player who knows them, because you meet them for the first time. For full strength: /rpg rules hard on | Since 0.8.3 (Dec 23) |
+| Fights in the second and third land | Claude’s call of Dec 23, yours to overrule. For a player like you a plain fight took half as long again in the second land as in the first, and twice as long in the third. The enemies there have a little over half the health now, so a fight is nearly as long as in the first land, and they hit harder for it: a plain blow takes 23, 31 and 36% of the Mage in the three lands | From the next build on (0.9.0) |
 | The last one standing | When the others of your band are down, the one who is left hits twice as hard and is hit twice as hard, until somebody stands beside them again. Before, a Tank left alone could shield himself for twenty rounds and nobody could end the fight | With the new enemies |
 | The last boss can be reached | Once the Great Void Eye has lost a third of its health, the Tentacles in front of it wither and it calls no more | With the new enemies |
 
 How often the simulated player wins a whole journey of three lands with four heroes:
 
 - **The first eight enemies: 99.8 to 100%** (1,000 journeys for each of five bands). That is easy on purpose while the look is what you are testing. A person makes mistakes the simulated player does not.
-- **The lands’ own enemies: 100% for a careful player, 98% for one who wastes three turns in ten, 82% for one who wastes half of them** (your four heroes, 100 journeys each, blows 30% softer as they play since 0.8.3). At full strength it is 93.5, 67 and 17%.
+- **The lands’ own enemies: 100% for a careful player, 99% for one who wastes three turns in ten, 86% for one who wastes half of them** (your four heroes, 300 journeys each, blows 35% softer as they play from 0.9.0 on). At full strength it is 92, 66 and 14%.

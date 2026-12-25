@@ -648,7 +648,7 @@ final class BattleHud extends CustomUIHud {
     // ================================================================================= the move's card
 
     /** The sizes the card's texts are set at (tools/hud_ui.py), how high their lines are, and how many lines and facts there are. */
-    static final int SAY_PX = 21, WHY_PX = 17, SAY_LINE = 27, WHY_LINE = 23, SAYS = 3, WHYS = 5, FACT_PX = 17, MORE_PX = 17, CHIP_PX = 16;
+    static final int SAY_PX = 21, WHY_PX = 17, SAY_LINE = 27, WHY_LINE = 23, SAYS = 4, WHYS = 5, FACT_PX = 17, MORE_PX = 17, CHIP_PX = 16;
     private static final String[] FACTS = {"Cost", "Reach", "El"};
 
     /** The card, its small print open or not. It is as tall as its text; its foot stays where the markup has it. */

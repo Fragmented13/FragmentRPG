@@ -50,9 +50,24 @@ public final class HudScenes {
         Path out = Path.of(args.length > 0 ? args[0] : "target/hud");
         Files.createDirectories(out);
         HudScenes s = new HudScenes(out);
-        for (Named n : s.all()) s.write(n.name(), n.cmd());
+        for (Named n : args.length > 1 && args[1].equals("film") ? s.film() : s.all()) s.write(n.name(), n.cmd());
         Files.writeString(out.resolve("seats.txt"), new GsonBuilder().create().toJson(s.seats), StandardCharsets.UTF_8);
     }
+
+    /** Every so many ms of what comes in and breaks open, for a film of it (the name ends in when it is, ms). */
+    private List<Named> film() {
+        List<Named> l = new ArrayList<>();
+        PageScenes p = new PageScenes();
+        for (int t = 0; t <= PageView.FOUR_IN; t += FILM) l.add(new Named("band_" + String.format("%04d", t), p.first(t)));
+        for (int t = 0; t <= 1800; t += FILM) l.add(new Named("evolves_" + String.format("%04d", t), p.evolves(t)));
+        dev.fragment.rpg.world.Moment.Show won = dev.fragment.rpg.world.Moment.of(kit, "Victory", null);
+        for (int t = 0; t < 2500; t += FILM) l.add(new Named("victory_" + String.format("%04d", t), great("victory", won, t, 2500, false)));
+        for (int k = 0; k <= 9; k++) l.add(new Named("die_" + String.format("%04d", k * FILM), thrown("die", "Mini_Strike", "Strike", thrown(20, 0, 8, false, false), false, Math.min(1, k / 9.0), -1)));
+        for (int k = 0; k <= Throws.LAST; k++) l.add(new Named("die_" + String.format("%04d", (10 + k) * FILM), thrown("die", "Mini_Strike", "Strike", thrown(20, 0, 8, false, false), false, 1, k)));
+        return l;
+    }
+
+    private static final int FILM = 75;
 
     /** A scene by its name. */
     record Named(String name, UICommandBuilder cmd) { }

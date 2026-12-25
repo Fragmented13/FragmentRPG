@@ -117,6 +117,16 @@ final class PageScenes {
         return pages.evolve(u, 0, level, can, spell, taken, held);
     }
 
+    /** A spell comes past the bar: four of the others carried, those named in the forms they have. */
+    Page.Learn learn(String cls, int level, String learned, List<String> carried, Map<String, String> forms, Map<String, Integer> held) {
+        Unit u = hero(cls, level);
+        dev.fragment.rpg.rules.Skill it = null;
+        List<dev.fragment.rpg.rules.Skill> has = new ArrayList<>();
+        for (var l : u.def.kit) if (l.skill.name.equals(learned)) it = l.skill;
+        for (String n : carried) for (var l : u.def.kit) if (l.skill.name.equals(n)) has.add(l.skill);
+        return pages.learn(u, 0, level, it, has, forms, held, true);
+    }
+
     private static Map<String, Integer> held(Object... o) {
         Map<String, Integer> m = new LinkedHashMap<>();
         for (int i = 0; i < o.length; i += 2) m.put((String) o[i], (Integer) o[i + 1]);
@@ -230,11 +240,15 @@ final class PageScenes {
         UICommandBuilder now = page(evo, evo.tabs().size(), null, mage);
         PageView.taken(now, kit, look, evo, 0, 9000, false);
         l.add(new HudScenes.Named("evolve_taken", now));
-        for (int t : new int[]{0, 220, 330, 420, 540, 700, 790, 835, 880, 970, 1105, 1150}) {
-            UICommandBuilder on = page(evo, evo.tabs().size(), null, mage);
-            PageView.taken(on, kit, look, evo, 0, t, false);
-            l.add(new HudScenes.Named("evolves_" + String.format("%04d", t), on));
-        }
+        Page.Learn hole = learn("Mage", 11, "Black Hole", List.of("Fireball", "Frost Bolt", "Lava Wave", "Earth Armor"), Map.of("Frost Bolt", "Ice Coffin", "Fireball", "Fire Hawk"), Map.of()),
+                sanctuary = learn("Healer", 9, "Sanctuary", List.of("Mend", "Smite", "Circle", "Ward"), Map.of("Mend", "Firefly"), Map.of());
+        l.add(new HudScenes.Named("learn_mage", page(hole, -1, null, mage)));
+        l.add(new HudScenes.Named("learn_raised", page(hole, 1, null, mage)));
+        l.add(new HudScenes.Named("learn_keep", page(sanctuary, 4, null, healer)));
+        UICommandBuilder learned = page(hole, 1, null, mage);
+        PageView.taken(learned, kit, look, hole, 1, 90, false);
+        l.add(new HudScenes.Named("learn_taken", learned));
+        for (int t : new int[]{0, 220, 330, 420, 540, 700, 790, 835, 880, 970, 1105, 1150}) l.add(new HudScenes.Named("evolves_" + String.format("%04d", t), evolves(t)));
         Asks[] found = new Asks[6];
         int[] raise = {1, -1, 0, 1, -1, 0};
         String[] names = {"event", "helper", "shrine", "station", "beds", "trader"};
@@ -299,6 +313,8 @@ final class PageScenes {
         }
         l.add(new HudScenes.Named("end_won", end(true, 0)));
         l.add(new HudScenes.Named("end_lost", end(false, 10)));
+        l.add(new HudScenes.Named("band", first(-1)));
+        for (long t : new long[]{200, 340, 700, 1000, 1500, 1900}) l.add(new HudScenes.Named("band_" + String.format("%04d", t), first(t)));
         return l;
     }
 
@@ -342,6 +358,33 @@ final class PageScenes {
             return cmd;
         }
         throw new IllegalStateException("no journey of 200 was " + (won ? "won" : "lost") + " after " + stops + " stops");
+    }
+
+    /** The first page of a journey of the band that plays here, its player a Mage as in the game (his own face and no name of the story's); ms: while it comes in, -1: as it stands. */
+    PageView.Four band(int mine) {
+        List<PageView.Walker> four = new ArrayList<>();
+        Journey j = JourneySim.journey(k, data, "coop", new Rng(7), null);
+        for (int i = 0; i < BAND.length; i++) {
+            PageView.Seat s = i == mine ? new PageView.Seat(BAND[i], BAND[i], "Face_" + BAND[i]) : seat(BAND[i]);
+            four.add(PageView.starts(s, j.party().get(i), i == mine ? PageView.YOURS : dev.fragment.rpg.stage.Story.defaults().hero(s.name()).line()));
+        }
+        return PageView.begins(four, BAND[mine], dev.fragment.rpg.rules.RoadBook.defaults().lands.size(), j.where().stops(), j.lossesLeft());
+    }
+
+    /** A spell breaks open and its new form stands there, so many ms after it was taken. */
+    UICommandBuilder evolves(int ms) {
+        Page.Cards evo = evolve("Mage", 5, "Frost Bolt", Map.of(), held("Twin Flame", 1));
+        UICommandBuilder cmd = page(evo, evo.tabs().size(), null, i -> seat("Mage"));
+        PageView.taken(cmd, kit, look, evo, 0, ms, false);
+        return cmd;
+    }
+
+    UICommandBuilder first(long ms) {
+        UICommandBuilder cmd = start();
+        PageView.Four page = band(2);
+        PageView.four(cmd, kit, look, page);
+        if (ms >= 0) PageView.fourth(cmd, kit, page, -1, ms);
+        return cmd;
     }
 
     /** ... won: as the game plays it, where four heroes lose one of hundreds; else against blows that end one. */

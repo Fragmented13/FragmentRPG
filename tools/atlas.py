@@ -22,7 +22,7 @@ WIDE = 150                                                  # units: what is wid
 
 # px a unit for a family that has one file whatever its size. (A unit: the size the manifest gives it; an Art_ is shown at 320 and has 180 units.)
 KIT = {"Art": 256 / 180.0, "Mat": 0.75, "Crest": 1.0, "TwentyOurs": 0.75, "TwentyFoe": 0.75, "Shatter": 1.0, "LandOurs": 1.0, "LandFoe": 1.0, "VeilGold": 1.25, "VeilWine": 1.25, "VeilNight": 1.25,
-       "Dusk": 1.25, "Sash": 1.0, "SashWide": 1.0, "Rift": 1.25, "BoardHead": 1.0, "BoardSide": 1.0, "BoardFoot": 1.0, "Board": 1.0, "HaloEdge": 1.0, "Word": 1.0, "Big": 1.0, "Face": 1.0, "Hat": 1.0,
+       "Dusk": 1.25, "Sash": 1.0, "PaperHead": 1.0, "PaperSide": 1.0, "PaperFoot": 1.0, "Plank": 1.0, "Rift": 1.25, "BoardHead": 1.0, "BoardSide": 1.0, "BoardFoot": 1.0, "Board": 1.0, "HaloEdge": 1.0, "Word": 1.0, "Big": 1.0, "Face": 1.0, "Hat": 1.0,
        "HeadMask": 1.0, "Boss": 1.0, "BossPlate": 1.0, "Tab": 1.0, "PennantShadow": 1.0, "Dish": 1.0,
        "Skill": 96 / 72.0, "Thing": 96 / 72.0, "Card": 96 / 72.0, "Class": 96 / 72.0, "Mini": 56 / 40.0}
 # strips a Sprite plays: px a unit of what a frame is drawn at. What is light alone may be soft.

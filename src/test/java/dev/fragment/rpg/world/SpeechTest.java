@@ -34,6 +34,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -166,9 +167,36 @@ class SpeechTest {
             widest = Math.max(widest, right - p[0]);
         }
         assertTrue(widest > 600, "the longest line of a fight is " + widest + " wide");
-        assertTrue(m.top() > 800, "under the units, who stand no lower than 790");
+        assertTrue(m.top() >= 764, "over the feet of whoever stands in the middle");
+        int tab = kit.places.at("RpgBar").top() + kit.places.at("RpgTab").top();
+        assertTrue(m.top() + 4 + m.face() <= tab - 4 && m.top() + m.plateTop() + m.plateH() <= tab - 4, "over the tab that says whose turn it is: " + tab);
         int raised = kit.places.at("RpgBar").top() + kit.places.at("RpgK1").top() - BattleHud.CELL_UP;
         assertTrue(m.top() + m.plateTop() + m.plateH() < raised - 14, "over the raised cell and its key: " + raised);
+    }
+
+    /** The map or a page is open: what is said in passing is not heard, the keeper's word waits and begins anew once the screen is free, and a talk keeps its breaths. */
+    @Test
+    void nobodySpeaksOverAPage() {
+        dev.fragment.rpg.stage.Saying all = new dev.fragment.rpg.stage.Saying();
+        long t = 1000;
+        all.lay(said(Voice.Kind.KEEPER, "Tally", 2000, t));
+        all.lay(said(Voice.Kind.TALK, "Nell", 2000, t + 2300));
+        all.lay(said(Voice.Kind.BARK, "Otto", 1000, t + 5000));
+        assertEquals("Tally", all.at(t + 500).by());
+        long now = t + 500;
+        for (int i = 0; i < 200; i++, now += 33) {
+            all.waits(now, 33);
+            assertTrue(all.at(now) == null || all.at(now).by().equals("Otto"), "somebody speaks over the page");
+        }
+        assertEquals("Tally", all.at(now + 5).by(), "the keeper says it again, whole");
+        assertEquals("Tally", all.at(now + 1900).by());
+        assertEquals("Nell", all.at(now + 2400).by(), "and then the next one, a breath later");
+        assertFalse(all.goesOn(now + 2400));
+        assertNull(all.at(now + 9000), "what was said in passing meanwhile has passed");
+    }
+
+    private static Voice.Said said(Voice.Kind kind, String by, int ms, long at) {
+        return new Voice.Said(kind, by, null, by + " says so", null, ms, "test", at);
     }
 
     /** On the road: twice as large, and still every line on one sheet that fits his window (1847 units wide), over the hand's plate and clear of the heads at the left. */

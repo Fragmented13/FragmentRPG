@@ -302,6 +302,7 @@ final class WornCue implements Runner {
 
     /** ... for a model as it is, turned as it is to be; clip null: it plays by itself. */
     static Ref<EntityStore> stand(Store<EntityStore> store, Model model, String clip, Vector3d at, Rotation3f turn) {
+        if (!Realm.lives(store, at)) return null;
         Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
         h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(at), turn));
         h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));

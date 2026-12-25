@@ -256,7 +256,7 @@ final class FormCue implements Runner {
             t.turn = turn;
             if (!set) return;
         }
-        if (!t.ref.isValid()) return;
+        if (t.ref == null || !t.ref.isValid()) return;
         if (s.clip() != null && (!s.clip().equals(t.clip) || s.began() != t.began)) {
             t.clip = s.clip();
             t.began = s.began();

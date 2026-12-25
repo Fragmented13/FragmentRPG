@@ -90,7 +90,9 @@ HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (
                                             # can serve different purposes, so save both"). Hat_<Class> on A's ground, and
                                             # Hat_<Class>_Cut on nothing, as the game's own pictures of creatures and items are
 # a screen's title, baked large: Big_<Key>
-TITLES = {"PickACard": "Pick a card", "Evolve": "Evolve a spell", "Victory": "Victory", "Defeat": "Defeat", "RoadIsYours": "The road is yours", "CarriedHome": "Carried home"}
+TITLES = {"PickACard": "Pick a card", "Evolve": "Evolve a spell", "Victory": "Victory", "Defeat": "Defeat", "RoadIsYours": "The road is yours", "CarriedHome": "Carried home",
+          # a spell that comes when the bar is full (Pages.LEARN); one that is not here stands in the game's own letters
+          **{"Learn" + s.replace(" ", ""): "Learn " + s for s in ("Lava Wave", "Earth Armor", "Black Hole", "Sunder", "Sanctuary", "Hold the Line", "Piercing Shot", "Dirge")}}
 
 
 MAT = {}                                    # a row's key: the mat its large picture lies under, filled in by pieces()
@@ -546,9 +548,45 @@ def sheet():
     print("sheet", len(ps))
 
 
+def pictures(keys):
+    """These rows of pictures.json alone, at the three sizes a picture is shown at, the rest of the kit left as it is: what a new or a bettered picture takes, in seconds."""
+    rows = json.load(open(MANIFEST))
+    under = kit6.mats()
+    known = {d["key"]: d for d in forms5.rows()}
+    for key in keys:
+        if key in SKILLS:                                   # a spell every hero of a class learns: painted in paint3 or paint4
+            put("Skill_" + key, icon(SKILLS[key], 72, ST), 0, PACK, rows)
+            put("Mini_" + key, paint3.painted(SKILLS[key], 40 * S), 0, PACK, rows)
+            put("Art_" + key, kit6.figures(("Art_" + key,))["Art_" + key](), 0, PACK, rows)
+            rows["Art_" + key]["mat"] = under[key]
+            continue
+        d = known[key]
+        im = forms5.painted(d)
+        put("Mini_" + key, im.resize((40 * S, 40 * S), Image.LANCZOS), 0, PACK, rows)
+        if d["kind"] in ("form", "power"):
+            put("Skill_" + key, cell_of(im), 0, PACK, rows)
+        put("Art_" + key, kit6.figures(("Art_" + key,))["Art_" + key](), 0, PACK, rows)
+        rows["Art_" + key]["mat"] = under[key]
+    json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
+    print(len(keys), "pictures written")
+
+
+def titles(keys):
+    """These titles of TITLES alone (Big_<Key>), the rest of the kit left as it is."""
+    rows = json.load(open(MANIFEST))
+    for k in keys or TITLES:
+        put("Big_" + k, word(TITLES[k], 50, ST["num"]), 0, PACK, rows)
+    json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
+    print(len(keys or TITLES), "titles written")
+
+
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else PACK
-    if arg == "sheet":
+    if arg == "pictures":
+        pictures(sys.argv[2:])
+    elif arg == "titles":
+        titles(sys.argv[2:])
+    elif arg == "sheet":
         sheet()
     elif arg == "only":                                         # python3 kit3.py only Face FaceS El_ : those families alone
         export(PACK, tuple(sys.argv[2:]))

@@ -9,14 +9,24 @@ Group #RpgTell {
     Anchor: (Left: 60, Top: 60, Width: 860, Height: 250);
     LayoutMode: Full;
 
-    Group #RpgTellPlate {
-      Anchor: (Left: -6, Top: -6, Width: 872, Height: 262);
-      Background: (TexturePath: "Kit/Slab.png", Border: 18);
-    }
+    Group #RpgTellPaper {
+      Anchor: (Left: -8, Top: -8, Width: 876, Height: 266);
+      LayoutMode: Full;
 
-    Group #RpgTellStud {
-      Anchor: (Left: 410, Top: -3, Width: 40, Height: 11);
-      Background: "Kit/Stud.png";
+      Group #RpgTellPaperSide {
+        Anchor: (Left: 0, Top: 63, Width: 876, Height: 142);
+        Background: "Kit/PaperSide_Tell.png";
+      }
+
+      Group #RpgTellPaperHead {
+        Anchor: (Left: 0, Top: 0, Width: 876, Height: 64);
+        Background: "Kit/PaperHead_Tell.png";
+      }
+
+      Group #RpgTellPaperFoot {
+        Anchor: (Left: 0, Top: 204, Width: 876, Height: 62);
+        Background: "Kit/PaperFoot_Tell.png";
+      }
     }
 
     Group #RpgTellShineOurs {
@@ -40,46 +50,46 @@ Group #RpgTell {
 
     Label #RpgTellWho {
       Anchor: (Left: 218, Top: 18, Width: 618, Height: 26);
-      Style: (FontSize: 20, TextColor: #e2ac4a, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #a02418, RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
 
     Label #RpgTellWord {
       Anchor: (Left: 218, Top: 44, Width: 618, Height: 48);
-      Style: (FontSize: 36, TextColor: #ffecbe, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Style: (FontSize: 38, TextColor: #3a1a14, RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
 
     Label #RpgTellSum {
       Anchor: (Left: 218, Top: 92, Width: 618, Height: 28);
-      Style: (FontSize: 21, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+      Style: (FontSize: 21, TextColor: #3a1a14, RenderBold: true, VerticalAlignment: Center);
       Text: "";
     }
 
     Label #RpgTellL0 {
       Anchor: (Left: 218, Top: 126, Width: 618, Height: 27);
-      Style: (FontSize: 20, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #5f3824, VerticalAlignment: Center);
       Text: "";
       Visible: false;
     }
 
     Label #RpgTellL1 {
       Anchor: (Left: 218, Top: 153, Width: 618, Height: 27);
-      Style: (FontSize: 20, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #5f3824, VerticalAlignment: Center);
       Text: "";
       Visible: false;
     }
 
     Label #RpgTellL2 {
       Anchor: (Left: 218, Top: 180, Width: 618, Height: 27);
-      Style: (FontSize: 20, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #5f3824, VerticalAlignment: Center);
       Text: "";
       Visible: false;
     }
 
     Label #RpgTellL3 {
       Anchor: (Left: 218, Top: 207, Width: 618, Height: 27);
-      Style: (FontSize: 20, TextColor: #ccd4e2, OutlineColor: #000000(0.6), VerticalAlignment: Center);
+      Style: (FontSize: 20, TextColor: #5f3824, VerticalAlignment: Center);
       Text: "";
       Visible: false;
     }
@@ -91,7 +101,7 @@ Group #RpgTell {
 
       Group #RpgTk0Plate {
         Anchor: (Left: 0, Top: 0, Width: 88, Height: 36);
-        Background: (TexturePath: "Kit/Pill.png", Border: 7);
+        Background: (TexturePath: "Kit/PillWood.png", Border: 11);
       }
 
       Group #RpgTk0Pic {
@@ -113,7 +123,7 @@ Group #RpgTell {
 
       Group #RpgTk1Plate {
         Anchor: (Left: 0, Top: 0, Width: 88, Height: 36);
-        Background: (TexturePath: "Kit/Pill.png", Border: 7);
+        Background: (TexturePath: "Kit/PillWood.png", Border: 11);
       }
 
       Group #RpgTk1Pic {
@@ -135,7 +145,7 @@ Group #RpgTell {
 
       Group #RpgTk2Plate {
         Anchor: (Left: 0, Top: 0, Width: 88, Height: 36);
-        Background: (TexturePath: "Kit/Pill.png", Border: 7);
+        Background: (TexturePath: "Kit/PillWood.png", Border: 11);
       }
 
       Group #RpgTk2Pic {
@@ -157,7 +167,7 @@ Group #RpgTell {
 
       Group #RpgTk3Plate {
         Anchor: (Left: 0, Top: 0, Width: 88, Height: 36);
-        Background: (TexturePath: "Kit/Pill.png", Border: 7);
+        Background: (TexturePath: "Kit/PillWood.png", Border: 11);
       }
 
       Group #RpgTk3Pic {
@@ -179,7 +189,7 @@ Group #RpgTell {
 
       Group #RpgTk4Plate {
         Anchor: (Left: 0, Top: 0, Width: 88, Height: 36);
-        Background: (TexturePath: "Kit/Pill.png", Border: 7);
+        Background: (TexturePath: "Kit/PillWood.png", Border: 11);
       }
 
       Group #RpgTk4Pic {
@@ -201,7 +211,7 @@ Group #RpgTell {
 
       Group #RpgTk5Plate {
         Anchor: (Left: 0, Top: 0, Width: 88, Height: 36);
-        Background: (TexturePath: "Kit/Pill.png", Border: 7);
+        Background: (TexturePath: "Kit/PillWood.png", Border: 11);
       }
 
       Group #RpgTk5Pic {

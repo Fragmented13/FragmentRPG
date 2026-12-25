@@ -31,9 +31,9 @@ final class UiScreen {
     /** The windows it is looked at in: a small one, a common one, his own. */
     static final int[][] WINDOWS = {{1280, 720}, {1920, 1080}, {2559, 1461}};
     /** The frames of the kit a text can stand in: how thick each one's rim is, and the room a text keeps to it. */
-    private static final Map<String, Integer> RIMS = Map.of("Slab", 6, "SlabGold", 6, "SlabFoe", 6, "SlabFoeOn", 6, "SlabAlly", 6, "SlabDim", 6, "Pill", 2, "PillWarn", 5, "Row", 2);
+    private static final Map<String, Integer> RIMS = Map.of("Slab", 6, "SlabGold", 6, "SlabFoe", 6, "SlabFoeOn", 6, "SlabAlly", 6, "SlabDim", 6, "Pill", 2, "PillWarn", 5, "LeafRow", 2, "PillWood", 3);
     /** Whole pieces a number stands in, which are a frame of their own. */
-    private static final Map<String, Integer> OWN = Map.of("RowOn", 3, "Countdown", 5);
+    private static final Map<String, Integer> OWN = Map.of("LeafOn", 3, "Countdown", 5);
     /** A letter's ink over and under the middle of its line, in shares of its size (Nunito Sans): capitals, and what hangs under. */
     private static final double CAPS = 0.36, HANGS = 0.20;
 

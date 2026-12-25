@@ -253,6 +253,7 @@ final class EffectCue {
             }
             double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
             Rotation3f turn = new Rotation3f(PhysicsMath.pitchFromDirection(dx, dy, dz), PhysicsMath.headingFromDirection(dx, dz), 0f);
+            if (!Realm.lives(store, from)) return null;
             Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
             h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(from), turn));
             h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));

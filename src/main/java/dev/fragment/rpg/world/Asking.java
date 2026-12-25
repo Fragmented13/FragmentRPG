@@ -44,7 +44,7 @@ final class Asking {
         Page page = Roadside.page(o.look, what);
         int mine = ++drawn;
         if (opens && page != null) PageView.enter(cmd, o.kit, page, 0);
-        if (opens) o.heard.role(page instanceof Page.Cards ? "deal" : "open");
+        if (opens) o.heard.role(PageView.large(page) ? "deal" : "open");
         o.hud.send(cmd);
         if (opens && page != null) o.runners.add(PageCue.enter(o.kit, page, System.currentTimeMillis(), o.hud::send, () -> o.asking == this && drawn == mine && !taking));
     }
@@ -112,10 +112,12 @@ final class Asking {
 
     /** The raised choice is taken; a large card goes to the middle first and stands there a moment. */
     void take() {
-        if (!taking && Roadside.page(o.look, what) instanceof Page.Cards p && raised >= p.tabs().size() && raised < p.tabs().size() + p.cards().size()) {
+        Page p = Roadside.page(o.look, what);
+        int goes = PageView.goes(p, raised);
+        if (!taking && goes >= 0) {
             taking = true;
             o.heard.role("take");
-            o.runners.add(PageCue.take(o.kit, o.look, p, raised - p.tabs().size(), System.currentTimeMillis(), o.calm(), o.hud::send, () -> o.asking == this, this::taken));
+            o.runners.add(PageCue.take(o.kit, o.look, p, goes, System.currentTimeMillis(), o.calm(), o.hud::send, () -> o.asking == this, this::taken));
             return;
         }
         taken();
