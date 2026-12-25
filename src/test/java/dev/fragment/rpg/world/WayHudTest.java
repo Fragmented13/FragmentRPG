@@ -125,7 +125,7 @@ class WayHudTest {
                 assertTrue(2 * piece(name).get("border").getAsInt() < Math.min(one.getWidth(), one.getHeight()), name + " has no middle left to draw out");
             } else assertTrue(piece(name).has("once"), name + ": a whole picture is one file");
             double a = large.getWidth() / (double) piece(name).get("w").getAsInt();
-            assertTrue(a > 1.3 && a < 2.1, name + ": " + a + " pixels a unit; his window draws 1.385");
+            assertTrue(a > 0.98 && a < 2.1, name + ": " + a + " pixels a unit; a screen of 1920 by 1080 draws one (more have no room: tools/atlas.py)");
             assertTrue(large.getWidth() <= 2048 && large.getHeight() <= 2048, name + " is " + large.getWidth() + " by " + large.getHeight());
         }
         long bytes = 0;

@@ -50,7 +50,7 @@ final class PlateCue {
             if (row >= 0) {
                 BattleHud.partyHp(cmd, b.kit, row, u.shownHp, u.unit.maxHp);
                 if (b.k.WOUNDS != 0) BattleHud.partyWound(cmd, b.kit, row, u.wound(), u.unit.maxHp);
-                BattleHud.partyStatuses(cmd, row, Statuses.of(b.kit, u));
+                BattleHud.partyStatuses(cmd, b.kit, row, Statuses.of(b.kit, u));
             } else {
                 b.drawFoes(cmd);
             }
