@@ -321,7 +321,7 @@ def furnace():
         d["Plate"] = plate(f)
         if f < 12:
             d["Plate"] = {"seen": True, "pos": (shaken(f, ((0, 0.6), (5, 1.0)), 3), 0, 5 * ease(4, 12, f)), "rot": q_axis("z", shaken(f, ((0, 0.6), (5, 1.0)), 4))}
-        d.update(rising(f, ease(12, 20, f), 40))
+        d.update(rising(f + 32, ease(12, 20, f), 40))                                   # (at its last frame, the 88th, they are where the loop begins)
         return d
 
     def loop(f):
@@ -590,9 +590,10 @@ def regenerating():
         return d
 
     def on(f):
-        d = {**ring(f, 6), **rises(f, ease(12, 26, f))}
+        d = {**ring(f, 6), **rises(f + 46, ease(12, 26, f))}                             # (at its last frame, the 44th, they are where the loop begins)
         for i, n in enumerate(shoots):
             d = sized(k, n, max(0.04, out(clamp((f - 4 - 3 * i) / 14.0), 2.4) * (1 + 0.16 * bump(12 + 3 * i, 26 + 3 * i, f))), d)
+            d[n] = {**d.get(n, {}), "rot": q_axis("z", 3 * math.sin(i) * ease(26, 44, f))}
         return d
 
     def loop(f):
@@ -672,10 +673,38 @@ BOSS = {"boss belly": (belly, 2.94), "boss crown down": (crown_down, 2.31), "bos
 ELITE = {"elite armoured": (armoured,), "elite swift": (swift,), "elite regenerating": (regenerating,), "elite vengeful": (vengeful,), "elite splitting": (splitting,)}
 
 
+DEEP = 900.0
+
+
+def sunk(model, clips):
+    """It waits far under the floor, as everything worn does: in the tick before its clip begins and after the last one nothing of it is seen. Every clip lifts it by as much."""
+    for n in model["nodes"]:
+        n["position"]["y"] -= DEEP
+        for word, c in clips.items():
+            keys = c["nodeAnimations"].setdefault(n["name"], {"position": [], "orientation": [], "shapeStretch": [], "shapeVisible": [], "shapeUvOffset": []})
+            for k in keys["position"]:
+                k["delta"]["y"] += DEEP
+            if not keys["position"]:
+                keys["position"] = [{"time": t, "delta": {"x": 0, "y": DEEP, "z": 0}, "interpolationType": "linear"} for t in (0, c["duration"])]
+        for word, c in clips.items():
+            if word == "Off":                                                           # and with its last frame there is nothing of it
+                for x in _shapes(n):
+                    keys = c["nodeAnimations"].setdefault(x["name"], {"position": [], "orientation": [], "shapeStretch": [], "shapeVisible": [], "shapeUvOffset": []})
+                    keys["shapeVisible"] = ([k for k in keys["shapeVisible"] if k["time"] < c["duration"]] or [{"time": 0, "delta": True, "interpolationType": "smooth"}]) + [{"time": c["duration"], "delta": False, "interpolationType": "smooth"}]
+
+
+def _shapes(node):
+    if node["shape"]["type"] != "none":
+        yield node
+    for c in node.get("children", []):
+        yield from _shapes(c)
+
+
 def _model(word):
     from fast3 import Model
     t = (BOSS.get(word) or ELITE[word])[0]()
     model, atlas, clips, n = t.build()
+    sunk(model, clips)
     return Model(model, atlas, clips), n, atlas.shape
 
 
@@ -728,6 +757,7 @@ def export():
         model, atlas, clips, n = t.build()
         assert n <= 64 and max(atlas.shape[:2]) <= 512, (word, n, atlas.shape)
         tall, wide = M.bounds(model, clips)
+        sunk(model, clips)
         w, h = round(min(8.0, wide) / 2 + 0.1, 2), round(min(8.0, tall) + 0.1, 2)
         M.P.write_model(t.name, "Rpg_" + t.name, model, atlas, clips, t.name, {"Min": {"X": -w, "Y": -0.5, "Z": -w}, "Max": {"X": w, "Y": h, "Z": w}}, loops=("Loop",))
         ms = lambda f: int(round(f * 1000 / 60))

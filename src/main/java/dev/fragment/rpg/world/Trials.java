@@ -942,7 +942,6 @@ final class Trials {
             fault("the ground far off is never made: this trial proves nothing");
             return;
         }
-        int before = creatures(a);
         boolean lives = a.on((store, ref, w) -> Realm.lives(store, far));
         if (lives) fault("the ground 700 blocks off lives already: this trial proves nothing");
         boolean stood = a.on((store, ref, w) -> {
@@ -956,7 +955,8 @@ final class Trials {
         });
         if (!waits(() -> Boolean.TRUE.equals(a.on((store, ref, w) -> Realm.lives(store, far))), 20)) fault("the ground far off never lives");
         sleep(1500);
-        if (creatures(a) != before) fault("%d creatures more once the ground far off lives: %s", creatures(a) - before, a.on((store, ref, w) -> Own.others(store)));
+        Map<String, Integer> there = a.on((store, ref, w) -> Own.others(store, far, 80));         // (only there: the first enemies of the road may be stood meanwhile, and are ours)
+        if (!there.isEmpty()) fault("somebody stands far off once the ground there lives: %s", there);
         else say("nobody came by himself once the ground far off lived");
         for (String to : words.length > 0 ? List.of(String.join(" ", words)) : List.of("1 4 1", "2 4 1", "3 4 1", "3 1 1")) {
             a.says("rpg journey back");

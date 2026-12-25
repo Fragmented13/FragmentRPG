@@ -198,6 +198,7 @@ class LandOnPaperTest {
                     int x = (int) Math.round(q[0] - dz / len * s), z = (int) Math.round(q[1] + dx / len * s), f = t.floor(x, z);
                     String where = "way " + road + " from " + leg + " at " + q[0] + " " + q[1] + ", " + s + " from its middle: ";
                     if (!t.open(x, z)) continue;                                            // a cell farther off than that, by the rounding
+                    if (Math.abs(s) > wide && t.mark(x, z) == Shaper.Plan.FLOOR) continue;   // beside the road, and already the stop's own ground: a post of its fence may stand there
                     if (p.b.high(x, f + 1, z) > Kept.LOW_THING || p.b.high(x, f + 2, z) > Kept.LOW_THING) out.add(where + p.b.called(Math.max(p.b.id(x, f + 1, z), p.b.id(x, f + 2, z))) + " stands there");
                     if (Math.abs(s) > wide) continue;
                     if (Math.abs(f - y) > Math.max(1, Math.abs(x - q[0]) + Math.abs(z - q[1]))) out.add(where + (f - y) + " higher");

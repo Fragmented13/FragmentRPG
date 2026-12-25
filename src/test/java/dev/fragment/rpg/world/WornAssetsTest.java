@@ -65,14 +65,15 @@ class WornAssetsTest {
         Wear w = Wear.load(false);
         assertTrue(w.looks().size() >= 15);
         for (Wear.Look l : w.looks().values()) {
-            assertTrue(List.of("feet", "head", "body").contains(l.at()), l.word());
+            assertTrue(List.of("feet", "head", "body", "whole").contains(l.at()), l.word());
+            boolean boss = l.at().equals("whole");                  // what a boss wears from its half on: one body has it, and it comes in a scene of its own (moments.json); an elite's sign comes as the fight opens, with its word over it
             for (String id : models(l)) {
                 JsonObject asset = PropAssetsTest.read(PropAssetsTest.MODELS.resolve(id + ".json"));
                 assertFalse(asset.has("Light"), id + ": what is worn lights nothing");
                 JsonObject model = PropAssetsTest.read(PropAssetsTest.COMMON.resolve(asset.get("Model").getAsString()));
                 int nodes = 0;
                 for (JsonElement n : model.getAsJsonArray("nodes")) nodes += PropAssetsTest.count(n.getAsJsonObject());
-                assertTrue(nodes <= 60, id + " has " + nodes + " nodes: it is worn by many at once");
+                assertTrue(nodes <= (boss ? 120 : 60), id + " has " + nodes + " nodes: it is worn by many at once");
                 BufferedImage tex = ImageIO.read(PropAssetsTest.COMMON.resolve(asset.get("Texture").getAsString()).toFile());
                 assertTrue(tex.getWidth() <= 512 && tex.getHeight() <= 512, id);
                 for (int y = 0; y < tex.getHeight(); y++) for (int x = 0; x < tex.getWidth(); x++) assertTrue(tex.getRGB(x, y) >>> 24 == 0 || tex.getRGB(x, y) >>> 24 == 255, id);
@@ -81,7 +82,7 @@ class WornAssetsTest {
                 JsonObject on = clip(asset, "On"), off = clip(asset, "Off");
                 assertEquals(l.on(), Math.round(on.get("duration").getAsInt() * 1000 / 60.0), id);
                 assertEquals(l.off(), Math.round(off.get("duration").getAsInt() * 1000 / 60.0), id);
-                assertTrue(l.on() <= 600 && l.off() <= 400, id + " comes and goes without being waited for");
+                assertTrue(l.on() <= (boss ? 1700 : l.word().startsWith("elite ") ? 1000 : 600) && l.off() <= 400, id + " comes and goes without being waited for");
                 assertTrue(PropAssetsTest.pose(model, off, off.get("duration").getAsInt()).isEmpty(), id + ": something still shows when it has gone");
                 assertFalse(PropAssetsTest.pose(model, on, on.get("duration").getAsInt() / 2).isEmpty(), id + ": it comes");
                 for (String name : loops(l)) {
