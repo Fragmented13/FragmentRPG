@@ -911,7 +911,7 @@ final class PageView {
     static Walker starts(Seat seat, dev.fragment.rpg.rules.Unit u, String said) {
         List<Became> knows = new ArrayList<>();
         for (Skill s : u.kit) if (knows.isEmpty() && s.cost > 0) knows.add(new Became(Road.SKILL + s.name, s.name, s.cost + " mana"));     // (a plain blow everybody has)
-        if (u.classPower != null) knows.add(new Became(Road.SKILL + u.classPower.label, u.classPower.label, "Twice a day"));
+        if (u.classPower != null) knows.add(new Became("Mini_" + Kit.key(u.classPower.label), u.classPower.label, "Twice a day"));
         if (u.sig != null) knows.add(new Became(Road.SKILL + u.sig.name, u.sig.name, "At full charge"));
         return new Walker(seat, u.level, -1, List.copyOf(knows), said);
     }
@@ -1049,7 +1049,8 @@ final class PageView {
                 if (k >= w.became().size()) continue;
                 Became b = w.became().get(k);
                 BattleHud.place(cmd, f, form.left(), l.rows + k * pitch, form.w(), form.h());
-                BattleHud.tex(cmd, f + "Pic", piece(kit, look, "Mini_", b.picture()).startsWith("Mini_") ? piece(kit, look, "Mini_", b.picture()) : piece(kit, look, "Mini_", Road.SKILL + b.spell()));
+                String pic = b.picture().startsWith("Mini_") && kit.has(b.picture()) ? b.picture() : piece(kit, look, "Mini_", b.picture());
+                BattleHud.tex(cmd, f + "Pic", pic.startsWith("Mini_") ? pic : piece(kit, look, "Mini_", Road.SKILL + b.spell()));
                 BattleHud.text(cmd, f + "Name", b.form());
                 BattleHud.text(cmd, f + "From", b.spell());
             }

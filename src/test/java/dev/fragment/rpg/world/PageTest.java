@@ -542,6 +542,47 @@ class PageTest {
         none(wrong);
     }
 
+    /** A journey's first page: everyone the story knows, in its words, with a picture of their own for each thing they can do; and it comes in step by step to what it is. */
+    @Test
+    void theFirstPageReads() {
+        List<String> wrong = new ArrayList<>();
+        reads("the first page", S.first(-1), wrong);
+        PageView.Four page = S.band(2);
+        wrong.addAll(PageView.cut(S.kit, page));
+        assertEquals("You play the Mage. Three walk with you.", page.line());
+        assertTrue(S.kit.has(page.crest()), page.crest());
+        for (dev.fragment.rpg.stage.Story.Hero h : dev.fragment.rpg.stage.Story.defaults().heroes()) {
+            PageView.Walker w = page.walkers().getFirst();
+            wrong.addAll(PageView.cut(S.kit, new PageView.Four(page.crest(), false, page.line(), List.of(new PageView.Walker(w.seat(), 1, -1, w.became(), h.line())), page.numbers(), page.doing())));
+        }
+        for (PageView.Walker w : page.walkers()) {
+            assertEquals(3, w.became().size(), w.seat().name());
+            java.util.Set<String> pictures = new java.util.HashSet<>();
+            for (PageView.Became b : w.became()) {
+                String p = b.picture().startsWith("Mini_") ? b.picture() : PageView.piece(S.kit, S.look, "Mini_", b.picture());
+                assertTrue(S.kit.has(p) && !p.endsWith("_Strike"), w.seat().name() + ": " + b);
+                pictures.add(p);
+            }
+            assertEquals(3, pictures.size(), "one picture twice: " + w.became());
+        }
+        // it comes in to the same page it is without coming in, whatever steps it is drawn in
+        for (int tick : new int[]{45, 90, 400}) {
+            UICommandBuilder all = S.start();
+            PageView.four(all, S.kit, S.look, page);
+            PageView.fourth(all, S.kit, page, -1, 0);
+            long was = 0;
+            for (long ms = tick; was < PageView.FOUR_IN; ms += tick) {
+                long t = Math.min(ms, PageView.FOUR_IN);
+                PageView.fourth(all, S.kit, page, was, t);
+                was = t;
+            }
+            UiScreen done = new UiScreen(S.kit, all), still = new UiScreen(S.kit, S.first(-1));
+            for (String id : List.of("RpgEndPage", "RpgEndCrest", "RpgE0", "RpgE1", "RpgE2", "RpgE3", "RpgE0F2", "RpgE3F2", "RpgEn0", "RpgEn2", "RpgEn2No"))
+                assertArrayEquals(still.rect(id, 1920, 1080), done.rect(id, 1920, 1080), id + " in steps of " + tick);
+        }
+        none(wrong);
+    }
+
     @Test
     void theEndOfARunReads() {
         List<String> wrong = new ArrayList<>();
