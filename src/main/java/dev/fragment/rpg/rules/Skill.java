@@ -287,6 +287,11 @@ public class Skill {
         return name;
     }
 
+    /** What a fight's log calls it: its label, or, (THINGS) a Strike, the weapon it is struck with. */
+    public String called() {
+        return label();
+    }
+
     private Skill(Skill b, String id, JsonObject f) {
         String what = "evolution " + id;
         for (String key : f.keySet()) {

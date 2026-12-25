@@ -3,7 +3,9 @@ package dev.fragment.rpg.rules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.growth.Hoard;
 import dev.fragment.rpg.rules.growth.Picks;
+import dev.fragment.rpg.rules.growth.Treasure;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -160,6 +162,26 @@ public final class Journey {
 
     public record End(boolean won, int stops, int losses, List<Integer> lostAt, double minutes, List<String> lines) { }
 
+    /**
+     * (THINGS) A thing somebody may have: whose it would be (a hero's seat; -1: the band's, a bottle for its belt or a relic); great: the great one of
+     * what that hero wears; what it would take the place of (null: nothing); what it does for that hero at a glance and at a second look.
+     */
+    public record Prize(Treasure.Item thing, int seat, boolean great, Hoard.One old, String say, String more) {
+        /** Its name as it lies there: "Great" before it for the great one. */
+        public String called() {
+            return Treasure.called(thing, great);
+        }
+    }
+
+    /**
+     * (THINGS) The chest a won fight left: its box (wood, iron, gold), the stop it stands at, how many of its things the band may still take, the stars of
+     * the fight (0 to 3), what it holds beside its things (gold, food, what a fork promised: paid already, for whoever shows it), the things over it.
+     */
+    public record Chest(String box, int stop, int take, int stars, List<Word> holds, List<Prize> on) { }
+
+    /** (THINGS) A thing the trader has beside his wares; may, or why not. */
+    public record Sale(Prize prize, int price, boolean may, String why) { }
+
     // ================================================================================= the journey
 
     public final Rules k;
@@ -202,6 +224,8 @@ public final class Journey {
     private JsonObject before;
     /** Every kind of creature this journey has beaten, by name, in the order they first fell. A record: nothing is rolled or ruled by it (the camp shows it). */
     private final java.util.LinkedHashSet<String> beaten = new java.util.LinkedHashSet<>();
+    /** (THINGS) The weapons and charms that may lie in this journey's chests; null: all of them. */
+    private Set<String> stock;
     /** Lessons waiting for who takes them. */
     private int lessons;
     // the last fire (or the land's gate): Run keeps the band's part
@@ -267,9 +291,31 @@ public final class Journey {
         boolean fed, sharp, scouted, unseen, caught, late;
         int[] pair;
         double price;
+        /** (THINGS) How often more the cooked meal feeds the band; the chest that is open, null for none; the names of what the last two kept; what the trader here has. */
+        int again;
+        Open chest;
+        List<List<String>> left = List.of();
+        List<Hoard.One> stall = new ArrayList<>();
 
-        Memory copy() {
-            return read(toJson());
+        /** The i-th thing of the chest is taken; once the band has taken what it may, or nothing is left, it shuts. */
+        void taken(int i) {
+            List<Hoard.One> on = new ArrayList<>(chest.on);
+            on.remove(i);
+            chest = new Open(chest.box, chest.stop, chest.take - 1, chest.stars, chest.holds, List.copyOf(on));
+            if (chest.take <= 0 || on.isEmpty()) shuts();
+        }
+
+        /** The chest shuts over what nobody took: nothing of it comes in the next two. */
+        void shuts() {
+            if (chest == null) return;
+            List<List<String>> all = new ArrayList<>(left);
+            all.add(chest.on.stream().map(x -> x.item().id).toList());
+            left = List.copyOf(all.subList(Math.max(0, all.size() - 2), all.size()));
+            chest = null;
+        }
+
+        Memory copy(Journey of) {
+            return read(toJson(), of);
         }
 
         JsonObject toJson() {
@@ -300,10 +346,27 @@ public final class Journey {
             o.addProperty("late", late);
             if (pair != null) o.add("pair", wholes(pair));
             o.addProperty("price", price);
+            if (again > 0) o.addProperty("again", again);
+            if (chest != null) {
+                JsonObject c = new JsonObject();
+                c.addProperty("box", chest.box);
+                c.addProperty("stop", chest.stop);
+                c.addProperty("take", chest.take);
+                c.addProperty("stars", chest.stars);
+                c.add("holds", Word.json(chest.holds));
+                c.add("on", Hoard.json(chest.on));
+                o.add("chest", c);
+            }
+            if (!left.isEmpty()) {
+                JsonArray l = new JsonArray();
+                for (List<String> x : left) l.add(strings(x));
+                o.add("left", l);
+            }
+            if (!stall.isEmpty()) o.add("stall", Hoard.json(stall));
             return o;
         }
 
-        static Memory read(JsonObject o) {
+        static Memory read(JsonObject o, Journey of) {
             Memory m = new Memory();
             int[] xs = Json.wholes(o.get("numbers"), "numbers");
             m.gold = xs[0];
@@ -327,9 +390,34 @@ public final class Journey {
             m.late = Json.flag(o, "late", false);
             if (Json.has(o, "pair")) m.pair = Json.wholes(o.get("pair"), "pair");
             m.price = Json.num(o, "price", 0);
+            if (!of.k.things()) return m;
+            m.again = Json.whole(o, "again", 0);
+            Treasure all = of.data.treasure();
+            int heroes = of.run.heroes.size();
+            if (Json.has(o, "chest")) {
+                JsonObject c = o.getAsJsonObject("chest");
+                List<Hoard.One> on = Hoard.read(all, heroes, c.getAsJsonArray("on"));
+                if (!on.isEmpty()) {
+                    m.chest = new Open(Json.str(c, "box", "wood"), Json.whole(c, "stop", 0), Json.whole(c, "take", 1), Json.whole(c, "stars", 0),
+                            Word.list(c.getAsJsonArray("holds")), List.copyOf(on));
+                }
+            }
+            if (Json.has(o, "left")) {
+                List<List<String>> l = new ArrayList<>();
+                for (JsonElement e : o.getAsJsonArray("left")) {
+                    List<String> x = new ArrayList<>();
+                    for (JsonElement id : e.getAsJsonArray()) x.add(id.getAsString());
+                    l.add(List.copyOf(x));
+                }
+                m.left = List.copyOf(l);
+            }
+            if (Json.has(o, "stall")) m.stall.addAll(Hoard.read(all, heroes, o.getAsJsonArray("stall")));
             return m;
         }
     }
+
+    /** (THINGS) A chest that is open: what lies over it, each for its hero or the band. */
+    private record Open(String box, int stop, int take, int stars, List<Word> holds, List<Hoard.One> on) { }
 
     public Journey(Rules k, RulesData data, List<UnitDef> heroes, List<UnitDef> allies, Rng rng, int failsAllowed) {
         this(k, data, heroes, allies, rng, failsAllowed, Set.of());
@@ -1117,6 +1205,7 @@ public final class Journey {
         if (sight.pack() != null) throw new IllegalArgumentException("enemies stand there: how were they met?");
         return tell(() -> {
             minutes += n("T_WALK");
+            if (r.chest != null) without();
             switch (sight.kind()) {
                 case FORK -> deal();
                 case PLACE -> enter(sight.id());
@@ -1130,6 +1219,7 @@ public final class Journey {
                     stay = new Stay();
                     stay.id = sight.kind().word;
                     minutes += sight.kind() == Kind.TRADER ? n("T_CART") : n("T_SHRINE");
+                    if (sight.kind() == Kind.TRADER) stocks();
                     step = Step.PLACE;
                 }
             }
@@ -1145,6 +1235,7 @@ public final class Journey {
         if (how == Met.AMBUSH && foe >= p.foes.size()) throw new IllegalArgumentException("no enemy " + foe);
         return tell(() -> {
             minutes += n("T_WALK");
+            if (r.chest != null) without();
             if (how == Met.AMBUSH && p.weak) {
                 int pay = Stats.round(n("SCATTER_PAY") * n("PAY_FIGHT"));
                 r.gold += pay;
@@ -1224,11 +1315,13 @@ public final class Journey {
             boolean big = p.kind == Kind.MINI || p.kind == Kind.BOSS;
             String meal = null;
             if (r.fed && p.kind != Kind.BOSS) {         // a boss leaves a feast: the meal keeps for the day after
-                r.fed = false;
+                r.fed = r.again > 0;                    // (THINGS) a bell calls to the table once more
+                if (r.fed) r.again--;
                 meal = plain.mends(n("COOK"), standing());
                 for (Unit u : party()) u.hp = Math.min(u.maxHp, u.hp + Stats.round(n("COOK") * u.maxHp));
                 if (log != null) say("  the meal: " + health());
             }
+            if (k.things() && at < stops() - 1) leavesChest(p, f);        // (the last boss leaves none: the run is won)
             boolean forms = big && (k.grows() ? at < stops() - 1 : k.CARDS != 0 && k.EVOLVE != 0);      // (GROWTH) none after the last boss: the run is won
             boolean card = firstForm() && p.kind == Kind.MINI && at < book.stops.size();      // its evolution came at the first night's fire: here is that level's card
             if (card) forms = false;
@@ -1257,6 +1350,182 @@ public final class Journey {
         });
     }
 
+    // ================================================================================= (THINGS) the chest
+
+    /**
+     * What a won fight's chest holds beside its things, for whoever shows it: its gold, what a fork promised, a big one's food. (They are paid where they
+     * always were, {@link #fought}; what else a land gives with its chests is told here too.)
+     */
+    private List<Word> pays(Pack p) {
+        List<Word> out = new ArrayList<>(List.of(Word.of("gold", (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT"))));
+        if (p.pay != null && !p.pay.equals("lesson")) out.add(Word.of(p.pay, (int) n("N_" + p.pay.toUpperCase(java.util.Locale.ROOT))));
+        if (p.kind == Kind.MINI || p.kind == Kind.BOSS) out.add(Word.of("food", (int) n(p.kind == Kind.MINI ? "FOOD_MINI" : "FOOD_BOSS")));
+        return List.copyOf(out);
+    }
+
+    /** What chest these enemies guard, by the word the treasure's file has for it. */
+    private static String chestOf(Pack p) {
+        return p.kind == Kind.ELITE || p.kind == Kind.MINI || p.kind == Kind.BOSS ? p.kind.word : "fight";
+    }
+
+    /** (THINGS) The box that stands shut behind the enemies in sight, or in the fight in hand: wood, iron, gold; null: none does. */
+    public String box() {
+        Pack p = met != null ? met : sight == null ? null : sight.pack();
+        return !k.things() || p == null || at >= stops() - 1 ? null : run.hoard().box(chestOf(p));
+    }
+
+    /** How well a fight was fought, 0 to 3: nobody fell; it was done in STAR_ROUNDS rounds (against a mini-boss or a boss STAR_BIG); one great hit. */
+    private int stars(Pack p, Fight f) {
+        double quick = n(p.kind == Kind.MINI || p.kind == Kind.BOSS ? "STAR_BIG" : "STAR_ROUNDS");
+        boolean great = f.field() != null && f.field().tally.containsKey("great hit");      // a crit that killed, or two felled with one move
+        return (f.result.downs == 0 ? 1 : 0) + (f.result.rounds <= quick ? 1 : 0) + (great ? 1 : 0);
+    }
+
+    /** A chest where the last enemy fell: three things over it ({@link Hoard#chest}), open until the band walks on or has taken what it may. */
+    private void leavesChest(Pack p, Fight f) {
+        String kind = chestOf(p);
+        List<String> foes = new ArrayList<>(), left = new ArrayList<>();
+        for (Unit u : p.foes) foes.add(u.name);
+        r.left.forEach(left::addAll);
+        Hoard h = run.hoard();
+        List<Hoard.One> on = h.chest(kind, land(), foes, left, n("GREAT"), stock, rng);
+        r.chest = new Open(h.box(kind), at, h.take(kind), stars(p, f), pays(p), on);
+        if (log != null) say("  a chest (" + r.chest.box + ", stars " + r.chest.stars + "): " + told(on));
+    }
+
+    private String told(List<Hoard.One> on) {
+        return on.stream().map(this::told).collect(java.util.stream.Collectors.joining(" | "));
+    }
+
+    private String told(Hoard.One x) {
+        return (x.seat() < 0 ? "" : party().get(x.seat()).name + ": ") + x.called();
+    }
+
+    private Prize prize(Hoard.One x) {
+        Unit u = party().get(Math.max(0, x.seat()));
+        return new Prize(x.item(), x.seat(), x.great(), run.hoard().instead(x), data.treasure().say(k, x.item(), x.great(), u), data.treasure().more(k, x.item(), x.great(), u));
+    }
+
+    /** The chest that stands open where the last fight was won, and the things over it; null: none does. At any step until the band reaches the next stop. */
+    public Chest chest() {
+        return r.chest == null ? null : new Chest(r.chest.box, r.chest.stop, r.chest.take, r.chest.stars, r.chest.holds, r.chest.on.stream().map(this::prize).toList());
+    }
+
+    /**
+     * One of {@link #chest}'s things is the band's; what it takes the place of becomes a little gold. Before, after or between the picks. Once the band has
+     * taken what it may (one; of an elite's, two) the chest shuts over the others.
+     */
+    public Told takeThing(int i) {
+        if (r.chest == null || i < 0 || i >= r.chest.on.size()) throw new IllegalArgumentException("no such thing here");
+        if (fight != null) throw new IllegalStateException("a fight is in hand");
+        return tell(() -> {
+            Hoard.One x = r.chest.on.get(i);
+            if (mark.chest != null) {               // the night's copy too, while it lies open there: a lost fight brings back what was taken
+                run.alsoMarked(h -> {
+                    if (h.put(x) != null) mark.gold += (int) n("OLD");
+                });
+                mark.taken(i);
+            }
+            Hoard.One old = run.hoard().put(x);
+            if (old != null) r.gold += (int) n("OLD");
+            r.taken(i);
+            run.dressed();
+            say("  takes " + told(x) + (old == null ? "" : " for " + old.item().id + ", gold +" + (int) n("OLD")));
+            line(has(x) + sold(old));
+        });
+    }
+
+    private String has(Hoard.One x) {
+        return x.seat() >= 0 ? the(x.seat()) + " has the " + x.called() + "." : x.item().kind == Treasure.Kind.BOTTLE ? "The " + x.called() + " hangs on your belt." : "The band has the " + x.called() + ".";
+    }
+
+    private String sold(Hoard.One old) {
+        return old == null ? "" : " " + (int) n("OLD") + " gold for the " + old.called() + ".";
+    }
+
+    /** The band leaves the rest, for a little gold for each thing it could still have taken. (Whoever walks on without a word has done so: {@link #arrive}.) */
+    public Told goWithout() {
+        if (r.chest == null) throw new IllegalStateException("no chest here");
+        if (fight != null) throw new IllegalStateException("a fight is in hand");
+        return tell(this::without);
+    }
+
+    private void without() {
+        int gold = (int) n("UNTOUCHED") * Math.min(r.chest.take, r.chest.on.size());
+        if (mark.chest != null) {
+            mark.shuts();
+            mark.gold += gold;
+        }
+        r.shuts();
+        r.gold += gold;
+        say("  leaves the chest: gold +" + gold);
+        line("You leave the chest, and have " + gold + " gold for it.");
+    }
+
+    /** (THINGS) The weapons and charms, by name, that are in this journey's chests and at its traders' ({@link Treasure#stock}); null: every one of the game. Saved with it. */
+    public void stock(java.util.Collection<String> in) {
+        stock = in == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(in));
+    }
+
+    public Set<String> stock() {
+        return stock;
+    }
+
+    /** The bottles on the belt, the red ones (potions) first. */
+    public List<Treasure.Item> belt() {
+        return k.things() ? run.hoard().belt() : List.of();
+    }
+
+    /** What the band has won in the lands' halls. */
+    public List<Treasure.Item> relics() {
+        return k.things() ? run.hoard().relics() : List.of();
+    }
+
+    /** What a hero wears: a weapon or a charm; null: nothing of the kind. */
+    public Hoard.One wears(int seat, Treasure.Kind kind) {
+        return k.things() ? run.hoard().worn(seat, kind) : null;
+    }
+
+    /** What a trader has here beside his wares: two that are worn, two bottles. */
+    private void stocks() {
+        if (!k.things()) return;
+        r.stall = run.hoard().stall(stock, rng);
+        if (log != null) say("  the trader has " + told(r.stall));
+    }
+
+    /** NIGHT, or at a cart: what the trader has beside his wares ({@link #buyThing}). */
+    public List<Sale> stall() {
+        List<Sale> out = new ArrayList<>();
+        for (int i = 0; i < r.stall.size(); i++) out.add(new Sale(prize(r.stall.get(i)), costs(i), sellsThing(i) == null, sellsThing(i)));
+        return List.copyOf(out);
+    }
+
+    private int costs(int i) {
+        return cut(n(r.stall.get(i).item().kind == Treasure.Kind.BOTTLE ? "P_BOTTLE" : "P_THING"));
+    }
+
+    /** Can the band buy this thing of the stall's now? Null, or why not. */
+    private String sellsThing(int i) {
+        if (step != Step.NIGHT && !(step == Step.PLACE && stay.id.equals("trader")) || i < 0 || i >= r.stall.size()) return "No trader here";
+        return r.gold < costs(i) ? "Not enough gold" : null;
+    }
+
+    /** NIGHT, or at a cart: a thing of the stall's; what it takes the place of goes for a little gold. */
+    public Told buyThing(int i) {
+        String why = sellsThing(i);
+        if (why != null) throw new IllegalArgumentException(why);
+        return tell(() -> {
+            int cost = costs(i);
+            Hoard.One x = r.stall.remove(i);
+            r.gold -= cost;
+            Hoard.One old = run.hoard().put(x);
+            if (old != null) r.gold += (int) n("OLD");
+            run.dressed();
+            say("  buys " + told(x) + " for " + cost + (old == null ? "" : ", " + old.item().id + " goes for " + (int) n("OLD")));
+            line(has(x) + sold(old));
+        });
+    }
+
     /** What was shown at the mouth: a fork's fight's one thing more, an elite's find and its lesson. */
     private void payMore(Pack p) {
         if (p.pay != null) {
@@ -1276,7 +1545,8 @@ public final class Journey {
         }
         // back at the last fire, its night to spend again; or at the land's gate, if none was lit since
         at = markAt;
-        r = mark.copy();
+        mark.shuts();                   // (THINGS) what lay open that evening is gone, for this waking and the next
+        r = mark.copy(this);
         run.back();
         sight = null;
         stay = null;
@@ -1380,7 +1650,7 @@ public final class Journey {
     private void mark(boolean night) {
         markAt = at;
         markNight = night;
-        mark = r.copy();
+        mark = r.copy(this);
         run.mark();
     }
 
@@ -1417,6 +1687,7 @@ public final class Journey {
             if (mend > 0) line((r.late ? "You are late, so it gives only " : "It gives ") + mend + " health back between you.");
             if (stop().stop().equals("boss")) line("At dawn you fight the boss.");
             r.late = r.fed = r.sharp = r.scouted = false;
+            r.again = 0;
             r.pair = null;
             grow();
             picks(Then.NIGHT);
@@ -1547,6 +1818,7 @@ public final class Journey {
         for (int s = 0; s < run.heroes.size(); s++) camp.free.add(s);
         minutes += n("T_NIGHT");
         if (log != null) say("night before " + place(land(), stop().day(), stopOfDay()) + ", level " + run.level() + " | " + health() + " | " + pursed());
+        stocks();
     }
 
     /** NIGHT: a hero sleeps till dawn. */
@@ -1618,6 +1890,7 @@ public final class Journey {
             case COOK -> {
                 run.supplies.food--;
                 r.fed = true;
+                if (k.things()) r.again = run.hoard().meals();
                 what = " cooks a meal for tomorrow's road.";
             }
             case TRAIN -> learned(seat, card);
@@ -1658,6 +1931,7 @@ public final class Journey {
             if (!watched) run.dice(run.dice() + (int) n("DIE"));
             line(watched ? "Dawn. Thanks to the watch the road gains no die." : "Dawn. " + Plain.dice((int) n("DIE")));
             camp = null;
+            r.stall.clear();
             sight();
         });
     }
@@ -1670,9 +1944,18 @@ public final class Journey {
 
     /** What a ware costs here and now: the cart's are CART_CUT cheaper, and an event's word cuts one visit's prices. */
     public int price(Ware w) {
+        return cut(n(w == Ware.POTION ? "P_POTION" : w == Ware.FOOD ? "P_FOOD" : "P_REDRAW"));
+    }
+
+    private int cut(double cost) {
         double cut = r.price;
         if (step == Step.PLACE) cut = 1.0 - (1.0 - cut) * (1.0 - n("CART_CUT"));
-        return Stats.round(n(w == Ware.POTION ? "P_POTION" : w == Ware.FOOD ? "P_FOOD" : "P_REDRAW") * (1.0 - cut));
+        return Stats.round(cost * (1.0 - cut));
+    }
+
+    /** How many potions more the band can carry: (THINGS) as many red bottles as the belt has room for. */
+    public int room() {
+        return k.things() ? run.hoard().room() : Math.max(0, k.POTIONS_MAX - run.supplies.potions);
     }
 
     /** The share an event's word takes off the next trader's prices; 0: none waits. */
@@ -1684,7 +1967,8 @@ public final class Journey {
     public String sells(Ware w) {
         if (step != Step.NIGHT && !(step == Step.PLACE && stay.id.equals("trader"))) return "No trader here";
         if (r.gold < price(w)) return "Not enough gold";
-        if (w == Ware.POTION && run.supplies.potions >= k.POTIONS_MAX || w == Ware.FOOD && run.supplies.food >= k.FOOD_MAX) return "The pack is full";
+        if (w == Ware.POTION && room() <= 0) return k.things() ? "Your belt is full" : "The pack is full";
+        if (w == Ware.FOOD && run.supplies.food >= k.FOOD_MAX) return "The pack is full";
         return null;
     }
 
@@ -1991,7 +2275,10 @@ public final class Journey {
     public Told leave() {
         at(Step.PLACE);
         return tell(() -> {
-            if (stay.id.equals("trader")) r.price = 0.0;
+            if (stay.id.equals("trader")) {
+                r.price = 0.0;
+                r.stall.clear();
+            }
             say("  leaves");
             picks(Then.PASSED);
         });
@@ -2083,7 +2370,16 @@ public final class Journey {
         switch (w.d()) {
             case "gold" -> r.gold = Math.max(0, r.gold + w.n());
             case "food" -> sup.food = Math.max(0, Math.min(k.FOOD_MAX, sup.food + w.n()));
-            case "potion" -> sup.potions = Math.min(k.POTIONS_MAX, sup.potions + w.n());
+            case "potion" -> {
+                int room = room(), more = w.n() - room;
+                sup.potions += Math.min(room, w.n());
+                if (k.things() && more > 0) {           // a belt that is full: the bottle is worth what any old thing is
+                    int gold = (int) n("OLD") * more;
+                    r.gold += gold;
+                    say("    the belt is full: gold +" + gold);
+                    line("Your belt is full: " + gold + " gold instead.");
+                }
+            }
             case "find" -> {
                 RoadBook.Find f = book.finds.get(w.name() != null ? w.name() : find());
                 say("    a find: " + f.id());
@@ -2263,6 +2559,7 @@ public final class Journey {
         o.addProperty("fails", fails);
         o.add("lostAt", wholes(lostAt.stream().mapToInt(Integer::intValue).toArray()));
         if (!beaten.isEmpty()) o.add("beaten", strings(new ArrayList<>(beaten)));
+        if (stock != null) o.add("stock", strings(new ArrayList<>(stock)));
         o.addProperty("minutes", minutes);
         o.addProperty("won", won);
         o.addProperty("lessons", lessons);
@@ -2355,14 +2652,15 @@ public final class Journey {
         j.fails = Json.whole(o, "fails", 0);
         for (int s : Json.wholes(o.get("lostAt"), "lostAt")) j.lostAt.add(s);
         if (Json.has(o, "beaten")) j.beaten.addAll(RoadBook.strings(o, "beaten"));
+        if (Json.has(o, "stock")) j.stock(RoadBook.strings(o, "stock"));
         j.minutes = Json.num(o, "minutes", 0);
         j.won = Json.flag(o, "won", false);
         j.lessons = Json.whole(o, "lessons", 0);
-        j.r = Memory.read(o.getAsJsonObject("road"));
+        j.r = Memory.read(o.getAsJsonObject("road"), j);
         JsonObject m = o.getAsJsonObject("mark");
         j.markAt = Json.whole(m, "at", 0);
         j.markNight = Json.flag(m, "night", false);
-        j.mark = Memory.read(m.getAsJsonObject("road"));
+        j.mark = Memory.read(m.getAsJsonObject("road"), j);
         if (Json.has(o, "sight")) {
             JsonObject s = o.getAsJsonObject("sight");
             j.sight = new Sight(Kind.valueOf(Json.str(s, "kind", null)), Json.str(s, "id", null), Json.has(s, "pack") ? j.pack(s.getAsJsonObject("pack"), notes) : null);

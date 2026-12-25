@@ -315,6 +315,7 @@ public final class Words {
             case OTHER -> "The other row takes " + half + ".";
             case ALL -> "Everyone else takes " + half + ".";
             case ILL -> "Whoever has something bad on them takes " + half + ".";
+            case AIMING -> "Whoever aims at you takes " + half + ".";        // (THINGS)
         };
     }
 

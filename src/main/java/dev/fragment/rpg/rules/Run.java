@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.growth.Hoard;
 import dev.fragment.rpg.rules.growth.Picks;
 
 import java.util.ArrayDeque;
@@ -118,6 +119,8 @@ public final class Run {
     private int[][] savedCarry;
     private List<List<Skill>> savedKits;
     private int savedPotions, savedFood, savedDice;
+    /** (THINGS) */
+    private List<String> savedBelt = List.of(), savedRelics = List.of();
     private boolean savedBreathed;
     private UnitDef.Style[] savedStyles;
     private int savedCamps;
@@ -1041,6 +1044,37 @@ public final class Run {
         restore();
     }
 
+    /** (THINGS) What the band has of the treasure, and what may be laid out for it. */
+    Hoard hoard() {
+        return hoard(supplies, growth);
+    }
+
+    private Hoard hoard(Supplies s, Picks p) {
+        return new Hoard(data.treasure(), heroes.stream().map(h -> h.name).toList(), s, p);
+    }
+
+    /** (THINGS) What is done with a thing is done to what a lost fight brings back as well ({@link #back}). */
+    void alsoMarked(java.util.function.Consumer<Hoard> what) {
+        Supplies s = new Supplies(savedPotions);
+        carry(s, savedBelt, savedRelics);
+        what.accept(hoard(s, savedGrowth));
+        savedPotions = s.potions;
+        savedBelt = List.copyOf(s.belt);
+        savedRelics = List.copyOf(s.relics);
+    }
+
+    private static void carry(Supplies s, List<String> belt, List<String> relics) {
+        s.belt.clear();
+        s.belt.addAll(belt);
+        s.relics.clear();
+        s.relics.addAll(relics);
+    }
+
+    /** (THINGS) Every hero puts on what it has from now on. */
+    void dressed() {
+        for (int i = 0; i < heroes.size(); i++) growth.dress(party.get(i), i);
+    }
+
     void dice(int n) {
         dice = n;
     }
@@ -1112,6 +1146,8 @@ public final class Run {
             savedKits.add(p.kit);
         }
         savedPotions = supplies.potions;
+        savedBelt = List.copyOf(supplies.belt);
+        savedRelics = List.copyOf(supplies.relics);
         savedFood = supplies.food;
         savedDice = dice;
         savedBreathed = breathed;
@@ -1151,6 +1187,7 @@ public final class Run {
             p.sides = savedCarry[i][3];
         }
         supplies.potions = savedPotions;
+        carry(supplies, savedBelt, savedRelics);
         supplies.food = savedFood;
         dice = savedDice;
         breathed = savedBreathed;
@@ -1207,6 +1244,7 @@ public final class Run {
         sup.addProperty("food", supplies.food);
         sup.addProperty("bought", supplies.bought);
         sup.add("kept", keptJson(supplies.kept));
+        carried(sup, supplies.belt, supplies.relics);
         o.add("supplies", sup);
         if (!rooms.isEmpty()) {             // (FOES)
             JsonArray met = new JsonArray();
@@ -1277,6 +1315,7 @@ public final class Run {
         for (List<Skill> kit : savedKits) kits.add(skillNames(kit));
         cp.add("kits", kits);
         cp.addProperty("potions", savedPotions);
+        carried(cp, savedBelt, savedRelics);
         cp.addProperty("food", savedFood);
         cp.addProperty("dice", savedDice);
         cp.addProperty("breathed", savedBreathed);
@@ -1317,6 +1356,28 @@ public final class Run {
         }
         o.add("evolving", evolving);
         return o;
+    }
+
+    /** (THINGS) The belt's other bottles and the relics, where there are any. */
+    private static void carried(JsonObject o, List<String> belt, List<String> relics) {
+        if (!belt.isEmpty()) o.add("belt", names(belt));
+        if (!relics.isEmpty()) o.add("relics", names(relics));
+    }
+
+    private static JsonArray names(List<String> list) {
+        JsonArray a = new JsonArray();
+        list.forEach(a::add);
+        return a;
+    }
+
+    /** ... read back; what the game no longer has is dropped and said. */
+    private static List<String> carriedFrom(JsonObject o, String key, RulesData data, List<String> notes) {
+        List<String> out = new ArrayList<>();
+        if (Json.has(o, key)) for (JsonElement e : o.getAsJsonArray(key)) {
+            if (data.treasure().item(e.getAsString()) != null) out.add(e.getAsString());
+            else notes.add("the thing \"" + e.getAsString() + "\" is no longer in the game: dropped");
+        }
+        return out;
     }
 
     /** The names of the tally's plain counts in a save, in Tally's order of them. */
@@ -1360,6 +1421,7 @@ public final class Run {
         r.supplies.potions = Json.whole(sup, "potions", 0);
         r.supplies.food = Json.whole(sup, "food", 0);
         r.supplies.bought = Json.whole(sup, "bought", 0);
+        if (k.things()) carry(r.supplies, carriedFrom(sup, "belt", data, notes), carriedFrom(sup, "relics", data, notes));
         if (Json.has(sup, "kept")) r.supplies.kept.putAll(keptFrom(sup.getAsJsonObject("kept"), r.party.size()));
         r.camps = Json.whole(o, "camps", 0);
         if (Json.has(o, "rooms")) for (JsonElement e : o.getAsJsonArray("rooms")) r.rooms.add(e.getAsString());        // (FOES)
@@ -1478,6 +1540,10 @@ public final class Run {
         for (JsonElement e : cp.getAsJsonArray("kits")) r.savedKits.add(skills(data, e.getAsJsonArray(), "the checkpoint", notes));
         if (r.growth != null && !Json.has(cp, "growth")) for (int i = 0; i < heroes.size(); i++) r.savedGrowth.brings(i, r.savedKits.get(i));
         r.savedPotions = Json.whole(cp, "potions", 0);
+        if (k.things()) {
+            r.savedBelt = carriedFrom(cp, "belt", data, new ArrayList<>());
+            r.savedRelics = carriedFrom(cp, "relics", data, new ArrayList<>());
+        }
         r.savedFood = Json.whole(cp, "food", 0);
         r.savedDice = Json.whole(cp, "dice", 0);
         r.savedBreathed = Json.flag(cp, "breathed", false);

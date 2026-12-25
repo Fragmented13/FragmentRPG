@@ -43,6 +43,8 @@ public final class Row {
         /** Already hit by this cast; its Burn is the hero's; a wall of faces, a scar, a shield stood in the way; it missed. */
         final boolean hitBefore, mine, closed, scar, shieldTook, missed;
         final boolean goaded, guards, taunts, rider;
+        /** (THINGS) It was the hero who felled it. */
+        final boolean felled;
         /** Does it ask anything? */
         final boolean any;
 
@@ -77,6 +79,7 @@ public final class Row {
             guards = Json.has(o, "guards") && truth(o.get("guards"));
             taunts = Json.has(o, "taunts") && truth(o.get("taunts"));
             rider = Json.has(o, "rider");
+            felled = Json.has(o, "felled");
         }
 
         private static Boolean asked(JsonObject o, String key) {
@@ -104,6 +107,8 @@ public final class Row {
         /** The statuses; or one of the words "other", "one", "all". */
         final List<String> s;
         final boolean ward, graze, solo;
+        /** (THINGS) An action out of turn has a quick one before it. */
+        final boolean quick;
         final String at, skill;
         /** For a blow it calls: thrown into either rank; of this element. */
         final boolean thrown;
@@ -125,6 +130,7 @@ public final class Row {
             ward = Json.has(o, "ward") && Move.truth(o.get("ward"));
             graze = Json.has(o, "graze") && Move.truth(o.get("graze"));
             solo = Json.has(o, "solo") && Move.truth(o.get("solo"));
+            quick = Json.has(o, "quick") && Move.truth(o.get("quick"));
             at = Json.str(o, "at", null);
             skill = Json.str(o, "skill", null);
             thrown = "thrown".equals(Json.str(o, "reach", null));

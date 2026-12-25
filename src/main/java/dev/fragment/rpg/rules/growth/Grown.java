@@ -17,7 +17,7 @@ import java.util.Map;
 
 /** What growth has made of a hero: what it has taken, its own numbers, and its rows of the fight's moments ({@link Unit#grown}). */
 public final class Grown {
-    /** What a hero has taken in a run: the form of each spell that has one, its cards by step in the order taken, its trophy. */
+    /** What a hero has taken in a run: the form of each spell that has one, its cards by step in the order taken, its trophy; (THINGS) what it wears. */
     public static final class Taken {
         public final Map<String, String> forms = new LinkedHashMap<>();
         public final Map<String, Integer> cards = new LinkedHashMap<>();
@@ -29,6 +29,12 @@ public final class Grown {
         public String first;
         /** What the whole band has eaten that changes its heroes, each read as a trophy is. */
         public List<Growth.Trophy> band = List.of();
+        /** (THINGS) Its weapon and its charm, by name; null for none. */
+        public String weapon, charm;
+        /** (THINGS) ... it is the great one: the same was found again. */
+        public boolean greatWeapon, greatCharm;
+        /** (THINGS) The band's relics it has a part in, by name, as they were won: one that is done once for the band lies with its first hero alone. */
+        public final List<String> relics = new ArrayList<>(0);
 
         public Taken copy() {
             Taken t = new Taken();
@@ -38,7 +44,21 @@ public final class Grown {
             t.bar = bar == null ? null : List.copyOf(bar);
             t.first = first;
             t.band = band;
+            t.weapon = weapon;
+            t.charm = charm;
+            t.greatWeapon = greatWeapon;
+            t.greatCharm = greatCharm;
+            t.relics.addAll(relics);
             return t;
+        }
+
+        /** (THINGS) What it has on and at which step, in the order its rows are read: its charm, the band's relics, its weapon last. */
+        List<Treasure.Worn> things(Treasure all) {
+            List<Treasure.Worn> out = new ArrayList<>();
+            if (charm != null) out.add(new Treasure.Worn(all.item(charm), greatCharm));
+            for (String r : relics) out.add(new Treasure.Worn(all.item(r), false));
+            if (weapon != null) out.add(new Treasure.Worn(all.item(weapon), greatWeapon));
+            return out;
         }
     }
 
@@ -47,6 +67,8 @@ public final class Grown {
     /** Which card gave a number, by its name. */
     private final Map<String, String> by = new HashMap<>();
     private final Map<Words.When, List<Row>> moments = new EnumMap<>(Words.When.class);
+    /** Its Strike as a card calls it ({@link #strikeOf(Field, Unit, boolean)}). */
+    private Move bare;
 
     private Grown(Taken taken) {
         this.taken = taken;
@@ -108,11 +130,11 @@ public final class Grown {
     static void make(Rules k, Growth g, Unit u, Taken t) {
         List<Move> kit = new ArrayList<>();
         for (String n : t.bar != null ? t.bar : Growth.carried(u.def, u.level, t.forms, k.CARRY, t.first)) kit.add(g.move(n, t.forms, t.cards, u.name));
-        make(g, u, t, kit);
+        make(k, g, u, t, kit);
     }
 
     /** ... with these moves on its bar. */
-    static void make(Growth g, Unit u, Taken t, List<Move> kit) {
+    static void make(Rules k, Growth g, Unit u, Taken t, List<Move> kit) {
         Grown x = new Grown(t);
         Move sig = g.move(u.sig.name, t.forms, t.cards, u.name);
         u.mods.clear();
@@ -126,14 +148,30 @@ public final class Grown {
         Growth.Trophy tr = g.trophy(t.trophy);
         if (tr != null) x.take(u, tr.name, 1, tr.mods, tr.rows, nums, steps);
         for (Growth.Trophy b : t.band) x.take(u, b.name, 1, b.mods, b.rows, nums, steps);
+        List<Treasure.Worn> mine = k.things() ? t.things(g.treasure()) : List.of();
+        for (Treasure.Worn i : mine) x.take(u, i.item().id, i.step(), i.item().mods, i.item().rows, nums, steps);
         nums.forEach((what, list) -> x.own[what.ordinal()] = folded(what.plain, list, steps));
         if (tr != null) for (int i = 0; i < kit.size(); i++) kit.set(i, g.worn(kit.get(i), tr, u.name));      // read by every move of his, made last
         for (Growth.Trophy b : t.band) for (int i = 0; i < kit.size(); i++) kit.set(i, g.worn(kit.get(i), b, u.name));
+        x.bare = kit.get(0);
+        for (Treasure.Worn i : mine) sig = x.lays(g, u, i, kit, sig);
         u.kit = List.<Skill>copyOf(kit);
         u.sig = sig;
         for (Move s : kit) x.add(s.ev);
         x.add(sig.ev);
         u.grown = x;
+    }
+
+    /** (THINGS) The rows of blows and the changes of moves a thing brings, laid on every move of the bar and on the Signature, which is returned. The Strike knows its weapon, the free one too. */
+    private Move lays(Growth g, Unit u, Treasure.Worn i, List<Move> kit, Move sig) {
+        Move was = kit.get(0);
+        kit.replaceAll(s -> g.worn(s, i, u.name));
+        if (i.item().kind == Treasure.Kind.WEAPON) kit.set(0, kit.get(0).with(d -> d.weapon = i.item().id));
+        bare = i.item().plain ? was.with(d -> {
+            d.weapon = i.item().id;
+            d.bare = true;
+        }) : kit.get(0);
+        return g.worn(sig, i, u.name);
     }
 
     private void take(Unit u, String src, int step, List<Growth.Change> mods, List<com.google.gson.JsonObject> rows,
@@ -183,6 +221,11 @@ public final class Grown {
 
     /** The hero's Strike, as its cards change it; anyone else's plain one. */
     static Move strikeOf(Field f, Unit u) {
-        return u.hero && u.grown != null ? (Move) u.kit.get(0) : Move.full(f.data.strike());
+        return strikeOf(f, u, false);
+    }
+
+    /** ... free: as it is struck when a card calls it: (THINGS) a weapon that lands late, or must be loaded, does then what a plain one does. */
+    static Move strikeOf(Field f, Unit u, boolean free) {
+        return !u.hero || u.grown == null ? Move.full(f.data.strike()) : free ? u.grown.bare : (Move) u.kit.get(0);
     }
 }
