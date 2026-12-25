@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Ice_Breaks.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Ice_Breaks_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.9,
+      "Y": 0.0,
+      "Z": -2.43
+    },
+    "Max": {
+      "X": 2.9,
+      "Y": 2.6,
+      "Z": 2.43
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Ice_Breaks/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

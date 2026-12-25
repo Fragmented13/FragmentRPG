@@ -104,6 +104,12 @@ final class FormCue implements Runner {
         }
 
         @Override
+        public double[] stands(Unit u) {
+            BattleUnit x = there(u);
+            return x == null || x.place == null ? feet(u) : new double[]{x.place.f(), x.place.r(), 0};
+        }
+
+        @Override
         public double[] middle(Unit u) {
             double[] at = feet(u);
             if (at == null) return null;

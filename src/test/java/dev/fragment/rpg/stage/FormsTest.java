@@ -42,7 +42,7 @@ class FormsTest {
     /** Where a look may lie, beside a rank's own word. */
     private static final Set<String> PLACES = Set.of("spot", "around", "ahead", "rank", "side", "before", "line", "front", "back", "beside", "across");
     /** Where somebody beside the band may stand. */
-    private static final Set<String> SEATS = Set.of("front", "beside", "middle", "before", "over", "perch", "rank");
+    private static final Set<String> SEATS = Set.of("front", "beside", "middle", "before", "over", "perch", "rank", "near");
 
     private static Set<String> systems() {
         try {

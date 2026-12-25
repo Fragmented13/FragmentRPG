@@ -257,8 +257,8 @@ final class Holds {
         int n = 0;
         for (Forms.Line l : lines(src, kind)) {
             String key = word.replace(' ', '_') + "/" + id(u) + (n++ == 0 ? "" : "." + n);
-            if (word.equals(Mark.WAITS) && l.count() != null && count <= 0) continue;        // no blow has been stopped yet
-            out.put(key, new Hold(key, l, u, null, l.count() != null ? count : l.n() > 1 ? l.n() : 0, l.size(), l.where(), null));
+            int many = word.equals(Mark.WAITS) ? count + 1 : count;                // what keeps blows waiting stands there empty at first (Not Yet's glass)
+            out.put(key, new Hold(key, l, u, null, l.count() != null ? many : l.n() > 1 ? l.n() : 0, l.size(), l.where(), null));
         }
     }
 

@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Sky_Bolt.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Sky_Bolt_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.7,
+      "Y": 0.0,
+      "Z": -1.55
+    },
+    "Max": {
+      "X": 1.7,
+      "Y": 6.84,
+      "Z": 1.55
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Sky_Bolt/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

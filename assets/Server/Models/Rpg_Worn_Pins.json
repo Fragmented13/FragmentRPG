@@ -88,6 +88,33 @@
           "BlendingDuration": 0
         }
       ]
+    },
+    "Loop7": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Pins/Loop7.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop8": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Pins/Loop8.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop9": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Pins/Loop9.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
     }
   }
 }

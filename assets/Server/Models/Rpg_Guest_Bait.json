@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Guest_Bait.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Guest_Bait_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.8,
+      "Y": -0.5,
+      "Z": -1.8
+    },
+    "Max": {
+      "X": 1.8,
+      "Y": 2.6,
+      "Z": 1.8
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Bait/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Bait/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Guest_Bait/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

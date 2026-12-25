@@ -1128,6 +1128,8 @@ def export():
     import scenes6
     blows6.export(props)
     scenes6.export(props)
+    import last6
+    last6.props(props)                          # what opens where an evolution strikes
     with open(os.path.join(REPO, "src", "main", "resources", "rpg", "props.json"), "w") as f:
         json.dump(props, f, indent=1)
         f.write("\n")

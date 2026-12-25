@@ -1547,5 +1547,155 @@
   "deep": 4.5,
   "tall": 1.11,
   "ground": true
+ },
+ "Rpg_Prop_Meteor_Falls": {
+  "what": "What a meteor strikes as: the ground opens under it in a ring of fire, its crust bursts and flies, a crown of flame shoots up and dies down on earth that goes on glowing.",
+  "clip": "Play",
+  "ms": 2100,
+  "breakMs": 1933,
+  "wide": 5.97,
+  "deep": 4.09,
+  "tall": 2.48,
+  "ground": true
+ },
+ "Rpg_Prop_Sun_Falls": {
+  "what": "What the sun strikes as: a thread of light, then a column of it as wide as a man that stands on the ground; there a sun opens, petals of gold turn over round it, rays fan out, motes go up; it thins and is gone.",
+  "clip": "Play",
+  "ms": 1600,
+  "breakMs": 1433,
+  "wide": 4.53,
+  "deep": 4.66,
+  "tall": 6.68,
+  "ground": true
+ },
+ "Rpg_Prop_Sky_Bolt": {
+  "what": "What lightning strikes as: a bolt out of the clouds, forked three times, that is there and gone and there another way; copper splinters jump, and where it struck the ground goes on crackling.",
+  "clip": "Play",
+  "ms": 1300,
+  "breakMs": 1133,
+  "wide": 3.39,
+  "deep": 3.11,
+  "tall": 6.74,
+  "ground": true
+ },
+ "Rpg_Prop_Steel_Whirl": {
+  "what": "A whirlwind of steel: three rounds of blades' light turn about him one over the other, each the other way, wider the higher; splinters and dust are flung out of it.",
+  "clip": "Play",
+  "ms": 733,
+  "breakMs": 567,
+  "wide": 5.82,
+  "deep": 5.85,
+  "tall": 2.02,
+  "ground": true
+ },
+ "Rpg_Prop_Dread": {
+  "what": "Dread: out of the one that fell a shade rises as high as a house, a horned skull in a torn hood; its eyes light, its jaw drops, it roars at the others, and goes at them as smoke.",
+  "clip": "Play",
+  "ms": 1600,
+  "breakMs": 1433,
+  "wide": 7.39,
+  "deep": 3.68,
+  "tall": 4.08,
+  "ground": true
+ },
+ "Rpg_Prop_Old_Wounds": {
+  "what": "Old wounds: five cuts open across the body one after another, each in the colours of whoever gave it, steel, fire, ice, gold and green; they burn all together, and burst.",
+  "clip": "Play",
+  "ms": 1267,
+  "breakMs": 1100,
+  "wide": 5.29,
+  "deep": 4.42,
+  "tall": 2.68,
+  "ground": true
+ },
+ "Rpg_Prop_Wall_Falls": {
+  "what": "The wall falls: a stretch of it as high as a gate and as wide as whoever stands before it, battlements and all; it sets out from before the band, tips, slowly and then all at once, comes down on him, and breaks into its stones.",
+  "clip": "Play",
+  "ms": 1667,
+  "breakMs": 1500,
+  "wide": 9.99,
+  "deep": 3.51,
+  "tall": 1.7,
+  "ground": true
+ },
+ "Rpg_Prop_Slab_Tips": {
+  "what": "The ground tips: a slab of it as large as a cart breaks loose under whoever stands there, is flung up at one end like a lever and throws him over the other, and drops back with a jolt.",
+  "clip": "Play",
+  "ms": 1233,
+  "breakMs": 1067,
+  "wide": 3.92,
+  "deep": 2.7,
+  "tall": 1.57,
+  "ground": true
+ },
+ "Rpg_Prop_Earth_Rolls": {
+  "what": "A tremor: a swell runs through the ground from him under both their ranks, seven blocks long; slabs are thrown up on their edges as it goes by, row after row, and drop back behind it.",
+  "clip": "Play",
+  "ms": 1300,
+  "breakMs": 1133,
+  "wide": 9.99,
+  "deep": 2.77,
+  "tall": 1.38,
+  "ground": true
+ },
+ "Rpg_Prop_Ripple": {
+  "what": "A ripple: a round wave of green light sets out from her feet and runs out over the whole field, under friend and foe, as high as a knee, sparks of gold over it; a second one follows.",
+  "clip": "Play",
+  "ms": 1200,
+  "breakMs": 1033,
+  "wide": 9.99,
+  "deep": 9.99,
+  "tall": 0.69,
+  "ground": true
+ },
+ "Rpg_Prop_Ram_Head": {
+  "what": "A battering ram: a ram's head of bronze as large as a man bursts out of his shield, horns curled, and drives them back; it stands a moment, rings, and breaks into plates.",
+  "clip": "Play",
+  "ms": 1033,
+  "breakMs": 867,
+  "wide": 7.37,
+  "deep": 5.02,
+  "tall": 2.32,
+  "ground": true
+ },
+ "Rpg_Prop_War_Horn": {
+  "what": "A battle cry: a great horn, curved, bound in bronze, comes up over him and is blown at the enemy; the sound of it goes out in rings.",
+  "clip": "Play",
+  "ms": 1067,
+  "breakMs": 900,
+  "wide": 6.65,
+  "deep": 5.32,
+  "tall": 4.33,
+  "ground": true
+ },
+ "Rpg_Prop_Cross_X": {
+  "what": "A cross cut: two cuts of light as long as a man, one across the other, stand on the body, glow red at their edges, and burst.",
+  "clip": "Play",
+  "ms": 867,
+  "breakMs": 700,
+  "wide": 4.24,
+  "deep": 4.06,
+  "tall": 2.5,
+  "ground": true
+ },
+ "Rpg_Prop_Ice_Breaks": {
+  "what": "The frost on it breaks: for an instant it stands in one great clear crystal; then that goes into a dozen pieces.",
+  "clip": "Play",
+  "ms": 1167,
+  "breakMs": 1000,
+  "wide": 5.8,
+  "deep": 4.86,
+  "tall": 2.5,
+  "ground": true
+ },
+ "Rpg_Prop_Geyser": {
+  "what": "A burning body goes up: the ground round its feet bursts into teeth of black rock, and out of it a jet of fire as high as a house, and glowing stones fall all round.",
+  "clip": "Play",
+  "ms": 1400,
+  "breakMs": 1233,
+  "wide": 4.05,
+  "deep": 4.15,
+  "tall": 2.5,
+  "ground": true
  }
 }

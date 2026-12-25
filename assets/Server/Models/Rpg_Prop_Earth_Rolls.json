@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Earth_Rolls.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Earth_Rolls_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -6.92,
+      "Y": 0.0,
+      "Z": -1.39
+    },
+    "Max": {
+      "X": 6.92,
+      "Y": 1.48,
+      "Z": 1.39
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Earth_Rolls/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

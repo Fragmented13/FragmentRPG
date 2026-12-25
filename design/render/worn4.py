@@ -790,8 +790,8 @@ WORN = {
 }
 MOTES = {"ice": (shard, 420, 60, 0.6, 0.7, 0)}
 # what stands in rpg/forms.json by its own name: the model is Rpg_<rig's name>
-OTHERS = {"thread": thread, "red thread": red_thread, "rope": rope, "firefly": firefly, "sun": sun, "rock": rock, "sunbeam": sunbeam, "lightning": lightning}
-BOUNDS = {"firefly": (0.8, 0.8), "sun": (1.8, 1.8), "rock": (1.6, 2.4), "sunbeam": (1.4, 4.6), "lightning": (1.6, 5.4)}
+OTHERS = {"firefly": firefly}                                       # (the sun: last6.py)
+BOUNDS = {"firefly": (0.8, 0.8)}
 # the colours a body wears for as long as a state holds: dark enough to read as the body in that light whether the game adds the colour to it or draws it toward it
 COLOURS = {"Fire": ("#c0401a", "#5a1206"), "Light": ("#b08a24", "#4a3608"), "Earth": ("#6a5640", "#4c3a28"), "Plain": ("#5c5c60", "#46464a"), "Wind": ("#5c7c74", "#30504a")}
 
@@ -865,22 +865,22 @@ def export():
     import worn5                        # the lands' creatures' things: lines, worn looks, colours
     import marks6                       # the statuses and the marks as they are since Dec 24, in place of the ones of the same name
     import wards6                       # what of stone and iron a body wears, and the shields
+    import last6                        # the evolutions seen once more, in place of the ones of the same name
     W.WORN.update(WORN)
     W.WORN.update(worn5.WORN)
     W.WORN.update(marks6.WORN)
     W.WORN.update(wards6.WORN)
+    W.WORN.update(last6.WORN)
+    W.WORN.update(last6._older())          # (the same things as before, painted as today's are)
     for word in wards6.SHIELDS:                                                 # these it writes itself, with their hits and their breaks
         W.WORN.pop(word, None)
     W.MOTES.update(MOTES)
     W.export()
-    for word, fn in {**OTHERS, **worn5.LINES}.items():
+    for word, fn in OTHERS.items():
         rig = fn(PERSON)
         model, atlas, clip, n = rig.build()
         wide, high = BOUNDS.get(word, (0.5, 0.5))
         low = -wide
-        shots = word in ("rock", "sunbeam", "lightning")
-        if shots:                                                               # what flies whole neither comes nor goes
-            clip = {"Loop": clip["Loop"]}
         P.write_model(rig.name, "Rpg_" + rig.name, model, atlas, clip, rig.name, {"Min": {"X": -wide, "Y": low, "Z": -wide}, "Max": {"X": wide, "Y": high, "Z": wide}}, loops=[k for k in clip if k.startswith("Loop")])
         print("%-15s Rpg_%s, %d nodes, texture %s" % (word, rig.name, n, atlas.shape[1::-1]))
     import hawk5                        # the one of them that is a creature
@@ -893,6 +893,7 @@ def export():
     casts6.export()
     import wolf6
     wolf6.export()
+    last6.export()                      # the evolutions seen once more: what flies, who stands there, the lines (Dec 24)
     import camp6                        # signs over the ways and the camp's stations, each class's bed and things, the trophies
     camp6.export()
     import moments6                     # what stands in the world between the blows: victories, levels, evolutions, entrances, gates (Dec 24); it reads the others' models, so it is the last
