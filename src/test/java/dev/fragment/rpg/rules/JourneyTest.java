@@ -98,6 +98,21 @@ class JourneyTest {
         return k;
     }
 
+    /** ... and with attribute points, asked by the seats and hero by hero: whoever has one to place, how many, and where they all went. */
+    @Test
+    void savedAfterEveryCallABandThatPlacesPointsIsTheSame() {
+        savedAfterEveryCall(points(), 2, false);
+        savedAfterEveryCall(points(), 2, true);
+    }
+
+    /** The new enemies' set with attribute points. */
+    private static Rules points() {
+        Rules k = Rules.play();
+        k.lay("foes");
+        k.set("POINTS", 1);
+        return k;
+    }
+
     private static void savedAfterEveryCall(Rules k, int seeds, boolean foot) {
         for (String kind : List.of("coop", RANGER, "solo")) {
             for (long seed = 1; seed <= seeds; seed++) {
@@ -137,6 +152,12 @@ class JourneyTest {
     @Test
     void thePicksOfABandOnFootThroughTheRoadAreTheSamePicks() {
         throughTheRoad(onFoot(), true);
+    }
+
+    @Test
+    void thePointsThroughTheRoadAreTheSamePoints() {
+        throughTheRoad(points(), false);
+        throughTheRoad(points(), true);
     }
 
     /**

@@ -40,6 +40,7 @@ public final class Hooks {
         if (s instanceof Move m && m.freeUse) return 0;
         if (c <= 0 || u.notes == null) return c;
         if (u.notes.nextFree) return 0;
+        if (Learned.onTheHouse(u, s)) return 0;             // (POINTS) every second spell
         if (Grown.step(u, Own.BEATS) >= 2 && u.notes.did == Notes.Did.STRIKE && s != u.sig) return Math.floor(c / 2);
         return c;
     }

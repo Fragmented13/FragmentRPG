@@ -295,6 +295,7 @@ public final class Rounds {
             log.power(u, UnitDef.Power.ONRUSH);
             more = 1;
         }
+        more += Learned.moreActions(u, round, true, field);         // (POINTS) every third round
         while (true) {
             int felled = u.notes.felled;
             res.partyActions++;
@@ -310,6 +311,7 @@ public final class Rounds {
             last[u.slot] = key;
             field.whole();
             if (declared && u.hero && u.grown != null) more += Turns.moreActions(u, felled, field);
+            more += Learned.moreActions(u, round, false, field);        // (POINTS) after a crit
             theFallen();
             if (more <= 0 || u.hp <= 0 || !Bodies.any(foes)) break;
             more--;
@@ -423,6 +425,7 @@ public final class Rounds {
             if (u.hero && u.grown != null) {
                 Band.outOfStep(u);
                 Rows.event(u, Words.When.GUARD, new Blow(u, null, null, null), field);
+                Learned.guards(u, field);               // (POINTS)
             }
             return new Key(o.kind, null, -1);
         }

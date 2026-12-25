@@ -35,6 +35,8 @@ def step(name, fn, words):
 step("guards", P.guards, lambda u, f: dict(who=u.slot))
 step("more_actions", P.more_actions, lambda u, rnd, first: dict(who=u.slot, round=rnd, first=int(first)))
 step("after_fight", P.after_fight, lambda party: {})
+_again = Q.again
+Q.again = lambda s, i, e: s.step("points again", lambda: _again(s, i, e), who=i, at=len(s.p) + e)
 
 
 def play():

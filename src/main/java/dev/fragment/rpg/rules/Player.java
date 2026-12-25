@@ -42,6 +42,11 @@ public interface Player {
     /** After the rest, before walking on: drink what the party needs ({@link Run#drink}). */
     default void drinks(Run run) { }
 
+    /** (POINTS) The hero in this seat has a point to place: the attribute it goes into. By default where the simulated player puts it (Rules.PLACE). */
+    default dev.fragment.rpg.rules.points.Attribute point(Run run, int seat) {
+        return run.growth().wisePoint();
+    }
+
     /**
      * A hero has learned a skill past the bar ({@link Run#learning}): which of the options it lets go. By default what
      * its class lets go ({@link UnitDef#letGo}), which is also the simulated player's pick.

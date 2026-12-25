@@ -696,6 +696,10 @@ public final class SimTraveller {
         }
         Run run = j.run();
         switch (j.pick()) {
+            case POINT -> {
+                run.growth().place(fights.point(run, run.placing()));
+                did(j.picked());
+            }
             case EVOLUTION -> {
                 if (run.evolving() != null) {
                     var f = fights.form(run, run.evolving());
@@ -765,6 +769,7 @@ public final class SimTraveller {
         Road road = foot && j.pick() != Journey.Pick.LESSON ? Road.picks(j, asked) : Road.picks(j);
         if (questions != null) questions.accept(road);
         int cell = switch (j.pick()) {
+            case POINT -> fights.point(run, run.placing()).ordinal();
             case EVOLUTION -> {
                 if (run.evolving() == null) yield 0;
                 var e = run.evolving();

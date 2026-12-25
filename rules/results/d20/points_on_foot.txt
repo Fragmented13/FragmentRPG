@@ -1,0 +1,8 @@
+plan coop 1 2076 4709dc1a8c7b36f3 won, 30 stops, lost at -, minutes 113.69499999999996
+plan coop 2 2048 01521351a02decb5 won, 30 stops, lost at -, minutes 117.74499999999998
+plan coop 3 2154 710592986a893f37 won, 30 stops, lost at -, minutes 118.58666666666664
+plan coop 4 1690 464fa0c66d323489 won, 30 stops, lost at -, minutes 104.08666666666664
+plan Tank+Ranger+Mage+Healer 1 1979 76992bb6cfa2acbe won, 30 stops, lost at -, minutes 109.68666666666665
+plan Tank+Ranger+Mage+Healer 2 2133 7672980cdb5bf002 won, 30 stops, lost at -, minutes 108.85333333333331
+plan Ranger/Bear+Wolf+Owl 1 937 413d9b156a11e0a5 won, 30 stops, lost at -, minutes 93.98666666666664
+PLACE=even coop 1 2226 4aa369f915d9f13c won, 30 stops, lost at -, minutes 122.36999999999996

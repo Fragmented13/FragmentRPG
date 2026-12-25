@@ -49,7 +49,7 @@ public final class Journey {
     }
 
     /** Which question a PICK is: a form after a mini-boss or a boss, a lesson, a card, a skill to let go. */
-    public enum Pick { EVOLUTION, LESSON, CARD, SKILL }
+    public enum Pick { POINT, EVOLUTION, LESSON, CARD, SKILL }
 
     public enum What { HEALTH, FLIPS, SIDESTEPS, POWER, GOLD, FOOD, POTIONS, REDRAWS, DICE, LEVEL, METER, SWINGS }
 
@@ -496,6 +496,7 @@ public final class Journey {
             case PLACE -> here();
             case EVENT -> "Pick an answer.";
             case PICK -> switch (pick()) {
+                case POINT -> "Pick an attribute for the point.";
                 case EVOLUTION -> run.evolving() != null ? "Pick a spell, then what it becomes." : run.evolution() != null ? "Pick the skill's new form, or keep it as it is." : "Pick a style, or stay as you are.";
                 case LESSON -> "Pick who learns, and which card.";
                 case CARD -> k.grows() && looks() > 0 ? "Pick a card, or look again." : "Pick a card.";
@@ -752,6 +753,7 @@ public final class Journey {
     public Pick pick() {
         if (step != Step.PICK) return null;
         if (lessons == 0 && run.lettingGo()) return Pick.SKILL;             // (hero by hero: first)
+        if (run.placing() >= 0) return Pick.POINT;                          // (POINTS) before anything else a level brings
         if (run.evolving() != null || run.evolution() != null || run.offer() != null) return Pick.EVOLUTION;       // (evolving, growthOffer: GROWTH's)
         return lessons > 0 ? Pick.LESSON : run.growthOffer() != null || run.cardOffer() != null ? Pick.CARD : Pick.SKILL;
     }
@@ -760,6 +762,7 @@ public final class Journey {
     public int asked() {
         at(Step.PICK);
         return switch (pick()) {
+            case POINT -> run.placing();
             case EVOLUTION -> run.evolving() != null ? run.evolving().seat() : run.evolution() != null ? run.evolution().seat() : party().indexOf(run.offer().member());
             case LESSON -> -1;
             case CARD -> run.growthOffer() != null ? run.growthOffer().seat() : run.cardOffer().seat();
@@ -773,10 +776,10 @@ public final class Journey {
     }
 
     /** (GROWTH) What one hero still has to pick: so many forms, cards, and skills to let go. */
-    public record Due(int forms, int cards, int skills) { }
+    public record Due(int points, int forms, int cards, int skills) { }
 
     public Due due(int seat) {
-        return step == Step.PICK ? run.due(seat) : new Due(0, 0, 0);
+        return step == Step.PICK ? run.due(seat) : new Due(0, 0, 0, 0);
     }
 
     /** (GROWTH) PICK: the heroes who still have something to be asked, by their seats. */
@@ -2344,6 +2347,7 @@ public final class Journey {
 
     /** (GROWTH) A jump answers for the heroes: any form, any card; what their class lets go. */
     private void byLot() {
+        while (run.placing() >= 0) run.growth().place(run.growth().wisePoint());            // (POINTS) by their class's plan
         while (run.evolving() != null) {
             var e = run.evolving();
             String spell = e.spells().get(run.rng.pick(e.spells().size()));

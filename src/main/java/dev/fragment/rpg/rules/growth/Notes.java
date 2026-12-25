@@ -44,7 +44,15 @@ public final class Notes {
     /** The beat of Strike and spell he has reached (One-Two). */
     public int beat;
 
+    /** (POINTS) So much more each hit of his does since the kills of this fight (Red Streak). */
+    public int streak;
+
     // ---- the rules' own
+    /** (POINTS) The spells he has paid for in this fight, and the last one; an action of his had a crit; the turn he had one more for that. */
+    int spells;
+    String lastSpell;
+    boolean critNow;
+    int hotHand = -1;
     /** Its fall has been told. */
     boolean fell;
     /** Its Burn's turns and its shield before the upkeep of this turn; who lit the ground it fell on. */

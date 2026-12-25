@@ -296,6 +296,21 @@ public final class Rules {
     }
 
     /**
+     * Attribute points ({@link dev.fragment.rpg.rules.points.Points}; Claude's call of Dec 25, on Angel's "Like giving plus 1 strength to the
+     * warrior"): 1, a hero places one point a level in one of six attributes, in place of the three hidden ones a level, and 3, 6 and 10 of one
+     * teach it something; it needs GROWTH. 0: as before. PLACE: where the simulated player puts them ("plan", "first", "even", an attribute,
+     * "might3,vitality3,luck"). PT: what one point is worth, and the hidden ones a level that are left (AUTO).
+     */
+    public int POINTS;
+    public String PLACE;
+    public Table PT;
+
+    /** Are attribute points played? */
+    public boolean points() {
+        return POINTS != 0 && GROWTH != 0;
+    }
+
+    /**
      * The enemies of three lands ({@link dev.fragment.rpg.rules.foes.Tricks}; Claude's call of Dec 21): 2, each new creature with its
      * trick, in rooms chosen by hand; 0, nothing of it is called. Their own numbers are in {@link #foes()}.
      */

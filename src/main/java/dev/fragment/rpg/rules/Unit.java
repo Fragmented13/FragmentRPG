@@ -84,10 +84,16 @@ public final class Unit {
     /** Rules.TRADES was on when it was made: a style it wears brings that style's "worn" modifiers (the model's mods_of). */
     public final boolean trades;
     /** Its own stats before any modifier: what {@link #restat()} starts from. */
-    public final int baseArmour, baseWard, baseFlips, baseSides;
+    public final int baseArmour, baseWard;
+    /** ... these two grow with the points a hero places ({@link dev.fragment.rpg.rules.points.Points}). */
+    public int baseFlips, baseSides;
     /** ... these two grow as a hero levels with GROWTH ({@link dev.fragment.rpg.rules.growth.Grown}). */
     public int baseHp;
     public double baseMana;
+    /** (POINTS) Its power, magic, health, mana, flow, flips and sidesteps before any point was placed; null: none ever was. */
+    public double[] raw;
+    /** (POINTS) So much more on the Strike of a hero who fights with spells; so much less from a spell for one who has none. */
+    public double arm, mail;
 
     // a creature's trick (UnitDef.Trick), once it has it
     public boolean wild, pack, pounces, stands, brittle, numbs;
@@ -314,11 +320,16 @@ public final class Unit {
     }
 
     public static Unit hero(Rules k, UnitDef def, int level) {
+        return hero(k, def, level, 1);
+    }
+
+    /** ... in a run that has had attribute points since this level (Rules.POINTS): the hidden ones a level from there are fewer. */
+    public static Unit hero(Rules k, UnitDef def, int level, int since) {
         if ("RANGER".equals(def.needs) && k.RANGER == 0) throw new IllegalArgumentException("the " + def.name + " needs RANGER=1");     // the model's class_t
         if ("SKALD".equals(def.needs) && k.SKALD == 0) throw new IllegalArgumentException("the " + def.name + " needs SKALD=1");
         def = def.played(k);            // (S4) the Skald's kit with JEER_FIRST 0 is S1's
-        return new Unit(k, def, level, PARTY, k.HERO_BASE + k.PER_LEVEL * (level - 1) + gear(k, level), 1.0, 1.0, 0.0,
-                level / k.HERO_TRAIT_EVERY, true);
+        int points = k.points() ? dev.fragment.rpg.rules.points.Points.hidden(k, level, since) : k.HERO_BASE + k.PER_LEVEL * (level - 1) + gear(k, level);
+        return new Unit(k, def, level, PARTY, points, 1.0, 1.0, 0.0, level / k.HERO_TRAIT_EVERY, true);
     }
 
     /** A creature in a party seat. A Wolf has the pack as its passive. */

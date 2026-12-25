@@ -9,6 +9,9 @@ import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.points.Attribute;
+import dev.fragment.rpg.rules.points.Placed;
+import dev.fragment.rpg.rules.points.Points;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -29,7 +32,8 @@ import java.util.function.Supplier;
  * <p>A card: at every even level each hero, in seat order, is shown three cards of its class and takes one ({@link #offer},
  * {@link #take}); none is ever passed by. Once a land the band may look again: the three are turned over for three others
  * ({@link #lookAgain}). A form: when a mini-boss or a boss is down, each hero takes a form for one of its spells that has none,
- * its Signature too, for the whole run ({@link #evolving}, {@link #become}).
+ * its Signature too, for the whole run ({@link #evolving}, {@link #become}). (POINTS) A point: at every level each hero puts one into an
+ * attribute, before anything else is asked of it ({@link #placing}, {@link #place}).
  *
  * <p>Any run can hold one. The run says what happens: a land begins ({@link #land}), a level is reached ({@link #levels}, before its
  * heroes are made anew, as the offers read them as they stand), a fight is won ({@link #won}), a big one is down ({@link #big});
@@ -71,6 +75,10 @@ public final class Picks {
     private final ArrayDeque<Integer> formsDue = new ArrayDeque<>();
     private Offer offer;
     private Evolving evolving;
+    /** (POINTS) The level this run began to have points at, how many each hero has still to place, and whose is asked for (-1: nobody's). */
+    private int since = 1;
+    private final Map<Integer, Integer> pointsDue = new TreeMap<>();
+    private int placing = -1;
     /** The hero put first ({@link #first}); -1: nobody is, all is asked in seat order, forms before cards. */
     private int whose = -1;
     /** Cards that lay before a hero and were put back untaken, another having been put first: they stay that hero's, by its seat and their level. */
@@ -102,6 +110,9 @@ public final class Picks {
         c.formsDue.addAll(formsDue);
         c.offer = offer;
         c.evolving = evolving;
+        c.since = since;
+        c.pointsDue.putAll(pointsDue);
+        c.placing = placing;
         c.whose = whose;
         c.dealt.putAll(dealt);
         return c;
@@ -110,7 +121,27 @@ public final class Picks {
     // ================================================================================= what a hero holds
 
     private Grown.Taken of(int seat) {
-        return taken.computeIfAbsent(seat, s -> new Grown.Taken());
+        return taken.computeIfAbsent(seat, s -> {
+            Grown.Taken t = new Grown.Taken();
+            if (k.points()) t.placed = new Placed();
+            return t;
+        });
+    }
+
+    /** (POINTS) What the hero in this seat has put into its attributes, to be read; empty without points. */
+    public Placed placed(int seat) {
+        Placed p = of(seat).placed;
+        return p == null ? new Placed() : p.copy();
+    }
+
+    /** (POINTS) The level this run began to have points at: its heroes keep the hidden ones of the levels behind that. */
+    public int since() {
+        return since;
+    }
+
+    /** (POINTS) ... a run from before there were any goes on: from this level on it has them. */
+    public void since(int level) {
+        since = level;
     }
 
     /** The cards the hero in this seat holds, each with its step, in the order it took them. */
@@ -163,6 +194,31 @@ public final class Picks {
     public void levels(int from, int to) {
         cardsFor(from, to);
         if (offer == null) nextCard();
+    }
+
+    /** (POINTS) A level is reached: a point a level for each hero, asked for before anything else; none for a level from before there were any. */
+    public void points(int from, int to) {
+        int n = Points.due(since, from, to);
+        if (n == 0 || !k.points()) return;
+        List<Unit> p = party.get();
+        for (int seat = 0; seat < p.size(); seat++) if (p.get(seat).hero) pointsDue.merge(seat, n, Integer::sum);
+        if (whose < 0 || !asks()) nextPoint();
+    }
+
+    /** (POINTS) A run of the simulated player's begins: PT.START points each hero brings along, placed its way. For measuring: the game has 0. */
+    public void starts() {
+        if (!k.points()) return;
+        List<Unit> p = party.get();
+        for (int seat = 0; seat < p.size(); seat++) {
+            for (int i = (int) k.PT.get("START", 0); i > 0 && p.get(seat).hero; i--) put(seat, Points.defaults().chosen(k, p.get(seat).name, of(seat).placed));
+        }
+    }
+
+    /** (POINTS) A run begins: what a hero brings along from before it, unasked. */
+    public void begins(int seat, Placed brought) {
+        if (!k.points() || brought == null) return;
+        for (Attribute a : Attribute.values()) for (int i = brought.of(a); i > 0; i--) put(seat, a);
+        if (brought.last != null) of(seat).placed.last = brought.last;
     }
 
     private void cardsFor(int from, int to) {
@@ -219,6 +275,7 @@ public final class Picks {
             dress(u, seat);
             notes.add("  " + u.name + " wears " + growth.trophy(t).name);
         }
+        if (k.points()) for (Unit u : Learned.afterFight(p)) notes.add("  " + u.name + " takes a deep breath (" + u.hp + "/" + u.maxHp + ")");
     }
 
     /** A mini-boss or a boss is down: each hero with a spell that may still take a form takes one, in seat order. */
@@ -286,9 +343,55 @@ public final class Picks {
 
     // ================================================================================= the questions
 
-    /** Is one of the two questions open? */
+    /** Is a question open: a point, a form or a card? */
     public boolean asks() {
-        return offer != null || evolving != null;
+        return placing >= 0 || offer != null || evolving != null;
+    }
+
+    /** (POINTS) The hero who has a point to place now, before anything else; -1: nobody. */
+    public int placing() {
+        return placing;
+    }
+
+    /** (POINTS) How many points this hero has still to place, the one asked for among them. */
+    public int pointsLeft(int seat) {
+        return pointsDue.getOrDefault(seat, 0);
+    }
+
+    /** (POINTS) Where the simulated player puts the point of {@link #placing}. */
+    public Attribute wisePoint() {
+        return Points.defaults().chosen(k, party.get().get(placing).name, of(placing).placed);
+    }
+
+    /** (POINTS) The answer to {@link #placing}: the attribute it goes into. The hero's numbers follow at once. */
+    public void place(Attribute a) {
+        int seat = placing;
+        if (seat < 0) throw new IllegalStateException("nobody has a point to place");
+        pointsDue.merge(seat, -1, Integer::sum);
+        put(seat, a);
+        nextPoint();
+    }
+
+    /** One point more in an attribute: what the hero can use up now is there now (health, a die to turn over, a sidestep). */
+    private void put(int seat, Attribute a) {
+        Unit u = party.get().get(seat);
+        Placed p = of(seat).placed.add(a);
+        int hp = u.hp, most = u.maxHp, flips = u.flips, sides = u.sides;
+        Grown.put(k, growth, u, of(seat));
+        u.hp = hp > 0 ? Math.min(u.maxHp, hp + Math.max(0, u.maxHp - most)) : 0;
+        u.flips = flips + (a == Attribute.LUCK ? (int) k.PT.get("FLIP", 0) : 0);
+        u.sides = sides + (a == Attribute.AGILITY ? (int) k.PT.get("SIDE", 0) : 0);
+        Points.Step s = Points.defaults().reached(a, p.of(a));
+        notes.add("  " + u.name + " places a point: " + Points.defaults().name(a) + " " + p.of(a) + (s != null ? " (" + s.id() + ")" : ""));
+    }
+
+    private void nextPoint() {
+        placing = -1;
+        if (whose >= 0) {
+            byHero();
+            return;
+        }
+        for (Map.Entry<Integer, Integer> e : pointsDue.entrySet()) if (placing < 0 && e.getValue() > 0) placing = e.getKey();
     }
 
     /** The cards on the table for the hero whose turn it is; null: no card is due. */
@@ -410,7 +513,7 @@ public final class Picks {
     // ================================================================================= hero by hero
 
     /**
-     * This hero's questions come before the others' from now on: its forms, then its cards, one after another; then the others', each hero's together, by
+     * This hero's questions come before the others' from now on: its points, its forms, then its cards, one after another; then the others', each hero's together, by
      * their seats, and at any time another may be put first. Cards that lie before a hero and are not taken stay that hero's: who goes on to somebody else and
      * comes back finds the same. Where nobody is ever put first, nothing is asked in another order than the seats', and nothing else is drawn. False: this
      * hero has nothing to be asked here.
@@ -424,6 +527,7 @@ public final class Picks {
         if (evolving != null) formsDue.addFirst(evolving.seat);
         offer = null;
         evolving = null;
+        placing = -1;                       // (it is counted off as it is placed)
         whose = seat;
         byHero();
         return asked() == seat;
@@ -441,7 +545,7 @@ public final class Picks {
 
     /** The seat of the hero whose question is open; -1: none is. */
     public int asked() {
-        return evolving != null ? evolving.seat : offer != null ? offer.seat : -1;
+        return placing >= 0 ? placing : evolving != null ? evolving.seat : offer != null ? offer.seat : -1;
     }
 
     /** Is a card still due, the one on the table among them? */
@@ -451,7 +555,7 @@ public final class Picks {
 
     /** Has this hero something to be asked, now or when its turn comes? */
     public boolean waits(int seat) {
-        if (evolving != null && evolving.seat == seat || offer != null && offer.seat == seat) return true;
+        if (evolving != null && evolving.seat == seat || offer != null && offer.seat == seat || pointsLeft(seat) > 0) return true;
         if (formsDue.contains(seat)) {
             Map<String, String> want = growth.forced(k.FORCE).forms();
             for (String s : plain(seat)) if (!want.containsKey(s)) return true;
@@ -480,14 +584,15 @@ public final class Picks {
         return false;
     }
 
-    /** One question is open at a time: a form or a card of the hero put first, or, when it has none left, of the first by the seats who has. */
+    /** One question is open at a time: a point, a form or a card of the hero put first, or, when it has none left, of the first by the seats who has. */
     private void byHero() {
-        while (evolving == null && offer == null) {
+        while (placing < 0 && evolving == null && offer == null) {
             int seat = due(whose) ? whose : -1;
             for (int s = 0; seat < 0 && s < party.get().size(); s++) if (due(s)) seat = s;
             if (seat < 0) return;
             int its = seat;
-            if (formsDue.removeFirstOccurrence(seat)) evolving = formOf(seat);
+            if (pointsLeft(seat) > 0) placing = seat;
+            else if (formsDue.removeFirstOccurrence(seat)) evolving = formOf(seat);
             else {
                 Due d = cardsDue.stream().filter(x -> x.seat == its).findFirst().orElseThrow();
                 cardsDue.removeFirstOccurrence(d);
@@ -497,7 +602,7 @@ public final class Picks {
     }
 
     private boolean due(int seat) {
-        return formsDue.contains(seat) || cardsDue.stream().anyMatch(d -> d.seat == seat);
+        return pointsLeft(seat) > 0 || formsDue.contains(seat) || cardsDue.stream().anyMatch(d -> d.seat == seat);
     }
 
     /** What the picks did since the last call, as a run's log says it; then gone. */
@@ -640,6 +745,7 @@ public final class Picks {
             x.add("cards", c);
             if (t.trophy != null) x.addProperty("trophy", t.trophy);
             if (t.bar != null) x.add("bar", words(t.bar));
+            if (t.placed != null) x.add("placed", t.placed.toJson());
             all.add(Integer.toString(e.getKey()), x);
         }
         o.add("taken", all);
@@ -647,6 +753,13 @@ public final class Picks {
         for (Map.Entry<Integer, Integer> e : knotWait.entrySet()) w.addProperty(Integer.toString(e.getKey()), e.getValue());
         o.add("knotWait", w);
         o.addProperty("looks", looks);
+        if (k.points()) {                       // (POINTS) a save without "since" is from before there were any
+            o.addProperty("since", since);
+            JsonObject n = new JsonObject();
+            pointsDue.forEach((seat, left) -> n.addProperty(Integer.toString(seat), left));
+            o.add("pointsDue", n);
+            if (placing >= 0) o.addProperty("placing", placing);
+        }
         if (offer != null) {
             JsonObject x = due(offer.seat, offer.level);
             x.add("cards", words(offer.cards));
@@ -694,8 +807,16 @@ public final class Picks {
         cardsDue.clear();
         formsDue.clear();
         dealt.clear();
+        pointsDue.clear();
         offer = null;
         evolving = null;
+        placing = -1;
+        since = Json.whole(o, "since", 1);
+        if (k.points() && Json.has(o, "pointsDue")) {
+            for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("pointsDue").entrySet()) pointsDue.put(Integer.parseInt(e.getKey()), e.getValue().getAsInt());
+            int at = Json.whole(o, "placing", -1);
+            if (pointsLeft(at) > 0) placing = at;
+        }
         whose = Json.whole(o, "first", -1);
         form = Json.whole(o, "asked", -1);
         if (Json.has(o, "taken")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("taken").entrySet()) {
@@ -718,6 +839,7 @@ public final class Picks {
                 t.trophy = null;
             }
             if (Json.has(x, "bar")) t.bar = Move.words(x.get("bar"));
+            if (Json.has(x, "placed")) t.placed = Placed.read(x.getAsJsonObject("placed"));
         }
         if (Json.has(o, "knotWait")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("knotWait").entrySet()) knotWait.put(Integer.parseInt(e.getKey()), e.getValue().getAsInt());
         looks = Json.whole(o, "looks", 0);
@@ -754,6 +876,7 @@ public final class Picks {
             byHero();
             return;
         }
+        if (placing < 0) nextPoint();
         if (evolving == null) nextForm();
         if (offer == null) nextCard();
     }

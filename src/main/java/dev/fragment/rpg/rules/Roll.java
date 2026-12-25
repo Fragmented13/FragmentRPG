@@ -40,6 +40,14 @@ public final class Roll {
             this.kills = kills;
         }
 
+        /** (POINTS) The same blow, dodged whole (Clean Miss): it is told as a miss. */
+        public Reading missed() {
+            Reading r = new Reading(target, terms, kept, face, Dice.MISS, 0, false);
+            r.splash = splash;
+            r.share = share;
+            return r;
+        }
+
         /** The face the die had to show for a hit. */
         public int need() {
             return terms.need();
@@ -58,6 +66,8 @@ public final class Roll {
     public final int[] buffs;
     /** The face that was turned over; 0 if no die was. */
     public int flipped;
+    /** (POINTS) The faces that turned themselves over as they fell, on nobody's flip (Wrong Side Up); null: none. */
+    public int[] over;
     /** A d4 a card owed the roller, on its face (drawn with the roll); 0 for none. */
     public final int bless;
     /** A paint's free Strike: it fires no free Strike of its own. */
@@ -180,6 +190,7 @@ public final class Roll {
     public String diceText() {
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : "/").append(dice[i]);
+        if (over != null) for (int d : over) b.append(", a ").append(d).append(" turns itself over");
         if (flipped != 0) b.append(", ").append(flippedBy != null ? flippedBy.name + " flips a " : "flips a ").append(flipped);
         if (verse != 0) b.append(", a Verse +").append(verse);
         if (again != 0) b.append(", a Verse rolls a ").append(again);

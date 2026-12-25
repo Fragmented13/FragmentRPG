@@ -27,6 +27,11 @@ def scene(hero, foes, grow="", vigil=True, **placed):
 
 # ---- Strength
 
+def again(s, i, e):
+    """This hero's Strike once more in the turn in hand, at this enemy, its dice laid out before."""
+    G.play(s.p[i], s.p[i].kit[0], s.e[e], True, s.f)
+
+
 @check
 def last_word():
     s = scene("Warrior", "f f f", might=3)
@@ -286,7 +291,7 @@ def hot_hand():
     s.cast(0, "Strike", 0, 19)
     eq("a crit: one action more", P.more_actions(s.p[0], 1, False), 1)
     s.dice(19)
-    G.play(s.p[0], s.p[0].kit[0], s.e[0], True, s.f)
+    again(s, 0, 0)
     eq("once a turn", P.more_actions(s.p[0], 1, False), 0)
     s.cast(0, "Strike", 0, 18)
     eq("a hit gives none", P.more_actions(s.p[0], 1, False), 0)

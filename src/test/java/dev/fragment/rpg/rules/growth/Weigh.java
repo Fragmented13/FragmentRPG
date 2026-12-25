@@ -453,7 +453,7 @@ public final class Weigh {
 
     /** What a mend is worth, and on whom. */
     private At heal(Unit u, Move s, List<Unit> party, List<Unit> foes, Worth.Incoming in) {
-        double amt = u.magic * s.mult * Harm.mendMore(u);
+        double amt = u.magic * s.mult * Harm.mendMore(u) + s.plus;
         double late = standingLater(u);
         List<Unit> allies = Dice.living(party), live = Dice.living(foes);
         if (s.ground != null) {
@@ -520,7 +520,7 @@ public final class Weigh {
                 return heal(u, s, party, foes, in);
             }
             case SHIELD -> {
-                double amt = u.magic * s.mult * Harm.shieldMore(u);
+                double amt = u.magic * s.mult * Harm.shieldMore(u) + s.plus;
                 if (s.hold != 0) return most(allies, p -> p.worn.containsKey(Mark.WAITS) ? 0.0 : 0.65 * in.at().get(p) * (doomed(p, in) ? 2.0 : 1.0));
                 double x = traits(s);
                 At t = most(allies, p -> p.shield == 0 ? Math.min(amt, in.at().get(p)) * (doomed(p, in) ? 2.0 : 1.0) * x : 0.0);
@@ -529,7 +529,7 @@ public final class Weigh {
                 return new At(v, null, t.one);
             }
             case BULWARK -> {
-                double amt = s.mult * u.maxHp * Harm.shieldMore(u);
+                double amt = s.mult * u.maxHp * Harm.shieldMore(u) + s.plus;
                 if (s.shareTo == Move.Share.POOL) {
                     boolean doom = !where(allies, p -> doomed(p, in)).isEmpty();
                     return new At(Field.things(party, Thing.Kind.POOL).isEmpty() ? Math.min(amt, due) * (doom ? 1.5 : 1.0) : 0.0, null, null);
@@ -683,7 +683,8 @@ public final class Weigh {
         }
         for (Move s : kit) {
             if (!free(u, s)) continue;
-            At at = weigh(u, s, party, foes, in);
+            At at = weigh(u, k.points() ? Learned.fresh(u, s) : s, party, foes, in);
+            if (k.points() && at.v > 0) at = new At(at.v + Learned.spellWorth(u, s, mine) + (s.strike ? Learned.strikeWorth(u, mine) : 0.0), at.group, at.one);
             double c = Dice.costOf(k, u, s);
             int hp = Band.bloodPrice(u, c);
             if (c <= u.mana || hp >= 0 && at.v > 2.0 * hp && mine < u.hp - hp) {
@@ -697,7 +698,8 @@ public final class Weigh {
         double shortBy = lockedCost - u.mana - u.flow;
         if (mine > 0 || opts.isEmpty()) {
             boolean doomed = mine >= u.hp + u.shield;
-            opts.add(new Option((mine - in.guarding()) * (doomed && in.guarding() < u.hp + u.shield ? 2.5 : 0.5) + gain(k.GUARD_FLOW * u.flow, bestLocked, shortBy), Order.guard(), null));
+            opts.add(new Option((mine - in.guarding()) * (doomed && in.guarding() < u.hp + u.shield ? 2.5 : 0.5) + gain(k.GUARD_FLOW * u.flow, bestLocked, shortBy)
+                    + (k.points() ? Learned.guardWorth(u) : 0.0), Order.guard(), null));
         }
         if (strikeAt >= 0) {
             Option o = opts.get(strikeAt);

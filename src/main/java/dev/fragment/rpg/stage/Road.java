@@ -16,6 +16,8 @@ import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.rules.growth.Growth;
 import dev.fragment.rpg.rules.growth.Picks;
+import dev.fragment.rpg.rules.points.Attribute;
+import dev.fragment.rpg.rules.points.Points;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +52,7 @@ import java.util.Locale;
  * learns, then which of that hero's cards goes a step further.
  */
 public final class Road implements Asks {
-    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS, CARDS, EVOLVE, LESSON }
+    public enum Step { DOORS, LEARN, STYLE, FIGHT, REST, DRINKS, OVER, CLASS, START, COMPANIONS, CARDS, EVOLVE, LESSON, POINT }
 
     /** The classes a hero played alone may be (CLASS), in the cells' order. */
     public static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer");
@@ -160,6 +162,7 @@ public final class Road implements Asks {
             return;
         }
         switch (journey.pick()) {
+            case POINT -> toPlace();
             case EVOLUTION -> {
                 CardRun.Evolved e = run.evolution();
                 step = e != null || run.evolving() != null ? Step.EVOLVE : Step.STYLE;
@@ -185,6 +188,13 @@ public final class Road implements Asks {
 
     private String canBecome(CardRun.Evolved e) {
         return run.party.get(e.seat()).name + "'s " + Cards.defaults().evo(e.evo()).base() + " can become " + e.evo();
+    }
+
+    /** (POINTS) A point is due: said, and asked. */
+    private void toPlace() {
+        int seat = run.placing(), left = run.growth().pointsLeft(seat);
+        step = Step.POINT;
+        news.add(run.party.get(seat).name + " has " + (left == 1 ? "a point" : left + " points") + " to place");
     }
 
     /** (GROWTH) A form is due: said, and asked from its first question on. */
@@ -473,6 +483,7 @@ public final class Road implements Asks {
             case COMPANIONS -> "Who walks with you?";
             case STYLE -> "Take a style?";
             case CARDS -> "Pick a card";
+            case POINT -> "Which attribute?";
             case EVOLVE -> run.evolving() == null ? "Evolve?" : spell == null ? "What does it become?" : "What does " + changing(run.evolving()) + " become?";
             case REST -> "Rest?";
             case DRINKS -> "Potions";
@@ -524,6 +535,9 @@ public final class Road implements Asks {
             }
             case CLASS -> {
                 for (String n : classes(k)) out.add(heroClass(run.data.hero(n)));
+            }
+            case POINT -> {
+                for (Attribute a : Attribute.values()) out.add(point(run.placing(), a));
             }
             case CARDS -> {
                 Picks.Offer g = run.growthOffer();
@@ -608,6 +622,16 @@ public final class Road implements Asks {
                         ? ": she rolls two dice and keeps them, " + kept.get(0) + " and " + kept.get(1) : "")
                         : u.name + ": not now. The next deed of either style asks again");
                 styleOr();
+            }
+            case POINT -> {
+                int seat = run.placing();
+                Attribute a = Attribute.values()[i];
+                run.growth().place(a);
+                int n = run.growth().placed(seat).of(a);
+                Points.Step s = Points.defaults().reached(a, n);
+                news.add(run.party.get(seat).name + ": " + Points.defaults().name(a) + " " + n + (s == null ? "" : ". " + s.id() + "!"));
+                if (journey != null) answered(journey.picked());
+                else cardsOr(drinksNext);
             }
             case CARDS -> {
                 Picks.Offer g = run.growthOffer();
@@ -800,6 +824,10 @@ public final class Road implements Asks {
         }
         CardRun.Offer o = run.cardOffer();
         drinksNext = drinks;
+        if (run.placing() >= 0) {
+            toPlace();
+            return;
+        }
         if (run.growthOffer() != null) {
             if (step != Step.CARDS || !drinks) news.add(reached(run.growthOffer().seat(), run.growthOffer().level()));
             step = Step.CARDS;
@@ -1136,6 +1164,17 @@ public final class Road implements Asks {
         lines.addAll(wrap("Does", String.join(" ", evo.text()), 3));
         return new Choice(SKILL + evo.base(), "Evolve", null, true, evo.id(), run.party.get(e.seat()).name + "'s evolution", lines,
                 "Click anywhere to evolve");
+    }
+
+    /** (POINTS) One of the six attributes, for a hero who has a point to place: how many it has, and what comes next of it. */
+    private Choice point(int seat, Attribute a) {
+        Points all = Points.defaults();
+        int n = run.growth().placed(seat).of(a);
+        Points.Step s = all.next(a, n);
+        List<Line> lines = new ArrayList<>();
+        lines.add(new Line("Points", n + " > " + (n + 1)));
+        if (s != null) lines.add(new Line("At " + s.at(), s.id()));
+        return new Choice("on", all.name(a), n + " > " + (n + 1), true, all.name(a), run.party.get(seat).name, lines, "Click to put the point here");
     }
 
     private Choice notYet(CardRun.Evolved e) {

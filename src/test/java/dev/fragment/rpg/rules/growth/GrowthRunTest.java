@@ -87,12 +87,12 @@ class GrowthRunTest {
 
     /** A log with what the forms and trophies say put last. */
     static List<String> formsLast(List<String> all) {
-        return last(all, "  [A-Z][\\w ]*(: .* becomes | wears ).*");
+        return last(all, "  [A-Z][\\w ]*(: .* becomes | wears | places a point: | takes a deep breath ).*");
     }
 
     /** The same, and with it what is said of the cards: with FIRST_FORM the first mini-boss leaves some, and the game asks for them after the pay as well. */
     static List<String> picksLast(List<String> all) {
-        return last(all, "  [A-Z][\\w ]*(: .* becomes | wears ).*|  [A-Z][\\w ]* at level \\d+: .*, (takes .* \\d|looks again)");
+        return last(all, "  [A-Z][\\w ]*(: .* becomes | wears | places a point: | takes a deep breath ).*|  [A-Z][\\w ]* at level \\d+: .*, (takes .* \\d|looks again)");
     }
 
     private static List<String> last(List<String> all, String what) {

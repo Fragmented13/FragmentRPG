@@ -1,0 +1,37 @@
+{
+ "about": "Attribute points (POINTS; rules/points.py). One point a level for each hero, put into one of six attributes; at 3, 6 and 10 points of one the hero learns something that changes how he is played. A step's mods are a card's (key, add or set, one value), or \"each\": so much for every point placed in that attribute, so that it goes on growing with it. {n} in a text is the number of its \"shows\" for this hero now. first: what the raised tile names before a hero has placed any. plan: how the simulated player places, first to last. Hand-written; tools/export_d20.py copies it as it is.",
+ "attributes": [
+  {"id": "might", "name": "Strength", "steps": [
+   {"at": 3, "id": "Last Word", "say": "A hit that leaves {n} health or less kills.", "more": "Whoever has {n} health or less after a hit of his falls at once, bosses too. It grows by 3 with every further point of Strength.", "mods": [{"key": "FINISH", "each": 3}], "shows": "FINISH"},
+   {"at": 6, "id": "Next, Please", "say": "A kill gives you a free Strike.", "more": "When a blow of his kills, he Strikes another enemy at once, for nothing. A free Strike that kills gives no other.", "mods": [{"key": "NEXT", "set": 1}]},
+   {"at": 10, "id": "Red Streak", "say": "Each kill: your hits do {n} more this fight.", "more": "Every enemy he kills makes all his hits {n} stronger until the fight is over.", "mods": [{"key": "STREAK", "set": 8}], "shows": "STREAK"}]},
+  {"id": "mind", "name": "Magic", "steps": [
+   {"at": 3, "id": "Second Skin", "say": "Every spell shields you for {n}.", "more": "Whenever he casts a spell that costs mana, a shield of {n} stands round him until his next turn. It grows by 2 with every further point of Magic.", "mods": [{"key": "SKIN", "each": 2}], "shows": "SKIN"},
+   {"at": 6, "id": "Never the Same", "say": "Another spell than your last does {n} more.", "more": "A spell that is not the one he cast last does {n} more damage to everyone it hits, heals {n} more, shields {n} more. The first of a fight counts.", "mods": [{"key": "FRESH", "each": 1}], "shows": "FRESH"},
+   {"at": 10, "id": "On the House", "say": "Every second spell is free.", "more": "He pays for the first spell of a fight, not for the second, pays for the third, and so on. His big move and his Strike do not count.", "mods": [{"key": "HOUSE", "set": 1}]}]},
+  {"id": "vitality", "name": "Vitality", "steps": [
+   {"at": 3, "id": "Deep Breath", "say": "After every won fight you heal {n}.", "more": "He gets {n} health back when a fight is won, if he stands. It grows by 5 with every further point of Vitality.", "mods": [{"key": "BREATH", "each": 5}], "shows": "BREATH"},
+   {"at": 6, "id": "Dug In", "say": "Guard also heals you {n}.", "more": "When he guards he also gets {n} health back. It grows by 3 with every further point of Vitality.", "mods": [{"key": "DUG_IN", "each": 3}], "shows": "DUG_IN"},
+   {"at": 10, "id": "Too Stubborn", "say": "Under half health, blows do half to you.", "more": "While he has less than half of his health, every blow does half of its damage to him.", "mods": [{"key": "STUBBORN", "set": 1}]}]},
+  {"id": "spirit", "name": "Spirit", "steps": [
+   {"at": 3, "id": "Early Start", "say": "You start every fight with half your mana.", "more": "Every fight begins with half of his mana, not with a quarter.", "mods": [{"key": "EARLY", "set": 0.5}]},
+   {"at": 6, "id": "Open Well", "say": "Your whole band gets {n} more mana a turn.", "more": "While he stands, every one of the band gets {n} more mana as its turn starts, he too.", "mods": [{"key": "WELL", "set": 3}], "shows": "WELL"},
+   {"at": 10, "id": "Half the Cup", "say": "Your big move uses only half its charge.", "more": "After his big move half of its charge is still there.", "mods": [{"key": "HALF_CUP", "set": 1}]}]},
+  {"id": "agility", "name": "Agility", "steps": [
+   {"at": 3, "id": "Clean Miss", "say": "Your sidesteps dodge the whole blow.", "more": "A blow he sidesteps misses him. Without this it still does half.", "mods": [{"key": "CLEAN", "set": 1}]},
+   {"at": 6, "id": "Moving Target", "say": "After your Strike, the next blow at you rolls low.", "more": "Whoever strikes at him first after his Strike rolls two dice and has to keep the lower.", "mods": [{"key": "MOVING", "set": 1}]},
+   {"at": 10, "id": "Third Wind", "say": "Every third round you act twice.", "more": "In round 3, 6, 9 and so on he has two actions in his turn.", "mods": [{"key": "THIRD", "set": 3}]}]},
+  {"id": "luck", "name": "Luck", "steps": [
+   {"at": 3, "id": "Sharp Eye", "say": "You also crit on a {n}.", "more": "His crits begin one face lower: from {n} on, if it hits.", "mods": [{"key": "crit_face", "add": -1}], "shows": "crit_face"},
+   {"at": 6, "id": "Wrong Side Up", "say": "Your 1s and 2s turn themselves over.", "more": "A die of his that shows a 1 becomes a 20, a 2 becomes a 19. It costs no die to turn.", "mods": [{"key": "TURNS_OVER", "set": 2}]},
+   {"at": 10, "id": "Hot Hand", "say": "You crit: you act again, once a turn.", "more": "An action in which he crits gives him another in the same turn, once each turn.", "mods": [{"key": "HOT_HAND", "set": 1}]}]}
+ ],
+ "first": {"Tank": "vitality", "Warrior": "might", "Mage": "mind", "Healer": "mind", "Ranger": "might"},
+ "plan": {
+  "Tank": [["vitality", 3], ["might", 3], ["vitality", 7], ["might", 7], ["agility", 4]],
+  "Warrior": [["might", 3], ["vitality", 3], ["might", 7], ["vitality", 3], ["luck", 8]],
+  "Mage": [["mind", 3], ["vitality", 3], ["mind", 7], ["spirit", 3], ["luck", 8]],
+  "Healer": [["mind", 3], ["spirit", 3], ["mind", 7], ["vitality", 3], ["spirit", 8]],
+  "Ranger": [["might", 3], ["vitality", 3], ["might", 7], ["luck", 3], ["agility", 8]]
+ }
+}

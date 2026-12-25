@@ -195,6 +195,8 @@ public record Grew(What what, Unit by, String src, Unit on, Unit other, Thing th
         POWER_KEPT,
         /** He wears a creature's trick from the next fight on. on; word: the trophy's name; other: the creature. */
         TROPHY,
+        /** (POINTS) What an attribute's step does. on: for whom; word: what stands over him; n: its number, 0 for none. */
+        LEARNED,
 
         // ---- what lies, stands or waits
         /** Something is laid ({@link Thing}: its kind, whose it is, where, how long). thing; on, other, rank: as it has them; n: its count. */

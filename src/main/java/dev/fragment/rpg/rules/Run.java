@@ -134,6 +134,7 @@ public final class Run {
         started = new UnitDef.Style[this.heroes.size()];
         growth = k.grows() ? new Picks(k, data.growth(), rng, () -> party) : null;
         party = build(1);
+        if (growth != null) growth.starts();            // (POINTS) what the simulated player's heroes bring along (PT.START)
         supplies = new Supplies(k.POTIONS_START);
         supplies.food = k.FOOD_START;
         save();
@@ -154,8 +155,13 @@ public final class Run {
 
     /** A fresh party at a level: full health, no Signature charge, every flip, power use and sidestep. */
     public static List<Unit> party(Rules k, List<UnitDef> heroes, List<UnitDef> allies, int level) {
+        return party(k, heroes, allies, level, 1);
+    }
+
+    /** ... of a run that has had attribute points since this level (Rules.POINTS). */
+    private static List<Unit> party(Rules k, List<UnitDef> heroes, List<UnitDef> allies, int level, int since) {
         List<Unit> out = new ArrayList<>();
-        for (UnitDef d : heroes) out.add(Unit.hero(k, d, level));
+        for (UnitDef d : heroes) out.add(Unit.hero(k, d, level, since));
         for (UnitDef d : allies) out.add(Unit.ally(k, d, level));
         return out;
     }
@@ -326,6 +332,7 @@ public final class Run {
      */
     private void grow(int to) {
         if (growth != null) {           // (GROWTH) its cards first; the party is a level up once the last of them is taken
+            growth.points(level, to);           // (POINTS) a point of each before its card; with no card due the party is a level up at once
             growth.levels(level, to);
             if (growth.cardsWait()) rising = to;
             else rise(to);
@@ -632,6 +639,7 @@ public final class Run {
      */
     public void settle(Player player) {
         if (growth != null) {
+            while (growth.placing() >= 0) growth.place(player.point(this, growth.placing()));           // (POINTS)
             while (evolving() != null) {
                 Player.Form f = player.form(this, evolving());
                 takeForm(f.spell(), f.form());
@@ -724,7 +732,7 @@ public final class Run {
      * no reaction or power where it is taken, its own modifiers, then its stats again and its flips and sidesteps full).
      */
     private List<Unit> build(int level) {
-        List<Unit> out = party(k, heroes, allies, level);
+        List<Unit> out = party(k, heroes, allies, level, growth == null ? 1 : growth.since());
         for (int i = 0; i < started.length; i++) {
             UnitDef.Style st = started[i];
             if (st == null) continue;
@@ -814,6 +822,11 @@ public final class Run {
         return growth;
     }
 
+    /** (POINTS) The seat of the hero who has a point to place, before anything else; -1: nobody. {@link Picks#place} answers it. */
+    public int placing() {
+        return growth == null ? -1 : growth.placing();
+    }
+
     /** (GROWTH) A card is due: the hero whose turn it is and the cards on the table; null for none. */
     public Picks.Offer growthOffer() {
         return growth == null ? null : growth.offer();
@@ -893,7 +906,7 @@ public final class Run {
 
     /** What the hero in this seat still has to be asked. */
     Journey.Due due(int seat) {
-        return new Journey.Due(growth == null ? 0 : growth.formsLeft(seat), growth == null ? 0 : growth.cardsLeft(seat), (int) asks.stream().filter(l -> party.indexOf(l.member()) == seat).count());
+        return new Journey.Due(growth == null ? 0 : growth.pointsLeft(seat), growth == null ? 0 : growth.formsLeft(seat), growth == null ? 0 : growth.cardsLeft(seat), (int) asks.stream().filter(l -> party.indexOf(l.member()) == seat).count());
     }
 
     /** Has the hero in this seat something to be asked, now or when its turn comes? */
@@ -903,6 +916,7 @@ public final class Run {
 
     /** (GROWTH) Nothing goes on while one of the two questions is open. */
     private void answered() {
+        if (growth != null && growth.placing() >= 0) throw new IllegalStateException(party.get(growth.placing()).name + " has a point to place first");
         if (evolving() != null) throw new IllegalStateException(party.get(evolving().seat()).name + " has a form to take first");
         if (growthOffer() != null) throw new IllegalStateException(party.get(growthOffer().seat()).name + " has a card to take first");
     }
@@ -1510,6 +1524,12 @@ public final class Run {
         rising = Json.whole(o, "rising", 0);
         campWaits = Json.flag(o, "campWaits", false);
         flipsStay = Json.flag(o, "flipsStay", false);
+        if (k.points() && !(Json.has(o, "growth") && Json.has(o.getAsJsonObject("growth"), "since"))) {        // (POINTS) a run from before there were any:
+            notes.add("attribute points have come to the game since: each hero places one at every new level");
+            growth.since(level);                // its heroes keep the numbers they have, and each new level brings a point
+            savedGrowth.since(level);
+            if (rising > level) growth.points(level, rising);
+        }
     }
 
     /** A saved style by its word, one of the member's class's; none, with a note, for one the game or the class no longer has. */

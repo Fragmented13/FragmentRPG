@@ -198,6 +198,7 @@ final class Learners {
     private String shows(int seat) {
         Journey.Due d = o.journey.due(seat);
         List<String> what = new ArrayList<>();
+        if (d.points() > 0) what.add(d.points() == 1 ? "an attribute" : d.points() + " points");
         if (d.forms() > 0) what.add("what a spell becomes");
         if (d.cards() > 0) what.add(d.cards() == 1 ? "a card" : d.cards() == 2 ? "two cards" : d.cards() + " cards");
         if (d.skills() > 0) what.add("a spell to let go");

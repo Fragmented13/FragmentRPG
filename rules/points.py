@@ -165,6 +165,12 @@ def place(u, seat, attr, state):
     M.NOTE and M.NOTE("  %s places a point: %s %d%s" % (u.name, NAME[attr], placed[attr], " (%s)" % step["id"] if step else ""))
 
 
+def cards_first(frm, to, first=False):
+    """Does the way from one level to another bring a card (first: a journey whose first night evolves a spell in its place)? Then the points are
+    placed before it, on the heroes as they stand; where there is none the band is a level up at once and they are placed on what it is now."""
+    return bool(D["GROW_CARDS"]) and any(lv % 2 == 0 and not (first and lv == 2) for lv in range(frm + 1, to + 1))
+
+
 def level_up(party, state, frm, to):
     """A level is reached: each hero places a point for each level past frm, by the simulated player's way (chosen), seat by seat."""
     if not D["POINTS"]:

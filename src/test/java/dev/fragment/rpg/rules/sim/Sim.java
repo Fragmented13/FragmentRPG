@@ -68,7 +68,7 @@ public final class Sim {
                 continue;
             }
             if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
-                if (a.startsWith("FORCE=")) k.set("FORCE", a.substring(6));     // (GROWTH) the one rule that is a word
+                if (a.startsWith("FORCE=") || a.startsWith("PLACE=")) k.set(a.substring(0, eq), a.substring(eq + 1));     // (GROWTH, POINTS) the two rules that are words
                 else k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
                 keys.add(a);
             }

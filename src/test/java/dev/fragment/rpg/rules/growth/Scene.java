@@ -24,6 +24,7 @@ import dev.fragment.rpg.rules.Supplies;
 import dev.fragment.rpg.rules.TextLog;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.points.Placed;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -101,9 +102,15 @@ final class Scene {
 
     /** also: somebody who hears the fight beside the log (the stage player); null: nobody. */
     Scene(JsonObject doc, FightLog also) {
+        this(doc, also, false);
+    }
+
+    /** points: a scene of check_points_d20.py, whose first hero has placed attribute points. */
+    Scene(JsonObject doc, FightLog also, boolean points) {
         this.doc = doc;
         k = Rules.before();
         k.set("GROWTH", 2);
+        if (points) k.set("POINTS", 1);
         int seat = 0;
         for (JsonElement n : doc.getAsJsonArray("heroes")) {
             String name = n.getAsString();
@@ -184,6 +191,7 @@ final class Scene {
         for (Map.Entry<String, JsonElement> e : plain.getAsJsonObject("forms").entrySet()) t.forms.put(e.getKey(), e.getValue().getAsString());
         for (Map.Entry<String, JsonElement> e : plain.getAsJsonObject("cards").entrySet()) t.cards.put(e.getKey(), e.getValue().getAsInt());
         t.trophy = plain.get("trophy").isJsonNull() ? null : plain.get("trophy").getAsString();
+        if (k.points()) t.placed = plain.has("placed") ? Placed.read(plain.getAsJsonObject("placed")) : new Placed();
         List<String> names = bar;
         if (names == null) {
             names = new ArrayList<>(List.of(Skill.STRIKE));
@@ -338,6 +346,12 @@ final class Scene {
             case "more_actions" -> {
                 return Turns.moreActions(u, s.get("felled").getAsInt(), f);
             }
+            case "points guards" -> Learned.guards(u, f);
+            case "points again" -> Band.play(u, (Move) u.kit.get(0), null, at(s.get("at")), false, f);          // (in the turn in hand)
+            case "points more_actions" -> {
+                return Learned.moreActions(u, s.get("round").getAsInt(), s.get("first").getAsInt() != 0, f);
+            }
+            case "points after_fight" -> Learned.afterFight(party);
             case "regrow" -> grow(u, s.getAsJsonObject("grown"), Growth.carried(u.def, u.level, Map.of(), k.CARRY));
             case "quick" -> {
                 fight.supplies.potions = s.getAsJsonArray("potions").get(0).getAsInt();
@@ -540,6 +554,11 @@ final class Scene {
         }
         b.put("intents", shown);
         b.put("trophy", js(u.grown == null ? null : u.grown.taken.trophy));
+        b.put("arm", js(u.arm));                // (POINTS)
+        b.put("mail", js(u.mail));
+        b.put("streak", js(n.streak));
+        b.put("spells", js(n.spells));
+        b.put("last_spell", js(n.lastSpell));
         return b;
     }
 
@@ -612,6 +631,9 @@ final class Scene {
             case "uses" -> u.uses = n;
             case "uses_max" -> u.usesMax = n;
             case "numb" -> u.numb = n;
+            case "sigc" -> u.sigc = n;
+            case "arm" -> u.arm = v.getAsDouble();
+            case "mail" -> u.mail = v.getAsDouble();
             case "undead" -> put(u, "undead", n != 0);
             case "killdraw" -> u.killdraw = n != 0;
             case "order" -> u.order = n;

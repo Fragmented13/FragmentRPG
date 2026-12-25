@@ -620,7 +620,7 @@ public final class Dice {
     /** What a full hit does: Power or Magic times the move. Nothing is taken off for Armour or Ward. */
     public static double damage(Rules k, Unit att, Unit tgt, Skill s) {
         double stat = s.magic ? att.magic : att.power;
-        if (s.strike && bolt(k, att)) stat = k.STRIKE_MAGIC * att.magic;
+        if (s.strike && bolt(k, att)) stat = k.STRIKE_MAGIC * att.magic + att.arm;          // (POINTS) arm: her strength
         double[] mult = Param.sparts(att, s, "mult");     // the skill's mult as att uses it: its base, then its muls
         double raw = stat * mult[0];
         if (mult[1] != 1.0) raw *= mult[1];
@@ -643,6 +643,7 @@ public final class Dice {
         }
         if (k.ELEMENTS != 0 && tgt.resist.contains(element(k, att, s))) raw *= k.RESIST_DMG;     // a resisted element (E2)
         if (k.ELEMENTS != 0 && !tgt.weak.isEmpty() && tgt.weak.contains(element(k, att, s))) raw *= k.WEAK_DMG;  // a weakness (the second draft)
+        if (k.points()) raw = dev.fragment.rpg.rules.growth.Learned.felt(k, att, tgt, s, raw);          // (POINTS) the flat numbers, last
         return raw;
     }
 

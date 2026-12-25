@@ -6,6 +6,8 @@ import dev.fragment.rpg.rules.Param;
 import dev.fragment.rpg.rules.Rules;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
+import dev.fragment.rpg.rules.points.Placed;
+import dev.fragment.rpg.rules.points.Points;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,6 +27,8 @@ public final class Grown {
         public String trophy;
         /** The spells on the bar, the Strike first, as the player chose when one came past it; null: as the class lets go. */
         public List<String> bar;
+        /** (POINTS) What it has put into its attributes; null: nobody says, so one a level by its class's plan (a hero met outside a run). */
+        public Placed placed;
 
         public Taken copy() {
             Taken t = new Taken();
@@ -32,6 +36,7 @@ public final class Grown {
             t.cards.putAll(cards);
             t.trophy = trophy;
             t.bar = bar == null ? null : List.copyOf(bar);
+            t.placed = placed == null ? null : placed.copy();
             return t;
         }
     }
@@ -88,11 +93,22 @@ public final class Grown {
      * numbers and its rows are made again. The first time, its plain growth too.
      */
     public static void put(Rules k, Growth g, Unit u, Taken taken) {
-        if (u.grown == null) plain(k, g, u);
+        boolean anew = u.grown == null;
+        if (anew) plain(k, g, u);
         Taken t = taken != null ? taken.copy() : new Taken();
+        if (k.points()) {                       // (POINTS) its own numbers with what it has placed
+            if (t.placed == null) t.placed = Points.defaults().planned(k, u.name, u.level);
+            Points.put(k, u, t.placed);
+        } else {
+            t.placed = null;
+        }
         for (Map.Entry<String, Integer> e : g.forced(k.FORCE).cards().entrySet()) if (g.card(e.getKey()).cls.equals(u.name)) t.cards.putIfAbsent(e.getKey(), e.getValue());
         make(k, g, u, t);
         u.restat();
+        if (anew && k.points()) {
+            u.flips = u.flipsMax;
+            u.sides = u.sidesMax;
+        }
         int most = u.usesMax;
         u.usesMax = u.classPower != null ? (int) Param.param(k, u, "POWER_USES") : 0;
         u.uses = Math.min(u.usesMax, u.uses + Math.max(0, u.usesMax - most));
@@ -119,6 +135,9 @@ public final class Grown {
         }
         Growth.Trophy tr = g.trophy(t.trophy);
         if (tr != null) x.take(u, tr.name, 1, tr.mods, tr.rows, nums, steps);
+        if (t.placed != null) for (Points.Step s : Points.defaults().learned(t.placed)) {       // (POINTS) what its attributes have taught it
+            x.take(u, s.id(), 1, Growth.changes(s.asCard(t.placed.of(s.of()))), List.of(), nums, steps);
+        }
         nums.forEach((what, list) -> x.own[what.ordinal()] = folded(what.plain, list, steps));
         if (tr != null) for (int i = 0; i < kit.size(); i++) kit.set(i, g.worn(kit.get(i), tr, u.name));      // read by every move of his, made last
         u.kit = List.<Skill>copyOf(kit);

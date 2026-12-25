@@ -36,7 +36,7 @@ RUNS = (("coop", 50), ("solo", 50), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger
 JOURNEYS = (("coop", 50), ("solo", 10), ("Tank+Warrior+Ranger+Healer", 10), ("Ranger/Bear+Wolf+Owl", 10))
 ON_FOOT = (("coop", 12), ("Tank+Warrior+Ranger+Healer", 4), ("Ranger+Mage+Healer+Mage", 3), ("Ranger/Bear+Wolf+Owl", 2))
 OFFERS, ASKED = 600, 100
-TAKEN = re.compile(r"^  [A-Z][\w ]*(: .* becomes | wears )")
+TAKEN = re.compile(r"^  [A-Z][\w ]*(: .* becomes | wears | places a point: | takes a deep breath )")
 CARDS = r"|  [A-Z][\w ]* at level \d+: .*, (takes .* \d|looks again)$"
 
 

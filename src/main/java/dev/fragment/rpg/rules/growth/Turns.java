@@ -27,6 +27,7 @@ final class Turns {
             u.notes.stones = Math.min(3, Grown.step(u, Own.STONES));
             u.flips = Math.min(u.flips, u.flipsMax) + Grown.step(u, Own.FLIP_FREE);
             if (Grown.own(u, Own.GOLD) < 3) u.gold.clear();
+            Learned.fightStarts(u);                 // (POINTS)
         }
     }
 
@@ -117,6 +118,7 @@ final class Turns {
                 f.tell(What.SHIELD_GROWS, a.by, a.src).on(u).n((int) u.shield).say(u.name + "'s stone grows (" + (int) u.shield + ")");
             }
         }
+        if (f.k.points() && u.side == Unit.PARTY) Learned.turnStarts(u);
         if (u.hero) {
             u.notes.seenLast = u.notes.seenNow;             // their health at the start of his last turn, and of this one
             Map<Integer, Integer> now = new java.util.HashMap<>();

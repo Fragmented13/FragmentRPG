@@ -179,6 +179,7 @@ final class Hits {
             b.cast.kills++;
             if (!b.cast.free) att.notes.felled++;
             Rows.read(att, b, Rows.Phase.KILL, f);
+            if (f.k.points()) Learned.killed(att, b, f);
             Move s = b.move();
             if (s.perch && b.main) f.todo.add(() -> Throws.dive(att, perched(s, b.share), b.tgt, f, s.label()));
         }
@@ -205,6 +206,7 @@ final class Hits {
         Rules k = f.k;
         Cast c = b.cast;
         Move s = b.move();
+        if (b.deg == Dice.CRIT && att.hero && !c.free) att.notes.critNow = true;          // (POINTS) an action of his own with a crit in it
         boolean first = !c.paidFor.contains(t);
         c.paidFor.add(t);
         if (!b.main && s.splashStatus != null && b.deg >= Dice.HIT && t.hp > 0 && (b.rider || Dice.reach(k, att, s) == Dice.Reach.SPELL)) {

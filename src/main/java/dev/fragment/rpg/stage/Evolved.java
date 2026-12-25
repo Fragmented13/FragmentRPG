@@ -1496,7 +1496,7 @@ final class Evolved {
             }
             case ONE_MORE -> say(at, on, "One more action");
             case POWER_KEPT -> say(at, on, e.word() + " is kept");
-            case TROPHY -> say(at, on, e.word());
+            case TROPHY, LEARNED -> say(at, on, e.word());
 
             // what lies, stands or waits
             case LAID -> {

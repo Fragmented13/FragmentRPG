@@ -4991,7 +4991,7 @@ class Asked:
             for s, u in enumerate(self.party):
                 if u.hero:
                     self.points_due[s] = self.points_due.get(s, 0) + n
-            if self.asks() is None:
+            if self.whose is None or self.asks() is None:
                 self._next_point()
 
     def _next_point(self):

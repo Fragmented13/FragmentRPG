@@ -43,6 +43,8 @@ public final class Move extends Skill {
 
     private static final double[] NONE = {};
 
+    /** (POINTS) So much more, flat, in each of its blows, its mend, its shield. */
+    public final double plus;
     // its rolls
     /** So many rolls, each with a d20 of its own, each at {@link #each} of the move. */
     public final int dice;
@@ -189,6 +191,7 @@ public final class Move extends Skill {
 
     /** A move to be, every field open. */
     public static final class Draft extends Skill.Draft {
+        public double plus = 0;
         public int dice = 1;
         public double each = 1.0;
         public Words.Spread spread = Words.Spread.ROUND;
@@ -264,6 +267,7 @@ public final class Move extends Skill {
         Draft(Skill s) {
             super(s);
             if (s instanceof Move m) {
+                plus = m.plus;
                 dice = m.dice;
                 each = m.each;
                 spread = m.spread;
@@ -474,6 +478,7 @@ public final class Move extends Skill {
 
     Move(Draft d) {
         super(d);
+        plus = d.plus;
         dice = d.dice;
         each = d.each;
         spread = d.spread;

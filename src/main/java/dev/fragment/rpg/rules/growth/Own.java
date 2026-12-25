@@ -2,6 +2,38 @@ package dev.fragment.rpg.rules.growth;
 
 /** A hero's own numbers that only growth reads, by name, and what they are without a card (the model's OWN). */
 public enum Own {
+    // ---- what 3, 6 and 10 points of an attribute teach (Rules.POINTS; the model's points.OWN, Learned here)
+    /** Whoever a hit of his leaves with this much health or less falls. */
+    FINISH(0),
+    /** 1: a kill of his own move gives a free Strike when the move is whole. */
+    NEXT(0),
+    /** Every enemy he kills makes his hits so much stronger until the fight is over. */
+    STREAK(0),
+    /** A spell he pays for puts a shield of so much round him, till his next turn. */
+    SKIN(0),
+    /** Another spell than his last does so much more: damage to each body, health, shield. */
+    FRESH(0),
+    /** 1: every second spell of a fight is free. */
+    HOUSE(0),
+    /** So much health back when a fight is won; ... and when he guards. */
+    BREATH(0), DUG_IN(0),
+    /** 1: under half his health a blow does half to him. */
+    STUBBORN(0),
+    /** A fight starts with this share of his mana (0: as everybody's); everyone of the band gets so much more mana as his turn starts. */
+    EARLY(0), WELL(0),
+    /** 1: half the charge is still there after his Signature. */
+    HALF_CUP(0),
+    /** 1: his sidestep dodges the whole blow. */
+    CLEAN(0),
+    /** 1: after his Strike the next blow at him keeps the lower of two dice. */
+    MOVING(0),
+    /** Every so many rounds he acts twice. */
+    THIRD(0),
+    /** A die of his that shows this or less turns itself over. */
+    TURNS_OVER(0),
+    /** 1: an action in which he crits gives one more, once a turn. */
+    HOT_HAND(0),
+    // ---- the cards' and trophies' numbers
     /** How many Burns of the hero's one body holds, all on one clock. */
     BURN_FLAMES(1),
     /** So many turns longer a Burn that a row lays (a move's own is changed by "turns@kw:burn"). */

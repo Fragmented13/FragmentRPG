@@ -5087,7 +5087,8 @@ def pick_ups(party, state, frm, to, rng):
     and takes the first of UP_PICK's order among them (the simulated player's pick). With CARDS: the cards' offer; with
     GROWTH: the second version's."""
     if D["GROWTH"]:
-        P.level_up(party, state, frm, to)
+        if P.cards_first(frm, to):
+            P.level_up(party, state, frm, to)       # (POINTS; else the caller's, once the party is a level up)
         for lv in range(frm + 1, to + 1):
             if lv % 2 == 0:
                 for seat, p in enumerate(party):
@@ -5334,8 +5335,10 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
         st = stages[i]
         if not D["LEVEL_AT"] and level != st["level"]:
             pick_ups(party, state, level, st["level"], rng)
-            level = st["level"]
+            behind, level = level, st["level"]
             party = make_party(kind, level, party, state)
+            if not P.cards_first(behind, level):
+                P.level_up(party, state, behind, level)
             mins += K["MIN_LEVELUP"]
         tally["behind"] += level < st["level"]
         door, pay = "plain", None
@@ -5464,8 +5467,10 @@ def run(kind, rng, fails_allowed=2, seen=None, recent=None):
             state["breathed"] = False
             if level != nxt["level"]:
                 pick_ups(party, state, level, nxt["level"], rng)
-                level = nxt["level"]
+                behind, level = level, nxt["level"]
                 party = make_party(kind, level, party, state)
+                if not P.cards_first(behind, level):
+                    P.level_up(party, state, behind, level)
                 mins += K["MIN_LEVELUP"]
             if st["stage"] >= D["STYLE_FROM"]:
                 state["camps2"] += 1

@@ -474,7 +474,7 @@ public final class Growth {
         return Collections.unmodifiableList(out);
     }
 
-    private static List<Change> changes(JsonObject o) {
+    static List<Change> changes(JsonObject o) {
         List<Change> out = new ArrayList<>();
         for (JsonObject m : objects(o, "mods")) out.add(new Change(m));
         return Collections.unmodifiableList(out);

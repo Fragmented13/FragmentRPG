@@ -633,7 +633,9 @@ class Journey:
         if self.foot and M.D["GROWTH"]:
             self._hero_by_hero(level)
             return
-        M.P.level_up(self.party, self.state, self.level, level)         # (POINTS)
+        was, late = self.level, M.P.cards_first(self.level, level, n("FIRST_FORM"))
+        if late:
+            M.P.level_up(self.party, self.state, was, level)            # (POINTS) before the cards; with none, on the band a level up
         cards = self.state["cards"]
         had = {s: dict(cards.get(s, {})) for s in self.heroes()}
         first = len(self.state.get("offers", ()))
@@ -642,6 +644,8 @@ class Journey:
         else:
             M.pick_ups(self.party, self.state, self.level, level, self.rng)
         self._risen(level)
+        if not late:
+            M.P.level_up(self.party, self.state, was, level)
         self.mins += M.K["MIN_LEVELUP"]
         if M.D["GROWTH"] and n("FIRST_FORM") and level == FIRST:        # the first night's fire: a spell of each evolves
             stood = self._stood()

@@ -119,7 +119,7 @@ final class Attack {
             fate = Collections.max(att.kept);       // the Seer's kept die, high enough to be her own roll
             att.kept.remove(Integer.valueOf(fate));
         }
-        int[] dice;
+        int[] dice, over = null;
         if (fate != 0) {                        // a die placed on this roll is the roll: nothing is drawn for it
             att.fate = 0;
             dice = new int[]{fate};
@@ -127,6 +127,7 @@ final class Attack {
         } else {
             int first = f.rng.d20();
             dice = two ? new int[]{first, f.rng.d20()} : new int[]{first};
+            if (k.points()) over = Learned.turnsOver(att, dice, f);         // (POINTS) a low die on its other side
         }
         int chill = att.chill > 0 && !Dice.iced(att) ? f.rng.d4() : 0;
         int bless = att.side == Unit.ENEMIES && Dice.chanted(att) ? f.rng.d4() : 0;
@@ -142,6 +143,7 @@ final class Attack {
         final int blessed = bless;
         Roll r = new Roll(k, att, skl, targets, terms, dice, chill, bless, buffs, ds -> outcome(k, att, targets, skl, terms, ds, chill, blessed, buffs, c, way[0]));
         r.free = free;
+        r.over = over;
         Hits.spent(att, targets, f);
         for (Unit step : steps) {               // the round's first attack on another party member: read, and so used
             step.stepped = true;
@@ -310,6 +312,12 @@ final class Attack {
         Skill s = r.skill;
         int deg = o.degree, dmg = o.damage, kept = o.kept;
         boolean wasStag = t.stag, member = t.side == Unit.PARTY, enemy = att.side == Unit.ENEMIES;
+        if (k.points() && enemy && deg >= Dice.HIT && Learned.dodges(t, att, s, dmg, f)) {          // (POINTS) a sidestep out of all of it
+            res.sidesteps++;
+            o = o.missed();
+            deg = Dice.MISS;
+            dmg = 0;
+        }
         if (s.omen && deg > Dice.MISS) {        // an Omen landing: guarded or eaten
             if (t.guard) res.omenGuarded++;
             else res.omenEaten++;
@@ -445,6 +453,7 @@ final class Attack {
             res.stoodBack++;
             f.log.standsBack(t);
         }
+        if (k.points() && !enemy) Learned.finish(att, t, deg, f);           // (POINTS) whom a hit leaves with next to nothing, it fells
         if (t.hp == 0 && !member && t.chill > 0) res.deeds.add(UnitDef.Style.ICE);
         if (t.hp == 0 && att.hero) {
             if (att.mayBe(UnitDef.Style.FIRE) && s.element == Skill.Element.FIRE) res.deeds.add(UnitDef.Style.FIRE);

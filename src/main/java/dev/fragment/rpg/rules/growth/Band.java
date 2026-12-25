@@ -39,7 +39,7 @@ final class Band {
         int hp = bloodPrice(u, c);
         if (c > 0) {
             u.notes.nextFree = false;
-        } else if (u.notes.nextFree && Param.sparam(u, s, "cost") > 0) {
+        } else if (u.notes.nextFree && Param.sparam(u, s, "cost") > 0 && !Learned.onTheHouse(u, s)) {
             u.notes.nextFree = false;
             f.count("freed");
         }
@@ -69,10 +69,14 @@ final class Band {
      * on several (null: a move on one, or on nobody); one: the body, or the first of the group. steady: she declares her Steady.
      */
     static void play(Unit u, Move s, List<Unit> group, Unit one, boolean steady, Field f) {
-        if (s == u.sig) u.sigc = -f.k.SIG_PER_ACTION;
+        if (s == u.sig) {
+            u.sigc = -f.k.SIG_PER_ACTION;
+            if (Grown.own(u, Own.HALF_CUP) != 0) u.sigc += 50;          // (POINTS) half of it stays
+        }
         f.count("cast:" + s.label());
         f.log.action(u, s, group != null ? null : one);
         double paid = pay(u, s, f);
+        if (f.k.points()) s = Learned.spellCast(u, s, f);
         if (s.strike) u.mana = Math.min(u.maxMana, u.mana + f.k.STRIKE_FLOW * u.flow * Param.ustat(u, "flow", 1.0) * f.k.STRIKE_FLOW_BY.get(u.name, 1.0));
         beats(u, s, Param.sparam(u, s, "cost") > 0, f);
         if (s.kind == Skill.Kind.ATTACK) {
@@ -95,6 +99,7 @@ final class Band {
         } else {
             support(u, s, group, one, f, paid);
         }
+        if (f.k.points()) Learned.struckOut(u, s, f);
         f.whole();
     }
 
@@ -170,6 +175,7 @@ final class Band {
      * with splash_n 2) at that share; an ill leaves each, if the move ends one; whoever it reached may be warned (WARY).
      */
     static void mendOn(Unit u, Move s, Unit p, double amt, Field f, String src) {
+        amt += s.plus;
         mendOne(u, s, p, amt, f, src);
         if (s.splash == 0) return;
         List<Unit> near = Dice.living(p.team);
@@ -349,7 +355,7 @@ final class Band {
                     m.stead = s.stead;
                     m.wander = s.wander;
                 } else {
-                    double amt = u.magic * s.mult * Harm.shieldMore(u);
+                    double amt = u.magic * s.mult * Harm.shieldMore(u) + s.plus;
                     Harm.shield(u, one, amt, s.turns, src, s);
                     f.log.shield(u, s, one);
                     if (s.shareShield != 0 && s.shareTo == Move.Share.BAND) {
@@ -363,7 +369,7 @@ final class Band {
                 if (s.hold != 0) f.note("  " + u.name + " " + src + " on " + one.name);
             }
             case BULWARK -> {
-                double amt = s.mult * u.maxHp * Harm.shieldMore(u);
+                double amt = s.mult * u.maxHp * Harm.shieldMore(u) + s.plus;
                 if (s.shareTo == Move.Share.POOL) {
                     for (Thing th : Field.things(u.team, Thing.Kind.POOL)) f.ends(th, 0);
                     Thing th = new Thing(Thing.Kind.POOL, u, s.turns, src);
@@ -732,7 +738,7 @@ final class Band {
         f.count("quick:" + s.label());
         f.log.action(u, s, group != null ? null : one);
         double paid = pay(u, s, f);
-        support(u, s, group, one, f, paid);
+        support(u, f.k.points() ? Learned.spellCast(u, s, f) : s, group, one, f, paid);
         if (Grown.own(u, Own.QUICK_SELF) != 0 && s.kind == Skill.Kind.SHIELD && one != u) {
             double amt = 0.5 * u.magic * s.mult * Harm.shieldMore(u);
             Harm.shield(u, u, amt, s.turns, s.label(), s);
