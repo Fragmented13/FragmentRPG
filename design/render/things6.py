@@ -1,13 +1,16 @@
 """What a won fight leaves (Dec 25, 2026): fifteen weapons, sixteen charms, six bottles and eight relics as things one wants to pick up, the three chests
-they come out of, and the picture of each for the interface.
+they come out of, the lights they stand in, what a chest holds for the base, and the picture of each thing for the interface.
 
-    python3 things6.py look [id,... | weapon | charm | bottle | relic | chest] [out.png]     each large, turned, and small as it is shown
-    python3 things6.py pictures [out.png]                                                   the interface's pictures, side by side
-    python3 things6.py export                                                               the pack's files, and rpg/treasure.json
+    python3 things6.py look [id,... | weapon | charm | bottle | relic] [out.png]       each large, from its other side, and small as it is shown
+    python3 things6.py pictures [id,... | kind | all] [out.png] [great]                the interface's pictures, side by side
+    python3 things6.py film Chest_Iron,Thing_Light_Relic out.png                       a chest or a light in its moments
+    python3 things6.py band [out.png]                                                  the band with each of the fifteen weapons in hand, a charm beside them
+    python3 things6.py export                                                          the pack's files, the kit's pictures (Got_), rpg/treasure.json; then tools/hands_rpg.py for the items
 
-A thing is drawn once and used three times: it floats over the chest (Rpg_Thing_<Name>, turning about its own middle), it is worn or held (a charm hovers at its
+A thing is drawn once and used three times: it floats over the chest (Rpg_Thing_<Name>, turning about its own middle), it is worn or held (a charm hangs beside its
 hero, a weapon is an item in the hand), and its picture is drawn from the model itself. A weapon stands as gear6's do: the hand at the origin, up the shaft +y, its
 broad side in the y-z plane, so that the clips of its kind (Mace, Spear, Daggers ...) move it right. Anything else looks toward +z and has its middle at the origin.
+Found again, a weapon or a charm becomes its great version: the same model in a richer paint (gilded), a rim of gold round its picture.
 64 texels to a block, as the bodies have. Nothing here is the game's: names, shapes and paints are ours.
 """
 import json
