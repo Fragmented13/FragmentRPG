@@ -10,128 +10,128 @@ Group #RpgTitle {
     LayoutMode: Full;
 
     Group #RpgTitleShade {
-      Anchor: (Left: 120, Top: 38, Width: 1000, Height: 196);
+      Anchor: (Left: 120, Top: 36, Width: 1000, Height: 200);
       Background: (TexturePath: "Kit/FoeShade.png", Border: 40);
     }
 
     Group #RpgTitleLeft {
-      Anchor: (Left: 142, Top: 54, Width: 568, Height: 162);
+      Anchor: (Left: 142, Top: 50, Width: 568, Height: 168);
       Background: "Kit/FoeCardL.png";
     }
 
     Group #RpgTitleRight {
-      Anchor: (Left: 530, Top: 54, Width: 568, Height: 162);
+      Anchor: (Left: 530, Top: 50, Width: 568, Height: 168);
       Background: "Kit/FoeCardR.png";
     }
 
     Group #RpgTitleName {
-      Anchor: (Left: 292, Top: 68, Width: 169, Height: 50);
+      Anchor: (Left: 300, Top: 65, Width: 176, Height: 51);
       Background: "Kit/Name_Zombie.png";
     }
 
     Label #RpgTitleNamed {
-      Anchor: (Left: 292, Top: 70, Width: 640, Height: 46);
+      Anchor: (Left: 300, Top: 66, Width: 640, Height: 46);
       Style: (FontSize: 32, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
       Text: "";
       Visible: false;
     }
 
     Group #RpgTitleS0 {
-      Anchor: (Left: 292, Top: 122, Width: 740, Height: 37);
+      Anchor: (Left: 300, Top: 120, Width: 740, Height: 39);
       LayoutMode: Left;
       Visible: false;
 
       Label #RpgTitleS0A {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS0B {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS0C {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS0D {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS0E {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
     }
 
     Group #RpgTitleS1 {
-      Anchor: (Left: 292, Top: 159, Width: 740, Height: 37);
+      Anchor: (Left: 300, Top: 159, Width: 740, Height: 39);
       LayoutMode: Left;
       Visible: false;
 
       Label #RpgTitleS1A {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS1B {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS1C {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS1D {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 37);
+        Anchor: (Width: 8, Height: 39);
       }
 
       Label #RpgTitleS1E {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
     }
 
     Group #RpgTitleFace {
-      Anchor: (Left: 106, Top: 19, Width: 184, Height: 220);
+      Anchor: (Left: 96, Top: 4, Width: 204, Height: 244);
       Background: "Kit/Foe_Zombie.png";
     }
   }

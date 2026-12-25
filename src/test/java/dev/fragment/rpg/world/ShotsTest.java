@@ -290,10 +290,94 @@ class ShotsTest {
         System.out.println("SHOTS least shown: " + least + " of " + asked);
         assertTrue(least.get("wide") > 0.7, "of one that falls most is seen: " + least);
         System.out.println("SHOTS the head's top, from the picture's: " + under);
-        for (double u : under.values()) assertTrue(u > 0.22, "its name would lie over its face: " + under);         // where the storyboard draws the name; the game's own place for it is seen in the game
+        for (double u : under.values()) assertTrue(u > 0.05, "its head is cut off by the picture's edge: " + under);
     }
 
-    /** An enemy he meets for the first time (Moments.MEETS): in every room of the lands each kind that may be new is seen from near, whole under its name; one of the back row over those before it. */
+    /** How far down the picture a point of its upright middle stands, 0 to 1: its head at 1, its chin at about 0.78, its feet at 0. */
+    private static double down(Shots.View v, Stage.Seat star, double share) {
+        double[] on = Stage.onScreen(new Stage.Seat(star.f(), star.r(), new Stage.Size(0.05, 0.05, 0.05, share * star.size().tall()), star.enemy()), v.eye(), v.at(), LOOK.fov(), 1920, 1080);
+        return on == null ? Double.NaN : on[1] / 1080;
+    }
+
+    /** The eye has crept toward what it looks at, by a share of the way. */
+    private static Shots.View crept(Shots.View v, double share) {
+        double[] e = new double[3];
+        for (int i = 0; i < 3; i++) e[i] = v.eye()[i] + (v.at()[i] - v.eye()[i]) * share;
+        return new Shots.View(e, v.at());
+    }
+
+    /**
+     * What a scene tells of an enemy stands at the picture's foot (Title, Moment.boss), and whom it is about is seen over it: in every room of the lands, in every scene with such
+     * a title, by every eye that scene has while the title stands: a boss's face over its crest, however far the eye has crept in; an ordinary enemy whole over its card.
+     */
+    @Test
+    void itsTitleNeverLiesOnItsFace() {
+        dev.fragment.rpg.rules.Rules k = dev.fragment.rpg.rules.Rules.play();
+        k.lay("foes");
+        Kit kit = Kit.load();
+        double crest = Moment.boss(kit, "Void Guardian", null).top() / 1080.0, card = (kit.places.screen("RpgTitleLeft")[1] + 8) / 1080.0;
+        Map<String, double[]> worst = new TreeMap<>();
+        int asked = 0;
+        for (dev.fragment.rpg.rules.foes.Foes.Room r : k.foes().rooms()) {
+            List<Stage.Size> mine = new ArrayList<>(), theirs = new ArrayList<>();
+            List<Boolean> mineBack = new ArrayList<>(), theirsBack = new ArrayList<>();
+            for (String n : PARTIES[0]) {
+                mine.add(Look.PERSON);
+                mineBack.add(back(n));
+            }
+            for (String n : r.foes()) {
+                theirs.add(LOOK.unit(n).box());
+                UnitDef d = k.foes().creature(n).def();
+                theirsBack.add(d == null ? back(n) : d.rank == UnitDef.Rank.BACK);
+            }
+            Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+            for (String n : new java.util.LinkedHashSet<>(r.foes())) {
+                Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));
+                Moments.Star about = M.stars().get(n);
+                List<String> moments = about == null ? List.of(Moments.MEETS) : List.copyOf(about.lines().keySet());
+                for (String moment : moments) {
+                    Moments.Scene sc = M.scene(about == null ? Moments.MEETS : about.scenes().get(moment));
+                    if (sc == null) continue;
+                    for (Moments.Beat t : sc.beats()) {
+                        if (!t.does().equals("title")) continue;
+                        Moments.Beat eye = null;
+                        double creeps = 0;
+                        List<Moments.Beat> eyes = new ArrayList<>();
+                        for (Moments.Beat b : sc.beats()) {                 // what the picture is as the title comes, and what it becomes while it stands
+                            if (b.at() > t.at() + t.ms()) break;
+                            if (b.does().equals("creep")) creeps = b.num("share", 0.25);
+                            if (!b.does().equals("shot") && !b.does().equals("overview")) continue;
+                            if (b.at() <= t.at()) eye = b;
+                            else eyes.add(b);
+                        }
+                        if (eye != null) eyes.addFirst(eye);
+                        for (Moments.Beat e : eyes) {
+                            if (e.does().equals("overview")) continue;      // (the fight's own: the boss stands far off, and what he is told by then has been read)
+                            Moments.Shot shot = M.shot(e.str("shot"));
+                            Shots.View v = shot.over() ? Shots.shoulder(star, c.seats().get(0), c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT) : Shots.body(shot, star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
+                            if (v == null) continue;
+                            boolean great = moment.equals(Moments.ENTERS);
+                            for (Shots.View w : List.of(v, crept(v, shot.over() ? 0 : creeps))) {
+                                String where = n + " " + moment + ", " + e.str("shot") + " in " + r.id();
+                                double head = down(w, star, 0.98), chin = down(w, star, 0.80), feet = down(w, star, 0.02);
+                                worst.merge((about == null ? "an ordinary one, " : n + " " + moment + ", ") + e.str("shot"), new double[]{head, chin, feet}, (x, y) -> new double[]{Math.min(x[0], y[0]), Math.max(x[1], y[1]), Math.max(x[2], y[2])});
+                                assertTrue(head > 0.005, where + ": its head is cut off, at " + head);
+                                assertTrue(chin < (great ? crest : card), where + ": its face ends at " + chin + ", under what is told of it");
+                                if (about == null) assertTrue(feet < card + 0.03, where + ": it stands behind its card, its feet at " + feet);
+                                asked++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        StringBuilder b = new StringBuilder(String.format(Locale.ROOT, "SHOTS over a title (a crest's top %.2f, a card's %.2f): the highest head, the lowest chin and feet", crest, card));
+        worst.forEach((n, w) -> b.append(String.format(Locale.ROOT, "%n  %-40s %.2f  %.2f  %.2f", n, w[0], w[1], w[2])));
+        System.out.println(b);
+        assertTrue(asked > 150, "only " + asked);
+    }
+
+    /** An enemy he meets for the first time (Moments.MEETS): in every room of the lands each kind that may be new is seen from near, whole over its card; one of the back row over those before it. */
     @Test
     void aStrangerIsSeenFromNear() {
         dev.fragment.rpg.rules.Rules k = dev.fragment.rpg.rules.Rules.play();
@@ -338,7 +422,7 @@ class ShotsTest {
         worst.forEach((n, w) -> b.append(String.format(Locale.ROOT, "%n  %-20s %.2f  %.2f  %.2f  %.2f", n, w[0], w[1], w[2], w[3])));
         System.out.println(b);
         System.out.println("SHOTS of the lands' bosses, their heads' tops: " + bosses);
-        worst.forEach((n, w) -> assertTrue(w[0] > 0.5 && w[1] > 0.25 && w[2] > 0.4 && w[3] < 0.8, n + ": " + java.util.Arrays.toString(w)));
+        worst.forEach((n, w) -> assertTrue(w[0] > 0.5 && w[1] > 0.05 && w[2] > 0.4 && w[3] < 0.8, n + ": " + java.util.Arrays.toString(w)));
     }
 
     /** Over a shoulder of the band: the boss whole, the hero before him in the picture, and that in every fight that has somebody to stand before. */

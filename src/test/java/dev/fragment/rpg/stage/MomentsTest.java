@@ -125,7 +125,7 @@ class MomentsTest {
             for (String sc : e.getValue().scenes().values()) assertNotNull(M.scene(sc), e.getKey() + " has no scene " + sc);
             for (String s : e.getValue().sounds().values()) assertTrue(READ.contains(s), e.getKey() + ": " + s + " is not on the list of sounds that were read");
             assertNotNull(e.getValue().lines().get(Moments.ENTERS), e.getKey() + " comes in without a word");
-            for (String l : e.getValue().lines().values()) assertTrue(l.split(" ").length <= 9 && l.endsWith("."), e.getKey() + ": \"" + l + "\" is more than nine words, and stands for two seconds");
+            for (String l : e.getValue().lines().values()) assertTrue(l.split(" ").length <= 9 && Moments.plain(l).endsWith("."), e.getKey() + ": \"" + l + "\" is more than nine words, and stands for two seconds");
             used.addAll(e.getValue().scenes().values());
         }
         for (String as : List.of("horn", "step", "blow", "crack")) assertTrue(READ.contains(M.sound(null, as)), as);

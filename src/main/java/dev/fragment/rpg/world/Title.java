@@ -27,12 +27,12 @@ final class Title {
     record Card(String face, boolean boss, String name, String named, List<List<Lines.Run>> lines, int wide) { }
 
     /** How large its sentence is set (tools/hud_ui.py TOLD_PX), its colour, and the colour of what to do. */
-    static final int PX = 30;
+    static final int PX = 32;
     static final String SAYS = BattleHud.BRIGHT, DO = "#ffce60";
     /** The plate (design/render/foe6.py): how long each of its two pictures is without its room, that room, and how far from its far end the words end. */
     private static final int END = 560, PAD = 8, FAR = 50, LONGEST = 1120;
     /** Where the middle of a medal's ring lies in its picture, and in a boss's (kit6.py boss_head). */
-    private static final int[] RING = {92, 116}, RING_BOSS = {75, 85};
+    private static final int[] RING = {102, 130}, RING_BOSS = {75, 85};
 
     /** A step, ms; how it comes up from the picture's foot and goes down there again, units; its medal's leap; in which step its name and its two lines are there. */
     static final int STEP = Moment.STEP, GOES = 3 * STEP;

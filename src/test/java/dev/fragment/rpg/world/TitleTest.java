@@ -5,6 +5,7 @@ import dev.fragment.rpg.stage.Held;
 import dev.fragment.rpg.stage.Moments;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -56,8 +57,9 @@ class TitleTest {
 
     /** At 26 units or more, in two lines at most, each whole on its plate; a boss's sentence whole on its strip, and that inside the smallest window. */
     @Test
-    void everySentenceStandsWhole() {
+    void everySentenceStandsWhole() throws Exception {
         assertTrue(Title.PX >= 26);
+        for (String f : List.of("Title.ui", "Moment.ui")) assertTrue(Files.readString(UiCommands.UI.resolve(f)).contains("(FontSize: " + Title.PX + ", TextColor: " + Title.SAYS), f + " sets it at another size than it is measured at");
         Places p = kit.places;
         double longest = 0, strip = 0;
         String who = null, whose = null;
@@ -81,13 +83,13 @@ class TitleTest {
                 assertTrue(c.wide() <= 1120, where + ": its plate is " + c.wide() + " long");
                 for (List<Lines.Run> l : lines) {
                     double w = Lines.drawn(p, l, Title.PX);
-                    assertTrue(w <= c.wide() - 142 - 50 + 1, where + ": \"" + l + "\" is " + w + " wide on a plate of " + c.wide());
+                    assertTrue(w <= c.wide() - 150 - 50 + 1, where + ": \"" + l + "\" is " + w + " wide on a plate of " + c.wide());
                     if (w > longest) {
                         longest = w;
                         who = where;
                     }
                 }
-                assertTrue(kit.get(c.named()).w() <= c.wide() - 142 - 40, where + ": its name is longer than its plate");
+                assertTrue(kit.get(c.named()).w() <= c.wide() - 150 - 40, where + ": its name is longer than its plate");
             }
             // nothing of the sentence is lost on the way, the stars are gone, and no line has more colours than there are labels
             StringBuilder b = new StringBuilder();
@@ -169,7 +171,7 @@ class TitleTest {
     void theCaptionWouldLieOnTheCard() {
         int[] plate = kit.places.screen("RpgTitleLeft"), strip = kit.places.screen("RpgMomentStrip");
         int top = SpeechHud.M.top(), foot = top + SpeechHud.M.h();
-        int crest = kit.places.at("RpgMomentStrip").top() + 14 - kit.get("Crest_Hedera").h();
+        int crest = Moment.boss(kit, "Hedera", null).top();
         assertTrue(foot > crest && top < strip[1] + strip[3], "the caption is clear of a crest");
         assertTrue(foot > plate[1] - 60 && top < plate[1] + plate[3], "the caption is clear of a card");
     }

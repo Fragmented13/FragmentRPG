@@ -60,8 +60,8 @@ final class Moment {
     private static final String[][] WHEELS = {{"Gold", "#RpgRaysGold"}, {"Plum", "#RpgRaysPlum"}, {"Pale", "#RpgRaysPale"}, {"Blood", "#RpgRaysBlood"}},
             MOTES = {{"Gold", "#RpgMotesGold"}, {"Ash", "#RpgMotesAsh"}, {"Ember", "#RpgMotesEmber"}};
     /** The strip under a boss's name: how much of it is there from step to step as his crest lands, how far its words keep from its ends, how far it lies over the crest's foot. */
-    private static final double[] OPENS = {0, 0.34, 0.78, 1.03, 1.0};
-    private static final int ENDS = 30, UNDER = 14;
+    private static final double[] OPENS = {0.40, 0.86, 1.0};
+    private static final int ENDS = 32, UNDER = 36;
     /** What is said in more than one word, and what its crest is called. */
     private static final Map<String, String> SAID = Map.of("Carried back", "CarriedBack", "The road ends here", "TheRoadEndsHere", "The road is yours", "RoadIsYours", "Carried home", "CarriedHome");
 
@@ -171,7 +171,7 @@ final class Moment {
         BattleHud.show(cmd, "#RpgMomentLine", s.line() != null && (calm || fell >= 2) && out < 0);
         if (s.line() != null) BattleHud.text(cmd, "#RpgMomentLine", s.line());
         // what is told of a boss: the strip opens from its middle as his crest lands, and then its words are there
-        double open = s.told() == null || out >= 0 ? 0 : calm ? 1 : fell < 0 ? 0 : OPENS[Math.min(OPENS.length - 1, fell)];
+        double open = s.told() == null || out >= 2 ? 0 : calm ? 1 : fell < 0 ? 0 : OPENS[Math.min(OPENS.length - 1, fell)];
         Places.At strip = kit.places.at("RpgMomentStrip"), say = kit.places.at("RpgMomentSay");
         BattleHud.show(cmd, "#RpgMomentStrip", open > 0);
         if (open > 0) {

@@ -414,7 +414,7 @@ def ribbon():
 # ------------------------------------------------------------------------------------------------- the great moments
 HALO = 900                                                                      # the wheel of light behind a card
 MOMENT_TOP, MOMENT_X, MOMENT_Y, RAYS, MOTES_AT = 92, W // 2, 230, 620, (330, 60)           # the crest's top, its light's middle, how wide that is, how far from the middle the sparks begin and how high
-FOE_STRIP, FOE_EMBERS, TOLD_PX = (966, 54), 640, 30                             # a boss's crest stands at the picture's foot, so that he is seen over it: the strip under it (its top, how high), the top of its embers, how large what is told of an enemy is
+FOE_STRIP, FOE_EMBERS, TOLD_PX = (962, 56), 640, 32                             # a boss's crest stands at the picture's foot, so that he is seen over it: the strip under it (its top, how high), the top of its embers, how large what is told of an enemy is
 
 
 def moment():
@@ -440,13 +440,13 @@ def moment():
                        label("RpgMomentLine", at(360, MOMENT_TOP + ch - 26, 1200, 42), 30, INK, "", "Center"),
                        # what is told of a boss as he comes in: on a strip of the enemies' own red, as wide as its words (Moment.java)
                        sliced("RpgMomentStrip", "SlabFoe", 560, FOE_STRIP[0], 800, FOE_STRIP[1], visible=False),
-                       runs("RpgMomentSay", 590, FOE_STRIP[0] + 6, 740, FOE_STRIP[1] - 13, TOLD_PX, BRIGHT)),
+                       runs("RpgMomentSay", 590, FOE_STRIP[0] + 6, 740, FOE_STRIP[1] - 14, TOLD_PX, BRIGHT)),
                  visible=False)
 
 
 # --------------------------------------------------------------------------------------------- what a scene tells of an enemy
-TITLE_W, TITLE_H, TITLE_TOP, TITLE_LINE, TITLE_LINES = 1240, 250, 62, 37, 2       # the place it has at the screen's foot, how far under that place's top its plate begins, a line of its sentence, how many
-CARD_PAD, CARD_LEFT, WORDS_AT, MEDAL_AT = 8, 150, (142, 60), (-44, -43)            # (design/render/foe6.py) the plate's own room; where the plate begins; in it its words and its medal
+TITLE_W, TITLE_H, TITLE_TOP, TITLE_LINE, TITLE_LINES = 1240, 250, 58, 39, 2       # the place it has at the screen's foot, how far under that place's top its plate begins, a line of its sentence, how many
+CARD_PAD, CARD_LEFT, WORDS_AT, MEDAL_AT = 8, 150, (150, 62), (-54, -54)            # (design/render/foe6.py) the plate's own room; where the plate begins; in it its words and its medal
 
 
 def title():
@@ -456,10 +456,10 @@ def title():
     x, y = CARD_LEFT, TITLE_TOP
     return group("RpgTitle", at(bottom=0, w=TITLE_W, h=TITLE_H),
                  group("RpgTitleAll", at(0, 0, TITLE_W, TITLE_H),
-                       group("RpgTitleShade", at(x - 30, y - 24, 1000, ch + 34), bg=patch("FoeShade")),
+                       group("RpgTitleShade", at(x - 30, y - 22, 1000, ch + 32), bg=patch("FoeShade")),
                        group("RpgTitleLeft", at(x - CARD_PAD, y - CARD_PAD, cw, ch), bg=tex("FoeCardL")),
                        group("RpgTitleRight", at(x + 940 - cw + CARD_PAD, y - CARD_PAD, cw, ch), bg=tex("FoeCardR")),
-                       group("RpgTitleName", at(x + WORDS_AT[0], y + 6, nw, nh), bg=tex("Name_Zombie")),
+                       group("RpgTitleName", at(x + WORDS_AT[0], y + 7, nw, nh), bg=tex("Name_Zombie")),
                        label("RpgTitleNamed", at(x + WORDS_AT[0], y + 8, 640, 46), 32, INK, visible=False),
                        *[runs("RpgTitleS%d" % i, x + WORDS_AT[0], y + WORDS_AT[1] + TITLE_LINE * i, 740, TITLE_LINE, TOLD_PX, BRIGHT) for i in range(TITLE_LINES)],
                        group("RpgTitleFace", at(x + MEDAL_AT[0], y + MEDAL_AT[1], mw, mh), bg=tex("Foe_Zombie")), piece=True),

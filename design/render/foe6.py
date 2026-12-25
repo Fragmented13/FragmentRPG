@@ -74,8 +74,8 @@ def head_of(name):
 
 
 # ------------------------------------------------------------------------------------------------------- an ordinary enemy's medal
-MEDAL = (184, 220)                                          # units: the medal, its ring's middle and half width
-RING, R_OUT, R_IN = (92, 116), 60, 51
+MEDAL = (204, 244)                                          # units: the medal, its ring's middle and half width
+RING, R_OUT, R_IN = (102, 130), 67, 57.5
 
 
 def hanging(w, h, ramp, seed=3):
@@ -96,16 +96,16 @@ def medal(name):
     w, h = MEDAL
     q = Sheet(w, h)
     cx, cy = RING
-    cw, top = 88, 40
+    cw, top = 98, 44
     cloth, cut = hanging(cw, h - top - 8, BLOOD)
     cm = np.zeros((h * S, w * S), np.float32)
     x0 = int((cx - cw / 2) * S)
     cm[top * S:top * S + cut.shape[0], x0:x0 + cut.shape[1]] = cut
     outer, inner = q.poly(ring_pts(cx, cy, R_OUT, 28, 6)), q.poly(ring_pts(cx, cy, R_IN, 28, 6))
-    bar = q.poly([(cx - 58, top - 5), (cx + 58, top - 5), (cx + 58, top + 5), (cx - 58, top + 5)])
+    bar = q.poly([(cx - 65, top - 6), (cx + 65, top - 6), (cx + 65, top + 6), (cx - 65, top + 6)])
     for sx in (-1, 1):
-        bar = np.maximum(bar, q.poly(ring_pts(cx + sx * 60, top, 8.5, 8, 22.5)))
-        bar = np.maximum(bar, q.poly([(cx + sx * 66, top - 4), (cx + sx * 78, top), (cx + sx * 66, top + 4)]))
+        bar = np.maximum(bar, q.poly(ring_pts(cx + sx * 67, top, 10, 8, 22.5)))
+        bar = np.maximum(bar, q.poly([(cx + sx * 74, top - 5), (cx + sx * 89, top), (cx + sx * 74, top + 5)]))
     spikes = np.zeros_like(outer)
     for a in (28, 152, 180, 0):
         t = math.radians(a)
@@ -162,7 +162,7 @@ def ringed(q, name, cx, cy, ro, ri, spikes, metal, horn, wide, rivets, facets):
 
 
 # ----------------------------------------------------------------------------------------------------------- the plate under its words
-CARD_H, CARD_PAD, CARD_END, CARD_LONG = 146, 8, 560, 1140        # units: how high the plate is, the room round it, how long each of its two ends is, how long it is painted
+CARD_H, CARD_PAD, CARD_END, CARD_LONG = 152, 8, 560, 1140        # units: how high the plate is, the room round it, how long each of its two ends is, how long it is painted
 
 
 @kept
@@ -183,7 +183,20 @@ def card_whole():
     q.lay((8, 3, 8), step(6.8))
     rgb, inner = hewn((q.w, q.h), step(7.8), BLOODIRON, 11, 3.0, 0.05, 0.52, 44, 0.10, 0.16, 0.42, 0.30)
     yy = np.mgrid[0:q.h * S, 0:q.w * S][0].astype(np.float32) / (q.h * S)
-    q.lay(rgb * (1.06 - 0.38 * yy)[..., None], inner)
+    q.lay(rgb * (1.10 - 0.40 * yy)[..., None], inner)
+    for i, (x, y0, y1, half) in enumerate(((w - 212, 22, h - 34, 4.6), (w - 166, 12, h - 16, 6.4), (w - 120, 26, h - 26, 5.2))):       # something has clawed it: three gouges near its far end, low enough in tone for words to stand on them
+        n, pts = 9, []
+        for side in (-1, 1):
+            row = []
+            for j in range(n + 1):
+                t = j / n
+                bow = 10 * math.sin(math.pi * t)
+                row.append((o + x + 26 - 58 * t + bow + side * half * math.sin(math.pi * min(1.0, 0.04 + 0.98 * t)) ** 0.8, o + y0 + (y1 - y0) * t))
+            pts += row if side < 0 else row[::-1]
+        g = q.poly(pts) * inner
+        lit = np.clip(cv2.warpAffine(g, np.float32([[1, 0, 1.5 * S], [0, 1, 1.1 * S]]), (g.shape[1], g.shape[0])) - g, 0, 1) * inner
+        q.lay(np.array(BLOOD[4], np.float32), lit * 0.62)
+        q.lay((9, 2, 7), g * 0.86)
     return q.done()
 
 
@@ -201,9 +214,12 @@ def card_shade(n=112, soft=13):
     return Image.fromarray(np.dstack([np.full(m.shape + (3,), (6, 2, 8), np.uint8), (m * 168).round().astype(np.uint8)]), "RGBA")
 
 
-def named(name, px=40):
-    """An enemy's name, cut in bone (the gold on its card is for what to do about it)."""
-    return letters(name, px, P.BONE, 1.4, edge=2.6, depth=2.8)
+IVORY = [(44, 28, 26), (104, 82, 70), (164, 142, 118), (212, 194, 164), (240, 228, 204), (253, 247, 232), (255, 255, 250)]
+
+
+def named(name, px=42):
+    """An enemy's name, cut in ivory (the gold on its card is for what to do about it)."""
+    return letters(name, px, IVORY, 1.4, edge=2.6, depth=2.6)
 
 
 # ------------------------------------------------------------------------------------------------------------------ a boss's crest
@@ -344,10 +360,10 @@ GROUNDS = ((104, 150, 60), (148, 128, 92), (228, 236, 244), (30, 34, 52))
 def look(what, out, names):
     if what == "medals":
         ns = names or list(FOES)
-        im = Image.new("RGBA", (7 * 200, -(-len(ns) // 7) * 236), (84, 118, 72, 255))
+        im = Image.new("RGBA", (7 * 220, -(-len(ns) // 7) * 256), (84, 118, 72, 255))
         for i, n in enumerate(ns):
-            x, y = i % 7 * 200, i // 7 * 236
-            ImageDraw.Draw(im).rectangle([x, y, x + 199, y + 235], fill=GROUNDS[(i + i // 7) % 4] + (255,))
+            x, y = i % 7 * 220, i // 7 * 256
+            ImageDraw.Draw(im).rectangle([x, y, x + 219, y + 255], fill=GROUNDS[(i + i // 7) % 4] + (255,))
             im.alpha_composite(medal(n).resize(MEDAL, Image.LANCZOS), (x + 8, y + 8))
     elif what == "crests":
         ns = names or list(K.BOSSES)
@@ -365,7 +381,7 @@ def look(what, out, names):
             x0, y0 = 150, 52
             for end, x in (("L", x0 - CARD_PAD), ("R", x0 + wide - CARD_END)):
                 lay.alpha_composite(card(end), (x * S, (y0 - CARD_PAD) * S))
-            lay.alpha_composite(medal(n), ((x0 - 64) * S, 14 * S))
+            lay.alpha_composite(medal(n), ((x0 - 54) * S, (y0 - 54) * S))
             nm = named(n)
             lay.alpha_composite(nm, ((x0 + 138) * S, (y0 + 6) * S))
             im.alpha_composite(lay.resize((1200, 250), Image.LANCZOS), (0, y))

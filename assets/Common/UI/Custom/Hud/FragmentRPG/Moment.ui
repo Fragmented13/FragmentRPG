@@ -192,54 +192,54 @@ Group #RpgMoment {
     }
 
     Group #RpgMomentStrip {
-      Anchor: (Left: 554, Top: 960, Width: 812, Height: 66);
+      Anchor: (Left: 554, Top: 956, Width: 812, Height: 68);
       Background: (TexturePath: "Kit/SlabFoe.png", Border: 17);
       Visible: false;
     }
 
     Group #RpgMomentSay {
-      Anchor: (Left: 590, Top: 972, Width: 740, Height: 41);
+      Anchor: (Left: 590, Top: 968, Width: 740, Height: 42);
       LayoutMode: Left;
       Visible: false;
 
       Label #RpgMomentSayA {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 41);
+        Anchor: (Width: 8, Height: 42);
       }
 
       Label #RpgMomentSayB {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 41);
+        Anchor: (Width: 8, Height: 42);
       }
 
       Label #RpgMomentSayC {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 41);
+        Anchor: (Width: 8, Height: 42);
       }
 
       Label #RpgMomentSayD {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 8, Height: 41);
+        Anchor: (Width: 8, Height: 42);
       }
 
       Label #RpgMomentSayE {
-        Style: (FontSize: 30, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 32, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
     }
