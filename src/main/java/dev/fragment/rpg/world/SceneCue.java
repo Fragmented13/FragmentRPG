@@ -47,7 +47,9 @@ final class SceneCue {
             }
             case "orbit" -> b.runners.add(new Orbit(b, c.to, Double.isNaN(c.from) ? Orbit.RADIUS : c.from, now, c.lasts));
             case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
-                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(u.shown()), c.text == null ? Message.empty() : Message.raw(c.text), c.to > 0 ? EventTitleStyle.Default : EventTitleStyle.Major, null,
+                // what to know about it stands large and its name small over that: the game writes the second line so small that nobody read it (his game, Dec 24)
+                String tells = c.text == null || c.text.isBlank() ? null : c.text;
+                if (u != null) EventTitleUtil.showEventTitleToPlayer(b.player, Message.raw(tells != null ? tells : u.shown()), tells != null ? Message.raw(u.shown()) : Message.empty(), c.to > 0 ? EventTitleStyle.Default : EventTitleStyle.Major, null,
                         Math.max(0, c.lasts - Held.TITLE_IN) / 1000f, Held.TITLE_IN / 1000f, Held.TITLE_OUT / 1000f);
             }
             case "step" -> {
