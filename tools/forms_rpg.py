@@ -279,7 +279,7 @@ row("Stormshaft", "Piercing Shot", "A shaft of copper crackles in the body until
     {"travel": 360}, fly=[shot("copper arrow", "through", size=1.25, ms=360)], holds=[H("shaft", "worn", "copper", on="target")],
     on=[("LIGHTNING", [sound("thunder", at=180), beat(420), hit(P+"Sky_Bolt", on="hits", each=70), ground("scorch", "front", on="front", stays="round", at=300)])])
 row("Night Watch", "Skyfall", "Night falls for the round and a full moon stands over the band. Whoever steps up is lit by one arrow out of the dark.",
-    {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=23.5), H("watch", "guest", "moon", on="by", where="over")], lay=[shot("lit arrow", "up", on="by", ms=620)], fly=[shot("lit arrow", size=1.3, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
+    {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=19.2), H("watch", "guest", "moon", on="by", where="over")], lay=[shot("lit arrow", "up", on="by", ms=620)], fly=[shot("lit arrow", size=1.3, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
     gather=[sound("dark", on="by")])
 row("Every Arrow", "Skyfall", "A whole sky of arrows hangs over them, points down, and falls, and every arrow that already stands in a body strikes again.",
     {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1000), L("guest", "arrow sky", on="front", where="over", stays="1000")], fly=[sound("rain", on="by"), shot("arrow", "sky", n=2, ms=400)], on=[("HARM", [hit(ARROW), hit(CRIT)])], holds=[H("arrows", "worn", "pins", count="n")])

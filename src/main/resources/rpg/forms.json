@@ -356,7 +356,7 @@
    "of": "Skyfall", "tells": "Night falls for the round and a full moon stands over the band. Whoever steps up is lit by one arrow out of the dark.",
    "plan": {"windup": 800, "linger": 500, "settle": 600}, "gather": [{"do": "sound", "look": "dark", "on": "by"}], "lay": [{"do": "shot", "look": "lit arrow", "on": "by", "where": "up", "ms": 620}],
    "fly": [{"do": "shot", "look": "lit arrow", "where": "straight", "size": 1.3, "ms": 260}],
-   "holds": [{"while": "watch", "do": "sky", "look": "hour", "on": "by", "size": 23.5}, {"while": "watch", "do": "guest", "look": "moon", "on": "by", "where": "over"}],
+   "holds": [{"while": "watch", "do": "sky", "look": "hour", "on": "by", "size": 19.2}, {"while": "watch", "do": "guest", "look": "moon", "on": "by", "where": "over"}],
    "on": {"WATCHED": [{"do": "hit", "look": "Rpg_Prop_Light_Hit"}]}},
   "Every Arrow": {
    "of": "Skyfall", "tells": "A whole sky of arrows hangs over them, points down, and falls, and every arrow that already stands in a body strikes again.",

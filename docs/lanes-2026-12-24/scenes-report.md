@@ -1,6 +1,44 @@
+# Second round (Dec 24, evening)
+
+**Joined in this branch: the six things you named. Not joined: the falls of the bosses, on a branch of their own, `lane/y7-falls`. Not begun: the halves, a land's farewell, an elite's second.**
+Look at `board_2_1.jpg`, `board_2_2.jpg` (for a phone) and `won_2.mp4` (the four ways of winning).
+
+| You saw | What I did | What holds it |
+|---|---|---|
+| Two of the four hidden in every won scene | In the scene's first beat the band takes its places for the picture: side by side in one open arc before the lens, his own hero in the middle (of four, one of the two middle places). The banner stands beyond the right end, a trophy beyond the left; the great weapon behind them; the golden 20 at their feet. The four pictures are nearer than before, and hats and faces stay under the crest's dark | `ShotsTest.everyFaceOfTheBandIsSeen` (new): every mix of 1 to 4 of the five heroes, each of them his in turn, all won scenes, every trophy, as the scene begins and as near as it creeps: 371,520 points of faces, none hidden; whatever stands beside them is whole in the picture. The three sets are gone through, but `clips.json` has one box for all heroes and sets: hats and shields are not in it. In the films nothing covers a face |
+| Ice, frost and statuses came along | The same beat takes everything away first: what is worn, ground, waves, props, shots, guests, whoever is still on the way home (`SceneCue.clean`) | the films; not seen in his game |
+| The banner before his eyes; he looks at his band | He stands in his seat again, looks along the way out of the clearing, and the picture is cut to his own eyes, not flown to. Banner and trophy are put beside that way: 4.5 to 6.6 blocks off, 41 to 56 degrees to the side (his picture is 96 degrees wide), on free ground, nobody nearer than 1.7; with no such place they go (`OnFoot.looksOn`) | boots: eight won fights in the logs, "1 (or 2) things of the scene beside it, 0 had no room" |
+| A hero walks out of the picture, an empty picture | From the moment something is shown on a hero nobody of the band moves until the lens is in his eyes again (`Band.halt`). The picture lets go when the last thing in it has closed; before, it waited for the ring of the gathering (up to 0.9 s) and 0.12 s more | "Linnet shows Firefly, 2633 ms" in a boot; the holding still is not proven by a test |
+| Bar and card stay up at `/rpg win` | Whenever a scene puts the panels away, bar and card go too (`SceneCue.panels`) | read, not run |
+| `PiecesTest` red (Rock) | The 92 shown as they look now: 44 more things of the pack taken in, most of them z1's (wasps, two coins, horn, cottage, maw, stakes, stone hands, ram, red cloth, snail, columns of sun ...); a thing may be turned from the eye (`turn`), so that a harpoon or a row of stones is seen from its side | `PiecesTest`; all 92 looked at on sheets, eighteen of them a second time |
+
+**Checked.** On the merged branch (with your f0d5b04d) 179 tests in 17 classes, 0 failed (Shots, Moments, Pieces, StagePlayer, Bar, Sound, Journey, WayHud, Voice, FormSheet, Takes, FoeTakes, Between, Room, Steps, PropAssets, Evolved);
+on the final state (ac7a02bd, your 17ef5f46 merged in) Shots, Moments, Pieces, Between, StagePlayer and Journey again: 83, 0 failed. `new_to_client.py`: nothing new. Boots: `journey --quick --until 1.3` on the final state, no fault line; `trial quit` and `pack` on 5ae3a2b5 (before the two merges), 0 faults each. The whole suite was not run.
+
+**What only his game can show.** Whether the friends are seen to slide into their places in the first pictures (they are moved two ticks before the cut); whether his head has turned when his own eyes come back (the cut waits 120 ms for it).
+
+## `lane/y7-falls`: how the eight fall (98bb5e4b, begins at e5b1f914; not to be joined as it is)
+All eight are drawn and written as scenes; I have filmed and looked at three of them in their scene (bear, giant, eye), the other five only as pieces (their films broke off with an exception; I take it that I started them while the compiler was still writing classes, and have not looked). **No test and no boot has run on it.**
+| Who | What happens |
+|---|---|
+| Brute | the belly swells three times, light in its seams, and bursts: blades, a helmet, bones come out and stand in the ground, small Void things run |
+| Chieftain | his crown is struck off, rolls out of the dust to the band's feet and goes round itself like a coin |
+| Hedera | the bud she came out of shuts over her, withers from its tips, falls to dust; one small rose is left |
+| Firesteel Golem | its plates burst off; its heart rolls out, beats twice, is a black stone |
+| Feastmaster | the leg rolls from his hand, he falls back on his own table, the feast flies, last comes his bell |
+| Voidtaken Bear | the Void's hide is torn off it into the gap, which shuts; a bear lies there asleep |
+| Void Guardian | the light goes out of it, it stands as an empty shell, then comes down; the sword stands in the heap, an eye opens between the stones |
+| Great Void Eye | its own sky opens, draws it in and shuts; the sun comes through |
+
+With it: time slows before the last blow lands (and the strike sets out sooner by as much), a scene may say when its boss lies down (`down`), take the body away (`gone`), and a won fight goes on from the fall's last picture without the panels coming back in between.
+**Left to do there**: merge this branch, look at the other five in their scenes, the giant's lines are too dark, the ground's own `stones` rise through his heap (leave that beat out), `MomentsTest`, `StagePlayerTest`, the boots. I guess 40 minutes for whoever takes it up.
+**Sounds that are missing** (it uses near ones): a bell that falls and rings, a crown that rolls, a bud that withers, plates that burst off, a sky that shuts.
+
+---
+
 # Lane y7-scenes: the moments between the blows
 
-Branch `lane/y7-scenes`, `join/090` (e305420a, with the camp's lane) merged in. Look at `before_after.png` (tall, for a phone), `victory.mp4`, `bosses.mp4`, `growth.mp4`.
+Branch `lane/y7-scenes`. (First round; the second is at the top.) Look at `before_after.png` (tall, for a phone), `victory.mp4`, `bosses.mp4`, `growth.mp4`.
 
 ## What there is now
 | Moment | Before | Now |
@@ -27,7 +65,7 @@ Branch `lane/y7-scenes`, `join/090` (e305420a, with the camp's lane) merged in. 
 | `boot_here.py journey --quick --until 2.2` | 0 lines that speak of a fault, exit 0: the gate stood, a level rose, the camp had nine lamps, the fire woke, "Mage shows Meteor, 2620 ms", dawn, the road on |
 | `boot_here.py trial lose` | 0 faults: "carried back: 3 of them get up" |
 | `boot_here.py trial won` | 0 faults: "the journey's end is shown, 6000 ms", "What Otto had lost was at the far end: his place. It goes home with you.", the page, home |
-| `boot_here.py trial quit` | QUIT |
+| `boot_here.py trial quit` | 0 faults, 559 s (before the mend: 2) |
 
 **Two faults of mine that the trials found, mended**: a won fight was over the tick its scene was, and whoever quit in that instant found another save (it stays a fight for 200 ms again); and the won run was written down only after its last scene, while the save is deleted at once: quitting in those six seconds would have lost the run. It is written down first now.
 

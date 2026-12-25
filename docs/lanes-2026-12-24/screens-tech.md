@@ -15,7 +15,9 @@
 | Some families of kit6 alone, in seconds | `python3 kit6.py export Crest_ Paper Plank_` |
 | Pieces nothing makes any more | `python3 kit6.py drop <Name ...>` |
 | An evolution's or a card's picture, all its sizes | `python3 kit3.py pictures <Key ...>` |
-| Everything (a quarter of an hour) | `python3 kit3.py` |
+| A base spell's picture (paint3, paint4), all its sizes | `python3 kit3.py pictures BlackHole` |
+| A title in the title face (`TITLES`, among them "Learn ...") | `python3 kit3.py titles <Key ...>` |
+| Everything (about 25 minutes on a busy machine) | `python3 kit3.py` |
 | To look | `python3 kit6.py look crest|moment|card|turn|cells|figures|paper <out.png> [names]` |
 - `own6.py` has the 31 hand-made pictures, one function each; their rows in `pictures.json` say `"how": "own"`. `alike.py` (this folder) says which two pictures look most alike at 64 px: none may be over 0.80.
 - Then `python3 tools/hud_ui.py`, `tools/speech_ui.py`, `tools/way_ui.py`.
@@ -29,7 +31,11 @@
 |---|---|
 | Crests: victory, defeat, a land, a level | `Moment` |
 | The first page and the last | `PageView.Four`, `four`, `fourth` (it comes in), `begins`, `ending`; `PageCue.opens` |
-| When the first page comes | `OnFoot.first`: a new journey, after the meeting at the gate, once nobody speaks and the map is folded. Gone after 14 s, a key, or five steps (not before 4 s) |
+| When the first page comes | `OnFoot.first`: a new journey, after the meeting at the gate, once nobody speaks and the map is folded. Gone after 14 s, a key, or five blocks (not before 4 s) |
+| A spell the bar has no room for | `Page.Learn`, `Pages.learn`, `Pages.comes`; `PageView.Known`, `learn`, `learned`; `Road.learnPage` (the old run and a journey) |
+| A line of text that may not end in dots | `Lines.of` breaks at the width divided by `Lines.CLIENT` (1.045); `UiMarkupTest.whole` holds every card |
+| What a card adds to whom a move reaches | `Words.also` (the sentence), `Pages.reach` (the foot); `theFootAndTheWordsSayTheSame` |
+| The lit cell while a move asks | `Input.cellOf`, `lights` |
 | Who has the turn; who is hit; forecasts | `Marks` (`mine`, `aimed`, `Cast`), `Battle.aims` |
 | Who speaks over what | `OnFoot.taken()`: the map or a page has the screen: `Speech.hush`, `Saying.waits` |
 | The strip while a crest shows | `WayHud.quiet`, `OnFoot.crestUntil` |

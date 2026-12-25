@@ -19,4 +19,4 @@ sheets and films they name were left in the workspace.
 | camp | The camp as the band's own, the places, the way into each, the signs of a fork | report, tech |
 | road | The screen on foot, and the map of the journey | report, tech |
 | forms | All 92 evolutions looked at twice; the weakest drawn again | report, scores, tech |
-| eyes | Whole fights looked at through the lens: what hides what | report |
+| eyes | Whole fights looked at through the lens: what hides what, and eight rules against it | report, flaws, tech |
