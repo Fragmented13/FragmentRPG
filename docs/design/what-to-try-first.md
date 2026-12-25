@@ -1,18 +1,19 @@
 # What to try first
 
-2026-12-23
+2026-12-25
 
-You played the first land on 0.8.2. Build 0.8.3 mends what that play showed and gives each land enemies of its own. It goes into your game when your PC is on and the world is closed. Tick a line when you have seen it, and comment on anything that looks wrong.
+Build 0.9.0 is in your game: the art pass for everything. It goes on with the journey you saved in the second land. Tick a line when you have seen it, and comment on anything that looks wrong.
 
-## New in 0.8.3: go on with your journey
+## New in 0.9.0: go on with your journey
 
-- [ ] **/rpg journey** goes on where you left it, in the second land. Goblins, a toad of fire, an iron golem and a king who eats live there.
-- [ ] The first time you meet a kind of enemy, the camera goes to it: its name, what it does, what to do about it. A click skips it.
-- [ ] A fork: over each way stands its name and a picture of what waits there.
-- [ ] A camp and a place are yours to walk about in. Nothing pushes you out.
-- [ ] A click in a fight always does something, or says why not. A hero who is down can be clicked too.
-- [ ] A mini-boss takes about 6 rounds. Your first one took 14.
-- [ ] The question at an event shows who asks, without walls or your own head in the way.
+- [ ] **/rpg journey** goes on where you left it, in the second land. Every move, status, shield and heal has a new look and new sounds.
+- [ ] A fight: the two sides stand closer together and you see them from nearer. Bosses are much larger.
+- [ ] The first time you meet a kind of enemy, it has a card. White says what it does, gold says what to do about it. A click skips it.
+- [ ] A boss comes in with a crest. Once it is hurt, something on it changes, and most of them attack twice from then on. Each of the eight falls in its own way.
+- [ ] Won: your band stands before you, then you walk on. When a land is won, the gate of the next one comes up in front of you.
+- [ ] Whoever has learned something waits for you. Walk up to them, or press F.
+- [ ] Key 2 opens the map of the land.
+- [ ] Quit in the middle of a journey. The next time you play you are home on the island, and /rpg journey goes on with it.
 
 ## Start here: one journey, the first 15 minutes show most of it
 
@@ -29,7 +30,7 @@ You played the first land on 0.8.2. Build 0.8.3 mends what that play showed and 
 
 | Type this | You see | Time |
 | --- | --- | --- |
-| /rpg check 26 Mage | Her 21 evolutions, one after another. Also Warrior, Tank, Healer, Ranger, or one evolution by name | 3 minutes a class |
+| /rpg check 26 Mage | Her 21 evolutions, one after another. Also Warrior, Tank, Healer, Ranger, one evolution by name, or all | 3 minutes a class, 12 for all |
 | /rpg check 25 chieftain | A boss coming in, winding up, breaking, falling | 1 minute |
 | /rpg check 30 | The pick screens, an event with its die, the night, the end | 1 minute |
 | /rpg check 24 | The new sounds, one after another. For one group, add its name: /rpg check 24 hits | 4 minutes for all |
@@ -43,7 +44,7 @@ You played the first land on 0.8.2. Build 0.8.3 mends what that play showed and 
 | Type this | What it does |
 | --- | --- |
 | /rpg rules foes off | Brings back the eight enemies you know, in all three lands. **on** gives each land its own again |
-| /rpg rules hard on | The lands’ own enemies hit at full strength. Without it their blows are 30% softer |
+| /rpg rules hard on | The lands’ own enemies hit at full strength. Without it their blows are 35% softer |
 | /rpg rules growth off | No evolutions and no new cards |
 | /rpg voice off | Nobody talks |
 | /rpg calm on | No shaking, no slow motion, no changing sky |

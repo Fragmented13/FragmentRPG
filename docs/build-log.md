@@ -4368,3 +4368,25 @@ Twenty stills of it went to him (`in_your_game_4.jpg`, `in_your_game_5.jpg`). Wh
 | Whoever quits in the middle of a journey comes back into a hall of portals of the game's own | He is brought home to the island and told that his journey is saved; `trial quit`: 0 faults |
 | The Goblin Guardian is introduced as a door, seen flat | He is shown from the side |
 | Bosses look small, their fights are seen from far off; what an enemy does runs off the strip it is written on | Two lanes, `stage` and `card` |
+
+**21:47 to 23:39: 0.9.0-f.** While Claude mended what the third film had shown, four lanes worked beside it; the stage's came in last (23:16).
+
+| Lane | What it brought | Its own numbers |
+|---|---|---|
+| card | A card of our own for each of 28 enemies (what it does in white, what to do about it in gold), a crest for each of the eight bosses, 17 sentences said again | the atlas 52.5 of our 60 M px |
+| scenes, fourth round | What a boss wears from its half on (nine things), an elite's sign and its word (five), the next land's gate coming up before him | - |
+| sounds, second round | 44 sounds: the eight falls, the halves, the elites, what was still silent | the Spider, the Mosshorn and the Void Tentacle (and the Voidtaken Bear's hurt) still borrow a voice; 44 of the 92 evolutions have no sound of their own |
+| stage | A rank is a zigzag of short lines (`stage/Crowd`), bodies are looked at as they are seen, seven bosses are giants | of 604 packs: the lens at most 1.14 times back (it was 1.86), a hero at least 142 px high (90), a land's boss at least 1.73 times a hero (1.16), nobody under a plate (433) |
+
+Claude's own part: the sentence of a boss's coming-in stands 0.7 s longer; whatever a boss or an elite wears waits deep under the floor until its clip begins (it had shown in its rest pose); a fork whose ways cross is looked for again; the tests that the new forks moved.
+
+**What proves it**: the whole suite, 1,301 tests and none failing, and the 25 of the tables; every generator writes what is committed; the pack boot, 0 faults; the validation boot and a full boot on a copy of his world with the game's true files, both exit 0; `new_to_client.py`: nothing his client has not read before; the trials on this very build: `quit`, `leave` (10 starts), `won`, `lose`, `strangers`, 0 faults each.
+
+| Build | In his game from | Size, sha256 | Built from |
+|---|---|---|---|
+| 0.9.0-f | 23:39 | 44,214,584, `631857f5...` | b0c7732d |
+
+**Not seen in his game.** His client loaded all of it (RPGTEST stood open from 23:39 to 00:51 while the leave to record was waited for; nothing new in the client's log). At 00:51 on Dec 25 he wrote: "Can you get to a good stopping point, and quit the game". The world was left by its menu, the game closed, the screen given back.
+No fight and no step of a journey was played with this build, so his save is byte for byte the copy. What was to be looked at stands first in `docs/status.md`.
+
+**How a leave behaves**: asking for the system keys (Win+Alt+R) by a new request clears the leave for the whole screen, which then has to be asked for again; and each question waits until he looks at his phone (24 and 71 minutes this night). Ask for both at the very beginning of a session, the keys first.

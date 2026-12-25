@@ -12,6 +12,9 @@ first. `reference.md` beside this file has the standing text; the tech notes' "D
 1. **Grants.** The game resolves as `hytaleclient.exe`. Ask for the Game Bar and
    `Microsoft.Edge.GameAssist_8wekyb3d8bbwe!App` with it whenever that window exists, and for the system keys
    (Win+Alt+R). A grant drops after two hours without computer use; his Esc drops every grant.
+   **Everything at once, at the very start**: the apps with the system keys first, then the whole screen
+   (`computer_request_full_control`). A new request for keys or apps clears the leave for the whole screen, and each
+   question waits until he looks at his phone (24 and 71 minutes on Dec 24). Never give the screen back between two films.
 2. **Never open the game with `computer_open_application`**: it starts a second client that stops at an
    authentication error. The game is opened by him, or already open.
 3. **The world.** RPGTEST opens by a double click on its tile in Worlds. Escape, then Quit to main menu (move the
