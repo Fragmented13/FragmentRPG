@@ -372,11 +372,11 @@ class UiMarkupTest {
         check(cmd, ids, u + "'s bar and card");
     }
 
-    /** A card is built from the kit and says something: a sentence of words, no brace, no percentage. */
+    /** A card is built from the kit and says something: its number or a few words, no brace, no percentage. */
     private void card(UICommandBuilder cmd, BattleHud.Card card, String whose) {
         assertTrue(kit.has(card.piece()), whose + ": " + card.piece());
         String say = dev.fragment.rpg.stage.Words.plain(card.say());
-        assertTrue(say.matches("(?s)[A-Z\"].*[.?!]"), whose + ", " + card.title() + ": \"" + say + "\"");
+        assertTrue(say.matches("(?s)[A-Z0-9+\"].*[.?!]"), whose + ", " + card.title() + ": \"" + say + "\"");
         assertFalse(say.contains("%") || say.contains("{") || say.contains(" x "), card.title() + " says a formula: " + say);
         for (BattleHud.Fact f : card.facts()) assertTrue(kit.has(f.piece()), card.title() + ": " + f.piece());
         whole(card, whose);
@@ -492,7 +492,7 @@ class UiMarkupTest {
                         if (also.isEmpty()) continue;
                         changed.add(card.id + " on " + s.name);
                         assertTrue(says.contains(also), what + ": " + says);
-                        if (!also.startsWith("One behind")) assertTrue(!foot.equals("One") && !foot.equals("Friend") && !foot.equals("Front") && !foot.equals("Back"), what + ": \"" + also + "\" over " + foot);
+                        if (!also.endsWith("one behind them.")) assertTrue(!foot.equals("One") && !foot.equals("Friend") && !foot.equals("Front") && !foot.equals("Back"), what + ": \"" + also + "\" over " + foot);
                         assertTrue(kit.has(Deck.reach(m).piece()), foot);
                         BattleHud.Card on = new BattleHud.Card("Skill_Strike", "x", deck.said(u, m), BattleHud.BLOW, List.of(), null, null, List.of(), "Click an enemy", false, "Right-click: more");
                         whole(on, what);

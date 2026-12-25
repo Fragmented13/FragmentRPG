@@ -19,9 +19,9 @@ import java.util.Set;
 
 /**
  * What the skill bar and the move's card say for a unit, read from the rules, the look and the words alone (no fight, no world),
- * so a test can read every class's at every level. A card says what happens in sentences with this hero's own numbers
- * (rpg/words.json through stage.Words): no formula and no percentage (Angel, Dec 21, 21:20). Its first sentence is what the
- * move does, in a dozen words; what follows explains it; a hint is eight words at most (the research of Dec 22).
+ * so a test can read every class's at every level. A card says what a move does at a glance, in 60 letters at most with this hero's
+ * own numbers (rpg/words.json through stage.Words; Angel, Dec 25): no formula and no percentage (Dec 21, 21:20). The whole of it, in
+ * sentences, is in the small print, which a right click opens.
  */
 final class Deck {
     /**
@@ -167,11 +167,11 @@ final class Deck {
         }
         if (slot == GUARD) {
             return new BattleHud.Card("Skill_Guard", "Guard", words.guard(k, u), BattleHud.BLOW, List.of(FREE, reach("Self")), null, null,
-                    words.fill(k, u, null, words.move("Guard", growth()).more()), "Click anywhere", false, note);
+                    words.guardMore(k, u), "Click anywhere", false, note);
         }
         if (slot == POTION) {
             Words.Text t = words.move("Potion", growth());
-            return new BattleHud.Card("Skill_Potion", "Potion", say(u, null, t.say(), "Drink a potion and heal."), BattleHud.BLOW,
+            return new BattleHud.Card("Skill_Potion", "Potion", say(u, null, t.say(), "Heals you. Free."), BattleHud.BLOW,
                     List.of(new BattleHud.Fact("Flask", potions + " left", potions > 0 ? BattleHud.INK : BattleHud.RED), reach("Self")), null, null,
                     words.fill(k, u, null, t.more()), potions > 0 ? "Click anywhere" : "No potions left", potions <= 0, note);
         }
@@ -222,7 +222,7 @@ final class Deck {
         return Words.growth(k);
     }
 
-    /** What a move does, in sentences with this unit's numbers, marked: its form's words, or its own, or a plain line made from the rules. */
+    /** What a move does, at a glance, with this unit's numbers, marked: its form's words, or its own, or a plain line made from the rules. */
     String said(Unit u, Skill s) {
         String form = form(s) == null ? "" : words.marked(k, u, s, words.form(form(s)).say());
         return Words.with(!form.isEmpty() ? form : say(u, s, words.move(s.name, growth()).say(), plain(u, s)), Words.also(s));
@@ -233,44 +233,44 @@ final class Deck {
         return f.isEmpty() ? otherwise : f;
     }
 
-    /** The small print of a move: its own lines, and what the word it brings means. */
+    /** The small print of a move: the whole of it in sentences, with what a card has added, and what the word it brings means where they do not say it. */
     List<String> more(Unit u, Skill s) {
         List<String> out = new ArrayList<>(words.fill(k, u, s, (form(s) != null && !words.form(form(s)).say().isEmpty() ? words.form(form(s)) : words.move(s.name, growth())).more()));
-        if (s.kw != null) {
-            String w = words.word(cap(s.kw.word));
-            if (w != null && !out.contains(w)) out.add(w);
-        }
+        if (!out.isEmpty()) out.set(0, Words.with(out.get(0), Words.also(s)));
+        String w = s.kw == null ? null : words.word(cap(s.kw.word));
+        if (w != null && out.stream().noneMatch(l -> l.contains(EXPLAINED.get(s.kw)))) out.add(w);
         return out;
     }
+
+    /** How the long texts say what an ill does, in the same breath: then nothing more is said of it. */
+    private static final Map<Skill.Keyword, String> EXPLAINED = Map.of(Skill.Keyword.BURN, "burns for", Skill.Keyword.CHILL, "up to 4 lower", Skill.Keyword.BUFFET, "easier to hit",
+            Skill.Keyword.STAGGER, "probably miss", Skill.Keyword.DAZZLE, "critical hits on");
 
     /**
      * A line from the rules' own data for a move nobody has written words for (a beast's, the Skald's): plain, and with its number.
      */
     String plain(Unit u, Skill s) {
-        String whole = switch (s.target) {
-            case ONE, ENEMY -> s.area == Skill.Area.LINE ? "one enemy and the one behind it" : "one enemy";
-            case ALL -> s.area == Skill.Area.BACK ? "everyone in the back row" : s.area == Skill.Area.FRONT ? "everyone in the front row" : "every enemy";
-            case ALLY -> "one friend";
-            case ALLIES -> "everyone";
-            case SELF -> "yourself";
-        };
         String line = switch (s.kind) {
-            case ATTACK -> words.marked(k, u, s, "Hits " + whole + " for {dmg} damage.");
-            case HEAL, REVIVE -> words.marked(k, u, s, "Heals " + whole + " for {heal} health.");
-            case SHIELD, BULWARK -> words.marked(k, u, s, "Puts a shield on " + whole + " that soaks up {shield} damage.");
+            case ATTACK -> words.marked(k, u, s, "{dmg}" + (s.target != Skill.Target.ALL ? s.area == Skill.Area.LINE ? " damage, and the same to the one behind it." : " damage."
+                    : s.area == Skill.Area.BACK ? " to the whole back row." : s.area == Skill.Area.FRONT ? " to the whole front row." : s.area == Skill.Area.RANK ? " to a whole row." : " to all enemies."));
+            case HEAL, REVIVE -> words.marked(k, u, s, s.target == Skill.Target.ALLIES ? "Heals everyone for {heal}." : "Heals {heal}.");
+            case SHIELD, BULWARK -> words.marked(k, u, s, "Shield of {shield}.");
             case TAUNT -> "Enemies have to attack you.";
-            case COVER, BASTION, HOLD -> "Everyone takes less damage.";
-            case RALLY -> "Everyone hits harder.";
-            case MARK -> "Marks one enemy: easier to land critical hits on.";
-            case CHANT -> "Its side rolls higher until its next turn.";
+            case COVER, BASTION, HOLD -> "Hits on the band do less.";
+            case RALLY -> "The band hits harder.";
+            case MARK -> "Marks it: everyone crits on it more often.";
+            case CHANT -> "Its side rolls higher this round.";
             default -> "Helps the whole band.";
         };
-        String w = s.kw == null ? null : words.word(cap(s.kw.word));
-        return w == null ? line : line + " " + w;
+        return s.kw == null ? line : line + " " + BRINGS.get(s.kw);
     }
 
+    /** What a move's ill does to whom it hits, as the short texts say it. */
+    private static final Map<Skill.Keyword, String> BRINGS = Map.of(Skill.Keyword.BURN, "Burns.", Skill.Keyword.CHILL, "Chilled.", Skill.Keyword.BUFFET, "Good roll: exposed.",
+            Skill.Keyword.STAGGER, "Good roll: staggers it.", Skill.Keyword.DAZZLE, "Good roll: dazzled.");
+
     private static String power(UnitDef.Power p) {
-        return p == UnitDef.Power.ENCORE ? "Your verses fill up. Doesn't use up your turn." : "Doesn't use up your turn.";
+        return p == UnitDef.Power.ENCORE ? "Fills your verses. Free." : "Free.";
     }
 
     /** Whether a move can hit this enemy now, wherever it is aimed: not one behind the front row for a blade, nor one of the row it does not go to, nor one a trick keeps from it. */
