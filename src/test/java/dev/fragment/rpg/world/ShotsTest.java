@@ -34,8 +34,8 @@ class ShotsTest {
     private static final String[][] FOES = {{"Trork Chieftain", "Trork Warrior", "Trork Doctor Witch"}, {"Trork Chieftain", "Trork Warrior", "Ghoul"}, {"Trork Chieftain", "Wolf", "Wolf", "Skeleton Archer"},
             {"Trork Chieftain"}, {"Aberrant Brute", "Zombie", "Zombie"}, {"Aberrant Brute", "Zombie", "Skeleton Archer"}, {"Aberrant Brute", "Trork Warrior", "Trork Doctor Witch"}, {"Aberrant Brute"}};
 
-    /** The scale the game gives a creature, least and most (its model asset, 0.7.7); a boss is drawn no smaller in 0.8.3. */
-    private static final double[] SCALES = {1.0, 1.15, 1.35};
+    /** The scale the game gives a creature, least and most (its model asset, 0.7.7); a boss is drawn no smaller in 0.8.3, and since Dec 24 a land's boss half as large again (clips.json scale). */
+    private static final double[] SCALES = {1.0, 1.25, 1.5};
 
     private static List<Stands> formations() {
         List<Stands> out = new ArrayList<>();
@@ -50,7 +50,7 @@ class ShotsTest {
                         mineBack.add(back(n));
                     }
                     for (String n : f) {
-                        theirs.add(LOOK.unit(n).box().scaled(n.equals(f[0]) ? scale : 1));
+                        theirs.add(LOOK.unit(n).box().scaled(n.equals(f[0]) ? scale : StageTable.scale(n)));
                         theirsBack.add(back(n));
                     }
                     Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
@@ -308,8 +308,7 @@ class ShotsTest {
                 mineBack.add(back(n));
             }
             for (String n : r.foes()) {
-                Look.UnitLook l = LOOK.unit(n);
-                theirs.add(l.box());
+                theirs.add(LOOK.unit(n).box().scaled(StageTable.scale(n)));
                 UnitDef d = k.foes().creature(n).def();
                 theirsBack.add(d == null ? back(n) : d.rank == UnitDef.Rank.BACK);
             }
@@ -338,7 +337,7 @@ class ShotsTest {
         worst.forEach((n, w) -> b.append(String.format(Locale.ROOT, "%n  %-20s %.2f  %.2f  %.2f  %.2f", n, w[0], w[1], w[2], w[3])));
         System.out.println(b);
         System.out.println("SHOTS of the lands' bosses, their heads' tops: " + bosses);
-        worst.forEach((n, w) -> assertTrue(w[0] > 0.5 && w[1] > 0.25 && w[2] > 0.4 && w[3] < 0.8, n + ": " + java.util.Arrays.toString(w)));
+        worst.forEach((n, w) -> assertTrue(w[0] > 0.5 && w[1] > 0.25 && w[2] > 0.4 && w[3] < 0.82, n + ": " + java.util.Arrays.toString(w)));
     }
 
     /** Over a shoulder of the band: the boss whole, the hero before him in the picture, and that in every fight that has somebody to stand before. */
@@ -376,7 +375,7 @@ class ShotsTest {
     void theStoryboardsNumbers() {
         for (String[] f : new String[][]{FOES[0], FOES[4]}) {
             for (Stands s : formations()) {
-                if (!s.name.equals(String.join("+", PARTIES[0]) + " against " + String.join("+", f) + " at 1.15")) continue;
+                if (!s.name.equals(String.join("+", PARTIES[0]) + " against " + String.join("+", f) + " at 1.5")) continue;
                 StringBuilder b = new StringBuilder("STORY {\"fight\": \"" + f[0] + "\", \"seats\": [");
                 String[] names = new String[s.seats.size()];
                 for (int i = 0; i < names.length; i++) names[i] = i < s.party ? PARTIES[0][i] : f[i - s.party];

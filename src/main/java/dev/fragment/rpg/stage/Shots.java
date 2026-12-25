@@ -24,7 +24,7 @@ public final class Shots {
 
     /**
      * A shot of one body: ahead of its face and to a side, in shares of its height. The side is the one the fight is watched
-     * from (watchR: its eye's place across the lane), wider or the other where somebody stands in the way. For one of the back
+     * from (watchR: its eye's place across the lane), wider or narrower where somebody stands in the way, and the other only where no place on this one is clear (Dec 24: the ranks stand close). For one of the back
      * row, with others of its side close before it, the eye goes higher and farther to look over them; as asked if there is no clear one.
      */
     public static View body(Moments.Shot s, Stage.Seat star, List<Stage.Seat> all, double watchR, double fov, double aspect) {
@@ -32,10 +32,11 @@ public final class Shots {
         double ahead = Math.max(s.ahead() * tall, star.size().nose() + 1.9), up = Math.max(LOWEST, s.up() * tall);
         double[] at = {star.f(), star.r(), s.look() * tall};
         View asked = null, seen = null;
-        for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
-            for (double far : s.alone() ? new double[]{1, 0.86, 0.74, 1.25} : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
-                for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
-                    View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + watch * k * s.side() * tall, up + over}, at);
+        // on the side the fight is watched from first, from as low as was asked, then over their heads; the other side of the lane only where nothing else is clear
+        for (int side = 1; side >= -1; side -= 2) for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
+            for (double far : s.alone() ? new double[]{1, 0.86, 0.74, 1.25} : over == 0 ? new double[]{1, 0.85} : new double[]{1, 0.85, 1.25, 1.6}) {
+                for (double k : new double[]{1, 1.7, 0.5, 2.4, 0.15}) {
+                    View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + side * watch * k * s.side() * tall, up + over}, at);
                     if (asked == null) asked = v;
                     if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;
                     if (!s.alone() || alone(v, star, all, fov, aspect)) return v;
@@ -207,7 +208,7 @@ public final class Shots {
         double ax = star.f() - v.eye[0], ay = star.r() - v.eye[1], d = Math.max(1e-6, Math.hypot(ax, ay));
         int in = 0, points = 0;
         for (int i = -4; i <= 4; i++) {
-            double w = 0.9 * star.size().halfWide() * i / 4;
+            double w = 0.9 * star.size().body().halfWide() * i / 4;
             for (int k = 0; k <= 12; k++) {
                 double[] p = {star.f() - ay / d * w, star.r() + ax / d * w, (0.04 + 0.92 * k / 12) * star.size().tall()};
                 points++;
@@ -247,9 +248,10 @@ public final class Shots {
                 - Math.atan2(v.at[2] - v.eye[2], Math.hypot(v.at[0] - v.eye[0], v.at[1] - v.eye[1]));
     }
 
-    /** Whether the line between two points goes through a body's box. */
+    /** Whether the line between two points goes through a body: through the box of its trunk (what stands out from it, a tentacle or a claw, hides nobody). */
     static boolean crosses(double[] a, double[] b, Stage.Seat s) {
-        return crosses(a, b, new double[]{s.f0(), s.r0(), 0}, new double[]{s.f1(), s.r1(), s.size().tall()});
+        Stage.Seat t = s.body();
+        return crosses(a, b, new double[]{t.f0(), t.r0(), 0}, new double[]{t.f1(), t.r1(), t.size().tall()});
     }
 
     /** ... or through any box, given by two of its corners. */

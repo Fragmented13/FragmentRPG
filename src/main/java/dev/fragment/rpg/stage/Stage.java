@@ -398,10 +398,12 @@ public final class Stage {
     public static int struck(Path way, List<Seat> other, double margin, List<Seat> hit) {
         int n = Math.max(80, (int) Math.ceil(way.length() / 0.05)), count = 0;
         boolean[] seen = new boolean[other.size()];
+        Seat[] bodies = new Seat[other.size()];                 // (past the tip of a tentacle a bolt may fly)
+        for (int j = 0; j < bodies.length; j++) bodies[j] = other.get(j).body();
         for (int i = n / 20; i <= n - n / 20; i++) {
             double[] p = way.at(i / (double) n);
             for (int j = 0; j < other.size(); j++) {
-                Seat s = other.get(j);
+                Seat s = bodies[j];
                 if (p[0] > s.f0() - margin && p[0] < s.f1() + margin && p[1] > s.r0() - margin && p[1] < s.r1() + margin
                         && p[2] < s.size().tall() + margin) {
                     count++;

@@ -179,7 +179,8 @@ final class MoveCue {
             who.add(o);
             seats.add(o.place);
         }
-        double[] step = Stage.makeWay(stand, t.place, seats, b.eyeLane);
+        dev.fragment.rpg.stage.Crowd.Numbers close = b.look.rankNumbers().close();
+        double[] step = close != null ? dev.fragment.rpg.stage.Crowd.makeWay(stand, t.place, seats, b.eyeLane, close) : Stage.makeWay(stand, t.place, seats, b.eyeLane);
         for (int i = 0; i < who.size(); i++) {
             BattleUnit o = who.get(i);
             if (Double.isNaN(step[i]) || o.player || o.way != null) continue;

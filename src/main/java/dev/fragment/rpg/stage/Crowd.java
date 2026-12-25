@@ -55,6 +55,27 @@ public final class Crowd {
         return shape(new View(shot.eye(), shot.at(), fov, W, H), s, low);
     }
 
+    /**
+     * Where a body's face is in the picture of a shot, 1920 by 1080: {left, top, right, bottom}. Of one that stands upright the middle of its top third; of a beast its front third, from half its height up.
+     */
+    public static double[] face(Seat s, Shot shot, double fov) {
+        View v = new View(shot.eye(), shot.at(), fov, W, H);
+        Size z = s.size().body();
+        double way = s.enemy() ? -1 : 1, len = z.nose() + z.tail(), wide = Math.min(0.3, 0.5 * z.halfWide());
+        boolean up = Stage.upright(z);
+        double f0 = up ? s.f() + way * Stage.middle(z) - Math.min(0.3, 0.4 * len) : Math.min(s.f() + way * z.nose(), s.f() + way * (z.nose() - 0.33 * len));
+        double f1 = up ? s.f() + way * Stage.middle(z) + Math.min(0.3, 0.4 * len) : Math.max(s.f() + way * z.nose(), s.f() + way * (z.nose() - 0.33 * len));
+        double[] out = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (double f : new double[]{f0, f1}) for (double r : new double[]{s.r() - wide, s.r() + wide}) for (double u : new double[]{(up ? 1 - HEAD : 0.5) * z.tall(), 0.98 * z.tall()}) {
+            double[] p = v.project(new double[]{f, r, u});
+            out[0] = Math.min(out[0], p[0]);
+            out[1] = Math.min(out[1], p[1]);
+            out[2] = Math.max(out[2], p[0]);
+            out[3] = Math.max(out[3], p[1]);
+        }
+        return out;
+    }
+
     private static final double[][] UPRIGHT = {{0, 0.6}, {0.3, 1}, {0.75, 1}, {1, 0.45}}, BEAST = {{0, 0.85}, {0.35, 1}, {0.85, 1}, {1, 0.6}};
 
     /**
@@ -153,7 +174,7 @@ public final class Crowd {
     }
 
     /** How much of a body is its head, from its top down. */
-    private static final double HEAD = 0.36;
+    public static final double HEAD = 0.36;
 
     /** How much farther out in the picture one of the back rank is seen than any of the front, px. */
     private static final double BEHIND = 24;
@@ -244,12 +265,16 @@ public final class Crowd {
             return true;
         }
 
+        /** Whether the two would stand in each other, or nearer than there is ground to be between them. */
+        boolean touches(Placed o) {
+            Size a = seat.size().body(), b = o.seat.size().body();
+            double af = seat.f() + (seat.enemy() ? -1 : 1) * Stage.middle(a), bf = o.seat.f() + (o.seat.enemy() ? -1 : 1) * Stage.middle(b);
+            return Math.abs(af - bf) < (a.nose() + a.tail() + b.nose() + b.tail()) / 2 + n.apart() && Math.abs(seat.r() - o.seat.r()) < a.halfWide() + b.halfWide() + n.apart();
+        }
+
         /** Whether these two stand clear of each other: on the ground, and as every one of the eyes sees them. loose: 0 as it should be; 1 what hangs over a head may hang before another's; 2 the ground alone counts. */
         boolean clearOf(Placed o, int loose) {
-            Size a = seat.size().body(), b = o.seat.size().body();
-            double s = seat.enemy() ? -1 : 1;
-            double af = seat.f() + s * Stage.middle(a), bf = o.seat.f() + s * Stage.middle(b);
-            if (Math.abs(af - bf) < (a.nose() + a.tail() + b.nose() + b.tail()) / 2 + n.apart() && Math.abs(seat.r() - o.seat.r()) < a.halfWide() + b.halfWide() + n.apart()) return false;
+            if (touches(o)) return false;
             for (int i = 0; i < views.length && loose < 2; i++) {
                 Placed near = depth[i] <= o.depth[i] ? this : o, far = near == this ? o : this;
                 if (!near.whole(i).apart(far.upper(i), n.apart() > 0 ? BETWEEN : 0)) return false;
@@ -478,7 +503,8 @@ public final class Crowd {
                     if (cost + nearest >= least) continue;
                     Shot shot = fit(all, lens, n, corner, nearest, least - cost - 1e-6);
                     if (shot == null) continue;
-                    cost += shot.back();
+                    cost += shot.back() + crammed(all, band.size(), shot, lens, n, corner);
+                    if (cost >= least) continue;
                     if (!side.clear(all, band.size(), shot, lens, loose)) {
                         if (cost >= next) continue;
                         next = cost;
@@ -495,12 +521,64 @@ public final class Crowd {
         throw new IllegalStateException("no place for " + enemies);
     }
 
+    /** What it costs that what hangs over an enemy's head has no room there for the plates: it has to go aside. */
+    private static double crammed(List<Seat> all, int from, Shot shot, Lens lens, Numbers n, Corner corner) {
+        if (corner == null) return 0;
+        View v = new View(shot.eye(), shot.at(), lens.fov(), W, H);
+        double out = 0;
+        for (Seat s : all.subList(from, all.size())) {
+            double[] h = shape(v, s, 1 - HEAD);
+            double x0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y0 = Double.MAX_VALUE;
+            for (int k = 0; k < h.length; k += 2) {
+                x0 = Math.min(x0, h[k]);
+                x1 = Math.max(x1, h[k]);
+                y0 = Math.min(y0, h[k + 1]);
+            }
+            if ((x0 + x1) / 2 + n.markWide() > corner.left() && y0 - 10 - n.markHigh() < corner.bottom()) out += 0.015;
+        }
+        return out;
+    }
+
     /** What it costs that those who stand already have to walk to these seats. */
     private static double walked(List<Seat> was, List<Seat> to, int from) {
         if (was == null) return 0;
         double way = 0;
         for (int i = 0; i < was.size(); i++) if (was.get(i) != null) way += Math.hypot(was.get(i).f() - to.get(from + i).f(), was.get(i).r() - to.get(from + i).r());
         return 0.02 * way / Math.max(1, was.size());
+    }
+
+    // ---------------------------------------------------------------------------------------- whoever runs to strike
+
+    /**
+     * Who makes way for one who has run to its target, and to what place across the lane; NaN for whoever stays. Seen from 33 degrees up a second line is seen over the first, so only
+     * those step aside who would stand in the runner, or before its body or the target's as the fight's eye sees them: away from it, to their own side of it, as little as frees the two.
+     * (Stage.makeWay, for the low eye of the echelon, sends everybody who stands farther in than the target back by the same amount.)
+     *
+     * @param eye where the camera stands, {f, r, up}
+     */
+    public static double[] makeWay(Seat runner, Seat target, List<Seat> seats, double[] eye, Numbers n) {
+        double[] out = new double[seats.size()];
+        Arrays.fill(out, Double.NaN);
+        View[] v = {new View(eye, new double[]{target.f(), target.r(), 0.8}, 44, W, H)};
+        Numbers near = new Numbers(n.front(), n.band(), n.rows(), n.least(), n.half(), 0.05, n.behind(), n.step(), n.legs(), 0, 0, n.picture());
+        Placed run = new Placed(runner, false, v, near), at = new Placed(target, false, v, near);
+        for (int i = 0; i < out.length; i++) {
+            Seat o = seats.get(i);
+            if (o.equals(target) || o.enemy() == runner.enemy()) continue;
+            double way = o.r() >= runner.r() ? 1 : -1;
+            for (double by = 0; by < 4; by += 0.2) {
+                Placed p = new Placed(o.at(o.f(), o.r() + way * by), false, v, near);
+                boolean free = !p.touches(run) && !(p.depth[0] < run.depth[0] && !p.whole(0).apart(run.upper(0), 0));
+                if (free && by > 0) {                   // where it goes nobody stands, and the target is seen past it as well
+                    free = !(p.depth[0] < at.depth[0] && !p.whole(0).apart(at.upper(0), 0));
+                    for (int j = 0; j < out.length && free; j++) if (j != i && seats.get(j).enemy() == o.enemy()) free = !p.touches(new Placed(Double.isNaN(out[j]) ? seats.get(j) : seats.get(j).at(seats.get(j).f(), out[j]), false, v, near));
+                }
+                if (!free) continue;
+                if (by > 0) out[i] = o.r() + way * by;
+                break;
+            }
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------------------------------- the shot
@@ -554,9 +632,11 @@ public final class Crowd {
                 all[i] = shape(v, seats.get(i), 0);
                 for (int k = 0; k < all[i].length; k++) if (Double.isNaN(all[i][k])) return null;
             }
-            double[] move = settle(all, seats, n, corner, pass == 0);
+            // to the middle first; then, as long as somebody is under a plate, as little as frees him and a little more, since whatever moves is seen from elsewhere and no longer as large
+            if (pass > 0 && free(all, seats, n, corner, 0, 0, 1)) return new Shot(eye, at, back);
+            double[] move = pass == 0 ? settle(all, seats, n, corner, true, 0) : settle(all, seats, n, corner, false, 3);
+            if (move == null && pass > 0) move = settle(all, seats, n, corner, false, 0);
             if (move == null) return anyway ? new Shot(eye, at, back) : null;
-            if (pass > 0 && move[0] == 0 && move[1] == 0) return new Shot(eye, at, back);
             at[0] -= move[0] * px;
             double slide = -0.9 * move[1] * px / Math.max(0.1, down);
             eye[1] += slide;
@@ -565,11 +645,51 @@ public final class Crowd {
         return anyway ? new Shot(eye, at, back) : null;
     }
 
+    /** How low (down: 1) or how high (-1) an outline reaches on one side of an upright line at x (to: 1 right of it, -1 left of it); far out of the way if none of it is there. */
+    private static double reach(double[] h, int to, double x, int down) {
+        double most = -1e9 * down;
+        for (int k = 0; k < h.length; k += 2) {
+            int m = (k + 2) % h.length;
+            if ((h[k] - x) * to > 0 && (h[k + 1] - most) * down > 0) most = h[k + 1];
+            if ((h[k] - x) * (h[m] - x) >= 0) continue;
+            double y = h[k + 1] + (h[m + 1] - h[k + 1]) * (x - h[k]) / (h[m] - h[k]);           // where its edge crosses the line
+            if ((y - most) * down > 0) most = y;
+        }
+        return most;
+    }
+
+    /** Whether everybody stands free of the plates and the edges when the picture is moved so far right and down; by: how many px it may be wrong. */
+    private static boolean free(double[][] all, List<Seat> seats, Numbers n, Corner corner, double dx, double dy, double by) {
+        double[] r = down(all, seats, n.picture(), corner, dx, 0);
+        double x0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE;
+        for (double[] h : all) for (int k = 0; k < h.length; k += 2) {
+            x0 = Math.min(x0, h[k]);
+            x1 = Math.max(x1, h[k]);
+        }
+        return r[0] - by <= dy && dy <= r[1] + by && x0 + dx >= NARROW + n.picture().side() - by && x1 + dx <= W - NARROW - n.picture().side() + by;
+    }
+
+    /** How far down the picture may be moved, least and most, once it has been moved dx to the right: under nobody's plate, and so many px clear of them. */
+    private static double[] down(double[][] all, List<Seat> seats, Picture p, Corner corner, double dx, double clear) {
+        double lo = -Double.MAX_VALUE, hi = Double.MAX_VALUE;
+        for (int j = 0; j < all.length; j++) {
+            double[] h = all[j];
+            for (int k = 1; k < h.length; k += 2) {
+                lo = Math.max(lo, p.top() + clear - h[k]);
+                hi = Math.min(hi, p.bottom() - clear - h[k]);
+            }
+            hi = Math.min(hi, p.platesTop() - clear - reach(h, -1, p.platesRight() + NARROW + clear - dx, 1));
+            hi = Math.min(hi, p.cardTop() - clear - reach(h, 1, p.cardLeft() - NARROW - clear - dx, 1));
+            if (corner != null && seats.get(j).enemy()) lo = Math.max(lo, corner.bottom() + PLATE + clear - reach(h, 1, corner.left() - NARROW - 4 - clear - dx, -1));
+        }
+        return new double[]{lo, hi};
+    }
+
     /**
-     * How far the picture has to move, right and down, for everybody to stand free of the plates and the edges: the least there is, {0, 0} where they do; first: to the middle of what is
+     * How far the picture has to move, right and down, for everybody to stand free of the plates and the edges, so many px clear of them: the least there is; first: to the middle of what is
      * free, whatever stands in the way there. Null: there is no way at all.
      */
-    private static double[] settle(double[][] all, List<Seat> seats, Numbers n, Corner corner, boolean first) {
+    private static double[] settle(double[][] all, List<Seat> seats, Numbers n, Corner corner, boolean first, double clear) {
         Picture p = n.picture();
         double x0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y0 = Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
         for (double[] h : all) for (int k = 0; k < h.length; k += 2) {
@@ -578,28 +698,20 @@ public final class Crowd {
             y0 = Math.min(y0, h[k + 1]);
             y1 = Math.max(y1, h[k + 1]);
         }
-        double left = NARROW + p.side() - x0, right = W - NARROW - p.side() - x1;
+        double left = NARROW + p.side() + clear - x0, right = W - NARROW - p.side() - clear - x1;
         if (left > right + 1) return null;
         if (first) return new double[]{(left + right) / 2, (p.top() + p.cardTop()) / 2 - (y0 + y1) / 2};
         double least = Double.MAX_VALUE;
         double[] best = null;
         for (int i = -1; i <= 32; i++) {
-            double dx = i < 0 ? Math.max(left, Math.min(right, 0)) : left + (right - left) * i / 32, lo = p.top() - y0, hi = p.bottom() - y1;
+            double dx = i < 0 ? Math.max(left, Math.min(right, 0)) : left + (right - left) * i / 32;
             if (Math.abs(dx) >= least) continue;
-            for (int j = 0; j < all.length; j++) {
-                double[] h = all[j];
-                for (int k = 0; k < h.length; k += 2) {
-                    double x = h[k] + dx;
-                    if (x < p.platesRight() + NARROW) hi = Math.min(hi, p.platesTop() - h[k + 1]);
-                    if (x > p.cardLeft() - NARROW) hi = Math.min(hi, p.cardTop() - h[k + 1]);
-                    if (corner != null && seats.get(j).enemy() && x > corner.left() - NARROW - 4) lo = Math.max(lo, corner.bottom() + PLATE - h[k + 1]);
-                }
-            }
-            if (lo > hi + 1) continue;
-            double dy = lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, 0)), cost = Math.abs(dx) + Math.abs(dy);
+            double[] r = down(all, seats, p, corner, dx, clear);
+            if (r[0] > r[1] + 1) continue;
+            double dy = r[0] > r[1] ? (r[0] + r[1]) / 2 : Math.max(r[0], Math.min(r[1], 0)), cost = Math.abs(dx) + Math.abs(dy);
             if (cost < least) {
                 least = cost;
-                best = Math.abs(dx) < 1.5 && Math.abs(dy) < 1.5 ? new double[]{0, 0} : new double[]{dx, dy};
+                best = new double[]{dx, dy};
             }
         }
         return best;

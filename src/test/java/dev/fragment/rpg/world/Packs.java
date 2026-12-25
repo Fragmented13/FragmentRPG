@@ -120,6 +120,11 @@ final class Packs {
 
     // ---- as the fight stands them
 
+    /** Where the plates of those who stand there lie. */
+    static Stage.Corner corner(Pack p) {
+        return BattleHud.corner(KIT, star(p.now), p.now.size());
+    }
+
     /** The seats and the shot a fight gives a pack (Lineup.lay, Lineup.again): the band's four first, then the enemies. */
     static Seen see(Pack p) {
         List<Stage.Size> mine = new ArrayList<>(), first = new ArrayList<>(), now = new ArrayList<>();
@@ -137,7 +142,7 @@ final class Packs {
             nowBack.add(o.back);
         }
         Stage.Lens lens = LOOK.lens(Stage.Ranks.COLUMNS);
-        Stage.Corner corner = BattleHud.corner(KIT, p.star, p.first.size());
+        Stage.Corner corner = corner(p);
         Stage.Columns c = Stage.columns(mine, mineBack, first, firstBack, LOOK.numbers(), LOOK.rankNumbers(), lens, Lineup.ASPECT, corner, LOOK.nearest());
         if (!p.now.equals(p.first)) c = Stage.enemiesAgain(c.seats().subList(0, 4), c.partySpread(), now, nowBack, null, LOOK.numbers(), LOOK.rankNumbers(), lens, Lineup.ASPECT, corner, LOOK.nearest());
         Stage.Shot shot = Stage.clear(Stage.fit(c.seats(), lens, Lineup.ASPECT, LOOK.rankNumbers(), LOOK.nearest()), c.seats(), lens, LOOK.rankNumbers(), corner);
@@ -160,7 +165,7 @@ final class Packs {
         List<int[]> plates = plates(corner);
         for (int i = 0; i < seats.size(); i++) {
             String name = i < 4 ? "hero " + (i < p.fronts ? "f" : "b") : p.now.get(i - 4).name;
-            double all = free(seats, shapes, i, shapes[i], shot), h = free(seats, shapes, i, Crowd.outline(seats.get(i), shot, LOOK.fov(), 0.64), shot);
+            double all = free(seats, shapes, i, shapes[i], shot), h = free(seats, shapes, i, Crowd.outline(seats.get(i), shot, LOOK.fov(), 1 - Crowd.HEAD), shot);
             if (all < hidden) {
                 hidden = all;
                 whom = name;
@@ -170,14 +175,29 @@ final class Packs {
                 whose = name;
             }
             for (int[] r : plates) {
-                boolean in = false;
-                for (int k = 0; k < shapes[i].length; k += 2) in |= shapes[i][k] > r[0] + 1.5 && shapes[i][k] < r[0] + r[2] - 1.5 && shapes[i][k + 1] > r[1] + 1.5 && shapes[i][k + 1] < r[1] + r[3] - 1.5;
-                if (!in) continue;
+                if (!lies(seats.get(i), shot, r)) continue;
                 under.add(name);
                 break;
             }
         }
         return new Seen(p, shot.back(), least, most, boss / mean, boss, hidden, whom, head, whose, used(shapes, plates), under, seats, shot);
+    }
+
+    /** Whether a part of a body lies under a plate of the interface. */
+    static boolean lies(Stage.Seat s, Stage.Shot shot, int[] r) {
+        double[] h = Crowd.outline(s, shot, LOOK.fov(), 0);
+        for (int k = 0; k < h.length; k += 2) if (h[k] > r[0] + 1.5 && h[k] < r[0] + r[2] - 1.5 && h[k + 1] > r[1] + 1.5 && h[k + 1] < r[1] + r[3] - 1.5) return true;
+        for (double[] c : new double[][]{{r[0], r[1]}, {r[0] + r[2], r[1]}, {r[0], r[1] + r[3]}, {r[0] + r[2], r[1] + r[3]}}) if (inside(h, c[0], c[1])) return true;
+        return false;
+    }
+
+    /** Of each of those who stand there, how much of its body and how much of its head nobody hides: bodies as they are seen (Crowd.shape), not boxes. */
+    static List<double[]> shown(List<Stage.Seat> seats, Stage.Shot shot) {
+        double[][] shapes = new double[seats.size()][];
+        for (int i = 0; i < shapes.length; i++) shapes[i] = Crowd.outline(seats.get(i), shot, LOOK.fov(), 0);
+        List<double[]> out = new ArrayList<>();
+        for (int i = 0; i < shapes.length; i++) out.add(new double[]{free(seats, shapes, i, shapes[i], shot), free(seats, shapes, i, Crowd.outline(seats.get(i), shot, LOOK.fov(), 1 - Crowd.HEAD), shot)});
+        return out;
     }
 
     /** How much of an outline of one of them is free of whoever stands nearer to the eye. */

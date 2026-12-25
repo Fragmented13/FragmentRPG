@@ -82,8 +82,8 @@ class LandsTest {
             assertNotNull(l.role(), n + " has no role");
             assertNotSame(Look.PERSON, l.box(), n + " has no box");
             double s = l.scale() > 0 ? l.scale() : 1.2;             // as large as the game draws most of the others
-            assertTrue(l.box().tall() * s > 0.4 && l.box().tall() * s < 4.2, n + " is " + l.box().tall() * s + " tall");
-            assertTrue(2 * l.box().halfWide() * s < 4.4, n + " is " + 2 * l.box().halfWide() * s + " wide");
+            assertTrue(l.box().tall() * s > 0.4 && l.box().tall() * s < 4.6, n + " is " + l.box().tall() * s + " tall");
+            assertTrue(2 * l.box().halfWide() * s < 4.8, n + " is " + 2 * l.box().halfWide() * s + " wide");
             assertTrue(l.lift() >= 0 && l.lift() < 1.5, n + " stands " + l.lift() + " over the floor");
             assertTrue(l.weight() >= 1 && l.shove() <= 1 && l.shove() >= 0.1, n + " weighs " + l.weight());
             assertTrue(l.scale() == 0 || l.model() != null, n + ": a size of our choosing needs the model named (wears)");
@@ -222,16 +222,18 @@ class LandsTest {
                 List<Stage.Size> theirs = new ArrayList<>();
                 List<Boolean> behind = new ArrayList<>();
                 for (String n : r.getValue()) {
-                    Look.UnitLook l = LOOK.unit(n);
-                    theirs.add(l.box().scaled(l.scale() > 0 ? l.scale() : 1.1));
+                    theirs.add(LOOK.unit(n).box().scaled(StageTable.scale(n)));
                     behind.add(rank(n).equals("back"));
                 }
                 Stage.Columns c = Stage.columns(mine, back, theirs, behind, LOOK.numbers(), LOOK.rankNumbers(), lens, Lineup.ASPECT);
-                double least = 1;
-                for (Stage.Seen s : Stage.covered(c.seats(), c.shot(), LOOK.fov(), 1920, 1080, 4)) least = Math.min(least, s.shown());
-                String what = String.format("%s: %s %s, from %.2f of %.2f, the most covered shows %.2f of itself", party[0], r.getKey(), r.getValue(), c.shot().back(), lens.maxBack(), least);
+                double least = 1, head = 1;
+                for (double[] s : Packs.shown(c.seats(), c.shot())) {
+                    least = Math.min(least, s[0]);
+                    head = Math.min(head, s[1]);
+                }
+                String what = String.format("%s: %s %s, from %.2f of %.2f, the most covered shows %.2f of itself and %.2f of its head", party[0], r.getKey(), r.getValue(), c.shot().back(), lens.maxBack(), least, head);
                 System.out.println("ROOM " + what);
-                if (c.shot().back() >= lens.maxBack() - 0.03 || least < 0.55) wrong.add(what);
+                if (c.shot().back() >= lens.maxBack() - 0.03 || least < 0.6 || head < 0.97) wrong.add(what);
             }
         }
         assertEquals(List.of(), wrong);

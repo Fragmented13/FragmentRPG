@@ -11,6 +11,7 @@ import java.util.List;
  * Prints how named fights stand at stage.json's numbers: each unit's seat, how much of it shows and how tall it is at
  * 1920 by 1080. A tool for tuning away from the game and for the notes (what /rpg stage prints in it):
  * java -cp target/classes:target/test-classes:(gson) dev.fragment.rpg.world.StageTable [key=value ...]
+ * How near every pack of the lands is seen, the worst first, is Packs' table (dev.fragment.rpg.world.Packs [journeys] [key=value ...]).
  * where key is a path in stage.json (camera.fov=50), or one of echelon, line and columns: how the two ranks stand (a
  * trial; ranks by the d20 rules). A test helper: game code never calls it.
  */
@@ -41,6 +42,7 @@ public final class StageTable {
     }
 
     private static final Look LOOK = Look.load();
+    private static final Kit KIT = Kit.load();
 
     /** A formation as Lineup stands it, away from the game: its names (the party by threat, then the enemies), seats, ranks and shot. */
     record Stood(List<String> names, List<Boolean> back, List<Stage.Seat> seats, Stage.Shot shot, int party, double partySpread, double enemySpread) { }
@@ -87,7 +89,8 @@ public final class StageTable {
         List<Boolean> back = new ArrayList<>(mineBack);
         back.addAll(theirsBack);
         if (ranks == Stage.Ranks.COLUMNS) {
-            Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), lens, Lineup.ASPECT);
+            Stage.Corner corner = look.rankNumbers().close() == null ? null : BattleHud.corner(KIT, java.util.Arrays.stream(enemies).anyMatch(n -> dev.fragment.rpg.stage.Moments.defaults().stars().containsKey(n)), enemies.length);
+            Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), lens, Lineup.ASPECT, corner, look.rankNumbers().close() == null ? 1 : look.nearest());
             return new Stood(names, back, c.seats(), c.shot(), mine.size(), c.partySpread(), c.enemySpread());
         }
         List<Stage.Seat> seats = ranks == Stage.Ranks.ECHELON ? Stage.formation(mine, theirs, look.numbers(), lens)

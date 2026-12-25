@@ -80,8 +80,13 @@ final class Marks {
     }
 
     static void draw(UICommandBuilder cmd, Kit kit, List<Mark> all, List<int[]> taken) {
+        draw(cmd, kit, all, taken, List.of());
+    }
+
+    /** ... faces: where the enemies' faces are on the picture ({left, top, width, height}): no mark is laid over one, its own or another's, as long as there is room beside it. */
+    static void draw(UICommandBuilder cmd, Kit kit, List<Mark> all, List<int[]> taken, List<int[]> faces) {
         BattleHud.show(cmd, "#RpgMarks", true);
-        int[][] at = settle(kit, all, taken);
+        int[][] at = settle(kit, all, taken, faces);
         for (int i = 0; i < SLOTS; i++) {
             String id = "#RpgI" + i;
             Mark m = i < all.size() ? all.get(i) : null;
@@ -155,7 +160,7 @@ final class Marks {
 
     private static int[][] steps() {
         List<int[]> all = new ArrayList<>();
-        for (int dy = -320; dy <= 240; dy += 8) for (int dx = -640; dx <= 640; dx += 8) all.add(new int[]{dx, dy});
+        for (int dy = -320; dy <= 320; dy += 8) for (int dx = -640; dx <= 640; dx += 8) all.add(new int[]{dx, dy});
         all.sort(Comparator.comparingDouble(s -> s[0] * (double) s[0] * 1.4 + s[1] * (double) s[1] * (s[1] > 0 ? 1.8 : 1)));       // down it would lie on its own body
         return all.toArray(new int[0][]);
     }
@@ -168,25 +173,57 @@ final class Marks {
      * it, at the nearest place that is free. The one lowest on the picture (the nearest body) keeps its own place first.
      */
     static int[][] settle(Kit kit, List<Mark> all, List<int[]> taken) {
+        return settle(kit, all, taken, List.of());
+    }
+
+    /**
+     * The same, and over nobody's face wherever another place is free: since Dec 24 they stand close, some of them right under their plates, where a mark has to go aside. Laid from the lowest
+     * to the highest and the other way round, and kept as it lies over the fewest faces, and nearest to its own heads.
+     */
+    static int[][] settle(Kit kit, List<Mark> all, List<int[]> taken, List<int[]> faces) {
+        int[][] up = settle(kit, all, taken, faces, 1);
+        if (faces.isEmpty() || worth(all, up, faces, kit) < 1000) return up;
+        int[][] down = settle(kit, all, taken, faces, -1);
+        return worth(all, down, faces, kit) < worth(all, up, faces, kit) ? down : up;
+    }
+
+    /** How ill a set of marks lies: a thousand for each face under one, and how far each hangs from its head. */
+    private static double worth(List<Mark> all, int[][] at, List<int[]> faces, Kit kit) {
+        double ill = 0;
+        for (int i = 0; i < at.length; i++) {
+            Mark m = all.get(i);
+            if (!free(whole(at[i], m.out()), faces, 0)) ill += 1000;
+            ill += Math.hypot(at[i][0] + at[i][2] / 2.0 - m.x(), at[i][1] + at[i][3] - m.y());
+        }
+        return ill;
+    }
+
+    private static int[][] settle(Kit kit, List<Mark> all, List<int[]> taken, List<int[]> faces, int way) {
         Places.At size = kit.places.at("RpgI0");
         int w = size.w(), h = size.h();
         int[][] out = new int[Math.min(SLOTS, all.size())][];
         List<int[]> full = new ArrayList<>(taken);
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < out.length; i++) order.add(i);
-        order.sort(Comparator.comparingDouble(i -> -all.get(i).y()));
+        order.sort(Comparator.comparingDouble(i -> -way * all.get(i).y()));
         for (int i : order) {
             Mark m = all.get(i);
             int[] o = m.out();
             int x = (int) Math.round(m.x() - w / 2.0), y = (int) Math.round(m.y() - h - o[3] - 10);
-            int[] at = null;
+            int[] at = null, over = null;
             for (int[] s : STEPS) {
                 int[] r = {Math.max(20 + o[0], Math.min(Sight.W - 20 - w - o[2], x + s[0])), Math.max(20 + o[1], Math.min(Sight.H - 260 - h - o[3], y + s[1])), w, h};
-                if (!free(whole(r, o), full)) continue;
+                if (over != null && Math.hypot(r[0] - x, r[1] - y) > FAR) continue;                     // too far from its own head for that: better before a face
+                int[] all4 = whole(r, o);
+                if (!free(all4, full)) continue;
+                if (!free(all4, faces, 0)) {
+                    if (over == null) over = r;
+                    continue;
+                }
                 at = r;
                 break;
             }
-            out[i] = at != null ? at : new int[]{x, y, w, h};
+            out[i] = at != null ? at : over != null ? over : new int[]{x, y, w, h};
             full.add(whole(out[i], o));
         }
         return out;
@@ -199,9 +236,16 @@ final class Marks {
 
     /** Whether a mark at r, all of it, lies clear of everything that is taken. */
     private static boolean free(int[] r, List<int[]> full) {
-        for (int[] t : full) if (r[0] < t[0] + t[2] + AIR && t[0] < r[0] + r[2] + AIR && r[1] < t[1] + t[3] + AIR && t[1] < r[1] + r[3] + AIR) return false;
+        return free(r, full, AIR);
+    }
+
+    private static boolean free(int[] r, List<int[]> full, int air) {
+        for (int[] t : full) if (r[0] < t[0] + t[2] + air && t[0] < r[0] + r[2] + air && r[1] < t[1] + t[3] + air && t[1] < r[1] + r[3] + air) return false;
         return true;
     }
+
+    /** How far from its head a mark goes at the most for a place where it lies before no face, px. */
+    private static final int FAR = 270;
 
     /** How far the list reaches further in where the window is narrower than 16 to 9 (it hangs on the window's edge): 16 to 10 is 96 a side. */
     static final int NARROW = 100;

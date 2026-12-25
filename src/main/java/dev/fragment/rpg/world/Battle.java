@@ -1142,7 +1142,7 @@ final class Battle {
         arena = l.arena;
         overEye = l.eye;
         overAt = l.at;
-        eyeLane = new double[]{l.shot.eye()[0], l.shot.eye()[1]};
+        eyeLane = l.shot.eye().clone();
         for (int i = 0; i < party.size(); i++) seat(party.get(i), l.party.get(i), arena.partySeats);
         for (int i = 0; i < foes.size(); i++) seat(foes.get(i), l.enemies.get(i), arena.enemySeats);
         StringBuilder line = new StringBuilder();
@@ -1308,7 +1308,7 @@ final class Battle {
         Stage.Shot s = lineup.shot(look, was, is, more);
         overEye = arena.at(s.eye()[0], s.eye()[1], s.eye()[2]);
         overAt = arena.at(s.at()[0], s.at()[1], s.at()[2]);
-        eyeLane = new double[]{s.eye()[0], s.eye()[1]};
+        eyeLane = s.eye().clone();
     }
 
     private void seat(BattleUnit u, Stage.Seat s, List<Vector3d> seats) {
@@ -3230,15 +3230,18 @@ final class Battle {
         marksEye = eye;
         marksNext = now + 90;
         List<Marks.Mark> list = new ArrayList<>();
+        List<int[]> faces = new ArrayList<>();
         int up = 0;
         for (BattleUnit u : foes) {
             if (u.fallen || u.unit.hp <= 0) continue;
             up++;
-            double[] box = look.intentsOverHeads() ? Sight.box(this, u, eye) : null;
+            double[] box = look.intentsOverHeads() ? Sight.body(this, u, eye, 0) : null;
+            int[] face = box == null ? null : Sight.face(this, u, eye);
+            if (face != null) faces.add(face);
             Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u), raisedBy, raised);
             if (m != null && list.size() < Marks.SLOTS) list.add(m.aimed(aims(u)));
         }
-        Marks.draw(cmd, kit, list, k.FOES == 0 ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates())));
+        Marks.draw(cmd, kit, list, k.FOES == 0 ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates())), faces);
         double[] mine = null;
         List<double[]> others = new ArrayList<>();
         for (BattleUnit u : party) {
