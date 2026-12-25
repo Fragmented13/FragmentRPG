@@ -226,6 +226,8 @@ public final class StagePlayer implements FightLog {
     private int stopEnds, hush;
     /** The fall that is told now wins the fight. */
     private boolean wins;
+    /** Moments are shown one after another with nothing fought (reel): each has its own end. */
+    private boolean reeling;
     final Options opt;
     /** What every body holds between its blows (a wound-up blow, a broken one, a guard), written as each segment is taken. */
     private final Bodies bodies;
@@ -1464,7 +1466,7 @@ public final class StagePlayer implements FightLog {
         over = true;
         won = win;
         put(at, Cue.Kind.MARK, "clear", null, null, 0, NONE, NONE, null);
-        put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);
+        if (!wins || !win) put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);       // (a won scene goes on from the last picture of its boss's fall)
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "result", null, null, 0, NONE, NONE, win ? "won" : "lost");
         sound(at, win ? "won" : "lost", 0, null);
@@ -1547,6 +1549,7 @@ public final class StagePlayer implements FightLog {
      */
     public List<Segment> reel(List<String> which) {
         List<Segment> out = new ArrayList<>();
+        reeling = true;
         Unit star = Moments.starOf(foes);
         for (String m : which) {
             switch (m) {
@@ -1633,8 +1636,9 @@ public final class StagePlayer implements FightLog {
                 }
                 case "clip" -> {
                     if (star == null || clips.of(star, role, null, 0) == null) continue;
-                    int lead = b.flag("lands") ? clips.of(star, role, null, 0).contact() : 0;
-                    clip(Math.max(at, t - lead), role, star, null, b.ms());
+                    int lead = b.flag("lands") ? clips.of(star, role, null, 0).contact() : 0, when = Math.max(at, t - lead + (calm ? late(sc, b.at()) : 0));
+                    if (b.str("as") == null) clip(when, role, star, null, b.ms());
+                    else put(when, Cue.Kind.CLIP, b.str("as"), star, null, b.ms(), NONE, NONE, pick(star, role, null).name());        // (the clip of a role, without what that role lights round a body)
                 }
                 case "company" -> {
                     int i = 0;
@@ -1659,9 +1663,13 @@ public final class StagePlayer implements FightLog {
                 case "title" -> {
                     if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, b.flag("small") ? 1 : NONE, line(star, moment));
                 }
-                case "piece" -> piece(b, t, star);
+                case "piece" -> piece(b, calm ? t + late(sc, b.at()) : t, star);
+                case "clean" -> put(t, Cue.Kind.SCENE, "clean", star, null, more ? sc.on() : sc.length(), NONE, more ? 1 : 0, null);
                 case "gone" -> put(t, Cue.Kind.SCENE, "gone", star, null, 0, NONE, NONE, null);
                 case "lies" -> cues.add(new Cue(t, Cue.Kind.SCENE, "lies", star, null, b.ms(), NONE, b.num("size", 1), b.str("idle"), b.str("model")));
+                case "arc" -> {
+                    if (him != null) put(t, Cue.Kind.SCENE, "arc", him, null, 0, NONE, NONE, b.str("shot"));
+                }
                 case "shot" -> {
                     if (moments.shot(b.str("shot")).band()) {
                         if (him != null) put(t, Cue.Kind.SCENE, "shot", him, him, 0, NONE, b.num("speed", 0.12), b.str("shot"));
@@ -1719,7 +1727,7 @@ public final class StagePlayer implements FightLog {
         Pieces.How how = new Pieces.How(b.num("size", 1), b.num("up", 0), b.flag("keep"));
         List<Unit> of = new ArrayList<>();
         switch (where) {
-            case "band", "before", "picture" -> of.add(him());
+            case "band", "before", "picture", "end", "other end" -> of.add(him());
             case "hero" -> of.add(h);
             case "each" -> {
                 for (Unit m : party) if (m.hp > 0 && !see(m).down) of.add(m);
@@ -1731,7 +1739,7 @@ public final class StagePlayer implements FightLog {
             default -> of.add(star);
         }
         int i = 0;
-        for (Unit u : of) if (u != null) cues.add(Cue.piece(t + i++ * (int) b.num("gap", 0), word, List.of("band", "before", "picture").contains(where) ? where : "it", u, b.ms(), b.num("ahead", 0), b.num("side", 0), how));
+        for (Unit u : of) if (u != null) cues.add(Cue.piece(t + i++ * (int) b.num("gap", 0), word, List.of("band", "before", "picture", "end", "other end").contains(where) ? where : "it", u, b.ms(), b.num("ahead", 0), b.num("side", 0), how));
     }
 
     /** One of a scene's sounds, so loud. */
@@ -2569,6 +2577,16 @@ public final class StagePlayer implements FightLog {
         }
     }
 
+    /**
+     * With motion reduced time does not run slowly, and what has a clock of its own (a clip, a thing a scene stands) would be ahead of its sounds: it begins later by as
+     * much as the slowed time would have taken from it.
+     */
+    private static int late(Moments.Scene sc, int at) {
+        double late = 0;
+        for (Moments.Beat b : sc.beats()) if (b.does().equals("slow") && at >= b.at() && at < b.at() + b.ms()) late += (b.at() + b.ms() - at) * (1 - b.num("speed", 0.5));
+        return (int) Math.round(late);
+    }
+
     /** The scene in which this one falls, if it has one and the run has not shown it yet; null: it falls as anybody does. */
     private Moments.Scene fallOf(Unit unit) {
         return opt.seen.contains(Moments.key(unit, Moments.FALLS)) ? null : moments.of(unit, Moments.FALLS);
@@ -2576,7 +2594,7 @@ public final class StagePlayer implements FightLog {
 
     /** Is the fight won as this one falls? Nobody else of theirs stands, and nothing comes out of it: neither the two of a splitting one nor what sat in the giant's chest. */
     private boolean wins(Unit unit) {
-        if (unit.side != Unit.ENEMIES || unit.trk == dev.fragment.rpg.rules.foes.Trick.STONE || unit.affix == Unit.Affix.SPLITTING) return false;
+        if (reeling || unit.side != Unit.ENEMIES || unit.trk == dev.fragment.rpg.rules.foes.Trick.STONE || unit.affix == Unit.Affix.SPLITTING) return false;
         for (Unit f : foes) if (f != unit && f.hp > 0) return false;
         return true;
     }

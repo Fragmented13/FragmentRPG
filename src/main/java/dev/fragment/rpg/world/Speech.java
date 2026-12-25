@@ -120,9 +120,18 @@ final class Speech {
         saying.hold(now, ms);
     }
 
+    /** Something else has the screen (the map, a page): no caption stands over it. */
+    private boolean hushed;
+
+    /** ... ms: since the last tick. What is said in passing is not heard then; the keeper's word and a talk wait for it ({@link Saying#waits}). */
+    void hush(boolean on, long now, long ms) {
+        hushed = on;
+        if (on) saying.waits(now, Math.max(0, ms));
+    }
+
     /** Every tick: the line whose time has come shows, the one that is over goes. onFoot: the player walks (the caption then keeps clear of what his hand can do). */
     void tick(Store<EntityStore> store, long now, boolean onFoot) {
-        Voice.Said s = saying.at(now);
+        Voice.Said s = hushed ? null : saying.at(now);
         boolean on = s != null && saying.goesOn(now) && s.kind() == Voice.Kind.TALK;
         if (s == shown && on == more && step >= RISE.length && (s == null || foot == onFoot)) return;
         boolean moved = foot != onFoot;

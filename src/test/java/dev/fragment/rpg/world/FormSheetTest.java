@@ -294,13 +294,13 @@ class FormSheetTest {
             o.put("name", x.unit.name);
             o.put("foe", enemy);
             o.put("at", new double[]{x.f, x.r, x.u});
-            o.put("turns", x.turns + (enemy && b.behindThem() ? 0.5 : 0));
+            o.put("turns", x.turns + x.faces + (enemy && b.behindThem() ? 0.5 : 0));
             o.put("box", new double[]{s.nose(), s.tail(), s.halfWide(), s.tall()});
             o.put("down", x.down);
             if (b.extras.tint(x.unit) != null) o.put("tint", b.extras.tint(x.unit));
             bodies.add(o);
         }
-        for (Wear.Worn w : b.wear.worn(b.now)) {
+        for (Wear.Worn w : b.bare ? List.<Wear.Worn>of() : b.wear.worn(b.now)) {
             if (w.who instanceof dev.fragment.rpg.stage.Glows.Spot s) {              // what lives over the ground
                 double[] at = {s.f(), s.r(), s.up()};
                 things.add(thing(w.look.model(s.box()), b.wear.clip(w, b.now), b.now - b.wear.began(w, b.now), at, b.wear.anchor(w.look, "", s.box()).scale(), toEye(b, at), null));
@@ -333,6 +333,7 @@ class FormSheetTest {
         }
         List<Extras.Shown> shown = new ArrayList<>(b.extras.shown(b.now, b));
         shown.addAll(b.casts.shown(b.now, b));
+        if (b.bare) shown.clear();
         for (Extras.Shown s : shown) things.add(thing(s.model(), s.clip(), b.now - s.began(), s.at(), s.size(), toEye(b, s.at()) + 360 * s.spin(), s.to()));
         for (dev.fragment.rpg.stage.Waves.Cell c : b.cells) {                  // what runs along the ground: turned as the lane lies, not to the eye
             if (b.now >= c.at() && b.now < c.until()) things.add(thing(c.model(), dev.fragment.rpg.stage.Waves.CLIP, b.now - c.at(), new double[]{c.where(b.now)[0], c.where(b.now)[1], 0.02}, c.size(), 0, null));
@@ -342,7 +343,7 @@ class FormSheetTest {
             String clip = p.look().clip(b.now - p.since(), p.stays());
             if (clip != null) things.add(thing(p.look().model(), clip, p.look().since(b.now - p.since(), p.stays()), p.at(), p.size(), p.yaw(), null));
         }
-        for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
+        if (!b.bare) for (Map.Entry<Grounds.Cell, String> e : b.grounds.at(b.now).entrySet()) ground.add(new Object[]{e.getKey().x(), e.getKey().y(), e.getKey().z(), e.getValue()});
         for (Board.Landed l : b.landed) {
             Board.Body x = b.bodies.get(l.on());
             if (x == null || b.now - l.at() > (l.where() != null ? 2600 : Prop.def(l.look()) != null && Prop.def(l.look()).round() > 0 ? 2300 : 700)) continue;

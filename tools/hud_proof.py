@@ -45,7 +45,7 @@ FONT = next((f for f in FONTS if os.path.exists(f)), None)
 PLAIN = next((f for f in ["/home/claude/.cache/fragment-rpg/fonts/NunitoSans-400.ttf"] if os.path.exists(f)), FONT)
 WIDER = 1.02                                                # the client's letters against this font's (five labels measured in his game)
 AIR = 2                                                     # units between a text's ink and the rim of its slab
-RIM = {"Slab": 4, "SlabGold": 4, "SlabFoe": 4, "SlabFoeOn": 4, "SlabAlly": 4, "SlabDim": 4, "Pill": 2, "PillWarn": 3, "Row": 1, "RowOn": 2, "Countdown": 4}
+RIM = {"Slab": 4, "SlabGold": 4, "SlabFoe": 4, "SlabFoeOn": 4, "SlabAlly": 4, "SlabDim": 4, "Pill": 2, "PillWarn": 3, "LeafRow": 1, "LeafOn": 2, "PillWood": 2, "Countdown": 4}
 
 
 # ----------------------------------------------------------------------------------------------------- the markup

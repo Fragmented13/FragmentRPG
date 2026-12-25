@@ -31,17 +31,30 @@ public final class Shots {
         double tall = star.size().tall(), toward = star.enemy() ? -1 : 1, watch = watchR >= star.r() ? 1 : -1;
         double ahead = Math.max(s.ahead() * tall, star.size().nose() + 1.9), up = Math.max(LOWEST, s.up() * tall);
         double[] at = {star.f(), star.r(), s.look() * tall};
-        View asked = null;
+        View asked = null, seen = null;
         for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
-            for (double far : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
+            for (double far : s.alone() ? new double[]{1, 0.86, 0.74, 1.25} : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
                 for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
                     View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + watch * k * s.side() * tall, up + over}, at);
                     if (asked == null) asked = v;
-                    if (free(v.eye, all) && sees(v, star, all, fov, aspect)) return v;
+                    if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;
+                    if (!s.alone() || alone(v, star, all, fov, aspect)) return v;
+                    if (seen == null) seen = v;
                 }
             }
         }
-        return asked;
+        return seen != null ? seen : asked;
+    }
+
+    /** Whether nobody of the other side stands in the picture between the eye and the one it is about: no back, and no head at its lower edge. */
+    private static boolean alone(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
+        for (Stage.Seat o : all) {
+            if (o.enemy() == star.enemy()) continue;
+            double off = Math.abs(aside(v, o.f(), o.r())), d = Math.hypot(o.f() - v.eye[0], o.r() - v.eye[1]);
+            if (off > Math.PI / 2 || off - Math.atan2(o.size().halfWide() + 0.7, d) > across(fov, aspect)) continue;          // behind it, or beside the picture (with what they hold)
+            if (above(v, new double[]{o.f(), o.r(), o.size().tall() + 0.9}) > -Math.toRadians(fov) / 2) return false;            // (a hat, a staff that is lifted)
+        }
+        return true;
     }
 
     /**
@@ -85,6 +98,51 @@ public final class Shots {
             if (v != null) last = v;
         }
         return last;
+    }
+
+    /** How much room is left between two who stand side by side for a picture, and how much nearer to the eye an outer one stands (times how far out they are, twice), blocks. */
+    private static final double APART = 0.46, BOWS = 0.09;
+
+    /**
+     * Where each of a band stands for a picture of all of them (Dec 24: in their seats of the fight the two in front hid the two behind, in every won scene he saw): side by
+     * side in one open arc before the eye of this shot, the outer ones a little nearer to it, so that every face is seen. They keep their order from left to right, but the
+     * player's own hero stands in the middle (of four in one of the two middle places). A long body, a wolf's, is set back by its nose. By seat: f, r.
+     */
+    public static List<double[]> arc(Moments.Shot s, List<Stage.Seat> band, int hero, double watchR) {
+        int n = band.size();
+        List<double[]> out = new java.util.ArrayList<>();
+        if (n == 0) return out;
+        double f = 0, r = 0;
+        for (Stage.Seat b : band) {
+            f += b.f() / n;
+            r += b.r() / n;
+        }
+        double df = s.ahead(), dr = (watchR >= r ? 1 : -1) * s.side(), d = Math.max(1e-6, Math.hypot(df, dr));
+        df /= d;
+        dr /= d;                                                    // toward the eye; the picture's right is (dr, -df)
+        double mf = f, mr = r, rf = dr, rr = -df;
+        List<Integer> order = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) order.add(i);
+        order.sort(java.util.Comparator.comparingDouble(i -> (band.get(i).f() - mf) * rf + (band.get(i).r() - mr) * rr));
+        int at = order.indexOf(hero);
+        if (n > 2 && at >= 0) {
+            order.remove(at);
+            order.add(n == 4 ? (at <= 1 ? 1 : 2) : n / 2, hero);
+        }
+        double[] x = new double[n];
+        for (int k = 1; k < n; k++) x[k] = x[k - 1] + wide(band.get(order.get(k - 1))) + APART + wide(band.get(order.get(k)));
+        double half = x[n - 1] / 2;
+        for (int i = 0; i < n; i++) out.add(null);
+        for (int k = 0; k < n; k++) {
+            double side = x[k] - half, near = BOWS * side * side - Math.max(0, band.get(order.get(k)).size().nose() - 0.6);
+            out.set(order.get(k), new double[]{f + df * near + dr * side, r + dr * near - df * side});
+        }
+        return out;
+    }
+
+    /** Half the room one takes who looks at the eye. */
+    private static double wide(Stage.Seat s) {
+        return Math.max(0.39, s.size().halfWide());
     }
 
     /** How much farther than it says a picture of the band is taken from, until all of them are in it; and how far the eye may creep in from there. */

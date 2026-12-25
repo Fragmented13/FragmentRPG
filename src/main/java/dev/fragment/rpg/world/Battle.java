@@ -185,6 +185,8 @@ final class Battle {
     private long marksNext;
     /** Where a blow's number and its word are drawn (look.json kit.numbers "hud"). */
     final Pops pops = new Pops(this);
+    /** A boss falls: what lasts of the fight is not seen for as long (SceneCue.bare). */
+    boolean bare;
     /** The die in its dish, under the turn rail. */
     final Throws dice = new Throws(this);
     Unit raisedBy;
@@ -470,7 +472,7 @@ final class Battle {
             Fallen.rises(u, over);
         }
         for (Runner r : runners) {
-            if (foot != null && r instanceof PieceCue p && p.keep && p.there()) {       // the band's standard goes on standing while he walks on
+            if (foot != null && r instanceof PieceCue p && p.keep && p.look.stays() && p.there()) {       // the band's standard goes on standing while he walks on (beside his way: OnFoot.looksOn)
                 foot.runners.add(p);
                 continue;
             }
@@ -499,10 +501,12 @@ final class Battle {
             u.madeWay = false;
             if (u.pos.distanceSquared(u.seat) < 1e-4) continue;
             u.pos.set(u.seat);
-            if (u.player) place(store, me, u.seat);
+            u.yaw = (float) facing;             // (after a won scene they looked into its lens)
+            if (u.player) placeFacing(store, me, u.seat, u.yaw);
             else if (u.live()) {
                 TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
                 if (tc != null) tc.setPosition(u.origin(u.seat));
+                turn(store, u.ref, u.yaw);
                 pose(store, u.ref, false);
             }
         }
@@ -1449,6 +1453,7 @@ final class Battle {
 
     /** The same, the model drawn at a size of our choosing (clips.json "scale"); 0: as the game would draw it. */
     static Ref<EntityStore> spawnAs(Store<EntityStore> store, String role, String model, double scale, Vector3d at, Rotation3f rot) {
+        if (!Realm.lives(store, at)) return null;           // it would come back later, by itself and with nobody holding it
         NPCPlugin npc = NPCPlugin.get();
         if (model != null) {
             ModelAsset asset = ModelAsset.getAssetMap().getAsset(model);
@@ -2800,9 +2805,14 @@ final class Battle {
             dice.away();
             Moment.none(cmd);
             BattleHud.ribbon(cmd, kit, null, null, null);
-            PageView.end(cmd, kit, look, new PageView.Ending(r.won(), r.won() ? "Every stage lies behind you." : "The road was too much this time.", four,
+            PageView.Four last = PageView.ending(new PageView.Ending(r.won(), r.won() ? "Every stage lies behind you." : "The road was too much this time.", four,
                     List.of(new String[]{String.valueOf(r.cleared()), "stages cleared"}, new String[]{String.valueOf(r.fails()), r.fails() == 1 ? "fight lost" : "fights lost"},
                             new String[]{String.valueOf(Math.max(1, (now - runStarted) / 60000)), "minutes played"}), "You go home in a moment"));
+            PageView.four(cmd, kit, look, last);
+            if (!plugin.calm(player.getUuid())) {
+                PageView.fourth(cmd, kit, last, -1, 0);
+                runners.add(PageCue.opens(kit, last, now, hud::send, () -> state == State.ENDING));
+            }
         } else {
             BattleHud.ribbon(cmd, kit, null, r.won() ? "Victory" : "Defeat", null);
         }

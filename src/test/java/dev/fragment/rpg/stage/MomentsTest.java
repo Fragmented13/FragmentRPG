@@ -213,7 +213,10 @@ class MomentsTest {
                     int next = Integer.MAX_VALUE;
                     for (Beat b : seg.beats) if (b.start >= s.end() && b != s) next = Math.min(next, b.start);
                     if (next != Integer.MAX_VALUE) assertTrue(next - s.end() <= A.small("end", 1), s + " is over and the fight goes on only at " + next);
-                    assertEquals(M.scene(s.name.substring(StagePlayer.SCENE.length()).split(" ")[0]).length(), s.length, s + " lasts as long as the file says");
+                    Moments.Scene file = M.scene(s.name.substring(StagePlayer.SCENE.length()).split(" ")[0]);
+                    boolean won = false;            // (a fall that wins the fight hands its last picture to the won scene)
+                    for (Beat b : seg.beats) won |= b.start == s.end() && b.name.startsWith(StagePlayer.SCENE + "won") && s.once != null && s.once.endsWith("/" + Moments.FALLS);
+                    assertEquals(won ? file.on() : file.length(), s.length, s + " lasts as long as the file says");
                 }
             }
         }
@@ -363,7 +366,7 @@ class MomentsTest {
             List<String> a = new ArrayList<>(), b = new ArrayList<>();
             for (Cue c : full.get(i).cues) {
                 if (motion(c)) gone.add(c.what);
-                else a.add(c.toString());
+                else a.add(calmly(c, full.get(i)));
             }
             for (Cue c : calm.get(i).cues) {
                 assertFalse(motion(c) && !(c.kind == Cue.Kind.CAMERA && !c.scene), c + " with motion reduced");
@@ -375,6 +378,19 @@ class MomentsTest {
             assertEquals(full.get(i).length, calm.get(i).length);
         }
         assertEquals(Set.of("jolt", "light", "light-back", "creep", "orbit", "slow", "plain"), gone);
+    }
+
+    /**
+     * Where a cue is in the calm version. Time does not run slowly there: what has a clock of its own (a clip, a thing a scene stands) and begins while it would run slowly
+     * begins later by what that would have taken from it, so that it still meets its sounds.
+     */
+    private static String calmly(Cue c, Segment in) {
+        double late = 0;
+        boolean own = c.scene && c.what.equals("piece");
+        for (Beat b : in.beats) own |= b.scene() && c.scene && c.kind == Cue.Kind.CLIP && b.unit == c.unit && c.at >= b.start && c.at < b.end();
+        for (Cue s : in.cues) if (own && s.scene && s.what.equals("slow") && c.at >= s.at && c.at < s.at + s.lasts) late += (s.at + s.lasts - c.at) * (1 - s.to);
+        String line = c.toString();
+        return late == 0 ? line : String.format("%5d", c.at + (int) Math.round(late)) + line.substring(Math.max(5, String.valueOf(c.at).length()));
     }
 
     /** What only moves the picture: a player with motion reduced does without. */
@@ -419,7 +435,7 @@ class MomentsTest {
                     assertNotNull(fall, where + ": its fall is no scene");
                     for (Cue c : last.cues) {
                         if (c.scene && c.what.equals("slow") && c.at >= fall.start && c.at < fall.end()) slow = c;
-                        if (c.kind == Cue.Kind.HOLD && c.at <= down.at && c.at >= down.at - Actions.ANSWER_BY) hold = c;
+                        if (c.kind == Cue.Kind.HOLD && c.what.equals("hit") && c.at < fall.start && c.at + A.stopAfter + (Double.isNaN(c.to) ? 0 : c.to) + Actions.TICK >= fall.start) hold = c;
                     }
                     assertNotNull(slow, where + ": it falls at the ordinary pace");
                     if (hold != null && !Double.isNaN(hold.to)) {
@@ -430,6 +446,19 @@ class MomentsTest {
                     assertTrue(last.length >= fall.end(), where);
                     for (Cue c : last.cues) assertFalse(c.kind == Cue.Kind.CAMERA && !c.what.equals("jolt") && c.at >= fall.start && c.at < fall.end(), where + ": " + c + " takes the camera from " + fall);
                 }
+                // where its fall wins the fight the won scene takes over from its last picture: the panels stay away, and the camera where it is
+                for (Segment seg : p.segments) for (Beat fall : seg.beats) for (Beat won : seg.beats) {
+                    if (fall.once == null || !fall.once.endsWith("/" + Moments.FALLS) || !won.name.startsWith(StagePlayer.SCENE + "won")) continue;
+                    boolean last = true;
+                    for (Cue c : seg.cues) last &= !(c.kind == Cue.Kind.CLIP && c.what.equals("down") && c.at > fall.end());
+                    if (!last || won.start > fall.end() + 200) continue;             // (another fell after it)
+                    assertEquals(fall.end(), won.start, where + ": something between " + fall + " and " + won);
+                    for (Cue c : seg.cues) {
+                        if (c.at < fall.start || c.at > won.start + 66) continue;
+                        assertFalse(c.kind == Cue.Kind.SCENE && (c.what.equals("overview") || c.what.equals("panels") && c.to > 0) || c.kind == Cue.Kind.CAMERA && !c.what.equals("jolt"), where + ": " + c + " between " + fall + " and " + won);
+                    }
+                    seen.merge("a won scene after a fall", 1, Integer::sum);
+                }
                 Segment end = p.segments.get(p.segments.size() - 1);
                 String closes = null;
                 for (Beat b : end.beats) if (b.scene() && b.once == null) closes = b.name;
@@ -439,7 +468,7 @@ class MomentsTest {
             }
         }
         for (String want : List.of("Aberrant Brute/enters", "Aberrant Brute/told", "Aberrant Brute/falls", "Trork Chieftain/enters", "Trork Chieftain/half", "Trork Chieftain/falls",
-                "the longest stop", StagePlayer.SCENE + "won-standard", StagePlayer.SCENE + "won-mini", StagePlayer.SCENE + "won-boss")) {
+                "the longest stop", "a won scene after a fall", StagePlayer.SCENE + "won-standard", StagePlayer.SCENE + "won-mini", StagePlayer.SCENE + "won-boss")) {
             assertTrue(seen.getOrDefault(want, 0) > 0, "never seen: " + want + " in " + seen);
         }
     }

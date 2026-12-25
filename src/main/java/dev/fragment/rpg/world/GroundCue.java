@@ -184,8 +184,16 @@ final class GroundCue implements Runner, Grounds.Floor {
         if (!changed && !all && !state.moving(now)) return true;
         changed = false;
         if (all) again = now + AGAIN;
-        show(state.at(now), all);
+        show(hidden ? Map.of() : state.at(now), all);
         return true;
+    }
+
+    private boolean hidden;
+
+    /** What lies there is not seen (or again): the ground is shown as it is under it (SceneCue.bare). */
+    void hides(boolean on) {
+        hidden = on;
+        changed = true;
     }
 
     /** The fight is stopped, or over: everybody is shown the ground that is there. */

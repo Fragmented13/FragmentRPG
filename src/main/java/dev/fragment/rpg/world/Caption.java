@@ -29,6 +29,7 @@ final class Caption {
             ModelAsset asset = ModelAsset.getAssetMap().getAsset(MODEL);
             if (asset == null || text == null || text.isBlank()) return null;
             Store<EntityStore> store = w.getEntityStore().getStore();
+            if (!Realm.lives(store, at)) return null;
             Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
             h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(at), new Rotation3f()));
             h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));

@@ -70,7 +70,7 @@ def belly_bursts(name="Belly_Bursts", bursts=46, seed=3001):
     mid = np.array((0.0, 72.0, 30.0))
 
     def big(f):
-        return 0.42 + 0.20 * out(clamp((f - 2) / 9.0), 2) + 0.20 * out(clamp((f - 17) / 9.0), 2) + 0.30 * out(clamp((f - 31) / 9.0), 2) + 0.035 * math.sin(1.7 * f) * ease(24, 40, f)
+        return 1.22 * (0.46 + 0.20 * out(clamp((f - 2) / 9.0), 2) + 0.20 * out(clamp((f - 17) / 9.0), 2) + 0.30 * out(clamp((f - 31) / 9.0), 2) + 0.035 * math.sin(1.7 * f) * ease(24, 40, f))
     blobs = [((46, 42, 34), (0, 0, 0), 0), ((32, 30, 28), (-21, -4, 5), 14), ((32, 30, 28), (21, -6, 5), -12), ((36, 26, 26), (3, -21, 7), 4), ((28, 22, 24), (-2, 20, 4), -6)]
     for i, (size, off, tilt) in enumerate(blobs):
         def way(f, off=np.array(off, float), tilt=tilt):
@@ -173,7 +173,7 @@ def crown_rolls(name="Crown_Rolls", off=34, seed=3101):
     ends, rim = 206, 25.0
     lands, rolls_, spins = off + 28, off + 40, off + 84
     lies = spins + 44
-    path = [np.array((26.0, 62.0)), np.array((58.0, 100.0)), np.array((34.0, 140.0)), np.array((-14.0, 156.0))]            # over the grass: x, z
+    path = [np.array((44.0, 54.0)), np.array((104.0, 58.0)), np.array((98.0, 118.0)), np.array((14.0, 102.0))]             # over the grass: x, z (the lens sees two blocks before his feet)
 
     def along(u):
         a, b, c, d = path
@@ -225,7 +225,7 @@ def crown_rolls(name="Crown_Rolls", off=34, seed=3101):
         a.cut_star(0, 0, 4 + 4 * (t == 1), 0.34 + 0.42 * out(q, 1.5), 0.075 * (1 - 0.7 * q), LIGHT, 0.98 - 0.2 * q, 1.0 - 0.5 * q, 0.78, 1.3, 0.2, 5, rim=1)
         star.append(a)
     for i, (t0, at) in enumerate(((off - 2, (0, 128, 22)), (lies + 4, (path[3][0] + 14, 30, path[3][1] + 16)))):
-        r.sprite("Glint%d" % (i + 1), star, lambda f, t0=t0, at=at: None if f < t0 or f >= t0 + 12 else (np.array(at, float), 24.0 * (f - t0) / 12, 1.5 if t0 < lands else 0.9), lambda f, t0=t0: min(3, (f - t0) // 3), like="Glint1" if i else None, glow=True, dense=36)
+        r.sprite("Glint%d" % (i + 1), star, lambda f, t0=t0, at=at: None if f < t0 or f >= t0 + 12 else (np.array(at, float), 24.0 * (f - t0) / 12, 1.5 if t0 < lands else 0.5), lambda f, t0=t0: min(3, (f - t0) // 3), like="Glint1" if i else None, glow=True, dense=36)
     dusted(r, [(p0[0] - 8, 6, p0[1]), (p0[0] + 10, 6, p0[1] + 4), (p0[0], 6, p0[1] + 12)], [lands, lands + 1, lands + 2], seed + 9, SMOKE, 0.42, (0.5, 0.8), 1.2, name="Puff")
     dusted(r, [(74 * math.cos(b), 9, 62 * math.sin(b)) for b in (0.1, 1.0, 2.1, 3.0, 3.9, 5.2)], [77, 79, 78, 80, 77, 79], seed + 12, SMOKE, 0.66, (0.8, 1.2), 2.4, name="Fall")
     return r
@@ -380,7 +380,7 @@ def fire_goes_out(name="Fire_Goes_Out", bursts=40, seed=3301):
         if f < drop or f > ends + 8:
             return None
         u = clamp((f - drop) / 52.0)
-        x, z = 16 * out(u, 2), 44 + 60 * out(u, 1.8)
+        x, z = 60 * out(u, 2), 44 + 26 * out(u, 1.8)
         if f <= hops[0][0]:
             y = 112 - 96 * ((f - drop) / 17.0) ** 1.8
         else:
@@ -392,8 +392,8 @@ def fire_goes_out(name="Fire_Goes_Out", bursts=40, seed=3301):
         r.block("Stone%d" % (k + 1), size, chunk(SOOT, seed + 33 + k, 0.02, 0.05, 0.10, 0.2, HOT if k == 0 else None, -0.10), lambda f: None if core(f) is None or f < cold else (core(f)[0], core(f)[1], 0.94))
     bars = [((6, 40, 6), chunk(IRON, seed + 37, 0.04), (sx * 16, 0, sz * 16), QI) for sx in (-1, 1) for sz in (-1, 1)] + [((40, 6, 40), chunk(IRON, seed + 38, 0.10), (0, sy * 21, 0), QI) for sy in (-1, 1)]
     rigid(r, "Cage", bars, lambda f: None if core(f) is None else (core(f)[0], core(f)[1], 1.0))
-    r.sprite("Last1", smoke(SOOT, seed + 40, 0.40, 3), drifts((16, 34, 106), (0.05, 0.9, 0), seed + 41, cold, 52, 1.0, 0.04, 0.10), stage(cold, 52, (0.10, 0.36, 0.56, 0.74, 0.88)))
-    r.sprite("Last2", smoke(SOOT, seed + 40, 0.40, 3), drifts((16, 34, 106), (-0.10, 0.9, 0), seed + 42, cold + 12, 44, 0.8, 0.04, 0.10), stage(cold + 12, 44, (0.10, 0.36, 0.56, 0.74, 0.88)), like="Last1")
+    r.sprite("Last1", smoke(SOOT, seed + 40, 0.40, 3), drifts((60, 34, 72), (0.05, 0.9, 0), seed + 41, cold, 52, 1.0, 0.04, 0.10), stage(cold, 52, (0.10, 0.36, 0.56, 0.74, 0.88)))
+    r.sprite("Last2", smoke(SOOT, seed + 40, 0.40, 3), drifts((60, 34, 72), (-0.10, 0.9, 0), seed + 42, cold + 12, 44, 0.8, 0.04, 0.10), stage(cold + 12, 44, (0.10, 0.36, 0.56, 0.74, 0.88)), like="Last1")
     for i in range(8):
         b = spread(8, i, seed + 11)
         r.block("Coal%d" % (i + 1), ((8, 8, 8), (6, 6, 6))[i % 2], ember(HOT, i % 2, 0.86, 0.36), thrown((14 * math.cos(b), 112, 40), (3.4 * math.cos(b), rnd(i, seed + 12, 1.0, 4.8), 1.4 + 1.8 * abs(math.sin(b))), seed + 13 + i, bursts + i % 4, 44), like="Coal%d" % (i % 2 + 1) if i > 1 else None, glow=True)
@@ -419,7 +419,7 @@ def table_falls(name="Table_Falls", breaks=64, seed=3401):
         t0, land, still = 6, 24, 92
         if f < t0 or f > ends:
             return None
-        a, b, c = np.array((-34.0, 84.0, 42.0)), np.array((-26.0, 11.0, 66.0)), np.array((26.0, 11.0, 128.0))
+        a, b, c = np.array((-34.0, 84.0, 42.0)), np.array((-40.0, 11.0, 50.0)), np.array((30.0, 11.0, 68.0))
         sink = np.array((0, 34 * ease(ends - 14, ends, f), 0))
         if f < land:
             u = (f - t0) / float(land - t0)
@@ -437,7 +437,7 @@ def table_falls(name="Table_Falls", breaks=64, seed=3401):
     def tolls(f):
         if f < falls or f > ends:
             return None
-        a, b, c = np.array((16.0, 236.0, -10.0)), np.array((20.0, 14.0, 52.0)), np.array((-46.0, 14.0, 104.0))
+        a, b, c = np.array((4.0, 236.0, -10.0)), np.array((-2.0, 14.0, 46.0)), np.array((-62.0, 14.0, 62.0))
         sink = np.array((0, 40 * ease(ends - 14, ends, f), 0))
         if f < lands:
             u = (f - falls) / float(lands - falls)
@@ -458,7 +458,7 @@ def table_falls(name="Table_Falls", breaks=64, seed=3401):
             a.under(a.stroke((0.60 + 0.72 * q) * math.cos(b), (0.60 + 0.72 * q) * math.sin(b), (0.78 + 0.86 * q) * math.cos(b), (0.78 + 0.86 * q) * math.sin(b), 0.045 * (1 - 0.6 * q), 0.012), 0.60 - 0.2 * q, GOLD)
         a.rim(GOLD, 0.0, 1)
         rings.append(a)
-    r.sprite("Rings1", rings, lambda f: None if f < lands or f >= lands + 14 else (np.array((20.0, 22.0, 62.0)), 0.0, 1.0), lambda f: min(3, (f - lands) // 3), glow=True, dense=30)
+    r.sprite("Rings1", rings, lambda f: None if f < lands or f >= lands + 14 else (np.array((-2.0, 22.0, 56.0)), 0.0, 1.0), lambda f: min(3, (f - lands) // 3), glow=True, dense=30)
     r.breaks = ends
     return r
 
@@ -522,7 +522,7 @@ def void_leaves(name="Void_Leaves", shuts=104, seed=3501):
         a.rim(VOID, 0.52 - 0.1 * q, 1)
         flash.append(a)
     r.draw(flash, [62, 66, 71, 77, 83], 90, name="Veil", at=(0, -0.42), front=66, dense=28, tilt=8)
-    for i, (x, z, big, turn_) in enumerate(((-52, 66, 0.92, -24), (-20, 88, 1.10, -4), (14, 72, 0.96, 18))):        # its claws stay
+    for i, (x, z, big, turn_) in enumerate(((82, 46, 0.92, -20), (106, 24, 1.10, 4), (128, 50, 0.96, 22))):        # its claws stay
         glass = lambda n, up: chunk(OBSID, seed + n, up, 0.05, 0.12, 0.34)
         claw = [((int(18 * big), int(30 * big), int(16 * big)), glass(30, -0.20), (0, 0, 0), q_axis("x", 6)), ((int(13 * big), int(26 * big), int(12 * big)), glass(31, -0.14), (0, 25 * big, 5 * big), q_axis("x", 24)), ((int(8 * big), int(22 * big), int(8 * big)), glass(32, -0.06), (0, 43 * big, 18 * big), q_axis("x", 50)),
                 ((int(4 * big), int(14 * big), int(4 * big)), glass(33, 0.10), (0, 51 * big, 33 * big), q_axis("x", 76)), ((int(20 * big), 5, int(18 * big)), ember(VOID, seed + 34, 0.62, 0.30), (0, -11 * big, 0), QI, True)]
@@ -559,8 +559,8 @@ def shell_stands(name="Shell_Stands", breaks=94, seed=3601):
     """Violet light runs through the stone along every line it was hit on; it is one flash, and the light is gone out of it. For a long breath it stands there, the whole giant,
     grey, a hole in its chest one can see through, the blade still in it. Then it remembers that it is dead: the head goes first, then the arms, and all of it comes down.
     The sword stands in the heap; and between the stones something opens an eye."""
-    r = Rig(name, 236, ground=True, seed=seed)
-    dead, ends = 24, 226
+    r = Rig(name, 268, ground=True, seed=seed)
+    dead, ends = 24, 256
     stone = [("Head", (34, 32, 34), (0, 192, 4), 0, -10), ("ShoulderL", (54, 30, 48), (-32, 164, 0), 8, 0), ("ShoulderR", (54, 30, 48), (32, 164, 0), -8, 3), ("ChestL", (30, 56, 44), (-36, 122, 0), 3, 6), ("ChestR", (30, 56, 44), (36, 122, 0), -3, 7),
              ("Belly", (66, 26, 42), (0, 88, 0), 0, 10), ("Hips", (58, 24, 38), (0, 66, 0), 2, 13), ("ArmL", (28, 46, 30), (-72, 140, 2), 10, -4), ("ArmR", (28, 46, 30), (72, 140, 2), -10, -2), ("ForeL", (32, 50, 34), (-80, 92, 8), 4, -3), ("ForeR", (32, 50, 34), (80, 92, 8), -4, -1),
              ("FistL", (38, 30, 38), (-82, 54, 12), 0, -2), ("FistR", (38, 30, 38), (82, 54, 12), 0, 0), ("LegL", (34, 58, 36), (-26, 29, 0), 3, 15), ("LegR", (34, 58, 36), (26, 29, 0), -3, 17)]
@@ -605,7 +605,7 @@ def shell_stands(name="Shell_Stands", breaks=94, seed=3601):
     for t in times:
         a = Art(4.6, 6.2, 24)
         if t < dead - 3:                                                         # the lines it was hit on
-            glowing(a, cr, min(1.0, 0.3 + t / 18.0), 0.10 + 0.012 * t, VOID, VOID, 1.0 + 0.03 * t, 0.02)
+            glowing(a, cr, min(1.0, 0.3 + t / 18.0), 0.44 + 0.018 * t, VOID, VOID, 1.0 + 0.03 * t, 0.02)
         else:
             q = (t - dead + 3) / 13.0
             a.cut_star(0, 0.1, 15, 2.25 * (0.75 + 0.35 * out(q, 2)), 1.25 * (1 - 0.95 * q), VOID, 0.98 - 0.2 * q, 1.0, 0.2, 1.3, 0.35, 9)
@@ -615,7 +615,7 @@ def shell_stands(name="Shell_Stands", breaks=94, seed=3601):
     dusted(r, [(88 * math.cos(TAU * i / 9 + 0.3), 12 + 10 * (i % 2), 66 * math.sin(TAU * i / 9 + 0.3) + 10) for i in range(9)], [breaks + 24, breaks + 27, breaks + 30, breaks + 33], seed + 40, SMOKE, 0.86, (1.0, 1.6), 2.8, life=(44, 62))
     lids = [M.S6.eye_pic(o, l, 1.0, VOID, SOUL, 32) for o, l in ((0.0, 0), (0.45, 0), (1.0, 0), (1.0, -1), (1.0, 1), (0.7, 0))]
     t0 = 168
-    r.sprite("Looks", lids, lambda f: None if f < t0 or f > ends + 6 else (np.array((-30.0, 52 + 0.0 * f, 46.0)), 4.0, 0.9), lambda f: 0 if f < t0 + 5 else 1 if f < t0 + 8 else 2 if f < t0 + 20 else 3 if f < t0 + 32 else 4 if f < t0 + 46 else 2 if f < t0 + 54 else 1 if f < t0 + 57 else 0, glow=True, dense=32)
+    r.sprite("Looks", lids, lambda f: None if f < t0 or f > t0 + 62 else (np.array((-30.0, 52.0, 46.0)), 4.0, 0.9), lambda f: 0 if f < t0 + 5 else 1 if f < t0 + 8 else 2 if f < t0 + 20 else 3 if f < t0 + 32 else 4 if f < t0 + 46 else 2 if f < t0 + 54 else 1 if f < t0 + 57 else 0, glow=True, dense=32)
     return r
 
 

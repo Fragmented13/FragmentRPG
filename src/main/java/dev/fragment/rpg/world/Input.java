@@ -362,7 +362,7 @@ final class Input {
         b.drawMarks(cmd, false);
         BattleHud.card(cmd, b.kit, flipCard(b.k, b.deck, r, die, shownAs(b, r.actor)), false);
         b.hud.send(cmd);
-        PanelCue.ribbon(b, null, "Turn the " + r.dice[die] + " into a " + alt[die] + "?", null, now, 120_000);
+        PanelCue.ribbon(b, null, turns(r.dice[die], alt[die]), null, now, 120_000);
         b.plugin.info("fight %s: %s may flip a %d to a %d", Long.toHexString(b.startedAt), r.actor.name, r.dice[die], alt[die]);
     }
 
@@ -372,10 +372,20 @@ final class Input {
         return x == null ? u.name : x.shown();
     }
 
+    /** The two sides of a die in two sentences: as it lies, and turned over. */
+    static String rolled(String who, String lies, String turned) {
+        return who + " rolled " + lies + ". Turned over it is " + turned + ".";
+    }
+
+    /** What the ribbon asks about a die: "Turn the 3 into an 18?" */
+    static String turns(int face, int into) {
+        return "Turn the " + face + " into " + num(into) + "?";
+    }
+
     /** The card of a flip: what the die says as it lies, what it would say turned over, and how many flips are left. */
     static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die, String who) {
         int[] alt = r.alt(die);
-        String say = who + " rolled " + Flips.tells(k, r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(k, r, r.read(k, alt), alt) + ".";
+        String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps it, right turns it", false, "");
     }
 
@@ -398,7 +408,7 @@ final class Input {
     /** The card of a turn of another's die: the die as it lies and turned, and the holder's flips. */
     static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe, String who) {
         int[] alt = r.alt(die);
-        String say = who + " rolled " + Flips.tells(k, r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(k, r, r.read(k, alt), alt) + ".";
+        String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
                 "Left keeps it, right turns it", false, "");
     }
@@ -413,10 +423,25 @@ final class Input {
         if (!b.barUp) PanelCue.barUp(b, m, now);
         UICommandBuilder cmd = new UICommandBuilder();
         b.drawMarks(cmd, false);
+        lights(cmd, b, m, m.unit == c.who() ? cellOf(m.unit, c.src()) : -1);
         BattleHud.card(cmd, b.kit, choiceCard(b.deck, c, shownAs(b, c.who()), c.foe() == null ? null : shownAs(b, c.foe())), false);
         b.hud.send(cmd);
         PanelCue.ribbon(b, null, c.src(), choiceAsk(c), now, 120_000);
         b.plugin.info("fight %s: %s is asked %s for %s: %d or %d, on %d", Long.toHexString(b.startedAt), c.who().name, c.kind(), c.src(), c.face(), c.turned(), c.bodies().size());
+    }
+
+    /** The cell a move of this name is on, as it is called now or as it was learned; -1: on none (a card asks). */
+    static int cellOf(Unit u, String src) {
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            Skill s = i == Deck.POWER || i == Deck.GUARD || i == Deck.POTION ? null : Deck.skillAt(u, i);
+            if (s != null && (s.label().equals(src) || s.name.equals(src))) return i;
+        }
+        return -1;
+    }
+
+    /** A question about a move stands: its cell is the lit one, not what was raised last (his game, Dec 24: Coiled Blow asked, and Shatter was lit). */
+    private static void lights(UICommandBuilder cmd, Battle b, BattleUnit m, int slot) {
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(m.unit, i, b.supplies.potions), i == slot);
     }
 
     /** Its card: what is asked in a sentence or two, and what each click does. who, foe: what the hero and the enemy are called on the screen. */
@@ -450,7 +475,7 @@ final class Input {
     /** The ribbon's question. */
     static String choiceAsk(Choice c) {
         return switch (c.kind()) {
-            case TURN -> "Turn the " + c.face() + " into " + num(c.turned()) + "?";
+            case TURN -> turns(c.face(), c.turned());
             case TAKE -> "Take the " + c.face() + " for this roll?";
             case STONES -> c.face() == 1 ? "Throw the stone?" : "Throw the " + c.face() + " stones?";
             case SIDES -> "Which row gets the " + c.face() + "?";

@@ -66,6 +66,21 @@ final class SceneCue {
                 b.runners.add(s);
                 gone(u, now);
             }
+            case "arc" -> {
+                clean(b);
+                arc(b, c.text);
+            }
+            case "clean" -> {
+                UICommandBuilder cmd = new UICommandBuilder();
+                b.dice.away();
+                b.bannerUntil = 0;
+                BattleHud.ribbon(cmd, b.kit, null, null, null);         // the blow is told: its name, its dice and its number go
+                b.pops.quiet(cmd, now, c.lasts);
+                b.hud.send(cmd);
+                if (c.to > 0) clean(b);
+                else bare(b, true);
+                seated(b, c.to > 0);
+            }
             case "lift" -> lift(b, now);
             default -> Quiet.note("a scene cue with nothing to do: " + c.what);
         }
@@ -77,6 +92,132 @@ final class SceneCue {
         u.dies = false;
         u.down = true;
         u.removeAt = now;
+    }
+
+    /**
+     * A won scene begins clean: what the fight has left on the bodies (a block of ice, stones, wards, statuses, dice), on the ground (frost, fire, craters) and in the air
+     * is gone before its first picture (he saw the band stand in it twice, Dec 24). Whoever is still on the way home from a blow is where he is to stand (arc).
+     */
+    static void clean(Battle b) {
+        for (int i = b.runners.size() - 1; i >= 0; i--) {
+            Runner r = b.runners.get(i);
+            if (!(r instanceof WornCue || r instanceof FormCue || r instanceof MoteCue || r instanceof WaveCue || r instanceof GroundCue || r instanceof Prop.Standing || r instanceof EffectCue.Flight || r instanceof EffectCue.Trail
+                    || r instanceof EffectCue.Wave || r instanceof MoveCue.Spin || r instanceof MoveCue.Way || r instanceof MoveCue.Slide)) continue;
+            b.runners.remove(i);
+            try {
+                r.drop();
+            } catch (RuntimeException e) {
+                Quiet.once("clearing what a fight left", e);
+            }
+        }
+        for (BattleUnit u : b.party) {
+            u.way = null;
+            u.spin = null;
+            u.slide = null;
+        }
+        seated(b, true);
+    }
+
+    /**
+     * Whoever has run to the one they struck, or is on the way home, stands in their seat at once: a boss falls with nobody's back before it. all: also who hangs, rides or
+     * stands somewhere else for a while (the fight is won).
+     */
+    private static void seated(Battle b, boolean all) {
+        Store<EntityStore> store = b.store();
+        for (BattleUnit u : b.party) {
+            if (!u.live() || u.down || !all && (u.way != null || u.slide == null && !u.struckOut)) continue;
+            for (int i = b.runners.size() - 1; i >= 0; i--) if (b.runners.get(i) instanceof MoveCue.Slide s && s.u() == u) b.runners.remove(i);
+            u.slide = null;
+            u.struckOut = false;
+            u.madeWay = false;
+            if (u.pos.distanceSquared(u.seat) < 0.01) continue;
+            u.pos.set(u.seat);
+            if (u.player) {
+                Battle.place(store, u.ref, u.seat);
+                continue;
+            }
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(u.origin(u.seat));
+            Battle.pose(store, u.ref, false);
+            Battle.face(store, u);
+        }
+    }
+
+    /**
+     * A boss falls and the fight goes on after it (Dec 24: he saw one fall behind the rim of a crater another move had left): what the fight has put on bodies, on the ground
+     * and beside the band is not seen until the camera is the fight's again, and then it is there as it was. What is over in a second (a hit's picture, a flight) is gone.
+     */
+    private static void bare(Battle b, boolean on) {
+        b.bare = on;
+        if (on) passing(b);
+        if (b.arena == null) return;
+        b.worn().hidden = on;
+        b.forms().hidden = on;
+        b.ground().hides(on);
+    }
+
+    /** Pictures of blows, what flies, what runs over the ground: none of them is there any more. */
+    private static void passing(Battle b) {
+        for (int i = b.runners.size() - 1; i >= 0; i--) {
+            Runner r = b.runners.get(i);
+            if (!(r instanceof MoteCue || r instanceof WaveCue || r instanceof Prop.Standing || r instanceof EffectCue.Flight || r instanceof EffectCue.Trail || r instanceof EffectCue.Wave)) continue;
+            b.runners.remove(i);
+            try {
+                r.drop();
+            } catch (RuntimeException e) {
+                Quiet.once("clearing what is over before a boss falls", e);
+            }
+        }
+    }
+
+    /** Those of the band who stand take their places for the picture (stage.Shots.arc), each looking into the lens. Where one of the places has no ground they stay as they stood. */
+    private static void arc(Battle b, String shot) {
+        Moments.Shot s = Moments.defaults().shot(shot);
+        if (s == null || b.arena == null || b.eyeLane == null) return;
+        List<BattleUnit> who = new ArrayList<>();
+        List<Stage.Seat> seats = new ArrayList<>();
+        int mine = 0;
+        for (BattleUnit u : b.party) {
+            if (u.place == null || !u.live() || u.down) continue;
+            if (u.player) mine = who.size();
+            who.add(u);
+            seats.add(u.place);
+        }
+        List<double[]> to = Shots.arc(s, seats, mine, b.eyeLane[1]);
+        List<Vector3d> at = new ArrayList<>();
+        for (int i = 0; i < who.size(); i++) {
+            Vector3d p = b.arena.at(to.get(i)[0], to.get(i)[1], 0);
+            double y = Feet.floor(b.world, p.x, who.get(i).seat.y, p.z, 1.3, 1.6);
+            if (Double.isNaN(y)) {
+                Quiet.note("no ground for a place in the band's picture: they stay where they stood");
+                return;
+            }
+            p.y = y;
+            at.add(p);
+        }
+        double f = 0, r = 0;
+        for (Stage.Seat x : seats) {
+            f += x.f() / seats.size();
+            r += x.r() / seats.size();
+        }
+        Vector3d eye = b.arena.at(f + s.ahead(), r + (b.eyeLane[1] >= r ? 1 : -1) * s.side(), 0);
+        Store<EntityStore> store = b.store();
+        for (int i = 0; i < who.size(); i++) {
+            BattleUnit u = who.get(i);
+            Vector3d p = at.get(i);
+            float yaw = Battle.yawToward(p, eye);
+            u.place = u.place.at(to.get(i)[0], to.get(i)[1]);
+            u.pos.set(p);
+            u.yaw = yaw;
+            if (u.player) {
+                Battle.placeFacing(store, u.ref, p, yaw);
+                continue;
+            }
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(u.origin(p));
+            Battle.turn(store, u.ref, yaw);
+            Battle.pose(store, u.ref, false);
+        }
     }
 
     // ---- giving back
@@ -113,6 +254,7 @@ final class SceneCue {
 
     /** Every tick: what a scene should have given back by now and did not. A title runs out by itself, so it is no fault. */
     static void due(Battle b, long now) {
+        if (b.bare && !b.held.has(Held.Thing.CAMERA)) bare(b, false);            // whichever way the camera came back
         for (Held.Thing t : b.held.due(now)) {
             if (t != Held.Thing.TITLE) Quiet.note("a scene did not give back the player's " + t.name().toLowerCase(java.util.Locale.ROOT) + ": it was given back by the clock");
             give(b, t);
@@ -188,6 +330,10 @@ final class SceneCue {
     static void panels(Battle b, boolean shown) {
         UICommandBuilder cmd = new UICommandBuilder();
         for (String panel : PANELS) BattleHud.show(cmd, panel, shown);
+        if (!shown) {                                   // (they come and go by themselves with the turns; but a fight won out of a turn, /rpg win, left them standing before a boss's fall)
+            BattleHud.barShown(cmd, false);
+            BattleHud.cardShown(cmd, false);
+        }
         b.hud.send(cmd);
     }
 
@@ -210,11 +356,15 @@ final class SceneCue {
                 : him == null || him.place == null ? null : Shots.shoulder(u.place, him.place, all, b.eyeLane[1], fov, Lineup.ASPECT);
         if (v == null) {
             Quiet.note("no place for the shot " + name + " in this formation: the camera stays");
+            if (s.band()) CameraCue.overview(b, 0.12f);
             return;
         }
         Vector3d at = b.arena.at(v.at()[0], v.at()[1], v.at()[2]), eye = b.arena.at(v.eye()[0], v.eye()[1], v.eye()[2]);
         double free = Feet.free(b.world, at, eye);
-        if (free < FREE) return;
+        if (free < FREE) {
+            if (s.band()) CameraCue.overview(b, 0.12f);         // (a won scene without room for its own eye: seen from the fight's, not from where the last boss fell)
+            return;
+        }
         if (free < 1) eye = new Vector3d(at).lerp(eye, free);
         b.camera.shot(eye, at, speed);
     }

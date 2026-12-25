@@ -89,10 +89,11 @@ public final class Moments {
     /**
      * Where the camera stands for one body, in shares of its height: ahead of its face, to its left, above the floor, and how
      * high on it it looks; or, over: behind the shoulder of the one of the band the scene has picked; or, band: before the whole band, in blocks ({@link Shots}).
+     * alone: nobody of the other side is in the picture before it, not even a head at its lower edge.
      */
-    public record Shot(double ahead, double side, double up, double look, boolean over, boolean band) {
+    public record Shot(double ahead, double side, double up, double look, boolean over, boolean band, boolean alone) {
         public Shot(double ahead, double side, double up, double look, boolean over) {
-            this(ahead, side, up, look, over, false);
+            this(ahead, side, up, look, over, false, false);
         }
     }
 
@@ -119,7 +120,7 @@ public final class Moments {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("shots").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;
             JsonObject s = e.getValue().getAsJsonObject();
-            shots.put(e.getKey(), new Shot(Json.num(s, "ahead", 1), Json.num(s, "side", 0), Json.num(s, "up", 0.5), Json.num(s, "look", 0.6), Json.flag(s, "over", false), Json.flag(s, "band", false)));
+            shots.put(e.getKey(), new Shot(Json.num(s, "ahead", 1), Json.num(s, "side", 0), Json.num(s, "up", 0.5), Json.num(s, "look", 0.6), Json.flag(s, "over", false), Json.flag(s, "band", false), Json.flag(s, "alone", false)));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("scenes").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;

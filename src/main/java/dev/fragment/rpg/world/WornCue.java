@@ -190,10 +190,13 @@ final class WornCue implements Runner {
 
     // ---- shown
 
+    /** Nothing of it is seen, though it is still worn (SceneCue.bare). */
+    boolean hidden;
+
     @Override
     public boolean run(long now) {
         last = now;
-        List<Wear.Worn> worn = state.worn(now);
+        List<Wear.Worn> worn = hidden ? List.of() : state.worn(now);
         Set<Wear.Worn> seen = new HashSet<>(worn);
         things.entrySet().removeIf(e -> {
             if (seen.contains(e.getKey())) return false;
@@ -301,6 +304,7 @@ final class WornCue implements Runner {
 
     /** ... for a model as it is, turned as it is to be; clip null: it plays by itself. */
     static Ref<EntityStore> stand(Store<EntityStore> store, Model model, String clip, Vector3d at, Rotation3f turn) {
+        if (!Realm.lives(store, at)) return null;
         Holder<EntityStore> h = EntityStore.REGISTRY.newHolder();
         h.addComponent(TransformComponent.getComponentType(), new TransformComponent(new Vector3d(at), turn));
         h.addComponent(NetworkId.getComponentType(), new NetworkId(store.getExternalData().takeNextNetworkId()));

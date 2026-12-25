@@ -33,7 +33,7 @@ EXTRA = "/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-ExtraBold.ttf"
 S = 2                                                       # everything is drawn at twice its size; the small one is the half of it
 
 # ---- places, in units: the caption's own box is W by H, centred, its top at TOP; the plate begins under the face
-W, H, TOP = 1040, 92, 822
+W, H, TOP = 1040, 92, 770                                # (its foot over the tab that says whose turn it is: hud_ui.py, RpgTab)
 TOP_FOOT = 784                                              # on foot, where the hand's words (what F does) begin at 892
 FACE, PLATE_H, PLATE_TOP, UNDER = 84, 72, 10, 40            # the face, the plate beside it, how far the plate reaches under the face
 TEXT_LEFT, TEXT_RIGHT = 62, 30                              # from the plate's left edge to the words, and after them

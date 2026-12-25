@@ -25,3 +25,6 @@ The text is as it stood then; a line that is changed later is changed here.
   me everytime"): RPGTEST opens by a double click on its tile in Worlds, and Escape, then Quit to main menu (the
   pointer moved onto it first) leaves it. Installing a build needs no question either (Dec 12, 20:00). The Game Bar's
   key (Win+Alt+R) needs the system-keys grant, which can drop on its own: ask for it again with the game's entry.
+- Dec 24: he set it up so that the game can be driven while he is away ("go ahead and run hytale your self to test", 16:31; "Do whatever maybe it wont", 17:42), and it worked for an hour: the tech notes' "Driving his game without his hand on the mouse"
+  has the table of what reaches the game and what does not. If the game is not open, its launcher (Hytale Launcher, PLAY) opens it; `computer_open_application` on the game itself still starts a second client that fails. The save of his own journey is
+  copied aside before a test and put back after it, with the world closed. At the end: the recording stopped, the world left at the main menu, full control and the lock given back.

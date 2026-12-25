@@ -103,12 +103,12 @@ class ShotsTest {
             for (Moments.Beat b : sc.beats()) if (b.does().equals("orbit")) assertTrue(b.at() >= Moment.LONG, sc.name() + ": the eye goes round them while the crest hangs");
         }
         for (Stands s : formations()) {
-            List<Stage.Seat> band = s.seats.subList(0, s.party);
             for (Moments.Scene sc : M.scenes().values()) {
                 if (!sc.name().startsWith("won")) continue;
                 for (Moments.Beat b : sc.beats()) {
                     if (!b.does().equals("shot")) continue;
                     String name = b.str("shot"), where = name + ", " + s.name;
+                    List<Stage.Seat> band = inArc(M.shot(name), s.seats.subList(0, s.party), 0, s.watch);
                     Shots.View v = Shots.band(M.shot(name), band, s.watch, LOOK.fov(), Lineup.ASPECT);
                     assertNotNull(v, where + ": no place to see them from");
                     for (double k : new double[]{0, 0.1}) {
@@ -132,13 +132,150 @@ class ShotsTest {
         for (Map.Entry<String, Double> e : feet.entrySet()) assertTrue(e.getValue() <= 1.0, e.getKey() + ": somebody's feet are out of the picture, " + e.getValue());
     }
 
+    /** A band in the places it takes for a picture (Shots.arc). */
+    private static List<Stage.Seat> inArc(Moments.Shot shot, List<Stage.Seat> band, int mine, double watch) {
+        List<Stage.Seat> out = new ArrayList<>();
+        List<double[]> to = Shots.arc(shot, band, mine, watch);
+        for (int i = 0; i < band.size(); i++) out.add(band.get(i).at(to.get(i)[0], to.get(i)[1]));
+        return out;
+    }
+
+    /** Whether the line from one point to another goes through the box of a body or of a thing that stands there. */
+    private static boolean hides(double[] a, double[] b, double f, double r, double half, double tall) {
+        double[] low = {f - half, r - half, 0}, high = {f + half, r + half, tall};
+        double t0 = 0, t1 = 1;
+        for (int i = 0; i < 3; i++) {
+            double d = b[i] - a[i];
+            if (Math.abs(d) < 1e-9) {
+                if (a[i] < low[i] || a[i] > high[i]) return false;
+                continue;
+            }
+            double x = (low[i] - a[i]) / d, y = (high[i] - a[i]) / d;
+            t0 = Math.max(t0, Math.min(x, y));
+            t1 = Math.min(t1, Math.max(x, y));
+            if (t0 > t1) return false;
+        }
+        return true;
+    }
+
+    /** Where a boss falls something of its own rolls out of it: the ground before its feet, a block and a half toward the lens and as much to each side, is in the picture with nobody before it. */
+    private static void before(String where, Shots.View v, Stage.Seat star, List<Stage.Seat> all) {
+        for (double k : new double[]{0, 0.08}) {
+            double[] e = new double[3];
+            for (int i = 0; i < 3; i++) e[i] = v.eye()[i] + (v.at()[i] - v.eye()[i]) * k;
+            double df = e[0] - star.f(), dr = e[1] - star.r(), d = Math.hypot(df, dr);
+            for (double to : new double[]{0, 0.8, 1.6}) for (double side : new double[]{-1.2, 0, 1.2}) {
+                double[] p = {star.f() + df / d * to + dr / d * side, star.r() + dr / d * to - df / d * side, 0.05};
+                double[] on = Stage.onScreen(new Stage.Seat(p[0], p[1], new Stage.Size(0.05, 0.05, 0.05, 0.4), false), e, v.at(), LOOK.fov(), 1920, 1080);
+                assertTrue(on != null && on[3] < 1080 && on[0] > 0 && on[2] < 1920, where + ": the ground before it is out of the picture, " + to + " and " + side + ": " + java.util.Arrays.toString(on));
+                for (Stage.Seat o : all) if (!o.enemy() && Math.hypot(o.f() - e[0], o.r() - e[1]) < d) {
+                    double[] back = Stage.onScreen(new Stage.Seat(o.f(), o.r(), new Stage.Size(0.05, 0.05, 0.3, o.size().tall()), false), e, v.at(), LOOK.fov(), 1920, 1080);
+                    assertTrue(back == null || back[1] >= 1080 || back[2] <= 0 || back[0] >= 1920, where + ": one of the band stands in the picture before it, " + java.util.Arrays.toString(back));
+                }
+                for (Stage.Seat o : all) if (!o.enemy()) assertTrue(!hides(e, p, (o.f0() + o.f1()) / 2, o.r(), Math.max(o.size().halfWide(), (o.f1() - o.f0()) / 2), o.size().tall()), where + ": one of the band stands before the ground at its feet, " + to + " and " + side);
+            }
+        }
+    }
+
+    /** Whether a thing that stands there, its broad side to the eye (f, r, half as wide, how tall), comes between an eye and a point: a weapon or a banner is thin, a trophy no deeper than half a block. */
+    private static boolean before(double[] e, double[] p, double[] t) {
+        double df = t[0] - e[0], dr = t[1] - e[1], d = Math.hypot(df, dr);
+        df /= d;
+        dr /= d;
+        double to = (p[0] - e[0]) * df + (p[1] - e[1]) * dr, at = d - Math.min(0.45, t[2]);
+        if (to <= at) return false;                                                 // it stands behind them
+        double k = at / to, side = (p[0] - e[0]) * k * dr - (p[1] - e[1]) * k * df, up = e[2] + (p[2] - e[2]) * k;
+        return Math.abs(side) < t[2] && up < t[3];
+    }
+
+    /**
+     * Two of the four were hidden in every won scene he saw (Dec 24). Now: for every mix of one to four of the five heroes, each of them the player's in turn, in the things
+     * of each of the three lands, in every scene a fight is won with and beside everything that is taken of a boss: each one's head is in the picture, seen from its eye as the
+     * scene begins and as near as it creeps, with no other hero, no standard and no trophy before any part of it; the player's own hero stands in the middle; and what
+     * stands there with them is in the picture too.
+     */
+    @Test
+    void everyFaceOfTheBandIsSeen() {
+        dev.fragment.rpg.stage.Pieces P = dev.fragment.rpg.stage.Pieces.defaults();
+        List<String> heroes = List.of("Tank", "Warrior", "Mage", "Healer", "Ranger");
+        int faces = 0;
+        double nearest = 9;
+        for (int mix = 1; mix < 32; mix++) {
+            List<String> who = new ArrayList<>();
+            for (int i = 0; i < 5; i++) if ((mix >> i & 1) == 1) who.add(heroes.get(i));
+            if (who.size() > 4) continue;
+            List<Stage.Size> mine = new ArrayList<>(), theirs = List.of(LOOK.unit("Trork Chieftain").box(), LOOK.unit("Trork Warrior").box());
+            List<Boolean> back = new ArrayList<>();
+            for (String n : who) {
+                mine.add(Look.PERSON);
+                back.add(back(n));
+            }
+            Stage.Columns c = Stage.columns(mine, back, theirs, List.of(false, false), LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
+            double watch = c.shot().eye()[1];
+            for (int set = 1; set <= 3; set++) for (int me = 0; me < who.size(); me++) for (Moments.Scene sc : M.scenes().values()) {
+                if (!sc.name().startsWith("won")) continue;
+                Moments.Beat shot = sc.beats().stream().filter(b -> b.does().equals("shot")).findFirst().orElseThrow();
+                Moments.Beat arc = sc.beats().stream().filter(b -> b.does().equals("arc")).findFirst().orElseThrow(() -> new AssertionError(sc.name() + ": they stay in the seats of the fight"));
+                assertTrue(arc.str("shot").equals(shot.str("shot")) && arc.at() < shot.at() && arc.at() == 0, sc.name() + ": they take their places for another picture, or after it has begun");
+                List<Stage.Seat> band = inArc(M.shot(shot.str("shot")), c.seats().subList(0, who.size()), me, watch);
+                Shots.View v = Shots.band(M.shot(shot.str("shot")), band, watch, LOOK.fov(), Lineup.ASPECT);
+                for (Map.Entry<String, Moments.Star> star : M.stars().entrySet()) {
+                    boolean boss = star.getValue().as() == UnitDef.Role.BOSS || star.getKey().equals("Trork Chieftain");      // (a land's boss's is stood in its own scene, a mini-boss's in the other)
+                    if (sc.name().equals("won-boss") && !boss || sc.name().equals("won-mini") && boss) continue;
+                    String trophy = star.getValue().trophy();
+                    List<double[]> things = new ArrayList<>();                      // {f, r, half as wide, how tall}
+                    for (Moments.Beat b : sc.beats()) {
+                        if (!b.does().equals("piece")) continue;
+                        String word = b.str("piece").replace("{trophy}", trophy).replace("{cls}", who.get(me));
+                        dev.fragment.rpg.stage.Pieces.Look l = P.look(word);
+                        if (!l.stays()) continue;                                   // (light, dust and cracks)
+                        double[] at = dev.fragment.rpg.stage.Pieces.place(b.str("where"), new double[]{0, 0}, false, band, b.num("ahead", 0), b.num("side", 0), v.eye());
+                        things.add(new double[]{at[0], at[1], l.wide() / 2 * b.num("size", 1) * 0.8, l.tall() * b.num("size", 1)});
+                    }
+                    for (double k : new double[]{0, 0.1}) {
+                        double[] e = new double[3];
+                        for (int i = 0; i < 3; i++) e[i] = v.eye()[i] + (v.at()[i] - v.eye()[i]) * k;
+                        for (int i = 0; i < band.size(); i++) {
+                            Stage.Seat x = band.get(i);
+                            String where = sc.name() + ", " + who + " of land " + set + ", " + who.get(i) + " beside " + who.get(me) + " with " + trophy;
+                            double df = e[0] - x.f(), dr = e[1] - x.r(), d = Math.hypot(df, dr);
+                            for (double side : new double[]{-0.27, 0, 0.27}) for (double up : new double[]{0.74, 0.86, 0.98}) {
+                                double[] p = {x.f() + df / d * 0.24 + dr / d * side, x.r() + dr / d * 0.24 - df / d * side, up * x.size().tall()};
+                                for (int o = 0; o < band.size(); o++) if (o != i) assertTrue(!hides(e, p, band.get(o).f(), band.get(o).r(), 0.39, 1.95), where + ": " + who.get(o) + " stands before the face");
+                                for (double[] t : things) assertTrue(!before(e, p, t), where + ": something stands before the face");
+                                faces++;
+                            }
+                        }
+                        for (double[] t : things) {
+                            double[] on = Stage.onScreen(new Stage.Seat(t[0], t[1], new Stage.Size(Math.min(0.45, t[2]), Math.min(0.45, t[2]), t[2], t[3]), false), e, v.at(), LOOK.fov(), 1920, 1080);
+                            assertTrue(on != null && on[0] > -40 && on[2] < 1960 && on[3] < 1080, sc.name() + " with " + who + " and " + trophy + ": what stands beside them is out of the picture, " + java.util.Arrays.toString(on));
+                        }
+                    }
+                }
+                // his own stands in the middle: nobody but one of a pair is nearer to it
+                double mf = 0, mr = 0;
+                for (Stage.Seat x : band) {
+                    mf += x.f() / band.size();
+                    mr += x.r() / band.size();
+                }
+                double off = Math.hypot(band.get(me).f() - mf, band.get(me).r() - mr);
+                int nearer = 0;
+                for (Stage.Seat x : band) if (Math.hypot(x.f() - mf, x.r() - mr) < off - 0.02) nearer++;
+                assertTrue(nearer <= 1, sc.name() + ", " + who + ": " + who.get(me) + " is his, and stands at the end");
+                for (int i = 0; i < band.size(); i++) for (int o = 0; o < i; o++) nearest = Math.min(nearest, Math.hypot(band.get(i).f() - band.get(o).f(), band.get(i).r() - band.get(o).r()));
+            }
+        }
+        System.out.println("SHOTS " + faces + " points of faces, none hidden; two of them never stand nearer than " + nearest);
+        assertTrue(nearest > 1.1, "two of them stand " + nearest + " apart");
+    }
+
     @Test
     void whomAShotIsAboutIsSeen() {
         Map<String, Double> least = new TreeMap<>(), under = new TreeMap<>();
         int asked = 0;
         for (Stands s : formations()) {
             Stage.Seat star = s.seats.get(s.party);
-            for (String name : List.of("low", "belly", "near", "wide")) {
+            for (String name : List.of("low", "belly", "near", "wide", "fall")) {
                 Shots.View v = Shots.body(M.shot(name), star, s.seats, s.watch, LOOK.fov(), Lineup.ASPECT);
                 String where = name + ", " + s.name;
                 sound(where, v, star, s.seats);
@@ -178,12 +315,13 @@ class ShotsTest {
             }
             Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
             for (String n : new java.util.LinkedHashSet<>(r.foes())) {
-                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide")) {        // a boss of the lands: the shots its scenes take
+                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide", "fall")) {        // a boss of the lands: the shots its scenes take
                     Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));
                     Shots.View v = Shots.body(M.shot(name), star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
                     sound(name + " of the " + n + " in " + r.id(), v, star, c.seats());
                     assertTrue(Shots.sees(v, star, c.seats(), LOOK.fov(), Lineup.ASPECT), name + " of the " + n + " in " + r.id() + ": somebody stands before it");
                     bosses.merge(name + " of the " + n, headAt(v, star), Math::min);
+                    if (name.equals("fall")) before(n + " in " + r.id(), v, star, c.seats());
                 }
                 if (!M.meets().containsKey(n)) continue;
                 Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));

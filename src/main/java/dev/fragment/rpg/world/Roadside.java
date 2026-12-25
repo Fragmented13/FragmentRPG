@@ -238,9 +238,11 @@ final class Roadside {
 
     /** The raised choice is taken; a large card goes to the middle first and stands there a moment. */
     static void take(Battle b) {
-        if (page(b.look, b.road) instanceof Page.Cards p && b.roadRaised >= p.tabs().size() && b.roadRaised < p.tabs().size() + p.cards().size()) {
+        Page p = page(b.look, b.road);
+        int goes = PageView.goes(p, b.roadRaised);
+        if (goes >= 0) {
             b.roadTaking = true;
-            b.runners.add(PageCue.take(b.kit, b.look, p, b.roadRaised - p.tabs().size(), System.currentTimeMillis(), b.options.reduced, b.hud::send, () -> b.state == Battle.State.ROAD, () -> taken(b)));
+            b.runners.add(PageCue.take(b.kit, b.look, p, goes, System.currentTimeMillis(), b.options.reduced, b.hud::send, () -> b.state == Battle.State.ROAD, () -> taken(b)));
             return;
         }
         taken(b);

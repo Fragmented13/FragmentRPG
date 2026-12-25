@@ -259,7 +259,7 @@ public final class Reel {
                 Plays.answer(f, sim, u);
             }
             if (!f.result.win || Dice.living(f.party).size() < 4) continue;
-            int from = Math.max(0, last.size() - 56);
+            int from = Math.max(0, last.size() - Integer.getInteger("reel.tail", 56));           // (JAVA_TOOL_OPTIONS=-Dreel.tail=220: a boss's fall with it)
             frames.addAll(last.subList(from, last.size()));
             spoils(stage, f, k);
             return;
@@ -411,7 +411,7 @@ public final class Reel {
         for (Object[] n : numbers) {
             long since = b.now - (long) n[0];
             Cue c = (Cue) n[1];
-            if (since < 0 || since > 1000 || c.unit == null || b.feet(c.unit) == null) continue;
+            if (since < 0 || since > 1000 || (long) n[0] <= b.cleaned || c.unit == null || b.feet(c.unit) == null) continue;
             Map<String, Object> o = new LinkedHashMap<>();
             double[] at = b.feet(c.unit);
             o.put("what", c.what);
