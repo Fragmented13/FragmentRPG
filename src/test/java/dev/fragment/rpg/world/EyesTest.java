@@ -52,11 +52,14 @@ class EyesTest {
     private static final int MODELS = Integer.getInteger("eyes.models", 140), NODES = Integer.getInteger("eyes.nodes", 2000);
     /** How long after a scene's eye has set out the way to the one it shows has to be clear, ms. */
     private static final int CLEARS = 350;
+    /** When the ground of a won fight has to be bare, from the beginning of its scene on, ms. */
+    private static final int BARE = 900;
 
     private final Map<String, Integer> wrong = new TreeMap<>();
     private final Map<String, String> first = new TreeMap<>();
     private int models, nodes, looked, scenes, fights;
     private long sum;
+    private int bare;
     private String dearest = "";
 
     private void wrong(String what, String where) {
@@ -85,7 +88,7 @@ class EyesTest {
             }
         }
         System.out.println("EyesTest: " + fights + " fights, " + looked + " moments, " + scenes + " of them seen by a scene's own eye; at most " + models + " models and " + nodes + " nodes at once (" + dearest
-                + "), " + sum / Math.max(1, looked) + " nodes on the average");
+                + "), " + sum / Math.max(1, looked) + " nodes on the average; " + bare + " moments of won scenes held to bare ground");
         List<String> all = new ArrayList<>();
         wrong.forEach((w, n) -> all.add(w + " (" + n + " times, first in " + first.get(w) + ")"));
         all.forEach(x -> System.out.println("  " + x));
@@ -102,6 +105,8 @@ class EyesTest {
             Unit u = f.advance();
             Segment seg = stage.take();
             boolean last = u == null;
+            // (a won scene that sets the band out for its picture begins clean, "arc"; where the scenes do not have it yet there is nothing to hold them to)
+            boolean clean = last && f.result.win && seg.cues.stream().anyMatch(c -> "arc".equals(c.what));
             b.begin(seg);
             b.to(seg.length, x -> {
                 if (!x.looks) since[0] = -1;
@@ -116,9 +121,18 @@ class EyesTest {
                 scenes++;
                 scene(x, at);
                 if (last && f.result.win && x.about == null) for (Wear.Worn w : x.wear.worn(x.now)) if (w.who instanceof Unit) wrong("worn into the scene of a victory: " + w.look.word(), at);
+                if (clean && x.about == null && x.now - since[0] >= BARE) ground(x, at);
             });
             if (last) return;
             Plays.answer(f, sim, u);
+        }
+    }
+
+    /** Of what moves and states have laid on the ground nothing is left in the scene of a victory (his game, Dec 24: ice and frost stood behind the four). */
+    private void ground(Board b, String at) {
+        bare++;
+        for (Grounds.Standing l : b.grounds.standing(b.now)) {
+            if (!l.key().startsWith(Moments.OURS)) wrong("ground of the fight in the scene of a victory: " + (l.key().startsWith(Moments.KEPT) ? "kept " : "") + l.word() + (l.leaving() ? ", going" : ""), at);
         }
     }
 

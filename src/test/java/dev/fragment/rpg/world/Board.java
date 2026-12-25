@@ -556,7 +556,7 @@ public final class Board implements Extras.Where {
 
     private boolean lay(String key, String word, Grounds.Place at, int rows, double size) {
         List<Grounds.Foot> feet = new ArrayList<>();
-        for (Body b : bodies.values()) if (!b.gone && !b.down) feet.add(Grounds.Foot.of(b.place));
+        for (Body b : bodies.values()) if (!b.gone && (!b.down || !b.place.enemy())) feet.add(Grounds.Foot.of(b.place));
         return grounds.lay(key, word, at, rows, size, now, LANE, LAWN, feet);
     }
 

@@ -126,9 +126,10 @@ final class GroundCue implements Runner, Grounds.Floor {
         };
     }
 
+    /** Who stands there; and of the band whoever has fallen as well, for it may be raised, and stood behind a wall that had not counted it (Dec 24). */
     static List<Grounds.Foot> feet(Battle b) {
         List<Grounds.Foot> out = new ArrayList<>();
-        for (BattleUnit o : b.all()) if (o.place != null && o.live()) out.add(Grounds.Foot.of(o.place));
+        for (BattleUnit o : b.all()) if (o.place != null && (o.live() || !o.place.enemy())) out.add(Grounds.Foot.of(o.place));
         return out;
     }
 
