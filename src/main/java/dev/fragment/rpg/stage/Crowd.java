@@ -29,11 +29,11 @@ public final class Crowd {
 
     /**
      * stage.json "close". front: a first line's noses from the lane's middle, blocks. band: how far the two of the band's lines stand from each other across the lane, blocks. rows: the same for the enemies, blocks, at the most, and least at the least (the widest that does not cost
-     * nearness is taken). half: how far behind a line the next of its rank begins at the least. apart: the ground between two bodies. behind: between the front rank's far edge and the back rank.
+     * nearness is taken). half: how far behind a line the next of its rank begins at the least. apart: the ground between two bodies. behind: between the front rank's far edge and the back rank; step: the same for the band.
      * legs: how much of a body, from the ground up, whoever stands nearer to the eye may hide. markWide and markHigh: what hangs over an enemy's head while the player chooses,
      * half its width and its height, px: it may hang before nobody else's head.
      */
-    public record Numbers(double front, double band, double rows, double least, double half, double apart, double behind, double legs, double markWide, double markHigh, Picture picture) { }
+    public record Numbers(double front, double band, double rows, double least, double half, double apart, double behind, double step, double legs, double markWide, double markHigh, Picture picture) { }
 
     /**
      * What of a picture 1920 by 1080 the bodies may use (stage.json close.picture), px. top: under the order of the turns and the move's name; bottom: over the moves' bar;
@@ -252,7 +252,7 @@ public final class Crowd {
             if (Math.abs(af - bf) < (a.nose() + a.tail() + b.nose() + b.tail()) / 2 + n.apart() && Math.abs(seat.r() - o.seat.r()) < a.halfWide() + b.halfWide() + n.apart()) return false;
             for (int i = 0; i < views.length && loose < 2; i++) {
                 Placed near = depth[i] <= o.depth[i] ? this : o, far = near == this ? o : this;
-                if (!near.whole(i).apart(far.upper(i), BETWEEN)) return false;
+                if (!near.whole(i).apart(far.upper(i), n.apart() > 0 ? BETWEEN : 0)) return false;
                 if (loose < 1 && seat.enemy() && !near.mark(i).apart(far.head(i), 0)) return false;
             }
             return true;
@@ -265,9 +265,9 @@ public final class Crowd {
     private static double[][][] ways(int n) {
         return switch (n) {
             case 0 -> new double[][][]{{}};
-            case 1 -> new double[][][]{{{0}}, {{-0.8}}, {{0.8}}};
-            case 2 -> new double[][][]{{{-1, 1}}, {{-0.5}, {0.7}}, {{0.5}, {-0.7}}};
-            case 3 -> new double[][][]{{{-1, 1}, {0}}, {{0}, {-1, 1}}, {{-0.4}, {1}, {-0.7}}};
+            case 1 -> new double[][][]{{{0}}, {{-0.8}}, {{0.8}}, {{0.4}}};
+            case 2 -> new double[][][]{{{-1, 1}}, {{-0.5}, {0.7}}, {{0.5}, {-0.7}}, {{0}, {1}}, {{0}, {-0.4}}, {{-1}, {0.2}}};
+            case 3 -> new double[][][]{{{-1, 1}, {0}}, {{0}, {-1, 1}}, {{-0.4}, {1}, {-0.7}}, {{0}, {-0.5, 1.5}}};
             case 4 -> new double[][][]{{{-1.1, 0.7}, {-0.7, 1.1}}, {{0}, {-1, 1}, {0}}, {{-1, 1}, {0}, {-1}}, {{-0.4}, {-1, 1}, {0.2}}};
             case 5 -> new double[][][]{{{-1, 1}, {0}, {-1, 1}}, {{-1.1, 0.7}, {-0.7, 1.1}, {-1.1}}, {{0}, {-1, 1}, {-0.4, 1.4}}};
             default -> {
@@ -282,6 +282,19 @@ public final class Crowd {
         };
     }
 
+    /** The band's own ways: always the same few, even on both sides of the lane. */
+    private static double[][][] bandWays(int n) {
+        return switch (n) {
+            case 1 -> new double[][][]{{{0}}};
+            case 2 -> new double[][][]{{{-1, 1}}};
+            case 3 -> new double[][][]{{{-1, 1}, {0}}};
+            case 4 -> new double[][][]{{{-1, 1}, {-0.5, 1.5}}, {{0}, {-1, 1}, {0}}};
+            default -> ways(n);
+        };
+    }
+
+    /** How much more of a body may be hidden than was meant, once the eye has its place. */
+    private static final double SLACK = 0.05;
     /** How many distances between the two of a line are tried, and by how much a line is moved out until it stands clear, blocks. */
     private static final int ROWS = 4;
     private static final double OUT = 0.08;
@@ -318,8 +331,10 @@ public final class Crowd {
         /** Whether those who stand so are clear of each other as the eye of this shot sees them, wherever it came to stand. */
         boolean clear(List<Seat> all, int from, Shot shot, Lens lens, int loose) {
             View[] eye = {new View(shot.eye(), shot.at(), lens.fov(), W, H, shot.back())};
+            // (they were stood for two eyes that this one stands between: a finger's breadth is let pass)
+            Numbers near = new Numbers(n.front(), n.band(), n.rows(), n.least(), n.half(), 0, n.behind(), n.step(), n.legs() + SLACK, n.markWide() * 0.9, n.markHigh() * 0.9, n.picture());
             Placed[] p = new Placed[units.size()];
-            for (int i = 0; i < p.length; i++) p[i] = new Placed(all.get(from + i), i == great, eye, n);
+            for (int i = 0; i < p.length; i++) p[i] = new Placed(all.get(from + i), i == great, eye, near);
             for (int i = 0; i < p.length; i++) for (int j = 0; j < i; j++) if (!p[i].clearOf(p[j], loose)) return false;
             return true;
         }
@@ -371,7 +386,7 @@ public final class Crowd {
                     }
                     nose = step + (int) Math.round(n.half() / OUT);
                 }
-                for (Placed p : placed) from = Math.max(from, (int) Math.ceil((Math.abs(p.seat.f()) + p.seat.size().body().tail() + n.behind() - n.front()) / OUT));
+                for (Placed p : placed) from = Math.max(from, (int) Math.ceil((Math.abs(p.seat.f()) + p.seat.size().body().tail() + (enemies ? n.behind() : n.step()) - n.front()) / OUT));
             }
             return out;
         }
@@ -427,8 +442,7 @@ public final class Crowd {
         for (int loose = 0; loose < 3; loose++) for (int k = 0; k < ROWS; k++) {
             Seat[] best = null;
             double least = Double.MAX_VALUE;
-            for (double[][] f : ways(side.fronts)) for (double[][] b : ways(party.size() - side.fronts)) {
-                if (f.length > 0 && f[0].length == 1 && f[0][0] != 0 || b.length > 0 && b[0].length == 1 && b[0][0] != 0) continue;       // nobody alone stands aside
+            for (double[][] f : bandWays(side.fronts)) for (double[][] b : bandWays(party.size() - side.fronts)) {
                 Seat[] s = side.stand(f, b, side.rows(k), loose);
                 if (s == null) continue;
                 double far = 0;
@@ -517,6 +531,10 @@ public final class Crowd {
             }
         }
         return best;
+    }
+
+    static boolean probe(List<Seat> seats, Lens lens, double back, Numbers n, Corner corner) {
+        return frame(seats, lens, back, n, corner, false) != null;
     }
 
     /** The shot from so far back, or null if it does not hold everybody (anyway: the best there is). */

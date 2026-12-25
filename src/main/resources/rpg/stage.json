@@ -13,9 +13,9 @@
  },
 
  "close": {
-  "about": "How two ranks stand since Dec 24 (dev.fragment.rpg.stage.Crowd), so that a great fight is seen from as near as a small one: a rank is a zigzag of short lines, two abreast (the band's band blocks apart across the lane, the enemies' rows at the most and least at the least), the next line at least half a step behind. front: the first line's noses from the lane's middle; apart: the ground between two bodies; behind: between the front rank's far edge and the back rank; legs: how much of a body, from the ground up, whoever stands nearer to the eye may hide; markWide, markHigh: what hangs over an enemy's head while the player chooses (half its width, its height, px). picture: what of a picture 1920 by 1080 the bodies may use: under top, over bottom, side px free at the left and the right, not under the band's plates (platesRight, platesTop) nor the card (cardLeft, cardTop). on: 0 brings back how they stood until Dec 24 (twoRanks).",
-  "on": 1, "front": 2.7, "band": 3.3, "rows": 3.5, "least": 2.3, "half": 0.7, "apart": 0.15, "behind": 0.45, "legs": 0.38, "markWide": 84, "markHigh": 70,
-  "picture": {"top": 248, "bottom": 850, "side": 26, "platesRight": 326, "platesTop": 764, "cardLeft": 1470, "cardTop": 772}
+  "about": "How two ranks stand since Dec 24 (dev.fragment.rpg.stage.Crowd), so that a great fight is seen from as near as a small one: a rank is a zigzag of short lines, two abreast (the band's band blocks apart across the lane, the enemies' rows at the most and least at the least), the next line at least half a step behind. front: the first line's noses from the lane's middle; apart: the ground between two bodies; behind: between the front rank's far edge and the back rank, step: the same for the band; legs: how much of a body, from the ground up, whoever stands nearer to the eye may hide; markWide, markHigh: what hangs over an enemy's head while the player chooses (half its width, its height, px). picture: what of a picture 1920 by 1080 the bodies may use: under top, over bottom, side px free at the left and the right, not under the band's plates (platesRight, platesTop) nor the card (cardLeft, cardTop). on: 0 brings back how they stood until Dec 24 (twoRanks).",
+  "on": 1, "front": 2.7, "band": 3.3, "rows": 3.5, "least": 2.3, "half": 0.7, "apart": 0.15, "behind": 0.45, "step": 1.2, "legs": 0.38, "markWide": 84, "markHigh": 70,
+  "picture": {"top": 240, "bottom": 856, "side": 24, "platesRight": 324, "platesTop": 768, "cardLeft": 1474, "cardTop": 775}
  },
 
  "camera": {

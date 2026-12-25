@@ -216,7 +216,7 @@ final class Look {
     private Crowd.Numbers close() {
         if (!stage.has("close") || stage.getAsJsonObject("close").get("on").getAsDouble() <= 0) return null;
         JsonObject c = stage.getAsJsonObject("close"), p = c.getAsJsonObject("picture");
-        return new Crowd.Numbers(c.get("front").getAsDouble(), c.get("band").getAsDouble(), c.get("rows").getAsDouble(), c.get("least").getAsDouble(), c.get("half").getAsDouble(), c.get("apart").getAsDouble(), c.get("behind").getAsDouble(),
+        return new Crowd.Numbers(c.get("front").getAsDouble(), c.get("band").getAsDouble(), c.get("rows").getAsDouble(), c.get("least").getAsDouble(), c.get("half").getAsDouble(), c.get("apart").getAsDouble(), c.get("behind").getAsDouble(), c.get("step").getAsDouble(),
                 c.get("legs").getAsDouble(), c.get("markWide").getAsDouble(), c.get("markHigh").getAsDouble(),
                 new Crowd.Picture(p.get("top").getAsDouble(), p.get("bottom").getAsDouble(), p.get("side").getAsDouble(), p.get("platesRight").getAsDouble(), p.get("platesTop").getAsDouble(),
                         p.get("cardLeft").getAsDouble(), p.get("cardTop").getAsDouble()));
