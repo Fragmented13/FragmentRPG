@@ -1,5 +1,5 @@
 {
- "about": "Attribute points (POINTS; rules/points.py). One point a level for each hero, put into one of six attributes; at 3, 6 and 10 points of one the hero learns something that changes how he is played. A step's mods are a card's (key, add or set, one value), or \"each\": so much for every point placed in that attribute, so that it goes on growing with it. {n} in a text is the number of its \"shows\" for this hero now. first: what the raised tile names before a hero has placed any. plan: how the simulated player places, first to last. Hand-written; tools/export_d20.py copies it as it is.",
+ "about": "Attribute points (POINTS; rules/points.py). One point a level for each hero, put into one of six attributes; at 3, 6 and 10 points of one the hero learns something that changes how he is played. A step's mods are a card's (key, add or set, one value), or \"each\": so much for every point placed in that attribute, so that it goes on growing with it. {n} in a text is the number of its \"shows\" for this hero now. first: what the raised tile names before a hero has placed any. plan: how the simulated player places, first to last. titles: what a hero is called by the two attributes it has the most points in, the same for every class (one alone: while it has put points into no other). mastery: what a hero keeps between journeys (home/Mastery.java): the experience of each stop behind it and of a land won, and how much each level takes in all; a level is one point to begin the next journey with. Hand-written; tools/export_d20.py copies it as it is.",
  "attributes": [
   {"id": "might", "name": "Strength", "steps": [
    {"at": 3, "id": "Last Word", "say": "A hit that leaves {n} health or less kills.", "more": "Whoever has {n} health or less after a hit of his falls at once, bosses too. It grows by 3 with every further point of Strength.", "mods": [{"key": "FINISH", "each": 3}], "shows": "FINISH"},
@@ -26,6 +26,15 @@
    {"at": 6, "id": "Wrong Side Up", "say": "Your 1s and 2s turn themselves over.", "more": "A die of his that shows a 1 becomes a 20, a 2 becomes a 19. It costs no die to turn.", "mods": [{"key": "TURNS_OVER", "set": 2}]},
    {"at": 10, "id": "Hot Hand", "say": "You crit: you act again, once a turn.", "more": "An action in which he crits gives him another in the same turn, once each turn.", "mods": [{"key": "HOT_HAND", "set": 1}]}]}
  ],
+ "titles": {
+  "might": "the Big Hammer", "mind": "the Bright Lamp", "vitality": "the Mountain", "spirit": "the Endless Spring", "agility": "the Swallow", "luck": "the Clover Leaf",
+  "might mind": "the Loud Scholar", "might vitality": "the Barn Door", "might spirit": "the Rolling Drum", "might agility": "the Quick Fist", "might luck": "the Gambler",
+  "mind vitality": "the Warm Hearth", "mind spirit": "the Deep Well", "mind agility": "the Jumping Spark", "mind luck": "the Lucky Guess",
+  "vitality spirit": "the Evergreen", "vitality agility": "the Dancing Bear", "vitality luck": "the Nine Lives",
+  "spirit agility": "the Summer Breeze", "spirit luck": "the Wishing Star",
+  "agility luck": "the Sly Fox"
+ },
+ "mastery": {"stop": 1, "land": 5, "levels": [4, 15, 30, 45, 65, 85, 110, 140, 175, 215]},
  "first": {"Tank": "vitality", "Warrior": "might", "Mage": "mind", "Healer": "mind", "Ranger": "might"},
  "plan": {
   "Tank": [["vitality", 3], ["might", 3], ["vitality", 7], ["might", 7], ["agility", 4]],

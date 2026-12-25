@@ -302,6 +302,14 @@ def hot_hand():
 # ---- what a point is, who has how many
 
 @check
+def what_he_is_called():
+    eq("nobody yet", P.title({}), None)
+    eq("one alone", P.title({"vitality": 2}), "the Mountain")
+    eq("the two highest", P.title({"luck": 4, "might": 5, "spirit": 3}), "the Gambler")
+    eq("of equals the first shown", P.title({"luck": 2, "agility": 2, "vitality": 2}), "the Dancing Bear")
+
+
+@check
 def what_a_point_is():
     one = M.D["PT"]
     for name in ("Tank", "Warrior", "Mage", "Healer", "Ranger"):

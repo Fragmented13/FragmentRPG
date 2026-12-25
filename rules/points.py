@@ -92,6 +92,12 @@ def errors(data):
                 keys.add(m["key"])
             if ("{n}" in s["say"]) != ("shows" in s) or s.get("shows", m["key"]) not in keys:
                 err.append("%s: shows" % at)
+    pairs = {" ".join(x) for x in [(a,) for a in ATTRS] + [(a, b) for i, a in enumerate(ATTRS) for b in ATTRS[i + 1:]]}
+    if set(data["titles"]) != pairs or len(set(data["titles"].values())) != 21 or any(len(t) > 20 for t in data["titles"].values()):
+        err.append("titles: %s" % sorted(set(data["titles"]) ^ pairs))
+    lv = data["mastery"]["levels"]
+    if len(lv) != 10 or lv != sorted(set(lv)) or lv[0] < 1:
+        err.append("mastery: levels %s" % lv)
     for cls, a in data["first"].items():
         if cls not in M.CLASSES or a not in ATTRS:
             err.append("first: %s %s" % (cls, a))
@@ -193,6 +199,13 @@ def begin(party, state):
             if u.hero and u.grown is not None:
                 for _ in range(int(D["PT"]["START"])):
                     place(u, seat, chosen(u.name, state["grown"].get(seat, {})), state)
+
+
+def title(placed):
+    """What a hero with these points is called: by the two attributes it has the most in, the earlier shown first of equals; by one while it has
+    put them all into that one; None before the first."""
+    top = sorted((a for a in ATTRS if (placed or {}).get(a)), key=lambda a: (-placed[a], ATTRS.index(a)))[:2]
+    return DATA["titles"][" ".join(sorted(top, key=ATTRS.index))] if top else None
 
 
 # ---- the simulated player's way

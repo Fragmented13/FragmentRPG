@@ -48,13 +48,13 @@ class ProfileTest {
     void anUnknownFutureFieldIsKept(@TempDir Path dir) throws IOException {
         Path f = Profile.file(dir, P);
         Files.createDirectories(f.getParent());
-        Files.writeString(f, "{\"v\":7,\"styles\":[\"ice\"],\"deeds\":{\"ice\":3},\"mastery\":{\"Mage\":120},\"note\":\"x\"}", StandardCharsets.UTF_8);
+        Files.writeString(f, "{\"v\":7,\"styles\":[\"ice\"],\"deeds\":{\"ice\":3},\"tomorrow\":{\"Mage\":120},\"note\":\"x\"}", StandardCharsets.UTF_8);
         Profile.Read r = Profile.read(dir, P);
         assertNull(r.note());
         r.profile().deed("dawn");
         r.profile().write(dir, P);
         JsonObject back = JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
-        assertEquals(120, back.getAsJsonObject("mastery").get("Mage").getAsInt(), "a field of a newer game is kept");
+        assertEquals(120, back.getAsJsonObject("tomorrow").get("Mage").getAsInt(), "a field of a newer game is kept");
         assertEquals("x", back.get("note").getAsString());
         assertEquals(7, back.get("v").getAsInt(), "a newer shape is not written down as ours");
         assertEquals(Set.of("ice", "dawn"), Profile.read(dir, P).profile().styles());

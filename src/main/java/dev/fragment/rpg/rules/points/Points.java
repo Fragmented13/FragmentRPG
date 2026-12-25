@@ -63,6 +63,9 @@ public final class Points {
         }
     }
 
+    /** What a hero keeps between journeys (home.Mastery): the experience of a stop behind it and of a land won, and how much each level takes in all. */
+    public record Mastered(int stop, int land, List<Integer> levels) { }
+
     /** Where a step's number stands in its text. */
     public static final String N = "{n}";
 
@@ -72,6 +75,8 @@ public final class Points {
     private final Map<Attribute, List<Step>> steps = new EnumMap<>(Attribute.class);
     private final Map<String, Attribute> first = new LinkedHashMap<>();
     private final Map<String, List<Run>> plan = new LinkedHashMap<>();
+    private final Map<String, String> titles = new LinkedHashMap<>();
+    private final Mastered mastery;
 
     private static volatile Points jar;
 
@@ -114,6 +119,11 @@ public final class Points {
             for (JsonElement x : e.getValue().getAsJsonArray()) runs.add(new Run(attribute(x.getAsJsonArray().get(0).getAsString()), x.getAsJsonArray().get(1).getAsInt()));
             plan.put(e.getKey(), List.copyOf(runs));
         }
+        for (Map.Entry<String, JsonElement> e : file.getAsJsonObject("titles").entrySet()) titles.put(e.getKey(), e.getValue().getAsString());
+        JsonObject m = file.getAsJsonObject("mastery");
+        List<Integer> levels = new ArrayList<>();
+        for (int x : Json.wholes(m.get("levels"), "levels")) levels.add(x);
+        mastery = new Mastered(Json.whole(m, "stop", 0), Json.whole(m, "land", 0), List.copyOf(levels));
     }
 
     private static Attribute attribute(String word) {
@@ -151,6 +161,31 @@ public final class Points {
         List<Step> out = new ArrayList<>();
         for (Attribute a : Attribute.values()) for (Step s : steps.get(a)) if (p.of(a) >= s.at) out.add(s);
         return out;
+    }
+
+    /**
+     * What a hero with these points is called ("the Gambler"), the same for every class: by the two attributes it has the most in, the earlier shown first
+     * of equals; by one while all are in that one; null before the first.
+     */
+    public String title(Placed p) {
+        Attribute one = null, two = null;
+        for (Attribute a : Attribute.values()) {
+            if (p.of(a) == 0) continue;
+            if (one == null || p.of(a) > p.of(one)) {
+                two = one;
+                one = a;
+            } else if (two == null || p.of(a) > p.of(two)) {
+                two = a;
+            }
+        }
+        if (one == null) return null;
+        if (two == null) return titles.get(one.word);
+        return titles.get(one.ordinal() < two.ordinal() ? one.word + " " + two.word : two.word + " " + one.word);
+    }
+
+    /** The numbers of what a hero keeps between journeys. */
+    public Mastered mastery() {
+        return mastery;
     }
 
     /** The attribute of a class: what its raised tile names before the hero has placed any. */

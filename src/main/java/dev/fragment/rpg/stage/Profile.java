@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.fragment.rpg.home.Mastery;
 import dev.fragment.rpg.rules.Json;
 
 import java.io.IOException;
@@ -37,6 +38,8 @@ public final class Profile {
     private final Map<String, Set<String>> shown = new java.util.LinkedHashMap<>();
     /** So many runs are kept in mind: a journey and a road may both be saved, and a tester's come and go. */
     private static final int RUNS = 6;
+    /** The experience of the heroes who walked along, and the points they begin a journey with. */
+    private Mastery mastery = new Mastery();
     /** Fields of a newer game, kept as they were. */
     private final JsonObject unknown = new JsonObject();
     private int version = VERSION;
@@ -103,6 +106,11 @@ public final class Profile {
         return shown.remove(run) != null;
     }
 
+    /** What this player's heroes keep between journeys: their experience, and the points they begin the next one with. Written with the profile. */
+    public Mastery mastery() {
+        return mastery;
+    }
+
     public JsonObject toJson() {
         JsonObject o = unknown.deepCopy();
         o.addProperty("v", version);
@@ -126,6 +134,7 @@ public final class Profile {
             }
             o.add("shown", r);
         }
+        if (!mastery.isEmpty()) o.add("mastery", mastery.toJson());
         return o;
     }
 
@@ -149,7 +158,8 @@ public final class Profile {
                 p.shown.put(run, of);
             }
         }
-        for (String key : o.keySet()) if (!key.equals("shown") && !key.equals("v") && !key.equals("styles") && !key.equals("deeds") && !key.equals("met")) p.unknown.add(key, o.get(key).deepCopy());
+        if (Json.has(o, "mastery")) p.mastery = Mastery.read(o.getAsJsonObject("mastery"));
+        for (String key : o.keySet()) if (!key.equals("mastery") && !key.equals("shown") && !key.equals("v") && !key.equals("styles") && !key.equals("deeds") && !key.equals("met")) p.unknown.add(key, o.get(key).deepCopy());
         return p;
     }
 

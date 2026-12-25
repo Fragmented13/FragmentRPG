@@ -217,8 +217,34 @@ public final class Picks {
     /** (POINTS) A run begins: what a hero brings along from before it, unasked. */
     public void begins(int seat, Placed brought) {
         if (!k.points() || brought == null) return;
+        int said = notes.size();
         for (Attribute a : Attribute.values()) for (int i = brought.of(a); i > 0; i--) put(seat, a);
         if (brought.last != null) of(seat).placed.last = brought.last;
+        while (notes.size() > said) notes.remove(notes.size() - 1);
+    }
+
+    /** (POINTS) So many more to place for one hero: what it has reached between journeys (home.Mastery) and nobody has placed yet. */
+    public void more(int seat, int n) {
+        if (n <= 0 || !k.points()) return;
+        pointsDue.merge(seat, n, Integer::sum);
+        if (whose < 0 || !asks()) nextPoint();
+    }
+
+    /** (POINTS) At home: all points of this hero are taken back, to be placed anew ({@link #place(int, Attribute)}). Its health keeps its share. */
+    public void takeBack(int seat) {
+        Grown.Taken t = of(seat);
+        if (!k.points() || t.placed.total() == 0) return;
+        Unit u = party.get().get(seat);
+        double share = u.hp / (double) u.maxHp;
+        Attribute last = t.placed.last;
+        pointsDue.merge(seat, t.placed.total(), Integer::sum);
+        t.placed = new Placed();
+        t.placed.last = last;
+        Grown.put(k, growth, u, t);
+        u.hp = u.hp > 0 ? Math.max(1, dev.fragment.rpg.rules.Stats.round(share * u.maxHp)) : 0;
+        u.flips = Math.min(u.flips, u.flipsMax);
+        u.sides = Math.min(u.sides, u.sidesMax);
+        if (whose < 0 || !asks()) nextPoint();
     }
 
     private void cardsFor(int from, int to) {
@@ -365,11 +391,16 @@ public final class Picks {
 
     /** (POINTS) The answer to {@link #placing}: the attribute it goes into. The hero's numbers follow at once. */
     public void place(Attribute a) {
-        int seat = placing;
-        if (seat < 0) throw new IllegalStateException("nobody has a point to place");
+        if (placing < 0) throw new IllegalStateException("nobody has a point to place");
+        place(placing, a);
+    }
+
+    /** (POINTS) ... of a hero whose turn it need not be (at home one goes from one to the next as one likes). */
+    public void place(int seat, Attribute a) {
+        if (pointsLeft(seat) < 1) throw new IllegalStateException("seat " + seat + " has no point to place");
         pointsDue.merge(seat, -1, Integer::sum);
         put(seat, a);
-        nextPoint();
+        if (placing >= 0 && (placing == seat || pointsLeft(placing) < 1)) nextPoint();
     }
 
     /** One point more in an attribute: what the hero can use up now is there now (health, a die to turn over, a sidestep). */
