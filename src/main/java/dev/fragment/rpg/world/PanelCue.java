@@ -214,10 +214,11 @@ final class PanelCue {
                 if (b.barMove != id) return false;          // a newer slide took over
                 int want = (int) Math.min(STEPS, 1 + (t - now) * STEPS / ms);
                 if (want <= done) return true;
+                boolean first = done == 0;                  // not "step 1": a late tick begins at the second, and the card stayed (his game, Dec 24)
                 done = want;
                 UICommandBuilder cmd = new UICommandBuilder();
                 BattleHud.barAt(cmd, b.kit, from + (to - from) * done / STEPS);
-                if (!in && done == 1) {
+                if (!in && first) {
                     BattleHud.cardShown(cmd, false);
                     if (b.hud.pages) PageView.hide(cmd);
                 }

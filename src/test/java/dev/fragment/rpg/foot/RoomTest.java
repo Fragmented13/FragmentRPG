@@ -31,6 +31,18 @@ class RoomTest {
         }
     }
 
+    /** A shoulder at arm's length is a third of the picture, though it is not in the middle of it (his game, Dec 24: the fork, and after a pick). */
+    @Test
+    void nobodyStandsSoCloseThatTheyFillASide() {
+        for (double[] p : new double[][]{{1.0, 1.3}, {0.9, -1.4}, {1.5, 1.4}, {1.2, -1.7}}) {
+            Trailing.Follower f = new Trailing.Follower(p[0], 0, p[1]);
+            int[] steps = {0};
+            double[] at = after(f, new Room(), p[0], p[1], 1, 0, 6, (x, z) -> true, steps);
+            assertTrue(Math.hypot(at[0], at[1]) > Room.CLOSE, "it still stands " + Math.hypot(at[0], at[1]) + " before his eyes");
+            assertEquals(1, steps[0], "it goes once and stays there");
+        }
+    }
+
     @Test
     void itComesBackOnceHeLooksElsewhere() {
         Trailing.Follower f = new Trailing.Follower(1.6, 0, 0.2);
@@ -54,7 +66,7 @@ class RoomTest {
 
     @Test
     void whoIsFarOffOrBesideHimIsLeftAlone() {
-        for (double[] p : new double[][]{{5, 0}, {1.5, 2}, {-1.5, 0}}) {
+        for (double[] p : new double[][]{{5, 0}, {1.5, 2}, {-1.5, 0}, {0.3, 1.6}}) {
             Trailing.Follower f = new Trailing.Follower(p[0], 0, p[1]);
             int[] steps = {0};
             after(f, new Room(), p[0], p[1], 1, 0, 3, (x, z) -> true, steps);

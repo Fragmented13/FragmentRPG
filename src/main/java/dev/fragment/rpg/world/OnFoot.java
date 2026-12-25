@@ -589,14 +589,18 @@ final class OnFoot implements Questions.Host {
         BattleUnit mine = band.members.get(Battle.playerSeat(party));
         BattleHud.Face f = Faces.of(look, kit, mine);
         String round = f == null || f.piece() == null ? null : f.piece().replace("Face_", "FaceR_");
-        openedAt = asked ? new Vector3d(mine.pos) : null;
+        openedAt = new Vector3d(mine.pos);
+        openedOn = System.currentTimeMillis();
         Chart.Sheet sheet = chart.sheet(journey);
         map.open(sheet, Chart.line(journey), round != null && kit.has(round) ? Kit.path(round) : null, along(), draws, asked, System.currentTimeMillis());
         log("the map is out%s: %s Behind him: %s", asked ? " (asked for)" : "", Chart.line(journey), Chart.behind(sheet));
     }
 
-    /** Where he took it out himself: it is folded when he walks off. */
+    /** Where it came out, and when: it is folded as soon as he walks off with it before his eyes, once he has had a look (his game, Dec 24: it stood over the road for seven steps). */
     private Vector3d openedAt;
+    private long openedOn;
+    private static final double WALKS_OFF = 2.5;
+    private static final long LOOKED = 1600;
     private boolean mapOut;
 
     /** Key 2 on the road, or /rpg map: it comes out, or he folds it. */
@@ -626,7 +630,7 @@ final class OnFoot implements Questions.Host {
             unfold(true, false);
         }
         if (map.up()) {
-            if (state != State.WALK || out || crossing || openedAt != null && flat(at, openedAt) > 9) map.close(now);
+            if (state != State.WALK || out || crossing || openedAt != null && now - openedOn > LOOKED && flat(at, openedAt) > WALKS_OFF) map.close(now);
             else map.here(along());
         }
         if (map.up() != mapOut) heard.map(map.up(), map.stones(), runners, now);

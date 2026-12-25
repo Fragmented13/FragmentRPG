@@ -8,6 +8,8 @@ package dev.fragment.rpg.foot;
 public final class Room {
     /** So near before him, and so near the line he looks along, somebody is in his way; so long, s, before they notice. */
     public static final double NEAR = 3.4, WIDE = 1.2, NOTICE = 0.2;
+    /** Nearer than this nobody stands in what he sees at all: a back at arm's length fills a side of it (his game, Dec 24: at a fork, and after a pick). */
+    public static final double CLOSE = 2.3;
     /** So far to the side of that line they go; so long, s, their own place has to be free before they come back to it; and so long until they step aside again. */
     public static final double ASIDE = 2.4, FREE = 0.7, AGAIN = 1.1;
 
@@ -23,7 +25,9 @@ public final class Room {
     /** Whether a point is in the way of who looks from (mx, mz) along (lx, lz), a vector of length one. */
     static boolean inWay(double mx, double mz, double lx, double lz, double x, double z) {
         double along = (x - mx) * lx + (z - mz) * lz, side = (z - mz) * lx - (x - mx) * lz;
-        return along > -0.3 && along < NEAR && Math.abs(side) < WIDE;
+        if (along > -0.3 && along < NEAR && Math.abs(side) < WIDE) return true;
+        // so close at his side that a shoulder is a third of the picture: anywhere he sees (about 60 degrees to either side)
+        return along > 0.55 * Math.abs(side) && along * along + side * side < CLOSE * CLOSE;
     }
 
     /**
@@ -37,7 +41,8 @@ public final class Room {
         if (before >= NOTICE && since >= AGAIN) {
             double along = Math.max(1.2, (hx - mx) * lx + (hz - mz) * lz), side = (hz - mz) * lx - (hx - mx) * lz;
             for (double s : side >= 0 ? new double[]{1, -1} : new double[]{-1, 1}) {
-                double ax = mx + lx * along - lz * s * ASIDE, az = mz + lz * along + lx * s * ASIDE;
+                double far = Math.max(ASIDE, Math.abs(side) + Trailing.SET_OUT + 0.15);       // a place less than a step away is not gone to
+                double ax = mx + lx * along - lz * s * far, az = mz + lz * along + lx * s * far;
                 if (!g.stands(ax, az)) continue;
                 x = ax;
                 z = az;
