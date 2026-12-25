@@ -95,6 +95,22 @@ class LandOnPaperTest {
             }
         }
         if (List.of("fight", "elite", "mini", "boss", "place").contains(p.kinds.get(i).split(" ")[0])) out.addAll(shot(p, i, s, what));
+        if (List.of("fight", "elite", "mini", "boss").contains(p.kinds.get(i).split(" ")[0])) out.addAll(high(p, i, what));
+        return out;
+    }
+
+    /** Tall growth on the floor a fight stands on: it hides feet, and whoever is shown from near stands behind it (his game, Dec 25). */
+    private static List<String> high(Paper p, int i, String what) {
+        List<String> out = new ArrayList<>();
+        LandMap.Spot m = p.t.stops.get(i);
+        for (int x = m.x() + Dresser.MOWN[2]; x <= m.x() + Dresser.MOWN[3]; x++) for (int z = m.z() + Dresser.MOWN[0]; z <= m.z() + Dresser.MOWN[1]; z++) {
+            int g = p.t.floor(x, z);
+            if (g == LandMap.NONE) continue;
+            for (int y = g + 1; y <= g + 2; y++) {
+                String n = p.b.called(Math.max(0, p.b.id(x, y, z)));
+                if (Dresser.tall(n) && out.size() < 3) out.add(what + n + " stands on the fight's floor at " + (x - m.x()) + " " + (z - m.z()));
+            }
+        }
         return out;
     }
 

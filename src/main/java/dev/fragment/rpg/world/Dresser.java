@@ -292,6 +292,7 @@ final class Dresser {
         if (p.stand() != null) keep(p.stand().r(), p.stand().a());
         for (SitePlans.Step s : p.steps()) if (s.id() != null && s.use() != null) keep(s.use()[0], s.use()[1]);
         for (SitePlans.Step s : p.steps()) queue(south ? turned(s) : s);
+        if (p.steps().stream().anyMatch(s -> s.what().equals("shot"))) work.add(this::mown);
     }
 
     private void keep(double right, double ahead) {
@@ -743,6 +744,35 @@ final class Dresser {
         }
         Works.loose(b, t, out);
         if (!out.isEmpty()) hands.lay(out);
+    }
+
+    /** The floor a fight stands on and what lies before it from the eye: {from, to} right and ahead of the clearing's middle. */
+    static final int[] MOWN = {-7, 9, -11, 11};
+
+    /**
+     * Where a fight stands the grass is short: in the golden land of 0.9.0 it reached the goblins' chests, and whoever was shown from near stood behind
+     * blades (his game, Dec 25). Last of all, so that what the dress strewed is cut as well: tall grass becomes the same grass short, flowers and ferns go.
+     */
+    private void mown() {
+        flushNow();
+        Patch out = new Patch();
+        for (int x = cx + MOWN[2]; x <= cx + MOWN[3]; x++) for (int z = cz + MOWN[0]; z <= cz + MOWN[1]; z++) {
+            int g = ground(x, z);
+            if (g == LandMap.NONE) continue;
+            for (int y = g + 1; y <= g + 3; y++) {
+                int id = b.id(x, y, z);
+                if (id <= 0 || !tall(b.called(id))) continue;
+                int low = y > g + 1 ? -1 : b.index(b.called(id).replace("_Tall", "") + "_Short");
+                if (low > 0) out.set(x, y, z, low, b.turn(x, y, z));
+                else out.clear(x, y, z);
+            }
+        }
+        if (!out.isEmpty()) hands.lay(out);
+    }
+
+    /** Growth that would hide a foot. */
+    static boolean tall(String name) {
+        return (Blocks.kindOf(name, false) & Blocks.LOW) != 0 && !name.endsWith("_Short") && !name.startsWith("Plant_Moss");
     }
 
     /** Whether a point lies between the eye and the room the bodies stand in (a block's width to spare), or in that room, or close about the eye. */
