@@ -32,6 +32,12 @@ text; the tech notes' "The interface in the game: P3.2 as built" has the pieces 
    `foot/Chart` what the map knows (never more than the player was told). `RoadScenes <folder> [splits | film]`
    writes its moments for `tools/hud_proof.py`; look at them at 1920x1080 and at 2558x1496, whose window is 1847
    units wide. A whole picture is one file (no @2x); only a 9-slice has two sizes.
+8. **What a scene tells** (an enemy's card, a boss's crest, Dec 24): the words are in `moments.json` (`meets`,
+   `bosses.lines`), what stands between two `*` is what to do about it and is gold. Drawn by `design/render/foe6.py`,
+   put into the kit by `python3 kit6.py export Foe_<Key> Name_<Key>` and `tools/hud_ui.py`, shown by `world/Title` and
+   `world/Moment`. Their notes: `docs/lanes-2026-12-24/card-tech.md`.
+9. **Room.** The client packs every custom picture into one atlas of 134 M px; what finds no room is a red cross.
+   `AtlasTest` holds ours at 60.
 
 Standing calls of Angel's: look A (Hewn) for the kit; a numbered move can also be clicked; fewer full-screen
 menus; live text uses the game's fonts.
