@@ -324,8 +324,8 @@ class FormSheetTest {
                 at[2] += on.up();
                 scale = on.scale();
                 boolean along = w.look.at().equals("feet") && w.look.beast() && !Stage.upright(box);
-                df = along ? 0 : b.eye[0] - at[0];
-                dr = along ? 1 : b.eye[1] - at[1];
+                df = along ? 0 : w.look.whole() ? (u.side == Unit.ENEMIES ? -1 : 1) : b.eye[0] - at[0];
+                dr = along ? 1 : w.look.whole() ? 0 : b.eye[1] - at[1];
             }
             things.add(thing(w.look.model(box), b.wear.clip(w, b.now), b.now - b.wear.began(w, b.now), at, scale, Math.toDegrees(Math.atan2(df, dr)), null));
         }

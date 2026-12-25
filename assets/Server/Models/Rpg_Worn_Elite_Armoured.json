@@ -1,0 +1,48 @@
+{
+  "Model": "Items/FragmentRPG/Props/Worn_Elite_Armoured.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Worn_Elite_Armoured_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.92,
+      "Y": -0.5,
+      "Z": -0.92
+    },
+    "Max": {
+      "X": 0.92,
+      "Y": 1.85,
+      "Z": 0.92
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Elite_Armoured/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Elite_Armoured/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Worn_Elite_Armoured/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

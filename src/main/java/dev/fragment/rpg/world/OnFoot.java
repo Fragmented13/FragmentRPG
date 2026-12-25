@@ -893,11 +893,14 @@ final class OnFoot implements Questions.Host {
         guide.step(null, 0);
         beacon.stand(null);
         shut();
-        String name = Lands.get(Journeys.landOf(journey)).name();
-        say("The road goes on", name);
+        String next = Journeys.landOf(journey), name = Lands.get(next).name();
+        say("Behind you: " + Lands.get(realm.land()).name() + ". Ahead", name);
         if (!beyond.isDone()) player.sendMessage(Message.raw("The road goes on into " + name + ". A moment: it is still being made.").color("#9fe39a"));
         Journeys.waits(id, true);
-        beyond.whenComplete((r, ex) -> world.execute(() -> cross(r, ex)));
+        Runnable goes = () -> beyond.whenComplete((r, ex) -> world.execute(() -> cross(r, ex)));
+        boolean[] stands = {false};
+        piece("the gate of the next land", () -> stands[0] = between.farewell(next, goes));      // once a land; it holds nobody's feet
+        if (!stands[0]) goes.run();
     }
 
     /**

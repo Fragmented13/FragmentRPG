@@ -253,6 +253,7 @@ final class WornCue implements Runner {
         Vector3d w = a.at(f, r, 0);
         // round a long body it lies along the lane, as the body does; anything else is turned to the eye
         boolean along = look.at().equals("feet") && look.beast() && !Stage.upright(box);
+        if (look.whole()) from = new double[]{f + (b.enemy() ? -1 : 1), r};             // a boss's own thing looks where the boss looks: at the others
         double df = from == null || along ? 0 : from[0] - f, dr = from == null || along ? 1 : from[1] - r, far = Math.hypot(df, dr);
         return new Placed(new Vector3d(w.x, feet.y + on.up(), w.z), far < 1e-9 ? Prop.yaw(a) : Prop.yaw(a, df / far, dr / far), on.scale());
     }

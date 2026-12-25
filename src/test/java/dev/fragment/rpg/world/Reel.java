@@ -415,7 +415,14 @@ public final class Reel {
         dev.fragment.rpg.rules.Stage st = stage(k, 1, dev.fragment.rpg.rules.Stage.Kind.BOSS);
         List<Unit> mine = new ArrayList<>();
         for (String c : List.of("Tank", "Warrior", "Mage", "Healer")) mine.add(Unit.hero(k, DATA.hero(c), 9));
+        Map<Integer, Unit.Affix> words = new java.util.HashMap<>();             // ("Swift Trork Warrior": an elite)
+        for (int i = 0; i < names.size(); i++) for (Unit.Affix a : Unit.Affix.values()) {
+            if (!names.get(i).toLowerCase(java.util.Locale.ROOT).startsWith(a.word + " ")) continue;
+            words.put(i, a);
+            names.set(i, names.get(i).substring(a.word.length() + 1));
+        }
         List<Unit> foes = Foes.stand(k, DATA, names, st, 4);
+        words.forEach((i, a) -> foes.get(i).affix = a);
         StagePlayer.Options opt = new StagePlayer.Options();
         opt.won = nth;
         StagePlayer stage = new StagePlayer(k, Actions.defaults(), opt);

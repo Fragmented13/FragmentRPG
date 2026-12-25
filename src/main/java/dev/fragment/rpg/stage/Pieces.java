@@ -52,15 +52,30 @@ public final class Pieces {
     }
 
     /** How it is stood: its size, how high over the floor, whether it outlives the scene that stood it. Written into a cue's word and read from it. */
-    public record How(double size, double up, boolean keep) {
+    public record How(double size, double up, boolean keep, double fits) {
+        public How(double size, double up, boolean keep) {
+            this(size, up, keep, 0);
+        }
+
         public String write() {
-            return size + " " + up + (keep ? " keep" : "");
+            return size + " " + up + (keep ? " keep" : "") + (fits > 0 ? " fits:" + fits : "");
         }
 
         public static How read(String s) {
             if (s == null || s.isBlank()) return new How(1, 0, false);
             String[] w = s.trim().split(" ");
-            return new How(Double.parseDouble(w[0]), w.length > 1 ? Double.parseDouble(w[1]) : 0, w.length > 2 && w[2].equals("keep"));
+            boolean keep = false;
+            double fits = 0;
+            for (int i = 2; i < w.length; i++) {
+                keep |= w[i].equals("keep");
+                if (w[i].startsWith("fits:")) fits = Double.parseDouble(w[i].substring(5));
+            }
+            return new How(Double.parseDouble(w[0]), w.length > 1 ? Double.parseDouble(w[1]) : 0, keep, fits);
+        }
+
+        /** What was made for a body so tall (fits) grows and shrinks with the body it stands on, and so do the ways it stands off from it: by so much. 1: it is made for nobody. */
+        public double by(double tall) {
+            return fits > 0 ? tall / fits : 1;
         }
     }
 
