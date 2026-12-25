@@ -74,7 +74,7 @@ public final class Glows {
         Set<String> still = new HashSet<>();
         for (Grounds.Standing s : ground.standing(now)) {
             Row row = rows.get(s.word());
-            if (row == null || s.leaving() || s.key().startsWith(s.word() + "/") || ground.left(s.key().split("/")[0]) != null) continue;
+            if (row == null || s.leaving() || s.key().startsWith(s.word() + "/") || ground.left(s.key().split("/")[0]) != null || row.rows && ground.lies(now)) continue;
             String id = s.key() + "|" + s.word() + "|" + s.place() + "|" + s.rows();
             still.add(id);
             if (lit.containsKey(id)) continue;
@@ -108,6 +108,10 @@ public final class Glows {
             case "ring" -> {
                 int n = Math.max(1, Math.min(most, (int) Math.round(2 * Math.PI * along / APART)));
                 for (int i = 0; i < n; i++) out.add(new double[]{p.f() + along * Math.cos(2 * Math.PI * (i + 0.25) / n), p.r() + along * Math.sin(2 * Math.PI * (i + 0.25) / n)});
+            }
+            case "niche" -> {                                       // on the wall behind it and at its sides, never before the body
+                int n = Math.max(1, Math.min(most, (int) Math.round(Math.PI * along / APART)));
+                for (int i = 0; i < n; i++) out.add(new double[]{p.f() + along * Math.cos(Math.PI * (i + 0.5) / n), p.r() - along * Math.sin(Math.PI * (i + 0.5) / n)});
             }
             case "cross" -> {
                 out.add(new double[]{p.f(), p.r()});

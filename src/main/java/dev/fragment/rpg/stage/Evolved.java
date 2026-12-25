@@ -523,8 +523,8 @@ final class Evolved {
         stand(want(), at);
     }
 
-    void over(int at) {
-        holds.over(later(at), p.cues);
+    void over(int at, int bare) {
+        holds.over(later(at), bare, p.cues);
         for (Unit u : out) if (!p.see(u).down) move(at, "back", u, null, null, 600);       // whoever is still behind them comes home
         out.clear();
     }

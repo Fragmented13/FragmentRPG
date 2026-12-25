@@ -28,6 +28,9 @@ import java.util.Set;
  * stopped, a server that dies or a crash, because nothing was changed.
  *
  * <p>Looks lie over each other in the order they were laid; when the upper one goes, the lower one shows again.
+ *
+ * <p>While a scene's own eye looks at somebody, whatever stood up from the ground before it is down ({@link #low}): the rim of a crater, a wall, a
+ * coffin of ice; it comes up again as the fight is watched again ({@link #high}).
  */
 public final class Grounds {
     /** A cell of the world. */
@@ -107,8 +110,12 @@ public final class Grounds {
         }
     }
 
-    /** One cell a look changes: what it shows ("" for air, null for the column's own block), when it comes, until when, when it goes, its row. */
-    private record Change(Cell cell, String block, int in, int until, int out, int row) { }
+    /** One cell a look changes: what it shows ("" for air, null for the column's own block), when it comes, until when, when it goes, its row; above: so many blocks over the floor it stands (0: it lies, or is under it). */
+    private record Change(Cell cell, String block, int in, int until, int out, int row, int above) {
+        Change(Cell cell, String block, int in, int until, int out, int row) {
+            this(cell, block, in, until, out, row, 0);
+        }
+    }
 
     /** A look that lies on the ground now. rows: how high what stands of it is (0 for a look with none). leaving: it is on its way back. */
     public record Standing(String key, String word, Place place, int rows, long since, boolean leaving) { }
@@ -119,7 +126,7 @@ public final class Grounds {
         final Place place;
         final List<Change> changes;
         final long born;
-        final int last, gone;
+        final int last, gone, tall;
         int rows;
         long left = -1;
 
@@ -130,11 +137,13 @@ public final class Grounds {
             this.changes = changes;
             this.rows = rows;
             this.born = born;
-            int in = 0, out = 0;
+            int in = 0, out = 0, high = 0;
             for (Change c : changes) {
                 in = Math.max(in, Math.max(c.in, c.until));
                 out = Math.max(out, c.out);
+                high = Math.max(high, c.above);
             }
+            tall = high;
             last = in;
             gone = out;
         }
@@ -254,6 +263,48 @@ public final class Grounds {
     /** All of it at once (a fight that is stopped). */
     public void clear() {
         laid.clear();
+        down = up = -1;
+        over = false;
+    }
+
+    // ---- out of a scene's way
+
+    /** How long a row of blocks takes to sink, and to come up again, ms. */
+    static final int SINKS = 50, RISES = 70;
+    /** Since when what stands up from the ground is down, and since when it comes up again; -1: it is not. */
+    private long down = -1, up = -1;
+
+    /** A scene's own eye looks: what stands up from the ground goes down, the top row first. What the scene itself lays after this stands. */
+    public void low(long now) {
+        if (down >= 0 && up < 0) return;
+        down = now;
+        up = -1;
+    }
+
+    /** The fight is watched again: it comes up, the lowest row first. */
+    public void high(long now) {
+        if (down >= 0 && up < 0 && !over) up = now;
+    }
+
+    /** Whether the fight is over. */
+    private boolean over;
+
+    /** The last enemy has fallen, or the band has: what stands up from the ground goes down and does not come up again. */
+    public void over(long now) {
+        over = true;
+        if (down < 0 || up >= 0) down = now;
+        up = -1;
+    }
+
+    /** Whether what stands up from the ground is down now, for a scene. */
+    public boolean lies(long now) {
+        return down >= 0 && (up < 0 || now < up);
+    }
+
+    /** Whether so high a block of a look is out of a scene's way. */
+    private boolean sunk(Laid l, int above, long now) {
+        if (above == 0 || down < 0 || l.born > down) return false;
+        return up < 0 ? now >= down + SINKS * (l.tall - above) : now < up + RISES * (above - 1);
     }
 
     // ---- what is there
@@ -268,7 +319,7 @@ public final class Grounds {
     /** Whether any cell still changes by itself after this moment: something grows, passes or goes back. */
     public boolean moving(long now) {
         for (Laid l : laid.values()) if (now <= l.born + l.last || l.left >= 0) return true;
-        return false;
+        return down >= 0 && now <= (up < 0 ? down : up) + 600;
     }
 
     /**
@@ -282,7 +333,7 @@ public final class Grounds {
             for (Change c : l.changes) {
                 if (now < l.born + c.in || c.until > 0 && now >= l.born + c.until) continue;
                 if (l.left >= 0 && now >= l.left + c.out) continue;
-                if (c.row > l.rows && l.look.rows > 0) continue;
+                if (c.row > l.rows && l.look.rows > 0 || sunk(l, c.above, now)) continue;
                 out.put(c.cell, c.block);
             }
         }
@@ -292,13 +343,16 @@ public final class Grounds {
     // ---- a look worked out on the ground that is there
 
     private static List<Change> plan(Look look, Place p, int rows, long seed, Lane lane, Floor floor, List<Foot> feet) {
-        boolean line = look.shape.equals("line"), cross = look.shape.equals("cross"), ring = look.shape.equals("ring"), patch = look.shape.equals("patch");
+        boolean line = look.shape.equals("line"), cross = look.shape.equals("cross"), ring = look.shape.equals("ring"), patch = look.shape.equals("patch"), niche = look.shape.equals("niche");
         double along = p.along > 0 ? p.along : look.along, across = p.across > 0 ? p.across : look.across, edge = look.edge();
+        Foot whom = null;                                           // whom a niche is built round: its wall follows that body's own box, a cell away from it
+        if (niche) for (Foot o : feet) if (whom == null && o.holds(p.f, p.r, 0.05)) whom = o;
+        if (niche && whom == null) whom = new Foot(p.f, p.r, Math.max(0.4, along - 1.1), Math.max(0.4, along - 1.1));
         double length = Math.hypot(p.toF - p.f, p.toR - p.r);
         double df = length > 1e-9 ? (p.toF - p.f) / length : 1, dr = length > 1e-9 ? (p.toR - p.r) / length : 0;
         // the columns it may reach: a square of the world about its middle
         double midF = line ? (p.f + p.toF) / 2 : p.f, midR = line ? (p.r + p.toR) / 2 : p.r;
-        double far = 1.5 + (line ? length / 2 + across * edge : ring ? along + across * edge : Math.max(along, patch ? across : along) * edge * (1 + look.rough));
+        double far = 1.5 + (line ? length / 2 + across * edge : niche ? Math.max(whom.along, whom.across) + WALL + look.across * edge : ring ? along + across * edge : Math.max(along, patch ? across : along) * edge * (1 + look.rough));
         double cx = lane.x + lane.fx * midF + lane.rx * midR, cz = lane.z + lane.fz * midF + lane.rz * midR;
         List<Change> out = new ArrayList<>();
         List<double[]> when = new ArrayList<>();
@@ -321,6 +375,10 @@ public final class Grounds {
                 } else if (ring) {
                     away = Math.hypot(f - p.f, r - p.r);
                     q = Math.abs(away - along) / (across * wander);
+                } else if (niche) {
+                    double u = Math.max(0, Math.abs(f - p.f) - whom.along), v = Math.max(0, Math.abs(r - p.r) - whom.across);
+                    away = Math.hypot(f - p.f, r - p.r);
+                    q = Math.abs(Math.pow(Math.pow(u, 4) + Math.pow(v, 4), 0.25) - WALL) / look.across;
                 } else if (patch) {
                     double u = Math.abs(f - p.f) / along, v = Math.abs(r - p.r) / across;
                     away = Math.hypot(f - p.f, r - p.r);
@@ -350,7 +408,8 @@ public final class Grounds {
                 }
                 boolean flat = true;
                 if (band != null) {
-                    int high = !band.rows ? band.high : look.open && r > p.r + 0.6 ? Math.min(rows, 1) : rows;
+                    int high = !band.rows ? band.high > 0 && look.hold == 0 && (r > p.r + 0.3 * along && !line || hides(f, r, band.high, feet)) ? 0 : band.high : niche ? niche((f - p.f) / (whom.along + WALL), (r - p.r) / (whom.across + WALL), rows, chance(x, z, 9, seed)) : look.open && r > p.r + 0.6 ? Math.min(rows, 1) : rows;
+                    while (niche && high > 0 && hides(f, r, high, feet)) high--;           // (no higher than whoever stands behind it is seen over)
                     flat = high == 0;
                     column(out, x, top, z, high, band, look, floor.plant(x, z), chance(x, z, 5, seed));
                     if (high < -1 && !band.walls.isEmpty()) deep.add(new int[]{x, top, z, -high, look.bands.indexOf(band), before});
@@ -385,20 +444,54 @@ public final class Grounds {
             double[] w = when.get(i);
             int in = (int) Math.round(look.grow * (w[0] + w[1])) + c.in;
             int back = (int) Math.round(look.fade * (last - w[0] + w[1])) + 1;
-            out.set(i, new Change(c.cell, c.block, in, look.hold > 0 ? in + look.hold : 0, back, c.row));
+            out.set(i, new Change(c.cell, c.block, in, look.hold > 0 ? in + look.hold : 0, back, c.row, c.above));
         }
         return out;
+    }
+
+    /** How far a block that stands up hides the ground behind it from the fight's eye, which stands on the near side (r) and looks 33 degrees down, blocks a block of height. */
+    private static final double SHADE = 1.54;
+
+    /**
+     * Whether what a move throws up there would stand before somebody's legs (Dec 24: the rim of a meteor's crater hid the front row up to the waist): then it lies level. On
+     * the near side of its middle nothing is thrown up at all.
+     */
+    private static boolean hides(double f, double r, int high, List<Foot> feet) {
+        for (Foot o : feet) {
+            double behind = r - (o.r + o.across);
+            if (Math.abs(f - o.f) < o.along + 0.7 && behind > -0.5 && behind < SHADE * high + 0.5) return true;
+        }
+        return false;
+    }
+
+    /** How far from a body's box the middle of the wall round it is, blocks: the cells next to it stay level. */
+    static final double WALL = 1.0;
+
+    /**
+     * How high the wall round a body is at a place of it, -1 to 1 along and across (Dec 24: round a large one it was a half-open box with a pillar standing apart): whole
+     * behind it, stepped down along its sides, a row or none before it, where the fight is watched from, so that the body stands in it as in a niche.
+     */
+    static int niche(double f, double r, int rows, double chance) {
+        if (r > 0.3) return Math.abs(f) < 0.6 ? 0 : Math.min(rows, 1);
+        if (r > -0.4) return Math.max(1, rows - 1 - (r > 0 && rows > 2 ? 1 : 0));
+        return Math.max(1, rows - (chance < 0.3 ? 1 : 0));
+    }
+
+    /** How many rows what stands round a body has where nobody says it: as high behind it as it is itself, three at the least (a larva: two). */
+    public static int rows(Look look, Stage.Size box) {
+        return look == null || !look.shape.equals("niche") || look.rows == 0 ? 0 : (int) Math.max(box.tall() < 1 ? 2 : 3, Math.min(5, Math.round(0.95 * box.tall()) + 1));
     }
 
     /** The cells of one column: flat, raised by so many blocks, or sunk. */
     private static void column(List<Change> out, int x, int top, int z, int high, Band band, Look look, boolean plant, double pick) {
         String floor = pick(band.floor, pick), own = "=" + x + "," + top + "," + z;
         if (floor == null || floor.equals("same")) floor = own;
+        if (high == 0 && floor.endsWith("_Half")) floor = floor.substring(0, floor.length() - 5);        // (what was to stand up lies level)
         if (high >= 1) {
             String under = band.under != null ? band.under : own;
             boolean half = floor.endsWith("_Half");
             out.add(new Change(new Cell(x, top, z), under, 0, 0, 0, 0));
-            for (int i = 1; i <= high; i++) out.add(new Change(new Cell(x, top + i, z), i == high || band.rows && !half ? i == high ? floor : under : under, 45 * (i - 1), 0, 0, band.rows ? i : 0));
+            for (int i = 1; i <= high; i++) out.add(new Change(new Cell(x, top + i, z), i == high || band.rows && !half ? i == high ? floor : under : under, 45 * (i - 1), 0, 0, band.rows ? i : 0, i));
             return;
         }
         if (plant) out.add(new Change(new Cell(x, top + 1, z), "", 0, 0, 0, 0));       // what grew there is gone while this lies there

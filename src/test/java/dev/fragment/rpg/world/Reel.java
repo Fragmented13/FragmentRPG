@@ -47,6 +47,8 @@ import java.util.Map;
  *                                            move Mage "Lava Wave" [land] [Name+Name+Name]    a hero's move, on enemies of a land (or on these)
  *                                            move "Trork Chieftain" Earthsplitter [land]      an enemy's, on the band
  *                                            fight 7 [land] [Name+Name]      a whole fight by lot
+ *                                            road 7 5 [Tank+Ranger+Mage+Healer]    (q1) the fifth fight of a simulated journey, whole, with the forms and cards its band has by then; or "Feastmaster": the one against him
+ *                                            roads 1 20 [Tank+Ranger+Mage+Healer]  (q1) no film: every fight of the journeys 1 to 20 in a line each, with how it ended and what the band had
  *                                            victory 7 [land] [Name+Name] [n]    the end of a fight by lot, the n-th won, and what it gives, in the player's own eyes
  *                                            scene "Trork Chieftain" enters+falls+won [company+company] [n]    a boss's moments, one after another
  */
@@ -75,6 +77,11 @@ public final class Reel {
             case "form" -> r.form(args.get(2), args.size() > 3 ? Integer.parseInt(args.get(3)) : 0);
             case "trick" -> r.trick(args.get(2));
             case "move" -> r.move(args.get(2), args.get(3), args.size() > 4 ? Integer.parseInt(args.get(4)) : 0, args.size() > 5 ? List.of(args.get(5).split("\\+")) : null);
+            case "roads" -> {
+                roads(args.get(0), Long.parseLong(args.get(2)), Long.parseLong(args.get(3)), args.size() > 4 ? args.get(4) : "coop");
+                return;
+            }
+            case "road" -> r.road(Long.parseLong(args.get(2)), args.get(3), args.size() > 4 ? args.get(4) : "coop");
             case "fight" -> r.fight(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 ? List.of(args.get(4).split("\\+")) : null);
             case "victory" -> r.victory(Long.parseLong(args.get(2)), args.size() > 3 ? Integer.parseInt(args.get(3)) : 1, args.size() > 4 && !args.get(4).equals("-") ? List.of(args.get(4).split("\\+")) : null, args.size() > 5 ? Integer.parseInt(args.get(5)) : 0);
             case "scene" -> r.scene(args.get(2), List.of(args.get(3).split("\\+")), args.size() > 4 && !args.get(4).equals("-") ? List.of(args.get(4).split("\\+")) : List.of(), args.size() > 5 ? Integer.parseInt(args.get(5)) : 0);
@@ -82,12 +89,106 @@ public final class Reel {
         }
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("title", title);
-        row.put("tick", Board.TICK);
+        row.put("tick", Board.TICK * EVERY);
         row.put("frames", r.frames);
         try (PrintWriter w = new PrintWriter(args.get(0), "UTF-8")) {
             w.println(new Gson().toJson(row));
         }
-        System.out.println(title + ": " + r.frames.size() + " frames, " + r.frames.size() * Board.TICK / 1000.0 + " s");
+        System.out.println(title + ": " + r.frames.size() + " frames, " + r.frames.size() * EVERY * Board.TICK / 1000.0 + " s");
+    }
+
+    // ---- (q1) the fights of a journey, with a band that has grown
+
+    /** Of so many of the board's steps one is kept (-Dreel.every=4: a whole fight in five pictures a second). */
+    private static final int EVERY = Integer.getInteger("reel.every", 1);
+
+    /** Every fight of a journey, played by the simulator's player; told: each before it is played. False: enough. */
+    interface Met {
+        boolean fights(dev.fragment.rpg.rules.Journey j, int nth);
+    }
+
+    static void travel(Rules k, long seed, String band, Met met) {
+        dev.fragment.rpg.rules.sim.SimTraveller t = new dev.fragment.rpg.rules.sim.SimTraveller(k, DATA);
+        dev.fragment.rpg.rules.Journey j = dev.fragment.rpg.rules.sim.JourneySim.journey(k, DATA, band, new Rng(seed), null);
+        int nth = 0;
+        while (j.step() != dev.fragment.rpg.rules.Journey.Step.OVER) {
+            if (j.step() == dev.fragment.rpg.rules.Journey.Step.FIGHT) {
+                if (!met.fights(j, ++nth)) return;
+                if (j.step() != dev.fragment.rpg.rules.Journey.Step.FIGHT) continue;          // it was played there
+            }
+            j = t.step(j);
+        }
+    }
+
+    /** What a hero has grown: the forms of its spells and how many cards. */
+    private static String grown(Unit u) {
+        dev.fragment.rpg.rules.growth.Grown g = u.grown;
+        return u.name + (g == null || g.taken == null ? "" : " " + g.taken.forms.values() + " " + g.taken.cards.size() + " cards");
+    }
+
+    private static List<String> names(List<Unit> of) {
+        return of.stream().map(u -> u.name).toList();
+    }
+
+    private static void roads(String out, long from, long to, String band) throws java.io.IOException {
+        try (PrintWriter w = new PrintWriter(out, "UTF-8")) {
+            for (long s = from; s <= to; s++) {
+                long seed = s;
+                Rules k = Rules.play();
+                k.lay("foes");
+                travel(k, s, band, (j, nth) -> {
+                    dev.fragment.rpg.rules.Journey.Meeting m = j.meeting();
+                    String had = String.join("; ", j.party().stream().map(Reel::grown).toList()), foes = names(m.foes()).toString();
+                    int land = j.where().land();
+                    Fight f = j.fight(null);
+                    f.play(new SimPlayer(k, DATA));
+                    Fight.Result r = f.result;
+                    j.fought(f);
+                    w.println(seed + " " + nth + " land " + land + " " + m.kind() + " " + (r.win ? "won" : "LOST") + " in " + r.rounds + " rounds, " + r.downs + " downs; " + foes + " | " + had);
+                    return true;
+                });
+            }
+        }
+    }
+
+    /** One fight of a journey, whole. */
+    private void road(long seed, String which, String band) {
+        Rules k = Rules.play();
+        k.lay("foes");
+        boolean[] done = {false};
+        travel(k, seed, band, (j, nth) -> {
+            boolean it = Character.isDigit(which.charAt(0)) ? nth == Integer.parseInt(which) : names(j.meeting().foes()).contains(which);
+            if (!it) return true;
+            StagePlayer.Options opt = new StagePlayer.Options();
+            opt.walks = true;
+            opt.won = nth - 1;
+            StagePlayer stage = new StagePlayer(k, Actions.defaults(), opt);
+            Fight f = j.fight(stage);
+            stage.watch(f.party, f.foes);
+            board = new Board(LOOK, f.party, f.foes, false);
+            SimPlayer sim = new SimPlayer(k, DATA);
+            int[] n = {0};
+            while (true) {
+                Unit u = f.advance();
+                Segment seg = stage.take();
+                board.begin(seg);
+                watch(seg);
+                long t0 = board.now;
+                board.to(seg.length, b -> {
+                    if (n[0]++ % EVERY != 0) return;
+                    Beat act = null;
+                    for (Beat x : seg.beats) if (x.start <= b.now - t0 && x.unit != null && x.move != null) act = x;
+                    Map<String, Object> o = frame("");
+                    if (act != null) o.put("act", act.unit.name + ": " + act.move);
+                    frames.add(o);
+                });
+                if (u == null) break;
+                Plays.answer(f, sim, u);
+            }
+            done[0] = true;
+            return false;
+        });
+        if (!done[0]) throw new IllegalArgumentException("journey " + seed + " has no fight " + which);
     }
 
     // ---- the four kinds
@@ -423,6 +524,7 @@ public final class Reel {
             said.add(o);
         }
         f.put("numbers", said);
+        if (b.looks) f.put("about", b.about == null ? "the band" : b.about.name);
         return f;
     }
 }

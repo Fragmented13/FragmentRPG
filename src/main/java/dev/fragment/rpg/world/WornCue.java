@@ -172,6 +172,7 @@ final class WornCue implements Runner {
 
     /** A WORN cue: what a form puts on a body. */
     void play(BattleUnit u, Cue c, long now) {
+        if (c.what.equals("over")) state.over(now);                 // the last enemy has fallen: nobody's in particular
         if (u == null) return;
         bodies.computeIfAbsent(u, k -> body(u));
         if (!state.cue(u, c, now)) Quiet.note("a worn cue nobody knows: " + c);
@@ -246,7 +247,7 @@ final class WornCue implements Runner {
         if (on == null) {                               // on its near side, on the line from there to the eye
             Stage.HitPlace p = Stage.hit(box, b.enemy(), false, lane, from, new Stage.Picture(box.tall(), 0, 0, 0), hit);
             Vector3d w = a.at(p.f(), p.r(), 0);
-            return new Placed(new Vector3d(w.x, feet.y + p.up(), w.z), Prop.yaw(a, p.toF(), p.toR()), 1);
+            return new Placed(new Vector3d(w.x, feet.y + p.up(), w.z), Prop.yaw(a, p.toF(), p.toR()), Wear.side(box));
         }
         double f = lane[0] + (b.enemy() ? -1 : 1) * on.ahead(), r = lane[1];
         Vector3d w = a.at(f, r, 0);

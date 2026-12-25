@@ -5,14 +5,16 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 /**
  * A blow's number and its word where it lands (Pops.ui), in digits cut as pictures: larger than the game's own, and larger still
  * for a crit. Each comes in small, swells past its size and settles, stands, then rises and is gone, in steps the server sends;
- * it follows the body it belongs to while the camera moves. Eight can stand at once; a second one on the same body stands over
- * the first. look.json kit.numbers says who draws a number: "hud" this, "game" Hytale's own damage number.
+ * it follows the body it belongs to while the camera moves. Eight can stand at once; a second one on the same body stands a full line over
+ * the first, or beside it where the move's ribbon is. look.json kit.numbers says who draws a number: "hud" this, "game" Hytale's own damage number.
  */
 final class Pops {
     static final int SLOTS = 8, DIGITS = 5;
     /** How far two digits' outlines reach into each other (design/render/thin5.py DIGIT_OUT, both sides). */
     static final int LAP = 6;
     static final long STEP_MS = 45, STAY_MS = 900;
+    /** The line of its group on which a number stands. */
+    static final int FOOT = 92;
 
     /** The colours a number is cut in (the kit's Num<tone>_ digits). */
     enum Tone {
@@ -33,6 +35,8 @@ final class Pops {
     /** The word each came with, and where it came in. */
     private final String[] said = new String[SLOTS];
     private final double[][] came = new double[SLOTS][];
+    /** How far each reaches over the place on its body where they all begin, px: what comes after it stands over that. */
+    private final int[] reaches = new int[SLOTS];
     private long turn;
 
     Pops(Battle b) {
@@ -57,13 +61,17 @@ final class Pops {
         String word = w;
         int slot = 0, over = 0;
         for (int i = 1; i < SLOTS; i++) if (until[i] < until[slot]) slot = i;           // the one that ends first gives its place up
-        for (int i = 0; i < SLOTS; i++) if (i != slot && who[i] == u && until[i] > now) over++;
+        for (int i = 0; i < SLOTS; i++) if (i != slot && who[i] == u && until[i] > now) over = Math.max(over, reaches[i]);
         long id = ++turn, end = now + ms;
         until[slot] = end;
         who[slot] = u;
         said[slot] = word;
         came[slot] = here;
-        int mine = slot, rise = over * 62;
+        int high = high(b.kit, tone, number, word), low = low(b.kit, number, word);
+        // a full line over the one before it (Dec 24: "7 Afterglow" lay on "13 Hit"); where that would be under the move's ribbon, beside it
+        boolean fits = over == 0 || here[1] - over - low - GAP - high > TOP;
+        int mine = slot, rise = over == 0 ? 0 : fits ? over + low + GAP : 0, aside = over == 0 || fits ? 0 : (here[0] < 960 ? 1 : -1) * BESIDE;
+        reaches[slot] = fits ? rise + high : over;
         b.runners.add(new Runner() {
             int step = -1, lastX = Integer.MIN_VALUE, lastY;
 
@@ -80,7 +88,7 @@ final class Pops {
                 }
                 int s = (int) ((t - now) / STEP_MS);
                 double[] at = where(u, t);
-                int x = (int) Math.round(at[0]), y = (int) Math.round(at[1]) - rise - lift(t - now, ms);
+                int x = (int) Math.round(at[0]) + aside, y = (int) Math.round(at[1]) - rise - lift(t - now, ms);
                 boolean moved = Math.abs(x - lastX) > 2 || Math.abs(y - lastY) > 2;
                 if (s == step || s > 3 && !moved) return true;
                 UICommandBuilder cmd = new UICommandBuilder();
@@ -105,6 +113,22 @@ final class Pops {
             who[i] = null;
             BattleHud.show(cmd, "#RpgO" + i, false);
         }
+    }
+
+    /** Between two that stand over each other, px; the row over which the ribbon and the rail are; how far beside the first one stands that finds no room over it. */
+    static final int GAP = 4, TOP = 250, BESIDE = 150;
+
+    /** How far a pop reaches over the foot of its number (a word alone: over its own place), px. */
+    static int high(Kit kit, Tone tone, String number, String word) {
+        int h = 0;
+        if (number != null) for (char c : number.toCharArray()) h = Math.max(h, (int) Math.round(kit.get(digit(tone, c)).h() * tone.size));
+        return h > 0 ? h : word == null ? 0 : kit.places.at("RpgO0Word").h();
+    }
+
+    /** ... and under it: its word. */
+    static int low(Kit kit, String number, String word) {
+        Places.At w = kit.places.at("RpgO0Word");
+        return word == null || number == null || number.isEmpty() ? 0 : w.top() + w.h() - FOOT;
     }
 
     /** Small, past its size, back to it: what makes a number land. */
@@ -140,7 +164,7 @@ final class Pops {
             w += (p.w() - LAP) * k;
             h = Math.max(h, (int) Math.round(p.h() * k));
         }
-        int foot = 92;                                          // the number stands on this line of its group, its word under it
+        int foot = FOOT;                                        // the number stands on this line of its group, its word under it
         BattleHud.place(cmd, id, x - size.w() / 2, y - foot, size.w(), size.h());
         double left = size.w() / 2.0 - w / 2;
         for (int i = 0; i < DIGITS; i++) {
