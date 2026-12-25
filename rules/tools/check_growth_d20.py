@@ -36,8 +36,8 @@ class Dice:
 
 class Scene:
     """Heroes and enemies on their places. heroes: "Mage Tank"; foes: "f f b F" (front, back, a capital a big one); grow:
-    "Meteor, Twin Flame:2" (a form, or a card at a step) for whoever it belongs to. (THINGS) "Battleaxe, Long Candle@1, Void Eye": a weapon
-    for its class, a charm for the hero of that seat (left out: 0), a relic for the band."""
+    "Meteor, Twin Flame:2" (a form, or a card at a step) for whoever it belongs to. (THINGS) "Battleaxe:2, Long Candle@1, Void Eye": a weapon
+    for its class (2: the great one), a charm for the hero of that seat (left out: 0), a relic for the band."""
     def __init__(self, heroes, foes, grow="", dice=(), vigil=True):
         SEEN.update(w.split(":")[0].strip() + ":" + (w.split(":") + ["0"])[1] for w in grow.split(",") if w.strip())
         self.log, self.rng = [], Dice()
@@ -57,7 +57,7 @@ class Scene:
                 g = {"forms": {}, "cards": {}, "trophy": None}
                 for w in want:
                     x = G.FORMS.get(w[0]) or G.CARDS.get(w[0])
-                    if x is None and self.wears(g, name, w[0]):
+                    if x is None and self.wears(g, name, w[0], w[1:] == ["2"]):
                         continue
                     if x is None and w[0] not in G.TROPHIES:
                         raise KeyError(w[0])
@@ -111,7 +111,7 @@ class Scene:
         G.round_starts(self.f)
         self.rng.q = list(dice)
 
-    def wears(self, g, name, word):
+    def wears(self, g, name, word, great):
         """(THINGS) Is this word a thing? Then whoever is being made has it on, if it is this hero's."""
         thing, _, seat = word.partition("@")
         x = M.T.ITEMS.get(thing) if M.D["THINGS"] else None
@@ -122,6 +122,7 @@ class Scene:
                 g.setdefault("relics", []).append(thing)
         elif x["cls"] == name if x["kind"] == "weapon" else int(seat or 0) == len(self.p):
             g[x["kind"]] = thing
+            g["great"] = g.get("great", []) + [x["kind"]] * great
         return True
 
     def dice(self, *d):

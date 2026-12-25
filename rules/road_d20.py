@@ -65,12 +65,15 @@ Growth      Each hero is offered three cards of its class at every even level an
             goes from one to the next as he likes. What a stop left and what the next level brings are due together then, and each hero
             is asked for all of it in a row: the stop's form or card, the level's card, the skill to let go. Nothing else is another.
 The chest   (THINGS=1; things.py, content/things.json) A won fight leaves a chest where the last enemy fell: three things lie over it, each for a hero
-            of the band, for its belt or for everybody (offered). It is no step of its own: the band takes one (take_thing) whenever it likes, before,
-            after or between the picks of a level and through the night, until it walks on (arrive), or none: then it has UNTOUCHED gold (go_without).
-            What a thing takes the place of brings OLD gold. A thing taken by the fire lasts through a lost fight, a chest left open then does not.
-            Nothing the band has comes again, nor what the last two chests kept. A pack that ran leaves none, nor does the last boss. Potions are the
-            belt's red bottles: three hang there with the others at the most (things.size), one too many comes as gold. A trader has two things
-            that are worn and two bottles beside his wares (_stall, buy_thing), new ones at every fire and every cart.
+            of the band, for its belt or for everybody (offered). It is no step of its own: the band takes one, of an elite's two (take_thing), whenever
+            it likes, before, after or between the picks of a level and through the night, until it walks on (arrive); for each it could have taken and
+            did not it has UNTOUCHED gold (go_without). What a thing takes the place of brings OLD gold. A thing taken by the fire lasts through a
+            lost fight, a chest left open then does not. Nothing the band has comes again, nor what the last two chests kept; but from the second
+            land on the last of the three may be a weapon or a charm somebody wears: who takes it has the great version of it, its rule a step
+            further. A pack that ran leaves none, nor does the last boss. Stars, 0 to 3, say how well the fight was fought (_stars).
+            Potions are the belt's red bottles: three hang there with the others at the most (things.size), one too many comes as gold. A trader has two
+            things that are worn and two bottles beside his wares (_stall, buy_thing), new ones at every fire and every cart. stock: which weapons
+            and charms there are in all of these, for a player who has not found them all yet.
 Losing      The band wakes at its last fire (as the night began, its tasks to choose again), or at the land's gate if none
             was lit since; that day is walked again, with new draws. The second loss ends the run.
 
@@ -301,8 +304,9 @@ class Journey:
     """One run. step: WALK (the next stop is in sight), FORK, PLACE, EVENT, NIGHT, OVER. Each call is one answer of the
     player's. player (this module by default) answers what the Java asks as a PICK: the lesson, the redraw."""
 
-    def __init__(self, kind, rng, fails_allowed=2, recent=None, player=None, seen=None):
+    def __init__(self, kind, rng, fails_allowed=2, recent=None, player=None, seen=None, stock=None):
         self.kind, self.rng, self.allowed, self.recent = kind, rng, fails_allowed, tuple(recent or ())
+        self.stock = stock                      # (THINGS) the weapons and charms in the chests and at the traders' (things.stock); None: all of them
         self.player = player or sys.modules[__name__]
         self.seen = seen                        # collects every fight as rules_d20.run's seen has it
         self.scale = M.party_scale(kind)
@@ -374,8 +378,8 @@ class Journey:
             p.sigc, p.flips, p.cp_uses, p.sides, p.vigils = sig, flips, uses, sides, vigils
         self.ahead = self.place = self.event = self.ways = None
         if M.D["THINGS"]:                       # what lay open that evening is gone, for this waking and the next
-            self._kept(r)
-            self._kept(self.r)
+            self._shuts(r)
+            self._shuts(self.r)
         if step == "NIGHT":
             say("  they wake at their last fire: %s", self.where())
             self._camp()
@@ -565,7 +569,7 @@ class Journey:
             if M.NOTE:
                 say("  the meal: %s", self.health())
         if M.D["THINGS"] and self.at < LANDS * len(LAND) - 1:      # (the last boss leaves nothing: the run is won)
-            self._chest(a)
+            self._chest(a, res)
         if M.D["CARDS"]:
             for seat, got in res.get("cdeeds", {}).items():
                 mine = self.state["cdeeds"].setdefault(seat, {})
@@ -616,22 +620,37 @@ class Journey:
     def _band(self):
         return [(s, self.party[s].name) for s in self.heroes()]
 
-    def _chest(self, a):
-        """A chest where the last enemy fell: things.chest's three, open until the band walks on."""
-        kind = a["kind"] if a["kind"] in ("elite", "mini", "boss") else "fight"
+    def _plan(self, a):
+        """What chest a pack guards (things.json "chests")."""
+        return a["kind"] if a["kind"] in ("elite", "mini", "boss") else "fight"
+
+    def box(self):
+        """The box that stands behind the pack in sight, for whoever shows it before it is won: wood, iron, gold; None: there is none."""
+        a = self.ahead
+        return M.T.DATA["chests"][self._plan(a)]["box"] if M.D["THINGS"] and a["kind"] in PACKS and self.at < LANDS * len(LAND) - 1 else None
+
+    def _stars(self, a, res):
+        """How well a fight was fought, 0 to 3: nobody fell; it was done in STAR_ROUNDS rounds (against a mini-boss or a boss STAR_BIG); one great hit, a
+        crit that killed or two felled with one move."""
+        quick = n("STAR_BIG" if a["kind"] in ("mini", "boss") else "STAR_ROUNDS")
+        return int(res["downs"] == 0) + int(res["rounds"] <= quick) + int(res.get("g", {}).get("great hit", 0) > 0)
+
+    def _chest(self, a, res):
+        """A chest where the last enemy fell: things.chest's three, open until the band walks on or has taken what it may."""
+        plan = self._plan(a)
         left = [x for kept in self.r["left"] for x in kept]
-        on = M.T.chest(kind, [f.name for f in a["foes"]], self._band(), self.state, left, self.rng)
-        self.r["chest"] = dict(box=M.T.DATA["chests"][kind]["box"], at=self.at, holds=self._pays(a), on=on)
+        on = M.T.chest(plan, [f.name for f in a["foes"]], self._band(), self.state, left, self.rng, self.land(), self.stock)
+        self.r["chest"] = dict(box=M.T.DATA["chests"][plan]["box"], at=self.at, take=M.T.DATA["chests"][plan]["take"], stars=self._stars(a, res), holds=self._pays(a), on=on)
         if M.NOTE:
-            say("  a chest (%s): %s", self.r["chest"]["box"], " | ".join(self.told_of(x) for x in on))
+            say("  a chest (%s, stars %d): %s", self.r["chest"]["box"], self.r["chest"]["stars"], " | ".join(self.told_of(x) for x in on))
 
     def told_of(self, one):
-        return (self.party[one["seat"]].name + ": " if one["seat"] is not None else "") + one["id"]
+        return (self.party[one["seat"]].name + ": " if one["seat"] is not None else "") + M.T.called(one)
 
     def offered(self):
-        """What lies over the chest that is open: (thing, whose: a seat or None, what it would take the place of or None) each; none: []."""
+        """What lies over the chest that is open: (the thing: its id, its seat or None, great or not; what it would take the place of or None) each; none: []."""
         c = self.r.get("chest")
-        return [(x["id"], x["seat"], M.T.instead(self.state, x)) for x in c["on"]] if c else []
+        return [(x, M.T.instead(self.state, x)) for x in c["on"]] if c else []
 
     def _in_both(self, do):
         """What is done with a chest is done in the night's copy too, while it lies open there: a loss wakes the band with what it took."""
@@ -640,7 +659,7 @@ class Journey:
         do(self.state, self.r)
 
     def take_thing(self, i):
-        """One of them is the band's, the others stay. What it takes the place of becomes OLD gold."""
+        """One of them is the band's. What it takes the place of becomes OLD gold. An elite's chest gives two; then, or once nothing is left, it shuts."""
         c = self.r.get("chest")
         if not c or not 0 <= i < len(c["on"]):
             raise ValueError("no such thing here")
@@ -650,28 +669,34 @@ class Journey:
         def do(state, r):
             if M.T.put(state, one, self._band()):
                 r["gold"] += int(n("OLD"))
-            self._kept(r, i)
+            c = r["chest"]
+            c["on"].pop(i)
+            c["take"] -= 1
+            if c["take"] <= 0 or not c["on"]:
+                self._shuts(r)
         self._in_both(do)
         self._worn_all()
         say("  takes %s%s", self.told_of(one), " for %s, gold +%d" % (old, n("OLD")) if old else "")
 
-    def _kept(self, r, i=None):
-        """The chest closes over what nobody took: nothing of it comes in the next two."""
+    def _shuts(self, r):
+        """The chest shuts over what nobody took: nothing of it comes in the next two."""
         c = r.get("chest")
         if c:
-            r["left"] = (r["left"] + [[x["id"] for k, x in enumerate(c["on"]) if k != i]])[-2:]
+            r["left"] = (r["left"] + [[x["id"] for x in c["on"]]])[-2:]
             r["chest"] = None
 
     def go_without(self):
-        """The band leaves all of it: UNTOUCHED gold."""
-        if not self.r.get("chest"):
+        """The band leaves the rest: UNTOUCHED gold for each thing it could still have taken."""
+        c = self.r.get("chest")
+        if not c:
             raise ValueError("no chest here")
+        gold = int(n("UNTOUCHED")) * min(c["take"], len(c["on"]))
 
         def do(state, r):
-            self._kept(r)
-            r["gold"] += int(n("UNTOUCHED"))
+            self._shuts(r)
+            r["gold"] += gold
         self._in_both(do)
-        say("  leaves the chest: gold +%d", n("UNTOUCHED"))
+        say("  leaves the chest: gold +%d", gold)
 
     def _worn_all(self):
         """Everyone's things read again: health within its most, the Armour of who stands in a front that had nobody kept."""
@@ -683,7 +708,7 @@ class Journey:
 
     def _stall(self):
         """What a trader has here beside his wares."""
-        self.r["stall"] = M.T.stall(self._band(), self.state, self.rng)
+        self.r["stall"] = M.T.stall(self._band(), self.state, self.rng, self.stock)
         if M.NOTE:
             say("  the trader has %s", " | ".join(self.told_of(x) for x in self.r["stall"]))
 
@@ -1975,7 +2000,7 @@ def shop(j):
         best, v = None, 0.0
         for i, one in enumerate(j.r["stall"]):
             if j.sells_thing(i) is None:
-                x = offer_worth(j, one["id"], one["seat"], M.T.instead(j.state, one)) - j.cost(i) * n("W_GOLD")
+                x = offer_worth(j, one, M.T.instead(j.state, one)) - j.cost(i) * n("W_GOLD")
                 if x > v:
                     best, v = i, x
         if best is None:
@@ -1983,25 +2008,31 @@ def shop(j):
         j.buy_thing(best)
 
 
-def thing_worth(j, name, seat):
+def thing_worth(j, name, seat, great=False):
     """(THINGS) What a thing is worth to it from here on, for whoever has it: its "w", measured from a journey's start (tools/things_d20.py; a charm's by the
     class that wears it), as much of it as the journey is still long; a bottle's, that of one use."""
     x = M.T.ITEMS[name]
-    w = x["w"] if not isinstance(x["w"], dict) else x["w"].get(j.party[seat].name, 0.0)
+    w = (x["great"] if great else x)["w"]
+    w = w if not isinstance(w, dict) else w.get(j.party[seat].name, 0.0)
     return w if x["kind"] == "bottle" else w * (1.0 - j.at / float(LANDS * len(LAND)))
 
 
-def offer_worth(j, name, seat, old):
-    """... and beside what it takes the place of, which leaves a little gold."""
-    v = thing_worth(j, name, seat)
-    return v if old is None else v - thing_worth(j, old, seat) + gold_worth(j, n("OLD"))
+def offer_worth(j, one, old):
+    """... beside what it takes the place of, which leaves a little gold; of a great one, beside the plain one its hero has."""
+    v = thing_worth(j, one["id"], one["seat"], bool(one.get("great")))
+    if one.get("great"):
+        return v - thing_worth(j, one["id"], one["seat"])
+    if old is None:
+        return v
+    kind = M.T.ITEMS[old]["kind"]
+    return v - thing_worth(j, old, one["seat"], kind in (j.state["grown"].get(one["seat"], {}).get("great") or ())) + gold_worth(j, n("OLD"))
 
 
 def pick_thing(j):
     """(THINGS) A chest is open: it takes the one worth most to it, the first of equals, or the gold for leaving it."""
     best, v = None, gold_worth(j, n("UNTOUCHED"))
-    for i, (name, seat, old) in enumerate(j.offered()):
-        x = offer_worth(j, name, seat, old)
+    for i, (one, old) in enumerate(j.offered()):
+        x = offer_worth(j, one, old)
         if x > v:
             best, v = i, x
     if best is None:
@@ -2081,7 +2112,7 @@ def spend_night(j):
 def play(j):
     """The simulated player from where the journey stands to its end."""
     while j.step != "OVER":
-        if M.D["THINGS"] and j.r["chest"]:
+        while M.D["THINGS"] and j.r["chest"]:
             pick_thing(j)
         if j.step == "WALK":
             drinks(j)
@@ -2097,10 +2128,10 @@ def play(j):
     return j
 
 
-def run(kind, rng, fails_allowed=2, seen=None, recent=None):
+def run(kind, rng, fails_allowed=2, seen=None, recent=None, stock=None):
     """rules_d20.run with ROAD=2: the same answer in the same shape. cleared and lost_at are on the old scale of 27 stages, so
     that its tables read them; stops is how far the band came of the journey's thirty."""
-    j = play(Journey(kind, rng, fails_allowed, recent, seen=seen))
+    j = play(Journey(kind, rng, fails_allowed, recent, seen=seen, stock=stock))
     st = j.stage() if j.at < LANDS * len(LAND) else None
     return dict(cleared=27 if j.won else st["stage"] - 1, stops=j.at, mins=j.mins, lost_at=j.lost_at, bought=j.state["bought"],
                 tally=dict(events=[dict(id=e) for e in j.r["events"]]), state=j.state, journey=j)

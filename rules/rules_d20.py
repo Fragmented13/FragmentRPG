@@ -538,7 +538,9 @@ D = dict(
         # the trader (at every camp), his cart on the road, a shrine
         P_POTION=30, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=0.25, BOWL=20, BOWL_DIE=1,
         P_THING=60, P_BOTTLE=25, OLD=10, UNTOUCHED=10,      # (THINGS) ... a weapon or a charm at the trader's, a bottle; what one brings that another
-                                        # takes the place of; what a chest leaves the band that takes nothing of it
+                                        # takes the place of; what a chest leaves the band for each thing it could have taken and did not
+        GREAT=0.5,      # ... the chance that a chest from the second land on holds the great version of one that is worn, while somebody has an empty place
+        STAR_ROUNDS=3, STAR_BIG=6,      # ... a star for a fight won in so many rounds, one against a mini-boss or a boss in so many
         # the places. PLACES: 1, the three of 0.7.0; 2, with the Singing Stones and the Lantern Fox (Dec 22; road.json's "set")
         PLACES=1,
         QUIET=15, ROOF=5, RICH=15, STONES=0.1, SHORT=0.35, LONG=0.08, FALL=0.15,

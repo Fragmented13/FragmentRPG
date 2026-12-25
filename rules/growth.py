@@ -160,12 +160,12 @@ OWN = dict(
     STEP_SELF=0,        # 1: Step In covers him as well
     SCARS=0,            # a face that hit him never does again: 1 him, 2 his rank, 3 the band
     # (THINGS) what only a thing gives (rules/things.py)
-    SPARKS=0,           # his Strike throws a spark of each turn, so many at most
+    SPARKS=0,           # so many sparks gather each turn, those of four turns at most: his Strike throws them all
     LOADED=0,           # 1: his Strike must be loaded again after each shot: any other move does it
-    LAST_ACT=0,         # 1: what fells him leaves him one turn first, once a fight
-    SHARE_DRINK=0,      # 1: what he drinks the friend who needs it most has too
-    ALL_CRIT=0,         # 1: his hits are crits, and hits on him
-    RUSH=0,             # 1: two actions in round 1, none in round 2
+    LAST_ACT=0,         # what fells him leaves him so many turns first, once a fight
+    SHARE_DRINK=0,      # 1: what he drinks the friend who needs it most has too; 2: all have
+    ALL_CRIT=0,         # 1: his hits are crits, and hits on him; 2: his alone
+    RUSH=0,             # 1: two actions in round 1, none in round 2; 2: and one in round 2
     CROWN=0,            # 1: the first blow of a fight that would take SIDE_AT of a member's health does nothing
 )
 
@@ -353,9 +353,9 @@ def errors(data):
             err.append("trophy %r" % x.get("id"))
         mods_ok("trophy %s" % x.get("id"), x.get("mods", ()), 1)
         rows_ok("trophy %s" % x.get("id"), x.get("rows", []), 1)
-    for x in data.get("things", ()):            # (THINGS) rules/things.py asks for its own: they are said in the same words, of one step
-        mods_ok("thing %s" % x.get("id"), x.get("mods", ()), 1)
-        rows_ok("thing %s" % x.get("id"), x.get("rows", []), 1)
+    for x in data.get("things", ()):            # (THINGS) rules/things.py asks for its own: they are said in the same words, of so many steps
+        mods_ok("thing %s" % x.get("id"), x.get("mods", ()), x["steps"])
+        rows_ok("thing %s" % x.get("id"), x.get("rows", []), x["steps"])
         verbs_ok("thing %s" % x.get("id"), x.get("do", ()), 1)
     for cls, t in data.get("plain", {}).items():
         if cls not in M.CLASSES or set(t) - {"health", "power", "magic", "mana"} or any(
@@ -519,7 +519,7 @@ def regrow(u):
     if trophy:
         given.append((trophy["name"], 1, trophy))
     mine = T.worn(g) if D["THINGS"] else ()             # (THINGS) its charm, the band's relics, its weapon last
-    given += [(x["id"], 1, x) for x in mine]
+    given += [(x["id"], step, x) for x, step in mine]
     nums, u.own_by = {}, {}
     for src, step, x in given:
         for k, op, v in changes(x.get("mods", ()), step):
@@ -1216,7 +1216,7 @@ def reading(att, t, skl, kept, deg):
         deg = min(deg, GRAZE)
     if t.side == 0 and deg > MISS and shut_by(t, kept) is not None:
         deg = MISS
-    if deg == HIT and own(t, "ALL_CRIT"):
+    if deg == HIT and own(t, "ALL_CRIT") == 1:
         deg = CRIT
     return deg, times
 
@@ -1248,7 +1248,7 @@ def odd(att, tgt, skl):
     else:
         shut = tuple(k for k in range(1, 21) if shut_by(tgt, k) is not None) if tgt.side == 0 and any(
             h.things or "scars" in h.gn for h in tgt.team) else ()
-        k = ("cracked" in att.worn and (1 + bool(att.big or skl["omen"])), "pinned" in att.worn, shut, own(tgt, "ALL_CRIT"))
+        k = ("cracked" in att.worn and (1 + bool(att.big or skl["omen"])), "pinned" in att.worn, shut, own(tgt, "ALL_CRIT") == 1)
     if att.fate is None and not any(k):
         return None
     return (att.fate,) + k
@@ -1379,7 +1379,7 @@ def rolled_on(att, group, out, dice, c, f):
         if att.hero:
             paint_gold(att, out, f)
             if D["THINGS"]:
-                T.shows(att, f)
+                T.shows(att, c, f)
     else:
         att.gn["blank"] = "cracked" in att.worn and kept >= 11 and out[0][1] == MISS
         if "cracked" in att.worn:
@@ -2898,6 +2898,8 @@ def killed(att, b, f):
     if att.side == 0:
         b.cast.kills += 1
         att.gn["felled"] = att.gn.get("felled", 0) + (not b.cast.free)
+        if D["THINGS"] and (b.deg == CRIT or b.cast.kills > 1):         # (THINGS) for a star on the chest: a crit that kills, or two with one move
+            f.count("great hit")
         read(att, b, "kill", f)
         if b.skl["perch"] and b.main:
             f.todo.append(lambda: dive(att, perched(b.skl, b.share), b.tgt, f, b.skl["form"] or b.skl["name"]))
@@ -4369,7 +4371,7 @@ def rows_worth(u, e, s):
     return v
 
 
-ENEMY_WHO = ("beside", "next", "rank", "nearrank", "behind", "otherrank", "others", "another", "all", "all_hit", "burning")
+ENEMY_WHO = ("beside", "next", "rank", "nearrank", "behind", "otherrank", "others", "another", "all", "all_hit", "burning", "front")
 
 
 def verb_worth(u, d, e, s):
@@ -4470,7 +4472,7 @@ WORTH = {
     "cower": lambda u, d, e, s: 0.0 if e.gn.get("truce") else 0.25 * turn_worth(e),      # (whoever the band strikes is free)
     "turn_front": lambda u, d, e, s: 0.25 * turn_worth(e), "hearth": lambda u, d, e, s: 2.0 * mend_worth(u, bite(u)),
     "mend": lambda u, d, e, s: mend_worth(u, d["x"] * (0.7 * M.damage(u, e, s) if d.get("of", "blow") == "blow" else basis(u, e, _bare(d), None))),
-    "shield": lambda u, d, e, s: 0.6 * d["x"] * basis(u, e, _bare(d), None),
+    "shield": lambda u, d, e, s: 0.6 * d["x"] * (0.7 * M.damage(u, e, s) if d.get("of", "blow") == "blow" else basis(u, e, _bare(d), None)),
     "owe": lambda u, d, e, s: 0.03 * d["n"] * max(u.power, u.magic), "keen": lambda u, d, e, s: 0.3 * max(u.power, u.magic),
     "side": lambda u, d, e, s: 0.5 * u.power, "stone": lambda u, d, e, s: 0.6 * u.power, "flip": lambda u, d, e, s: 0.4 * max(u.power, u.magic),
     "sig": lambda u, d, e, s: 0.01 * d["n"] * u.power, "mana": lambda u, d, e, s: 0.4 * (s["cost"] if d.get("of") != "flow" else u.flow),

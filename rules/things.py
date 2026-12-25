@@ -5,8 +5,9 @@ growth.py what a hero has learned, foes.py the enemies, road_d20.py the journey;
 and the chest they come out of. With THINGS=0 nothing here is called and no die is drawn.
 
 A thing is data (rules/content/things.json); this file knows parts, never names. It is said as a card is, in growth.py's words: mods (changes of the
-hero's own numbers or of a move's fields) and rows (when, if, do), always of one step. A hero wears a weapon and a charm beside its trophy, the
-band carries relics and a belt of bottles. A potion is the belt's red bottle: state["potions"] counts those as ever, state["belt"] names the others.
+hero's own numbers or of a move's fields) and rows (when, if, do). A hero wears a weapon and a charm beside its trophy, the band carries relics and a
+belt of bottles. A weapon and a charm have two steps: found once, and great, once the same is found again (from the second land on). A potion is the
+belt's red bottle: state["potions"] counts those as ever, state["belt"] names the others.
 
 The file, in order:
   1  the content and its checks
@@ -20,8 +21,10 @@ The file, in order:
 
 The draws. A die held over an enemy is growth's (hold). A chest, thing by thing: its kind, when the chest asks for one of several (one pick by "kinds");
 whose it is, if one wears it (one pick among those not yet named in this chest, and of them among those who wear nothing of the kind, while there are
-such); which it is (one pick: a charm that suits its hero weighs SUITS, a bottle its "often"). A boss's own relic comes without a draw. A stall: two
-that are worn and two bottles, each as a chest's.
+such); which it is (one pick: a charm that suits its hero weighs SUITS, a bottle its "often"). A boss's own relic comes without a draw. From the second
+land on the last thing of any other chest may be the great version of one a hero wears: while there is such a one, first of all one unit against
+RD.GREAT (none drawn when nobody has an empty place left for what this chest may hold: then it comes), and one pick among them.
+A stall: two that are worn and two bottles, each as a chest's.
 """
 import json
 import os
@@ -32,14 +35,15 @@ DATA, ITEMS = {}, {}
 RED = None                              # the belt's red bottle, which is a potion
 
 KINDS = ("weapon", "charm", "bottle", "relic")
-WORN = ("weapon", "charm", "relics")    # what a hero's growth holds of them, beside its trophy
+WORN = ("weapon", "charm", "relics", "great")   # what a hero's growth holds of them, beside its trophy; great: the kinds whose thing is a great one
+STEPS = {"weapon": 2, "charm": 2, "bottle": 1, "relic": 1}      # found, and found again
 SLOTS = KINDS + ("any", "worn")         # what a chest asks for: a kind, any of three, or one of the two that are worn
 BOXES = ("wood", "iron", "gold")
 AIMS = ("self", "row", "all", "fallen")
 SAY, MORE = 45, 28                      # the longest a text may be with its number in it: letters; and its second look: words
 SUITS = 3                               # how much more often a charm comes for a class it suits
 AT_START = ("status", "ignite", "shield", "sig", "hide", "first", "taunt", "empty")     # a fight begins with nobody's fall
-FIELDS = {"id", "kind", "cls", "item", "who", "say", "more", "mods", "rows", "free", "each", "boss", "road", "aim", "often", "do", "potion", "w"}
+FIELDS = {"id", "kind", "cls", "item", "who", "say", "more", "great", "mods", "rows", "free", "each", "boss", "road", "aim", "often", "do", "potion", "w"}
 
 
 # ---- 1. the content and its checks
@@ -77,7 +81,7 @@ def load(data):
 def errors(data):
     err, seen = [], set()
     for k, plan in data["chests"].items():
-        if plan["box"] not in BOXES or not plan["things"] or any(x not in SLOTS for x in plan["things"]):
+        if plan["box"] not in BOXES or not plan["things"] or any(x not in SLOTS for x in plan["things"]) or not 1 <= plan["take"] <= len(plan["things"]):
             err.append("chest %s: %r" % (k, plan))
     if set(data["kinds"]) != {"bottle", "charm", "weapon"} or any(w <= 0 for w in data["kinds"].values()) or data["belt"] < 1:
         err.append("kinds or belt")
@@ -89,12 +93,17 @@ def errors(data):
         if kind not in KINDS or set(x) - FIELDS:
             err.append("%s: kind %r, fields %r" % (at, kind, sorted(set(x) - FIELDS)))
             continue
-        if not x.get("say") or len(x["say"].replace("{n}", "88")) > SAY:
-            err.append("%s: say is %d letters, %d at most" % (at, len(x.get("say") or ""), SAY))
-        if len(" ".join(x.get("more", ())).split()) > MORE or not x.get("more"):
-            err.append("%s: more is %d words, %d at most" % (at, len(" ".join(x.get("more", ())).split()), MORE))
-        if any(w in " ".join([x["say"]] + list(x["more"])) for w in ("%", " percent")):
-            err.append("%s: a percentage" % at)
+        for y, of in ((x, at), (x.get("great"), at + " great")):
+            if y is None:
+                continue
+            if not y.get("say") or len(y["say"].replace("{n}", "88")) > SAY:
+                err.append("%s: say is %d letters, %d at most" % (of, len(y.get("say") or ""), SAY))
+            if len(" ".join(y.get("more", ())).split()) > MORE or not y.get("more"):
+                err.append("%s: more is %d words, %d at most" % (of, len(" ".join(y.get("more", ())).split()), MORE))
+            if any(w in " ".join([y["say"]] + list(y["more"])) for w in ("%", " percent")):
+                err.append("%s: a percentage" % of)
+        if (STEPS[kind] == 2) != ("great" in x):
+            err.append("%s: a %s's steps" % (at, kind))
         if (kind == "weapon") != ("cls" in x) or (kind == "weapon") != ("item" in x) or (kind == "charm") != ("who" in x) or (
                 kind == "relic") != ("boss" in x) or (kind == "relic") != ("each" in x) or (kind == "bottle") != ("aim" in x and "often" in x):
             err.append("%s: a %s's own fields" % (at, kind))
@@ -110,7 +119,17 @@ def errors(data):
                 err.append("%s: a fight cannot start so" % at)
     if sum(1 for x in data["things"] if x.get("potion")) != 1:
         err.append("one bottle is the potion")
-    return err + G.errors({"forms": (), "cards": (), "knots": (), "things": data["things"]})
+    for kind in ("weapon", "charm"):
+        if sorted(data["stock"][kind]) != sorted(x["id"] for x in data["things"] if x.get("kind") == kind):
+            err.append("stock: every %s once" % kind)
+    return err + G.errors({"forms": (), "cards": (), "knots": (), "things": [dict(x, steps=STEPS.get(x.get("kind"), 1)) for x in data["things"]]})
+
+
+def stock(lands):
+    """The weapons and charms in the chests of a player who has walked so many lands, won or lost: the first of each at the start, one of each more
+    after every land, until all are in."""
+    n = int(DATA["stock"]["first"]) + lands
+    return set(DATA["stock"]["weapon"][:n]) | set(DATA["stock"]["charm"][:n])
 
 
 def of_kind(kind, cls=None):
@@ -120,9 +139,11 @@ def of_kind(kind, cls=None):
 # ---- 2. what a hero wears, turned into the moves it fights with
 
 def worn(g):
-    """What a hero has on (g: its growth), in the order its rows are read: its charm, the band's relics as they were won, its weapon last.
-    (A relic that is done once for the band lies with its first hero alone: put.)"""
-    return [ITEMS[i] for i in ([g["charm"]] if g.get("charm") else []) + list(g.get("relics") or ()) + ([g["weapon"]] if g.get("weapon") else [])]
+    """What a hero has on (g: its growth) and at which step, in the order its rows are read: its charm, the band's relics as they were won, its weapon
+    last. (A relic that is done once for the band lies with its first hero alone: put.)"""
+    def one(kind):
+        return [(ITEMS[g[kind]], 2 if kind in (g.get("great") or ()) else 1)] if g.get(kind) else []
+    return one("charm") + [(ITEMS[i], 1) for i in g.get("relics") or ()] + one("weapon")
 
 
 def dress(u, mine):
@@ -130,11 +151,11 @@ def dress(u, mine):
     learned (regrow has read their numbers and their rows of the fight's moments). The Strike knows its weapon, the free ones too (u.bare); one that
     lands late or must be loaded ("free": "plain") does nothing to a free Strike."""
     moves = u.kit + [u.sig]
-    for x in mine:
+    for x, step in mine:
         weapon = x["kind"] == "weapon"
         u.bare = moves[0]
-        rows = [r for r in G.rows_at(x["id"], x.get("rows", ()), 1) if r.when in G.MOVE_WHENS]
-        ch = [(k.partition("@")[0], k.partition("@")[2], op, v) for k, op, v in G.changes(x.get("mods", ()), 1) if "@" in k]
+        rows = [r for r in G.rows_at(x["id"], x.get("rows", ()), step) if r.when in G.MOVE_WHENS]
+        ch = [(k.partition("@")[0], k.partition("@")[2], op, v) for k, op, v in G.changes(x.get("mods", ()), step) if "@" in k]
         for i, s in enumerate(moves):
             got = [r for r in rows if G.could(r, s, u.name)]
             mods = [(field, op, v) for field, sel, op, v in ch if G.picks(sel, s)]
@@ -165,18 +186,19 @@ def _verb(name, *args):
     return put_
 
 
-@_verb("act", "quick")
+@_verb("act", "quick", "n")
 def _act(u, p, d, b, f, src):
-    """It acts when the move in hand is whole, beside its own turn; quick: with a quick action of its own before."""
+    """It acts when the move in hand is whole, beside its own turn, n times; quick: with a quick action of its own before the first."""
+    n = int(d.get("n", 1))
     if p.hp > 0 and any(e.hp > 0 for e in u.opp):
-        f.tell(u, src, "%s acts at once" % p.name)
-        f.todo.append(lambda: G.act_now(p, 1, f, bool(d.get("quick"))))
+        f.tell(u, src, "%s acts at once%s" % (p.name, ", twice" if n == 2 else ""))
+        f.todo.append(lambda: G.act_now(p, n, f, bool(d.get("quick"))))
 
 
-@_verb("hide")
+@_verb("hide", "n")
 def _hide(u, p, d, b, f, src):
-    """Nobody aims at it until it rolls at an enemy (shows)."""
-    G.wear(p, "unseen", 99, u, src)
+    """Nobody aims at it until its n-th move that rolls at an enemy (shows)."""
+    G.wear(p, "unseen", 99, u, src, n=int(d.get("n", 1)))
     f.tell(u, src, "nobody aims at %s" % p.name)
 
 
@@ -218,13 +240,13 @@ def _foresee(u, t, d, b, f, src):
     G.hold(u, t, f, src)
 
 
-@_verb("store", "x", "max")
+@_verb("store", "x", "max", "n")
 def _store(u, p, d, b, f, src):
-    """x of what the blow did waits for the next mend (rings): the last few alone."""
+    """x of what the blow did waits for the next mend (rings), the last few blows alone; it will go to so many of the band."""
     kept = u.gn.setdefault("bell", [])
     kept.append(d["x"] * b.dmg)
     del kept[:-int(d["max"])]
-    u.gn["bell src"] = src
+    u.gn["bell src"], u.gn["bell n"] = src, int(d.get("n", 1))
     f.tell(u, src, "%d waits for the next heal" % sum(kept))
 
 
@@ -292,17 +314,20 @@ def rushes(u, rnd, f):
 
 
 def rests(u, rnd, f):
-    """(RUSH) Does it sit out this turn: that of the second round?"""
-    if rnd != 2 or not u.hero or not G.own(u, "RUSH"):
+    """(RUSH 1) Does it sit out this turn: that of the second round?"""
+    if rnd != 2 or not u.hero or G.own(u, "RUSH") != 1:
         return False
     f.tell(u, G.card_of(u, "RUSH"), "no turn this round")
     return True
 
 
-def shows(u, f):
-    """A member rolls at an enemy: a cloak that hid it falls."""
+def shows(u, c, f):
+    """A member rolls at an enemy (c: the use of a move): a cloak that hides it from sight for so many moves counts it, once, and falls with the last."""
     w = u.worn.get("unseen")
-    if w is not None and w["turns"] >= 99:
+    if w is None or w["turns"] < 99 or w.get("cast") is c:
+        return
+    w["n"], w["cast"] = w["n"] - 1, c
+    if w["n"] <= 0:
         u.worn.pop("unseen")
         f.tell(u, w["src"], "%s can be seen" % u.name)
 
@@ -335,8 +360,8 @@ def spell(u, s, f):
 
 
 def spark(u, f):
-    """(SPARKS) His turn starts: one spark more, so many at most."""
-    n = min(G.own(u, "SPARKS"), u.gn.get("sparks", 0) + 1)
+    """(SPARKS) His turn starts: so many sparks more, those of four turns at most."""
+    n = min(4 * G.own(u, "SPARKS"), u.gn.get("sparks", 0) + G.own(u, "SPARKS"))
     if n > u.gn.get("sparks", 0):
         u.gn["sparks"] = n
         f.tell(u, G.card_of(u, "SPARKS"), "%d spark%s" % (n, "" if n == 1 else "s"))
@@ -351,11 +376,15 @@ def sparks(u, s, quiet):
 
 
 def rings(u, p, f):
-    """A mend of hers is done: what her Strikes have stored goes with it, to the one it was for; of a mend for several (p None) to the most hurt."""
+    """A mend of hers is done: what her Strikes have stored goes with it, to the one it was for; of a mend for several (p None) to the most hurt. With a
+    great bell the others have as much, the most hurt first."""
     kept = u.gn.pop("bell", None)
-    if kept:
-        p = p if p is not None and p.hp > 0 else M.most_hurt(u.team)
-        G.restore(u, p, int(sum(kept) * M.mend_more(u) + 0.5), f, u.gn["bell src"])
+    if not kept:
+        return
+    p = p if p is not None and p.hp > 0 else M.most_hurt(u.team)
+    rest = sorted((x for x in u.team if x.hp > 0 and x is not p), key=lambda x: (x.hp / float(x.max_hp), x.slot))
+    for x in [p] + rest[:u.gn["bell n"] - 1]:
+        G.restore(u, x, int(sum(kept) * M.mend_more(u) + 0.5), f, u.gn["bell src"])
 
 
 def friend_falls(t, by, f):
@@ -378,7 +407,7 @@ def catches(t, f, now=False):
         src = G.card_of(t, "LAST_ACT")
         t.gn["candle"] = "now" if now else "lit"
         f.count("thing:" + src)
-        f.tell(t, src, "one more turn first (1 left)")
+        f.tell(t, src, "%s first (1 left)" % ("one more turn" if G.own(t, "LAST_ACT") == 1 else "two more turns"))
         if not now:
             f.todo.append(lambda: last_turn(t, f))
     return True
@@ -390,7 +419,7 @@ def dying(p):
 
 
 def last_turn(p, f):
-    G.act_now(p, 1, f)
+    G.act_now(p, G.own(p, "LAST_ACT"), f)
     burns_down(p, f)
 
 
@@ -398,6 +427,8 @@ def burns_down(p, f, own=False):
     """The turn he was left is over (own: it was the one of the order). Who was not mended in it falls now, unless the fight is won."""
     if p.gn.get("candle") != ("now" if own else "lit"):
         return
+    if own and G.own(p, "LAST_ACT") > 1:
+        G.act_now(p, G.own(p, "LAST_ACT") - 1, f)
     p.gn["candle"] = "out"
     if p.hp == 1 and any(e.hp > 0 for e in p.opp):
         p.hp = 0
@@ -411,7 +442,7 @@ def glass(att, skl, out, f):
     told = []
     for tgt, deg, dmg, face, rneed, spell_, kept, need, kill in out:
         h = att if att.side == 0 else tgt
-        if deg == G.CRIT and h not in told and G.own(h, "ALL_CRIT") and M.degree(kept, face, need, spell_, M.crit_from(att, tgt, skl)) == G.HIT:
+        if deg == G.CRIT and h not in told and (G.own(h, "ALL_CRIT") if h is att else G.own(h, "ALL_CRIT") == 1) and M.degree(kept, face, need, spell_, M.crit_from(att, tgt, skl)) == G.HIT:
             told.append(h)
             src = G.card_of(h, "ALL_CRIT")
             f.count("thing:" + src)
@@ -498,21 +529,22 @@ def use(u, name, at, f):
 
 
 def share(u, x, f):
-    """(SHARE_DRINK) What he drinks, the friend who needs it most has too: health for the most hurt, mana for whoever has least of its own."""
-    if not G.own(u, "SHARE_DRINK"):
+    """(SHARE_DRINK) What he drinks, the friend who needs it most has too: health for the most hurt, mana for whoever has least of its own; 2: every friend."""
+    w = G.own(u, "SHARE_DRINK")
+    if not w:
         return
     src, near = G.card_of(u, "SHARE_DRINK"), [p for p in u.team if p is not u and p.hp > 0]
     for d in x["do"]:
         if d["verb"] == "gulp" and near:
-            p = M.most_hurt(near)
-            _gulp(u, p, d, None, f, src)
+            for p in near if w > 1 else [M.most_hurt(near)]:
+                _gulp(u, p, d, None, f, src)
+                f.tell(u, src, "%s drinks too (%d)" % (p.name, p.hp))
             f.count("thing:" + src)
-            f.tell(u, src, "%s drinks too (%d)" % (p.name, p.hp))
         elif d["verb"] == "fill":
             dry = [p for p in near if p.max_mana > 0]
-            if dry:
-                f.count("thing:" + src)
-                _fill(u, min(dry, key=lambda p: (p.mana / float(p.max_mana), p.slot)), d, None, f, src)
+            for p in dry if w > 1 else sorted(dry, key=lambda p: (p.mana / float(p.max_mana), p.slot))[:1]:
+                _fill(u, p, d, None, f, src)
+            f.count("thing:" + src)
 
 
 # ---- 6. the chest, and the trader's stall
@@ -526,18 +558,18 @@ def has(state, heroes):
     return out
 
 
-def one_worn(kind, heroes, state, on, not_, rng):
-    """A weapon or a charm and whose it is. on: what lies there already; not_: what does not come."""
+def one_worn(kind, heroes, state, on, not_, rng, stock_=None):
+    """A weapon or a charm and whose it is. on: what lies there already; not_: what does not come; stock_: what is in the chests (None: everything)."""
     named = {o["seat"] for o in on}
     who = [h for h in heroes if h[0] not in named] or list(heroes)
     who = [h for h in who if not state["grown"].get(h[0], {}).get(kind)] or who
     seat, cls = who[rng.pick([1] * len(who))]
     had = has(state, heroes) | {o["id"] for o in on}
-    pool = [x for x in of_kind(kind, cls if kind == "weapon" else None) if x["id"] not in had]
+    pool = [x for x in of_kind(kind, cls if kind == "weapon" else None) if x["id"] not in had and (stock_ is None or x["id"] in stock_)]
     pool = [x for x in pool if x["id"] not in not_] or pool
     if not pool:                        # its class has them all: a charm in its place
-        return one_worn("charm", heroes, state, on, not_, rng) if kind == "weapon" else None
-    return {"id": pool[rng.pick([SUITS if cls in x.get("who", ()) else 1 for x in pool])]["id"], "seat": seat}
+        return one_worn("charm", heroes, state, on, not_, rng, stock_) if kind == "weapon" else None
+    return dict(id=pool[rng.pick([SUITS if cls in x.get("who", ()) else 1 for x in pool])]["id"], seat=seat)
 
 
 def one_bottle(state, on, not_, rng, red=True):
@@ -545,14 +577,29 @@ def one_bottle(state, on, not_, rng, red=True):
     had = set(state.get("belt", ())) | {o["id"] for o in on} | (set() if red and room(state) > 0 else {RED})
     pool = [x for x in of_kind("bottle") if x["id"] not in had]
     pool = [x for x in pool if x["id"] not in not_] or pool
-    return {"id": pool[rng.pick([x["often"] for x in pool])]["id"], "seat": None}
+    return dict(id=pool[rng.pick([x["often"] for x in pool])]["id"], seat=None)
 
 
-def chest(kind, foes, heroes, state, left, rng):
-    """What rises out of a chest: [{"id", "seat"}], seat None for the band's. kind: fight, elite, mini, boss. foes: the names of who was beaten
-    there. heroes: (seat, class) in seat order. left: what the last two chests kept."""
-    on = []
-    for slot in DATA["chests"][kind]["things"]:
+def one_great(kinds, heroes, state, on, rng):
+    """The great version of one a hero wears, or None: nobody has such a one, or it does not come this time. Of heroes not yet named in this chest first."""
+    worn_ = [(seat, k) for seat, _ in heroes for k in kinds if state["grown"].get(seat, {}).get(k) and k not in (state["grown"][seat].get("great") or ())]
+    if not worn_:
+        return None
+    places = any(not state["grown"].get(seat, {}).get(k) for seat, _ in heroes for k in kinds)
+    if places and rng.unit() >= D["RD"]["GREAT"]:
+        return None
+    named = {o["seat"] for o in on}
+    worn_ = [w for w in worn_ if w[0] not in named] or worn_
+    seat, k = worn_[rng.pick([1] * len(worn_))]
+    return dict(id=state["grown"][seat][k], seat=seat, great=1)
+
+
+def chest(kind, foes, heroes, state, left, rng, land=1, stock_=None):
+    """What rises out of a chest: [{"id", "seat"}], seat None for the band's; great: 1, the great version of what that hero wears. kind: fight, elite,
+    mini, boss. foes: the names of who was beaten there. heroes: (seat, class) in seat order. left: what the last two chests kept."""
+    on, slots = [], DATA["chests"][kind]["things"]
+    for i, slot in enumerate(slots):
+        one = None
         if slot == "relic":
             had = has(state, heroes) | {o["id"] for o in on}
             pool = [x for x in of_kind("relic") if x["id"] not in had]
@@ -560,34 +607,38 @@ def chest(kind, foes, heroes, state, left, rng):
             if mine is None:
                 pool = [x for x in pool if x["id"] not in left] or pool
                 mine = pool[rng.pick([1] * len(pool))] if pool else None
-            one = {"id": mine["id"], "seat": None} if mine else None
-        else:
+            one = dict(id=mine["id"], seat=None) if mine else None
+        elif i == len(slots) - 1 and land > 1:
+            one = one_great(("weapon",) if slot == "weapon" else ("weapon", "charm"), heroes, state, on, rng)
+        if one is None and slot != "relic":
             if slot in ("any", "worn"):
                 may = [k for k in ("bottle", "charm", "weapon") if slot == "any" or k != "bottle"]
                 slot = may[rng.pick([DATA["kinds"][k] for k in may])]
-            one = one_bottle(state, on, left, rng) if slot == "bottle" else one_worn(slot, heroes, state, on, left, rng)
+            one = one_bottle(state, on, left, rng) if slot == "bottle" else one_worn(slot, heroes, state, on, left, rng, stock_)
         if one:
             on.append(one)
     return on
 
 
-def stall(heroes, state, rng):
+def stall(heroes, state, rng, stock_=None):
     """What a trader has beside his own wares: two that are worn, two bottles (his potions are the red ones)."""
     on = []
     for slot in ("worn", "worn", "bottle", "bottle"):
         if slot == "worn":
             slot = ("charm", "weapon")[rng.pick([DATA["kinds"][k] for k in ("charm", "weapon")])]
-        one = one_bottle(state, on, (), rng, False) if slot == "bottle" else one_worn(slot, heroes, state, on, (), rng)
+        one = one_bottle(state, on, (), rng, False) if slot == "bottle" else one_worn(slot, heroes, state, on, (), rng, stock_)
         if one:
             on.append(one)
     return on
 
 
 def instead(state, one):
-    """The thing this one would take the place of, or None: what its hero wears there; of a full belt a red bottle, else the oldest."""
+    """The thing this one would take the place of, or None: what its hero wears there; of a full belt a red bottle, else the oldest. (A great one is the
+    thing its hero has, grown.)"""
     kind = ITEMS[one["id"]]["kind"]
     if kind in ("weapon", "charm"):
-        return state["grown"].get(one["seat"], {}).get(kind)
+        old = state["grown"].get(one["seat"], {}).get(kind)
+        return None if old == one["id"] else old
     if kind == "bottle" and room(state) <= 0:
         return RED if state["potions"] > 0 else state["belt"][0]
     return None
@@ -596,9 +647,13 @@ def instead(state, one):
 def put(state, one, heroes):
     """The thing is the band's from now on. What it takes the place of goes: its name, or None."""
     x, old = ITEMS[one["id"]], instead(state, one)
-    if x["kind"] in ("weapon", "charm"):
-        _grown(state, one["seat"])[x["kind"]] = x["id"]
-    elif x["kind"] == "relic":
+    kind = x["kind"]
+    if kind in ("weapon", "charm"):
+        g = _grown(state, one["seat"])
+        great = [k for k in g.get("great") or () if k != kind] + ([kind] if one.get("great") and g.get(kind) == x["id"] else [])
+        g[kind] = x["id"]
+        g["great"] = great
+    elif kind == "relic":
         state["relics"].append(x["id"])
         for seat, _ in heroes if x["each"] else heroes[:1]:
             _grown(state, seat).setdefault("relics", []).append(x["id"])
@@ -610,6 +665,11 @@ def put(state, one, heroes):
         else:
             state["belt"].append(x["id"])
     return old
+
+
+def called(one):
+    """The name of a thing as it lies there: with "Great" before it for the second step."""
+    return ("Great " if one.get("great") else "") + one["id"]
 
 
 def _grown(state, seat):
@@ -668,16 +728,16 @@ WORTH = {
 
 # ---- 8. the numbers in the texts
 
-def number(x, u):
+def number(x, u, step=1):
     """The number a thing's text gives ({n}) for this hero; None: it has none. A Strike's: what one full blow of it does."""
     strike = (K["STRIKE_MAGIC"] * u.magic if M.bolt(u) else u.power) * SK["Strike"]["mult"] * u.out
     v, any_ = strike, False
     for m in x.get("mods", ()):
         if m["key"] in ("mult@Strike", "each@Strike"):
-            v, any_ = v * (m["mul"] if "mul" in m else m["set"])[0], True
+            v, any_ = v * (m["mul"] if "mul" in m else m["set"])[step - 1], True
     if any_:
         return int(v + 0.5)
-    for d in [d for r in x.get("rows", ()) for d in r["do"]] + list(x.get("do", ())):
+    for d in [d for r in G.rows_at(x["id"], x.get("rows", ()), step) for d in r.do] + list(x.get("do", ())):
         if d["verb"] == "gulp":
             return int(K["POTION"] * u.max_hp + 0.5)
         if "x" in d:
@@ -689,8 +749,8 @@ def number(x, u):
     return None
 
 
-def says(x, u, what="say"):
+def says(x, u, what="say", step=1):
     """A thing's text for this hero: "say", or "more", its second look."""
-    n = number(x, u)
-    t = x["say"] if what == "say" else " ".join(x["more"])
+    n, y = number(x, u, step), x["great"] if step > 1 else x
+    t = y["say"] if what == "say" else " ".join(y["more"])
     return t.replace("{n}", str(n)) if n is not None else t

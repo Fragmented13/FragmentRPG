@@ -5,6 +5,7 @@ says, on laid-out dice, in the scenes of check_growth_d20.py (heroes of 100 Powe
 
   python3 rules/tools/check_things_d20.py [a word of the checks' names]
 """
+import copy
 import os
 import sys
 
@@ -37,8 +38,8 @@ def aim(s, i, name, p):
 # ---- weapons
 
 @check
-def great_mace():
-    s = Scene("Tank", "f f", "Great Mace").cast(0, "Strike", 0)
+def heavy_mace():
+    s = Scene("Tank", "f f", "Heavy Mace").cast(0, "Strike", 0)
     eq("nothing on the turn it is swung", s.lost(), [0, 0])
     s.turn("p0", 10)
     eq("twice a Strike as his next turn starts", s.lost(), [200, 0])
@@ -49,6 +50,7 @@ def great_mace():
     eq("the one is gone: it hits the next, a graze", s.lost(1), [100])
     G.free_blow(s.dice(10).f, s.p[0], "a card", 1.0, s.e[1])
     eq("a free one is a plain Strike, at once", s.done().lost(1), [200])
+    eq("great: three times", Scene("Tank", "f", "Heavy Mace:2").cast(0, "Strike", 0).turn("p0", 10).lost(), [300])
 
 
 @check
@@ -58,6 +60,10 @@ def wall_shield():
     s = Scene("Tank", "f", "Wall Shield").cast(0, "Strike", 0, 4)
     eq("a graze's is a graze's", (s.lost(), s.p[0].shield), ([50], 50.0))
     eq("a miss brings none", Scene("Tank", "f", "Wall Shield").cast(0, "Strike", 0, 1).p[0].shield, 0.0)
+    s = Scene("Tank Mage", "f b", "Wall Shield:2")
+    aim(s, 1, "Shot", 1)
+    s.cast(0, "Strike", 0, 10)
+    eq("great: and whoever they threaten most", [p.shield for p in s.p], [100.0, 100.0])
 
 
 @check
@@ -67,12 +73,17 @@ def grudge_club():
     s.cast(0, "Strike", 0, 10)
     eq("the one, and whoever aims at him, in either row; not who aims at another", s.lost(), [100, 100, 100, 0])
     eq("nobody aims at him: the one", Scene("Tank", "f f", "Grudge Club").cast(0, "Strike", 0, 10).lost(), [100, 0])
+    s = Scene("Tank", "f f b", "Grudge Club:2")
+    aim(s, 1, "Bite", 0)
+    s.cast(0, "Strike", 0, 10)
+    eq("great: and chills all it hits", (s.lost(), [e.chill for e in s.e]), ([100, 100, 0], [2, 2, 0]))
 
 
 @check
 def battleaxe():
     eq("the one and the one beside, one roll", Scene("Warrior", "f f f b", "Battleaxe").cast(0, "Strike", 0, 10).lost(), [100, 100, 0, 0])
     eq("nobody beside it: a plain Strike", Scene("Warrior", "f b", "Battleaxe").cast(0, "Strike", 0, 10).lost(), [100, 0])
+    eq("great: the whole row", Scene("Warrior", "f f f b", "Battleaxe:2").cast(0, "Strike", 1, 10).lost(), [100, 100, 100, 0])
 
 
 @check
@@ -82,12 +93,14 @@ def twin_daggers():
     s.e[0].hp = 50
     s.cast(0, "Strike", 0, 10, 10)
     eq("the first one kills: the second goes at the next", (s.e[0].hp, s.lost(1)), (0, [70]))
+    eq("great: three", Scene("Warrior", "f", "Twin Daggers:2").cast(0, "Strike", 0, 10, 10, 10).lost(), [210])
 
 
 @check
 def long_spear():
     eq("the one and the one behind, one roll", Scene("Warrior", "f f b", "Long Spear").cast(0, "Strike", 0, 10).lost(), [100, 0, 100])
     eq("nobody behind: a plain Strike", Scene("Warrior", "f f", "Long Spear").cast(0, "Strike", 0, 10).lost(), [100, 0])
+    eq("great: the whole back row", Scene("Warrior", "f f b b", "Long Spear:2").cast(0, "Strike", 0, 10).lost(), [100, 0, 100, 100])
 
 
 @check
@@ -97,6 +110,7 @@ def quick_wand():
     s = Scene("Mage Tank", "f", "Quick Wand").cast(0, "Earth Armor", "p1", 10)
     eq("every spell: a shield too", (s.lost(), s.p[1].shield > 0), ([30], True))
     eq("a Strike shoots none", Scene("Mage", "f", "Quick Wand").cast(0, "Strike", 0, 10).lost(), [60])
+    eq("great: two bolts", Scene("Mage", "f", "Quick Wand:2").cast(0, "Fireball", 0, 10, 10, 4).lost(), [160 + 30 + 15])
 
 
 @check
@@ -107,6 +121,8 @@ def spellbook():
     eq("10 to 15 chills", (s.e[0].burn_t, s.e[0].chill, s.e[0].stag), (0, 2, False))
     s = Scene("Mage", "f", "Spellbook").cast(0, "Strike", 0, 16)
     eq("16 and up staggers", (s.e[0].burn_t, s.e[0].chill, s.e[0].stag), (0, 0, True))
+    s = Scene("Mage", "f f f", "Spellbook:2").cast(0, "Strike", 0, 12)
+    eq("great: the one beside too, with no damage", (s.lost(), [e.chill for e in s.e]), ([60, 0, 0], [2, 2, 0]))
 
 
 @check
@@ -121,6 +137,11 @@ def crystal_staff():
     eq("four at the most", s.lost(), [108 + 144, 0])
     G.free_blow(s.dice(10).f, s.p[0], "a card", 1.0, s.e[0])
     eq("a free Strike is a plain bolt and leaves them", s.done().lost(0), [252 + 60])
+    s = Scene("Mage", "f", "Crystal Staff:2").turn("p0").cast(0, "Strike", 0, 10, 10)
+    eq("great: two every turn", s.lost(), [72])
+    for _ in range(6):
+        s.turn("p0")
+    eq("eight at the most", s.cast(0, "Strike", 0, *[10] * 8).lost(), [72 + 288])
 
 
 @check
@@ -132,6 +153,9 @@ def hymn_book():
     s.p[0].hp = 20
     s.cast(0, "Strike", 0, 4)
     eq("herself too", s.p[0].hp, 50)
+    s = Scene("Healer Tank Mage", "f", "Hymn Book:2")
+    s.p[0].hp, s.p[1].hp, s.p[2].hp = 120, 100, 80
+    eq("great: the two most hurt", [p.hp for p in s.cast(0, "Strike", 0, 10).p], [120, 160, 140])
 
 
 @check
@@ -148,6 +172,9 @@ def bell_mace():
     eq("the last three go with the mend", s.p[1].hp, 10 + plain_ + 180)
     s.cast(0, "Mend", "p1")
     eq("once", s.p[1].hp, 10 + 2 * plain_ + 180)
+    s = Scene("Healer Tank Mage", "f", "Bell Mace:2")
+    s.p[0].hp, s.p[1].hp, s.p[2].hp = 100, 20, 60
+    eq("great: everyone has all of it", [p.hp for p in s.cast(0, "Strike", 0, 10).cast(0, "Mend", "p1").p], [160, min(200, 20 + plain_ + 60), 120])
 
 
 @check
@@ -155,6 +182,7 @@ def lamp_staff():
     s = Scene("Healer", "f", "Lamp Staff").cast(0, "Strike", 0, 10)
     eq("exposed for 2 turns", (s.lost(), s.e[0].buffet), ([60], 2))
     eq("a graze lands too", Scene("Healer", "f", "Lamp Staff").cast(0, "Strike", 0, 4).e[0].buffet, 2)
+    eq("great: its whole row", [e.buffet for e in Scene("Healer", "f f b", "Lamp Staff:2").cast(0, "Strike", 0, 10).e], [2, 2, 0])
 
 
 @check
@@ -167,11 +195,14 @@ def crossbow():
     eq("any other move loads it", G.free(s.p[0], strike), True)
     G.free_blow(s.dice(10).f, s.p[0], "a card", 1.0, s.e[0])
     eq("a free Strike is a plain arrow", s.done().lost(0), [300])
+    s = Scene("Ranger", "f b", "Crossbow:2").cast(0, "Strike", 0, 10).cast(0, "Strike", 0, 10)
+    eq("great: it loads itself", s.lost(), [400, 400])
 
 
 @check
 def throwing_knives():
     eq("three, a die each, at one after another", Scene("Ranger", "f f", "Throwing Knives").cast(0, "Strike", 0, 10, 4, 10).lost(), [100, 25])
+    eq("great: five", Scene("Ranger", "f f", "Throwing Knives:2").cast(0, "Strike", 0, 10, 10, 10, 10, 10).lost(), [150, 100])
 
 
 @check
@@ -181,6 +212,7 @@ def old_rifle():
     s.cast(0, "Strike", 0, 10)
     eq("twice the damage", s.lost(), [200, 0])
     eq("and their next blows are at her", [e.intents[0][1] is s.p[0] for e in s.e], [True, True])
+    eq("great: three times", Scene("Ranger", "f", "Old Rifle:2").cast(0, "Strike", 0, 10).lost(), [300])
 
 
 # ---- charms
@@ -208,6 +240,10 @@ def long_candle():
     eq("a Burn as his turn starts: this is the turn", s.p[0].hp, 1)
     s.ends(0)
     eq("over, he falls", s.p[0].hp, 0)
+    s = Scene("Warrior", "f", "Long Candle:2")
+    s.p[0].hp, s.p[0].mana, s.p[0].max_mana = 30, 0, 0
+    s.foe(0, "Bite", 0, 12, NO_SLIP, 10, NO_SLIP, 10)
+    eq("great: two turns", (s.lost(), s.p[0].hp), ([200], 0))
 
 
 @check
@@ -216,6 +252,10 @@ def black_ribbon():
     s.p[0].mana, s.p[1].hp = 0, 30
     s.foe(1, "Shot", 1, 12, NO_SLIP, 10)
     eq("a friend falls: he acts at once", (s.p[1].hp, sum(s.lost())), (0, 100))
+    s = Scene("Tank Mage", "f b", "Black Ribbon:2")
+    s.p[0].mana, s.p[0].max_mana, s.p[1].hp = 0, 0, 30
+    s.foe(1, "Shot", 1, 12, NO_SLIP, 10, NO_SLIP, 10)
+    eq("great: twice", sum(s.lost()), 200)
 
 
 @check
@@ -228,6 +268,10 @@ def red_cord():
     s.p[0].mana, s.p[1].mana, s.p[2].mana = 5, 50, 20
     T.use(s.p[0], "Blue Bottle", None, s.f)
     eq("mana for whoever has least", [p.mana for p in s.p], [100, 50, 100])
+    s = Scene("Warrior Mage Tank", "f", "Red Cord:2")
+    s.p[0].hp, s.p[1].hp, s.p[2].hp = 50, 90, 60
+    T.sip(s.p[0], s.f)
+    eq("great: everyone", [p.hp for p in s.p], [130, 170, 140])
 
 
 @check
@@ -240,6 +284,13 @@ def dancing_shoes():
     s.e[0].hp = 50
     s.cast(1, "Strike", 0, 10)
     eq("not at a friend's kill", s.lost(1), [0])
+    for step, dice, left in ((1, (NO_SLIP, 10), [0, 0, 50]), (2, (NO_SLIP, 10, NO_SLIP, 10), [0, 0, 0])):
+        s = Scene("Warrior", "f f f", "Dancing Shoes:%d" % step)
+        s.p[0].mana = s.p[0].max_mana = 0
+        for e in s.e:
+            e.hp = 50
+        s.cast(0, "Strike", 0, 10, *dice)
+        eq("once a round; great: at every kill", [e.hp for e in s.e], left)
 
 
 @check
@@ -251,6 +302,13 @@ def grey_cloak():
     eq("a shield is no attack", [p.name for p in G.seen_only(s.p)], ["Tank"])
     s.cast(0, "Strike", 0, 10)
     eq("until she attacks", [p.name for p in G.seen_only(s.p)], ["Mage", "Tank"])
+    s = Scene("Mage Tank", "f b", "Grey Cloak:2")
+    T.starts(s.f)
+    got = []
+    for _ in range(3):
+        s.cast(0, "Strike", 0, 10)
+        got.append(len(G.seen_only(s.p)))
+    eq("great: until her third attack", got, [1, 1, 2])
 
 
 @check
@@ -263,6 +321,8 @@ def glass_ring():
     eq("so do hits on him", s.hurt(), [75])
     s.foe(0, "Bite", 0, 4)
     eq("and grazes stay grazes", s.hurt(), [100])
+    s = Scene("Tank", "f", "Glass Ring:2").cast(0, "Strike", 0, 10).foe(0, "Bite", 0, 10)
+    eq("great: hits on him are hits", (s.lost(), s.hurt()), ([150], [50]))
 
 
 @check
@@ -271,6 +331,8 @@ def short_wick():
     u = s.p[0]
     eq("one action more in round 1, and only there", [T.rushes(u, r, s.f) for r in (1, 2, 3)], [1, 0, 0])
     eq("no turn in round 2, and only there", [T.rests(u, r, s.f) for r in (1, 2, 3)], [False, True, False])
+    s = Scene("Mage", "f", "Short Wick:2")
+    eq("great: the second round is hers again", (T.rushes(s.p[0], 1, s.f), T.rests(s.p[0], 2, s.f)), (1, False))
 
 
 @check
@@ -285,6 +347,9 @@ def war_horn():
     eq("till his second turn", s.p[1].taunt, 1)
     s.turn("p1")
     eq("and no longer", s.p[1].taunt, 0)
+    s = Scene("Tank", "f", "War Horn:2")
+    T.starts(s.f)
+    eq("great: with a shield", (s.p[0].shield, s.p[0].shield_t, s.p[0].taunt), (70.0, 3, 2))
 
 
 @check
@@ -292,6 +357,9 @@ def empty_cup():
     s = Scene("Warrior", "f", "Empty Cup")
     T.starts(s.f)
     eq("the big move is ready, and no mana", (s.p[0].sigc, s.p[0].mana), (100, 0.0))
+    s = Scene("Warrior", "f", "Empty Cup:2")
+    T.starts(s.f)
+    eq("great: the mana stays", (s.p[0].sigc, s.p[0].mana), (100, 100))
 
 
 @check
@@ -303,6 +371,9 @@ def red_tooth():
     s.e[1].hp, s.e[1].burn_t, s.e[1].burn_d, s.e[1].burn_by = 10, 1, 30.0, 0
     s.turn(1)
     eq("his fire's too", (s.e[1].hp, s.p[0].hp), (0, 180))
+    s = Scene("Warrior", "f", "Red Tooth:2")
+    s.p[0].hp, s.e[0].hp = 100, 50
+    eq("great: twice as much", s.cast(0, "Strike", 0, 10).p[0].hp, 180)
 
 
 @check
@@ -312,6 +383,7 @@ def ember_ring():
     s.turn(0)
     eq("it bites", s.lost(), [188 + 50])
     eq("a hit does not", Scene("Warrior", "f", "Ember Ring").cast(0, "Strike", 0, 10).e[0].burn_t, 0)
+    eq("great: its whole row", [e.burn_t for e in Scene("Warrior", "f f b", "Ember Ring:2").cast(0, "Strike", 0, 20).e], [3, 3, 0])
 
 
 @check
@@ -320,11 +392,14 @@ def thorn_collar():
     eq("whoever hits him takes 0.6 of his Power", (s.lost(), s.hurt()), ([60], [50]))
     s.foe(0, "Bite", 0, 4)
     eq("not for a graze", s.lost(), [60])
+    s = Scene("Tank", "f", "Thorn Collar:2").foe(0, "Bite", 0, 4).foe(0, "Bite", 0, 1)
+    eq("great: for a graze and a miss too", s.lost(), [120])
 
 
 @check
 def lucky_coin():
     eq("a flip more for each fight", Scene("Warrior", "f", "Lucky Coin").p[0].flips, 1)
+    eq("great: two", Scene("Warrior", "f", "Lucky Coin:2").p[0].flips, 2)
 
 
 @check
@@ -332,6 +407,9 @@ def iron_boots():
     s = Scene("Mage", "f", "Iron Boots")
     T.starts(s.f)
     eq("a shield of a quarter of her health", (s.p[0].shield, s.p[0].shield_t), (50.0, 99))
+    s = Scene("Mage", "f", "Iron Boots:2")
+    T.starts(s.f)
+    eq("great: of half", s.p[0].shield, 100.0)
 
 
 @check
@@ -342,6 +420,7 @@ def mirror_shard():
     eq("into the back row too", s.lost(), [100, 100])
     s.foe(0, "Bite", 0, 4)
     eq("a graze is no miss", s.lost(), [100, 100])
+    eq("great: at a graze too", Scene("Tank", "f", "Mirror Shard:2").foe(0, "Bite", 0, 4, 10).lost(), [100])
 
 
 @check
@@ -350,6 +429,10 @@ def rice_bowl():
     s.p[0].mana = 10
     G.event(s.p[0], "guard", G.Blow(s.p[0], None), s.f)
     eq("two turns' Flow more", s.p[0].mana, 30)
+    s = Scene("Warrior Mage", "f", "Rice Bowl:2")
+    s.p[0].mana = s.p[1].mana = 10
+    G.event(s.p[0], "guard", G.Blow(s.p[0], None), s.f)
+    eq("great: for everyone", [p.mana for p in s.p], [30, 30])
 
 
 # ---- bottles
@@ -512,9 +595,9 @@ def rules_of_the_chest():
             eq("nothing the band has, nothing left behind lately", x["id"] in ("Red Cord", "Long Candle", "Rice Bowl", "Lucky Coin", "Firepot"), False)
     eq("the charm is for whoever has none", whose[2] > 10 * sum(v for s, v in whose.items() if s != 2) or len(whose) == 1 or whose[2] == max(whose.values()), True)
     # a class that has all of its own: a charm in place of a weapon
-    st = empty(grown={0: {"weapon": "Great Mace"}})
+    st = empty(grown={0: {"weapon": "Heavy Mace"}})
     eq("a class's weapons, but the one it has", {x["id"] for i in range(200) for x in T.chest("mini", [], [(0, "Tank")], st, [], rng)} & {
-        "Great Mace", "Wall Shield", "Grudge Club"}, {"Wall Shield", "Grudge Club"})
+        "Heavy Mace", "Wall Shield", "Grudge Club"}, {"Wall Shield", "Grudge Club"})
     eq("and then a charm", {T.ITEMS[T.chest("mini", [], [(0, "Tank")], st, [], rng)[2]["id"]]["kind"] for i in range(50)}, {"charm"})
     for boss, own in (("Trork Chieftain", "Chief's Horn"), ("Feastmaster", "Feast Bell")):
         for i in range(100):
@@ -522,6 +605,38 @@ def rules_of_the_chest():
             eq("a boss's own is the first of three relics, none twice", (on[0]["id"], len({x["id"] for x in on}), "Bear Claw" in [x["id"] for x in on]), (own, 3, False))
     eq("suits: a charm comes more often for whoever it suits", sum(T.chest("elite", [], [(0, "Tank")], empty(), [], rng)[0]["id"] == "War Horn" for i in range(2000)) > sum(
         T.chest("elite", [], [(0, "Mage")], empty(), [], rng)[0]["id"] == "War Horn" for i in range(2000)), True)
+
+
+def great_ones():
+    rng = M.Rng(11)
+    full = {s: {"weapon": w, "charm": c} for (s, _), w, c in zip(BAND, ("Heavy Mace", "Battleaxe", "Quick Wand", "Hymn Book"), ("Iron Boots", "Red Tooth", "Lucky Coin", "Rice Bowl"))}
+    for i in range(300):
+        for land in (1, 2, 3):
+            on = T.chest(("fight", "elite", "mini")[i % 3], [], BAND, empty(grown=copy.deepcopy(full)), [], rng, land)
+            great = [x for x in on if x.get("great")]
+            eq("nobody has an empty place: from the second land on the last of the three is a great one", (len(great), land == 1 or on[-1] in great), (int(land > 1), True))
+            if great:
+                eq("of what that hero wears", great[0]["id"] in full[great[0]["seat"]].values(), True)
+                eq("a mini-boss's are weapons", i % 3 != 2 or T.ITEMS[great[0]["id"]]["kind"] == "weapon", True)
+    n = sum(any(x.get("great") for x in T.chest("fight", [], BAND, empty(grown={0: {"weapon": "Heavy Mace"}}), [], rng, 2)) for _ in range(2000)) / 2000.0
+    eq("while there are empty places, about half of the time", abs(n - M.D["RD"]["GREAT"]) < 0.04, True)
+    st = empty(grown={0: {"weapon": "Heavy Mace"}})
+    eq("taken, it takes nothing's place", (T.put(st, {"id": "Heavy Mace", "seat": 0, "great": 1}, BAND), st["grown"][0]["great"]), (None, ["weapon"]))
+    eq("and does not come again", any(x["id"] == "Heavy Mace" for _ in range(300) for x in T.chest("mini", [], [(0, "Tank")], st, [], rng, 3)), False)
+    T.put(st, {"id": "Red Tooth", "seat": 0}, BAND)
+    eq("a charm beside it leaves it great", st["grown"][0]["great"], ["weapon"])
+    eq("another weapon in its place is a plain one", (T.put(st, {"id": "Wall Shield", "seat": 0}, BAND), st["grown"][0]["great"]), ("Heavy Mace", []))
+
+
+def the_stock():
+    rng, new = M.Rng(12), T.stock(0)
+    kinds = [T.ITEMS[i]["kind"] for i in new]
+    eq("a new player's chests hold ten weapons and ten charms", (kinds.count("weapon"), kinds.count("charm")), (10, 10))
+    eq("two weapons for each class", all(sum(T.ITEMS[i].get("cls") == c for i in new) == 2 for c in ("Tank", "Warrior", "Mage", "Healer", "Ranger")), True)
+    eq("one more of each after every land, until all are in", ([len(T.stock(n)) for n in (1, 5, 6, 30)]), [22, 30, 31, 31])
+    seen = {x["id"] for i in range(1500) for x in T.chest(("fight", "elite", "mini")[i % 3], [], BAND, empty(), [], rng, 1, new) if x["seat"] is not None}
+    eq("nothing else lies there", seen <= new, True)
+    eq("nor at a trader's", {x["id"] for _ in range(500) for x in T.stall(BAND, empty(), rng, new) if x["seat"] is not None} <= new, True)
 
 
 def rules_of_the_belt():
@@ -547,17 +662,18 @@ def journeys():
         """The pack in sight is beaten without a blow (its fight is not what is asked here)."""
         real = M.fight
         M.fight = lambda party, foes, rng, state=None, log=None, ambush=False, met=None, struck=None: dict(
-            win=WIN[0], rounds=3, pa=1, ra=0, ea=1, downs=0, rep=0, flips=0, g={})
+            dict(win=WIN[0], rounds=3, pa=1, ra=0, ea=1, downs=0, rep=0, flips=0, g={}), **HOW)
         try:
             j.arrive(j.may()[0])
         finally:
             M.fight = real
         return j
-    WIN = [True]
+    WIN, HOW = [True], {}
     j = won(R.Journey(kind, M.Rng(4)))
     c = j.r["chest"]
     eq("a won fight leaves a chest, and the band walks on when it likes", (c["box"], len(c["on"]), j.step), ("wood", 3, "WALK"))
     eq("what else it holds is told", c["holds"], [{"do": "gold", "n": 10}])
+    eq("two stars: nobody fell, three rounds", c["stars"], 2)
     gold = j.r["gold"]
     kept = [x["id"] for x in c["on"]]
     while j.stop()["stop"] != "fight":
@@ -566,6 +682,20 @@ def journeys():
     won(j)
     eq("it walks on without: ten gold, and a new one", (j.r["gold"] - gold, j.r["left"], j.r["chest"] is not None), (10 + 10, [kept], True))
     eq("nothing of what was left is there again", set(kept) & {x["id"] for x in j.r["chest"]["on"]}, set())
+    # stars, and an elite's two
+    HOW.update(rounds=4, downs=1, g={"great hit": 2})
+    j.ahead = j._pack("elite", find=j._find())
+    eq("an iron box stands behind it", j.box(), "iron")
+    won(j)
+    c = j.r["chest"]
+    eq("one star: a great hit alone", (c["stars"], c["take"], len(c["on"])), (1, 2, 3))
+    names = [x["id"] for x in c["on"]]
+    j.take_thing(1)
+    eq("one is taken, and the others still lie there", ([x["id"] for x in j.r["chest"]["on"]], j.r["chest"]["take"]), ([names[0], names[2]], 1))
+    gold = j.r["gold"]
+    j.go_without()
+    eq("ten gold for the one it could still have had", (j.r["gold"] - gold, j.r["left"][-1]), (10, [names[0], names[2]]))
+    HOW.clear()
     # a thing taken by the fire lasts through a loss
     j = R.Journey(kind, M.Rng(5))
     j.at = next(i for i, s in enumerate(R.LAND) if s["stop"] == "fight" and R.LAND[i + 1]["day"] != s["day"]) if any(
@@ -640,9 +770,12 @@ def every_thing_has_its_scene():
                 if x.get("cls", cls) == cls:
                     t = T.says(x, u)
                     eq("%s is %d letters long" % (x["id"], len(t)), len(t) <= T.SAY and "{" not in t + T.says(x, u, "more"), True)
+                    if "great" in x:
+                        t = T.says(x, u, "say", 2)
+                        eq("the great %s is %d letters long" % (x["id"], len(t)), len(t) <= T.SAY and "{" not in t + T.says(x, u, "more", 2), True)
 
 
-PLAIN = [rules_of_the_chest, rules_of_the_belt, journeys, every_thing_has_its_scene]
+PLAIN = [rules_of_the_chest, great_ones, the_stock, rules_of_the_belt, journeys, every_thing_has_its_scene]
 
 
 def rules():
