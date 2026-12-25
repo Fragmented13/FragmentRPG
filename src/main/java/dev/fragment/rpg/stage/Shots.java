@@ -81,7 +81,7 @@ public final class Shots {
         for (Stage.Seat o : all) {
             if (o.enemy() == star.enemy()) continue;
             double off = Math.abs(aside(v, o.f(), o.r())), d = Math.hypot(o.f() - v.eye[0], o.r() - v.eye[1]);
-            if (off > Math.PI / 2 || off - Math.atan2(o.size().halfWide() + 0.7, d) > across(fov, aspect)) continue;          // behind it, or beside the picture (with what they hold)
+            if (off > Math.PI / 2 || off - Math.atan2(o.size().halfWide() + 1.1, d) > across(fov, aspect)) continue;          // behind it, or beside the picture (with what they hold: an axe stands a block out)
             if (above(v, new double[]{o.f(), o.r(), o.size().tall() + 0.9}) > -Math.toRadians(fov) / 2) return false;            // (a hat, a staff that is lifted)
         }
         return true;
