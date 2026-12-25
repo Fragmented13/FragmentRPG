@@ -12,11 +12,12 @@ import math
 import os
 import sys
 
+from home_base import PLACES, built
 from home_bell import FLOOR, festoon, stall, tower
 from home_light import DARK, LIT, bridge, lighthouse
 from home_ship import ship
-from home_street import ASH, SAND, SNOW, STREET, YARD, houses
-from homekit import (EAST, NORTH, SOUTH, WEST, Isle, Land, Place, boulder, cell, grow, hump, line, noise, oval, pick, runs, trail)
+from home_street import ASH, SAND, SNOW, STREET, houses
+from homekit import (EAST, NORTH, SOUTH, WEST, Isle, Land, Place, boulder, cell, grow, hump, line, noise, oval, pick, runs, spun, trail)
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources', 'rpg')
 
@@ -35,9 +36,13 @@ LAMP, KWEEBEC, DESERT, RUIN, TEMPLE = 'Deco_Lantern_Ceiling', 'Furniture_Kweebec
 CROOK = 'Furniture_Lumberjack_Lamp'             # a post with two lamps, 2.5 high
 LONG, DEEPER, DOWN = 5, 4, 8                    # a trunk or a rope laid along x, along z; a crystal or a stone upside down
 FIRE = (0, -3)
-TREE = (3, 13)
-GATE = -17                                      # the gate's middle; the road goes out to the north
-HIGH = 2                                        # the ground at the gate lies so much above the fire's
+TREE = (0, 15)
+GATE = -28                                      # the gate's middle; the road goes out to the north
+HIGH = 4                                        # the ground at the gate lies so much above the fire's: one looks down on all of it
+STEPS = {-19: 4, -18: 3, -15: 2, -14: 1}        # the steps from the gate's ground down to the green: the row of each, and how high it lies
+CLIMB = {6: 1, 7: 2, 8: 3, 9: 4, 10: 5}         # and those up to the golden tree
+RING = (28, -13)                                # the middle of the ring for practice fights
+POND = (10.5, 2.5)
 
 
 # the columns a large thing takes beside its own, at rotation 0: read off the game's boxes (Dec 21)
@@ -63,6 +68,7 @@ class Home:
         self.own, self.theirs, self.people = Place(), [], []
         self.isles = {}
         self.keep = set()                       # columns nothing grows on
+        self.wet = set()                        # columns of still water
         self.goals = {}                         # places one must be able to walk to
 
     def bring(self, key, prefab, x, y, z, turn=0, leave=(), drift=None):
@@ -119,11 +125,13 @@ class Home:
 # ---------------------------------------------------------------- stage 1: the gate and the fire
 
 def main_isle(h):
-    i = Land([(0, -2, 15.5, 13), (0, -16, 9.6, 7), (3, 12.5, 13.5, 10.5), (-14.5, 2, 7.5, 9), (13, 1.5, 8.5, 8.5)], 17, 243)
-    i.lifts = [hump(TREE[0], TREE[1], 2.6, 9.0, 5.2, lambda x, z: 1.45 if z < TREE[1] - 1 and x > -2 else 1.0), hump(-11, 15, 0.5, 6, 2.2)]
-    i.floors = [(oval(FIRE[0], FIRE[1], 8.2, 6.8), 0, 3.0), (lambda x, z: max(0.0, z + 12.4 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 4 else 2.6)), HIGH, 2.4), (oval(10.6, 0.8, 7.8, 5.6), 1, 2.0), (oval(-8, -13, 4.4, 3.2), HIGH, 1.6), (oval(-15.5, 1.5, 5.5, 7.5), 0, 3.0), (oval(-9.5, 7.5, 3.6, 2.6), 0, 2.0), (oval(FIRE[0], FIRE[1], 5.6, 5.2), 0, 1.2), (oval(14.5, 15.6, 3.4, 2.2), 1, 1.8), (oval(12.5, -6.4, 6.6, 3.6), 1, 1.6)]
-    # the way up to the tree, round its west side
-    i.ramp([(-3.6, 3.6, 0.0), (-4.8, 7.2, 1.2), (-4.0, 11.2, 2.8), (-1.6, 14.4, 4.2), (0.6, 15.0, 5.0)], 0.75)
+    """The green: the fire in its middle, six plots in a horseshoe round it, the gate's terrace to the north, the golden tree on its hill to the south, a round of sand for practice to the east."""
+    i = Land([(0, -27, 15.5, 8.4), (-9, -24, 7, 5.4), (9.5, -24, 7, 5.4), (0, -4, 21, 17), (-14, 11, 11.5, 14), (12, 13, 11.5, 12.5), (0, 16, 11, 10.5), (18, 0, 8.5, 9), (15, -13, 8, 8), (RING[0], RING[1], 9.4, 13.2), (-18, -8, 7.5, 10)], 9, 243, wild=.10)
+    i.rolls = 0.9
+    i.lifts = [hump(TREE[0], TREE[1], 3.2, 7.4, 5.2)]
+    i.floors = [(lambda x, z: max(0.0, z + 20 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 5 else 2.6)), HIGH, 2.6), (oval(0, -1, 18, 13), 0, 4.0),
+                (block(-23, -15, -12, 9), 0, 2.0), (block(-19, 9, -7, 25), 1, 1.6), (block(7, 8, 19, 21), 1, 1.6), (block(13, -5, 23, 6), 0, 2.0), (block(9, -19, 21, -7), 0, 2.0), (oval(RING[0], RING[1], 8.6, 12.4), 0, 2.0),
+                (block(-3, -20, 3, 9), 0, .6), (lambda x, z: 0.0 if abs(x) < 6 and z <= -20 else 9, HIGH, 1)]
     i.build(h.own, GRASS, DIRT, STONE, DEEP, HANG)
     h.isles['main'] = i
     # where the ground drops by two or more it is rock, not earth
@@ -131,39 +139,73 @@ def main_isle(h):
         low = min(i.tops.get((x + a, z + b), t) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
         for y in range(low + 1, t):
             h.own.put(x, y, z, pick(STONE, cell(301, x, y, z)))
-        if t - low >= 2 and cell(302, x, z) < 0.35 and (x, z) not in i.ramps:
+        if t - low >= 2 and cell(302, x, z) < 0.35:
             h.own.put(x, t, z, pick(STONE, cell(303, x, z)))
-    # the climbing way: halves and quarters, so that nobody has to jump
-    for (x, z), v in i.ramps.items():
-        if (x, z) not in i.tops:
-            continue
-        t, part = i.tops[(x, z)], v - i.tops[(x, z)]
-        h.own.put(x, t, z, pick(TROD, cell(304, x, z)))
-        n = [None, 'Soil_Pathway_Quarter', 'Soil_Pathway_Half', 'Soil_Pathway_ThreeQuarter'][max(0, min(3, round(part * 4)))]
-        if n:
-            h.own.put(x, t + 1, z, n)
-        h.keep.add((x, z))
+    # the steps: from the gate's ground to the green, and up to the tree; each of what lay about
+    old = [('Rock_Stone_Cobble_Stairs', 6), ('Rock_Stone_Brick_Stairs', 5), ('Rock_Lime_Cobble_Stairs', 1), ('Rock_Sandstone_Brick_Stairs', 1)]
+    h.steps = set()
+    for rows, half, down in ((STEPS, 3, SOUTH), (CLIMB, 2, NORTH)):
+        for z in range(min(rows), max(rows) + 1):
+            y = rows.get(z, None)
+            for x in range(-half, half + 1):
+                level = y - 1 if y else 2
+                carve(h, x, z, level, pick(['Rock_Stone_Cobble', 'Rock_Stone_Cobble_Mossy', 'Rock_Stone_Brick_Smooth'], cell(35, x, z)))
+                if y:
+                    h.own.put(x, y, z, pick(old, cell(34, x, z)), down)
+                    h.steps.add((x, z))
+                h.keep.add((x, z))
     return i
 
 
+def block(x0, z0, x1, z1):
+    """How far a column lies outside a rectangle, in blocks (0 inside)."""
+    return lambda x, z: math.hypot(max(x0 - x, 0, x - x1), max(z0 - z, 0, z - z1))
+
+
+def carve(h, x, z, level, name):
+    """A column brought to a height: what stands over it goes, what is missing under it is filled."""
+    i = h.isles['main']
+    t = i.tops.get((x, z))
+    if t is None:
+        return
+    for y in range(level + 1, max(t, level) + 4):
+        h.own.pop((x, y, z), None)
+    for y in range(t, level):
+        h.own.put(x, y, z, 'Rock_Stone')
+    h.own.put(x, level, z, name)
+    i.tops[(x, z)] = level
+
+
 def paths(h):
-    """Trodden ground from the gate to the fire and on to every place. The stones of the runs are laid on the first of them."""
+    """Trodden ground, three blocks wide, from the gate to the fire and on to every place. The stones of the runs are laid on the first of them."""
     p, i, keep = h.own, h.isles['main'], h.keep
     x, z = FIRE
-    trail(p, i, [(0, GATE - 3), (0.3, -14), (0, -9), (0, z - 3)], 1.5, 5, TROD, VERGE, keep)
-    trail(p, i, [(x + 2.6 * math.cos(a / 8 * math.pi), z + 2.6 * math.sin(a / 8 * math.pi)) for a in range(17)], 1.7, 6, TROD, VERGE, keep)
-    trail(p, i, [(x + 3, z + 1), (6, -1), (10, -1)], 0.8, 7, TROD, VERGE, keep)            # to the shelf
-    trail(p, i, [(x - 3, z), (-8, -2), (-13, 0), (-17, 1)], 0.6, 8, TROD, VERGE, keep)     # to the quay
-    trail(p, i, [(-8, -1), (-9, 4), (-9, 7)], 0.4, 9, TROD, VERGE, keep)                    # to the wood yard
-    trail(p, i, [(0, -13.5), (-4, -13.6), (-7, -13)], 0.6, 10, TROD, VERGE, keep)           # to Tally
-    trail(p, i, [(x, z + 3), (-2, 1.6), (-3.6, 3.6)], 0.5, 11, TROD, VERGE, keep)           # to the tree
-    # steps from the gate's ground down to the fire's
-    for a in range(-2, 3):
-        for q, y in ((-11, 2), (-10, 1)):
-            p.put(a, y - 1, q, 'Rock_Stone_Cobble')
-            p.put(a, y, q, pick(['Rock_Stone_Cobble_Stairs', 'Rock_Stone_Brick_Stairs', 'Rock_Sandstone_Brick_Stairs', 'Rock_Shale_Brick_Stairs', 'Wood_Goldenwood_Stairs'], cell(34, a, q)) if a else 'Rock_Stone_Cobble_Stairs', SOUTH)
-            i.tops[(a, q)] = y - 1
-            keep.add((a, q))
+    ways = [[(0, GATE - 3), (0.3, -24), (0, -20)], [(0, -13.5), (0.2, -10), (0, z - 3)],
+            [(x + 3.4 * math.cos(a / 8 * math.pi), z + 3.4 * math.sin(a / 8 * math.pi)) for a in range(17)],
+            [(3, -4), (6.5, -8), (9.5, -11), (13, -12.5)],                     # to the yard, and through it to the ring
+            [(4, -3), (8, -2.6), (13, -1)],                                    # to the stillroom, north of the pond
+            [(3, 0), (5.6, 3), (7.4, 6.4), (12.5, 7.4), (17, 7.6), (20, 11.6)],       # round the pond to the library, and on to where the lighthouse will tie up
+            [(0, 0), (0, 5.5)],                                                # to the steps of the tree
+            [(-3, 0), (-6.6, 3.6), (-9.4, 7.6), (-13, 9)],                     # to the hall
+            [(-4, -2), (-8, 0.6), (-12, 3.6)],                                 # to the kitchen
+            [(-4, -3.4), (-12, -3.4), (-19, -3.2), (-24, -3.4)],               # to the quay
+            [(-3, -4.6), (-7, -7.2), (-12, -10)],                              # to the forge
+            [(0, -22.5), (4, -23), (7.6, -24)], [(0, -22.5), (-4, -22.6), (-7, -22)],  # to the board, and to the table and the list
+            [(5.8, 4.6), (7, 9), (6.9, 15), (7, 23)], [(-6.2, 5), (-6.9, 10), (-7, 17), (-7, 23)],   # past the hill to the south shore
+            [(-16.6, 8.8), (-20, 10.6), (-20.4, 16), (-19.6, 20)]]             # round the hall to where the bell will tie up
+    for k, w in enumerate(ways):
+        trail(p, i, w, 1.5 if k < 2 else .9 if k == 2 else .75, 5 + k, TROD, VERGE, keep)
+
+
+def ease(h):
+    """Where a way goes up by one there is half a step, so that it is walked and not jumped."""
+    i = h.isles['main']
+    for (x, z) in sorted(h.keep):
+        t = i.tops.get((x, z))
+        if t is None or (x, z) in h.steps or not h.own.get((x, t, z), ('',))[0].startswith(('Soil_Path', 'Soil_Dirt', 'Rock_Stone_Cobble', 'Soil_Gravel')) or not h.own.free(x, t + 1, z):
+            continue
+        if any(i.tops.get((x + a, z + b)) == t + 1 and (x + a, z + b) in h.keep and h.own.free(x + a, t + 2, z + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            h.own.put(x, t + 1, z, 'Soil_Pathway_Half')
 
 
 def great_lantern(p, x, y, z):
@@ -308,22 +350,10 @@ def fire(h):
     h.on('Furniture_Lumberjack_Lantern', -5, -6, up=1)
     # and a throne nobody has asked about, with its back to the tree
     h.on('Furniture_Royal_Magic_Chair', 0, 1, NORTH)
-    # Cobb's kitchen
-    h.on('Fragment_Rpg_Pot', -7, -7, EAST)
-    h.on('Furniture_Crude_Table', -9, -6, SOUTH)
-    h.on('Food_Bread', -9, -6, up=1)
-    h.on('Food_Cheese', -8, -5, up=1)
-    h.on('Deco_Plate', -9, -5, up=1)
-    h.on('Furniture_Ancient_Sack', -9, -8)
-    h.on('Furniture_Ancient_Sack', -8, -9)
-    h.on('Furniture_Village_Pot', -10, -7)
-    h.on('Furniture_Tavern_Barrel', -10, -4)
-    h.on('Halloween_Basket_Straw', -7, -9)
-    h.on(CROOK, -11, -6, EAST)
 
 
 def shelf(h):
-    """Eleven places in two rows, and a lamp in the twelfth, under a sail. Its back is to the tree; it looks at whoever comes in."""
+    """Eleven places in two rows, and a lamp in the twelfth, under a sail: the front of the library, whatever stands behind it. It looks at whoever comes in."""
     p, (x0, z), g = h.own, SHELF, 1
     p.clear(x0 - 3, g + 1, z - 5, x0 + 8, g + 8, z + 2)
     for a in range(x0 - 2, x0 + 8):
@@ -338,50 +368,77 @@ def shelf(h):
     p.put(x0 + 3, g + 2, z, 'Deco_Lantern')
     for x, y, q in shelf_places():
         p.put(x, y, q, EMPTY, NORTH)
-    # the sail: two posts in front, the cloth from the back wall down to them
+    # two posts in front, two behind, and the sail from the back wall down to them (home_base.library roofs it anew once it is built)
     for x in (x0 - 2, x0 + 7):
         p.post(x, g + 1, z - 3, 4, 'Wood_Darkwood_Beam')
         p.post(x, g + 1, z + 1, 5, 'Wood_Darkwood_Beam')
-    for x in range(x0 - 2, x0 + 8):
-        c = 'White' if (x - x0) % 4 in (0, 1) else 'Blue'
-        p.put(x, g + 7, z + 1, 'Cloth_Roof_%s_Flat' % c, NORTH)
-        p.put(x, g + 6, z, 'Cloth_Roof_%s_Shallow' % c, NORTH)
-        p.put(x, g + 5, z - 2, 'Cloth_Roof_%s_Shallow' % c, NORTH)
-        p.put(x, g + 4, z - 4, 'Cloth_Roof_%s_Flap' % c, NORTH)
-    h.hang(LAMP, x0, g + 5, z - 2, 0)
-    h.hang(LAMP, x0 + 5, g + 5, z - 2, 0)
-    # Quince's desk: the same page again
-    h.on('Furniture_Human_Ruins_Desk', x0 - 1, z - 2, WEST)
-    h.on('Deco_Book_Pile_Small', x0 - 1, z - 2, up=1)
-    h.on('Furniture_Ancient_Candle', x0 - 1, z - 3, up=1)
-    for x, q in ((x0 + 6, z - 1), (x0 + 6, z - 2)):
-        h.on('Deco_Book_Pile_Large', x, q, cell(13, x, q) * 4 // 1)
-    h.on('Furniture_Village_Bookcase', x0 + 7, z - 1, WEST)
 
 
-def tally(h):
-    """Tally's folding table, an empty chair across from him, and the lost property nobody has sorted."""
-    x, z = -8, -13
-    h.on('Furniture_Crude_Table', x + 1, z, EAST)
-    h.on('Furniture_Crude_Candle', x + 1, z, up=1)
-    h.on('Deco_Mug', x + 2, z - 1, up=1)
-    h.on('Furniture_Tavern_Chair', x + 3, z, WEST)
-    for a, b, n, r, up in ((-2, 0, 'Furniture_Ancient_Wardrobe', EAST, 0), (-2, -2, 'Deco_Moving_Box', 0, 0), (-2, -2, 'Deco_Bat_Plush', EAST, 1), (-1, 2, 'Deco_Moving_Box', 0, 0), (0, 2, 'Furniture_Christmas_Chest_Small', 0, 0),
-                          (-2, 2, 'Furniture_Tavern_Barrel', 0, 0), (-1, 2, 'Deco_Kweebec_Plush', SOUTH, 1), (1, 2, 'Deco_Book_Pile_Large', 0, 0), (-1, -2, 'Deco_Trash_Pile_Large', 0, 0), (0, 2, 'Deco_Goblin_Plush', SOUTH, 1)):
+def table(h):
+    """Tally's table by the gate, where the pack for the next journey lies: four packs in a row, the map, an empty chair across from him, and behind him the lost property nobody has sorted."""
+    x, z = TABLE
+    for a in range(x - 3, x + 4):                                              # boards under it, so that one sees where to stop
+        for b in range(z - 2, z + 3):
+            if abs(a - x) < 3 or cell(36, a, b) < .5:
+                h.soil(a, b, 'Wood_Hardwood_Planks' if cell(37, a, b) < .7 else 'Wood_Softwood_Planks')
+    h.on('Furniture_Human_Ruins_Desk', x, z, NORTH)                            # two desks side by side: one long table along x
+    h.on('Furniture_Human_Ruins_Desk', x + 2, z, NORTH)
+    h.on('Deco_Map', x, z, NORTH, up=1)
+    h.on('Furniture_Crude_Candle', x - 1 + 4, z, up=1)
+    h.on('Deco_Scroll', x + 1, z, up=1)
+    h.on('Deco_Mug', x + 2, z, up=1)
+    h.on('Furniture_Tavern_Chair', x - 2, z, EAST)
+    for a, b, n, r, up in ((-4, -2, 'Furniture_Ancient_Wardrobe', SOUTH, 0), (-3, 2, 'Deco_Moving_Box', 0, 0), (-3, 2, 'Deco_Bat_Plush', SOUTH, 1), (-2, -3, 'Deco_Moving_Box', 0, 0), (-1, -3, 'Furniture_Christmas_Chest_Small', SOUTH, 0),
+                          (0, -3, 'Furniture_Tavern_Barrel', 0, 0), (-2, -3, 'Deco_Kweebec_Plush', SOUTH, 1), (1, -3, 'Deco_Book_Pile_Large', 0, 0), (-4, 0, 'Deco_Trash_Pile_Large', 0, 0), (-1, -3, 'Deco_Goblin_Plush', SOUTH, 1)):
         h.on(n, x + a, z + b, r, up)
-    h.on('Deco_Bucket', x + 2, z + 2)
+    h.on('Deco_Bucket', x + 4, z + 2)
 
 
-def woodyard(h):
-    """Barnaby's chopping block and more split wood than one fire needs."""
-    x, z = -10, 7
-    h.on('Bench_Lumbermill', x, z, EAST)
-    for k in range(4):
-        h.on('Wood_Oak_Trunk', x - 3, z - 2 + k, 5)
-        h.on('Wood_Oak_Trunk', x - 4, z - 2 + k, 5)
-        if k < 3:
-            h.on('Wood_Birch_Trunk', x - 3, z - 2 + k, 5, up=1)
-            h.on('Wood_Birch_Trunk', x - 4, z - 2 + k, 5, up=1)
+def board(h):
+    """Barnaby's board on the gate's ground: what one can build next, chosen where one looks down on all of it. It faces the way; behind it his chopping block, round it
+    what has been brought home: timber, stone, crystal (the heaps are home_base.stores)."""
+    x, z = BOARD
+    p, y = h.own, HIGH
+    for a in range(x - 3, x + 4):
+        for b in range(z - 4, z + 4):
+            if (a, b) in h.isles['main'].tops and h.top(a, b) == HIGH and cell(38, a, b) < .9 - .3 * (abs(b - z) > 3):
+                h.soil(a, b, pick(TROD + [('Soil_Gravel', 3)], cell(39, a, b)))
+    # the board: three wide and two high, in a frame of trunks with a little roof of thatch
+    for b in (z - 2, z + 2):
+        p.post(x, y + 1, b, 4, 'Wood_Oak_Trunk')
+        h.keep.add((x, b))
+    p.box(x, y + 1, z - 1, x, y + 1, z + 1, 'Wood_Hardwood_Planks')
+    p.box(x, y + 2, z - 1, x, y + 3, z + 1, 'Wood_Goldenwood_Planks')
+    p.box(x, y + 4, z - 1, x, y + 4, z + 1, 'Wood_Hardwood_Planks')
+    p.put(x - 1, y + 2, z, 'Furniture_Village_Painting_3x2', WEST)
+    for b in range(z - 3, z + 4):
+        p.put(x - 1, y + 5, b, 'Wood_Softwood_Roof', WEST)
+        p.put(x, y + 5, b, 'Wood_Hardwood_Planks')
+        p.put(x + 1, y + 5, b, 'Wood_Softwood_Roof', EAST)
+        p.put(x, y + 6, b, 'Wood_Softwood_Roof_Flat', EAST)
+    for b in (z - 2, z + 2):
+        h.hang(LAMP, x - 1, y + 5, b, 0)
+    h.on('Bench_Builders', x - 1, z + 4, NORTH)
+    h.on('Bench_Lumbermill', x + 2, z + 1, EAST)
+
+
+def notice(h):
+    """Amos's list: three things to do on the next journey, on a post by the head of the steps, with a stool and a stick with too many notches."""
+    x, z = LIST
+    p, y = h.own, HIGH
+    for a in (x - 1, x + 2):
+        p.post(a, y + 1, z, 3, 'Wood_Softwood_Beam')
+        h.keep.add((a, z))
+    for a in range(x, x + 2):
+        p.box(a, y + 2, z, a, y + 3, z, 'Wood_Softwood_Planks')
+        h.keep.add((a, z))
+    for a, b in ((x, 3), (x + 1, 3), (x + 1, 2)):
+        p.put(a, y + b, z - 1, 'Furniture_Village_Painting_1x1', NORTH)
+    for a in range(x - 1, x + 3):
+        p.put(a, y + 4, z, 'Wood_Hardwood_Roof_Flat')
+    h.on('Furniture_Tavern_Stool', x - 2, z - 1)
+    h.on('Furniture_Tavern_Barrel', x + 3, z)
+    h.on('Deco_Inkwell', x + 3, z, up=1)
 
 
 TREES = ['Trees/Amber/Stage_00/Amber_Stage00_001', 'Trees/Amber/Stage_0/Amber_Stage0_001', 'Trees/Amber/Stage_1/Amber_Stage1_001', 'Trees/Amber/Stage_2/Amber_Stage2_001', 'Trees/Amber/Stage_3/Jungle1_Stage3_001']
@@ -390,52 +447,50 @@ TREES = ['Trees/Amber/Stage_00/Amber_Stage00_001', 'Trees/Amber/Stage_0/Amber_St
 def tree(h):
     x, z = TREE
     h.bring('tree', TREES[0], x, h.top(x, z), z)
-    for a, b, t in ((-2, 0, WEST), (2, 0, EAST), (0, -2, NORTH), (0, 2, SOUTH), (-2, -1, WEST), (2, 1, EAST), (1, -2, NORTH), (1, 2, SOUTH)):
+    for a, b, t in ((-2, 0, WEST), (2, 0, EAST), (0, 2, SOUTH), (-2, -1, WEST), (2, 1, EAST), (1, 2, SOUTH), (-2, 1, WEST), (2, -1, EAST), (-1, 2, SOUTH)):
         h.on('Wood_Softwood_Fence', x + a, z + b, t)
-    h.on('Container_Bucket', x - 1, z + 2)
-    h.on(CROOK, x + 2, z - 2, NORTH)
+    h.on('Container_Bucket', x + 2, z - 2)
+    h.on(CROOK, x - 3, z - 1, NORTH)
 
 
 def quay(h):
     """Planks out over nothing, posts and a rope: something will be tied up here. And a bench to look at it coming from."""
     p, i = h.own, h.isles['main']
-    deck = [(x, z) for z in range(-4, 8) for x in range(-25, -14) if x >= -22 and ((x, z) not in i.tops or i.edge(x, z) > 0.86 or x < -18)]
-    for x, z in deck:
-        if (x, z) not in i.tops and cell(91, x, z) < 0.07 and x < -20:
-            continue                                                           # a board is missing here and there
-        p.put(x, 0, z, 'Wood_Softwood_Planks' if cell(92, x, z) < 0.8 else 'Wood_Hardwood_Planks')
-        i.tops[(x, z)] = 0
-        for y in (1, 2):
-            if not p.free(x, y, z):
-                p.pop((x, y, z))
-        h.keep.add((x, z))
-    for x, z in ((-22, -4), (-22, 1), (-22, 7)):                               # what holds it up, and what one ties to
-        p.box(x, -5, z, x, 2, z, 'Wood_Oak_Trunk')
-        h.keep.add((x, z))
-    for x, z in ((-19, -4), (-19, 7)):
-        p.box(x, -4, z, x, -1, z, 'Wood_Oak_Trunk')
-    for z in range(-4, 8):                                                     # beams under its edge
-        p.put(-22, -1, z, 'Wood_Oak_Trunk', 4)
-    for k in range(4):
-        p.put(-23 - k, 2 - (k > 1), 1, 'Deco_Rope', 5) if k < 2 else None
-    h.on('Furniture_Village_Bench', -17, 3, WEST)
-    h.on('Furniture_Tavern_Barrel', -18, -3)
-    h.on('Furniture_Village_Crate', -17, -4)
-    h.on('Furniture_Village_Crate', -18, -4)
-    h.on('Deco_Bucket', -17, -4, up=1)
-    h.on('Deco_Lantern', -22, -4, up=2)
-    h.on('Deco_Lantern', -22, 7, up=2)
-    h.on(CROOK, -17, 6, WEST)
+    x0, x1, z0, z1 = QUAY
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (x, z) in i.tops and i.edge(x, z) < 0.86 and x > x0 + 5:
+                continue
+            if (x, z) not in i.tops and cell(91, x, z) < 0.05 and x < x0 + 2 and z not in (-4, -3, -2):
+                continue                                                       # a board is missing here and there
+            p.put(x, 0, z, 'Wood_Softwood_Planks' if cell(92, x, z) < 0.8 else 'Wood_Hardwood_Planks')
+            i.tops[(x, z)] = 0
+            for y in (1, 2):
+                if not p.free(x, y, z):
+                    p.pop((x, y, z))
+            h.keep.add((x, z))
+    for z in (z0, -6, 0, z1):                                                  # what holds it up, and what one ties to
+        p.box(x0, -5, z, x0, 2, z, 'Wood_Oak_Trunk')
+        h.keep.add((x0, z))
+    for z in (z0, z1):
+        p.box(x0 + 3, -4, z, x0 + 3, -1, z, 'Wood_Oak_Trunk')
+    for z in range(z0, z1 + 1):                                                # beams under its edge
+        p.put(x0, -1, z, 'Wood_Oak_Trunk', 4)
+    for k in range(2):
+        p.put(x0 - 1 - k, 2, 0, 'Deco_Rope', 5)
+    h.on('Furniture_Village_Bench', x1 - 1, z1 - 1, WEST)
+    h.on('Deco_Lantern', x0, z0, up=2)
+    h.on('Deco_Lantern', x0, z1, up=2)
 
 
 def pond(h):
-    """Still water behind the tree, where nobody has put anything."""
+    """Still water between the fire and the stillroom, with lilies on it."""
     p, i = h.own, h.isles['main']
-    cx, cz = -4.5, 17.0
+    cx, cz = POND
     low = 0
     for (x, z), t in list(i.tops.items()):
-        d = math.hypot((x + .5 - cx) / 3.6, (z + .5 - cz) / 2.4) + (noise(95, x, z, 3) - 0.5) * 0.3
-        if d < 1 and i.edge(x, z) < 0.86:
+        d = math.hypot((x + .5 - cx) / 3.3, (z + .5 - cz) / 2.7) + (noise(95, x, z, 3) - 0.5) * 0.22
+        if d < 1:
             for y in range(low + 1, t + 3):
                 p.pop((x, y, z), None)
             p.put(x, low, z, 'water')
@@ -443,51 +498,47 @@ def pond(h):
             p.put(x, low - 2, z, DIRT)
             i.tops[(x, z)] = low
             h.keep.add((x, z))
-            if d < 0.75 and cell(96, x, z) < 0.22:
+            h.wet.add((x, z))
+            if d < 0.8 and cell(96, x, z) < 0.24:
                 p.put(x, low + 1, z, 'Plant_Flower_Water_White' if cell(97, x, z) < .5 else 'Plant_Flower_Water_Duckweed')
-        elif d < 1.35 and i.edge(x, z) < 0.9 and (x, z) not in h.keep:
-            if t > low + 1:
-                for y in range(low + 2, t + 3):
-                    p.pop((x, y, z), None)
-                i.tops[(x, z)] = low + 1
-                p.put(x, low + 1, z, GRASS)
+        elif d < 1.38 and (x, z) not in h.keep:
             r = cell(98, x, z)
-            if r < 0.5:
-                h.on('Plant_Reeds_Marsh' if r < .3 else 'Plant_Flower_Orchid_Cyan' if r < .4 else 'Rubble_Stone_Mossy_Medium', x, z)
+            if t == low and r < 0.62:
+                h.on('Plant_Reeds_Marsh' if r < .2 else 'Plant_Flower_Orchid_Cyan' if r < .32 else 'Rubble_Stone_Mossy_Medium' if r < .44 else 'Plant_Fern' if r < .54 else 'Plant_Flower_Tall_Cyan', x, z)
 
 
 def signs(h):
     """Kit's signposts, which point at each other, the road's first stone, and luggage somebody means to come back for."""
-    h.on('Furniture_Lumberjack_Sign', 5, -13, EAST)
-    h.on('Furniture_Lumberjack_Sign', 7, -13, WEST)
-    h.on('Rock_Stone_Mossy', 4, -12)
-    h.on('Rock_Stone_Brick_Pillar_Base', 4, -12, up=1)
-    h.on('Furniture_Crude_Candle', 4, -12, up=2)
-    h.on('Furniture_Kweebec_Chest_Small', 8, -14, WEST)
-    h.on('Furniture_Desert_Chest_Small', 8, -13, WEST)
-    h.on('Deco_Penguin_Plush', 8, -13, WEST, up=1)
-    h.on('Halloween_Basket_Straw', 7, -15)
-    h.on(CROOK, 3, -13, WEST)
-    h.on('Furniture_Kweebec_Lantern', 3, -9)
-    for x, q in ((-3, -9), (4, -10)):                                         # the band's colours to either side of the way in
-        h.on('Fragment_Rpg_Camp_Banner', x, q, NORTH)
+    h.on('Furniture_Lumberjack_Sign', 5, -20, EAST)
+    h.on('Furniture_Lumberjack_Sign', 7, -20, WEST)
+    h.on('Rock_Stone_Mossy', 4, -25)
+    h.on('Rock_Stone_Brick_Pillar_Base', 4, -25, up=1)
+    h.on('Furniture_Crude_Candle', 4, -25, up=2)
+    h.on('Furniture_Kweebec_Chest_Small', 9, -31, SOUTH)
+    h.on('Furniture_Desert_Chest_Small', 10, -31, SOUTH)
+    h.on('Deco_Penguin_Plush', 10, -31, SOUTH, up=1)
+    h.on('Halloween_Basket_Straw', 8, -32)
+    for x in (-4, 4):                                                          # the steps: a post with a lantern either side, below; the band's colours above
+        h.on('Rock_Stone_Cobble_Wall', x, -13)
+        h.on('Deco_Lantern', x, -13, up=1)
+        h.on('Fragment_Rpg_Camp_Banner', x, -21, NORTH)
 
 
 def lights(h):
     """Fireflies where it is quiet, and what glitters in the rock below."""
     p, i = h.own, h.isles['main']
-    for x, z, up in ((-3, 16, 1), (-6, 18, 2), (3, 14, 3), (1, 11, 2), (12, 9, 1), (-14, 10, 1), (15, -6, 2), (-9, -9, 2)):
+    for x, z, up in ((-5, 14, 1), (6, 22, 2), (3, 20, 3), (-3, 23, 2), (9, 6, 1), (-21, 11, 1), (12, 0, 2), (-11, -21, 2)):
         if (x, z) in i.tops and p.free(x, i.tops[(x, z)] + 1 + up, z):
             p.put(x, i.tops[(x, z)] + 1 + up, z, 'Fragment_Rpg_Glow')
     for (x, y, z), (n, _) in list(p.items()):
-        if n in ('Rock_Slate', 'Rock_Shale') and y < -5 and abs(x) < 24 and abs(z) < 26 and p.free(x, y - 1, z) and cell(99, x, y, z) < 0.035:
+        if n in ('Rock_Slate', 'Rock_Shale') and y < -5 and abs(x) < 24 and abs(z) < 26 and p.free(x, y - 1, z) and cell(99, x, y, z) < 0.012:
             p.put(x, y - 1, z, pick(['Rock_Crystal_Yellow_Large', 'Rock_Crystal_Yellow_Medium', 'Rock_Crystal_Cyan_Medium', 'Rock_Crystal_Blue_Large'], cell(100, x, z)), DOWN)
 
 
 def crumbs(h):
     """Stones that broke off and stayed: they keep the island company."""
     p = h.own
-    for x, y, z, r, s in ((14, -3, -21, 1.6, 111), (18, 1, -16, 1.1, 112), (24, -5, 8, 1.8, 113), (22, 2, 15, 1.2, 114), (-18, -6, 17, 1.7, 115), (-24, 3, 13, 1.1, 116), (-17, 5, -20, 1.2, 117), (7, -8, 28, 1.9, 118), (-25, -8, -10, 1.8, 119)):
+    for x, y, z, r, s in ((20, -3, -31, 1.6, 111), (40, 2, -22, 1.2, 112), (39, -5, -3, 1.8, 113), (26, 3, 23, 1.2, 114), (-18, -6, 30, 1.7, 115), (-28, 4, -22, 1.1, 116), (-20, 6, -31, 1.2, 117), (4, -8, 33, 1.9, 118), (-31, -9, -16, 1.8, 119)):
         i = Isle(x, z, r, r, 3, s, flat=1, wild=.3)
         i.base = y
         i.build(p, GRASS, DIRT, STONE, DEEP, HANG)
@@ -530,22 +581,25 @@ def far_things(h):
 
 def dress(h):
     p, i, keep = h.own, h.isles['main'], h.keep
-    for x, z, r, high, s in ((-13, -9, 2.4, 2.6, 81), (17, 9, 2.8, 3.0, 83), (-18, 9, 1.8, 1.8, 84), (-5, 20, 2.2, 1.8, 85), (10, -13, 2.0, 1.8, 86), (6, 8, 1.8, 2.2, 87)):
+    for x, z, r, high, s in ((-13, -21, 2.4, 2.6, 81), (12, -21, 2.0, 2.2, 82), (-6, 14, 1.6, 2.4, 83), (5, 19, 2.2, 2.6, 84), (-20, 11, 1.8, 1.8, 85), (20, 9, 2.0, 1.9, 86), (-3, 24, 1.8, 1.6, 87), (21, -21, 2.2, 2.0, 88), (4, 9, 1.4, 2.2, 89)):
         t = i.tops.get((x, z))
-        if t is not None:
-            boulder(p, x, t, z, r, high, s, [('Rock_Stone', 4), ('Rock_Stone_Mossy', 3)], 'Plant_Moss_Rug_Green')
+        if t is not None and (x, z) not in keep:
+            boulder(p, x, t, z, r, high, s, [('Rock_Stone', 4), ('Rock_Stone_Mossy', 3)], 'Plant_Moss_Rug_Green', keep)
     for (x, z), t in i.tops.items():                                          # gold leaves under the tree
         d = math.hypot(x - TREE[0], z - TREE[1])
-        if d < 6.5 and p.free(x, t + 1, z) and cell(62, x, z) < 0.5 - d / 15:
+        if d < 6.5 and p.free(x, t + 1, z) and (x, z) not in h.steps and cell(62, x, z) < 0.5 - d / 15:
             p.put(x, t + 1, z, 'Plant_Petals_Yellow' if cell(63, x, z) < .7 else 'Plant_Petals_Orange')
-    near = lambda x, z: math.hypot(x - FIRE[0], z - FIRE[1]) < 9 or abs(x) < 5 and z < -8
-    rim = lambda x, z: i.edge(x, z) > 0.80
+    # low turf where one walks and looks; tall grass and flowers only along the rim, on the banks and behind the houses
+    flat = lambda x, z: i.tops[(x, z)] in (0, 1) and -16 < z < 9 and abs(x) < 24 or x > 9 and z < -4 or abs(x) < 8 and -26 < z < -19
+    rim = lambda x, z: i.edge(x, z) > 0.90 and not (x > 18 and z < 0)
     grow(p, i, 60, RIM, 0.85, rim, keep)
-    grow(p, i, 61, LOW, 0.55, lambda x, z: near(x, z) and not rim(x, z), keep)
-    grow(p, i, 64, MEADOW, 0.95, lambda x, z: not near(x, z) and not rim(x, z), keep)
+    grow(p, i, 61, LOW, 0.42, lambda x, z: flat(x, z) and not rim(x, z), keep)
+    grow(p, i, 64, MEADOW, 0.95, lambda x, z: not flat(x, z) and not rim(x, z), keep)
 
 
-SHELF = (7, 3)                                # the first place's column
+SHELF = (10, 12)                              # the first place's column
+TABLE, BOARD, LIST = (-9, -24), (10, -24), (-8, -20)     # Tally's table by the gate, Barnaby's board, Amos's list: all on the gate's ground
+QUAY = (-31, -24, -12, 5)                     # x from, to, z from, to
 EMPTY = 'Furniture_Village_Painting_1x1'      # what hangs in a place nothing has come home to yet
 
 
@@ -557,45 +611,61 @@ def stage1():
     h.road = road(h.own)
     fire(h)
     shelf(h)
-    tally(h)
-    woodyard(h)
+    table(h)
+    board(h)
+    notice(h)
     tree(h)
     quay(h)
     signs(h)
     pond(h)
+    ring(h)
+    for k in PLACES:                                                          # nothing grows where a place may stand
+        for n in range(4):
+            h.keep |= {(x, z) for x, y, z in built(k, n).p}
+    ease(h)
     dress(h)
     crumbs(h)
     far_things(h)
     lights(h)
-    h.goals.update({'shelf': [9.5, 2, 1.5], 'tree': [1.5, 6, 14.5], 'quay': [-20.5, 1, 2.5], 'pond': [-8.5, h.top(-9, 14) + 1, 14.5], 'bench': [-15.5, 1, 3.5]})
-    h.who('Tally', -7.6, 3, -13.3, (0, -13.3), 'dice')
-    h.who('Otto', 3.5, 3, -15.4, (3.5, -30), 'guard', True)
-    h.who('Cobb', -5.5, 1, -6.5, (-6.5, -6.5), 'cook')
-    h.who('Barnaby', -8.4, 1, 7.6, (-10, 7.5), 'chop', True)
-    h.who('Quince', 7.6, 2, 0.6, (5, 0.6), 'read')
+    y = HIGH + 1
+    h.goals.update({'shelf': [12.5, 2, 9.5], 'tree': [-1.5, 6, 11.5], 'quay': [-29.5, 1, -2.5], 'pond': [6.5, 1, 1.5], 'bench': [-26.5, 1, 4.5], 'ring': [RING[0] + .5, 1, RING[1] + .5], 'south shore': [7.5, h.top(7, 22) + 1, 22.5]})
+    h.who('Tally', TABLE[0] + 1.5, y, TABLE[1] - .6, (TABLE[0] + 1.5, 0), 'dice')
+    h.who('Otto', 3.5, y, GATE + 1.6, (3.5, GATE - 13), 'guard', True)
+    h.who('Barnaby', BOARD[0] + 3.5, y, BOARD[1] + 1.4, (BOARD[0] + 2, BOARD[1] + 1.4), 'chop', True)
+    h.who('Amos', LIST[0] - 1.5, y, LIST[1] - .4, (LIST[0] - 1.5, LIST[1] - 9), 'sit')
     return h
+
+
+def ring(h):
+    """The round of sand for practice fights: level, with a low kerb of stone round it, a lamp at its four corners and nothing in it. The camera of a fight stands over
+    its east side and looks at the band from there, with the whole green behind them (Battle.practice)."""
+    p, i, (cx, cz) = h.own, h.isles['main'], RING
+    for (x, z), t in list(i.tops.items()):
+        d = math.hypot((x - cx) / 7.2, (z - cz) / 11.2)
+        if d < 1.16:
+            carve(h, x, z, 0, 'Rock_Stone_Cobble' if d > 1 else 'Soil_Sand' if cell(8, x, z) < .72 else 'Soil_Gravel_Sand')
+            h.keep.add((x, z))
+            if d > 1:
+                p.put(x, 0, z, pick(['Rock_Stone_Cobble', 'Rock_Stone_Cobble_Mossy', 'Rock_Stone_Brick_Smooth'], cell(10, x, z)))
 
 
 # ---------------------------------------------------------------- stage 2: the ship
 
-SHIP = (-28, 0, 2)
+SHIP = (-37, 0, -6)
 
 
 def stage2():
     h = stage1()
-    p, (x, y, z) = h.own, SHIP
+    p, (x, y, z), x0 = h.own, SHIP, QUAY[0]
     h.moor('ship', ship(), x, y, z, (-27, -5, 7))
-    for q in (3, 4):                                                          # the gangway
-        p.put(-23, 0, q, 'Wood_Softwood_Planks')
-        p.put(-23, 1, q, 'Wood_Softwood_Stairs', EAST)
-        p.put(-22, 0, q, 'Wood_Softwood_Planks')
-    for a, b in ((-22, -4), (-22, 7)):                                        # she is tied up fore and aft
-        p.put(a - 1, 2, b, 'Deco_Rope', LONG)
-        p.put(a - 2, 2, b, 'Deco_Rope', LONG) if b > 0 else None
+    for q in (z + 1, z + 2):                                                  # the gangway
+        p.put(x0 - 1, 0, q, 'Wood_Softwood_Planks')
+        p.put(x0 - 1, 1, q, 'Wood_Softwood_Stairs', EAST)
+        p.put(x0, 0, q, 'Wood_Softwood_Planks')
+    for b in (QUAY[2], QUAY[3]):                                              # she is tied up fore and aft
+        p.put(x0 - 1, 2, b, 'Deco_Rope', LONG)
     grown(h, 1)
     h.goals.update({'cabin': [x + .5, y + 2, z + 11.5], 'hold': [x + .5, y - 3, z - 4.5], 'bow': [x + .5, y + 4, z - 14.5]})
-    h.who('Kit', x + 1.7, y + 6, z + 14.4, (x + 0.5, z - 30), 'watch')
-    h.who('Hester', x + 3.5, y + 2, z + 4.5, (x + 2.5, z + 7.5), 'talk', True)
     return h
 
 
@@ -622,7 +692,7 @@ def tread(h, pts, half, seed, of=TROD, edge=VERGE):
 
 # ---------------------------------------------------------------- stage 3: the lighthouse
 
-LIGHT = (30, 1, 15)
+LIGHT = (35, 1, 12)
 
 
 def stage3():
@@ -633,7 +703,7 @@ def stage3():
     h.moor('light', cells, x, y, z, (13, -3, 7))
     x0 = min(max(a for a, b in i.tops if b == q) for q in (z, z + 1))          # from shore to shore
     x1 = min(a for a, b in land.tops if b in (0, 1)) + x
-    tread(h, [(13, -2), (17, 0.5), (17.4, 6), (15.6, 11), (14.5, 15.5), (x0, 15.5)], 0.8, 21)
+    tread(h, [(17, 7.6), (19, 9.6), (x0, z + .5)], 1.0, 21)
     for a in range(x0 - 1, x0 + 1):
         for q in (z, z + 1):
             for b in (1, 2, 3):
@@ -641,8 +711,6 @@ def stage3():
     bridge(p, x0 + 1, x1 - 1, z, y)
     grown(h, 2)
     h.goals['lamp room'] = [x + .5, y + 23, z - 1.5]
-    h.who('Yarrow', x - 4.3, y + 23, z + 0.5, (0, 0), 'watch')
-    h.who('Amos', x + 0.5, y + 1, z + 15.4, (x + 0.5, z + 60), 'watch')
     return h
 
 
@@ -653,9 +721,7 @@ def stage4():
     p, i = h.own, h.isles['main']
     cells, grounds = houses()
     h.moor('street', cells, 0, 0, 0, (-3, -4, 14))
-    tread(h, [(-9, 7), (-10.4, 12), (-10.2, 17), (-9, 23)], 0.7, 31)
-    tread(h, [(15.6, 11), (12.5, 17), (8, 20.5), (4, 23)], 0.6, 32)
-    for x in ((-9, -8), (3, 4)):                                              # boards from the shore to the street, down as gently as they can
+    for x in ((-7, -6), (7, 8)):                                              # boards from the shore to the street, down as gently as they can
         z0 = min(max(b for a, b in i.tops if a == q) for q in x)
         high = max(i.tops[(q, z0)] for q in x)
         for q in x:
@@ -672,79 +738,72 @@ def stage4():
             for q in (x[0] - 1, x[1] + 1):
                 p.box(q, -2, z, q, high, z, 'Wood_Oak_Trunk')
     grown(h, 3)
-    for name, (a, b) in (('house of sand', SAND), ('house of snow', SNOW), ('house of ash', ASH), ('yard', YARD)):
+    for name, (a, b) in (('house of sand', SAND), ('house of snow', SNOW), ('house of ash', ASH)):
         h.goals[name] = [a + (.5 if name != 'house of ash' else 1.5), 1, b - 2 + .5]
     h.goals['roof of the house of sand'] = [SAND[0] - 1.5, 5, SAND[1] - 1.5]
-    h.who('Nell', 1.6, h.top(1, 5) + 1, 5.6, (0.5, -10), 'guard', True)
     return h
 
 
 # ---------------------------------------------------------------- stage 5: the village
 
-BELL = (27, 1, -6)
+BELL = (-28, 1, 20)                             # its door looks to the east: it is the tower of home_bell turned round
+STALL = (9, -12)                                # Pockets' stall, at the foot of the steps
+
+
+def about(cells):
+    """Cells turned half round their middle."""
+    return Place({(-x, y, -z): (n, spun(r, 2)) for (x, y, z), (n, r) in cells.items()})
 
 
 def stage5():
     h = stage4()
     p, (x, y, z), i = h.own, BELL, h.isles['main']
     cells, land, stand = tower()
-    h.moor('bell', cells, x, y, z, (12, -4, -6))
-    # the market: a lane between two stalls and a cart, on the way to the tower
-    h.bare(5, -11, 19, -3, 2, 7)
-    for a in range(5, 19):
-        for b in range(-7, -4):
-            if (a, b) in i.tops:
-                h.soil(a, b, pick(['Rock_Stone_Cobble', 'Rock_Stone_Cobble_Mossy', PATH, PATH, 'Rock_Stone_Brick_Smooth'], cell(51, a, b)))
-    put = lambda a, b, c, n, t=0: p.put(a, b, c, n, t)
-    stall(put, 9, -9, 1, SOUTH, 'Red', ['Food_Pie_Apple', 'Food_Bread', 'Food_Cheese'])
-    stall(put, 15, -9, 1, SOUTH, 'Green', ['Deco_Potion', 'Furniture_Royal_Magic_Potion_Glow', 'Deco_Scroll'])
-    put(12, 5, -8, 'Fragment_Rpg_Bunting', SOUTH)
-    h.on('Halloween_Wagon', 15, -3, WEST)
-    for a, b, n, up in ((12, -3, 'Furniture_Tavern_Barrel', 0), (11, -3, 'Halloween_Basket_Pumpkin', 0), (13, -9, 'Furniture_Village_Crate', 0), (12, -9, 'Furniture_Village_Crate', 0), (12, -9, 'Deco_Halloween_Pumpkin_Lamp_Orange', 1), (12, -10, 'Plant_Hay_Bundle', 0)):
-        h.on(n, a, b, 0, up)
+    h.moor('bell', about(cells), x, y, z, (-12, -4, 6))
     # over to its rock
-    x0 = min(max(a for a, b in i.tops if b == q) for q in (z - 1, z))
-    x1 = min(a for a, b in land.tops if b in (-1, 0)) + x
-    for a in range(x0, x1 + 1):
-        for q in (z - 1, z):
+    x0 = max(min(a for a, b in i.tops if b == q) for q in (z, z + 1))
+    x1 = x - min(a for a, b in land.tops if b in (-1, 0))
+    tread(h, [(-20.4, 16), (-19, 19), (x0, z + .5)], 1.0, 51)
+    for a in range(x1, x0 + 1):
+        for q in (z, z + 1):
             p.put(a, 1, q, 'Rock_Stone_Brick_Smooth' if cell(52, a, q) < .6 else 'Rock_Marble_Brick_Smooth')
             for b in (2, 3, 4):
                 p.pop((a, b, q), None)
-        for q in (z - 2, z + 1):
+        for q in (z - 1, z + 2):
             p.put(a, 1, q, 'Rock_Stone_Brick')
             p.put(a, 2, q, 'Rock_Stone_Brick_Wall', 0)
+    # Pockets' stall and what she has not sold yet
+    sx, sz = STALL
+    h.bare(sx - 4, sz - 2, sx + 5, sz + 2, 1, 6)
+    put = lambda a, b, c, n, t=0: p.put(a, b, c, n, t)
+    stall(put, sx, sz, 0, SOUTH, 'Red', ['Food_Pie_Apple', 'Deco_Potion', 'Deco_Scroll'])
+    for a, b, n, up in ((sx + 4, sz, 'Furniture_Tavern_Barrel', 0), (sx + 4, sz - 1, 'Halloween_Basket_Pumpkin', 0), (sx - 3, sz - 1, 'Furniture_Village_Crate', 0), (sx - 3, sz - 1, 'Deco_Halloween_Pumpkin_Lamp_Orange', 1), (sx - 3, sz, 'Furniture_Village_Crate', 0)):
+        h.on(n, a, b, 0, up)
     # the tree over all of it: its roots have taken the hill, the way up goes through them, and there is room in it
     tx, tz = TREE
-    h.bare(-2, 9, 8, 18, 6, 12)
-    h.bring('tree', TREES[4], tx - 3, 2, tz, 2)                               # turned, so that its crown keeps clear of the lighthouse
-    for (a, b), v in i.ramps.items():
-        t = i.tops.get((a, b))
-        if t is not None:
-            for q in range(t + 1, t + 5):
+    h.bare(tx - 5, tz - 4, tx + 6, tz + 4, 6, 12)
+    h.bring('tree', TREES[4], tx - 3, 2, tz, 2)
+    for a, b in h.steps:
+        if b > 0:
+            for q in range(i.tops[(a, b)] + 2, i.tops[(a, b)] + 6):
                 if p.free(a, q, b):
                     p.put(a, q, b, 'Empty')
-    for a in range(0, 6):
-        for b in range(12, 17):
+    for a in range(tx - 3, tx + 3):
+        for b in range(tz - 5, tz + 2):
             for q in range(6, 10):
-                if (a in (0, 5)) + (b in (12, 16)) + (q == 9) < 2:
+                if b < tz - 3 and abs(a) > 2:
+                    continue
+                if (a in (tx - 3, tx + 2)) + (b == tz + 1) + (q == 9) < 2:
                     p.put(a, q, b, 'Empty')
-            p.put(a, 5, b, 'Wood_Hardwood_Planks')
-    p.put(4, 6, 15, 'Furniture_Kweebec_Lantern')
-    p.put(3, 6, 12, 'Furniture_Village_Bench', SOUTH)
-    p.put(5, 6, 14, 'Deco_Book_Pile_Small')
-    # lamps from the gate to the tree, from the mast to the tree, from the tower over the market
-    festoon(p, (1, HIGH + 9, GATE + 3), (1, 13, 9), [LAMP, KWEEBEC, DESERT, KWEEBEC])
-    festoon(p, (SHIP[0] + 1, 17, SHIP[2] + 6), (-3, 14, SHIP[2] + 6), [KWEEBEC, LAMP, KWEEBEC], 4)
-    h.post('Wood_Redwood_Trunk', 6, -8, 1)
-    h.post('Wood_Redwood_Beam', 6, -8, 8, up=1)
-    y0 = h.top(6, -8)
-    for q in (-7, -6, -5):                                                    # an arm of it over the lane, with the market's sign
-        p.put(6, y0 + 5, q, 'Wood_Redwood_Beam', 4)
-    p.put(6, y0 + 4, -6, 'Fragment_Rpg_Sign_Goods', WEST)
-    festoon(p, (6, 9, -7), (x - 4, 12, -7), [LAMP, KWEEBEC, TEMPLE], 2)
-    h.goals['hollow in the tree'] = [2.5, 6, 14.5]
-    h.goals['market'] = [12.5, 2, -5.5]
-    h.who('Linnet', x + stand[0] + .5, y + FLOOR + 1, z + stand[1] + .5, (0, 0), 'watch')
+            p.put(a, 5, b, 'Wood_Hardwood_Planks' if b >= tz - 3 else 'Rock_Stone_Cobble')
+    p.put(tx + 1, 6, tz, 'Furniture_Kweebec_Lantern')
+    p.put(tx, 6, tz + 1, 'Furniture_Village_Bench', NORTH)
+    p.put(tx - 3, 6, tz, 'Deco_Book_Pile_Small')
+    # lamps from the gate to the tree, from the mast to the tree
+    festoon(p, (1, HIGH + 9, GATE + 3), (1, 14, 10), [LAMP, KWEEBEC, DESERT], 4)
+    h.goals['hollow in the tree'] = [.5, 6, 13.5]
+    h.goals['market'] = [sx + .5, 1, sz + 3.5]
+    h.goals['bell'] = [x + 5.5, y + 1, z + .5]
     return h
 
 
@@ -763,13 +822,15 @@ NAMES = [('gate', 'The gate and the fire', 'A gate, a fire, and a shelf with not
          ('village', 'The village', 'A bell tower has come in. Now there is a bell to come home to.', 16)]
 
 # where one comes in and looks; the gate's middle; both as x, y, z, and the column looked at
-SPOTS = {'arrive': [0.5, HIGH + 1, -13.5, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE + 0.5, 0.5, GATE - 20], 'fire': [FIRE[0] + 0.5, 1, FIRE[1] + 0.5, 0.5, 0],
+SPOTS = {'arrive': [0.5, HIGH + 1, -21.4, 0.5, 4], 'gate': [0.5, HIGH + 1, GATE + 0.5, 0.5, GATE - 20], 'fire': [FIRE[0] + 0.5, 1, FIRE[1] + 0.5, 0.5, 0],
          # who stands at the shelf when something has just come home: whose it is, and Tally
-         'shelf:owner': [SHELF[0] + 2.4, 2, SHELF[1] - 1.7, SHELF[0] + 2.4, SHELF[1] + 1], 'shelf:keeper': [SHELF[0] + 4.1, 2, SHELF[1] - 2.0, SHELF[0] + 2.4, SHELF[1] - 1.7],
+         'shelf:owner': [SHELF[0] + 1.4, 2, SHELF[1] - 1.7, SHELF[0] + 1.4, SHELF[1] + 1], 'shelf:keeper': [SHELF[0] + 3.1, 2, SHELF[1] - 2.0, SHELF[0] + 1.4, SHELF[1] - 1.7],
          # where one looks coming in while something new is put up
-         'arrive:2': [-1.5, HIGH + 1, -12.5, -26, 4], 'arrive:3': [1.5, HIGH + 1, -12.5, 29, 14], 'arrive:4': [-2.5, HIGH + 1, -12.5, -12, 36], 'arrive:5': [1.5, HIGH + 1, -12.5, 26, -5],
+         'arrive:2': [-1.5, HIGH + 1, -21.4, SHIP[0], 0], 'arrive:3': [1.5, HIGH + 1, -21.4, LIGHT[0], LIGHT[2]], 'arrive:4': [0.5, HIGH + 1, -21.4, 3, 36], 'arrive:5': [-1.5, HIGH + 1, -21.4, BELL[0], BELL[2]],
          # where a word hangs for whoever comes near
-         'sign:gate': [0.5, HIGH + 3.4, GATE + 0.5, 0.5, 0], 'sign:shelf': [10.0, 7.2, 2.0, 10, -4], 'sign:quay': [-21.5, 2.8, 1.5, -30, 1.5]}
+         'sign:gate': [0.5, HIGH + 3.4, GATE + 0.5, 0.5, 0], 'sign:shelf': [SHELF[0] + 3.0, 7.2, SHELF[1] - 1.0, SHELF[0] + 3, -4], 'sign:quay': [QUAY[0] + .5, 2.8, -2.5, -40, -2.5],
+         # the ring: its middle, and which way the band looks in a fight (north: the fight's camera then stands over the edge in the east, with the green behind them)
+         'ring': [RING[0] + .5, 1, RING[1] + .5, RING[0] + .5, RING[1] - 20]}
 
 # What somebody says to whoever walks up to them, in turn; "won|", "lost|", "grown|", "first|" before a line: once, when that has just happened
 # (a run was won or lost, something large has moored, nobody has walked yet); "asked|", "stays|": when one asks them along on the next
@@ -821,8 +882,8 @@ def stones(home):
             out.append([a, y, b, step])
     for lane in (0, 1, -1):
         for q in range(z - 3, GATE - 3, -1):
-            step = q in (-10, -11)
-            lay(lane, i.tops[(lane, q)] + (1 if step else 0), q, int(step))
+            step = q in STEPS
+            lay(lane, STEPS[q] if step else i.tops[(lane, q)], q, int(step))
     for a, y, b in home.road[:40]:
         lay(a, y, b)
     return out
@@ -850,36 +911,35 @@ def found(hs):
     lx, ly, lz = LIGHT
     # Otto: the flagstone he stood on for fifteen years, under his feet
     of('Otto', 1, ["Here. Feet and all.", "I know where I am now. Saves a lot of time.", "I'm right here. You'll find me."],
-       put=[(3, 2, -16, 'Rock_Stone_Brick_Ornate', 0)])
-    # Cobb: he sits down while it cooks, on a blanket of his own
-    of('Cobb', 1, ["It boils when it boils. Sit with me.", "No hurry. Where does it hurt? Start anywhere.", "Somebody asked if I'm ill. I'm only being nice."],
-       put=[(-6, 0, -7, 'Cloth_Block_Wool_Orange', 0), (-6, 0, -6, 'Cloth_Block_Wool_Orange', 0)], does='sit')
+       put=[(3, HIGH, GATE + 1, 'Rock_Stone_Brick_Ornate', 0)])
+    # Cobb: he has patience now
+    of('Cobb', 1, ["It boils when it boils. Sit with me.", "No hurry. Where does it hurt? Start anywhere.", "Somebody asked if I'm ill. I'm only being nice."])
     # Barnaby: twice the wood, and not one apology
-    wood = [('Wood_Oak_Trunk', a, 5 + k, 5, 0) for a in (-15, -16) for k in range(4)] + [('Wood_Birch_Trunk', a, 5 + k, 5, 1) for a in (-15, -16) for k in range(3)] + [('Wood_Oak_Trunk', a, 5 + k, 5, 2) for a in (-13, -14) for k in range(2)]
+    x, z = BOARD
+    wood = [('Wood_Oak_Trunk', x + a, z - 3 + k, 5, 0) for a in (-5, -4) for k in range(3)] + [('Wood_Birch_Trunk', x + a, z - 3 + k, 5, 1) for a in (-5, -4) for k in range(2)]
     of('Barnaby', 1, ["BLAST this log! ...Oh, that's lovely.", "I shouted at a bucket today. It was wonderful.", "I keep the lid on it. Listen to it rattle, though."],
        on=wood, does='shout')
     # Quince: page two, and what comes after it
+    x, z = SHELF
     of('Quince', 1, ["Page two! Nobody's ever seen page two!", "Marta said she'd wait till I finished. I've finished.", "I know how it ends now. I'm just enjoying the middle."],
-       put=[(6, 3, 1, 'Deco_Scroll', 0), (8, 2, 1, 'Deco_Scroll', 1), (9, 2, 0, 'Deco_Scroll', 3)])
+       put=[(x - 1, 2, z - 2, 'Deco_Scroll', 0), (x, 2, z - 3, 'Deco_Scroll', 1), (x + 4, 2, z - 3, 'Deco_Scroll', 3)])
     # Kit: the signs agree
-    of('Kit', 2, ["Both signs say the same now! I checked by ARRIVING!", "It points here! Wherever I go, it points here!", "Best wrong way I ever went! It went HOME!"],
-       on=[('Furniture_Lumberjack_Sign', 5, -13, NORTH, 0), ('Furniture_Lumberjack_Sign', 7, -13, NORTH, 0)])
+    of('Kit', 1, ["Both signs say the same now! I checked by ARRIVING!", "It points here! Wherever I go, it points here!", "Best wrong way I ever went! It went HOME!"])
     # Hester: something lies on the other side of the table
     of('Hester', 2, ["I sent it. One word. Nine years late.", "Keep that chair free. She might come.", "You were about to say something. ...No? Good."],
        put=[(sx + 3, sy + 3, sz + 6, 'Deco_Scroll', 2)])
-    # Yarrow: asleep, in a bed, and the lamp turns without her
-    of('Yarrow', 3, ['[is asleep]', '[is still asleep]', '[says something about a river, asleep]'],
-       put=[(lx + 2, ly + 23, lz + 2, 'Furniture_Crude_Bed', NORTH), (lx + 1, ly + 23, lz + 2, 'Furniture_Crude_Candle', 0)], at=[lx + 2.5, ly + 23, lz + 0.5], looks=[lx + 2.5, lz + 6], does='sleep')
+    # Yarrow: she has slept, in a bed, and the lamp turns without her
+    of('Yarrow', 3, ["I slept. All night. I dreamt of a river.", "The lamp turns by itself. It always did.", "Good morning. I get to say that now."],
+       put=[(lx + 2, ly + 23, lz + 2, 'Furniture_Crude_Bed', NORTH), (lx + 1, ly + 23, lz + 2, 'Furniture_Crude_Candle', 0)])
     # Amos: a second seat at the end of the jetty, and a light for a ship to find
     of('Amos', 3, ["He's due tomorrow. One thousand and ninety-five.", "Two stools. One's his.", "It's always been tomorrow. That's all right."],
        put=[(lx + 2, ly + 2, lz + 15, 'Deco_Lantern', 0), (lx - 1, ly + 1, lz + 16, 'Furniture_Tavern_Stool', 0), (lx + 1, ly + 1, lz + 16, 'Furniture_Tavern_Stool', 0)])
-    # Nell: she sits on the edge
-    of('Nell', 4, ["You've got the tin? Good. Keep it.", "I'm sitting on the edge. I'm scared. It's nice.", "It goes all the way down. I LOOKED."],
-       at=[20.4, hs[3].top(20, 2) + 1, 2.5], looks=[40, 2.5], does='sit', arms=False)
+    # Nell: she has sat on the edge
+    of('Nell', 1, ["You've got the tin? Good. Keep it.", "I'm sitting on the edge. I'm scared. It's nice.", "It goes all the way down. I LOOKED."])
     # Linnet: the slate lies on the floor
     bx, bz = BELL[0], BELL[2]
     of('Linnet', 5, ["Hello.", "I can't stop saying it. Hello.", "There's a second verse. Stay till it's dark."],
-       put=[(bx - 1, BELL[1] + FLOOR + 1, bz + 2, 'Rock_Slate_Brick_Half', 0)])
+       put=[(bx + 1, BELL[1] + FLOOR + 1, bz - 2, 'Rock_Slate_Brick_Half', 0)])
     # Tally: his plate says so
     of('Tally', 1, ["Ned. You'd think there'd be more of it.", "You can still say Tally. I answer to both.", "The shelf's full. I never thought I'd run out of shelf."], plate='Ned')
     return out

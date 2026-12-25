@@ -67,6 +67,171 @@ class Place(dict):
         self.box(x, y, z, x, y + high - 1, z, name, turn)
 
 
+def _matrix(i):
+    y, p, r = i & 3, i >> 2 & 3, i >> 4 & 3
+    c, s = (1, 0, -1, 0), (0, 1, 0, -1)
+    a, b, d, e, f, g = c[y], s[y], c[p], s[p], c[r], s[r]
+    return (a * f + b * e * g, -a * g + b * e * f, b * d, d * g, d * f, -e, -b * f + a * e * g, b * g + a * e * f, a * d)
+
+
+_MAT = [_matrix(i) for i in range(64)]
+_OF = {}
+for _i, _m in enumerate(_MAT):
+    _OF.setdefault(_m, _i)
+
+
+def spun(i, q):
+    """The rotation index of a block of index i in a thing turned by q quarters."""
+    if q % 4 == 0 or i == 0:
+        return i if q % 4 == 0 else q % 4
+    a, b = _MAT[q % 4], _MAT[i]
+    return _OF[tuple(sum(a[3 * r + k] * b[3 * k + c] for k in range(3)) for r in range(3) for c in range(3))]
+
+
+def state(name, which):
+    """A block in one of its states, named as the game names it (a roof's corner, a fence that turns)."""
+    return '*%s_State_Definitions_%s' % (name.lstrip('*'), which)
+
+
+class Part:
+    """Something drawn in a place of its own and set down turned: x to the right, z toward whoever comes to it (its front looks along +z), y 0 its floor."""
+
+    def __init__(self, at, turn=0, into=None):
+        self.at, self.turn, self.p = at, turn % 4, Place() if into is None else into
+
+    def to(self, x, y, z):
+        """A cell of its own as a cell of the island."""
+        a, b = [(x, z), (z, -x), (-x, -z), (-z, x)][self.turn]
+        return self.at[0] + a, self.at[1] + y, self.at[2] + b
+
+    def spot(self, x, y, z):
+        """The same for a place between cells (the middle of cell 3 is 3.5)."""
+        a, b = [(x, z), (z, -x), (-x, -z), (-z, x)][self.turn]
+        w = [(0, 0), (0, 1), (1, 1), (1, 0)][self.turn]
+        return [round(self.at[0] + a + w[0], 2), round(self.at[1] + y, 2), round(self.at[2] + b + w[1], 2)]
+
+    def put(self, x, y, z, name, rot=0):
+        self.p.put(*self.to(x, y, z), name, spun(rot, self.turn))
+
+    def get(self, x, y, z):
+        return self.p.get(self.to(x, y, z), ('Empty', 0))[0]
+
+    def free(self, x, y, z):
+        return self.p.free(*self.to(x, y, z))
+
+    def cut(self, x0, y0, z0, x1, y1, z1):
+        """Takes out what it has put into a box."""
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(min(y0, y1), max(y0, y1) + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    self.p.pop(self.to(x, y, z), None)
+
+    def box(self, x0, y0, z0, x1, y1, z1, name, rot=0):
+        """name: a block, a list to pick from by the cell, or a function of x, y, z that gives one (or None, or a pair with its rotation)."""
+        for x in range(min(x0, x1), max(x0, x1) + 1):
+            for y in range(min(y0, y1), max(y0, y1) + 1):
+                for z in range(min(z0, z1), max(z0, z1) + 1):
+                    n = name(x, y, z) if callable(name) else pick(name, cell(5, *self.to(x, y, z))) if isinstance(name, list) else name
+                    if n:
+                        self.put(x, y, z, *(n if isinstance(n, tuple) else (n, rot)))
+
+    def post(self, x, y, z, high, name, rot=0):
+        self.box(x, y, z, x, y + high - 1, z, name, rot)
+
+    def ring(self, x0, z0, x1, z1, y0, y1, name, rot=0):
+        """The four walls of a box, corners and all."""
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if x in (x0, x1) or z in (z0, z1):
+                    self.box(x, y0, z, x, y1, z, name, rot)
+
+    def gable(self, x0, x1, z0, z1, y, roof, over=1, ends=None, ridge=None, along='x', steep=False, out=1):
+        """
+        A pitched roof over the walls x0..x1, z0..z1, its ridge along x or z; it begins at y, over its eaves (over blocks out), and stands out over the gables by out.
+        ends: what the gables are filled with; ridge: what lies on the ridge of a roof of an odd width. Gives the height of its highest blocks.
+        """
+        a0, a1, b0, b1 = (x0, x1, z0, z1) if along == 'x' else (z0, z1, x0, x1)
+        n, up = roof + ('_Steep' if steep else ''), 2 if steep else 1
+        low, high = b0 - over, b1 + over
+        k = 0
+        put = lambda a, h, b, name, r: self.put(a, h, b, name, r) if along == 'x' else self.put(b, h, a, name, r)
+        while low + k <= high - k:
+            lo, hi, h = low + k, high - k, y + up * k
+            for a in range(a0 - out, a1 + out + 1):
+                if lo < hi:
+                    put(a, h, lo, n, NORTH if along == 'x' else WEST)
+                    put(a, h, hi, n, SOUTH if along == 'x' else EAST)
+                else:
+                    put(a, h, lo, ridge or roof + '_Flat', 0 if along == 'x' else 1)
+            if ends:
+                for b in range(lo + 1, hi):
+                    if b0 <= b <= b1:
+                        for a in (a0, a1):
+                            for q in range(up):
+                                e = ends(a, h + q, b) if callable(ends) else ends
+                                if e:
+                                    put(a, h + q, b, *(e if isinstance(e, tuple) else (e, 0)))
+            k += 1
+        return y + up * (k - 1)
+
+    def hip(self, x0, x1, z0, z1, y, roof, over=1, steep=False, stop=99, fill=None):
+        """A roof that falls to all four sides, over the walls x0..x1, z0..z1, with its corners; stop: so many rings at the most. Gives the height over its last ring and what it leaves open there."""
+        n, up, k = roof + ('_Steep' if steep else ''), 2 if steep else 1, 0
+        x0, x1, z0, z1 = x0 - over, x1 + over, z0 - over, z1 + over
+        while x0 < x1 and z0 < z1 and k < stop:
+            for x in range(x0 + 1, x1):
+                self.put(x, y, z0, n, NORTH)
+                self.put(x, y, z1, n, SOUTH)
+            for z in range(z0 + 1, z1):
+                self.put(x0, y, z, n, WEST)
+                self.put(x1, y, z, n, EAST)
+            for x, z, r in ((x1, z1, 0), (x1, z0, 1), (x0, z0, 2), (x0, z1, 3)):
+                self.put(x, y, z, state(n, 'Corner_Left'), r)
+            if fill and k:
+                self.box(x0 + 1, y, z0 + 1, x1 - 1, y + up - 1, z1 - 1, fill)
+            x0, x1, z0, z1, y, k = x0 + 1, x1 - 1, z0 + 1, z1 - 1, y + up, k + 1
+        return y, (x0, x1, z0, z1)
+
+    def fence(self, cells, name, y=1, shut=False):
+        """A fence along columns that lie side by side, turned as it goes; shut: its last joins its first."""
+        cells = [tuple(c) for c in cells]
+        n = len(cells)
+        for i, (x, z) in enumerate(cells):
+            to = [cells[(i + d) % n] for d in (-1, 1) if shut or 0 <= i + d < n]
+            d = {(a - x, b - z) for a, b in to if abs(a - x) + abs(b - z) == 1}
+            if d <= {(1, 0), (-1, 0)}:
+                self.put(x, y, z, name, SOUTH)
+            elif d <= {(0, 1), (0, -1)}:
+                self.put(x, y, z, name, EAST)
+            else:                                                             # (its corner at rotation 0 goes to the west and to the south)
+                r = {frozenset(((-1, 0), (0, 1))): 0, frozenset(((0, 1), (1, 0))): 1, frozenset(((1, 0), (0, -1))): 2, frozenset(((0, -1), (-1, 0))): 3}[frozenset(d)]
+                self.put(x, y, z, state(name, 'Corner'), r)
+
+    def window(self, x, y, z, rot, name='Furniture_Village_Window', high=1, wide=1):
+        for a in range(wide):
+            for k in range(high):
+                self.put(x + (a if rot % 2 == 0 else 0), y + k, z + (a if rot % 2 else 0), name, rot)
+
+    def panes(self, x, y, z, wide, high, rot=0, round_=False):
+        """One large window of glass, wide by high, its frame all round; round_: its corners are round (seen from its front). (x, y, z) its lower left cell, seen from there."""
+        dx, dz = [(1, 0), (0, -1), (-1, 0), (0, 1)][rot % 4]
+        P = 'Prototype_Window_'
+        for a in range(wide):
+            for k in range(high):
+                l, r, b, t = a == 0, a == wide - 1, k == 0, k == high - 1
+                if wide == 1 and high == 1:
+                    n = 'Single'
+                elif (l or r) and (b or t) and wide > 1 and high > 1:
+                    n = 'Corner_%s%s_%s' % ('Rounded_' if round_ else '', 'Bottom' if b else 'Top', 'Left' if l else 'Right')
+                elif wide == 1:
+                    n = 'Vertical_End_Bottom' if b else 'Long_Vertical_End_Top' if t else 'Long_Vertical'
+                elif high == 1:
+                    n = 'Long_Horizontal_End_L' if l else 'Long_Horizontal_End_R' if r else 'Long_Horizontal'
+                else:
+                    n = 'Edge_' + ('Left' if l else 'Right' if r else 'Bottom' if b else 'Top') if l or r or b or t else 'Middle'
+                self.put(x + dx * a, y + k, z + dz * a, P + n, rot)
+
+
 class Isle:
     """A piece of land with nothing under it: its outline, how high its top lies and how deep its rock hangs."""
 
@@ -253,12 +418,12 @@ def trail(p, isle, pts, half, seed, of, edge=(), keep=None):
             keep.add((x, z))
 
 
-def boulder(p, x, y, z, r, high, seed, of, moss=None):
-    """A rock lying in the ground, its top at about y + high."""
+def boulder(p, x, y, z, r, high, seed, of, moss=None, keep=()):
+    """A rock lying in the ground, its top at about y + high; it leaves the columns of `keep` alone."""
     for a in range(int(x - r) - 1, int(x + r) + 2):
         for b in range(int(z - r) - 1, int(z + r) + 2):
             d = math.hypot(a - x, b - z) / r + (noise(seed, a, b, 2) - 0.5) * 0.5
-            if d >= 1:
+            if d >= 1 or (a, b) in keep:
                 continue
             top = y + round(high * math.sqrt(1 - d * d) - 0.2)
             for c in range(y - 1, top + 1):

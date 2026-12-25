@@ -1,5 +1,5 @@
 """The street (stage 4): three houses that nobody came back to, each still on the ground it stood on, sand, snow and ash, along a
-street of boards south of the island; a well, and a yard to train in. Everything is drawn in the island's own places: y 0 is
+street of boards south of the island, and a well. Everything is drawn in the island's own places: y 0 is
 the fire's ground."""
 import math
 
@@ -7,7 +7,7 @@ from homekit import EAST, NORTH, SOUTH, WEST, Isle, Place, boulder, cell, grow, 
 
 LONG, DEEPER, DOWN = 5, 4, 8
 STREET = (28, 30)                                 # from z to z
-SAND, SNOW, ASH, YARD = (-16, 37), (1, 39), (18, 37), (-31, 33)
+SAND, SNOW, ASH = (-16, 37), (1, 39), (18, 37)
 HANG = [(('Plant_Vine_Hanging', 4), 6), (('Plant_Roots_Leafy', 1), 2), (None, 5)]
 
 
@@ -209,35 +209,6 @@ def ash_house(p):
     return i
 
 
-def yard(p):
-    """Sand, two targets, two men of straw, and whatever one hits them with."""
-    cx, cz = YARD
-    i = ground(p, YARD, 7.4, 6.6, 731, 'Soil_Grass', 'Soil_Dirt', [('Rock_Stone', 5), ('Rock_Stone_Mossy', 2)], [('Rock_Shale', 3), ('Rock_Slate', 2)], HANG, 9)
-    for (x, z), t in i.tops.items():
-        d = math.hypot((x - cx) / 5.2, (z - cz) / 4.4) + (noise(8, x, z, 3) - .5) * .3
-        if d < 1:
-            p.put(x, t, z, 'Soil_Gravel_Sand' if cell(9, x, z) < .25 else 'Soil_Dirt' if cell(9, x, z) > .9 else 'Soil_Sand')
-    p.put(cx - 4, 1, cz - 2, 'Deco_Target', EAST)
-    p.put(cx - 4, 1, cz + 1, 'Deco_Target', EAST)
-    p.put(cx, 1, cz + 3, 'Tinkering_Target_Dummy', NORTH)
-    p.put(cx + 3, 1, cz + 2, 'Tinkering_Target_Dummy', NORTH)
-    p.put(cx + 3, 1, cz - 3, 'Deco_Iron_Stack')
-    p.put(cx + 4, 1, cz - 2, 'Furniture_Tavern_Barrel')
-    p.put(cx - 2, 1, cz - 4, 'Furniture_Lumberjack_Lamp', NORTH)
-    for y in range(1, 7):                                                     # and the sign for it, for whoever comes along the boards
-        p.put(cx + 5, y, cz - 1, 'Wood_Softwood_Beam')
-    for z in (cz - 5, cz - 4, cz - 3, cz - 2):
-        p.put(cx + 5, 7, z, 'Wood_Softwood_Beam', 4)
-    p.put(cx + 5, 7, cz - 1, 'Wood_Softwood_Beam')
-    p.put(cx + 5, 6, cz - 4, 'Fragment_Rpg_Sign_Train', EAST)
-    for (x, z), t in sorted(i.tops.items()):
-        e = i.edge(x, z)
-        if .74 < e < .84 and not (z < cz - 1 and x > cx) and x < cx + 5 and p.free(x, t + 1, z) and (x + z) % 2 == 0:
-            p.put(x, t + 1, z, 'Wood_Softwood_Fence', EAST if abs(x - cx) > abs(z - cz) else NORTH)
-    grow(p, i, 732, [('Plant_Grass_Lush', 5), ('Plant_Fern', 2), ('Plant_Grass_Lush_Tall', 3), ('Plant_Flower_Common_Yellow2', 1)], .8, lambda x, z: i.edge(x, z) > .8)
-    return i
-
-
 def street(p, isles):
     """Boards from ground to ground, a well in the middle, a lamp every few steps."""
     z0, z1 = STREET
@@ -245,7 +216,7 @@ def street(p, isles):
     for i in isles:
         for c, t in i.tops.items():
             land[c] = t
-    for x in range(-28, 25):
+    for x in range(-22, 25):
         for z in range(z0, z1 + 1):
             if (x, z) in land:
                 for y in range(1, 6):
@@ -268,7 +239,7 @@ def street(p, isles):
                     if p.get((x, y, z), ('',))[0].startswith(('Plant_', 'Rubble_', 'Soil_')):
                         p.pop((x, y, z))
                 p.put(x, 0, z, 'Wood_Softwood_Planks' if t is None else pick(['Soil_Pathway', 'Rock_Stone_Cobble'], cell(14, x, z)))
-    for x, z, t in ((-24, 28, SOUTH), (-9, 28, SOUTH), (9, 28, SOUTH), (24, 28, SOUTH)):
+    for x, z, t in ((-20, 28, SOUTH), (-3, 28, SOUTH), (13, 28, SOUTH), (24, 28, SOUTH)):
         p.put(x, 1, z, 'Furniture_Lumberjack_Lamp', t)
     # the well
     x, z = 9, 32
@@ -296,6 +267,6 @@ def street(p, isles):
 def houses():
     """Everything of the street in one piece; the grounds its people stand on."""
     p = Place()
-    isles = [sand_house(p), snow_house(p), ash_house(p), yard(p)]
+    isles = [sand_house(p), snow_house(p), ash_house(p)]
     street(p, isles)
     return p, isles
