@@ -476,9 +476,9 @@ public final class Grounds {
         return Math.max(1, rows - (chance < 0.3 ? 1 : 0));
     }
 
-    /** How many rows what stands round a body has where nobody says it: as high behind it as it is itself, three at the least. */
+    /** How many rows what stands round a body has where nobody says it: as high behind it as it is itself, three at the least (a larva: two). */
     public static int rows(Look look, Stage.Size box) {
-        return look == null || !look.shape.equals("niche") || look.rows == 0 ? 0 : (int) Math.max(3, Math.min(5, Math.round(0.95 * box.tall()) + 1));
+        return look == null || !look.shape.equals("niche") || look.rows == 0 ? 0 : (int) Math.max(box.tall() < 1 ? 2 : 3, Math.min(5, Math.round(0.95 * box.tall()) + 1));
     }
 
     /** The cells of one column: flat, raised by so many blocks, or sunk. */
