@@ -80,7 +80,7 @@ class TitleTest {
                 Title.Card c = card(t);
                 lines = c.lines();
                 assertTrue(!lines.isEmpty() && lines.size() <= 2, where + ": " + lines.size() + " lines");
-                assertTrue(c.wide() <= 1120, where + ": its plate is " + c.wide() + " long");
+                assertTrue(c.wide() >= Title.SHORTEST && c.wide() <= 1120, where + ": its plate is " + c.wide() + " long");
                 for (List<Lines.Run> l : lines) {
                     double w = Lines.drawn(p, l, Title.PX);
                     assertTrue(w <= c.wide() - 162 - 50 + 1, where + ": \"" + l + "\" is " + w + " wide on a plate of " + c.wide());
@@ -134,6 +134,7 @@ class TitleTest {
     @Test
     void itIsGoneInTimeAndReadLongEnough() {
         assertTrue(Title.AFTER + 66 <= Held.TITLE_OUT);
+        java.util.Map<String, long[]> stand = new java.util.TreeMap<>();
         for (TitleScenes.Told t : ALL) {
             Set<Integer> steps = new HashSet<>();
             long reads = 0;
@@ -143,8 +144,11 @@ class TitleTest {
             }
             assertTrue(steps.size() <= (t.great() ? 28 : 16), t.file() + " has " + steps.size() + " steps");
             assertTrue(reads >= 1200, t.file() + ": its words stand " + reads + " ms");
+            long stands = reads;
+            stand.merge(t.great() ? "a boss's crest" : t.star() ? "a boss's line" : "an ordinary enemy's card", new long[]{stands, stands}, (a, b) -> new long[]{Math.min(a[0], b[0]), Math.max(a[1], b[1])});
             assertEquals(t.ms() / 33 * 33 + 33, readsCalm(t), 33, t.file() + ": with motion reduced it is there from beginning to end");
         }
+        stand.forEach((n, w) -> System.out.println("TitleTest: all the words of " + n + " stand " + w[0] + " to " + w[1] + " ms"));
     }
 
     private long readsCalm(TitleScenes.Told t) {
