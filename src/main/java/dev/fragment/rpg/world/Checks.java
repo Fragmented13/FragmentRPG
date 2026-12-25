@@ -228,17 +228,17 @@ final class Checks {
     }
 
     /**
-     * Check 19: a screen point read two ways as a place in a picture 1920 by 1080, its y growing downward or upward
+     * Check 19: a screen point read two ways as a place on the interface's screen (in units of ours: Zoom), its y growing downward or upward
      * (check 4 showed the point runs about a middle of 0, 0; which way y grows it did not), and the cell of the bar
      * that place is on, by the markup's own numbers. One of the two readings names the cells as they are clicked.
      */
     static String reading(double x, double y) {
-        double px = (x + 1) / 2 * 1920, down = (y + 1) / 2 * 1080, up = (1 - y) / 2 * 1080;
-        return String.format("; in a picture 1920 by 1080 that is %.0f, %.0f if y grows downward (%s) and %.0f, %.0f if upward (%s)",
+        double px = (x + 1) / 2 * Sight.W, down = (y + 1) / 2 * Sight.H, up = (1 - y) / 2 * Sight.H;
+        return String.format("; in the interface's units that is %.0f, %.0f if y grows downward (%s) and %.0f, %.0f if upward (%s)",
                 px, down, cellAt(px, down), px, up, cellAt(px, up));
     }
 
-    /** The bar's cell a place of a picture 1920 by 1080 is on, as the markup lays the bar: "cell 3", or "no cell". */
+    /** The bar's cell a place of that screen is on, as the markup lays the bar: "cell 3", or "no cell". */
     static String cellAt(double px, double py) {
         Kit kit = Kit.load();
         for (int i = 0; i < BattleHud.KEYS; i++) if (Input.in(kit.places.screen("RpgK" + i), px, py)) return "cell " + (i + 1);
@@ -813,7 +813,7 @@ final class Checks {
         r.self = ref;
         StringBuilder lefts = new StringBuilder();
         for (int i = 0; i < BattleHud.KEYS; i++) lefts.append(i == 0 ? "" : ", ").append(kit.places.screen("RpgK" + i)[0]);
-        log(19, "the bar as the markup lays it in a picture 1920 by 1080: nine cells %d px square, their tops at row %d, their lefts at columns %s",
+        log(19, "the bar as the markup lays it, in the interface's units: nine cells %d square, their tops at row %d, their lefts at columns %s",
                 kit.places.at("RpgK0").w(), kit.places.screen("RpgK0")[1], lefts);
         long[] last = {0};
         r.everyTick = () -> {

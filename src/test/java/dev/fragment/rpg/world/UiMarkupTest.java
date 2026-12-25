@@ -149,19 +149,24 @@ class UiMarkupTest {
                 assertEquals(file[0] + "x" + file[1], one.getWidth() + "x" + one.getHeight(), name + ".png");
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: it has one size");
                 assertEquals(piece.w() / (double) piece.h(), file[0] / (double) file[1], 0.05 * piece.w() / piece.h() + 1.0 / file[1], name + " is drawn in another shape than it has");
-                if (piece.border() > 0) assertEquals(piece.w(), file[0], name + ": a 9-slice's border counts in its picture's own px");
+                assertEquals(0, piece.border(), name + ": a 9-slice's border counts in the client's own units: it has both files");
                 continue;
             }
-            assertEquals(piece.w() + "x" + piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
             if (kit.sheet(name)) {                                // a sheet a Sprite plays: at one size, 2,048 px a side at most
+                assertEquals(piece.w() + "x" + piece.h(), one.getWidth() + "x" + one.getHeight(), name + ".png");
                 assertFalse(Files.exists(KIT.resolve(name + "@2x.png")), name + "@2x.png: a sheet has one size");
                 assertTrue(piece.w() <= 2048 && piece.h() <= 2048, name + " is " + piece.w() + "x" + piece.h());
                 continue;
             }
+            // what is small has a px and two for each unit of the client's: it is as large as it is drawn (tools/zoom.py), so that the client has nothing to shrink
+            int[] own = kit.file(name);
             BufferedImage two = ImageIO.read(KIT.resolve(name + "@2x.png").toFile());
             assertNotNull(two, name + "@2x.png");
-            assertEquals(2 * piece.w() + "x" + 2 * piece.h(), two.getWidth() + "x" + two.getHeight(), name + "@2x.png");
-            assertTrue(2 * piece.border() < Math.min(piece.w(), piece.h()) || piece.border() == 0, name + ": its border leaves no middle");
+            assertEquals(own[0] + "x" + own[1], one.getWidth() + "x" + one.getHeight(), name + ".png");
+            assertEquals(2 * own[0] + "x" + 2 * own[1], two.getWidth() + "x" + two.getHeight(), name + "@2x.png");
+            double z = name.matches("Num[A-Z].*") ? Zoom.POPS : Zoom.ALL;
+            if (!name.equals("Probe")) for (int i = 0; i < 2; i++) assertEquals(Math.max(1, Zoom.out(i == 0 ? piece.w() : piece.h(), z)), own[i], 0.01, name + " is " + piece.w() + " by " + piece.h() + " of ours, and its file " + own[0] + " by " + own[1]);
+            assertTrue(2 * piece.border() < Math.min(own[0], own[1]) || piece.border() == 0, name + ": its border leaves no middle");
             assertTrue(name.matches("[A-Za-z0-9_]+"), name);
         }
     }
@@ -994,9 +999,9 @@ class UiMarkupTest {
                 assertNull(rects[i], "a fallen enemy has no plate to click");
                 continue;
             }
-            double[] r = screen.at("RpgF" + shown).rect;
+            double[] r = UiScreen.ours("RpgF" + shown, screen.at("RpgF" + shown).rect);
             assertEquals(all.get(i).name(), screen.at("RpgF" + shown++ + "Name").props.get("Text"));
-            for (int j = 0; j < 4; j++) assertEquals(r[j], rects[i][j], 0.01, all.get(i).name() + "'s place, number " + j);
+            for (int j = 0; j < 4; j++) assertEquals(r[j], rects[i][j], 1, all.get(i).name() + "'s place, number " + j);
         }
     }
 

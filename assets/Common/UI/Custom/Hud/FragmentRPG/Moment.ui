@@ -15,12 +15,12 @@ Group #RpgMoment {
     LayoutMode: Full;
 
     Group #RpgRaysGold {
-      Anchor: (Left: 650, Top: -80, Width: 620, Height: 620);
+      Anchor: (Left: 728, Top: -60, Width: 465, Height: 465);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgRaysGoldStrip {
-        Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
+        Anchor: (Left: 0, Top: 0, Width: 465, Height: 465);
         TexturePath: "Kit/Rays_Gold.png";
         Frame: (Width: 192, Height: 192, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
@@ -28,12 +28,12 @@ Group #RpgMoment {
     }
 
     Group #RpgRaysPlum {
-      Anchor: (Left: 650, Top: -80, Width: 620, Height: 620);
+      Anchor: (Left: 728, Top: -60, Width: 465, Height: 465);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgRaysPlumStrip {
-        Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
+        Anchor: (Left: 0, Top: 0, Width: 465, Height: 465);
         TexturePath: "Kit/Rays_Plum.png";
         Frame: (Width: 128, Height: 128, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
@@ -41,12 +41,12 @@ Group #RpgMoment {
     }
 
     Group #RpgRaysPale {
-      Anchor: (Left: 650, Top: -80, Width: 620, Height: 620);
+      Anchor: (Left: 728, Top: -60, Width: 465, Height: 465);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgRaysPaleStrip {
-        Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
+        Anchor: (Left: 0, Top: 0, Width: 465, Height: 465);
         TexturePath: "Kit/Rays_Pale.png";
         Frame: (Width: 128, Height: 128, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
@@ -54,12 +54,12 @@ Group #RpgMoment {
     }
 
     Group #RpgRaysBlood {
-      Anchor: (Left: 650, Top: -80, Width: 620, Height: 620);
+      Anchor: (Left: 728, Top: -60, Width: 465, Height: 465);
       LayoutMode: Full;
       Visible: false;
 
       Sprite #RpgRaysBloodStrip {
-        Anchor: (Left: 0, Top: 0, Width: 620, Height: 620);
+        Anchor: (Left: 0, Top: 0, Width: 465, Height: 465);
         TexturePath: "Kit/Rays_Blood.png";
         Frame: (Width: 128, Height: 128, PerRow: 6, Count: 24);
         FramesPerSecond: 14;
@@ -67,16 +67,16 @@ Group #RpgMoment {
     }
 
     Group #RpgMotesGold {
-      Anchor: (Left: 390, Top: 60, Width: 1140, Height: 320);
+      Anchor: (Left: 533, Top: 45, Width: 855, Height: 240);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgMotesGold0 {
-        Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+        Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
         LayoutMode: Full;
 
         Sprite #RpgMotesGold0Strip {
-          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
           TexturePath: "Kit/Motes_Gold.png";
           Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
@@ -84,11 +84,11 @@ Group #RpgMoment {
       }
 
       Group #RpgMotesGold1 {
-        Anchor: (Left: 900, Top: 0, Width: 240, Height: 320);
+        Anchor: (Left: 675, Top: 0, Width: 180, Height: 240);
         LayoutMode: Full;
 
         Sprite #RpgMotesGold1Strip {
-          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
           TexturePath: "Kit/Motes_Gold.png";
           Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
@@ -97,16 +97,16 @@ Group #RpgMoment {
     }
 
     Group #RpgMotesAsh {
-      Anchor: (Left: 390, Top: 60, Width: 1140, Height: 320);
+      Anchor: (Left: 533, Top: 45, Width: 855, Height: 240);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgMotesAsh0 {
-        Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+        Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
         LayoutMode: Full;
 
         Sprite #RpgMotesAsh0Strip {
-          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
           TexturePath: "Kit/Motes_Ash.png";
           Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
@@ -114,11 +114,11 @@ Group #RpgMoment {
       }
 
       Group #RpgMotesAsh1 {
-        Anchor: (Left: 900, Top: 0, Width: 240, Height: 320);
+        Anchor: (Left: 675, Top: 0, Width: 180, Height: 240);
         LayoutMode: Full;
 
         Sprite #RpgMotesAsh1Strip {
-          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
           TexturePath: "Kit/Motes_Ash.png";
           Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
@@ -127,16 +127,16 @@ Group #RpgMoment {
     }
 
     Group #RpgMotesEmber {
-      Anchor: (Left: 390, Top: 636, Width: 1140, Height: 320);
+      Anchor: (Left: 533, Top: 747, Width: 855, Height: 240);
       LayoutMode: Full;
       Visible: false;
 
       Group #RpgMotesEmber0 {
-        Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+        Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
         LayoutMode: Full;
 
         Sprite #RpgMotesEmber0Strip {
-          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
           TexturePath: "Kit/Motes_Ember.png";
           Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
@@ -144,11 +144,11 @@ Group #RpgMoment {
       }
 
       Group #RpgMotesEmber1 {
-        Anchor: (Left: 900, Top: 0, Width: 240, Height: 320);
+        Anchor: (Left: 675, Top: 0, Width: 180, Height: 240);
         LayoutMode: Full;
 
         Sprite #RpgMotesEmber1Strip {
-          Anchor: (Left: 0, Top: 0, Width: 240, Height: 320);
+          Anchor: (Left: 0, Top: 0, Width: 180, Height: 240);
           TexturePath: "Kit/Motes_Ember.png";
           Frame: (Width: 144, Height: 192, PerRow: 8, Count: 16);
           FramesPerSecond: 12;
@@ -157,89 +157,89 @@ Group #RpgMoment {
     }
 
     Group #RpgMomentBlaze {
-      Anchor: (Left: 603, Top: -127, Width: 714, Height: 714);
+      Anchor: (Left: 692, Top: -95, Width: 536, Height: 536);
       Background: "Kit/TwentyOurs_0.png";
       Visible: false;
     }
 
     Group #RpgCrest {
-      Anchor: (Left: 580, Top: 92, Width: 760, Height: 330);
+      Anchor: (Left: 675, Top: 69, Width: 570, Height: 248);
       Background: "Kit/Crest_Victory.png";
     }
 
     Group #RpgCrestD0 {
-      Anchor: (Left: 918, Top: 100, Width: 42, Height: 52);
+      Anchor: (Left: 929, Top: 75, Width: 32, Height: 39);
       Background: "Kit/DieNoOurs_1.png";
       Visible: false;
     }
 
     Group #RpgCrestD1 {
-      Anchor: (Left: 960, Top: 100, Width: 42, Height: 52);
+      Anchor: (Left: 960, Top: 75, Width: 32, Height: 39);
       Background: "Kit/DieNoOurs_1.png";
       Visible: false;
     }
 
     Group #RpgMomentShard {
-      Anchor: (Left: 713, Top: -17, Width: 494, Height: 494);
+      Anchor: (Left: 775, Top: -13, Width: 371, Height: 371);
       Background: "Kit/Shatter_0.png";
       Visible: false;
     }
 
     Label #RpgMomentLine {
-      Anchor: (Left: 360, Top: 396, Width: 1200, Height: 42);
-      Style: (FontSize: 30, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+      Anchor: (Left: 510, Top: 297, Width: 900, Height: 32);
+      Style: (FontSize: 23, TextColor: #f2ead6, OutlineColor: #000000(0.6), RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
       Text: "";
     }
 
     Group #RpgMomentStrip {
-      Anchor: (Left: 554, Top: 954, Width: 812, Height: 74);
-      Background: (TexturePath: "Kit/SlabFoe.png", Border: 17);
+      Anchor: (Left: 656, Top: 986, Width: 609, Height: 55);
+      Background: (TexturePath: "Kit/SlabFoe.png", Border: 12);
       Visible: false;
     }
 
     Group #RpgMomentSay {
-      Anchor: (Left: 590, Top: 966, Width: 740, Height: 48);
+      Anchor: (Left: 683, Top: 995, Width: 555, Height: 36);
       LayoutMode: Left;
       Visible: false;
 
       Label #RpgMomentSayA {
-        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 27, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 9, Height: 48);
+        Anchor: (Width: 8, Height: 36);
       }
 
       Label #RpgMomentSayB {
-        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 27, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 9, Height: 48);
+        Anchor: (Width: 8, Height: 36);
       }
 
       Label #RpgMomentSayC {
-        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 27, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 9, Height: 48);
+        Anchor: (Width: 8, Height: 36);
       }
 
       Label #RpgMomentSayD {
-        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 27, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
 
       Group {
-        Anchor: (Width: 9, Height: 48);
+        Anchor: (Width: 8, Height: 36);
       }
 
       Label #RpgMomentSayE {
-        Style: (FontSize: 36, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Style: (FontSize: 27, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
         Text: "";
       }
     }

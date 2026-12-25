@@ -151,7 +151,7 @@ class UiFitTest {
             for (int j = 0; j < BattleHud.KEYS; j++) {
                 String name = names.get((i + j) % names.size());
                 List<String> two = kit.places.even(name, BattleHud.NAMED_PX, room, 2);
-                if ((two == null || two.stream().anyMatch(l -> !kit.places.fits(l, BattleHud.NAMED_PX, room + 2))) && (name.contains(" ") || !kit.places.fits(name, BattleHud.CHIP_PX, room + 4))) wrong.add(name + " does not fit under a cell");
+                if ((two == null || two.stream().anyMatch(l -> !kit.places.fits(l, BattleHud.NAMED_PX, room + 2))) && (name.contains(" ") || !kit.places.fits(name, BattleHud.CHIP_PX, room + 16))) wrong.add(name + " does not fit under a cell");
                 BattleHud.cell(cmd, kit, j, new BattleHud.Cell("Skill_Strike", j % 2 == 0, "188", BattleHud.BLUE, name, j % 2 == 0 ? null : j % 3 == 0 ? "Used up" : "88 more", j == Deck.SIGNATURE ? 60 : -1), j == 2);
             }
             fits("the bar with " + names.get(i), cmd, wrong);
@@ -198,7 +198,7 @@ class UiFitTest {
     @Test
     void theCardNeverCoversTheBar() {
         for (int[] w : UiScreen.WINDOWS) {
-            double units = w[0] * 1080.0 / w[1];
+            double units = w[0] * 1080.0 / w[1] / Zoom.ALL;
             Places.At bar = kit.places.at("RpgBar"), panel = kit.places.at("RpgBarPanel"), card = kit.places.at("RpgCard"), all = kit.places.at("RpgCardAll"), party = kit.places.at("RpgParty");
             double right = (units + bar.w()) / 2 - (bar.w() - panel.left() - panel.w()), left = units - card.w() + all.left();
             assertTrue(right + 8 <= left, "at " + w[0] + " by " + w[1] + " the bar ends at " + right + " and the card begins at " + left);

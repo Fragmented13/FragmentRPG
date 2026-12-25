@@ -7,6 +7,7 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
  * for a crit. Each comes in small, swells past its size and settles, stands, then rises and is gone, in steps the server sends;
  * it follows the body it belongs to while the camera moves. Eight can stand at once; a second one on the same body stands a full line over
  * the first, or beside it where the move's ribbon is. look.json kit.numbers says who draws a number: "hud" this, "game" Hytale's own damage number.
+ * They belong to the picture and not to the interface, and are drawn larger than that ({@link Zoom#POPS}): all of it here is counted on a screen of that zoom's own units.
  */
 final class Pops {
     static final int SLOTS = 8, DIGITS = 5;
@@ -75,7 +76,7 @@ final class Pops {
             over[column(columns[i])] = Math.max(over[column(columns[i])], reaches[i]);
             frees[column(columns[i])] = Math.max(frees[column(columns[i])], until[i]);
         }
-        int c = place(over, frees, here[1] - low - GAP - high, here[0] < 960 ? 1 : -1), under = over[column(c)];
+        int c = place(over, frees, here[1] - low - GAP - high, here[0] < Zoom.wide(Zoom.POPS) / 2.0 ? 1 : -1), under = over[column(c)];
         boolean fits = under == 0 || here[1] - under - low - GAP - high > TOP;
         int mine = slot, rise = under == 0 || !fits ? 0 : under + low + GAP, aside = c * BESIDE;
         columns[slot] = c;
@@ -172,11 +173,12 @@ final class Pops {
 
     /** Over the upper third of the body; where no picture says where it stands, beside its plate. */
     private double[] where(BattleUnit u, long t) {
+        double k = Zoom.ALL / Zoom.POPS;
         double[] box = Sight.box(b, u, Sight.eye(b, t));
-        if (box != null) return new double[]{(box[0] + box[2]) / 2, box[1] + 0.28 * (box[3] - box[1])};
+        if (box != null) return new double[]{(box[0] + box[2]) / 2 * k, (box[1] + 0.28 * (box[3] - box[1])) * k};
         int row = b.partyIndex(u);
         int[] p = row >= 0 ? BattleHud.partyRect(b.kit, row, b.party.size()) : b.kit.places.screen("RpgF0");
-        return new double[]{row >= 0 ? p[0] + p[2] + 90 : p[0] - 90, p[1] + p[3]};
+        return new double[]{(row >= 0 ? p[0] + p[2] + 90 : p[0] - 90) * k, (p[1] + p[3]) * k};
     }
 
     /** One pop laid with its number's middle at x and the number's foot at y. */

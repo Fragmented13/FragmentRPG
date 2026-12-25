@@ -25,15 +25,16 @@ import java.util.regex.Pattern;
  * The interface laid out as the client lays it, for a test: the .ui files, the commands the code sends, and a window's size. It says
  * what a player could not read: a text wider than its box, a text on the rim of the frame it stands in, a piece over another, a
  * piece off the screen, a text too small. The same arithmetic as tools/hud_proof.py (which also paints it, and sees what covers
- * what); a proof of ours, never of the client. A unit is the window's height over 1080.
+ * what); a proof of ours, never of the client. Everything here is in the client's own units, the window's height over 1080: what the markup and the commands say (what the
+ * code counts in is another: Zoom).
  */
 final class UiScreen {
     /** The windows it is looked at in: a small one, a common one, his own. */
     static final int[][] WINDOWS = {{1280, 720}, {1920, 1080}, {2559, 1461}};
     /** The frames of the kit a text can stand in: how thick each one's rim is, and the room a text keeps to it. */
-    private static final Map<String, Integer> RIMS = Map.of("Slab", 6, "SlabGold", 6, "SlabFoe", 6, "SlabFoeOn", 6, "SlabAlly", 6, "SlabDim", 6, "Pill", 2, "PillWarn", 5, "LeafRow", 2, "PillWood", 3);
+    private static final Map<String, Integer> RIMS = Map.of("Slab", 4, "SlabGold", 4, "SlabFoe", 4, "SlabFoeOn", 4, "SlabAlly", 4, "SlabDim", 4, "Pill", 1, "PillWarn", 4, "LeafRow", 1, "PillWood", 2);
     /** Whole pieces a number stands in, which are a frame of their own. */
-    private static final Map<String, Integer> OWN = Map.of("LeafOn", 3, "Countdown", 5);
+    private static final Map<String, Integer> OWN = Map.of("LeafOn", 2, "Countdown", 3);
     /** A letter's ink over and under the middle of its line, in shares of its size (Nunito Sans): capitals, and what hangs under. */
     private static final double CAPS = 0.36, HANGS = 0.20;
 
@@ -209,6 +210,17 @@ final class UiScreen {
         return null;
     }
 
+    /** The same in units of ours, as the code counts (Zoom); null where it does not show. */
+    double[] ours(String id, int w, int h) {
+        double[] r = rect(id, w, h);
+        return r == null ? null : ours(id, r);
+    }
+
+    static double[] ours(String id, double[] rect) {
+        double z = Zoom.of(id);
+        return new double[]{rect[0] / z, rect[1] / z, rect[2] / z, rect[3] / z};
+    }
+
     List<String> faults(int w, int h) {
         double units = w * 1080.0 / h;
         wide = h < 1000 ? 1.03 : 1;
@@ -241,7 +253,7 @@ final class UiScreen {
             if (t.isEmpty()) continue;
             int px = size(e);
             String who = "#" + e.id + " \"" + t + "\"";
-            if (px < 16) out.add("small: " + who + " is " + px);
+            if (px < Zoom.LEAST) out.add("small: " + who + " is " + px);
             double tw = width(t, px);
             if (e.rect[2] > 0 && tw > e.rect[2] + 1) out.add("wide: " + who + " is " + Math.round(tw) + " in " + Math.round(e.rect[2]));
             Object align = e.map("Style").get("HorizontalAlignment");
@@ -254,7 +266,7 @@ final class UiScreen {
                 String name = slab(o);
                 Integer r = name == null ? null : RIMS.getOrDefault(name, OWN.get(name));
                 if (r == null) continue;
-                int pad = kit.get(name).pad();
+                double pad = kit.get(name).pad() * Zoom.ALL;
                 double[] f = {o.rect[0] + pad, o.rect[1] + pad, o.rect[2] - 2 * pad, o.rect[3] - 2 * pad};
                 double cx = x0 + tw / 2;
                 if (cx < f[0] || cx > f[0] + f[2] || mid < f[1] || mid > f[1] + f[3] || in != null && in[2] * in[3] <= f[2] * f[3]) continue;
@@ -292,7 +304,7 @@ final class UiScreen {
     }
 
     private double width(String s, int px) {
-        return kit.places.width(s, px) * wide;
+        return Math.ceil(kit.places.drawn(s, px)) * wide;
     }
 
     /** The kit's piece an element draws; null for a colour or nothing. */

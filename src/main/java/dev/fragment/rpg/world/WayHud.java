@@ -53,6 +53,11 @@ final class WayHud extends CustomUIHud {
         }
     }
 
+    /** The zoom of the road's screen ("all") and of its map ("map"), as the generator wrote them at ({@link Zoom}). */
+    static double zoomOf(String which) {
+        return DATA.getAsJsonObject("zoom").get(which).getAsDouble();
+    }
+
     static int n(String part, String key) {
         return DATA.getAsJsonObject(part).get(key).getAsInt();
     }
@@ -90,11 +95,16 @@ final class WayHud extends CustomUIHud {
         for (String f : FILES) b.append(DIR + f);
     }
 
-    /** How wide a text is drawn at a size. */
+    /** How wide a text is drawn at a size, in units of ours. */
     static double width(String t, double px) {
+        return width(t, px, Zoom.ALL);
+    }
+
+    /** The same for what has a zoom of its own (the map): no letter is set smaller than the least. */
+    static double width(String t, double px, double zoom) {
         double w = 0;
         for (int i = 0; i < t.length(); i++) w += t.charAt(i) < 128 ? LETTERS[t.charAt(i)] : 0.6;
-        return w * px * WIDER;
+        return w * Zoom.real(px, zoom) * WIDER;
     }
 
     /** A tag's width for its words: never less than its least. */
@@ -133,7 +143,7 @@ final class WayHud extends CustomUIHud {
                 return;
             }
             int w = n("mark", "w"), pad = n("tag", "pad"), t = plate("tag", m.text()), size = n("mark", "needle");
-            s.place(id + "Mark", (int) Math.round(m.x()) - w / 2, n("mark", "top"), w, n("mark", "h"));
+            s.place(id + "Mark", (int) Math.round(m.x() / Zoom.ALL) - w / 2, n("mark", "top"), w, n("mark", "h"));
             s.tex(id + "Picture", path(piece("Pin", m.picture())));
             int turn = Math.floorMod((int) Math.round(m.turn() / 15), 24);
             double a = Math.toRadians(turn * 15), orbit = n("mark", "orbit");
@@ -267,10 +277,14 @@ final class WayHud extends CustomUIHud {
 
     /** A text that fits its room, or its beginning and three dots. */
     static String cut(String t, double px, double room) {
+        return cut(t, px, room, Zoom.ALL);
+    }
+
+    static String cut(String t, double px, double room, double zoom) {
         if (t == null) return "";
-        if (width(t, px) <= room) return t;
+        if (width(t, px, zoom) <= room) return t;
         StringBuilder b = new StringBuilder(t);
-        while (!b.isEmpty() && width(b + "...", px) > room) b.setLength(b.length() - 1);
+        while (!b.isEmpty() && width(b + "...", px, zoom) > room) b.setLength(b.length() - 1);
         return b.toString().stripTrailing() + "...";
     }
 

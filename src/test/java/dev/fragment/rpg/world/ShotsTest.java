@@ -315,7 +315,7 @@ class ShotsTest {
         dev.fragment.rpg.rules.Rules k = dev.fragment.rpg.rules.Rules.play();
         k.lay("foes");
         Kit kit = Kit.load();
-        double crest = Moment.boss(kit, "Void Guardian", null).top() / 1080.0, card = (kit.places.screen("RpgTitleLeft")[1] + 8) / 1080.0;
+        double crest = Moment.boss(kit, "Void Guardian", null).top() * Zoom.MOMENT / 1080, card = (kit.places.real("RpgTitleLeft")[1] + 8 * Zoom.TITLE) / 1080;
         Map<String, double[]> worst = new TreeMap<>();
         int asked = 0;
         for (dev.fragment.rpg.rules.foes.Foes.Room r : k.foes().rooms()) {

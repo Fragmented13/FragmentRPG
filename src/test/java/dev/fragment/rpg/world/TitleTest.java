@@ -59,7 +59,7 @@ class TitleTest {
     @Test
     void everySentenceStandsWhole() throws Exception {
         assertTrue(Title.PX >= 26);
-        for (String f : List.of("Title.ui", "Moment.ui")) assertTrue(Files.readString(UiCommands.UI.resolve(f)).contains("(FontSize: " + Title.PX + ", TextColor: " + Title.SAYS), f + " sets it at another size than it is measured at");
+        for (String f : List.of("Title.ui", "Moment.ui")) assertTrue(Files.readString(UiCommands.UI.resolve(f)).contains("(FontSize: " + Zoom.type(Title.PX, Zoom.TITLE) + ", TextColor: " + Title.SAYS), f + " sets it at another size than it is measured at");
         Places p = kit.places;
         double longest = 0, strip = 0;
         String who = null, whose = null;
@@ -173,9 +173,8 @@ class TitleTest {
     /** The caption of whoever speaks stands where the card does: that is why nobody speaks meanwhile (Voices.tick). If the two never met, the hush would be for nothing. */
     @Test
     void theCaptionWouldLieOnTheCard() {
-        int[] plate = kit.places.screen("RpgTitleLeft"), strip = kit.places.screen("RpgMomentStrip");
-        int top = SpeechHud.M.top(), foot = top + SpeechHud.M.h();
-        int crest = Moment.boss(kit, "Hedera", null).top();
+        double[] plate = kit.places.real("RpgTitleLeft"), strip = kit.places.real("RpgMomentStrip");
+        double top = SpeechHud.M.top() * Zoom.ALL, foot = top + SpeechHud.M.h() * Zoom.ALL, crest = Moment.boss(kit, "Hedera", null).top() * Zoom.MOMENT;
         assertTrue(foot > crest && top < strip[1] + strip[3], "the caption is clear of a crest");
         assertTrue(foot > plate[1] - 60 && top < plate[1] + plate[3], "the caption is clear of a card");
     }

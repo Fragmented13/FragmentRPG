@@ -4,6 +4,7 @@ piece's size, 9-slice border, pad and face) for tools/hud_ui.py, the Java and Ui
 python3 kit3.py [folder]     default: assets/Common/UI/Custom/Hud/FragmentRPG/Kit (the plugin's own pack; its manifest
                              goes to src/main/resources/rpg/kit.json, a scratch folder's into the folder)
 python3 kit3.py only <start of a name> ...    those pieces alone, the others and the manifest's other rows kept
+python3 kit3.py frames       the frames, the keys and the bars alone, in a second (after tools/zoom.py or a rim was changed)
 python3 kit3.py sheet        every piece on one sheet, to look the kit over (out/p3/kit_export.png)
 
 Where a piece comes from:
@@ -30,6 +31,7 @@ blur or nothing at the rail's size); one without a painting keeps the game's (Ic
 shown by an AssetImage as the game's Memories page shows it), else a plain mark. world/Faces.java chooses.
 """
 import json
+import math
 import os
 import sys
 import numpy as np
@@ -46,6 +48,7 @@ import creatures5                           # the creatures of the road (Dec 23)
 import kit6                                 # the die in its dish, the bosses, the moments (Dec 24)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 import atlas                                # how many pixels each may have (Dec 24)
+import zoom                                 # how large the interface is drawn (Dec 25)
 from hud3 import S, HEWN, OUT, bar, token, icon, font, fin
 
 ST = HEWN
@@ -276,6 +279,23 @@ def word(text, px, colour=None, caps=False):
     return im.crop((x0, y0, x1, y1))
 
 
+def bars():
+    """The bars, in the client's own units (as thin5.frames): a sunk track, what fills it a unit in, and what was lost or would be taken; and the band the pennants hang from."""
+    o = {"Rail": (thin5.fill(16, 7, (42, 58, 84), (22, 32, 50), edge=thin5.EDGE), 2)}
+    for name, h, colours in (("Hp", 8, ST["hp"]), ("Mp", 5, ST["mp"]), ("FoeHp", 6, ST["hp"]), ("MarkHp", 5, ST["hp"]), ("WalkHp", 6, ST["hp"])):
+        # a border never takes the whole height: the client's 9-slice keeps a middle band
+        o["Track" + name] = (bar(20, h, ST, 0.0, colours), min(3, (h - 1) // 2))
+        o["Fill" + name] = (bar(20, h, ST, 1.0, colours).crop((S, S, 19 * S, (h - 1) * S)), 1)
+    o["FillLost"] = (bar(20, 8, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 19 * S, 7 * S)), 1)
+    left = bar(20, 8, ST, 0.0, ST["hp"]).crop((S, S, 19 * S, 7 * S))
+    ImageDraw.Draw(left).rectangle([left.width - 2 * S, 0, left.width - 1, left.height - 1], fill=(236, 224, 200, 255))
+    o["FillRoom"] = (left, 2)
+    o["FillTake"] = (thin5.fill(20, 3, (255, 232, 168), (244, 178, 78)), 1)                  # what the raised move would take of an enemy's health
+    for im, _border in o.values():
+        im.info["true"] = True
+    return o
+
+
 def pieces():
     kept()
     hud3.title_font(ST)
@@ -295,22 +315,12 @@ def pieces():
             dark = Image.new("RGBA", whole_.size, (8, 10, 18, 0))
             dark.putalpha(whole_.split()[3].point(lambda v: v * 132 // 255))
             out["PennantDone_" + name] = (dark, 0)
-    out["Rail"] = (thin5.fill(20, 10, (42, 58, 84), (22, 32, 50), edge=thin5.EDGE), 3)
     for n in range(10):
         out["Digit_%d" % n] = (word(str(n), 34, ST["num"]), 0)
-    # ---- the bars: a sunk track, and what fills it, 1 px in
-    for name, h, colours in (("Hp", 12, ST["hp"]), ("Mp", 7, ST["mp"]), ("FoeHp", 9, ST["hp"]), ("MarkHp", 7, ST["hp"]), ("WalkHp", 9, ST["hp"])):
-        # a border never takes the whole height: the client's 9-slice keeps a middle band
-        out["Track" + name] = (bar(24, h, ST, 0.0, colours), min(3, (h - 1) // 2))
-        out["Fill" + name] = (bar(24, h, ST, 1.0, colours).crop((S, S, 23 * S, (h - 1) * S)), min(2, (h - 3) // 2))
-    out["FillLost"] = (bar(24, 12, ST, 0.0, ST["hp"], ghost=1.0).crop((S, S, 23 * S, 11 * S)), 2)
+    out.update(bars())
     # a deep wound (Dec 22): the end of a member's bar that stays empty until the fight is over. The hatching is drawn once, as long as
     # the whole bar, so that no stripe is ever stretched; the room that is left, with a pale mark at its end, is laid over it
     out["WoundHp"] = (scar(132, 10), 0)
-    left = bar(24, 12, ST, 0.0, ST["hp"]).crop((S, S, 23 * S, 11 * S))
-    ImageDraw.Draw(left).rectangle([left.width - 2 * S, 0, left.width - 1, left.height - 1], fill=(236, 224, 200, 255))
-    out["FillRoom"] = (left, 2)
-    out["FillTake"] = (thin5.fill(24, 5, (255, 232, 168), (244, 178, 78)), 1)                  # what the raised move would take of an enemy's health
     # ---- the pictures
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
@@ -427,11 +437,18 @@ def framed(im, sheet, size):
 
 
 def put(name, im, border, folder, manifest):
-    """One piece into a folder, and its row into the manifest; how many bytes it takes. How many pixels it may have, and whether it has an @2x beside it, says tools/atlas.py:
-    the client has one atlas for all of the interface's pictures."""
+    """One piece into a folder, and its row into the manifest; how many bytes it takes. How large it is drawn says tools/zoom.py: w, h, pad and show are in units of ours, file, border
+    and sheet in its picture's own px; how many of these it may have, and whether it has an @2x beside it, tools/atlas.py: the client has one atlas for all of the interface's
+    pictures. A picture is brought down once, here; what is painted in the client's own units already (info "true": a frame, a bar, a key) is written as it is."""
     path, pad, sheet = os.path.join(folder, name + ".png"), im.info.get("pad", 0), im.info.get("sheet")
-    two, size, row = path[:-4] + "@2x.png", 0, {}
-    if sheet:                                                       # (a strip a Sprite plays: show, the units a frame is drawn at)
+    two, size, row, z = path[:-4] + "@2x.png", 0, {}, atlas.zoomed(name)
+    if im.info.get("true"):
+        w, h = im.width // S, im.height // S
+        row = {"w": zoom.units(w, z), "h": zoom.units(h, z), "border": border + pad if border else 0, "file": [w, h]}
+        write(im, name, two)
+        write(fin(im), name, path)
+        size, pad = os.path.getsize(two), round(pad / z, 4)
+    elif sheet:                                                     # (a strip a Sprite plays: show, the units a frame is drawn at)
         show = im.info.get("show") or sheet[:2]
         k = atlas.kit(name, show[0], show[1], True)
         px = tuple(max(1, int(round(v * k))) for v in show)
@@ -440,56 +457,66 @@ def put(name, im, border, folder, manifest):
         write(out, name, path)
     else:
         w, h = im.width // S, im.height // S
-        k = atlas.kit(name, w, h)
-        row = {"w": w, "h": h, "border": border + pad if border else 0}
+        k = atlas.kit(name, w, h) if not border else None
+        row = {"w": w, "h": h, "border": int(math.ceil((border + pad) * z)) if border else 0}
         if k is None:
-            write(im, name, two)
+            row["file"] = [max(1, zoom.out(w, z)), max(1, zoom.out(h, z))]
+            large = im.resize((row["file"][0] * S, row["file"][1] * S), Image.LANCZOS)
+            write(large, name, two)
             size = os.path.getsize(two)
-            write(fin(im), name, path)
+            write(fin(large), name, path)
         else:
-            assert not border or k == 1.0, name + ": a 9-slice's border counts in its picture's own px"
-            out = fin(im) if k == 1.0 else im.resize((int(round(w * k)), int(round(h * k))), Image.LANCZOS)
+            out = im.resize((int(round(w * k)), int(round(h * k))), Image.LANCZOS)
             write(out, name, path)
             row["once"], row["file"] = True, [out.width, out.height]
-    if (sheet or k is not None) and os.path.exists(two):
-        os.remove(two)
+    if "once" in row or sheet:
+        if os.path.exists(two):
+            os.remove(two)
     if pad:
         row["pad"] = pad
     manifest[name] = row
     return size + os.path.getsize(path)
 
 
-def refit():
-    """The kit's pictures as they lie there, brought to what tools/atlas.py allows them, without painting one again."""
+def frames():
+    """What is painted in the client's own units alone (thin5.frames, thin5.keys, bars), in a second: after the zoom or a rim was changed."""
     rows = json.load(open(MANIFEST))
+    for name, (im, border) in {**thin5.frames(), **thin5.keys(), **bars()}.items():
+        put(name, im, border, PACK, rows)
+    json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
+    print(len(rows), "pieces, the frames, keys and bars painted anew")
+
+
+def refit():
+    """The kit's pictures as they lie there, brought to what tools/zoom.py and tools/atlas.py want of them, without painting one again: what is larger than it is to be is brought
+    down, once, from the larger of its files. (A second run finds nothing to do; what would have to grow is painted: kit3.py, kit6.py export.)"""
+    rows = json.load(open(MANIFEST))
+    own = {**thin5.frames(), **thin5.keys(), **bars()}
+    done, small = 0, []
     for name in sorted(rows):
         m, path = rows[name], os.path.join(PACK, name + ".png")
-        two = path[:-4] + "@2x.png"
-        if name in ("Halo", "Probe") or name.startswith("Dice_"):
-            if name != "Probe":
-                del rows[name]
-                for f in (path, two):
-                    if os.path.exists(f):
-                        os.remove(f)
+        two, z = path[:-4] + "@2x.png", atlas.zoomed(name)
+        if name == "Probe" or "sheet" in m or name in own or name.startswith("HeadMask_"):
             continue
+        if not m.get("border") and atlas.kit(name, m["w"], m["h"]) is not None:
+            continue                                                # (one file, whose px a unit says atlas.py)
+        want = (max(1, zoom.out(m["w"], z)) * S, max(1, zoom.out(m["h"], z)) * S)
         im = Image.open(two if os.path.exists(two) else path).convert("RGBA")
-        pad = m.get("pad", 0)
-        if "sheet" in m:
-            show = m.get("show") or ([m["sheet"][0] // S, m["sheet"][1] // S] if name.startswith("Tumble_") else m["sheet"][:2])
-            if [int(round(v * atlas.kit(name, *show, True))) for v in show] == list(m["sheet"][:2]) and "show" in m:
-                continue
-            im.info["sheet"], im.info["show"] = list(m["sheet"]), show
-        elif "file" in m or not os.path.exists(two) and "once" not in m:
-            continue                                                # (it has been fitted)
-        elif "once" not in m and atlas.kit(name, m["w"], m["h"]) is None:
+        if im.size == want:
             continue
+        if im.width < want[0]:
+            small.append(name)
+            continue
+        pad = m.get("pad", 0)
+        big = im.resize((m["w"] * S, m["h"] * S), Image.LANCZOS) if im.size != (m["w"] * S, m["h"] * S) else im
         if pad:
-            im.info["pad"] = pad
+            big.info["pad"] = pad
         more = {k: v for k, v in m.items() if k in ("mat", "face", "word")}
-        put(name, im, m["border"] - pad if m["border"] else 0, PACK, rows)
+        put(name, big, m["border"] - pad if m["border"] else 0, PACK, rows)
         rows[name].update(more)
+        done += 1
     json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
-    print("the kit has", len(rows), "pieces")
+    print("the kit has", len(rows), "pieces,", done, "brought down", "; to be painted, because they would have to grow: " + ", ".join(small) if small else "")
 
 
 def export(folder, only=None):
@@ -519,7 +546,7 @@ def export(folder, only=None):
     if not only:
         probe(True).save(os.path.join(folder, "Probe@2x.png"))
         probe(False).save(os.path.join(folder, "Probe.png"))
-        manifest["Probe"] = {"w": 96, "h": 48, "border": 0}
+        manifest["Probe"] = {"w": 96, "h": 48, "border": 0, "file": [96, 48]}
     for name, im in head_masks().items():
         im.resize((128, 128), Image.BOX).save(os.path.join(folder, name + ".png"))       # hard edges stay where they are
         manifest[name] = {"w": 128, "h": 128, "border": 0, "once": True, "file": [128, 128]}
@@ -586,6 +613,8 @@ if __name__ == "__main__":
         pictures(sys.argv[2:])
     elif arg == "titles":
         titles(sys.argv[2:])
+    elif arg == "frames":
+        frames()
     elif arg == "sheet":
         sheet()
     elif arg == "only":                                         # python3 kit3.py only Face FaceS El_ : those families alone

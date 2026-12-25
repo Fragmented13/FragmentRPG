@@ -188,12 +188,14 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= small things
 
-    static void place(UICommandBuilder cmd, String id, int left, int top, int w, int h) {
+    /** An element laid in its parent, in units of ours: one of the doors where they become the client's ({@link Zoom}), by the zoom of the root it stands in. */
+    static void place(UICommandBuilder cmd, String id, double left, double top, double w, double h) {
+        double z = Zoom.of(id);
         Anchor a = new Anchor();
-        a.setLeft(Value.of(left));
-        a.setTop(Value.of(top));
-        a.setWidth(Value.of(w));
-        a.setHeight(Value.of(h));
+        a.setLeft(Value.of(Zoom.out(left, z)));
+        a.setTop(Value.of(Zoom.out(top, z)));
+        a.setWidth(Value.of(Math.max(1, Zoom.out(w, z))));
+        a.setHeight(Value.of(Math.max(1, Zoom.out(h, z))));
         cmd.setObject(id + ".Anchor", a);
     }
 
@@ -220,8 +222,8 @@ final class BattleHud extends CustomUIHud {
     }
 
     /** A 9-slice of the kit drawn w by h at left, top of its parent: its texture keeps its shadow, so it is laid its pad larger. */
-    static void slab(UICommandBuilder cmd, Kit kit, String id, String piece, int left, int top, int w, int h) {
-        int pad = kit.get(piece).pad();
+    static void slab(UICommandBuilder cmd, Kit kit, String id, String piece, double left, double top, double w, double h) {
+        double pad = kit.get(piece).pad() * Zoom.ALL / Zoom.of(id);         // (a frame has one size of its own, whatever is drawn larger beside it)
         place(cmd, id, left - pad, top - pad, w + 2 * pad, h + 2 * pad);
     }
 
@@ -291,7 +293,7 @@ final class BattleHud extends CustomUIHud {
     }
 
     /**
-     * A bar's fill (#id) at value of max, inside its track (#track), 1 px in. A fill narrower than its two borders would
+     * A bar's fill (#id) at value of max, inside its track (#track), one of the client's units in. A fill narrower than its two borders would
      * tear, so a little is shown as 5 px and nothing as nothing.
      */
     static void fill(UICommandBuilder cmd, Kit kit, String id, String track, double value, double max) {
@@ -301,11 +303,10 @@ final class BattleHud extends CustomUIHud {
 
     /** The same in a track the caller has laid w by h. */
     private static void fillIn(UICommandBuilder cmd, String id, int tw, int th, double value, double max) {
-        int full = tw - 2;
-        int w = max <= 0 ? 0 : (int) Math.round(full * Math.max(0, Math.min(1, value / max)));
+        double full = tw - 2 * Zoom.HAIR, w = max <= 0 ? 0 : full * Math.max(0, Math.min(1, value / max));
         if (w > 0 && w < 5) w = 5;
         show(cmd, id, w > 0);
-        if (w > 0) place(cmd, id, 1, 1, w, th - 2);
+        if (w > 0) place(cmd, id, Zoom.HAIR, Zoom.HAIR, w, th - 2 * Zoom.HAIR);
     }
 
     /** Up to n icons of what is on a unit, each with its count; what has no place is left out from the end. */
@@ -385,7 +386,7 @@ final class BattleHud extends CustomUIHud {
         }
     }
 
-    /** Where the rail's row begins at the furthest, in its own group: 600 of the screen's 1920. */
+    /** Where the rail's row begins at the furthest, in its own group. */
     static final int FIRST = 210;
 
     /** The round's number in its box, one digit or two, cut in the title face. */
@@ -546,9 +547,9 @@ final class BattleHud extends CustomUIHud {
     static void barAt(UICommandBuilder cmd, Kit kit, int bottom) {
         Places.At bar = kit.places.at("RpgBar");
         Anchor a = new Anchor();
-        a.setBottom(Value.of(bottom));
-        a.setWidth(Value.of(bar.w()));
-        a.setHeight(Value.of(bar.h()));
+        a.setBottom(Value.of(Zoom.out(bottom, Zoom.ALL)));
+        a.setWidth(Value.of(Zoom.out(bar.w(), Zoom.ALL)));
+        a.setHeight(Value.of(Zoom.out(bar.h(), Zoom.ALL)));
         cmd.setObject("#RpgBar.Anchor", a);
     }
 
@@ -898,7 +899,7 @@ final class BattleHud extends CustomUIHud {
     }
 
     /**
-     * Where each enemy's docked plate stands on the screen (1920 by 1080): {left, top, width, height} for each of the
+     * Where each enemy's docked plate stands on the screen (in units of ours): {left, top, width, height} for each of the
      * list's foes in order, null for one that is not shown. What a click on a plate is read against (Input.plateAt).
      */
     static int[][] foeRects(Kit kit, List<Foe> all) {
@@ -923,7 +924,9 @@ final class BattleHud extends CustomUIHud {
         Places.At first = kit.places.at("RpgF0"), o = kit.places.at("RpgBossOmen");
         int gap = kit.places.at("RpgF1").top() - first.top() - first.h(), rows = star ? (foes) / 2 : foes, high = first.h() + TRICK_H + gap;
         int[] block = kit.places.screen("RpgBoss"), row = kit.places.screen("RpgF0");
-        return star ? new dev.fragment.rpg.stage.Stage.Corner(block[0], block[1] + o.top() + o.h() + 4 + gap + rows * high) : new dev.fragment.rpg.stage.Stage.Corner(row[0], row[1] + rows * high);
+        double left = star ? block[0] : row[0], bottom = star ? block[1] + o.top() + o.h() + 4 + gap + rows * high : row[1] + rows * high;
+        // (the stage counts in the picture's 1920 by 1080. The room it leaves them is what it was before they were drawn smaller, so that nobody stands elsewhere for it)
+        return new dev.fragment.rpg.stage.Stage.Corner(Zoom.SCREEN_W - (Sight.W - left), bottom);
     }
 
     /** How much taller the row of an enemy is that says its trick's word under its bar. */
@@ -1018,18 +1021,18 @@ final class BattleHud extends CustomUIHud {
         text(cmd, id + "OmenWhen", at);
     }
 
-    /** A boss's bar is thicker than the others and lies two deep in its groove. */
+    /** A boss's bar is thicker than the others and lies two of the client's units deep in its groove. */
     private static void bossFill(UICommandBuilder cmd, String id, Places.At bar, double value, double max) {
-        int full = bar.w() - 4, w = max <= 0 ? 0 : (int) Math.round(full * Math.clamp(value / max, 0, 1));
-        if (w > 0 && w < 7) w = 7;
+        double in = 2 * Zoom.HAIR, full = bar.w() - 2 * in, w = max <= 0 ? 0 : full * Math.clamp(value / max, 0, 1);
+        if (w > 0 && w < 9) w = 9;
         show(cmd, id, w > 0);
-        if (w > 0) place(cmd, id, 2, 2, w, bar.h() - 4);
+        if (w > 0) place(cmd, id, in, in, w, bar.h() - 2 * in);
     }
 
     /** How far to the right of a member's plate its icons and the hits that come at it reach: they are the plate's too, for a click. */
     static final int BESIDE = 130;
 
-    /** Where party row i of n stands on the screen (1920 by 1080), with room for the acting one's step out and for what stands beside it. */
+    /** Where party row i of n stands on the screen (in units of ours), with room for the acting one's step out and for what stands beside it. */
     static int[] partyRect(Kit kit, int i, int n) {
         int[] r = kit.places.screen(row(i, n));
         return new int[]{r[0], r[1], r[2] + PLATE_STEP + BESIDE, r[3]};

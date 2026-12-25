@@ -37,10 +37,10 @@ final class ShotScenes {
     static final Folks BOOK = Folks.load();
     /** The lens and the tablet as the game has them (stage.json camera.fov, hud.json). */
     static final Look LOOK = Look.load();
-    static final double FOV = LOOK.fov(), TABLET = Places.load().screen("RpgStnPaper")[0];
+    static final double FOV = LOOK.fov(), TABLET = Places.load().real("RpgStnPaper")[0];
     static final Shot.Frame FRAME = Shot.Frame.beside(FOV, TABLET);
     /** Beside a page of large cards (look.json walk.picks "foot"): the strip right of them. */
-    private static final int[] CARD = Places.load().screen("RpgC2");
+    private static final double[] CARD = Places.load().real("RpgC2");
     static final Shot.Frame ASIDE = Shot.Frame.aside(FOV, CARD[0] + CARD[2]);
 
     /** One question. kind: what it is by its sort ("event dicers", "camp talk"); where: the stop and the place he stands at. */

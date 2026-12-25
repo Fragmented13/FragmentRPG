@@ -190,7 +190,7 @@ public final class HudScenes {
                 o.addProperty("foe", i >= st.party());
                 o.addProperty("down", x.hp <= 0);
                 JsonArray a = new JsonArray();
-                for (double v : r) a.add(Math.round(v * 10) / 10.0);
+                for (double v : r) a.add(Math.round(v * Zoom.ALL * 10) / 10.0);          // (in the picture's 1920 by 1080, as who paints the bodies counts)
                 o.add("box", a);
                 bodies.add(o);
             }

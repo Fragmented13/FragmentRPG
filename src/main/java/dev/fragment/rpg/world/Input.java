@@ -130,8 +130,8 @@ final class Input {
 
     /**
      * The bar's cell a click's point is on, or -1. The point is the game's picture in units, x from -1 at the left to
-     * +1 at the right and y from -1 at the top to +1 at the bottom (check 19, Dec 12), laid on the 1920 by 1080 the
-     * interface is drawn for.
+     * +1 at the right and y from -1 at the top to +1 at the bottom (check 19, Dec 12), laid on the screen the
+     * interface is laid on (Sight.W by Sight.H, in units of ours).
      */
     static int cellAt(Kit kit, float[] point) {
         if (point == null) return -1;
@@ -190,8 +190,8 @@ final class Input {
         return null;
     }
 
-    /** How far outside a unit's box on the screen a click still counts as on it, px of 1080. */
-    static final double PICK_SLACK = 8;
+    /** How far outside a unit's box on the screen a click still counts as on it, in units of ours. */
+    static final double PICK_SLACK = 8 / Zoom.ALL;
 
     /** A click while a member waits. left: aim and confirm (or raise the cell clicked); right: repeat. point: on the screen. */
     static void click(Battle b, boolean left, Ref<EntityStore> target, Store<EntityStore> store, float[] point) {

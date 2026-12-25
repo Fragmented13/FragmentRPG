@@ -393,10 +393,10 @@ class PageTest {
             for (int i = 0; i < r.size(); i++) {
                 int[] b = r.get(i);
                 assertEquals(i, PageView.at(S.kit, e.getKey(), b[0] + b[2] / 2.0, b[1] + b[3] / 2.0), e.getValue()[i]);
-                double[] at = on.rect(e.getValue()[i], 1920, 1080);
+                double[] at = on.ours(e.getValue()[i], 1920, 1080);
                 assertNotNull(at, e.getValue()[i] + " is not drawn");
                 int up = e.getValue()[i].startsWith("RpgC") ? PageView.UP : 0;            // (a card can be clicked where it stands raised as well)
-                assertArrayEquals(new double[]{b[0], b[1] + up, b[2], b[3] - up}, at, 1.01, e.getValue()[i]);
+                assertArrayEquals(new double[]{b[0], b[1] + up, b[2], b[3] - up}, at, 1.6, e.getValue()[i]);          // (a unit of the client's is 1.43 of ours)
             }
             assertEquals(-1, PageView.at(S.kit, e.getKey(), 40, 540));
         }
@@ -416,7 +416,7 @@ class PageTest {
             double[] rests = new UiScreen(S.kit, cmd).rect(id, 1920, 1080);
             PageView.enter(cmd, S.kit, p, 0);
             double[] begins = new UiScreen(S.kit, cmd).rect(id, 1920, 1080);
-            assertTrue(p == evo ? begins == null : begins[0] - rests[0] == PageView.BESIDE, "a card is not there yet, rows stand to the right");
+            assertTrue(p == evo ? begins == null : Math.abs(begins[0] - rests[0] - PageView.BESIDE * Zoom.ALL) <= 1, "a card is not there yet, rows stand to the right");
             List<UICommandBuilder> sent = new ArrayList<>();
             Runner in = PageCue.enter(S.kit, p, 1000, sent::add, () -> true);
             for (long t = 1000; in.run(t); t += 33) assertTrue(t < 1000 + 2 * PageCue.IN, "it never ends");
