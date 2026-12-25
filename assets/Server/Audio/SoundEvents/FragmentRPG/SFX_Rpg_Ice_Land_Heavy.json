@@ -1,5 +1,5 @@
 {
- "Volume": -4.2,
+ "Volume": -3.9,
  "AudioCategory": "AudioCat_Rpg_Spells",
  "MaxInstance": 8,
  "StartAttenuationDistance": 24.0,
@@ -27,7 +27,7 @@
     "Sounds/Blocks/Ice/Ice_Hit_04.ogg",
     "Sounds/Blocks/Ice/Ice_Hit_05.ogg"
    ],
-   "Volume": -7.8,
+   "Volume": -8.1,
    "RandomSettings": {
     "MinVolume": -0.6,
     "MaxVolume": 0.6,

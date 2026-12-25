@@ -1,5 +1,5 @@
 {
- "Volume": -4.1,
+ "Volume": -3.8,
  "AudioCategory": "AudioCat_Rpg_Hits",
  "MaxInstance": 8,
  "StartAttenuationDistance": 24.0,
@@ -30,7 +30,7 @@
     "Sounds/Blocks/Stone/Stone_Hit_13.ogg",
     "Sounds/Blocks/Stone/Stone_Hit_14.ogg"
    ],
-   "Volume": 0.9,
+   "Volume": 0.6,
    "RandomSettings": {
     "MinVolume": -0.8,
     "MaxVolume": 0.8,

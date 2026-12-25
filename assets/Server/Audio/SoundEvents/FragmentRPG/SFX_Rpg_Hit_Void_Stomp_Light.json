@@ -1,5 +1,5 @@
 {
- "Volume": -5.6,
+ "Volume": -4.9,
  "AudioCategory": "AudioCat_Rpg_Hits",
  "MaxInstance": 8,
  "StartAttenuationDistance": 24.0,
@@ -24,7 +24,7 @@
     "Sounds/FragmentRPG/Edge_1.ogg",
     "Sounds/FragmentRPG/Edge_2.ogg"
    ],
-   "Volume": 0.7,
+   "Volume": 0.1,
    "RandomSettings": {
     "MinVolume": -0.8,
     "MaxVolume": 0.8,
