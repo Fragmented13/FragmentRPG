@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Shell_Stands.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Shell_Stands_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.82,
+      "Y": 0.0,
+      "Z": -2.82
+    },
+    "Max": {
+      "X": 2.82,
+      "Y": 4.5,
+      "Z": 2.82
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Shell_Stands/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

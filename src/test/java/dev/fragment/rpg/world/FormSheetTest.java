@@ -288,7 +288,7 @@ class FormSheetTest {
         List<Object> bodies = new ArrayList<>(), things = new ArrayList<>(), ground = new ArrayList<>(), hits = new ArrayList<>();
         for (Board.Body x : b.bodies.values()) {
             boolean enemy = x.unit.side == Unit.ENEMIES;
-            if (x.gone || enemy && x.down && b.now - x.clipAt > dev.fragment.rpg.stage.Waves.LIES) continue;
+            if (x.gone || enemy && x.down && b.now > x.lies) continue;
             Map<String, Object> o = new LinkedHashMap<>();
             Stage.Size s = x.place.size();
             o.put("name", x.unit.name);

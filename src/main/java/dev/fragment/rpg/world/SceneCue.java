@@ -57,9 +57,26 @@ final class SceneCue {
             }
             case "slow" -> b.runners.add(new Slow(b, (float) c.to, now, c.lasts));
             case "piece" -> piece(b, u, c, now);
+            case "gone" -> gone(u, now);                            // what the scene stands there has it now (a bud that shut, a hole that closed)
+            case "lies" -> {                                        // what it was before lies there in its place, and sleeps (the bear, when the Void has let go of it)
+                if (u == null || u.player || !u.live() || b.arena == null) return;
+                dev.fragment.rpg.stage.Pieces.Look was = new dev.fragment.rpg.stage.Pieces.Look(c.asset, c.asset, 0, 2000, 0, 0, 1, 1, c.text, c.text);
+                PieceCue s = PieceCue.stand(b.store(), was, new Vector3d(u.pos), Battle.yawToward(u.pos, b.arena.middle), c.to, c.lasts, true, now);
+                if (s == null) return;                              // (there is no such creature in this game: then it lies there as it is)
+                b.runners.add(s);
+                gone(u, now);
+            }
             case "lift" -> lift(b, now);
             default -> Quiet.note("a scene cue with nothing to do: " + c.what);
         }
+    }
+
+    /** An enemy that fell lies nowhere any more, and nothing of it breaks up. */
+    private static void gone(BattleUnit u, long now) {
+        if (u == null || u.player || !u.live()) return;
+        u.dies = false;
+        u.down = true;
+        u.removeAt = now;
     }
 
     // ---- giving back
@@ -243,15 +260,32 @@ final class SceneCue {
     static final class Slow implements Runner {
         private final Battle b;
         private final long until;
+        private final double speed;
+        private long last;
+        private double lost;
 
         Slow(Battle b, float speed, long now, int ms) {
             this.b = b;
             this.until = now + ms;
+            this.speed = speed;
+            this.last = now;
             b.slower(this, speed, now);
+        }
+
+        /** What a scene stands plays its clips on the player's machine, slower too: the server's count of them goes along, else it would be taken away before its end. */
+        private void waits(long now) {
+            long to = Math.min(now, until);
+            lost += Math.max(0, to - last) * (1 - speed);
+            last = Math.max(last, to);
+            int whole = (int) lost;
+            if (whole < 1) return;
+            lost -= whole;
+            for (Runner r : b.runners) if (r instanceof PieceCue p) p.held(whole);
         }
 
         @Override
         public boolean run(long now) {
+            waits(now);
             if (now < until) return true;
             b.faster(this, now);
             b.held.back(Held.Thing.TIME);

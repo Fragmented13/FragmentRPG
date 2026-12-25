@@ -33,7 +33,10 @@ public final class Board implements Extras.Where {
         public final Unit unit;
         public Stage.Seat laid, place;
         public double f, r, u, turns, grown = 1, hp;
-        public boolean down, gone, struckOut;
+        public boolean down, gone, struckOut, asleep;
+        /** Until when a fallen enemy lies there, and what it breaks up in then. */
+        public long lies = Long.MAX_VALUE;
+        private Waves.Cell ends;
         public UnitDef.Rank row;
         /** What burns on over it while it lies there. */
         Stood spark;
@@ -256,10 +259,24 @@ public final class Board implements Extras.Where {
             now += TICK;
             while (!due.isEmpty() && due.get(0).at <= now - began) cue(due.remove(0));
             for (Body b : bodies.values()) move(b);
+            slowed();
             films();
             glows.tick(grounds, wear, now);
             if (tick != null) tick.accept(this);
         }
+    }
+
+    private double slowTo = 1, lost;
+    private long slowUntil = -1;
+
+    /** While time runs slowly for the player, the clips he sees do: a body's own and those of what a scene has stood. */
+    private void slowed() {
+        if (now > slowUntil) return;
+        lost += TICK * (1 - slowTo);
+        long whole = (long) lost;
+        lost -= whole;
+        pieces.replaceAll(p -> new Stood(p.look, p.at, p.size, p.stays, p.since + whole, p.yaw));
+        for (Body b : bodies.values()) b.clipAt += whole;
     }
 
     private void cue(Cue c) {
@@ -276,7 +293,9 @@ public final class Board implements Extras.Where {
                     b.down = true;
                     if (b.unit.side == Unit.ENEMIES) {
                         wear.offAll(b.unit, now);
-                        cells.add(waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), now + Waves.LIES));
+                        b.lies = now + (dev.fragment.rpg.stage.Moments.star(b.unit) ? Battle.BODY_MS : Waves.LIES);
+                        b.ends = waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), b.lies);
+                        cells.add(b.ends);
                     }
                     else spark(b);
                 } else if (c.what.equals("up")) {
@@ -359,6 +378,11 @@ public final class Board implements Extras.Where {
                 }
             }
             case SCENE -> scene(c);
+            case HOLD -> {
+                if (!c.what.equals("slows")) return;
+                slowTo = c.to;
+                slowUntil = now + c.lasts;
+            }
             case CAMERA -> {
                 if (c.what.equals("jolt")) {
                     joltAt = now;
@@ -397,6 +421,19 @@ public final class Board implements Extras.Where {
                 dev.fragment.rpg.stage.Shots.View v = s.band() ? dev.fragment.rpg.stage.Shots.band(s, band, eye[1], look.fov(), Lineup.ASPECT) : s.over() ? dev.fragment.rpg.stage.Shots.shoulder(u.place, him.place, all, eye[1], look.fov(), Lineup.ASPECT)
                         : dev.fragment.rpg.stage.Shots.body(s, u.place, all, eye[1], look.fov(), Lineup.ASPECT);
                 if (v != null) goesTo(v.eye(), v.at(), c.to);
+            }
+            case "slow" -> {
+                slowTo = c.to;
+                slowUntil = now + c.lasts;
+            }
+            case "gone" -> {
+                u.gone = true;
+                cells.remove(u.ends);
+            }
+            case "lies" -> {
+                u.asleep = true;
+                u.lies = Long.MAX_VALUE;
+                cells.remove(u.ends);
             }
             case "creep" -> {
                 if (camEye == null) return;

@@ -68,8 +68,11 @@ public final class Moments {
         }
     }
 
-    /** A scene: its name in the file, how long it takes, how long if the same scene follows about another (its beats that say last are left out then), its beats in order. */
-    public record Scene(String name, int length, int on, List<Beat> beats) {
+    /**
+     * A scene: its name in the file, how long it takes, how long if another follows at once (the same about another, or after a boss's fall the won one: its beats that
+     * say last are left out then), how long after its beginning the one that falls in it lies down (until then its body does what the scene has it do), its beats in order.
+     */
+    public record Scene(String name, int length, int on, int down, List<Beat> beats) {
         /** How many blocks behind its seat the one it is about begins, if it walks into it; 0: it stands there. */
         public double from() {
             for (Beat b : beats) if (b.does.equals("comes")) return b.num("from", 4);
@@ -127,7 +130,7 @@ public final class Moments {
                 beats.add(new Beat(Json.whole(j, "at", 0), Json.str(j, "do", ""), j));
             }
             beats.sort(Comparator.comparingInt(Beat::at));
-            scenes.put(e.getKey(), new Scene(e.getKey(), Json.whole(s, "length", 0), Json.whole(s, "on", Json.whole(s, "length", 0)), List.copyOf(beats)));
+            scenes.put(e.getKey(), new Scene(e.getKey(), Json.whole(s, "length", 0), Json.whole(s, "on", Json.whole(s, "length", 0)), Json.whole(s, "down", 0), List.copyOf(beats)));
         }
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("bosses").entrySet()) {
             if (!e.getValue().isJsonObject()) continue;

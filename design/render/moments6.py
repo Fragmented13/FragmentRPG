@@ -37,6 +37,14 @@ from wards6 import Gift, LEAN, LIE, crumb, opens, shown, swell
 
 import fx_draw as D
 
+_thrown = thrown
+
+
+def thrown(*a, floor=0.0, **how):
+    """blowkit6.thrown, for things that stand on their own floor: what is thrown comes down on the ground and lies there (a landing's floor lies as far under its middle as a chest is high)."""
+    return _thrown(*a, floor=floor, **how)
+
+
 OUT = P.OUT
 RPG = os.path.join(P.REPO, "src", "main", "resources", "rpg")
 
@@ -1806,21 +1814,22 @@ def plates_come(name="Plates_Come", lands=92, seed=2101):
     return r
 
 
-def feast_breaks(name="Feast_Breaks", breaks=126, seed=2201):
-    """His table stands laid before him, as long as he is broad: a red cloth, a roast, pies, cups, candles that burn. He brings both fists down on it: it breaks in the middle, and the feast flies."""
-    r = Rig(name, 204, ground=True, seed=seed)
-    top, half, ends = 58, 62, 190
-    beats = ((21, 0.7), (81, 1.2))
+def feast_breaks(name="Feast_Breaks", breaks=126, seed=2201, beats=((21, 0.7), (81, 1.2)), frames=204, ends=190, back=0.0, heave=1.0, front=0.0):
+    """His table stands laid before him, as long as he is broad: a red cloth, a roast, pies, cups, candles that burn. He brings both fists down on it: it breaks in the middle, and the feast flies.
+    (falls6.table_falls stands it behind him, back, for him to fall on: it is thrown higher then, heave, and forward, front.)"""
+    r = Rig(name, frames, ground=True, seed=seed)
+    top, half = 58, 62
+    there = np.array((0.0, 0.0, back))
 
     def board(f, s):
         """Where one half of it is: its middle, and how it lies."""
         jig = shaken(f, beats, 1.6, 6.0)
         if f < breaks:
-            return np.array((s * half / 2, top + abs(jig), 0.0)), q_axis("z", 0.6 * jig)
+            return there + np.array((s * half / 2, top + abs(jig), 0.0)), q_axis("z", 0.6 * jig)
         g = f - breaks
         tilt = 38 * out(min(1.0, g / 9.0), 2) - 5 * math.exp(-max(0, g - 9) / 5.0) * math.sin(0.9 * max(0, g - 9))
         y = top - 27 * out(min(1.0, g / 9.0), 1.6) - 60 * ease(ends - 22 - breaks, ends - breaks, g)
-        return np.array((s * (half / 2 + 5 * min(1.0, g / 9.0)), y, 0.0)), q_axis("z", s * tilt)
+        return there + np.array((s * (half / 2 + 5 * min(1.0, g / 9.0)), y, 0.0)), q_axis("z", s * tilt)
 
     def cloth(side, w, h, frame=None):
         i, j = np.mgrid[0:h, 0:w]
@@ -1840,8 +1849,8 @@ def feast_breaks(name="Feast_Breaks", breaks=126, seed=2201):
         r.block("Board%d" % (k + 1), (half, 8, 46), chunk(WOOD, seed + 1, -0.02), lambda f, s=s: None if f >= ends else (*board(f, s), 1.0), like="Board1" if k else None)
         r.block("Cloth%d" % (k + 1), (half + 1, 26, 49), cloth, lambda f, s=s: None if f >= ends else (board(f, s)[0] + np.array(q_rot_(board(f, s)[1], (0, -7, 0))), board(f, s)[1], 1.0), like="Cloth1" if k else None)
         for m, z in enumerate((-15, 15)):
-            fly = thrown((s * 46, 26, z), (s * 2.6, 2.4, 0.4 * (1 if z > 0 else -1)), seed + 3 + 2 * k + m, breaks + 1, 50, grow=None, spin=(4, 9), turn0=QI)
-            r.block("Leg%d" % (2 * k + m + 1), (10, 52, 10), chunk(WOOD, seed + 2, -0.14), lambda f, s=s, z=z, fly=fly: fly(f) if f > breaks else (np.array((s * 48, 26 + 0.5 * abs(shaken(f, beats, 1.4)), z)), QI, 1.0), like="Leg1" if k or m else None)
+            fly = thrown((s * 46, 26, z + back), (s * 2.6, 2.4, 0.4 * (1 if z > 0 else -1)), seed + 3 + 2 * k + m, breaks + 1, 50, grow=None, spin=(4, 9), turn0=QI)
+            r.block("Leg%d" % (2 * k + m + 1), (10, 52, 10), chunk(WOOD, seed + 2, -0.14), lambda f, s=s, z=z, fly=fly: fly(f) if f > breaks else (np.array((s * 48, 26 + 0.5 * abs(shaken(f, beats, 1.4)), z + back)), QI, 1.0), like="Leg1" if k or m else None)
 
     def plate_(edge, mid):
         def paint(side, w, h, frame=None):
@@ -1862,24 +1871,24 @@ def feast_breaks(name="Feast_Breaks", breaks=126, seed=2201):
     seen = {}
     for i, (what, size, paint, at, fast) in enumerate(lies):
         s = 1 if at[0] > 0 else -1
-        fly = thrown((at[0], top + 4 + at[1], at[2]), (s * rnd(i, seed + 12, 0.8, 4.6), fast * rnd(i, seed + 13, 0.95, 1.25), rnd(i, seed + 14, -0.6, 1.9)), seed + 15 + i, breaks, 58, spin=(6, 15), grow=None, shrink=12, half=size[1] / 2, turn0=QI if what != "Leek" else q_axis("z", 90))
+        fly = thrown((at[0], top + 4 + at[1], at[2] + back), (s * rnd(i, seed + 12, 0.8, 4.6), heave * fast * rnd(i, seed + 13, 0.95, 1.25), front + rnd(i, seed + 14, -0.6, 1.9)), seed + 15 + i, breaks, 58 if heave <= 1 else ends - breaks - 6, spin=(6, 15), grow=None, shrink=12, half=size[1] / 2, turn0=QI if what != "Leek" else q_axis("z", 90))
 
         def way(f, i=i, at=at, s=s, fly=fly, what=what):
             if f >= breaks:
                 return fly(f)
             hop = sum(4 * k * 7 * p * (1 - p) for t, k in beats for p in [(f - t - i % 3) / 13.0] if 0 <= p <= 1)
-            return np.array((at[0], top + 4 + at[1] + hop, at[2])), QI if what != "Leek" else q_axis("z", 90 + hop), 1.0
+            return np.array((at[0], top + 4 + at[1] + hop, at[2] + back)), QI if what != "Leek" else q_axis("z", 90 + hop), 1.0
         nm = "%s%d" % (what, i + 1)
         r.block(nm, size, paint, way, like=seen.get(what))
         seen.setdefault(what, nm)
     flame = H.tongue(10, 20, salt=7, hot=1.0, bend=0.05)
     for i, x in enumerate((-12, 14)):                                            # two candles
-        fly = thrown((x, top + 16, -16), (x * 0.2, 4.6, -0.8), seed + 40 + i, breaks, 46, grow=None, turn0=QI)
-        r.block("Candle%d" % (i + 1), (6, 24, 6), chunk(IVORY, seed + 41, 0.08), lambda f, x=x, fly=fly: fly(f) if f >= breaks else (np.array((x, top + 16, -16)), QI, 1.0), like="Candle1" if i else None)
-        r.sprite("Flame%d" % (i + 1), flame, lambda f, x=x: None if f >= breaks else (np.array((x, top + 36, -15)), 3 * math.sin(0.3 * f + x), 0.55 + 0.04 * math.sin(0.5 * f)), lambda f, i=i: ((f + 2 * i) // 3) % len(flame), like="Flame1" if i else None, glow=True, dense=40)
+        fly = thrown((x, top + 16, -16 + back), (x * 0.2, 4.6, -0.8), seed + 40 + i, breaks, 46, grow=None, turn0=QI)
+        r.block("Candle%d" % (i + 1), (6, 24, 6), chunk(IVORY, seed + 41, 0.08), lambda f, x=x, fly=fly: fly(f) if f >= breaks else (np.array((x, top + 16, -16 + back)), QI, 1.0), like="Candle1" if i else None)
+        r.sprite("Flame%d" % (i + 1), flame, lambda f, x=x: None if f >= breaks else (np.array((x, top + 36, -15 + back)), 3 * math.sin(0.3 * f + x), 0.55 + 0.04 * math.sin(0.5 * f)), lambda f, i=i: ((f + 2 * i) // 3) % len(flame), like="Flame1" if i else None, glow=True, dense=40)
     for i in range(8):
-        r.block("Splinter%d" % (i + 1), ((5, 20, 5), (4, 26, 4))[i % 2], chunk(WOOD, seed + 44 + i % 2, 0.10), thrown((rnd(i, seed + 45, -16, 16), top, 6), ((1 if i % 2 else -1) * rnd(i, seed + 46, 1.4, 5.4), rnd(i, seed + 47, 3.0, 6.6), rnd(i, seed + 48, 0.4, 2.6)), seed + 49 + i, breaks, 46, spin=(8, 18)), like="Splinter%d" % (i % 2 + 1) if i > 1 else None)
-    dusted(r, [((i - 2.5) * 26, 12, 18) for i in range(6)], breaks + 1, seed + 60, SMOKE, 0.62, (0.8, 1.2), 2.6)
+        r.block("Splinter%d" % (i + 1), ((5, 20, 5), (4, 26, 4))[i % 2], chunk(WOOD, seed + 44 + i % 2, 0.10), thrown((rnd(i, seed + 45, -16, 16), top, 6 + back), ((1 if i % 2 else -1) * rnd(i, seed + 46, 1.4, 5.4), rnd(i, seed + 47, 3.0, 6.6), rnd(i, seed + 48, 0.4, 2.6)), seed + 49 + i, breaks, 46, spin=(8, 18)), like="Splinter%d" % (i % 2 + 1) if i > 1 else None)
+    dusted(r, [((i - 2.5) * 26, 12, 18 + back) for i in range(6)], breaks + 1, seed + 60, SMOKE, 0.62, (0.8, 1.2), 2.6)
     return r
 
 

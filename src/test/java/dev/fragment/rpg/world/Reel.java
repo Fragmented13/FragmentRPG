@@ -374,11 +374,12 @@ public final class Reel {
         int i = 0;
         for (Board.Body x : b.bodies.values()) {
             boolean enemy = x.unit.side == Unit.ENEMIES;
-            if (x.gone || enemy && x.down && b.now - x.clipAt > dev.fragment.rpg.stage.Waves.LIES) continue;
+            if (x.gone || enemy && x.down && b.now > x.lies) continue;
             @SuppressWarnings("unchecked") Map<String, Object> o = (Map<String, Object>) had.get(i++);
             o.put("clip", x.clip);
             o.put("since", b.now - x.clipAt);
             o.put("size", x.grown);
+            if (x.asleep) o.put("asleep", true);
             bodies.add(o);
         }
         f.put("bodies", bodies);

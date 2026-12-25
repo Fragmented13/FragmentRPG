@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Moment_Crown_Rolls.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Moment_Crown_Rolls_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.1,
+      "Y": 0.0,
+      "Z": -3.1
+    },
+    "Max": {
+      "X": 3.1,
+      "Y": 3.44,
+      "Z": 3.1
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Crown_Rolls/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
