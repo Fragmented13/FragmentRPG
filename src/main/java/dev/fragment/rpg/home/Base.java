@@ -12,8 +12,8 @@ public interface Base {
     /** The eight places one raises, by their keys, in the order of the builder's board. home.json's "places" and base.json's have the same keys. */
     List<String> PLACES = List.of("yard", "forge", "library", "kitchen", "still", "hall", "ship", "light");
 
-    /** What else has a page and may have an arrow: Barnaby's board, the table by the gate, Amos's list, Pockets' stall. */
-    List<String> STATIONS = List.of("board", "table", "list", "stall");
+    /** What else has a page and may have an arrow: Barnaby's board, the table by the gate, Amos's list, the mirror by the fire, Pockets' stall. */
+    List<String> STATIONS = List.of("board", "table", "list", "mirror", "stall");
 
     /** The highest level of a place. */
     int TOP = 3;

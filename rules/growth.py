@@ -464,13 +464,23 @@ def could(r, s, who):
     return ("skill" not in c or s["name"] in c["skill"]) and ("reach" not in c or reach_word(who, s) == c["reach"])
 
 
-def carried(name, level, style, forms):
+def learns(name, style, first=None):
+    """The spells a class learns, each with its level. first: (BASE) the one its player has it begin with; what it takes the place of
+    comes when that one would have."""
+    kit = M.template(name, style)["kit"]
+    if first is None:
+        return kit
+    was, at = next(n for lv, n in kit if lv == 1 and n != "Strike"), next(lv for lv, n in kit if n == first)
+    return [(1 if n == first else at if n == was else lv, n) for lv, n in kit]
+
+
+def carried(name, level, style, forms, first=None):
     """The spells a hero carries at a level with GROWTH, its Strike first: learned a level at a time; past CARRY one goes,
     the first of LET_GO's order that has no form, the new one too. No spell takes another's place by itself (the Mage's
     Explosion stands beside her Fireball)."""
     out = []
     for lv in range(1, level + 1):
-        for at, n in M.template(name, style)["kit"]:
+        for at, n in learns(name, style, first):
             if at != lv or n in out:
                 continue
             if len(out) < 1 + D["CARRY"]:
@@ -495,13 +505,13 @@ def regrow(u):
     """A hero's moves, Signature, numbers and event rows, made from its forms, its cards and its trophy (u.grown)."""
     g = u.grown
     forms, cards = g["forms"], g["cards"]
-    u.kit = [move(n, forms, cards, u.name) for n in carried(u.name, u.level, u.style, forms)]
+    u.kit = [move(n, forms, cards, u.name) for n in carried(u.name, u.level, u.style, forms, g.get("first"))]
     u.sig = move(u.sig["name"], forms, cards, u.name)
     u.mods, u.ev = list(u.price), {}
     given = [(cid, step, CARDS[cid]) for cid, step in cards.items()]
     trophy = TROPHIES.get(g.get("trophy"))
-    if trophy:
-        given.append((trophy["name"], 1, trophy))
+    worn = ([trophy] if trophy else []) + list(g.get("band") or ())        # (BASE) and the meal everyone has eaten
+    given += [(x["name"], 1, x) for x in worn]
     nums, u.own_by = {}, {}
     for src, step, x in given:
         for k, op, v in changes(x.get("mods", ()), step):
@@ -515,11 +525,11 @@ def regrow(u):
             if r.when not in MOVE_WHENS:
                 u.ev.setdefault(r.when, []).append(r)
     u.own = {k: folded(OWN[k], ops) for k, ops in nums.items()}
-    if trophy:                              # a trophy's rows of blows are read by every move of his, its changes made last
-        extra = [r for r in rows_at(trophy["name"], trophy.get("rows", ()), 1) if r.when in MOVE_WHENS]
+    for x in worn:                          # a trophy's rows of blows are read by every move of his, its changes made last
+        extra = [r for r in rows_at(x["name"], x.get("rows", ()), 1) if r.when in MOVE_WHENS]
         for i, s in enumerate(u.kit):
             s = dict(s, rows=s["rows"] + [r for r in extra if could(r, s, u.name)])
-            for k, op, v in changes(trophy.get("mods", ()), 1):
+            for k, op, v in changes(x.get("mods", ()), 1):
                 field, at, sel = k.partition("@")
                 if at and picks(sel, s):
                     s[field] = folded(s[field], [(op, v)])
@@ -4800,7 +4810,7 @@ def grow(u, g):
     for cid, step in forced()[1].items():
         if CARDS[cid]["cls"] == u.name:
             cards.setdefault(cid, step)
-    u.grown = {"forms": forms, "cards": cards, "trophy": g.get("trophy")}
+    u.grown = {"forms": forms, "cards": cards, "trophy": g.get("trophy"), "first": g.get("first"), "band": g.get("band")}
     regrow(u)
     M.restat(u)
     u.armour += stood
@@ -4853,7 +4863,7 @@ def deal(u, seat, lv, state, rng, but=()):
         return []
     g = state["grown"].setdefault(seat, {"forms": {}, "cards": {}, "trophy": None})
     got, given = g["cards"], forced()[1]
-    names = carried(u.name, lv, u.style, g["forms"])
+    names = carried(u.name, lv, u.style, g["forms"], g.get("first"))
     mine = [CARDS[c] for c in OF_CLASS.get(u.name, ()) if c not in given]
     cards = [c for c in mine if "needs" not in c and got.get(c["id"], 0) < c.get("cap", 3) and of_use(u, c, names)]
     knots = [c for c in mine if "needs" in c and c["id"] not in got and all(got.get(n, 0) for n in c["needs"])]
@@ -4870,7 +4880,7 @@ def deal(u, seat, lv, state, rng, but=()):
             knot = knots[rng.pick([1] * len(knots))]
         state["knotwait"][seat] = 0 if knot else wait if but else wait + 1
     left = [c for c in others if c not in slots]
-    while len(slots) < int(D["UP_OFFER"]) - (1 if knot else 0):
+    while len(slots) < int(state.get("offer") or D["UP_OFFER"]) - (1 if knot else 0):       # (BASE) offer: so many on this journey
         left = left or [c for c in cards if c not in slots]
         if not left:
             break
@@ -4987,7 +4997,7 @@ class Asked:
         u, got = self.party[seat], self._state(seat)
         for s, lv in self.cards:
             if s == seat:
-                names = carried(u.name, lv, u.style, got["forms"])
+                names = carried(u.name, lv, u.style, got["forms"], got.get("first"))
                 if (s, lv) in self.dealt or any("needs" not in CARDS[c] and c not in given and got["cards"].get(c, 0) < CARDS[c].get("cap", 3)
                                                 and of_use(u, CARDS[c], names) for c in OF_CLASS.get(u.name, ())):
                     return True

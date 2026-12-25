@@ -1,0 +1,72 @@
+{
+ "version": 1,
+ "about": "The base of operations: what is brought home, what the places cost and open, and what a band can set off with, before every land (Claude's call, Dec 25, 2026; docs/design/base.md). Hand-written; rules/base.py reads and checks it, export_d20.py copies it to rpg/base.json as it is. brings: a won fight's chest, of its land's stuff; finds: what the things of a place hold beside road.json's words, in their order; least: what the shortest run brings of the first land's. A text a player reads has at most 60 letters, its number first; {n} is worked out for whoever reads it. opens: the switches a level turns on (rules/base.py says what each does); a higher level's stands in place of a lower one's. A place opens a choice, never what makes a run fun. Prices are set by the clock: about 110 of each kind in all, something every 30 to 45 minutes, all of it in 15 to 20 hours (src/test/.../sim/Careers measures it); none rises with what was bought.",
+ "stuff": [
+  {"id": "timber", "name": "Timber", "land": 1},
+  {"id": "stone", "name": "Stone", "land": 2},
+  {"id": "crystal", "name": "Crystal", "land": 3}
+ ],
+ "brings": {"fight": 2, "elite": 3, "mini": 4, "boss": 6, "place": 2},
+ "finds": {"camp": [0, 1, 2], "seam": [0, 1, 2], "ruin": [0, 1, 2], "stones": [0, 0, 1, 2], "fox": [0, 0, 1, 2]},
+ "least": 2,
+ "swap": 3,
+ "places": [
+  {"id": "yard", "name": "Training Yard", "keeper": "Nell", "stands": 1, "levels": [
+   {"text": "Try every move on a dummy.", "price": {}, "opens": {"dummy": 1}},
+   {"text": "Fight anyone you have met. Nobody gets hurt.", "price": {"timber": 8, "stone": 4}, "opens": {"spar": 1}},
+   {"text": "Every run begins at level 2.", "price": {"stone": 6, "crystal": 12}, "opens": {"level": 2}}]},
+  {"id": "forge", "name": "Forge", "keeper": "Hester", "levels": [
+   {"text": "One hero starts with a weapon you have found.", "price": {"timber": 8}, "opens": {"weapons": 1}},
+   {"text": "Every hero starts with a weapon you have found.", "price": {"timber": 10, "stone": 6}, "opens": {"weapons": 4}},
+   {"text": "Chests hold four things, not three.", "price": {"stone": 8, "crystal": 14}, "opens": {"chest": 4}}]},
+  {"id": "library", "name": "Library", "keeper": "Quince", "levels": [
+   {"text": "Choose the spells each hero takes along.", "price": {"timber": 8}, "opens": {"first": 1}},
+   {"text": "One spell starts evolved.", "price": {"timber": 10, "stone": 6}, "opens": {"form": 1}},
+   {"text": "A level-up shows four cards, not three.", "price": {"stone": 8, "crystal": 14}, "opens": {"offer": 4}}]},
+  {"id": "kitchen", "name": "Kitchen", "keeper": "Cobb", "levels": [
+   {"text": "Eat one of three meals. It lasts until you are home again.", "price": {"timber": 6}, "opens": {"meals": 1, "eats": 1}},
+   {"text": "Three more meals, and two more food in the pack.", "price": {"timber": 8, "stone": 4}, "opens": {"meals": 2, "food": 2}},
+   {"text": "Eat two meals, not one.", "price": {"stone": 6, "crystal": 10}, "opens": {"eats": 2}}]},
+  {"id": "still", "name": "Stillroom", "keeper": "Linnet", "levels": [
+   {"text": "Take two bottles along.", "price": {"timber": 6}, "opens": {"bottles": 2}},
+   {"text": "The belt holds four bottles, not three.", "price": {"timber": 8, "stone": 4}, "opens": {"belt": 4}},
+   {"text": "One bottle is filled again at every camp.", "price": {"stone": 6, "crystal": 10}, "opens": {"refill": 1}}]},
+  {"id": "hall", "name": "Hall", "keeper": "Otto", "levels": [
+   {"text": "A book of all you beat and find. Five new ones, one gift.", "price": {"timber": 8}, "opens": {"book": 1}},
+   {"text": "Take one relic along that you have won.", "price": {"timber": 10, "stone": 6}, "opens": {"relics": 1}},
+   {"text": "Take two relics along.", "price": {"stone": 8, "crystal": 14}, "opens": {"relics": 2}}]},
+  {"id": "ship", "name": "Ship", "keeper": "Kit", "moors": "ship", "levels": [
+   {"text": "Two sail out while you are away and bring something back.", "price": {"timber": 10}, "opens": {"boats": 1}},
+   {"text": "You say what they look for.", "price": {"timber": 8, "stone": 6}, "opens": {"sent": 1}},
+   {"text": "A second boat sails out.", "price": {"stone": 8, "crystal": 12}, "opens": {"boats": 2}}]},
+  {"id": "light", "name": "Lighthouse", "keeper": "Yarrow", "moors": "light", "levels": [
+   {"text": "Every fork shows what waits on each road.", "price": {"stone": 8}, "opens": {"shown": 1}},
+   {"text": "One fight of each land becomes what you choose.", "price": {"stone": 6, "crystal": 6}, "opens": {"turn": 1}},
+   {"text": "The light keeps watch at every camp.", "price": {"stone": 8, "crystal": 12}, "opens": {"watch": 1}}]}
+ ],
+ "turns": {"stop": 7, "kinds": [
+  {"id": "trader", "name": "A trader"},
+  {"id": "shrine", "name": "A shrine"},
+  {"id": "place", "name": "A place"},
+  {"id": "elite", "name": "An elite"}
+ ]},
+ "meals": [
+  {"id": "soup", "name": "Barley Soup", "of": 1, "text": "Every fight starts with a shield of {n} for all.", "n": [12, 18, 24], "start": "shield"},
+  {"id": "roast", "name": "Sunday Roast", "of": 1, "text": "Everyone has {n} more health.", "n": [15, 24, 33], "mods": [{"key": "max_hp", "add": "n"}]},
+  {"id": "stew", "name": "Pepper Stew", "of": 1, "text": "Everyone's first hit of a fight sets fire for {n}.",
+   "rows": [{"when": "hit", "if": {"once": "fight"}, "do": [{"verb": "status", "s": "burn", "turns": 2}]}]},
+  {"id": "pie", "name": "Fish Pie", "of": 2, "text": "Every fight starts with {n} more mana for all.", "n": [12, 20, 28], "start": "mana"},
+  {"id": "cake", "name": "Honey Cake", "of": 2, "text": "Everyone can turn one more die a day.", "mods": [{"key": "flips", "add": 1}]},
+  {"id": "tea", "name": "Night Tea", "of": 2, "text": "Whoever works at a camp sleeps as well.", "works": 1}
+ ],
+ "burdens": [
+  {"id": "haste", "name": "No Warning", "text": "They act first, unless you surprise them.", "pays": 1},
+  {"id": "elites", "name": "Proud Packs", "text": "One enemy in every fight is an elite.", "pays": 1},
+  {"id": "night", "name": "Cold Night", "text": "The second camp of each land is gone.", "pays": 1},
+  {"id": "chests", "name": "Thin Chests", "text": "Chests hold two things, not three.", "pays": 1},
+  {"id": "bosses", "name": "Angry Bosses", "text": "Bosses act twice from the first round.", "pays": 1},
+  {"id": "dice", "name": "Tired Luck", "text": "Dice to turn over come back only to who sleeps.", "pays": 1},
+  {"id": "falls", "name": "Hard Falls", "text": "Whoever falls gets up with 1 health.", "pays": 1},
+  {"id": "late", "name": "Loud Fights", "text": "In round 5 two more enemies come.", "pays": 1, "round": 5, "come": 2}
+ ]
+}

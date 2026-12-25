@@ -85,6 +85,7 @@ class Ring:
         self.log = self.res = None
         self.fallen, self.mover, self.giant = [], None, None
         self.last = None                # (LAST) the only one of the band still standing, once the others have fallen
+        self.began = len(foes)          # (BASE) how many of them there were at the start
 
     def tell(self, what, u=None, v=None, n=None, k=None, m=None):
         """One event: counted, and one line of the log."""
@@ -287,6 +288,15 @@ def join(ring, name, like, share=1.0, big=None, by=True):
     if by:
         ring.tell("joins", c, like)
     return c
+
+
+def reinforce(ring, n):
+    """(BASE) A burden of the band's: so many more come as a round begins, of those it began with that are no big ones, in turn; from the
+    first that stands. Nobody comes into a fight that is won."""
+    like = next((f for f in ring.foes if f.hp > 0), None)
+    names = [f.name for f in ring.foes if not f.big and f.slot < len(ring.party) + ring.began] or [f.name for f in ring.foes[:1]]
+    for i in range(n if like is not None else 0):
+        join(ring, names[i % len(names)], like)
 
 
 def leave(e, ring):

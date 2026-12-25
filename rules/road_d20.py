@@ -64,6 +64,8 @@ Growth      Each hero is offered three cards of its class at every even level an
             On foot (Journey.foot; Java's Journey.first, look.json walk.picks): whoever has something to pick waits for the player, who
             goes from one to the next as he likes. What a stop left and what the next level brings are due together then, and each hero
             is asked for all of it in a row: the stop's form or card, the level's card, the skill to let go. Nothing else is another.
+The base    A journey may set off from home with a pack (base.py: what the places have opened, a meal, burdens ...) and brings home what
+            the chests held of each land's stuff. Each place where that matters asks self.base; without a pack it answers what the road does.
 Losing      The band wakes at its last fire (as the night began, its tasks to choose again), or at the land's gate if none
             was lit since; that day is walked again, with new draws. The second loss ends the run.
 
@@ -290,10 +292,10 @@ def weight(foes, party):
 
 
 class Journey:
-    """One run. step: WALK (the next stop is in sight), FORK, PLACE, EVENT, NIGHT, OVER. Each call is one answer of the
+    """One run. step: WALK (the next stop is in sight), FORK, PLACE, EVENT, NIGHT, HOME (between two lands, RD.HOME), OVER. Each call is one answer of the
     player's. player (this module by default) answers what the Java asks as a PICK: the lesson, the redraw."""
 
-    def __init__(self, kind, rng, fails_allowed=2, recent=None, player=None, seen=None):
+    def __init__(self, kind, rng, fails_allowed=2, recent=None, player=None, seen=None, pack=None, foot=False):
         self.kind, self.rng, self.allowed, self.recent = kind, rng, fails_allowed, tuple(recent or ())
         self.player = player or sys.modules[__name__]
         self.seen = seen                        # collects every fight as rules_d20.run's seen has it
@@ -311,8 +313,11 @@ class Journey:
                       unseen=False, caught=False, elite=0, join=[], start=[], ways=0, shown=0, late=False, price=0.0)
         self.night = self.place = self.event = self.ways = None
         self.rooms = []                         # (FOES) the rooms seen, by id: a loss does not give one back
-        self.foot, self.asked, self.left = False, 0, None       # (GROWTH) the band on foot is asked hero by hero (_hero_by_hero)
+        self.foot, self.asked, self.left = foot, 0, None        # (GROWTH) the band on foot is asked hero by hero (_hero_by_hero)
         self.step = "WALK"
+        self.base = B.Carried(self, pack)       # (BASE) what it sets off with from home
+        self.base.begins()
+        self._grow()                            # ... the level it begins at among it
         self.mark = self._snap()
         self._sight()
 
@@ -373,16 +378,21 @@ class Journey:
 
     def _sight(self):
         """The stop the band walks to comes into sight."""
-        kind = self.stop()["stop"]
+        kind = self.base.stop(self.at, self.stop()["stop"])         # (BASE) the lighthouse turns one fight of a land into something else
         if kind == "scene":                     # day 3's first: a place, or an event while one is left
             place = self.rng.unit() < n("SCENE_PLACE")
             kind = "place" if place or not self._events_left() else "event"
-        if kind in PACKS:
+        if kind == "elite":                     # (BASE) met on the road as behind a way
+            w = self._way(kind)
+            self.ahead = self._pack(kind, w["foes"], w["doing"], w["pay"], w["find"])
+        elif kind in PACKS:
             self.ahead = self._pack(kind)
         elif kind == "place":
             self.ahead = dict(kind="place", id=self._which_place())
         elif kind == "event":
             self.ahead = dict(kind="event", id=self._which_event())
+        elif kind in ("trader", "shrine"):      # (BASE)
+            self.ahead = dict(kind=kind, id=None)
         else:
             self.ahead = dict(kind="fork")
         self.step = "WALK"
@@ -417,6 +427,7 @@ class Journey:
             u.magic *= f
             if h != 1.0:
                 M.sturdier(u, h)
+            self.base.angers(u)
         return foes
 
     def _pack(self, kind, foes=None, doing=None, pay=None, find=None):
@@ -430,6 +441,7 @@ class Journey:
             foes += self._harder([M.foe(name, st, self.scale)])
         for _ in range(r["elite"]):
             M.affix(foes, self.rng)
+        self.base.pack_made(foes)
         die, got = M.dungeon(st, foes, self.state, self.rng)
         if doing is None and kind in ("fight", "elite"):
             doing = self._doing()
@@ -484,7 +496,7 @@ class Journey:
             if met == "ambush" and a["weak"]:
                 self._scatter()
             else:
-                self._fight(a, met, struck)
+                self._fight(a, self.base.met(met), struck)
         elif k == "fork":
             self._deal()
         elif k == "place":
@@ -515,7 +527,7 @@ class Journey:
         r["start"] = []
         if today["sharp"]:
             start += [("edge", s, None) for s in self.heroes() if self.party[s].hp > 0]
-        self.state["evstart"] = start
+        self.state["evstart"] = start + self.base.starts()
         pair = [s for s in (today["pair"] or ()) if self.party[s].hp > 0]
         had = [p.flips for p in self.party]
         for s in pair:                          # the friend turns one of its dice: a flip that lasts this fight
@@ -537,7 +549,7 @@ class Journey:
             return
         for p in self.party:                    # the fallen are helped up, and that is all
             if p.hp <= 0:
-                p.hp = int(M.K["GETUP"] * p.max_hp + 0.5)
+                p.hp = self.base.gets_up(p)
         if today["fed"] and a["kind"] != "boss":        # a boss leaves a feast: the meal keeps for the day after
             today["fed"] = False
             for p in self.party:
@@ -571,6 +583,7 @@ class Journey:
         pay = {"elite": n("PAY_ELITE"), "mini": n("PAY_MINI"), "boss": n("PAY_BOSS")}.get(a["kind"], n("PAY_FIGHT"))
         r["gold"] += int(pay)
         say("  gold +%d", pay)
+        self.base.brings(a["kind"], a.get("stuff", 0))
         self._pay_more(a)
         if a["kind"] in ("mini", "boss"):
             self.word({"do": "food", "n": int(n("FOOD_MINI") if a["kind"] == "mini" else n("FOOD_BOSS"))})
@@ -606,7 +619,7 @@ class Journey:
             self.step, self.won = "OVER", True
         elif was["stop"] == "boss":
             self._feast()
-        elif was["day"] != self.stop()["day"]:
+        elif was["day"] != self.stop()["day"] and not self.base.camp_gone(was["day"]):
             self._dusk()
         else:
             self._grow()
@@ -617,7 +630,7 @@ class Journey:
         a Seer rolls the two dice she keeps."""
         for p in self.party:
             p.hp = min(p.max_hp, p.hp + int(share * (p.max_hp - p.hp) + 0.5))
-            p.flips, p.cp_uses, p.sides, p.vigils = p.flips_max, p.cp_max, p.sides_max, p.vigils_max
+            p.flips, p.cp_uses, p.sides, p.vigils = p.flips if self.base.keeps_flips() else p.flips_max, p.cp_max, p.sides_max, p.vigils_max
             p.gold = []                         # (GROWTH) gold faces last from fire to fire at the most
         for seat, p in enumerate(self.party):
             if p.style == "seer":
@@ -626,7 +639,7 @@ class Journey:
     def _grow(self):
         """The level of the stop ahead: rules_d20's offers and its party a level up, each member's share of health, its flips
         (those over its most too), powers and sidesteps kept; then the redraws the player wants."""
-        level = self.stage()["level"]
+        level = self.base.level(self.stage()["level"])
         if level == self.level:
             return
         if self.foot and M.D["GROWTH"]:
@@ -751,15 +764,33 @@ class Journey:
 
     def _feast(self):
         """A boss leaves its hall to the band: a rest that costs nothing, then the next land's gate, where a loss wakes."""
+        self.base.land(bool(n("HOME")))
         self._back(n("FEAST"))
         self.state["dice"] = 0
         self.r["looks"] = int(n("LOOKS"))
         if M.NOTE:
             say("  a feast: %s", self.health())
         self._grow()
+        if n("HOME"):                           # (BASE) the gate that comes up leads home: the next land begins as the band walks out again
+            self.step = "HOME"
+            self.mins += n("T_HOME")
+            if M.NOTE:
+                say("home before %s, level %d | %s | %s", self.where(), self.level, self.health(), self.purse())
+            return
+        self._gate()
+
+    def _gate(self):
+        """A land's gate, where a loss wakes; its first stop comes into sight."""
         self.step = "WALK"
         self.mark = self._snap()
         self._sight()
+
+    def sets_out(self, pack=None):
+        """(BASE) HOME: out through its gate into the next land, the pack filled anew, or another one."""
+        if self.step != "HOME":
+            raise ValueError("the band is not at home")
+        self.base.again(pack)
+        self._gate()
 
     # ---- the night
 
@@ -767,6 +798,7 @@ class Journey:
         """The fire is lit: DUSK of what each lacks, all the rest back, the level of tomorrow; then the night, to which a lost
         fight comes back."""
         self._back(n("LATE") if self.r["late"] else n("DUSK"))
+        self.base.refills()
         self.r["late"] = False
         self.r["today"] = dict(fed=False, sharp=False, pair=None, shown=False)
         self._grow()
@@ -803,6 +835,8 @@ class Journey:
             return "not free"
         if task == "sleep":
             return None
+        if task == "watch" and self.base.watches():
+            return "the light keeps watch"
         if task not in nt["open"]:
             return "taken"
         if task == "cook" and self.state["food"] < 1:
@@ -823,9 +857,11 @@ class Journey:
         if task != "sleep":
             nt["open"].remove(task)
         more = ""
+        if task == "sleep" or self.base.works():        # (BASE) with Night Tea whoever works sleeps as well
+            for q in (p, self.party[arg]) if task == "talk" else (p,):
+                q.hp = min(q.max_hp, q.hp + int(n("SLEEP") * (q.max_hp - q.hp) + 0.5))
+                q.flips += int(n("SLEEP_FLIP"))
         if task == "sleep":
-            p.hp = min(p.max_hp, p.hp + int(n("SLEEP") * (p.max_hp - p.hp) + 0.5))
-            p.flips += int(n("SLEEP_FLIP"))
             more = " (%d/%d, flips %d)" % (p.hp, p.max_hp, p.flips)
         elif task == "cook":
             self.state["food"] -= 1
@@ -862,7 +898,7 @@ class Journey:
         for p in self.party:
             if not p.hero:
                 p.hp = min(p.max_hp, p.hp + int(n("SLEEP") * (p.max_hp - p.hp) + 0.5))
-        if not self.night["watched"]:
+        if not self.night["watched"] and not self.base.watches():
             self.state["dice"] += int(n("DIE"))
         self.night = None
         self._sight()
@@ -929,7 +965,7 @@ class Journey:
                 r["pity"][k] = None
             elif r["pity"][k] is not None:
                 r["pity"][k] += 1
-        self.shown = r["today"]["shown"] or r["shown"] > 0      # a scout's or a tower's word: all that stands behind them
+        self.shown = r["today"]["shown"] or r["shown"] > 0 or self.base.shown()     # a scout's or a tower's word: all that stands behind them
         if r["shown"] > 0:
             r["shown"] -= 1
         self.mins += n("T_FORK")
@@ -947,6 +983,7 @@ class Journey:
             if kind == "elite":
                 M.affix(w["foes"], self.rng)
                 w["find"] = self._find()
+            self.base.pack_made(w["foes"])
             w["doing"] = self._doing()
         elif kind == "place":
             w["id"] = self._which_place()
@@ -987,6 +1024,7 @@ class Journey:
         box = self._filled(p["box"])
         st = self.stage()
         foes = self._harder([M.foe(p["foes"][self.rng.pick([1] * len(p["foes"]))], st, self.scale) for _ in range(3 if st["act"] == 1 else 4)])
+        self.base.pack_made(foes)
         self.place = dict(id=pid, meter=0, swings=p.get("swings", 0), long=None, things=things, box=box, foes=foes)
         self.mins += n("T_PLACE")
         self.step = "PLACE"
@@ -1085,13 +1123,14 @@ class Journey:
                 raise ValueError("%s is higher than %s" % (tid, below[0]["id"]))
             if next(x for x in book["things"] if x["id"] == tid).get("den"):        # somebody lives there, and is awake
                 say("    %s goes into %s", name, tid)
-                self._place_fight("seen", None, t["holds"])
+                self._place_fight("seen", None, t["holds"], [pl["things"].index(t)])
                 return
             self._opened(t)
 
     def _opened(self, t):
         t["open"] = True
         say("    %s: %s", t["id"], self.words_told(t["holds"]))
+        self.base.finds(self.place["id"], self.place["things"].index(t))
         for w in t["holds"]:
             self.word(w)
 
@@ -1129,13 +1168,15 @@ class Journey:
             raise ValueError("nobody to strike here")
         self._place_fight("ambush", struck)
 
-    def _place_fight(self, met, struck=None, den=()):
+    def _place_fight(self, met, struck=None, den=(), stuff=()):
         """A place's enemies, up or struck: a fight that pays as any, and what is left there besides: the chests of a camp that
         nobody guards any more, the box of a mine or a ruin, what lies in a den."""
         pl = self.place
         left = [w for t in pl["things"] if not t["open"] for w in t["holds"]] if pl["id"] == "camp" else []
+        if pl["id"] == "camp":
+            stuff = [i for i, t in enumerate(pl["things"]) if not t["open"]]
         self._fight(dict(kind="place", foes=pl["foes"], doing=None, pay=None, find=None, unseen=False, caught=False, weak=False,
-                         spoils=left + list(den) + pl["box"]), met, struck)
+                         spoils=left + list(den) + pl["box"], stuff=self.base.find(pl["id"], stuff)), self.base.met(met), struck)
 
     # ---- an event
 
@@ -1400,6 +1441,7 @@ def fight_cost(j, kind, met):
     """The health a fight takes, as a share of the band's whole: its kind's mean, by how it is met (measured, Dec 21; within a kind the
     pack's weight says nothing about it); what it is worth to keep that health today; and the risk of losing."""
     c = n("C_ELITE") if kind == "elite" else n("C_FIGHT")
+    met = j.base.met(met)
     c *= n("M_AMBUSH") if met == "ambush" else n("M_CAUGHT") if met == "caught" else 1.0
     return c * day_worth(j) + risk(j, c)
 
@@ -1899,15 +1941,21 @@ def play(j):
             in_place(j)
         elif j.step == "EVENT":
             j.answer(*pick_answer(j))
+        elif j.step == "HOME":
+            j.sets_out()
         else:
             spend_night(j)
     return j
 
 
-def run(kind, rng, fails_allowed=2, seen=None, recent=None):
+def run(kind, rng, fails_allowed=2, seen=None, recent=None, pack=None):
     """rules_d20.run with ROAD=2: the same answer in the same shape. cleared and lost_at are on the old scale of 27 stages, so
     that its tables read them; stops is how far the band came of the journey's thirty."""
-    j = play(Journey(kind, rng, fails_allowed, recent, seen=seen))
+    j = play(Journey(kind, rng, fails_allowed, recent, seen=seen, pack=pack))
     st = j.stage() if j.at < LANDS * len(LAND) else None
     return dict(cleared=27 if j.won else st["stage"] - 1, stops=j.at, mins=j.mins, lost_at=j.lost_at, bought=j.state["bought"],
                 tally=dict(events=[dict(id=e) for e in j.r["events"]]), state=j.state, journey=j)
+
+
+import base as B                        # noqa: E402  (the base of operations; it reads the road's book and this class)
+B.bind(M, sys.modules[__name__])

@@ -533,6 +533,7 @@ D = dict(
         # the night
         DUSK=0.5, LATE=0.25, SLEEP=1.0, SLEEP_FLIP=1, COOK=0.2, TALK=1, DIE=1, FEAST=1.0,
         LOOKS=1,        # (GROWTH) how often a land lets the band turn an offer of cards over for three others
+        HOME=0,         # (BASE) 1: the gate a land's boss leaves behind leads home, and the next land begins as the band walks out again (base.py)
         # the trader (at every camp), his cart on the road, a shrine
         P_POTION=30, P_FOOD=40, P_REDRAW=30, CART_CUT=0.4, SHRINE=0.25, BOWL=20, BOWL_DIE=1,
         # the places. PLACES: 1, the three of 0.7.0; 2, with the Singing Stones and the Lantern Fox (Dec 22; road.json's "set")
@@ -541,7 +542,7 @@ D = dict(
         # events
         HELP=4, RECENT=0.25, CHILL=2,
         # minutes, for the estimate only
-        T_WALK=0.5, T_FORK=0.25, T_PLACE=1.5, T_EVENT=0.6, T_CART=0.5, T_SHRINE=0.25, T_NIGHT=2.0, T_EVOLVE=0.5,
+        T_WALK=0.5, T_FORK=0.25, T_PLACE=1.5, T_EVENT=0.6, T_CART=0.5, T_SHRINE=0.25, T_NIGHT=2.0, T_EVOLVE=0.5, T_HOME=3.0,
         # the simulated player (no rule): what things are worth to it, 1 being the band's whole health; what fights cost it;
         # how much of today's health it still needs with 0, 1 and 2 stops to come; its habits and its feet
         W_GOLD=0.0025, W_IDLE=0.0005, W_POTION=0.07, W_FOOD=0.04, W_SPARE=0.01, W_STEP=0.14, W_FLIP=0.015, W_DIE=0.1, W_EDGE=0.007,
@@ -3834,6 +3835,8 @@ def fight(party, foes, rng, state=None, log=None, ambush=False, met=None, struck
             p.stepped = p.paid = p.vigiled = p.stepped2 = False
             p.steps_round = 0
             p.followed = False
+        if ring is not None and state.get("late") and rnd == state["late"][0]:      # (BASE) a burden: more of them come
+            F.reinforce(ring, state["late"][1])
         if ring is not None and ring.giant is not None:     # (FOES) the giant that was freed stands with the band
             F.round_starts(ring)
             the_fallen(foes, party, log)
@@ -4904,11 +4907,13 @@ def ev_start(party, start, log=None):
             u.mana = max(0.0, min(u.max_mana, u.mana + x * u.max_mana))
         elif d == "edge":
             u.anthem = True
+        elif d == "shield":                 # (BASE) a meal's: it stands till it is used up
+            u.shield, u.shield_t = max(u.shield, float(x)), 99
         elif x == "chill":
             u.chill = max(u.chill, int(D["EV_STATUS_TURNS"]))
         elif u.steady == 0:
             u.stag = True
-        log and log("  %s starts with %s" % (u.name, "%+d%% mana" % round(100 * x) if d == "mana" else
+        log and log("  %s starts with %s" % (u.name, "%+d%% mana" % round(100 * x) if d == "mana" else "a shield of %d" % x if d == "shield" else
                                              "two dice on its first roll" if d == "edge" else "a " + x))
 
 
