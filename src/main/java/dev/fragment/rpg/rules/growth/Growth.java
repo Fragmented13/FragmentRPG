@@ -395,17 +395,39 @@ public final class Growth {
 
     /** A move with a trophy's changes made last and its rows of blows read by it. */
     Move worn(Move s, Trophy t, String who) {
+        return laid(s, t.name, t.mods, t.rows, who, 0);
+    }
+
+    /** (THINGS) ... with a thing's at its step; the same move where the thing says nothing of it. */
+    Move worn(Move s, Treasure.Worn x, String who) {
+        return laid(s, x.item().id, x.item().mods, x.item().rows, who, x.step());
+    }
+
+    /** thing: the step of a thing, which says by whom a field was changed; 0: a trophy, which does not. */
+    private Move laid(Move s, String src, List<Change> mods, List<JsonObject> its, String who, int thing) {
+        boolean named = thing > 0;
+        int step = Math.max(1, thing);
         Move.Draft d = new Move.Draft(s);
         List<Row> rows = new ArrayList<>(s.rows);
-        for (Row r : Row.at(t.name, t.rows, 1)) if (r.when.ofMove() && could(r, s, who)) rows.add(r);
+        for (Row r : Row.at(src, its, step)) if (r.when.ofMove() && could(r, s, who)) rows.add(r);
+        boolean same = rows.size() == s.rows.size();
         d.rows = List.copyOf(rows);
-        for (Change m : t.mods) {
-            if (m.selector == null || m.at(1) == null || !m.picks(d)) continue;
+        Map<String, String> by = new LinkedHashMap<>(s.by);
+        for (Change m : mods) {
+            if (m.selector == null || m.at(step) == null || !m.picks(d)) continue;
             Map<Change, Integer> one = new java.util.IdentityHashMap<>();
-            one.put(m, 1);
+            one.put(m, step);
             fold(d, m.field, List.of(m), one);
+            by.put(m.field, src);
+            same = false;
         }
-        return new Move(d);
+        if (named) d.by = Collections.unmodifiableMap(by);
+        return named && same ? s : new Move(d);
+    }
+
+    /** (THINGS) What a won fight leaves, for these skills and classes. */
+    Treasure treasure() {
+        return data.treasure();
     }
 
     /** The word a row's "reach" reads: "spell", "arrow" or "blade" (a thrown blade is a blade). */
@@ -464,17 +486,17 @@ public final class Growth {
 
     // ---- the validator
 
-    private static JsonObject object(JsonObject o, String key) {
+    static JsonObject object(JsonObject o, String key) {
         return Json.has(o, key) ? o.getAsJsonObject(key) : new JsonObject();
     }
 
-    private static List<JsonObject> objects(JsonObject o, String key) {
+    static List<JsonObject> objects(JsonObject o, String key) {
         List<JsonObject> out = new ArrayList<>();
         if (Json.has(o, key)) for (JsonElement e : o.getAsJsonArray(key)) out.add(e.getAsJsonObject());
         return Collections.unmodifiableList(out);
     }
 
-    private static List<Change> changes(JsonObject o) {
+    static List<Change> changes(JsonObject o) {
         List<Change> out = new ArrayList<>();
         for (JsonObject m : objects(o, "mods")) out.add(new Change(m));
         return Collections.unmodifiableList(out);
@@ -524,6 +546,13 @@ public final class Growth {
                 if (!met) bad("trophy '%s'", id);
                 mods("trophy " + id, objects(x, "mods"), 1);
                 rows("trophy " + id, objects(x, "rows"), 1);
+            }
+            for (JsonObject x : objects(file, "things")) {             // (THINGS) Treasure asks for its own: they are said in the same words, of so many steps
+                String at = "thing " + Json.str(x, "id", null);
+                int steps = Treasure.steps(Json.str(x, "kind", null));
+                mods(at, objects(x, "mods"), steps);
+                rows(at, objects(x, "rows"), steps);
+                verbs(at, objects(x, "do"), 1);
             }
             for (Map.Entry<String, JsonElement> e : object(file, "plain").entrySet()) {
                 boolean good = has(e.getKey());

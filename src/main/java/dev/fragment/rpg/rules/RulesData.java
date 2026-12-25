@@ -130,6 +130,15 @@ public final class RulesData {
         return g;
     }
 
+    private volatile dev.fragment.rpg.rules.growth.Treasure treasure;
+
+    /** (THINGS) What a won fight leaves: read, and checked, the first time it is asked for. */
+    public dev.fragment.rpg.rules.growth.Treasure treasure() {
+        dev.fragment.rpg.rules.growth.Treasure t = treasure;
+        if (t == null) treasure = t = dev.fragment.rpg.rules.growth.Treasure.defaults(this);
+        return t;
+    }
+
     /** The roll of the Healer's class power: the first skill of the kind "hold"; null if the data has none. */
     public Skill daybreak() {
         return daybreak;

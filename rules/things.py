@@ -650,7 +650,7 @@ def put(state, one, heroes):
     kind = x["kind"]
     if kind in ("weapon", "charm"):
         g = _grown(state, one["seat"])
-        great = [k for k in g.get("great") or () if k != kind] + ([kind] if one.get("great") and g.get(kind) == x["id"] else [])
+        great = [k for k in g.get("great") or () if k != kind] + ([kind] if one.get("great") else [])
         g[kind] = x["id"]
         g["great"] = great
     elif kind == "relic":

@@ -178,6 +178,7 @@ final class Hits {
         if (att.side == Unit.PARTY) {
             b.cast.kills++;
             if (!b.cast.free) att.notes.felled++;
+            if (f.k.things() && (b.deg == Dice.CRIT || b.cast.kills > 1)) f.count("great hit");        // (THINGS) for a star on the chest: a crit that kills, or two with one move
             Rows.read(att, b, Rows.Phase.KILL, f);
             Move s = b.move();
             if (s.perch && b.main) f.todo.add(() -> Throws.dive(att, perched(s, b.share), b.tgt, f, s.label()));

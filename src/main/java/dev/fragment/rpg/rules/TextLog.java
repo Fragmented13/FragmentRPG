@@ -76,7 +76,7 @@ public final class TextLog implements FightLog {
 
     @Override
     public void miss(Roll roll, Roll.Reading r) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": a miss");
+        out.accept("  " + roll.actor.name + " " + roll.skill.called() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": a miss");
     }
 
     @Override
@@ -86,7 +86,7 @@ public final class TextLog implements FightLog {
 
     @Override
     public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit, double more) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+        out.accept("  " + roll.actor.name + " " + roll.skill.called() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
                 + (paintedCrit ? "crit (painted)" : Dice.WORD[r.degree]) + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "")
                 + (more != 0 ? ", " + Math.round(100 * more) + "% more" : "") + " for " + damage + " (" + r.target.hp + " left)");
     }
@@ -109,7 +109,7 @@ public final class TextLog implements FightLog {
     @Override
     public void hit(Roll roll, Roll.Reading r, int damage, double soaked, boolean sidestepped, boolean smitten, boolean paintedCrit,
                     double more, boolean reactedCrit, boolean guarded) {
-        out.accept("  " + roll.actor.name + " " + roll.skill.label() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
+        out.accept("  " + roll.actor.name + " " + roll.skill.called() + " " + r.target.name + ": rolls " + rolls(roll, r) + ", needs " + r.need() + ": "
                 + (paintedCrit ? "crit (painted)" : reactedCrit ? "crit" : Dice.WORD[r.degree]) + (r.haven ? ", in the haven: a graze" : guarded ? ", guarded: a graze" : "")
                 + (sidestepped ? ", sidestepped: a graze" : "") + (smitten ? ", smitten" : "") + (r.splash ? ", a splash" : "")
                 + (more != 0 ? ", " + Math.round(100 * more) + "% more" : "") + " for " + damage + " (" + r.target.hp + " left)");

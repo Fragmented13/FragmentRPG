@@ -192,7 +192,7 @@ final class Scene {
         }
         List<Move> kit = new ArrayList<>();
         for (String n : names) kit.add(GROWTH.move(n, t.forms, t.cards, u.name));
-        Grown.make(GROWTH, u, t, kit);
+        Grown.make(k, GROWTH, u, t, kit);
         u.restat();
     }
 
