@@ -191,7 +191,11 @@ public final class Shots {
 
     /** Whether the line between two points goes through a body's box. */
     static boolean crosses(double[] a, double[] b, Stage.Seat s) {
-        double[] low = {s.f0(), s.r0(), 0}, high = {s.f1(), s.r1(), s.size().tall()};
+        return crosses(a, b, new double[]{s.f0(), s.r0(), 0}, new double[]{s.f1(), s.r1(), s.size().tall()});
+    }
+
+    /** ... or through any box, given by two of its corners. */
+    public static boolean crosses(double[] a, double[] b, double[] low, double[] high) {
         double t0 = 0, t1 = 1;
         for (int i = 0; i < 3; i++) {
             double d = b[i] - a[i];

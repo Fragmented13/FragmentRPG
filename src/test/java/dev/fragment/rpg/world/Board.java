@@ -174,7 +174,15 @@ public final class Board implements Extras.Where {
         see(c.shot());
     }
 
+    /** Where the enemies' plates lie, as the fight begins (Battle.lay). */
+    private Stage.Corner corner;
+    private static final Kit KIT = Kit.load();
+
     private void see(Stage.Shot s) {
+        List<Stage.Seat> all = new ArrayList<>();
+        for (Body b : bodies.values()) if (!b.gone && !(b.down && b.unit.side == Unit.ENEMIES)) all.add(b.laid);
+        if (corner == null) corner = BattleHud.corner(KIT, dev.fragment.rpg.stage.Moments.starOf(foes) != null, foes.size());
+        s = Stage.clear(s, all, look.lens(Stage.Ranks.COLUMNS), look.rankNumbers(), corner);
         shot = s;
         eye = s.eye();
     }
@@ -204,6 +212,11 @@ public final class Board implements Extras.Where {
         if (at == null) return null;
         Stage.Size box = box(u);
         return new double[]{at[0] + (u.side == Unit.ENEMIES ? -1 : 1) * Stage.middle(box), at[1], at[2] + Stage.want(box, look.hit())};
+    }
+
+    @Override
+    public double[] eye() {
+        return eye;
     }
 
     /** ... for what flies in small pieces (Motes.Where). */
@@ -344,6 +357,7 @@ public final class Board implements Extras.Where {
             }
             case WORN -> {
                 if (!wear.cue(c.unit, c, now)) throw new IllegalStateException("a worn cue nobody knows: " + c);
+                if (c.what.equals("over")) grounds.over(now);
             }
             case MOTE -> {
                 if (!motes.send(c.text, c.unit, c.other, Math.max(1, (int) c.to), c.lasts, now, null)) throw new IllegalStateException("nothing flies named " + c.text);
@@ -352,7 +366,7 @@ public final class Board implements Extras.Where {
                 switch (c.what) {
                     case "lay" -> {
                         Grounds.Place p = place(c);
-                        if (p != null && !lay(c.asset, c.text, p, Double.isNaN(c.to) ? 0 : (int) c.to, Double.isNaN(c.from) ? 1 : c.from)) throw new IllegalStateException("no ground for " + c);
+                        if (p != null && !lay(c.asset, c.text, p, Double.isNaN(c.to) ? Grounds.rows(grounds.looks().get(c.text), bodies.get(c.unit).place.size()) : (int) c.to, Double.isNaN(c.from) ? 1 : c.from)) throw new IllegalStateException("no ground for " + c);
                     }
                     case "rows" -> grounds.rows(c.asset, (int) c.to, now);
                     default -> grounds.lift(c.asset, now);
@@ -367,6 +381,7 @@ public final class Board implements Extras.Where {
                 } else if (camEye != null) {
                     camEye = camAt = null;
                     orbitAt = -1;
+                    looks(false);
                 }
             }
             case SHOT, GUEST, LINK, BODY, SKY -> {
@@ -396,7 +411,11 @@ public final class Board implements Extras.Where {
                 dev.fragment.rpg.stage.Moments.Shot s = dev.fragment.rpg.stage.Moments.defaults().shot(c.text);
                 dev.fragment.rpg.stage.Shots.View v = s.band() ? dev.fragment.rpg.stage.Shots.band(s, band, eye[1], look.fov(), Lineup.ASPECT) : s.over() ? dev.fragment.rpg.stage.Shots.shoulder(u.place, him.place, all, eye[1], look.fov(), Lineup.ASPECT)
                         : dev.fragment.rpg.stage.Shots.body(s, u.place, all, eye[1], look.fov(), Lineup.ASPECT);
-                if (v != null) goesTo(v.eye(), v.at(), c.to);
+                if (v != null) {
+                    goesTo(v.eye(), v.at(), c.to);
+                    looks(true);
+                    about = s.band() ? null : c.unit;
+                }
             }
             case "creep" -> {
                 if (camEye == null) return;
@@ -405,7 +424,10 @@ public final class Board implements Extras.Where {
                 toEye = e;
                 lens = c.to;
             }
-            case "overview" -> goesTo(shot.eye(), shot.at(), c.to);
+            case "overview" -> {
+                goesTo(shot.eye(), shot.at(), c.to);
+                looks(false);
+            }
             case "orbit" -> {
                 double f = 0, r = 0;
                 for (Stage.Seat x : band) {
@@ -436,6 +458,19 @@ public final class Board implements Extras.Where {
             }
             default -> { }
         }
+    }
+
+    /** Whom a scene's own eye looks at; null: at the band. */
+    public Unit about;
+    /** Whether a scene's own eye looks (world/SceneCue.looks). */
+    public boolean looks;
+
+    private void looks(boolean on) {
+        looks = on;
+        if (on) grounds.low(now);
+        else grounds.high(now);
+        wear.scene(on);
+        extras.scene(on);
     }
 
     private void goesTo(double[] e, double[] a, double speed) {

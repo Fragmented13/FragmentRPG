@@ -28,6 +28,12 @@ import java.util.Map;
  * under a third of what it held when it was laid. It answers a blow it holds against (Hit and its count, Fall when the blow took it
  * down to its last plate), bursts under the one it does not (Break) and folds up when its time is over (Off). What it is, and that a
  * blow did it, it is told by the fight's own cues: PLATE shield says from and to, and the EFFECT shield before it says that it was struck.
+ *
+ * <p>A body is seen through what it wears (Dec 24: an enemy with stars, a sun, flames and a mark at once was not seen any more): of what hangs at
+ * its head one is there, of what stands round its feet two, of what is on its near side two ({@link #ROOM}); what has just come before all others,
+ * for its large moment, then the worst ({@link #WORST}). The rest folds away until there is room; its plate says all of them all the time. Marks,
+ * shields and what a creature carries are none of these states: they are always there. While a scene looks at somebody nothing hangs or stands before
+ * it ({@link #scene}), and when the fight is over nobody wears anything any more ({@link #over}).
  */
 public final class Wear {
     /**
@@ -65,6 +71,8 @@ public final class Wear {
         boolean fell, broken;
         /** How much longer its last clip takes: time stood still for the player while it played. */
         long late;
+        /** Since when it makes room for others; -1: it is there. */
+        long away = -1;
 
         Worn(Object who, String key, Look look, int count, long now) {
             this.who = who;
@@ -243,7 +251,7 @@ public final class Wear {
         return share > 0.66 ? 3 : share > 0.33 ? 2 : 1;
     }
 
-    /** A WORN cue: on (a look, so many of it, under a key), count, off. False if it says something else, or names no look there is. */
+    /** A WORN cue: on (a look, so many of it, under a key), count, off; over (the fight is: nobody's in particular). False if it says something else, or names no look there is. */
     public boolean cue(Object who, Cue c, long now) {
         String key = c.asset != null ? c.asset : c.text;
         int count = Double.isNaN(c.to) ? 1 : (int) c.to;
@@ -253,6 +261,7 @@ public final class Wear {
             }
             case "count" -> count(who, key, count, now);
             case "off" -> off(who, key, now);
+            case "over" -> over(now);
             default -> {
                 return false;
             }
@@ -260,12 +269,86 @@ public final class Wear {
         return true;
     }
 
+    // ---- room for the body itself
+
+    /** The states that crowd a body, the worst first, by where they sit. What is not named here (marks, shields, what a creature carries) never makes room. */
+    public static final Map<String, List<String>> WORST = Map.of(
+            "head", List.of("dizzy", "turned", "die", "cracked die", "hourglass", "bomb", "stagger", "dazzled", "snail", "jester", "lantern", "coin", "marked", "hearth", "magnet", "dish", "lion"),
+            "feet", List.of("frozen", "deep burn", "burn", "numb", "chill", "thorns", "buffet", "wounds", "cloud", "ash", "nail", "mist", "petals", "trail", "ribbon", "blue drop", "captured bolt", "stone", "plates"),
+            "body", List.of("charge", "sword", "target", "copper", "pins", "bared"));
+    /** How many of them are there at once. */
+    public static final Map<String, Integer> ROOM = Map.of("head", 1, "feet", 2, "body", 2);
+    /** So long after it has come something new is there before all others, ms. */
+    static final int FRESH = 1500;
+
+    /** A state that crowds a body with others of its place: that place; null for what never makes room. */
+    static String crowds(Look look) {
+        List<String> all = WORST.get(look.at);
+        return all != null && all.contains(look.word) ? look.at : null;
+    }
+
+    /** Whether somebody's own scene is on, since when; and whether the fight is over. */
+    private boolean scene, over;
+
+    /** A scene's own eye looks on (or not any more): what crowds a body makes room, all of it, and comes back when the fight is watched again. */
+    public void scene(boolean on) {
+        scene = on;
+    }
+
+    /** The last enemy has fallen, or the band has: whatever is worn goes, and nothing is put on any more. */
+    public void over(long now) {
+        over = true;
+        for (Worn w : all) if (w.left < 0 && !(w.who instanceof Glows.Spot)) leaves(w, now);
+    }
+
+    /** Who makes room now: called whenever it is asked what is worn. */
+    private void crowd(long now) {
+        Map<Object, Map<String, List<Worn>>> by = new IdentityHashMap<>();
+        for (Worn w : all) {
+            if (w.left < 0 && w.look.shields() && !(w.who instanceof Glows.Spot)) {        // a scene is seen past every shield
+                if (scene && w.away < 0) w.away = now - w.came < 60 ? now - w.look.off : now;
+                else if (!scene && w.away >= 0) {
+                    w.away = -1;
+                    w.came = now - w.look.on;
+                }
+            }
+            String place = w.left >= 0 ? null : crowds(w.look);
+            if (place != null) by.computeIfAbsent(w.who, k -> new LinkedHashMap<>()).computeIfAbsent(place, k -> new ArrayList<>()).add(w);
+        }
+        for (Map<String, List<Worn>> mine : by.values()) for (Map.Entry<String, List<Worn>> e : mine.entrySet()) {
+            List<Worn> of = e.getValue();
+            List<String> worst = WORST.get(e.getKey());
+            of.sort((a, b) -> {
+                boolean x = now < a.came + FRESH && a.away < 0, y = now < b.came + FRESH && b.away < 0;
+                if (x != y) return x ? -1 : 1;
+                if (x && a.came != b.came || a.look.word.equals(b.look.word)) return Long.compare(b.came, a.came);
+                return Integer.compare(worst.indexOf(a.look.word), worst.indexOf(b.look.word));
+            });
+            int room = scene ? 0 : ROOM.get(e.getKey());
+            for (int i = 0; i < of.size(); i++) {
+                Worn w = of.get(i);
+                if (i < room && w.away >= 0) {
+                    w.away = -1;
+                    w.came = now - (calm ? 0 : FRESH);          // it is there again as it was: no large moment a second time
+                } else if (i >= room && w.away < 0) w.away = now - w.came < 60 ? now - w.look.off : now;       // (what comes where there is no room does not come and go: it is not seen)
+            }
+        }
+    }
+
+    /** What a body wears but shows only on its plate just now, by key. */
+    public List<String> folded(Object who) {
+        List<String> out = new ArrayList<>();
+        for (Worn w : worn.getOrDefault(who, Map.of()).values()) if (w.left < 0 && w.away >= 0) out.add(w.key);
+        return out;
+    }
+
     // ---- put on, counted, taken off
 
     /** ... for so long, ms: it goes by itself (whom a move is aimed at). */
     public boolean on(Object who, String key, String word, int count, long now, int lasts) {
         if (!on(who, key, word, count, now)) return false;
-        get(who, key).until = now + lasts;
+        Worn w = get(who, key);
+        if (w != null) w.until = now + lasts;
         return true;
     }
 
@@ -273,6 +356,7 @@ public final class Wear {
     public boolean on(Object who, String key, String word, int count, long now) {
         Look look = looks.get(word);
         if (look == null) return false;
+        if (over && !(who instanceof Glows.Spot)) return true;          // (the fight is over: what it still tells of a body is for its plate)
         if (look.shields()) {                                  // as much of it as there is, whoever puts it on
             double[] h = holds.get(who);
             count = h == null ? look.steps : left(h[0], h[1]);
@@ -282,6 +366,7 @@ public final class Wear {
         if (w != null && w.left < 0 && w.look == look) {
             w.count = count(look, count);
             w.came = now;
+            w.away = -1;
             w.until = 0;
             w.struck = w.answers = -1;
             return true;
@@ -320,16 +405,22 @@ public final class Wear {
 
     public void off(Object who, String key, long now) {
         Worn w = get(who, key);
-        if (w != null) w.left = now;
+        if (w != null) leaves(w, now);
+    }
+
+    /** It goes; what has made room is gone already, or goes on folding. */
+    private static void leaves(Worn w, long now) {
+        w.left = w.away >= 0 ? w.away : now;
     }
 
     /** Whatever a body wears goes with it. */
     public void offAll(Object who, long now) {
-        for (Worn w : worn.getOrDefault(who, Map.of()).values()) if (w.left < 0) w.left = now;
+        for (Worn w : worn.getOrDefault(who, Map.of()).values()) if (w.left < 0) leaves(w, now);
     }
 
     /** Nobody wears anything any more, at once. */
     public void clear() {
+        scene = over = false;
         worn.clear();
         all.clear();
         holds.clear();
@@ -348,7 +439,7 @@ public final class Wear {
 
     // ---- what is worn
 
-    /** Everything worn, what is on its way off with it, in the order it was put on. What has gone by this moment is forgotten. */
+    /** Everything worn and seen, what is on its way off with it, in the order it was put on. What has gone by this moment is forgotten; what makes room is not among it. */
     public List<Worn> worn(long now) {
         for (Worn w : all) if (w.until > 0 && w.left < 0 && now >= w.until) w.left = w.until;
         all.removeIf(w -> {
@@ -358,7 +449,10 @@ public final class Wear {
             if (mine != null && mine.isEmpty()) worn.remove(w.who);
             return true;
         });
-        return List.copyOf(all);
+        crowd(now);
+        List<Worn> out = new ArrayList<>(all.size());
+        for (Worn w : all) if (w.left >= 0 || w.away < 0 || now < w.away + w.look.off) out.add(w);
+        return out;
     }
 
     /** What a body wears and keeps, by key. */
@@ -377,6 +471,7 @@ public final class Wear {
     /** The clip that plays on it at a moment. */
     public String clip(Worn w, long now) {
         boolean last = w.look.shields() && w.count == 1;       // of three plates one is there
+        if (w.left < 0 && w.away >= 0) return "Off" + (last ? "1" : "");
         if (w.left >= 0) return (w.broken ? "Break" : "Off") + (last ? "1" : "");
         if (now < w.answers) return w.fell ? "Fall1" : "Hit" + w.count;
         if (!calm && now < w.came + w.look.on) return "On";
@@ -386,6 +481,7 @@ public final class Wear {
     /** When that clip began: a thing that comes again plays its coming from the start. */
     public long began(Worn w, long now) {
         if (w.left >= 0) return w.left;
+        if (w.away >= 0) return w.away;
         if (now < w.answers) return w.struck;
         if (!calm && now < w.came + w.look.on) return w.came;
         return Math.max(w.answers, w.came + (calm ? 0 : w.look.on));
@@ -399,6 +495,11 @@ public final class Wear {
         if (own != null) return own;
         boolean up = Stage.upright(box);
         return new double[]{box.nose() * (up ? 0.6 : 0.72), box.tall() * (up ? 0.86 : 0.6), Math.max(0.7, Math.min(1.5, box.tall() / 1.9))};
+    }
+
+    /** How large what is worn on a body's near side is: whole on a person and on anything larger, smaller on a small creature, which it would hide. */
+    public static double side(Stage.Size box) {
+        return Math.max(0.55, Math.min(1, Math.min(box.tall() / 1.75, (box.nose() + box.tail() + 2 * box.halfWide()) / 1.5)));
     }
 
     /** Where a thing worn at the feet or the head sits on a body, and its size; null for one on its near side (that is a hit's place: Stage.hit). */

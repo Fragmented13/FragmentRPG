@@ -80,10 +80,11 @@ public final class Forms {
      * long it takes to come and to go, how long its strike is under way when it meets its mark (contact), all in ms. up: how high over its
      * place it is. grows: how much larger for each one more there is of it; wanes: how much of its size it has lost when nothing is
      * left; steps: how many pictures of its number it has (its standing clip is idle1, idle2 ...). painted: ours, turned to the eye;
-     * else a creature, which looks where its side looks. bobs: it hangs in the air.
+     * else a creature, which looks where its side looks. bobs: it hangs in the air. box: the room most of it takes, blocks at its model's own
+     * size (half its width, half its depth, its foot, its top), so that it is put where it hides nobody (Extras); null: it hides nobody anywhere.
      */
     public record Guest(String word, String model, double size, Map<String, String> clips, int comes, int goes, int contact, double up, double grows, double wanes, int steps,
-                        boolean painted, boolean bobs) {
+                        boolean painted, boolean bobs, double[] box) {
         /** By how much its size is another with so many of it, and so many at the most. */
         double share(double count, double full) {
             return (1 + grows * (Math.max(1, Math.min(9, count)) - 1)) * (1 - wanes * (full <= 0 ? 0 : 1 - Math.max(0, Math.min(1, count / full))));
@@ -159,7 +160,7 @@ public final class Forms {
                 if (Json.has(o, "clips")) for (Map.Entry<String, JsonElement> c : o.getAsJsonObject("clips").entrySet()) clips.put(c.getKey(), c.getValue().getAsString());
                 beside.put(e.getKey(), new Guest(e.getKey(), Json.str(o, "model", null), Json.num(o, "size", 1), Collections.unmodifiableMap(clips), Json.whole(o, "comes", Extras.COMES),
                         Json.whole(o, "goes", Extras.GOES), Json.whole(o, "contact", 300), Json.num(o, "up", 0), Json.num(o, "grows", 0), Json.num(o, "wanes", 0), Json.whole(o, "steps", 0),
-                        Json.flag(o, "painted", false), Json.flag(o, "bobs", false)));
+                        Json.flag(o, "painted", false), Json.flag(o, "bobs", false), box(o)));
             }
         }
         guests = Collections.unmodifiableMap(beside);
@@ -313,5 +314,12 @@ public final class Forms {
 
     public Collection<Rope> ropes() {
         return ropes.values();
+    }
+
+    private static double[] box(JsonObject o) {
+        if (!Json.has(o, "box")) return null;
+        double[] out = new double[4];
+        for (int i = 0; i < 4; i++) out[i] = o.getAsJsonArray("box").get(i).getAsDouble();
+        return out;
     }
 }

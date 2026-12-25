@@ -343,6 +343,11 @@ GUESTS = [("ember wolf", G("Rpg_Guest_Lava_Wolf", 1, [("comes", "On"), ("idle", 
         ("banner", G("Rpg_Guest_Banner", 1, OURS, painted=True, grows=0.14)), ("great die", G("Rpg_Guest_Great_Die", 1, OURS, painted=True, steps=20)),
         ("firefly", G("Rpg_Guest_Firefly", 1.6, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
         ("great shield", G("Rpg_Guest_Great_Shield", 1.15, OURS, painted=True, steps=3)), ("standing arrows", G("Rpg_Guest_Standing_Arrows", 1, OURS, painted=True, steps=6))]
+# how much room each takes where most of it is, blocks at its model's own size: half its width, half its depth, its foot and its top (read off the models, Dec 24): stage/Extras
+# finds it a place where it hides nobody
+ROOM = {"fallen star": (0.9, 0.8, 0, 1.2), "stone faces": (0.6, 1.7, 0, 1.6), "glass": (0.8, 1.2, 0, 1.1), "briars": (0.9, 1.2, 0, 1.7), "bait": (0.8, 0.6, 0, 1.5), "ash cloud": (2.0, 0.5, -0.8, 0.8), "scales": (1.4, 0.3, -0.7, 1.0), "sunflowers": (0.8, 0.4, 0, 2.2), "moon": (0.8, 0.3, -0.7, 0.7), "banner": (0.5, 0.1, 0, 2.7), "great die": (0.9, 0.8, 0, 1.6), "firefly": (0.35, 0.3, -0.35, 0.35), "sun": (1.0, 0.3, -1.0, 1.0), "great shield": (1.1, 0.25, 0, 2.5)}
+for word, g in GUESTS:
+    if word in ROOM: g["box"] = list(ROOM[word])
 def line(model, long, size=1.0, sag=0):
     """A line of pieces laid end to end (design/render/last6.py): long: how long one is, texels."""
     d = D([("model", "Rpg_Line_" + model), ("clip", "Loop")])
@@ -368,7 +373,7 @@ PERCHES = [("Wolf", (-0.02, 0, 0.60)), ("Bear", (-0.15, 0, 0.75)), ("Skeleton Ar
            ("Void Guardian", (0, 0.28, 0.76)), ("Great Void Eye", (0.05, 0, 0.73))]
 base["forms"] = rows; base["cards"] = cards
 base["shots"] = D([("about", "What flies whole (SHOT cues): the model asset, the clip it plays, painted (a flat painting of ours, turned to the eye), how large, how often it turns about itself on its way; sits: it comes to sit on the body (perches), and its flight ends so far before that place and over it, where the one that sits sets out from, and it leaves it so far over it. The game's own flights are look.json's flight.")]+SHOTS)
-base["guests"] = D([("about", "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs. One whose look is = and a creature's name is that creature.")]+GUESTS)
+base["guests"] = D([("about", "Who stands beside the band, or over it (GUEST cues): the model asset, its size, its clips (comes, idle, runs, strikes, goes), how long it comes and goes and when its strike meets its mark (contact), ms; up: how high over its place; grows: larger for each one more; wanes: smaller as it is used up; steps: idle1, idle2 ... by its number; painted, bobs; box: the room most of it takes, blocks at its model's own size (half its width, half its depth, its foot, its top), so that it is put where it hides nobody. One whose look is = and a creature's name is that creature.")]+GUESTS)
 base["perches"] = D([("about", "Where something that sits on a body (a guest's where: perch) has its feet: so far ahead of the body's feet, to its near side and up, in parts of its height. A body that is not named: Forms.perch.")]+[(k, list(v)) for k, v in PERCHES])
 base["links"] = D([("about", "The line between two bodies (LINK cues): beads of a model gap blocks apart that hang down sag blocks in the middle; first, last: the models at its two ends; near: how far toward the eye it lies; fits: its pieces are laid end to end, each a little longer or shorter so that they fill the way, and turned as the line hangs.")]+LINKS)
 

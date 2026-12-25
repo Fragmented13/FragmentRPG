@@ -44,6 +44,7 @@ final class SceneCue {
                 // a fight won on a journey ends behind the band, looking on along the road, and there his own eyes are: one look back at the
                 // empty lane between the two was a step in the dark (Angel's play of Dec 23)
                 if (!("last".equals(c.text) && b.foot != null)) CameraCue.overview(b, (float) c.to);
+                looks(b, false, now);
             }
             case "orbit" -> b.runners.add(new Orbit(b, c.to, Double.isNaN(c.from) ? Orbit.RADIUS : c.from, now, c.lasts));
             case "title" -> {                                       // the coming in is counted into its time, so that it is gone when Held says
@@ -74,6 +75,7 @@ final class SceneCue {
             case CAMERA -> () -> {
                 end(b, Orbit.class);
                 CameraCue.overview(b, 0.16f);
+                looks(b, false, System.currentTimeMillis());
             };
             case TIME -> () -> {
                 end(b, Slow.class);
@@ -176,6 +178,17 @@ final class SceneCue {
 
     // ---- the camera
 
+    /**
+     * A scene's own eye looks at somebody, or the fight is watched again (Dec 24: Angel saw a boss fall behind the rim of a crater another move had left). What stands
+     * up from the ground is down meanwhile, what crowds a body and the shields are folded, and what hangs or stands beside the band is not there.
+     */
+    private static void looks(Battle b, boolean on, long now) {
+        if (b.arena == null) return;
+        b.ground().scene(on, now);
+        b.worn().state.scene(on);
+        b.forms().state.scene(on);
+    }
+
     /** A share of the line from what is looked at to the eye that has to be free of trees and rises: with less, the shot is left out. */
     private static final double FREE = 0.55;
 
@@ -200,6 +213,7 @@ final class SceneCue {
         if (free < FREE) return;
         if (free < 1) eye = new Vector3d(at).lerp(eye, free);
         b.camera.shot(eye, at, speed);
+        looks(b, true, System.currentTimeMillis());
     }
 
     // ---- what runs

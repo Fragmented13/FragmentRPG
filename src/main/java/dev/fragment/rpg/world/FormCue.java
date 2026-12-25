@@ -124,6 +124,13 @@ final class FormCue implements Runner {
         }
 
         @Override
+        public double[] eye() {
+            if (b.overEye == null || b.arena == null) return null;
+            double[] l = b.arena.lane(b.overEye);
+            return new double[]{l[0], l[1], b.overEye.y - b.arena.middle.y};
+        }
+
+        @Override
         public List<Unit> side(int side) {
             List<Unit> out = new ArrayList<>();
             for (BattleUnit x : side == Unit.ENEMIES ? b.foes : b.party) if (x.live() && !x.down) out.add(x.unit);

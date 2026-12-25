@@ -360,11 +360,20 @@ final class Holds {
         });
     }
 
-    /** The fight is over: everything goes. */
-    void over(int at, List<Cue> cues) {
-        sync(Map.of(), at, cues);
-        for (Left x : left.values()) goes(x.hold, at, cues);
+    /** The fight is over: everything goes. bare: since when nothing of it should be there any more (the last enemy's fall), at: now; what was told later than that goes as it has been told. */
+    void over(int at, int bare, List<Cue> cues) {
+        for (Hold h : List.copyOf(stands.values())) goes(h, last(h, at, bare, cues), cues);
+        stands = new LinkedHashMap<>();
+        for (Left x : left.values()) goes(x.hold, last(x.hold, at, bare, cues), cues);
         left.clear();
+    }
+
+    /** When a thing may go: at bare, or after the last cue that speaks of it. The ground, how a body moves, its size and the hour wait for the scene. */
+    private static int last(Hold h, int at, int bare, List<Cue> cues) {
+        if (bare >= at || !java.util.Set.of("worn", "guest", "link").contains(h.line.does())) return at;
+        int t = bare;
+        for (Cue c : cues) if (h.key.equals(c.asset)) t = Math.max(t, c.at);
+        return Math.min(at, t);
     }
 
     /** What stands now, in the order it came: for whoever has to draw it from nothing. */
