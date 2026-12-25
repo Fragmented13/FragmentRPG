@@ -424,7 +424,7 @@ public final class Board implements Extras.Where {
                     b.sliding = false;
                     b.f = to.get(i)[0];
                     b.r = to.get(i)[1];
-                    b.place = b.place.at(b.f, b.r);
+                    b.laid = b.place = b.place.at(b.f, b.r);        // the fight is over: this is where it stands from now on
                     b.faces = (Math.toDegrees(Math.atan2(ef - b.f, er - b.r)) - 90) / 360;
                 }
             }
