@@ -1,6 +1,6 @@
 {
-  "Model": "Items/FragmentRPG/Props/Thing_GreatMace.blockymodel",
-  "Texture": "Items/FragmentRPG/Props/Thing_GreatMace_Great_Texture.png",
+  "Model": "Items/FragmentRPG/Props/Thing_HeavyMace.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Thing_HeavyMace_Texture.png",
   "EyeHeight": 0.9,
   "MinScale": 1.0,
   "MaxScale": 1.0,
@@ -62,9 +62,5 @@
         }
       ]
     }
-  },
-  "Light": {
-    "Color": "#320",
-    "Radius": 2
   }
 }

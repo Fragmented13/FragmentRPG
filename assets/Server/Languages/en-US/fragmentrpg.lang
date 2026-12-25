@@ -167,7 +167,7 @@ items.Fragment_Rpg_Den_Eyes.name = Eyes in the dark
 items.Fragment_Rpg_Loot_Heap.name = Other people's things
 
 # what a chest gives (written by tools/hands_rpg.py from rpg/treasure.json)
-item.rpg_hand_mace_greatmace.name = Great Mace
+item.rpg_hand_mace_heavymace.name = Heavy Mace
 item.rpg_hand_shield_wallshield.name = Wall Shield
 item.rpg_hand_club_grudgeclub.name = Grudge Club
 item.rpg_hand_battleaxe_battleaxe.name = Battleaxe

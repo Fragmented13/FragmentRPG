@@ -74,8 +74,8 @@ def in_steps():
 # ---- what a chest gives (Dec 25, 2026): fifteen weapons of ours, one model each (design/render/things6.py writes them, and rpg/treasure.json, which says how each is held)
 FOUND = 'Items/FragmentRPG/Found'
 LIKE = {'Mace': 'Battleaxe', 'Club': 'Sword', 'Daggers': 'Sword', 'Spear': 'Staff', 'Wand': 'Staff', 'Spellbook': 'Staff'}       # whose icon a set without one of ours borrows
-ROAD_SCALE = {'Great Mace': 0.8, 'Battleaxe': 0.8, 'Long Spear': 0.7, 'Crystal Staff': 0.7, 'Lamp Staff': 0.7, 'Old Rifle': 0.85, 'Bell Mace': 0.85, 'Grudge Club': 0.9}      # (SMALLER, above)
-PARENTS = {'Great Mace': 'Battleaxe', 'Battleaxe': 'Battleaxe', 'Long Spear': 'Staff', 'Quick Wand': 'Staff', 'Spellbook': 'Staff', 'Crystal Staff': 'Staff', 'Hymn Book': 'Staff', 'Lamp Staff': 'Staff', 'Bell Mace': 'Sword',
+ROAD_SCALE = {'Heavy Mace': 0.8, 'Battleaxe': 0.8, 'Long Spear': 0.7, 'Crystal Staff': 0.7, 'Lamp Staff': 0.7, 'Old Rifle': 0.85, 'Bell Mace': 0.85, 'Grudge Club': 0.9}      # (SMALLER, above)
+PARENTS = {'Heavy Mace': 'Battleaxe', 'Battleaxe': 'Battleaxe', 'Long Spear': 'Staff', 'Quick Wand': 'Staff', 'Spellbook': 'Staff', 'Crystal Staff': 'Staff', 'Hymn Book': 'Staff', 'Lamp Staff': 'Staff', 'Bell Mace': 'Sword',
            'Grudge Club': 'Sword', 'Twin Daggers': 'Sword', 'Throwing Knives': 'Sword', 'Crossbow': 'Longsword', 'Old Rifle': 'Longsword'}      # the road's is a child of the game's weapon of that kind (STRIKES)
 
 

@@ -7373,26 +7373,6 @@
   "once": true,
   "w": 72
  },
- "Got_GreatMace": {
-  "border": 0,
-  "file": [
-   96,
-   96
-  ],
-  "h": 72,
-  "once": true,
-  "w": 72
- },
- "Got_GreatMace_Great": {
-  "border": 0,
-  "file": [
-   96,
-   96
-  ],
-  "h": 72,
-  "once": true,
-  "w": 72
- },
  "Got_GreyCloak": {
   "border": 0,
   "file": [
@@ -7424,6 +7404,26 @@
   "w": 72
  },
  "Got_GrudgeClub_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_HeavyMace": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_HeavyMace_Great": {
   "border": 0,
   "file": [
    96,

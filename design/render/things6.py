@@ -1141,8 +1141,8 @@ def rings(k, rows, m, p=4.0):
         k.add(k.t, (0, y, 0), (w, h, w), m(0.02, int(abs(y)) + 5), p=p)
 
 
-def great_mace(k):
-    """Great Mace: a head of black iron as large as a man's chest, eight blunt steel teeth round it, on a haft of oak: it takes one to swing it."""
+def heavy_mace(k):
+    """Heavy Mace: a head of black iron as large as a man's chest, eight blunt steel teeth round it, on a haft of oak: it takes one to swing it."""
     t = k.t
     bk = lambda b, s, dec=(): metal("black", b, s, dec)
     k.shaft(-42, 40, wood("oak", -0.06, 2), 7, parent=t)
@@ -1621,7 +1621,7 @@ def old_rifle(k):
 FACES = q_axis("y", 90)                                          # turns a weapon's broad side (the one the fight sees, -x) to who stands before it
 # name: whose it is, the clips it is held by, what each hand has (a builder and the bone), how it stands when it floats: (builder, where, turned)
 WEAPONS = {
-    "Great Mace": ("Tank", "Mace", [(great_mace, "R-Attachment")], None), "Wall Shield": ("Tank", "Shield", [(wall_shield, "L-Attachment")], [(wall_shield, (0, 0, 0), q_axis("y", -90))]),
+    "Heavy Mace": ("Tank", "Mace", [(heavy_mace, "R-Attachment")], None), "Wall Shield": ("Tank", "Shield", [(wall_shield, "L-Attachment")], [(wall_shield, (0, 0, 0), q_axis("y", -90))]),
     "Grudge Club": ("Tank", "Club", [(grudge_club, "R-Attachment")], None), "Battleaxe": ("Warrior", "Battleaxe", [(battleaxe, "R-Attachment")], None),
     "Twin Daggers": ("Warrior", "Daggers", [(one_dagger, "R-Attachment"), (one_dagger, "L-Attachment")], [(one_dagger, (-9, 0, 3), q_mul(q_axis("z", -34), q_mul(q_axis("y", 180), FACES))), (one_dagger, (9, 0, -3), q_mul(q_axis("z", 34), FACES))]),
     "Long Spear": ("Warrior", "Spear", [(long_spear, "R-Attachment")], None), "Quick Wand": ("Mage", "Wand", [(quick_wand, "R-Attachment")], None),
@@ -2188,7 +2188,7 @@ RIMS = {"bottle": ((168, 255, 190), (52, 190, 100), (8, 60, 36)), "charm": ((184
 GLOWS = {"bottle": (120, 255, 160), "charm": (110, 190, 255), "weapon": (190, 120, 255), "relic": (255, 206, 96)}
 # how each is looked at: turned (degrees), from above, leaned over (minus: its head to the right), how large (1: it just fits), what of its height is in the middle
 LOOKED = {"weapon": (24, 8, -38, 1.0, 0.5), "charm": (24, 14, -6, 1.02, 0.5), "bottle": (26, 14, -10, 1.0, 0.5), "relic": (22, 12, -5, 1.02, 0.5),
-          "Great Mace": (24, 8, -38, 1.42, 0.67), "Wall Shield": (-26, 8, -8, 1.02, 0.5), "Grudge Club": (28, 8, -24, 1.42, 0.68), "Battleaxe": (18, 8, -32, 1.42, 0.70), "Twin Daggers": (12, 8, 0, 1.06, 0.5),
+          "Heavy Mace": (24, 8, -38, 1.42, 0.67), "Wall Shield": (-26, 8, -8, 1.02, 0.5), "Grudge Club": (28, 8, -24, 1.42, 0.68), "Battleaxe": (18, 8, -32, 1.42, 0.70), "Twin Daggers": (12, 8, 0, 1.06, 0.5),
           "Long Spear": (24, 8, -42, 2.25, 0.84), "Quick Wand": (24, 8, -34, 1.12, 0.60), "Spellbook": (30, 14, -10, 1.0, 0.5), "Crystal Staff": (24, 8, -32, 1.72, 0.78), "Hymn Book": (20, 12, -7, 1.03, 0.5),
           "Bell Mace": (24, 6, -30, 1.60, 0.74), "Lamp Staff": (24, 10, -28, 1.72, 0.80), "Crossbow": (22, 14, -40, 1.08, 0.52), "Throwing Knives": (16, 8, 8, 1.06, 0.52), "Old Rifle": (26, 8, -46, 1.42, 0.58),
           "Long Candle": (24, 12, -9, 1.02, 0.5), "War Horn": (18, 10, 4, 1.06, 0.5), "Lucky Coin": (24, 6, -10, 1.02, 0.5), "Thorn Collar": (14, 10, -8, 1.06, 0.5), "Mirror Shard": (16, 8, -16, 1.06, 0.5),

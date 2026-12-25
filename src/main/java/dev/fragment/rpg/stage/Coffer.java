@@ -19,7 +19,7 @@ import java.util.Map;
  * over it, each in the light of its kind. Which things they are and what they do is the rules' (rpg/things.json, by the same names); how each looks is {@code rpg/treasure.json},
  * written by design/render/things6.py. Plain: the rhythm, where everything stands and flies, and which of the three he means are worked out here; world/Chest only stands it.
  */
-public final class Treasure {
+public final class Coffer {
     public static final String FILE = "rpg/treasure.json";
 
     /** The kinds, the dearest last: what comes last, in the middle, and whose colour shines out of the shut chest. */
@@ -62,7 +62,7 @@ public final class Treasure {
     private final Map<String, Box> boxes = new LinkedHashMap<>();
     private final Map<String, String> lights = new LinkedHashMap<>(), stuff = new LinkedHashMap<>();
 
-    private Treasure(JsonObject o) {
+    private Coffer(JsonObject o) {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("things").entrySet()) {
             JsonObject t = e.getValue().getAsJsonObject();
             things.put(e.getKey(), new Thing(e.getKey(), Json.str(t, "word", null), Json.str(t, "model", null), Json.str(t, "kit", null), Json.str(t, "kind", null), Json.num(t, "tall", 1), Json.num(t, "wide", 1),
@@ -76,14 +76,14 @@ public final class Treasure {
         for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("stuff").entrySet()) stuff.put(e.getKey(), e.getValue().getAsString());
     }
 
-    private static Treasure shipped;
+    private static Coffer shipped;
 
     /** The looks in the jar, read once. */
-    public static synchronized Treasure defaults() {
+    public static synchronized Coffer defaults() {
         if (shipped != null) return shipped;
-        try (InputStream in = Treasure.class.getClassLoader().getResourceAsStream(FILE)) {
+        try (InputStream in = Coffer.class.getClassLoader().getResourceAsStream(FILE)) {
             if (in == null) throw new IllegalStateException(FILE + " is not in the jar");
-            return shipped = new Treasure(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+            return shipped = new Coffer(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
         } catch (java.io.IOException e) {
             throw new IllegalStateException("reading " + FILE, e);
         }
