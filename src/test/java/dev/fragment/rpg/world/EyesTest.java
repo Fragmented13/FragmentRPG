@@ -14,6 +14,7 @@ import dev.fragment.rpg.rules.RulesData;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.sim.SimPlayer;
 import dev.fragment.rpg.stage.Actions;
+import dev.fragment.rpg.stage.Cue;
 import dev.fragment.rpg.stage.Grounds;
 import dev.fragment.rpg.stage.Moments;
 import dev.fragment.rpg.stage.Plays;
@@ -106,7 +107,7 @@ class EyesTest {
             Segment seg = stage.take();
             boolean last = u == null;
             // (a won scene that sets the band out for its picture begins clean, "arc"; where the scenes do not have it yet there is nothing to hold them to)
-            boolean clean = last && f.result.win && seg.cues.stream().anyMatch(c -> "arc".equals(c.what));
+            boolean clean = last && f.result.win && seg.cues.stream().anyMatch(c -> c.kind == Cue.Kind.SCENE && "arc".equals(c.what));
             b.begin(seg);
             b.to(seg.length, x -> {
                 if (!x.looks) since[0] = -1;
