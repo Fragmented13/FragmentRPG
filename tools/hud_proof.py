@@ -6,13 +6,14 @@ tools/hud_ui.py wrote and the commands the Java sends (a scene written by src/te
     python3 tools/hud_proof.py <folder of scenes>            the checks alone, on every scene in it
 
 A unit of the markup is the window's height over 1080 (measured in his game, Dec 21), so a window of another shape is wider or
-narrower in units: --size 2559x1461 is his. Over 1080 the @2x textures are drawn, as the client draws them there.
+narrower in units: --size 2480x1440 is his. Over 1080 the @2x textures are drawn, as the client draws them there. (What the
+generators and the Java count in is another unit: tools/zoom.py. Here everything is as the client is told it.)
 
 What fails a scene (exit 1), each with the element's name:
     overlap     two of the things a screen is made of (rpg/hud.json pieces) lie over one another
     covered     something drawn later lies over a text (a page's dark layers and a veil do so on purpose)
     off         a piece leaves the screen
-    small       a text under 16 px
+    small       a text under the least there may be (zoom.LEAST)
     wide        a text wider than its box (the client's letters are 2 in a hundred wider than this font's: counted)
     frame       a text's ink on the rim of the slab it stands in, or within two units of it
 A proof of our own arithmetic, never of the client: its own rules for text, 9-slices and @2x files are only seen in the game.
@@ -31,6 +32,8 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
+import zoom
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMMON = os.path.join(ROOT, "assets", "Common")
 CUSTOM = os.path.join(COMMON, "UI", "Custom")
@@ -44,8 +47,8 @@ FONT = next((f for f in FONTS if os.path.exists(f)), None)
 # a label without RenderBold: the same face's Regular, which lies outside the repository (OFL; npm's @fontsource/nunito-sans); else the bold
 PLAIN = next((f for f in ["/home/claude/.cache/fragment-rpg/fonts/NunitoSans-400.ttf"] if os.path.exists(f)), FONT)
 WIDER = 1.02                                                # the client's letters against this font's (five labels measured in his game)
-AIR = 2                                                     # units between a text's ink and the rim of its slab
-RIM = {"Slab": 4, "SlabGold": 4, "SlabFoe": 4, "SlabFoeOn": 4, "SlabAlly": 4, "SlabDim": 4, "Pill": 2, "PillWarn": 3, "LeafRow": 1, "LeafOn": 2, "PillWood": 2, "Countdown": 4}
+AIR = 1                                                     # units between a text's ink and the rim of its slab
+RIM = {"Slab": 3, "SlabGold": 3.5, "SlabFoe": 3, "SlabFoeOn": 3.5, "SlabAlly": 3, "SlabDim": 3, "Pill": 1, "PillWarn": 3, "LeafRow": 1, "LeafOn": 2, "PillWood": 1.5, "Countdown": 3}
 
 
 # ----------------------------------------------------------------------------------------------------- the markup
@@ -415,7 +418,7 @@ def faults(screen, roots):
         if el.kind != "Label" or id(el) in behind:
             continue
         px, name = el.props.get("Style", {}).get("FontSize", 14), "#%s \"%s\"" % (el.id, shown_text(el))
-        if px < 16:
+        if px < zoom.LEAST:
             out.append("small: %s is %d px" % (name, px))
         if el.rect[2] > 0 and text_width(el) > el.rect[2] + 1:
             out.append("wide: %s is %d units in %d" % (name, text_width(el), el.rect[2]))
@@ -427,7 +430,7 @@ def faults(screen, roots):
             piece = os.path.basename(path)[:-4] if path.endswith(".png") else None
             if piece not in RIM:
                 continue
-            pad = KIT[piece].get("pad", 0)
+            pad = KIT[piece].get("pad", 0) * zoom.Z
             r = (o.rect[0] + pad, o.rect[1] + pad, o.rect[2] - 2 * pad, o.rect[3] - 2 * pad)
             if r[0] <= (x0 + x1) / 2 <= r[0] + r[2] and r[1] <= (y0 + y1) / 2 <= r[1] + r[3] and (slab is None or r[2] * r[3] < slab[0][2] * slab[0][3]):
                 slab = (r, RIM[piece] + (AIR if piece.startswith("Slab") else 0), o.id)

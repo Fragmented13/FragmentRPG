@@ -13,21 +13,21 @@ import java.util.Map;
 
 /**
  * The interface kit's manifest ({@code rpg/kit.json}, written by design/render/kit3.py with the textures themselves):
- * every piece's size, and for some its 9-slice border, the room it keeps round itself for its shadows (pad) and the
- * square a face fills in it. The textures lie in the pack under Hud/FragmentRPG/Kit; the Java names one from
+ * every piece's size in units of ours ({@link Zoom}), and for some its 9-slice border (in its picture's own px), the room it keeps
+ * round itself for its shadows (pad: no whole number where a frame is painted in the client's units) and the square a face fills in it. The textures lie in the pack under Hud/FragmentRPG/Kit; the Java names one from
  * Common/UI/Custom, as the fishing plugin found a texture set from Java must be.
  */
 final class Kit {
     static final String DIR = "Hud/FragmentRPG/Kit/";
 
     /** One piece: w by h as drawn (pad included), its border if it is a 9-slice source, its pad, its face square (x, y, side). */
-    record Piece(int w, int h, int border, int pad, int[] face) { }
+    record Piece(int w, int h, int border, double pad, int[] face) { }
 
     private final Map<String, Piece> pieces = new HashMap<>();
     /** A large picture and what lies over it so that it fills a wide place (Art_Meteor under Mat_Fire). */
     private final Map<String, String> mats = new HashMap<>();
-    /** The pieces that have one file alone, and how large it is, px (tools/atlas.py). */
-    private final Map<String, int[]> once = new HashMap<>();
+    /** The pieces that have one file alone, and how large it is, px (tools/atlas.py); and how large the smaller file of the others is. */
+    private final Map<String, int[]> once = new HashMap<>(), file = new HashMap<>();
     /** The strips a Sprite plays: one file, its frames no larger than they are drawn. */
     private final java.util.Set<String> sheets = new java.util.HashSet<>();
     /** A status' icon by the word the stage writes on a plate ("winds up" is St_Omen). */
@@ -44,8 +44,8 @@ final class Kit {
                 face = new int[]{a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()};
             }
             pieces.put(e.getKey(), new Piece(p.get("w").getAsInt(), p.get("h").getAsInt(), p.has("border") ? p.get("border").getAsInt() : 0,
-                    p.has("pad") ? p.get("pad").getAsInt() : 0, face));
-            if (p.has("once")) once.put(e.getKey(), new int[]{p.getAsJsonArray("file").get(0).getAsInt(), p.getAsJsonArray("file").get(1).getAsInt()});
+                    p.has("pad") ? p.get("pad").getAsDouble() : 0, face));
+            if (p.has("file")) (p.has("once") ? once : file).put(e.getKey(), new int[]{p.getAsJsonArray("file").get(0).getAsInt(), p.getAsJsonArray("file").get(1).getAsInt()});
             if (p.has("sheet")) sheets.add(e.getKey());
             if (p.has("mat")) mats.put(e.getKey(), p.get("mat").getAsString());
             if (p.has("word")) statuses.put(p.get("word").getAsString(), e.getKey());
@@ -83,6 +83,11 @@ final class Kit {
     /** How large the picture of a piece is that has one file alone (its place says how large it is shown); null for one that has an @2x beside it (tools/atlas.py says which). */
     int[] once(String name) {
         return once.get(name);
+    }
+
+    /** How large the smaller of a piece's two files is, px: as large as it is drawn, in the client's units. */
+    int[] file(String name) {
+        return file.get(name);
     }
 
     /** Whether a piece is a strip of frames, for a Sprite and never for a Background. */

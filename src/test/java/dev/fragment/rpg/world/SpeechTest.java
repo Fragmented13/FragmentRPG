@@ -162,12 +162,12 @@ class SpeechTest {
             assertTrue(p[1] + m.textLeft() + m.width(text, m.text()) <= right - m.textRight() - (l.more() ? m.key() : 0), "runs into the plate's edge or the key: " + l.text());
             assertTrue(p[1] + m.textLeft() >= p[0] + m.face() + 16, "runs into the face");
             if (!e.getValue()) continue;            // in a fight there are plates at the left (they end at 440) and a card at the right (from 1420)
-            int x = (1920 - m.w()) / 2;
-            assertTrue(x + p[0] - m.pad() > 440 && x + right + m.pad() < 1420, "over the party's plates or the card: " + l.text() + " " + (x + p[0]) + " to " + (x + right));
+            int x = (Sight.W - m.w()) / 2;
+            assertTrue(x + p[0] - m.pad() > 440 && x + right + m.pad() < Sight.W - 500, "over the party's plates or the card: " + l.text() + " " + (x + p[0]) + " to " + (x + right));
             widest = Math.max(widest, right - p[0]);
         }
         assertTrue(widest > 600, "the longest line of a fight is " + widest + " wide");
-        assertTrue(m.top() >= 764, "over the feet of whoever stands in the middle");
+        assertTrue(m.top() * Zoom.ALL >= 764, "over the feet of whoever stands in the middle");
         int tab = kit.places.at("RpgBar").top() + kit.places.at("RpgTab").top();
         assertTrue(m.top() + 4 + m.face() <= tab - 4 && m.top() + m.plateTop() + m.plateH() <= tab - 4, "over the tab that says whose turn it is: " + tab);
         int raised = kit.places.at("RpgBar").top() + kit.places.at("RpgK1").top() - BattleHud.CELL_UP;
@@ -218,9 +218,9 @@ class SpeechTest {
             assertTrue(x - 14 + p[4] <= right - 12, "the slat is longer than the sheet: " + l.by());
             widest = Math.max(widest, right - p[0]);
         }
-        assertTrue((1846 - r.w()) / 2 > 90, "over the heads at the left");
+        assertTrue((1846 / Zoom.ALL - r.w()) / 2 > 90, "over the heads at the left");
         int hand = WayHud.n("hand", "bottom") + WayHud.n("hand", "h");
-        assertTrue(r.top() + r.h() <= 1080 - hand, "over what the hand can do: " + hand);
+        assertTrue(r.top() + r.h() <= Sight.H - hand, "over what the hand can do: " + hand);
         assertTrue(widest > 900, "the longest line of the road is " + widest + " wide");
     }
 

@@ -13,6 +13,9 @@ import java.util.Random;
  * when the four stand together the road's keeper speaks up for the first time, and what they ask him and what he answers comes a little at a
  * time along the road. In a later run whoever knows the player joins at once.
  *
+ * <p>With the voices off (Voice.quiet, everybody's setting since Dec 25) not a word is said: they stand there with their names, he comes near, they
+ * turn to him and come along.
+ *
  * <p>Nobody is held up. Whoever walks out past the stones is followed by all he left standing, and what was not said yet is said at a
  * quieter moment or not at all. Plain: it is told where he is and gives back what is to be done; the world moves the bodies (world/Voices).
  */
@@ -49,7 +52,8 @@ public final class Meeting {
      */
     static final Place[] PLACES = {new Place(-1.5, -4), new Place(3.5, 4.2), new Place(9, -1.2), new Place(6.5, 5.5)};
     /** How near he must come for a word, and for one who knows him; how far on from the middle he has left the clearing. */
-    static final double NEAR = 5.6, KNOWN = 8.5, OUT = 13.5;
+    static final double NEAR = 5.6, KNOWN = 8.5;
+    public static final double OUT = 13.5;
     /** What the band asks the keeper, each after so many blocks on foot since the four stood together, and his answers. */
     private static final double[] ASKS = {0, 16, 40};
     private static final String[] ASKED = {"who", "what", "fall"}, ANSWER = {"tell_who", "tell_what", "tell_fall"};
@@ -75,8 +79,8 @@ public final class Meeting {
             if (i == mine) continue;
             others.add(new Other(i, party.get(i), PLACES[Math.min(others.size(), PLACES.length - 1)], voice.knows(party.get(i))));
         }
-        while (part < ASKED.length && (!first || voice.told(ANSWER[part]))) part++;
-        greeted = first && voice.told("gate");
+        while (part < ASKED.length && (!first || voice.quiet() || voice.told(ANSWER[part]))) part++;
+        greeted = voice.quiet() || first && voice.told("gate");
     }
 
     /** Where this seat waits, or null for one who does not (the player's own, one who has joined). */
@@ -96,18 +100,11 @@ public final class Meeting {
         return together() && greeted && part >= ASKED.length;
     }
 
-    /** What there is to do, in eight words at most; null once they are together. */
+    /** What there is to do, in 28 letters at most (Next.LETTERS); null once they are together. */
     public String goal() {
-        int strangers = 0, left = 0;
-        for (Other o : others) {
-            if (o.joined || o.greeted) continue;
-            left++;
-            if (!o.known) strangers++;
-        }
-        if (left == 0) return null;
-        if (left < others.size()) return left == 1 ? "One more to meet." : "Two more to meet.";
-        String n = new String[]{"No", "One", "Two", "Three", "Four"}[Math.min(4, left)];
-        return strangers == left ? n + (left == 1 ? " stranger" : " strangers") + " at the gate. Say hello." : "Your band is at the gate.";
+        int left = 0;
+        for (Other o : others) if (!o.joined && !o.greeted) left++;
+        return left == 0 ? null : left == others.size() ? "Your band waits at the gate." : left == 1 ? "One more to meet." : left + " more to meet.";
     }
 
     /**

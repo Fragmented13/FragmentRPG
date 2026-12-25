@@ -5,9 +5,10 @@
     python3 tools/atlas.py fit                 the pictures that are there already, brought to the sizes below (the exporters do it by themselves)
 
 The client packs every picture of every pack's interface, the game's own among them, into ONE atlas of 16384 by 8192 px, the largest first, and draws a red cross for
-each that finds no room (Dec 24, 2026: 0.9.0 had 121 M px of ours and nearly every picture was a cross; the game's own take 17.5 M). So ours are held to MOST, and a picture has
-no more pixels than it is shown with on a screen of 1920 by 1080, where a unit of the markup is a pixel: what is wide has one file at that size, what is light and soft less,
-and only what is small keeps an @2x beside it, for larger screens. Of a picture and its @2x the client takes one: the larger is counted.
+each that finds no room (Dec 24, 2026: 0.9.0 had 121 M px of ours and nearly every picture was a cross; the game's own take 17.5 M). So ours are held to MOST.
+A unit here is one of ours (tools/zoom.py), of which the client draws one at Z of its own: what is wide has ONE file with about a px for each of them, which on his screen of 1440
+lines is a px of the screen (0.93); what is light and soft less; and what is small has two files, a px and two for each unit of the CLIENT's, as every 9-slice has. Of a
+picture and its @2x the client takes one: the larger is counted.
 The kit's exporter (design/render/kit3.py put) and the road's (design/render/map6.py Pack) ask here; src/test AtlasTest holds the sum."""
 import collections
 import os
@@ -15,18 +16,26 @@ import re
 import struct
 import sys
 
+import zoom
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "..", "assets", "Common", "UI", "Custom")
 MOST = 60e6                                                 # px, of all of ours together; about 55 M is what we aim at
 WIDE = 150                                                  # units: what is wider or higher than this has one file, a px a unit
+ZOOMED = {"Num": zoom.of("RpgPops")}                        # a family that is not drawn at the zoom of everything else: a blow's digits
 
 # px a unit for a family that has one file whatever its size. (A unit: the size the manifest gives it; an Art_ is shown at 320 and has 180 units.)
 KIT = {"Art": 256 / 180.0, "Mat": 0.75, "Crest": 1.0, "TwentyOurs": 0.75, "TwentyFoe": 0.75, "Shatter": 1.0, "LandOurs": 1.0, "LandFoe": 1.0, "VeilGold": 1.25, "VeilWine": 1.25, "VeilNight": 1.25, "VeilFoe": 1.25, "Foe": 1.0, "Name": 1.0,
-       "Dusk": 1.25, "Sash": 1.0, "PaperHead": 1.0, "PaperSide": 1.0, "PaperFoot": 1.0, "Plank": 1.0, "Rift": 1.25, "BoardHead": 1.0, "BoardSide": 1.0, "BoardFoot": 1.0, "Board": 1.0, "HaloEdge": 1.0, "Word": 1.0, "Big": 1.0, "Face": 1.0, "Hat": 1.0,
+       "Dusk": 1.25, "Sash": 1.0, "PaperHead": 1.0, "PaperSide": 1.0, "PaperFoot": 1.0, "Plank": 1.0, "Rift": 1.25, "BoardHead": 1.0, "BoardSide": 1.0, "BoardFoot": 1.0, "Word": 1.0, "Big": 1.0, "Face": 1.0, "Hat": 1.0,
        "HeadMask": 1.0, "Boss": 1.0, "BossPlate": 1.0, "Tab": 1.0, "PennantShadow": 1.0, "Dish": 1.0,
        "Skill": 96 / 72.0, "Thing": 96 / 72.0, "Got": 96 / 72.0, "Card": 96 / 72.0, "Class": 96 / 72.0, "Mini": 56 / 40.0}
 # strips a Sprite plays: px a unit of what a frame is drawn at. What is light alone may be soft.
 STRIPS = {"Rays_Gold": 0.6, "Rays": 0.4, "Shine": 0.67, "Motes": 0.6, "Tumble": 1.0}
+
+
+def zoomed(name):
+    """At which zoom a piece with two files is drawn."""
+    return next((z for f, z in ZOOMED.items() if re.match(f + "[A-Z]", name)), zoom.Z)
 
 
 def kit(name, w, h, sheet=False):
@@ -41,7 +50,7 @@ def kit(name, w, h, sheet=False):
 
 def way(w, h, k):
     """px a unit for a picture of the road (all have one file), painted at k."""
-    return min(k, 1.0) if max(w, h) > WIDE else min(k, 1.5)
+    return min(k, 1.0)
 
 
 def measure(root=PACK):

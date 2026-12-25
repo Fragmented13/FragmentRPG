@@ -21,9 +21,9 @@ final class Lines {
     /** Words of one colour that follow one another. */
     record Run(String text, String hex) { }
 
-    /** A space's width at a size: what parts two runs. */
-    static int gap(int px) {
-        return Math.max(3, (int) Math.round(0.26 * px));
+    /** A space's width at a size: what parts two runs (tools/zoom.py gap). */
+    static double gap(int px) {
+        return Math.max(2, Zoom.out(0.26 * Zoom.type(px, Zoom.ALL), 1)) / Zoom.ALL;
     }
 
     /** The client draws a line a little wider than its letters measure, and one that is wider than its place ends in dots ("the first hit on each of y...", his game, Dec 24): so much is kept free. */
@@ -52,8 +52,8 @@ final class Lines {
     }
 
     /** How wide a line of runs is. */
-    private static int wide(Places p, List<Run> line, int px) {
-        int w = (line.size() - 1) * gap(px);
+    private static double wide(Places p, List<Run> line, int px) {
+        double w = (line.size() - 1) * gap(px);
         for (Run r : line) w += p.width(r.text(), px);
         return w;
     }

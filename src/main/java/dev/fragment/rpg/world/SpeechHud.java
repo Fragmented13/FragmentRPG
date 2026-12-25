@@ -27,18 +27,18 @@ final class SpeechHud extends CustomUIHud {
     static final String PEN = "#3a1a14", PENCIL = "#7a4a30", LAMP = "#ffe9b8";
 
     /** The caption's measures, as its generator wrote them; letters: the widths of space to ~, 1000 an em. */
-    record Measures(int w, int h, int top, int topFoot, int face, int plateH, int plateTop, int under, int textLeft, int textRight, int pad, int name, int tag, int text, int key,
+    record Measures(int w, int h, int top, int topFoot, int face, int plateH, int plateTop, int under, int textLeft, int textRight, double pad, int name, int tag, int text, int key,
                     double margin, int[] letters, Road road) {
         /** How wide the client draws these words at this size. */
         int width(String s, int px) {
             double sum = 0;
             for (char c : s.toCharArray()) sum += c >= 32 && c < 127 ? letters[c - 32] : 700;
-            return (int) Math.ceil(sum * px * margin / 1000);
+            return (int) Math.ceil(sum * Zoom.real(px) * margin / 1000);
         }
     }
 
     /** The measures of the caption on the road: the head in its frame, the sheet that begins behind it, the slat with the name on the sheet's upper edge. */
-    record Road(int w, int h, int top, int face, int frame, int plateH, int plateTop, int under, int textLeft, int textRight, int pad, int name, int tag, int text, int key, int slat, int slatTop, int least) { }
+    record Road(int w, int h, int top, int face, int frame, int plateH, int plateTop, int under, int textLeft, int textRight, double pad, int name, int tag, int text, int key, int slat, int slatTop, int least) { }
 
     static final Measures M = read();
 
@@ -57,9 +57,9 @@ final class SpeechHud extends CustomUIHud {
             int[] letters = new int[a.size()];
             for (int i = 0; i < letters.length; i++) letters[i] = a.get(i).getAsInt();
             JsonObject r = o.getAsJsonObject("road");
-            Road road = new Road(n(r, "w"), n(r, "h"), n(r, "top"), n(r, "face"), n(r, "frame"), n(r, "plateH"), n(r, "plateTop"), n(r, "under"), n(r, "textLeft"), n(r, "textRight"), n(r, "pad"), n(r, "name"), n(r, "tag"),
+            Road road = new Road(n(r, "w"), n(r, "h"), n(r, "top"), n(r, "face"), n(r, "frame"), n(r, "plateH"), n(r, "plateTop"), n(r, "under"), n(r, "textLeft"), n(r, "textRight"), r.get("pad").getAsDouble(), n(r, "name"), n(r, "tag"),
                     n(r, "text"), n(r, "key"), n(r, "slat"), n(r, "slatTop"), n(r, "least"));
-            return new Measures(n(o, "w"), n(o, "h"), n(o, "top"), n(o, "topFoot"), n(o, "face"), n(o, "plateH"), n(o, "plateTop"), n(o, "under"), n(o, "textLeft"), n(o, "textRight"), n(o, "pad"),
+            return new Measures(n(o, "w"), n(o, "h"), n(o, "top"), n(o, "topFoot"), n(o, "face"), n(o, "plateH"), n(o, "plateTop"), n(o, "under"), n(o, "textLeft"), n(o, "textRight"), o.get("pad").getAsDouble(),
                     n(o, "name"), n(o, "tag"), n(o, "text"), n(o, "key"), o.get("margin").getAsDouble(), letters, road);
         } catch (java.io.IOException e) {
             throw new IllegalStateException("cannot read rpg/speech.json", e);
@@ -150,7 +150,7 @@ final class SpeechHud extends CustomUIHud {
         String shown = l.slate ? "#SpeechRoadSlate" : l.his ? "#SpeechRoadStick" : "#SpeechRoadPaper";
         for (String id : new String[]{"#SpeechRoadPaper", "#SpeechRoadStick", "#SpeechRoadSlate"}) {
             BattleHud.show(cmd, id, id.equals(shown));
-            int pad = l.slate ? M.pad : r.pad;
+            double pad = l.slate ? M.pad : r.pad;
             if (id.equals(shown)) BattleHud.place(cmd, id, p[1] - pad, r.plateTop - pad, p[2] + 2 * pad, r.plateH + 2 * pad);
         }
         int x = p[1] + r.textLeft, name = M.width(l.by, r.name), top = (r.h - r.frame) / 2;
@@ -179,9 +179,9 @@ final class SpeechHud extends CustomUIHud {
     /** The whole caption's place: over a fight's bar, or on the road over what the hand can do; so many units under where it rests (it rises into it as it comes). */
     static void at(UICommandBuilder cmd, boolean foot, int below) {
         Anchor a = new Anchor();
-        a.setTop(Value.of((foot ? M.road.top : M.top) + below));
-        a.setWidth(Value.of(foot ? M.road.w : M.w));
-        a.setHeight(Value.of(foot ? M.road.h : M.h));
+        a.setTop(Value.of(Zoom.out((foot ? M.road.top : M.top) + below, Zoom.ALL)));
+        a.setWidth(Value.of(Zoom.out(foot ? M.road.w : M.w, Zoom.ALL)));
+        a.setHeight(Value.of(Zoom.out(foot ? M.road.h : M.h, Zoom.ALL)));
         cmd.setObject((foot ? "#SpeechRoad" : "#Speech") + ".Anchor", a);
     }
 

@@ -58,8 +58,8 @@ final class Marks {
         if (at != null) BattleHud.place(cmd, "#RpgMine", at[0], at[1], at[2], at[3]);
     }
 
-    /** How far over a head such a stone hangs: the name the game writes over it is between them. */
-    private static final int NAME = 26;
+    /** How far over a head such a stone hangs: the name the game writes over it is between them (and as large as the game writes it). */
+    private static final int NAME = Zoom.units(26);
 
     /** Where a stone hangs over a body: over its head, or a little aside where another's face is; null where there is no place on the screen. */
     static int[] over(Kit kit, double[] box, List<double[]> others) {

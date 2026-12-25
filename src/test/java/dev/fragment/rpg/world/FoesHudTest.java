@@ -77,7 +77,7 @@ class FoesHudTest {
             if (c.selector == null || !c.selector.matches("#RpgF[01]\\.Anchor")) continue;
             Places.At at = s.kit.places.at(c.selector.substring(1, 6));
             var a = com.google.gson.JsonParser.parseString(c.data).getAsJsonObject().getAsJsonObject("0");
-            assertEquals(at.left() + " " + at.top() + " " + at.w() + " " + at.h(), a.get("Left").getAsInt() + " " + a.get("Top").getAsInt() + " " + a.get("Width").getAsInt() + " " + a.get("Height").getAsInt());
+            assertEquals(Zoom.out(at.left(), Zoom.ALL) + " " + Zoom.out(at.top(), Zoom.ALL) + " " + Zoom.out(at.w(), Zoom.ALL) + " " + Zoom.out(at.h(), Zoom.ALL), a.get("Left").getAsInt() + " " + a.get("Top").getAsInt() + " " + a.get("Width").getAsInt() + " " + a.get("Height").getAsInt());
             laid++;
         }
         assertEquals(2, laid);

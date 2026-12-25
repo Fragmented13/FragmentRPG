@@ -75,7 +75,8 @@ final class MapHud extends CustomUIHud {
 
     private static final double[] FOOT = foot("Stop"), FOOT_NOW = foot("Now"), FOOT_SIDE = foot("Side");
 
-    private final Sent s = new Sent();
+    /** Larger than the interface round it: it is what he came to look at. Its places are on a screen of its own units ({@link Zoom#MAP}). */
+    private final Sent s = new Sent(Zoom.MAP);
     private final boolean sent;
     private boolean calm;
 
@@ -216,7 +217,7 @@ final class MapHud extends CustomUIHud {
         JsonObject title = WayHud.DATA.getAsJsonObject("pieces").getAsJsonObject("Title" + name);
         s.place("#RpgMapTitle", null, 0, title.get("w").getAsInt(), title.get("h").getAsInt());
         s.text("#RpgMapDay", night() ? "Night " + sheet.day() : sheet.day() >= 4 ? "The last dawn" : "Day " + sheet.day());
-        s.text("#RpgMapLine", WayHud.cut(line, n("line"), n("room")));
+        s.text("#RpgMapLine", WayHud.cut(line, n("line"), n("room"), Zoom.MAP));
         s.show("#RpgMapKey", asked);
         s.show("#RpgMapFold", asked);
         s.text("#RpgMapFold", "folds it away");
@@ -322,7 +323,7 @@ final class MapHud extends CustomUIHud {
             if (!on) continue;
             piece(id, WayHud.piece("Now", ways.get(k)), FOOT_NOW, x, y);
             String name = k < sheet.signs().size() ? sheet.signs().get(k) : "";
-            int w = (int) Math.ceil(WayHud.width(name, px)) + 26;
+            int w = (int) Math.ceil(WayHud.width(name, px, Zoom.MAP)) + 26;
             s.text(id + "Name", name);
             s.place(id + "Name", n("x") + (int) Math.round(x - w / 2.0), n("y") + (int) y + 28, w, 28);
             s.place(id + "Tag", n("x") + (int) Math.round(x - w / 2.0) - pad, n("y") + (int) y + 28 - pad, w + 2 * pad, 30 + 2 * pad);
@@ -373,7 +374,7 @@ final class MapHud extends CustomUIHud {
             s.show(id + "Num" + k, on);
             if (!on) continue;
             String good = g.get(k).good(), num = Integer.toString(g.get(k).n());
-            int w = (int) Math.ceil(WayHud.width(num, px)) + 2;
+            int w = (int) Math.ceil(WayHud.width(num, px, Zoom.MAP)) + 2;
             s.tex(id + "Pic" + k, WayHud.path("Small" + Character.toUpperCase(good.charAt(0)) + good.substring(1)));
             s.place(id + "Pic" + k, left, pad - 1, 30, 30);
             s.text(id + "Num" + k, num);

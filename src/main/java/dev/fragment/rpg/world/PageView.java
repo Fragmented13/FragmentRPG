@@ -70,7 +70,7 @@ final class PageView {
         BattleHud.show(cmd, "#RpgParty", true);
     }
 
-    /** Where each choice of a page lies on a screen of 1920 by 1080, in the order of the question's choices: {left, top, width, height}. */
+    /** Where each choice of a page lies on the screen (in units of ours), in the order of the question's choices: {left, top, width, height}. */
     static List<int[]> rects(Kit kit, Page page) {
         return switch (page) {
             case Page.Cards c -> new Table(kit, c).rects();
@@ -107,6 +107,16 @@ final class PageView {
             }
         }
         return out;
+    }
+
+    /** Places on the sheet a page of large cards is laid on, on the screen: the sheet hangs in its middle. */
+    private static List<int[]> onScreen(Kit kit, List<int[]> sheet) {
+        int[] all = kit.places.screen("RpgPickAll");
+        for (int[] r : sheet) {
+            r[0] += all[0];
+            r[1] += all[1];
+        }
+        return sheet;
     }
 
     /** The choice a point of that screen is on, or -1. */
@@ -210,7 +220,7 @@ final class PageView {
             for (int i = 0; i < page.tabs().size(); i++) out.add(tab(i));
             for (int i = 0; i < page.cards().size(); i++) out.add(new int[]{left(i), top - UP, kit.places.at("RpgC0").w(), high + UP});
             if (page.side() != null) out.add(side());
-            return out;
+            return onScreen(kit, out);
         }
     }
 
@@ -316,7 +326,7 @@ final class PageView {
             List<int[]> out = new ArrayList<>();
             for (int i = 0; i < n; i++) out.add(small(i));
             out.add(keep());
-            return out;
+            return onScreen(kit, out);
         }
     }
 
@@ -882,7 +892,7 @@ final class PageView {
         Places p = kit.places;
         String id = "#RpgT" + i, bare = "RpgT" + i;
         Places.At r = p.at(bare), pic = p.at(bare + "Pic"), lip = p.at(bare + "Lip"), veil = p.at(bare + "Veil"), key = p.at(bare + "Key"), name = p.at(bare + "Name");
-        int pad = kit.get("Lip").pad(), side = lip.w() - 2 * pad, off = (high - side) / 2 - (lip.top() + pad);
+        int off = (high - lip.h()) / 2 - lip.top();
         BattleHud.place(cmd, id, r.left(), top, r.w(), high);
         BattleHud.slab(cmd, kit, id + "Row", "LeafRow", 0, 0, r.w(), high);
         BattleHud.slab(cmd, kit, id + "On", "LeafOn", 0, 0, r.w(), high);

@@ -8,6 +8,9 @@ picked.
 Everything is drawn at S = 2 (hud3.S), as every kit piece is, on whole pixels, so that steps stay steps. A piece whose size
 changes is a 9-slice source: a small square whose corners hold the whole cut (its border in kit.json counts the pad).
 kit3.py takes pieces() from here into the kit; python3 thin5.py draws them all on one sheet (out/p3/thin5.png).
+
+Since the interface is drawn at 70% (Dec 25, tools/zoom.py) a frame is painted anew for that, not shrunk: frames() are in the client's own units (info "true"), so that
+every line of them is a whole pixel: a dark line of 2 px, a light one of 1, a rim of 2 or 3, a dark one of 1, at S = 2. The rest is painted at its old size and brought down.
 """
 import math
 import os
@@ -70,16 +73,16 @@ def slab(w, h, tone=None, c=6, rim=2, pad=6, glow=0, field=(FIELD, FIELD_LO), al
     W, H = (w + 2 * pad) * S, (h + 2 * pad) * S
     o = pad * S
     box = lambda i: (o + i, o + i, o + w * S - 1 - i, o + h * S - 1 - i)
-    cut = lambda i: steps(*box(i), c * S)               # the same cut at every depth: a rim is then as thick round a corner
+    cut = lambda i: steps(*box(int(i)), int(c * S))     # the same cut at every depth: a rim is then as thick round a corner
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     m0 = mask((W, H), cut(0))
     if glow:
-        g = m0.filter(ImageFilter.MaxFilter(2 * S * 2 + 1)).filter(ImageFilter.GaussianBlur(glow * S * 0.5))
+        g = m0.filter(ImageFilter.MaxFilter(2 * int(round(glow * 0.45)) * S // 2 * 2 + 1)).filter(ImageFilter.GaussianBlur(glow * S * 0.5))
         lay = Image.new("RGBA", (W, H), TONES[tone][0] + (0,))
         lay.putalpha(g.point(lambda v: int(v * 0.78)))
         out = Image.alpha_composite(out, lay)
     if throw:
-        sh = ImageChops.offset(m0, throw[0] * S, throw[1] * S)
+        sh = ImageChops.offset(m0, int(throw[0] * S), int(throw[1] * S))
         d = Image.new("RGBA", (W, H), (3, 4, 10, 0))
         d.putalpha(sh.point(lambda v: int(v * drop)))
         out = Image.alpha_composite(out, d)
@@ -120,7 +123,7 @@ def lip(w, h, c=6, tone=None, rim=2, shade=True):
     W, H = w * S, h * S
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     outer = mask((W, H), steps(0, 0, W - 1, H - 1, c * S))
-    k = S + rim * S
+    k = int(S + rim * S)
     inner = mask((W, H), steps(k, k, W - 1 - k, H - 1 - k, c * S))
     ring = ImageChops.subtract(outer, inner)
     if shade:
@@ -142,20 +145,20 @@ def face(px, ttf=NUNITO):
     return ImageFont.truetype(ttf, int(round(px * S)))
 
 
-def key(label, w=28, h=28, on=False, off=False):
-    """A key cap: slate with a pale letter, its lower side thick; gold for the one that is picked."""
+def key(label, w=28, h=28, on=False, off=False, c=4, foot=4, share=0.62):
+    """A key cap: slate with a pale letter, its lower side thick; gold for the one that is picked. c: how deep its corners are cut; foot: how thick it is below; share: of its height its letter takes."""
     W, H = w * S, h * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    m = mask((W, H), steps(0, 0, W - 1, H - 1, 4 * S))
+    m = mask((W, H), steps(0, 0, W - 1, H - 1, c * S))
     top, low, side, ink = ((250, 214, 118), (214, 154, 54), (120, 74, 20), (38, 24, 8)) if on else ((92, 98, 110), (66, 71, 82), (34, 38, 46), (178, 184, 196)) if off \
         else ((92, 110, 146), (62, 76, 108), (30, 40, 62), (246, 244, 236))
     im.paste(EDGE + (255,), (0, 0), m)
-    im.paste(side + (255,), (0, 0), mask((W, H), steps(S, S, W - 1 - S, H - 1 - S, 3 * S)))
-    im.paste(wash((W, H), top, low), (0, 0), mask((W, H), steps(S, S, W - 1 - S, H - 1 - 4 * S, 3 * S)))
+    im.paste(side + (255,), (0, 0), mask((W, H), steps(S, S, W - 1 - S, H - 1 - S, (c - 1) * S)))
+    im.paste(wash((W, H), top, low), (0, 0), mask((W, H), steps(S, S, W - 1 - S, H - 1 - foot * S, (c - 1) * S)))
     d = ImageDraw.Draw(im)
-    d.line([(4 * S, S + S // 2), (W - 1 - 4 * S, S + S // 2)], fill=tuple(min(255, v + 46) for v in top) + (255,), width=S // 2 or 1)
-    f = face(h * 0.62 if len(label) < 2 else h * 0.44)
-    d.text((W / 2, (H - 3 * S) / 2 + S * 0.4), label, font=f, fill=ink + (255,), anchor="mm")
+    d.line([(c * S, S + S // 2), (W - 1 - c * S, S + S // 2)], fill=tuple(min(255, v + 46) for v in top) + (255,), width=S // 2 or 1)
+    f = face(h * share if len(label) < 2 else h * 0.44)
+    d.text((W / 2, (H - (foot - 1) * S) / 2 + S * 0.4), label, font=f, fill=ink + (255,), anchor="mm")
     return im
 
 
@@ -457,11 +460,9 @@ def drop(n=20):
     return im
 
 
-def slot(w=58, h=58):
-    """The picked cell's frame: a gold ring three px wide and the light round it, its middle empty."""
-    pad = 12
-    full = slab(w, h, "gold", c=9, rim=3, pad=pad, glow=9, alpha=0, throw=None)
-    return full
+def slot(w=44, h=44):
+    """The picked cell's frame: a gold ring and the light round it, its middle empty."""
+    return slab(w, h, "gold", c=6, rim=2, pad=9, glow=7, alpha=0, throw=None)
 
 
 def cell_veil(st_shape):
@@ -472,26 +473,35 @@ def cell_veil(st_shape):
     return v
 
 
+def frames():
+    """The frames, which hold their corners whatever is drawn out between them, in the client's own units: name: (image at S, its border)."""
+    line = dict(c=4, rim=1.5, pad=4, throw=(1.5, 2))
+    gold = dict(c=4, rim=2, pad=9, glow=7, throw=(1.5, 2))
+    o = {"Slab": (slab(32, 32, **line), 9), "SlabGold": (slab(34, 34, "gold", **gold), 9), "SlabFoe": (slab(30, 28, "foe", field=((56, 24, 32), (32, 13, 20)), **line), 8),
+         "SlabFoeOn": (slab(34, 30, "gold", field=((66, 28, 36), (38, 15, 22)), **gold), 9), "SlabAlly": (slab(30, 30, "ally", **line), 8),
+         "SlabDim": (slab(32, 32, field=((20, 25, 33), (13, 17, 24)), alpha=236, **line), 9), "Head": (fill(18, 18, HEAD, HEAD_LO, foot=(58, 86, 124)), 4),
+         "Pill": (fill(18, 18, (13, 18, 27), (9, 13, 20), alpha=206, c=3), 5), "PillWarn": (slab(28, 24, "ember", c=4, rim=1.5, pad=3, throw=(1.5, 2), field=((62, 22, 12), (36, 11, 8)), alpha=238), 8),
+         "Lip": (lip(30, 30, c=4, rim=1.5), 9), "LipGold": (lip(30, 30, c=4, tone="gold", rim=2), 9), "SlotOn": (slot(), 10)}
+    for im, _border in o.values():
+        im.info["true"] = True
+    return o
+
+
+def keys():
+    """The keys, in the client's own units: a number is no smaller than the letters round it."""
+    o = {}
+    for n in range(1, 10):
+        for name, how in (("Key_%d", {}), ("KeyOn_%d", {"on": True}), ("KeyOff_%d", {"off": True})):
+            o[name % n] = (key(str(n), 21, 21, c=3, foot=3, share=0.68, **how), 0)
+            o[name % n][0].info["true"] = True
+    o["KeyF"] = (key("F", 24, 24, c=3, foot=3, share=0.66), 0)
+    o["KeyF"][0].info["true"] = True
+    return o
+
+
 def pieces():
     """name: (image at S, its border or 0), as kit3.pieces gives them."""
-    o = {}
-    b = lambda im, corner: (im, corner)
-    o["Slab"] = (slab(44, 44), 12)
-    o["SlabGold"] = (slab(48, 48, "gold", rim=3, pad=12, glow=9), 13)
-    o["SlabFoe"] = (slab(40, 34, "foe", field=((56, 24, 32), (32, 13, 20))), 11)
-    o["SlabFoeOn"] = (slab(48, 40, "gold", rim=3, pad=12, glow=8, field=((66, 28, 36), (38, 15, 22))), 13)
-    o["SlabAlly"] = (slab(40, 40, "ally"), 11)
-    o["SlabDim"] = (slab(44, 44, field=((20, 25, 33), (13, 17, 24)), alpha=236), 12)
-    o["Head"] = (fill(24, 24, HEAD, HEAD_LO, foot=(58, 86, 124)), 6)
-    o["Pill"] = (fill(24, 24, (13, 18, 27), (9, 13, 20), alpha=206, c=4), 7)
-    o["PillWarn"] = (slab(36, 30, "ember", c=5, rim=2, pad=4, field=((62, 22, 12), (36, 11, 8)), alpha=238), 10)
-    o["Lip"] = (lip(40, 40), 12)
-    o["LipGold"] = (lip(40, 40, tone="gold", rim=3), 13)
-    for n in range(1, 10):
-        o["Key_%d" % n] = (key(str(n)), 0)
-        o["KeyOn_%d" % n] = (key(str(n), on=True), 0)
-        o["KeyOff_%d" % n] = (key(str(n), off=True), 0)
-    o["KeyF"] = (key("F", 32, 32), 0)
+    o = {**frames(), **keys()}
     o["PipOn"] = (diamond(16, GOLD, GOLD_HI, GOLD_LO), 0)
     o["PipNew"] = (diamond(22, (255, 226, 130), (255, 250, 220), GOLD, glow=(255, 196, 90)), 0)
     o["PipOff"] = (diamond(16, None, RIM_HI, RIM_LO, hollow=True), 0)
@@ -508,7 +518,6 @@ def pieces():
     o["RingAlly"] = (ring_face(34, "ally")[0], 0)
     o["Stud"] = (stud(), 0)
     o["Good"], o["Bad"], o["Drop"] = (good(), 0), (bad(), 0), (drop(), 0)
-    o["SlotOn"] = (slot(), 12)
     o["Countdown"] = (disc(34, (150, 44, 14), (70, 14, 8), EMBER, notches=8), 0)
     o["Seal"] = (seal(), 0)
     o["Coin"], o["Food"], o["Flask"], o["Incoming"] = (coin(), 0), (food(), 0), (flask(), 0), (incoming(), 0)

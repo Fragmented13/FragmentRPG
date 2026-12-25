@@ -16,13 +16,16 @@ from the fight's slate. Every picture is built by design/render/map6.py, which w
     Map.ui     the map of the land (world/MapHud); all others are world/WayHud's
 
 Only constructs the client has been seen to take are used (tech notes, check 11): a Group with a texture or a 9-slice, a Label's style, anchors, Visible.
-One root a file. A unit is the window's height over 1080; the screen may be narrower than 1920 of them, so what stands in the middle names no side.
+One root a file. The numbers are in units of ours, of which the screen has 1920 / Z by 1080 / Z (tools/zoom.py; the map has a zoom of its own): Mark, in group and label, turns
+them into the client's. The screen may be narrower than 16 to 9, so what stands in the middle names no side.
 """
 import json
 import os
 import sys
 
 from PIL import ImageFont
+
+import zoom
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(REPO, "assets", "Common", "UI", "Custom", "Hud", "FragmentRPG", "Way")
@@ -32,7 +35,8 @@ FONT = "/home/claude/fragment-fishing/fishlab/fonts/NunitoSans-Bold.ttf"        
 INK, SOFT, RED, CREAM, GOLD = "#3a1a14", "#7a4a30", "#a02418", "#fff2d4", "#ffd36b"          # on paper; on the land, wood and brass
 PAD = 8
 
-# ---- places on a screen 1080 units high
+# ---- places on a screen 1080 / Z units high, 1920 / Z wide
+SW, SH = (int(round(v)) for v in zoom.screen())
 MARK_W, MARK_H, MARK_TOP = 320, 126, 10
 RING, RING_TOP, PIN_FOOT = 76, 2, 20                        # the compass; how far under its middle the foot of the piece stands
 NEEDLE, ORBIT = 28, 36
@@ -46,12 +50,21 @@ FULL_W, FULL_H, NAME_PX, HP_PX, EVE_PX = 300, 56, 20, 21, 18
 PURSE_H, PURSE_PX = 56, 24
 CARD_H, CARD_NAME, CARD_PX, WIDE, MID, SLIM, CARD_GAP, CARD_BOTTOM, CARDS = 194, 28, 21, 580, 520, 424, 22, 24, 4      # (two ways, three, four)
 BAND_UP, PURSE_UP = CARD_BOTTOM + CARD_H + 10, CARD_BOTTOM + CARD_H + 24 - (16 - PAD)      # how far they step up while a fork's sheets are out
-MAP_TOP, MAP_LINE, MAP_DAY, MAP_GOT = 128, 26, 28, 17
+MAP_LINE, MAP_DAY, MAP_GOT = 26, 28, 17
+MAP_SH = int(round(zoom.screen(zoom.of("RpgMap"))[1]))      # how high the screen is on which the map lies
 CLOUDS, SIDES, OLD, GOTS = 14, 4, 9, 2                      # (the ways of a split; the ways of forks behind that were not taken)
 
 
+NOW = [zoom.Z]                                              # the zoom of the file that is being written
+
+
+def anchored(places):
+    """A place in units of ours, as the client is told it."""
+    return ", ".join("%s: %d" % (n, zoom.out(v, NOW[0])) for n, v in places)
+
+
 def group(id_, anchor, *children, bg=None, visible=None):
-    lines = ["Group #%s {" % id_, "  Anchor: (%s);" % anchor, "  LayoutMode: Full;"]
+    lines = ["Group #%s {" % id_, "  Anchor: (%s);" % anchored(anchor), "  LayoutMode: Full;"]
     if bg:
         lines.append("  Background: %s;" % bg)
     if visible is not None:
@@ -66,8 +79,8 @@ def label(id_, anchor, px, colour, align=None, visible=None, outline=False, text
     # a label that begins at the left names no alignment, as the fight's panels leave it out; ink on paper has no outline
     side = " HorizontalAlignment: %s," % align if align else ""
     line = " OutlineColor: #000000(0.6)," if outline else ""
-    lines = ["Label #%s {" % id_, "  Anchor: (%s);" % anchor,
-             "  Style: (FontSize: %d, TextColor: %s,%s RenderBold: true,%s VerticalAlignment: Center);" % (px, colour, line, side),
+    lines = ["Label #%s {" % id_, "  Anchor: (%s);" % anchored(anchor),
+             "  Style: (FontSize: %d, TextColor: %s,%s RenderBold: true,%s VerticalAlignment: Center);" % (zoom.type_(px, NOW[0]), colour, line, side),
              '  Text: "%s";' % text]
     if visible is not None:
         lines.append("  Visible: %s;" % ("true" if visible else "false"))
@@ -75,7 +88,7 @@ def label(id_, anchor, px, colour, align=None, visible=None, outline=False, text
 
 
 def at(**k):
-    return ", ".join("%s: %d" % (n[0].upper() + n[1:], v) for n, v in k.items())
+    return [(n[0].upper() + n[1:], v) for n, v in k.items()]
 
 
 class Ui:
@@ -93,7 +106,7 @@ class Ui:
         c, n = MARK_W // 2, self.p["PinFight"]["w"]
         foot = self.map["foot"]["Pin"]
         mid = RING_TOP + RING // 2
-        return group(id_ + "Mark", at(left=(1920 - MARK_W) // 2, top=MARK_TOP, width=MARK_W, height=MARK_H),
+        return group(id_ + "Mark", at(left=(SW - MARK_W) // 2, top=MARK_TOP, width=MARK_W, height=MARK_H),
                      group(id_ + "Ring", at(left=c - RING // 2, top=RING_TOP, width=RING, height=RING), bg=self.pic("Compass")),
                      group(id_ + "Picture", at(left=int(round(c - foot[0])), top=int(round(mid + PIN_FOOT - foot[1])), width=n, height=n), bg=self.pic("PinFight")),
                      group(id_ + "Needle", at(left=c - NEEDLE // 2, top=mid - ORBIT - NEEDLE // 2, width=NEEDLE, height=NEEDLE), bg=self.pic("Needle00")),
@@ -102,7 +115,7 @@ class Ui:
                      visible=False)
 
     def row(self):
-        return group("RpgWayRow", at(top=0, width=1920, height=MARK_TOP + MARK_H), *[self.mark("RpgWay" + w) for w in ("", "A", "B", "C")])
+        return group("RpgWayRow", at(top=0, width=SW, height=MARK_TOP + MARK_H), *[self.mark("RpgWay" + w) for w in ("", "A", "B", "C")])
 
     # ---- one thing to do now
     def line(self):
@@ -168,7 +181,7 @@ class Ui:
             x += 92 if n == "Gold" else 76
         kids.append(group("RpgWayMapKey", at(left=x + 4, top=PAD + 8, width=40, height=40), bg=self.pic("Key2")))
         kids.append(label("RpgWayMapWord", at(left=x + 52, top=PAD, width=60, height=PURSE_H - 2), 21, INK, text="Map"))
-        w = x + 118 + PAD
+        w = self.purse_w = x + 118 + PAD
         return group("RpgWayPurse", at(right=16 - PAD, bottom=16 - PAD, width=w, height=PURSE_H + 2 * PAD + PURSE_UP),
                      group("RpgWayPurseIn", at(left=0, top=PURSE_UP, width=w, height=PURSE_H + 2 * PAD), *kids), visible=False)
 
@@ -189,6 +202,10 @@ class Ui:
         return group("RpgWayFork", at(bottom=CARD_BOTTOM - PAD, width=w, height=CARD_H + 2 * PAD + 14), *[self.card(i) for i in range(CARDS)], visible=False)
 
     # ---- the map
+    def map_top(self):
+        """It lies in the middle of the screen, a little low: its title's board stands over its upper edge."""
+        return (MAP_SH - (self.map["sheet"][1] + 34 + 2 * PAD)) // 2 + 17
+
     def sheet(self):
         m, p = self.map, self.p
         sw, sh = m["sheet"]
@@ -225,14 +242,22 @@ class Ui:
         fy = 34 + PAD + m["window"][1] + lh + 30
         kids += [label("RpgMapDay", at(left=PAD + 104, top=fy, width=300, height=40), MAP_DAY, RED), label("RpgMapLine", at(left=PAD + 320, top=fy, width=sw - 640, height=40), MAP_LINE, INK, "Center"),
                  group("RpgMapKey", at(left=PAD + sw - 104 - 178, top=fy, width=40, height=40), bg=self.pic("Key2")), label("RpgMapFold", at(left=PAD + sw - 104 - 130, top=fy, width=150, height=40), 21, SOFT)]
-        return group("RpgMap", at(top=MAP_TOP, width=sw + 2 * PAD, height=sh + 34 + 2 * PAD), *kids, visible=False)
+        return group("RpgMap", at(top=self.map_top(), width=sw + 2 * PAD, height=sh + 34 + 2 * PAD), *kids, visible=False)
+
+    def drawn(self, make, root):
+        """A file's body, written at the zoom of its root."""
+        NOW[0] = zoom.of(root)
+        try:
+            return make()
+        finally:
+            NOW[0] = zoom.Z
 
     def files(self):
         made = "GENERATED by tools/way_ui.py; edit it there. Shown by dev.fragment.rpg.world."
         said = {"Row": ("The marks: what waits, or each way of a fork.", self.row(), "WayHud"), "Line": ("One thing to do now, or what has just happened.", self.line(), "WayHud"),
                 "Told": ("What is counted in the place he is in.", self.told(), "WayHud"), "Found": ("Something found.", self.found(), "WayHud"), "Hand": ("What F does where he stands.", self.hand(), "WayHud"),
                 "Band": ("The four of them on foot.", self.band(), "WayHud"), "Purse": ("What they carry, and the key of the map.", self.purse(), "WayHud"),
-                "Fork": ("The ways of a fork, a sheet each.", self.fork(), "WayHud"), "Map": ("The map of the land.", self.sheet(), "MapHud")}
+                "Fork": ("The ways of a fork, a sheet each.", self.fork(), "WayHud"), "Map": ("The map of the land.", self.drawn(self.sheet, "RpgMap"), "MapHud")}
         return {n + ".ui": "// %s %s%s.\n%s\n" % (words, made, who, body) for n, (words, body, who) in said.items()}
 
 
@@ -244,8 +269,8 @@ def widths():
 
 def layout(d):
     p, m = d["pieces"], d["map"]
-    return {"about": "The walk's screen and its map. pieces and map: written by design/render/map6.py export; the rest by tools/way_ui.py: where things stand (units: the window's height over 1080), the letters' widths.",
-            "pieces": p, "map": m,
+    return {"about": "The walk's screen and its map. pieces and map: written by design/render/map6.py export; the rest by tools/way_ui.py: where things stand (in units of ours: tools/zoom.py), the letters' widths.",
+            "zoom": {"all": zoom.Z, "map": zoom.of("RpgMap")}, "pieces": p, "map": m,
             "mark": {"w": MARK_W, "h": MARK_H, "top": MARK_TOP, "row": MARK_TOP + RING_TOP + RING // 2, "mid": RING_TOP + RING // 2, "orbit": ORBIT, "needle": NEEDLE},
             "tag": {"top": TAG_TOP - PAD, "h": TAG_H + 2 * PAD, "pad": PAD, "px": TAG_PX, "least": 90, "side": 13},
             "line": {"top": LINE_TOP - PAD - 22, "h": LINE_H + 2 * PAD + 22, "pad": PAD, "px": LINE_PX, "least": 240, "left": LINE_LEFT, "right": LINE_RIGHT, "rolled": 96},
@@ -255,7 +280,7 @@ def layout(d):
             "band": {"w": 660, "h": ROW_Y + ROW_H * ROWS + 5, "top": BAND_UP, "rows": ROWS, "x": 16, "head": HEAD, "small": [17, HEAD + 1, 60, 9], "full": [90, 36, 228, 13], "plate": [16 + 34 - PAD, 3 - PAD, FULL_W + 2 * PAD, FULL_H + 2 * PAD], "first": 60 + 2 * PAD, "nameRoom": 146, "name": NAME_PX, "eve": EVE_PX, "eveLeft": 16 + 34 + FULL_W + 6 - PAD, "eveTop": 16 - PAD, "eveH": 28 + 2 * PAD, "pad": PAD},
             "purse": {"px": PURSE_PX, "top": PURSE_UP, "w": 0, "h": PURSE_H + 2 * PAD},
             "fork": {"wide": WIDE, "mid": MID, "slim": SLIM, "h": CARD_H, "low": 136, "gap": CARD_GAP, "pad": PAD, "room": 4 * SLIM + 3 * CARD_GAP + 2 * PAD, "top": 14, "raised": 0, "text": 158, "end": 22, "textSlim": 114, "endSlim": 18, "name": CARD_NAME, "px": CARD_PX, "lines": 5},
-            "sheet": {"top": MAP_TOP, "w": m["sheet"][0] + 2 * PAD, "h": m["sheet"][1] + 34 + 2 * PAD, "x": PAD + m["window"][0], "y": PAD + 34 + m["window"][1], "got": MAP_GOT + 1, "name": MAP_GOT + 2, "line": MAP_LINE, "room": m["sheet"][0] - 640, "gone": 1100},
+            "sheet": {"top": (MAP_SH - (m["sheet"][1] + 34 + 2 * PAD)) // 2 + 17, "w": m["sheet"][0] + 2 * PAD, "h": m["sheet"][1] + 34 + 2 * PAD, "x": PAD + m["window"][0], "y": PAD + 34 + m["window"][1], "got": MAP_GOT + 1, "name": MAP_GOT + 2, "line": MAP_LINE, "room": m["sheet"][0] - 640, "gone": MAP_SH + 20},
             # what the screen is made of, for tools/hud_proof.py: no two of these may lie over one another
             "screen": ["RpgWayPlate", "RpgWayToldPlate", "RpgWayFoundPlate", "RpgWayHandPlate", "RpgWayPursePlate"] + ["RpgWayC%dSheet" % i for i in range(CARDS)] + ["RpgWay%s%s" % (w, x) for w in ("", "A", "B", "C") for x in ("Ring", "Tag")] + ["RpgWayP%dPlate" % i for i in range(ROWS)],
             "letters": widths()}
@@ -266,8 +291,7 @@ def main(argv):
     ui = Ui(d)
     files = ui.files()
     d = layout(d)
-    import re
-    d["purse"]["w"] = int(re.search(r"RpgWayPurse \{\n  Anchor: \(Right: -?\d+, Bottom: -?\d+, Width: (\d+)", files["Purse.ui"]).group(1))
+    d["purse"]["w"] = ui.purse_w
     text = "{\n" + ",\n".join(" %s: %s" % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in d.items()) + "\n}\n"
     bad = []
     for name, s in list(files.items()) + [("way.json", text)]:
