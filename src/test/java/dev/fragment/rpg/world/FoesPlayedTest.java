@@ -59,6 +59,7 @@ class FoesPlayedTest {
                 Board b = new Board(look, f.party, f.foes, false);
                 SimPlayer player = new SimPlayer(k, d);
                 Map<Unit, double[]> was = new IdentityHashMap<>();
+                long[] clean = {b.cleaned};
                 while (true) {
                     Unit u = f.advance();
                     Segment seg = stage.take();
@@ -69,6 +70,10 @@ class FoesPlayedTest {
                     }
                     b.begin(seg);
                     b.to(seg.length + 1500, x -> {
+                        if (x.cleaned != clean[0]) {        // a boss's fall begins with a cut to it alone: whoever struck it is in their seat again, and nobody sees them go
+                            clean[0] = x.cleaned;
+                            for (Unit p : f.party) was.remove(p);
+                        }
                         for (Board.Body y : x.bodies.values()) {
                             if (y.gone) continue;
                             double[] now = {y.f, y.r, y.u}, before = was.put(y.unit, now);
