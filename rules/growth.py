@@ -22,6 +22,7 @@ The file, in order:
   11 a hero's moves on the band, the quick action, the class powers
   12 the simulated player
   13 the run: plain growth, the cards offered, the forms, trophies
+What a hero wears and the band carries (THINGS) is said in the same words and laid over all this by rules/things.py (T).
 
 Every draw is made with rules_d20's d20 and d4 (or die) on the fight's own generator, and each says where it stands.
 """
@@ -29,6 +30,7 @@ import json
 import os
 
 M = D = K = SK = None               # rules_d20 and its tables, bound at the end of its import (bind)
+T = None                            # rules/things.py, which binds itself here; asked with THINGS=1 alone
 FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "content", "growth.json")
 DATA, FORMS, CARDS, BASE, TROPHIES = {}, {}, {}, {}, {}
 OF_SPELL, OF_CLASS = {}, {}         # a spell's forms in the file's order; a class's cards and knots in the file's order
@@ -104,11 +106,11 @@ FIELDS = dict(
     jeer=0,             # 1: a taunt under which whoever strikes at him alone is Clumsy
     taunts=0,           # so many of his turns every enemy blow at one comes at him, beside what else the move does
     mark=None,          # what a quarry does (MARKS)
-    # filled in by the engine
-    form=None, rows=(), ev=(), by=None,
+    # filled in by the engine (weapon: (THINGS) what the Strike is struck with, by name)
+    form=None, rows=(), ev=(), by=None, weapon=None,
 )
 SPREADS = ("round", "one", "sides")
-SPLASHES = ("beside", "rank", "behind", "other", "all", "ill")
+SPLASHES = ("beside", "rank", "behind", "other", "all", "ill", "aiming")
 GROUNDS = ("fire", "ice", "light", "broken")
 SWELLS = ("struck", "hits")         # blows the band took since the caster's last turn; hits on the body since it was laid
 STANCES = ("haven", "veil", "shared", "undying", "behind_me", "answer", "ablaze", "giant", "away")
@@ -157,26 +159,36 @@ OWN = dict(
     GUARD_PHALANX=0,    # while he guards, 1 his rank has his Armour, 2 the whole band his Armour and Ward
     STEP_SELF=0,        # 1: Step In covers him as well
     SCARS=0,            # a face that hit him never does again: 1 him, 2 his rank, 3 the band
+    # (THINGS) what only a thing gives (rules/things.py)
+    SPARKS=0,           # his Strike throws a spark of each turn, so many at most
+    LOADED=0,           # 1: his Strike must be loaded again after each shot: any other move does it
+    LAST_ACT=0,         # 1: what fells him leaves him one turn first, once a fight
+    SHARE_DRINK=0,      # 1: what he drinks the friend who needs it most has too
+    ALL_CRIT=0,         # 1: his hits are crits, and hits on him
+    RUSH=0,             # 1: two actions in round 1, none in round 2
+    CROWN=0,            # 1: the first blow of a fight that would take SIDE_AT of a member's health does nothing
 )
 
 # When a row is read. Of a blow of the hero's, on each body its roll reaches: any, lands (a graze or more), hit (a hit or
 # a crit), crit, graze, miss, kill. Of a whole move: cast (before its first roll), whole. Of the fight: turn (the hero's
 # turn starts), struck (an enemy's hit or crit at the hero), spared (its graze or miss), ally_spared, falls (an enemy falls,
 # whatever felled it), combo (the hero's move set off a reaction between seats), react (its reaction fired), power (its class
-# power was used), sidestep, stone, guard, bite (a Burn of the hero's bites), sprung (an enemy fell into the hero's pit).
+# power was used), sidestep, stone, guard, bite (a Burn of the hero's bites), sprung (an enemy fell into the hero's pit); (THINGS)
+# start (the fight begins, before the enemies show a move), round (each round, their moves shown), spell (a spell the hero used is
+# whole), friend_falls (another of the band falls).
 BLOW_WHENS = ("any", "lands", "hit", "crit", "graze", "miss", "kill")
 MOVE_WHENS = BLOW_WHENS + ("cast", "whole")
 WHENS = MOVE_WHENS + ("turn", "struck", "spared", "ally_spared", "falls", "combo", "react", "power", "sidestep", "stone",
-                      "guard", "bite", "sprung")
+                      "guard", "bite", "sprung", "start", "round", "spell", "friend_falls")
 WORDS = ("pair", "even", "odd", "gold")     # faces by word beside [lo, hi]
 IFS = ("skill", "reach", "tgt_status", "tgt_big", "tgt_told", "tgt_aims", "tgt_full", "alone", "lone_rank",
        "no_back", "splash", "worn", "self_under", "times", "once", "hit_before", "mine", "closed", "missed", "goaded",
-       "guards", "taunts", "shield_took", "scar", "rider", "nth", "same")
+       "guards", "taunts", "shield_took", "scar", "rider", "nth", "same", "felled")
 ONCE = ("cast", "turn", "round", "fight")
 STATUSES = ("burn", "chill", "buffet", "stagger", "dazzle", "clumsy")
 ELEMENTS = ("fire", "ice", "earth", "storm", "light", "void")
 WHO = ("beside", "next", "rank", "nearrank", "behind", "otherrank", "others", "another", "all", "all_hit", "burning", "self", "hurt",
-       "hurt_other", "neighbour", "band", "allies", "ally", "layer", "threatened")
+       "hurt_other", "neighbour", "band", "allies", "ally", "layer", "threatened", "front", "next_ally")
 VERBS = {}                          # name -> (the function, the arguments it takes)
 LINE, STEP_LINE = 60, 44            # the longest a form's line and a card's step may be, for a phone
 
@@ -242,7 +254,7 @@ def errors(data):
 
     def fields_ok(at, fields):
         for k, v in fields.items():
-            if k in ("form", "rows", "ev", "by") or (k not in FIELDS and k not in M.SK["Strike"]):
+            if k in ("form", "rows", "ev", "by", "weapon") or (k not in FIELDS and k not in M.SK["Strike"]):
                 err.append("%s: field %r" % (at, k))
             elif k in _ONE_OF and v is not None and v not in _ONE_OF[k] and not (k == "element" and v == "borrowed"):
                 err.append("%s: %s %r" % (at, k, v))
@@ -341,6 +353,10 @@ def errors(data):
             err.append("trophy %r" % x.get("id"))
         mods_ok("trophy %s" % x.get("id"), x.get("mods", ()), 1)
         rows_ok("trophy %s" % x.get("id"), x.get("rows", []), 1)
+    for x in data.get("things", ()):            # (THINGS) rules/things.py asks for its own: they are said in the same words, of one step
+        mods_ok("thing %s" % x.get("id"), x.get("mods", ()), 1)
+        rows_ok("thing %s" % x.get("id"), x.get("rows", []), 1)
+        verbs_ok("thing %s" % x.get("id"), x.get("do", ()), 1)
     for cls, t in data.get("plain", {}).items():
         if cls not in M.CLASSES or set(t) - {"health", "power", "magic", "mana"} or any(
                 len(v) != 2 or any(not isinstance(n, int) or n < 1 for n in v) for v in t.values()):
@@ -492,7 +508,7 @@ LET_GO = {"Tank": ("Taunt", "Slam", "Hold the Line", "Bulwark", "Shield Bash"),
 
 
 def regrow(u):
-    """A hero's moves, Signature, numbers and event rows, made from its forms, its cards and its trophy (u.grown)."""
+    """A hero's moves, Signature, numbers and event rows, made from its forms, its cards, its trophy and its things (u.grown)."""
     g = u.grown
     forms, cards = g["forms"], g["cards"]
     u.kit = [move(n, forms, cards, u.name) for n in carried(u.name, u.level, u.style, forms)]
@@ -502,6 +518,8 @@ def regrow(u):
     trophy = TROPHIES.get(g.get("trophy"))
     if trophy:
         given.append((trophy["name"], 1, trophy))
+    mine = T.worn(g) if D["THINGS"] else ()             # (THINGS) its charm, the band's relics, its weapon last
+    given += [(x["id"], 1, x) for x in mine]
     nums, u.own_by = {}, {}
     for src, step, x in given:
         for k, op, v in changes(x.get("mods", ()), step):
@@ -524,6 +542,9 @@ def regrow(u):
                 if at and picks(sel, s):
                     s[field] = folded(s[field], [(op, v)])
             u.kit[i] = s
+    u.bare = u.kit[0]
+    if mine:
+        T.dress(u, mine)
     for s in u.kit + [u.sig]:
         for r in s["ev"]:
             u.ev.setdefault(r.when, []).append(r)
@@ -539,9 +560,10 @@ def card_of(u, key):
     return u.own_by.get(key, key)
 
 
-def strike_of(u):
-    """The free action as this unit does it: a hero's own Strike, changed by its cards; anyone else's plain one."""
-    return u.kit[0] if u.hero and u.grown is not None else full(SK["Strike"])
+def strike_of(u, free=False):
+    """The free action as this unit does it: a hero's own Strike, changed by its cards; anyone else's plain one. free: as it is struck
+    when a card calls it: (THINGS) a weapon that lands late, or must be loaded, does then what a plain one does."""
+    return (u.bare if free else u.kit[0]) if u.hero and u.grown is not None else full(SK["Strike"])
 
 
 # ---- 3. the fight in hand
@@ -558,6 +580,7 @@ class Field:
         self.gone = []              # the enemies that fell, in order
         self.wary = {}              # who was wary of the roll in hand, and who warned them
         self.nailed = 0             # how many have been nailed to the end of the order
+        self.crowned = False        # (THINGS) the fight's first big blow has come to nothing
 
     def say(self, line):
         self.log and self.log(line)
@@ -644,7 +667,7 @@ class Cast:
 class Blow:
     """One reading of a roll on one body, as the rows and the verbs read it; for a moment of the fight, what it is about."""
     __slots__ = ("u", "tgt", "skl", "deg", "kept", "dmg", "before", "main", "share", "cast", "kill", "fired", "took",
-                 "ally", "rider", "shut", "full", "lost")
+                 "ally", "rider", "shut", "full", "lost", "by")
 
     def __init__(self, u, tgt, skl=None, deg=HIT, kept=20, dmg=0, cast=None, main=True, share=1.0, ally=None, before=None):
         self.u, self.tgt, self.skl, self.deg, self.kept, self.dmg, self.cast = u, tgt, skl, deg, kept, dmg, cast
@@ -656,6 +679,7 @@ class Blow:
         self.rider = False          # the die alone met the body's Ward (a crit always; a weakness always)
         self.shut = None            # the wall, or "scar", that shut its face
         self.full = None            # the body was at full health
+        self.by = None              # a fall's: who felled it
 
 
 class Thing:
@@ -723,6 +747,8 @@ def row(u):
 def above(u):
     """The living bodies of the other side that something of u's can land on: (FOES) nobody under the ground while another stands."""
     live = [e for e in u.opp if e.hp > 0]
+    if D["THINGS"] and T.fog(u):            # (THINGS) nor anybody behind a front in the fog
+        live = [e for e in live if M.in_front(e)]
     return [e for e in live if M.F.stands(e)] if D["FOES"] and u.side == 0 else live
 
 
@@ -805,6 +831,8 @@ def lower(t, n, by, f):
             t.gn["clung"] = t.gn.get("clung", 0) + 1
             f.count("caught")
             f.say("    %s clings on (1 left)" % t.name)
+        elif D["THINGS"] and T.catches(t, f):
+            pass                            # (THINGS) one more turn first
     if ag is not None and took > 0:
         ag["took"] += took
         if ag["soak"] and t.hp > 0:
@@ -867,6 +895,8 @@ def fallen(t, by, f, b=None):
             ends(th)
         if t.at == "away":
             t.at = None
+        if D["THINGS"]:
+            T.friend_falls(t, by, f)
         return
     f.gone.append(t)
     lit = ground_under(t, "fire")
@@ -885,6 +915,7 @@ def fallen(t, by, f, b=None):
     for h in t.opp:
         if h.hp > 0 and h.ev:
             x = Blow(h, t, before=had)
+            x.by = by
             event(h, "falls", x, f)
     follow_kill(t, by, f)
 
@@ -1175,7 +1206,8 @@ def reading(att, t, skl, kept, deg):
         elif way == "count":
             deg = CRIT if kept >= M.crit_from(att, t, skl) else HIT
             times = 20 if low else kept
-        if low or kept in gold_of(att) or (c is not None and (c.forced is not None or (kept in c.pairs and deg > MISS))):
+        if low or kept in gold_of(att) or (c is not None and (c.forced is not None or (kept in c.pairs and deg > MISS))) or (
+                deg == HIT and own(att, "ALL_CRIT")):
             deg = CRIT
         return deg, times
     if "cracked" in att.worn and kept >= 11:
@@ -1184,6 +1216,8 @@ def reading(att, t, skl, kept, deg):
         deg = min(deg, GRAZE)
     if t.side == 0 and deg > MISS and shut_by(t, kept) is not None:
         deg = MISS
+    if deg == HIT and own(t, "ALL_CRIT"):
+        deg = CRIT
     return deg, times
 
 
@@ -1208,13 +1242,13 @@ def other_way(att, targets, skl, dice, chill, bless, buffs, terms):
 def odd(att, tgt, skl):
     """Is this roll read in a way the plain odds do not know? Then the key of what is odd about it, else None."""
     if att.side == 0:
-        if att.fate is None and tgt.quarry <= 0 and not skl.get("read") and not any(h.gold for h in att.team or ()):
+        if att.fate is None and tgt.quarry <= 0 and not skl.get("read") and not any(h.gold for h in att.team or ()) and not own(att, "ALL_CRIT"):
             return None
-        k = (skl.get("read"), tgt.side == 1 and tgt.quarry > 0 and tgt.gn.get("mark") == "low", gold_of(att))
+        k = (skl.get("read"), tgt.side == 1 and tgt.quarry > 0 and tgt.gn.get("mark") == "low", gold_of(att), own(att, "ALL_CRIT"))
     else:
         shut = tuple(k for k in range(1, 21) if shut_by(tgt, k) is not None) if tgt.side == 0 and any(
             h.things or "scars" in h.gn for h in tgt.team) else ()
-        k = ("cracked" in att.worn and (1 + bool(att.big or skl["omen"])), "pinned" in att.worn, shut)
+        k = ("cracked" in att.worn and (1 + bool(att.big or skl["omen"])), "pinned" in att.worn, shut, own(tgt, "ALL_CRIT"))
     if att.fate is None and not any(k):
         return None
     return (att.fate,) + k
@@ -1344,6 +1378,8 @@ def rolled_on(att, group, out, dice, c, f):
                 c.other = rest[0]
         if att.hero:
             paint_gold(att, out, f)
+            if D["THINGS"]:
+                T.shows(att, f)
     else:
         att.gn["blank"] = "cracked" in att.worn and kept >= 11 and out[0][1] == MISS
         if "cracked" in att.worn:
@@ -1467,7 +1503,10 @@ def swelled(att, tgt, skl):
 
 def as_cast(u, s, f, quiet=False):
     """The move as it stands at this moment: a giant's blows at one are half as large again and strike the target's whole
-    rank, with their status; a borrowed element and its status are the last another hero's move carried (none yet: plain arrows)."""
+    rank, with their status; a borrowed element and its status are the last another hero's move carried (none yet: plain arrows).
+    (THINGS) A Strike that throws sparks throws those its bearer has."""
+    if D["THINGS"] and s["name"] == "Strike" and not s.get("bare") and own(u, "SPARKS"):
+        s = T.sparks(u, s, quiet)
     if u.things and s["kind"] == "attack" and s["target"] == "one" and any(th.kind == "stance" and th.name == "giant" for th in u.things):
         s = dict(s, mult=s["mult"] * 1.5, splash=1.0, splash_to="rank", splash_kw=1, _at={})
     if s["element"] == "borrowed":
@@ -1526,6 +1565,8 @@ def splashed(u, s, tg, j=0):
         rest = [e for e in rest if standing(e) == "back"] if standing(t) == "front" else []
     elif to == "ill":
         rest = [e for e in rest if ills(e)]
+    elif to == "aiming":                # (THINGS) whose shown blow is at him alone
+        rest = [e for e in rest if T.aims_at(e, u)]
     if s["spread"] == "sides" and to == "beside":
         return rest[j:j + 1]
     n = int(s["splash_n"]) or (1 if to in ("beside", "behind") else 0)
@@ -1719,7 +1760,7 @@ def free_blow(f, p, src, share=1.0, t=None, name="Strike", fields=None):
     can reach it (a named t it cannot reach: nothing), else at the enemy worth most to it."""
     if p.hp <= 0:
         return
-    s = strike_of(p) if name == "Strike" else next((k for k in p.kit if k["name"] == name), None) or move(
+    s = strike_of(p, True) if name == "Strike" else next((k for k in p.kit if k["name"] == name), None) or move(
         name, p.grown["forms"], p.grown["cards"], p.name)
     if fields:
         s = dict(s, _at={}, **fields)
@@ -1970,6 +2011,8 @@ def holds(r, u, b, f):
         return False
     if "goaded" in c and not (t is not None and "goaded" in t.worn and t.goad_by is u):
         return False
+    if "felled" in c and b.by is not u:
+        return False
     if "hit_before" in c and (b.cast is None or t not in b.cast.struck):
         return False
     if "mine" in c and (t is None or (t.burn_by != u.slot and t.gn.get("lit by") is not u)):
@@ -2012,6 +2055,8 @@ def read(u, b, phase, f):
         if phase == "pre":
             crit = True
             f.count("fired:" + r.src)
+            if D["THINGS"] and r.src in T.ITEMS:
+                f.tell(u, r.src, "a crit")
         else:
             do(u, r, b, f)
     return crit
@@ -2046,7 +2091,8 @@ def run(u, d, b, f, src):
             VERBS[x["verb"]][0](u, t, x, b, f, src)
 
 
-ON_ALLIES = ("mend", "shield", "mana", "owe", "keen", "flip", "side", "stone", "sig", "strike", "free", "scar", "wild")
+ON_ALLIES = ("mend", "shield", "mana", "owe", "keen", "flip", "side", "stone", "sig", "strike", "free", "scar", "wild",
+             "act", "hide", "first", "taunt", "empty", "store")
 ON_WHOLE = ("again", "carry", "burst_out", "rockfall")  # verbs of the move, or that choose their own bodies: done once
 
 
@@ -2076,7 +2122,11 @@ def whom(u, d, b, f):
     if who == "threatened":
         inc = M.incoming(u.team, u.opp, u)[0]
         return sorted((p for p in live if p is not u), key=lambda p: (-inc[id(p)] / p.max_hp, p.slot))[:n]
+    if who == "next_ally":                      # (THINGS) whoever of the band comes next and has no such roll waiting
+        return [p for p in M.turns_after(u, u.team) if not p.anthem][:1]
     foes = above(u)
+    if who == "front":
+        return [e for e in foes if M.in_front(e)]
     if who == "all":
         return foes
     if who == "burning":
@@ -2094,7 +2144,7 @@ def whom(u, d, b, f):
 
 def basis(u, t, d, b):
     """What a verb's x is a share of: the damage the blow did (blow); what a full hit of it would do (full); the hero's own
-    Magic or Power; one bite of its Burn; its own full health; its arrows in the body; what a power gave; what the body has
+    Magic or Power, or the larger (best); one bite of its Burn; its own full health; its arrows in the body; what a power gave; what the body has
     lost since the start of the hero's last turn (round)."""
     of = d.get("of", "blow")
     if of == "blow":
@@ -2103,6 +2153,8 @@ def basis(u, t, d, b):
         return M.damage(u, t, b.skl) * b.share if t.hp > 0 else 0.0
     if of in ("magic", "power"):
         return (u.magic if of == "magic" else u.power) * u.out
+    if of == "best":
+        return max(u.power, u.magic) * u.out
     if of == "bite":
         return bite(u)
     if of == "health":
@@ -2974,7 +3026,7 @@ def set_mark(r, e, turns, kind, src, f):
 def follow(r, t, f, src):
     """A Follow Shot called by a card, beside the round's own: a Strike of hers at that enemy, or, if it fell, at the one with
     the least health. With FOLLOW_CHAIN one that kills calls another."""
-    live = [e for e in M.cands(r, strike_of(r), r.opp) if e.hp > 0]
+    live = [e for e in M.cands(r, strike_of(r, True), r.opp) if e.hp > 0]
     if r.hp <= 0 or not live:
         return
     e = t if t is not None and t in live else min(live, key=lambda e: (e.hp, e.slot))
@@ -3151,7 +3203,7 @@ def payback(h, att, f):
     thrown into either rank with PAYBACK_REACH."""
     if h.hp <= 0 or att.hp <= 0:
         return
-    s = strike_of(h)
+    s = strike_of(h, True)
     x = {"reach": "thrown"} if own(h, "PAYBACK_REACH") else None
     if att not in M.cands(h, dict(s, **(x or {})), h.opp):
         return
@@ -3188,7 +3240,7 @@ def stepped(t, att, f):
     turn, and shown blows at her go elsewhere."""
     if t.hero:
         event(t, "sidestep", Blow(t, att), f)
-        if own(t, "LIGHT_FEET") >= 2:
+        if own(t, "LIGHT_FEET") >= 2 and t.worn.get("unseen", {}).get("turns", 0) < 99:
             wear(t, "unseen", 1, t, card_of(t, "LIGHT_FEET"))
             f.tell(t, card_of(t, "LIGHT_FEET"), "nobody aims at %s" % t.name)
 
@@ -3287,6 +3339,8 @@ def turn_starts(u, f):
     of bite; a shield that has run out ends; its marks count down; a shield that grows, grows; then, a hero's: what it has
     laid, each thing in the order laid; its rows of turn; what waited for these happens."""
     burnt = u.gn.get("burn0", 0) > 0
+    if D["THINGS"] and u.hp <= 0 and u.hero:                    # (THINGS) a Burn that would fell him: this turn is the one more he has
+        T.catches(u, f, True)
     if burnt and u.side == 1 and u.burn_by is not None:
         h = u.opp[u.burn_by] if u.burn_by < len(u.opp) else None
         if h is not None and h.hero and h.hp > 0:
@@ -3312,6 +3366,8 @@ def turn_starts(u, f):
     if u.hero:
         seen = u.gn.get("seen", ({}, {}))
         u.gn["seen"] = (seen[1], {e.slot: e.hp for e in u.opp})     # their health at the start of his last turn, and of this one
+        if D["THINGS"] and own(u, "SPARKS"):
+            T.spark(u, f)
         run_things(u, f)
         if u.hp > 0:
             event(u, "turn", Blow(u, None), f)
@@ -3396,6 +3452,8 @@ def turn_ends(u, f):
         p.gn.setdefault("struck by", {})[u.slot] = p.gn.get("struck", 0)
     u.gn["ended"] = M._CLOCK[1]
     whole(f)
+    if D["THINGS"]:
+        T.burns_down(u, f, True)
 
 
 def settle(u, p, f):
@@ -3617,15 +3675,15 @@ def last_straw(p, was, f):
             return
 
 
-def act_now(p, n, f):
-    """A member takes its action out of its turn, n times, with a quick action before the first."""
+def act_now(p, n, f, sip=True):
+    """A member takes its action out of its turn, n times, with a quick action before the first (sip; (THINGS) or without)."""
     p.gn["straw now"] = True
     felled = p.gn.get("felled", 0)
     p.gn["rushing"] = bool(own(p, "LAST_RUSH"))
     i = 0
     while i < n and p.hp > 0 and any(e.hp > 0 for e in p.opp):
         M._CLOCK[1] += 1
-        key = M.act(p, f.party, f.foes, f.rng, f.state, f.log, f.res, i > 0)
+        key = M.act(p, f.party, f.foes, f.rng, f.state, f.log, f.res, i > 0 or not sip)
         if D["FOES"]:
             M.F.moved(p, key[0])
         i += 1
@@ -3722,6 +3780,8 @@ def play(u, s, tgt, used, f):
     if s["name"] == "Strike":
         u.mana = min(u.max_mana, u.mana + K["STRIKE_FLOW"] * u.flow * M.ustat(u, "flow", 1.0) * D["STRIKE_FLOW_BY"].get(u.name, 1.0))
     beats(u, s, M.sparam(u, s, "cost") > 0, f)
+    if D["THINGS"]:
+        T.uses(u, s, f)
     if s["kind"] == "attack":
         t0 = tgt[0] if isinstance(tgt, list) else tgt
         if not used and u.cp == "Steady" and u.cp_uses > 0 and not s["later"] and M.steady_pays(u, s, t0):
@@ -3739,6 +3799,8 @@ def play(u, s, tgt, used, f):
             roll(u, s, targets_at(u, s, ("body", t0)), 0.5, Cast(u, s, True), f)
     else:
         play_support(u, s, tgt, f, paid)
+    if D["THINGS"]:
+        T.spell(u, s, f)
     whole(f)
 
 
@@ -3755,8 +3817,10 @@ def beats(u, s, paid, f):
 
 
 def out_of_step(u):
-    """A Guard breaks the rhythm."""
+    """A Guard breaks the rhythm; (THINGS) and it loads what must be loaded."""
     u.gn["did"], u.gn["before"], u.gn["beat"] = None, None, 0
+    if D["THINGS"]:
+        T.loads(u, u.f)
 
 
 def in_a_row(u, s, t):
@@ -3845,6 +3909,8 @@ def quick(u, party, foes, state, used, f):
                 play_support(u, s, tgt, f, pay(u, s, f))
                 if own(u, "QUICK_SELF") and s["kind"] == "shield" and tgt is not u:
                     shield(u, u, 0.5 * u.magic * s["mult"] * M.shield_more(u), int(s["turns"]), f, s["form"] or s["name"], s)
+                if D["THINGS"]:
+                    T.spell(u, s, f)
                 whole(f)
                 return True
     return False
@@ -4060,6 +4126,8 @@ def heals(u, s, tgt, f):
         amt = (u.magic if s["stat"] == "magic" else u.power) * s["mult"] * M.mend_more(u)
         for p in band if s["target"] == "allies" else [tgt]:
             mend_on(u, s, p, amt, f, src)
+    if D["THINGS"]:
+        T.rings(u, tgt if s["target"] == "ally" and not s["ground"] else None, f)
     if s["lasts"]:
         mine = [th for th in u.things if th.kind == "cast" and th.src == src]
         if len(mine) >= 3:
@@ -4516,7 +4584,7 @@ def places(u, s, foes):
 
 def best_attack(u, s, foes):
     """The best place for an attack and what it is worth there."""
-    if s["element"] == "borrowed" and u.f is not None:
+    if u.f is not None and (s["element"] == "borrowed" or (D["THINGS"] and s["name"] == "Strike" and own(u, "SPARKS"))):
         s = as_cast(u, s, u.f, True)
     one = s["target"] == "one"
     wake = any(e.cower == 0 for e in M.cands(u, s, foes)) if one else True
@@ -4549,7 +4617,8 @@ def heal_worth(u, s, party, foes, inc):
     def on(p, a):
         if p.hp <= 0:
             return 0.0
-        return min(a, M.top(p) - p.hp) * (2.5 if inc[id(p)] >= p.hp + p.shield else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
+        v = min(a, M.top(p) - p.hp) * (2.5 if inc[id(p)] >= p.hp + p.shield else 1.2 if p.hp < 0.5 * p.max_hp else 0.5)
+        return v + 0.6 * p.max_hp if D["THINGS"] and a >= 1.0 and T.dying(p) else v         # (THINGS) his last turn: a mend, and it is not
     allies = [p for p in party if p.hp > 0]
     if s["ground"]:
         now = sum(on(p, amt) for p in allies)
@@ -4769,7 +4838,8 @@ def choose(u, party, foes, state, worth_only=False):
 def free(u, s):
     """May this move be a turn's action now? Not one that is a quick action only, and no second blow wound up while the last one
     still waits to fall. (An ally's moves are today's plain ones: they have neither field.)"""
-    return s.get("quick", 0) < 99 and not (s.get("coil") and any(th.kind == "coil" for th in u.things))
+    return s.get("quick", 0) < 99 and not (s.get("coil") and any(th.kind == "coil" for th in u.things)) and not (
+        s["name"] == "Strike" and u.hero and u.gn.get("empty"))          # (THINGS) nor a shot before it is loaded again
 
 
 # ---- 13. the run: plain growth, the cards offered, the forms, trophies
@@ -4801,6 +4871,9 @@ def grow(u, g):
         if CARDS[cid]["cls"] == u.name:
             cards.setdefault(cid, step)
     u.grown = {"forms": forms, "cards": cards, "trophy": g.get("trophy")}
+    for k in T.WORN if D["THINGS"] else ():
+        if g.get(k):
+            u.grown[k] = g[k]
     regrow(u)
     M.restat(u)
     u.armour += stood
