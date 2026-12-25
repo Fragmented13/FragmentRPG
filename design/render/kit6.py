@@ -861,8 +861,9 @@ class Sheet:
         fat = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
         self.lay(col, cv2.GaussianBlur(fat, (0, 0), 0.6))
 
-    def done(self, pad=0):
-        rgb = np.where(self.a[..., None] > 0.003, self.c / 1.0, 0)
+    def done(self, pad=0, true=False):
+        """The picture. Its soft edges go dark by themselves, which is what a thing's rim wants; a wash that is to be seen through (true) keeps its colour."""
+        rgb = np.where(self.a[..., None] > 0.003, self.c / (np.maximum(self.a, 0.003)[..., None] if true else 1.0), 0)
         im = Image.fromarray(np.dstack([rgb.clip(0, 255), self.a * 255]).round().clip(0, 255).astype(np.uint8), "RGBA")
         if pad:
             im.info["pad"] = pad
@@ -1232,6 +1233,26 @@ def emblem(kind, n=300):
         laurel(p, P.GOLD if kind == "Won" else Q.LEAF, k=0.86)
         for a, b, sd in (((0.13, 0.95), (0.80, 0.03), 11), ((0.87, 0.95), (0.20, 0.03), 31)):
             Q.sword(p, a, b, 0.040, sd, blade=P.STEEL, hilt=P.GOLD)
+    elif kind == "Band":                                 # one shield, quartered: the four who walk; a blade and a staff crossed behind it
+        Q.sword(p, (0.13, 0.93), (0.86, 0.05), 0.044, 11, blade=P.STEEL, hilt=P.GOLD)
+        p.form(B.mask(B.leaf((0.87, 0.97), (0.22, 0.17), 0.026, 0.0, fat=0.5, n=8), 0.002, 21), P.WOOD, "pillow", r=0.02, lo=0.16, hi=0.92, seam=3.5, edge=(0.010, 0.22, -0.16))
+        for sx, sy in ((-0.07, 0.03), (0.055, -0.075)):  # (the staff's two horns hold its stone)
+            p.form(B.mask(B.leaf((0.235, 0.185), (0.16 + sx, 0.085 + sy), 0.030, 0.03 if sx > 0 else -0.03, fat=0.6, n=6), 0.002, 24), P.GOLD, "chisel", r=0.02, lo=0.2, hi=0.98, seam=3.5, edge=(0.010, 0.22, -0.16))
+        p.glowing(B.mask(B.blob(0.155, 0.085, 0.066, 9, 0.06, 25), 0.002, 25), Q.VIOLET, r=0.040, lo=0.42, hi=1.0, seam=3.5, hot=0.8)
+        S_ = [(-0.80, -0.90), (-0.38, -1.00), (0.0, -0.86), (0.38, -1.00), (0.80, -0.90), (0.84, 0.02), (0.58, 0.64), (0.0, 1.08), (-0.58, 0.64), (-0.84, 0.02)]
+        at_ = lambda pts, k=1.0, ox=0.0, oy=0.0: [(0.5 + 0.315 * (x * k + ox), 0.53 + 0.335 * (y * k + oy)) for x, y in pts]
+        p.under(B.mask(at_(S_, 1.03), 0, 3), 0.6)
+        p.form(B.mask(at_(S_), 0.002, 3), P.GOLD, "chisel", r=0.040, lo=0.10, hi=0.98, edge=(0.012, 0.22, -0.16), seam=4.0)
+        field = B.mask(at_(S_, 0.80, 0.0, 0.01), 0.001, 4)
+        yy, xx = np.mgrid[0:N, 0:N].astype(np.float32) / N
+        for a, (left, high, ramp) in enumerate(((True, True, Q.NAVY), (False, True, Q.VIOLET), (True, False, P.FIRE), (False, False, Q.LEAF))):
+            cut = ((xx < 0.5) if left else (xx >= 0.5)) & ((yy < 0.50) if high else (yy >= 0.50))
+            p.form(field * cut, ramp, "soft", r=0.10, lo=0.22 + 0.04 * a, hi=0.86, seam=3.0, grad=(70, -0.16))
+        for pts in ([(0.484, 0.27), (0.516, 0.27), (0.516, 0.82), (0.484, 0.82)], [(0.292, 0.485), (0.708, 0.485), (0.708, 0.517), (0.292, 0.517)]):
+            p.form(B.mask(pts, 0.0, 5) * field, P.GOLD, "chisel", r=0.012, lo=0.24, hi=1.0, seam=3.0, under=0.4)
+        star = [(0.5 + (0.120 if i % 2 == 0 else 0.052) * math.sin(math.pi * i / 4), 0.501 - (0.120 if i % 2 == 0 else 0.052) * math.cos(math.pi * i / 4)) for i in range(8)]
+        p.under(B.mask(star, 0, 6), 0.5)
+        p.form(B.mask(star, 0.001, 6), P.GOLD, "chisel", r=0.030, lo=0.34, hi=1.0, seam=3.5, edge=(0.010, 0.24, -0.16), gloss=(0.985, P.GOLD[6]))
     elif kind == "Level":
         for sx in (-1, 1):                               # wings: five feathers a side
             for i in range(5):
@@ -1336,7 +1357,7 @@ def scene(kind, n=210):
 
 
 CRESTS = {"Victory": ("Victory", ROYAL), "Defeat": ("Defeat", WINE), "CarriedBack": ("Carried back", WINE), "TheRoadEndsHere": ("The road ends here", WINE), "Level": (None, PLUMS), "RoadIsYours": ("The road is yours", ROYAL), "CarriedHome": ("Carried home", WINE),
-          "TheWakingWood": ("The Waking Wood", PINE), "TheGoldenReach": ("The Golden Reach", OCHRE), "TheStandingCold": ("The Standing Cold", FROST)}
+          "YourBand": ("Your band", ROYAL), "TheWakingWood": ("The Waking Wood", PINE), "TheGoldenReach": ("The Golden Reach", OCHRE), "TheStandingCold": ("The Standing Cold", FROST)}
 
 
 @kept
@@ -1347,9 +1368,9 @@ def crest(key):
     q = Image.new("RGBA", (CREST_W * S, CREST_H * S), (0, 0, 0, 0))
     c = CREST_W * S // 2
     lands = {"TheWakingWood": "Woods", "TheGoldenReach": "Steppe", "TheStandingCold": "Stones"}
-    if key in lands:
-        im = scene(lands[key])
-        q.alpha_composite(im, (c - im.width // 2, 4 * S))
+    if key in lands or key == "YourBand":
+        im = scene(lands[key]) if key in lands else emblem("Band", 224)
+        q.alpha_composite(im, (c - im.width // 2, 4 * S if key in lands else 0))
     else:
         kind = {"Victory": "Victory", "RoadIsYours": "Won", "Level": "Level", "CarriedHome": "Home", "CarriedBack": "Defeat", "TheRoadEndsHere": "Defeat"}.get(key, key)
         im = emblem(kind)
@@ -2121,6 +2142,68 @@ def forecast(w=164, h=40):
     return q.done()
 
 
+# ------------------------------------------------------------------------------------------- the road's pages: a storybook (paper and wood, map6.py's own)
+PAGES = {"Page": (648, 96, 420, 84), "Tell": (860, 64, 120, 62), "Wide": (1360, 120, 380, 92)}         # a page's width, and how high its head, its side (drawn out as far as the page is long) and its foot are
+PAPER_PAD = 8
+
+
+@kept
+def leaf(kind):
+    """A torn sheet in three pieces: its head, its side, its foot, cut out of one picture so that they meet."""
+    import map6
+    w, head, side, foot = PAGES[kind]
+    a = map6.sheet_card(w, head + side + foot - 2 * PAPER_PAD, {"Page": 61, "Tell": 67, "Wide": 71}[kind])
+    im = Image.fromarray(a, "RGBA")
+    y = lambda v: int(round(im.height * v / float(head + side + foot)))
+    im = im.resize(((w + 2 * PAPER_PAD) * S, (head + side + foot) * S), Image.LANCZOS)
+    return [im.crop((0, a_ * S, im.width, b_ * S)) for a_, b_ in ((0, head), (head, head + side), (head + side, head + side + foot))]
+
+
+@kept
+def plank(night=False, w=680, h=80):
+    """A board of old wood for a page's title: by day as it was sawn, at the fire in the night's own blue."""
+    import map6
+    a = map6.plank_board(" " * 52, px=46, side=34, tall=58, seed=5)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.uint8) if a.dtype != np.uint8 else a, "RGBA")
+    im = im.crop(im.getbbox()).resize((w * S, h * S), Image.LANCZOS)
+    if night:
+        c = np.asarray(im).astype(np.float32)
+        g = c[..., :3] @ np.array([0.30, 0.55, 0.15], np.float32)
+        cold = g[..., None] * np.array((0.74, 0.78, 1.34), np.float32) + c[..., :3] * 0.16
+        gold = np.clip((c[..., 0] - c[..., 2] - 110) / 50.0, 0, 1)[..., None]                   # (the studs stay brass)
+        c[..., :3] = cold * (1 - gold) + c[..., :3] * gold
+        im = Image.fromarray(c.clip(0, 255).round().astype(np.uint8), "RGBA")
+    return im
+
+
+@kept
+def leaf_row(on=False, n=40):
+    """A thing to do, written on the page: a warm wash in an inked line; the one that is raised in gold with a red one. A 9-slice."""
+    q = Sheet(n, n)
+    ink = (160, 36, 24) if on else (122, 74, 44)
+    out, inn = q.poly(eight(1, 1, n - 1, n - 1, 5)), q.poly(eight(1 + (2.6 if on else 1.5), 1 + (2.6 if on else 1.5), n - 1 - (2.6 if on else 1.5), n - 1 - (2.6 if on else 1.5), 4.4))
+    q.lay((255, 206, 96) if on else (206, 150, 88), out * (0.86 if on else 0.34))
+    if on:
+        yy = np.mgrid[0:n * S, 0:n * S][0].astype(np.float32) / (n * S)
+        q.lay((255, 238, 176), inn * np.clip(0.75 - yy, 0, 1) * 0.8)
+    q.lay(ink, np.clip(out - inn, 0, 1) * (1.0 if on else 0.62))
+    return q.done(true=True)
+
+
+@kept
+def pill_wood(n=30):
+    """A small tag of wood for a price or a number. A 9-slice."""
+    q = Sheet(n, n)
+    m = q.poly(eight(1.5, 1.5, n - 1.5, n - 2.5, 5))
+    q.shadow(m, 0, 1.6, 1.2, 0.5)
+    q.rim(m, 1.2, (40, 16, 12))
+    yy = np.mgrid[0:n * S, 0:n * S][0].astype(np.float32) / (n * S)
+    q.lay(np.array((116, 62, 38), np.float32) * (1.12 - 0.42 * yy)[..., None], m)
+    inn = q.poly(eight(3.1, 3.1, n - 3.1, n - 4.1, 4))
+    q.lay((176, 108, 62), np.clip(m - inn, 0, 1) * np.clip(1.1 - yy * 1.5, 0, 1))
+    return q.done()
+
+
 def indexed(im, n=256):
     """An RGBA picture in n colours, chosen by their clusters in colour times clearness: a glow keeps its many shades of see-through, which PIL's octree
     breaks into steps."""
@@ -2158,7 +2241,7 @@ def indexed(im, n=256):
 
 
 SOFT = ("Die", "DieS", "DieNoOurs", "DieNoFoe", "DieNoBest", "DieNoWorst", "DieNoOursDim", "DieNoFoeDim", "DieCrack", "SegOurs", "SegFoe", "Gate", "NotchOurs", "NotchFoe", "Tumble", "Shine",
-        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "SashWide", "Flag", "Step", "HaloEdge", "Rift", "Turn", "Tab", "MarkAim", "MarkAimTold", "CellEvolved", "CellBlaze", "CellPoor", "CellShut", "ToldPlate", "ToldFire", "Fuse", "WardPip", "Forecast") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
+        "LandOurs", "LandFoe", "TwentyOurs", "TwentyFoe", "Shatter", "Boss", "BossPlate", "BossNotch", "BossNotchOff", "BossBloat", "BossHeat", "BossBlade", "BossFire", "Crest", "Rays", "Motes", "Art", "Sash", "Flag", "Step", "HaloEdge", "Rift", "Turn", "Tab", "MarkAim", "MarkAimTold", "CellEvolved", "CellBlaze", "CellPoor", "CellShut", "ToldPlate", "ToldFire", "Fuse", "WardPip", "Forecast", "PaperHead", "PaperSide", "PaperFoot", "Plank", "LeafRow", "LeafOn", "PillWood") + ("Board", "BoardHead", "BoardFoot")      # soft edges: the 256 colours are shared over colour and clearness
 
 
 def pieces(only=()):
@@ -2214,7 +2297,7 @@ def pieces(only=()):
         for kind in ("Bloat", "Heat", "Blade"):
             o["Boss%s_On" % kind], o["Boss%s_Off" % kind] = (boss_pip(kind, True), 0), (boss_pip(kind, False), 0)
         o["BossFire"] = (strip(small(boss_fire()), 2), 0)
-    if want("Art_", "Mat_", "Board", "Sash_", "SashWide_", "Flag_", "Step_", "HaloEdge", "Dusk", "Rift_"):
+    if want("Art_", "Mat_", "Board", "Sash_", "Flag_", "Step_", "HaloEdge", "Dusk", "Rift_"):
         import forms5
         if want("Art_"):
             for n, f in figures(tuple(q for q in only if q.startswith("Art_"))).items():
@@ -2228,11 +2311,9 @@ def pieces(only=()):
                 for m in METALS:
                     for part, im in zip(("Head", "Side", "Foot"), board_parts(c, m)):
                         o["Board%s_%s%s" % (part, c, m)] = (im, 0)
-        if want("Sash_", "SashWide_"):
+        if want("Sash_"):
             for c in BANDS:
                 o["Sash_" + c] = (sash(c), 0)
-            for n, c in (("Road", "Healer"), ("Night", "Mage")):                  # over a page of rows: by day, and at the fire
-                o["SashWide_" + n] = (sash(c, 676), 0)
         if want("Flag_"):
             for c in ("New", "Step", "Pair"):
                 o["Flag_" + c] = (flag(c), 0)
@@ -2260,6 +2341,12 @@ def pieces(only=()):
         src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_)).read() for f_ in ("brush3.py", "paint3.py", "paint4.py"))
         o["El_Steel"] = (figure("icon", "blade", hashed(src)).resize((24 * S, 24 * S), Image.LANCZOS), 0)          # a blow of no element
         o["WardPip_On"], o["WardPip_Off"] = (ward_pip(True), 0), (ward_pip(False), 0)
+    if want("PaperHead", "PaperSide", "PaperFoot", "Plank_", "LeafRow", "LeafOn", "PillWood"):
+        for k in PAGES:
+            for part, im in zip(("Head", "Side", "Foot"), leaf(k)):
+                o["Paper%s_%s" % (part, k)] = (im, 0)
+        o["Plank_Road"], o["Plank_Night"] = (plank(), 0), (plank(True), 0)
+        o["LeafRow"], o["LeafOn"], o["PillWood"] = (leaf_row(), 12), (leaf_row(True), 12), (pill_wood(), 11)
     if want("Crest_"):
         for k in CRESTS:
             im = crest(k)
@@ -2299,10 +2386,44 @@ def export(only=()):
     print(len(ps), "pieces,", total // 1024, "KB; the kit has", len(rows))
 
 
+def drop(names):
+    """Pieces that nothing makes any more go out of the pack and its manifest."""
+    import json
+    import kit3
+    rows = json.load(open(kit3.MANIFEST))
+    for n in names:
+        for f in (n + ".png", n + "@2x.png"):
+            if os.path.exists(os.path.join(kit3.PACK, f)):
+                os.remove(os.path.join(kit3.PACK, f))
+        rows.pop(n, None)
+    json.dump(rows, open(kit3.MANIFEST, "w"), indent=1, sort_keys=True)
+    print("the kit has", len(rows))
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a[:1] == ["drop"]:
+        drop(a[1:])
+        sys.exit()
     if a[:1] == ["export"]:
         export(a[1:])
+        sys.exit()
+    if a[:2] == ["look", "paper"]:
+        im = Image.new("RGBA", (1400, 1100), (84, 118, 72, 255))
+        y = 6
+        for f in leaf("Page"):
+            im.alpha_composite(f.resize((f.width // S, f.height // S), Image.LANCZOS), (10, y))
+            y += f.height // S
+        for k, n in enumerate((False, True)):
+            b = plank(n)
+            im.alpha_composite(b.resize((b.width // S, b.height // S), Image.LANCZOS), (690, 20 + 90 * k))
+        for i, (r, b) in enumerate(((leaf_row(), 12), (leaf_row(True), 12), (pill_wood(), 11))):
+            im.alpha_composite(nine(r, (560, 560, 110)[i], (76, 76, 30)[i], b).resize(((560, 560, 110)[i], (76, 76, 30)[i]), Image.LANCZOS), (50, 120 + 90 * i))
+        y = 560
+        for f in leaf("Tell"):
+            im.alpha_composite(f.resize((f.width // S, f.height // S), Image.LANCZOS), (500, y))
+            y += f.height // S
+        im.convert("RGB").save(a[2])
         sys.exit()
     if a[:2] == ["look", "cells"]:
         im = Image.new("RGBA", (1500, 620), (84, 118, 72, 255))

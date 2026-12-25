@@ -3682,6 +3682,16 @@
   "once": true,
   "w": 760
  },
+ "Crest_YourBand": {
+  "border": 0,
+  "file": [
+   760,
+   330
+  ],
+  "h": 330,
+  "once": true,
+  "w": 760
+ },
  "Dice": {
   "border": 0,
   "h": 24,
@@ -5812,6 +5822,16 @@
   "h": 230,
   "once": true,
   "w": 230
+ },
+ "LeafOn": {
+  "border": 12,
+  "h": 40,
+  "w": 40
+ },
+ "LeafRow": {
+  "border": 12,
+  "h": 40,
+  "w": 40
  },
  "Lip": {
   "border": 12,
@@ -8868,6 +8888,96 @@
   "h": 53,
   "w": 42
  },
+ "PaperFoot_Page": {
+  "border": 0,
+  "file": [
+   664,
+   84
+  ],
+  "h": 84,
+  "once": true,
+  "w": 664
+ },
+ "PaperFoot_Tell": {
+  "border": 0,
+  "file": [
+   876,
+   62
+  ],
+  "h": 62,
+  "once": true,
+  "w": 876
+ },
+ "PaperFoot_Wide": {
+  "border": 0,
+  "file": [
+   1376,
+   92
+  ],
+  "h": 92,
+  "once": true,
+  "w": 1376
+ },
+ "PaperHead_Page": {
+  "border": 0,
+  "file": [
+   664,
+   96
+  ],
+  "h": 96,
+  "once": true,
+  "w": 664
+ },
+ "PaperHead_Tell": {
+  "border": 0,
+  "file": [
+   876,
+   64
+  ],
+  "h": 64,
+  "once": true,
+  "w": 876
+ },
+ "PaperHead_Wide": {
+  "border": 0,
+  "file": [
+   1376,
+   120
+  ],
+  "h": 120,
+  "once": true,
+  "w": 1376
+ },
+ "PaperSide_Page": {
+  "border": 0,
+  "file": [
+   664,
+   420
+  ],
+  "h": 420,
+  "once": true,
+  "w": 664
+ },
+ "PaperSide_Tell": {
+  "border": 0,
+  "file": [
+   876,
+   120
+  ],
+  "h": 120,
+  "once": true,
+  "w": 876
+ },
+ "PaperSide_Wide": {
+  "border": 0,
+  "file": [
+   1376,
+   380
+  ],
+  "h": 380,
+  "once": true,
+  "w": 1376
+ },
  "PennantBack_Ally": {
   "border": 0,
   "h": 80,
@@ -8993,6 +9103,11 @@
   "pad": 4,
   "w": 44
  },
+ "PillWood": {
+  "border": 11,
+  "h": 30,
+  "w": 30
+ },
  "PipNew": {
   "border": 0,
   "h": 32,
@@ -9008,6 +9123,26 @@
   "border": 0,
   "h": 16,
   "w": 16
+ },
+ "Plank_Night": {
+  "border": 0,
+  "file": [
+   680,
+   80
+  ],
+  "h": 80,
+  "once": true,
+  "w": 680
+ },
+ "Plank_Road": {
+  "border": 0,
+  "file": [
+   680,
+   80
+  ],
+  "h": 80,
+  "once": true,
+  "w": 680
  },
  "Probe": {
   "border": 0,
@@ -9148,36 +9283,6 @@
   "border": 0,
   "h": 24,
   "w": 24
- },
- "Row": {
-  "border": 6,
-  "h": 24,
-  "w": 24
- },
- "RowOn": {
-  "border": 7,
-  "h": 28,
-  "w": 28
- },
- "SashWide_Night": {
-  "border": 0,
-  "file": [
-   676,
-   82
-  ],
-  "h": 82,
-  "once": true,
-  "w": 676
- },
- "SashWide_Road": {
-  "border": 0,
-  "file": [
-   676,
-   82
-  ],
-  "h": 82,
-  "once": true,
-  "w": 676
  },
  "Sash_Band": {
   "border": 0,

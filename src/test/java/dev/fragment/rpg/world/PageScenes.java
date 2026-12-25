@@ -299,6 +299,8 @@ final class PageScenes {
         }
         l.add(new HudScenes.Named("end_won", end(true, 0)));
         l.add(new HudScenes.Named("end_lost", end(false, 10)));
+        l.add(new HudScenes.Named("band", first(-1)));
+        for (long t : new long[]{200, 340, 700, 1000, 1500, 1900}) l.add(new HudScenes.Named("band_" + String.format("%04d", t), first(t)));
         return l;
     }
 
@@ -342,6 +344,25 @@ final class PageScenes {
             return cmd;
         }
         throw new IllegalStateException("no journey of 200 was " + (won ? "won" : "lost") + " after " + stops + " stops");
+    }
+
+    /** The first page of a journey of the band that plays here, its player a Mage as in the game (his own face and no name of the story's); ms: while it comes in, -1: as it stands. */
+    PageView.Four band(int mine) {
+        List<PageView.Walker> four = new ArrayList<>();
+        Journey j = JourneySim.journey(k, data, "coop", new Rng(7), null);
+        for (int i = 0; i < BAND.length; i++) {
+            PageView.Seat s = i == mine ? new PageView.Seat(BAND[i], BAND[i], "Face_" + BAND[i]) : seat(BAND[i]);
+            four.add(PageView.starts(s, j.party().get(i), i == mine ? PageView.YOURS : dev.fragment.rpg.stage.Story.defaults().hero(s.name()).line()));
+        }
+        return PageView.begins(four, BAND[mine], dev.fragment.rpg.rules.RoadBook.defaults().lands.size(), j.where().stops(), j.lossesLeft());
+    }
+
+    UICommandBuilder first(long ms) {
+        UICommandBuilder cmd = start();
+        PageView.Four page = band(2);
+        PageView.four(cmd, kit, look, page);
+        if (ms >= 0) PageView.fourth(cmd, kit, page, -1, ms);
+        return cmd;
     }
 
     /** ... won: as the game plays it, where four heroes lose one of hundreds; else against blows that end one. */

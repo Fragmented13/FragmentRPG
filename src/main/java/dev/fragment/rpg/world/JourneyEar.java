@@ -28,6 +28,11 @@ interface JourneyEar {
         return null;
     }
 
+    /** Somebody is saying something, or is about to. */
+    default boolean speaks(OnFoot o) {
+        return false;
+    }
+
     /** One of the band has something else to do for now (they wait at the gate to be met): nobody sends them anywhere. */
     default boolean holds(OnFoot o, int seat) {
         return false;

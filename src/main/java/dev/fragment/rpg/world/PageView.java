@@ -444,6 +444,22 @@ final class PageView {
         BattleHud.place(cmd, id + "Side", side.left(), side.top(), side.w(), low - side.top() + 1);
     }
 
+    /** The inks of the road's paper (tools/hud_ui.py): a name, what is said, what stands in red, what cannot be had, what heals or is won, what went best. */
+    static final String WRIT = "#3a1a14", SCRIPT = "#5f3824", RUBRIC = "#a02418", FADED = "#8c6a48", WON = "#2a6424", BEST = "#a85400";
+    /** A sheet's shadow lies so far round it. */
+    private static final int PAPER = 8;
+
+    /** A sheet of the road's paper so long: its head and its foot as they are, its side drawn out between them (a unit under both). At least as long as the two. */
+    private static int leaf(UICommandBuilder cmd, Kit kit, String id, int want) {
+        String bare = id.substring(1);
+        Places.At all = kit.places.at(bare), side = kit.places.at(bare + "Side"), head = kit.places.at(bare + "Head"), foot = kit.places.at(bare + "Foot");
+        int high = Math.max(want, head.h() + foot.h() - 2 * PAPER), tall = high + 2 * PAPER, low = tall - foot.h();
+        BattleHud.place(cmd, id, all.left(), all.top(), all.w(), tall);
+        BattleHud.place(cmd, id + "Side", side.left(), side.top(), side.w(), low - side.top() + 1);
+        BattleHud.place(cmd, id + "Foot", foot.left(), low, foot.w(), foot.h());
+        return high;
+    }
+
     /** The classes whose own frame the end of a run has. */
     private static final List<String> CLASSES = List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Band");
 
@@ -578,7 +594,7 @@ final class PageView {
             this.page = page;
             Places p = kit.places;
             Places.At l = p.at("RpgStnL0"), a = p.at("RpgStnAsk"), r = p.at("RpgT0");
-            int y = page.from() == null ? p.at("RpgStnFrom").top() + 6 : l.top();        // (under the cloth its title is on)
+            int y = page.from() == null ? p.at("RpgStnFrom").top() + 4 : l.top();        // (under the board its title is on)
             says = page.say().isEmpty() ? List.of() : p.wrap(String.join(" ", page.say()), SAID_PX, (int) (l.w() / 1.04));
             said = y;
             y += says.size() * SAID_LINE + (says.isEmpty() ? 0 : 6);
@@ -610,13 +626,18 @@ final class PageView {
         }
     }
 
+    /** A page by the fire: its board is as blue as the night. */
+    private static boolean tonight(String s) {
+        return s != null && s.toLowerCase(java.util.Locale.ROOT).contains("tonight");
+    }
+
     private static void rows(UICommandBuilder cmd, Kit kit, Look look, Page.Rows page, int raised, String note, IntFunction<Seat> seats) {
         Places p = kit.places;
         Sheet t = new Sheet(kit, page);
         Places.At all = p.at("RpgStnAll"), line = p.at("RpgStnL0"), ask = p.at("RpgStnAsk"), rule = p.at("RpgStnRule"), foot = p.at("RpgStnDo"), good = p.at("RpgGood0");
         BattleHud.place(cmd, "#RpgStnAll", all.left(), t.top, all.w(), t.high);
-        BattleHud.slab(cmd, kit, "#RpgStnPlate", "Board_Band", 0, 0, all.w(), t.high);
-        BattleHud.tex(cmd, "#RpgStnSash", "Tonight".equals(page.from()) ? "SashWide_Night" : "SashWide_Road");
+        leaf(cmd, kit, "#RpgStnPaper", t.high);
+        BattleHud.tex(cmd, "#RpgStnPlank", tonight(page.from()) || tonight(page.title()) || tonight(page.ask()) ? "Plank_Night" : "Plank_Road");
         BattleHud.show(cmd, "#RpgStnFrom", page.from() != null);
         if (page.from() != null) BattleHud.text(cmd, "#RpgStnFrom", page.from());
         BattleHud.text(cmd, "#RpgStnTitle", page.title());
@@ -647,7 +668,7 @@ final class PageView {
             BattleHud.show(cmd, id + "N", purse);
             if (!purse) continue;
             String s = String.valueOf(has[i]);
-            int w = BattleHud.roomy(kit, s, 19);
+            int w = BattleHud.roomy(kit, s, 21);
             BattleHud.place(cmd, id, x, g.top() + down, g.w(), g.h());
             BattleHud.place(cmd, id + "N", x + g.w() + 6, no.top() + down, w, no.h());
             BattleHud.text(cmd, id + "N", s);
@@ -656,7 +677,7 @@ final class PageView {
         BattleHud.place(cmd, "#RpgStnDo", foot.left(), foot.top() + down, foot.w(), foot.h());
         boolean shut = raised >= 0 && raised < page.rows().size() && !page.rows().get(raised).open();
         BattleHud.text(cmd, "#RpgStnDo", note != null ? note : raised < 0 ? "Press a number, or click" : shut ? "Pick another one" : page.doing());
-        BattleHud.colour(cmd, "#RpgStnDo", note != null || shut ? BattleHud.RED : BattleHud.GOLD);
+        BattleHud.colour(cmd, "#RpgStnDo", note != null || shut ? RUBRIC : WRIT);
     }
 
     private static void row(UICommandBuilder cmd, Kit kit, Look look, Page.Row row, int i, int top, int high, List<String> lines, boolean raised, IntFunction<Seat> seats) {
@@ -665,8 +686,8 @@ final class PageView {
         Places.At r = p.at(bare), pic = p.at(bare + "Pic"), lip = p.at(bare + "Lip"), veil = p.at(bare + "Veil"), key = p.at(bare + "Key"), name = p.at(bare + "Name");
         int pad = kit.get("Lip").pad(), side = lip.w() - 2 * pad, off = (high - side) / 2 - (lip.top() + pad);
         BattleHud.place(cmd, id, r.left(), top, r.w(), high);
-        BattleHud.slab(cmd, kit, id + "Row", "Row", 0, 0, r.w(), high);
-        BattleHud.slab(cmd, kit, id + "On", "RowOn", 0, 0, r.w(), high);
+        BattleHud.slab(cmd, kit, id + "Row", "LeafRow", 0, 0, r.w(), high);
+        BattleHud.slab(cmd, kit, id + "On", "LeafOn", 0, 0, r.w(), high);
         BattleHud.show(cmd, id + "On", raised);
         BattleHud.place(cmd, id + "Pic", pic.left(), pic.top() + off, pic.w(), pic.h());
         BattleHud.place(cmd, id + "Lip", lip.left(), lip.top() + off, lip.w(), lip.h());
@@ -685,7 +706,7 @@ final class PageView {
             int words = BattleHud.roomy(kit, row.word(), ROW_PX), at = icon ? costText.left() : 10, w = at + words + 10;
             x -= w;
             BattleHud.place(cmd, id + "Cost", x, cost.top(), w, cost.h());
-            BattleHud.slab(cmd, kit, id + "CostPlate", "Pill", 0, 0, w, cost.h());
+            BattleHud.slab(cmd, kit, id + "CostPlate", "PillWood", 0, 0, w, cost.h());
             BattleHud.show(cmd, id + "CostPic", icon);
             if (icon) BattleHud.tex(cmd, id + "CostPic", row.price() == Page.Price.GOLD ? "Coin" : row.price() == Page.Price.DIE ? "Dice" : "Heart");
             BattleHud.place(cmd, id + "CostText", at, costText.top(), words, costText.h());
@@ -701,12 +722,12 @@ final class PageView {
         }
         BattleHud.place(cmd, id + "Name", name.left(), name.top(), x - 8 - name.left(), name.h());
         BattleHud.text(cmd, id + "Name", row.name());
-        BattleHud.colour(cmd, id + "Name", raised && row.open() ? BattleHud.NUM : row.open() ? BattleHud.INK : BattleHud.DIM);
+        BattleHud.colour(cmd, id + "Name", row.open() ? WRIT : FADED);
         for (int k = 0; k < ROW_LINES; k++) {
             BattleHud.show(cmd, id + "L" + k, k < lines.size());
             if (k >= lines.size()) continue;
             BattleHud.text(cmd, id + "L" + k, lines.get(k));
-            BattleHud.colour(cmd, id + "L" + k, row.open() ? BattleHud.CALM : row.why() == null ? BattleHud.DIM : BattleHud.RED);
+            BattleHud.colour(cmd, id + "L" + k, row.open() ? SCRIPT : row.why() == null ? FADED : RUBRIC);
         }
     }
 
@@ -745,7 +766,7 @@ final class PageView {
         int y = who.top();
         y = line(cmd, "#RpgTellWho", t.who(), t.who() != null, left, y, w, who.h());
         y = line(cmd, "#RpgTellWord", t.word(), t.word() != null && !turns, left, y, w, word.h());
-        if (t.word() != null) BattleHud.colour(cmd, "#RpgTellWord", t.mood() == Telling.Mood.BEST ? BattleHud.SIG : t.mood() == Telling.Mood.WORST ? BattleHud.RED : BattleHud.NUM);
+        if (t.word() != null) BattleHud.colour(cmd, "#RpgTellWord", t.mood() == Telling.Mood.BEST ? BEST : t.mood() == Telling.Mood.WORST ? RUBRIC : WRIT);
         y = line(cmd, "#RpgTellSum", t.sum() == null ? null : turns ? "Needs " + t.needs() + " or more" : t.sum(), t.sum() != null, left, y, w, sum.h());
         // (while the die turns everything keeps its place, unseen: the slab does not jump when it lands)
         List<String> said = t.lines().isEmpty() ? List.of() : p.wrap(String.join(" ", t.lines()), TOLD_PX, (int) (w / 1.04));
@@ -766,7 +787,7 @@ final class PageView {
                 y += chip.h() + CHIP_GAP;
             }
             BattleHud.place(cmd, id, x, y, cw, chip.h());
-            BattleHud.slab(cmd, kit, id + "Plate", "Pill", 0, 0, cw, chip.h());
+            BattleHud.slab(cmd, kit, id + "Plate", "PillWood", 0, 0, cw, chip.h());
             Seat s0 = c.seat() < 0 ? null : seats.apply(c.seat());
             BattleHud.tex(cmd, id + "Pic", s0 != null ? round(kit, s0.piece()) : thing(c.what()));
             BattleHud.place(cmd, id + "Pic", pic.left(), pic.top(), pic.w(), pic.h());
@@ -776,9 +797,8 @@ final class PageView {
             x += cw + CHIP_GAP;
         }
         if (n > 0) y += chip.h();
-        int high = Math.max(die ? d.top() + d.h() + 26 : 0, y + 18);
+        int high = leaf(cmd, kit, "#RpgTellPaper", Math.max(die ? d.top() + d.h() + 26 : 0, y + 20));
         BattleHud.place(cmd, "#RpgTellAll", all.left(), all.top(), all.w(), high);
-        BattleHud.slab(cmd, kit, "#RpgTellPlate", "Slab", 0, 0, all.w(), high);
     }
 
     /** A line of the tablet at y, shown or only given its place; where the next one begins. */
@@ -855,18 +875,25 @@ final class PageView {
         return out;
     }
 
-    // ================================================================================= the end of a run
+    // ================================================================================= the four who walk it: a journey's first page and its last
 
-    static final int BECAME = 5, NUMBERS = 4;
+    static final int BECAME = 5, NUMBERS = 4, SAYS_OF = 3, OF_PX = 18, OF_LINE = 24;
 
-    /** A spell and what it became. */
+    /** A spell and what it became; on the first page a move and what it costs. */
     record Became(String picture, String form, String spell) { }
 
-    /** One who walked it: how far they came, how many cards they held, what their spells became. */
-    record Walker(Seat seat, int level, int cards, List<Became> became) { }
+    /** One who walks it: how far they came, how many cards they hold, what their spells became; said: what is said of them, on the first page (null: nothing). */
+    record Walker(Seat seat, int level, int cards, List<Became> became, String said) {
+        Walker(Seat seat, int level, int cards, List<Became> became) {
+            this(seat, level, cards, became, null);
+        }
+    }
 
     /** How a run ended: the line under its title, the four, and up to four numbers with a word each. */
     record Ending(boolean won, String line, List<Walker> walkers, List<String[]> numbers, String doing) { }
+
+    /** A page with the four on it: the crest over its head, whether the wheel of light turns behind that, and the rest as above. */
+    record Four(String crest, boolean light, String line, List<Walker> walkers, List<String[]> numbers, String doing) { }
 
     /** A hero as the run's end shows it: its spells that have a form now. */
     static Walker walker(Seat seat, dev.fragment.rpg.rules.Unit u, int cards) {
@@ -875,6 +902,25 @@ final class PageView {
         if (u.sig != null) all.add(u.sig);
         for (Skill s : all) if (Deck.form(s) != null) became.add(new Became(Page.FORM + Deck.form(s), Deck.form(s), s.name));
         return new Walker(seat, u.level, cards, List.copyOf(became));
+    }
+
+    /** What is said of the player's own hero on the first page: the keeper's word for what the road is about. */
+    static final String YOURS = "What you lost is at the far end of the road.";
+
+    /** A hero as the first page shows it: who they are, in the story's own words, and what they can do already. */
+    static Walker starts(Seat seat, dev.fragment.rpg.rules.Unit u, String said) {
+        List<Became> knows = new ArrayList<>();
+        for (Skill s : u.kit) if (knows.isEmpty() && s.cost > 0) knows.add(new Became(Road.SKILL + s.name, s.name, s.cost + " mana"));     // (a plain blow everybody has)
+        if (u.classPower != null) knows.add(new Became(Road.SKILL + u.classPower.label, u.classPower.label, "Twice a day"));
+        if (u.sig != null) knows.add(new Became(Road.SKILL + u.sig.name, u.sig.name, "At full charge"));
+        return new Walker(seat, u.level, -1, List.copyOf(knows), said);
+    }
+
+    /** The first page of a journey: who walks it, and what lies before them. lands and stops: how many there are; left: how many fights may be lost and the road goes on. */
+    static Four begins(List<Walker> four, String mine, int lands, int stops, int left) {
+        String line = "You play the " + mine + ". " + List.of("Nobody", "One", "Two", "Three", "Four", "Five").get(Math.max(0, Math.min(5, four.size() - 1))) + (four.size() <= 2 ? " walks" : " walk") + " with you.";
+        return new Four("Crest_YourBand", false, line, four, List.of(new String[]{String.valueOf(lands), lands == 1 ? "land to cross" : "lands to cross"},
+                new String[]{String.valueOf(stops), "stops on the way"}, new String[]{String.valueOf(left), left == 1 ? "fight you may lose" : "fights you may lose"}), "Walk on when you are ready");
     }
 
     /** What the end's title says already, where the journey's own last line ends with it. */
@@ -889,61 +935,181 @@ final class PageView {
                 new String[]{String.valueOf(Math.round(e.minutes())), "minutes on the road"});
     }
 
+    static Four ending(Ending e) {
+        return new Four(e.won() ? "Crest_RoadIsYours" : "Crest_CarriedHome", e.won(), e.line(), e.walkers(), e.numbers(), e.doing());
+    }
+
     static void end(UICommandBuilder cmd, Kit kit, Look look, Ending e) {
+        four(cmd, kit, look, ending(e));
+    }
+
+    static void unfour(UICommandBuilder cmd) {
+        BattleHud.show(cmd, "#RpgEnd", false);
+        BattleHud.show(cmd, "#RpgParty", true);
+    }
+
+    /** Where everything of such a page stands: the four frames are as tall as the fullest of them needs, and the page as long as they are. */
+    private static final class Leaves {
+        final Four e;
+        final Places p;
+        final List<List<String>> says = new ArrayList<>();
+        /** How many of the four; from one frame to the next; how tall a frame is, where its rows begin, and by how much less the page is than the markup keeps room for. */
+        final int n, pitch, high, rows, up;
+        final Places.At page, one, crest, rays, number;
+
+        Leaves(Kit kit, Four e) {
+            this.e = e;
+            p = kit.places;
+            page = p.at("RpgEndPage");
+            one = p.at("RpgE0");
+            crest = p.at("RpgEndCrest");
+            rays = p.at("RpgEndRays");
+            number = p.at("RpgEn0");
+            n = Math.min(BattleHud.PARTY_ROWS, e.walkers().size());
+            pitch = p.at("RpgE1").left() - one.left();
+            int most = 0, lines = 0;
+            for (Walker w : e.walkers()) {
+                List<String> broken = w.said() == null ? List.of() : p.wrap(w.said(), OF_PX, (int) (p.at("RpgE0Say0").w() / 1.04));
+                says.add(broken);
+                lines = Math.max(lines, broken.size());
+                most = Math.max(most, Math.min(BECAME, w.became().size()));
+            }
+            Places.At form = p.at("RpgE0F0");
+            rows = lines == 0 ? form.top() : p.at("RpgE0Say0").top() + lines * OF_LINE + 8;
+            high = rows + Math.max(1, most) * (p.at("RpgE0F1").top() - form.top()) + FRAME;
+            up = one.h() - high;
+        }
+
+        int x(int i) {
+            return spread(i, n, one.w(), pitch - one.w(), page.w());
+        }
+
+        int numbers() {
+            return Math.min(NUMBERS, e.numbers().size());
+        }
+
+        int numberAt(int i) {
+            return spread(i, numbers(), number.w(), pitch - number.w(), page.w());
+        }
+    }
+
+    /** What of such a page there is no room for; empty for every one there is (PageTest). */
+    static List<String> cut(Kit kit, Four e) {
+        Leaves l = new Leaves(kit, e);
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < l.says.size(); i++) if (l.says.get(i).size() > SAYS_OF) out.add(e.walkers().get(i).said() + ": " + l.says.get(i).size() + " lines");
+        if (l.page.h() - l.up > l.page.h()) out.add("a page " + -l.up + " too long");
+        return out;
+    }
+
+    static void four(UICommandBuilder cmd, Kit kit, Look look, Four e) {
+        Leaves l = new Leaves(kit, e);
         Places p = kit.places;
         BattleHud.show(cmd, "#RpgEnd", true);
         BattleHud.show(cmd, "#RpgParty", false);
         BattleHud.show(cmd, "#RpgEndDim", true);
-        Places.At page = p.at("RpgEndPage"), one = p.at("RpgE0"), crest = p.at("RpgEndCrest"), rays = p.at("RpgEndRays");
-        BattleHud.tex(cmd, "#RpgEndCrest", e.won() ? "Crest_RoadIsYours" : "Crest_CarriedHome");
-        BattleHud.show(cmd, "#RpgEndRays", e.won());
+        BattleHud.tex(cmd, "#RpgEndCrest", e.crest());
+        BattleHud.show(cmd, "#RpgEndRays", e.light());
         BattleHud.text(cmd, "#RpgEndLine", e.line());
         BattleHud.text(cmd, "#RpgEndDo", e.doing());
-        int n = Math.min(BattleHud.PARTY_ROWS, e.walkers().size()), pitch = p.at("RpgE1").left() - one.left(), most = 0;
-        for (Walker w : e.walkers()) most = Math.max(most, Math.min(BECAME, w.became().size()));
-        Places.At form = p.at("RpgE0F0"), rule = p.at("RpgEndRule"), foot = p.at("RpgEndDo"), number = p.at("RpgEn0");
-        int high = form.top() + Math.max(1, most) * (p.at("RpgE0F1").top() - form.top()) + FRAME, up = one.h() - high;       // (what the markup keeps room for, less what there is)
-        BattleHud.place(cmd, "#RpgEndPage", page.left(), page.top() + up / 2, page.w(), page.h() - up);
-        BattleHud.place(cmd, "#RpgEndCrest", crest.left(), crest.top() + up / 2, crest.w(), crest.h());
-        BattleHud.place(cmd, "#RpgEndRays", rays.left(), rays.top() + up / 2, rays.w(), rays.h());
-        BattleHud.slab(cmd, kit, "#RpgEndPlate", "Slab", 0, 0, page.w(), page.h() - up);
+        Places.At form = p.at("RpgE0F0"), rule = p.at("RpgEndRule"), foot = p.at("RpgEndDo"), say = p.at("RpgE0Say0");
+        int up = l.up;
+        BattleHud.place(cmd, "#RpgEndPage", l.page.left(), l.page.top() + up / 2, l.page.w(), l.page.h() - up);
+        BattleHud.place(cmd, "#RpgEndCrest", l.crest.left(), l.crest.top() + up / 2, l.crest.w(), l.crest.h());
+        BattleHud.place(cmd, "#RpgEndRays", l.rays.left(), l.rays.top() + up / 2, l.rays.w(), l.rays.h());
+        leaf(cmd, kit, "#RpgEndPaper", l.page.h() - up);
         BattleHud.place(cmd, "#RpgEndRule", rule.left(), rule.top() - up, rule.w(), rule.h());
         BattleHud.place(cmd, "#RpgEndDo", foot.left(), foot.top() - up, foot.w(), foot.h());
+        int pitch = p.at("RpgE0F1").top() - form.top();
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
-            String id = "#RpgE" + i, bare = "RpgE" + i;
-            BattleHud.show(cmd, id, i < n);
-            if (i >= n) continue;
+            String id = "#RpgE" + i;
+            BattleHud.show(cmd, id, i < l.n);
+            if (i >= l.n) continue;
             Walker w = e.walkers().get(i);
-            BattleHud.place(cmd, id, spread(i, n, one.w(), pitch - one.w(), page.w()), one.top(), one.w(), high);
+            BattleHud.place(cmd, id, l.x(i), l.one.top(), l.one.w(), l.high);
             String cls = CLASSES.contains(w.seat().kind()) ? w.seat().kind() : "Band";
             for (String c : CLASSES) {
                 BattleHud.show(cmd, id + c, c.equals(cls));
-                if (c.equals(cls)) BattleHud.slab(cmd, kit, id + c, "Board_" + c, 0, 0, one.w(), high);
+                if (c.equals(cls)) BattleHud.slab(cmd, kit, id + c, "Board_" + c, 0, 0, l.one.w(), l.high);
             }
             BattleHud.tex(cmd, id + "Pic", w.seat().piece());
             BattleHud.text(cmd, id + "Name", w.seat().name());
-            BattleHud.text(cmd, id + "Kind", (w.seat().kind().equals(w.seat().name()) ? "Level " : w.seat().kind() + ", level ") + w.level());
-            BattleHud.text(cmd, id + "Cards", w.cards() == 0 ? "No cards" : w.cards() == 1 ? "1 card" : w.cards() + " cards");
-            BattleHud.show(cmd, id + "None", w.became().isEmpty());
+            boolean first = w.cards() < 0, same = w.seat().kind().equals(w.seat().name());
+            BattleHud.text(cmd, id + "Kind", first ? same ? "You" : w.seat().kind() : (same ? "Level " : w.seat().kind() + ", level ") + w.level());
+            BattleHud.text(cmd, id + "Cards", first ? "Level " + w.level() : w.cards() == 0 ? "No cards" : w.cards() == 1 ? "1 card" : w.cards() + " cards");
+            for (int k = 0; k < SAYS_OF; k++) {
+                List<String> said = l.says.get(i);
+                BattleHud.show(cmd, id + "Say" + k, k < said.size());
+                if (k < said.size()) BattleHud.text(cmd, id + "Say" + k, said.get(k));
+            }
+            BattleHud.show(cmd, id + "None", !first && w.became().isEmpty());
             for (int k = 0; k < BECAME; k++) {
                 String f = id + "F" + k;
                 BattleHud.show(cmd, f, k < w.became().size());
                 if (k >= w.became().size()) continue;
                 Became b = w.became().get(k);
+                BattleHud.place(cmd, f, form.left(), l.rows + k * pitch, form.w(), form.h());
                 BattleHud.tex(cmd, f + "Pic", piece(kit, look, "Mini_", b.picture()).startsWith("Mini_") ? piece(kit, look, "Mini_", b.picture()) : piece(kit, look, "Mini_", Road.SKILL + b.spell()));
                 BattleHud.text(cmd, f + "Name", b.form());
                 BattleHud.text(cmd, f + "From", b.spell());
             }
         }
-        int m = Math.min(NUMBERS, e.numbers().size());
         for (int i = 0; i < NUMBERS; i++) {
             String id = "#RpgEn" + i;
-            BattleHud.show(cmd, id, i < m);
-            if (i >= m) continue;
-            BattleHud.place(cmd, id, spread(i, m, number.w(), pitch - number.w(), page.w()), number.top() - up, number.w(), number.h());
+            BattleHud.show(cmd, id, i < l.numbers());
+            if (i >= l.numbers()) continue;
+            BattleHud.place(cmd, id, l.numberAt(i), l.number.top() - up, l.number.w(), l.number.h());
             BattleHud.text(cmd, id + "No", e.numbers().get(i)[0]);
             BattleHud.text(cmd, id + "Word", e.numbers().get(i)[1]);
         }
+    }
+
+    /** How such a page comes in, ms: the sheet rises, its crest falls to its place, the four stand up one after another with what they have, the numbers count up. */
+    static final long FOUR_IN = 2350;
+    private static final long SHEET = 240, CREST_AT = 160, CREST = 240, STANDS = 420, APART = 170, STAND_IN = 220, THING = 110, COUNT_AT = 1300, COUNT_APART = 170, COUNTS = 560;
+
+    /**
+     * The page so many ms after it was opened, over what {@link #four} has laid: only what moves then is sent. was: when it was drawn last (-1: never), so that what stands is left alone.
+     */
+    static void fourth(UICommandBuilder cmd, Kit kit, Four e, long was, long ms) {
+        Leaves l = new Leaves(kit, e);
+        int up = l.up / 2;
+        if (was < SHEET) BattleHud.place(cmd, "#RpgEndPage", l.page.left(), l.page.top() + up + rise(ms, 0, SHEET, 70), l.page.w(), l.page.h() - l.up);
+        if (was < CREST_AT + CREST) {
+            BattleHud.show(cmd, "#RpgEndCrest", ms >= CREST_AT);
+            BattleHud.place(cmd, "#RpgEndCrest", l.crest.left(), l.crest.top() + up - rise(ms, CREST_AT, CREST, 90), l.crest.w(), l.crest.h());
+            BattleHud.show(cmd, "#RpgEndRays", e.light() && ms >= CREST_AT + CREST);
+        }
+        for (int i = 0; i < l.n; i++) {
+            long from = STANDS + i * APART;
+            String id = "#RpgE" + i;
+            if (was < from + STAND_IN) {
+                BattleHud.show(cmd, id, ms >= from);
+                if (ms >= from) BattleHud.place(cmd, id, l.x(i), l.one.top() + rise(ms, from, STAND_IN, 54), l.one.w(), l.high);
+            }
+            int m = Math.min(BECAME, e.walkers().get(i).became().size());
+            for (int k = 0; k < m; k++) {
+                long at = from + STAND_IN + k * THING;
+                if (was < at) BattleHud.show(cmd, id + "F" + k, ms >= at);
+            }
+        }
+        for (int i = 0; i < l.numbers(); i++) {
+            long from = COUNT_AT + i * COUNT_APART;
+            if (was >= from + COUNTS) continue;
+            BattleHud.show(cmd, "#RpgEn" + i, ms >= from);
+            if (ms >= from) BattleHud.text(cmd, "#RpgEn" + i + "No", counted(e.numbers().get(i)[0], (ms - from) / (double) COUNTS));
+        }
+    }
+
+    /** How far something still is from its place: far when it begins, 0 once it is there. */
+    private static int rise(long ms, long from, long takes, int far) {
+        return (int) Math.round(far * (1 - ease(Math.max(0, Math.min(1, (ms - from) / (double) takes)))));
+    }
+
+    /** A number on its way up to what it is; what is no number stands at once. */
+    private static String counted(String s, double t) {
+        if (t >= 1 || !s.chars().allMatch(Character::isDigit) || s.isEmpty()) return s;
+        return String.valueOf(Math.round(Long.parseLong(s) * ease(Math.max(0, t))));
     }
 
     /** The same face small and round in its ring, if the kit has it so. */

@@ -34,6 +34,7 @@ W, H = 1920, 1080
 
 INK, DIM, GOLD, NUM, DARK = "#f2ead6", "#a4aec0", "#e2ac4a", "#ffecbe", "#1c1408"
 RED, BLUE, GREEN, SIG = "#ff7a66", "#7cc4ff", "#a6e88e", "#ffce60"
+WRIT, SCRIPT, RUBRIC = "#3a1a14", "#5f3824", "#a02418"        # the road's own pages are paper (tools/way_ui.py has the same inks): a name, what is said, what is in red
 BRIGHT, CALM = "#fbf6e8", "#ccd4e2"                        # what a move does; what explains it
 SHADE = "#000000(0.6)"
 
@@ -135,6 +136,16 @@ def sliced(id_, name, left, top, w, h, *kids, visible=None):
     """A 9-slice piece drawn w by h at left, top: the texture keeps its shadows, so it is drawn its pad larger."""
     pad = KIT[name].get("pad", 0)
     return group(id_, at(left - pad, top - pad, w + 2 * pad, h + 2 * pad), *kids, bg=patch(name), visible=visible)
+
+
+PAPER = 8                                                                      # a sheet's shadow lies so far round it
+
+
+def paper(id_, kind, w, h):
+    """A sheet of the road's paper: its side first, drawn out as far as the page is long (PageView.leaf), its head and its foot over the side's ends."""
+    head, side, foot = (size("Paper%s_%s" % (part, kind))[1] for part in ("Head", "Side", "Foot"))
+    return group(id_, at(-PAPER, -PAPER, w + 2 * PAPER, h + 2 * PAPER), group(id_ + "Side", at(0, head - 1, w + 2 * PAPER, h + 2 * PAPER - head - foot + 2), bg=tex("PaperSide_" + kind)),
+                 group(id_ + "Head", at(0, 0, w + 2 * PAPER, head), bg=tex("PaperHead_" + kind)), group(id_ + "Foot", at(0, h + 2 * PAPER - foot, w + 2 * PAPER, foot), bg=tex("PaperFoot_" + kind)))
 
 
 def flat(id_, name, left, top, w, h, visible=None):
@@ -632,31 +643,32 @@ STN_W, STN_H, STN_AT, STN_M = 648, 1000, (1214, 40), 28                         
 
 
 def panel():
-    """Something to answer, at the right, so that the place stays in sight: a title, what is said, a row for each thing to do (its
-    picture, its name, what it does, what it costs or the number a die must reach), and what the band carries at the foot."""
+    """Something to answer, at the right, so that the place stays in sight: a sheet of the road's own paper under a board with its title, what is said, a row for each
+    thing to do (its picture, its name, what it does, what it costs or the number a die must reach), and what the band carries at the foot."""
     rows, w = [], STN_W - 2 * STN_M
     for i in range(STATIONS):
         r = "RpgT%d" % i
-        rows.append(group(r, at(STN_M, 230 + 82 * i, w, 76),
-                          sliced(r + "Row", "Row", 0, 0, w, 76), sliced(r + "On", "RowOn", 0, 0, w, 76, visible=False),
+        rows.append(group(r, at(STN_M, 246 + 82 * i, w, 76),
+                          sliced(r + "Row", "LeafRow", 0, 0, w, 76), sliced(r + "On", "LeafOn", 0, 0, w, 76, visible=False),
                           *framed(r, 46, 9, 58, "Skill_Potion"),
-                          group(r + "Veil", at(47, 10, 56, 56), bg="#06090f(0.62)", visible=False),
+                          group(r + "Veil", at(47, 10, 56, 56), bg="#e6c890(0.62)", visible=False),
                           group(r + "Key", at(9, 24, 28, 28), bg=tex("Key_%d" % (i + 1))),
-                          label(r + "Name", at(118, 8, w - 250, 28), 21, INK),
-                          *[label("%sL%d" % (r, k), at(118, 36 + 23 * k, w - 134, 23), 18, CALM, bold=False, visible=False) for k in range(ROW_LINES)],
+                          label(r + "Name", at(118, 8, w - 250, 28), 22, WRIT, shade=None),
+                          *[label("%sL%d" % (r, k), at(118, 36 + 23 * k, w - 134, 23), 18, SCRIPT, shade=None, bold=False, visible=False) for k in range(ROW_LINES)],
                           group(r + "By", at(w - 150, 9, 28, 28), bg=tex("FaceR_Mage"), visible=False),
-                          group(r + "Cost", at(w - 110, 9, 98, 28), sliced(r + "CostPlate", "Pill", 0, 0, 98, 28), flat(r + "CostPic", "Coin", 6, 2, 24, 24),
-                                label(r + "CostText", at(35, 0, 60, 27), 18, NUM), visible=False), visible=False))
+                          group(r + "Cost", at(w - 110, 9, 98, 30), sliced(r + "CostPlate", "PillWood", 0, 0, 98, 30), flat(r + "CostPic", "Coin", 6, 3, 24, 24),
+                                label(r + "CostText", at(35, 0, 60, 29), 18, NUM), visible=False), visible=False))
     goods = []
     for k, g in enumerate(("Coin", "Food", "Flask")):
-        goods += [flat("RpgGood%d" % k, g, 36 + 92 * k, 931, 26, 26), label("RpgGood%dN" % k, at(68 + 92 * k, 930, 52, 28), 19, INK)]
+        goods += [flat("RpgGood%d" % k, g, 36 + 92 * k, 930, 28, 28), label("RpgGood%dN" % k, at(70 + 92 * k, 930, 52, 28), 21, WRIT, shade=None)]
+    pw, ph = size("Plank_Road")
     return group("RpgStn", at(top=0, w=W, h=H), group("RpgStnAll", at(*STN_AT, STN_W, STN_H),
-                 sliced("RpgStnPlate", "Board_Band", 0, 0, STN_W, STN_H), group("RpgStnSash", at(-14, 8, *size("SashWide_Road")), bg=tex("SashWide_Road")),
-                 label("RpgStnTitle", at(24, 16, STN_W - 48, 46), 30, NUM, "", "Center"),
-                 label("RpgStnFrom", at(34, 72, STN_W - 68, 24), 19, GOLD, shade=None),
-                 *[label("RpgStnL%d" % k, at(34, 100 + 25 * k, STN_W - 68, 25), 19, CALM, bold=False, visible=False) for k in range(SAID)],
-                 label("RpgStnAsk", at(34, 212, STN_W - 68, 28), 21, INK, visible=False),
-                 *rows, rule("RpgStnRule", 32, 920, STN_W - 64), *goods, label("RpgStnDo", at(300, 930, STN_W - 336, 28), 19, GOLD, "", "End"), piece=True),
+                 paper("RpgStnPaper", "Page", STN_W, STN_H), group("RpgStnPlank", at((STN_W - pw) // 2, -4, pw, ph), bg=tex("Plank_Road")),
+                 label("RpgStnTitle", at(24, 12, STN_W - 48, 46), 31, NUM, "", "Center"),
+                 label("RpgStnFrom", at(34, 84, STN_W - 68, 26), 20, RUBRIC, shade=None),
+                 *[label("RpgStnL%d" % k, at(34, 113 + 25 * k, STN_W - 68, 25), 19, SCRIPT, shade=None, bold=False, visible=False) for k in range(SAID)],
+                 label("RpgStnAsk", at(34, 226, STN_W - 68, 28), 22, WRIT, shade=None, visible=False),
+                 *rows, rule("RpgStnRule", 32, 920, STN_W - 64, "#7a4a30(0.60)"), *goods, label("RpgStnDo", at(300, 930, STN_W - 336, 28), 20, WRIT, "", "End", shade=None), piece=True),
                  visible=False)
 
 
@@ -671,19 +683,19 @@ def tell():
     chips = []
     for k in range(CHIPS):
         t = "RpgTk%d" % k
-        chips.append(group(t, at(TELL_M + 94 * k, 196, 88, 36), sliced(t + "Plate", "Pill", 0, 0, 88, 36), flat(t + "Pic", "Coin", 7, 6, 24, 24),
+        chips.append(group(t, at(TELL_M + 94 * k, 196, 88, 36), sliced(t + "Plate", "PillWood", 0, 0, 88, 36), flat(t + "Pic", "Coin", 7, 6, 24, 24),
                            label(t + "Text", at(36, 0, 60, 35), 20, INK), visible=False))
     blaze, shard = size("TwentyOurs_0")[0], size("Shatter_0")[0]
     round_ = lambda n: at(TELL_X - n // 2, TELL_Y - n // 2, n, n)
     shine = 236                                                                 # (its light ends where the words begin)
     return group("RpgTell", at(top=TELL_TOP - 60, w=TELL_W + 120, h=TELL_H + 180),
-                 group("RpgTellAll", at(60, 60, TELL_W, TELL_H), sliced("RpgTellPlate", "Slab", 0, 0, TELL_W, TELL_H), whole("RpgTellStud", "Stud", TELL_W // 2 - 20, -3),
+                 group("RpgTellAll", at(60, 60, TELL_W, TELL_H), paper("RpgTellPaper", "Tell", TELL_W, TELL_H),
                        group("RpgTellShineOurs", round_(shine), sprite("RpgTellShineStrip", "Shine_Ours", shine, shine, 14), visible=False),
                        group("RpgTellBlaze", round_(blaze), bg=tex("TwentyOurs_0"), visible=False),
-                       label("RpgTellWho", at(TELL_M, 18, TELL_W - TELL_M - 24, 26), 20, GOLD),
-                       label("RpgTellWord", at(TELL_M, 44, TELL_W - TELL_M - 24, 48), 36, NUM),
-                       label("RpgTellSum", at(TELL_M, 92, TELL_W - TELL_M - 24, 28), 21, INK),
-                       *[label("RpgTellL%d" % k, at(TELL_M, 126 + 27 * k, TELL_W - TELL_M - 24, 27), 20, CALM, bold=False, visible=False) for k in range(4)],
+                       label("RpgTellWho", at(TELL_M, 18, TELL_W - TELL_M - 24, 26), 20, RUBRIC, shade=None),
+                       label("RpgTellWord", at(TELL_M, 44, TELL_W - TELL_M - 24, 48), 38, WRIT, shade=None),
+                       label("RpgTellSum", at(TELL_M, 92, TELL_W - TELL_M - 24, 28), 21, WRIT, shade=None),
+                       *[label("RpgTellL%d" % k, at(TELL_M, 126 + 27 * k, TELL_W - TELL_M - 24, 27), 20, SCRIPT, shade=None, bold=False, visible=False) for k in range(4)],
                        *chips, piece=True),
                  group("RpgTellThrow", at(60, 60, TELL_M, 260), stone("RpgTell", 1, TELL_X + 66, TELL_Y - 62, DIE_LESS), dish("RpgTell", TELL_X, TELL_Y), stone("RpgTell", 0, TELL_X, TELL_Y, DIE_BIG),
                        group("RpgTellShard", at(TELL_X - shard // 2, TELL_Y - shard // 2, shard, shard), bg=tex("Shatter_0"), visible=False), needs("RpgTell", TELL_X, TELL_Y), visible=False),
@@ -691,12 +703,12 @@ def tell():
 
 
 # ---------------------------------------------------------------------------------------------------- the end of a run
-END_W, END_H, END_COL, END_TOP, BECAME = 1360, 742, 314, 236, 5
+END_W, END_H, END_COL, END_TOP, BECAME, SAYS_OF = 1360, 752, 314, 236, 5, 3
 
 
 def ending():
-    """How a run ended: its crest over the page's head, a line of the story, the four who walked it, each in their class's own frame with what they became, and four
-    numbers. After a win the wheel of light turns behind the crest."""
+    """The first page of a journey and its last, on the road's own paper: a crest over its head, a line, the four who walk it, each in their class's own frame (what is
+    said of them, what they can do or what it became), and four numbers. After a win the wheel of light turns behind the crest."""
     cols, stats = [], []
     x0 = (END_W - (4 * END_COL + 3 * 12)) // 2
     for i in range(PARTY_ROWS):
@@ -705,18 +717,19 @@ def ending():
                           *framed(e, 30, 30, 96, "Face_Mage"),
                           label(e + "Name", at(138, 34, END_COL - 158, 34), 24, NUM), label(e + "Kind", at(138, 68, END_COL - 158, 26), 18, INK, bold=False),
                           label(e + "Cards", at(138, 94, END_COL - 158, 26), 18, GOLD),
+                          *[label("%sSay%d" % (e, k), at(32, 136 + 24 * k, END_COL - 60, 24), 18, INK, bold=False, visible=False) for k in range(SAYS_OF)],
                           *[group("%sF%d" % (e, k), at(32, 142 + 56 * k, END_COL - 60, 52), flat("%sF%dPic" % (e, k), "Mini_Meteor", 0, 4, 42, 42), label("%sF%dName" % (e, k), at(54, 2, END_COL - 114, 26), 20, NUM),
                                   label("%sF%dFrom" % (e, k), at(54, 27, END_COL - 114, 22), 17, CALM, shade=None, bold=False), visible=False) for k in range(BECAME)],
                           label(e + "None", at(34, 144, END_COL - 64, 26), 18, CALM, "No spell evolved", shade=None, bold=False, visible=False), visible=False))
     for k in range(4):
         q = "RpgEn%d" % k
-        stats.append(group(q, at(x0 + (END_COL + 12) * k, 592, END_COL, 74), label(q + "No", at(0, 0, END_COL, 46), 36, NUM, "", "Center"), label(q + "Word", at(0, 44, END_COL, 26), 18, INK, "", "Center", shade=None), visible=False))
+        stats.append(group(q, at(x0 + (END_COL + 12) * k, 603, END_COL, 74), label(q + "No", at(0, 0, END_COL, 46), 38, RUBRIC, "", "Center", shade=None), label(q + "Word", at(0, 44, END_COL, 26), 19, WRIT, "", "Center", shade=None), visible=False))
     cw, ch = size("Crest_RoadIsYours")
     return group("RpgEnd", at(0, 0, right=0, bottom=0), dims("RpgEndDim"),
                  group("RpgEndAll", at(top=0, w=W, h=H), group("RpgEndRays", at(W // 2 - 380, 150 - 380, 760, 760), sprite("RpgEndRaysStrip", "Rays_Gold", 760, 760, 12), visible=False),
-                       group("RpgEndPage", at((W - END_W) // 2, END_TOP, END_W, END_H), sliced("RpgEndPlate", "Slab", 0, 0, END_W, END_H),
-                             label("RpgEndLine", at(60, 84, END_W - 120, 34), 23, INK, "", "Center"),
-                             *cols, *stats, rule("RpgEndRule", 18, 684, END_W - 36), label("RpgEndDo", at(60, 694, END_W - 120, 34), 21, GOLD, "", "Center"), piece=True),
+                       group("RpgEndPage", at((W - END_W) // 2, END_TOP, END_W, END_H), paper("RpgEndPaper", "Wide", END_W, END_H),
+                             label("RpgEndLine", at(60, 86, END_W - 120, 34), 24, WRIT, "", "Center", shade=None),
+                             *cols, *stats, rule("RpgEndRule", 40, 692, END_W - 80, "#7a4a30(0.60)"), label("RpgEndDo", at(60, 700, END_W - 120, 34), 21, RUBRIC, "", "Center", shade=None), piece=True),
                        group("RpgEndCrest", at((W - cw) // 2, 6, cw, ch), bg=tex("Crest_RoadIsYours"))),
                  visible=False)
 

@@ -236,9 +236,11 @@ final class OnFoot implements Questions.Host {
         log("begins for %s in %s (seed %d), %s, step %s, the band in things of land %d", player.getUsername(), realm.land(), realm.seed(), where(), journey.step(), step());
         carefully("the journey's beginning", () -> {
             piece("the voices at the gate", () -> ear.begins(this));       // voice
+            unread = journey.where().passed() == 0 && journey.step() == Journey.Step.WALK && !fresh;
             onward();
             piece("the land's name", this::arrived);
             long[] busy = {ARRIVES + Moment.LAND};
+            arrivedAt = System.currentTimeMillis() + ARRIVES + Moment.LAND + 400;
             if (fresh) piece("the band's better things", () -> busy[0] = Math.max(busy[0], Arms.shows(this)));
             later(busy[0], () -> piece("the map as he comes in", () -> unfold(true, false)));      // (the land's name and what the band has now; then the way before them)
         });
@@ -1508,6 +1510,72 @@ final class OnFoot implements Questions.Host {
         return out;
     }
 
+    /** A page with the four on it is laid and comes in. still: it is open yet. */
+    private void opens(UICommandBuilder cmd, PageView.Four page, java.util.function.BooleanSupplier still) {
+        PageView.four(cmd, kit, look, page);
+        long now = System.currentTimeMillis();
+        if (!calm()) PageView.fourth(cmd, kit, page, -1, 0);
+        hud.send(cmd);
+        if (!calm()) runners.add(PageCue.opens(kit, page, now, hud::send, still));
+    }
+
+    // ---- the first page: who walks it
+
+    /** The first page is still to come: the journey has just begun, and it waits until the band is together (the meeting at the gate). */
+    private boolean unread;
+    /** Since when it is open, and where he stood then; since when nothing has been in its way. 0: not. */
+    private long bandSince, bandFree;
+    private Vector3d bandAt;
+    /** So long it stays at most, so long it cannot be walked out of, and how far he walks to have it gone; how long all must be quiet before it comes, ms. */
+    private static final long BAND_ON = 14_000, BAND_READ = 4200, BAND_QUIET = 700;
+    private static final double BAND_OFF = 5;
+
+    /** Whether the first page is open: the road's own screen is put away for it, and nobody begins to speak. */
+    private boolean firstPage() {
+        return bandSince > 0;
+    }
+
+    private void first(Vector3d at, long now) {
+        if (firstPage()) {
+            long on = now - bandSince;
+            if (state != State.WALK || out || crossing || on > BAND_ON || on > BAND_READ && flat(at, bandAt) > BAND_OFF) firstOff();
+            return;
+        }
+        if (!unread) return;
+        if (journey.where().passed() > 0 || journey.step() != Journey.Step.WALK) {         // the road has begun without it
+            unread = false;
+            return;
+        }
+        if (state != State.WALK || out || crossing || map.up() || telling() || tablet() || now < arrivedAt || ear.goal(this) != null || ear.speaks(this)) {
+            bandFree = 0;
+            return;
+        }
+        if (bandFree == 0) bandFree = now;
+        if (now - bandFree < BAND_QUIET) return;
+        unread = false;
+        if (!hud.pages || !kit.has("Crest_YourBand")) return;
+        bandSince = now;
+        bandAt = new Vector3d(at);
+        List<PageView.Walker> four = new ArrayList<>();
+        for (BattleUnit u : band.members) {
+            dev.fragment.rpg.stage.Story.Hero h = u.player ? null : dev.fragment.rpg.stage.Story.defaults().hero(u.shown());
+            four.add(PageView.starts(PageView.seat(look, kit, u), u.unit, u.player ? PageView.YOURS : h == null ? null : h.line()));
+        }
+        way.bare();
+        way.send(now);
+        long mine = bandSince;
+        opens(new UICommandBuilder(), PageView.begins(four, band.members.get(band.mine).unit.def.name, dev.fragment.rpg.rules.RoadBook.defaults().lands.size(), journey.where().stops(), journey.lossesLeft()), () -> bandSince == mine);
+        log("the first page: %s", four.stream().map(w -> w.seat().name() + " (" + w.seat().kind() + ")").toList());
+    }
+
+    private void firstOff() {
+        bandSince = 0;
+        bandAt = null;
+        UICommandBuilder cmd = new UICommandBuilder();
+        PageView.unfour(cmd);
+        hud.send(cmd);
+    }
+
     private void over() {
         if (readFirst(this::over)) return;
         Journey.End e = journey.end();
@@ -1521,8 +1589,7 @@ final class OnFoot implements Questions.Host {
             for (int i = 0; i < band.members.size(); i++) four.add(PageView.walker(PageView.seat(look, kit, band.members.get(i)), band.members.get(i).unit, journey.run().cards(i).size()));
             UICommandBuilder cmd = new UICommandBuilder();
             BattleHud.ribbon(cmd, kit, null, null, null);
-            PageView.end(cmd, kit, look, new PageView.Ending(e.won(), PageView.line(e), four, PageView.numbers(e), "You go home in a moment"));
-            hud.send(cmd);
+            opens(cmd, PageView.ending(new PageView.Ending(e.won(), PageView.line(e), four, PageView.numbers(e), "You go home in a moment")), () -> state != State.DONE);
             says.clear();                       // the page says it
             long home = System.currentTimeMillis() + 15000;
             runners.add(now -> {
@@ -1597,7 +1664,8 @@ final class OnFoot implements Questions.Host {
         piece("the evening's light", () -> light(store, dt));
         piece("the road's sounds", () -> heard.tick(store, me, at, fire(), skyHour(), now));
         standDue(store, now);
-        piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
+        piece("the voices on the road", () -> ear.tick(this, store, now, at, state == State.WALK && !out && !firstPage() && (waiting == null || site == null || flat(at, site.fightAt()) > 24)));      // voice
+        piece("the first page", () -> first(at, now));
         switch (state) {
             case WALK -> {
                 if (crossing || out || !led(store, me, at, moving, now, dt) || state != State.WALK || out) break;
@@ -1618,11 +1686,11 @@ final class OnFoot implements Questions.Host {
         nobodyAsks(now);
         boolean walks = state == State.WALK && !out;
         mapped(at, now);
-        if (!walks || map.up()) way.hide();
+        if (!walks || map.up() || firstPage()) way.hide();
         else way.hand(hintA, hintB, hintKey);
-        if (state != State.ASK) tell(now);
+        if (state != State.ASK && !firstPage()) tell(now);
         slate(!walks);
-        carries(walks, now);
+        carries(walks && !firstPage(), now);
         way.send(now);
         if (!look.walk("screen") && state != State.ASK) plainly(way.now());
     }
@@ -1725,6 +1793,10 @@ final class OnFoot implements Questions.Host {
 
     /** F, or key 1 on the road: what is near is used. */
     void use() {
+        if (firstPage()) {
+            key(0);
+            return;
+        }
         if (state != State.WALK || out || !pressed()) return;
         if (hintA == null && ear.use(this)) return;     // voice
         Vector3d at = band.members.get(band.mine).pos;
@@ -1843,7 +1915,9 @@ final class OnFoot implements Questions.Host {
     }
 
     void key(int cell) {
-        if (state == State.ASK && asking != null) asking.key(cell);
+        if (firstPage()) {                                  // any key has read it
+            if (System.currentTimeMillis() - bandSince > 900) firstOff();
+        } else if (state == State.ASK && asking != null) asking.key(cell);
         else if (state == State.TELL) tablet.read();
         else if (cell == 0) use();
         else if (cell == 1) map();
@@ -2024,7 +2098,7 @@ final class OnFoot implements Questions.Host {
             picturedOf = of;
             picturedCards = cards;
             long t = System.nanoTime();
-            v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPlate")[0]));
+            v = Shot.best(new Cells(world).seen(), s, cards && whose >= 0 ? Shot.Frame.aside(look.fov(), cardsEnd()) : cards ? Shot.Frame.open(look.fov()) : Shot.Frame.beside(look.fov(), kit.places.screen("RpgStnPaper")[0]));
             log("a picture of %s from %s, %d of %d with it, in %d ms%s", s.what(), Shot.words(s, v), v.seen(), s.also().size(), (System.nanoTime() - t) / 1_000_000, v.good() ? "" : "; no good place: " + String.join(", ", v.wrong()));
         } catch (RuntimeException e) {
             Quiet.once("the picture of a question", e);
@@ -2211,8 +2285,9 @@ final class OnFoot implements Questions.Host {
         moment(Moment.of(kit, realm.def.name(), realm.def.line()), ARRIVES, Moment.LAND);
     }
 
-    /** So long he looks down the road before the land's name comes, ms. */
+    /** So long he looks down the road before the land's name comes, ms; when that is gone again. */
     private static final int ARRIVES = 900;
+    private long arrivedAt;
 
     /** Something stands on the tablet to be read; something is being told under what to do. */
     boolean tablet() {

@@ -417,6 +417,11 @@ final class Voices implements JourneyEar {
     }
 
     @Override
+    public boolean speaks(OnFoot o) {
+        return speech.busy();
+    }
+
+    @Override
     public boolean holds(OnFoot o, int seat) {
         return gate != null && gate.place(seat) != null;
     }
