@@ -1168,7 +1168,7 @@ final class OnFoot implements Questions.Host {
         for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) taken.add(band.members.get(i).pos);
         int nth = 0, stands = 0;
         for (Runner r : runners) {
-            if (!(r instanceof PieceCue p) || !p.keep || !p.look.stays() || !p.there()) continue;
+            if (!(r instanceof PieceCue p) || !p.keep || !p.look.stays() || !p.there() || !p.ours()) continue;      // (the bear the Void let go of sleeps on where it lay)
             Vector3d to = aside(at, eye, yaw, nth++ % 2 == 0 ? 1 : -1, taken);
             if (to == null) {
                 p.goes(System.currentTimeMillis());                     // no room beside the way: it goes

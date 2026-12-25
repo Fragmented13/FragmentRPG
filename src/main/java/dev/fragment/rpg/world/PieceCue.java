@@ -66,6 +66,11 @@ final class PieceCue implements Runner {
         }
     }
 
+    /** A thing of ours, and not a creature of the game's that lies there (SceneCue, "lies"). */
+    boolean ours() {
+        return look.model().startsWith("Rpg_");
+    }
+
     /** The yaw that turns a thing's painted side from one place toward another. */
     static float toward(Vector3d from, Vector3d to) {
         return (float) Math.atan2(-(to.x - from.x), -(to.z - from.z));

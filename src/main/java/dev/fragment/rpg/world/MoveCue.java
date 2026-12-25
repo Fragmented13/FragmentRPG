@@ -34,6 +34,15 @@ import java.util.Set;
 final class MoveCue {
     private MoveCue() { }
 
+    /** Whoever stepped aside for one who ran goes back to its own seat. */
+    private static void waysMade(Battle b, long now, int ms) {
+        for (BattleUnit o : b.all()) {
+            if (!o.madeWay) continue;
+            o.madeWay = false;
+            if (o.live() && !o.player) slide(b, new Slide(b, o, new Vector3d(o.pos), new Vector3d(o.seat), now, ms, false, false, null));
+        }
+    }
+
     static void play(Battle b, Cue c, long now) {
         if (c.what.equals("arrive")) {          // what a splitting elite left: it is not in the fight's picture yet
             b.arrive(c.unit, c.other, c.lasts, now, c.text);
@@ -93,16 +102,16 @@ final class MoveCue {
                     return;
                 }
                 Vector3d home = u.way != null && u.way.elsewhere() ? u.way.place() : new Vector3d(u.seat);     // home for now may be behind the enemies
+                if (!u.struckOut && u.slide == null && from.distanceSquared(home) < 0.0025) {                 // it is home already: a boss that fell sent it there (SceneCue.seated)
+                    waysMade(b, now, ms);
+                    return;
+                }
                 if (!u.player) {
                     if (from.distanceSquared(home) > 0.04) Battle.turn(b.store(), u.ref, Battle.yawToward(from, home));
                     Battle.pose(b.store(), u.ref, true);
                 }
                 slide(b, new Slide(b, u, from, home, now, ms, false, true, null));
-                for (BattleUnit o : b.all()) {
-                    if (!o.madeWay) continue;
-                    o.madeWay = false;
-                    if (o.live() && !o.player) slide(b, new Slide(b, o, new Vector3d(o.pos), new Vector3d(o.seat), now, ms, false, false, null));
-                }
+                waysMade(b, now, ms);
             }
             case "knockback" -> {
                 // how far: the stage's full shove times the hit's weight (a light hit a little, a critical further), less for a heavy body
