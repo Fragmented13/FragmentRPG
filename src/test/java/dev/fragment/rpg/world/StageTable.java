@@ -25,15 +25,22 @@ public final class StageTable {
             {{"duel"}, {"Mage"}, {"Wolf"}},
     };
 
+    /** The size a creature stands at in his game, beside its box: the one its look names (clips.json scale), else the middle of what the game draws its role at (its model asset's MinScale and MaxScale, 0.8.3). */
     static double scale(String unit) {
+        Look.UnitLook l = LOOK.unit(unit);
+        if (l != null && l.scale() > 0) return l.scale();
         return switch (unit) {
             case "Wolf" -> 0.85;
             case "Bear" -> 1.075;
-            case "Trork Warrior", "Trork Doctor Witch", "Aberrant Brute" -> 1.1;
-            case "Trork Chieftain" -> 1.15;
+            case "Trork Warrior", "Trork Doctor Witch", "Aberrant Brute", "Trork Sentry", "Goblin Guardian" -> 1.1;
+            case "Trork Chieftain", "Goblin Miner" -> 1.15;
+            case "Goblin Burner" -> 1.2;
+            case "Goblin Mace" -> 1.4;
             default -> 1.0;
         };
     }
+
+    private static final Look LOOK = Look.load();
 
     /** A formation as Lineup stands it, away from the game: its names (the party by threat, then the enemies), seats, ranks and shot. */
     record Stood(List<String> names, List<Boolean> back, List<Stage.Seat> seats, Stage.Shot shot, int party, double partySpread, double enemySpread) { }

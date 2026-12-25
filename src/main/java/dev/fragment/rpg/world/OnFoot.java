@@ -1033,7 +1033,7 @@ final class OnFoot implements Questions.Host {
         waiting = w;
         dueFoes = List.of();
         log("%d wait at clearing %d, %s", w.foes.size(), siteAt, w.doing);
-        Battle.foresee(look, store, band.members, w.foes);
+        Battle.foresee(look, kit, store, band.members, w.foes);
     }
 
     /** They are met: the rules hear how, and the fight begins (or they scatter). */

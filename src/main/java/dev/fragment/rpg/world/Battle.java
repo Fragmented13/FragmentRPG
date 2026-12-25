@@ -1101,11 +1101,18 @@ final class Battle {
         return out;
     }
 
+    /** Where the plates of these enemies lie on the screen at their largest. */
+    private static Stage.Corner corner(Kit kit, List<BattleUnit> foes) {
+        List<Unit> all = new ArrayList<>();
+        for (BattleUnit u : foes) all.add(u.unit);
+        return BattleHud.corner(kit, Moments.starOf(all) != null, foes.size());
+    }
+
     /** A band and those who wait for it on the road: how they will stand is worked out before they meet. */
-    static void foresee(Look look, Store<EntityStore> store, List<BattleUnit> band, List<BattleUnit> foes) {
+    static void foresee(Look look, Kit kit, Store<EntityStore> store, List<BattleUnit> band, List<BattleUnit> foes) {
         List<Double> threat = new ArrayList<>();
         for (BattleUnit u : band) threat.add(u.unit.def.threat);
-        Lineup.ahead(look, sizes(store, band), backs(band), threat, sizes(store, foes), backs(foes));
+        Lineup.ahead(look, sizes(store, band), backs(band), threat, sizes(store, foes), backs(foes), corner(kit, foes));
     }
 
     /**
@@ -1121,9 +1128,7 @@ final class Battle {
             threat.add(party.get(i).unit.def.threat);
             if (party.get(i).player) hero = i;
         }
-        List<Unit> all = new ArrayList<>();
-        for (BattleUnit u : foes) all.add(u.unit);
-        Stage.Corner corner = BattleHud.corner(kit, Moments.starOf(all) != null, foes.size());
+        Stage.Corner corner = corner(kit, foes);
         if (middleAt != null) {         // on foot the middle is given: the hero's seat, which the lane is laid from, follows from it
             Lineup first = Lineup.lay(look, world, middleAt, facing, mine, mineBack, threat, hero, theirs, theirsBack, look.ranks(), corner);
             Stage.Seat h = first.party.get(hero);
@@ -1217,7 +1222,7 @@ final class Battle {
     }
 
     /** How much nearer the eye must come for it to be worth their walk, of its distance to a whole formation. */
-    private static final double WORTH = 0.04;
+    static final double WORTH = 0.04;
 
     /** Some of them have fallen: those that are left stand in the middle of their side, if the picture comes nearer to everybody by it. */
     void closeUp(int ms, long now) {
@@ -1229,14 +1234,16 @@ final class Battle {
         List<BattleUnit> standing = new ArrayList<>();
         List<Stage.Size> sizes = new ArrayList<>();
         List<Boolean> back = new ArrayList<>();
+        List<Stage.Seat> was = new ArrayList<>();
         for (BattleUnit u : foes) {
             if (!u.live() || u.down || u.unit.hp <= 0 || u.removeAt >= 0) continue;
             standing.add(u);
             sizes.add(u.look.box().scaled(Lineup.scale(store(), u.ref)));
             back.add(u.row() == UnitDef.Rank.BACK);
+            was.add(u.comes != null ? null : u.laid != null ? u.laid : u.place);
         }
         if (standing.isEmpty()) return;
-        Lineup l = lineup.again(look, sizes, back);
+        Lineup l = lineup.again(look, sizes, back, was, corner(kit, standing));
         if (nearer && l.shot.back() > lineup.shot.back() - WORTH) return;
         lineup = l;
         arena.enemySeats.clear();
