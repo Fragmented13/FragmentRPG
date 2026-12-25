@@ -70,18 +70,18 @@ row("Ice Coffin", "Frost Bolt", "Walls of ice close round it and stand until it 
 row("Black Ice", "Frost Bolt", "The ground of the whole rank turns to a sheet of ice and stays so for two turns.",
     {"travel": 240}, holds=[H("ice", "ground", "frost", where="rank")],
     whole=[sound("ice up", on="by")])
-row("Splinterfrost", "Frost Bolt", "The frost on it bursts, and shards fly from it into everyone beside it.",
-    {"travel": 240}, on=[("HARM", [mote("ice", from_="struck", n=4, ms=260, at=-220), hit(ICE)]), ("ILLS_END", [sound("ice down"), hit(ICE), jolt(1.4), ground("ice", stays="round")])])
+row("Splinterfrost", "Frost Bolt", "For an instant it stands in one great crystal. That breaks, and shards as long as an arm fly from it into everyone beside it.",
+    {"travel": 240}, on=[("HARM", [shot("splinter", from_="struck", ms=260, at=-240), hit(ICE)]), ("ILLS_END", [sound("ice down"), hit(P+"Ice_Breaks", at=-200), jolt(1.4), ground("ice", stays="round")])])
 row("Slow Fuse", "Explosion", "A round iron bomb sits on one enemy and swells at each hit it takes, until fire shows in its seams. Then one blast goes off from that body.",
     {"reach": "drop", "windup": 300, "travel": 200, "hits": 260, "spread": [0, 110, 110, 110, 110], "recoil": 440, "linger": 260, "settle": 600, "lay": {"reach": "none", "windup": 400, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
     lay=[sound("fuse", on="by", at=400), shot("bomb", "arc", ms=420)], fly=[], hit=[jolt(1.8, 200)], whole=[sound("burst", on="by"), ground("burnt", "around", on="first", stays="fight")],
     holds=[H("cast", "worn", "bomb", on="target", count="told")])
-row("Up in Flames", "Explosion", "First each burning enemy blows up by itself, one after another. Then the great blast.",
-    {"windup": 600, "travel": 300}, on=[("BURNS", [hit(FIRE), jolt(1, 66)]), ("HARM", [mote("fire", from_="struck", ms=200, at=-160), hit(FIRE)])], whole=[ground("scorch", on="foes", stays="round")])
+row("Up in Flames", "Explosion", "First each burning enemy goes up by itself, a jet of fire out of teeth of black rock. Then the great blast.",
+    {"windup": 600, "travel": 300}, on=[("BURNS", [hit(P+"Geyser"), jolt(1, 66)]), ("HARM", [mote("fire", from_="struck", ms=200, at=-160), hit(FIRE)])], whole=[ground("scorch", on="foes", stays="round")])
 row("Heads or Tails", "Explosion", "Two great coins of fire turn through the air: a sun, all heads, at their front rank, and a flame in blue, all tails, at their back.",
     {"reach": "shot", "windup": 500, "travel": 480}, die="split", fly=[shot("heads", "arc", on="front", ms=480), shot("tails", "arc", on="behind", ms=480, at=-60)])
-row("Obsidian Wall", "Lava Wave", "The lava stops before your band and stands as a wall of black glass. Each blow knocks a row off it.",
-    holds=[H("wall", "ground", "wall", on="band", where="before", count="n")], on=[("COUNTS", [hit(EARTH)])],
+row("Obsidian Wall", "Lava Wave", "The lava stops before your band and stands as stakes of black glass that point at them, fire still at their feet. Each blow breaks a stand of them.",
+    holds=[H("wall", "guest", "glass", on="band", where="before", count="n")], on=[("COUNTS", [hit(EARTH)])],
     whole=[sound("wall up", on="by", at=200)])
 row("Ashfall", "Lava Wave", "A black cloud with embers in it stands over their side; ash comes down out of it and turns the ground and the bodies grey.",
     whole=[ground("ash", "side", stays="round"), L("guest", "ash cloud", on="front", where="over", stays="round")], holds=[H("mark clumsy", "worn", "ash"), H("mark clumsy", "body", "plain", where="tint")])
@@ -97,8 +97,8 @@ row("Landslide", "Earth Armor", "Broad slabs of rock circle the ally. When they 
 row("Standing Stones", "Earth Armor", "A tall standing stone with moss on its head comes up out of the ground before each of your heroes, a spiral cut in it that glows.",
     holds=[H("shield", "worn", "menhir")],
     hit=[sound("wall up", on="by")])
-row("Stone Fists", "Earth Armor", "The ally's arms are rough stone twice their size, and each of its blows cracks the ground.",
-    holds=[H("shield", "worn", "fists")], on=[("STATUS", [hit(EARTH), ground("cracked", stays="round"), jolt(1.2)])],
+row("Stone Fists", "Earth Armor", "Two fists of rock, each as large as a chest, hang at the ally's sides and punch the air, and each of its blows cracks the ground.",
+    holds=[H("shield", "worn", "fists"), H("shield", "worn", "stone hands")], on=[("STATUS", [hit(EARTH), ground("cracked", stays="round"), jolt(1.2)])],
     hit=[sound("wall up", on="by")])
 row("Sinkhole", "Black Hole", "The ground falls in before their front rank and the ones at the back are dragged to it along the floor.",
     {"element": "earth"}, fly=[ground("pit", "before", on="front", stays="round")], on=[("MOVED", [move("dragged", ms=520)])],
@@ -129,8 +129,8 @@ row("Whirlwind", "Cleave", "Blades of steel run round him in a ring as he spins,
     gap=330, fly=[sound("spin", on="by"), move("spins", on="by", ms=300), hit(P+"Steel_Whirl", on="by")], whole=[ground("swept", "around", on="first", count="throws", stays="fight")], on=[("SPINS", [sound("spin", n=2)]), ("SPIN_STOPS", [L("clip", "guard", on="by")])])
 row("Red Harvest", "Cleave", "A red thread is pulled out of each enemy he hits and closes a wound of the hero it had hurt.",
     on=[("MENDED", [L("link", "red thread", from_="other", stays="700", kin="wound"), mote("blood", from_="other", n=2, kin="wound"), hit(HEAL_BLOOD, at=260)])], hit=[worn("petals", stays="round")])
-row("Cross Cut", "Cleave", "Two swings, one after the other, cross on one body, and a scorched X stays on the ground.",
-    {"travel": 500, "hits": 100, "recoil": 300, "linger": 150, "settle": 600, **lands(BLADE)}, gap=350, whole=[ground("cross", on="first", stays="fight"), jolt(1.4)])
+row("Cross Cut", "Cleave", "Two swings, one after the other, cross on one body: an X of light stands on it and bursts, and a scorched one stays on the ground.",
+    {"travel": 500, "hits": 100, "recoil": 300, "linger": 150, "settle": 600, **lands(BLADE)}, gap=350, whole=[hit(P+"Cross_X", on="first"), ground("cross", on="first", stays="fight"), jolt(1.4)])
 row("Clash", "Shatter", "Two dice meet over two locked blades, his and its. The ground between them splits and stays split.",
     {"windup": 600, "travel": 500}, gather=[sound("wall down", on="by", at=250), ground("split", "line", from_="by", at=250, stays="fight")], on=[("CONTEST", [worn("die", on="by", count="n", stays="1100"), worn("die", count="m", stays="1100"), jolt(1.6, 200), hit(STORM), move("knockback", on="by", kin="lost", at=200, ms=300)])])
 row("Broken Die", "Shatter", "Its die, split down the middle through its twenty, hangs over its head while its high rolls are lost, and splinters lie at its feet.",
@@ -140,8 +140,8 @@ row("Breaking Point", "Shatter", "Everything that clings to it bursts one after 
 row("War Banner", "Rally", "He drives a banner into the ground. It stands beside the band and is taller each turn.",
     holds=[H("banner", "guest", "banner", on="by", where="beside", count="n"), H("banner", "ground", "cracked", on="by", where="beside")],
     hit=[sound("banner", on="by")])
-row("Battle Cry", "Rally", "One roar, a ring burnt into the grass round him, and every other hero strikes, one right after another.",
-    {"windup": 350, "linger": 100, "settle": 600}, gap=350, hit=[ground("burnt", "around", on="by", stays="round"), jolt(1.4, 200)])
+row("Battle Cry", "Rally", "A great horn comes up over him and is blown at them, and every other hero strikes, one right after another.",
+    {"windup": 350, "linger": 100, "settle": 600}, gap=350, gather=[hit(P+"War_Horn", on="by")], hit=[ground("burnt", "around", on="by", stays="round"), jolt(1.4, 200)])
 row("One Die", "Rally", "One great die lies before the band with its number up. Whoever uses it takes it from there.",
     holds=[H("die", "guest", "great die", on="by", where="middle", count="n")], on=[("DIE_TAKEN", [mote("light", from_="by", n=3)])],
     hit=[sound("great die", on="by")])
@@ -194,8 +194,9 @@ row("Undying Light", "Revival", "A sun stands over the band. Who comes to the la
     hit=[sound("sun", on="by")])
 row("New Friend", "Revival", "The last one that fell gets up again and stands with your band.",
     {"windup": 900, "linger": 700, "settle": 600}, holds=[H("beast", "guest", on="band", where="front")])
+# (no beat of dark in it: at midnight the place's own lamps colour the whole ground, green, yellow and blue: seen in his game, Dec 24; and all of its light is one gold)
 row("Noon", "Revival", "The light goes up from the band, it is noon for a moment, and it comes down on every enemy.",
-    {"windup": 900, "linger": 300, "settle": 600}, gap=500, gather=[sound("sun", on="by", at=400), beat(650), mote("light", from_="band", n=3, ms=620, at=120), hour(12, at=650, ms=1500)], fly=[hit(P+"Sun_Falls")])
+    {"windup": 900, "linger": 300, "settle": 600, "effects": {"gather": "Rpg_Cast_Light", "land": HEAL_LIGHT}}, gap=500, gather=[sound("sun", on="by", at=400), mote("light", from_="band", n=3, ms=620, at=120), hour(12, at=350, ms=1100)], fly=[hit(P+"Sun_Falls")], on=[("MENDED", [hit(HEAL_LIGHT)])])
 # ------------------------------------------------------------------ Tank
 row("Battering Ram", "Shield Bash", "A ram's head of bronze bursts out of his shield. It flies over its friends' heads and lands on its back behind them, and has to walk home.",
     lands("none"), hit=[hit(P+"Ram_Head", at=-110), ground("blown", stays="round"), jolt(1.8, 200)], on=[("MOVED", [move("thrown", ms=560)])])
@@ -280,8 +281,8 @@ row("Stormshaft", "Piercing Shot", "A shaft of copper crackles in the body until
 row("Night Watch", "Skyfall", "Night falls for the round and a full moon stands over the band. Whoever steps up is lit by one arrow out of the dark.",
     {"windup": 800, "linger": 500, "settle": 600}, holds=[H("watch", "sky", "hour", on="by", size=23.5), H("watch", "guest", "moon", on="by", where="over")], lay=[shot("lit arrow", "up", on="by", ms=620)], fly=[shot("lit arrow", size=1.3, ms=260)], on=[("WATCHED", [hit(LIGHT)])],
     gather=[sound("dark", on="by")])
-row("Every Arrow", "Skyfall", "The sky falls on all of them, and every arrow that already stands in a body strikes again.",
-    {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1000)], fly=[sound("rain", on="by"), shot("arrow", "sky", n=4, ms=400)], on=[("HARM", [hit(ARROW), hit(CRIT)])], holds=[H("arrows", "worn", "pins", count="n")])
+row("Every Arrow", "Skyfall", "A whole sky of arrows hangs over them, points down, and falls, and every arrow that already stands in a body strikes again.",
+    {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600}, gather=[sound("dark", on="by"), beat(1000), L("guest", "arrow sky", on="front", where="over", stays="1000")], fly=[sound("rain", on="by"), shot("arrow", "sky", n=2, ms=400)], on=[("HARM", [hit(ARROW), hit(CRIT)])], holds=[H("arrows", "worn", "pins", count="n")])
 
 # what stands there by itself needs no ring of light at the cast
 NORING = ("Landslide", "Standing Stones", "Stone Fists", "Red Rag", "Laughing Stock", "Leap Behind", "Beat That", "Living Stone", "Wide Shield", "Unbroken Line", "Answer in Kind", "Through Me", "Fortress", "Falling Wall", "Giant", "Not Yet", "Brave Face", "Truce", "Veil", "Shared Burden")
@@ -326,7 +327,7 @@ def paint(name, size=1, turns=0): return S(name, "Loop", True, size, turns)
 ARROWS = [("arrow", ""), ("burning arrow", "_Fire"), ("frosted arrow", "_Ice"), ("copper arrow", "_Storm"), ("lit arrow", "_Light"), ("flint arrow", "_Earth"), ("void arrow", "_Void"), ("arcane arrow", "_Arcane"), ("long shaft", "_Long")]
 # (Dec 24) what flies is ours: design/render/casts6.py; whoever sends it off holds it before that (stage/Casts.held)
 SHOTS = [(word, S("Rpg_Cast_Arrow" + look, "Fly")) for word, look in ARROWS] + [("fireball", S("Rpg_Cast_Fire", "Fly")), ("hawk", D([*S("Rpg_Guest_Fire_Hawk", "Fly").items(), ("sits", [0.38, 0.05, 0.42])])), ("bomb", S("Rpg_Cast_Bomb", "Fly")), ("rock", S("Rpg_Shot_Rock", "Fly", size=1.25)), ("boulder", S("Rpg_Shot_Boulder", "Fly", size=1.3)), ("wasp", S("Rpg_Shot_Wasp", "Fly", size=1.1)), ("heads", S("Rpg_Shot_Heads", "Fly")), ("tails", S("Rpg_Shot_Tails", "Fly")),
-         ("harpoon", S("Rpg_Shot_Harpoon", "Fly")), ("boomerang", S("Rpg_Shot_Boomerang", "Fly", size=1.1)), ("shield", S("Rpg_Cast_Shield", "Fly"))]
+         ("harpoon", S("Rpg_Shot_Harpoon", "Fly")), ("splinter", S("Rpg_Shot_Splinter", "Fly")), ("boomerang", S("Rpg_Shot_Boomerang", "Fly", size=1.1)), ("shield", S("Rpg_Cast_Shield", "Fly"))]
 def G(model, size=1, clips=None, up=0, **k):
     d = D([("model", model)])
     if size != 1: d["size"] = size
@@ -335,11 +336,12 @@ def G(model, size=1, clips=None, up=0, **k):
     d.update(k); return d
 OURS = [("comes", "On"), ("idle", "Loop"), ("goes", "Off")]
 GUESTS = [("ember wolf", G("Rpg_Guest_Lava_Wolf", 1, [("comes", "On"), ("idle", "Loop"), ("runs", "Run"), ("strikes", "Bite"), ("goes", "Off")], comes=1000, goes=900, contact=383)),
-        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)), ("fallen star", G("Rpg_Guest_Fallen_Star", 1.15, OURS, painted=True, goes=500)), ("maw", G("Rpg_Guest_Maw", 1, OURS, painted=True, comes=400, goes=500)), ("stone faces", G("Rpg_Guest_Stone_Faces", 0.9, OURS, painted=True, comes=800, goes=500)), ("briars", G("Rpg_Guest_Briars", 0.95, OURS, painted=True, comes=700, goes=433)), ("bait", G("Rpg_Guest_Bait", 0.8, OURS, painted=True)),
+        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)), ("fallen star", G("Rpg_Guest_Fallen_Star", 1.15, OURS, painted=True, goes=500)), ("maw", G("Rpg_Guest_Maw", 1, OURS, painted=True, comes=400, goes=500)), ("stone faces", G("Rpg_Guest_Stone_Faces", 0.9, OURS, painted=True, comes=800, goes=500)), ("arrow sky", G("Rpg_Guest_Arrow_Sky", 1, OURS, 2.7, painted=True, comes=600, goes=300)), ("glass", G("Rpg_Guest_Glass", 1.3, OURS, painted=True, steps=2, comes=600, goes=400)),
+        ("briars", G("Rpg_Guest_Briars", 0.95, OURS, painted=True, comes=700, goes=433)), ("bait", G("Rpg_Guest_Bait", 0.8, OURS, painted=True)),
         ("ash cloud", G("Rpg_Guest_Ash_Cloud", 1, OURS, 3.4, painted=True, comes=700, goes=500)),
         ("scales", G("Rpg_Guest_Scales", 1.1, OURS, 2.5, painted=True, comes=1300)), ("sunflowers", G("Rpg_Guest_Sunflowers", 1, OURS, painted=True, comes=600, goes=400)), ("moon", G("Rpg_Guest_Moon", 0.9, OURS, 3.4, painted=True, comes=800, goes=500)),
         ("banner", G("Rpg_Guest_Banner", 1, OURS, painted=True, grows=0.14)), ("great die", G("Rpg_Guest_Great_Die", 1, OURS, painted=True, steps=20)),
-        ("firefly", G("Rpg_Guest_Firefly", 1.3, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
+        ("firefly", G("Rpg_Guest_Firefly", 1.6, OURS, 2.7, painted=True, bobs=True)), ("sun", G("Rpg_Guest_Sun", 0.8, OURS, 3.2, painted=True)),
         ("great shield", G("Rpg_Guest_Great_Shield", 1.15, OURS, painted=True, steps=3)), ("standing arrows", G("Rpg_Guest_Standing_Arrows", 1, OURS, painted=True, steps=6))]
 def line(model, long, size=1.0, sag=0):
     """A line of pieces laid end to end (design/render/last6.py): long: how long one is, texels."""

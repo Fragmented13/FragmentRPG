@@ -1657,5 +1657,45 @@
   "deep": 5.02,
   "tall": 2.32,
   "ground": true
+ },
+ "Rpg_Prop_War_Horn": {
+  "what": "A battle cry: a great horn, curved, bound in bronze, comes up over him and is blown at the enemy; the sound of it goes out in rings.",
+  "clip": "Play",
+  "ms": 1067,
+  "breakMs": 900,
+  "wide": 6.65,
+  "deep": 5.32,
+  "tall": 4.33,
+  "ground": true
+ },
+ "Rpg_Prop_Cross_X": {
+  "what": "A cross cut: two cuts of light as long as a man, one across the other, stand on the body, glow red at their edges, and burst.",
+  "clip": "Play",
+  "ms": 867,
+  "breakMs": 700,
+  "wide": 4.24,
+  "deep": 4.06,
+  "tall": 2.5,
+  "ground": true
+ },
+ "Rpg_Prop_Ice_Breaks": {
+  "what": "The frost on it breaks: for an instant it stands in one great clear crystal; then that goes into a dozen pieces.",
+  "clip": "Play",
+  "ms": 1167,
+  "breakMs": 1000,
+  "wide": 5.8,
+  "deep": 4.86,
+  "tall": 2.5,
+  "ground": true
+ },
+ "Rpg_Prop_Geyser": {
+  "what": "A burning body goes up: the ground round its feet bursts into teeth of black rock, and out of it a jet of fire as high as a house, and glowing stones fall all round.",
+  "clip": "Play",
+  "ms": 1400,
+  "breakMs": 1233,
+  "wide": 4.05,
+  "deep": 4.15,
+  "tall": 2.5,
+  "ground": true
  }
 }

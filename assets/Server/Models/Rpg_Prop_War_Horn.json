@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/War_Horn.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/War_Horn_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -3.32,
+      "Y": 0.0,
+      "Z": -2.66
+    },
+    "Max": {
+      "X": 3.32,
+      "Y": 4.43,
+      "Z": 2.66
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/War_Horn/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

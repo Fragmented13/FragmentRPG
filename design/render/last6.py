@@ -1825,6 +1825,191 @@ def briars(body=None):
 GUESTS["briars"] = briars
 
 
+# ================================================================================================ 8. the last weak ones
+def arrow_sky(body=None):
+    """Every arrow: a whole sky of them hangs over that side, points down, trembling as if a string held them; then the string goes."""
+    r = Own("Guest_Arrow_Sky", loop=60, on=36, off=18, wide=256)
+    shaft_, head_, vane = (6, 62, 6), (13, 13, 13), (22, 20, 1)
+    wood, iron = matter(shaft_, OAK, 3, base=0.36, rise=0.1, planes=(9.0, 0.08), rim=0.24, grain=0.06), matter(head_, STEEL, 4, base=0.34, rise=0.24, planes=(6.0, 0.12), rim=0.34, grain=0.03)
+    cut = lambda face, w, h: (np.minimum(np.add.outer(np.arange(h)[::-1], np.arange(w)), np.add.outer(np.arange(h)[::-1], np.arange(w)[::-1])) < 6) if w > 6 and h > 6 else np.zeros((h, w), bool)
+    red = matter(vane, VANE, 5, base=0.28, rise=0.06, planes=None, rim=0.1, grain=0.06, cut=cut)
+    parts = [Box((0, 0, 0), shaft_, wood, None, False, True, ROUND), Box((0, -34, 0), head_, iron, q_mul(q_axis("x", 35.26), q_axis("z", 45)), False, True, ROUND), Box((0, 24, 0), vane, red, q_axis("y", 45), False, True, ("front", "back")), Box((0, 24, 0), vane, red, q_axis("y", -45), False, True, ("front", "back"))]
+    for i in range(11):
+        x, z = -92 + 46 * (i % 5) + 14 * ((i // 5) % 2), (-70, 0, 68)[i // 5] + 8 * math.sin(3.1 * i)
+        if i == 10:
+            x, z = 4, 62
+        y = 40 + 30 * rnd(i, 211, 0.0, 1.0)
+        q = q_mul(q_axis("z", rnd(i, 212, -7, 7)), q_axis("x", rnd(i, 213, -7, 7)))
+        late = 0.05 * ((7 * i) % 11)
+        shake = lambda t, i=i: np.array((1.4 * math.sin(TAU * (5 * t + i / 3.0)), 3.0 * math.sin(TAU * (t + i / 11.0)), 0))
+        there = np.array((x, y, z), float)
+        r.blocks(parts, lambda t, there=there, shake=shake: tuple(there + shake(t)), turn=lambda t, q=q: q,
+                 on=lambda k, t, there=there, shake=shake, late=late, q=q: (tuple(there + shake(t) + (0, 70 * (1 - D.out(min(1.0, max(0.0, (k - late) / 0.42)), 2.6)), 0)), q, min(1.0, max(0.02, 3.2 * (k - late))), k > late),
+                 off=lambda k, there=there, i=i, q=q: (tuple(there - (0, 330 * min(1.0, max(0.0, k * 1.5 - 0.03 * i)) ** 1.6, 0)), q, 1.0, k * 1.5 - 0.03 * i < 1.0))
+    return r
+
+
+def war_horn():
+    """A battle cry: a great horn, curved, bound in bronze, comes up over him and is blown at the enemy; the sound of it goes out in rings."""
+    r = Live("War_Horn", 64, 256)
+    horn = lambda s, seed: matter(s, ["#17131c", "#332a33", "#5a4b4c", "#8b7667", "#bba586", "#e2d2ad", "#fbf6e2"], seed, base=0.50, rise=0.24, planes=(8.0, 0.10), rim=0.28, grain=0.05)
+    band = lambda s, seed: matter(s, BRASS, seed, base=0.30, rise=0.2, planes=None, rim=0.34, grain=0.04)
+    parts, x, y, a = [], -74.0, 34.0, -58.0                                           # from the mouthpiece down, under and up to its bell
+    for i in range(7):
+        long_, thick = (22, 24, 25, 26, 27, 28, 24)[i], (9, 13, 18, 23, 29, 36, 46)[i]
+        s = (int(long_ + 0.36 * thick), thick, thick)
+        dx, dy = math.cos(math.radians(a)) * long_, math.sin(math.radians(a)) * long_
+        parts.append(Box((x + dx / 2, y + dy / 2, 0), s, horn(s, 3 + i), q_mul(q_axis("z", a), q_axis("x", 12 * i)), False, False, ROUND if i < 6 else M.FACES))
+        if i in (2, 4):
+            b = (8, thick + 7, thick + 7)
+            parts.append(Box((x + dx * 0.9, y + dy * 0.9, 0), b, band(b, 9), q_axis("z", a), False, False, ROUND))
+        x, y, a = x + dx, y + dy, a + 15.5
+    rim_ = (9, 56, 56)
+    parts.append(Box((x, y, 0), rim_, band(rim_, 7), q_axis("z", a - 10), False, False, M.FACES))
+    hole = (4, 38, 38)
+    parts.append(Box((x + 4, y + 2, 0), hole, matter(hole, COAL, 9, base=0.05, planes=None, rim=0.05), q_axis("z", a - 10), False, False, M.FACES))
+    y0, z0 = 176, 14
+    at = lambda f: (-10 + line((0, -30), (8, 6), (12, -8), (40, -4), (52, -20))(f), y0 + line((0, -90), (7, 10), (10, 0), (44, 2), (60, 40))(f) + 1.8 * math.sin(2.9 * f) * (10 <= f < 42), z0)
+    turn = lambda f: q_mul(q_axis("y", -14), q_axis("z", line((0, -30), (8, 10), (12, 4), (40, 2), (56, -20))(f)))
+    big = line((0, 0.2), (7, 1.18), (10, 1.0), (46, 1.0), (58, 0.05))
+    r.blocks(parts, lambda f: (at(f), turn(f), big(f) * (1 + 0.03 * math.sin(2.1 * f) * (10 <= f < 42)), f < 59))
+    r.flat(_ring(D.DUST, 38, 9, 8), lambda f: ((0, 1.6, 0), None, line((8, 0.5), (22, 2.0), (52, 3.2))(f), 8 <= f < 52), k=1.4, rest=LIE, both=True)       # the grass lies down before it
+    d = D.Ink(30, 72)                                                               # a bow of sound, open to where it came from
+    u, v = d.X + 34, d.Y - 36
+    rr = np.hypot(u, v)
+    fat = 5.2 * np.clip(1 - (np.abs(v) / 34.0) ** 2, 0, 1)
+    d.lay((np.abs(rr - 56) < fat + 1.4) & (np.abs(v) < 34), 1), d.lay(np.abs(rr - 56) < fat, 3), d.lay(np.abs(rr - 56.6) < fat * 0.5, 5)
+    bow = pics(d, D.GOLD)
+    for i in range(4):
+        born = 9 + 7 * i
+        g = lambda f, born=born: (f - born) / 22.0
+        r.flat(bow, lambda f, born=born, g=g: ((78 + 118 * g(f), y0 + 46 - 10 * g(f), z0 + 16), q_mul(LEAN, q_axis("z", 10)), (0.55 + 1.0 * g(f)) * (1 - ease(0.72, 1.0, g(f))) + 0.02, born <= f < born + 22), k=1.7)
+    return r
+
+
+def cross_x():
+    """A cross cut: two cuts of light as long as a man, one across the other, stand on the body, glow red at their edges, and burst."""
+    r = Live("Cross_X", 52, 256)
+    drawn = []
+    for f in range(4):
+        d = D.Ink(120, 26)
+        wide = (2.4, 9.4, 8.0, 6.0)[f]
+        edge = lambda w_, l_: d.spindle(60, 13 + 1.2 * np.sin((d.X - 60) / 17.0), 0, l_, w_, 0.60)
+        d.lay(edge(wide + 1.8, 59), 0), d.lay(edge(wide, 57), 2), d.lay(edge(wide * 0.74, 53), 4), d.lay(edge(wide * 0.42, 46), 6)
+        for j in range(9):
+            q = 16 + 11 * j
+            d.under(d.stroke(q, 13, q + rnd(j, 5 + f, -5, 5), 13 + rnd(j, 6 + f, 6, 12) * (1 if j % 2 else -1), 1.1, 0.3), 3)
+        drawn.append(pics(d, D.HOT))
+    for i, a in enumerate((42, -40)):
+        born = 1 + 5 * i
+        size = line((born, 0.2), (born + 3, 1.22), (born + 7, 1.0), (32, 1.0), (36, 1.2), (43, 0.04))
+        r.flat(drawn, lambda f, a=a, i=i, born=born, size=size: ((0, 74, 50 + 4 * i), q_mul(LEAN, q_axis("z", a)), (size(f), min(1.35, size(f)) * (1.25 if f < born + 5 else 1.0), 1), born <= f < 43), k=2.0, draw=lambda f, born=born: 0 if f - born < 1 else 1 if f - born < 7 else 2 + (f // 4) % 2)
+    r.flat(M.flash(D.HOT, 30, 13, 6), lambda f: ((0, 76, 62), q_mul(LEAN, q_axis("z", 6 * f)), line((5, 0.5), (8, 1.5), (14, 0.2))(f), 5 <= f < 14), k=2.0)
+    for i in range(12):
+        s = (20 - 3 * (i % 3), 6, 6)
+        b = math.radians((42, -40, 222, 140)[i % 4]) + rnd(i, 221, -0.3, 0.3)
+        r.blocks([Box((0, 0, 0), s, lit(s, D.HOT, 4 + i % 3, 0.60))], thrown((14 * math.cos(b) * (1 + i % 3), 74 + 14 * math.sin(b) * (1 + i % 3), 48), (rnd(i, 222, 2.0, 4.4) * math.cos(b), rnd(i, 223, 0.0, 2.0)), 2.0 + 3.0 * math.sin(b), 34, 46 + i % 6, (300, 260, 500), 3))
+    return r
+
+
+def splinter(body=None):
+    """A shard of ice as long as an arm, clear, both ends sharp, turning about itself, small ones after it."""
+    r = Fly("Shot_Splinter", loop=24)
+    way = q_axis("x", 90)
+    parts = spire(56, 22, 3, turn=way, base=0.40, blocks=2) + spire(30, 20, 7, turn=q_axis("x", -90), base=0.36, blocks=2)
+    r.blocks(parts, still(0, 0, 0), turn=lambda t: q_axis("z", 360 * t))
+    for i in range(4):
+        g = lambda t, i=i: (t + 0.25 * i) % 1.0
+        s = (8, 8, 13)
+        a = 1.57 * i + 0.5
+        r.blocks([Box((0, 0, 0), s, matter(s, ICE, 5 + i % 2, base=0.60, rim=0.34, planes=None))], lambda t, g=g, a=a: ((8 + 16 * g(t)) * math.cos(a), (8 + 16 * g(t)) * math.sin(a), -30 - 74 * g(t)), turn=lambda t, i=i: q_mul(q_axis("x", 360 * t + 40 * i), q_axis("z", 45)), size=lambda t, g=g: max(0.02, min(1.0, 5 * g(t)) * (1 - g(t) ** 2)))
+    return r
+
+
+def ice_breaks():
+    """The frost on it breaks: for an instant it stands in one great clear crystal; then that goes into a dozen pieces."""
+    r = Live("Ice_Breaks", 70, 512)
+    r.flat(M.scorch(92, 68, 9, ["#1a3a92", "#2468cc", "#38a2f0", "#74cffc", "#a8e4fe", "#d8f5ff", "#ffffff"], ICE), lying((0, 1.3, 6), line((3, 0.2), (8, 1.1), (12, 1), (58, 1), (69, 0))), k=1.7, rest=LIE, draw=lambda f: 0)
+    grow = line((0, 0.15), (4, 1.14), (7, 1.0), (13, 1.06))
+    for i, (x, z, high, wide, out) in enumerate(((0, 20, 150, 46, 0), (-34, 6, 104, 36, 15), (36, 8, 112, 36, -16))):
+        q = q_axis("z", out)
+        r.blocks(spire(high, wide, 3 + i, turn=q, base=0.36, two=False), lambda f, x=x, z=z: ((x, -6, z), None, (1.0, grow(f), 1.0), f < 13))
+    r.flat(M.flash(ICE, 32, 13, 6), lambda f: ((0, 80, 60), q_mul(LEAN, q_axis("z", 5 * f)), line((11, 0.6), (15, 2.1), (22, 0.1))(f), 11 <= f < 22), k=2.1)
+    r.flat(_ring(ICE, 38, 7, 5, (2, 4, 5)), lambda f: ((0, 2.6, 0), None, line((12, 0.3), (20, 1.6), (30, 2.7))(f), 12 <= f < 30), k=1.3, rest=LIE, both=True)
+    for i in range(14):
+        a = TAU * (i + 0.4) / 14
+        s = [(16, 40, 14), (12, 28, 11), (20, 24, 16), (9, 20, 9)][i % 4]
+        far = rnd(i, 231, 2.2, 5.2)
+        r.blocks([Box((0, 0, 0), s, matter(s, ICE, 3 + i % 4, base=0.44, planes=(8.0, 0.12), rise=0.14, rim=0.40, grain=0.015))], thrown((16 * math.cos(a), 40 + 60 * rnd(i, 232, 0, 1), 20 + 10 * math.sin(a)), (far * math.cos(a), 0.7 * far * math.sin(a) + 0.3), rnd(i, 233, 2.6, 6.4), 12, 58 + i % 9, (rnd(i, 234, -400, 400), 160, rnd(i, 235, -400, 400)), s[0] / 2.0))
+    return r
+
+
+def geyser():
+    """A burning body goes up: the ground round its feet bursts into teeth of black rock, and out of it a jet of fire as high as a house, and glowing stones fall all round."""
+    r = Live("Geyser", 84, 512)
+    r.flat(M.scorch(96, 72, 6, BASALT), lying((0, 1.3, 4), line((0, 0.2), (4, 1.12), (9, 1), (66, 1), (82, 0))), k=1.7, rest=LIE, draw=lambda f: 0 if f < 56 else 1)
+    high = line((0, -1.05), (4, 0.14), (7, 0), (54, 0), (72, -1.05))
+    for i in range(6):
+        a = TAU * (i + 0.5) / 6
+        q = q_mul(q_axis("y", -math.degrees(a) + 90), q_axis("x", 22))
+        way = turned(q, (0, 1.0, 0))
+        tall = (44, 58, 38)[i % 3]
+        r.blocks(spire(tall, 26, 5 + i % 3, turn=q, ramp=BASALT, base=0.32, blocks=2, two=False, planes=(8.0, 0.12), rim=0.28, grain=0.05, glow=False), lambda f, a=a, tall=tall, way=way, i=i: (tuple(np.array((44 * math.cos(a), -3, 38 * math.sin(a))) + way * tall * high(f - i % 2)), None, 1.0, f < 72))
+    _wall_of_flame(r, [(-16, 10, 2.0, 7, 1), (16, 12, 2.0, -7, 2), (0, 16, 3.4, 0, 0), (-34, 22, 1.4, 22, 3), (34, 24, 1.4, -22, 3)], 1.0, 0.0, 50)
+    for i in range(9):
+        a = TAU * (i + 0.2) / 9
+        s = [(15, 11, 14), (10, 9, 10), (12, 8, 12)][i % 3]
+        r.blocks([coal(s, 3 + i, BASALT)], thrown((8 * math.cos(a), 60, 14 + 8 * math.sin(a)), (rnd(i, 241, 1.2, 3.0) * math.cos(a), rnd(i, 242, 1.0, 2.6) * math.sin(a)), rnd(i, 243, 5.0, 9.4), 3 + i % 3, 66 + i, (420, 90, 300), s[1] / 2.0))
+    r.flat(M.flash(D.HOT, 26, 13), lambda f: ((0, 30, 40), None, line((0, 0.7), (3, 1.8), (8, 0.3))(f), f < 8), k=2.2)
+    return r
+
+
+GLASS = ["#07050c", "#131020", "#262040", "#443a6a", "#7668a4", "#b6a8dc", "#f0eaff"]
+
+
+def glass(body=None):
+    """An obsidian wall: two stands of black glass, long points toward the enemy like stakes, fire still in the cracks at their feet; a blow that it takes breaks one of them."""
+    r = Own("Guest_Glass", loop=120, on=36, off=24, steps=2, wide=256)
+    r.first = 2
+    spikes = ((62, 34, 0, 104, 26), (40, 20, -34, 78, 22), (54, 48, 30, 84, 22), (18, 8, 12, 62, 20))
+    for n, (z0, least) in enumerate(((36, 1), (-46, 2))):
+        parts = []
+        for i, (lean_, yaw, z, tall, wide) in enumerate(spikes):
+            q = q_mul(q_axis("y", yaw * (0.5 if i else 0) - 10 * n), q_axis("z", -lean_))
+            parts += spire(tall, wide, 3 + i + 2 * n, at=(-14 + 6 * i, 0, z), turn=q, ramp=GLASS, base=0.26, blocks=2, two=False, glow=False, planes=(8.0, 0.16), rim=0.46, grain=0.01)[:3]
+        foot = (64, 16, 88)
+        parts.append(Box((-6, 4, 0), foot, matter(foot, BASALT, 5 + n, base=0.32, planes=(9.0, 0.11), rim=0.28, grain=0.05, glow=(D.HOT, 9.0, 0.06, 0.30, 0.76)), None, False, True, ROUND))
+        burst = lambda k, z0=z0: ((10 * k, -100 * ease(0, 1, k), z0), q_axis("z", -30 * k), 1 - 0.4 * k, k < 0.97)
+        r.blocks(parts, still(0, 0, z0), least=least, comes=(0, -110, 0), pop=1.06, rises=0.5, late=0.12 * n, off=burst)
+    for i in range(4):
+        g = lambda t, i=i: (t + 0.25 * i) % 1.0
+        r.blocks([mote(D.HOT, 6)], lambda t, g=g, i=i: (-20 + 12 * i + 5 * math.sin(TAU * g(t)), 14 + 70 * g(t), -40 + 28 * i), turn=lambda t: CORNER, size=lambda t, g=g: max(0.02, math.sin(math.pi * g(t))), late=0.6)
+    return r
+
+
+def stone_hands(body=None):
+    """Stone fists: two fists of rock, each as large as a man's chest, hang at his sides, embers in their knuckles, and punch the air by turns."""
+    r = Own("Stone_Hands", loop=120, on=30, off=22)
+    rock = lambda s, seed, base=0.40: matter(s, ROCK, seed, base=base, rise=0.22, planes=(11.0, 0.12), rim=0.34, grain=0.07)
+    palm, wrist, thumb, fing, tip = (30, 38, 30), (20, 26, 24), (30, 11, 9), (17, 8, 31), (9, 8, 31)
+    p_, w_, t_, f_ = rock(palm, 3, 0.34), rock(wrist, 4, 0.28), rock(thumb, 5, 0.54), rock(fing, 6, 0.48)
+    k_ = matter(tip, ROCK, 7, base=0.44, rise=0.1, planes=None, rim=0.30, grain=0.05, glow=(D.HOT, 6.0, 0.10, 0.30, 0.74))
+    parts = [Box((0, 0, 0), palm, p_, None, False, False), Box((-23, -1, 0), wrist, w_, q_axis("z", 6), False, False), Box((4, -4, 18), thumb, t_, q_axis("z", 28), False, False)]
+    parts += [Box((20 + (2 if j in (1, 2) else 0), 15 - 10 * j, 0), fing, f_, None, False, False) for j in range(4)] + [Box((29 + (2 if j in (1, 2) else 0), 15 - 10 * j, 0), tip, k_, None, False, True) for j in range(4)]
+    punch = lambda t, p: max(0.0, math.sin(TAU * (t + p))) ** 8                       # by turns, once a loop each
+    for side, (x, y, z, late) in ((1, (30, -8, 30, 0.0)), (-1, (-44, 4, 6, 0.12))):
+        at = lambda t, side=side, x=x, y=y, z=z: np.array((x + 26 * punch(t, 0.25 * side) - 5 * punch(t + 0.08, 0.25 * side), y + 4 * math.sin(TAU * (t + 0.25 * side)), z))
+        turn = lambda t, side=side: q_mul(q_axis("y", -16), q_axis("z", 8 * math.sin(TAU * (t + 0.25 * side)) * (1 - punch(t, 0.25 * side))))
+        r.blocks(parts, lambda t, at=at: tuple(at(t)), turn=turn, comes=(0, -90, 0), pop=1.18, late=late, off=lambda k, at=at, side=side: (tuple(at(0) + (side * 14 * k, -96 * k * k, 0)), q_axis("z", side * -70 * k), 1 - ease(0.6, 1, k), k < 0.97))
+    return r
+
+
+SHOTS["splinter"] = splinter
+GUESTS.update({"arrow sky": arrow_sky, "glass": glass})
+WORN["stone hands"] = (stone_hands, "body", False)
+PROPS.update({"War_Horn": war_horn, "Cross_X": cross_x, "Ice_Breaks": ice_breaks, "Geyser": geyser})
+
+
 # ------------------------------------------------------------------------------------------------ into the pack
 def _built(make, body=PERSON):
     try:
@@ -1881,7 +2066,7 @@ def props(rows):
 
 
 # ------------------------------------------------------------------------------------------------ the look, before the game
-ON = {"menhir": "Tank", "die": "Warrior", "lion": "Warrior", "soak": "Tank", "hourglass": "Tank", "captured bolt": "Warrior", "jester": "Tank", "red rag": "Tank", "magnet": "Tank"}                                         # who wears what in the pictures; the rest: a Trork Warrior
+ON = {"stone hands": "Warrior", "menhir": "Tank", "die": "Warrior", "lion": "Warrior", "soak": "Tank", "hourglass": "Tank", "captured bolt": "Warrior", "jester": "Tank", "red rag": "Tank", "magnet": "Tank"}                                         # who wears what in the pictures; the rest: a Trork Warrior
 
 
 def _who(word):

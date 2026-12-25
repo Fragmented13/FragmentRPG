@@ -961,7 +961,8 @@ final class Evolved {
         Skill s = l.skill;
         Told lg = of(l);
         What call = lg.call == null ? null : lg.call.e.what();
-        Actions.Plan own = call == What.LIGHTNING ? p.actions.plan(p.k, u, s, true, p.opt.speed, STORM) : own(u, s, true, false);
+        boolean made = row(s) == null && lg.call == null && u == x.actor;        // a throw the rules make up for the move itself (the light that comes back down at noon): it flies as the move does
+        Actions.Plan own = call == What.LIGHTNING ? p.actions.plan(p.k, u, s, true, p.opt.speed, STORM) : made && comesDown(row(x.skill)) ? p.actions.plan(p.k, u, s, true, p.opt.speed, SILENT) : own(u, s, true, false);
         boolean guest = call == What.STRIKES, sky = call == What.LIGHTNING || call == What.ILL_BREAKS;
         boolean dash = runs(own) && !guest && !sky;
         int way = swarms(row(s)) ? own.travel : Math.max(CLOSE, Math.min(gap - (alone ? 80 : 20), dash ? Math.min(own.travel, 420) : Math.max(140, own.travel))), launch = hit - way;
@@ -973,8 +974,7 @@ final class Evolved {
         if (dice == null && l.roll != null && !lg.goesOn) roll(l, launch, 500);
         Clips.Clip c = guest || sky ? null : p.pick(u, dash ? "attack" : "release", s.name);
         if (!guest && !sky) p.put(Math.max(launch - (dash ? 0 : 60), hit - Math.max(way, c == null ? 0 : c.contact() + (dash ? 0 : way))), Cue.Kind.CLIP, dash ? "attack" : "release", u, null, 0, NONE, NONE, c == null ? null : c.name());
-        // a throw the rules make up for the move itself (the light that comes back down at noon) flies as the move does
-        boolean own1 = flies(l, row(s) == null && lg.call == null && u == x.actor ? row(x.skill) : row(s), own, launch, hit);
+        boolean own1 = flies(l, made ? row(x.skill) : row(s), own, launch, hit);
         if (dash && first != null) {
             p.put(launch, Cue.Kind.MOVE, own.reach, u, first, way, NONE, NONE, null);
         } else if (!own1 && !guest && !sky && first != null && !own.reach.equals("none")) {
@@ -1007,8 +1007,19 @@ final class Evolved {
     /** What a throw that an event called strikes with is lightning, whoever sent for it. */
     private static final com.google.gson.JsonObject STORM = new com.google.gson.JsonObject();
 
+    /** ... and what a throw is that shows by itself what lands (its row's fly has a hit: a column of sun): no landing of its element's over it. */
+    private static final com.google.gson.JsonObject SILENT = new com.google.gson.JsonObject();
+
     static {
         STORM.addProperty("element", "storm");
+        com.google.gson.JsonObject none = new com.google.gson.JsonObject();
+        none.addProperty("land", Casts.NONE);
+        SILENT.add("effects", none);
+    }
+
+    private static boolean comesDown(Forms.Row row) {
+        if (row != null) for (Forms.Line l : row.slot("fly")) if (l.does().equals("hit")) return true;
+        return false;
     }
 
     /** The body a throw that an event called strikes just now: whom that event's lines on "hits" are about. */

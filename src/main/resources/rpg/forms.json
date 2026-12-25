@@ -24,8 +24,8 @@
    "of": "Frost Bolt", "tells": "The ground of the whole rank turns to a sheet of ice and stays so for two turns.", "plan": {"travel": 240}, "whole": [{"do": "sound", "look": "ice up", "on": "by"}],
    "holds": [{"while": "ice", "do": "ground", "look": "frost", "where": "rank"}]},
   "Splinterfrost": {
-   "of": "Frost Bolt", "tells": "The frost on it bursts, and shards fly from it into everyone beside it.", "plan": {"travel": 240},
-   "on": {"HARM": [{"do": "mote", "look": "ice", "from": "struck", "n": 4, "ms": 260, "at": -220}, {"do": "hit", "look": "Rpg_Prop_Ice_Impact"}], "ILLS_END": [{"do": "sound", "look": "ice down"}, {"do": "hit", "look": "Rpg_Prop_Ice_Impact"}, {"do": "jolt", "size": 1.4, "ms": 133}, {"do": "ground", "look": "ice", "where": "spot", "stays": "round"}]}},
+   "of": "Frost Bolt", "tells": "For an instant it stands in one great crystal. That breaks, and shards as long as an arm fly from it into everyone beside it.", "plan": {"travel": 240},
+   "on": {"HARM": [{"do": "shot", "look": "splinter", "from": "struck", "where": "straight", "ms": 260, "at": -240}, {"do": "hit", "look": "Rpg_Prop_Ice_Impact"}], "ILLS_END": [{"do": "sound", "look": "ice down"}, {"do": "hit", "look": "Rpg_Prop_Ice_Breaks", "at": -200}, {"do": "jolt", "size": 1.4, "ms": 133}, {"do": "ground", "look": "ice", "where": "spot", "stays": "round"}]}},
   "Slow Fuse": {
    "of": "Explosion", "tells": "A round iron bomb sits on one enemy and swells at each hit it takes, until fire shows in its seams. Then one blast goes off from that body.",
    "plan": {"reach": "drop", "windup": 300, "travel": 200, "hits": 260, "spread": [0, 110, 110, 110, 110], "recoil": 440, "linger": 260, "settle": 600, "lay": {"reach": "none", "windup": 400, "travel": 0, "hits": 100, "recoil": 0, "linger": 500, "settle": 600}},
@@ -33,16 +33,16 @@
    "whole": [{"do": "sound", "look": "burst", "on": "by"}, {"do": "ground", "look": "burnt", "on": "first", "where": "around", "stays": "fight"}],
    "holds": [{"while": "cast", "do": "worn", "look": "bomb", "on": "target", "count": "told"}]},
   "Up in Flames": {
-   "of": "Explosion", "tells": "First each burning enemy blows up by itself, one after another. Then the great blast.", "plan": {"windup": 600, "travel": 300},
+   "of": "Explosion", "tells": "First each burning enemy goes up by itself, a jet of fire out of teeth of black rock. Then the great blast.", "plan": {"windup": 600, "travel": 300},
    "whole": [{"do": "ground", "look": "scorch", "on": "foes", "where": "spot", "stays": "round"}],
-   "on": {"BURNS": [{"do": "hit", "look": "Rpg_Prop_Fire_Burst"}, {"do": "jolt", "size": 1, "ms": 66}], "HARM": [{"do": "mote", "look": "fire", "from": "struck", "ms": 200, "at": -160}, {"do": "hit", "look": "Rpg_Prop_Fire_Burst"}]}},
+   "on": {"BURNS": [{"do": "hit", "look": "Rpg_Prop_Geyser"}, {"do": "jolt", "size": 1, "ms": 66}], "HARM": [{"do": "mote", "look": "fire", "from": "struck", "ms": 200, "at": -160}, {"do": "hit", "look": "Rpg_Prop_Fire_Burst"}]}},
   "Heads or Tails": {
    "of": "Explosion", "tells": "Two great coins of fire turn through the air: a sun, all heads, at their front rank, and a flame in blue, all tails, at their back.",
    "plan": {"reach": "shot", "windup": 500, "travel": 480}, "die": "split",
    "fly": [{"do": "shot", "look": "heads", "on": "front", "where": "arc", "ms": 480}, {"do": "shot", "look": "tails", "on": "behind", "where": "arc", "ms": 480, "at": -60}]},
   "Obsidian Wall": {
-   "of": "Lava Wave", "tells": "The lava stops before your band and stands as a wall of black glass. Each blow knocks a row off it.",
-   "whole": [{"do": "sound", "look": "wall up", "on": "by", "at": 200}], "holds": [{"while": "wall", "do": "ground", "look": "wall", "on": "band", "where": "before", "count": "n"}],
+   "of": "Lava Wave", "tells": "The lava stops before your band and stands as stakes of black glass that point at them, fire still at their feet. Each blow breaks a stand of them.",
+   "whole": [{"do": "sound", "look": "wall up", "on": "by", "at": 200}], "holds": [{"while": "wall", "do": "guest", "look": "glass", "on": "band", "where": "before", "count": "n"}],
    "on": {"COUNTS": [{"do": "hit", "look": "Rpg_Prop_Earth_Hit"}]}},
   "Ashfall": {
    "of": "Lava Wave", "tells": "A black cloud with embers in it stands over their side; ash comes down out of it and turns the ground and the bodies grey.",
@@ -60,8 +60,9 @@
    "of": "Earth Armor", "tells": "A tall standing stone with moss on its head comes up out of the ground before each of your heroes, a spiral cut in it that glows.",
    "plan": {"effects": {"land": "none"}}, "hit": [{"do": "sound", "look": "wall up", "on": "by"}], "holds": [{"while": "shield", "do": "worn", "look": "menhir"}]},
   "Stone Fists": {
-   "of": "Earth Armor", "tells": "The ally's arms are rough stone twice their size, and each of its blows cracks the ground.", "plan": {"effects": {"land": "none"}},
-   "hit": [{"do": "sound", "look": "wall up", "on": "by"}], "holds": [{"while": "shield", "do": "worn", "look": "fists"}],
+   "of": "Earth Armor", "tells": "Two fists of rock, each as large as a chest, hang at the ally's sides and punch the air, and each of its blows cracks the ground.",
+   "plan": {"effects": {"land": "none"}}, "hit": [{"do": "sound", "look": "wall up", "on": "by"}],
+   "holds": [{"while": "shield", "do": "worn", "look": "fists"}, {"while": "shield", "do": "worn", "look": "stone hands"}],
    "on": {"STATUS": [{"do": "hit", "look": "Rpg_Prop_Earth_Hit"}, {"do": "ground", "look": "cracked", "where": "spot", "stays": "round"}, {"do": "jolt", "size": 1.2, "ms": 133}]}},
   "Sinkhole": {
    "of": "Black Hole", "tells": "The ground falls in before their front rank and the ones at the back are dragged to it along the floor.", "plan": {"element": "earth"},
@@ -112,9 +113,9 @@
    "of": "Cleave", "tells": "A red thread is pulled out of each enemy he hits and closes a wound of the hero it had hurt.", "hit": [{"do": "worn", "look": "petals", "stays": "round"}],
    "on": {"MENDED": [{"do": "link", "look": "red thread", "from": "other", "kin": "wound", "stays": "700"}, {"do": "mote", "look": "blood", "from": "other", "kin": "wound", "n": 2}, {"do": "hit", "look": "Rpg_Prop_Mend_Blood", "at": 260}]}},
   "Cross Cut": {
-   "of": "Cleave", "tells": "Two swings, one after the other, cross on one body, and a scorched X stays on the ground.",
+   "of": "Cleave", "tells": "Two swings, one after the other, cross on one body: an X of light stands on it and bursts, and a scorched one stays on the ground.",
    "plan": {"travel": 500, "hits": 100, "recoil": 300, "linger": 150, "settle": 600, "effects": {"land": "Rpg_Prop_Blade_Slash"}}, "gap": 350,
-   "whole": [{"do": "ground", "look": "cross", "on": "first", "where": "spot", "stays": "fight"}, {"do": "jolt", "size": 1.4, "ms": 133}]},
+   "whole": [{"do": "hit", "look": "Rpg_Prop_Cross_X", "on": "first"}, {"do": "ground", "look": "cross", "on": "first", "where": "spot", "stays": "fight"}, {"do": "jolt", "size": 1.4, "ms": 133}]},
   "Clash": {
    "of": "Shatter", "tells": "Two dice meet over two locked blades, his and its. The ground between them splits and stays split.", "plan": {"windup": 600, "travel": 500},
    "gather": [{"do": "sound", "look": "wall down", "on": "by", "at": 250}, {"do": "ground", "look": "split", "from": "by", "where": "line", "at": 250, "stays": "fight"}],
@@ -129,7 +130,8 @@
    "of": "Rally", "tells": "He drives a banner into the ground. It stands beside the band and is taller each turn.", "hit": [{"do": "sound", "look": "banner", "on": "by"}],
    "holds": [{"while": "banner", "do": "guest", "look": "banner", "on": "by", "where": "beside", "count": "n"}, {"while": "banner", "do": "ground", "look": "cracked", "on": "by", "where": "beside"}]},
   "Battle Cry": {
-   "of": "Rally", "tells": "One roar, a ring burnt into the grass round him, and every other hero strikes, one right after another.", "plan": {"windup": 350, "linger": 100, "settle": 600}, "gap": 350,
+   "of": "Rally", "tells": "A great horn comes up over him and is blown at them, and every other hero strikes, one right after another.", "plan": {"windup": 350, "linger": 100, "settle": 600},
+   "gap": 350, "gather": [{"do": "hit", "look": "Rpg_Prop_War_Horn", "on": "by"}],
    "hit": [{"do": "ground", "look": "burnt", "on": "by", "where": "around", "stays": "round"}, {"do": "jolt", "size": 1.4, "ms": 200}]},
   "One Die": {
    "of": "Rally", "tells": "One great die lies before the band with its number up. Whoever uses it takes it from there.", "hit": [{"do": "sound", "look": "great die", "on": "by"}],
@@ -219,9 +221,10 @@
    "of": "Revival", "tells": "The last one that fell gets up again and stands with your band.", "plan": {"windup": 900, "linger": 700, "settle": 600},
    "holds": [{"while": "beast", "do": "guest", "on": "band", "where": "front"}]},
   "Noon": {
-   "of": "Revival", "tells": "The light goes up from the band, it is noon for a moment, and it comes down on every enemy.", "plan": {"windup": 900, "linger": 300, "settle": 600}, "gap": 500,
-   "gather": [{"do": "sound", "look": "sun", "on": "by", "at": 400}, {"do": "sky", "look": "beat", "ms": 650}, {"do": "mote", "look": "light", "from": "band", "n": 3, "ms": 620, "at": 120}, {"do": "sky", "look": "hour", "size": 12, "ms": 1500, "at": 650}],
-   "fly": [{"do": "hit", "look": "Rpg_Prop_Sun_Falls"}]},
+   "of": "Revival", "tells": "The light goes up from the band, it is noon for a moment, and it comes down on every enemy.",
+   "plan": {"windup": 900, "linger": 300, "settle": 600, "effects": {"gather": "Rpg_Cast_Light", "land": "Rpg_Prop_Mend_Light"}}, "gap": 500,
+   "gather": [{"do": "sound", "look": "sun", "on": "by", "at": 400}, {"do": "mote", "look": "light", "from": "band", "n": 3, "ms": 620, "at": 120}, {"do": "sky", "look": "hour", "size": 12, "ms": 1100, "at": 350}],
+   "fly": [{"do": "hit", "look": "Rpg_Prop_Sun_Falls"}], "on": {"MENDED": [{"do": "hit", "look": "Rpg_Prop_Mend_Light"}]}},
   "Battering Ram": {
    "of": "Shield Bash", "tells": "A ram's head of bronze bursts out of his shield. It flies over its friends' heads and lands on its back behind them, and has to walk home.",
    "plan": {"effects": {"land": "none"}},
@@ -356,10 +359,10 @@
    "holds": [{"while": "watch", "do": "sky", "look": "hour", "on": "by", "size": 23.5}, {"while": "watch", "do": "guest", "look": "moon", "on": "by", "where": "over"}],
    "on": {"WATCHED": [{"do": "hit", "look": "Rpg_Prop_Light_Hit"}]}},
   "Every Arrow": {
-   "of": "Skyfall", "tells": "The sky falls on all of them, and every arrow that already stands in a body strikes again.",
+   "of": "Skyfall", "tells": "A whole sky of arrows hangs over them, points down, and falls, and every arrow that already stands in a body strikes again.",
    "plan": {"windup": 900, "travel": 400, "hits": 900, "spread": [0, 300, 600, 600, 600], "linger": 300, "settle": 600},
-   "gather": [{"do": "sound", "look": "dark", "on": "by"}, {"do": "sky", "look": "beat", "ms": 1000}],
-   "fly": [{"do": "sound", "look": "rain", "on": "by"}, {"do": "shot", "look": "arrow", "where": "sky", "n": 4, "ms": 400}], "holds": [{"while": "arrows", "do": "worn", "look": "pins", "count": "n"}],
+   "gather": [{"do": "sound", "look": "dark", "on": "by"}, {"do": "sky", "look": "beat", "ms": 1000}, {"do": "guest", "look": "arrow sky", "on": "front", "where": "over", "stays": "1000"}],
+   "fly": [{"do": "sound", "look": "rain", "on": "by"}, {"do": "shot", "look": "arrow", "where": "sky", "n": 2, "ms": 400}], "holds": [{"while": "arrows", "do": "worn", "look": "pins", "count": "n"}],
    "on": {"HARM": [{"do": "hit", "look": "Rpg_Prop_Arrow_Hit"}, {"do": "hit", "look": "Rpg_Prop_Crit"}]}}
  },
  "cards": {
@@ -510,6 +513,7 @@
   "heads": {"model": "Rpg_Shot_Heads", "clip": "Fly"},
   "tails": {"model": "Rpg_Shot_Tails", "clip": "Fly"},
   "harpoon": {"model": "Rpg_Shot_Harpoon", "clip": "Fly"},
+  "splinter": {"model": "Rpg_Shot_Splinter", "clip": "Fly"},
   "boomerang": {"model": "Rpg_Shot_Boomerang", "clip": "Fly", "size": 1.1},
   "shield": {"model": "Rpg_Cast_Shield", "clip": "Fly"}
  },
@@ -520,6 +524,8 @@
   "fallen star": {"model": "Rpg_Guest_Fallen_Star", "size": 1.15, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "goes": 500},
   "maw": {"model": "Rpg_Guest_Maw", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 400, "goes": 500},
   "stone faces": {"model": "Rpg_Guest_Stone_Faces", "size": 0.9, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 800, "goes": 500},
+  "arrow sky": {"model": "Rpg_Guest_Arrow_Sky", "up": 2.7, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 600, "goes": 300},
+  "glass": {"model": "Rpg_Guest_Glass", "size": 1.3, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 2, "comes": 600, "goes": 400},
   "briars": {"model": "Rpg_Guest_Briars", "size": 0.95, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 700, "goes": 433},
   "bait": {"model": "Rpg_Guest_Bait", "size": 0.8, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true},
   "ash cloud": {"model": "Rpg_Guest_Ash_Cloud", "up": 3.4, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 700, "goes": 500},
@@ -528,7 +534,7 @@
   "moon": {"model": "Rpg_Guest_Moon", "size": 0.9, "up": 3.4, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 800, "goes": 500},
   "banner": {"model": "Rpg_Guest_Banner", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "grows": 0.14},
   "great die": {"model": "Rpg_Guest_Great_Die", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 20},
-  "firefly": {"model": "Rpg_Guest_Firefly", "size": 1.3, "up": 2.7, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "bobs": true},
+  "firefly": {"model": "Rpg_Guest_Firefly", "size": 1.6, "up": 2.7, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "bobs": true},
   "sun": {"model": "Rpg_Guest_Sun", "size": 0.8, "up": 3.2, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true},
   "great shield": {"model": "Rpg_Guest_Great_Shield", "size": 1.15, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 3},
   "standing arrows": {"model": "Rpg_Guest_Standing_Arrows", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "steps": 6}

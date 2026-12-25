@@ -611,6 +611,16 @@
    "off": 333,
    "steps": 0
   },
+  "stone hands": {
+   "what": "Stone fists: two fists of rock, each as large as a man's chest, hang at his sides, embers in their knuckles, and punch the air by turns.",
+   "model": "Rpg_Worn_Stone_Hands",
+   "beast": false,
+   "at": "body",
+   "on": 500,
+   "loop": 2000,
+   "off": 367,
+   "steps": 0
+  },
   "ward": {
    "what": "A shield of light: three golden heater shields stand round the body, open toward the eye, and sway.",
    "model": "Rpg_Worn_Ward",

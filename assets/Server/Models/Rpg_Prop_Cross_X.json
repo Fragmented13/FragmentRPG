@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Cross_X.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Cross_X_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -2.12,
+      "Y": 0.0,
+      "Z": -2.03
+    },
+    "Max": {
+      "X": 2.12,
+      "Y": 2.6,
+      "Z": 2.03
+    }
+  },
+  "AnimationSets": {
+    "Play": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Cross_X/Play.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
