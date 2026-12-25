@@ -104,6 +104,7 @@ public final class HomePlan {
     private final Map<String, Goal> goals = new LinkedHashMap<>();
     private final Map<String, Found> found = new LinkedHashMap<>();
     private Lamp lamp;
+    private BasePlan base;
 
     private HomePlan() { }
 
@@ -191,6 +192,7 @@ public final class HomePlan {
             }
             h.lamp = new Lamp(l.get("from").getAsInt(), l.get("lit").getAsString(), l.get("dark").getAsString(), List.copyOf(round));
         }
+        h.base = BasePlan.of(plan, cells, HomePlan::cells);
         return h;
     }
 
@@ -244,6 +246,11 @@ public final class HomePlan {
     public int left(int steps) {
         int n = reached(steps);
         return n >= stages.size() ? 0 : stages.get(n).steps - steps;
+    }
+
+    /** The places one raises, what else has a page, and the stores. */
+    public BasePlan base() {
+        return base;
     }
 
     /** Our own blocks at a stage; "Empty" is a cell cleared of what a piece of the game's brings there. */

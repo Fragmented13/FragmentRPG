@@ -34,6 +34,7 @@ def forge(b, level):
     b.keeps(.55, 1, .1, .55, 6, 'hammer')
     b.put(-2, 1, 1, 'Furniture_Tavern_Barrel')                                # water to quench in, and what waits for its turn
     b.put(3, 1, 0, 'Deco_Iron_Stack')
+    b.uses('look', 2.4, 1, -2.5 if level < 3 else -3.4, 4, -3.4)
     [None, open_hearth, house, tower][level](b)
 
 

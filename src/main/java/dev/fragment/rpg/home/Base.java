@@ -27,10 +27,15 @@ public interface Base {
     /** What was found or won so far, by name or id, the first first: "weapon", "charm", "bottle", "relic", "boss" (whose trophy stands in the hall), "foe" (everyone beaten once). */
     List<String> found(String kind);
 
+    /** How much of a kind of stuff lies in the stores now ("timber", "stone", "crystal"): the heaps beside the builder's board grow with it. */
+    default int stuff(String kind) {
+        return 0;
+    }
+
     /** A base as a tester wants to see it: levels set by hand over another's; whatever is not set is the other's. */
     final class Shown implements Base {
         private final Base own;
-        private final Map<String, Integer> levels = new HashMap<>();
+        private final Map<String, Integer> levels = new HashMap<>(), stuff = new HashMap<>();
 
         /** own: the book behind it; null: nothing is built, there is no news and nothing was found. */
         public Shown(Base own) {
@@ -57,6 +62,18 @@ public interface Base {
         @Override
         public List<String> found(String kind) {
             return own == null ? List.of() : own.found(kind);
+        }
+
+        /** So much lies in the stores, for a look at it. */
+        public Shown heap(String kind, int many) {
+            stuff.put(kind, many);
+            return this;
+        }
+
+        @Override
+        public int stuff(String kind) {
+            Integer n = stuff.get(kind);
+            return n != null ? n : own == null ? 0 : own.stuff(kind);
         }
     }
 }

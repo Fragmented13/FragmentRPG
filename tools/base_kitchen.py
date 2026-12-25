@@ -5,6 +5,7 @@
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick
 
+OPEN = '*Furniture_Village_Door_State_Definitions_OpenDoorIn'       # it stands open: people go in and out
 LONG, DEEPER = 5, 4
 THATCH, CLOTH = 'Wood_Softwood_Roof', 'Cloth_Modern_Orange_Roof'
 YELLOW = 'Soil_Clay_Smooth_Yellow2'
@@ -47,8 +48,8 @@ def long_table(b, x0, tables):
         b.put(x + 1, 1, 5, 'Furniture_Tavern_Bench', SOUTH)
         for a, z in ((0, 3), (1, 4)):
             b.put(x + a, 2, z, DISHES[(2 * k + a) % len(DISHES)])
-        b.uses('eat', x + 1, 1.5, 2.5, x + 1, 4)
-        b.uses('eat', x + 1, 1.5, 5.5, x + 1, 4)
+        b.uses('eat', x + 1, 1, 2.5, x + 1, 4)
+        b.uses('eat', x + 1, 1, 5.5, x + 1, 4)
     b.goal('table', x0 + .5, 1, 6.5)
 
 
@@ -111,7 +112,7 @@ def walls(b, high):
         b.cut(x, 2, -1, x, 3, -1)
         b.put(x, 1, -1, 'Wood_Goldenwood_Planks')
     b.cut(2, 1, -1, 2, 2, -1)
-    b.put(2, 1, -1, 'Furniture_Village_Door', SOUTH)
+    b.put(2, 1, -1, OPEN, SOUTH)
 
 
 def dome(b, x, z, y1):

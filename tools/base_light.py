@@ -5,6 +5,7 @@
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick
 
+OPEN = '*Furniture_Village_Door_State_Definitions_OpenDoorIn'       # it stands open: people go in and out
 LONG, DEEPER = 5, 4
 SEA = 'Wood_Drywood_Roof'
 WHITE = [('Soil_Clay_Smooth_White', 9), ('Rock_Marble_Brick_Smooth', 1)]
@@ -63,7 +64,7 @@ def room(b):
                 for y in range(1, high + 1):
                     b.put(x, y, z, 'Rock_Marble_Brick_Pillar_Middle' if corner else pick(FOOT, cell(2, x, y, z)) if y == 1 else 'Wood_Drywood_Ornate' if y == high else pick(WHITE, cell(3, x, y, z)))
     b.cut(-3, 1, z1, -3, 2, z1)
-    b.put(-3, 1, z1, 'Furniture_Village_Door', SOUTH)
+    b.put(-3, 1, z1, OPEN, SOUTH)
     b.panes(-1, 2, z1, 2, 2, 0, True)                                         # the round window over the table, to the road
     b.window(x0, 2, -3, WEST, high=2)
     b.window(x1, 2, -3, EAST, high=2)

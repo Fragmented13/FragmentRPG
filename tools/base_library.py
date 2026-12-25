@@ -7,6 +7,7 @@ porch at every level and never moves; the house grows behind it.
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick, state
 
+OPEN = '*Furniture_Village_Door_State_Definitions_OpenDoorIn'       # it stands open: people go in and out
 LONG, DEEPER, DOWN = 5, 4, 8
 BLUE, SHINGLE = 'Rock_Chalk_Cobble_Roof', 'Wood_Redwood_Roof'
 WHITE = 'Soil_Clay_Smooth_White'
@@ -39,6 +40,8 @@ def library(b, level):
     b.keeps(3, 1, .2, 3, 6, 'read')
     b.put(5, 1, -1, 'Deco_Book_Pile_Large', EAST)
     b.put(5, 1, -2, 'Furniture_Village_Bookcase', WEST)
+    b.uses('page', 1.2, 1, -2.2, 1.2, 6)
+    b.uses('page', -3.4, 1, -3.4, 2, -1) if level < 2 else b.uses('perch', -.5, 1, -7.5 if level > 1 else -8, 2, -8)
     [None, loft, house, tower][level](b)
 
 
@@ -131,7 +134,7 @@ def ground_floor(b, x0, x1, z0, z1):
     b.lamp(0, 4, z0 + 3)
     for y in (1, 2):                                                          # the door: to the way past the hill
         b.cut(x1, y, z1 - 1, x1, y, z1 - 1)
-    b.put(x1, 1, z1 - 1, 'Furniture_Village_Door', EAST)
+    b.put(x1, 1, z1 - 1, OPEN, EAST)
     b.put(x1 + 1, 0, z1 - 1, 'Rock_Stone_Cobble')
     b.goal('books', -.5, 1, z0 + 3.5)
 

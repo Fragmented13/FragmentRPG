@@ -130,7 +130,7 @@ def main_isle(h):
     i = Land([(0, -27, 15.5, 8.4), (-9, -24, 7, 5.4), (9.5, -24, 7, 5.4), (0, -4, 21, 17), (-15, 11, 12.5, 14.5), (12, 13, 11.5, 12.5), (0, 16, 11, 10.5), (17.5, 0, 7.8, 8.6), (15, -13, 8, 8), (RING[0], RING[1], 9.4, 13.2), (-20, -5, 8, 12)], 9, 243, wild=.10)
     i.rolls = 0.9
     i.lifts = [hump(TREE[0], TREE[1], 3.2, 7.4, 5.2)]
-    i.floors = [(lambda x, z: max(0.0, z + 20 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 5 else 2.6)), HIGH, 2.6), (oval(0, -1, 18, 13), 0, 4.0),
+    i.floors = [(lambda x, z: max(0.0, z + 20 + (noise(7, x, z, 4) - 0.5) * (0 if abs(x) < 5 else 2.6)), HIGH, 2.6), (oval(0, -3, 18, 9.5), 0, 2.0),
                 (block(-26, -17, -11, 12), 0, 2.0), (block(-15, 10, -5, 26), 1, .6), (block(7, 8, 19, 21), 1, 1.6), (block(13, -5, 23, 6), 0, 2.0), (block(9, -19, 21, -7), 0, 2.0), (oval(RING[0], RING[1], 8.6, 12.4), 0, 2.0),
                 (block(-3, -20, 3, 9), 0, .6), (lambda x, z: 0.0 if abs(x) < 6 and z <= -20 else 9, HIGH, 1)]
     i.build(h.own, GRASS, DIRT, STONE, DEEP, HANG)
@@ -690,7 +690,7 @@ def stage1():
     h.who('Tally', TABLE[0] + 1.5, y, TABLE[1] - .6, (TABLE[0] + 1.5, 0), 'dice')
     h.who('Otto', 3.5, y, GATE + 1.6, (3.5, GATE - 13), 'guard', True)
     h.who('Barnaby', BOARD[0] + 3.5, y, BOARD[1] + 1.4, (BOARD[0] + 2, BOARD[1] + 1.4), 'chop', True)
-    h.who('Amos', LIST[0] + 1.5, y + .5, LIST[1] + 1.5, (LIST[0] + 9, LIST[1] + 1), 'perch')
+    h.who('Amos', LIST[0] + 1.5, y, LIST[1] + 1.5, (LIST[0] + 9, LIST[1] + 1), 'perch')
     return h
 
 
@@ -902,6 +902,10 @@ STATIONS = {
     'mirror': dict(name='The mirror', touch=[MIRROR[0] + .5, 2.0, MIRROR[1] + .4], stand=[MIRROR[0] + .5, 1, MIRROR[1] - 1.6], since=1, up=.4),
     'stall': dict(name="Pockets' stall", touch=[STALL[0] + .5, 2.0, STALL[1] + .5], stand=[STALL[0] + .5, 1, STALL[1] + 2.6], since=5, up=.9)}
 
+# Where one is at something of the island's own when there is nothing else to do: feet, what one looks at, what one does there, from which stage on.
+ABOUT = [[-27.5, 1, 5.5, -60, 5.5, 'perch', 1], [.5, 1, 1.5, .5, -20, 'perch', 1], [4.5, 1, 22.5, 4.5, 40, 'sleep', 1], [-6.5, HIGH + 1, -19.5, -5, 0, 'lean', 1], [6.5, 1, 2.2, 10.5, 2.6, 'fish', 1],
+         [-32.4, 1, -9.5, -60, -9.5, 'gaze', 1], [-3.5, 1, .2, -3.5, 1.5, 'drum', 1], [.5, 6, 11.3, .5, -20, 'gaze', 1]]
+
 # What somebody says to whoever walks up to them, in turn; "won|", "lost|", "grown|", "first|" before a line: once, when that has just happened
 # (a run was won or lost, something large has moored, nobody has walked yet); "asked|", "stays|": when one asks them along on the next
 # journey, and when they are not to come after all or have no seat in a band of four with the player for its mage. 60 letters at most, as a talk's line (docs/design/voice.md).
@@ -1104,6 +1108,7 @@ def data():
     plan['found'] = found(hs)
     more, theirs = places(palette_of)
     plan.update(more)
+    plan['about_the_place'] = ABOUT
     lamp = next((h for h in hs if hasattr(h, 'panes')), None)
     if lamp:                                                              # the light that turns: its columns in their order, two of them open at a time
         plan['lamp'] = {'from': hs.index(lamp) + 1, 'lit': LIT, 'dark': DARK, 'round': [[list(c) for c in column] for column in lamp.panes]}

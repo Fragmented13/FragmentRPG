@@ -66,7 +66,7 @@ def posts(b):
     b.put(1, 1, -11, 'Furniture_Human_Ruins_Chair', WEST)
     b.put(-1, 2, -11, 'Deco_Tankard')
     b.put(0, 2, -10, 'Furniture_Tavern_Candle')
-    b.uses('sit', -1.5, 1.5, -10.5, 4, -10.5)
+    b.uses('perch', -1.5, 1, -10.5, 4, -10.5)
     b.uses('look', 0, 1, -6.5, -3, -7.5)
     b.goal('hall', .5, 1, -6.5)
 
@@ -130,7 +130,7 @@ def house(b):
     for z in (0, 1):
         b.put(-5, 5, z, 'Wood_Darkwood_Beam', DEEPER)
     b.put(-5, 4, 1, 'Fragment_Rpg_Sign_Hall', SOUTH)
-    b.uses('sit', 1, 1.5, -11.4, 1, 0)
+    b.uses('perch', 1, 1, -11.4, 1, 0)
     b.uses('look', -1.5, 1, -6, -4, -6)
     b.uses('look', 1.5, 1, -9, 4, -9)
     b.goal('hall', .5, 1, -7.5)

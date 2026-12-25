@@ -42,7 +42,7 @@ def plain(b):
     b.pole(X1, 1, 0, 5, ('Orange', 'Orange', 'White'))
     b.uses('hit', -3.5, 1, -4.9, -3.5, -9)
     b.uses('hit', -.5, 1, -4.9, -.5, -9)
-    b.uses('sit', -4.5, 1.5, -2.5, 2, -4)
+    b.uses('perch', -4.5, 1, -2.5, 2, -4)
     b.goal('yard', -.5, 1, -4.5)
 
 
@@ -72,5 +72,5 @@ def gated(b):
     b.uses('hit', -4.5, 1, -5.9, -4.5, -9)
     b.uses('hit', -.5, 1, -5.9, -.5, -9)
     b.uses('shoot', 1.5, 1, -3.4, 1.5, -9)
-    b.uses('sit', 1, 1.5, -1.5, 0, -8)
+    b.uses('perch', 1, 1, -1.5, 0, -8)
     b.goal('yard', -1.5, 1, -4.5)
