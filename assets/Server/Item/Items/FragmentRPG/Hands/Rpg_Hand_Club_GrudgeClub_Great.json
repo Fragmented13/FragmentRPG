@@ -1,0 +1,11 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_club_grudgeclub.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Sword_Steel.png",
+ "Model": "Items/FragmentRPG/Found/GrudgeClub.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/GrudgeClub_Great.png",
+ "PlayerAnimationsId": "Club"
+}

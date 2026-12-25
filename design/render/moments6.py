@@ -121,6 +121,8 @@ class Thing:
         clips = {}
         for word, c, loops in (("On", self.on, False), ("Loop", self.loop, True), ("Off", self.off, False)):
             clips[word] = clip_of(self.kit.roots, c[0], c[1], loops)
+        for word, (frames, how, loops) in getattr(self, "more", {}).items():
+            clips[word] = clip_of(self.kit.roots, frames, how, loops)
         return B.to_json(self.kit.roots), atlas, clips, sum(B.count_nodes([r]) for r in self.kit.roots)
 
 
@@ -2652,7 +2654,7 @@ def more():
     THINGS.update(falls6.THINGS)
     THINGS.update(things6.PIECES)
     LIGHTS.update(things6.LIGHTS)
-    AGAIN.update({"Thing_" + things6.key(n): "Thing_" + things6.key(n) for n in things6.MAKES})
+    AGAIN.update({w: w for w in things6.words()})
 
 
 def stays(t):
@@ -2707,7 +2709,7 @@ def export(only=()):
         assert n <= 64 and max(atlas.shape[:2]) <= 512, (word, n, atlas.shape)
         tall, wide = bounds(model, clips)
         w, h = round(min(6.0, wide) / 2 + 0.1, 2), round(min(6.0, tall) + 0.1, 2)
-        P.write_model("Moment_" + word, "Rpg_Moment_" + word, model, atlas, clips, "Moment_" + word, {"Min": {"X": -w, "Y": 0.0, "Z": -w}, "Max": {"X": w, "Y": max(0.5, h), "Z": w}}, loops=("Loop",))
+        P.write_model("Moment_" + word, "Rpg_Moment_" + word, model, atlas, clips, "Moment_" + word, {"Min": {"X": -w, "Y": 0.0, "Z": -w}, "Max": {"X": w, "Y": max(0.5, h), "Z": w}}, loops=("Loop",) + tuple(n for n, c in getattr(t, "more", {}).items() if c[2]))
         if word in LIGHTS:
             at = os.path.join(P.REPO, "assets", "Server", "Models", "Rpg_Moment_%s.json" % word)
             asset = json.load(open(at))
@@ -2718,6 +2720,8 @@ def export(only=()):
         row = {"model": "Rpg_Moment_" + word}
         if stays(t):
             row.update(on=ms_of(clips["On"]["duration"]), loop=ms_of(clips["Loop"]["duration"]), off=ms_of(clips["Off"]["duration"]))
+            if getattr(t, "more", None):                                          # clips beside those three, by name: their lengths
+                row["more"] = {n: ms_of(clips[n]["duration"]) for n in t.more}
         else:
             row.update(ms=ms_of(clips["Play"]["duration"]))
         row.update(tall=round(tall, 2), wide=round(wide, 2))

@@ -1,0 +1,11 @@
+{
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_daggers_twindaggers.name"
+ },
+ "Quality": "Common",
+ "MaxStack": 1,
+ "Icon": "Icons/ItemsGenerated/Weapon_Sword_Steel.png",
+ "Model": "Items/FragmentRPG/Found/TwinDaggers.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/TwinDaggers_Great.png",
+ "PlayerAnimationsId": "Daggers"
+}

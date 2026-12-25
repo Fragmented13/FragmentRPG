@@ -6,14 +6,14 @@
   "MaxScale": 1.0,
   "HitBox": {
     "Min": {
-      "X": -1.68,
+      "X": -1.06,
       "Y": 0.0,
-      "Z": -1.68
+      "Z": -1.06
     },
     "Max": {
-      "X": 1.68,
-      "Y": 1.87,
-      "Z": 1.68
+      "X": 1.06,
+      "Y": 1.68,
+      "Z": 1.06
     }
   },
   "AnimationSets": {
@@ -40,6 +40,60 @@
         {
           "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Off.blockyanim",
           "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Jolt_Bottle": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Jolt_Bottle.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Jolt_Charm": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Jolt_Charm.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Jolt_Weapon": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Jolt_Weapon.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Jolt_Relic": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Jolt_Relic.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Opens": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Opens.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Open": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Moment_Chest_Gold/Open.blockyanim",
+          "Looping": true,
           "BlendingDuration": 0
         }
       ]

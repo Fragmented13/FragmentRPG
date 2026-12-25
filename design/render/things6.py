@@ -198,6 +198,47 @@ def cork(b=0.0, s=3):
     return mat("oak", 1.2, 0.10 + b, [mottle(2.4, 0.16, s)])
 
 
+def gilded(model, atlas):
+    """The great version's paint for the same model: every larger block edged in gold, its colours deeper, what shines in it brighter."""
+    pic = atlas.copy().astype(np.float32)
+    done = np.zeros(pic.shape[:2], bool)
+    gold = [P["gold%d" % i] for i in range(6)]
+
+    def walk(n):
+        q = n["shape"]
+        if q["type"] == "box":
+            z = q["settings"]["size"]
+            side = {"front": (z["x"], z["y"]), "back": (z["x"], z["y"]), "left": (z["z"], z["y"]), "right": (z["z"], z["y"]), "top": (z["x"], z["z"]), "bottom": (z["x"], z["z"])}
+            for f, lay in q["textureLayout"].items():
+                w, h = (int(v) for v in side[f])
+                x, y = int(lay["offset"]["x"]), int(lay["offset"]["y"])
+                if done[y:y + h, x:x + w].all():
+                    continue
+                done[y:y + h, x:x + w] = True
+                c = pic[y:y + h, x:x + w, :3]
+                if q.get("shadingMode") == "fullbright":
+                    c[:] = np.clip(c * 1.10 + 10, 0, 255)
+                    continue
+                g = c.mean(-1, keepdims=True)
+                c[:] = np.clip(g + (c - g) * 1.22, 0, 255)
+                if min(w, h) < 7:
+                    continue
+                lum = float(c.mean()) / 255
+                up, low = (gold[4], gold[2]) if lum > 0.36 else (gold[3], gold[1])                 # a lit side has a lit edge
+                c[0], c[:, 0], c[-1], c[:, -1] = up, up * 0.92, low, low
+                if min(w, h) >= 12:                                                                # and a thin line inside it
+                    c[2, 2:-2] = c[2, 2:-2] * 0.45 + up * 0.55
+                    c[2:-2, 2] = c[2:-2, 2] * 0.45 + up * 0.50
+                    c[-3, 2:-2] = c[-3, 2:-2] * 0.45 + low * 0.55
+                    c[2:-2, -3] = c[2:-2, -3] * 0.45 + low * 0.55
+        for k in n.get("children", []):
+            walk(k)
+    for r in model["nodes"]:
+        walk(r)
+    pic[..., 3] = atlas[..., 3]
+    return np.clip(np.round(pic), 0, 255).astype(np.uint8)
+
+
 def corners_of(model):
     """Where the corners of all its blocks lie, in texels, as it rests."""
     got = []
@@ -1647,8 +1688,11 @@ RUBY = ["#3a0412", "#7a0c22", "#c01c34", "#f2545c", "#ffa8a0", "#ffe6e0"]
 EMERALD = ["#04281c", "#0c5a3a", "#1e9a5a", "#5cdc8a", "#b8ffd0", "#f0fff4"]
 
 
+JOLT = 9                                                                             # ticks (1/30 s) of a chest's one jolt
+
+
 class Chest_:
-    """A chest that falls out of the light, stands, shakes and bursts open. w, d, h: its box; lid: how high its lid is; opens: the frame its lid flies up."""
+    """A chest that stands shut behind those who guard it, jolts once and bursts open. w, d, h: its box; lid: how high its lid is."""
 
     def __init__(self, word, w, d, h, lid, seed):
         self.word, self.w, self.d, self.h, self.lid = word, w, d, h, lid
@@ -1678,47 +1722,56 @@ class Chest_:
         tall = max(0.03, tall)
         return {"seen": seen, "big": (wide, tall, 1), "pos": (0, -0.5 * self.long[name] * (1 - tall), 0)}
 
-    def on(self, f, lands=13, shakes=34, opens=58):
-        """Frames: it falls (a stripe of light over it), lands, stands; shakes itself once; bursts open."""
-        d = {}
-        y = slams_(f, lands)
-        tilt = M.quivers(f, lands, 4.0, 0.9, 6)
-        if shakes <= f < opens:
-            t = (f - shakes) / float(opens - shakes)
-            tilt += 5.5 * math.sin(t * TAU * 3.0) * (0.35 + 0.65 * t)
-            y += 5.0 * abs(math.sin(t * math.pi * 6.0)) * (0.3 + 0.7 * t)
-        if f >= opens:
-            y -= 3.5 * math.exp(-(f - opens) / 5.0)
-        d["Lift"] = {"pos": (0, y, 0), "rot": q_axis("z", tilt)}
-        g = f - opens
-        a = 0.0 if g < 0 else -118 * min(1.0, 1 - math.exp(-g / 3.2)) + 16 * math.exp(-g / 7.0) * math.sin(g * 0.62) * (g > 3)
-        if g < 0 and shakes <= f:
-            a = -4.0 * abs(math.sin((f - shakes) / float(opens - shakes) * math.pi * 6.0))
-        d["Lid"] = {"rot": q_axis("x", a)}
+    # Its clips. On: it drops out of the light (only where a giant left it no room to stand from the first). Loop: it stands shut, a faint light in its gap. Jolt_<Kind>: one jolt, and
+    # the gap shines in the colour of the best thing in it. Opens: the lid flies up. Open: it stands open. Off: it shuts and sinks away.
+    def _is(self, y=0.0, tilt=0.0, lid=0.0, gap=None, glow=0.0, rays=None):
+        d = {"Lift": {"pos": (0, y, 0), "rot": q_axis("z", tilt)}, "Lid": {"rot": q_axis("x", lid)}}
+        for kind in ("Faint",) + tuple(k.capitalize() for k in KINDS):
+            d["Gap" + kind] = {"seen": gap == kind, "big": (1 + 0.02 * glow, max(0.05, glow), 1 + 0.03 * glow)}
         for i, n in enumerate(self.rays):
-            q = max(0.0, g - i % 3)
+            wide, tall, seen_ = rays[i] if rays else (1.0, 0.03, False)
+            d[n] = self.ray(n, wide, tall, seen_)
+        return d
+
+    def on(self, f, lands=13):
+        return self._is(slams_(f, lands), M.quivers(f, lands, 4.0, 0.9, 6), gap="Faint", glow=0.5 * min(1.0, max(0.0, (f - lands) / 14.0)))
+
+    def loop(self, f, n=150):
+        return self._is(gap="Faint", glow=0.5 + 0.22 * math.sin(TAU * f / n))
+
+    def jolt(self, f, kind, n=JOLT * 2):
+        t = f / float(n)
+        s = math.sin(math.pi * min(1.0, t * 1.25))
+        return self._is(7.0 * abs(math.sin(TAU * t * 1.0)) * (0.55 + 0.45 * t), 6.0 * math.sin(TAU * t * 2.0) * s, -7.0 * abs(math.sin(TAU * t * 1.0 + 0.3)) * s, kind.capitalize(), 0.6 + 1.3 * t)
+
+    def opens(self, f):
+        a = -118 * min(1.0, 1 - math.exp(-f / 3.0)) + 17 * math.exp(-f / 7.0) * math.sin(f * 0.62) * (f > 3)          # up in four or five ticks, then it swings on its hinge
+        rays = []
+        for i in range(len(self.rays)):
+            q = max(0.0, f - i % 3)
             up = 1 - math.exp(-q / 3.5)
-            d[n] = self.ray(n, 0.4 + 0.6 * up, up * (1.12 if q < 16 else 1.12 - 0.42 * min(1.0, (q - 16) / 18.0)), g >= 0)
-        return d
+            rays.append((0.4 + 0.6 * up, up * (1.12 if q < 16 else 1.12 - 0.42 * min(1.0, (q - 16) / 18.0)), f > 0))
+        return self._is(-3.5 * math.exp(-f / 5.0), 0.0, a, rays=rays)
 
-    def loop(self, f, n=120):
-        d = {"Lift": {"pos": (0, 0, 0), "rot": q_axis("z", 0)}, "Lid": {"rot": q_axis("x", -118 + 1.4 * math.sin(TAU * f / n))}}
-        for i, b in enumerate(self.rays):
-            d[b] = self.ray(b, 1.0, 0.70 + 0.10 * math.sin(TAU * f / n + 1.7 * i))
-        return d
+    def open(self, f, n=120):
+        return self._is(lid=-118 + 1.4 * math.sin(TAU * f / n), rays=[(1.0, 0.70 + 0.10 * math.sin(TAU * f / n + 1.7 * i), True) for i in range(len(self.rays))])
 
-    def off(self, f, shut=12, gone=34):
+    def off(self, f, shut=12, gone=36):
         t = min(1.0, f / float(shut))
         a = -118 * (1 - t * t) if f < shut else -7 * math.exp(-(f - shut) / 3.0) * abs(math.sin((f - shut) * 0.8))
         g = max(0.0, (f - shut - 5) / float(gone - shut - 5))
-        d = {"Lid": {"rot": q_axis("x", a)}, "Lift": {"pos": (0, -(self.h + self.lid + 14) * g * g, 0), "rot": q_axis("z", M.quivers(f, shut, 2.0, 1.0, 5))}}
-        for b in self.rays:
-            d[b] = self.ray(b, 1.0, 0.70 * (1 - t), t < 0.8)
-        return d
+        return self._is(-(self.h + self.lid + 30) * g * g, M.quivers(f, shut, 2.0, 1.0, 5), a, rays=[(1.0, 0.70 * (1 - t), t < 0.8)] * len(self.rays))
 
     def thing(self, what, tall, wide):
-        self.k.done()
-        return M.Thing(self.word, self.k, (100, self.on), (120, self.loop), (36, self.off), what, tall=tall, wide=wide)
+        k, w, d, h = self.k, self.w, self.d, self.h
+        for kind, ramp, t in [("Faint", D.GOLD, 0.52)] + [(n.capitalize(), KINDS[n], 0.66) for n in KINDS]:                 # the light in its gap
+            g = k.lit(self.lift, (0, h + 0.5, 0), (w + 5, 5, d + 5), glows(ramp, lambda p, t=t: t + 0.10 * (np.abs(p[..., 1]) < 1)), name="Gap" + kind)
+            g.shape.faces = ["front", "back", "left", "right"]                              # (its top and its bottom are inside: they need no paint)
+        k.done()
+        t = M.Thing(self.word, k, (36, self.on), (150, self.loop), (38, self.off), what, tall=tall, wide=wide)
+        t.more = {"Jolt_" + n.capitalize(): (JOLT * 2, lambda f, n=n: self.jolt(f, n), False) for n in KINDS}
+        t.more.update(Opens=(44, self.opens, False), Open=(120, self.open, True))
+        return t
 
 
 def slams_(f, lands, high=330.0, sinks=5.0):
@@ -1894,12 +1947,51 @@ KINDS = {"bottle": ["#06301e", "#0e6a3a", "#22b05a", "#6ef08c", "#d8ffd8"], "cha
          "weapon": ["#200a4a", "#4c1a9a", "#8a40e4", "#c890ff", "#f8ecff"], "relic": ["#5a2404", "#b05c0a", "#f0a01e", "#ffd860", "#fffbe0"]}
 
 
+def star():
+    """A star for a fight well fought: it stands on the chest's lid till that opens, and flies to him."""
+    k = E6.Kit("Root", 97)
+    lift = k.joint(k.root, (0, 0, 0), name="Lift")
+    g = lambda b, s: metal("gold", 0.08 + b, s)
+    for i in range(5):
+        q = k.joint(lift, (0, 0, 0), q_axis("z", 72 * i))
+        k.add(q, (0, 5.4, 0), (8, 9, 5), g(0.03 * (i % 2), 3 + i), p=4.0)
+        k.add(q, (0, 11.4, 0), (4, 6, 4), g(0.12, 8 + i), p=4.0)
+    k.lit(lift, (0, 0, 0), (9, 9, 7), glows(D.LIGHT, lambda p: 0.80), rot=q_axis("z", 45), name="Heart")
+    k.done()
+    pop = lambda f: 1 - math.exp(-f / 3.0) * math.cos(0.55 * f)
+    parts = [n for n, x in k.by.items() if x.shape.kind != "none"]
+    return M.Thing("Chest_Star", k, (24, lambda f: {"Lift": {"rot": q_axis("y", 540.0 * (1 - M.out(min(1.0, f / 20.0), 2))), "pos": (0, 10 * math.exp(-f / 5.0) * abs(math.cos(0.42 * f)), 0)}, **{n: {"big": max(0.03, pop(f))} for n in parts}}),
+                   (120, lambda f: {"Lift": {"rot": q_axis("y", 24 * math.sin(TAU * f / 120.0)), "pos": (0, 1.2 * math.sin(TAU * f / 60.0), 0)}}),
+                   (12, lambda f: {"Lift": {"rot": q_axis("y", 220.0 * f / 12.0)}, **{n: {"big": max(0.03, 1 - f / 12.0), "seen": f < 12} for n in parts}}), star.__doc__, tall=0.5, wide=0.5)
+
+
 def dimmed(ramp, by):
     return ["#%02x%02x%02x" % tuple(int(round(v * by)) for v in c) for c in rgb(ramp)]
 
 
+HIGH = {"bottle": 3, "charm": 5, "weapon": 8, "relic": 24}                                # how high a thing's light goes up, blocks: from afar he sees what there is
+
+
+def shaft_of_light(ramp, h, foot=0.94, top=0.30):
+    """A thin pillar's side: bright at its foot, single texels toward its end."""
+    R = np.array([np.array(c, float) for c in rgb(ramp)])
+
+    def paint(side, w, h_, frame=None):
+        i, j = np.mgrid[0:h_, 0:w]
+        v = 1 - (i + 0.5) / h_
+        img = np.zeros((h_, w, 4), np.uint8)
+        q = np.clip(np.round((foot - (foot - top) * v ** 0.6) * 12) / 12, 0, 0.98) * (len(R) - 1)
+        lo = np.minimum(q.astype(int), len(R) - 2)
+        img[..., :3] = np.round(R[lo] + (R[lo + 1] - R[lo]) * (q - lo)[..., None])
+        bayer = np.array(((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5)))[i % 4, j % 4] / 16.0
+        e = np.minimum(j + 0.5, w - j - 0.5) / (w / 2.0)
+        img[..., 3] = np.where(bayer < np.clip(1.05 * (1 - v) ** 0.8 + 0.40 * e - 0.22, 0, 1.01), 255, 0)
+        return img
+    return paint
+
+
 def pillar(kind, night=False):
-    """The light a thing stands on: a ring on the ground and a pillar out of it, in the colour of its kind. By night, when nothing else is lit, it is a quieter one."""
+    """The light of a thing: a ring on the ground and light out of it to the thing's feet, in the colour of its kind; behind it a thin pillar as high as its kind is dear. By night, when nothing else is lit, all of it is quieter."""
     k = E6.Kit("Root", 90)
     ramp = KINDS[kind] if not night else dimmed(KINDS[kind], 0.62)
     lift = k.joint(k.root, (0, 0, 0), name="Lift")
@@ -1907,8 +1999,16 @@ def pillar(kind, night=False):
         j = k.joint(lift, (0, 1.6, 0), name="Ring%d" % r)
         torus(k, r, n, w, h, lambda i, t=t: glows(ramp, lambda p: t), on=j, flat=True, lit=True)
     for i in range(3):
-        k.lit(lift, (0, 2, 0), (22 - 5 * (i == 2), 52, 2), beam(ramp), offset=(0, 26, 0), rot=q_axis("y", 60 * i), name="Beam%d" % i, cut=True)
-    k.lit(lift, (0, 2, 0), (7, 58, 7), beam(ramp[1:] + ["#ffffff"] if not night else ramp), offset=(0, 29, 0), rot=q_axis("y", 45), name="Core", cut=True)
+        k.lit(lift, (0, 2, 0), (22 - 5 * (i == 2), 46, 2), beam(ramp), offset=(0, 23, 0), rot=q_axis("y", 60 * i), name="Beam%d" % i, cut=True)
+    k.lit(lift, (0, 2, 0), (7, 50, 7), beam(ramp[1:] + ["#ffffff"] if not night else ramp), offset=(0, 25, 0), rot=q_axis("y", 45), name="Core", cut=True)
+    high = HIGH[kind] * (0.7 if night else 1.0) * 64
+    back = k.joint(lift, (0, 0, -26), name="Tall")                                         # behind the thing, so that it never stands before it
+    px = int(min(high, 480))
+    for i in range(2):
+        n = Node("Shaft%d" % i, pivot=(0, 0, 0), rot=q_axis("y", 90 * i), shape=Shape("quad", (12, px, 0), offset=(0, high / 2.0, 0), stretch=(1, high / px, 1), shading="fullbright", double_sided=True, transparent=True,
+                                                                                    painter=shaft_of_light(ramp, px, 0.94 if not night else 0.80)))
+        back.add(n)
+        k.keep(n, "Shaft%d" % i)
     motes = []
     for i in range(4):
         q = k.joint(lift, (0, 0, 0), q_axis("y", 90 * i + 20), name="Orbit%d" % i)
@@ -1917,17 +2017,21 @@ def pillar(kind, night=False):
     k.done()
     N = 120
 
-    def look_(f, up=1.0):
+    def look_(f, up=1.0, tall=1.0):
         d = {"Ring21": {"rot": q_axis("y", 90.0 * f / N)}, "Ring14": {"rot": q_axis("y", -45.0 * 2 * f / N)}}
         for i in range(3):
             q = max(0.02, up * (0.94 + 0.06 * math.sin(TAU * 2 * f / N + 1.3 * i)))
-            d["Beam%d" % i] = {"big": (0.90 + 0.10 * math.sin(TAU * f / N + 2.1 * i), q, 1), "pos": (0, -26 * (1 - q), 0)}
-        d["Core"] = {"big": (1, max(0.02, up), 1), "pos": (0, -29 * (1 - up), 0)}
+            d["Beam%d" % i] = {"big": (0.90 + 0.10 * math.sin(TAU * f / N + 2.1 * i), q, 1), "pos": (0, -23 * (1 - q), 0)}
+        d["Core"] = {"big": (1, max(0.02, up), 1), "pos": (0, -25 * (1 - up), 0)}
+        t_ = max(0.02, tall)
+        for i in range(2):
+            d["Shaft%d" % i] = {"big": (0.80 + 0.20 * math.sin(TAU * f / N + 1.6 * i) if tall > 0.9 else 1.0, t_, 1), "pos": (0, -high / 2.0 * (1 - t_), 0), "seen": tall > 0.02}
         for i, m in enumerate(motes):
             t = (f / float(N) + 0.25 * i) % 1.0
-            d[m] = {"pos": (0, 40 * t * up - 11 * i, 0), "seen": up > 0.5 and t < 0.92}
+            d[m] = {"pos": (0, 38 * t * up - 11 * i, 0), "seen": up > 0.5 and t < 0.92}
         return d
-    return M.Thing("Thing_Light_" + kind.capitalize() + "_Night" * night, k, (24, lambda f: look_(f, M.out(min(1.0, f / 22.0), 2.4))), (N, lambda f: look_(f)), (16, lambda f: look_(f, 1 - M.ease(0, 15, f))), pillar.__doc__, tall=1.0, wide=0.6)
+    return M.Thing("Thing_Light_" + kind.capitalize() + "_Night" * night, k, (24, lambda f: look_(f, M.out(min(1.0, f / 16.0), 2.4), M.out(min(1.0, f / 11.0), 2.0))), (N, lambda f: look_(f)),
+                   (16, lambda f: look_(f, 1 - M.ease(0, 15, f), 1 - M.ease(0, 11, f))), pillar.__doc__, tall=1.0, wide=0.6)
 
 
 # ------------------------------------------------------------------------------------------------ what a chest holds for the base: one kind a land
@@ -1989,6 +2093,8 @@ def loot_crystal():
 
 
 STUFF = {"Loot_Timber": loot_timber, "Loot_Stone": loot_stone, "Loot_Crystal": loot_crystal}
+LIDS = {"Chest_Wood": 0.88, "Chest_Iron": 0.98, "Chest_Gold": 1.24}                        # how high the lid is where its stars stand, blocks (before the gold one's crown), and how wide it is
+WIDE = {"Chest_Wood": 1.28, "Chest_Iron": 1.42, "Chest_Gold": 1.6}
 CHESTS = {"Chest_Wood": wooden_chest, "Chest_Iron": iron_chest, "Chest_Gold": golden_chest}
 PILLARS = {"Thing_Light_" + n.capitalize() + "_Night" * night: (lambda n=n, night=night: pillar(n, night)) for n in KINDS for night in (False, True)}
 # what glimmers in an open chest falls on the ground before it, no further than a man's length: a colour's three levels (0 to 15) are how far it reaches (tech notes, ColorLight)
@@ -2087,7 +2193,7 @@ LOOKED = {"weapon": (24, 8, -38, 1.0, 0.5), "charm": (24, 14, -6, 1.02, 0.5), "b
           "Stone Crown": (22, 16, -6, 1.06, 0.5), "Glass Ring": (22, 10, -14, 1.04, 0.5), "Ember Ring": (22, 10, 10, 1.04, 0.5), "Dancing Shoes": (8, 10, -4, 1.03, 0.5)}
 
 
-def alone(name, px, seen=None, turn=0.0):
+def alone(name, px, seen=None, turn=0.0, great=False):
     """A thing by itself on nothing, leaned as its picture has it: (RGBA, its own light)."""
     yaw, el, roll, zoom, at = LOOKED.get(name) or LOOKED[KIND[name]] if seen is None else seen
     m, atlas, _clip, _n = made(name)
@@ -2104,7 +2210,7 @@ def alone(name, px, seen=None, turn=0.0):
     span = 2 * np.abs((c - (lo + hi) / 2) @ turn_.T)[:, :2].max() / zoom * 1.12
     far = 30.0
     fov = 2 * math.degrees(math.atan(span / 64.0 / 2 / far))
-    fm = F3.Model(m, atlas)
+    fm = F3.Model(m, gilded(m, atlas) if great else atlas)
     got = []
     for bg, bloom in ((0, 0), (255, 0), (0, 1.0)):
         s = F3.Scene()
@@ -2131,7 +2237,7 @@ def sparkle(d, x, y, r, col):
     d.rectangle((x - r * 0.18, y - r * 0.18, x + r * 0.18, y + r * 0.18), fill=(255, 255, 255, 255))
 
 
-def painting(name):
+def painting(name, great=False):
     """A thing's picture, square, 512 px: on a hewn ground in the colour of its kind, light behind it, a dark line round it."""
     import brush3
     import paint3
@@ -2153,7 +2259,7 @@ def painting(name):
     for _ in range(9):                                                                # sparks behind it
         x, y = rnd.uniform(0.08, 0.92, 2) * N
         sparkle(d, x, y, rnd.uniform(7, 15), RIMS[kind][0] + (255,))
-    thing, light = alone(name, N)
+    thing, light = alone(name, N, great=great)
     t = np.asarray(thing).copy()
     t[..., :3] = toned(t[..., :3])
     thing = Image.fromarray(t, "RGBA")
@@ -2170,25 +2276,25 @@ def painting(name):
     b[..., :3] = 255 - (255 - b[..., :3]) * (1 - np.clip(light * 0.55, 0, 235) / 255.0)
     base = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8), "RGBA")
     d = ImageDraw.Draw(base)
-    for x, y, r_ in ((0.80, 0.17, 24), (0.17, 0.74, 17)):
+    for x, y, r_ in ((0.80, 0.17, 24), (0.17, 0.74, 17)) + (((0.84, 0.66, 26), (0.24, 0.20, 20)) if great else ()):
         sparkle(d, x * N, y * N, r_, (255, 255, 255, 255))
     return base
 
 
-def cell(name):
-    """Its cell in the kit: 72 units at the kit's scale, a rim in the colour of its kind inside the iron lip."""
+def cell(name, great=False):
+    """Its cell in the kit: 72 units at the kit's scale, a rim in the colour of its kind inside the iron lip; its great version's rim is gold, and broader."""
     import hud3
     import kit3
-    pic = painting(name)
+    pic = painting(name, great)
     n, pts, m = hud3.cell_shape(72, kit3.ST)
     im = pic.resize((n, n), Image.LANCZOS)
-    hi, mid_, lo = RIMS[KIND[name]]
+    hi, mid_, lo = RIMS["relic" if great else KIND[name]]
     out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     out.paste(im, (0, 0), m)
     d = ImageDraw.Draw(out)
     c = n * 0.14
-    for k, (w, light, dark) in enumerate(((2, (8, 8, 16), (8, 8, 16)), (4, hi, mid_), (2, mid_, lo), (2, lo, lo))):   # a dark line, the rim's lit edge, its side, a dark line
-        o = (0, 2, 6, 8)[k]
+    for k, (w, light, dark) in enumerate(((2, (8, 8, 16), (8, 8, 16)), (4, hi, mid_), (2, mid_, lo), (2, lo, lo)) + (((3, hi, mid_), (2, lo, lo)) if great else ())):   # a dark line, the rim's lit edge, its side, a dark line
+        o = (0, 2, 6, 8, 11, 14)[k]
         q = hud3.shape((o, o, n - 1 - o, n - 1 - o), max(2, c - o * 0.6), kit3.ST["corner"])
         hud3.edges(d, q, light + (255,), dark + (255,), w)
     for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):                                        # a stud at each corner
@@ -2200,13 +2306,13 @@ def cell(name):
     return Image.fromarray(a, "RGBA")
 
 
-def pictures(names, path, cols=8):
+def pictures(names, path, cols=8, great=False):
     """All of them as the kit has them (96 px), as they are shown (80 px on his screen), and at 40."""
     w, h = 250, 220
     board = Image.new("RGB", (cols * w, -(-len(names) // cols) * h), (26, 30, 42))
     for i, n in enumerate(names):
         x, y = i % cols * w, i // cols * h
-        c = cell(n)
+        c = cell(n, great)
         big = c.resize((160, 160), Image.LANCZOS)
         board.paste(big, (x + 6, y + 28), big)
         for px, (dx, dy) in ((60, (176, 28)), (40, (176, 100))):
@@ -2249,17 +2355,25 @@ def leaving(f, n=16):
 
 
 CLIPS = {"On": (40, risen, False), "Loop": (480, turning, True), "Worn": (240, carried, True), "Fires": (50, fires, False), "Off": (16, leaving, False)}
-PIECES = {**CHESTS, **PILLARS, **STUFF}                                             # what moments6 exports with its own (its words)
+PIECES = {**CHESTS, **PILLARS, **STUFF, "Chest_Star": star}                                             # what moments6 exports with its own (its words)
 NO_ROAD = ("Wall Shield",)                                                            # what is held beside his own weapon has no item for the road (the others: tools/hands_rpg.py found)
 FOUND = os.path.join(P3.REPO, "assets", "Common", "Items", "FragmentRPG", "Found")
 ABOUT = ("What a won fight leaves, as it is seen (rules: rpg/things.json, by the same names). Written by design/render/things6.py; never by hand. things: word, its piece in rpg/pieces.json as it floats over the chest (its middle is what is placed; clips "
-         "On, Loop, Off, and Worn and Fires as a hero carries it); model; kit, its picture in the interface's kit; kind; tall, wide, blocks; for a weapon whose it is, its item for a fight (hand) and for the road (road), and whether it goes in the off hand (off). "
+         "On, Loop, Off, and Worn and Fires as a hero carries it); model; kit, its picture in the interface's kit; kind; tall, wide, blocks; for a weapon whose it is, its item for a fight (hand) and for the road (road), and whether it goes in the off hand (off); great: found again it becomes its great version, whose word, model, picture and items have _Great behind their names. "
          "chests, by what was won; lights, by kind; stuff, what a chest holds for the base.")
 
 
 def key(name):
     """A thing's name as its files have it: Chief's Horn is ChiefsHorn."""
     return "".join(c for c in name if c.isalnum())
+
+
+GREAT = ("weapon", "charm")                                                        # what may be found again and becomes its great version: the same model in a richer paint, a light of its own
+
+
+def words():
+    """Every thing's word among the pieces, its great version's too."""
+    return ["Thing_" + key(n) + "_Great" * g for n in MAKES for g in ((False, True) if KIND[n] in GREAT else (False,))]
 
 
 def item_of(name):
@@ -2279,11 +2393,13 @@ def kit_pieces():
     src = hashlib.sha1(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read() for f in ("things6.py", "gear6.py"))).hexdigest()[:16]
     out = {}
     for n in MAKES:
-        path = os.path.join(kit6.CACHE, "got-%s-%s.png" % (src, key(n)))
-        if not os.path.exists(path):
-            os.makedirs(kit6.CACHE, exist_ok=True)
-            cell(n).save(path)
-        out["Got_" + key(n)] = (Image.open(path).convert("RGBA"), 0)
+        for great in (False, True) if KIND[n] in GREAT else (False,):
+            own = key(n) + "_Great" * great
+            path = os.path.join(kit6.CACHE, "got-%s-%s.png" % (src, own))
+            if not os.path.exists(path):
+                os.makedirs(kit6.CACHE, exist_ok=True)
+                cell(n, great).save(path)
+            out["Got_" + own] = (Image.open(path).convert("RGBA"), 0)
     return out
 
 
@@ -2314,14 +2430,18 @@ def export():
             json.dump(model, f)
             f.write("\n")
         Image.fromarray(atlas, "RGBA").save(os.path.join(common, name + "_Texture.png"), optimize=True)
+        great = KIND[n] in GREAT
+        if great:
+            Image.fromarray(gilded(model, atlas), "RGBA").save(os.path.join(common, name + "_Great_Texture.png"), optimize=True)
         reach = max(abs(float(v)) for v in (lo[0], hi[0], lo[2], hi[2])) / 64
         w, d, u = round(min(1.5, reach) + 0.05, 2), round(float(lo[1]) / 64 - 0.05, 2), round(float(hi[1]) / 64 + 0.05, 2)
         asset = {"Model": "Items/FragmentRPG/Props/%s.blockymodel" % name, "Texture": "Items/FragmentRPG/Props/%s_Texture.png" % name, "EyeHeight": 0.9, "MinScale": 1.0, "MaxScale": 1.0,
                  "HitBox": {"Min": {"X": -w, "Y": d, "Z": -w}, "Max": {"X": w, "Y": u, "Z": w}}, "AnimationSets": sets}
-        with open(os.path.join(models, "Rpg_%s.json" % name), "w") as f:
-            json.dump(asset, f, indent=2)
-            f.write("\n")
-        row = {"word": name, "model": "Rpg_" + name, "kit": "Got_" + key(n), "kind": KIND[n], "tall": round(float(hi[1] - lo[1]) / 64, 2), "wide": round(2 * reach, 2)}
+        for own in (name, name + "_Great") if great else (name,):
+            with open(os.path.join(models, "Rpg_%s.json" % own), "w") as f:
+                json.dump(asset if own == name else {**asset, "Texture": "Items/FragmentRPG/Props/%s_Texture.png" % own, "Light": {"Color": "#320", "Radius": 2}}, f, indent=2)
+                f.write("\n")
+        row = {"word": name, "model": "Rpg_" + name, "kit": "Got_" + key(n), "kind": KIND[n], "tall": round(float(hi[1] - lo[1]) / 64, 2), "wide": round(2 * reach, 2), **({"great": True} if great else {})}
         line = "%-16s %2d nodes, %dx%d" % (n, nodes, atlas.shape[1], atlas.shape[0])
         if n in WEAPONS:
             for width in (128, 256, 512):
@@ -2333,6 +2453,8 @@ def export():
                     break
             assert count <= 64 and max(at.shape[:2]) <= 512, (n, count, at.shape)
             held_ |= E6.write(FOUND, key(n), json.loads(json.dumps(m)), at)
+            Image.fromarray(gilded(m, at), "RGBA").save(os.path.join(FOUND, key(n) + "_Great.png"), optimize=True)
+            held_.add(key(n) + "_Great.png")
             row.update(cls=WEAPONS[n][0], hand="Rpg_Hand_" + item_of(n))
             if n not in NO_ROAD:
                 row["road"] = "Rpg_Road_" + item_of(n)
@@ -2347,7 +2469,8 @@ def export():
         f.write('{\n "about": %s,\n "things": {\n' % json.dumps(ABOUT))
         f.write(",\n".join("  %s: %s" % (json.dumps(k), json.dumps(v)) for k, v in rows.items()))
         f.write("\n },\n")
-        f.write(' "chests": {"wood": "Chest_Wood", "iron": "Chest_Iron", "gold": "Chest_Gold"},\n "lights": %s,\n' % json.dumps({k: "Thing_Light_" + k.capitalize() for k in KINDS}))
+        f.write(' "chests": %s,\n' % json.dumps({k.split("_")[1].lower(): {"word": k, "lid": LIDS[k], "wide": WIDE[k]} for k in CHESTS}))
+        f.write(' "lights": %s,\n' % json.dumps({k: "Thing_Light_" + k.capitalize() for k in KINDS}))
         f.write(' "stuff": {"timber": "Loot_Timber", "stone": "Loot_Stone", "crystal": "Loot_Crystal"}\n}\n')
     M.export(tuple(PIECES))
     man = json.load(open(kit3.MANIFEST))
@@ -2402,7 +2525,7 @@ def film(words, path, shots=(("On", 5), ("On", 13), ("On", 30), ("On", 46), ("On
     """A thing that comes and goes, at moments of its clips, on a lawn."""
     rows = []
     for w in words:
-        t = {**CHESTS, **PILLARS, **STUFF, "Loot_Coin": M.loot_coin, "Loot_Bread": M.loot_bread}[w]()
+        t = {**PIECES, "Loot_Coin": M.loot_coin, "Loot_Bread": M.loot_bread}[w]()
         m, atlas, clips, n = t.build()
         print(w, n, "nodes,", atlas.shape[1::-1], {c: v["duration"] for c, v in clips.items()})
         fm = F3.Model(m, atlas, clips)
@@ -2428,7 +2551,7 @@ if __name__ == "__main__":
         export()
     if a[:1] == ["pictures"]:
         which = [n for n in MAKES if len(a) < 2 or a[1] in (KIND[n], "all") or n in a[1].split(",")]
-        pictures(which, a[2] if len(a) > 2 else OUT + "pictures.png")
+        pictures(which, a[2] if len(a) > 2 else OUT + "pictures.png", great=a[3:4] == ["great"])
     if a[:1] == ["film"]:                                         # a chest or a pillar in its moments
         film(a[1].split(","), a[2])
     if a[:1] == ["look"]:

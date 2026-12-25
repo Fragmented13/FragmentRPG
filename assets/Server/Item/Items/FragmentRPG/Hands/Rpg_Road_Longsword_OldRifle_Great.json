@@ -1,0 +1,11 @@
+{
+ "Parent": "Weapon_Longsword_Iron",
+ "TranslationProperties": {
+  "Name": "fragmentrpg.item.rpg_hand_longsword_oldrifle.name"
+ },
+ "Quality": "Common",
+ "Icon": "Icons/ItemsGenerated/Weapon_Longsword_Iron.png",
+ "Model": "Items/FragmentRPG/Found/OldRifle.blockymodel",
+ "Texture": "Items/FragmentRPG/Found/OldRifle_Great.png",
+ "Scale": 0.85
+}

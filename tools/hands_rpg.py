@@ -91,12 +91,13 @@ def found():
         kind, own = whole.split('_')
         words = {'Name': 'fragmentrpg.item.%s.name' % t['hand'].lower()}
         names['item.%s.name' % t['hand'].lower()] = name
-        look = {'Model': '%s/%s.blockymodel' % (FOUND, own), 'Texture': '%s/%s.png' % (FOUND, own)}
         icon = 'Icons/ItemsGenerated/%s.png' % ICONS[LIKE.get(kind, kind)]
-        out['Hand_' + whole] = {'TranslationProperties': words, 'Quality': 'Common', 'MaxStack': 1, 'Icon': icon, **look, 'PlayerAnimationsId': kind, **MORE.get(kind, {})}
-        if 'road' in t:
-            out['Road_' + whole] = {'Parent': {**STRIKES, 'Longsword': 'Weapon_Longsword_Iron'}[PARENTS[name]], 'TranslationProperties': words, 'Quality': 'Common', 'Icon': icon, **look,
-                                    **({'Scale': ROAD_SCALE[name]} if name in ROAD_SCALE else {})}
+        for great in ('', '_Great'):                    # (found again it becomes its great version: the same model in a richer paint)
+            look = {'Model': '%s/%s.blockymodel' % (FOUND, own), 'Texture': '%s/%s%s.png' % (FOUND, own, great)}
+            out['Hand_' + whole + great] = {'TranslationProperties': words, 'Quality': 'Common', 'MaxStack': 1, 'Icon': icon, **look, 'PlayerAnimationsId': kind, **MORE.get(kind, {})}
+            if 'road' in t:
+                out['Road_' + whole + great] = {'Parent': {**STRIKES, 'Longsword': 'Weapon_Longsword_Iron'}[PARENTS[name]], 'TranslationProperties': words, 'Quality': 'Common', 'Icon': icon, **look,
+                                                **({'Scale': ROAD_SCALE[name]} if name in ROAD_SCALE else {})}
     return out, names
 
 

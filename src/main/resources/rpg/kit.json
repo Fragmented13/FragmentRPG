@@ -7123,6 +7123,16 @@
   "once": true,
   "w": 72
  },
+ "Got_Battleaxe_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_BearClaw": {
   "border": 0,
   "file": [
@@ -7143,7 +7153,27 @@
   "once": true,
   "w": 72
  },
+ "Got_BellMace_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_BlackRibbon": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_BlackRibbon_Great": {
   "border": 0,
   "file": [
    96,
@@ -7193,7 +7223,27 @@
   "once": true,
   "w": 72
  },
+ "Got_Crossbow_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_CrystalStaff": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_CrystalStaff_Great": {
   "border": 0,
   "file": [
    96,
@@ -7213,6 +7263,16 @@
   "once": true,
   "w": 72
  },
+ "Got_DancingShoes_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_EmberRing": {
   "border": 0,
   "file": [
@@ -7223,7 +7283,27 @@
   "once": true,
   "w": 72
  },
+ "Got_EmberRing_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_EmptyCup": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_EmptyCup_Great": {
   "border": 0,
   "file": [
    96,
@@ -7273,6 +7353,16 @@
   "once": true,
   "w": 72
  },
+ "Got_GlassRing_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_GolemsHeart": {
   "border": 0,
   "file": [
@@ -7293,7 +7383,27 @@
   "once": true,
   "w": 72
  },
+ "Got_GreatMace_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_GreyCloak": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_GreyCloak_Great": {
   "border": 0,
   "file": [
    96,
@@ -7313,7 +7423,27 @@
   "once": true,
   "w": 72
  },
+ "Got_GrudgeClub_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_HymnBook": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_HymnBook_Great": {
   "border": 0,
   "file": [
    96,
@@ -7333,7 +7463,27 @@
   "once": true,
   "w": 72
  },
+ "Got_IronBoots_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_LampStaff": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_LampStaff_Great": {
   "border": 0,
   "file": [
    96,
@@ -7353,7 +7503,27 @@
   "once": true,
   "w": 72
  },
+ "Got_LongCandle_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_LongSpear": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_LongSpear_Great": {
   "border": 0,
   "file": [
    96,
@@ -7373,7 +7543,27 @@
   "once": true,
   "w": 72
  },
+ "Got_LuckyCoin_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_MirrorShard": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_MirrorShard_Great": {
   "border": 0,
   "file": [
    96,
@@ -7393,7 +7583,27 @@
   "once": true,
   "w": 72
  },
+ "Got_OldRifle_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_QuickWand": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_QuickWand_Great": {
   "border": 0,
   "file": [
    96,
@@ -7423,7 +7633,27 @@
   "once": true,
   "w": 72
  },
+ "Got_RedCord_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_RedTooth": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_RedTooth_Great": {
   "border": 0,
   "file": [
    96,
@@ -7443,7 +7673,27 @@
   "once": true,
   "w": 72
  },
+ "Got_RiceBowl_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_ShortWick": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_ShortWick_Great": {
   "border": 0,
   "file": [
    96,
@@ -7473,6 +7723,16 @@
   "once": true,
   "w": 72
  },
+ "Got_Spellbook_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_StoneCrown": {
   "border": 0,
   "file": [
@@ -7484,6 +7744,16 @@
   "w": 72
  },
  "Got_ThornCollar": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_ThornCollar_Great": {
   "border": 0,
   "file": [
    96,
@@ -7513,6 +7783,16 @@
   "once": true,
   "w": 72
  },
+ "Got_ThrowingKnives_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_ThunderJar": {
   "border": 0,
   "file": [
@@ -7524,6 +7804,16 @@
   "w": 72
  },
  "Got_TwinDaggers": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_TwinDaggers_Great": {
   "border": 0,
   "file": [
    96,
@@ -7553,7 +7843,27 @@
   "once": true,
   "w": 72
  },
+ "Got_WallShield_Great": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
  "Got_WarHorn": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 72,
+  "once": true,
+  "w": 72
+ },
+ "Got_WarHorn_Great": {
   "border": 0,
   "file": [
    96,

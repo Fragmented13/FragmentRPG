@@ -1,0 +1,70 @@
+{
+  "Model": "Items/FragmentRPG/Props/Thing_BellMace.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Thing_BellMace_Great_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.49,
+      "Y": -1.29,
+      "Z": -0.49
+    },
+    "Max": {
+      "X": 0.49,
+      "Y": 1.29,
+      "Z": 0.49
+    }
+  },
+  "AnimationSets": {
+    "On": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Thing/On.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Loop": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Thing/Loop.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Worn": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Thing/Worn.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Fires": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Thing/Fires.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Off": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Thing/Off.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  },
+  "Light": {
+    "Color": "#320",
+    "Radius": 2
+  }
+}
