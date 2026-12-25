@@ -46,6 +46,34 @@ public final class Shots {
         return seen != null ? seen : asked;
     }
 
+    /** Whether nothing solid stands between two points of the world, {x, y, z} each. */
+    public interface Clear {
+        boolean between(double[] a, double[] b);
+    }
+
+    private static final double[] RISES = {0, 0.35, 0.7, 1.05, 1.4, 1.75, 2.1};
+
+    /**
+     * By how much an eye has to rise to see whom its picture is about down to their feet: a block that stands right before the lens fills the foot of the picture (a ruin's before
+     * the Void Guardian's legs, in his game, Dec 24). The least rise that hides nobody's feet, or the fewest; what it looks at must stay in sight. 0 where rising does not help.
+     */
+    public static double rise(double[] eye, double[] at, List<double[]> feet, Clear c) {
+        double best = 0;
+        int fewest = Integer.MAX_VALUE;
+        for (double up : RISES) {
+            double[] e = {eye[0], eye[1] + up, eye[2]};
+            if (up > 0 && !c.between(at, e)) continue;
+            int hidden = 0;
+            for (double[] f : feet) if (!c.between(f, e)) hidden++;
+            if (hidden < fewest) {
+                fewest = hidden;
+                best = up;
+            }
+            if (hidden == 0) break;
+        }
+        return best;
+    }
+
     /** Whether nobody of the other side stands in the picture between the eye and the one it is about: no back, and no head at its lower edge. */
     private static boolean alone(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
         for (Stage.Seat o : all) {

@@ -107,12 +107,19 @@ class UiFitTest {
         for (UnitDef d : data.allies()) names.add(d.name);
         for (UnitDef d : data.enemies()) names.add(d.name);
         for (Heroes.Person p : look.heroes.all()) names.add(p.name());
+        List<String> heroes = new ArrayList<>();
+        for (UnitDef d : data.heroes()) heroes.add(d.name);
+        for (Heroes.Person p : look.heroes.all()) heroes.add(p.name());
         List<BattleHud.Status> three = List.of(new BattleHud.Status("St_Omen", "3"), new BattleHud.Status("St_Shield", "188"), new BattleHud.Status("St_Burn", null));
         for (int i = 0; i < names.size(); i++) {
             UICommandBuilder cmd = start();
             String name = names.get(i);
             BattleHud.Face face = BattleHud.Face.piece("Face_Mage");
-            BattleHud.rail(cmd, kit, 88, List.of(new BattleHud.Pennant(face, false, false), new BattleHud.Pennant(face, true, true)), 0, name + "'s turn", look.pics());
+            BattleHud.rail(cmd, kit, 88, List.of(new BattleHud.Pennant(face, false, false), new BattleHud.Pennant(face, true, true)), 0, name + (heroes.contains(name) ? " acts again!" : "'s turn"), look.pics());
+            if (heroes.contains(name)) for (String said : List.of("You act again!", name + " acts again!")) {
+                BattleHud.tab(cmd, kit, "FaceR_Mage", "Warrior", said);
+                fits(name, cmd, wrong);
+            }
             for (int row = 0; row < BattleHud.PARTY_ROWS; row++) {
                 BattleHud.partyRow(cmd, kit, row, 4, true, row == i % 4, name, i % 2 == 0 ? "Warrior" : "Crusader", face, true, look.pics());
                 BattleHud.partyHp(cmd, kit, row, 388, 388);

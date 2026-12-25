@@ -18,9 +18,22 @@ public final class Room {
         boolean stands(double x, double z);
     }
 
+    /** Where neither side has room (a road cut into the ground, his game, Dec 24: two of them filled half of what he saw), they go behind him: so far, each a step farther than the one before. */
+    static final double BEHIND = 1.9, EACH = 0.9;
+
+    private final int nth;
     private double before, free, since = AGAIN;
     private boolean aside;
     private double x, z;
+
+    public Room() {
+        this(0);
+    }
+
+    /** nth: which of the band this one is. */
+    public Room(int nth) {
+        this.nth = nth;
+    }
 
     /** Whether a point is in the way of who looks from (mx, mz) along (lx, lz), a vector of length one. */
     static boolean inWay(double mx, double mz, double lx, double lz, double x, double z) {
@@ -40,9 +53,15 @@ public final class Room {
         free = inWay(mx, mz, lx, lz, tx, tz) ? 0 : free + dt;
         if (before >= NOTICE && since >= AGAIN) {
             double along = Math.max(1.2, (hx - mx) * lx + (hz - mz) * lz), side = (hz - mz) * lx - (hx - mx) * lz;
-            for (double s : side >= 0 ? new double[]{1, -1} : new double[]{-1, 1}) {
-                double far = Math.max(ASIDE, Math.abs(side) + Trailing.SET_OUT + 0.15);       // a place less than a step away is not gone to
-                double ax = mx + lx * along - lz * s * far, az = mz + lz * along + lx * s * far;
+            double[] ways = side >= 0 ? new double[]{1, -1} : new double[]{-1, 1};
+            for (int k = 0; k < 4; k++) {
+                double s = ways[k % 2], far = Math.max(ASIDE, Math.abs(side) + Trailing.SET_OUT + 0.15);       // a place less than a step away is not gone to
+                double on = along;
+                if (k >= 2) {
+                    on = -BEHIND - EACH * nth;
+                    far = 1.1;
+                }
+                double ax = mx + lx * on - lz * s * far, az = mz + lz * on + lx * s * far;
                 if (!g.stands(ax, az)) continue;
                 x = ax;
                 z = az;

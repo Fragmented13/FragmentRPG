@@ -48,10 +48,13 @@ public final class Trailing {
         return crumbs.isEmpty();
     }
 
-    /** The place so far back along the way, moved to its right by side (left below 0); the oldest crumb where the way is shorter. Null with no trail. */
+    /**
+     * The place so far back along the way, moved to its right by side (left below 0); the oldest crumb where the way is shorter. Null with no trail, and while he has not
+     * taken a step: the only place there is then is where he stands himself (after the last boss all three walked into him, his game, Dec 24).
+     */
     public Point place(double back, double side) {
         List<Point> all = new ArrayList<>(crumbs);
-        if (all.isEmpty()) return null;
+        if (all.size() < 2) return null;
         double left = back;
         for (int i = 0; i + 1 < all.size(); i++) {
             Point a = all.get(i), b = all.get(i + 1);
@@ -63,8 +66,18 @@ public final class Trailing {
             left -= d;
         }
         Point last = all.getLast();
-        return all.size() == 1 ? last : beside(last, all.get(all.size() - 2), last, side);
+        return beside(last, all.get(all.size() - 2), last, side);
     }
+
+    /** With no way to follow: whoever is with him stays where they stand; who is farther off than FAR comes to him, each a step less near than the one before (nth). */
+    public static Point close(Follower f, double hisX, double hisY, double hisZ, int nth) {
+        double dx = f.x - hisX, dz = f.z - hisZ, d = Math.hypot(dx, dz), near = BESIDE + 1.1 * nth;
+        if (d <= (f.walking ? near : FAR)) return new Point(f.x, f.y, f.z);
+        return new Point(hisX + dx / d * near, hisY, hisZ + dz / d * near);
+    }
+
+    /** Farther off than this nobody is with him; and how near they come then. */
+    static final double FAR = 6, BESIDE = 2.8;
 
     private static Point beside(Point p, Point a, Point b, double side) {
         double dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz);

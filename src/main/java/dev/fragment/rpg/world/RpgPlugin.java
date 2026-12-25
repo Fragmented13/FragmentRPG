@@ -135,7 +135,7 @@ public final class RpgPlugin extends JavaPlugin {
         if (ticker != null) ticker.shutdownNow();
         Checks.stopAll();
         for (OnFoot o : Journeys.all()) {
-            if (o.world.isAlive()) o.world.execute(() -> o.stop(o.world.getEntityStore().getStore(), "The server is stopping: the journey is saved."));
+            if (o.world.isAlive()) o.world.execute(() -> o.stop(o.world.getEntityStore().getStore(), STOPS + ": the journey is saved."));
         }
         for (Battle b : Battles.all()) {
             if (b.world.isAlive()) b.world.execute(() -> b.stop(b.store(), "The server is stopping: the fight ends."));
@@ -258,12 +258,18 @@ public final class RpgPlugin extends JavaPlugin {
         }
     }
 
+    /** How a journey ends that the server ends and not its player. */
+    static final String STOPS = "The server is stopping";
+    /** Who is in the game and has been ready in a world of it. */
+    private static final java.util.Set<java.util.UUID> HERE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private void onDisconnect(PlayerDisconnectEvent event) {
         PlayerRef pref = event.getPlayerRef();
         if (pref == null) return;
         // whoever quits in the loading picture is let go of by the game only 30 s later (0.8.3: World.addPlayer); he may be back and play by then
         PlayerRef now = com.hypixel.hytale.server.core.universe.Universe.get().getPlayer(pref.getUuid());
         if (now != null && now != pref) return;
+        HERE.remove(pref.getUuid());
         Checks.stop(pref.getUuid());
         Journeys.left(pref.getUuid());
         Screens.free(pref.getUuid());
@@ -282,8 +288,9 @@ public final class RpgPlugin extends JavaPlugin {
             if (!ref.isValid()) return;
             PlayerRef pref = ref.getStore().getComponent(ref, PlayerRef.getComponentType());
             if (pref != null) {
+                boolean comes = HERE.add(pref.getUuid());                      // (the first world since he came into the game)
                 if (!Homes.ready(ref.getStore(), ref, pref)) Realm.ready(ref.getStore(), ref, pref);
-                Journeys.remind(pref, world);
+                if (!comes || !FootSaves.wasOut(pref.getUuid()) || !Homes.returns(pref, world)) Journeys.remind(pref, world);
             }
             if (pref == null || Battles.get(pref.getUuid()) != null || Journeys.get(pref.getUuid()) != null) return;      // (never in the middle of one: what lies on disk is owed at its end)
             boolean back = Hotbars.giveBack(ref.getStore(), ref, pref.getUuid());

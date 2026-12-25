@@ -9,6 +9,7 @@ import dev.fragment.rpg.rules.Roll;
 import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.growth.Choice;
+import dev.fragment.rpg.rules.growth.Grown;
 
 import java.util.List;
 
@@ -74,12 +75,19 @@ final class Input {
         return s != Battle.State.DONE;
     }
 
+    /** Whose turn it is, in words. An extra turn in the middle of an enemy's says that it is one: "Barnaby's turn" under a goblin's flag was a riddle (his game, Dec 24). */
+    static String turnOf(BattleUnit m) {
+        if (Grown.actsNow(m.unit)) return m.player ? "You act again!" : m.shown() + " acts again!";
+        return m.player ? "Your turn" : m.shown() + "'s turn";
+    }
+
     /** The bar and the card for the member that must choose, with the chosen slot raised; and what each enemy means to do. */
     static void showBar(Battle b, BattleUnit m) {
         Unit u = m.unit;
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(u, i, b.supplies.potions), i == b.slot);
-        BattleHud.tab(cmd, b.kit, Faces.round(b.look, b.kit, m), u.def.name, m.player ? "Your turn" : m.shown() + "'s turn");
+        BattleHud.tab(cmd, b.kit, Faces.round(b.look, b.kit, m), u.def.name, turnOf(m));
+        if (Grown.actsNow(u)) b.drawRail(cmd);              // out of its turn: the rail still names the enemy whose hit it was
         BattleHud.Card c = b.deck.card(u, m.shown(), b.slot, b.supplies.potions, b.fight.foes);
         if (b.slot >= 0 && !c.more().isEmpty() && !b.small) c = c.with(c.todo(), "Right-click: more");
         if (b.note != null) c = c.refused(b.note);          // why the last click did nothing
