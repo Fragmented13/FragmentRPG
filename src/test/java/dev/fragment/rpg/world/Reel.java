@@ -60,6 +60,9 @@ public final class Reel {
     private final List<Map<String, Object>> frames = new ArrayList<>();
     /** What was struck, said and hurt a moment ago; and since when each body plays the clip it plays. */
     private final List<Object[]> numbers = new ArrayList<>();
+    /** What is heard with it, as the fight's own sheet writes it (world/SoundSheet), by the clock the frames have in ms: reel6.py film --sound lays it under the pictures. */
+    private final List<Map<String, Object>> sounds = new ArrayList<>();
+    private SoundSheet sheet;
     private Board board;
 
     public static void main(String[] a) throws Exception {
@@ -90,6 +93,7 @@ public final class Reel {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("title", title);
         row.put("tick", Board.TICK * EVERY);
+        row.put("sounds", r.sounds);
         row.put("frames", r.frames);
         try (PrintWriter w = new PrintWriter(args.get(0), "UTF-8")) {
             w.println(new Gson().toJson(row));
@@ -471,6 +475,16 @@ public final class Reel {
     private void watch(Segment seg) {
         long t0 = board.now;
         for (Cue c : seg.cues) if (c.kind == Cue.Kind.NUMBER) numbers.add(new Object[]{t0 + c.at, c});
+        if (sheet == null) sheet = new SoundSheet(LOOK.book(), SoundTest.ask(board.bodies.keySet().stream().filter(u -> u.side != Unit.ENEMIES).toList()));
+        for (SoundSheet.Note n : sheet.write(seg)) {
+            Map<String, Object> o = new LinkedHashMap<>();
+            o.put("at", t0 + n.at());
+            o.put("event", n.part().event());
+            o.put("volume", n.part().volume());
+            o.put("pitch", n.part().pitch());
+            o.put("why", n.why());
+            sounds.add(o);
+        }
     }
 
     private Map<String, Object> frame(String step) {

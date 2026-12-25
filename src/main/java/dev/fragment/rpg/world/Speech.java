@@ -150,7 +150,11 @@ final class Speech {
         UICommandBuilder cmd = new UICommandBuilder();
         if (s != shown || on != more || moved) {
             if (shown == null) step = 0;            // it comes up; one line after another only changes
-            if (s != shown && RpgPlugin.get() != null) RpgPlugin.get().info("says %s: %s", s.by(), s.text());
+            if (s != shown && RpgPlugin.get() != null) {
+                RpgPlugin.get().info("says %s: %s", s.by(), s.text());
+                Look look = RpgPlugin.get().look();
+                if (look != null && look.ours()) SoundCue.role(player, look, "says", null, (float) Math.pow(2, look.book().speaks(s.by()) / 12));      // a small note of his own, so that one hears who it is
+            }
             shown = s;
             more = on;
             if (foot) SpeechHud.onRoad(cmd, line(s, on));

@@ -1,0 +1,28 @@
+{
+ "Volume": -7.8,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Heart_1.ogg"
+   ]
+  },
+  {
+   "Files": [
+    "Sounds/Blocks/Stone/Stone_Hit_07.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_08.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_09.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_10.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_11.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_12.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_13.ogg",
+    "Sounds/Blocks/Stone/Stone_Hit_14.ogg"
+   ],
+   "Volume": 3.7,
+   "RoundRobinHistorySize": 6
+  }
+ ]
+}

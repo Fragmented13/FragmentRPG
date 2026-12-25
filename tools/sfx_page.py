@@ -31,6 +31,7 @@ GROUPS = [      # the list's group, its title, a line about it
     ("spells", "Where spells land", "Fire, ice, arcane, earth, storm, light."),
     ("waves", "Waves", "One row of each: a fight plays them one after another as they run."),
     ("great", "The great moves of the big ones", "How each gathers, and how it strikes."),
+    ("voices", "Voices of ours", "Three creatures that cried out with another's."),
     ("status", "What stays on a fighter", "How each begins, and how it ends."),
     ("shields", "Shields", "Of light, of iron, of rock: each comes, takes a blow, cracks, bursts, folds up."),
     ("mends", "Mending", "A wound closes; one of ours stands up; the last hit is taken back."),

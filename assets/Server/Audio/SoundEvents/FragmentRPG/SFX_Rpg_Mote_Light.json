@@ -1,0 +1,20 @@
+{
+ "Volume": -20.2,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Mote_Light_1.ogg",
+    "Sounds/FragmentRPG/Mote_Light_2.ogg"
+   ],
+   "StartDelay": 0.035,
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5
+   }
+  }
+ ]
+}

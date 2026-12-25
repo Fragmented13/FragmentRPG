@@ -1,0 +1,25 @@
+{
+ "Volume": -10.3,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Blades_1.ogg"
+   ],
+   "StartDelay": 0.032
+  },
+  {
+   "Files": [
+    "Sounds/Weapons/Sword/T2/Impacts/Sword_T2_Impact_01.ogg",
+    "Sounds/Weapons/Sword/T2/Impacts/Sword_T2_Impact_02.ogg",
+    "Sounds/Weapons/Sword/T2/Impacts/Sword_T2_Impact_03.ogg"
+   ],
+   "Volume": -2.7,
+   "StartDelay": 0.033,
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

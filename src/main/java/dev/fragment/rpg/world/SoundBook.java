@@ -260,6 +260,12 @@ final class SoundBook {
         return new Part(event, volume(event, lufs), pitch);
     }
 
+    /** The same of a boss's scene: a word that the ladder does not have and that is an event of ours (how one of them falls) is as loud as that event was made. */
+    Part moment(String event, String as, double times, float pitch) {
+        if (event == null || mix.getAsJsonObject("scenes").has(as) || !order.contains(event)) return scene(event, as, times, pitch);
+        return new Part(event, (float) Math.min(1, Math.max(0.05, times)), pitch);
+    }
+
     /** A creature's own cry on a beat of its body, at the level the ladder gives that beat. */
     Part voice(String event, String beat) {
         if (event == null) return null;
@@ -286,6 +292,26 @@ final class SoundBook {
         double[] out = new double[a.size()];
         for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
         return out;
+    }
+
+    /** How far somebody's own voice is from the one he shares, in semitones, by his own name, else by his unit's (look.json sounds.tones); 0 for anybody else. */
+    double tone(String person, String unit) {
+        return step("tones", person, unit);
+    }
+
+    /** How high the small note is that stands before what somebody says, in semitones over D (look.json sounds.speaks). */
+    double speaks(String who) {
+        return step("speaks", who, "*");
+    }
+
+    private double step(String table, String... names) {
+        for (String n : names) if (n != null && has(table, n) && !n.equals("about")) return sounds.getAsJsonObject(table).get(n).getAsDouble();
+        return 0;
+    }
+
+    /** The same sound so many semitones higher or lower. */
+    static Part tuned(Part p, double steps) {
+        return p == null || steps == 0 ? p : new Part(p.event(), p.volume(), p.pitch() * (float) Math.pow(2, steps / 12));
     }
 
     /** The pitch of a turn's note for a seat of the party. */
