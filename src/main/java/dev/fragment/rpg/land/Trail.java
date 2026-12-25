@@ -35,6 +35,8 @@ public final class Trail {
     private static final int SEEN = 36;
     /** The last blocks before the next clearing: there the ways are one again, on the middle one's line, so what is built at the clearing keeps its ground. */
     private static final int ENDS = 26;
+    /** So far round the clearing it comes to a way of a fork has no business behind its western edge: it would go round the clearing and over the road that leaves it. */
+    private static final int BEHIND = 40;
     /** How much a road bends over open ground (RoadFinder.walk). */
     static final double BEND = 1.4;
     /** Level blocks from the middle of a stop to its edge: both ranks of both sides, the ground between and what the fight's camera sees round them; the gate's, and the last fight's. */
@@ -228,9 +230,10 @@ public final class Trail {
         RoadFinder.Off off = (x, z) -> {
             double far = Math.hypot(x - px, z - a.z());
             if (far < PARTING + 1.5 || Math.hypot(x - a.x(), z - a.z()) < ha + GATE) return CROSSED;
-            if (Math.hypot(x - b.x(), z - b.z()) < hb + GATE - 0.5) return FLOORS;
+            double to = Math.hypot(x - b.x(), z - b.z());
+            if (to < hb + GATE - 0.5) return FLOORS;
             boolean by = near.contains(key(x, z));
-            if (by && far < SEEN) return CROSSED;
+            if (by && far < SEEN || x > ix + 1 && to < hb + BEHIND) return CROSSED;
             if (Math.hypot(x - ix, z - b.z()) < ENDS) return line.contains(key(x, z)) ? 0 : MEET;
             return by ? MEET : 0;
         };
