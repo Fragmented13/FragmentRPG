@@ -543,14 +543,13 @@ final class SoundSheet {
         String once = book.event("waves", w.word(), "once"), row = book.event("waves", w.word(), "row");
         if (once != null) add(c, c.at, book.alone(once), "wave " + w.word());
         if (row == null) return;
-        List<Integer> rows = ask.rows(seg, c);
-        if (rows == null) rows = rows(first, last);
+        List<Integer> cells = ask.rows(seg, c), rows = new ArrayList<>();
+        if (cells == null) cells = rows(first, last);
+        for (int t : new TreeSet<>(cells)) if (rows.size() < ROWS && (rows.isEmpty() || t - rows.getLast() >= ROW)) rows.add(t);        // (several cells stand side by side in a row)
         double[] steps = book.steps(w.word());
-        int n = 0, was = -1000, gap = rows.size() < 2 ? APIECE : Math.max(ROW, (rows.get(rows.size() - 1) - rows.get(0)) / (rows.size() - 1));
+        int n = 0, gap = rows.size() < 2 ? APIECE : (rows.getLast() - rows.getFirst()) / (rows.size() - 1);
         float each = (float) Math.sqrt(Math.min(1.0, gap / (double) APIECE));
         for (int t : rows) {
-            if (t - was < ROW || n >= ROWS) continue;
-            was = t;
             double near = Math.min(1, t / (double) Math.max(1, first)), step = steps.length == 0 ? 0 : steps[Math.min(n, steps.length - 1)];
             add(c, c.at + t, book.role(row, null, (float) Math.pow(2, step / 12)).times((float) (0.38 + 0.62 * near * near) * each), "wave " + w.word() + " row " + n);
             n++;

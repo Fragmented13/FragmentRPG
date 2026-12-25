@@ -763,6 +763,44 @@ class SoundTest {
         assertTrue(never.size() < 40, never.size() + ": " + never);
     }
 
+    /** Where the fight knows how a wave runs, each of its rows is heard once, however many cells stand side by side in it, and a quick wave is no louder than a slow one. */
+    @Test
+    void aWaveIsHeardRowByRow() {
+        Rules k = Rules.play();
+        k.lay("foes");
+        int waves = 0;
+        for (int gap : new int[]{60, 75, 120, 240}) {
+            double[] loud = {0};
+            int rows = Math.min(SoundSheet.ROWS, 600 / gap + 1);
+            for (var t : dev.fragment.rpg.stage.Takes.load().all()) {
+                List<Unit> party = Battle.castOf(k, DATA, t, false), foes = Battle.castOf(k, DATA, t, true);
+                SoundSheet.Ask plain = ask(party);
+                SoundSheet sheet = new SoundSheet(BOOK, new SoundSheet.Ask() {
+                    @Override public SoundBook.Make make(Unit u, String move) { return plain.make(u, move); }
+                    @Override public String voice(Unit u, String beat) { return null; }
+                    @Override public int seat(Unit u) { return plain.seat(u); }
+                    @Override public String sound(String role, String key) { return plain.sound(role, key); }
+                    @Override public Look look() { return LOOK; }
+                    @Override public List<Integer> rows(Segment seg, Cue wave) {
+                        List<Integer> cells = new ArrayList<>();
+                        for (int i = 0; i <= 600 / gap; i++) for (int side = 2; side >= 0; side--) cells.add(i * gap + 7 * side);
+                        return cells;
+                    }
+                });
+                for (Segment s : t.segments(party, foes, false)) {
+                    List<SoundSheet.Note> run = sheet.write(s).stream().filter(n -> n.why().startsWith("wave ") && n.why().contains(" row ")).toList();
+                    if (run.isEmpty()) continue;
+                    waves++;
+                    int first = run.stream().filter(n -> n.why().endsWith(" row 0")).toList().size();
+                    assertEquals(first * rows, run.size(), t.form() + ", rows " + gap + " ms apart: " + run);
+                    loud[0] = Math.max(loud[0], run.stream().mapToDouble(n -> BOOK.heard(n.part()) + 10 * Math.log10(SoundSheet.APIECE / (double) gap)).max().orElse(-99));
+                    assertTrue(run.stream().allMatch(n -> BOOK.heard(n.part()) + 10 * Math.log10(SoundSheet.APIECE / (double) gap) < -28.5), t.form() + ": louder than a graze: " + run);
+                }
+            }
+        }
+        assertTrue(waves >= 8, waves + " waves");
+    }
+
     /** Every evolution whose row names a sound of its own is heard as it, in the film of it; and every word is an event. */
     @Test
     void theEvolutionsAreHeardAsWhatTheyDo() throws IOException {
