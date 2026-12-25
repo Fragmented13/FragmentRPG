@@ -492,6 +492,30 @@ class MomentsTest {
         System.out.println("bosses that fell as the last of them in fights played by lot: " + fell + " of 42");
     }
 
+    /**
+     * The boss falls, all of its company with it, and out of one of them comes another: the fight goes on, and the fall's own last beats give the picture back, not the
+     * clock (a boot of Dec 24: the Voidtaken Bear with a Voidtaken Goblin, out of which a larva comes).
+     */
+    @Test
+    void aFallThatDidNotWinAfterAllGivesThePictureBack() {
+        int went = 0;
+        for (int seed = 1; seed <= 4; seed++) for (int after : new int[]{0, 3}) {
+            Segment seg = lastOf(lands(), "Voidtaken Bear", List.of("Voidtaken Goblin", "Void Larva"), after, seed);
+            for (Beat fall : seg.beats) {
+                if (!fall.scene() || fall.once == null || !fall.once.endsWith("/" + Moments.FALLS)) continue;
+                boolean on = false;
+                for (Cue c : seg.cues) on |= c.kind == Cue.Kind.MOVE && c.what.equals("arrive");
+                if (!on) continue;
+                Clock k = new Clock(seg, c -> false);
+                for (int t = 0; t <= fall.end() + 4 * TICK; t += TICK) k.tick(t);
+                assertEquals(List.of(), k.late, seg.beats.toString());
+                assertFalse(k.held.has(Held.Thing.CAMERA) || k.held.has(Held.Thing.PANELS) || k.held.has(Held.Thing.SKY), seg.beats + ": something is still out");
+                went++;
+            }
+        }
+        assertTrue(went > 0, "no such fight");
+    }
+
     /** Does the won scene of this segment follow a boss's fall, and on its last picture? False: no boss falls in it as the last of them, or it is lost. */
     private static boolean followed(Segment seg, String who) {
         Beat fall = null, won = null;
@@ -516,13 +540,17 @@ class MomentsTest {
 
     /** The last of a boss's fight; after so many orders /rpg win ends it: they all are at 0, and whoever's turn it is guards. */
     private static Segment lastOf(Rules k, String boss, int company, int after, long seed) {
+        return lastOf(k, boss, List.of("Trork Warrior", "Trork Doctor Witch").subList(0, company), after, seed);
+    }
+
+    private static Segment lastOf(Rules k, String boss, List<String> company, int after, long seed) {
         dev.fragment.rpg.rules.Stage st = Run.plan(k).get(12);
         String kind = "Tank+Warrior+Mage+Healer";
         List<Unit> party = Run.party(k, Parties.heroes(D, kind), Parties.allies(D, kind), 9), foes = new ArrayList<>();
         Run.stand(k, party);
         if (k.grows()) for (Unit p : party) if (p.hero) Grown.put(k, D.growth(), p, null);
         foes.add(Unit.enemy(k, D.enemy(boss), st, k.NORMAL, false, 1));
-        for (String e : List.of("Trork Warrior", "Trork Doctor Witch").subList(0, company)) foes.add(Unit.enemy(k, D.enemy(e), st, k.NORMAL, false, 1));
+        for (String e : company) foes.add(Unit.enemy(k, D.enemy(e), st, k.NORMAL, false, 1));
         StagePlayer stage = new StagePlayer(k, A, options(false, Set.of()));
         Fight f = new Fight(k, D, party, foes, new Rng(seed), new Supplies(2), stage);
         stage.watch(f.party, f.foes);
@@ -541,6 +569,8 @@ class MomentsTest {
                 e.hp = 0;
             }
             f.act(dev.fragment.rpg.rules.Order.guard());
+            f.advance();
+            return stage.take();
         }
     }
 

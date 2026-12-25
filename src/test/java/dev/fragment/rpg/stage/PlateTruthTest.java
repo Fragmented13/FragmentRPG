@@ -410,7 +410,7 @@ class PlateTruthTest {
                     }
                 }
                 for (Cue c : seg.cues) {        // a blow that kills takes every word off as it falls, before its card words
-                    if (x.what().equals("unmark-last") && c.unit == x.target() && c.kind == Cue.Kind.CLIP && c.what.equals("down") && c.at <= w.at) ok = true;
+                    if (x.what().equals("unmark-last") && c.unit == x.target() && (c.kind == Cue.Kind.CLIP && c.what.equals("down") || c.kind == Cue.Kind.EFFECT && c.what.equals("kill")) && c.at <= w.at) ok = true;        // (a boss lies down later, in the scene of its fall)
                 }
             }
             if (!ok && System.getProperty("plates.dump") != null) for (Cue c : seg.cues) if (c.unit == x.target() || c.unit == x.holder()) System.out.println("  " + c + " '" + c.word + "'");

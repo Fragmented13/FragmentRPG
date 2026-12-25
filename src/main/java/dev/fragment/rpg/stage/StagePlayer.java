@@ -228,6 +228,10 @@ public final class StagePlayer implements FightLog {
     private int stopEnds, hush;
     /** The fall that is told now wins the fight. */
     private boolean wins;
+    /** Its scene, whose it is and when it began: what gives the picture back is still to be written, should the fight go on after all ({@link #goesOn}). */
+    private Moments.Scene winning;
+    private Unit whoFell;
+    private int wonAt;
     /** Moments are shown one after another with nothing fought (reel): each has its own end. */
     private boolean reeling;
     final Options opt;
@@ -401,6 +405,7 @@ public final class StagePlayer implements FightLog {
         close();
         net();
         if (evolved != null) evolved.net(cursor);
+        if (!over) goesOn();
         threaten();
         List<Cue> sorted = new ArrayList<>(cues);
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
@@ -1485,6 +1490,17 @@ public final class StagePlayer implements FightLog {
         cursor = Math.max(cursor, at + actions.small("end", opt.speed));
     }
 
+    /**
+     * The fall that seemed to win the fight did not: something came out of one that fell with the boss (a larva where a voidtaken one lay). So the scene gives the
+     * picture back after all, as one whose company still stands does.
+     */
+    private void goesOn() {
+        if (!wins) return;
+        wins = false;
+        write(winning, whoFell, Moments.FALLS, wonAt, false, true);
+        lasts(wonAt + winning.length());
+    }
+
     /** The fall that won the fight goes on until the won scene begins, should anything be told between the two: the clock (Held) gives nothing back before that. */
     private void lasts(int until) {
         for (int i = beats.size() - 1; i >= 0; i--) {
@@ -1633,11 +1649,16 @@ public final class StagePlayer implements FightLog {
 
     /** more: the same scene follows about another, so what would give the picture back is left to that one. */
     private void write(Moments.Scene sc, Unit star, String moment, int at, boolean more) {
+        write(sc, star, moment, at, more, false);
+    }
+
+    /** rest: only what gives the picture back, for a scene that was written without it. */
+    private void write(Moments.Scene sc, Unit star, String moment, int at, boolean more, boolean rest) {
         int from = cues.size();
         Unit him = him();
         boolean calm = opt.reduced;
         for (Moments.Beat b : sc.beats()) {
-            if (more && b.flag("last")) continue;
+            if (more && b.flag("last") || rest && !b.flag("last")) continue;
             int t = at + b.at();
             String role = b.str("role");
             switch (b.does()) {
@@ -1717,6 +1738,7 @@ public final class StagePlayer implements FightLog {
             }
         }
         for (int i = from; i < cues.size(); i++) cues.set(i, cues.get(i).ofScene());
+        if (rest) return;
         beats.add(new Beat(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, more ? sc.on() : sc.length(), -1, star == null || moment == null ? null : Moments.key(star, moment)));
     }
 
@@ -2011,10 +2033,10 @@ public final class StagePlayer implements FightLog {
 
         // gather: a clip of its own until the strike's begins, unless that one takes the whole wind-up itself
         int tStrike = tWind + body.starts();
-        wins = false;
+        goesOn();
         if (attack && !opt.reduced && fells(x)) {           // the last blow of a boss's fight is seen to come: time slows before it lands, and the strike sets out sooner by as much
-            int sooner = Math.min(SEEN_COMING, body.starts()), ms = (int) Math.round(sooner / (1 - SLOWS));
-            tStrike -= sooner;
+            int sooner = casts ? SEEN_COMING : Math.min(SEEN_COMING, body.starts()), ms = (int) Math.round(sooner / (1 - SLOWS));
+            if (!casts) tStrike -= sooner;          // (what is cast or shot has left the hand by then)
             if (sooner > 30) put(tHit - ms, Cue.Kind.HOLD, "slows", u, null, ms, NONE, SLOWS, null);
         }
         String strike = body.strike() == null ? null : body.strike().name();
@@ -2491,6 +2513,7 @@ public final class StagePlayer implements FightLog {
     /** ... how: seat, runs, or null: from the place of whoever brought them (tricks.json "comes"). */
     private void arrive(Unit dying, List<Unit> left, int downAt, String how) {
         if (left == null || left.isEmpty()) return;
+        goesOn();
         int at = downAt + actions.small("arrive", 1);
         int ms = actions.small("regroup", 1);
         for (Unit c : left) {
@@ -2574,7 +2597,11 @@ public final class StagePlayer implements FightLog {
         if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
         safe(unit, at);
         if (falls != null) {
+            goesOn();
             wins = wins(unit);          // and where it wins the fight, the won scene takes over from its last picture
+            winning = falls;
+            whoFell = unit;
+            wonAt = fall;
             write(falls, unit, Moments.FALLS, fall, wins);
             hush = Math.max(hush, fall + (wins ? falls.on() : falls.length()));
         }
