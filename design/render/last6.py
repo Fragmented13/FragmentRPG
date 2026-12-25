@@ -460,10 +460,10 @@ def void_line(body=None):
     r = Line("Line_Void", 128, loop=36)
     _beam(r, D.VOID, 9, 25, (0.26, 0.72), 0.52)
     s = (9, 9, 9)
-    for i in range(3):
-        a = 120.0 * i
-        far = lambda t, a=a: (17 * math.cos(math.radians(a + 240 * t)), 17 * math.sin(math.radians(a + 240 * t)), -60 + 120 * ((t + i / 3.0) % 1.0))
-        r.blocks([Box((0, 0, 0), s, matter(s, D.VOID, 3 + i, base=0.36, rim=0.40, planes=None))], far, turn=lambda t, i=i: q_mul(q_axis("z", 300 * t + 40 * i), CORNER), size=lambda t, i=i: max(0.02, min(1.0, 5 * ((t + i / 3.0) % 1.0), 5 * (1 - (t + i / 3.0) % 1.0))))
+    for i in range(2):                                                             # (two, not three: four of these lines hang at once in the Great Stare)
+        a = 180.0 * i
+        far = lambda t, a=a: (17 * math.cos(math.radians(a + 240 * t)), 17 * math.sin(math.radians(a + 240 * t)), -60 + 120 * ((t + i / 2.0) % 1.0))
+        r.blocks([Box((0, 0, 0), s, matter(s, D.VOID, 3 + i, base=0.36, rim=0.40, planes=None))], far, turn=lambda t, i=i: q_mul(q_axis("z", 300 * t + 40 * i), CORNER), size=lambda t, i=i: max(0.02, min(1.0, 5 * ((t + i / 2.0) % 1.0), 5 * (1 - (t + i / 2.0) % 1.0))))
     return r
 
 
