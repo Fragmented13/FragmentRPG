@@ -83,17 +83,30 @@ final class Flips {
 
     /** The same in a sentence's words: "a 7: a miss", "a 14: a hit for 23", "15 and 10: a critical hit for 41, and one falls", "a 15: a hit for 70, and 35 more from Afterglow". */
     static String tells(Rules k, Roll r, List<Roll.Reading> readings, int[] dice) {
-        StringBuilder b = new StringBuilder(dice.length == 1 ? article(dice[0]) + " " + dice[0] : "");
-        if (dice.length > 1) for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : i == dice.length - 1 ? " and " : ", ").append(dice[i]);
-        if (readings.isEmpty()) return b.toString();
+        if (readings.isEmpty()) return numbers(dice);
         Roll.Reading o = readings.get(0);
-        if (r.holds()) return b.append(o.degree >= Dice.HIT ? ": it holds" : ": it does not hold").toString();
-        int sum = 0, falls = 0;
+        if (r.holds()) return numbers(dice) + (o.degree >= Dice.HIT ? ": it holds" : ": it does not hold");
+        int sum = 0, falls = 0, more = 0;
         for (Roll.Reading x : readings) {
             sum += x.damage;
             if (x.kills) falls++;
         }
-        b.append(switch (o.degree) {
+        if (sum > 0 && glows(k, r, readings)) {             // the same hit twice read as no difference at all (seen Dec 24)
+            for (Roll.Reading x : readings) if (x.degree > Dice.MISS) more += Math.max(1, (int) Math.round(x.damage * Param.param(k, r.actor, "ECHO")));
+        }
+        return tells(dice, o.degree, sum, falls, more);
+    }
+
+    /** "a 7", "15 and 10". */
+    private static String numbers(int[] dice) {
+        StringBuilder b = new StringBuilder(dice.length == 1 ? article(dice[0]) + " " + dice[0] : "");
+        if (dice.length > 1) for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : i == dice.length - 1 ? " and " : ", ").append(dice[i]);
+        return b.toString();
+    }
+
+    /** The words of a blow's dice: how it went, what it takes in all, how many fall, and what Afterglow adds. */
+    static String tells(int[] dice, int degree, int sum, int falls, int more) {
+        StringBuilder b = new StringBuilder(numbers(dice)).append(switch (degree) {
             case Dice.CRIT -> ": a critical hit";
             case Dice.HIT -> ": a hit";
             case Dice.GRAZE -> ": half a hit";
@@ -101,11 +114,7 @@ final class Flips {
         });
         if (sum > 0) b.append(" for ").append(sum);
         if (falls > 0) b.append(falls == 1 ? ", and one falls" : ", and " + falls + " fall");
-        if (sum > 0 && glows(k, r, readings)) {             // the same hit twice read as no difference at all (seen Dec 24)
-            int more = 0;
-            for (Roll.Reading x : readings) if (x.degree > Dice.MISS) more += Math.max(1, (int) Math.round(x.damage * Param.param(k, r.actor, "ECHO")));
-            b.append(", and ").append(more).append(" more from Afterglow");
-        }
+        if (more > 0) b.append(", and ").append(more).append(" more from Afterglow");
         return b.toString();
     }
 

@@ -130,7 +130,37 @@ public final class Pages {
         with.put(spell, form);
         Move m = growth.move(spell, with, held, u.def.name);
         boolean sig = u.def.sig != null && u.def.sig.name.equals(spell);
-        return new Page.Big(Page.FORM + form, form, spell + " becomes", words.marked(k, u, m, words.form(form).say()), element(u, m), facts(u, m, sig), 0, 0, List.of(), null);
+        return new Page.Big(Page.FORM + form, form, spell + " becomes", Words.with(words.marked(k, u, m, words.form(form).say()), Words.also(m)), element(u, m), facts(u, m, sig), 0, 0, List.of(), null);
+    }
+
+    /** What the page of a new spell is called, before the spell's name. */
+    public static final String LEARN = "Learn ";
+
+    /**
+     * A new spell, and no room on the bar: it, large, with all it does; beside it what the hero carries, as it is now. has: those, in the bar's order; forms: spell to the
+     * form it has taken; grown: the run is played with growth (its moves are read with their cards and forms).
+     */
+    public Page.Learn learn(Unit u, int seat, int level, Skill learned, List<Skill> has, Map<String, String> forms, Map<String, Integer> held, boolean grown) {
+        List<Page.Big> now = new ArrayList<>();
+        for (Skill s : has) now.add(known(u, s, forms, held, grown, null));
+        String all = now.size() < NUMBERS.size() ? NUMBERS.get(now.size()) : Integer.toString(now.size());
+        return new Page.Learn(seat, level, LEARN + learned.name, known(u, learned, Map.of(), held, grown, "New"), now, "Keep all " + all, "Pick the one whose place it takes, or keep all " + all);
+    }
+
+    private static final List<String> NUMBERS = List.of("none", "one", "two", "three", "four", "five", "six");
+
+    /** A move as the hero has it: by the name, the picture and the words of what it has become. */
+    private Page.Big known(Unit u, Skill s, Map<String, String> forms, Map<String, Integer> held, boolean grown, String tag) {
+        String f = forms.get(s.name);
+        Skill m = grown ? growth.move(s.name, forms, held, u.def.name) : s;
+        if (f != null) return new Page.Big(Page.FORM + f, f, "It was " + s.name, Words.with(words.marked(k, u, m, words.form(f).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
+        return new Page.Big(Road.SKILL + s.name, s.name, null, Words.with(words.marked(k, u, m, words.move(s.name, grown).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
+    }
+
+    /** What comes of a choice of that page: "Black Hole takes Ice Coffin's place", "Black Hole is not learned". */
+    public static String comes(Page.Learn p, int choice) {
+        if (choice < 0) return p.hint();
+        return choice < p.has().size() ? p.learned().name() + " takes " + p.has().get(choice).name() + "'s place" : p.learned().name() + " is not learned";
     }
 
     /** What a move costs, whom it reaches and its element. */
@@ -153,6 +183,10 @@ public final class Pages {
                 case OTHER, ALL: return "All";
                 default: break;
             }
+        }
+        if (s instanceof Move m && m.splash > 0) {
+            if (m.kind == Skill.Kind.ATTACK && m.splashTo != null && (m.splashTo.name().equals("OTHER") || m.splashTo.name().equals("ALL"))) return "All";     // (a row, and the rest)
+            if (m.kind == Skill.Kind.HEAL && m.target == Skill.Target.ALLY) return m.splashN > 1 ? "ThreeFriends" : "TwoFriends";
         }
         return switch (s.target) {
             case ONE, ENEMY -> s.area == Skill.Area.LINE ? "Line" : "One";

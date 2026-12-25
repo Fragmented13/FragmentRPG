@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The picture of a question on small lands by hand: open ground, a wall, a tunnel, a fire with the band round it, a tower. ShotOnPaperTest has the real stops. */
 class ShotTest {
-    private static final double FOV = 44, TABLET = Places.load().screen("RpgStnPlate")[0];
+    private static final double FOV = 44, TABLET = Places.load().screen("RpgStnPaper")[0];
     private static final Shot.Frame FRAME = Shot.Frame.beside(FOV, TABLET);
 
     /** Ground up to y 0 (one stands at 1), and what is said to stand on it. */

@@ -296,6 +296,35 @@ public final class Words {
         return new String[]{h[0], h.length > 1 ? h[1] : ""};
     }
 
+    /**
+     * What a card has added to whom a move reaches, as a sentence; "" for nothing. A move's own words know nothing of it: "Hits one enemy" stood over "Two enemies"
+     * (his game, Dec 24, Frost Bolt with Blast).
+     */
+    public static String also(Skill s) {
+        if (!(s instanceof dev.fragment.rpg.rules.growth.Move m) || m.splash <= 0) return "";
+        String to = m.by.get("splash_to"), by = to != null ? to : m.by.get("splash");
+        if (by == null || by.equals(m.form) || by.equals(m.name)) return "";                     // (its own: its words say so)
+        String half = m.splash >= 0.99 ? "as much" : "half";
+        if (m.kind == Skill.Kind.HEAL) return m.splashN > 1 ? "The friends on both sides get " + half + "." : "The friend beside them gets " + half + ".";
+        if (m.splashTo == null) return "";
+        boolean one = m.target == Skill.Target.ONE;
+        return switch (m.splashTo) {
+            case BESIDE -> "The one beside it takes " + half + ".";
+            case RANK -> "The rest of its row takes " + half + ".";
+            case BEHIND -> (one ? "The one" : "One") + " behind " + (one ? "it" : "them") + " takes " + half + ".";
+            case OTHER -> "The other row takes " + half + ".";
+            case ALL -> "Everyone else takes " + half + ".";
+            case ILL -> "Whoever has something bad on them takes " + half + ".";
+        };
+    }
+
+    /** A marked text with one sentence more, behind its first. */
+    public static String with(String said, String also) {
+        if (also.isEmpty() || said.isEmpty()) return said;
+        String[] h = halves(said);
+        return h[0] + " " + also + (h[1].isEmpty() ? "" : " " + h[1]);
+    }
+
     private static final Pattern SHIELDS = Pattern.compile("shield|soak"), HEALS = Pattern.compile("heal|health back");
 
     /** What a place stands for, by its name and, where the name is a hero's own number, by the words round it. */

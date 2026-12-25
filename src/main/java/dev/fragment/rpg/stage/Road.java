@@ -1153,6 +1153,7 @@ public final class Road implements Asks {
             case CARDS -> cardsPage();
             case EVOLVE -> evolvePage();
             case LESSON -> lessonPage();
+            case LEARN -> learnPage();
             default -> null;
         };
     }
@@ -1190,6 +1191,16 @@ public final class Road implements Asks {
         Cards.Evo evo = Cards.defaults().evo(e.evo());
         Page.Big one = new Page.Big(SKILL + evo.base(), evo.id(), evo.base() + " becomes", sentence(String.join(" ", evo.text())), null, List.of(), 0, 0, List.of(), null);
         return new Page.Cards(e.seat(), run.party.get(e.seat()).level, Pages.EVOLVE, List.of(), -1, List.of(one), "Not now", held(e.seat()), Pages.CHOOSE);
+    }
+
+    private Page.Learn learnPage() {
+        Run.Learn l = run.learning();
+        Unit u = l.member();
+        int seat = run.party.indexOf(u);
+        List<Skill> has = new ArrayList<>(l.options());
+        has.remove(l.learned());
+        boolean grown = k.GROWTH != 0 && run.growth() != null;
+        return pages().learn(u, seat, u.level, l.learned(), has, grown ? run.growth().forms(seat) : Map.of(), grown ? run.cards(seat) : Map.of(), grown);
     }
 
     private Page.Rows lessonPage() {

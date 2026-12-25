@@ -153,8 +153,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI0Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -314,8 +314,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI1Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -475,8 +475,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI2Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -636,8 +636,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI3Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -797,8 +797,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI4Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -958,8 +958,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI5Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -1119,8 +1119,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI6Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -1280,8 +1280,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI7Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 
@@ -1441,8 +1441,8 @@ Group #RpgMarks {
     }
 
     Group #RpgI8Far {
-      Anchor: (Left: -1, Top: -1, Width: 166, Height: 64);
-      Background: #05070c(0.62);
+      Anchor: (Left: 0, Top: 0, Width: 164, Height: 62);
+      Background: (TexturePath: "Kit/Shade.png", Border: 10);
       Visible: false;
     }
 

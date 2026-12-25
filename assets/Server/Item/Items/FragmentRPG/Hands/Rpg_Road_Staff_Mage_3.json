@@ -6,5 +6,6 @@
  "Quality": "Common",
  "Icon": "Icons/ItemsGenerated/Weapon_Staff_Mithril.png",
  "Model": "Items/FragmentRPG/Heroes/Staff_Mage_Road_3.blockymodel",
- "Texture": "Items/FragmentRPG/Heroes/Staff_Mage_Road_3.png"
+ "Texture": "Items/FragmentRPG/Heroes/Staff_Mage_Road_3.png",
+ "Scale": 0.7
 }

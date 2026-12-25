@@ -574,21 +574,36 @@ def earth_armor():
 
 
 def black_hole():
-    """Black Hole: a dark heart pulling storm light round it in a spiral."""
+    """Black Hole: a heart of nothing, and round it a disc of storm light that it winds in; blocks of the ground hang in the air and fall towards it. (Dec 24: the middle
+    was grey and the arms white; now the middle is black, the arms violet, and only the edge of the heart is bright.)"""
     p = ground(G_STORM, 58, focus=(0.5, 0.5), rays=7)
     c = (0.5, 0.5)
-    for k in range(4):
-        a0 = k * 90
-        m = B.mask(B.arc(c[0], c[1], 0.10, 0.20 + 0.05 * (k % 2), a0, a0 + 130, n=12, taper=(0.0, 1.0), bulge=0.3), 0.002, k)
-        p.glowing(m, VIOLET, r=0.03, lo=0.45, hi=1.0, bands=2)
-        m2 = B.mask(B.arc(c[0], c[1], 0.24, 0.32, a0 + 40, a0 + 150, n=12, taper=(0.4, 1.0)), 0.002, 10 + k)
-        p.glowing(m2, VIOLET, r=0.03, lo=0.30, hi=0.85, bands=2)
-    ring = B.mask(B.arc(c[0], c[1], 0.105, 0.13, 0, 360, n=20, taper=(0.0, 0.0)), 0.0, 20)
-    p.glowing(ring, VIOLET, r=0.01, lo=0.8, hi=1.0, hot=1.0)
-    hole = B.mask(B.blob(c[0], c[1], 0.105, 16, 0.01, 21), 0.0, 21)
-    p.lay(hole, np.zeros((N, N, 3), np.float32) + np.array([0.03, 0.0, 0.06], np.float32))
-    dots(p, [(0.18, 0.20, 0.014), (0.84, 0.82, 0.014), (0.86, 0.22, 0.010), (0.14, 0.80, 0.010)], VIOLET, 40)
-    return p.finish(edge=0.022, edge_col=(14, 4, 30), glow=((180, 120, 255), 30, 0.48), bloom=0.55)
+    def arm(a0, sweep, r0, r1, w0, w1, n=22):                # it winds in from r0 to r1, and widens as it does
+        out, inn = [], []
+        for i in range(n + 1):
+            t = i / n
+            a, r, w = math.radians(a0 + sweep * t), r0 + (r1 - r0) * t, w0 + (w1 - w0) * t ** 0.8
+            out.append((c[0] + (r + w / 2) * math.cos(a), c[1] + (r + w / 2) * math.sin(a)))
+            inn.append((c[0] + (r - w / 2) * math.cos(a), c[1] + (r - w / 2) * math.sin(a)))
+        return out + inn[::-1]
+
+    p.lay(B.mask(B.blob(c[0], c[1], 0.375, 26, 0.02, 9), 0.0, 9), np.zeros((N, N, 3), np.float32) + np.array([0.075, 0.018, 0.17], np.float32))       # the dark the arms wind through
+    for k in range(5):
+        m = B.mask(arm(72 * k, 172, 0.455, 0.232, 0.014, 0.100), 0.002, 10 + k)
+        p.glowing(m, VIOLET, r=0.042, lo=0.16, hi=0.60 + 0.05 * (k % 2), bands=3, hot=0.14, seam=3.0)
+    for k in range(5):                                       # the light that runs down each of them
+        m = B.mask(arm(72 * k + 60, 118, 0.375, 0.232, 0.006, 0.034), 0.0, 30 + k)
+        p.glowing(m, VIOLET, r=0.020, lo=0.55, hi=0.94, hot=0.30)
+    ring = B.mask(B.arc(c[0], c[1], 0.160, 0.196, 0, 360, n=28, taper=(0.0, 0.0)), 0.0, 20)
+    p.glowing(ring, VIOLET, r=0.014, lo=0.70, hi=1.0, hot=0.45)
+    hole = B.mask(B.blob(c[0], c[1], 0.166, 22, 0.006, 21), 0.0, 21)
+    p.lay(hole, np.zeros((N, N, 3), np.float32) + np.array([0.012, 0.0, 0.028], np.float32))
+    p.hot = p.hot * (1 - hole)
+    for k, (x, y, r, t) in enumerate([(0.17, 0.24, 0.062, 20), (0.85, 0.30, 0.050, 50), (0.80, 0.80, 0.066, 12), (0.20, 0.78, 0.044, 35)]):       # blocks on their way in
+        a = math.radians(t)
+        sq = [(x + r * (sx * math.cos(a) - sy * math.sin(a)), y + r * (sx * math.sin(a) + sy * math.cos(a))) for sx, sy in ((-1, -0.9), (0.9, -1), (1, 0.9), (-0.9, 1))]
+        p.form(B.mask(sq, 0.002, 40 + k), STONE, "chisel", r=0.030, lo=0.16, hi=0.92, seam=3.0, under=0.4, edge=(0.010, 0.22, -0.14))
+    return p.finish(edge=0.022, edge_col=(14, 4, 30), glow=((150, 84, 255), 30, 0.42), bloom=0.16)
 
 
 def grit():

@@ -1206,9 +1206,9 @@ def picture(d):
     p = B.Paint(B.slab(g[0], g[1], seed=2 + w["seed"] % 40, focus=FOCUS.get(w["how"], (0.52, 0.50)), cells=8, kind=kind, reach=0.78, streak=streak,
                        rays=8 if kind == "burst" and w["how"] not in ("line", "push", "ground") else 0), seed=w["seed"])
     HOW[w["how"]](p, w, ramp)
-    for k, (m, r, x, y, sz, deg) in enumerate(w["with"]):
+    for k, (m, r, x, y, sz, deg) in enumerate(w["with"] if w["how"] != "own" else ()):
         draw(m, p, At(x, y, sz, deg, w["seed"] + 420 + 20 * k), RAMPS[r][0])
-    if w["mark"]:
+    if w["mark"] and w["how"] != "own":
         mark(p, w["mark"], 0.86, 0.22, 0.095, w["seed"] + 400)
     rng = np.random.default_rng(w["seed"] + 7)
     motes = [(float(rng.uniform(0.06, 0.94)), float(rng.uniform(0.06, 0.80)), float(rng.uniform(0.009, 0.017))) for _ in range(9)]
@@ -1243,6 +1243,23 @@ def status(d, size):
 _CODE = None
 
 
+def own(p, w, ramp):
+    """A picture of its own (own6.py): what it does, painted by hand."""
+    import own6
+    own6.OWN[w["key"]](p, w["seed"])
+
+
+HOW["own"] = own
+
+
+def code_for(d):
+    """What a row's paint depends on: code_of its motif, and its own painter's text where it has one."""
+    if d.get("how") != "own":
+        return code_of(d["motif"])
+    import own6
+    return code_of(d["motif"]) + own6.code(d["key"])
+
+
 def code_of(motif):
     """What a picture's paint depends on: the brushes, this file but its motifs, and the motifs it can hold."""
     global _CODE
@@ -1263,7 +1280,7 @@ def painted(d, size=N):
     """A row's painting at a size. Kept in a cache outside the repository by the row and the code that paints it, so that a
     new row, or a motif bettered, paints only what it touches."""
     look = {k: v for k, v in d.items() if k not in ("name", "text", "cls", "of", "kind")}
-    name = hashlib.sha1((code_of(d["motif"]) + json.dumps(look, sort_keys=True)).encode()).hexdigest()[:20]
+    name = hashlib.sha1((code_for(d) + json.dumps(look, sort_keys=True)).encode()).hexdigest()[:20]
     path = os.path.join(CACHE, name + ".png")
     if os.path.exists(path):
         im = Image.open(path).convert("RGBA")

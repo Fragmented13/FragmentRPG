@@ -202,7 +202,9 @@ final class Deck {
     }
 
     static BattleHud.Fact reach(String kind) {
-        return new BattleHud.Fact("Reach_" + (kind.equals("Two") ? "Line" : kind), switch (kind) {
+        return new BattleHud.Fact("Reach_" + (kind.equals("Two") ? "Line" : kind.endsWith("Friends") ? "Friends" : kind), switch (kind) {
+            case "TwoFriends" -> "Two friends";
+            case "ThreeFriends" -> "Three friends";
             case "One" -> "One enemy";
             case "Two" -> "Two enemies";
             case "Line" -> "Two in line";
@@ -223,8 +225,7 @@ final class Deck {
     /** What a move does, in sentences with this unit's numbers, marked: its form's words, or its own, or a plain line made from the rules. */
     String said(Unit u, Skill s) {
         String form = form(s) == null ? "" : words.marked(k, u, s, words.form(form(s)).say());
-        if (!form.isEmpty()) return form;
-        return say(u, s, words.move(s.name, growth()).say(), plain(u, s));
+        return Words.with(!form.isEmpty() ? form : say(u, s, words.move(s.name, growth()).say(), plain(u, s)), Words.also(s));
     }
 
     private String say(Unit u, Skill s, String text, String otherwise) {
@@ -272,13 +273,21 @@ final class Deck {
         return p == UnitDef.Power.ENCORE ? "Your verses fill up. Doesn't use up your turn." : "Doesn't use up your turn.";
     }
 
-    /** "Good against Zombie, Ghoul", of the foes that stand; "Good against 3 of them" where the names do not fit; null for none. */
+    /** Whether a move can hit this enemy now, wherever it is aimed: not one behind the front row for a blade, nor one of the row it does not go to, nor one a trick keeps from it. */
+    boolean reaches(Unit u, Skill s, Unit f, List<Unit> foes) {
+        if (f.team != null && outOfReach(u, s, f) != null) return false;        // (out of a fight nobody is in the way)
+        if (s.area == Skill.Area.LINE) return true;                          // (it goes through the first to the one behind)
+        if (s.target == Skill.Target.ONE) return Dice.cands(k, u, s, foes).contains(f);
+        return s.area == Skill.Area.FRONT ? f.stands() == UnitDef.Rank.FRONT : s.area != Skill.Area.BACK || f.stands() == UnitDef.Rank.BACK;
+    }
+
+    /** "Good against Zombie, Ghoul", of the foes that stand and can be hit now; "Good against 3 of them" where the names do not fit; null for none. */
     String good(Unit u, Skill s, List<Unit> foes) {
         if (foes == null || s.kind != Skill.Kind.ATTACK) return null;
         List<String> weak = new ArrayList<>();
         int n = 0;
         for (Unit f : foes) {
-            if (f.hp <= 0 || Dice.weakTo(k, u, f, s) <= 0) continue;
+            if (f.hp <= 0 || Dice.weakTo(k, u, f, s) <= 0 || !reaches(u, s, f, foes)) continue;
             n++;
             if (!weak.contains(f.name)) weak.add(f.name);
         }

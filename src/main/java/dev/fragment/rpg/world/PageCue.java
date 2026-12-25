@@ -60,11 +60,30 @@ final class PageCue {
         };
     }
 
+    /** A page with the four on it comes in (PageView.fourth), over what has been laid of it already; with less motion it stands at once. still: it is open yet. */
+    static Runner opens(Kit kit, PageView.Four page, long from, Consumer<UICommandBuilder> send, BooleanSupplier still) {
+        return new Runner() {
+            long was = 0;
+
+            @Override
+            public boolean run(long now) {
+                if (!still.getAsBoolean()) return false;
+                long ms = Math.min(now - from, PageView.FOUR_IN);
+                if (ms < PageView.FOUR_IN && ms - was < TICK) return true;
+                UICommandBuilder cmd = new UICommandBuilder();
+                PageView.fourth(cmd, kit, page, was, ms);
+                was = ms;
+                send.accept(cmd);
+                return ms < PageView.FOUR_IN;
+            }
+        };
+    }
+
     /** How often what moves about a taken card is drawn, ms. */
     static final int TICK = 45;
 
     /** The card taken goes to the middle, and its light bursts (PageView.taken); it stands there a moment; then is done, once. still: the question still stands (nobody left, no newer page). */
-    static Runner take(Kit kit, Look look, Page.Cards page, int card, long from, boolean calm, Consumer<UICommandBuilder> send, BooleanSupplier still, Runnable then) {
+    static Runner take(Kit kit, Look look, Page page, int card, long from, boolean calm, Consumer<UICommandBuilder> send, BooleanSupplier still, Runnable then) {
         long moves = PageView.moves(page, calm);
         return new Runner() {
             int done = -1;
