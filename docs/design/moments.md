@@ -130,8 +130,9 @@ field and no panels between; if its company still stands, the light, the overvie
 | Great Void Eye | The lids in the sky open behind it and look at it; it is drawn in, round and round, smaller and smaller; they shut, a line of light, a point, nothing; their lashes break like glass | the sun, through where the hole was | 3.9 s |
 
 The things of the falls are drawn by `design/render/falls6.py` (exported by `moments6.py`), one clip each, timed to the beats: a sound that belongs to a thing of a fall has its time from that thing's frames.
-Sounds wanted, the nearest is used now: a bell that falls and rings out (the anvil), a crown that rolls (a coin), a bud that withers (what goes to wood), plates that
-burst off (an iron shield that breaks), a sky that shuts (the great rift's strike).
+Each falls with sounds of its own (since the night of Dec 24; `tools/sfx_recipes7.py`, `FALLS`), three to five of them, begun by the scene at the frames in which its things move, so that a click ends
+what has not begun: the belly's three swells and the burst, the crown, her cry that is shut in, the heart that beats twice, the bell that strikes the ground and rings out, a bear's breath, the wind
+through the hollow giant, the sun. What all eight had in common (`falls`: a boom and a bell) is only heard where a boss has no fall of its own. The scene says a boss's last cry too (`dies`).
 
 ## An enemy he has never met (since 0.8.3): 3.8 s, two of them 7 s
 *What it tells: what this one does, and what to do about it. The three lands have 28 ordinary creatures, each with a trick of its own; nobody reads 28 cards before a fight.*

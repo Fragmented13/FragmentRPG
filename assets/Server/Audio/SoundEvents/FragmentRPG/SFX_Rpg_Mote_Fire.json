@@ -1,0 +1,22 @@
+{
+ "Volume": -14.9,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Mote_Fire_1.ogg",
+    "Sounds/FragmentRPG/Mote_Fire_2.ogg"
+   ],
+   "StartDelay": 0.057,
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   }
+  }
+ ]
+}

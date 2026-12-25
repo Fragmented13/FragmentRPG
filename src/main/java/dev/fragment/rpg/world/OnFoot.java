@@ -145,7 +145,7 @@ final class OnFoot implements Questions.Host {
         this.journey = journey;
         this.seed = seed;
         this.look = plugin.look();
-        this.beacon = new Beacon(look.walk("light"));
+        this.beacon = new Beacon(look.walk("light"), look);
         this.heard = new SoundWalk(player, look);
         this.kit = plugin.kit();
         this.camera = new BattleCamera(player);
@@ -751,7 +751,7 @@ final class OnFoot implements Questions.Host {
             beacon.stand(spot(guide.aim()));
             if (g.light()) {                                // into a place, at the fire: he is there, nothing calls him
                 beacon.flare(store, me);
-                SoundCue.sound(player, Beacon.OPENS, 0.8f, 1f);
+                SoundCue.sound(player, beacon.sound("wayOpens", Beacon.OPENS), look.ours() ? 1f : 0.8f, 1f);
             }
         }
         beacon.burn(g.light() && !close(at));
@@ -1290,10 +1290,9 @@ final class OnFoot implements Questions.Host {
         BattleUnit lay = b.stage == null || b.stage.fell() == null ? null : b.of(b.stage.fell());
         List<dev.fragment.rpg.stage.Spoils.Bit> all = SpoilsCue.of(t, false, band.members.size());
         if (lay == null || all.isEmpty()) return;
-        int[] heard = {0};
-        runners.add(new SpoilsCue(store, all, lay.pos, i -> band.members.get(Math.min(i, band.members.size() - 1)).pos, () -> {
-            if (heard[0]++ % 3 == 0) this.heard.role(heard[0] == 1 ? "found" : "coin");
-        }, now));
+        heard.role("spoils", "burst");
+        runners.add(new SpoilsCue(store, all, lay.pos, i -> band.members.get(Math.min(i, band.members.size() - 1)).pos,
+                (bit, i) -> heard.role("spoils", bit.piece(), 1 + 0.022f * i), now));           // each as what it is, and every one a little higher
     }
 
     /** What a lost fight is called: a small story, not a verdict (the lead, Dec 22). The ribbon has it in two lines. */

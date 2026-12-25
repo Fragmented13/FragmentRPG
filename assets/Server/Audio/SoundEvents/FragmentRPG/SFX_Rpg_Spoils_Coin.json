@@ -1,0 +1,23 @@
+{
+ "Volume": -15.7,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 12,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Spoils_Coin_1.ogg",
+    "Sounds/FragmentRPG/Spoils_Coin_2.ogg",
+    "Sounds/FragmentRPG/Spoils_Coin_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

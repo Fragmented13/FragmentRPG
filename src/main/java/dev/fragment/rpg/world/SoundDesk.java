@@ -48,6 +48,12 @@ final class SoundDesk {
             }
 
             @Override
+            public double tone(Unit u) {
+                BattleUnit bu = b.of(u);
+                return book.tone(bu == null || bu.person == null ? null : bu.person.name(), u == null ? null : u.name);
+            }
+
+            @Override
             public int seat(Unit u) {
                 return b.partyIndex(b.of(u));
             }

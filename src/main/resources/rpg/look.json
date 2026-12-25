@@ -327,9 +327,15 @@
   },
   "goes": {"about": "What a body breaks into a second and a half after it fell (rpg/waves.json, gone).", "dust": "SFX_Rpg_Goes_Dust", "bone": "SFX_Rpg_Goes_Bone", "wood": "SFX_Rpg_Goes_Wood", "void": "SFX_Rpg_Goes_Void", "ember": "SFX_Rpg_Goes_Ember"},
   "rim": {"about": "The rim under those a told blow will reach (stage/Marked): it tightens with a turn that begins, and goes white in the last half second.", "tight": "SFX_Rpg_Rim_Tight", "white": "SFX_Rpg_Rim_White"},
+  "shots": {"about": "What an evolution sends off that is no body of casts, by its word in forms.json shots.", "wasp": "SFX_Rpg_Fly_Wasp", "boulder": "SFX_Rpg_Fly_Stone", "boomerang": "SFX_Rpg_Form_Shield_Flies", "heads": "SFX_Rpg_Fly_Fire", "tails": "SFX_Rpg_Fly_Fire", "splinter": "SFX_Rpg_Fly_Ice"},
+  "motes": {"about": "Something small that flies from one body to another (rpg/motes.json, a MOTE cue), as it leaves; it arrives half a second later, and that is in the sound. A look that is not here says nothing.",
+   "light": "SFX_Rpg_Mote_Light", "ice": "SFX_Rpg_Mote_Light", "storm": "SFX_Rpg_Mote_Light", "leaf": "SFX_Rpg_Mote_Light", "fire": "SFX_Rpg_Mote_Fire", "mana": "SFX_Rpg_Mote_Mana", "blood": "SFX_Rpg_Mote_Mana", "coin": "SFX_Rpg_Spoils_Coin"},
+  "lays": {"about": "The ground becomes something for some turns (rpg/ground.json, a GROUND cue, lay), where no blow, no scene and no word of an evolution's own says it at that moment.",
+   "bloom": "SFX_Rpg_Petals_On", "fire": "SFX_Rpg_Ground_Blaze", "frost": "SFX_Rpg_Ground_Rime", "spores": "SFX_Rpg_Spores_On", "ash": "SFX_Rpg_Ash_On", "light": "SFX_Rpg_Ground_Light"},
   "guests": {"about": "Who stands beside the band for a while (forms.json guests), and is heard himself.", "ember wolf": {"comes": "SFX_Rpg_Wolf_Climbs", "strikes": "SFX_Rpg_Wolf_Bites", "goes": "SFX_Rpg_Wolf_Sinks"}},
   "words": {
    "about": "What a word on a unit's plate sounds like as it comes (on) and as it goes (off). Burn, Chill, Buffet and Stagger come with their own cue (keyword below), so only their end is here. A word with no row says nothing.",
+   "wound": {"on": "SFX_Rpg_Bleeds"},
    "burn": {"off": "SFX_Rpg_Burn_Off"}, "chill": {"off": "SFX_Rpg_Chill_Off"}, "buffet": {"off": "SFX_Rpg_Buffet_Off"}, "stagger": {"off": "SFX_Rpg_Stagger_Off"},
    "dazzled": {"on": "SFX_Rpg_Dazzle_On", "off": "SFX_Rpg_Dazzle_Off"}, "numb": {"on": "SFX_Rpg_Numb_On", "off": "SFX_Rpg_Numb_Off"},
    "marked": {"on": "SFX_Rpg_Mark"}, "quarry": {"on": "SFX_Rpg_Mark"},
@@ -357,7 +363,7 @@
    "roles": {"about": "The level of a role that plays by itself where its event is not written at it: one of the game's own, or a part of a hit without its blow.", "sip": -30, "power": -31,
              "hit": -26, "miss": -31, "echo": -29, "hit-heavy": -27, "hit-crit": -25, "hit-kill": -24, "fall": -28},
    "voices": {"about": "A creature's own voice (clips.json sounds), by the beat it cries out on.", "windup": -28, "attack": -27, "hurt": -29, "down": -26, "*": -28},
-   "scenes": {"about": "What a scene or a trick names itself (moments.json, tricks.json), by what it is there for.", "voice": -21, "horn": -23, "step": -24, "blow": -20, "crack": -25, "trick": -27, "enters": -21, "told": -24, "half": -21, "falls": -20, "*": -25}
+   "scenes": {"about": "What a scene or a trick names itself (moments.json, tricks.json), by what it is there for. A word of a scene that is not here and names a sound of ours (how a great one falls) is as loud as that was made.", "voice": -21, "dies": -24, "horn": -23, "step": -24, "blow": -20, "crack": -25, "trick": -27, "enters": -21, "told": -24, "half": -21, "falls": -20, "*": -25}
   },
   "die": {"roll": "SFX_Rpg_Die_Air", "far": "SFX_Rpg_Die_Air_Long", "land": "SFX_Rpg_Die_Dish", "flip": "SFX_Rpg_Die_Flip", "twenty": "SFX_Rpg_Die_Twenty", "twentyFoe": "SFX_Rpg_Die_Twenty_Foe", "one": "SFX_Rpg_Die_One",
           "pair": "SFX_Rpg_Die_Pair", "wins": "SFX_Rpg_Die_Wins", "fails": "SFX_Rpg_Die_Fails", "waits": "SFX_Rpg_Die_Waits", "taken": "SFX_Rpg_Die_Taken", "faces": "SFX_Rpg_Die_Flip"},
@@ -370,6 +376,10 @@
    "sun": "SFX_Rpg_Form_Sun", "shield flies": "SFX_Rpg_Form_Shield_Flies", "spin": "SFX_Rpg_Form_Spin", "undo": "SFX_Rpg_Form_Undo", "leap": "SFX_Rpg_Form_Leap",
    "firefly": "SFX_Rpg_Form_Firefly", "coin": "SFX_Rpg_Coin"
   },
+  "tones": {"about": "The band shares one voice of the game's: how far each one's own is from it, in semitones, by the person's name (heroes.json).",
+   "Barnaby": -4, "Otto": -3, "Amos": -2, "Cobb": -1, "Quince": 0.5, "Hester": 1.5, "Nell": 2.5, "Yarrow": 3, "Kit": 4, "Linnet": 5},
+  "speaks": {"about": "The small note before what somebody says (says): how far over D it stands, in semitones, by name: D F G A C, as everything of ours that has a note. *: anybody else.",
+   "Barnaby": -7, "Otto": -5, "Amos": -5, "Cobb": -2, "Quince": 0, "Hester": -2, "Nell": 3, "Yarrow": 5, "Kit": 7, "Linnet": 10, "Tally": -9, "*": -2},
   "seats": {"about": "How far up the turn's note goes for the seat whose turn it is, in semitones: D, F, G, A, the notes the music has too.", "steps": [0, 3, 5, 7]},
 
   "hit":      {"about": "A landing by itself, where no blow is known: the checks play these.", "plain": "SFX_Rpg_Hit_Thud_Light", "fire": "SFX_Rpg_Fire_Land_Light", "ice": "SFX_Rpg_Ice_Land_Light", "arcane": "SFX_Rpg_Arcane_Land_Light",
@@ -395,6 +405,10 @@
   "coin":     "SFX_Rpg_Coin",
   "find":     "SFX_Rpg_Find",
   "level":    "SFX_Rpg_Level",
+  "says": "SFX_Rpg_Says",
+  "wayCalls": "SFX_Rpg_Way_Calls", "wayOpens": "SFX_Rpg_Way_Opens", "noticed": "SFX_Rpg_Noticed", "spark": "SFX_Rpg_Spark_On",
+  "spoils": {"about": "What a won fight gave (stage/Spoils): it bursts up, and each piece as it reaches somebody, by its word in rpg/pieces.json.",
+   "burst": "SFX_Rpg_Spoils_Bursts", "Loot_Coin": "SFX_Rpg_Spoils_Coin", "Loot_Bread": "SFX_Rpg_Spoils_Bread", "Loot_Potion": "SFX_Rpg_Spoils_Flask", "Loot_Die": "SFX_Rpg_Spoils_Die", "Loot_Find": "SFX_Rpg_Found"},
   "found":    "SFX_Rpg_Found",
   "mapOpens": "SFX_Rpg_Map_Opens", "mapStone": "SFX_Rpg_Map_Stone", "mapFolds": "SFX_Rpg_Map_Folds", "wayLifts": "SFX_Rpg_Way_Lifts",
   "tooth":    "SFX_Rpg_Boss_Tooth", "gate": "SFX_Rpg_Gate_Opens", "fireWakes": "SFX_Rpg_Fire_Wakes", "lamp": "SFX_Rpg_Lamp_Lit",

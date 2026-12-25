@@ -25,7 +25,10 @@ final class Fallen {
             if (u.spark != null && u.spark.there()) return false;
             Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye, at = new Vector3d(u.pos);
             u.spark = PieceCue.stand(b.store(), word, at, eye == null ? 0 : PieceCue.toward(at, eye), 1, STAYS, false, t);
-            if (u.spark != null) b.runners.add(u.spark);
+            if (u.spark != null) {
+                b.runners.add(u.spark);
+                if (b.look.ours()) SoundCue.role(b.player, b.look, "spark", null, 1f);
+            }
             return false;
         });
     }

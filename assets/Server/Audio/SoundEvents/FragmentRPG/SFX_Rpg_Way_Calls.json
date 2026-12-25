@@ -1,0 +1,22 @@
+{
+ "Volume": -19.2,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Way_Calls_1.ogg",
+    "Sounds/FragmentRPG/Way_Calls_2.ogg",
+    "Sounds/FragmentRPG/Way_Calls_3.ogg",
+    "Sounds/FragmentRPG/Way_Calls_4.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5
+   },
+   "RoundRobinHistorySize": 2
+  }
+ ]
+}

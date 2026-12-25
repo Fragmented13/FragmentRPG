@@ -1,0 +1,23 @@
+{
+ "Volume": -8.9,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Voice_Hedera_Hurt_1.ogg",
+    "Sounds/FragmentRPG/Voice_Hedera_Hurt_2.ogg",
+    "Sounds/FragmentRPG/Voice_Hedera_Hurt_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.6,
+    "MaxPitch": 0.6
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

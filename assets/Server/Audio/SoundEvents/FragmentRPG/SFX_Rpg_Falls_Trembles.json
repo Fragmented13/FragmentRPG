@@ -1,0 +1,15 @@
+{
+ "Volume": -10.8,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Falls_Trembles_1.ogg"
+   ],
+   "StartDelay": 0.079
+  }
+ ]
+}
