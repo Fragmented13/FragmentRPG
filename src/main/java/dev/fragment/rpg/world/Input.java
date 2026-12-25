@@ -375,7 +375,7 @@ final class Input {
     /** The card of a flip: what the die says as it lies, what it would say turned over, and how many flips are left. */
     static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die, String who) {
         int[] alt = r.alt(die);
-        String say = who + " rolled " + Flips.tells(r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(r, r.read(k, alt), alt) + ".";
+        String say = who + " rolled " + Flips.tells(k, r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(k, r, r.read(k, alt), alt) + ".";
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps it, right turns it", false, "");
     }
 
@@ -398,7 +398,7 @@ final class Input {
     /** The card of a turn of another's die: the die as it lies and turned, and the holder's flips. */
     static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe, String who) {
         int[] alt = r.alt(die);
-        String say = who + " rolled " + Flips.tells(r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(r, r.read(k, alt), alt) + ".";
+        String say = who + " rolled " + Flips.tells(k, r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(k, r, r.read(k, alt), alt) + ".";
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
                 "Left keeps it, right turns it", false, "");
     }

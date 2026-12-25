@@ -81,8 +81,8 @@ final class Flips {
         return b.toString();
     }
 
-    /** The same in a sentence's words: "a 7: a miss", "a 14: a hit for 23", "15 and 10: a critical hit for 41, and it falls". */
-    static String tells(Roll r, List<Roll.Reading> readings, int[] dice) {
+    /** The same in a sentence's words: "a 7: a miss", "a 14: a hit for 23", "15 and 10: a critical hit for 41, and one falls", "a 15: a hit for 70, and 35 more from Afterglow". */
+    static String tells(Rules k, Roll r, List<Roll.Reading> readings, int[] dice) {
         StringBuilder b = new StringBuilder(dice.length == 1 ? article(dice[0]) + " " + dice[0] : "");
         if (dice.length > 1) for (int i = 0; i < dice.length; i++) b.append(i == 0 ? "" : i == dice.length - 1 ? " and " : ", ").append(dice[i]);
         if (readings.isEmpty()) return b.toString();
@@ -101,6 +101,11 @@ final class Flips {
         });
         if (sum > 0) b.append(" for ").append(sum);
         if (falls > 0) b.append(falls == 1 ? ", and one falls" : ", and " + falls + " fall");
+        if (sum > 0 && glows(k, r, readings)) {             // the same hit twice read as no difference at all (seen Dec 24)
+            int more = 0;
+            for (Roll.Reading x : readings) if (x.degree > Dice.MISS) more += Math.max(1, (int) Math.round(x.damage * Param.param(k, r.actor, "ECHO")));
+            b.append(", and ").append(more).append(" more from Afterglow");
+        }
         return b.toString();
     }
 

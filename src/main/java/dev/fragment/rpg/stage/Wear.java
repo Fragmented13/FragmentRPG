@@ -360,6 +360,12 @@ public final class Wear {
         return out;
     }
 
+    /** Whether a die lies open over a body's head: what else hangs there makes room for it. */
+    public boolean die(Object who) {
+        for (Worn w : worn.getOrDefault(who, Map.of()).values()) if (w.left < 0 && w.look.word().endsWith("die")) return true;
+        return false;
+    }
+
     /** The clip that plays on it at a moment. */
     public String clip(Worn w, long now) {
         boolean last = w.look.shields() && w.count == 1;       // of three plates one is there

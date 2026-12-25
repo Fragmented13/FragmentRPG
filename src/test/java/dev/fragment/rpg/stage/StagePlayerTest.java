@@ -268,6 +268,28 @@ class StagePlayerTest {
      * plate and its health, as the elite's plate goes, and the enemies' side stands again with them for 0.5 s; the
      * blow's hand-off waits until they stand, so no turn opens while they take their seats.
      */
+    /** What one casts on oneself flies nowhere: with nobody to go to it ran through the enemies as a wave (seen in his game, Dec 24). On a friend it flies to the friend. */
+    @Test
+    void whatOneCastsOnOneselfFliesNowhere() {
+        for (boolean own : new boolean[]{true, false}) {
+            Unit healer = sturdy(Unit.hero(K, D.hero("Healer"), 7)), tank = sturdy(Unit.hero(K, D.hero("Tank"), 7));
+            Unit zombie = sturdy(Unit.enemy(K, D.enemy("Zombie"), Plays.stageAt(K, 1), K.NORMAL, false, 1));
+            StagePlayer stage = new StagePlayer(K, A, MINE, null);
+            Fight f = new Fight(K, D, List.of(healer, tank), List.of(zombie), new Loaded(5).d20(20, 19, 1), new Supplies(), stage);
+            stage.watch(f.party, f.foes);
+            assertEquals(healer, next(f));
+            healer.mana = 30;
+            stage.take();
+            f.act(Order.skill(D.skill("Ward"), own ? healer : tank));
+            next(f);
+            Segment seg = stage.take();
+            assertNotNull(seg.beat("Ward: Healer"));
+            List<Cue> flies = seg.cues.stream().filter(c -> c.kind == Cue.Kind.EFFECT && c.what.equals("travel")).toList();
+            assertEquals(own ? 0 : 1, flies.size(), own ? "on herself" : "on a friend");
+            if (!own) assertEquals(tank, flies.getFirst().other);
+        }
+    }
+
     @Test
     void whatASplittingEliteLeavesArrivesWhereItFell() {
         Unit warrior = sturdy(Unit.hero(K, D.hero("Warrior"), 3));

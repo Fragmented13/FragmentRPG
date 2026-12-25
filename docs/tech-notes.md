@@ -3625,3 +3625,28 @@ How a held thing's long side lies in a clip: pose the player's skeleton (`tools/
   light has half or less; an @2x only beside what is small.
 - A strip's frames may have fewer pixels than the element that plays them: the wheel of light behind the evolutions was 320 px drawn at 1,120 since 0.7 (seen in his game). `kit.json`: `sheet` is in pixels, `show` in units.
 - A 9-slice's `Border` counts in the 1x picture's own pixels, so a 9-slice is either a px a unit alone, or has both files.
+
+## What his game showed of 0.9.0 (2026-12-24, Hytale 0.8.3, builds 0.9.0-a and -b, played by Claude while he was away; two recordings of 16 minutes)
+- **A player whose size changes loses his hair and his clothes.** Whenever a player's `EntityScaleComponent` changes the client builds the body anew and leaves the skin's parts off ("Giant" stood there bald and bare, and stayed so).
+  `PlayerSkinComponent.setNetworkOutdated()` with every change of size and again 70 and 300 ms later (`FormCue.clothes`) gives them back: seen in his game with 0.9.0-b. An NPC keeps its own (its parts are in its model).
+- **An effect "travel" with nobody to go to is a wave along the ground at the whole other side** (`EffectCue`, `WaveCue`). A move on a friend that was cast on oneself had nobody either: a Ward on herself sent purple crystals up all round the
+  enemies. The stage writes no travel for it now (`StagePlayerTest.whatOneCastsOnOneselfFliesNowhere`).
+- **The film tool (`reel6.py`) shows what his game shows.** Moves played in the game and filmed here were laid beside each other, moment by moment: same pieces, same places, same time. What it cannot show: the world's own lamps, the client's bloom, trees
+  and rocks before the lens. A move that takes the hour to midnight (`Extras.MIDNIGHT`) lets every coloured lamp of the place light the ground.
+- **Smooth.** In the first 110 s of the first recording (240 pictures a second in the file) no picture stood still for 0.09 s or longer.
+- **An item has a size** (`Item.Scale`, a number, inherited): `Rpg_Road_Staff_*` 0.7 and `Rpg_Road_Battleaxe_*` 0.8, because the staff stood over an eighth of the picture all the way (`tools/hands_rpg.py` `SMALLER`).
+- **A flip that is offered for the Afterglow alone** read "a hit for 70 ... a hit for 70". The card says what comes of it now (`Flips.tells`: ", and 35 more from Afterglow").
+
+### Driving his game without his hand on the mouse (what worked on Dec 24)
+| Wanted | What does it |
+|---|---|
+| A cell of the bar | `hold_key` with its number for 0.15 s; the same key again does nothing: take the raised card with a click |
+| Aim at somebody | a click on them, in the left and middle of the picture. Right of about x 1000 of 1389 a click reaches nobody: the Claude window lies there and is not in the screenshot |
+| Turn the view | the pointer cannot: `/tp ~ ~ ~ --yaw=90 --pitch=-5` in the chat |
+| Walk | `hold_key` w, a, s, d. While he walks the pointer is caught: `left_mouse_down` and `left_mouse_up` without moving, not `left_click` |
+| Be anywhere on a journey | `/rpg journey jump <land> <day> <stop>`, `/rpg journey night <land> <day>`; the last boss of a land is day 4, stop 1 |
+| See evolutions, enemies, the band | `/rpg check 26 all`, `Tank` or a name; `/rpg check 21 foes [land]`; `/rpg check 22 band 1` |
+| End a fight won | `/rpg win` |
+| Film it | Win+Alt+R (`super+alt+r`, the system-keys grant). The file runs about 2.8 s ahead of the clock the Game Bar shows |
+**A journey's save is his**: `/rpg journey jump` and `night` write over it. Copy `mods/Fragment_RPG/{journeys,profiles,voices}` of the world aside first, and put them back with the world closed.
+

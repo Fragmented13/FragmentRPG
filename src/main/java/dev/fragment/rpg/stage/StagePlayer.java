@@ -1128,7 +1128,7 @@ public final class StagePlayer implements FightLog {
         h.held = cowers;
         h.degree = reading.degree;
         h.kept = reading.kept;
-        h.word = (cowers ? "Cowers" : "Stands") + " " + reading.kept;
+        h.word = (cowers ? "Cowers" : reading.degree < Dice.HIT ? "Resists" : roll.skill.grown() ? "Dazzled" : "Stands") + " " + reading.kept;
         a.hits.add(h);
         told(h);
     }
@@ -1974,7 +1974,8 @@ public final class StagePlayer implements FightLog {
             put(tStrike, Cue.Kind.CLIP, "release", u, null, 0, NONE, NONE, strike);
             if (!p.reach.equals("none") && !flown) {
                 if (p.reach.equals("ground") || p.reach.equals("drop")) wave(tTravel, p.windup + more, u, x, p);
-                else effect(tTravel, "travel", u, flyTo, p.travel, p, null);
+                else if (attack || s.target != Skill.Target.ALLY || x.target != null && x.target != u) effect(tTravel, "travel", u, flyTo, p.travel, p, null);
+                // (what one casts on oneself flies nowhere: with nobody to go to it ran through the enemies as a wave, seen Dec 24)
             }
         }
         if (p.announce == 0 && involved.size() > 1 && p.travel > 0) {

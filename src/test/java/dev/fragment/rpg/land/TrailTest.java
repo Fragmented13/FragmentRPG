@@ -159,6 +159,24 @@ class TrailTest {
         }
     }
 
+    /** The ways of a fork come to the next clearing from its west: none goes round behind it, and none runs over the road that leaves it. */
+    @Test
+    void noWayOfAForkGoesRoundTheClearingItComesTo() {
+        for (long seed = 1; seed <= 12; seed++) {
+            Trail t = road(seed);
+            if (t == null) continue;
+            for (int to : Trail.FORKS) {
+                LandMap.Spot b = t.stops.get(to);
+                java.util.Set<String> out = new java.util.HashSet<>();
+                if (to < t.legs.size()) for (int[] q : t.legs.get(to).way()) if (Math.hypot(q[0] - b.x(), q[1] - b.z()) > t.half(to) + 1) out.add(q[0] + " " + q[1]);
+                for (RoadFinder.Leg l : t.ways.get(to - 1)) for (int[] q : l.way()) {
+                    if (Math.hypot(q[0] - b.x(), q[1] - b.z()) < t.half(to) + 30) assertTrue(q[0] <= b.x(), "land " + seed + ": a way goes round behind clearing " + to + " at " + q[0] + " " + q[1]);
+                    assertFalse(out.contains(q[0] + " " + q[1]), "land " + seed + ": a way crosses the road out of clearing " + to);
+                }
+            }
+        }
+    }
+
     @Test
     void theMouthsLieJustOutsideTheFloor() {
         Trail t = road(3);
