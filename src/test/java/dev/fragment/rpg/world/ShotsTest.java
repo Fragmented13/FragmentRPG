@@ -353,7 +353,7 @@ class ShotsTest {
                         if (eye != null) eyes.addFirst(eye);
                         for (Moments.Beat e : eyes) {
                             if (e.does().equals("overview")) continue;      // (the fight's own: the boss stands far off, and what he is told by then has been read)
-                            Moments.Shot shot = M.shot(e.str("shot"));
+                            Moments.Shot shot = M.shot(e.str("shot"), n);           // (one of them may have an eye of its own)
                             Shots.View v = shot.over() ? Shots.shoulder(star, c.seats().get(0), c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT) : Shots.body(shot, star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
                             if (v == null) continue;
                             boolean great = moment.equals(Moments.ENTERS);
