@@ -436,6 +436,68 @@ class UiMarkupTest {
         assertTrue(cards > 400, cards + " cards");
     }
 
+    /** The question about a die: every pair there is, at the most it can say of both sides, for the longest names; and the ribbon's words, "an" before 8, 11 and 18. */
+    @Test
+    void theDiesQuestionIsWhole() throws IOException {
+        RulesData data = RulesData.defaults();
+        List<String> names = new ArrayList<>(List.of("Barnaby", "Healer"));
+        for (UnitDef d : data.enemies()) names.add(d.name);
+        names.sort((a, b) -> kit.places.width(b, BattleHud.SAY_PX) - kit.places.width(a, BattleHud.SAY_PX));
+        Places p = kit.places;
+        for (int a = 1; a <= 20; a++) for (int b = 0; b <= 20; b++) for (int degree : new int[]{dev.fragment.rpg.rules.Dice.MISS, dev.fragment.rpg.rules.Dice.GRAZE, dev.fragment.rpg.rules.Dice.HIT, dev.fragment.rpg.rules.Dice.CRIT}) {
+            int[] lies = b == 0 ? new int[]{a} : new int[]{a, b}, turned = b == 0 ? new int[]{21 - a} : new int[]{21 - a, b};
+            boolean hits = degree > dev.fragment.rpg.rules.Dice.MISS;
+            String one = Flips.tells(lies, degree, hits ? 288 : 0, hits ? 3 : 0, hits ? 144 : 0), other = Flips.tells(turned, dev.fragment.rpg.rules.Dice.CRIT, 288, 3, 144);
+            for (String who : List.of(names.get(0), names.get(1), "Mage")) whole(BattleHud.Card.plain("Skill_Strike", "Turn the die over?", Input.rolled(who, one, other), "Left keeps it, right turns it", ""), who);
+            String asks = Input.turns(a, 21 - a);
+            int into = 21 - a;
+            assertTrue(asks.endsWith((into == 8 || into == 11 || into == 18 ? " an " : " a ") + into + "?"), asks);
+        }
+        assertEquals("Turn the 3 into an 18?", Input.turns(3, 18));
+    }
+
+    /**
+     * Whom a move reaches, on its card's foot, and what its sentence says of it, once a card is owned that changes it (his game, Dec 24: "Hits one enemy for 24 damage" over
+     * "Two enemies"): over every spell, plain and in each form, and every card at each step.
+     */
+    @Test
+    void theFootAndTheWordsSayTheSame() throws IOException {
+        Rules k = PageScenes.played();
+        k.set("RANGER", 1);
+        RulesData data = RulesData.defaults();
+        dev.fragment.rpg.rules.growth.Growth growth = dev.fragment.rpg.rules.growth.Growth.defaults(data);
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        dev.fragment.rpg.stage.Pages pages = new dev.fragment.rpg.stage.Pages(k, growth, dev.fragment.rpg.stage.Words.defaults());
+        Set<String> changed = new TreeSet<>();
+        for (String c : List.of("Tank", "Warrior", "Mage", "Healer", "Ranger")) {
+            Unit u = Unit.hero(k, data.hero(c), 15);
+            List<Skill> all = new ArrayList<>(data.hero(c).kit.stream().map(l -> l.skill).toList());
+            if (u.sig != null) all.add(u.sig);
+            for (Skill s : all) {
+                List<String> forms = new ArrayList<>(List.of(""));
+                growth.formsOf(s.name).forEach(f -> forms.add(f.id));
+                for (String form : forms) {
+                    java.util.Map<String, String> as = form.isEmpty() ? java.util.Map.of() : java.util.Map.of(s.name, form);
+                    Skill plain = growth.move(s.name, as, java.util.Map.of(), c);
+                    for (dev.fragment.rpg.rules.growth.Growth.Card card : growth.cardsOf(c)) for (int step = 1; step <= Math.max(1, card.cap); step++) {
+                        Skill m = growth.move(s.name, as, java.util.Map.of(card.id, step), c);
+                        String what = c + "'s " + s.name + " " + form + " with " + card.id + " " + step, also = dev.fragment.rpg.stage.Words.also(m);
+                        String foot = dev.fragment.rpg.stage.Pages.reach(m), was = dev.fragment.rpg.stage.Pages.reach(plain), says = dev.fragment.rpg.stage.Words.plain(deck.said(u, m));
+                        if (!foot.equals(was)) assertFalse(also.isEmpty(), what + ": its foot says " + foot + ", its words nothing of it: " + says);
+                        if (also.isEmpty()) continue;
+                        changed.add(card.id + " on " + s.name);
+                        assertTrue(says.contains(also), what + ": " + says);
+                        if (!also.startsWith("One behind")) assertTrue(!foot.equals("One") && !foot.equals("Friend") && !foot.equals("Front") && !foot.equals("Back"), what + ": \"" + also + "\" over " + foot);
+                        assertTrue(kit.has(Deck.reach(m).piece()), foot);
+                        BattleHud.Card on = new BattleHud.Card("Skill_Strike", "x", deck.said(u, m), BattleHud.BLOW, List.of(), null, null, List.of(), "Click an enemy", false, "Right-click: more");
+                        whole(on, what);
+                    }
+                }
+            }
+        }
+        assertTrue(changed.containsAll(Set.of("Blast on Fireball", "Blast on Frost Bolt", "Torn Ground on Cleave", "Twin Mend on Mend", "Cloudburst on Arrow Rain")), changed.toString());
+    }
+
     /** Every class with the keys of the last two on, and every ally, level by level, with no mana, some and all of it. */
     @Test
     void everyBarAndCardIsBuiltFromTheKit() throws IOException {

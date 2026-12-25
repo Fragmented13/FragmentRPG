@@ -362,7 +362,7 @@ final class Input {
         b.drawMarks(cmd, false);
         BattleHud.card(cmd, b.kit, flipCard(b.k, b.deck, r, die, shownAs(b, r.actor)), false);
         b.hud.send(cmd);
-        PanelCue.ribbon(b, null, "Turn the " + r.dice[die] + " into a " + alt[die] + "?", null, now, 120_000);
+        PanelCue.ribbon(b, null, turns(r.dice[die], alt[die]), null, now, 120_000);
         b.plugin.info("fight %s: %s may flip a %d to a %d", Long.toHexString(b.startedAt), r.actor.name, r.dice[die], alt[die]);
     }
 
@@ -372,10 +372,20 @@ final class Input {
         return x == null ? u.name : x.shown();
     }
 
+    /** The two sides of a die in two sentences: as it lies, and turned over. */
+    static String rolled(String who, String lies, String turned) {
+        return who + " rolled " + lies + ". Turned over it is " + turned + ".";
+    }
+
+    /** What the ribbon asks about a die: "Turn the 3 into an 18?" */
+    static String turns(int face, int into) {
+        return "Turn the " + face + " into " + num(into) + "?";
+    }
+
     /** The card of a flip: what the die says as it lies, what it would say turned over, and how many flips are left. */
     static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die, String who) {
         int[] alt = r.alt(die);
-        String say = who + " rolled " + Flips.tells(k, r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(k, r, r.read(k, alt), alt) + ".";
+        String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps it, right turns it", false, "");
     }
 
@@ -398,7 +408,7 @@ final class Input {
     /** The card of a turn of another's die: the die as it lies and turned, and the holder's flips. */
     static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe, String who) {
         int[] alt = r.alt(die);
-        String say = who + " rolled " + Flips.tells(k, r, r.readings, r.dice) + ". Turned over it is " + Flips.tells(k, r, r.read(k, alt), alt) + ".";
+        String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
         return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
                 "Left keeps it, right turns it", false, "");
     }
@@ -465,7 +475,7 @@ final class Input {
     /** The ribbon's question. */
     static String choiceAsk(Choice c) {
         return switch (c.kind()) {
-            case TURN -> "Turn the " + c.face() + " into " + num(c.turned()) + "?";
+            case TURN -> turns(c.face(), c.turned());
             case TAKE -> "Take the " + c.face() + " for this roll?";
             case STONES -> c.face() == 1 ? "Throw the stone?" : "Throw the " + c.face() + " stones?";
             case SIDES -> "Which row gets the " + c.face() + "?";

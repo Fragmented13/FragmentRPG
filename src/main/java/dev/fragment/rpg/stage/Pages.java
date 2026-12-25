@@ -130,7 +130,7 @@ public final class Pages {
         with.put(spell, form);
         Move m = growth.move(spell, with, held, u.def.name);
         boolean sig = u.def.sig != null && u.def.sig.name.equals(spell);
-        return new Page.Big(Page.FORM + form, form, spell + " becomes", words.marked(k, u, m, words.form(form).say()), element(u, m), facts(u, m, sig), 0, 0, List.of(), null);
+        return new Page.Big(Page.FORM + form, form, spell + " becomes", Words.with(words.marked(k, u, m, words.form(form).say()), Words.also(m)), element(u, m), facts(u, m, sig), 0, 0, List.of(), null);
     }
 
     /** What the page of a new spell is called, before the spell's name. */
@@ -153,8 +153,8 @@ public final class Pages {
     private Page.Big known(Unit u, Skill s, Map<String, String> forms, Map<String, Integer> held, boolean grown, String tag) {
         String f = forms.get(s.name);
         Skill m = grown ? growth.move(s.name, forms, held, u.def.name) : s;
-        if (f != null) return new Page.Big(Page.FORM + f, f, "It was " + s.name, words.marked(k, u, m, words.form(f).say()), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
-        return new Page.Big(Road.SKILL + s.name, s.name, null, words.marked(k, u, m, words.move(s.name, grown).say()), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
+        if (f != null) return new Page.Big(Page.FORM + f, f, "It was " + s.name, Words.with(words.marked(k, u, m, words.form(f).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
+        return new Page.Big(Road.SKILL + s.name, s.name, null, Words.with(words.marked(k, u, m, words.move(s.name, grown).say()), Words.also(m)), element(u, m), facts(u, m, false), 0, 0, List.of(), tag);
     }
 
     /** What comes of a choice of that page: "Black Hole takes Ice Coffin's place", "Black Hole is not learned". */
@@ -183,6 +183,10 @@ public final class Pages {
                 case OTHER, ALL: return "All";
                 default: break;
             }
+        }
+        if (s instanceof Move m && m.splash > 0) {
+            if (m.kind == Skill.Kind.ATTACK && m.splashTo != null && (m.splashTo.name().equals("OTHER") || m.splashTo.name().equals("ALL"))) return "All";     // (a row, and the rest)
+            if (m.kind == Skill.Kind.HEAL && m.target == Skill.Target.ALLY) return m.splashN > 1 ? "ThreeFriends" : "TwoFriends";
         }
         return switch (s.target) {
             case ONE, ENEMY -> s.area == Skill.Area.LINE ? "Line" : "One";

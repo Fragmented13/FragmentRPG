@@ -202,7 +202,9 @@ final class Deck {
     }
 
     static BattleHud.Fact reach(String kind) {
-        return new BattleHud.Fact("Reach_" + (kind.equals("Two") ? "Line" : kind), switch (kind) {
+        return new BattleHud.Fact("Reach_" + (kind.equals("Two") ? "Line" : kind.endsWith("Friends") ? "Friends" : kind), switch (kind) {
+            case "TwoFriends" -> "Two friends";
+            case "ThreeFriends" -> "Three friends";
             case "One" -> "One enemy";
             case "Two" -> "Two enemies";
             case "Line" -> "Two in line";
@@ -223,8 +225,7 @@ final class Deck {
     /** What a move does, in sentences with this unit's numbers, marked: its form's words, or its own, or a plain line made from the rules. */
     String said(Unit u, Skill s) {
         String form = form(s) == null ? "" : words.marked(k, u, s, words.form(form(s)).say());
-        if (!form.isEmpty()) return form;
-        return say(u, s, words.move(s.name, growth()).say(), plain(u, s));
+        return Words.with(!form.isEmpty() ? form : say(u, s, words.move(s.name, growth()).say(), plain(u, s)), Words.also(s));
     }
 
     private String say(Unit u, Skill s, String text, String otherwise) {
