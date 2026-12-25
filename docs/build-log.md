@@ -4333,3 +4333,38 @@ lane cut them to 44 M px with nothing lost on a 1920 by 1080 screen, and `AtlasT
 | A crater's rim before the lens as the boss fell; a mage's stones still round him in the won scene; four things at once on one enemy | A new lane, `eyes`, looks at whole fights |
 
 **A test that had failed since the camp's lane** (`DayTest.onRoadsFoundInLandsToo`) was right: since a fork's ways are made to part, a quarter of them ran round behind the next clearing and some over the road that leaves it. They come from its west again (`Trail` `BEHIND`, `TrailTest`, twelve lands).
+
+**19:00 to 21:47: three more builds, three more films.** Every world was closed at each install, and his own save was put back afterwards each time from the copy beside it.
+
+| Build | In his game from | Size, sha256 | What was new in it |
+|---|---|---|---|
+| 0.9.0-c | 19:03 | 40,661,532, `33342275...` | What the first two films had asked for |
+| 0.9.0-d | 20:36 | 40,826,527, `6a00c77a...` | No strangers beside the last boss; won scenes that begin clean and show four faces; a page for a fifth spell; what hides what in a whole fight (lanes `scenes`, `screens`, `eyes`, second rounds) |
+| 0.9.0-e | 21:14 | 41,449,404, `91ff4981...` | How each of the eight bosses falls (lane `falls`), and the mends below |
+
+**Three Warriors, an Eye and a Spectre too many stood beside the last boss.** What the game is given on ground that does not live yet it refuses, keeps, and brings back later by itself, as a creature nobody holds. Nothing of ours is put down now before the ground is asked (`Realm.lives`); `trial strangers` counts them.
+
+**Seen with -d and mended in -e**
+
+| Seen | Done |
+|---|---|
+| "3 enemies: 7 steps", and nobody there | Light and steps stood at a tall totem ten steps before them; they stand at the enemies themselves |
+| After the last boss the parchment with the gold, then the band at his elbow, then the trophy before everybody's face | It goes straight on to the last gate |
+| Nell walked into him and stood in his picture for four seconds | Whoever comes up to him while he stands stops 2.8 blocks off, beside the others |
+| Three numbers on one another (Ember Swarm) | Numbers over one body stand in columns (`Pops`) |
+| The cut to the band was a swing | It was sent while time was slowed (tech notes) |
+| The third to be met at the gate stood behind its post | In the open gate |
+| Night Watch at 19:12 by the clock of the sky was still too dark | 18:36 |
+
+**Seen with -e** (`/rpg journey here`, new, brings a tester before whatever waits): the last boss's fall, the won picture, the last gate, the page, home; a fight against five goblins of the second land from the first sight of them to the victory; two forks; the Witch's Pot; a card for each of the four; the crest and the map of the Golden Reach; its camp.
+Twenty stills of it went to him (`in_your_game_4.jpg`, `in_your_game_5.jpg`). What it showed, and what was done about it (0.9.0-f):
+
+| Seen | Done |
+|---|---|
+| The sign on the right hung over a road that led to the left | Three of eighteen forks in true lands: an outer way ran over the others. Such a fork is looked for again elsewhere; now 0 of 18, and 0 of 75 by hand (`TrailTest`) |
+| "Barnaby's turn" under a goblin's flag | It was Last Straw's extra turn: "Barnaby acts again!" on the bar and on the rail |
+| At the last gate the four stood one behind the other | A row before the eye, each looking into it (`foot/Row`) |
+| In a road cut into the ground two of the band filled half the picture | Where neither side has room they go behind him (`Room`) |
+| Whoever quits in the middle of a journey comes back into a hall of portals of the game's own | He is brought home to the island and told that his journey is saved; `trial quit`: 0 faults |
+| The Goblin Guardian is introduced as a door, seen flat | He is shown from the side |
+| Bosses look small, their fights are seen from far off; what an enemy does runs off the strip it is written on | Two lanes, `stage` and `card` |
