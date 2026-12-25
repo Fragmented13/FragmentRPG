@@ -392,7 +392,7 @@ def whole(a, props, limit, log, dies=None):
     return code, text
 
 
-TRIALS = ("quit", "onway", "home", "crash", "stop", "leave", "lose", "won", "broken", "dies", "bag", "still", "back", "elsewhere", "switch", "words", "pairs", "meet", "games", "hands", "foes", "two", "monkey")
+TRIALS = ("quit", "onway", "home", "crash", "stop", "leave", "lose", "won", "fire", "broken", "dies", "bag", "still", "back", "elsewhere", "switch", "words", "pairs", "meet", "games", "hands", "foes", "two", "monkey")
 
 
 def trial(a, name, words):

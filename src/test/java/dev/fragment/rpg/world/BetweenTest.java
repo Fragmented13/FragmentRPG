@@ -61,6 +61,25 @@ class BetweenTest {
         assertFalse(Between.lamp("Fragment_Rpg_Fire") || Between.lamp("Rock_Stone") || Between.fire("Furniture_Kweebec_Lantern"));
     }
 
+    /** The fire of each land's camp is where a beaten band looks for it: so near the clearing's middle, by a name that says it burns; and nothing else there has such a name. */
+    @Test
+    void theFireOfEveryCampIsFound() {
+        for (String land : List.of("woods", "steppe", "stones")) {
+            int fires = 0;
+            for (Map.Entry<String, JsonElement> layer : read("sites/camp." + land + ".json").getAsJsonObject("blocks").entrySet()) {
+                for (Map.Entry<String, JsonElement> b : layer.getValue().getAsJsonObject().entrySet()) {
+                    if (!Between.fire(b.getKey().split(">")[0])) continue;
+                    for (String at : b.getValue().getAsString().split(" ")) {
+                        String[] p = at.split(",");
+                        assertTrue(Math.abs(Integer.parseInt(p[0])) < Between.BESIDE && Math.abs(Integer.parseInt(p[2])) < Between.BESIDE, land + ": its fire is at " + at);
+                        fires++;
+                    }
+                }
+            }
+            assertEquals(1, fires, land + " has one fire");
+        }
+    }
+
     @Test
     void tenLightsStandAtTheEndTwoOfEachClass() {
         assertEquals(10, Between.TEN.size());

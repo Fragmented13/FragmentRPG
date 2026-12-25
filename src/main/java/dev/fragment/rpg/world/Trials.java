@@ -71,6 +71,7 @@ final class Trials {
         TRIALS.put("leave", Trials::leaves);
         TRIALS.put("lose", Trials::loses);
         TRIALS.put("won", Trials::wins);
+        TRIALS.put("fire", Trials::firelit);
         TRIALS.put("bag", Trials::bag);
         TRIALS.put("still", Trials::still);
         TRIALS.put("back", Trials::back);
@@ -1242,6 +1243,35 @@ final class Trials {
             a.says("rpg journey back");
             a.isHome("at the end");
         }
+    }
+
+    /** A band that has had its first night and loses the next day's first fight is carried back to that night's fire: it is found, and they get up round it (Between.carried). */
+    private void firelit() {
+        Guest a = new Guest(41, "Kneeler");
+        a.comes();
+        a.dresses();
+        a.hands.pace = 2;
+        if (!a.sets("rpg journey night 1 1 7")) return;
+        lost(a, "lost the day after a night");
+        OnFoot o = a.foot();
+        if (o == null) return;
+        Vector3d ember = o.between.ember;
+        if (ember == null) fault("they are carried back to last night's camp, and no fire of it is found: %s", a.where());
+        else {
+            String is = a.on((store, ref, w) -> {
+                StringBuilder b = new StringBuilder();
+                for (int i = 0; i < o.band.members.size(); i++) {
+                    double d = OnFoot.flat(o.band.members.get(i).pos, ember);
+                    if (i != o.band.mine && d > 5) b.append(String.format("%s is %.0f blocks from it; ", o.name(i), d));
+                }
+                return b.toString();
+            });
+            if (!is.isEmpty()) fault("they are carried back to the fire: %s", is);
+            say("they get up round the fire at %.0f %.0f", ember.x, ember.z);
+        }
+        a.goesOn("after they have got up", 1, 120);
+        a.says("rpg journey back");
+        a.isHome("at the end");
     }
 
     private void wins() {

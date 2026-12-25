@@ -200,6 +200,7 @@ final class Between {
      * gate; way: how he looks, at the fire or along the road.
      */
     void carried(Vector3d ember, float way) {
+        this.ember = ember;
         Store<EntityStore> store = store();
         long now = System.currentTimeMillis();
         Vector3d him = new Vector3d(him());
@@ -227,8 +228,10 @@ final class Between {
         o.log("carried back: %d of them get up, %s", n, ember == null ? "no fire near" : "by the fire");
     }
 
+    /** The fire they were carried back to last; null: there was none. */
+    Vector3d ember;
     /** How far from a clearing's middle its camp's fire may burn: it is 3 to 5 blocks beside the road in the three camps (rpg/sites/camp.*.json). */
-    private static final int BESIDE = 7;
+    static final int BESIDE = 7;
 
     /** The floor under the fire that burns in a clearing; null for none, or where nobody has loaded it. */
     Vector3d burning(Vector3d at) {

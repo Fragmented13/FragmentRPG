@@ -1917,7 +1917,7 @@ final class OnFoot implements Questions.Host {
     /** The heroes' levels and what their spells become, seen on them (Grows). */
     private final Grows grows = new Grows(this);
     /** Gates, a camp's lamps and fire, the journey's end. */
-    private final Between between = new Between(this);
+    final Between between = new Between(this);
 
     /** A page is closed on which spells of theirs have become others: the camera is on that hero while it is shown, and then the journey goes on. False: nothing to show. */
     private boolean shows(int seat, List<String> forms) {
