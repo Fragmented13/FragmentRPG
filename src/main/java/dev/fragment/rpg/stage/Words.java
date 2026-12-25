@@ -22,8 +22,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What everything does, in plain sentences ({@code rpg/words.json}, written by hand): each move, evolution, card, pair, trophy and
- * made-up word, with the real numbers of whoever acts. A text holds places for numbers in braces, and the rules fill them:
+ * What everything does ({@code rpg/words.json}, written by hand): each move, evolution, card, pair, trophy and made-up word, with the
+ * real numbers of whoever acts. Each has two texts: a short one that is read at a glance (60 letters at most, the number first; Angel,
+ * Dec 25) and a long one in plain sentences that a second look opens. A text holds places for numbers in braces, and the rules fill them:
  * {dmg}, {heal} and {shield} are the move's own (an evolution's text is filled with the evolved move, never the plain one);
  * {powerhit} and {magichit} a hit of the hero's that is not the move's own, with what a level adds to every hit; {power} and
  * {magic} the same without it, as mends and shields are counted; {burn} one bite of this hero's Burn; {flow} the mana the move
@@ -33,10 +34,13 @@ import java.util.regex.Pattern;
  * this class to it, text by text.
  */
 public final class Words {
-    /** A text: what is read first, and the small print a second look opens. */
+    /** A text: what is read at a glance, and what a second look opens: the whole of it, in sentences. */
     public record Text(String say, List<String> more) {
         static final Text NONE = new Text("", List.of());
     }
+
+    /** How many letters a short text has at most, its numbers in; a big move's (WordsNumbersTest). */
+    public static final int SHORT = 60, SHORT_BIG = 66;
 
     /** What a filled number is, so that the screen can give it its colour: a move's damage, a Burn's, health, a shield, mana. */
     public enum Amount {
@@ -139,9 +143,10 @@ public final class Words {
         return steps.getOrDefault(card, List.of()).size();
     }
 
-    /** A card's small print. */
-    public List<String> cardMore(String card) {
-        return stepsMore.getOrDefault(card, List.of());
+    /** The same step in whole sentences, for a second look; "" where it has none. */
+    public String stepMore(String card, int step) {
+        List<String> all = stepsMore.getOrDefault(card, List.of());
+        return step >= 1 && step <= all.size() ? all.get(step - 1) : "";
     }
 
     /** Two cards that belong together, by the pair's name. */
@@ -260,7 +265,16 @@ public final class Words {
 
     /** The mana a Guard brings back: it is no move of the rules' list, so its text's {flow} is told apart here. A marked text. */
     public String guard(Rules k, Unit u) {
-        return fill(moves.getOrDefault("Guard", Text.NONE).say(), n -> n.equals("flow") ? k.GUARD_FLOW * u.flow : number(k, u, null, n), true);
+        return guard(k, u, moves.getOrDefault("Guard", Text.NONE).say());
+    }
+
+    /** The same for what a second look opens. */
+    public List<String> guardMore(Rules k, Unit u) {
+        return moves.getOrDefault("Guard", Text.NONE).more().stream().map(l -> plain(guard(k, u, l))).toList();
+    }
+
+    private static String guard(Rules k, Unit u, String text) {
+        return fill(text, n -> n.equals("flow") ? k.GUARD_FLOW * u.flow : number(k, u, null, n), true);
     }
 
     /** A text with this unit's numbers in it. A sentence with a place nothing fills is left out. */
@@ -297,28 +311,28 @@ public final class Words {
     }
 
     /**
-     * What a card has added to whom a move reaches, as a sentence; "" for nothing. A move's own words know nothing of it: "Hits one enemy" stood over "Two enemies"
+     * What a card has added to whom a move reaches, in a few words; "" for nothing. A move's own words know nothing of it: "Hits one enemy" stood over "Two enemies"
      * (his game, Dec 24, Frost Bolt with Blast).
      */
     public static String also(Skill s) {
         if (!(s instanceof dev.fragment.rpg.rules.growth.Move m) || m.splash <= 0) return "";
         String to = m.by.get("splash_to"), by = to != null ? to : m.by.get("splash");
         if (by == null || by.equals(m.form) || by.equals(m.name)) return "";                     // (its own: its words say so)
-        String half = m.splash >= 0.99 ? "as much" : "half";
-        if (m.kind == Skill.Kind.HEAL) return m.splashN > 1 ? "The friends on both sides get " + half + "." : "The friend beside them gets " + half + ".";
+        String half = m.splash >= 0.99 ? "The same" : "Half";
+        if (m.kind == Skill.Kind.HEAL) return half + (m.splashN > 1 ? " for the friends on both sides." : " for the friend beside them.");
         if (m.splashTo == null) return "";
         boolean one = m.target == Skill.Target.ONE;
-        return switch (m.splashTo) {
-            case BESIDE -> "The one beside it takes " + half + ".";
-            case RANK -> "The rest of its row takes " + half + ".";
-            case BEHIND -> (one ? "The one" : "One") + " behind " + (one ? "it" : "them") + " takes " + half + ".";
-            case OTHER -> "The other row takes " + half + ".";
-            case ALL -> "Everyone else takes " + half + ".";
-            case ILL -> "Whoever has something bad on them takes " + half + ".";
+        return half + switch (m.splashTo) {
+            case BESIDE -> " to the one beside it.";
+            case RANK -> " to its whole row.";
+            case BEHIND -> one ? " to the one behind it." : " to one behind them.";
+            case OTHER -> " to the other row.";
+            case ALL -> " to everyone else.";
+            case ILL -> " to all with a bad effect.";
         };
     }
 
-    /** A marked text with one sentence more, behind its first. */
+    /** A text with one sentence more, behind its first. */
     public static String with(String said, String also) {
         if (also.isEmpty() || said.isEmpty()) return said;
         String[] h = halves(said);
@@ -327,22 +341,29 @@ public final class Words {
 
     private static final Pattern SHIELDS = Pattern.compile("shield|soak"), HEALS = Pattern.compile("heal|health back");
 
-    /** What a place stands for, by its name and, where the name is a hero's own number, by the words round it. */
-    static Amount amount(String name, String before, String after) {
+    /**
+     * What a place stands for, by its name and, where the name is a hero's own number, by the words round it: those of its sentence, or of the sentence before ("Shield
+     * of 47 until it breaks. +18 a turn").
+     */
+    static Amount amount(String name, String before, String after, String earlier) {
+        String b = before.toLowerCase(java.util.Locale.ROOT), a = after.trim().toLowerCase(java.util.Locale.ROOT);
         switch (name) {
             case "dmg", "powerhit", "magichit": return Amount.DAMAGE;
             case "burn": return Amount.BURN;
             case "heal": return Amount.HEAL;
-            case "shield": return Amount.SHIELD;
+            case "shield": return a.startsWith("damage") && !b.contains("soak") || a.startsWith("to their") ? Amount.DAMAGE : Amount.SHIELD;
             case "flow", "mana": return Amount.MANA;
             default: break;
         }
-        String b = before.toLowerCase(java.util.Locale.ROOT), a = after.trim().toLowerCase(java.util.Locale.ROOT);
-        boolean shield = SHIELDS.matcher(b).find();
-        if (a.startsWith("damage") && !b.contains("soak")) return Amount.DAMAGE;
+        if (a.startsWith("damage") && !b.contains("soak") || a.startsWith("to their")) return Amount.DAMAGE;
         if (a.startsWith("health")) return Amount.HEAL;
         if (a.startsWith("mana")) return Amount.MANA;
-        return shield ? Amount.SHIELD : HEALS.matcher(b).find() ? Amount.HEAL : Amount.DAMAGE;
+        for (String said : new String[]{b, earlier.toLowerCase(java.util.Locale.ROOT)}) {
+            if (SHIELDS.matcher(said).find()) return Amount.SHIELD;
+            if (HEALS.matcher(said).find()) return Amount.HEAL;
+            if (said.contains("damage")) break;
+        }
+        return Amount.DAMAGE;
     }
 
     /** Every line of small print with this unit's numbers in it; a line that lost all its sentences is left out. */
@@ -367,7 +388,7 @@ public final class Words {
     static String fill(String text, Numbers numbers, boolean marks) {
         StringBuilder all = new StringBuilder();
         for (String sentence : text.split("(?<=[.!?])\\s+")) {
-            String f = one(sentence, numbers, marks);
+            String f = one(sentence, numbers, marks, all.toString());
             if (f == null) continue;
             if (!all.isEmpty()) all.append(' ');
             all.append(f);
@@ -375,14 +396,14 @@ public final class Words {
         return all.toString();
     }
 
-    private static String one(String sentence, Numbers numbers, boolean marks) {
+    private static String one(String sentence, Numbers numbers, boolean marks, String earlier) {
         Matcher m = PLACE.matcher(sentence);
         StringBuilder out = new StringBuilder();
         while (m.find()) {
             double v = numbers.of(m.group(1)) * (m.group(2) == null ? 1 : Double.parseDouble(m.group(2)));
             if (!Double.isFinite(v)) return null;
             String n = Long.toString(v > 0 ? Math.max(1, Math.round(v)) : 0);
-            m.appendReplacement(out, marks ? "" + MARK + amount(m.group(1), sentence.substring(0, m.start()), sentence.substring(m.end())).letter + n : n);
+            m.appendReplacement(out, marks ? "" + MARK + amount(m.group(1), sentence.substring(0, m.start()), sentence.substring(m.end()), earlier).letter + n : n);
         }
         m.appendTail(out);
         return out.indexOf("{") >= 0 || out.indexOf("}") >= 0 ? null : out.toString();
@@ -403,8 +424,13 @@ public final class Words {
         return rest.indexOf('{') < 0 && rest.indexOf('}') < 0;
     }
 
-    /** Every text there is, by where it stands ("forms/Meteor"), for a test that reads them all. */
+    /** Every short text there is, by where it stands ("forms/Meteor"; a card's are its steps), for a test that reads them all. */
     public Map<String, List<String>> all() {
+        return all(false);
+    }
+
+    /** The same, or (more) those a second look opens. */
+    public Map<String, List<String>> all(boolean more) {
         Map<String, List<String>> out = new LinkedHashMap<>();
         Map<String, Map<String, Text>> parts = new LinkedHashMap<>();
         parts.put("moves", moves);
@@ -412,17 +438,9 @@ public final class Words {
         parts.put("forms", forms);
         parts.put("knots", knots);
         parts.put("trophies", trophies);
-        parts.forEach((part, texts) -> texts.forEach((name, t) -> {
-            List<String> l = new ArrayList<>(List.of(t.say()));
-            l.addAll(t.more());
-            out.put(part + "/" + name, l);
-        }));
-        steps.forEach((name, l) -> {
-            List<String> s = new ArrayList<>(l);
-            s.addAll(stepsMore.get(name));
-            out.put("cards/" + name, s);
-        });
-        words.forEach((name, s) -> out.put("words/" + name, List.of(s)));
+        parts.forEach((part, texts) -> texts.forEach((name, t) -> out.put(part + "/" + name, more ? t.more() : List.of(t.say()))));
+        (more ? stepsMore : steps).forEach((name, l) -> out.put("cards/" + name, l));
+        if (!more) words.forEach((name, s) -> out.put("words/" + name, List.of(s)));
         return out;
     }
 }

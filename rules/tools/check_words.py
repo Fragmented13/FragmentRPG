@@ -6,11 +6,14 @@ step, knot and trophy.
     python3 rules/tools/check_words.py notes        and what the rule does that a text leaves out (no error)
     python3 rules/tools/check_words.py show [name]  every text (or those of one name) with a level 5 hero's numbers in it
 
+Everything has two texts, and both are held: the short one ("say", a card's "steps"), read at a glance, 60 letters at most with a
+level 5 hero's numbers in it (66 for a big move); and the long one ("more"), which a right click opens, 28 words at most (31).
+
 An error is a number the rules do not have: each place in braces and each number in the sentence, as a digit or a word, is
 read by what stands around it (turns, a face of the die, a die added, a share, a count, a multiple of a stat) and looked up
 among the numbers of that kind which the move's own data holds (its fields and rows, a card's changes at the steps up to
-this one) and the few the engine holds (CODE, by what they are). A text too long, one that is missing and one of something
-that does not exist are errors too.
+this one) and the few the engine holds (CODE, by what they are). A text too long, one that is missing, one of something
+that does not exist and a second word for a thing that has one (WRONG; docs/design/words.md) are errors too.
 
 The places: {dmg}, {heal}, {shield} are the move's own numbers, and may be times a share of it ({dmg*0.5}): write them wherever
 the number is the move's, so that it can not go stale. {powerhit*x} and {magichit*x}: a hit of x times Power or Magic that is
@@ -28,7 +31,8 @@ import rules_d20 as M
 G = M.G
 WORDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "main", "resources", "rpg", "words.json")
 LEVEL = 5
-LONG, LONG_BIG = 28, 31         # the most words of a text; of a Signature's, which starts with "Your big move."
+SHORT, SHORT_BIG = 60, 66       # the most letters of a short text, its numbers in; of a big move's
+LONG, LONG_BIG = 28, 31         # the most words of a long one; of a big move's, which starts with "Your big move."
 SECTIONS = ("moves", "bases", "forms", "cards", "knots", "trophies")
 CLASSES = ("Tank", "Warrior", "Mage", "Healer", "Ranger")
 
@@ -45,11 +49,11 @@ def number(w):
 
 READ = [                            # tried in this order; what one has read is gone for the next: (pattern, kind of each group)
     (r"\{(\w+)(?:\*([\d.]+))?\}", "place"),
-    (r"(?:worse|better|worst|best) of two dice|two dice|" + N + r" enem(?:y|ies) roll|one die|one more die|a die\b", None),
+    (r"(?:worse|better|worst|best) of two dice|two dice|through two\b|two rows\b|" + N + r" enem(?:y|ies) roll|one die|one more die|a die\b", None),
     (r"(\d+) to (\d+)", "face face"), (r"(\d+), (\d+) or (\d+)", "face face face"), (r"rolls? of (\d+) or (\d+)", "face face"),
-    (r"(?:above|under|below) (\d+)", "face"), (r"(\d+) or (?:less|more|lower|higher)", "face"), (r"\ba[n]? (\d+)\b", "face"),
+    (r"(?:above|under|below) (\d+)", "face"), (r"(\d+) or (?:less|more|lower|higher)", "face"), (r"\ban? (\d+)\b", "face"),
     (r"counts as (\d+)", "face"),
-    (r"up to (\d+) (?:lower|higher)", "die"), (r"adds? (?:a bonus die to (?:their )?attack rolls: )?up to (\d+)(?:, then up to (\d+))?", "die die"),
+    (r"up to \+(\d+)", "die"), (r"up to (\d+) (?:lower|higher)", "die"), (r"adds? (?:a bonus die to (?:their )?attack rolls: )?up to (\d+)(?:, then up to (\d+))?", "die die"),
     (r"for (\d+), then", "count"),
     (N + r" (?:more |extra |next |own |of your )?turns?\b", "turns"), (r"an? (?:extra |free |whole )?turn\b", None),
     (r"\b(half|a quarter|a fifth|a third(?= of| less| more))(?: as (?:much|hard))?\b", "share"), (r"\b(as much|as strong|in full)\b", "share"),
@@ -101,7 +105,7 @@ class Facts(dict):
 CODE = {
     "low": dict(face=(1, 2)), "halves": dict(face=(10, 11)), "crack": dict(face=(10, 11), count=(1,)), "barb": dict(count=3),
     "stone": dict(count=3, share=0.5), "pairs": dict(count=2), "ablaze": dict(count=2), "ECHO_MORE": dict(count=2),
-    "chill": dict(die=4), "buffet": dict(die=4), "GOLD": dict(count=2),
+    "chill": dict(die=4), "buffet": dict(die=4), "GOLD": dict(count=(2, 3)),
     "Step In": dict(count=1), "BOTH_DICE": dict(share=0.5),
     "OVERDRAW": dict(share=0.5), "BEATS": dict(share=0.5, count=(2, 4)), "LAST_STRAW": dict(share=(0.5, 0.2), count=2),
     "LAST_RUSH": dict(count=2), "HOT_BLOOD": dict(count=3), "FLIP_FREE": dict(count=1), "QUICK_SELF": dict(share=0.5),
@@ -293,7 +297,7 @@ def of_card(c, step):
 def base_facts(f, text):
     """What every text may say of the rules at large: what the made-up words mean, a flip, a graze, once."""
     f.put("a Chill's or a Buffet's d4", die=4)
-    if "becomes" in text:
+    if "becomes" in text or "flip" in text:
         f.put("a flip", **FLIP)
     f.put("a graze, a sidestep", share=0.5)
     f.put("a face", face=(1, 20))
@@ -316,7 +320,12 @@ def who(name):
     """Whose hero a move belongs to: the first class that learns it, has it as its power or its reaction; or None: an enemy's."""
     if name in ("Strike", "Guard", "Potion"):
         return "Warrior"
-    return next((c for c in CLASSES if name in G.spells_of(c) or name in (M.POWER.get(c), M.REACT.get(c))), None)
+    return next((c for c in CLASSES if name in G.spells_of(c) or name in (M.POWER.get(c), M.REACT.get(c, ("",))[0])), None)
+
+
+def great(s):
+    """Is it a class's big move?"""
+    return s is not None and any(s["name"] == G.spells_of(c)[-1] for c in CLASSES)
 
 
 def hero(cls, level=LEVEL):
@@ -358,7 +367,15 @@ def fill(text, u, s):
 OWN = dict(dmg=("attack",), heal=("heal", "revive"), shield=("shield", "bulwark"))
 
 
-def look(name, text, f, s, u, says):
+# a second word for a thing that has one: what stands in a short text, and the game's own word for it (docs/design/words.md)
+WRONG = [(r"critical", "crit"), (r"on fire|\bignite", "burns"), (r"frozen solid|\bfreez", "frozen"), (r"\bally|\ballies", "friend"), (r"\brank", "row"),
+         (r"signature|ultimate", "big move"), (r"\bstun|knocked out", "staggered, or loses its turn"), (r"until your next turn", "this round"),
+         (r"(?:use up|costs?) (?:your|no|a) turn", "free"), (r"%|percent", "a real number"), (r"\bhp\b", "health"),
+         (r"worse of two|better of two|keeps? the (?:better|worse)", "best of two dice, worst of two dice"), (r"everybody", "everyone"), (r"\bmelee", "close"),
+         (r"\bparty|\bteam", "the band")]
+
+
+def look(name, text, f, s, u, says, short=False):
     """One text: its numbers looked up, its length, its places filled."""
     for kind, x, as_ in claims(text):
         if kind[0] == "{":
@@ -378,8 +395,14 @@ def look(name, text, f, s, u, says):
         elif not f.has(kind, x):
             says("%s: says '%s' (%s %g); the rules have %s" % (name, as_, kind, x, f.told(kind)))
     n, most = len(text.split()), LONG_BIG if text.startswith("Your big move.") else LONG
+    if short:
+        read = fill(text, u, s) if u is not None else re.sub(r"\{[^}]*\}", "88", text)
+        n, most = len(read), SHORT_BIG if great(s) else SHORT
+        for pat, word in WRONG:
+            if re.search(pat, read, re.I):
+                says("%s: '%s': the game's word is %s" % (name, re.search(pat, read, re.I).group(0), word))
     if n > most:
-        says("%s: %d words, %d at the most" % (name, n, most))
+        says("%s: %d %s, %d at the most" % (name, n, "letters" if short else "words", most))
     if u is not None and "{" in fill(text, u, s):
         says("%s: a place nothing fills: %s" % (name, fill(text, u, s)))
 
@@ -418,32 +441,35 @@ def left_out(text, s, rs):
 
 
 def entries(w):
-    """(section, name, step, the text, its facts, its move, its hero, its rows) of everything, in the file's order."""
+    """(section, name, step, the short text, its facts, its move, its hero, its rows, the long text) of everything, in the file's order."""
+    whole = lambda x: " ".join(x.get("more", ()))
     for name, x in w["moves"].items():
         s = M.SK.get(name)
         cls = who(name)
         f = of_today(name, s)
-        yield "moves", name, None, x["say"], f, s, hero(cls) if cls else None, ()
+        yield "moves", name, None, x["say"], f, s, hero(cls) if cls else None, (), whole(x)
     for name, x in w["bases"].items():
         cls = who(name)
         s = G.move(name, {}, {}, cls) if name in M.SK else None
-        yield "bases", name, None, x["say"], of_move(s), s, hero(cls), s["rows"]
+        yield "bases", name, None, x["say"], of_move(s), s, hero(cls), s["rows"], whole(x)
     for name, x in w["forms"].items():
         if name in G.FORMS:
             t = G.FORMS[name]
             s = G.move(t["base"], {t["base"]: name}, {}, t["cls"])
-            yield "forms", name, None, x["say"], of_move(s), s, hero(t["cls"]), list(s["rows"]) + list(s["ev"])
+            yield "forms", name, None, x["say"], of_move(s), s, hero(t["cls"]), list(s["rows"]) + list(s["ev"]), whole(x)
     for sec in ("cards", "knots"):
         for name, x in w[sec].items():
             c = G.CARDS.get(name)
             if c is None:
                 continue
+            long = x.get("more", ())
             for i, text in enumerate(x["steps"] if sec == "cards" else [x["say"]]):
-                yield sec, name, i + 1, text, of_card(c, i + 1), None, hero(c["cls"]), G.rows_at(name, c.get("rows", ()), i + 1)
+                yield sec, name, i + 1, text, of_card(c, i + 1), None, hero(c["cls"]), G.rows_at(name, c.get("rows", ()), i + 1), (
+                    (long[i] if i < len(long) else "") if sec == "cards" else whole(x))
     for name, x in w["trophies"].items():
         c = G.TROPHIES.get(name)
         if c is not None:
-            yield "trophies", name, None, x["say"], of_card(dict(c, cls="Warrior"), 1), None, hero("Warrior"), ()
+            yield "trophies", name, None, x["say"], of_card(dict(c, cls="Warrior"), 1), None, hero("Warrior"), (), whole(x)
 
 
 POWERS = {                          # what the plain moves' texts say that is not in SK: read off the rules as they play today
@@ -500,12 +526,16 @@ def check(path=WORDS, notes=None):
     with open(path, encoding="utf-8") as fh:
         w = json.load(fh)
     err, n = missing(w), 0
-    for sec, name, step, text, f, s, u, rs in entries(w):
+    for sec, name, step, text, f, s, u, rs, long in entries(w):
         n += 1
         at = "%s %s%s" % (sec, name, " %d" % step if sec == "cards" else "")
-        look(at, text, base_facts(f, text), s, u, err.append)
+        look(at, text, base_facts(f, text), s, u, err.append, True)
+        if not long:
+            err.append("%s: no long text (\"more\")" % at)
+        else:
+            look(at + ", long", long, base_facts(f, long), s, u, err.append)
         if notes is not None and sec in ("forms", "bases"):
-            gone = left_out(text, s, rs)
+            gone = left_out(long, s, rs)
             if gone:
                 notes.append("%s does not say: %s" % (at, ", ".join(gone)))
     return err, n
@@ -517,13 +547,15 @@ if __name__ == "__main__":
         play()
         with open(WORDS, encoding="utf-8") as fh:
             w = json.load(fh)
-        for sec, name, step, text, f, s, u, rs in entries(w):
+        for sec, name, step, text, f, s, u, rs, long in entries(w):
             if len(args) < 2 or name == " ".join(args[1:]):
                 print("%-9s %-18s %s %s" % (sec, name, step or " ", fill(text, u, s) if u is not None else text))
+                if len(args) > 1:
+                    print("%-9s %-18s %s %s" % ("", "", " ", fill(long, u, s) if u is not None else long))
         sys.exit(0)
     told = [] if "notes" in args else None
     err, n = check(notes=told)
     for x in err + (told or []):
         print(x)
-    print("words: %d texts, %d errors%s" % (n, len(err), "" if told is None else ", %d notes" % len(told)))
+    print("words: %d things, a short and a long text each, %d errors%s" % (n, len(err), "" if told is None else ", %d notes" % len(told)))
     sys.exit(1 if err else 0)

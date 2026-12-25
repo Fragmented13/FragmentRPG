@@ -1,0 +1,58 @@
+# The words of the game (Dec 25, 2026)
+
+Angel, Dec 25, 11:43: "there still feels like theres to much words, like for one; on a good roll stagger.... dont [think] it needs to say all of
+that". So everything a player reads is short, and the game has few words, always the same ones. This page is the list, and how a text is written.
+It is Claude's call of that day and stays his to overrule. `rules/tools/check_words.py` (WRONG) refuses the second words of the last column
+in `rpg/words.json`; elsewhere this list is kept by hand.
+
+## How a text is written
+
+| | |
+|---|---|
+| Two texts for each thing | **Short**, read at a glance: 60 letters at most with its numbers in (66 for a big move). **Long**, behind a right click: one to three plain sentences, 28 words at most |
+| Order | The number first, then the one thing that makes it special: "15 damage. Good roll: knocks it to the back row." |
+| Not said | What a picture beside it says already (whom it reaches, its mana, its element); what the player sees happen anyway; what an ill does (its name is enough, the right click explains it) |
+| Never | A formula, a percentage, a riddle, a hint how to use a key he has used before |
+| Too long for 60 letters | Then the thing is too complicated: change the thing |
+
+In `rpg/words.json`: `say` (a card: `steps`) is the short one, `more` the long one (a card: one for each step).
+
+## The words
+
+| Word | What it means | Not |
+|---|---|---|
+| **damage** | Health it takes. "13 to a whole row" is damage too: only the first number says "damage", or none | hits for, deals |
+| **heals** | Health it gives back | restores, mends |
+| **shield** | Takes the damage before your health does | barrier, soaks up (short texts) |
+| **burns** | Loses that much health each turn, for so many turns | on fire, ignites |
+| **chilled** | Its rolls are up to 4 lower | frozen (that is Ice Coffin: it can't act) |
+| **exposed** | Rolls against it are up to 4 higher | easier to hit (short texts) |
+| **staggered** | Its next attack is the worst of two dice, minus 5: it will probably miss | stunned, dizzy |
+| **dazzled** | Easier to crit | blinded |
+| **bad effect** | Any of the five above (burning, chilled, exposed, staggered, dazzled), and numb | ill, debuff, status |
+| **crit** | A great hit: about half as much damage again. A 20 always is one | critical hit (short texts) |
+| **graze** | A half hit: half the damage, and usually nothing more | half hit, glancing |
+| **good roll** | The hit lands and the die itself shows a high number. How high, the enemy decides (its Ward): 10 on a Zombie, 12 to 14 on most, 16 on a witch | lucky roll |
+| **best of two dice**, **worst of two dice** | Two dice are rolled, and only the better one counts, or only the worse one | keeps the higher, advantage |
+| **up to +4**, **up to +6** | A small die is added to the roll | a d4, a bonus die |
+| **flip** | Turns a die over: a 3 becomes an 18, a 1 becomes a 20 | reroll |
+| **beat** | The die must be higher | exceed, top |
+| **row**: **front**, **back** | Each side stands in two rows. Swords reach the front row, arrows and spells both | rank, line |
+| **band** | You and your friends, all four | party, team, group |
+| **friend** | One of the band but you | ally |
+| **the fallen** | Friends who are down at 0 health. "Stand up": they are back | dead friends, knocked out |
+| **turn** | When one of you acts | action (but "two actions", Onrush) |
+| **round** | Until everyone has had a turn. **This round**: until your next turn comes | until your next turn (short texts) |
+| **free** | Does not use up your turn | costs no turn |
+| **big move** | The one that fills up as you fight (key 8) | Signature, ultimate |
+| **combo** | Your move meets what a friend left on the enemy, and does more: earth on a chilled one, light or lightning on a burning one, lightning on a staggered one | reaction |
+| **frozen**, **numb** | Frozen: it can't act. Numb: only Strike or Guard | |
+| **almost dead** | Under a fifth of its health (a friend: under a third) | low, executed |
+
+On the screen beside the texts: **health**, **mana**, **gold**, **food**, **torn page**, **camp**, **potion**.
+
+## A good roll, exactly
+A blow with an ill in it (Shield Bash, Shatter, Sunder, Slam, Pinning Shot and their evolutions) leaves it when the blow hits and the die alone, with
+nothing added, shows the enemy's Ward or more (`RIDER` and `BONUS` are both 5 and cancel). A crit always does, and so does any hit an enemy is weak
+to. The Wards of the 35 enemies: 10 or 11 for ten of them, 12 to 14 for twenty-three, 15 for the Trork Chieftain, 16 for the Trork Doctor Witch. A
+spell's ill (burns, chilled) needs no good roll: it comes with every hit. Read from `rules_d20.py` (`kw_lands`, `NUM`) on Dec 25.

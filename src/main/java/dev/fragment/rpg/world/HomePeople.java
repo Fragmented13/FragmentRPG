@@ -274,15 +274,15 @@ final class HomePeople {
     }
 
     /** What somebody says next: of what is new first, then everything else in turn. */
-    private String says(Body b) {
+    String says(Body b) {
         for (String n : news) for (HomePlan.Line l : b.is.lines()) if (l.when().equals(n) && b.told.add(n)) return l.text();
         List<String> plain = new ArrayList<>();
         for (HomePlan.Line l : b.is.lines()) if (l.when().isEmpty()) plain.add(l.text());
         return plain.isEmpty() ? null : plain.get(b.line++ % plain.size());
     }
 
-    /** A look at who has come near whom. Heard gets each line as it is said. */
-    void tick(Store<EntityStore> store, List<PlayerRef> players, long now, BiConsumer<PlayerRef, String[]> heard) {
+    /** A look at who has come near whom: they turn to him. talks: whether this player is spoken to unasked; heard gets each line as it is said. */
+    void tick(Store<EntityStore> store, List<PlayerRef> players, long now, java.util.function.Predicate<PlayerRef> talks, BiConsumer<PlayerRef, String[]> heard) {
         for (Body b : bodies) {
             if (!b.here() || b.walks()) continue;
             Vector3d near = null;
@@ -302,12 +302,11 @@ final class HomePeople {
             if (near != null && best < NEAR && !b.turned) {
                 b.turned = true;
                 if (!b.still()) Battle.turn(store, b.ref, Realm.yaw(near.x - b.at.x, near.z - b.at.z));
-                String line = b.spoke != 0 && now - b.spoke < QUIET ? null : says(b);
+                String line = b.spoke != 0 && now - b.spoke < QUIET || !talks.test(who) ? null : says(b);
                 if (line == null) continue;
                 b.spoke = now;
                 heard.accept(who, new String[]{b.is.plate(), line});
-                Look.Clip talk = b.still() ? null : clip(b, "talk");
-                if (talk != null) ClipCue.play(store, b.ref, talk);
+                speaks(store, b);
             } else if (b.turned && near == null) {
                 b.turned = false;
                 if (b.still()) continue;
@@ -317,6 +316,12 @@ final class HomePeople {
                 busy(store, b);
             }
         }
+    }
+
+    /** They talk with their hands, those who stand. */
+    void speaks(Store<EntityStore> store, Body b) {
+        Look.Clip talk = b.still() ? null : clip(b, "talk");
+        if (talk != null) ClipCue.play(store, b.ref, talk);
     }
 
     private static void away(Store<EntityStore> store, Body b) {

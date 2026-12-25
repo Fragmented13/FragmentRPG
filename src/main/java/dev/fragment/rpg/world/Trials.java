@@ -94,6 +94,7 @@ final class Trials {
         TRIALS.put("switch", Trials::switches);
         TRIALS.put("elsewhere", Trials::elsewhere);
         TRIALS.put("strangers", Trials::strangers);
+        TRIALS.put("silent", Trials::silent);
     }
 
     private final RpgPlugin plugin;
@@ -1352,6 +1353,111 @@ final class Trials {
         a.isHome("at the end");
     }
 
+    /**
+     * Nobody talks who was not asked (Angel, Dec 25). At the gate they stand with their names and what they are, he goes to them, they come along; from there over a fight to
+     * the next stop not one line is said, and nothing waits for one. At the fire whoever he stands before says one line when he presses F, and nobody else says any. With
+     * /rpg voice on the gate talks as it did.
+     */
+    private void silent() {
+        Guest a = new Guest(43, "Listener");
+        a.comes();
+        a.dresses();
+        a.hands.pace = 2;
+        String seed = words.length > 0 ? words[0] : "7";
+        List<String> heard = new ArrayList<>(), signs = new ArrayList<>();
+        Runnable listens = () -> {
+            Speech s = Speech.get(a.id);
+            dev.fragment.rpg.stage.Voice.Said on = s == null ? null : s.speaks(System.currentTimeMillis());
+            String line = on == null ? null : on.by() + ": " + on.text();
+            if (line != null && !line.equals(heard.isEmpty() ? null : heard.getLast())) heard.add(line);
+        };
+        if (!a.sets("rpg journey new " + seed)) return;
+        long began = System.currentTimeMillis();
+        boolean met = a.plays(60, (o, b) -> {
+            listens.run();
+            if (o == null) return false;
+            if (signs.isEmpty() && o.at() != null) for (BattleUnit u : o.band.members) if (!u.player) signs.add(String.valueOf(u.sign));
+            return o.at() != null && o.ear.goal(o) == null;
+        });
+        if (!met) fault("the band never comes together at the gate: %s", a.where());
+        say("together %.1f s after he stood there; over them stood %s", (System.currentTimeMillis() - began) / 1000.0, signs);
+        for (String s : signs) if (!s.contains(", ")) fault("at the gate somebody has no more than \"%s\" over them", s);
+        if (!a.plays(240, (o, b) -> {
+            listens.run();
+            return o == null || o.journey.where().passed() >= 2 && o.state == OnFoot.State.WALK;
+        })) fault("two stops on foot are not passed: %s", a.where());
+        if (!heard.isEmpty()) fault("somebody spoke unasked: %s", heard);
+        else say("not a word up to %s", a.where());
+        a.says("rpg journey back");
+        a.isHome("after the silent road");
+        if (!a.sets("rpg journey night 1 1 " + seed)) return;
+        if (!a.plays(120, (o, b) -> {
+            listens.run();
+            return o != null && o.state == OnFoot.State.WALK && o.journey.step() == Journey.Step.NIGHT && o.byFire() && o.at() != null;
+        })) {
+            fault("he never comes to the fire: %s", a.where());
+            return;
+        }
+        sleep(4000);                        // they find their seats
+        a.on((store, ref, w) -> {
+            listens.run();
+            return null;
+        });
+        if (!heard.isEmpty()) fault("somebody spoke unasked before he said a word: %s", heard);
+        OnFoot o = a.foot();
+        Set<Integer> asked = new java.util.HashSet<>();
+        for (int seat = 0; seat < o.band.members.size(); seat++) {
+            if (seat == o.band.mine) continue;
+            BattleUnit u = o.band.members.get(seat);
+            for (int i = 0; i < 400 && a.on((store, ref, w) -> OnFoot.flat(o.band.members.get(o.band.mine).pos, u.pos)) > 1.4 && a.steps(new Vector3d(u.pos), 4, false, false); i++) sleep(50);
+            sleep(150);
+            int before = a.on((store, ref, w) -> o.friend(o.band.members.get(o.band.mine).pos));
+            if (before < 0) {
+                say("nobody to ask beside %s (something to do is nearer)", u.shown());
+                continue;
+            }
+            heard.clear();
+            a.bot.presses(RpgPlugin.INPUT + "Use");
+            for (int i = 0; i < 60; i++) {
+                sleep(50);
+                a.on((store, ref, w) -> {
+                    listens.run();
+                    return null;
+                });
+            }
+            String who = o.name(before);
+            if (heard.size() != 1 || !heard.getFirst().startsWith(who + ": ")) fault("F before %s: heard %s", who, heard);
+            else if (heard.getFirst().length() > who.length() + 2 + 60) fault("%s says more than a line: %s", who, heard);
+            else say("F before %s: %s", who, heard.getFirst());
+            asked.add(before);
+            sleep(2500);
+        }
+        if (asked.isEmpty()) fault("nobody at the fire can be asked: %s", a.where());
+        heard.clear();
+        for (int i = 0; i < 160; i++) {     // and then nobody goes on by himself
+            sleep(50);
+            a.on((store, ref, w) -> {
+                listens.run();
+                return null;
+            });
+        }
+        if (!heard.isEmpty()) fault("somebody goes on unasked: %s", heard);
+        a.says("rpg journey back");
+        a.isHome("after the fire");
+        say("asks for the voices: %s", a.says("rpg voice on"));
+        heard.clear();
+        if (!a.sets("rpg journey new " + seed)) return;
+        a.plays(40, (o2, b) -> {
+            listens.run();
+            return heard.size() >= 3;
+        });
+        if (heard.size() < 3) fault("with /rpg voice on the gate says only %s", heard);
+        else say("with the voices on: %s", heard);
+        say("and off again: %s", a.says("rpg voice off"));
+        a.says("rpg journey back");
+        a.isHome("at the end");
+    }
+
     private void wins() {
         Guest a = new Guest(4, "Winner");
         a.comes();
@@ -1715,7 +1821,7 @@ final class Trials {
         Vector3d to = null;
         int quits = 0, homes = 0, turns = 0, fights = 0;
         Battle last = null;
-        String[] chatter = {"rpg speed 2", "rpg calm on", "rpg calm off", "rpg voice all", "rpg voice off", "rpg quiet", "rpg fight", "rpg run", "rpg walk", "rpg walk back", "rpg journey", "rpg stop hit", "rpg win", "rpg rules", "rpg check 5", "rpg stop", "rpg journey back"};
+        String[] chatter = {"rpg speed 2", "rpg calm on", "rpg calm off", "rpg voice on", "rpg voice off", "rpg quiet", "rpg fight", "rpg run", "rpg walk", "rpg walk back", "rpg journey", "rpg stop hit", "rpg win", "rpg rules", "rpg check 5", "rpg stop", "rpg journey back"};
         while (System.currentTimeMillis() < end) {
             if (a.bot.closed != null) throw new Ends("sent away: " + a.bot.closed);
             OnFoot o = a.foot();
