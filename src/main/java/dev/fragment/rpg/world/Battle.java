@@ -111,7 +111,7 @@ final class Battle {
     Arena arena;
     /** The ground this fight may use; no other fight is started on it. */
     ArenaBox box;
-    /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r}. */
+    /** The overview: the shot the formation was given, in the world; and where its eye stands in the lane, {f, r, up}. */
     Vector3d overEye, overAt;
     double[] eyeLane;
     /** The formation as it was laid; null in a fight that has not been laid out yet. */

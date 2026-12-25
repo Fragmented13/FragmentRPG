@@ -691,7 +691,9 @@ public final class Board implements Extras.Where {
 
     private double[] stance(Body b, Body t) {
         if (t.away() && t.way.way.equals("among")) return Paths.atAmong(b.place, t.place, look.clear());
-        double[] st = Stage.stance(b.place, t.place, new double[]{eye[0], eye[1]}, look.clear());
+        List<Stage.Seat> rest = new ArrayList<>();
+        for (Body o : bodies.values()) if (o != b && o != t && !o.gone && !o.down && !o.away()) rest.add(o.place);
+        double[] st = look.rankNumbers().close() != null ? dev.fragment.rpg.stage.Crowd.stance(b.place, t.place, rest, eye, look.clear(), look.rankNumbers().close()) : Stage.stance(b.place, t.place, new double[]{eye[0], eye[1]}, look.clear());
         if (b.away() && !b.way.way.equals("pulled")) st[0] = t.place.f0() + t.place.f1() - st[0];
         return st;
     }

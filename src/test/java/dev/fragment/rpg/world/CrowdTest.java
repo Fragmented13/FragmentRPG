@@ -160,10 +160,10 @@ class CrowdTest {
         for (Packs.Seen s : all()) for (int i = 0; i < s.seats().size(); i++) for (int k = 0; k < s.seats().size(); k++) {
             Stage.Seat by = s.seats().get(i), at = s.seats().get(k);
             if (by.enemy() == at.enemy()) continue;
-            double[] st = Stage.stance(by, at, s.shot().eye(), LOOK.clear());
-            Stage.Seat stand = by.at(st[0], st[1]);
             List<Stage.Seat> rest = new ArrayList<>(s.seats());
             rest.remove(i);
+            double[] st = Crowd.stance(by, at, rest, s.shot().eye(), LOOK.clear(), n);
+            Stage.Seat stand = by.at(st[0], st[1]);
             double[] step = Crowd.makeWay(stand, at, rest, s.shot().eye(), n);
             runs++;
             List<Stage.Seat> now = new ArrayList<>();

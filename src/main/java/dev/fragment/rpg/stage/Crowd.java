@@ -549,9 +549,72 @@ public final class Crowd {
 
     // ---------------------------------------------------------------------------------------- whoever runs to strike
 
+    /** Where a runner looks for its place: how much farther off its target than it must, and how far across the lane from it (nearer to the eye is more), blocks, the best first. */
+    private static final double[][] PLACES = places();
+    /** What it costs a place, in blocks: that somebody of the target's side would have to step out of it, that somebody else stands there, that a head is hidden, that the head of one who has no part in it is. */
+    private static final double STEPS_OUT = 5, TAKEN = 8, HIDDEN = 4, BEHIND_IT = 0.3;
+
+    private static double[][] places() {
+        double[] off = {0, 0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.3, 1.6, 2, 2.5, 3};
+        List<double[]> out = new ArrayList<>();
+        for (double c : off) for (int k = -8; k <= 8; k++) out.add(new double[]{c, 0.3 * k, c + 0.3 * Math.abs(k) * (k > 0 ? 0.6 : 0.45)});
+        out.sort((x, y) -> Double.compare(x[2], y[2]));
+        return out.toArray(double[][]::new);
+    }
+
+    /** The one eye that sees a strike, looking at its target. */
+    private static View[] watching(Seat target, double[] eye) {
+        return new View[]{new View(eye, new double[]{target.f(), target.r(), 0.8}, 44, W, H)};
+    }
+
+    private static Numbers close(Numbers n) {
+        return new Numbers(n.front(), n.band(), n.rows(), n.least(), n.half(), 0.05, n.behind(), n.step(), n.legs(), 0, 0, n.picture());
+    }
+
+    /** Whether one who is nearer to the eye hides more of the other than its legs. */
+    private static boolean hides(Placed a, Placed b) {
+        Placed near = a.depth[0] <= b.depth[0] ? a : b, far = near == a ? b : a;
+        return !near.whole(0).apart(far.upper(0), 0);
+    }
+
+    /**
+     * Where one who runs to strike stands: before its target and clear of it, as near to that as the ground is free, a little deeper or a little nearer to the eye if somebody stands there, and
+     * so that the fight's eye sees more than the legs of both. Among close ranks there is nearly always such a place; where there is none, whoever is in the way steps aside ({@link #makeWay}).
+     *
+     * @param seats everybody else who stands (the target among them does no harm)
+     * @param eye   where the camera stands, {f, r, up}
+     * @return {f, r}
+     */
+    public static double[] stance(Seat runner, Seat target, List<Seat> seats, double[] eye, double clear, Numbers n) {
+        View[] v = watching(target, eye);
+        Numbers near = close(n);
+        Placed at = new Placed(target, false, v, near);
+        List<Placed> rest = new ArrayList<>();
+        for (Seat o : seats) if (!o.equals(target) && !o.equals(runner)) rest.add(new Placed(o, false, v, near));
+        Size b = runner.size().body(), t = target.size().body();
+        double sign = target.enemy() ? 1 : -1, least = Double.MAX_VALUE;
+        double[] best = null;
+        for (double[] w : PLACES) {
+            if (w[2] >= least) break;
+            if (Math.max(0, Math.abs(w[1]) - 0.6 * t.halfWide()) > 1.2 * (clear + w[0] + b.nose() + 0.3)) continue;         // it strikes ahead, not past its shoulder
+            Placed p = new Placed(runner.at(target.f() - sign * (t.nose() + clear + w[0] + b.nose()), target.r() + w[1]), false, v, near);
+            double cost = w[2] + (hides(p, at) ? HIDDEN : 0);
+            for (Placed o : rest) {
+                if (cost >= least) break;
+                if (p.touches(o)) cost += o.seat.enemy() == target.enemy() ? STEPS_OUT : TAKEN;
+                else if (o.depth[0] < p.depth[0] && !o.whole(0).apart(p.upper(0), 0)) cost += HIDDEN;
+                else if (p.depth[0] < o.depth[0] && !p.whole(0).apart(o.head(0), 0)) cost += BEHIND_IT;
+            }
+            if (cost >= least) continue;
+            least = cost;
+            best = new double[]{p.seat.f(), p.seat.r()};
+        }
+        return best;
+    }
+
     /**
      * Who makes way for one who has run to its target, and to what place across the lane; NaN for whoever stays. Seen from 33 degrees up a second line is seen over the first, so only
-     * those step aside who would stand in the runner, or before its body or the target's as the fight's eye sees them: away from it, to their own side of it, as little as frees the two.
+     * those step aside who would stand in the runner, or before its body as the fight's eye sees it: as little as frees the two, to whichever side is nearer.
      * (Stage.makeWay, for the low eye of the echelon, sends everybody who stands farther in than the target back by the same amount.)
      *
      * @param eye where the camera stands, {f, r, up}
@@ -559,26 +622,44 @@ public final class Crowd {
     public static double[] makeWay(Seat runner, Seat target, List<Seat> seats, double[] eye, Numbers n) {
         double[] out = new double[seats.size()];
         Arrays.fill(out, Double.NaN);
-        View[] v = {new View(eye, new double[]{target.f(), target.r(), 0.8}, 44, W, H)};
-        Numbers near = new Numbers(n.front(), n.band(), n.rows(), n.least(), n.half(), 0.05, n.behind(), n.step(), n.legs(), 0, 0, n.picture());
+        View[] v = watching(target, eye);
+        Numbers near = close(n);
         Placed run = new Placed(runner, false, v, near), at = new Placed(target, false, v, near);
         for (int i = 0; i < out.length; i++) {
             Seat o = seats.get(i);
             if (o.equals(target) || o.enemy() == runner.enemy()) continue;
-            double way = o.r() >= runner.r() ? 1 : -1;
-            for (double by = 0; by < 4; by += 0.2) {
-                Placed p = new Placed(o.at(o.f(), o.r() + way * by), false, v, near);
-                boolean free = !p.touches(run) && !(p.depth[0] < run.depth[0] && !p.whole(0).apart(run.upper(0), 0));
-                if (free && by > 0) {                   // where it goes nobody stands, and the target is seen past it as well
-                    free = !(p.depth[0] < at.depth[0] && !p.whole(0).apart(at.upper(0), 0));
-                    for (int j = 0; j < out.length && free; j++) if (j != i && seats.get(j).enemy() == o.enemy()) free = !p.touches(new Placed(Double.isNaN(out[j]) ? seats.get(j) : seats.get(j).at(seats.get(j).f(), out[j]), false, v, near));
+            if (stepped(o, 0, run, null, v, near)) continue;
+            // wholly free first; if there is no such place, out of the runner's ground at the least
+            for (int need = 0; need < 2 && Double.isNaN(out[i]); need++) {
+                for (double by = 0.2; by < 3; by += 0.2) {
+                    double way = o.r() >= runner.r() ? by : -by;
+                    double r = room(seats, out, i, way, run, at, v, near, need) ? o.r() + way : room(seats, out, i, -way, run, at, v, near, need) ? o.r() - way : Double.NaN;
+                    if (Double.isNaN(r)) continue;
+                    out[i] = r;
+                    break;
                 }
-                if (!free) continue;
-                if (by > 0) out[i] = o.r() + way * by;
-                break;
             }
         }
         return out;
+    }
+
+    /** Whether one who has gone so far across the lane is out of the runner's way, and out of the target's too if that is asked. */
+    private static boolean stepped(Seat o, double by, Placed run, Placed at, View[] v, Numbers n) {
+        Placed p = new Placed(o.at(o.f(), o.r() + by), false, v, n);
+        if (p.touches(run) || p.depth[0] < run.depth[0] && !p.whole(0).apart(run.upper(0), 0)) return false;
+        return at == null || !p.touches(at) && !(p.depth[0] < at.depth[0] && !p.whole(0).apart(at.upper(0), 0));
+    }
+
+    /** Whether there is room for one of its side so far across the lane; need 0: and nothing is hidden by it, 1: the ground alone counts. */
+    private static boolean room(List<Seat> seats, double[] out, int i, double by, Placed run, Placed at, View[] v, Numbers n, int need) {
+        Seat o = seats.get(i);
+        Placed p = new Placed(o.at(o.f(), o.r() + by), false, v, n);
+        if (need == 0 ? !stepped(o, by, run, at, v, n) : p.touches(run) || p.touches(at)) return false;
+        for (int j = 0; j < out.length; j++) {
+            if (j == i || seats.get(j).enemy() != o.enemy()) continue;
+            if (p.touches(new Placed(Double.isNaN(out[j]) ? seats.get(j) : seats.get(j).at(seats.get(j).f(), out[j]), false, v, n))) return false;
+        }
+        return true;
     }
 
     // ---------------------------------------------------------------------------------------- the shot
@@ -609,10 +690,6 @@ public final class Crowd {
             }
         }
         return best;
-    }
-
-    static boolean probe(List<Seat> seats, Lens lens, double back, Numbers n, Corner corner) {
-        return frame(seats, lens, back, n, corner, false) != null;
     }
 
     /** The shot from so far back, or null if it does not hold everybody (anyway: the best there is). */

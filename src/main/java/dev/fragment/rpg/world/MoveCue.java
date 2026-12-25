@@ -195,7 +195,10 @@ final class MoveCue {
     /** Where one strikes another from: before it, as the stage has it; whoever stands behind the enemies strikes from there. */
     private static double[] stance(Battle b, BattleUnit u, BattleUnit t) {
         if (t.way != null && t.way.elsewhere() && t.way.going.way.equals("among")) return Paths.atAmong(u.place, t.place, b.look.clear());
-        double[] st = Stage.stance(u.place, t.place, b.eyeLane, b.look.clear());
+        dev.fragment.rpg.stage.Crowd.Numbers close = b.look.rankNumbers().close();
+        List<Stage.Seat> rest = new ArrayList<>();
+        for (BattleUnit o : b.all()) if (o != u && o != t && o.live() && !o.down && o.unit.hp > 0 && o.place != null && (o.way == null || !o.way.elsewhere())) rest.add(o.place);
+        double[] st = close != null ? dev.fragment.rpg.stage.Crowd.stance(u.place, t.place, rest, b.eyeLane, b.look.clear(), close) : Stage.stance(u.place, t.place, b.eyeLane, b.look.clear());
         if (u.way != null && u.way.elsewhere() && !u.way.going.way.equals("pulled")) st[0] = t.place.f0() + t.place.f1() - st[0];       // one who is pulled forward is still on his own side
         return st;
     }
