@@ -185,6 +185,8 @@ final class Battle {
     private long marksNext;
     /** Where a blow's number and its word are drawn (look.json kit.numbers "hud"). */
     final Pops pops = new Pops(this);
+    /** A boss falls: what lasts of the fight is not seen for as long (SceneCue.bare). */
+    boolean bare;
     /** The die in its dish, under the turn rail. */
     final Throws dice = new Throws(this);
     Unit raisedBy;
@@ -1829,12 +1831,18 @@ final class Battle {
         Profiles.shown(plugin, id, stranger ? null : runKey(), scene.once, scene.unit.def.name);
     }
 
+    /** The scene of a won fight, by the beginning of its name. */
+    private static final String WON = dev.fragment.rpg.stage.StagePlayer.SCENE + "won";
+    /** A fight on the road is won and its picture stands: the fight's own panels do not come back into it, the road has a screen of its own (OnFoot.fought). */
+    boolean parting;
+
     /** Which scenes have begun and which are over by this moment of the segment: the clock's word, whatever became of their cues. */
     private void scenes(long t) {
         for (Beat s : playing.beats) {
             if (!s.scene()) continue;
             if (t >= s.start && begun.add(s)) {
                 held.window(segmentStart + s.end());
+                if (foot != null && s.name.startsWith(WON)) parting = true;
                 if (s.unit != null) plugin.info("fight %s: %s, %.1f s", Long.toHexString(startedAt), s.name, s.length / 1000.0);
             }
             if (t >= s.end()) shown(s);
@@ -1852,7 +1860,9 @@ final class Battle {
         Beat scene = playing.scene(t);
         if (scene == null || scene.once != null && scene.once.endsWith("/" + Moments.ENTERS) && !met.contains(scene.unit.def.name)) return false;
         for (Cue c : schedule.due(scene.end() - 1)) if (!c.scene) play(c, now);
-        SceneCue.cut(this);
+        boolean won = false;            // (a boss's fall that won the fight: the picture goes straight on to the band)
+        for (Beat b : playing.beats) won |= b != scene && b.start == scene.end() && b.name.startsWith(WON);
+        SceneCue.cut(this, won);
         segmentStart = now - scene.end();
         desk.cut(scene.end());
         Voices.skips(this, scene.end() - t);        // voice

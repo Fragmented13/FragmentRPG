@@ -31,17 +31,30 @@ public final class Shots {
         double tall = star.size().tall(), toward = star.enemy() ? -1 : 1, watch = watchR >= star.r() ? 1 : -1;
         double ahead = Math.max(s.ahead() * tall, star.size().nose() + 1.9), up = Math.max(LOWEST, s.up() * tall);
         double[] at = {star.f(), star.r(), s.look() * tall};
-        View asked = null;
+        View asked = null, seen = null;
         for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
-            for (double far : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
+            for (double far : s.alone() ? new double[]{1, 0.86, 0.74, 1.25} : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
                 for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
                     View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + watch * k * s.side() * tall, up + over}, at);
                     if (asked == null) asked = v;
-                    if (free(v.eye, all) && sees(v, star, all, fov, aspect)) return v;
+                    if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;
+                    if (!s.alone() || alone(v, star, all, fov, aspect)) return v;
+                    if (seen == null) seen = v;
                 }
             }
         }
-        return asked;
+        return seen != null ? seen : asked;
+    }
+
+    /** Whether nobody of the other side stands in the picture between the eye and the one it is about: no back, and no head at its lower edge. */
+    private static boolean alone(View v, Stage.Seat star, List<Stage.Seat> all, double fov, double aspect) {
+        for (Stage.Seat o : all) {
+            if (o.enemy() == star.enemy()) continue;
+            double off = Math.abs(aside(v, o.f(), o.r())), d = Math.hypot(o.f() - v.eye[0], o.r() - v.eye[1]);
+            if (off > Math.PI / 2 || off - Math.atan2(o.size().halfWide() + 0.7, d) > across(fov, aspect)) continue;          // behind it, or beside the picture (with what they hold)
+            if (above(v, new double[]{o.f(), o.r(), o.size().tall() + 0.9}) > -Math.toRadians(fov) / 2) return false;            // (a hat, a staff that is lifted)
+        }
+        return true;
     }
 
     /**

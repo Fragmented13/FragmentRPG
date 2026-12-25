@@ -80,7 +80,7 @@ public final class Held {
                     case "light-back" -> {          // on its way back: the runner says when it is there
                         if (has(Thing.SKY)) take(Thing.SKY, now, now + c.lasts);
                     }
-                    case "shot", "creep", "orbit" -> take(Thing.CAMERA, now);
+                    case "shot", "creep", "orbit", "arc" -> take(Thing.CAMERA, now);          // (arc: the shot that is to come)
                     case "overview" -> back(Thing.CAMERA);
                     case "slow" -> take(Thing.TIME, now, now + c.lasts);
                     case "title" -> take(Thing.TITLE, now, now + c.lasts + TITLE_OUT);

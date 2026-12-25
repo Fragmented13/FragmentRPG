@@ -1,14 +1,15 @@
 {
- "about": "The moments a player remembers (Dec 21 and 22, 2026): how a boss comes in, the thing it is feared for, its turn at the share of its health where the rules make it act twice (half, unless they name another: enrage), its fall, and how a fight opens and closes. Written by hand; read by stage/Moments. The stage writes each scene as a beat of cues that tests can read, world/SceneCue plays them, and stage/Held sees to it that what a scene takes is back when its length is up. One line a second of each, in words: the scenes' table in docs/design/moments.md. A scene is a length and its beats, each at so many ms. do: panels (the fight's panels leave, or come back: show), light (the player's sky runs to this hour of the evening, or to its mirror in the morning if that is nearer, in ms), light-back (to the world's own), shot (the camera goes to one of the shots below; speed is the camera's own: 1 a cut, 0.12 the fight's glide), creep (it goes on slowly toward what it looks at, by share of the way), orbit (round the band, turns of a circle in ms, radius: so far off, 5 unless it says so), overview (back to the fight's own shot), comes (the boss walks to its seat from where it stands, or from so many blocks behind, in ms; steps: when each heavy foot falls, loud and jolt: how much, leaves: what of ground.json it leaves there), clip (the boss plays a role of clips.json; lands: at is when its blow or its cry comes, not when it begins), company (everyone else on its side who has that role plays it), band (who of the party plays a role: all, him, the others; gap ms apart; him: the one of the front row the enemies look at most), sound (as: one of the boss's sounds, or of those at the end of this file; loud), lay (a look of ground.json: where as a GROUND cue says; keep: until the fight is over, else until lift), lift, title (the boss's name and its line for this moment on the screen, for ms; small: the game's smaller title), shake, slow (time runs at speed for ms, for the player alone), arc (a won scene's first beat: what the fight left on the bodies, on the ground and in the air is gone, and the band stands in one open arc before the eye of the shot it names, the player's own hero in the middle), piece (a thing of pieces.json stands: piece, its word, in which {cls} is the class of whoever struck the last blow and {trophy} what is taken of this boss, else: another if there is none of that name; where: band, in the middle of those who stand, before, on their front line, picture, in their middle too but as the scene's eye sees it: ahead is toward the eye and side to the right of the picture, end, other end, beyond the last of them on the picture's right, or its left, hero, at whoever struck the last blow, each of them one after another with gap, down, at everyone who lies there, star, at the boss, foe, where the last enemy fell; ahead: so many blocks toward the other side, side: toward the eye's side; up, size; ms: how long it stays; keep: it stays though the scene is over, and the fight). A beat that says last is left out where the same scene follows about another (meets), which then begins after on ms. With motion reduced there is no shake, creep, orbit, slowed time or running sky; everything that tells something is the same.",
+ "about": "The moments a player remembers (Dec 21 and 22, 2026): how a boss comes in, the thing it is feared for, its turn at the share of its health where the rules make it act twice (half, unless they name another: enrage), its fall, and how a fight opens and closes. Written by hand; read by stage/Moments. The stage writes each scene as a beat of cues that tests can read, world/SceneCue plays them, and stage/Held sees to it that what a scene takes is back when its length is up. One line a second of each, in words: the scenes' table in docs/design/moments.md. A scene is a length and its beats, each at so many ms. do: panels (the fight's panels leave, or come back: show), light (the player's sky runs to this hour of the evening, or to its mirror in the morning if that is nearer, in ms), light-back (to the world's own), shot (the camera goes to one of the shots below; speed is the camera's own: 1 a cut, 0.12 the fight's glide), creep (it goes on slowly toward what it looks at, by share of the way), orbit (round the band, turns of a circle in ms, radius: so far off, 5 unless it says so), overview (back to the fight's own shot), comes (the boss walks to its seat from where it stands, or from so many blocks behind, in ms; steps: when each heavy foot falls, loud and jolt: how much, leaves: what of ground.json it leaves there), clip (the boss plays a role of clips.json; as: told as another word, so that what that role lights round a body is not lit; lands: at is when its blow or its cry comes, not when it begins), company (everyone else on its side who has that role plays it), band (who of the party plays a role: all, him, the others; gap ms apart; him: the one of the front row the enemies look at most), sound (as: one of the boss's sounds, or of those at the end of this file; loud), lay (a look of ground.json: where as a GROUND cue says; keep: until the fight is over, else until lift), lift, title (the boss's name and its line for this moment on the screen, for ms; small: the game's smaller title), shake, slow (time runs at speed for ms, for the player alone), arc (a won scene's first beat: what the fight left on the bodies, on the ground and in the air is gone, and the band stands in one open arc before the eye of the shot it names, the player's own hero in the middle), clean (a boss's fall: the words, the dice and the numbers of the last blow go, and nothing of what the fight has put on bodies, on the ground and beside the band is seen: for good where it wins the fight, else until the camera is back), gone (the body is no more: what the scene stands there has it), lies (what it was before lies in its place: model, idle, size, ms), piece (a thing of pieces.json stands: piece, its word, in which {cls} is the class of whoever struck the last blow and {trophy} what is taken of this boss, else: another if there is none of that name; where: band, in the middle of those who stand, before, on their front line, picture, in their middle too but as the scene's eye sees it: ahead is toward the eye and side to the right of the picture, end, other end, beyond the last of them on the picture's right, or its left, hero, at whoever struck the last blow, each of them one after another with gap, down, at everyone who lies there, star, at the boss, foe, where the last enemy fell; ahead: so many blocks toward the other side, side: toward the eye's side; up, size; ms: how long it stays; keep: it stays though the scene is over, and the fight). A beat that says last is left out where another scene follows at once (the same about another, meets; the won one after a boss's fall that wins the fight), which then begins after on ms. down: so long after a fall's beginning the one that falls lies down. With motion reduced there is no shake, creep, orbit, slowed time or running sky; everything that tells something is the same.",
 
  "shots": {
-  "about": "Where the camera stands for one body, in shares of how tall it is: ahead of its face, to the side the fight is watched from, above the floor (never lower than the grass, Shots.LOWEST); look: how high on it. low is under its chin, belly level with its middle, near close at its chest, whole from head to foot (an ordinary enemy, shown for the first time), wide far enough to see it fall. band: before the whole band, ahead, side and up in blocks from their middle, looking at that height (Shots.band finds the place round there from which most of them is seen). In belly, near and whole, where its name comes up, its head stands under the picture's upper quarter, which is the name's. over: behind the shoulder of the one of the band the scene has picked, wherever the boss is seen whole from (Shots.shoulder).",
+  "about": "Where the camera stands for one body, in shares of how tall it is: ahead of its face, to the side the fight is watched from, above the floor (never lower than the grass, Shots.LOWEST); look: how high on it. low is under its chin, belly level with its middle, near close at its chest, whole from head to foot (an ordinary enemy, shown for the first time), wide far enough to see it fall. band: before the whole band, ahead, side and up in blocks from their middle, looking at that height (Shots.band finds the place round there from which most of them is seen). In belly, near and whole, where its name comes up, its head stands under the picture's upper quarter, which is the name's. over: behind the shoulder of the one of the band the scene has picked, wherever the boss is seen whole from (Shots.shoulder). alone: nobody of the band is in the picture before it. fall: higher, so that the ground before it is seen, where what falls from it lies.",
   "low":      {"ahead": 1.15, "side": 0.42, "up": 0.30, "look": 0.68},
   "belly":    {"ahead": 1.66, "side": 0.42, "up": 0.44, "look": 0.76},
   "near":     {"ahead": 1.25, "side": 0.30, "up": 0.42, "look": 0.85},
   "whole":    {"ahead": 1.90, "side": 0.60, "up": 0.50, "look": 0.72},
   "wide":     {"ahead": 1.90, "side": 0.95, "up": 0.55, "look": 0.45},
   "gate":     {"ahead": 2.10, "side": 0.75, "up": 0.40, "look": 0.55},
+  "fall":     {"ahead": 2.00, "side": 0.95, "up": 0.90, "look": 0.34, "alone": true},
   "giant":    {"ahead": 1.42, "side": 0.50, "up": 0.30, "look": 0.60},
   "shoulder": {"over": true},
   "band":     {"band": true, "ahead": 4.8, "side": 2.7, "up": 1.8, "look": 2.0},
@@ -59,15 +60,72 @@
     {"at": 2500, "do": "sound", "loud": 0.9, "as": "step"}, {"at": 2500, "do": "shake", "jolt": 0.8, "ms": 133}, {"at": 3100, "do": "sound", "loud": 1.0, "as": "step"}, {"at": 3100, "do": "shake", "jolt": 1.0, "ms": 166},
     {"at": 3200, "do": "band", "who": "all", "role": "ready", "gap": 90, "ms": 1100}, {"at": 3500, "do": "light-back", "ms": 900}, {"at": 4200, "do": "panels", "show": true}]},
 
-  "guardian-rubble": {"length": 3000, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1000}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
-    {"at": 500, "do": "title", "ms": 1700}, {"at": 1200, "do": "sound", "as": "blow"}, {"at": 1200, "do": "sound", "as": "crack"}, {"at": 1200, "do": "shake", "jolt": 1.6, "ms": 266},
-    {"at": 1200, "do": "lay", "look": "stones", "where": "spot", "keep": true}, {"at": 1800, "do": "light-back", "ms": 1000}, {"at": 2100, "do": "overview", "speed": 0.06}, {"at": 2650, "do": "panels", "show": true}]},
+  "chieftain-falls": {"length": 3700, "on": 3500, "down": 900, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "clip", "role": "break"}, {"at": 0, "do": "piece", "piece": "Crown_Rolls", "where": "it"}, {"at": 30, "do": "sound", "as": "crack", "loud": 0.6},
+    {"at": 867, "do": "sound", "as": "iron", "loud": 0.4}, {"at": 867, "do": "shake", "jolt": 0.6, "ms": 100}, {"at": 1000, "do": "company", "role": "dread", "gap": 120}, {"at": 1333, "do": "sound", "as": "coin", "loud": 0.5},
+    {"at": 1600, "do": "sound", "as": "blow"}, {"at": 1600, "do": "sound", "as": "falls"}, {"at": 1600, "do": "shake", "jolt": 1.7, "ms": 266}, {"at": 2300, "do": "sound", "as": "coin", "loud": 0.5},
+    {"at": 2633, "do": "sound", "as": "coin", "loud": 0.35}, {"at": 2883, "do": "sound", "as": "coin", "loud": 0.25}, {"at": 2900, "do": "light-back", "ms": 750, "last": true},
+    {"at": 3500, "do": "overview", "speed": 1.0, "last": true}, {"at": 3560, "do": "panels", "show": true, "last": true}]},
 
-  "chieftain-falls": {"length": 3400, "beats": [
-    {"at": 1350, "do": "sound", "as": "falls"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.35, "ms": 1100}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.05},
-    {"at": 1350, "do": "sound", "as": "blow"}, {"at": 1350, "do": "shake", "jolt": 1.5, "ms": 266}, {"at": 1350, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1500, "do": "company", "role": "dread", "gap": 120},
-    {"at": 1700, "do": "light-back", "ms": 1400}, {"at": 2450, "do": "overview", "speed": 0.05}, {"at": 3050, "do": "panels", "show": true}]},
+  "brute-falls": {"length": 3600, "on": 3400, "down": 1040, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "clip", "role": "told", "as": "falls", "ms": 1040}, {"at": 0, "do": "piece", "piece": "Belly_Bursts", "where": "it", "ahead": 0.15, "side": 0.1},
+    {"at": 100, "do": "sound", "as": "voice"}, {"at": 200, "do": "sound", "as": "step", "loud": 0.3}, {"at": 200, "do": "shake", "jolt": 0.3, "ms": 66}, {"at": 617, "do": "sound", "as": "step", "loud": 0.5},
+    {"at": 617, "do": "shake", "jolt": 0.5, "ms": 66}, {"at": 850, "do": "sound", "as": "step", "loud": 0.7}, {"at": 850, "do": "shake", "jolt": 0.7, "ms": 100}, {"at": 1067, "do": "sound", "as": "burst"},
+    {"at": 1067, "do": "sound", "as": "falls"}, {"at": 1067, "do": "shake", "jolt": 2.2, "ms": 300}, {"at": 1650, "do": "sound", "as": "iron", "loud": 0.35}, {"at": 1733, "do": "sound", "as": "iron", "loud": 0.3},
+    {"at": 1817, "do": "sound", "as": "iron", "loud": 0.3}, {"at": 1900, "do": "sound", "as": "iron", "loud": 0.25}, {"at": 1900, "do": "sound", "as": "scurry", "loud": 0.5}, {"at": 2800, "do": "light-back", "ms": 750, "last": true},
+    {"at": 3400, "do": "overview", "speed": 1.0, "last": true}, {"at": 3460, "do": "panels", "show": true, "last": true}]},
+
+  "hedera-falls": {"length": 3900, "on": 3700, "down": 960, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "clip", "role": "break"}, {"at": 0, "do": "piece", "piece": "Rose_Closes", "where": "it", "size": 1.4}, {"at": 60, "do": "sound", "as": "roots"},
+    {"at": 150, "do": "sound", "as": "voice", "loud": 0.8}, {"at": 1000, "do": "gone"}, {"at": 1033, "do": "sound", "as": "blow", "loud": 0.6}, {"at": 1033, "do": "sound", "as": "falls"},
+    {"at": 1033, "do": "shake", "jolt": 1.1, "ms": 166}, {"at": 1633, "do": "sound", "as": "wither", "loud": 0.6}, {"at": 2567, "do": "sound", "as": "dust", "loud": 0.8}, {"at": 2567, "do": "shake", "jolt": 0.4, "ms": 100},
+    {"at": 2833, "do": "sound", "as": "bloom", "loud": 0.5}, {"at": 3000, "do": "light-back", "ms": 850, "last": true}, {"at": 3700, "do": "overview", "speed": 1.0, "last": true},
+    {"at": 3760, "do": "panels", "show": true, "last": true}]},
+
+  "golem-falls": {"length": 3600, "on": 3400, "down": 960, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 19.0, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "clip", "role": "hurt-heavy"}, {"at": 0, "do": "piece", "piece": "Fire_Goes_Out", "where": "it", "ahead": 0.4, "side": 0.1, "size": 1.2},
+    {"at": 80, "do": "sound", "as": "steam", "loud": 0.5}, {"at": 250, "do": "sound", "as": "crack", "loud": 0.3}, {"at": 250, "do": "shake", "jolt": 0.3, "ms": 66}, {"at": 600, "do": "sound", "as": "crack", "loud": 0.45},
+    {"at": 600, "do": "shake", "jolt": 0.5, "ms": 66}, {"at": 800, "do": "sound", "as": "crack", "loud": 0.6}, {"at": 967, "do": "sound", "as": "iron"}, {"at": 967, "do": "sound", "as": "blow"},
+    {"at": 967, "do": "sound", "as": "falls"}, {"at": 967, "do": "shake", "jolt": 2.0, "ms": 266}, {"at": 1317, "do": "sound", "as": "step", "loud": 0.5}, {"at": 1680, "do": "sound", "as": "step", "loud": 0.7},
+    {"at": 1680, "do": "shake", "jolt": 0.8, "ms": 133}, {"at": 1867, "do": "sound", "as": "heart", "loud": 0.6}, {"at": 2233, "do": "sound", "as": "heart", "loud": 0.4}, {"at": 2600, "do": "sound", "as": "steam", "loud": 0.6},
+    {"at": 2800, "do": "light-back", "ms": 750, "last": true}, {"at": 3400, "do": "overview", "speed": 1.0, "last": true}, {"at": 3460, "do": "panels", "show": true, "last": true}]},
+
+  "feastmaster-falls": {"length": 3900, "on": 3700, "down": 0, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "piece", "piece": "Table_Falls", "where": "it", "size": 1.5}, {"at": 80, "do": "sound", "as": "voice"},
+    {"at": 700, "do": "sound", "as": "step", "loud": 0.4}, {"at": 867, "do": "sound", "as": "step", "loud": 0.6}, {"at": 867, "do": "shake", "jolt": 0.4, "ms": 66}, {"at": 1367, "do": "sound", "as": "blow"},
+    {"at": 1367, "do": "sound", "as": "feast"}, {"at": 1367, "do": "shake", "jolt": 2.2, "ms": 300}, {"at": 1400, "do": "sound", "as": "falls"}, {"at": 1400, "do": "company", "role": "cower", "gap": 120, "ms": 1500},
+    {"at": 1967, "do": "sound", "as": "step", "loud": 0.3}, {"at": 2300, "do": "sound", "as": "bell"}, {"at": 2300, "do": "shake", "jolt": 0.5, "ms": 66}, {"at": 2583, "do": "sound", "as": "bell", "loud": 0.4},
+    {"at": 2800, "do": "sound", "as": "bell", "loud": 0.2}, {"at": 3000, "do": "light-back", "ms": 850, "last": true}, {"at": 3700, "do": "overview", "speed": 1.0, "last": true},
+    {"at": 3760, "do": "panels", "show": true, "last": true}]},
+
+  "bear-falls": {"length": 3700, "on": 3500, "down": 1400, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 19.2, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "clip", "role": "break"}, {"at": 0, "do": "piece", "piece": "Void_Leaves", "where": "it"}, {"at": 40, "do": "sound", "as": "tear"},
+    {"at": 120, "do": "sound", "as": "voice", "loud": 0.7}, {"at": 600, "do": "shake", "jolt": 0.5, "ms": 100}, {"at": 1400, "do": "lies", "model": "Bear_Grizzly", "idle": "Sleep", "size": 1.1, "ms": 60000},
+    {"at": 2033, "do": "sound", "as": "snap"}, {"at": 2033, "do": "sound", "as": "falls"}, {"at": 2033, "do": "shake", "jolt": 1.8, "ms": 266}, {"at": 2300, "do": "sound", "as": "crack", "loud": 0.4},
+    {"at": 2350, "do": "sound", "as": "crack", "loud": 0.35}, {"at": 2400, "do": "sound", "as": "crack", "loud": 0.3}, {"at": 2700, "do": "light-back", "ms": 950, "last": true},
+    {"at": 3500, "do": "overview", "speed": 1.0, "last": true}, {"at": 3560, "do": "panels", "show": true, "last": true}]},
+
+  "guardian-rubble": {"length": 4500, "on": 4300, "down": 700, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "piece", "piece": "Shell_Stands", "where": "it", "size": 1.5}, {"at": 30, "do": "sound", "as": "tear", "loud": 0.6},
+    {"at": 30, "do": "shake", "jolt": 0.4, "ms": 100}, {"at": 700, "do": "gone"}, {"at": 700, "do": "sound", "as": "snap"}, {"at": 700, "do": "shake", "jolt": 1.4, "ms": 200}, {"at": 1867, "do": "sound", "as": "crack", "loud": 0.7},
+    {"at": 1867, "do": "shake", "jolt": 0.6, "ms": 100}, {"at": 2100, "do": "sound", "as": "stones"}, {"at": 2133, "do": "shake", "jolt": 2.2, "ms": 333}, {"at": 2167, "do": "sound", "as": "falls"},
+    {"at": 2350, "do": "sound", "as": "iron", "loud": 0.5}, {"at": 2500, "do": "title", "ms": 1500}, {"at": 3167, "do": "sound", "as": "told", "loud": 0.5}, {"at": 3600, "do": "light-back", "ms": 850, "last": true},
+    {"at": 4300, "do": "overview", "speed": 1.0, "last": true}, {"at": 4360, "do": "panels", "show": true, "last": true}]},
+
+  "eye-falls": {"length": 4100, "on": 3900, "down": 700, "beats": [
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "clean"}, {"at": 0, "do": "light", "hour": 19.6, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.4, "ms": 500}, {"at": 0, "do": "shot", "shot": "fall", "speed": 1.0},
+    {"at": 500, "do": "creep", "share": 0.08, "speed": 0.01}, {"at": 0, "do": "piece", "piece": "Sky_Shuts", "where": "it", "ahead": -0.7, "size": 1.2}, {"at": 40, "do": "sound", "as": "tear"},
+    {"at": 533, "do": "shake", "jolt": 0.8, "ms": 166}, {"at": 700, "do": "gone"}, {"at": 700, "do": "sound", "as": "voice"}, {"at": 1600, "do": "sound", "as": "snap"}, {"at": 1600, "do": "shake", "jolt": 1.6, "ms": 266},
+    {"at": 1633, "do": "sound", "as": "falls"}, {"at": 1700, "do": "light", "hour": 14.5, "ms": 900}, {"at": 1767, "do": "sound", "as": "glass", "loud": 0.7}, {"at": 1833, "do": "sound", "as": "day"},
+    {"at": 2033, "do": "sound", "as": "glass", "loud": 0.4}, {"at": 3300, "do": "light-back", "ms": 750, "last": true}, {"at": 3900, "do": "overview", "speed": 1.0, "last": true},
+    {"at": 3960, "do": "panels", "show": true, "last": true}]},
 
   "brute-comes": {"length": 4500, "beats": [
     {"at": 1360, "do": "sound", "as": "enters"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 900}, {"at": 0, "do": "shot", "shot": "belly", "speed": 1.0},
@@ -85,11 +143,6 @@
   "brute-rages": {"length": 2300, "beats": [
     {"at": 200, "do": "sound", "as": "half"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "shot", "shot": "near", "speed": 0.16}, {"at": 200, "do": "clip", "role": "hail"}, {"at": 300, "do": "sound", "as": "voice"}, {"at": 200, "do": "title", "ms": 1450},
     {"at": 950, "do": "sound", "as": "step"}, {"at": 950, "do": "shake", "jolt": 1.4, "ms": 200}, {"at": 1700, "do": "overview", "speed": 0.1}, {"at": 2010, "do": "panels", "show": true}]},
-  "brute-falls": {"length": 2300, "beats": [
-    {"at": 1250, "do": "sound", "as": "falls"}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 700}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.06},
-    {"at": 1100, "do": "sound", "as": "step"}, {"at": 1100, "do": "shake", "jolt": 1.1, "ms": 200}, {"at": 1100, "do": "lay", "look": "cracked", "where": "spot", "keep": true}, {"at": 1250, "do": "sound", "as": "blow"},
-    {"at": 1650, "do": "overview", "speed": 0.07}]},
-
   "hedera-comes": {"length": 3600, "beats": [
     {"at": 900, "do": "sound", "as": "enters", "loud": 0.7}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.5, "ms": 700}, {"at": 0, "do": "shot", "shot": "belly", "speed": 1.0}, {"at": 60, "do": "creep", "share": 0.18, "speed": 0.008},
     {"at": 0, "do": "piece", "piece": "Roots_Open", "where": "it", "size": 1.85}, {"at": 200, "do": "comes", "from": 0.2, "hidden": true, "ms": 60},
@@ -184,7 +237,7 @@
     {"at": 4160, "do": "light-back", "ms": 800}, {"at": 5000, "do": "overview", "speed": 0.1, "as": "last"}, {"at": 5010, "do": "panels", "show": true}]},
   "lost": {"length": 3400, "beats": [
     {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "slow", "speed": 0.5, "ms": 1400}, {"at": 0, "do": "light", "hour": 19.8, "ms": 1400}, {"at": 0, "do": "shot", "shot": "wide", "speed": 0.03}, {"at": 300, "do": "company", "role": "hail", "gap": 200, "ms": 2300},
-    {"at": 100, "do": "piece", "piece": "Standard_Falls", "where": "it", "ahead": -1.3, "side": -0.9, "ms": 3000}, {"at": 1170, "do": "sound", "as": "blow", "loud": 0.35}, {"at": 1170, "do": "shake", "jolt": 0.4, "ms": 100},
+    {"at": 100, "do": "piece", "piece": "Standard_Falls", "where": "it", "ahead": -1.3, "side": -0.9, "ms": 3000}, {"at": 1817, "do": "sound", "as": "blow", "loud": 0.35}, {"at": 1817, "do": "shake", "jolt": 0.4, "ms": 100},
     {"at": 2400, "do": "light-back", "ms": 900}, {"at": 3300, "do": "overview", "speed": 0.1}, {"at": 3300, "do": "panels", "show": true}]}
  },
 
@@ -233,16 +286,18 @@
    "lines": {"enters": "His axe hits your whole front row", "half": "He attacks twice a turn now", "kneels": "Every hit on him is critical now", "rises": "He attacks twice a turn now"},
    "sounds": {"voice": "SFX_Trork_Chieftain_Alerted"}},
 
-  "Hedera": {"trophy": "Rose", "as": "mini", "scenes": {"enters": "hedera-comes"}, "lines": {"enters": "Kill her root spirits first, or burn her"}, "sounds": {"voice": "SFX_Hedera_Scream"}},
-  "Firesteel Golem": {"trophy": "Heart", "as": "mini", "scenes": {"enters": "golem-comes"}, "lines": {"enters": "Hit it while it glows. Ice cracks it"}, "sounds": {"voice": "SFX_Golem_Firesteel_Alerted_01"}},
-  "Feastmaster": {"trophy": "Bell", "as": "boss", "scenes": {"enters": "feastmaster-comes", "enough": "feastmaster-enough"}, "lines": {"enters": "Stop every dish before it reaches him", "enough": "Now he throws the goblins beside him"}, "sounds": {"voice": "SFX_Goblin_Feastmaster_VO_Rally", "step": "SFX_Goblin_Feastmaster_Slam"}},
-  "Voidtaken Bear": {"trophy": "Claws", "as": "mini", "scenes": {"enters": "bear-comes"}, "lines": {"enters": "Never hit it the same way twice"}, "sounds": {"voice": "SFX_Bear_Voidtaken_Roar"}},
+  "Hedera": {"trophy": "Rose", "as": "mini", "scenes": {"enters": "hedera-comes", "falls": "hedera-falls"}, "lines": {"enters": "Kill her root spirits first, or burn her"}, "sounds": {"voice": "SFX_Hedera_Scream"}},
+  "Firesteel Golem": {"trophy": "Heart", "as": "mini", "scenes": {"enters": "golem-comes", "falls": "golem-falls"}, "lines": {"enters": "Hit it while it glows. Ice cracks it"}, "sounds": {"voice": "SFX_Golem_Firesteel_Alerted_01"}},
+  "Feastmaster": {"trophy": "Bell", "as": "boss", "scenes": {"enters": "feastmaster-comes", "enough": "feastmaster-enough", "falls": "feastmaster-falls"}, "lines": {"enters": "Stop every dish before it reaches him", "enough": "Now he throws the goblins beside him"}, "sounds": {"voice": "SFX_Goblin_Feastmaster_VO_Rally", "step": "SFX_Goblin_Feastmaster_Slam"}},
+  "Voidtaken Bear": {"trophy": "Claws", "as": "mini", "scenes": {"enters": "bear-comes", "falls": "bear-falls"}, "lines": {"enters": "Never hit it the same way twice"}, "sounds": {"voice": "SFX_Bear_Voidtaken_Roar"}},
   "Void Guardian": {"trophy": "Crown", "as": "boss", "scenes": {"enters": "guardian-comes", "freed": "guardian-freed", "falls": "guardian-rubble"}, "lines": {"enters": "When it bends, strike the blade in it", "freed": "The giant is free and fights for you", "falls": "The sword stayed in. The Eye is loose"}, "sounds": {"voice": "SFX_Golem_Earth_Wake"}},
-  "Great Void Eye": {"trophy": "Eye", "as": "boss", "scenes": {"enters": "eye-comes"}, "lines": {"enters": "It sat in the giant's chest"}, "sounds": {"voice": "SFX_Eye_Void_Alerted"}}
+  "Great Void Eye": {"trophy": "Eye", "as": "boss", "scenes": {"enters": "eye-comes", "falls": "eye-falls"}, "lines": {"enters": "It sat in the giant's chest"}, "sounds": {"voice": "SFX_Eye_Void_Alerted"}}
  },
 
  "sounds": {
   "horn": "SFX_Gobliterator_Arena_Horn_Local", "step": "SFX_Golem_Earth_Slam_Impact", "blow": "SFX_Gobliterator_Intro_Impact_Local", "crack": "SFX_Ability_Ground_Slam_Spike_Erupt",
-  "enters": "SFX_Rpg_Boss_Enters", "told": "SFX_Rpg_Boss_Told", "half": "SFX_Rpg_Boss_Half", "falls": "SFX_Rpg_Boss_Falls"
+  "enters": "SFX_Rpg_Boss_Enters", "told": "SFX_Rpg_Boss_Told", "half": "SFX_Rpg_Boss_Half", "falls": "SFX_Rpg_Boss_Falls",
+  "burst": "SFX_Rpg_Great_Bile_Strikes", "iron": "SFX_Rpg_Shield_Iron_Broken", "coin": "SFX_Rpg_Coin", "scurry": "SFX_Rpg_Goes_Void", "roots": "SFX_Rpg_Great_Roots_Gathers", "wither": "SFX_Rpg_Goes_Wood", "dust": "SFX_Rpg_Goes_Dust", "bloom": "SFX_Rpg_Mend_Small",
+  "steam": "SFX_Rpg_Goes_Ember", "heart": "SFX_Rpg_Body_Heavy", "feast": "SFX_Rpg_Great_Belly_Strikes", "bell": "SFX_Rpg_Anvil", "tear": "SFX_Rpg_Great_Rift_Gathers", "snap": "SFX_Rpg_Great_Rift_Strikes", "stones": "SFX_Rpg_Great_Mountain_Strikes", "glass": "SFX_Rpg_Row_Ice", "day": "SFX_Rpg_Form_Sun"
  }
 }

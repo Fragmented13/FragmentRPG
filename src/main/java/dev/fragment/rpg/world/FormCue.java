@@ -182,6 +182,9 @@ final class FormCue implements Runner {
         return true;
     }
 
+    /** Nobody and nothing that stands or hangs there is seen, though it is there (SceneCue.bare). */
+    boolean hidden;
+
     @Override
     public boolean run(long now) {
         for (BattleUnit u : b.foes) {
@@ -189,7 +192,11 @@ final class FormCue implements Runner {
             ModelComponent m = b.store().getComponent(u.ref, ModelComponent.getComponentType());
             if (m != null && m.getModel() != null) bodies.put(u.unit.name, m.getModel());
         }
-        show(now);
+        if (!hidden) show(now);
+        else if (!things.isEmpty()) {
+            for (Thing t : things.values()) take(t);
+            things.clear();
+        }
         try {
             looks(now);
         } catch (RuntimeException e) {

@@ -159,6 +159,11 @@ class BarTest {
         }
     }
 
+    /** A life ends here: a member lies down, an enemy is struck dead (a boss lies down only in the scene of its fall). */
+    private static boolean ends(Cue c) {
+        return c.kind == Cue.Kind.CLIP && c.what.equals("down") || c.kind == Cue.Kind.EFFECT && c.what.equals("kill");
+    }
+
     // ---- 2. A hit that lands in one instant: the hold, the tint, the knock-back, the number, the sound and the jolt together
 
     @Test
@@ -176,7 +181,7 @@ class BarTest {
                     boolean after = false;      // the knock-back, or the fall, as the hold ends
                     for (Cue d : seg.cues) {
                         if (d.unit != c.unit || d.at < c.at || d.at > c.at + 200) continue;
-                        after |= d.kind == Cue.Kind.MOVE && d.what.equals("knockback") || d.kind == Cue.Kind.CLIP && d.what.equals("down");
+                        after |= d.kind == Cue.Kind.MOVE && d.what.equals("knockback") || ends(d);
                     }
                     assertTrue(after, where + ": neither knocked back nor down");
                 }
@@ -229,7 +234,7 @@ class BarTest {
                             if (d.unit != c.unit || d.at < c.at || d.at > c.at + Actions.ANSWER_BY) continue;
                             if (d.kind == Cue.Kind.CAMERA && d.what.equals("jolt") && d.at == c.at) jolt = d;
                             if (d.kind == Cue.Kind.MOVE && d.what.equals("knockback") && shove == null) shove = d;
-                            if (d.kind == Cue.Kind.CLIP && d.what.equals("down") && down == null) down = d;
+                            if (ends(d) && down == null) down = d;
                             if (d.kind == Cue.Kind.CLIP && d.what.equals("hurt") && hurt == null) hurt = d;
                         }
                         boolean fell = down != null, crit = c.what.equals("crit");
@@ -297,7 +302,7 @@ class BarTest {
                             if (!isHit(d) || d.at != c.at) continue;
                             boolean fell = false;
                             for (Cue e : cues) {
-                                if (e.unit == d.unit && e.kind == Cue.Kind.CLIP && e.what.equals("down") && e.at >= d.at && e.at <= d.at + Actions.ANSWER_BY) fell = true;
+                                if (e.unit == d.unit && ends(e) && e.at >= d.at && e.at <= d.at + Actions.ANSWER_BY) fell = true;
                             }
                             most = Math.max(most, A.stop(A.weight(s.mult, d.what.equals("crit"), fell, Moments.star(d.unit)), room));
                             boss |= fell && Moments.star(d.unit);
@@ -464,7 +469,7 @@ class BarTest {
                     for (Segment seg : p.segments) {
                         for (Beat b : seg.beats) {
                             boolean fell = false;       // the blow a boss falls to lasts as long as its fall
-                            for (Cue c : in(seg, b)) fell |= c.kind == Cue.Kind.CLIP && c.what.equals("down") && Moments.star(c.unit);
+                            for (Cue c : in(seg, b)) fell |= ends(c) && Moments.star(c.unit);
                             if (fell) continue;
                             int rolls = 0;
                             for (Cue c : in(seg, b)) if (c.kind == Cue.Kind.PANEL && c.what.equals("roll")) rolls++;
@@ -516,6 +521,9 @@ class BarTest {
                     if (actor.side != Unit.PARTY || b.name.startsWith("Payback: ")) continue;       // a Payback comes in an enemy's turn
                     if (b.name.startsWith("Follow Shot: ")) continue;       // (R3) an answer inside another's move, as a Payback is
                     assertTrue(has(seg, b.start, Cue.Kind.PANEL, "skillbar-away", actor), b + ": the skill bar stays up");
+                    boolean last = false;           // a boss falls: the plates are away as long as its scene is, and the won scene may follow at once
+                    for (Cue c : cues) last |= ends(c) && Moments.star(c.unit);
+                    if (last) continue;
                     for (Cue c : cues) {
                         if (c.at != b.start || c.kind != Cue.Kind.PLATE || !c.what.equals("hide")) continue;
                         boolean back = false, touched = false;
@@ -544,7 +552,7 @@ class BarTest {
             assertEquals(full.segments.size(), reduced.segments.size());
             for (int i = 0; i < full.segments.size(); i++) {
                 assertEquals(full.segments.get(i).length, reduced.segments.get(i).length, "the timing is the same");
-                for (Cue c : full.segments.get(i).cues) if (c.kind == Cue.Kind.HOLD) holdsFull.add(i + " " + c);
+                for (Cue c : full.segments.get(i).cues) if (c.kind == Cue.Kind.HOLD && !c.what.equals("slows")) holdsFull.add(i + " " + c);        // (time that slows before a boss's last blow is motion)
                 for (Cue c : reduced.segments.get(i).cues) {
                     if (c.kind == Cue.Kind.HOLD) holdsReduced.add(i + " " + c);
                     assertFalse(c.kind == Cue.Kind.TINT, "a tint with motion reduced: " + c);

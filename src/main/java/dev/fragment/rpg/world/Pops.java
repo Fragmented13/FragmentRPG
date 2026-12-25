@@ -53,7 +53,7 @@ final class Pops {
 
     /** A number (null: none) and a word (null: none) over a body, for a moment. A word that stands over somebody close beside is not said again: the number is enough. */
     void show(BattleUnit u, Tone tone, String number, String said1, String hex, long now, long ms) {
-        if (b.hud == null) return;
+        if (b.hud == null || now < quiet) return;
         double[] here = where(u, now);
         String w = said1;
         for (int i = 0; i < SLOTS && w != null; i++) if (who[i] != u && until[i] > now && twice(w, here[0], here[1], said[i], came[i])) w = null;
@@ -100,6 +100,19 @@ final class Pops {
                 return true;
             }
         });
+    }
+
+    /** Until when nothing is said over a body: a boss falls. */
+    private long quiet;
+
+    /** What stands there now goes, and nothing new comes for so long. */
+    void quiet(UICommandBuilder cmd, long now, int ms) {
+        quiet = now + ms;
+        for (int i = 0; i < SLOTS; i++) {
+            until[i] = 0;
+            who[i] = null;
+            BattleHud.show(cmd, "#RpgO" + i, false);
+        }
     }
 
     /** Between two that stand over each other, px; the row over which the ribbon and the rail are; how far beside the first one stands that finds no room over it. */

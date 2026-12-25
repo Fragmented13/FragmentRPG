@@ -33,7 +33,10 @@ public final class Board implements Extras.Where {
         public final Unit unit;
         public Stage.Seat laid, place;
         public double f, r, u, turns, faces, grown = 1, hp;
-        public boolean down, gone, struckOut;
+        public boolean down, gone, struckOut, asleep;
+        /** Until when a fallen enemy lies there, and what it breaks up in then. */
+        public long lies = Long.MAX_VALUE;
+        private Waves.Cell ends;
         public UnitDef.Rank row;
         /** What burns on over it while it lies there. */
         Stood spark;
@@ -269,10 +272,28 @@ public final class Board implements Extras.Where {
             now += TICK;
             while (!due.isEmpty() && due.get(0).at <= now - began) cue(due.remove(0));
             for (Body b : bodies.values()) move(b);
+            slowed();
             films();
             glows.tick(grounds, wear, now);
             if (tick != null) tick.accept(this);
         }
+    }
+
+    /** What the fight has put there is not seen for a while (world/SceneCue.bare). */
+    public boolean bare;
+    /** When a boss's fall began clean; the numbers from before it are gone. */
+    public long cleaned = -1;
+    private double slowTo = 1, lost;
+    private long slowUntil = -1;
+
+    /** While time runs slowly for the player, the clips he sees do: a body's own and those of what a scene has stood. */
+    private void slowed() {
+        if (now > slowUntil) return;
+        lost += TICK * (1 - slowTo);
+        long whole = (long) lost;
+        lost -= whole;
+        pieces.replaceAll(p -> new Stood(p.look, p.at, p.size, p.stays, p.since + whole, p.yaw));
+        for (Body b : bodies.values()) b.clipAt += whole;
     }
 
     private void cue(Cue c) {
@@ -289,7 +310,9 @@ public final class Board implements Extras.Where {
                     b.down = true;
                     if (b.unit.side == Unit.ENEMIES) {
                         wear.offAll(b.unit, now);
-                        cells.add(waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), now + Waves.LIES));
+                        b.lies = now + (dev.fragment.rpg.stage.Moments.star(b.unit) ? Battle.BODY_MS : Waves.LIES);
+                        b.ends = waves.goes(b.unit.name, new Stage.Seat(b.f, b.r, b.place.size(), true), b.lies);
+                        cells.add(b.ends);
                     }
                     else spark(b);
                 } else if (c.what.equals("up")) {
@@ -373,6 +396,11 @@ public final class Board implements Extras.Where {
                 }
             }
             case SCENE -> scene(c);
+            case HOLD -> {
+                if (!c.what.equals("slows")) return;
+                slowTo = c.to;
+                slowUntil = now + c.lasts;
+            }
             case CAMERA -> {
                 if (c.what.equals("jolt")) {
                     joltAt = now;
@@ -380,6 +408,7 @@ public final class Board implements Extras.Where {
                     jolt = Double.isNaN(c.to) ? 1 : c.to;
                 } else if (camEye != null) {
                     camEye = camAt = null;
+                    bare = false;
                     orbitAt = -1;
                     looks(false);
                 }
@@ -417,10 +446,46 @@ public final class Board implements Extras.Where {
                     about = s.band() ? null : c.unit;
                 }
             }
+            case "slow" -> {
+                slowTo = c.to;
+                slowUntil = now + c.lasts;
+            }
+            case "gone" -> {
+                u.gone = true;
+                cells.remove(u.ends);
+            }
+            case "lies" -> {
+                u.asleep = true;
+                u.lies = Long.MAX_VALUE;
+                cells.remove(u.ends);
+            }
+            case "clean" -> {               // a boss falls: nothing of the fight is seen, for good where it is won, else until the camera is the fight's again
+                landed.clear();
+                cells.clear();
+                cleaned = now;
+                if (c.to > 0) {
+                    wear.clear();
+                    grounds.clear();
+                    extras.clear();
+                    casts.clear();
+                } else bare = true;
+                for (Body b : bodies.values()) {        // nobody is still before the one they struck
+                    if (b.unit.side != Unit.PARTY || b.down || c.to <= 0 && (b.way != null || !b.sliding && !b.struckOut)) continue;
+                    b.way = b.then = null;
+                    b.sliding = b.struckOut = false;
+                    b.f = b.laid.f();
+                    b.r = b.laid.r();
+                    b.u = 0;
+                    b.place = b.laid;
+                }
+            }
             case "arc" -> {                 // the band's places for its picture, and nothing of the fight left on them
                 wear.clear();
                 grounds.clear();
                 cells.clear();
+                landed.clear();
+                extras.clear();
+                casts.clear();
                 List<Body> who = new ArrayList<>();
                 List<Stage.Seat> seats = new ArrayList<>();
                 for (Body b : bodies.values()) if (b.unit.side == Unit.PARTY && !b.down && !b.gone) {
@@ -456,6 +521,7 @@ public final class Board implements Extras.Where {
             }
             case "overview" -> {
                 if ("last".equals(c.text)) return;          // (on the road the picture stands until his own eyes are back: SceneCue)
+                bare = false;
                 goesTo(shot.eye(), shot.at(), c.to);
                 looks(false);
             }

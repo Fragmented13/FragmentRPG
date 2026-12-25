@@ -213,7 +213,10 @@ class MomentsTest {
                     int next = Integer.MAX_VALUE;
                     for (Beat b : seg.beats) if (b.start >= s.end() && b != s) next = Math.min(next, b.start);
                     if (next != Integer.MAX_VALUE) assertTrue(next - s.end() <= A.small("end", 1), s + " is over and the fight goes on only at " + next);
-                    assertEquals(M.scene(s.name.substring(StagePlayer.SCENE.length()).split(" ")[0]).length(), s.length, s + " lasts as long as the file says");
+                    Moments.Scene file = M.scene(s.name.substring(StagePlayer.SCENE.length()).split(" ")[0]);
+                    boolean won = false;            // (a fall that wins the fight hands its last picture to the won scene)
+                    for (Beat b : seg.beats) won |= b.start == s.end() && b.name.startsWith(StagePlayer.SCENE + "won") && s.once != null && s.once.endsWith("/" + Moments.FALLS);
+                    assertEquals(won ? file.on() : file.length(), s.length, s + " lasts as long as the file says");
                 }
             }
         }
@@ -363,7 +366,7 @@ class MomentsTest {
             List<String> a = new ArrayList<>(), b = new ArrayList<>();
             for (Cue c : full.get(i).cues) {
                 if (motion(c)) gone.add(c.what);
-                else a.add(c.toString());
+                else a.add(calmly(c, full.get(i)));
             }
             for (Cue c : calm.get(i).cues) {
                 assertFalse(motion(c) && !(c.kind == Cue.Kind.CAMERA && !c.scene), c + " with motion reduced");
@@ -375,6 +378,19 @@ class MomentsTest {
             assertEquals(full.get(i).length, calm.get(i).length);
         }
         assertEquals(Set.of("jolt", "light", "light-back", "creep", "orbit", "slow", "plain"), gone);
+    }
+
+    /**
+     * Where a cue is in the calm version. Time does not run slowly there: what has a clock of its own (a clip, a thing a scene stands) and begins while it would run slowly
+     * begins later by what that would have taken from it, so that it still meets its sounds.
+     */
+    private static String calmly(Cue c, Segment in) {
+        double late = 0;
+        boolean own = c.scene && c.what.equals("piece");
+        for (Beat b : in.beats) own |= b.scene() && c.scene && c.kind == Cue.Kind.CLIP && b.unit == c.unit && c.at >= b.start && c.at < b.end();
+        for (Cue s : in.cues) if (own && s.scene && s.what.equals("slow") && c.at >= s.at && c.at < s.at + s.lasts) late += (s.at + s.lasts - c.at) * (1 - s.to);
+        String line = c.toString();
+        return late == 0 ? line : String.format("%5d", c.at + (int) Math.round(late)) + line.substring(Math.max(5, String.valueOf(c.at).length()));
     }
 
     /** What only moves the picture: a player with motion reduced does without. */
@@ -419,7 +435,7 @@ class MomentsTest {
                     assertNotNull(fall, where + ": its fall is no scene");
                     for (Cue c : last.cues) {
                         if (c.scene && c.what.equals("slow") && c.at >= fall.start && c.at < fall.end()) slow = c;
-                        if (c.kind == Cue.Kind.HOLD && c.at <= down.at && c.at >= down.at - Actions.ANSWER_BY) hold = c;
+                        if (c.kind == Cue.Kind.HOLD && c.what.equals("hit") && c.at < fall.start && c.at + A.stopAfter + (Double.isNaN(c.to) ? 0 : c.to) + Actions.TICK >= fall.start) hold = c;
                     }
                     assertNotNull(slow, where + ": it falls at the ordinary pace");
                     if (hold != null && !Double.isNaN(hold.to)) {
@@ -430,6 +446,19 @@ class MomentsTest {
                     assertTrue(last.length >= fall.end(), where);
                     for (Cue c : last.cues) assertFalse(c.kind == Cue.Kind.CAMERA && !c.what.equals("jolt") && c.at >= fall.start && c.at < fall.end(), where + ": " + c + " takes the camera from " + fall);
                 }
+                // where its fall wins the fight the won scene takes over from its last picture: the panels stay away, and the camera where it is
+                for (Segment seg : p.segments) for (Beat fall : seg.beats) for (Beat won : seg.beats) {
+                    if (fall.once == null || !fall.once.endsWith("/" + Moments.FALLS) || !won.name.startsWith(StagePlayer.SCENE + "won")) continue;
+                    boolean last = true;
+                    for (Cue c : seg.cues) last &= !(c.kind == Cue.Kind.CLIP && c.what.equals("down") && c.at > fall.end());
+                    if (!last || won.start > fall.end() + 200) continue;             // (another fell after it)
+                    assertEquals(fall.end(), won.start, where + ": something between " + fall + " and " + won);
+                    for (Cue c : seg.cues) {
+                        if (c.at < fall.start || c.at > won.start + 66) continue;
+                        assertFalse(c.kind == Cue.Kind.SCENE && (c.what.equals("overview") || c.what.equals("panels") && c.to > 0) || c.kind == Cue.Kind.CAMERA && !c.what.equals("jolt"), where + ": " + c + " between " + fall + " and " + won);
+                    }
+                    seen.merge("a won scene after a fall", 1, Integer::sum);
+                }
                 Segment end = p.segments.get(p.segments.size() - 1);
                 String closes = null;
                 for (Beat b : end.beats) if (b.scene() && b.once == null) closes = b.name;
@@ -439,8 +468,109 @@ class MomentsTest {
             }
         }
         for (String want : List.of("Aberrant Brute/enters", "Aberrant Brute/told", "Aberrant Brute/falls", "Trork Chieftain/enters", "Trork Chieftain/half", "Trork Chieftain/falls",
-                "the longest stop", StagePlayer.SCENE + "won-standard", StagePlayer.SCENE + "won-mini", StagePlayer.SCENE + "won-boss")) {
+                "the longest stop", "a won scene after a fall", StagePlayer.SCENE + "won-standard", StagePlayer.SCENE + "won-mini", StagePlayer.SCENE + "won-boss")) {
             assertTrue(seen.getOrDefault(want, 0) > 0, "never seen: " + want + " in " + seen);
+        }
+    }
+
+    /**
+     * However a boss falls as the last of them, alone or its whole company with it, by a blow or by a tester's word (/rpg win), its fall is told first and the won scene
+     * goes on from its last picture: nothing is given back between the two, by a cue or by the clock.
+     */
+    @Test
+    void theWonSceneFollowsTheFallHoweverItFell() {
+        for (Rules r : List.of(Rules.before(), lands())) for (String boss : List.of(Unit.BRUTE, Unit.CHIEFTAIN, "Great Void Eye")) for (int company : new int[]{0, 2}) for (int after : new int[]{0, 2, 5}) {
+            Segment seg = lastOf(r.copy(), boss, company, after, 7);
+            assertTrue(followed(seg, boss + " with " + company + " after " + after), "no fall: " + seg.beats);
+        }
+        int fell = 0;
+        for (String boss : List.of(Unit.BRUTE, Unit.CHIEFTAIN, "Hedera", "Firesteel Golem", "Feastmaster", "Voidtaken Bear", "Great Void Eye")) for (int company : new int[]{0, 2}) for (int seed = 1; seed <= 3; seed++) {
+            Segment seg = lastOf(lands(), boss, company, 100000, seed);
+            if (followed(seg, boss + " with " + company + ", " + seed)) fell++;
+        }
+        assertTrue(fell > 8, "only " + fell + " bosses fell last in the fights played");
+        System.out.println("bosses that fell as the last of them in fights played by lot: " + fell + " of 42");
+    }
+
+    /**
+     * The boss falls, all of its company with it, and out of one of them comes another: the fight goes on, and the fall's own last beats give the picture back, not the
+     * clock (a boot of Dec 24: the Voidtaken Bear with a Voidtaken Goblin, out of which a larva comes).
+     */
+    @Test
+    void aFallThatDidNotWinAfterAllGivesThePictureBack() {
+        int went = 0;
+        for (int seed = 1; seed <= 4; seed++) for (int after : new int[]{0, 3}) {
+            Segment seg = lastOf(lands(), "Voidtaken Bear", List.of("Voidtaken Goblin", "Void Larva"), after, seed);
+            for (Beat fall : seg.beats) {
+                if (!fall.scene() || fall.once == null || !fall.once.endsWith("/" + Moments.FALLS)) continue;
+                boolean on = false;
+                for (Cue c : seg.cues) on |= c.kind == Cue.Kind.MOVE && c.what.equals("arrive");
+                if (!on) continue;
+                Clock k = new Clock(seg, c -> false);
+                for (int t = 0; t <= fall.end() + 4 * TICK; t += TICK) k.tick(t);
+                assertEquals(List.of(), k.late, seg.beats.toString());
+                assertFalse(k.held.has(Held.Thing.CAMERA) || k.held.has(Held.Thing.PANELS) || k.held.has(Held.Thing.SKY), seg.beats + ": something is still out");
+                went++;
+            }
+        }
+        assertTrue(went > 0, "no such fight");
+    }
+
+    /** Does the won scene of this segment follow a boss's fall, and on its last picture? False: no boss falls in it as the last of them, or it is lost. */
+    private static boolean followed(Segment seg, String who) {
+        Beat fall = null, won = null;
+        for (Beat b : seg.beats) {
+            if (b.scene() && b.once != null && b.once.endsWith("/" + Moments.FALLS)) fall = b;
+            if (b.name.startsWith(StagePlayer.SCENE + "won")) won = b;
+        }
+        if (fall == null || won == null) return false;
+        String where = who + ": " + seg.beats;
+        if (fall.length == M.scene(fall.name.substring(StagePlayer.SCENE.length()).split(" ")[0]).length()) return false;       // (others still stood: the fight went on, with the picture given back)
+        assertEquals(fall.end(), won.start, where);
+        Clock k = new Clock(seg, c -> false);
+        for (int t = 0; t <= won.start + 2 * TICK; t += TICK) k.tick(t);
+        assertEquals(List.of(), k.late, where);
+        assertTrue(k.held.has(Held.Thing.CAMERA) && k.held.has(Held.Thing.PANELS), where);
+        for (Cue c : seg.cues) {
+            if (c.at < fall.start || c.at > won.start + 66) continue;
+            assertFalse(c.kind == Cue.Kind.SCENE && (c.what.equals("overview") || c.what.equals("panels") && c.to > 0) || c.kind == Cue.Kind.CAMERA && !c.what.equals("jolt"), where + ": " + c);
+        }
+        return true;
+    }
+
+    /** The last of a boss's fight; after so many orders /rpg win ends it: they all are at 0, and whoever's turn it is guards. */
+    private static Segment lastOf(Rules k, String boss, int company, int after, long seed) {
+        return lastOf(k, boss, List.of("Trork Warrior", "Trork Doctor Witch").subList(0, company), after, seed);
+    }
+
+    private static Segment lastOf(Rules k, String boss, List<String> company, int after, long seed) {
+        dev.fragment.rpg.rules.Stage st = Run.plan(k).get(12);
+        String kind = "Tank+Warrior+Mage+Healer";
+        List<Unit> party = Run.party(k, Parties.heroes(D, kind), Parties.allies(D, kind), 9), foes = new ArrayList<>();
+        Run.stand(k, party);
+        if (k.grows()) for (Unit p : party) if (p.hero) Grown.put(k, D.growth(), p, null);
+        foes.add(Unit.enemy(k, D.enemy(boss), st, k.NORMAL, false, 1));
+        for (String e : company) foes.add(Unit.enemy(k, D.enemy(e), st, k.NORMAL, false, 1));
+        StagePlayer stage = new StagePlayer(k, A, options(false, Set.of()));
+        Fight f = new Fight(k, D, party, foes, new Rng(seed), new Supplies(2), stage);
+        stage.watch(f.party, f.foes);
+        SimPlayer player = new SimPlayer(k, D);
+        int orders = 0;
+        while (true) {
+            Unit u = f.advance();
+            Segment seg = stage.take();
+            if (u == null) return seg;
+            if (orders++ < after || f.asks() != Fight.Ask.ORDER) {
+                Plays.answer(f, player, u);
+                continue;
+            }
+            for (Unit e : f.foes) {
+                e.affix = null;
+                e.hp = 0;
+            }
+            f.act(dev.fragment.rpg.rules.Order.guard());
+            f.advance();
+            return stage.take();
         }
     }
 

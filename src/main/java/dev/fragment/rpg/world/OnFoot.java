@@ -1129,8 +1129,11 @@ final class OnFoot implements Questions.Host {
         if (b.crest != null && now < b.crestAt + Moment.LONG) piece("the fight's crest", () -> crest(b.crest, b.crestAt));       // (a won fight is over before its crest is)
         else Moment.none(cmd);
         BattleHud.tab(cmd, kit, null, null, null);
-        drawBand(cmd);
-        slated = true;
+        for (String panel : SceneCue.PANELS) BattleHud.show(cmd, panel, true);          // (a won scene leaves them away to its end)
+        victory = b.fight.result.win;
+        slated = !victory;
+        if (slated) drawBand(cmd);
+        else noBand(cmd);
         hud.send(cmd);
         note(t);
         if (b.fight.result.win) {
@@ -1169,6 +1172,11 @@ final class OnFoot implements Questions.Host {
         int nth = 0, stands = 0;
         for (Runner r : runners) {
             if (!(r instanceof PieceCue p) || !p.keep || !p.look.stays() || !p.there()) continue;
+            if (!p.ours()) {
+                sleeps(p, at, eye, yaw);
+                taken.add(p.at);
+                continue;
+            }
             Vector3d to = aside(at, eye, yaw, nth++ % 2 == 0 ? 1 : -1, taken);
             if (to == null) {
                 p.goes(System.currentTimeMillis());                     // no room beside the way: it goes
@@ -1180,6 +1188,25 @@ final class OnFoot implements Questions.Host {
         }
         log("he looks along the road out of clearing %d, %d things of the scene beside it, %d had no room", c, stands, nth - stands);
     }
+
+    /** The bear the Void has let go of (SceneCue, "lies") sleeps on where it fell, but so far off the way he will walk that he does not go through it. */
+    private void sleeps(PieceCue p, Vector3d at, Vector3d eye, float yaw) {
+        double fx = -Math.sin(yaw), fz = -Math.cos(yaw), dx = p.at.x - at.x, dz = p.at.z - at.z;
+        double along = dx * fx + dz * fz, off = -dx * fz + dz * fx;
+        if (along < 0 || Math.abs(off) >= BESIDE) return;
+        for (int side : off < 0 ? new int[]{-1, 1} : new int[]{1, -1}) {
+            Vector3d to = new Vector3d(at.x + fx * along - fz * BESIDE * side, at.y, at.z + fz * along + fx * BESIDE * side);
+            double y = Feet.floor(world, to.x, at.y, to.z, 1.3, 1.6);
+            if (Double.isNaN(y)) continue;
+            to.y = y;
+            if (Feet.free(world, eye, new Vector3d(to).add(0, 1, 0)) < 0.97) continue;
+            p.moves(to, PieceCue.toward(to, eye));
+            return;
+        }
+    }
+
+    /** How far from the middle of his way it sleeps, blocks. */
+    private static final double BESIDE = 3.4;
 
     /** A place at the side of the way he looks, on one side first and then the other, seen from his eyes and with nobody in it; null if there is none. */
     private Vector3d aside(Vector3d at, Vector3d eye, float yaw, int first, List<Vector3d> taken) {
@@ -1813,7 +1840,8 @@ final class OnFoot implements Questions.Host {
         way.quiet(crest, now);
         if (crest && saidUntil > now) saidUntil += (long) (dt * 1000);
         if (state != State.ASK && !firstPage() && !crest) tell(now);
-        slate(!walks);
+        if (walks || state == State.ASK) victory = false;
+        slate(!walks && !victory);
         carries(walks && !firstPage(), now);
         way.send(now);
         if (!look.walk("screen") && state != State.ASK) plainly(way.now());
@@ -2473,8 +2501,15 @@ final class OnFoot implements Questions.Host {
         slated = on;
         UICommandBuilder cmd = new UICommandBuilder();
         if (on) drawBand(cmd);
-        else for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
+        else noBand(cmd);
         hud.send(cmd);
+    }
+
+    /** A fight is won and its picture still stands: nobody's plate comes into it until he walks or is asked something. */
+    private boolean victory;
+
+    private void noBand(UICommandBuilder cmd) {
+        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
     }
 
     /** What has come of a step nobody was asked for (dusk, a level): whole in the chat, one line after another on the screen. The tablet keeps what it shows. */

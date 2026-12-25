@@ -268,6 +268,8 @@ def posed(clip, since, ms, who):
 
 
 HEROES = ("Mage", "Warrior", "Healer", "Tank", "Ranger")
+# when a great one's own Death begins to tip it over, and when it lies, ms of the clip (guessed from the clips' lengths; the Feastmaster's from a film of the game)
+FELL = {"Aberrant Brute": (350, 1000), "Trork Chieftain": (150, 700), "Hedera": (150, 700), "Firesteel Golem": (250, 800), "Feastmaster": (600, 1350), "Voidtaken Bear": (400, 1300), "Void Guardian": (500, 1400), "Great Void Eye": (200, 1000)}
 
 
 class Theatre:
@@ -288,6 +290,17 @@ class Theatre:
         if self.step and not b["foe"] and b["name"] in HEROES:
             self.hero(s, b, ms)
             return
+        if b["foe"] and b["name"] in FELL:                                      # four of the great ones have a stand-in of their own (falls6)
+            import falls6
+            m = falls6.stand_in(b["name"], b["box"], bool(b.get("asleep")))
+            if m is not None:
+                f, r, u = b["at"]
+                a, z = FELL[b["name"]]
+                over = min(1.0, max(0.0, (b.get("since", 9999) - a) / float(z - a))) ** 2.2 if b["down"] and not b.get("asleep") else 0.0
+                lean, hop, twist, _r, _l = posed(b.get("clip"), b.get("since", 0), ms, 1)
+                tint = tuple(TINT[b["tint"]]) if b.get("tint") and not b.get("asleep") else None
+                s.add(m, None, turned(360 * b["turns"]) @ about("z", -84 * over - lean * 0.6), 1.0, (f, u + max(0, hop) * b["box"][3] + 0.25 * over, r), tint)
+                return
         m, span, rig = figure(b["name"], b["foe"], b["box"])
         f, r, u = b["at"]
         tint = b.get("tint")
@@ -307,13 +320,16 @@ class Theatre:
                 pose[n] = (flat, B.q_axis("x", (-lean * 0.7) * (1 if x < 0 else -1)), {})
         way = turned((-90 if b["foe"] else 90) + turn) @ about("y", -twist * (1 if b["foe"] else -1) * 0.4)
         if b["down"]:
-            way = way @ B.q_to_mat(B.q_axis("x", -88))[:3, :3]
+            a, z = FELL.get(b["name"], (0, 1))                                  # (over on its back: the great ones take their time, as their own clip does)
+            over = min(1.0, max(0.0, (b.get("since", 9999) - a) / float(z - a))) ** 2.2
+            way = way @ B.q_to_mat(B.q_axis("x", -88 * over))[:3, :3]
         else:
+            over = 0.0
             way = way @ about("x", lean)
         v, n, l, fl = m.faces(pose)
         v = v - np.array((0, span[0], 0))
         size = b["box"][3] * PX / (span[1] - span[0])
-        s.faces((v, n, l, fl), m.atlas, way, size, (f, u + (0.25 if b["down"] else hop * b["box"][3]), r), tint)
+        s.faces((v, n, l, fl), m.atlas, way, size, (f, u + (0.25 * over if b["down"] else hop * b["box"][3]), r), tint)
 
     def thing(self, s, t, ms):
         name, size, way, (f, r, u) = t["model"], t["size"], t.get("to"), t["at"]

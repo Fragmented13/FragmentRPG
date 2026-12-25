@@ -60,13 +60,41 @@ final class SceneCue {
             }
             case "slow" -> b.runners.add(new Slow(b, (float) c.to, now, c.lasts));
             case "piece" -> piece(b, u, c, now);
+            case "gone" -> gone(u, now);                            // what the scene stands there has it now (a bud that shut, a hole that closed)
+            case "lies" -> {                                        // what it was before lies there in its place, and sleeps (the bear, when the Void has let go of it)
+                if (u == null || u.player || !u.live() || b.arena == null) return;
+                dev.fragment.rpg.stage.Pieces.Look was = new dev.fragment.rpg.stage.Pieces.Look(c.asset, c.asset, 0, 2000, 0, 0, 1, 1, c.text, c.text);
+                PieceCue s = PieceCue.stand(b.store(), was, new Vector3d(u.pos), Battle.yawToward(u.pos, b.arena.middle), c.to, c.lasts, true, now);
+                if (s == null) return;                              // (there is no such creature in this game: then it lies there as it is)
+                b.runners.add(s);
+                gone(u, now);
+            }
             case "arc" -> {
                 clean(b);
                 arc(b, c.text);
             }
+            case "clean" -> {
+                UICommandBuilder cmd = new UICommandBuilder();
+                b.dice.away();
+                b.bannerUntil = 0;
+                BattleHud.ribbon(cmd, b.kit, null, null, null);         // the blow is told: its name, its dice and its number go
+                b.pops.quiet(cmd, now, c.lasts);
+                b.hud.send(cmd);
+                if (c.to > 0) clean(b);
+                else bare(b, true);
+                seated(b, c.to > 0);
+            }
             case "lift" -> lift(b, now);
             default -> Quiet.note("a scene cue with nothing to do: " + c.what);
         }
+    }
+
+    /** An enemy that fell lies nowhere any more, and nothing of it breaks up. */
+    private static void gone(BattleUnit u, long now) {
+        if (u == null || u.player || !u.live()) return;
+        u.dies = false;
+        u.down = true;
+        u.removeAt = now;
     }
 
     /**
@@ -90,6 +118,59 @@ final class SceneCue {
             u.spin = null;
             u.slide = null;
             u.struckOut = false;                // nobody is out among them any more: the picture gives everybody a place
+        }
+        seated(b, true);
+    }
+
+    /**
+     * Whoever has run to the one they struck, or is on the way home, stands in their seat at once: a boss falls with nobody's back before it. all: also who hangs, rides or
+     * stands somewhere else for a while (the fight is won).
+     */
+    private static void seated(Battle b, boolean all) {
+        Store<EntityStore> store = b.store();
+        for (BattleUnit u : b.party) {
+            if (!u.live() || u.down || !all && (u.way != null || u.slide == null && !u.struckOut)) continue;
+            for (int i = b.runners.size() - 1; i >= 0; i--) if (b.runners.get(i) instanceof MoveCue.Slide s && s.u() == u) b.runners.remove(i);
+            u.slide = null;
+            u.struckOut = false;
+            u.madeWay = false;
+            if (u.pos.distanceSquared(u.seat) < 0.01) continue;
+            u.pos.set(u.seat);
+            if (u.player) {
+                Battle.place(store, u.ref, u.seat);
+                continue;
+            }
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(u.origin(u.seat));
+            Battle.pose(store, u.ref, false);
+            Battle.face(store, u);
+        }
+    }
+
+    /**
+     * A boss falls and the fight goes on after it (Dec 24: he saw one fall behind the rim of a crater another move had left): what the fight has put on bodies, on the ground
+     * and beside the band is not seen until the camera is the fight's again, and then it is there as it was. What is over in a second (a hit's picture, a flight) is gone.
+     */
+    private static void bare(Battle b, boolean on) {
+        b.bare = on;
+        if (on) passing(b);
+        if (b.arena == null) return;
+        b.worn().hidden = on;
+        b.forms().hidden = on;
+        b.ground().hides(on);
+    }
+
+    /** Pictures of blows, what flies, what runs over the ground: none of them is there any more. */
+    private static void passing(Battle b) {
+        for (int i = b.runners.size() - 1; i >= 0; i--) {
+            Runner r = b.runners.get(i);
+            if (!(r instanceof MoteCue || r instanceof WaveCue || r instanceof Prop.Standing || r instanceof EffectCue.Flight || r instanceof EffectCue.Trail || r instanceof EffectCue.Wave)) continue;
+            b.runners.remove(i);
+            try {
+                r.drop();
+            } catch (RuntimeException e) {
+                Quiet.once("clearing what is over before a boss falls", e);
+            }
         }
     }
 
@@ -178,6 +259,7 @@ final class SceneCue {
 
     /** Every tick: what a scene should have given back by now and did not. A title runs out by itself, so it is no fault. */
     static void due(Battle b, long now) {
+        if (b.bare && !b.held.has(Held.Thing.CAMERA)) bare(b, false);            // whichever way the camera came back
         for (Held.Thing t : b.held.due(now)) {
             if (t != Held.Thing.TITLE) Quiet.note("a scene did not give back the player's " + t.name().toLowerCase(java.util.Locale.ROOT) + ": it was given back by the clock");
             give(b, t);
@@ -201,12 +283,21 @@ final class SceneCue {
 
     /** A scene is cut short: all it had taken is back at once, and what it stood that was not to stay is gone. */
     static void cut(Battle b) {
+        cut(b, false);
+    }
+
+    /** won: it was the fall that won the fight, and the band's picture begins with the next tick: the eye, the sky and the panels are left to that. */
+    static void cut(Battle b, boolean won) {
         for (int i = b.runners.size() - 1; i >= 0; i--) {
             if (!(b.runners.get(i) instanceof PieceCue s) || s.keep) continue;
             s.drop();
             b.runners.remove(i);
         }
-        for (Held.Thing t : b.held.all()) give(b, t);
+        long now = System.currentTimeMillis();
+        for (Held.Thing t : b.held.all()) {
+            if (won && (t == Held.Thing.CAMERA || t == Held.Thing.SKY || t == Held.Thing.PANELS)) b.held.take(t, now);
+            else give(b, t);
+        }
     }
 
     /** The fight is over and what comes after goes on with the player's camera (a journey): all but the camera, and what goes with the enemies' bodies. */
@@ -251,6 +342,7 @@ final class SceneCue {
     static final List<String> PANELS = List.of("#RpgRail", "#RpgParty", "#RpgFoes");
 
     static void panels(Battle b, boolean shown) {
+        if (shown && b.parting) return;                 // (seen in his game, Dec 24: the band's plates stood in the last of the victory's picture)
         UICommandBuilder cmd = new UICommandBuilder();
         for (String panel : PANELS) BattleHud.show(cmd, panel, shown);
         if (!shown) {                                   // (they come and go by themselves with the turns; but a fight won out of a turn, /rpg win, left them standing before a boss's fall)
@@ -290,11 +382,15 @@ final class SceneCue {
                 : him == null || him.place == null ? null : Shots.shoulder(u.place, him.place, all, b.eyeLane[1], fov, Lineup.ASPECT);
         if (v == null) {
             Quiet.note("no place for the shot " + name + " in this formation: the camera stays");
+            if (s.band()) CameraCue.overview(b, 0.12f);
             return;
         }
         Vector3d at = b.arena.at(v.at()[0], v.at()[1], v.at()[2]), eye = b.arena.at(v.eye()[0], v.eye()[1], v.eye()[2]);
         double free = Feet.free(b.world, at, eye);
-        if (free < FREE) return;
+        if (free < FREE) {
+            if (s.band()) CameraCue.overview(b, 0.12f);         // (a won scene without room for its own eye: seen from the fight's, not from where the last boss fell)
+            return;
+        }
         if (free < 1) eye = new Vector3d(at).lerp(eye, free);
         b.camera.shot(eye, at, speed);
         looks(b, true, System.currentTimeMillis());
@@ -341,15 +437,32 @@ final class SceneCue {
     static final class Slow implements Runner {
         private final Battle b;
         private final long until;
+        private final double speed;
+        private long last;
+        private double lost;
 
         Slow(Battle b, float speed, long now, int ms) {
             this.b = b;
             this.until = now + ms;
+            this.speed = speed;
+            this.last = now;
             b.slower(this, speed, now);
+        }
+
+        /** What a scene stands plays its clips on the player's machine, slower too: the server's count of them goes along, else it would be taken away before its end. */
+        private void waits(long now) {
+            long to = Math.min(now, until);
+            lost += Math.max(0, to - last) * (1 - speed);
+            last = Math.max(last, to);
+            int whole = (int) lost;
+            if (whole < 1) return;
+            lost -= whole;
+            for (Runner r : b.runners) if (r instanceof PieceCue p) p.held(whole);
         }
 
         @Override
         public boolean run(long now) {
+            waits(now);
             if (now < until) return true;
             b.faster(this, now);
             b.held.back(Held.Thing.TIME);

@@ -191,10 +191,13 @@ final class WornCue implements Runner {
 
     // ---- shown
 
+    /** Nothing of it is seen, though it is still worn (SceneCue.bare). */
+    boolean hidden;
+
     @Override
     public boolean run(long now) {
         last = now;
-        List<Wear.Worn> worn = state.worn(now);
+        List<Wear.Worn> worn = hidden ? List.of() : state.worn(now);
         Set<Wear.Worn> seen = new HashSet<>(worn);
         things.entrySet().removeIf(e -> {
             if (seen.contains(e.getKey())) return false;

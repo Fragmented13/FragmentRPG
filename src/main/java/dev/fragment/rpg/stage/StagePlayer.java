@@ -226,6 +226,14 @@ public final class StagePlayer implements FightLog {
     private final List<Due> due = new ArrayList<>();
     /** When the stop of the blow being told ends, and until when nothing may begin (a boss's fall): both on the segment's clock. */
     private int stopEnds, hush;
+    /** The fall that is told now wins the fight. */
+    private boolean wins;
+    /** Its scene, whose it is and when it began: what gives the picture back is still to be written, should the fight go on after all ({@link #goesOn}). */
+    private Moments.Scene winning;
+    private Unit whoFell;
+    private int wonAt;
+    /** Moments are shown one after another with nothing fought (reel): each has its own end. */
+    private boolean reeling;
     final Options opt;
     /** What every body holds between its blows (a wound-up blow, a broken one, a guard), written as each segment is taken. */
     private final Bodies bodies;
@@ -397,6 +405,7 @@ public final class StagePlayer implements FightLog {
         close();
         net();
         if (evolved != null) evolved.net(cursor);
+        if (!over) goesOn();
         threaten();
         List<Cue> sorted = new ArrayList<>(cues);
         sorted.sort(Comparator.comparingInt(c -> c.at));        // stable: cues of one moment keep the order they were written in
@@ -1468,7 +1477,8 @@ public final class StagePlayer implements FightLog {
         over = true;
         won = win;
         put(at, Cue.Kind.MARK, "clear", null, null, 0, NONE, NONE, null);
-        put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);
+        if (wins && win) lasts(at);
+        if (!wins || !win) put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);       // (a won scene goes on from the last picture of its boss's fall)
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "result", null, null, 0, NONE, NONE, win ? "won" : "lost");
         sound(at, win ? "won" : "lost", 0, null);
@@ -1478,6 +1488,27 @@ public final class StagePlayer implements FightLog {
         cursor = at;                    // the scene plays under the banner, from the same moment
         play(win ? moments.won(Moments.starOf(foes), opt.won) : moments.scene("lost"), win ? null : fallen, null);
         cursor = Math.max(cursor, at + actions.small("end", opt.speed));
+    }
+
+    /**
+     * The fall that seemed to win the fight did not: something came out of one that fell with the boss (a larva where a voidtaken one lay). So the scene gives the
+     * picture back after all, as one whose company still stands does.
+     */
+    private void goesOn() {
+        if (!wins) return;
+        wins = false;
+        write(winning, whoFell, Moments.FALLS, wonAt, false, true);
+        lasts(wonAt + winning.length());
+    }
+
+    /** The fall that won the fight goes on until the won scene begins, should anything be told between the two: the clock (Held) gives nothing back before that. */
+    private void lasts(int until) {
+        for (int i = beats.size() - 1; i >= 0; i--) {
+            Beat b = beats.get(i);
+            if (b.once == null || !b.once.endsWith("/" + Moments.FALLS)) continue;
+            if (b.end() < until) beats.set(i, new Beat(b.name, b.unit, b.move, b.start, until - b.start, b.settleAt, b.once));
+            return;
+        }
     }
 
     // ---- the moments round a fight (rpg/moments.json)
@@ -1551,6 +1582,7 @@ public final class StagePlayer implements FightLog {
      */
     public List<Segment> reel(List<String> which) {
         List<Segment> out = new ArrayList<>();
+        reeling = true;
         Unit star = Moments.starOf(foes);
         for (String m : which) {
             switch (m) {
@@ -1617,11 +1649,16 @@ public final class StagePlayer implements FightLog {
 
     /** more: the same scene follows about another, so what would give the picture back is left to that one. */
     private void write(Moments.Scene sc, Unit star, String moment, int at, boolean more) {
+        write(sc, star, moment, at, more, false);
+    }
+
+    /** rest: only what gives the picture back, for a scene that was written without it. */
+    private void write(Moments.Scene sc, Unit star, String moment, int at, boolean more, boolean rest) {
         int from = cues.size();
         Unit him = him();
         boolean calm = opt.reduced;
         for (Moments.Beat b : sc.beats()) {
-            if (more && b.flag("last")) continue;
+            if (more && b.flag("last") || rest && !b.flag("last")) continue;
             int t = at + b.at();
             String role = b.str("role");
             switch (b.does()) {
@@ -1637,8 +1674,9 @@ public final class StagePlayer implements FightLog {
                 }
                 case "clip" -> {
                     if (star == null || clips.of(star, role, null, 0) == null) continue;
-                    int lead = b.flag("lands") ? clips.of(star, role, null, 0).contact() : 0;
-                    clip(Math.max(at, t - lead), role, star, null, b.ms());
+                    int lead = b.flag("lands") ? clips.of(star, role, null, 0).contact() : 0, when = Math.max(at, t - lead + (calm ? late(sc, b.at()) : 0));
+                    if (b.str("as") == null) clip(when, role, star, null, b.ms());
+                    else put(when, Cue.Kind.CLIP, b.str("as"), star, null, b.ms(), NONE, NONE, pick(star, role, null).name());        // (the clip of a role, without what that role lights round a body)
                 }
                 case "company" -> {
                     int i = 0;
@@ -1663,7 +1701,10 @@ public final class StagePlayer implements FightLog {
                 case "title" -> {
                     if (star != null) put(t, Cue.Kind.SCENE, "title", star, null, b.ms(), NONE, b.flag("small") ? 1 : NONE, line(star, moment));
                 }
-                case "piece" -> piece(b, t, star);
+                case "piece" -> piece(b, calm ? t + late(sc, b.at()) : t, star);
+                case "clean" -> put(t, Cue.Kind.SCENE, "clean", star, null, more ? sc.on() : sc.length(), NONE, more ? 1 : 0, null);
+                case "gone" -> put(t, Cue.Kind.SCENE, "gone", star, null, 0, NONE, NONE, null);
+                case "lies" -> cues.add(new Cue(t, Cue.Kind.SCENE, "lies", star, null, b.ms(), NONE, b.num("size", 1), b.str("idle"), b.str("model")));
                 case "arc" -> {
                     if (him != null) put(t, Cue.Kind.SCENE, "arc", him, null, 0, NONE, NONE, b.str("shot"));
                 }
@@ -1697,6 +1738,7 @@ public final class StagePlayer implements FightLog {
             }
         }
         for (int i = from; i < cues.size(); i++) cues.set(i, cues.get(i).ofScene());
+        if (rest) return;
         beats.add(new Beat(SCENE + sc.name() + (star == null ? "" : " " + star.name), star, null, at, more ? sc.on() : sc.length(), -1, star == null || moment == null ? null : Moments.key(star, moment)));
     }
 
@@ -1818,7 +1860,8 @@ public final class StagePlayer implements FightLog {
             act = null;
             if (x.grown != null && x.grown.loose) evolved.build(x);
             else if (x.skill == null) {
-                if (!x.payback && !x.free && x.power == null) buildGuard(x);
+                if (wins) sync(x.actor, begin(0));          // the last of them has fallen already (/rpg win, whose turn ends in a Guard): nobody is seen to guard after that
+                else if (!x.payback && !x.free && x.power == null) buildGuard(x);
             } else build(x);
             tricked.addAll(x.tricks);           // what no blow of it could tell has a beat of its own
             if (freed != null) tag(freed, cursor, Set.of(), false);        // what was on the giant, that last blow's too, goes with its fight
@@ -1990,6 +2033,12 @@ public final class StagePlayer implements FightLog {
 
         // gather: a clip of its own until the strike's begins, unless that one takes the whole wind-up itself
         int tStrike = tWind + body.starts();
+        goesOn();
+        if (attack && !opt.reduced && fells(x)) {           // the last blow of a boss's fight is seen to come: time slows before it lands, and the strike sets out sooner by as much
+            int sooner = casts ? SEEN_COMING : Math.min(SEEN_COMING, body.starts()), ms = (int) Math.round(sooner / (1 - SLOWS));
+            if (!casts) tStrike -= sooner;          // (what is cast or shot has left the hand by then)
+            if (sooner > 30) put(tHit - ms, Cue.Kind.HOLD, "slows", u, null, ms, NONE, SLOWS, null);
+        }
         String strike = body.strike() == null ? null : body.strike().name();
         put(tWind, Cue.Kind.CLIP, casts ? "cast" : "windup", u, null, p.windup + more, NONE, NONE, body.whole() ? "" : body.gather() == null ? null : body.gather().name());
         if (x.steadied) say(tWind, u, UnitDef.Power.STEADY.label);      // (R3) Steady, told as a class power's name is
@@ -2157,7 +2206,7 @@ public final class StagePlayer implements FightLog {
         }
         if (hush > tSettle) {           // a boss fell: nothing moves on until its moment is over
             tSettle = hush;
-            length = tSettle + settleMs - t;
+            length = tSettle + (wins ? 0 : settleMs) - t;       // (the won scene begins on its last picture)
         }
         for (int i = 0; i < x.showsWho.size(); i++) {               // a Taunt turns the shown moves as it lands; a new move waits for the settle
             Unit e = x.showsWho.get(i);
@@ -2173,7 +2222,7 @@ public final class StagePlayer implements FightLog {
         }
 
         // settle
-        put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(settleMs, actions.cameraReturn), NONE, NONE, null);
+        if (!wins || tSettle > hush) put(tSettle, Cue.Kind.CAMERA, "return", null, null, Math.min(settleMs, actions.cameraReturn), NONE, NONE, null);
         for (Unit o : hidden) if (see(o).plate) put(tSettle, Cue.Kind.PLATE, "show", o, null, 0, NONE, NONE, null);
         if (x.done == null) state(u, tSettle);
         else {                          // (R5) an answer is still to play (Payback, a Follow Shot, a free Strike): the plates as
@@ -2464,6 +2513,7 @@ public final class StagePlayer implements FightLog {
     /** ... how: seat, runs, or null: from the place of whoever brought them (tricks.json "comes"). */
     private void arrive(Unit dying, List<Unit> left, int downAt, String how) {
         if (left == null || left.isEmpty()) return;
+        goesOn();
         int at = downAt + actions.small("arrive", 1);
         int ms = actions.small("regroup", 1);
         for (Unit c : left) {
@@ -2536,7 +2586,9 @@ public final class StagePlayer implements FightLog {
 
     void down(Unit unit, int at) {
         Shown sh = see(unit);
-        clip(at, "down", unit, null, 0);
+        Moments.Scene falls = fallOf(unit);
+        int fall = Math.max(at, stopEnds);              // a boss's fall is a moment of its own, once the stop is over
+        clip(falls == null ? at : fall + falls.down(), "down", unit, null, 0);
         if (unit.side == Unit.ENEMIES) {
             fell = unit;
             fellAt = at;
@@ -2544,11 +2596,14 @@ public final class StagePlayer implements FightLog {
         }
         if (unit.side == Unit.ENEMIES) put(at, Cue.Kind.EFFECT, "kill", unit, null, 0, NONE, NONE, null);     // a member may stand up again
         safe(unit, at);
-        Moments.Scene falls = opt.seen.contains(Moments.key(unit, Moments.FALLS)) ? null : moments.of(unit, Moments.FALLS);
-        if (falls != null) {            // a boss's fall is a moment of its own, once the stop is over
-            int fall = Math.max(at, stopEnds);
-            write(falls, unit, Moments.FALLS, fall);
-            hush = Math.max(hush, fall + falls.length());
+        if (falls != null) {
+            goesOn();
+            wins = wins(unit);          // and where it wins the fight, the won scene takes over from its last picture
+            winning = falls;
+            whoFell = unit;
+            wonAt = fall;
+            write(falls, unit, Moments.FALLS, fall, wins);
+            hush = Math.max(hush, fall + (wins ? falls.on() : falls.length()));
         }
         for (Map.Entry<Unit, List<Unit>> t : threats.entrySet()) {       // and it is under no blow any more
             if (t.getValue().remove(unit)) put(at, Cue.Kind.MARK, "safe", unit, t.getKey(), 0, NONE, NONE, null);
@@ -2566,6 +2621,38 @@ public final class StagePlayer implements FightLog {
         for (Unit f : all()) {          // (R5) a goad toward it ends with it
             if (f.goadBy == unit && see(f).words.contains("goaded")) flag(f, at, "goaded", false);
         }
+    }
+
+    /**
+     * With motion reduced time does not run slowly, and what has a clock of its own (a clip, a thing a scene stands) would be ahead of its sounds: it begins later by as
+     * much as the slowed time would have taken from it.
+     */
+    private static int late(Moments.Scene sc, int at) {
+        double late = 0;
+        for (Moments.Beat b : sc.beats()) if (b.does().equals("slow") && at >= b.at() && at < b.at() + b.ms()) late += (b.at() + b.ms() - at) * (1 - b.num("speed", 0.5));
+        return (int) Math.round(late);
+    }
+
+    /** The scene in which this one falls, if it has one and the run has not shown it yet; null: it falls as anybody does. */
+    private Moments.Scene fallOf(Unit unit) {
+        return opt.seen.contains(Moments.key(unit, Moments.FALLS)) ? null : moments.of(unit, Moments.FALLS);
+    }
+
+    /** Is the fight won as this one falls? Nobody else of theirs stands, and nothing comes out of it: neither the two of a splitting one nor what sat in the giant's chest. */
+    private boolean wins(Unit unit) {
+        if (reeling || unit.side != Unit.ENEMIES || unit.trk == dev.fragment.rpg.rules.foes.Trick.STONE || unit.affix == Unit.Affix.SPLITTING) return false;
+        for (Unit f : foes) if (f != unit && f.hp > 0) return false;
+        return true;
+    }
+
+    /** Time runs slower before the blow that fells a great one lands, so that he sees it coming: so slow; how much of the strike's own time goes by in it, ms. */
+    private static final double SLOWS = 0.4;
+    private static final int SEEN_COMING = 96;
+
+    /** Is a blow of this move the one that fells a boss whose fall is a scene? */
+    private boolean fells(Act x) {
+        for (Hit h : x.hits) if (!h.miss && h.kills() && Moments.star(h.target) && fallOf(h.target) != null) return true;
+        return false;
     }
 
     /** Brings the picture of one unit up to what the rules now say, with a cue for each thing that changed. */

@@ -100,9 +100,13 @@ class ClipsTest {
                     for (Beat b : seg.beats) {
                         if (b.move == null || b.move.equals("Guard")) continue;
                         Cue wind = null, strike = null;
-                        int hit = -1, leaves = -1;
+                        int hit = -1, leaves = -1, slowed = 0;
                         for (Cue c : seg.cues) {
                             if (c.at < b.start || c.at >= b.end()) continue;
+                            if (hit < 0 && c.kind == Cue.Kind.HOLD && c.what.equals("slows")) {       // time runs slower before the last blow of a boss: so much of the clip's own time it takes
+                                slowed = (int) Math.round(c.lasts * (1 - c.to));
+                                continue;
+                            }
                             boolean own = c.unit == b.unit;
                             if (own && c.kind == Cue.Kind.CLIP && wind == null && (c.what.equals("windup") || c.what.equals("cast"))) wind = c;
                             if (own && c.kind == Cue.Kind.CLIP && strike == null && (c.what.equals("attack") || c.what.equals("release"))) strike = c;
@@ -116,6 +120,7 @@ class ClipsTest {
                         int moment = strike.what.equals("attack") ? hit : wind.at + wind.lasts;     // a wind-up lasts until the move leaves
                         if (strike.text == null || moment < 0) continue;
                         Clips.Clip k = C.named(b.unit, strike.text);
+                        if (strike.what.equals("attack")) moment -= slowed;
                         assertEquals(moment, strike.at + k.contact(), 1, what + ": " + strike.text + " strikes " + (strike.at + k.contact() - moment) + " ms off its moment");
                         assertTrue(strike.at >= wind.at, what + ": it strikes before it winds up");
                         if (speed == 1) seen.putIfAbsent(b.unit.name + " | " + b.move, String.format("%s | wind-up at %d: %s | starts %d, contact %d of %d | lands %d",

@@ -158,6 +158,25 @@ class ShotsTest {
         return true;
     }
 
+    /** Where a boss falls something of its own rolls out of it: the ground before its feet, a block and a half toward the lens and as much to each side, is in the picture with nobody before it. */
+    private static void before(String where, Shots.View v, Stage.Seat star, List<Stage.Seat> all) {
+        for (double k : new double[]{0, 0.08}) {
+            double[] e = new double[3];
+            for (int i = 0; i < 3; i++) e[i] = v.eye()[i] + (v.at()[i] - v.eye()[i]) * k;
+            double df = e[0] - star.f(), dr = e[1] - star.r(), d = Math.hypot(df, dr);
+            for (double to : new double[]{0, 0.8, 1.6}) for (double side : new double[]{-1.2, 0, 1.2}) {
+                double[] p = {star.f() + df / d * to + dr / d * side, star.r() + dr / d * to - df / d * side, 0.05};
+                double[] on = Stage.onScreen(new Stage.Seat(p[0], p[1], new Stage.Size(0.05, 0.05, 0.05, 0.4), false), e, v.at(), LOOK.fov(), 1920, 1080);
+                assertTrue(on != null && on[3] < 1080 && on[0] > 0 && on[2] < 1920, where + ": the ground before it is out of the picture, " + to + " and " + side + ": " + java.util.Arrays.toString(on));
+                for (Stage.Seat o : all) if (!o.enemy() && Math.hypot(o.f() - e[0], o.r() - e[1]) < d) {
+                    double[] back = Stage.onScreen(new Stage.Seat(o.f(), o.r(), new Stage.Size(0.05, 0.05, 0.3, o.size().tall()), false), e, v.at(), LOOK.fov(), 1920, 1080);
+                    assertTrue(back == null || back[1] >= 1080 || back[2] <= 0 || back[0] >= 1920, where + ": one of the band stands in the picture before it, " + java.util.Arrays.toString(back));
+                }
+                for (Stage.Seat o : all) if (!o.enemy()) assertTrue(!hides(e, p, (o.f0() + o.f1()) / 2, o.r(), Math.max(o.size().halfWide(), (o.f1() - o.f0()) / 2), o.size().tall()), where + ": one of the band stands before the ground at its feet, " + to + " and " + side);
+            }
+        }
+    }
+
     /** Whether a thing that stands there, its broad side to the eye (f, r, half as wide, how tall), comes between an eye and a point: a weapon or a banner is thin, a trophy no deeper than half a block. */
     private static boolean before(double[] e, double[] p, double[] t) {
         double df = t[0] - e[0], dr = t[1] - e[1], d = Math.hypot(df, dr);
@@ -256,7 +275,7 @@ class ShotsTest {
         int asked = 0;
         for (Stands s : formations()) {
             Stage.Seat star = s.seats.get(s.party);
-            for (String name : List.of("low", "belly", "near", "wide")) {
+            for (String name : List.of("low", "belly", "near", "wide", "fall")) {
                 Shots.View v = Shots.body(M.shot(name), star, s.seats, s.watch, LOOK.fov(), Lineup.ASPECT);
                 String where = name + ", " + s.name;
                 sound(where, v, star, s.seats);
@@ -296,12 +315,13 @@ class ShotsTest {
             }
             Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
             for (String n : new java.util.LinkedHashSet<>(r.foes())) {
-                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide")) {        // a boss of the lands: the shots its scenes take
+                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide", "fall")) {        // a boss of the lands: the shots its scenes take
                     Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));
                     Shots.View v = Shots.body(M.shot(name), star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
                     sound(name + " of the " + n + " in " + r.id(), v, star, c.seats());
                     assertTrue(Shots.sees(v, star, c.seats(), LOOK.fov(), Lineup.ASPECT), name + " of the " + n + " in " + r.id() + ": somebody stands before it");
                     bosses.merge(name + " of the " + n, headAt(v, star), Math::min);
+                    if (name.equals("fall")) before(n + " in " + r.id(), v, star, c.seats());
                 }
                 if (!M.meets().containsKey(n)) continue;
                 Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));

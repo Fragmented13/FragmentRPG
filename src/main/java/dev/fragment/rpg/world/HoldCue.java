@@ -18,6 +18,10 @@ final class HoldCue {
     private static final int SLACK = 8;
 
     static void play(Battle b, Cue c, long now) {
+        if (c.what.equals("slows")) {                      // the blow that fells a boss is seen to come
+            b.runners.add(new SceneCue.Slow(b, (float) c.to, now, c.lasts));
+            return;
+        }
         if (Double.isNaN(c.to) || c.to < 1) return;        // a light hit, or one the next hit follows too closely
         b.runners.add(new Stop(b, now + b.actions.stopAfter, (int) Math.round(c.to)));
     }

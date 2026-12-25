@@ -107,10 +107,26 @@ stones go up and open, and they get up. It keeps him from nothing: when he walks
 | 1 | The ground round him breaks to stone in a ring and **stays broken for the rest of the fight**; his company answers him with weapons raised | A boom |
 | 1.9 | The light and the camera come back, at 2.3 the panels; his plate says "bloodrage" | |
 
-## Their falls
-- **Chieftain, 3.4 s**: the last blow stops time for 0.4 s; then it runs at a third for a second while the camera stands wide and he goes over under a dark sky; he hits
-  the ground (boom, jolt) and leaves it broken; what is left of his company looks about for him; **the daylight comes back over the band**; the panels follow.
-- **Brute, 2.3 s**: the same stop, time at half for 0.7 s, he goes over on his back; the ground cracks under him; a moment later the last of it leaves him (the splash).
+## Their falls (Dec 24: one of its own for each of the eight; 3.4 to 4.3 s, a click ends each)
+The last blow lands (time runs at 0.4 for a sixth of a second before it and stands for 0.4 s on it), then the picture is cut to the boss alone. **The fall begins clean** (`clean`):
+the ribbon, dice and numbers go, what burns or lies there, hangs or is worn is not seen, whoever struck stands in their seat again, and the lens (`fall`, `alone`) is
+fitted so that nobody of the band is before it. If the boss was the last of them the won scene is cut to from the fall's last picture, with no look over the empty
+field and no panels between; if its company still stands, the light, the overview and the panels come back (beats marked `last`). With motion reduced nothing shakes and time does not slow.
+
+| Boss | He sees | What stays till the end | Length |
+|---|---|---|---|
+| Aberrant Brute | His belly swells once more, and again, light stands in its seams, and it bursts: all he ever swallowed comes out, blades that fly up and come down round him, a helmet, a boot, bones, and small things of the Void that run for their lives | the blades in the ground round him | 3.4 s |
+| Trork Chieftain | The crown is struck from his head; it turns over in the air, comes down on its rim, rolls out of the dust to the band's feet and goes round itself like a coin, faster and lower | the crown, lying still | 3.5 s |
+| Hedera | The bud of roots she came out of shuts over her once more; for a breath it stands there green and red, then it withers from its tips down, drops its petals, sags and falls to dust | one small rose | 3.7 s |
+| Firesteel Golem | Its plates tremble, steam blows out between them, and they burst off it ring after ring; its heart falls out of its chest, rolls, beats twice, slower, once more | a black stone with a thread of smoke | 3.4 s |
+| Feastmaster | The leg he was eating rolls out of his hand; he sways and tips over on his own table, it breaks, both ends go up beside him, the whole feast flies higher than the trees and comes down on him | his bell: it falls, rings once, rolls and is still | 3.7 s |
+| Voidtaken Bear | The air tears open behind it and the black hide comes off it in strips, faster and faster; the gap shuts with a snap and its claws break off on the edge | the claws in the ground, and a brown bear, asleep; it still sleeps beside the road when he walks on | 3.5 s |
+| Void Guardian, the swords in it | Violet light runs along every line it was hit on, one flash; for a long breath it stands there hollow; then it comes down, stone by stone | the heap with the sword in it, and between the stones the Eye that opens (the fight goes on) | 4.3 s |
+| Great Void Eye | The lids in the sky open behind it and look at it; it is drawn in, round and round, smaller and smaller; they shut, a line of light, a point, nothing; their lashes break like glass | the sun, through where the hole was | 3.9 s |
+
+The things of the falls are drawn by `design/render/falls6.py` (exported by `moments6.py`), one clip each, timed to the beats: a sound that belongs to a thing of a fall has its time from that thing's frames.
+Sounds wanted, the nearest is used now: a bell that falls and rings out (the anvil), a crown that rolls (a coin), a bud that withers (what goes to wood), plates that
+burst off (an iron shield that breaks), a sky that shuts (the great rift's strike).
 
 ## An enemy he has never met (since 0.8.3): 3.8 s, two of them 7 s
 *What it tells: what this one does, and what to do about it. The three lands have 28 ordinary creatures, each with a trick of its own; nobody reads 28 cards before a fight.*
@@ -157,12 +173,5 @@ The lines stand in `moments.json` under `meets`, sixty letters at the most, and 
 | 1.1 | It walks over the field to the band's side (`MOVE crosses`, 2.4 s), the ground shaking at each of four steps, and turns round | Four steps, louder each time |
 | 3.2 | The band raises its weapons with it; then the Eye that sat in its chest comes up on the far side | |
 | 3.5 | The day comes back; the panels at 4.2. From here it swings once a round, before the enemies move | |
-
-## The giant falls with the swords in it: 3 s
-| s | He sees | He hears |
-|---|---|---|
-| 0 | His last blow, slowed to a third. The camera is wide before the giant. VOID GUARDIAN, "The sword stayed in. The Eye is loose" | |
-| 1.2 | It is rubble: stones lie where it stood, and stay | A heavy break |
-| 1.8 | The day comes back, the camera goes over the band, the panels at 2.7: the Eye is there, and the fight goes on | |
 
 A boss of a land has no rank of a boss in the rules (it is a creature like any other), so `moments.json` says which kind of scenes it has: `as` (`boss`, `mini`).
