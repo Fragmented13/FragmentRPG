@@ -1786,6 +1786,45 @@ def bait(body=None):
 GUESTS.update({"stone faces": stone_faces, "bait": bait})
 
 
+def briars(body=None):
+    """An answer in kind: a hedge of briars has grown up before the band, thick as an arm, long thorns on every bend, three red roses on it; it sways, and withers when its time is over."""
+    r = Own("Guest_Briars", loop=150, on=42, off=26, wide=256)
+    bark = ["#10170e", "#24331a", "#3f5426", "#647a34", "#90a34c", "#c0cc7c", "#eef2c4"]
+    stem = lambda s, seed: matter(s, bark, seed, base=0.29, rise=0.20, planes=(9.0, 0.12), rim=0.30, grain=0.07)
+    thorn = matter((5, 24, 5), ["#2a0d12", "#5c1f24", "#96403a", "#c97a58", "#eab88a", "#f8e2c0", "#ffffff"], 5, base=0.36, rise=0.40, planes=None, rim=0.20)
+    leaf = matter((20, 4, 13), D.MOSS, 6, base=0.44, rise=0.1, planes=(6.0, 0.10), rim=0.24, grain=0.06)
+    petal, inner = matter((24, 20, 24), CLOTH, 7, base=0.36, rise=0.22, planes=(6.0, 0.16), rim=0.34, grain=0.03), matter((17, 16, 17), CLOTH, 8, base=0.54, rise=0.18, planes=(4.0, 0.16), rim=0.36, grain=0.03)
+    arcs = (((-40, -4), (-30, 42), (-4, 70), (26, 54), (40, 6)), ((42, -4), (28, 30), (2, 44), (-26, 30), (-44, 4)))
+    paints = {}
+
+    def bend(points, thick, z=0.0):
+        out = []
+        for k, ((xa, ya), (xb, yb)) in enumerate(zip(points, points[1:])):
+            long_ = int(round(math.hypot(xb - xa, yb - ya) + 0.7 * thick))
+            a = math.degrees(math.atan2(yb - ya, xb - xa))
+            w = int(thick - 1.5 * k)
+            paint = paints.setdefault((long_, w), stem((long_, w, w), 3 + k))
+            out.append(Box(((xa + xb) / 2.0, (ya + yb) / 2.0, z + (1.5 if k % 2 else -1.5)), (long_, w, w), paint, q_mul(q_axis("z", a), q_axis("x", 20 * k)), False, False))
+        for k, (x, y) in enumerate(points[1:-1]):                                  # a long thorn on the outside of every bend
+            a = math.degrees(math.atan2(y - 26, x))
+            out.append(Box((x + 13 * math.cos(math.radians(a)), y + 13 * math.sin(math.radians(a)), z + 5 - 5 * k), (5, 24, 5), thorn, q_mul(q_axis("z", a - 90), q_axis("x", 14 - 14 * k)), False, False))
+        return out
+    for i, (x, z, k, yaw, late) in enumerate(((8, -62, 1.05, -18, 0.0), (0, 0, 1.25, 10, 0.14), (-8, 58, 0.95, -6, 0.28))):
+        q0 = q_axis("y", yaw)
+        parts = bend(arcs[0], 15) + (bend(arcs[1], 12, 9.0) if i == 1 else [])
+        parts += [Box((-20, 58, 7), (20, 4, 13), leaf, q_mul(q_axis("z", 36), q_axis("y", 30)), False, False), Box((32, 34, 8), (20, 4, 13), leaf, q_mul(q_axis("z", -34), q_axis("y", -40)), False, False)]
+        sway = lambda t, i=i, q0=q0: q_mul(q0, q_axis("z", 2.2 * math.sin(TAU * (t + 0.28 * i))))
+        grow = lambda g, late=late: D.out(min(1.0, max(0.0, (g - late) / 0.6)), 2.2)
+        r.blocks(parts, still(x, 0, z), turn=sway, size=lambda t, k=k: k, on=lambda g, t, x=x, z=z, k=k, sway=sway, grow=grow: ((x, 0, z), sway(t), (k * (0.5 + 0.5 * grow(g)), k * max(0.02, grow(g)), k), grow(g) > 0), off=lambda g, x=x, z=z, k=k, q0=q0: ((x, 0, z), q_mul(q0, q_axis("z", 14 * g)), (k * (1 - 0.3 * g), k * max(0.02, 1 - ease(0, 1, g)), k), g < 0.98))
+        rose = [Box((0, 0, 0), (24, 20, 24), petal, CORNER, False, False), Box((0, 3, 3), (17, 16, 17), inner, q_mul(q_axis("x", 32), q_axis("y", 20)), False, False)]
+        top = lambda t, x=x, z=z, k=k, sway=sway: np.array((x, 0, z)) + turned(sway(t), (-4 * k, 74 * k, 10 * k))
+        r.blocks(rose, lambda t, top=top: tuple(top(t)), turn=lambda t, sway=sway: q_mul(sway(t), q_axis("x", -24)), size=lambda t, k=k, i=i: k * (1.0 + 0.05 * math.sin(TAU * (2 * t + 0.3 * i))), late=min(0.85, late + 0.45), pop=1.5, off=lambda g, top=top, i=i: (tuple(top(0) + (6 * g * (i - 1), -80 * g * g, 10 * g)), q_axis("z", 120 * g), 1 - ease(0.5, 1, g), g < 0.95))
+    return r
+
+
+GUESTS["briars"] = briars
+
+
 # ------------------------------------------------------------------------------------------------ into the pack
 def _built(make, body=PERSON):
     try:

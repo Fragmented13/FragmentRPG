@@ -1125,6 +1125,11 @@ final class Evolved {
         close(g, wish, ALONE - notes - ahead - 350);
         if (g.gaps.length > 0) g.gaps[0] = Math.max(g.gaps[0], 450);
         int t = at + ahead;
+        for (Note n : g.late) {                             // what sets out is there no more: the wall that stood before him is the wall that comes down
+            if (ahead == 0 || n.s == null || n.s.holds == null || ahead(List.of(n)) == 0) continue;
+            stand(n.s.holds, at);
+            break;
+        }
         for (Note n : g.late) {
             moment(n, t, x);
             if (!QUIET.contains(n.e.what())) t += each;

@@ -274,13 +274,13 @@
    "holds": [{"while": "wall of faces", "do": "guest", "look": "stone faces", "on": "band", "where": "before"}, {"while": "wall of faces", "do": "worn", "look": "die", "on": "by", "count": "face"}],
    "on": {"WALL_BEATEN": [{"do": "sound", "look": "wall down"}, {"do": "jolt", "size": 1.8, "ms": 200}, {"do": "mote", "look": "stone", "on": "band", "n": 2}]}},
   "Answer in Kind": {
-   "of": "Hold the Line", "tells": "Briars stand round every hero behind the wall: whoever breaks on it is struck back at once.", "plan": {"effects": {"land": "none"}},
-   "hit": [{"do": "sound", "look": "wall up", "on": "by"}],
-   "holds": [{"while": "wall of faces", "do": "ground", "look": "bricks", "on": "band", "where": "before", "count": "n"}, {"while": "answer", "do": "worn", "look": "thorns", "on": "all"}]},
+   "of": "Hold the Line", "tells": "A hedge of briars with red roses grows up before the band, and thorns stand round every hero: whoever breaks on them is struck back at once.",
+   "plan": {"effects": {"land": "none"}}, "hit": [{"do": "sound", "look": "wall up", "on": "by"}],
+   "holds": [{"while": "wall of faces", "do": "guest", "look": "briars", "on": "band", "where": "before"}, {"while": "answer", "do": "worn", "look": "thorns", "on": "all"}]},
   "Through Me": {
    "of": "Hold the Line", "tells": "A great red magnet stands over him alone, and every blow bends in to him.", "plan": {"effects": {"land": "none"}},
    "hit": [{"do": "sound", "look": "wall up", "on": "by"}],
-   "holds": [{"while": "shut to him", "do": "ground", "look": "bricks", "on": "by", "where": "across", "count": "n"}, {"while": "behind_me", "do": "worn", "look": "magnet", "on": "by"}],
+   "holds": [{"while": "shut to him", "do": "ground", "look": "bricks", "on": "by", "where": "across"}, {"while": "behind_me", "do": "worn", "look": "magnet", "on": "by"}],
    "on": {"TAKES_ALONE": [{"do": "hit", "look": "Rpg_Prop_Guard"}]}},
   "Fortress": {
    "of": "Bastion", "tells": "A tower of stone stands round him, and each turn rows of it crumble away.", "plan": {"windup": 800, "linger": 600, "settle": 600, "effects": {"land": "none"}},
@@ -520,6 +520,7 @@
   "fallen star": {"model": "Rpg_Guest_Fallen_Star", "size": 1.15, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "goes": 500},
   "maw": {"model": "Rpg_Guest_Maw", "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 400, "goes": 500},
   "stone faces": {"model": "Rpg_Guest_Stone_Faces", "size": 0.9, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 800, "goes": 500},
+  "briars": {"model": "Rpg_Guest_Briars", "size": 0.95, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 700, "goes": 433},
   "bait": {"model": "Rpg_Guest_Bait", "size": 0.8, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true},
   "ash cloud": {"model": "Rpg_Guest_Ash_Cloud", "up": 3.4, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 700, "goes": 500},
   "scales": {"model": "Rpg_Guest_Scales", "size": 1.1, "up": 2.5, "clips": {"comes": "On", "idle": "Loop", "goes": "Off"}, "painted": true, "comes": 1300},

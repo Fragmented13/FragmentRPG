@@ -229,11 +229,11 @@ row("Broken Ground", "Slam", "The blocks under their front rank crack and sink a
 row("Unbroken Line", "Hold the Line", "Three great stone heads stand side by side before the band, their eyes alight, and his die over him, until a die beats it.",
     holds=[H("wall of faces", "guest", "stone faces", on="band", where="before"), H("wall of faces", "worn", "die", on="by", count="face")], on=[("WALL_BEATEN", [sound("wall down"), jolt(1.8, 200), mote("stone", on="band", n=2)])],
     hit=[sound("wall up", on="by")])
-row("Answer in Kind", "Hold the Line", "Briars stand round every hero behind the wall: whoever breaks on it is struck back at once.",
-    holds=[H("wall of faces", "ground", "bricks", on="band", where="before", count="n"), H("answer", "worn", "thorns", on="all")],
+row("Answer in Kind", "Hold the Line", "A hedge of briars with red roses grows up before the band, and thorns stand round every hero: whoever breaks on them is struck back at once.",
+    holds=[H("wall of faces", "guest", "briars", on="band", where="before"), H("answer", "worn", "thorns", on="all")],
     hit=[sound("wall up", on="by")])
 row("Through Me", "Hold the Line", "A great red magnet stands over him alone, and every blow bends in to him.",
-    holds=[H("shut to him", "ground", "bricks", on="by", where="across", count="n"), H("behind_me", "worn", "magnet", on="by")], on=[("TAKES_ALONE", [hit(GUARD)])],
+    holds=[H("shut to him", "ground", "bricks", on="by", where="across"), H("behind_me", "worn", "magnet", on="by")], on=[("TAKES_ALONE", [hit(GUARD)])],
     hit=[sound("wall up", on="by")])
 row("Fortress", "Bastion", "A tower of stone stands round him, and each turn rows of it crumble away.",
     {"windup": 800, "linger": 600, "settle": 600}, holds=[H("shut to him", "ground", "tower", on="by", where="around", count="n")],
@@ -335,7 +335,7 @@ def G(model, size=1, clips=None, up=0, **k):
     d.update(k); return d
 OURS = [("comes", "On"), ("idle", "Loop"), ("goes", "Off")]
 GUESTS = [("ember wolf", G("Rpg_Guest_Lava_Wolf", 1, [("comes", "On"), ("idle", "Loop"), ("runs", "Run"), ("strikes", "Bite"), ("goes", "Off")], comes=1000, goes=900, contact=383)),
-        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)), ("fallen star", G("Rpg_Guest_Fallen_Star", 1.15, OURS, painted=True, goes=500)), ("maw", G("Rpg_Guest_Maw", 1, OURS, painted=True, comes=400, goes=500)), ("stone faces", G("Rpg_Guest_Stone_Faces", 0.9, OURS, painted=True, comes=800, goes=500)), ("bait", G("Rpg_Guest_Bait", 0.8, OURS, painted=True)),
+        ("hawk", G("Rpg_Guest_Fire_Hawk", 1, OURS, comes=1000, goes=600)), ("fallen star", G("Rpg_Guest_Fallen_Star", 1.15, OURS, painted=True, goes=500)), ("maw", G("Rpg_Guest_Maw", 1, OURS, painted=True, comes=400, goes=500)), ("stone faces", G("Rpg_Guest_Stone_Faces", 0.9, OURS, painted=True, comes=800, goes=500)), ("briars", G("Rpg_Guest_Briars", 0.95, OURS, painted=True, comes=700, goes=433)), ("bait", G("Rpg_Guest_Bait", 0.8, OURS, painted=True)),
         ("ash cloud", G("Rpg_Guest_Ash_Cloud", 1, OURS, 3.4, painted=True, comes=700, goes=500)),
         ("scales", G("Rpg_Guest_Scales", 1.1, OURS, 2.5, painted=True, comes=1300)), ("sunflowers", G("Rpg_Guest_Sunflowers", 1, OURS, painted=True, comes=600, goes=400)), ("moon", G("Rpg_Guest_Moon", 0.9, OURS, 3.4, painted=True, comes=800, goes=500)),
         ("banner", G("Rpg_Guest_Banner", 1, OURS, painted=True, grows=0.14)), ("great die", G("Rpg_Guest_Great_Die", 1, OURS, painted=True, steps=20)),
