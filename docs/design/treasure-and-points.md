@@ -6,12 +6,12 @@ Two things a run gives beside cards and evolutions. Both come from Angel’s wor
 
 Angel, 11:43 Central: “Still feel like the rewards are to empty like 25 gold and one bread doesnt feel like enough maybe other things?”
 
-A chest bursts open where the last enemy fell. Its gold flies to the player, and three things float over it. The band takes one; the others stay behind. No page opens: walk up and take it.
+A chest stands shut behind the enemies from the first moment of a fight, and bursts open when the last one falls. Its gold flies to the player, and three things float over it. The band takes one; the others stay behind. No page opens: walk up and take it.
 
 | Fight | The chest |
 | --- | --- |
 | A plain fight | Three things out of weapons, charms and bottles |
-| An elite | Charms and weapons only, for three different heroes |
+| An elite | Charms and weapons only, for three different heroes; the band takes two |
 | A mini boss | Three weapons |
 | A land’s boss | Three relics, one of them the boss’s own |
 
@@ -20,6 +20,10 @@ A chest bursts open where the last enemy fell. Its gold flies to the player, and
 - A relic works for the whole band.
 - Colours: bottle green, charm blue, weapon purple, relic gold.
 - What a thing does is one rule in at most 45 letters, never a percentage.
+- From the second land on a chest may hold a weapon or charm the band already has. Taking it makes it great: a gold rim, and its rule goes one step further.
+- A new player’s chests hold 10 weapons and 10 charms. After every land, won or lost, one more of each joins them.
+- Up to three small stars on the lid tell of a fight well fought: nobody fell, it was quick, one great hit. Each star is one more piece of timber, stone or crystal for the base.
+- Whoever walks on without taking anything gets 10 gold.
 
 The first set has 15 weapons, 16 charms, 6 bottles and 8 relics. Some of them:
 
