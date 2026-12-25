@@ -408,7 +408,8 @@ public final class Grounds {
                 }
                 boolean flat = true;
                 if (band != null) {
-                    int high = !band.rows ? band.high > 0 && look.hold == 0 && (r > p.r + 0.3 * along && !line || hides(f, r, band.high, feet)) ? 0 : band.high : niche ? r > p.r && hides(f, r, 1, feet) ? 0 : niche((f - p.f) / (whom.along + WALL), (r - p.r) / (whom.across + WALL), rows, chance(x, z, 9, seed)) : look.open && r > p.r + 0.6 ? Math.min(rows, 1) : rows;
+                    int high = !band.rows ? band.high > 0 && look.hold == 0 && (r > p.r + 0.3 * along && !line || hides(f, r, band.high, feet)) ? 0 : band.high : niche ? niche((f - p.f) / (whom.along + WALL), (r - p.r) / (whom.across + WALL), rows, chance(x, z, 9, seed)) : look.open && r > p.r + 0.6 ? Math.min(rows, 1) : rows;
+                    while (niche && high > 0 && hides(f, r, high, feet)) high--;           // (no higher than whoever stands behind it is seen over)
                     flat = high == 0;
                     column(out, x, top, z, high, band, look, floor.plant(x, z), chance(x, z, 5, seed));
                     if (high < -1 && !band.walls.isEmpty()) deep.add(new int[]{x, top, z, -high, look.bands.indexOf(band), before});

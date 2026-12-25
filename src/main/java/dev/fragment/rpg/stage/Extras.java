@@ -512,6 +512,7 @@ public final class Extras {
             if (y != null) goes = y.clone();
             double[] from = was, to = goes;
             if (from == null || to == null) return;
+            if (now - born > LIES && !(w.side(a.side).contains(a) && w.side(b.side).contains(b))) return;          // whoever has fallen holds no line any more: an Eye's stare hung in the air after it
             if (a.side == b.side) {                                          // between friends it is seen as it is made, and lies at their feet from then on: it ran through all of the band
                 double down = Math.max(0, Math.min(1, (now - born - LIES) / 450.0));
                 down = down * down * (3 - 2 * down);
