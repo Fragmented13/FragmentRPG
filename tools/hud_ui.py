@@ -38,7 +38,7 @@ WRIT, SCRIPT, RUBRIC = "#3a1a14", "#5f3824", "#a02418"        # the road's own p
 BRIGHT, CALM = "#fbf6e8", "#ccd4e2"                        # what a move does; what explains it
 SHADE = "#000000(0.6)"
 
-PENNANTS, PARTY_ROWS, KEYS, FOES, SAY_LINES, WHY_LINES, MORE_LINES = 13, 4, 9, 9, 3, 5, 7
+PENNANTS, PARTY_ROWS, KEYS, FOES, SAY_LINES, WHY_LINES, MORE_LINES = 13, 4, 9, 9, 4, 5, 7
 STATUSES, FOE_STATUSES, CHARGES, INTENTS, POPS = 4, 3, 5, 9, 8
 PICKS, TABS, HELD, STATIONS, SAID, CHIPS, ROW_LINES, OTHER_LINES, BIG_SAYS = 3, 6, 8, 9, 5, 6, 4, 4, 4
 
@@ -528,7 +528,7 @@ def marks():
                          track(m + "Hp", "MarkHp", 3, 54, MARK_W - 6, extras=("Take",)),
                          *[group("%sB%d" % (m, k), at(26 + 28 * k, -21, 26, 26), bg=tex("WardPip_On"), visible=False) for k in range(4)],
                          group(m + "Aim", at(-7, -7, *size("MarkAim")), bg=tex("MarkAim"), visible=False), group(m + "AimTold", at((MARK_W - size("MarkAimTold")[0]) // 2, -13, *size("MarkAimTold")), bg=tex("MarkAimTold"), visible=False),
-                         group(m + "Far", at(-1, -1, MARK_W + 2, MARK_H + 2), bg="#05070c(0.62)", visible=False), group(m + "Count", at(-62, -8, 62, 62), bg=tex("Fuse_1"), visible=False),
+                         sliced(m + "Far", "Shade", 0, 0, MARK_W, MARK_H, visible=False), group(m + "Count", at(-62, -8, 62, 62), bg=tex("Fuse_1"), visible=False),
                          visible=False, piece=True))
     pw, ph = shown("Turn_Ours")
     out.append(group("RpgMine", at(400, 400, pw, ph), sprite("RpgMineStrip", "Turn_Ours", pw, ph, 12), visible=False))        # over whoever has the turn
@@ -607,6 +607,25 @@ def big(i):
                  visible=False, piece=True)
 
 
+KNOWN, KNOWN_W, KNOWN_H, KNOWN_AT, KNOWN_GAP, KNOWN_SAYS, KNOWN_SAY = 4, 408, 286, (806, 190), 22, 4, 20    # the spells a hero has, beside the one that would take the place of one
+
+
+def known(i):
+    """A spell the hero has, as a smaller card in the class's own frame: its picture as it is now (an evolved one in the evolved cell's frame), its name, what it was, what
+    it does in its first sentence, what it costs and reaches."""
+    c, w, h, m = "RpgL%d" % i, KNOWN_W, KNOWN_H, 30
+    fact = lambda id_, x, pic, size_: group(id_, at(x, h - 60, 118, 28), flat(id_ + "Pic", pic, 0, (28 - size_) // 2, size_, size_), label(id_ + "Text", at(30, 0, 86, 27), 18, INK), visible=False)
+    x, y = KNOWN_AT
+    return group(c, at(x + (w + KNOWN_GAP) * (i % 2), y + (h + KNOWN_GAP) * (i // 2), w, h),
+                 sliced(c + "On", "HaloEdge", 0, 0, w, h, visible=False), *[sliced(c + n, "Board_" + n, 0, 0, w, h, visible=False) for n in CLASSES],
+                 flat(c + "Pic", "Skill_Fireball", 32, 34, 80, 80), group(c + "Evo", at(32 - 11, 34 - 11, 102, 102), bg=tex("CellEvolved"), visible=False),
+                 group(c + "Word", at(128, 40, w - 158, 38), bg=tex("Word_Strike"), visible=False), label(c + "Title", at(128, 38, w - 158, 40), 28, NUM, visible=False),
+                 label(c + "From", at(128, 80, w - 158, 26), 18, GOLD, visible=False),
+                 *[runs("%sS%d" % (c, k), m, 128 + 26 * k, w - 2 * m, 26, KNOWN_SAY, BRIGHT) for k in range(KNOWN_SAYS)],
+                 rule(c + "Rule", m, h - 68, w - 2 * m), fact(c + "Cost", m, "Drop", 20), fact(c + "Reach", 150, "Reach_One", 24), fact(c + "El", 280, "El_Fire", 24),
+                 group(c + "Key", at(-13, -13, 38, 38), bg=tex("Key_%d" % (i + 1))), visible=False, piece=True)
+
+
 def pick():
     """What a hero grows by: a card, or a spell's new form. Large cards in the middle of the dimmed world; over them, where a spell is
     chosen first, the spells it has; under them one look again, what the hero holds already, and what to do now."""
@@ -630,7 +649,7 @@ def pick():
     blaze = size("TwentyOurs_0")[0] * 2
     return group("RpgPick", at(0, 0, right=0, bottom=0), dims("RpgDim"),
                  group("RpgPickAll", at(top=0, w=W, h=H), halo, whose("RpgHead", 34), *tabs, group("RpgBurst", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_0"), visible=False),
-                       *[big(i) for i in range(PICKS)], group("RpgBits", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_6"), visible=False),
+                       *[big(i) for i in range(PICKS)], *[known(i) for i in range(KNOWN)], group("RpgBits", at(W // 2 - blaze // 2, 310 - blaze // 2, blaze, blaze), bg=tex("TwentyOurs_6"), visible=False),
                        group("RpgSide", at(800, 820, 320, 46), sliced("RpgSidePlate", "Slab", 0, 0, 320, 46), sliced("RpgSideOn", "SlabGold", 0, 0, 320, 46, visible=False),
                              group("RpgSideKey", at(9, 9, 28, 28), bg=tex("Key_4")), label("RpgSideText", at(47, 0, 260, 45), 19, INK), visible=False, piece=True),
                        group("RpgHeld", at(360, 950, W - 720, 70), label("RpgHeldWord", at(0, 6, 150, 40), 19, INK, "", "End"), *held, visible=False, piece=True),

@@ -2154,6 +2154,86 @@
   "once": true,
   "w": 308
  },
+ "Big_LearnBlackHole": {
+  "border": 0,
+  "file": [
+   407,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 407
+ },
+ "Big_LearnDirge": {
+  "border": 0,
+  "file": [
+   283,
+   60
+  ],
+  "h": 60,
+  "once": true,
+  "w": 283
+ },
+ "Big_LearnEarthArmor": {
+  "border": 0,
+  "file": [
+   445,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 445
+ },
+ "Big_LearnHoldtheLine": {
+  "border": 0,
+  "file": [
+   472,
+   50
+  ],
+  "h": 50,
+  "once": true,
+  "w": 472
+ },
+ "Big_LearnLavaWave": {
+  "border": 0,
+  "file": [
+   394,
+   44
+  ],
+  "h": 44,
+  "once": true,
+  "w": 394
+ },
+ "Big_LearnPiercingShot": {
+  "border": 0,
+  "file": [
+   462,
+   65
+  ],
+  "h": 65,
+  "once": true,
+  "w": 462
+ },
+ "Big_LearnSanctuary": {
+  "border": 0,
+  "file": [
+   381,
+   60
+  ],
+  "h": 60,
+  "once": true,
+  "w": 381
+ },
+ "Big_LearnSunder": {
+  "border": 0,
+  "file": [
+   313,
+   49
+  ],
+  "h": 49,
+  "once": true,
+  "w": 313
+ },
  "Big_PickACard": {
   "border": 0,
   "file": [
@@ -10156,6 +10236,11 @@
  },
  "SegOurs_Shut9": {
   "border": 0,
+  "h": 28,
+  "w": 28
+ },
+ "Shade": {
+  "border": 10,
   "h": 28,
   "w": 28
  },

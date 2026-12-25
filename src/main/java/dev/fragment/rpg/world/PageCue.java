@@ -83,7 +83,7 @@ final class PageCue {
     static final int TICK = 45;
 
     /** The card taken goes to the middle, and its light bursts (PageView.taken); it stands there a moment; then is done, once. still: the question still stands (nobody left, no newer page). */
-    static Runner take(Kit kit, Look look, Page.Cards page, int card, long from, boolean calm, Consumer<UICommandBuilder> send, BooleanSupplier still, Runnable then) {
+    static Runner take(Kit kit, Look look, Page page, int card, long from, boolean calm, Consumer<UICommandBuilder> send, BooleanSupplier still, Runnable then) {
         long moves = PageView.moves(page, calm);
         return new Runner() {
             int done = -1;

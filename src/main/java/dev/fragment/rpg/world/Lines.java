@@ -26,11 +26,20 @@ final class Lines {
         return Math.max(3, (int) Math.round(0.26 * px));
     }
 
+    /** The client draws a line a little wider than its letters measure, and one that is wider than its place ends in dots ("the first hit on each of y...", his game, Dec 24): so much is kept free. */
+    static final double CLIENT = 1.045;
+
+    /** How wide a line is in the client at most. */
+    static double drawn(Places p, List<Run> line, int px) {
+        return wide(p, line, px) * CLIENT;
+    }
+
     /**
      * A marked text (Words.marked) broken into lines that fit w. ink: the colour of its words; tint: of each kind of number. A last
      * line that would hold a word or two is shared out with the ones before it: "Hits one enemy with ice / for 24 damage."
      */
-    static List<List<Run>> of(Places p, String marked, int px, int w, String ink, Function<Words.Amount, String> tint) {
+    static List<List<Run>> of(Places p, String marked, int px, int room, String ink, Function<Words.Amount, String> tint) {
+        int w = (int) (room / CLIENT);
         List<List<Run>> best = broken(p, marked, px, w, ink, tint);
         if (best.size() < 2 || wide(p, best.get(best.size() - 1), px) >= 0.42 * w) return best;
         for (int narrower = w - 6; narrower > w / 2; narrower -= 6) {
@@ -52,25 +61,29 @@ final class Lines {
     private static List<List<Run>> broken(Places p, String marked, int px, int w, String ink, Function<Words.Amount, String> tint) {
         List<List<Run>> out = new ArrayList<>();
         List<Run> line = new ArrayList<>();
-        int wide = 0, gap = gap(px);
         for (String word : marked.trim().split("\\s+")) {
             String read = Words.plain(word);
             if (read.isEmpty()) continue;
             Words.Amount a = Words.amount(word);
             String hex = a == null ? ink : tint.apply(a);
-            int ww = p.width(read, px);
-            if (!line.isEmpty() && wide + gap + ww > w) {
+            List<Run> with = with(line, read, hex, ink);
+            if (!line.isEmpty() && wide(p, with, px) > w) {
                 out.add(line);
-                line = new ArrayList<>();
-                wide = 0;
+                with = with(List.of(), read, hex, ink);
             }
-            wide += (line.isEmpty() ? 0 : gap) + ww;
-            Run last = line.isEmpty() ? null : line.get(line.size() - 1);
-            if (last != null && last.hex().equals(hex)) line.set(line.size() - 1, new Run(last.text() + " " + read, hex));
-            else if (last != null && line.size() == RUNS) line.set(RUNS - 1, new Run(last.text() + " " + read, ink));     // no label left: in the words' colour
-            else line.add(new Run(read, hex));
+            line = with;
         }
         if (!line.isEmpty()) out.add(line);
+        return out;
+    }
+
+    /** A line with one word more, as it will be drawn: words of one colour are one run. */
+    private static List<Run> with(List<Run> line, String word, String hex, String ink) {
+        List<Run> out = new ArrayList<>(line);
+        Run last = out.isEmpty() ? null : out.get(out.size() - 1);
+        if (last != null && last.hex().equals(hex)) out.set(out.size() - 1, new Run(last.text() + " " + word, hex));
+        else if (last != null && out.size() == RUNS) out.set(RUNS - 1, new Run(last.text() + " " + word, ink));     // no label left: in the words' colour
+        else out.add(new Run(word, hex));
         return out;
     }
 

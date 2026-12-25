@@ -278,6 +278,53 @@ Group #RpgCard {
       }
     }
 
+    Group #RpgCardS3 {
+      Anchor: (Left: 20, Top: 181, Width: 382, Height: 27);
+      LayoutMode: Left;
+      Visible: false;
+
+      Label #RpgCardS3A {
+        Style: (FontSize: 21, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 5, Height: 27);
+      }
+
+      Label #RpgCardS3B {
+        Style: (FontSize: 21, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 5, Height: 27);
+      }
+
+      Label #RpgCardS3C {
+        Style: (FontSize: 21, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 5, Height: 27);
+      }
+
+      Label #RpgCardS3D {
+        Style: (FontSize: 21, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+
+      Group {
+        Anchor: (Width: 5, Height: 27);
+      }
+
+      Label #RpgCardS3E {
+        Style: (FontSize: 21, TextColor: #fbf6e8, OutlineColor: #000000(0.6), RenderBold: true, VerticalAlignment: Center);
+        Text: "";
+      }
+    }
+
     Group #RpgCardW0 {
       Anchor: (Left: 20, Top: 157, Width: 382, Height: 23);
       LayoutMode: Left;

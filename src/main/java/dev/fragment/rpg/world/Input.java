@@ -413,10 +413,25 @@ final class Input {
         if (!b.barUp) PanelCue.barUp(b, m, now);
         UICommandBuilder cmd = new UICommandBuilder();
         b.drawMarks(cmd, false);
+        lights(cmd, b, m, m.unit == c.who() ? cellOf(m.unit, c.src()) : -1);
         BattleHud.card(cmd, b.kit, choiceCard(b.deck, c, shownAs(b, c.who()), c.foe() == null ? null : shownAs(b, c.foe())), false);
         b.hud.send(cmd);
         PanelCue.ribbon(b, null, c.src(), choiceAsk(c), now, 120_000);
         b.plugin.info("fight %s: %s is asked %s for %s: %d or %d, on %d", Long.toHexString(b.startedAt), c.who().name, c.kind(), c.src(), c.face(), c.turned(), c.bodies().size());
+    }
+
+    /** The cell a move of this name is on, as it is called now or as it was learned; -1: on none (a card asks). */
+    static int cellOf(Unit u, String src) {
+        for (int i = 0; i < BattleHud.KEYS; i++) {
+            Skill s = i == Deck.POWER || i == Deck.GUARD || i == Deck.POTION ? null : Deck.skillAt(u, i);
+            if (s != null && (s.label().equals(src) || s.name.equals(src))) return i;
+        }
+        return -1;
+    }
+
+    /** A question about a move stands: its cell is the lit one, not what was raised last (his game, Dec 24: Coiled Blow asked, and Shatter was lit). */
+    private static void lights(UICommandBuilder cmd, Battle b, BattleUnit m, int slot) {
+        for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(m.unit, i, b.supplies.potions), i == slot);
     }
 
     /** Its card: what is asked in a sentence or two, and what each click does. who, foe: what the hero and the enemy are called on the screen. */

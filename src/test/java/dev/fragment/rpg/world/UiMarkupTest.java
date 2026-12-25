@@ -374,8 +374,66 @@ class UiMarkupTest {
         assertTrue(say.matches("(?s)[A-Z\"].*[.?!]"), whose + ", " + card.title() + ": \"" + say + "\"");
         assertFalse(say.contains("%") || say.contains("{") || say.contains(" x "), card.title() + " says a formula: " + say);
         for (BattleHud.Fact f : card.facts()) assertTrue(kit.has(f.piece()), card.title() + ": " + f.piece());
+        whole(card, whose);
         BattleHud.card(cmd, kit, card, false);
         BattleHud.card(cmd, kit, card, true);
+    }
+
+    /** Nothing of a card is left out, and none of its lines is so wide in the client that it ends in dots ("the first hit on each of y...", his game, Dec 24). */
+    private void whole(BattleHud.Card card, String whose) {
+        Places p = kit.places;
+        int w = p.at("RpgCardS0").w();
+        String[] half = dev.fragment.rpg.stage.Words.halves(card.say() == null ? "" : card.say());
+        List<List<Lines.Run>> say = Lines.of(p, half[0], BattleHud.SAY_PX, w, "", a -> ""), why = Lines.of(p, half[1], BattleHud.WHY_PX, w, "", a -> "");
+        assertTrue(say.size() <= BattleHud.SAYS, whose + ", " + card.title() + ": its first sentence takes " + say.size() + " lines: " + half[0]);
+        assertTrue(why.size() <= BattleHud.WHYS, whose + ", " + card.title() + ": what explains it takes " + why.size() + " lines: " + half[1]);
+        for (List<Lines.Run> l : say) assertTrue(Lines.drawn(p, l, BattleHud.SAY_PX) <= w, whose + ", " + card.title() + ": " + l);
+        for (List<Lines.Run> l : why) assertTrue(Lines.drawn(p, l, BattleHud.WHY_PX) <= w, whose + ", " + card.title() + ": " + l);
+        Places.At foot = p.at("RpgCardDo"), end = p.at("RpgCardNote");
+        boolean note = card.note() != null && !card.note().isEmpty();
+        assertTrue(p.width(card.todo(), 18) * Lines.CLIENT <= (note ? foot.w() : end.left() + end.w() - foot.left()), whose + ", " + card.title() + ": \"" + card.todo() + "\"" + (note ? " beside \"" + card.note() + "\"" : ""));
+    }
+
+    /** Every evolution of every hero's spells on its card in a fight, at the first level and the last, with mana and without, and what a click on it can answer. */
+    @Test
+    void noLineOfACardEndsInDots() throws IOException {
+        Rules k = PageScenes.played();
+        k.set("RANGER", 1);
+        RulesData data = RulesData.defaults();
+        dev.fragment.rpg.rules.growth.Growth growth = dev.fragment.rpg.rules.growth.Growth.defaults(data);
+        Deck deck = new Deck(k, Actions.defaults(), look, kit);
+        List<Unit> foes = new ArrayList<>();
+        for (UnitDef d : data.enemies()) if (foes.size() < 5) foes.add(Unit.enemy(k, d, dev.fragment.rpg.rules.Run.plan(k).get(8), k.NORMAL, false, 1));
+        int cards = 0;
+        UICommandBuilder cmd = new UICommandBuilder();
+        for (String c : List.of("Tank", "Warrior", "Mage", "Healer", "Ranger")) for (int level : new int[]{1, 9, 15}) {
+            Unit u = Unit.hero(k, data.hero(c), level);
+            List<Skill> kit0 = new ArrayList<>(u.kit);
+            Skill sig = u.sig;
+            for (int slot = 0; slot < BattleHud.KEYS; slot++) {
+                Skill s = slot == Deck.POWER || slot == Deck.GUARD || slot == Deck.POTION ? null : Deck.skillAt(u, slot);
+                List<String> forms = new ArrayList<>(List.of(""));
+                if (s != null) growth.formsOf(s.name).forEach(f -> forms.add(f.id));
+                for (String form : forms) {
+                    if (!form.isEmpty()) {
+                        Skill m = growth.move(s.name, java.util.Map.of(s.name, form), java.util.Map.of(), c);
+                        if (slot == Deck.SIGNATURE) u.sig = m;
+                        else u.kit.set(kit0.indexOf(s), m);
+                    }
+                    for (double mana : new double[]{0, u.maxMana}) {
+                        u.mana = mana;
+                        u.sigc = mana > 0 ? 100 : 40;
+                        BattleHud.Card one = deck.card(u, c, slot, mana > 0 ? 2 : 0, foes);
+                        card(cmd, one, c + " " + level);
+                        whole(one.with(one.todo(), "Right-click: more"), c + " " + level + ", as it stands on the bar");
+                        cards++;
+                    }
+                    u.kit = new ArrayList<>(kit0);
+                    u.sig = sig;
+                }
+            }
+        }
+        assertTrue(cards > 400, cards + " cards");
     }
 
     /** Every class with the keys of the last two on, and every ally, level by level, with no mana, some and all of it. */

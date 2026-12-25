@@ -102,6 +102,44 @@ class PageTest {
         none(wrong);
     }
 
+    /** A spell the bar has no room for, whichever of a class comes and whichever four are carried, plain and in each form they can have: its own words, name and picture, and nothing cut. */
+    @Test
+    void everyNewSpellReads() {
+        List<String> wrong = new ArrayList<>();
+        int asked = 0;
+        for (String cls : HEROES) {
+            IntFunction<PageView.Seat> who = i -> S.seat(cls);
+            List<String> all = S.data.hero(cls).kit.stream().map(l -> l.skill.name).filter(n -> !n.equals("Strike")).toList();
+            for (String learned : all) {
+                List<String> others = all.stream().filter(n -> !n.equals(learned)).toList();
+                List<List<String>> fours = others.size() <= PageView.KNOWN ? List.of(others) : List.of(others.subList(0, 4), others.subList(others.size() - 4, others.size()));
+                for (List<String> four : fours) for (int form = -1; form < 3; form++) {
+                    Map<String, String> forms = new LinkedHashMap<>();
+                    for (String n : four) if (form >= 0 && S.growth.formsOf(n).size() > form) forms.put(n, S.growth.formsOf(n).get(form).id);
+                    Page.Learn p = S.learn(cls, 11, learned, four, forms, Map.of());
+                    assertEquals("Learn " + learned, p.title());
+                    assertFalse(p.learned().say().isBlank(), learned);
+                    for (int i = 0; i < p.has().size(); i++) {
+                        Page.Big b = p.has().get(i);
+                        String f = forms.get(four.get(i));
+                        assertEquals(f == null ? four.get(i) : f, b.name(), "by the name it has now");
+                        assertEquals(f == null ? null : "It was " + four.get(i), b.from());
+                        assertFalse(b.say().isBlank(), b.name() + " says nothing");
+                        assertTrue(S.kit.has(PageView.piece(S.kit, S.look, "Skill_", b.picture())) && !PageView.piece(S.kit, S.look, "Skill_", b.picture()).equals("Skill_Strike"), b.name() + " has no picture");
+                        assertEquals(learned + " takes " + b.name() + "'s place", Pages.comes(p, i));
+                    }
+                    assertEquals(learned + " is not learned", Pages.comes(p, p.has().size()));
+                    List<int[]> rects = PageView.rects(S.kit, p);
+                    assertEquals(p.has().size() + 1, rects.size());
+                    for (int i = 0; i < rects.size(); i++) assertEquals(i, PageView.at(S.kit, p, rects.get(i)[0] + rects.get(i)[2] / 2.0, rects.get(i)[1] + rects.get(i)[3] / 2.0));
+                    reads(cls + " learns " + learned + " beside " + p.has().stream().map(Page.Big::name).toList(), p, asked++ % 6 - 1, who, wrong);
+                }
+            }
+        }
+        assertTrue(asked > 60, asked + " pages");
+        none(wrong);
+    }
+
     /** Every card at each of its steps, and every pair, with the most a hero can hold under them. */
     @Test
     void everyCardReads() {
@@ -177,6 +215,15 @@ class PageTest {
                     SaveScenes.step(road, sim);
                     continue;
                 }
+                if (road.page() instanceof Page.Learn l) {                      // a spell the bar has no room for: those the hero has, then to keep them all
+                    List<String> has = new ArrayList<>(l.has().stream().map(b -> b.from() == null ? b.name() : b.from().substring("It was ".length())).toList());
+                    has.add(l.learned().name());
+                    assertEquals(road.choices().stream().map(Road.Choice::name).toList(), has, road.ask());
+                    if (first) reads(l.title() + ", level " + l.level(), l, asked.size() % 6 - 1, S.band(), wrong);
+                    asked.merge(Pages.LEARN, 1, Integer::sum);
+                    SaveScenes.step(road, sim);
+                    continue;
+                }
                 Page.Cards p = (Page.Cards) road.page();
                 List<String> parts = new ArrayList<>(p.tabs().stream().map(Page.Tab::name).toList());
                 p.cards().forEach(c -> parts.add(c.name()));
@@ -207,7 +254,7 @@ class PageTest {
                 SaveScenes.step(road, sim);
             }
         }
-        assertTrue(asked.getOrDefault(Pages.PICK, 0) > 40 && asked.getOrDefault(Pages.EVOLVE, 0) > 10, asked.toString());
+        assertTrue(asked.getOrDefault(Pages.PICK, 0) > 40 && asked.getOrDefault(Pages.EVOLVE, 0) > 10 && asked.getOrDefault(Pages.LEARN, 0) > 4, asked.toString());
         none(wrong);
     }
 

@@ -117,6 +117,16 @@ final class PageScenes {
         return pages.evolve(u, 0, level, can, spell, taken, held);
     }
 
+    /** A spell comes past the bar: four of the others carried, those named in the forms they have. */
+    Page.Learn learn(String cls, int level, String learned, List<String> carried, Map<String, String> forms, Map<String, Integer> held) {
+        Unit u = hero(cls, level);
+        dev.fragment.rpg.rules.Skill it = null;
+        List<dev.fragment.rpg.rules.Skill> has = new ArrayList<>();
+        for (var l : u.def.kit) if (l.skill.name.equals(learned)) it = l.skill;
+        for (String n : carried) for (var l : u.def.kit) if (l.skill.name.equals(n)) has.add(l.skill);
+        return pages.learn(u, 0, level, it, has, forms, held, true);
+    }
+
     private static Map<String, Integer> held(Object... o) {
         Map<String, Integer> m = new LinkedHashMap<>();
         for (int i = 0; i < o.length; i += 2) m.put((String) o[i], (Integer) o[i + 1]);
@@ -230,6 +240,14 @@ final class PageScenes {
         UICommandBuilder now = page(evo, evo.tabs().size(), null, mage);
         PageView.taken(now, kit, look, evo, 0, 9000, false);
         l.add(new HudScenes.Named("evolve_taken", now));
+        Page.Learn hole = learn("Mage", 11, "Black Hole", List.of("Fireball", "Frost Bolt", "Lava Wave", "Earth Armor"), Map.of("Frost Bolt", "Ice Coffin", "Fireball", "Fire Hawk"), Map.of()),
+                sanctuary = learn("Healer", 9, "Sanctuary", List.of("Mend", "Smite", "Circle", "Ward"), Map.of("Mend", "Firefly"), Map.of());
+        l.add(new HudScenes.Named("learn_mage", page(hole, -1, null, mage)));
+        l.add(new HudScenes.Named("learn_raised", page(hole, 1, null, mage)));
+        l.add(new HudScenes.Named("learn_keep", page(sanctuary, 4, null, healer)));
+        UICommandBuilder learned = page(hole, 1, null, mage);
+        PageView.taken(learned, kit, look, hole, 1, 90, false);
+        l.add(new HudScenes.Named("learn_taken", learned));
         for (int t : new int[]{0, 220, 330, 420, 540, 700, 790, 835, 880, 970, 1105, 1150}) l.add(new HudScenes.Named("evolves_" + String.format("%04d", t), evolves(t)));
         Asks[] found = new Asks[6];
         int[] raise = {1, -1, 0, 1, -1, 0};

@@ -2101,7 +2101,7 @@ final class OnFoot implements Questions.Host {
         try {
             Vector3d me = band.members.get(band.mine).pos;
             double yaw = headYaw(store, player.getReference());
-            cards = Roadside.page(look, q) instanceof dev.fragment.rpg.stage.Page.Cards;
+            cards = PageView.large(Roadside.page(look, q));
             List<Motif.Who> others = new ArrayList<>();
             for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) others.add(Motif.Who.hero(name(i), band.members.get(i).pos, band.goes(i)));
             int whose = learners.open();

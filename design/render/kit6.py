@@ -2191,6 +2191,14 @@ def leaf_row(on=False, n=40):
 
 
 @kept
+def shade(n=28):
+    """The shade over an enemy's plate that a raised move cannot reach: the plate's own shape, corners and all. A 9-slice."""
+    q = Sheet(n, n)
+    q.lay((5, 7, 12), q.poly(eight(0.5, 0.5, n - 0.5, n - 0.5, 6)) * 0.66)
+    return q.done(true=True)
+
+
+@kept
 def pill_wood(n=30):
     """A small tag of wood for a price or a number. A 9-slice."""
     q = Sheet(n, n)
@@ -2341,6 +2349,8 @@ def pieces(only=()):
         src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_)).read() for f_ in ("brush3.py", "paint3.py", "paint4.py"))
         o["El_Steel"] = (figure("icon", "blade", hashed(src)).resize((24 * S, 24 * S), Image.LANCZOS), 0)          # a blow of no element
         o["WardPip_On"], o["WardPip_Off"] = (ward_pip(True), 0), (ward_pip(False), 0)
+    if want("Shade"):
+        o["Shade"] = (shade(), 10)
     if want("PaperHead", "PaperSide", "PaperFoot", "Plank_", "LeafRow", "LeafOn", "PillWood"):
         for k in PAGES:
             for part, im in zip(("Head", "Side", "Foot"), leaf(k)):

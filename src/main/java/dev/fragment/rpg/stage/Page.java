@@ -31,6 +31,13 @@ public sealed interface Page {
      */
     record Cards(int seat, int level, String title, List<Tab> tabs, int tab, List<Big> cards, String side, List<Held> held, String hint) implements Page { }
 
+    /**
+     * A spell comes that the bar has no room for (Dec 24). learned: it, as a large card; has: what the hero carries beside their Strike as it is now (an evolved one with its
+     * new name and picture; from: what it was), each a small card with its first sentence; keep: what the last choice says; hint: what to do while nothing is raised. The
+     * question's choices are those they have, in the bar's order, then to keep them all.
+     */
+    record Learn(int seat, int level, String title, Big learned, List<Big> has, String keep, String hint) implements Page { }
+
     record Tab(String picture, String name) { }
 
     /**
