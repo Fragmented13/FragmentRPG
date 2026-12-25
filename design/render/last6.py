@@ -2010,6 +2010,42 @@ WORN["stone hands"] = (stone_hands, "body", False)
 PROPS.update({"War_Horn": war_horn, "Cross_X": cross_x, "Ice_Breaks": ice_breaks, "Geyser": geyser})
 
 
+# ================================================================================================ 9. what older hands built well and painted flat
+def _ramp(c):
+    """Seven tones of one colour: its shadows go toward violet, its lights toward the sun."""
+    c = np.array(c[:3], float)
+    mix = lambda a, b, k: np.array(a, float) * (1 - k) + np.array(b, float) * k
+    out = [mix(c * 0.17, (22, 14, 36), 0.35), mix(c * 0.38, (34, 22, 54), 0.20), mix(c * 0.68, (44, 30, 64), 0.08), c, mix(c, (255, 240, 200), 0.26), mix(c, (255, 248, 224), 0.56), mix(c, (255, 255, 250), 0.86)]
+    return ["#%02x%02x%02x" % tuple(int(round(min(255, max(0, v)))) for v in t) for t in out]
+
+
+def repainted(make, **how):
+    """The same thing in the same blocks, each flat fill of it painted as today's are: planes of light, a lit rim, grain, shadows of another hue. What is light itself stays light."""
+    import worn4
+
+    def again(body=None):
+        r = make(body or worn4.PERSON)
+        for i, n in enumerate(r.root.walk()):
+            s, f = n.shape, getattr(n.shape, "painter", None)
+            if s.kind != "box" or f is None or getattr(f, "__qualname__", "") != "plain.<locals>.paint" or s.shading == "fullbright" or min(sorted(s.size)[1:]) < 4:
+                continue
+            c = f.__closure__[0].cell_contents
+            s.painter = matter(s.size, _ramp(c), 3 + sum(int(v) for v in s.size) % 5, **dict(dict(base=0.46, rise=0.18, planes=(9.0, 0.10), rim=0.28, grain=0.07), **how))
+        return r
+    again.__doc__, again.__name__ = make.__doc__, make.__name__
+    return again
+
+
+def _older():
+    """The words of worn4 and worn5 whose boxes were single colours."""
+    import worn4
+    import worn5
+    grained = dict(planes=(7.0, 0.13), grain=0.12)
+    return {"ribbon": (repainted(worn4.ribbon, planes=(5.0, 0.12)), "feet", True), "nail": (repainted(worn4.nail, **grained), "feet", True),
+            "sword": (repainted(worn5.sword), "body", False), "door": (repainted(worn5.door, **grained), "feet", False), "spear": (repainted(worn5.spear, **grained), "feet", False),
+            "dish": (repainted(worn5.dish, spots=(4.0, 0.22, -0.12)), "head", False), "flask": (repainted(worn5.flask), "feet", False), "bump": (repainted(worn5.bump, planes=(6.0, 0.16)), "feet", False)}
+
+
 # ------------------------------------------------------------------------------------------------ into the pack
 def _built(make, body=PERSON):
     try:

@@ -871,6 +871,7 @@ def export():
     W.WORN.update(marks6.WORN)
     W.WORN.update(wards6.WORN)
     W.WORN.update(last6.WORN)
+    W.WORN.update(last6._older())          # (the same things as before, painted as today's are)
     for word in wards6.SHIELDS:                                                 # these it writes itself, with their hits and their breaks
         W.WORN.pop(word, None)
     W.MOTES.update(MOTES)
