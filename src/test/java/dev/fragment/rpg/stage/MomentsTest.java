@@ -473,6 +473,77 @@ class MomentsTest {
         }
     }
 
+    /**
+     * However a boss falls as the last of them, alone or its whole company with it, by a blow or by a tester's word (/rpg win), its fall is told first and the won scene
+     * goes on from its last picture: nothing is given back between the two, by a cue or by the clock.
+     */
+    @Test
+    void theWonSceneFollowsTheFallHoweverItFell() {
+        for (Rules r : List.of(Rules.before(), lands())) for (String boss : List.of(Unit.BRUTE, Unit.CHIEFTAIN, "Great Void Eye")) for (int company : new int[]{0, 2}) for (int after : new int[]{0, 2, 5}) {
+            Segment seg = lastOf(r.copy(), boss, company, after, 7);
+            assertTrue(followed(seg, boss + " with " + company + " after " + after), "no fall: " + seg.beats);
+        }
+        int fell = 0;
+        for (String boss : List.of(Unit.BRUTE, Unit.CHIEFTAIN, "Hedera", "Firesteel Golem", "Feastmaster", "Voidtaken Bear", "Great Void Eye")) for (int company : new int[]{0, 2}) for (int seed = 1; seed <= 3; seed++) {
+            Segment seg = lastOf(lands(), boss, company, 100000, seed);
+            if (followed(seg, boss + " with " + company + ", " + seed)) fell++;
+        }
+        assertTrue(fell > 8, "only " + fell + " bosses fell last in the fights played");
+        System.out.println("bosses that fell as the last of them in fights played by lot: " + fell + " of 42");
+    }
+
+    /** Does the won scene of this segment follow a boss's fall, and on its last picture? False: no boss falls in it as the last of them, or it is lost. */
+    private static boolean followed(Segment seg, String who) {
+        Beat fall = null, won = null;
+        for (Beat b : seg.beats) {
+            if (b.scene() && b.once != null && b.once.endsWith("/" + Moments.FALLS)) fall = b;
+            if (b.name.startsWith(StagePlayer.SCENE + "won")) won = b;
+        }
+        if (fall == null || won == null) return false;
+        String where = who + ": " + seg.beats;
+        if (fall.length == M.scene(fall.name.substring(StagePlayer.SCENE.length()).split(" ")[0]).length()) return false;       // (others still stood: the fight went on, with the picture given back)
+        assertEquals(fall.end(), won.start, where);
+        Clock k = new Clock(seg, c -> false);
+        for (int t = 0; t <= won.start + 2 * TICK; t += TICK) k.tick(t);
+        assertEquals(List.of(), k.late, where);
+        assertTrue(k.held.has(Held.Thing.CAMERA) && k.held.has(Held.Thing.PANELS), where);
+        for (Cue c : seg.cues) {
+            if (c.at < fall.start || c.at > won.start + 66) continue;
+            assertFalse(c.kind == Cue.Kind.SCENE && (c.what.equals("overview") || c.what.equals("panels") && c.to > 0) || c.kind == Cue.Kind.CAMERA && !c.what.equals("jolt"), where + ": " + c);
+        }
+        return true;
+    }
+
+    /** The last of a boss's fight; after so many orders /rpg win ends it: they all are at 0, and whoever's turn it is guards. */
+    private static Segment lastOf(Rules k, String boss, int company, int after, long seed) {
+        dev.fragment.rpg.rules.Stage st = Run.plan(k).get(12);
+        String kind = "Tank+Warrior+Mage+Healer";
+        List<Unit> party = Run.party(k, Parties.heroes(D, kind), Parties.allies(D, kind), 9), foes = new ArrayList<>();
+        Run.stand(k, party);
+        if (k.grows()) for (Unit p : party) if (p.hero) Grown.put(k, D.growth(), p, null);
+        foes.add(Unit.enemy(k, D.enemy(boss), st, k.NORMAL, false, 1));
+        for (String e : List.of("Trork Warrior", "Trork Doctor Witch").subList(0, company)) foes.add(Unit.enemy(k, D.enemy(e), st, k.NORMAL, false, 1));
+        StagePlayer stage = new StagePlayer(k, A, options(false, Set.of()));
+        Fight f = new Fight(k, D, party, foes, new Rng(seed), new Supplies(2), stage);
+        stage.watch(f.party, f.foes);
+        SimPlayer player = new SimPlayer(k, D);
+        int orders = 0;
+        while (true) {
+            Unit u = f.advance();
+            Segment seg = stage.take();
+            if (u == null) return seg;
+            if (orders++ < after || f.asks() != Fight.Ask.ORDER) {
+                Plays.answer(f, player, u);
+                continue;
+            }
+            for (Unit e : f.foes) {
+                e.affix = null;
+                e.hp = 0;
+            }
+            f.act(dev.fragment.rpg.rules.Order.guard());
+        }
+    }
+
     /** A fight is won in three sizes, and no two fights running end the same way; a small one is over in two seconds, and then he walks. */
     @Test
     void noTwoFightsRunningAreWonTheSameWay() {

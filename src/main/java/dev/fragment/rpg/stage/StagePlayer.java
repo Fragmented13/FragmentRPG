@@ -1472,6 +1472,7 @@ public final class StagePlayer implements FightLog {
         over = true;
         won = win;
         put(at, Cue.Kind.MARK, "clear", null, null, 0, NONE, NONE, null);
+        if (wins && win) lasts(at);
         if (!wins || !win) put(at, Cue.Kind.CAMERA, "overview", null, null, actions.cameraReturn, NONE, NONE, null);       // (a won scene goes on from the last picture of its boss's fall)
         put(at, Cue.Kind.PANEL, "skillbar-away", null, null, 0, NONE, NONE, null);
         put(at, Cue.Kind.PANEL, "result", null, null, 0, NONE, NONE, win ? "won" : "lost");
@@ -1482,6 +1483,16 @@ public final class StagePlayer implements FightLog {
         cursor = at;                    // the scene plays under the banner, from the same moment
         play(win ? moments.won(Moments.starOf(foes), opt.won) : moments.scene("lost"), win ? null : fallen, null);
         cursor = Math.max(cursor, at + actions.small("end", opt.speed));
+    }
+
+    /** The fall that won the fight goes on until the won scene begins, should anything be told between the two: the clock (Held) gives nothing back before that. */
+    private void lasts(int until) {
+        for (int i = beats.size() - 1; i >= 0; i--) {
+            Beat b = beats.get(i);
+            if (b.once == null || !b.once.endsWith("/" + Moments.FALLS)) continue;
+            if (b.end() < until) beats.set(i, new Beat(b.name, b.unit, b.move, b.start, until - b.start, b.settleAt, b.once));
+            return;
+        }
     }
 
     // ---- the moments round a fight (rpg/moments.json)
@@ -1827,7 +1838,8 @@ public final class StagePlayer implements FightLog {
             act = null;
             if (x.grown != null && x.grown.loose) evolved.build(x);
             else if (x.skill == null) {
-                if (!x.payback && !x.free && x.power == null) buildGuard(x);
+                if (wins) sync(x.actor, begin(0));          // the last of them has fallen already (/rpg win, whose turn ends in a Guard): nobody is seen to guard after that
+                else if (!x.payback && !x.free && x.power == null) buildGuard(x);
             } else build(x);
             tricked.addAll(x.tricks);           // what no blow of it could tell has a beat of its own
             if (freed != null) tag(freed, cursor, Set.of(), false);        // what was on the giant, that last blow's too, goes with its fight
