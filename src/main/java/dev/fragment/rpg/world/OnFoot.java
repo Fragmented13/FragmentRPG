@@ -1109,7 +1109,10 @@ final class OnFoot implements Questions.Host {
         slated = true;
         hud.send(cmd);
         note(t);
-        if (b.fight.result.win) piece("what they won", () -> spoils(store, b, t, now));
+        if (b.fight.result.win) {
+            piece("he looks along the road", () -> looksOn(store, me));
+            piece("what they won", () -> spoils(store, b, t, now));
+        }
         if (!b.fight.result.win && journey.step() != Journey.Step.OVER) {      // the band has carried him back to last night's fire, or to the gate
             clearSite(store);
             Clearing back = realm.clearings().get(startAt());
@@ -1122,6 +1125,51 @@ final class OnFoot implements Questions.Host {
             piece("they are helped up", () -> between.carried(ember[0], way));
         }
         onward();
+    }
+
+    /** Where a thing the band has put up stands when he has his own eyes back: so far from them, so far off the way he looks (his picture is 96 degrees wide: its middle half ends at 29, and a thing a block wide at five blocks takes 11 to each side). */
+    private static final double[] ASIDE = {5, 5.8, 6.6, 4.5}, OFF = {41, 45, 50, 56};
+
+    /**
+     * A won fight's scene is over and he has his own eyes back: he stands where he stood, looks along the way out of here, and the band's standard and what it took of a
+     * boss stand at the side of that way (seen Dec 24: the pole right before his eyes, and after the boss he looked at his friends). The picture is cut to: the lens stood before his face.
+     */
+    private void looksOn(Store<EntityStore> store, Ref<EntityStore> me) {
+        int c = siteAt >= 0 && siteAt < realm.clearings().size() ? siteAt : Stops.before(index(), realm.size());
+        float yaw = realm.clearings().get(c).yawOut();
+        Vector3d at = new Vector3d(band.members.get(band.mine).pos), eye = new Vector3d(at).add(0, 1.6, 0);
+        Battle.placeFacing(store, me, at, yaw);
+        if (out) easeAt = System.currentTimeMillis() + 120;             // (his head has turned by then)
+        List<Vector3d> taken = new ArrayList<>();
+        for (int i = 0; i < band.members.size(); i++) if (i != band.mine && band.members.get(i).live()) taken.add(band.members.get(i).pos);
+        int nth = 0, stands = 0;
+        for (Runner r : runners) {
+            if (!(r instanceof PieceCue p) || !p.keep || !p.look.stays() || !p.there()) continue;
+            Vector3d to = aside(at, eye, yaw, nth++ % 2 == 0 ? 1 : -1, taken);
+            if (to == null) {
+                p.goes(System.currentTimeMillis());                     // no room beside the way: it goes
+                continue;
+            }
+            taken.add(to);
+            p.moves(to, PieceCue.toward(to, eye));
+            stands++;
+        }
+        log("he looks along the road out of clearing %d, %d things of the scene beside it, %d had no room", c, stands, nth - stands);
+    }
+
+    /** A place at the side of the way he looks, on one side first and then the other, seen from his eyes and with nobody in it; null if there is none. */
+    private Vector3d aside(Vector3d at, Vector3d eye, float yaw, int first, List<Vector3d> taken) {
+        for (double far : ASIDE) for (int side : new int[]{first, -first}) for (double off : OFF) {
+            double a = yaw - side * Math.toRadians(off);
+            Vector3d p = new Vector3d(at.x - Math.sin(a) * far, at.y, at.z - Math.cos(a) * far);
+            double y = Feet.floor(world, p.x, at.y, p.z, 1.3, 1.6);
+            if (Double.isNaN(y)) continue;
+            p.y = y;
+            boolean free = true;
+            for (Vector3d t : taken) free &= Math.hypot(t.x - p.x, t.z - p.z) > 1.7;
+            if (free && Feet.free(world, eye, new Vector3d(p).add(0, 1.2, 0)) > 0.97) return p;
+        }
+        return null;
     }
 
     /** What the fight gave bursts up where the last of them lay and flies to the band, while he walks on already (stage.Spoils). */
@@ -1919,6 +1967,11 @@ final class OnFoot implements Questions.Host {
     private final Grows grows = new Grows(this);
     /** Gates, a camp's lamps and fire, the journey's end. */
     final Between between = new Between(this);
+
+    /** Whether the lens is somewhere else than in his eyes, on the road. */
+    boolean away() {
+        return out && state != State.FIGHT && state != State.DONE;
+    }
 
     /** A page is closed on which spells of theirs have become others: the camera is on that hero while it is shown, and then the journey goes on. False: nothing to show. */
     private boolean shows(int seat, List<String> forms) {

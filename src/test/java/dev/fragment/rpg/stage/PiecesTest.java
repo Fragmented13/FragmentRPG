@@ -94,7 +94,7 @@ class PiecesTest {
                 else if (word.equals("Trophy_{trophy}")) for (Moments.Star x : Moments.defaults().stars().values()) assertNotNull(P.look("Trophy_" + x.trophy()), where);
                 else assertNotNull(P.look(word), where);
                 if (b.str("else") != null) assertNotNull(P.look(b.str("else")), where);
-                assertTrue(Set.of("it", "band", "before", "picture", "hero", "each", "down", "foe").contains(b.str("where")), where + " stands nowhere: " + b.str("where"));
+                assertTrue(Set.of("it", "band", "before", "picture", "end", "other end", "hero", "each", "down", "foe").contains(b.str("where")), where + " stands nowhere: " + b.str("where"));
             }
         }
         assertTrue(n > 25, "only " + n);

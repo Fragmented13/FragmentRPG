@@ -57,8 +57,85 @@ final class SceneCue {
             }
             case "slow" -> b.runners.add(new Slow(b, (float) c.to, now, c.lasts));
             case "piece" -> piece(b, u, c, now);
+            case "arc" -> {
+                clean(b);
+                arc(b, c.text);
+            }
             case "lift" -> lift(b, now);
             default -> Quiet.note("a scene cue with nothing to do: " + c.what);
+        }
+    }
+
+    /**
+     * A won scene begins clean: what the fight has left on the bodies (a block of ice, stones, wards, statuses, dice), on the ground (frost, fire, craters) and in the air
+     * is gone before its first picture (he saw the band stand in it twice, Dec 24). Whoever is still on the way home from a blow is where he is to stand (arc).
+     */
+    static void clean(Battle b) {
+        for (int i = b.runners.size() - 1; i >= 0; i--) {
+            Runner r = b.runners.get(i);
+            if (!(r instanceof WornCue || r instanceof FormCue || r instanceof MoteCue || r instanceof WaveCue || r instanceof GroundCue || r instanceof Prop.Standing || r instanceof EffectCue.Flight || r instanceof EffectCue.Trail
+                    || r instanceof EffectCue.Wave || r instanceof MoveCue.Spin || r instanceof MoveCue.Way || r instanceof MoveCue.Slide)) continue;
+            b.runners.remove(i);
+            try {
+                r.drop();
+            } catch (RuntimeException e) {
+                Quiet.once("clearing what a fight left", e);
+            }
+        }
+        for (BattleUnit u : b.party) {
+            u.way = null;
+            u.spin = null;
+            u.slide = null;
+        }
+    }
+
+    /** Those of the band who stand take their places for the picture (stage.Shots.arc), each looking into the lens. Where one of the places has no ground they stay as they stood. */
+    private static void arc(Battle b, String shot) {
+        Moments.Shot s = Moments.defaults().shot(shot);
+        if (s == null || b.arena == null || b.eyeLane == null) return;
+        List<BattleUnit> who = new ArrayList<>();
+        List<Stage.Seat> seats = new ArrayList<>();
+        int mine = 0;
+        for (BattleUnit u : b.party) {
+            if (u.place == null || !u.live() || u.down) continue;
+            if (u.player) mine = who.size();
+            who.add(u);
+            seats.add(u.place);
+        }
+        List<double[]> to = Shots.arc(s, seats, mine, b.eyeLane[1]);
+        List<Vector3d> at = new ArrayList<>();
+        for (int i = 0; i < who.size(); i++) {
+            Vector3d p = b.arena.at(to.get(i)[0], to.get(i)[1], 0);
+            double y = Feet.floor(b.world, p.x, who.get(i).seat.y, p.z, 1.3, 1.6);
+            if (Double.isNaN(y)) {
+                Quiet.note("no ground for a place in the band's picture: they stay where they stood");
+                return;
+            }
+            p.y = y;
+            at.add(p);
+        }
+        double f = 0, r = 0;
+        for (Stage.Seat x : seats) {
+            f += x.f() / seats.size();
+            r += x.r() / seats.size();
+        }
+        Vector3d eye = b.arena.at(f + s.ahead(), r + (b.eyeLane[1] >= r ? 1 : -1) * s.side(), 0);
+        Store<EntityStore> store = b.store();
+        for (int i = 0; i < who.size(); i++) {
+            BattleUnit u = who.get(i);
+            Vector3d p = at.get(i);
+            float yaw = Battle.yawToward(p, eye);
+            u.place = u.place.at(to.get(i)[0], to.get(i)[1]);
+            u.pos.set(p);
+            u.yaw = yaw;
+            if (u.player) {
+                Battle.placeFacing(store, u.ref, p, yaw);
+                continue;
+            }
+            TransformComponent tc = store.getComponent(u.ref, TransformComponent.getComponentType());
+            if (tc != null) tc.setPosition(u.origin(p));
+            Battle.turn(store, u.ref, yaw);
+            Battle.pose(store, u.ref, false);
         }
     }
 
@@ -171,6 +248,10 @@ final class SceneCue {
     static void panels(Battle b, boolean shown) {
         UICommandBuilder cmd = new UICommandBuilder();
         for (String panel : PANELS) BattleHud.show(cmd, panel, shown);
+        if (!shown) {                                   // (they come and go by themselves with the turns; but a fight won out of a turn, /rpg win, left them standing before a boss's fall)
+            BattleHud.barShown(cmd, false);
+            BattleHud.cardShown(cmd, false);
+        }
         b.hud.send(cmd);
     }
 
