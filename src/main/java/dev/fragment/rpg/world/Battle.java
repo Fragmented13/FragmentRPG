@@ -53,6 +53,7 @@ import dev.fragment.rpg.rules.Skill;
 import dev.fragment.rpg.rules.Supplies;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
+import dev.fragment.rpg.rules.growth.Grown;
 import dev.fragment.rpg.stage.Actions;
 import dev.fragment.rpg.stage.Beat;
 import dev.fragment.rpg.stage.Road;
@@ -3169,6 +3170,7 @@ final class Battle {
         }
         BattleUnit now = acting == null ? null : of(acting);
         String tag = now == null ? null : acting.side == Unit.PARTY ? now.shown() + "'s turn" : now.shown();
+        for (BattleUnit u : party) if (Grown.actsNow(u.unit)) tag = u.shown() + " acts again!";
         BattleHud.rail(cmd, kit, roundNo, list, at, tag, look.pics());
     }
 

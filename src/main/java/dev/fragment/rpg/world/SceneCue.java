@@ -62,6 +62,9 @@ final class SceneCue {
                 gone(u, now);
             }
             case "arc" -> {
+                end(b, Slow.class);
+                b.timeRuns(now);                // (the last blow's slow time: the client's lens goes by it too, and the cut to the band was a swing of five pictures; his game, Dec 24)
+                b.held.back(Held.Thing.TIME);
                 clean(b);
                 arc(b, c.text);
             }
@@ -384,8 +387,21 @@ final class SceneCue {
             return;
         }
         if (free < 1) eye = new Vector3d(at).lerp(eye, free);
+        eye.y += Shots.rise(new double[]{eye.x, eye.y, eye.z}, new double[]{at.x, at.y, at.z}, feet(b, s.band() ? null : u, eye),
+                (p, q) -> Feet.free(b.world, new Vector3d(p[0], p[1], p[2]), new Vector3d(q[0], q[1], q[2])) >= 1);
         b.camera.shot(eye, at, speed);
         looks(b, true, System.currentTimeMillis());
+    }
+
+    /** What has to be seen of one body, or of the whole band (null), down at the ground: its middle and both its sides, across the way it is looked at. */
+    private static List<double[]> feet(Battle b, BattleUnit u, Vector3d eye) {
+        List<double[]> out = new ArrayList<>();
+        for (BattleUnit o : u == null ? b.party : List.of(u)) {
+            if (o.place == null || !o.live() || u == null && o.down) continue;
+            double dx = o.pos.x - eye.x, dz = o.pos.z - eye.z, d = Math.max(1e-6, Math.hypot(dx, dz)), half = 0.7 * o.place.size().halfWide();
+            for (int k = -1; k <= 1; k++) out.add(new double[]{o.pos.x - dz / d * half * k, o.pos.y + 0.4, o.pos.z + dx / d * half * k});
+        }
+        return out;
     }
 
     // ---- what runs

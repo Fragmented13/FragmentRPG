@@ -216,6 +216,8 @@ final class Trials {
         /** He starts the game: a new connection, let in, his client ready. */
         void comes() {
             if (!waits(() -> Universe.get().getPlayer(id) == null, 10)) fault("%s cannot come back: the server still has him", called);
+            brought = FootSaves.isOut(id) && FootSaves.any(id) && Homes.on();
+            reminded = false;
             int before = READY.getOrDefault(id, 0);
             bot = new Robot(id, called);
             PlayerRef p;
@@ -341,6 +343,12 @@ final class Trials {
 
         /** At home again, whatever happened: everything of his is his, his screen is his own, he stands where he stood and nobody of ours stands about. */
         void isHome(String when) {
+            if (brought) {                                              // he had quit in the middle of a journey: he is brought to the island, and from there his own world is one word away
+                brought = false;
+                if (!onIsland(when + ", brought home")) return;
+                reminded = waits(() -> bot.chat.stream().anyMatch(s -> s.contains("saved")), 4);
+                says("rpg home back");
+            }
             if (!waits(() -> world() != null && world().getName().equals(home), 20)) {
                 fault("%s: he is not at home but in %s", when, world() == null ? "no world" : world().getName());
                 return;
@@ -353,6 +361,14 @@ final class Trials {
             if (!waits(() -> on((store, ref, w) -> Own.others(store)).equals(others), 6)) fault("%s: others in his world: were %s, are %s", when, others, now);
             Vector3d at = on((store, ref, w) -> new Vector3d(store.getComponent(ref, TransformComponent.getComponentType()).getPosition()));
             if (OnFoot.flat(at, stood) > 1.5 || Math.abs(at.y - stood.y) > 2) fault("%s: he stands at %.1f %.1f %.1f, not where he stood (%.1f %.1f %.1f)", when, at.x, at.y, at.z, stood.x, stood.y, stood.z);
+        }
+
+        /** He came back into the game from the middle of a journey: he is going to be brought home. And whether he was told there that it is saved. */
+        private boolean brought, reminded;
+
+        /** Whether somebody has told him, since he came, that his journey is saved. */
+        boolean reminded() {
+            return reminded || bot.chat.stream().anyMatch(s -> s.contains("saved"));
         }
 
         /** On the island between two journeys: he has his own things there, and nothing of a fight's or a journey's on his screen. */
@@ -641,7 +657,7 @@ final class Trials {
             a.isHome(when);
             if (before == null) fault("%s: no journey is saved", when);
             else {
-                if (a.bot.chat.stream().noneMatch(s -> s.contains("saved"))) fault("%s: nobody tells him that his journey is saved: %s", when, a.bot.chat);
+                if (!a.reminded()) fault("%s: nobody tells him that his journey is saved: %s", when, a.bot.chat);
                 if (!same(before).equals(same(a.save()))) fault("%s: the saved journey is another now", when);
             }
             if (!a.sets("rpg journey")) return;
@@ -1010,7 +1026,7 @@ final class Trials {
             }
             a.isHome(when);
             if (before == null || !same(before).equals(same(a.save()))) fault("%s: the journey is not saved as it was", when);
-            if (a.bot.chat.stream().noneMatch(s -> s.contains("saved"))) fault("%s: nobody tells him: %s", when, a.bot.chat);
+            if (!a.reminded()) fault("%s: nobody tells him: %s", when, a.bot.chat);
             if (!a.sets("rpg journey")) return;
         }
         a.hands.quick = false;
@@ -1194,7 +1210,7 @@ final class Trials {
             if (p.getProperty("fight") == null) {
                 if (before == null) fault("%s: no journey is saved", when);
                 else if (!same(before).equals(same(a.save()))) fault("%s: the saved journey is another now", when);
-                if (a.bot.chat.stream().noneMatch(s -> s.contains("saved"))) fault("%s: nobody tells him that his journey is saved: %s", when, a.bot.chat);
+                if (!a.reminded()) fault("%s: nobody tells him that his journey is saved: %s", when, a.bot.chat);
                 if (a.sets("rpg journey") && before != null && !waits(() -> same(before).equals(same(a.save())), 3)) {
                     say("saved before: %s", before);
                     say("saved after: %s", a.save());
@@ -1344,6 +1360,17 @@ final class Trials {
         if (!a.sets("rpg journey jump 3 4 1 " + (words.length > 0 ? words[0] : "11"))) return;
         if (!a.plays(300, (o, b) -> o == null || o.journey.step() == Journey.Step.OVER)) fault("the last fight never ended the journey: %s", a.where());
         else if (a.foot() != null && !a.foot().journey.end().won()) fault("the last boss fell and the journey is not won");
+        if (!waits(() -> a.foot() == null || a.foot().between.ending(), 30) || a.foot() == null) {
+            fault("the last gate never stood: %s", a.where());
+        } else {
+            for (int i = 0; i < 6; i++) {                               // (the band stands before it, each in a place of their own, all the time it is looked at)
+                sleep(700);
+                String wrong = a.foot() == null ? null : a.on((store, ref, w) -> a.foot() == null ? null : a.foot().crowd());
+                if (wrong == null) continue;
+                fault("before the last gate: %s", wrong);
+                break;
+            }
+        }
         if (!waits(() -> a.foot() == null, 60)) fault("the page of the end never goes: %s", a.where());
         fromIsland(a, "home after the won journey");
         a.isHome("home after the won journey");

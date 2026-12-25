@@ -484,4 +484,21 @@ class ShotsTest {
         }
         assertEquals(5, M.stars().get("Trork Chieftain") == null ? 0 : 5);
     }
+
+    /** A block of a ruin stands right before the lens (his game, Dec 24: the Void Guardian without legs): the eye rises until it sees them to the feet, and no farther; with nothing there it stays. */
+    @Test
+    void theEyeRisesOverABlockBeforeTheLens() {
+        double[] eye = {0, 1.5, 0}, at = {0, 2.4, 7};
+        List<double[]> feet = List.of(new double[]{-0.7, 0.4, 7}, new double[]{0, 0.4, 7}, new double[]{0.7, 0.4, 7});
+        for (double tall : new double[]{0, 1, 1.5}) for (double far : new double[]{0.8, 1.5, 3}) {
+            double[] low = {-1, 0, far}, high = {1, tall, far + 1};
+            Shots.Clear c = (a, b) -> tall == 0 || !Shots.crosses(a, b, low, high);
+            double up = Shots.rise(eye, at, feet, c);
+            for (double[] f : feet) assertTrue(c.between(f, new double[]{0, 1.5 + up, 0}), "a block " + tall + " high " + far + " before the lens hides the feet");
+            if (tall == 0) assertEquals(0, up);
+            if (up > 0) assertTrue(feet.stream().anyMatch(f -> !c.between(f, new double[]{0, 1.5 + up - 0.35, 0})), "it rises farther than it has to");
+        }
+        Shots.Clear roof = (a, b) -> Math.max(a[1], b[1]) < 1.6;                // nothing is seen from higher up: it stays where it was put
+        assertEquals(0, Shots.rise(eye, new double[]{0, 1, 7}, List.of(new double[]{0, 1.7, 7}), roof));
+    }
 }

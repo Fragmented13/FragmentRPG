@@ -231,6 +231,7 @@ final class OnFoot implements Questions.Host {
         }
         if (!bandComes(store, me, from)) return;
         Journeys.put(this);
+        FootSaves.out(id, true);
         String why;
         try {
             why = setUp(store, me);
@@ -394,6 +395,28 @@ final class OnFoot implements Questions.Host {
         return p;
     }
 
+    /** A tester's step (/rpg journey here): he stands on the way in, a few steps before what waits for him, and looks at it. Null, or why not. */
+    String here(Store<EntityStore> store) {
+        Ref<EntityStore> me = player.getReference();
+        if (state != State.WALK || guide.next() == null || me == null || !me.isValid()) return "Nothing waits for you just now.";
+        int c = guide.next().clearing();
+        Vector3d goal = site != null && siteAt == c && !site.kind().equals("fork") ? site.fightAt() : spot(guide.aim());
+        float in = realm.clearings().get(c).yawIn();
+        for (double back : new double[]{12, 10, 8, 14, 6}) {
+            Vector3d p = new Vector3d(goal.x + Math.sin(in) * back, goal.y, goal.z + Math.cos(in) * back);
+            double y = Feet.floor(world, p.x, p.y, p.z, 4, 6);
+            if (Double.isNaN(y)) continue;
+            p.y = y;
+            realm.live(p);
+            float yaw = Realm.yaw(goal.x - p.x, goal.z - p.z);
+            Battle.placeFacing(store, me, p, yaw);
+            band.gather(store, p, yaw);
+            log("a tester's step to %.0f %.0f %.0f, before clearing %d", p.x, p.y, p.z, c);
+            return null;
+        }
+        return "There is no ground to stand on before what waits.";
+    }
+
     /** The class's weapon in every slot of the emptied hotbar: whichever key was pressed last, it is in his hand. */
     private void arm(Store<EntityStore> store, Ref<EntityStore> me) {
         InventoryComponent.Hotbar hb = Hotbars.hotbar(store, me);
@@ -455,6 +478,7 @@ final class OnFoot implements Questions.Host {
         if (me != null && me.isValid() && me.getStore() == store) giveBack(store, me);
         log("ends%s", reason == null ? "" : ": " + reason);
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
+        if (reason != null && !reason.startsWith(RpgPlugin.STOPS)) FootSaves.out(id, false);        // (one who quits, and a server that ends, leave him out there: Homes.returns)
         if (reason != null && reason.contains("saved")) Journeys.told(id);
         if (beyond != null) beyond.thenAccept(Realm::remove);       // (the next land, made for nobody now)
         Homes.leave(player, realm, ended);
@@ -692,7 +716,12 @@ final class OnFoot implements Questions.Host {
 
     /** Where what waits really stands, now that its clearing is dressed. */
     private void aim(Vector3d at) {
-        Vector3d tall = guide.next() == null ? null : Opens.tall(realm, guide.next().clearing());
+        aim(at, false);
+    }
+
+    /** itself: the light and the count of steps are at it, not at what is raised over its clearing: "3 enemies: 7 steps" stood at a totem ten steps before them (his game, Dec 24). */
+    private void aim(Vector3d at, boolean itself) {
+        Vector3d tall = itself || guide.next() == null ? null : Opens.tall(realm, guide.next().clearing());
         guide.aim(tall != null ? tall.x : at.x, at.y, tall != null ? tall.z : at.z);
         // the walk's own light moves with it, without another flare
         if (!opened) beacon.move(spot(guide.aim()));
@@ -941,7 +970,8 @@ final class OnFoot implements Questions.Host {
             if (!ahead.foes().isEmpty()) stand(ahead.foes(), ahead.doing(), ahead.may(), ahead.unseen());
             Vector3d mid = new Vector3d();
             for (Spot f : s.foes()) mid.add(f.at());
-            aim(!ahead.foes().isEmpty() && !s.foes().isEmpty() ? mid.mul(1.0 / s.foes().size()) : s.things().containsKey("speaker") ? s.things().get("speaker").at() : s.fightAt());
+            if (!ahead.foes().isEmpty() && !s.foes().isEmpty()) aim(mid.mul(1.0 / s.foes().size()), true);
+            else aim(s.things().containsKey("speaker") ? s.things().get("speaker").at() : s.fightAt());
             Opens.next(realm, c, mouth);
         });
     }
@@ -1114,6 +1144,7 @@ final class OnFoot implements Questions.Host {
         waiting = null;
         state = State.WALK;
         Journey.Told t = journey.fought(b.fight);
+        boolean last = b.fight.result.win && journey.step() == Journey.Step.OVER;       // the last boss: from its picture straight on to the last gate (over)
         if (b.fight.result.win) band.cheersOn(store, CHEERS);
         band.back(store, b.party);
         arm(store, me);
@@ -1126,8 +1157,13 @@ final class OnFoot implements Questions.Host {
         BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
-        if (b.crest != null && now < b.crestAt + Moment.LONG) piece("the fight's crest", () -> crest(b.crest, b.crestAt));       // (a won fight is over before its crest is)
-        else Moment.none(cmd);
+        long goes = now - Moment.LONG + Moment.GOES;
+        if (b.crest != null && now < b.crestAt + Moment.LONG && !last) {          // a won fight is over before its crest is: it goes as his own eyes come back, and what was won is said when it has gone (one lay on the other, his game, Dec 24)
+            piece("the fight's crest", () -> crest(b.crest, b.fight.result.win ? Math.min(b.crestAt, goes) : b.crestAt));
+            if (b.fight.result.win) tablet.after(crestUntil - now + 40);
+        } else {
+            Moment.none(cmd);
+        }
         BattleHud.tab(cmd, kit, null, null, null);
         for (String panel : SceneCue.PANELS) BattleHud.show(cmd, panel, true);          // (a won scene leaves them away to its end)
         victory = b.fight.result.win;
@@ -1135,6 +1171,11 @@ final class OnFoot implements Questions.Host {
         if (slated) drawBand(cmd);
         else noBand(cmd);
         hud.send(cmd);
+        if (last) {
+            piece("the last fight's things", () -> bare(t));
+            onward();
+            return;
+        }
         note(t);
         if (b.fight.result.win) {
             piece("he looks along the road", () -> looksOn(store, me));
@@ -1152,6 +1193,22 @@ final class OnFoot implements Questions.Host {
             piece("they are helped up", () -> between.carried(ember[0], way));
         }
         onward();
+    }
+
+    /**
+     * The last boss is down: what it brought is said in the chat alone, since nobody buys anything any more, and what the band had put up for the picture goes with it. In his
+     * game (Dec 24) he stood among them for four seconds with a face before his eyes, and the boss's trophy hid all four of them before the last gate.
+     */
+    private void bare(Journey.Told t) {
+        chart.told(journey, t);
+        if (!t.lines().isEmpty()) chat(named(String.join(" ", t.lines())));
+        if (!t.changes().isEmpty()) log("changes: %s", t.changes().stream().map(c -> c.what() + (c.seat() < 0 ? "" : " " + c.seat()) + " " + c.from() + ">" + c.to()).toList());
+        bind();
+        for (int i = runners.size() - 1; i >= 0; i--) {
+            if (!(runners.get(i) instanceof PieceCue p)) continue;
+            runners.remove(i);
+            p.drop();
+        }
     }
 
     /** Where a thing the band has put up stands when he has his own eyes back: so far from them, so far off the way he looks (his picture is 96 degrees wide: its middle half ends at 29, and a thing a block wide at five blocks takes 11 to each side). */
@@ -1906,7 +1963,7 @@ final class OnFoot implements Questions.Host {
     /** Where the camp's fire burns: known once he is on his way to it, and kept while he is at the camp; null on the rest of the road. */
     private Vector3d fire() {
         dev.fragment.rpg.foot.Next.Kind k = guide.next() == null ? null : guide.next().kind();
-        if (k == dev.fragment.rpg.foot.Next.Kind.FIRE) burns = spot(guide.aim());
+        if (k == dev.fragment.rpg.foot.Next.Kind.FIRE) burns = site != null && site.kind().equals("camp") ? site.fightAt() : spot(guide.aim());        // (the fire itself, not the mast over it)
         else if (k != null && k != dev.fragment.rpg.foot.Next.Kind.CAMP && k != dev.fragment.rpg.foot.Next.Kind.LEARN) burns = null;
         return burns;
     }
@@ -2144,6 +2201,16 @@ final class OnFoot implements Questions.Host {
         Shot.Box room = Shot.Box.body(mid, 2.6, 3.9);
         for (BattleUnit u : band.members) if (u.live() && flat(u.pos, mid) < 5) room = room.with(Shot.Box.body(u.pos, 0.5, 1.9));
         return pictureOf(new Shot.Scene("the band at the end", room, room.wider(0.5), List.of(), List.of(), null, yaw, new double[]{me.x, me.y + 1.6, me.z}, false));
+    }
+
+    /** For a trial: who of the band stands in another of them, or has something of a fight's picture right beside them; null when each has a place of their own. */
+    String crowd() {
+        for (int i = 0; i < band.members.size(); i++) {
+            Vector3d p = band.members.get(i).pos;
+            for (int j = 0; j < i; j++) if (flat(p, band.members.get(j).pos) < 0.8) return String.format(java.util.Locale.ROOT, "%s stands %.2f from %s", name(i), flat(p, band.members.get(j).pos), name(j));
+            for (Runner r : runners) if (r instanceof PieceCue c && c.keep && c.there() && flat(p, c.at) < 1.0) return name(i) + " stands in what a won fight has left there";
+        }
+        return null;
     }
 
     /** The middle of the band as it stands now. */

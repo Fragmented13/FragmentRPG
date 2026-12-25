@@ -54,6 +54,11 @@ public final class Grown {
         return u.grown == null ? what.plain : u.grown.own[what.ordinal()];
     }
 
+    /** Whether this member acts out of its turn now: a hit has brought it low, and its card gives it an extra turn at once (Own.LAST_STRAW). */
+    public static boolean actsNow(Unit u) {
+        return u.grown != null && u.notes != null && u.notes.strawNow;
+    }
+
     /** ... one that is counted in whole steps. */
     static int step(Unit u, Own what) {
         return u.grown == null ? (int) what.plain : (int) u.grown.own[what.ordinal()];

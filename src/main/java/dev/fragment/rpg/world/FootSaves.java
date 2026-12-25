@@ -35,6 +35,33 @@ final class FootSaves {
         return Hotbars.dir != null && Files.exists(file(player));
     }
 
+    private static Path mark(UUID player) {
+        return Hotbars.dir.resolve("journeys").resolve(player + ".out");
+    }
+
+    /** Whether he is out on it: known on disk from its first step until he leaves it by a way of ours, so that it is known too of one whose game or server has ended in the middle of it. */
+    static void out(UUID player, boolean is) {
+        if (Hotbars.dir == null) return;
+        try {
+            Files.createDirectories(mark(player).getParent());
+            if (is) Files.writeString(mark(player), "out", StandardCharsets.UTF_8);
+            else Files.deleteIfExists(mark(player));
+        } catch (IOException e) {
+            Quiet.once("noting who is out on a journey", e);
+        }
+    }
+
+    /** Whether he left the game in the middle of a journey; asked once, then forgotten. */
+    static boolean wasOut(UUID player) {
+        if (!isOut(player)) return false;
+        out(player, false);
+        return any(player);
+    }
+
+    static boolean isOut(UUID player) {
+        return Hotbars.dir != null && Files.exists(mark(player));
+    }
+
     static void write(UUID player, Journey j, Chart chart, long seed, String land, long landSeed, int mouth, int way) {
         if (Hotbars.dir == null) return;
         if (j.step() == Journey.Step.OVER) {
