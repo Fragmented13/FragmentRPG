@@ -31,6 +31,8 @@ final class Title {
     static final String SAYS = BattleHud.BRIGHT, DO = "#ffce60";
     /** The plate (design/render/foe6.py): how long each of its two pictures is without its room, that room, and how far from its far end the words end. */
     private static final int END = 560, PAD = 8, FAR = 50, LONGEST = 1120;
+    /** No plate is shorter than this: the left picture would be seen through the notch cut into the right one's end. */
+    static final int SHORTEST = END + 36;
     /** Where the middle of a medal's ring lies in its picture. */
     private static final int[] RING = {112, 143};
 
@@ -52,7 +54,7 @@ final class Title {
         List<List<Lines.Run>> lines = said == null ? List.of() : lines(kit.places, said, PX, room, 2);
         double words = kit.has(cut) ? kit.get(cut).w() - 8 : kit.places.width(name, 36) * Lines.CLIENT;
         for (List<Lines.Run> l : lines) words = Math.max(words, Lines.drawn(kit.places, l, PX));
-        return new Card(face, name, kit.has(cut) ? cut : null, lines, Math.clamp((int) Math.ceil(words) + in(kit) + FAR, END, LONGEST));
+        return new Card(face, name, kit.has(cut) ? cut : null, lines, Math.clamp((int) Math.ceil(words) + in(kit) + FAR, SHORTEST, LONGEST));
     }
 
     /** How far into its plate its words begin. */

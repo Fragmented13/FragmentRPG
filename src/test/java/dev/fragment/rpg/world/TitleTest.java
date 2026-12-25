@@ -80,7 +80,7 @@ class TitleTest {
                 Title.Card c = card(t);
                 lines = c.lines();
                 assertTrue(!lines.isEmpty() && lines.size() <= 2, where + ": " + lines.size() + " lines");
-                assertTrue(c.wide() <= 1120, where + ": its plate is " + c.wide() + " long");
+                assertTrue(c.wide() >= Title.SHORTEST && c.wide() <= 1120, where + ": its plate is " + c.wide() + " long");
                 for (List<Lines.Run> l : lines) {
                     double w = Lines.drawn(p, l, Title.PX);
                     assertTrue(w <= c.wide() - 162 - 50 + 1, where + ": \"" + l + "\" is " + w + " wide on a plate of " + c.wide());
