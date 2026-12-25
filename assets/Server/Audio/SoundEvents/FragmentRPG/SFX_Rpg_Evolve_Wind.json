@@ -1,0 +1,14 @@
+{
+ "Volume": -6.5,
+ "AudioCategory": "AudioCat_Rpg_Big",
+ "MaxInstance": 2,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Evolve_Wind_1.ogg"
+   ]
+  }
+ ]
+}

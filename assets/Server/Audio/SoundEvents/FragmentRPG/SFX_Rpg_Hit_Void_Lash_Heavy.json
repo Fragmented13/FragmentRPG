@@ -1,0 +1,34 @@
+{
+ "Volume": 0.3,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Lash_Heavy_1.ogg",
+    "Sounds/FragmentRPG/Lash_Heavy_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   }
+  },
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Edge_1.ogg",
+    "Sounds/FragmentRPG/Edge_2.ogg"
+   ],
+   "Volume": -5.8,
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   }
+  }
+ ]
+}

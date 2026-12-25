@@ -79,7 +79,7 @@ final class Between {
         PieceCue gate = PieceCue.stand(store(), word, p, PieceCue.toward(p, him), 1, 600_000, false, now);
         if (gate == null) return;
         o.log("the land's gate stands at %.0f %.0f %.0f", p.x, p.y, p.z);
-        o.later(OnFoot.ARRIVES, () -> sound("forms", "wall up", p, 0.7));
+        sound("gate", null, p, 1.0);                        // (timed from the gate's first frame: its leaves swing at 1.4 s)
         boolean[] goes = {false};
         o.runners.add(new Runner() {
             @Override
@@ -145,6 +145,7 @@ final class Between {
                 PieceCue l = PieceCue.stand(store(), "Lamplight", p, 0, 1, 1_800_000, false, t);
                 if (l == null) return false;
                 lamps.add(l);
+                sound("lamp", null, p, 1.0);
                 o.runners.add(l);
                 return false;
             });
@@ -158,7 +159,7 @@ final class Between {
         PieceCue f = PieceCue.stand(store(), "Fire_Wakes", fire, PieceCue.toward(fire, him()), 1, 0, false, System.currentTimeMillis());
         if (f == null) return;
         o.runners.add(f);
-        sound("hit", "fire", fire, 1.0);
+        sound("fireWakes", null, fire, 1.0);
     }
 
     /** Day: the lamps go out, one after another. */
@@ -209,6 +210,7 @@ final class Between {
         if (ember != null) {
             PieceCue f = PieceCue.stand(store, "Fire_Wakes", ember, PieceCue.toward(ember, him), 0.8, 0, false, now);
             if (f != null) o.runners.add(f);
+            sound("fireWakes", null, ember, 0.8);
         }
         int n = 0;
         for (int seat = 0; seat < o.band.members.size(); seat++) {
@@ -310,6 +312,7 @@ final class Between {
                 add(now + GIVEN - 80, "Sun_Opens", mid, -dx * 1.9, -dz * 1.9, 0.8);
                 add(now + GIVEN, "Lost_" + who, mid, -dx * 1.9, -dz * 1.9, 2.3);
             }
+            o.heard.role("won", "journey");                 // the gate, the standard, the ten lights and the sun are all in it, from this moment on
             o.cheers();
         }
 
@@ -329,11 +332,7 @@ final class Between {
                 due.remove(i);
                 PieceCue p = PieceCue.stand(store(), x.word, x.where, PieceCue.toward(x.where, eye), x.size, x.stays, false, now);
                 if (p != null) stood.add(p);
-                if (x.word.equals("Slam")) sound("forms", "wall down", x.where, 0.6);
-                if (x.word.startsWith("Lost_")) {
-                    o.heard.role("find");
-                    o.broughtBack(who);
-                }
+                if (x.word.startsWith("Lost_")) o.broughtBack(who);
             }
             stood.removeIf(p -> !p.run(now));
             if (!over && now >= until) {

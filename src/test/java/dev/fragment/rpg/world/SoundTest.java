@@ -95,7 +95,7 @@ class SoundTest {
             assertTrue(f.get("peak").getAsDouble() <= 0.0 && f.get("peak").getAsDouble() > -9, n + " tops at " + f.get("peak") + " dBFS");
             assertTrue(f.get("lufs").getAsDouble() > -32 && f.get("lufs").getAsDouble() < -9, n + " is " + f.get("lufs") + " LUFS on the disk");
         }
-        assertTrue(bytes < 6_000_000, "the sounds are " + bytes + " bytes: the jar must stay easy to send");
+        assertTrue(bytes < 8_000_000, "the sounds are " + bytes + " bytes: the jar must stay easy to send");
         for (String kind : new String[]{"Cut", "Chop", "Thud", "Claw", "Bite", "Arrow", "Bash", "Body"}) {
             double light = 0, heavy = 0;
             for (int i = 1; files.has(kind + "_Light_" + i); i++) {
@@ -228,8 +228,9 @@ class SoundTest {
 
     /** What a sound of ours may last, ms, by its group in the list: longer, and it lies over what comes after it. */
     private static final Map<String, Integer> LASTS = Map.ofEntries(Map.entry("hits", 1000), Map.entry("die", 1400), Map.entry("interface", 1000),
-            Map.entry("spells", 1800), Map.entry("status", 1300), Map.entry("shields", 1700), Map.entry("moments", 4800), Map.entry("evolutions", 2700),
-            Map.entry("cards", 1600), Map.entry("camp", 3500), Map.entry("places", 2400));
+            Map.entry("spells", 1800), Map.entry("status", 1300), Map.entry("shields", 1700), Map.entry("moments", 6200), Map.entry("evolutions", 2700),
+            Map.entry("cards", 1600), Map.entry("camp", 3500), Map.entry("places", 2400), Map.entry("casts", 1700), Map.entry("flights", 1000), Map.entry("landings", 1500),
+            Map.entry("ground", 1700), Map.entry("mends", 2300), Map.entry("gifts", 2100), Map.entry("ends", 1700), Map.entry("waves", 2000), Map.entry("great", 2500), Map.entry("map", 1500));
     /** The way's own are played again and again while they are wanted, so they must outlast the time between two, and not by much. */
     private static final Map<String, Long> AGAIN = Map.of("SFX_Rpg_Fire_Far", SoundWalk.FIRE, "SFX_Rpg_Night", SoundWalk.NIGHT, "SFX_Rpg_Night_Call", 0L);
     /** What a creature's cry may last, by the beat it cries out on: the next one may be hurt a second later, and one falls once. */
@@ -389,6 +390,75 @@ class SoundTest {
         assertEquals("fist", BOOK.make(null, "Something new", null).weapon());
     }
 
+    // ---- what is seen is heard
+
+    private static void has(List<String> bad, String table, String key, String... does) {
+        for (String d : does) if (BOOK.known(BOOK.event(table, key, d)) == null) bad.add(table + ": " + key + (d == null ? "" : " " + d));
+    }
+
+    private static List<String> props(JsonElement e) {
+        List<String> out = new ArrayList<>();
+        if (e.isJsonObject()) for (Map.Entry<String, JsonElement> x : e.getAsJsonObject().entrySet()) {
+            if (!x.getKey().equals("about")) out.addAll(props(x.getValue()));
+        }
+        else if (e.isJsonPrimitive() && !e.getAsString().equals(Look.NOTHING)) out.add(e.getAsString());
+        return out;
+    }
+
+    /** Whatever a fight shows of a blow, a gift, a mend, a wave, a great move, a shield, a body that gathers or flies or breaks up: the table that goes by it names its sound. */
+    @Test
+    void whatIsSeenHasItsSound() {
+        JsonObject look = LOOK.look, effects = look.getAsJsonObject("effects"), tricks = Look.json("rpg/tricks.json"), worn = Look.json("rpg/worn.json");
+        List<String> bad = new ArrayList<>();
+        for (String p : props(look.get("lands"))) has(bad, "landings", p, "light", "heavy");
+        for (String p : props(effects.get("land"))) has(bad, "landings", p, "light", "heavy");
+        for (String p : props(effects.get("aid"))) has(bad, "pictures", p, (String) null);
+        for (String p : props(effects.get("gives"))) has(bad, "pictures", p, (String) null);
+        for (String p : List.of(effects.get("heal").getAsString(), effects.get("guard").getAsString())) has(bad, "pictures", p, (String) null);
+        for (String p : props(look.get("under"))) has(bad, "ground", p, (String) null);
+        for (Map.Entry<String, JsonElement> e : look.getAsJsonObject("casts").entrySet()) {
+            if (!e.getValue().isJsonObject()) continue;
+            JsonObject c = e.getValue().getAsJsonObject();
+            for (String role : List.of("gathers", "flies", "lobs")) {
+                if (!c.has(role) || c.get(role).getAsString().equals(Look.NOTHING)) continue;
+                String body = c.get(role).getAsString();
+                if (!role.equals("gathers")) has(bad, "casts", body, "fly");
+                else if (BOOK.gathers(body, 400) == null) bad.add("casts: " + body + " gathers");
+            }
+        }
+        for (String p : props(effects.get("gather"))) if (BOOK.gathers(p, 400) == null) bad.add("casts: " + p + " gathers");
+        for (Map.Entry<String, JsonElement> e : tricks.getAsJsonObject("great").entrySet()) {
+            if (e.getValue().isJsonArray()) for (JsonElement x : e.getValue().getAsJsonArray()) has(bad, "great", x.getAsJsonObject().get("prop").getAsString(), (String) null);
+        }
+        for (String w : LOOK.waves().looks().keySet()) if (BOOK.event("waves", w, "row") == null && BOOK.event("waves", w, "once") == null) bad.add("waves: " + w);
+        for (String g : Look.json("rpg/waves.json").getAsJsonObject("gone").keySet()) if (!g.equals("about")) has(bad, "goes", g, (String) null);
+        for (String s : props(worn.get("shields"))) has(bad, "shields", s, "up", "hit", "cracks", "broken", "off");
+        assertEquals(List.of(), bad, "seen, and not heard");
+    }
+
+    /** What is in a hand is whole in the moment it is let go of, whatever the wind-up is long: it neither begins before it nor is cut off by the flight; and a longer one is lower. */
+    @Test
+    void whatGathersIsWholeAsItIsLetGoOf() {
+        Set<String> bodies = new TreeSet<>(BOOK.keys("casts"));
+        int n = 0;
+        for (String body : bodies) {
+            if (BOOK.gathers(body, 400) == null) continue;
+            n++;
+            double last = 9;
+            boolean slow = BOOK.event("casts", body, "gather") == null;                  // only ever wound up slowly
+            for (int ms : new int[]{300, 360, 400, 500, 650, 800, 900, 1000, 1200, 1400}) {
+                if (slow && ms < 900) continue;
+                SoundBook.Gather g = BOOK.gathers(body, ms);
+                assertTrue(g.before() <= ms + SoundBook.OVER || ms < 320, body + ": a wind-up of " + ms + " ms is given " + g.before());
+                assertTrue(g.part().pitch() >= 0.88 && g.part().pitch() <= 1.34, body + " " + g);
+                assertTrue(g.before() >= Math.min(ms, 400) * 0.72, body + ": of " + ms + " ms only the last " + g.before() + " are heard");
+                last = g.part().pitch();
+            }
+            assertTrue(last < 1.01, body + ": the longest wind-up is played high");
+        }
+        assertTrue(n >= 25, n + " bodies gather");
+    }
+
     // ---- whole fights
 
     private static Rules rules(String kind) {
@@ -514,6 +584,11 @@ class SoundTest {
             public String sound(String role, String key) {
                 return LOOK.sound(role, key);
             }
+
+            @Override
+            public Look look() {
+                return LOOK;
+            }
         };
     }
 
@@ -604,12 +679,126 @@ class SoundTest {
             }
         }
         System.out.printf("the sheet: %d sounds in %d segments, %.1f a second, %d turned down under the loud ones, %d of scenes; the most at once %.1f LUFS (%s)%n", notes, segments, notes / (ms / 1000), turned, scenes, top, loudest);
-        List<String> never = new ArrayList<>();
-        for (String id : BOOK.order()) if (Set.of("hits", "die", "spells", "status", "shields").contains(BOOK.known(id).group()) && !heard.containsKey(id)) never.add(id.substring(8));
-        System.out.println("never heard in them: " + never);
         assertTrue(scenes > 0, "no boss had his moment");
         assertTrue(top < -15, "too much at once: " + top + " LUFS, " + loudest);
-        assertTrue(never.size() < 24, never.toString());
+    }
+
+    /** A fight of a room of the lands, or a film, as the sheet writes it: held to what holds for every sheet; what gathers is whole as it is let go of. Returns how many a second. */
+    private static void heard(String where, SoundSheet sheet, Segment seg, Map<String, Integer> heard, int[] sums) {
+        List<SoundSheet.Note> notes = sheet.write(seg);
+        holds(where, notes, heard);
+        sums[0] += notes.size();
+        sums[1] += seg.length;
+        for (int i = 0; i < notes.size(); i++) {
+            SoundSheet.Note n = notes.get(i);
+            List<SoundBook.Part> at = new ArrayList<>();
+            for (int j = i; j < notes.size() && notes.get(j).at() < n.at() + SoundSheet.WINDOW; j++) at.add(notes.get(j).part());
+            assertTrue(BOOK.sum(at) < -14.5, where + " at " + n.at() + ": " + BOOK.sum(at) + " LUFS begin at once: " + at);
+            double whole = n.at() + BOOK.known(n.part().event()).go() / n.part().pitch();
+            if (n.why().equals("die in the air")) {
+                int lands = -1;
+                for (int j = i; j < notes.size() && lands < 0; j++) if (notes.get(j).why().equals("die lands")) lands = notes.get(j).at();
+                assertTrue(lands >= 0 && Math.abs(lands - whole) <= 12, where + ": a die in the air from " + n.at() + " to " + whole + " lands at " + lands);
+            }
+            if (!n.why().startsWith("gathers ")) continue;
+            int go = -1;
+            for (Cue c : seg.cues) if (c.at > n.at() && c.kind == Cue.Kind.SOUND && (c.what.equals("travel") || c.what.equals("hit") || c.what.equals("miss"))) {
+                go = c.at;
+                break;
+            }
+            sums[2]++;
+            if (go >= 0 && Math.abs(go - whole) > SoundBook.OVER + 5) sums[3]++;
+        }
+    }
+
+    /** The rooms of the five lands with everything a run gives a band, and every film of an evolution and of a creature's trick: every sound a fight has is heard in them, and none of it is too much at once. */
+    @Test
+    void theLandsAndTheFilmsAreHeardAndNothingIsNeverHeard() {
+        Map<String, Integer> heard = new TreeMap<>();
+        int[] sums = new int[4];
+        Rules k = Rules.play();
+        k.lay("foes");
+        for (String kind : new String[]{"coop", "Tank+Warrior+Ranger+Healer", "Tank+Skald+Mage+Healer"}) {          // the last with nothing but what they set out with, so that the enemies come to their great moves
+            if (kind.contains("Ranger")) k.set("RANGER", 1);
+            if (kind.contains("Skald")) {
+                k = Rules.play();
+                k.lay("foes");
+                k.set("GROWTH", 0);
+                k.set("SKALD", 1);
+            }
+            for (dev.fragment.rpg.rules.foes.Foes.Room r : k.foes().rooms()) {
+                for (long seed = 1; seed <= 2; seed++) {
+                    Stage st = null;
+                    for (Stage s : Run.plan(k)) if (s.act == r.land() && s.pos == (r.day().equals("mini") ? k.MINI_AT : r.day().equals("boss") ? k.BOSS_AT : 2 * Integer.parseInt(r.day()) - 1 + (r.day().equals("3") ? 1 : 0))) st = s;
+                    List<Unit> party = Run.party(k, Parties.heroes(DATA, kind), Parties.allies(DATA, kind), st.level);
+                    for (Unit p : party) if (p.hero && !kind.contains("Skald")) dev.fragment.rpg.rules.growth.Grown.put(k, DATA.growth(), p, null);
+                    StagePlayer stage = new StagePlayer(k, ACTIONS, new StagePlayer.Options());
+                    Fight f = new Fight(k, DATA, party, dev.fragment.rpg.rules.foes.Foes.stand(k, DATA, r.foes(), st, 4), new Rng(seed), new Supplies(3), stage);
+                    stage.watch(f.party, f.foes);
+                    SimPlayer player = new SimPlayer(k, DATA);
+                    SoundSheet sheet = new SoundSheet(BOOK, ask(party));
+                    while (true) {
+                        Unit u = f.advance();
+                        heard("room " + r.id() + ", " + kind + ", seed " + seed, sheet, stage.take(), heard, sums);
+                        if (u == null) break;
+                        Plays.answer(f, player, u);
+                    }
+                }
+            }
+        }
+        int rooms = sums[0];
+        k = Rules.play();
+        k.lay("foes");
+        for (String file : new String[]{null, dev.fragment.rpg.stage.Takes.FOES}) {
+            for (var t : (file == null ? dev.fragment.rpg.stage.Takes.load() : dev.fragment.rpg.stage.Takes.load(file)).all()) {
+                List<Unit> party = Battle.castOf(k, DATA, t, false), foes = Battle.castOf(k, DATA, t, true);
+                SoundSheet sheet = new SoundSheet(BOOK, ask(party));
+                for (Segment s : t.segments(party, foes, false)) heard("film " + t.form(), sheet, s, heard, sums);
+            }
+        }
+        List<String> never = new ArrayList<>();
+        for (String id : BOOK.order()) if (Set.of("hits", "die", "spells", "status", "shields", "casts", "flights", "landings", "ground", "mends", "gifts", "waves", "great").contains(BOOK.known(id).group()) && !heard.containsKey(id)) never.add(id.substring(8));
+        System.out.printf("the lands and the films: %d sounds (%d of them in the rooms), %.1f a second; %d gatherings, %d of them not whole as they are let go of; never heard: %s%n", sums[0], rooms, sums[0] / (sums[1] / 1000.0), sums[2], sums[3], never);
+        assertTrue(sums[3] <= sums[2] / 50, sums[3] + " of " + sums[2] + " gatherings are not whole as they are let go of");
+        assertTrue(never.size() < 40, never.size() + ": " + never);
+    }
+
+    /** Where the fight knows how a wave runs, each of its rows is heard once, however many cells stand side by side in it, and a quick wave is no louder than a slow one. */
+    @Test
+    void aWaveIsHeardRowByRow() {
+        Rules k = Rules.play();
+        k.lay("foes");
+        int waves = 0;
+        for (int gap : new int[]{60, 75, 120, 240}) {
+            double[] loud = {0};
+            int rows = Math.min(SoundSheet.ROWS, 600 / gap + 1);
+            for (var t : dev.fragment.rpg.stage.Takes.load().all()) {
+                List<Unit> party = Battle.castOf(k, DATA, t, false), foes = Battle.castOf(k, DATA, t, true);
+                SoundSheet.Ask plain = ask(party);
+                SoundSheet sheet = new SoundSheet(BOOK, new SoundSheet.Ask() {
+                    @Override public SoundBook.Make make(Unit u, String move) { return plain.make(u, move); }
+                    @Override public String voice(Unit u, String beat) { return null; }
+                    @Override public int seat(Unit u) { return plain.seat(u); }
+                    @Override public String sound(String role, String key) { return plain.sound(role, key); }
+                    @Override public Look look() { return LOOK; }
+                    @Override public List<Integer> rows(Segment seg, Cue wave) {
+                        List<Integer> cells = new ArrayList<>();
+                        for (int i = 0; i <= 600 / gap; i++) for (int side = 2; side >= 0; side--) cells.add(i * gap + 7 * side);
+                        return cells;
+                    }
+                });
+                for (Segment s : t.segments(party, foes, false)) {
+                    List<SoundSheet.Note> run = sheet.write(s).stream().filter(n -> n.why().startsWith("wave ") && n.why().contains(" row ")).toList();
+                    if (run.isEmpty()) continue;
+                    waves++;
+                    int first = run.stream().filter(n -> n.why().endsWith(" row 0")).toList().size();
+                    assertEquals(first * rows, run.size(), t.form() + ", rows " + gap + " ms apart: " + run);
+                    loud[0] = Math.max(loud[0], run.stream().mapToDouble(n -> BOOK.heard(n.part()) + 10 * Math.log10(SoundSheet.APIECE / (double) gap)).max().orElse(-99));
+                    assertTrue(run.stream().allMatch(n -> BOOK.heard(n.part()) + 10 * Math.log10(SoundSheet.APIECE / (double) gap) < -28.5), t.form() + ": louder than a graze: " + run);
+                }
+            }
+        }
+        assertTrue(waves >= 8, waves + " waves");
     }
 
     /** Every evolution whose row names a sound of its own is heard as it, in the film of it; and every word is an event. */
@@ -661,6 +850,7 @@ class SoundTest {
     void aWholeFightToListenTo() throws IOException {
         JsonObject best = null;
         int most = 0;
+        Set<String> all = new TreeSet<>();
         for (int stageNo : new int[]{4, 5, 7, 8}) {
             for (long seed = 1; seed <= 8; seed++) {
                 String kind = "Mage+Warrior+Healer+Tank";
@@ -678,7 +868,8 @@ class SoundTest {
                     note(out, t + 900, BOOK.role(LOOK.sound("choose", null), "choose", 1), "the order is given");
                     t += 1000;
                 }
-                if (t > 117_000 || t < 45_000 || has.size() <= most || !has.containsAll(List.of("Kill", "Crit", "Miss", "Die_Twenty", "Heal", "Won"))) continue;
+                all.addAll(has);
+                if (t > 117_000 || t < 45_000 || has.size() <= most || !has.containsAll(List.of("Kill", "Crit", "Miss", "Die_Twenty", "Mend", "Fly_Fire", "Victory_Small"))) continue;
                 most = has.size();
                 best = new JsonObject();
                 best.addProperty("fight", kind + ", stage " + stageNo + ", seed " + seed);
@@ -686,7 +877,7 @@ class SoundTest {
                 best.add("notes", out);
             }
         }
-        assertNotNull(best, "no fight of these has all of it");
+        assertNotNull(best, "no fight of these has all of it: " + all);
         System.out.println("a fight to listen to: " + best.get("fight") + ": " + best.get("ms").getAsInt() / 1000 + " s, " + best.getAsJsonArray("notes").size() + " sounds, " + most + " events");
         String to = System.getProperty("sounds.fight");
         if (to != null) Files.writeString(Path.of(to), best.toString());
@@ -716,7 +907,13 @@ class SoundTest {
         assertEquals(1, SoundWalk.loud(0), 1e-9);
         assertEquals(-SoundWalk.FADES / 2, 20 * Math.log10(SoundWalk.loud((SoundWalk.FAR + SoundWalk.NEAR) / 2)), 0.01, "half way it is half as many dB down");
         assertTrue(SoundWalk.dark(22) && SoundWalk.dark(3) && !SoundWalk.dark(12) && !SoundWalk.dark(Double.NaN), "the land's own hour is the game's to sound like");
-        for (String role : List.of("open", "close", "raise", "choose", "no", "move", "deal", "take", "coin", "find", "level", "mend")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
+        for (String role : List.of("open", "close", "raise", "choose", "no", "move", "deal", "take", "coin", "find", "level", "mend", "found", "mapOpens", "mapStone", "mapFolds", "wayLifts", "won", "evolution", "power", "guard", "tooth", "gate", "fireWakes", "lamp")) assertNotNull(BOOK.known(LOOK.sound(role, null)), role);
+        assertEquals(List.of(0.0, 3.0, 5.0), java.util.Arrays.stream(BOOK.steps("road")).boxed().limit(3).toList(), "the stones of the map's road climb the notes of the rest");
+        for (String table : List.of("won", "evolution", "enters")) for (String k : BOOK.keys(table)) assertNotNull(BOOK.known(LOOK.sound(table, k)), table + " " + k);
+        for (String k : BOOK.keys("pieces")) {
+            String e = BOOK.event("pieces", k, null);
+            assertNotNull(BOOK.known(e.startsWith("=") ? LOOK.sound("won", e.substring(1)) : e), "pieces " + k);
+        }
         for (dev.fragment.rpg.rules.Journey.Task t : dev.fragment.rpg.rules.Journey.Task.values()) assertNotNull(BOOK.known(LOOK.sound("stations", t.word)), t.word);
         for (var w : dev.fragment.rpg.rules.Journey.What.values()) {
             String is = SoundWalk.gain(new dev.fragment.rpg.rules.Journey.Change(w, -1, 1, 3));

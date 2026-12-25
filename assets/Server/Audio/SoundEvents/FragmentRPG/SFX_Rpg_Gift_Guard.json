@@ -1,0 +1,40 @@
+{
+ "Volume": -8.9,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Gift_Guard_1.ogg",
+    "Sounds/FragmentRPG/Gift_Guard_2.ogg",
+    "Sounds/FragmentRPG/Gift_Guard_3.ogg"
+   ],
+   "StartDelay": 0.015,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.5,
+    "MaxPitch": 0.5
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/Weapons/Shield/Shield_T1_Impact_01.ogg",
+    "Sounds/Weapons/Shield/Shield_T1_Impact_02.ogg",
+    "Sounds/Weapons/Shield/Shield_T1_Impact_03.ogg"
+   ],
+   "Volume": -5.5,
+   "StartDelay": 0.062,
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3,
+    "MinPitch": -0.5,
+    "MaxPitch": 0.5
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

@@ -56,6 +56,19 @@ final class SoundDesk {
             public String sound(String role, String key) {
                 return b.look.sound(role, key);
             }
+
+            @Override
+            public Look look() {
+                return b.look;
+            }
+
+            /** As everybody stands while the segment begins: near enough, for a row is as long on its way wherever it is seen. */
+            @Override
+            public List<Integer> rows(Segment seg, Cue wave) {
+                List<Integer> out = new java.util.ArrayList<>();
+                for (dev.fragment.rpg.stage.Waves.Cell c : WaveCue.cells(b, seg, wave, 0)) out.add((int) c.at());
+                return out.isEmpty() ? null : out;
+            }
         });
     }
 
@@ -123,10 +136,10 @@ final class SoundDesk {
 
     /** A flip is on offer: the die has been thrown and lies there, and is not heard again when the move goes on. */
     private void offered(long now) {
-        SoundBook.Part shake = book.die("roll"), land = book.die("land");
-        SoundBook.Known k = shake == null ? null : book.known(shake.event());
-        long lands = now + (k == null ? 0 : k.ms() * 2L / 3);
-        one(shake);
+        SoundBook.Part air = book.die("far"), land = book.die("land");
+        SoundBook.Known k = air == null ? null : book.known(air.event());
+        long lands = now + (k == null ? 0 : k.go());
+        one(air);
         b.runners.add(t -> {
             if (t < lands) return true;
             one(land);
@@ -138,6 +151,16 @@ final class SoundDesk {
     /** The die was turned over. */
     void flipped() {
         if (ours) one(book.die("flip"));
+    }
+
+    /** When a body broke up last, ms: of several at once one is heard. */
+    private long went;
+
+    /** A fallen body breaks up, a second and a half after it fell, and a small light leaves it (stage.Waves, gone). */
+    void goes(String name, long now) {
+        if (!ours || now - went < 150) return;
+        went = now;
+        one(book.alone(book.event("goes", b.waves().stuff(name), null)));
     }
 
     /** The interface says no: an order that cannot be given. */

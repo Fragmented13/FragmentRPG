@@ -95,6 +95,11 @@ public final class Waves {
         return new Cell(gone.get(made.getOrDefault(name, DUST)), false, was.f() + (was.enemy() ? -1 : 1) * Stage.middle(box), was.r(), Math.max(0.6, Math.min(2.0, large)), now, null);
     }
 
+    /** What a body is made of, and so breaks into, by its name in the rules. */
+    public String stuff(String name) {
+        return made.getOrDefault(name, DUST);
+    }
+
     /** The looks a body goes in, by what it is made of. */
     public Map<String, Look> gone() {
         return gone;

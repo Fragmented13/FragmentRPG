@@ -1,0 +1,19 @@
+{
+ "Volume": -12.3,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Mend_1.ogg",
+    "Sounds/FragmentRPG/Mend_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3
+   }
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "Volume": -11.8,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Rim_Tight_1.ogg",
+    "Sounds/FragmentRPG/Rim_Tight_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5,
+    "MinPitch": -0.4,
+    "MaxPitch": 0.4
+   }
+  }
+ ]
+}

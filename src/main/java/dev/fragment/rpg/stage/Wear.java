@@ -153,6 +153,14 @@ public final class Wear {
         return shields.getOrDefault(move, "ward");
     }
 
+    private static Map<String, String> stuffs;
+
+    /** The same for whoever has nobody dressed before him (the sounds): what the shield of a move is made of; null for a move that is not known: one of light. Read once. */
+    public static synchronized String madeOf(String move) {
+        if (stuffs == null) stuffs = load(true).shields;
+        return stuffs.getOrDefault(move == null ? "" : move, "ward");
+    }
+
     // ---- told by the fight's cues
 
     /** A plate's cue: a word that is worn (keyword-on, -again, -off), or a shield, which the move that laid it says the make of. */
@@ -230,7 +238,7 @@ public final class Wear {
     }
 
     /** How a shield that holds so much of what it held looks: 3 whole, 2 cracked, 1 its last plate. */
-    static int left(double now, double most) {
+    public static int left(double now, double most) {
         double share = most > 0 ? now / most : 1;
         return share > 0.66 ? 3 : share > 0.33 ? 2 : 1;
     }

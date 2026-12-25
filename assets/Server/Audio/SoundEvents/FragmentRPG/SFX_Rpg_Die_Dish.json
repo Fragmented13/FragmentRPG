@@ -1,0 +1,24 @@
+{
+ "Volume": -8.7,
+ "AudioCategory": "AudioCat_Rpg_Die",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Die_Dish_1.ogg",
+    "Sounds/FragmentRPG/Die_Dish_2.ogg",
+    "Sounds/FragmentRPG/Die_Dish_3.ogg",
+    "Sounds/FragmentRPG/Die_Dish_4.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6,
+    "MinPitch": -0.5,
+    "MaxPitch": 0.5
+   },
+   "RoundRobinHistorySize": 2
+  }
+ ]
+}

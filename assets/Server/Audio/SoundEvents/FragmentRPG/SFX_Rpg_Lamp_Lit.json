@@ -1,0 +1,21 @@
+{
+ "Volume": -14.6,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 9,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Lamp_Lit_1.ogg",
+    "Sounds/FragmentRPG/Lamp_Lit_2.ogg",
+    "Sounds/FragmentRPG/Lamp_Lit_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.5,
+    "MaxVolume": 0.5
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

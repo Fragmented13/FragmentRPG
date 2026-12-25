@@ -1,0 +1,21 @@
+{
+ "Volume": -2.1,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Spear_1.ogg",
+    "Sounds/FragmentRPG/Spear_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6,
+    "MinPitch": -0.64,
+    "MaxPitch": 0.64
+   }
+  }
+ ]
+}

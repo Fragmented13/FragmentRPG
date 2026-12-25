@@ -123,6 +123,14 @@ final class Look {
 
     private SoundBook book;
 
+    /** What runs along the ground, by its name (rpg/waves.json). */
+    dev.fragment.rpg.stage.Waves waves() {
+        if (waves == null) waves = dev.fragment.rpg.stage.Waves.load();
+        return waves;
+    }
+
+    private dev.fragment.rpg.stage.Waves waves;
+
     /** Whether the sounds of ours are played (look.json, sounds.ours): false is one word that brings back what was heard until Dec 22, 2026. */
     boolean ours() {
         return ours == null ? ours = ourSounds().get("ours").getAsBoolean() : ours;

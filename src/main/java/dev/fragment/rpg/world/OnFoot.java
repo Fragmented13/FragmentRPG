@@ -629,7 +629,7 @@ final class OnFoot implements Questions.Host {
             if (state != State.WALK || out || crossing || openedAt != null && flat(at, openedAt) > 9) map.close(now);
             else map.here(along());
         }
-        if (map.up() != mapOut) heard.role(map.up() ? "open" : "close");
+        if (map.up() != mapOut) heard.map(map.up(), map.stones(), runners, now);
         mapOut = map.up();
         map.send(now);
     }
@@ -1132,7 +1132,7 @@ final class OnFoot implements Questions.Host {
         if (lay == null || all.isEmpty()) return;
         int[] heard = {0};
         runners.add(new SpoilsCue(store, all, lay.pos, i -> band.members.get(Math.min(i, band.members.size() - 1)).pos, () -> {
-            if (heard[0]++ % 3 == 0) this.heard.role("find");
+            if (heard[0]++ % 3 == 0) this.heard.role(heard[0] == 1 ? "found" : "coin");
         }, now));
     }
 
@@ -1186,7 +1186,7 @@ final class OnFoot implements Questions.Host {
             wayShown = -1;
             return;
         }
-        if (near != wayShown && near >= 0) heard.role("move");
+        if (near != wayShown && near >= 0) heard.role("wayLifts");
         wayShown = near;
         List<WayHud.Way> ways = new ArrayList<>();
         for (Journey.Way w : fork.ways()) ways.add(new WayHud.Way(Next.picture(w.kind(), w.id()), w.sign(), String.join(" ", w.lines())));

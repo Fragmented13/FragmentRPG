@@ -1,0 +1,36 @@
+{
+ "Volume": -4.9,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Earth_Land_Light_1.ogg",
+    "Sounds/FragmentRPG/Earth_Land_Light_2.ogg",
+    "Sounds/FragmentRPG/Earth_Land_Light_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -1.0,
+    "MaxPitch": 1.0
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Edge_1.ogg",
+    "Sounds/FragmentRPG/Edge_2.ogg"
+   ],
+   "Volume": 0.1,
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -1.0,
+    "MaxPitch": 1.0
+   }
+  }
+ ]
+}

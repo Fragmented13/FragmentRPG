@@ -1,0 +1,33 @@
+{
+ "Volume": -14.7,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Gather_Arrow_1.ogg",
+    "Sounds/FragmentRPG/Gather_Arrow_2.ogg",
+    "Sounds/FragmentRPG/Gather_Arrow_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Gather_Ice_1.ogg",
+    "Sounds/FragmentRPG/Gather_Ice_2.ogg"
+   ],
+   "Volume": 2.2,
+   "StartDelay": 0.041,
+   "RandomSettings": {
+    "MinVolume": -0.4,
+    "MaxVolume": 0.4
+   }
+  }
+ ]
+}

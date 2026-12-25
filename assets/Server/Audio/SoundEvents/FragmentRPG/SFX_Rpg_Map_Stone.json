@@ -1,0 +1,19 @@
+{
+ "Volume": -17.7,
+ "AudioCategory": "AudioCat_Rpg_Interface",
+ "MaxInstance": 16,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Map_Stone_1.ogg",
+    "Sounds/FragmentRPG/Map_Stone_2.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.3,
+    "MaxVolume": 0.3
+   }
+  }
+ ]
+}

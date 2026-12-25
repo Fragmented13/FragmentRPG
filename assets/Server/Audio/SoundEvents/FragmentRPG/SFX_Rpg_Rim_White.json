@@ -1,0 +1,14 @@
+{
+ "Volume": -10.5,
+ "AudioCategory": "AudioCat_Rpg_Status",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Rim_White_1.ogg"
+   ]
+  }
+ ]
+}

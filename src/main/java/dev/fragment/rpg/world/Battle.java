@@ -2069,7 +2069,10 @@ final class Battle {
     private void removeIfDue(Store<EntityStore> store, BattleUnit u, long now) {
         if (u.removeAt < 0 || now < u.removeAt) return;
         u.removeAt = -1;
-        if (u.dies) WaveCue.goes(this, u, now);             // it breaks into what it was made of
+        if (u.dies) {                                       // it breaks into what it was made of
+            WaveCue.goes(this, u, now);
+            desk.goes(u.unit.name, now);
+        }
         u.dies = false;
         if (u.player || !u.live()) return;
         store.removeEntity(u.ref, RemoveReason.REMOVE);

@@ -37,15 +37,23 @@ final class WaveCue implements Runner {
 
     /** Sends the wave of an EFFECT travel cue that is aimed at nobody in particular; false if its move has none of ours. */
     static boolean send(Battle b, Cue c, long now) {
+        List<Waves.Cell> cells = cells(b, b.playing, c, now);
+        if (cells.isEmpty()) return false;
+        b.runners.add(new WaveCue(b, cells));
+        return true;
+    }
+
+    /** The cells of such a cue's wave as everybody stands now, the first of them at `now` or after; none if its move has no wave of ours. */
+    static List<Waves.Cell> cells(Battle b, dev.fragment.rpg.stage.Segment seg, Cue c, long now) {
         BattleUnit u = b.of(c.unit);
-        if (u == null || b.arena == null || u.place == null) return false;
-        Beat act = b.action(c);
+        if (u == null || b.arena == null || u.place == null || seg == null) return List.of();
+        Beat act = seg.action(c.at);
         Waves.Look look = b.waves().of(c.asset, act == null ? null : act.move, c.text);
-        if (look == null) return false;
+        if (look == null) return List.of();
         List<Stage.Seat> to = new ArrayList<>();
         double clear = Double.NaN;
         int way = u.unit.side == 0 ? 1 : -1;
-        List<Unit> reached = Waves.reached(b.playing, c);
+        List<Unit> reached = Waves.reached(seg, c);
         for (BattleUnit o : b.all()) {
             if (o.place == null || !o.live() || o.down) continue;
             if (o.unit.side != u.unit.side) {
@@ -57,10 +65,7 @@ final class WaveCue implements Runner {
         }
         double[] at = b.arena.lane(u.pos);
         int first = Double.isNaN(c.from) ? c.lasts / 3 : (int) c.from, last = Double.isNaN(c.to) ? c.lasts : (int) c.to;
-        List<Waves.Cell> cells = b.waves().cells(look, c.word, new double[]{at[0], at[1]}, Double.isNaN(clear) ? at[0] : clear, to, first, last, b.options.reduced, now);
-        if (cells.isEmpty()) return false;
-        b.runners.add(new WaveCue(b, cells));
-        return true;
+        return b.waves().cells(look, c.word, new double[]{at[0], at[1]}, Double.isNaN(clear) ? at[0] : clear, to, first, last, b.options.reduced, now);
     }
 
     /** One cell of a wave where a body stands (spores at somebody's feet). */

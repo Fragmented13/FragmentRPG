@@ -20,13 +20,25 @@ import java.util.Map;
  */
 final class SoundBook {
     /** One sound to play now: its event, how loud beside the event's own level (1: as it is), and its pitch (1: as it is). */
-    record Part(String event, float volume, float pitch) { }
+    record Part(String event, float volume, float pitch) {
+        Part times(float softer) {
+            return new Part(event, volume * softer, pitch);
+        }
+    }
 
     /** What a unit strikes with and is made of. */
     record Make(String weapon, String stuff, boolean large) { }
 
-    /** What the tool's list says of an event. */
-    record Known(double lufs, int top, int ms, String group, String what) { }
+    /** What the tool's list says of an event. go: when what gathers is let go of, ms (0: it is no gathering). */
+    record Known(double lufs, int top, int ms, int go, String group, String what) { }
+
+    /** What gathers, and how long before it is let go of it begins, ms. */
+    record Gather(Part part, int before) { }
+
+    /** By how many semitones a gathering may be played higher or lower to fit a wind-up: what stands on D and A stays among the notes of the rest. */
+    static final double[] STEPS = {-2, 0, 3, 5};
+    /** So much longer than the wind-up a gathering may be, ms: it is faint as it begins. */
+    static final int OVER = 25;
 
     static final String FILE = "rpg/sounds.json";
 
@@ -43,7 +55,7 @@ final class SoundBook {
             for (Map.Entry<String, JsonElement> e : list.getAsJsonObject(key).entrySet()) {
                 JsonObject o = e.getValue().getAsJsonObject();
                 if (key.equals("events")) order.add(e.getKey());
-                known.put(e.getKey(), new Known(o.get("lufs").getAsDouble(), o.get("top").getAsInt(), o.get("ms").getAsInt(),
+                known.put(e.getKey(), new Known(o.get("lufs").getAsDouble(), o.get("top").getAsInt(), o.get("ms").getAsInt(), o.has("go") ? o.get("go").getAsInt() : 0,
                         o.has("group") ? o.get("group").getAsString() : "the game's", o.has("what") ? o.get("what").getAsString() : ""));
             }
         }
@@ -51,6 +63,15 @@ final class SoundBook {
 
     static SoundBook of(Look look) {
         return new SoundBook(look.ourSounds(), Look.json(FILE));
+    }
+
+    /** Whether a sound is left out where another begins with it that says the same (look.json sounds.mix.beside). */
+    boolean beside(String event, String other) {
+        if (!mix.has("beside")) return false;
+        JsonElement e = mix.getAsJsonObject("beside").get(event);
+        if (e == null || !e.isJsonArray()) return false;
+        for (JsonElement x : e.getAsJsonArray()) if (x.getAsString().equals(other)) return true;
+        return false;
     }
 
     /** The events of ours, in the list's order. */
@@ -117,15 +138,25 @@ final class SoundBook {
 
     // ---- what is heard
 
-    /** A blow as it lands; empty for a miss, whose sound comes before it ({@link #before}). */
+    /** A blow as it lands, by what it is struck with alone. */
     List<Part> hit(Blow b, Make by, Make to, double pitch) {
+        return hit(b, by, to, null, null, pitch);
+    }
+
+    /**
+     * A blow as it lands; empty for a miss, whose sound comes before it ({@link #past}). landing: the picture it lands as (look.json lands,
+     * effects.land), which says what is heard of it where the table landings has it; null, or not there: by what it is struck with.
+     * shield: what the shield that took it is made of (the table shields), or null for one of light.
+     */
+    List<Part> hit(Blow b, Make by, Make to, String landing, String shield, double pitch) {
         List<Part> out = new ArrayList<>();
         if (b.result == Blow.Result.MISS) return out;
         boolean strong = b.result.ordinal() >= Blow.Result.HEAVY.ordinal() && b.heavy || b.result == Blow.Result.KILL || b.result == Blow.Result.CRIT;
         String weapon = weapon(b, by);
-        String contact = weapon.equals("spell") ? landing(b.element, strong) : event("weapons", weapon, strong ? "heavy" : "light");
+        String own = event("landings", landing, strong ? "heavy" : "light");
+        String contact = own != null ? own : weapon.equals("spell") ? landing(b.element, strong) : event("weapons", weapon, strong ? "heavy" : "light");
         String weight = event("layers", strong ? "heavy" : "light", null);
-        String stuff = b.soaked && has("layers", "shield") ? event("layers", "shield", null) : event("stuffs", to.stuff(), null);
+        String stuff = b.soaked ? shield(shield, "hit") : event("stuffs", to.stuff(), null);
         String over = b.result == Blow.Result.KILL ? event("layers", "kill", null) : b.result == Blow.Result.CRIT ? event("layers", "crit", null) : null;
         double[] shares = {part("contact"), part("weight"), part("stuff"), over == null ? 0 : part(b.result == Blow.Result.KILL ? "kill" : "crit")};
         double all = 0;
@@ -153,24 +184,44 @@ final class SoundBook {
         return s == null ? null : new Part(s, volume(s, level("miss")), 1f);
     }
 
-    /** What leaves the hand as a move flies: a bow's string, else the element's own flight; null for none. */
+    /** What leaves the hand as a move flies, where nobody knows what body it is: an arrow, else the element's own flight; null for none. */
     Part flies(Blow b, Make by) {
         if (b.dash) return null;
-        if (weapon(b, by).equals("arrow")) {
-            String s = event("weapons", "arrow", b.heavy ? "looseHeavy" : "loose");
-            return s == null ? null : new Part(s, volume(s, level("loose")), 1f);
-        }
+        if (weapon(b, by).equals("arrow")) return alone(event("weapons", "arrow", b.heavy ? "looseHeavy" : "loose"));
         return alone(event("elements", b.element, "fly"));
     }
 
-    /** An element gathering for a wind-up of so many ms: the long one from {@link #SLOW} up; null for an element with none. */
-    Part gathers(String element, int ms) {
-        String s = ms >= SLOW ? event("elements", element, "castLong") : null;
-        return alone(s != null ? s : event("elements", element, "cast"));
+    /** What is heard of a body that flies (rpg/casts.json; look.json sounds.casts): heavy, where a heavy one of it is another; null for one that is not in the table. */
+    Part flies(String body, boolean heavy) {
+        String s = heavy ? event("casts", body, "flyHeavy") : null;
+        return alone(s != null ? s : event("casts", body, "fly"));
     }
 
-    /** From this long a wind-up on the slow gathering is played, ms: a Signature's. */
-    static final int SLOW = 850;
+    /**
+     * What gathers for a wind-up of so many ms, so that it is whole as it is let go of: of the short one and the slow one, each played as it is or a
+     * few semitones higher or lower, the one that takes longest and still begins with the wind-up. A longer wind-up is a deeper one. Null for a body that says nothing.
+     */
+    Gather gathers(String body, int ms) {
+        Gather best = null, least = null;
+        for (String role : new String[]{"gather", "long"}) {
+            String e = event("casts", body, role);
+            Known k = known(e);
+            if (k == null || k.go() <= 0) continue;
+            for (double step : STEPS) {
+                double fast = Math.pow(2, step / 12);
+                Gather g = new Gather(new Part(e, 1f, (float) fast), (int) Math.round(k.go() / fast));
+                if (g.before() <= ms + OVER && (best == null || g.before() > best.before())) best = g;
+                if (least == null || g.before() < least.before()) least = g;
+            }
+        }
+        return best != null ? best : least;
+    }
+
+    /** What a shield does (up, hit, cracks, broken, off), by what it is made of; null or none of the table's: one of light. */
+    String shield(String made, String does) {
+        String own = event("shields", made, does);
+        return own != null ? own : event("shields", "ward", does);
+    }
 
     /** What a word on a unit's plate sounds like as it comes ("on") or goes ("off"); null for a word that says nothing. */
     Part word(String word, String when) {
@@ -195,7 +246,7 @@ final class SoundBook {
     Part role(String event, String role, float pitch) {
         if (event == null) return null;
         JsonObject levels = mix.getAsJsonObject("roles");
-        return new Part(event, levels.has(role) ? volume(event, levels.get(role).getAsDouble()) : 1f, pitch);
+        return new Part(event, role != null && levels.has(role) ? volume(event, levels.get(role).getAsDouble()) : 1f, pitch);
     }
 
     /**
@@ -224,6 +275,17 @@ final class SoundBook {
     /** A sound of the die (look.json sounds.die). */
     Part die(String role) {
         return alone(event("die", role, null));
+    }
+
+    /** How many semitones each row of a wave stands over the first (look.json sounds.waves, steps); none for one without notes. */
+    double[] steps(String wave) {
+        JsonObject all = sounds.has("waves") ? sounds.getAsJsonObject("waves") : null;
+        JsonObject w = all != null && all.has(wave) && all.get(wave).isJsonObject() ? all.getAsJsonObject(wave) : null;
+        if (w == null || !w.has("steps")) return new double[0];
+        var a = w.getAsJsonArray("steps");
+        double[] out = new double[a.size()];
+        for (int i = 0; i < out.length; i++) out[i] = a.get(i).getAsDouble();
+        return out;
     }
 
     /** The pitch of a turn's note for a seat of the party. */

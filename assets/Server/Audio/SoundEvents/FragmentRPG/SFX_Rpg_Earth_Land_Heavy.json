@@ -1,5 +1,5 @@
 {
- "Volume": -5.4,
+ "Volume": -5.1,
  "AudioCategory": "AudioCat_Rpg_Spells",
  "MaxInstance": 8,
  "StartAttenuationDistance": 24.0,
@@ -30,7 +30,7 @@
     "Sounds/Blocks/Stone/Stone_Hit_13.ogg",
     "Sounds/Blocks/Stone/Stone_Hit_14.ogg"
    ],
-   "Volume": 3.9,
+   "Volume": 3.6,
    "RandomSettings": {
     "MinVolume": -0.6,
     "MaxVolume": 0.6,
@@ -46,7 +46,7 @@
     "Sounds/Blocks/Stone/Stone_Hit_Debris_03.ogg",
     "Sounds/Blocks/Stone/Stone_Hit_Debris_04.ogg"
    ],
-   "Volume": 2.9,
+   "Volume": 2.6,
    "RandomSettings": {
     "MinVolume": -0.6,
     "MaxVolume": 0.6,

@@ -121,11 +121,13 @@ final class SoundWalk {
         if (!ours) return;
         long at = now;
         if (t.die() != null && die >= 0) {
-            SoundCue.sound(player, look.book().die("roll").event(), 1f, 1f);
             at = now + die;
+            SoundBook.Part air = look.book().die("far");
+            SoundBook.Known k = air == null ? null : look.book().known(air.event());
+            if (k != null) later(runners, Math.max(now, at - k.go()), air);           // it turns over the dish, then comes down
             later(runners, at, look.book().die("land"));
             int kept = t.die().kept();
-            if (kept == 20 || kept == 1) later(runners, at + SoundSheet.SAYS, look.book().die(kept == 1 ? "one" : "twenty"));
+            if (kept == 20 || kept == 1) later(runners, at + (kept == 1 ? SoundSheet.CRACKS : SoundSheet.BLAZES), look.book().die(kept == 1 ? "one" : "twenty"));
             at += 500;
         }
         String said = null;
@@ -136,13 +138,32 @@ final class SoundWalk {
         if (said != null) later(runners, at, look.book().alone(look.sound(said, null)));
     }
 
+    /** How far apart the stones of the map's road are lit, where many of them are: every other one is heard, ms. */
+    private static final int STONES = 90;
+
+    /** The map comes out, and so many stones of its road are lit one after another, each a step higher; or it is folded. */
+    void map(boolean up, int stones, java.util.List<Runner> runners, long now) {
+        if (!ours) return;
+        role(up ? "mapOpens" : "mapFolds");
+        String e = up ? look.sound("mapStone", null) : null;
+        if (e == null) return;
+        double[] steps = look.book().steps("road");
+        long was = -1000;
+        for (int i = 0, n = 0; i < stones; i++) {
+            long at = MapHud.ROAD + (long) MapHud.STONE * i;
+            if (at - was < STONES && i < stones - 1) continue;
+            was = at;
+            later(runners, now + at, new SoundBook.Part(e, 1f, (float) Math.pow(2, steps.length == 0 ? 0 : steps[Math.min(n++, steps.length - 1)] / 12)));
+        }
+    }
+
     /** What a change sounds like; null for one that is nobody's gain. */
     static String gain(dev.fragment.rpg.rules.Journey.Change c) {
         if (c.to() <= c.from()) return null;
         return switch (c.what()) {
             case LEVEL -> "level";
             case GOLD -> "coin";
-            case FOOD, POTIONS, REDRAWS, DICE -> "find";
+            case FOOD, POTIONS, REDRAWS, DICE -> "found";
             case HEALTH -> "mend";
             default -> null;
         };

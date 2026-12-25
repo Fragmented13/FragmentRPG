@@ -116,7 +116,8 @@ final class Grows {
                 for (Pieces.Show s : Pieces.defaults().grows(form)) stood.add(new On(store, seat, s, now + s.at(), eye));
                 ends = now + Pieces.defaults().length(form) + AFTER;
                 o.log("%s shows %s, %d ms", o.name(seat), form, ends - now);
-                o.heard.role("evolution");
+                o.heard.role("evolution", Pieces.defaults().grows(form).stream().map(Pieces.Show::piece).filter(p -> p.startsWith("Gather_")).findFirst()
+                        .map(p -> p.substring("Gather_".length()).toLowerCase(java.util.Locale.ROOT)).orElse(null));          // by what it gathers from: fire, ice, storm ...
                 lifts(store);
                 return true;
             }

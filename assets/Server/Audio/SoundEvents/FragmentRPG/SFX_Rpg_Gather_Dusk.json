@@ -1,0 +1,18 @@
+{
+ "Volume": -13.2,
+ "AudioCategory": "AudioCat_Rpg_Spells",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Gather_Dusk_1.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6
+   }
+  }
+ ]
+}

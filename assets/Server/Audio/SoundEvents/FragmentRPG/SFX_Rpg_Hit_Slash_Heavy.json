@@ -1,0 +1,38 @@
+{
+ "Volume": -4.2,
+ "AudioCategory": "AudioCat_Rpg_Hits",
+ "MaxInstance": 8,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Slash_Heavy_1.ogg",
+    "Sounds/FragmentRPG/Slash_Heavy_2.ogg",
+    "Sounds/FragmentRPG/Slash_Heavy_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 1
+  },
+  {
+   "Files": [
+    "Sounds/Weapons/Sword/T2/Impacts/Sword_T2_Impact_01.ogg",
+    "Sounds/Weapons/Sword/T2/Impacts/Sword_T2_Impact_02.ogg",
+    "Sounds/Weapons/Sword/T2/Impacts/Sword_T2_Impact_03.ogg"
+   ],
+   "Volume": -3.1,
+   "RandomSettings": {
+    "MinVolume": -0.8,
+    "MaxVolume": 0.8,
+    "MinPitch": -0.8,
+    "MaxPitch": 0.8
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

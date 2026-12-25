@@ -1,0 +1,23 @@
+{
+ "Volume": -8.3,
+ "AudioCategory": "AudioCat_Rpg_Place",
+ "MaxInstance": 4,
+ "StartAttenuationDistance": 24.0,
+ "MaxDistance": 48.0,
+ "Layers": [
+  {
+   "Files": [
+    "Sounds/FragmentRPG/Dice_Fall_1.ogg",
+    "Sounds/FragmentRPG/Dice_Fall_2.ogg",
+    "Sounds/FragmentRPG/Dice_Fall_3.ogg"
+   ],
+   "RandomSettings": {
+    "MinVolume": -0.6,
+    "MaxVolume": 0.6,
+    "MinPitch": -0.5,
+    "MaxPitch": 0.5
+   },
+   "RoundRobinHistorySize": 1
+  }
+ ]
+}

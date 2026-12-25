@@ -60,7 +60,7 @@
   "Rpg_Folk:KeepThump": {"is": [["SFX_Rpg_Stuff_Wood", 560, 0.55]]},
   "Rope:Shake": {"is": [["SFX_Rpg_Coin", 110, 0.8], ["SFX_Rpg_Coin", 430, 0.4]]},
   "Rope:Drop": {"is": [["SFX_Rpg_Form_Rope", 0, 0.7], ["SFX_Rpg_Swing_Small", 420, 0.4]]},
-  "Dice:Roll": {"is": [["SFX_Rpg_Die_Roll", 0, 1.0], ["SFX_Rpg_Die_Land", 620, 0.8], ["SFX_Rpg_Die_Land", 900, 0.5]]},
+  "Dice:Roll": {"is": [["SFX_Rpg_Dice_Shaken", 0, 1.0], ["SFX_Rpg_Dice_Fall", 620, 0.8], ["SFX_Rpg_Dice_Fall", 900, 0.5]]},
   "Hand:Snatch": {"is": [["SFX_Rpg_Swing_Small", 300, 0.6], ["SFX_Rpg_Stuff_Bone", 480, 0.6]]}
  },
  "stops": {
