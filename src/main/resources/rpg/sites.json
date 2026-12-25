@@ -1172,7 +1172,7 @@
         {"put": "@lantern", "at": [-15, 5], "level": true},
         {"put": "@crate", "at": [-8, 5], "level": true},
         {"put": "@barrel", "at": [-8, 6], "level": true},
-        {"put": "@torch", "at": [-2, 3]},
+        {"put": "@torch", "at": [-3, 3]},
         {"put": "Ore_Gold_Stone|Ore_Gold_Basalt", "at": [-7, -4], "up": 1, "id": "thing:thin", "use": [-8.2, -4], "level": true},
         {"put": "Fragment_Rpg_Glint", "at": [-8, -4], "up": 1, "level": true},
         {"put": "Ore_Gold_Stone", "at": [-11, 7], "up": 1, "id": "thing:thick", "use": [-11, 5.6], "level": true},
