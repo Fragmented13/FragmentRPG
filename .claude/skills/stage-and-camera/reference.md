@@ -14,3 +14,9 @@ The text is as it stood then; a line that is changed later is changed here.
   in `stage.json` and in those two tests' constants together. `StageTable` (a test-side main: `java -cp
   target/classes:target/test-classes:<gson jar> dev.fragment.rpg.world.StageTable [camera.fov=50 ...]`) prints how
   the named fights stand, away from the game; `/rpg stage` prints the same in it.
+- (Dec 24) Where a fight stands is worked out in `Crowd` when `stage.json` `close.on` is 1: `Stage.columns`,
+  `enemiesAgain`, `fit` and `clear` hand over to it. `Crowd.lay` tries the ways to fill the lines of each rank, nearest
+  first, and keeps the one that is seen from nearest; `Crowd.fit` finds the nearest eye on the line 33 degrees down from
+  which everybody is free of the plates; `Crowd.stance` finds an attacker a free place before its target. A layout
+  takes 9 to 13 ms on the average on two busy cores, 69 at the most (the first ones): `Battle.foresee` works it out
+  ahead, off the world's thread. `CrowdTest` holds the numbers, `Packs` prints them.
