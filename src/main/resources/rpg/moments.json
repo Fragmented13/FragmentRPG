@@ -47,7 +47,7 @@
     {"at": 1900, "do": "light-back", "ms": 600}, {"at": 1900, "do": "overview", "speed": 0.08}, {"at": 2310, "do": "panels", "show": true}]},
 
   "chieftain-kneels": {"length": 2700, "beats": [
-    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 800}, {"at": 0, "do": "shot", "shot": "fall", "speed": 0.3}, {"at": 60, "do": "wears", "what": "boss crown down"}, {"at": 1000, "do": "sound", "as": "coin", "loud": 0.7}, {"at": 1220, "do": "sound", "as": "coin", "loud": 0.45}, {"at": 1400, "do": "sound", "as": "coin", "loud": 0.25},
+    {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "slow", "speed": 0.45, "ms": 800}, {"at": 0, "do": "shot", "shot": "fall", "speed": 0.3}, {"at": 60, "do": "wears", "what": "boss crown down"}, {"at": 534, "do": "sound", "as": "crown off", "loud": 0.9}, {"at": 1400, "do": "sound", "as": "coin", "loud": 0.25},
     {"at": 200, "do": "sound", "as": "half"}, {"at": 300, "do": "company", "role": "dread", "gap": 130}, {"at": 500, "do": "title", "ms": 1600}, {"at": 1900, "do": "light-back", "ms": 600},
     {"at": 1900, "do": "overview", "speed": 0.08}, {"at": 2320, "do": "panels", "show": true}]},
 
@@ -136,7 +136,7 @@
   "brute-rages": {"length": 2600, "beats": [
     {"at": 200, "do": "sound", "as": "half"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "half", "speed": 0.3},
     {"at": 250, "do": "clip", "role": "hail"}, {"at": 300, "do": "wears", "what": "boss belly"}, {"at": 350, "do": "sound", "as": "voice"}, {"at": 500, "do": "title", "ms": 1450},
-    {"at": 300, "do": "sound", "as": "heart", "loud": 0.6}, {"at": 680, "do": "sound", "as": "heart", "loud": 0.9}, {"at": 1050, "do": "sound", "as": "heart"}, {"at": 1060, "do": "sound", "as": "step", "loud": 0.6},
+    {"at": 300, "do": "sound", "as": "beat", "loud": 0.6}, {"at": 680, "do": "sound", "as": "beat", "loud": 0.9}, {"at": 1050, "do": "sound", "as": "beat"}, {"at": 1060, "do": "sound", "as": "step", "loud": 0.6},
     {"at": 690, "do": "shake", "jolt": 0.9, "ms": 133}, {"at": 1060, "do": "shake", "jolt": 1.4, "ms": 200}, {"at": 1900, "do": "light-back", "ms": 600}, {"at": 1920, "do": "overview", "speed": 0.09},
     {"at": 2320, "do": "panels", "show": true}]},
 
@@ -150,7 +150,7 @@
   "golem-rages": {"length": 2600, "beats": [
     {"at": 200, "do": "sound", "as": "half"}, {"at": 0, "do": "panels", "show": false}, {"at": 0, "do": "light", "hour": 18.7, "ms": 500}, {"at": 0, "do": "shot", "shot": "half", "speed": 0.3},
     {"at": 560, "do": "clip", "role": "windup", "as": "rages"}, {"at": 300, "do": "wears", "what": "boss furnace"}, {"at": 350, "do": "sound", "as": "voice"}, {"at": 500, "do": "title", "ms": 1450},
-    {"at": 500, "do": "sound", "as": "iron", "loud": 0.9}, {"at": 510, "do": "sound", "as": "burst", "loud": 0.4}, {"at": 880, "do": "sound", "as": "heart", "loud": 0.8}, {"at": 1230, "do": "sound", "as": "heart"},
+    {"at": 500, "do": "sound", "as": "plates", "loud": 0.8}, {"at": 880, "do": "sound", "as": "beat", "loud": 0.8}, {"at": 1230, "do": "sound", "as": "beat"},
     {"at": 1330, "do": "sound", "as": "iron", "loud": 0.25}, {"at": 500, "do": "shake", "jolt": 1.3, "ms": 166}, {"at": 1230, "do": "shake", "jolt": 0.7, "ms": 133}, {"at": 1900, "do": "light-back", "ms": 600},
     {"at": 1920, "do": "overview", "speed": 0.09}, {"at": 2320, "do": "panels", "show": true}]},
 
@@ -332,7 +332,7 @@
   "rose": "SFX_Rpg_Falls_Rose", "trembles": "SFX_Rpg_Falls_Trembles", "plates": "SFX_Rpg_Falls_Plates", "heart": "SFX_Rpg_Falls_Heart", "leg": "SFX_Rpg_Falls_Leg", "table": "SFX_Rpg_Falls_Table", "bell": "SFX_Rpg_Falls_Bell",
   "hide": "SFX_Rpg_Falls_Hide", "gap": "SFX_Rpg_Falls_Gap", "sleeps": "SFX_Rpg_Falls_Sleeps", "hollow": "SFX_Rpg_Falls_Hollow", "giant": "SFX_Rpg_Falls_Giant", "looks": "SFX_Rpg_Falls_Looks", "drawn": "SFX_Rpg_Falls_Drawn",
   "sky": "SFX_Rpg_Falls_Sky", "sun": "SFX_Rpg_Falls_Sun", "elite armoured": "SFX_Rpg_Gift_Guard", "elite swift": "SFX_Rpg_Gift_Swift", "elite regenerating": "SFX_Rpg_Mend_Small", "elite vengeful": "SFX_Rpg_Gift_Fury",
-  "elite splitting": "SFX_Rpg_Frozen_Off", "burst": "SFX_Rpg_Great_Bile_Strikes", "iron": "SFX_Rpg_Shield_Iron_Broken", "coin": "SFX_Rpg_Coin", "roots": "SFX_Rpg_Great_Roots_Gathers", "tear": "SFX_Rpg_Great_Rift_Gathers",
+  "elite splitting": "SFX_Rpg_Frozen_Off", "beat": "SFX_Rpg_Body_Heavy", "iron": "SFX_Rpg_Shield_Iron_Broken", "coin": "SFX_Rpg_Coin", "roots": "SFX_Rpg_Great_Roots_Gathers", "tear": "SFX_Rpg_Great_Rift_Gathers",
   "snap": "SFX_Rpg_Great_Rift_Strikes", "stones": "SFX_Rpg_Great_Mountain_Strikes"
  }
 }
