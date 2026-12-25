@@ -20,3 +20,8 @@ sheets and films they name were left in the workspace.
 | road | The screen on foot, and the map of the journey | report, tech |
 | forms | All 92 evolutions looked at twice; the weakest drawn again | report, scores, tech |
 | eyes | Whole fights looked at through the lens: what hides what, and eight rules against it | report, flaws, tech |
+| card | Every enemy's card and every boss's crest, and the sentences on them | report, tech |
+| sounds2 | The sounds of the falls, the halves and what was still silent (second round) | report, tech |
+| stage | How great a boss is and how near a fight is seen; how the ranks stand | report, tech |
+
+The scenes' report and notes hold four rounds (the last two: the bosses' falls, and what a boss wears from its half on).
