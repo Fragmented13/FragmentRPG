@@ -21,9 +21,6 @@ import java.util.List;
 final class Grows {
     /** So long after one hero's ring the next one's begins, ms. */
     static final int EACH = 170;
-    /** So long the picture stays when the last of it has begun to go, ms. */
-    private static final int AFTER = 120;
-
     private final OnFoot o;
     /** What is before the lens now; null: nothing. */
     private Shown shown;
@@ -69,6 +66,7 @@ final class Grows {
         List<String> all = forms.stream().filter(Grows::there).toList();
         BattleUnit u = seat >= 0 && seat < o.band.members.size() ? o.band.members.get(seat) : null;
         if (all.isEmpty() || u == null || !u.live() || shown != null) return false;
+        o.band.halt(o.world.getEntityStore().getStore());         // nobody sets out while they are looked at
         Vector3d eye = o.looksAt(seat);
         if (eye == null) return false;
         shown = new Shown(seat, all, eye, then);
@@ -114,14 +112,16 @@ final class Grows {
                 String form = forms.get(next++);
                 drop();
                 for (Pieces.Show s : Pieces.defaults().grows(form)) stood.add(new On(store, seat, s, now + s.at(), eye));
-                ends = now + Pieces.defaults().length(form) + AFTER;
+                ends = now + Pieces.defaults().closes(form);          // the picture lets go as the last thing in it has closed
                 o.log("%s shows %s, %d ms", o.name(seat), form, ends - now);
                 o.heard.role("evolution", Pieces.defaults().grows(form).stream().map(Pieces.Show::piece).filter(p -> p.startsWith("Gather_")).findFirst()
                         .map(p -> p.substring("Gather_".length()).toLowerCase(java.util.Locale.ROOT)).orElse(null));          // by what it gathers from: fire, ice, storm ...
                 lifts(store);
                 return true;
             }
-            drop();
+            if (ends != 0) o.runners.addAll(stood);           // (what still turns in the air ends by itself, while the lens is on its way back)
+            else drop();
+            stood.clear();
             shown = null;
             if (seat == o.band.mine) release(store);
             o.shownOver(then);
@@ -189,7 +189,7 @@ final class Grows {
             double[] on = Pieces.on(s, o.band.sits(seat) ? SITS : Look.PERSON.tall());
             Vector3d p = new Vector3d(u.pos.x + dx * on[0] + dz * on[1], u.pos.y + on[2], u.pos.z + dz * on[0] - dx * on[1]);
             Vector3d to = eye != null ? eye : mine ? new Vector3d(p).add(dx, 0, dz) : o.band.members.get(o.band.mine).pos;
-            float turned = PieceCue.toward(p, to);
+            float turned = PieceCue.toward(p, to) + (float) Math.toRadians(s.turn());
             if (!stood) {
                 stood = true;
                 piece = PieceCue.stand(store, s.piece(), p, turned, s.size(), s.stays(), false, now);

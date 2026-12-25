@@ -149,6 +149,7 @@ final class Band {
     /** Sends one to a place, to do something there until it is called back. */
     void send(int seat, Spot to, Look.Clip there) {
         if (seat == mine || to == null) return;
+        halts = false;
         Walker w = walkers.get(seat);
         if (w.sent != null && w.sent.at().distance(to.at()) < 0.1) return;
         w.sent = to;
@@ -193,6 +194,7 @@ final class Band {
     /** One stands at a place at once, doing something there, until called. */
     void wait(Store<EntityStore> store, int seat, Spot at, Look.Clip there) {
         if (seat == mine) return;
+        halts = false;
         Walker w = walkers.get(seat);
         w.feet.x = at.at().x;
         w.feet.y = at.at().y;
@@ -356,6 +358,7 @@ final class Band {
 
     /** Puts everyone round the player at once (he was taken somewhere). */
     void gather(Store<EntityStore> store, Vector3d at, float yaw) {
+        halts = false;
         trail.clear();
         trail.lead(at.x, at.y, at.z);
         int k = 0;
@@ -411,7 +414,25 @@ final class Band {
         return best;
     }
 
+    /** While something is shown on one of them nobody sets out, until the lens is in his eyes again: they walked out of the picture, and past the lens (seen Dec 24). */
+    private boolean halts;
+
+    /** Everyone stays where they stand now, until the picture that begins has let go, or until somebody is sent somewhere. */
+    void halt(Store<EntityStore> store) {
+        halts = true;
+        for (int i = 0; i < members.size(); i++) {
+            Walker w = walkers.get(i);
+            if (i == mine || !members.get(i).live() || w.sent != null || !w.feet.walking && w.gait <= 0) continue;
+            w.feet.speed = 0;
+            w.feet.walking = false;
+            gait(store, members.get(i), w, 0);
+            move(store, i, w);
+        }
+    }
+
     void tick(Store<EntityStore> store, long now, double dt) {
+        if (halts && o.away()) return;
+        halts = false;
         int k = 0;
         boolean ahead = o.state == OnFoot.State.WALK && o.lead.leads(o.guide);
         Ref<EntityStore> his = o.player.getReference();

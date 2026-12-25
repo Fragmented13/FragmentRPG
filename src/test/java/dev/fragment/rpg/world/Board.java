@@ -32,7 +32,7 @@ public final class Board implements Extras.Where {
     public static final class Body {
         public final Unit unit;
         public Stage.Seat laid, place;
-        public double f, r, u, turns, grown = 1, hp;
+        public double f, r, u, turns, faces, grown = 1, hp;
         public boolean down, gone, struckOut;
         public UnitDef.Rank row;
         /** What burns on over it while it lies there. */
@@ -398,6 +398,36 @@ public final class Board implements Extras.Where {
                         : dev.fragment.rpg.stage.Shots.body(s, u.place, all, eye[1], look.fov(), Lineup.ASPECT);
                 if (v != null) goesTo(v.eye(), v.at(), c.to);
             }
+            case "arc" -> {                 // the band's places for its picture, and nothing of the fight left on them
+                wear.clear();
+                grounds.clear();
+                cells.clear();
+                List<Body> who = new ArrayList<>();
+                List<Stage.Seat> seats = new ArrayList<>();
+                for (Body b : bodies.values()) if (b.unit.side == Unit.PARTY && !b.down && !b.gone) {
+                    who.add(b);
+                    seats.add(b.place);
+                }
+                int mine = 0;
+                for (int i = 0; i < who.size(); i++) if (who.get(i).unit.name.equals("Mage")) mine = i;
+                dev.fragment.rpg.stage.Moments.Shot s = dev.fragment.rpg.stage.Moments.defaults().shot(c.text);
+                List<double[]> to = dev.fragment.rpg.stage.Shots.arc(s, seats, mine, eye[1]);
+                double mf = 0, mr = 0;
+                for (Stage.Seat x : seats) {
+                    mf += x.f() / seats.size();
+                    mr += x.r() / seats.size();
+                }
+                double ef = mf + s.ahead(), er = mr + (eye[1] >= mr ? 1 : -1) * s.side();
+                for (int i = 0; i < who.size(); i++) {
+                    Body b = who.get(i);
+                    b.way = b.then = null;
+                    b.sliding = false;
+                    b.f = to.get(i)[0];
+                    b.r = to.get(i)[1];
+                    b.place = b.place.at(b.f, b.r);
+                    b.faces = (Math.toDegrees(Math.atan2(ef - b.f, er - b.r)) - 90) / 360;
+                }
+            }
             case "creep" -> {
                 if (camEye == null) return;
                 double[] e = new double[3];
@@ -405,7 +435,10 @@ public final class Board implements Extras.Where {
                 toEye = e;
                 lens = c.to;
             }
-            case "overview" -> goesTo(shot.eye(), shot.at(), c.to);
+            case "overview" -> {
+                if ("last".equals(c.text)) return;          // (on the road the picture stands until his own eyes are back: SceneCue)
+                goesTo(shot.eye(), shot.at(), c.to);
+            }
             case "orbit" -> {
                 double f = 0, r = 0;
                 for (Stage.Seat x : band) {

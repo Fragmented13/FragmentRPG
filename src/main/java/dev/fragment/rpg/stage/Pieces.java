@@ -66,9 +66,10 @@ public final class Pieces {
 
     /**
      * One thing a hero shows when they grow: when, which piece, or a model of the pack by its asset's name and the clips it has; where on them (hand, arm, over,
-     * chest, before, side, feet), its size, how long it stays; to: it goes there from where it was stood, over so many ms.
+     * chest, before, side, feet), its size, how long it stays; off: so far from there; turn: how far its painted side is turned away from the eye, degrees (what
+     * was made to be seen from its side, a harpoon, a row of stones).
      */
-    public record Show(int at, String piece, String where, double size, int stays, double[] off) { }
+    public record Show(int at, String piece, String where, double size, int stays, double[] off, double turn) { }
 
     /** Where a thing is on a body, in shares of its height: ahead, to its left, up. */
     private static final Map<String, double[]> ON = Map.of("feet", new double[]{0, 0, 0}, "hand", new double[]{0.10, -0.24, 0.98}, "arm", new double[]{0.16, 0.36, 0.62}, "over", new double[]{0, 0, 1.42},
@@ -88,7 +89,7 @@ public final class Pieces {
                 JsonObject s = x.getAsJsonObject();
                 double[] off = {0, 0, 0};
                 if (s.has("off")) for (int i = 0; i < 3; i++) off[i] = s.getAsJsonArray("off").get(i).getAsDouble();
-                all.add(new Show(Json.whole(s, "at", 0), Json.str(s, "piece", null), Json.str(s, "where", "feet"), Json.num(s, "size", 1), Json.whole(s, "ms", 0), off));
+                all.add(new Show(Json.whole(s, "at", 0), Json.str(s, "piece", null), Json.str(s, "where", "feet"), Json.num(s, "size", 1), Json.whole(s, "ms", 0), off, Json.num(s, "turn", 0)));
             }
             grows.put(e.getKey(), List.copyOf(all));
         }
@@ -132,6 +133,13 @@ public final class Pieces {
         return end;
     }
 
+    /** When the last thing of what a hero shows has closed, ms: what gathers for it (Gather_...) turns on for a while after some of them, and there is nothing in it to look at. */
+    public int closes(String what) {
+        int end = 0;
+        for (Show s : grows(what)) if (!s.piece.startsWith("Gather_")) end = Math.max(end, s.at + look(s.piece).lasts(s.stays));
+        return end > 0 ? end : length(what);
+    }
+
     /** Where a piece is on a body so tall: ahead of its middle, to its left, over its feet, blocks. */
     public static double[] on(Show s, double tall) {
         double[] p = ON.getOrDefault(s.where, ON.get("feet"));
@@ -147,9 +155,23 @@ public final class Pieces {
      * Where a piece of a scene stands in the lane: band, the middle of those of the band who stand; before, on the line their front row stands on; it, where the one it is
      * about stands; ahead: so far toward the other side from there, side: so far to the side the lane is watched from. picture: from the band's middle too, but as the
      * scene's eye sees it: ahead is toward that eye, side to the right of the picture; so what is to stand beside them, or before their feet, does whatever the shot.
+     * end, other end: beyond the last of them on the picture's right, or its left, by side: before nobody's face, however many they are.
      */
     public static double[] place(String where, double[] it, boolean enemy, List<Stage.Seat> band, double ahead, double side, double[] eye) {
         double way = enemy ? -1 : 1;
+        if (("end".equals(where) || "other end".equals(where)) && !band.isEmpty()) {
+            double f = 0, r = 0, far = 0, on = "end".equals(where) ? 1 : -1;
+            for (Stage.Seat s : band) {
+                f += s.f() / band.size();
+                r += s.r() / band.size();
+            }
+            double df = eye[0] - f, dr = eye[1] - r, d = Math.max(1e-6, Math.hypot(df, dr));
+            df /= d;
+            dr /= d;
+            for (Stage.Seat s : band) far = Math.max(far, on * ((s.f() - f) * dr - (s.r() - r) * df) + Math.max(0.39, s.size().halfWide()));
+            double x = on * (far + side);
+            return new double[]{f + df * ahead + dr * x, r + dr * ahead - df * x};
+        }
         if (("band".equals(where) || "before".equals(where) || "picture".equals(where)) && !band.isEmpty()) {
             double f0 = 1e9, f1 = -1e9, r0 = 1e9, r1 = -1e9, front = -1e9;
             for (Stage.Seat s : band) {
