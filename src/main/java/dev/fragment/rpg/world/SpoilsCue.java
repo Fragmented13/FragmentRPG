@@ -21,11 +21,11 @@ final class SpoilsCue implements Runner {
     private final IntFunction<Vector3d> to;
     private final long start;
     private final PieceCue[] stood;
-    /** Told once for each that has reached somebody. */
-    private final Runnable lands;
+    /** Told once for each that has reached somebody, and which of them it is. */
+    private final java.util.function.ObjIntConsumer<Spoils.Bit> lands;
     private final boolean[] landed;
 
-    SpoilsCue(Store<EntityStore> store, List<Spoils.Bit> all, Vector3d from, IntFunction<Vector3d> to, Runnable lands, long now) {
+    SpoilsCue(Store<EntityStore> store, List<Spoils.Bit> all, Vector3d from, IntFunction<Vector3d> to, java.util.function.ObjIntConsumer<Spoils.Bit> lands, long now) {
         this.store = store;
         this.all = all;
         this.from = new Vector3d(from);
@@ -74,7 +74,7 @@ final class SpoilsCue implements Runner {
             if (b.landed(age) && !landed[i]) {
                 landed[i] = true;
                 stood[i].goes(now);
-                if (lands != null) lands.run();
+                if (lands != null) lands.accept(b, i);
             }
             stood[i].moves(at, Float.NaN);
             if (!stood[i].run(now)) stood[i] = null;

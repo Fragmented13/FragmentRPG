@@ -56,6 +56,11 @@ final class SoundSheet {
         /** What everything looks like. */
         Look look();
 
+        /** How far up or down from the voice he shares with others somebody's own is, in semitones (look.json sounds.tones). */
+        default double tone(Unit u) {
+            return 0;
+        }
+
         /** When each row of a wave sets out (an EFFECT travel cue aimed at nobody in particular), ms after its cue; null where nobody knows how far it runs: a fight of the rules alone. */
         default List<Integer> rows(Segment seg, Cue wave) {
             return null;
@@ -177,6 +182,8 @@ final class SoundSheet {
                 case GUEST -> guest(c);
                 case SHOT -> shot(c);
                 case SCENE -> piece(c);
+                case MOTE -> small(c);
+                case GROUND -> lay(c);
                 case SOUND -> {
                     if (c.what.equals("hit") || c.what.equals("miss")) swung = lands(c, swung);
                     else sounds(c);
@@ -198,7 +205,7 @@ final class SoundSheet {
         if (c.unit == null) return;
         if (Moments.star(c.unit) && Moments.role(c.unit).ordinal() > against.ordinal()) against = Moments.role(c.unit);
         String beat = c.what.equals("hurt-burn") ? "hurt" : c.what;
-        if (!gone.contains(c.unit) && !(beat.equals("down") && ownFall(c))) add(c, c.at, book.voice(ask.voice(c.unit, beat), beat), "voice " + beat + " " + c.unit.name);
+        if (!gone.contains(c.unit) && !(beat.equals("down") && ownFall(c))) add(c, c.at, SoundBook.tuned(book.voice(ask.voice(c.unit, beat), beat), ask.tone(c.unit)), "voice " + beat + " " + c.unit.name);
         switch (c.what) {
             case "down" -> {
                 gone.add(c.unit);
@@ -397,6 +404,7 @@ final class SoundSheet {
     private void shot(Cue c) {
         Forms.Shot shot = Forms.defaults().shot(c.text);
         SoundBook.Part p = shot == null ? null : book.flies(shot.model(), false);
+        if (p == null) p = book.alone(book.event("shots", c.text, null));
         if (p == null || formed(c.at)) return;
         add(c, c.at, again(p, c.at), "flies " + c.text);
     }
@@ -616,6 +624,20 @@ final class SoundSheet {
         if (word == null || gone.contains(c.unit)) return;
         SoundBook.Part p = book.alone(book.event("worn", word, c.what));
         if (p != null && said.add(c.at + " " + p.event())) add(c, c.at, again(p, c.at), word + (c.what.equals("on") ? " comes" : " goes"));
+    }
+
+    /** Something small flies from one of them to another: a light, a flame, a drop (look.json sounds.motes). */
+    private void small(Cue c) {
+        String e = c.what.equals("fly") ? book.event("motes", c.text, null) : null;
+        if (e != null && said.add(c.at + " " + e)) add(c, c.at, again(book.alone(e), c.at), "a " + c.text + " flies");
+    }
+
+    /** The ground becomes something for a while (look.json sounds.lays), where neither the form's own word nor anything else says it at that moment. */
+    private void lay(Cue c) {
+        if (!c.what.equals("lay") || c.asset != null && (c.asset.startsWith(Moments.OURS) || c.asset.startsWith(Moments.KEPT))) return;
+        String e = book.event("lays", c.text, null);
+        if (e == null || formed(c.at) || Blow.at(seg, c.at) != null || !said.add(c.at + " " + e)) return;
+        add(c, c.at, again(book.alone(e), c.at), "the ground: " + c.text);
     }
 
     /** The rim under those a told blow will reach: a tooth tighter with a turn that begins, and white in the last half second. */

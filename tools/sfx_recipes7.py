@@ -505,3 +505,155 @@ FALLS = {           # each: its recipe, how loud, what it is
     "Hide": (falls_hide, -23, "the Void's hide is torn off the Bear"), "Gap": (falls_gap, -20, "the gap shuts, and its claws stay"), "Sleeps": (falls_sleeps, -31, "what is left of it is a bear, asleep"),
     "Hollow": (falls_hollow, -22, "the light goes out of the giant, and it stands there hollow"), "Giant": (falls_giant, -20, "all of it comes down"), "Looks": (falls_looks, -27, "between the stones something opens an eye"),
     "Drawn": (falls_drawn, -23, "the sky opens, and draws the Eye in"), "Sky": (falls_sky, -20, "it shuts on it, and its lashes break"), "Sun": (falls_sun, -24, "the sun comes through")}
+
+
+# ================================================================================================ what had none of its own: the way on foot
+def way_calls():
+    """What waits calls from where it is, every few seconds while he goes toward it: two notes of far glass, and the air round them. It is heard more often than anything on the road, so nothing in it strikes."""
+    low_, high_ = (("A5", "D6"), ("F5", "C6"), ("G5", "D6"), ("D5", "A5"))[int(rnd(0, 3.999))]
+    gap = rnd(.17, .22)
+    d = 1.45
+    y = mix(d, (_soft(note(low_), 1.0, .22, .016), 0, -2), (_soft(note(high_), 1.2, .30, .018), gap, 0), (glass(note(high_) * 2, .7, .12, -44), gap + .01, -15), (sum(voice(note(nm), 1.2, .30, .7) for nm in (low_, high_)), .05, -11), (air(1.2, lines(1.2, (0, 1800), (.35, 3800), (1.2, 2600)), .4, lines(1.2, (0, 0), (.3, 1), (1.2, 0), bend=1.5)), 0, -14))
+    return hall(y, long=1.2, wet=-9)
+
+
+def way_opens():
+    """The next thing opens, and its light goes up: it draws breath, stands (at 260 ms), and rings once."""
+    d = 1.9
+    y = mix(d, (air(.42, lines(.42, (0, 420), (.26, 3600), (.42, 2400)), .6, hump(.42, .25)), 0, -5), (whump(.5, 98, 49, .035, .10, -9), .25, -4), (_soft(note("D4"), 1.5, .45, .02), .25, -5), (chime(note("D5"), 1.4, .36, -34), .26, 0), (chime(note("A5"), 1.4, .36, -36), .335, -2), (chime(note("D6"), 1.3, .32, -38), .41, -4),
+            (sum(voice(note(nm), 1.5, .25, .9) for nm in ("D4", "A4")), .2, -8), (sweet(1.0, ("D7", "A6", "F7"), 14, (.05, .13), (0, .8)), .35, -14))
+    return hall(room(y, wet=-16, long=.5), long=1.1, wet=-13)
+
+
+def noticed():
+    """They have seen him: a breath caught, two strings struck together, and somebody takes hold of his axe."""
+    d = .80
+    f = rnd(.97, 1.03)
+    y = mix(d, (air(.10, lines(.10, (0, 500), (.10, 2700)), .55, lines(.10, (0, .1), (.085, 1), (.10, 0), bend=1.4)), 0, -7), (string(note("D4"), .6, .13, .14, 1.5), .085, 0), (string(note("A4"), .6, .12, .14, 1.5), .087, -1), (string(note("D5"), .5, .10, .12, 1.4), .165, -1), (_knock(.72, 0), .085, -5), (drum(98, .4, .07, -14), .085, -4),
+            (hit(.2, touches(5, .05, .05, .0004), matter(520 * f, 5200, 24, -1.8, (.030, .007))), .26, -11), (steel(.22, hump(.22, .08) ** 1.3, 2300, 9800, 20, (.06, .02)), .27, -14), (creak(.16, 70, (330 * f, 760 * f, 1500 * f), (0, -4, -9), (.010, .007, .004)) * hump(.16, .06), .24, -13))
+    return room(press(y, 4), wet=-15)
+
+
+def _cling(f, k=.3):
+    return strike(k, [3180 * f, 4710 * f, 6390 * f, 8870 * f, 11300 * f], [-4, 0, -2, -5, -9], [.075, .085, .06, .035, .02], .00005, .01)
+
+
+def spoils_bursts():
+    """What was won bursts up out of the grass, and hangs there: a soft push, and all of it glitters."""
+    d = .95
+    y = mix(d, (whump(.4, 128, 62, .022, .055, -5), 0, -3), (air(.5, lines(.5, (0, 700), (.16, 2600), (.5, 1500)), .6, hump(.5, .10, 1.0, 1.4)), 0, -4), (rustle(.3, lines(.3, (0, 1), (.3, 0)), 1500, 7500, 380), 0, -8), *[(_cling(rnd(.8, 1.15)), .03 + .045 * i + rnd(0, .02), -8 - .8 * i) for i in range(7)], (sweet(.7, ("D7", "A6", "F7", "C7"), 24, (.04, .11), (0, .8)), .06, -8))
+    return room(y, wet=-15, long=.4)
+
+
+def spoils_lands(kind):
+    """A piece of it has reached somebody: a coin in a palm, a loaf, a flask, a die."""
+    f = rnd(.95, 1.06)
+    if kind == "coin":
+        y = mix(.34, (_cling(f), .004, 0), (_cling(f * 1.09), .030, -7), (hit(.08, touches(2, .006, .01, .0016), matter(260, 1700, 16, -3, (.020, .006))), 0, -5))
+        return room(y, wet=-19)
+    if kind == "bread":
+        y = mix(.34, (hit(.2, touches(4, .02, .02, .0026), matter(170 * f, 1500, 30, -3, (.036, .009))), 0, 0), (grains(.16, lines(.16, (0, 420), (.16, 20)), 1300, 6200, (1.2, 3.2), 1.8), .004, -6), (thump(.14, 150, 88, .012, .03, .002, 2.0), 0, -5))
+        return room(y, wet=-18)
+    if kind == "flask":
+        y = mix(.50, (strike(.34, [1310 * f, 2270 * f, 3560 * f, 5210 * f], [0, -3, -6, -11], [.075, .055, .035, .02], .00022), 0, 0), (hit(.08, touches(2, .004, .006, .0010), matter(420, 2600, 16, -2.4, (.022, .006))), 0, -5), (bubble(520, .5), .055, -4), (bubble(720, .5), .115, -7), (bubble(610, .5), .20, -10))
+        return room(y, wet=-17)
+    y = mix(.40, (_knock(.95 * f, 0), 0, 0), (_knock(1.1 * f, 3), .060, -7), (_knock(1.2 * f, 4), .105, -12), (tine(note("D5"), .3, .06, -40), .004, -9))
+    return room(y, wet=-17)
+
+
+def says():
+    """Somebody has something to say, and it stands on the screen: a finger on a tongue of wood. On D; everybody has a height of his own (look.json, says)."""
+    other = (None, "D6", "D4")[int(rnd(0, 2.999))]
+    y = mix(.42, (tine(note("D5"), .36, .060, -22, -7), 0, 0), *([(tine(note(other), .3, .045, -30, -8), .055, -8)] if other else []), (hit(.08, touches(2, .004, .006, .0008), matter(330, 2100, 14, -2.4, (.020, .006))), 0, -9), (grains(.07, 260, 1500, 6200, (1.1, 2.6), 1.9), .004, -14))
+    return room(y, wet=-19)
+
+
+def spark_on():
+    """Whoever lies there burns on: a cut stone of their colour turns over them, and a ring of light lies under it. It is not mourning: it says, here."""
+    d = 1.9
+    t = tt(d)
+    turn = .72 + .28 * np.sin(2 * np.pi * 1.6 * t - 1.2)
+    y = mix(d, (air(.5, lines(.5, (0, 900), (.5, 2800)), .5, hump(.5, .36)), 0, -9), (chime(note("D4"), 1.7, .50, -40), .16, 0), (glass(note("A5"), 1.4, .34, -40), .22, -4), (glass(note("F5"), 1.4, .32, -40), .34, -5), ((voice(note("D4"), 1.7, .30, 1.0) + voice(note("A4"), 1.7, .30, 1.0)) * turn[:n_(1.7)], .1, -5), (whistle(1.6, note("D6"), .002, 6, .08, lines(1.6, (0, 0), (.35, 1), (1.6, 0), bend=1.5) * turn[:n_(1.6)]), .1, -13))
+    return hall(room(y, wet=-15, long=.5), long=1.0, wet=-13)
+
+
+# ================================================================================================ what flies from one to another, small
+def mote(kind):
+    """Something small leaves one of them, rises, and goes into another (after 500 ms)."""
+    d, at = .86, .50
+    t = tt(at)
+    u = t / at
+    if kind == "light":
+        y = mix(d, (whistle(at, note("D5") * 2 ** u, .004, 9, .15, hump(at, .34)), 0, -6), (sweet(at, ("D7", "A6", "F7"), 26, (.03, .07)), 0, -9), (tine(note("D6"), .32, .09, -30, -3), at, 0), (glass(note("A6"), .3, .06, -40), at + .02, -8))
+    elif kind == "fire":
+        lick = .55 + .45 * np.sin(by(17, at))
+        y = mix(d, (air(at, 900 + 900 * u, .6, hump(at, .34) * lick), 0, 0), (grains(at, 60, 1800, 8800, (2, 7), 2.4) * hump(at, .3), 0, -5), (air(.22, lines(.22, (0, 1700), (.22, 600)), .7, fall(.22, .05, .004)), at, 1), (snap(.02, 900, 5200, .003), at, -7))
+    else:
+        y = mix(d, *[(bubble(f, .4), a, lv) for f, a, lv in ((520, .02, -9), (640, .14, -8), (790, .26, -7), (960, .38, -6))], (whistle(at, note("A4") * 2 ** (.5 * u), .006, 12, .3, hump(at, .34)), 0, -7), (bubble(420, .35), at, 1), (_soft(note("A5"), .3, .07, .006), at, -3))
+    return room(y, wet=-15, long=.4)
+
+
+def fly_wasp():
+    """A wasp of fire: it weaves, near and far and near, and its wings are heard more than its flame."""
+    f = rnd(.9, 1.15)
+    d = .60
+    t = tt(d)
+    way = lines(d, (0, .2), (.10, 1), (.24, .45), (.38, .9), (.50, 1), (d, 0))
+    h = 196 * f * (1 + .10 * np.sin(2 * np.pi * 4.6 * t + rnd(0, 6)) + .03 * wander(d, 30))
+    ph = by(h, d)
+    buzz = sum(np.sin(k * ph + .4 * k) / k ** .55 for k in range(1, 24))
+    y = mix(d, (band(buzz, 480, 5200) * way * (.75 + .25 * np.sin(2 * np.pi * 41 * t)), 0, 0), (air(d, 1500 + 500 * way, .6, way * (.6 + .4 * wander(d, 24))), 0, -6), (grains(d, 90 * way, 1800, 8800, (2, 6), 2.3), 0, -9))
+    return room(y, wet=-17)
+
+
+# ================================================================================================ voices that were somebody else's
+def root_hurt():
+    """A Root Spirit is hurt: dry wood cries out, cracks, and drops leaves."""
+    f = rnd(.90, 1.14)
+    d = .46
+    e = lines(d, (0, .4), (.02, 1), (.12, .75), (.34, 0), (d, 0))
+    y = mix(d, (creak(d, lines(d, (0, 250 * f), (.05, 330 * f), (.34, 120 * f), (d, 90)), (590 * f, 1320 * f, 2440 * f, 3700 * f), (0, -1, -4, -9), (.012, .009, .006, .004), .14) * e, 0, 0), (whistle(.26, lines(.26, (0, 760 * f), (.04, 1180 * f), (.26, 640 * f)), .02, 34, .4, hump(.26, .05, .8, 1.3)), .004, -5),
+            (snap(.02, 1100, 7200, .0024), 0, -5), (hit(.14, touches(3, .02, .02, .0005), matter(420 * f, 4600, 24, -2, (.024, .006))), rnd(.02, .05), -6), (rustle(.4, lines(.4, (0, 0), (.08, 1), (.4, 0)), 1700, 8200, 300), .03, -9))
+    return room(y, wet=-17)
+
+
+def toad_hurt():
+    """A Magma Toad is hurt: it croaks out of a throat as wide as a barrel, and what is in there spits."""
+    f = rnd(.90, 1.12)
+    d = .62
+    e = lines(d, (0, .3), (.03, 1), (.20, .85), (.44, 0), (d, 0))
+    croak = creak(d, lines(d, (0, 64 * f), (.08, 92 * f), (.44, 47 * f), (d, 44)), (196 * f, 430 * f, 905 * f, 1840 * f, 2900 * f), (-1, 0, -3, -8, -13), (.020, .014, .009, .005, .003), .06, .0016) * e
+    y = mix(d, (np.tanh(2.4 * peak(croak)), 0, 0), (bubble(170 * f, .4), .05, -3), (bubble(230 * f, .4), .19, -5), (air(d, lines(d, (0, 1700), (d, 700)), .8, lines(d, (0, 0), (.04, 1), (d, 0), bend=1.6) * (.6 + .4 * np.abs(wander(d, 26)))), 0, -8), (grains(d, lines(d, (0, 60), (.12, 150), (d, 8)), 1500, 8200, (2, 7), 2.3), .02, -11), (thump(.2, 104, 58, .02, .05, .003, 2.4), 0, -6))
+    return room(warm(y, 1.4), wet=-16)
+
+
+def hedera_hurt():
+    """Hedera is hurt: the thin cry she has in all of her fight, cut short, and a root that jerks."""
+    f = rnd(.93, 1.09)
+    k = rnd(.30, .38)
+    d = .56
+    q = tt(k)
+    h = lines(k, (0, 940 * f), (.035, 1610 * f), (.14, 1420 * f), (k, 900 * f)) * (1 + .03 * np.sin(2 * np.pi * 27 * q) + .02 * wander(k, 70))
+    ph = by(h, k)
+    e = lines(k, (0, .2), (.02, 1), (.14, .7), (k, 0))
+    cry = (np.sin(ph) + .7 * np.sin(1.06 * ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3.03 * ph)) * e * (.62 + .38 * np.sin(2 * np.pi * 71 * q))
+    y = mix(d, (cry, 0, 0), (band(white(k), 1500, 7000) * e, 0, -8), (rustle(.4, lines(.4, (0, .6), (.05, 1), (.4, 0)), 1500, 8000, 380), .02, -8), (creak(.18, lines(.18, (0, 160), (.18, 60)), (320 * f, 720 * f, 1340 * f), (0, -2, -6), (.013, .009, .006), .4) * hump(.18, .05), .03, -14), (hit(.14, touches(3, .01, .02, .0012), matter(320, 2600, 26, -2.4, (.024, .007))), .01, -15))
+    return room(y, wet=-15, long=.4)
+
+
+def dinner_bell():
+    """The Feastmaster rings for the next dish: the bell he falls under in the end, twice, by hand."""
+    d, f = 2.0, note("D4")
+    y = mix(d, (tolls(2.0, f, .55, .00022, -.4), 0, 0), (tolls(1.64, f * 1.001, .60, .00022, -.4), .36, -1), (strike(.2, [1650, 2710, 4020], [0, -3, -7], [.04, .03, .02], .0002), 0, -10), (strike(.2, [1650, 2710, 4020], [0, -3, -7], [.04, .03, .02], .0002), .36, -11), (creak(.2, 24, (420, 980), (0, -4), (.02, .012), .3) * hump(.2, .1), .22, -17))
+    return hall(room(y * np.clip((d - tt(d)) / .5, 0, 1) ** .7, wet=-17, long=.5), long=.9, wet=-16)
+
+
+REST = {            # each: its recipe, what it is given, takes, group, channel, how loud, how far it wanders (dB, semitones), what it is
+    "Way_Calls": (way_calls, (), 4, "places", "Place", -30, (.5, 0), "what waits calls from where it is"), "Way_Opens": (way_opens, (), 1, "places", "Place", -27, (0, 0), "the next thing opens, and its light goes up"),
+    "Noticed": (noticed, (), 2, "places", "Hits", -25, (.4, .3), "they have seen him"), "Spoils_Bursts": (spoils_bursts, (), 2, "cards", "Interface", -28, (.4, .3), "what was won bursts up"),
+    "Spoils_Coin": (spoils_lands, ("coin",), 3, "cards", "Interface", -35, (.8, .4), "a coin reaches somebody"), "Spoils_Bread": (spoils_lands, ("bread",), 1, "cards", "Interface", -32, (.4, .4), "a loaf does"), "Spoils_Flask": (spoils_lands, ("flask",), 1, "cards", "Interface", -31, (.4, .3), "a flask does"),
+    "Spoils_Die": (spoils_lands, ("die",), 1, "cards", "Interface", -31, (.4, .3), "a die does"), "Says": (says, (), 3, "interface", "Interface", -38, (.4, 0), "somebody has something to say"),
+    "Spark_On": (spark_on, (), 1, "moments", "Big", -29, (0, 0), "whoever lies there burns on"), "Mote_Light": (mote, ("light",), 2, "gifts", "Status", -33, (.5, 0), "a light flies from one to another"), "Mote_Fire": (mote, ("fire",), 2, "gifts", "Status", -33, (.5, .4), "a flame does"),
+    "Mote_Mana": (mote, ("mana",), 1, "gifts", "Status", -33, (.5, .3), "a drop does"), "Fly_Wasp": (fly_wasp, (), 3, "flights", "Spells", -30, (.6, .6), "a wasp of fire weaves its way"),
+    "Voice_Root_Hurt": (root_hurt, (), 3, "voices", "Hits", -26, (.8, .8), "a Root Spirit is hurt"), "Voice_Toad_Hurt": (toad_hurt, (), 3, "voices", "Hits", -26, (.8, .8), "a Magma Toad is hurt"), "Voice_Hedera_Hurt": (hedera_hurt, (), 3, "voices", "Hits", -26, (.8, .6), "Hedera is hurt"),
+    "Dinner_Bell": (dinner_bell, (), 1, "moments", "Big", -26, (.4, 0), "the Feastmaster rings for the next dish")}

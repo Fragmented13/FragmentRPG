@@ -294,6 +294,26 @@ final class SoundBook {
         return out;
     }
 
+    /** How far somebody's own voice is from the one he shares, in semitones, by his own name, else by his unit's (look.json sounds.tones); 0 for anybody else. */
+    double tone(String person, String unit) {
+        return step("tones", person, unit);
+    }
+
+    /** How high the small note is that stands before what somebody says, in semitones over D (look.json sounds.speaks). */
+    double speaks(String who) {
+        return step("speaks", who, "*");
+    }
+
+    private double step(String table, String... names) {
+        for (String n : names) if (n != null && has(table, n) && !n.equals("about")) return sounds.getAsJsonObject(table).get(n).getAsDouble();
+        return 0;
+    }
+
+    /** The same sound so many semitones higher or lower. */
+    static Part tuned(Part p, double steps) {
+        return p == null || steps == 0 ? p : new Part(p.event(), p.volume(), p.pitch() * (float) Math.pow(2, steps / 12));
+    }
+
     /** The pitch of a turn's note for a seat of the party. */
     float seat(int i) {
         var steps = sounds.getAsJsonObject("seats").getAsJsonArray("steps");

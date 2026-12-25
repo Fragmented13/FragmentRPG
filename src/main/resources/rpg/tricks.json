@@ -105,7 +105,7 @@
     "heats": {"of": "iron", "do": [{"sound": "SFX_Gobliterator_Furnace_Burst"}]},
     "cools": {"of": "iron", "do": [{"sound": "SFX_Emit_Goblin_Steam_B"}]},
     "cracks": {"of": "iron", "do": [{"show": "Rpg_Prop_Ice_Impact"}, {"clip": "dazed"}, {"jolt": 0.8}, {"sound": "SFX_Ice_Break"}]},
-    "rings": {"of": "feast", "do": [{"sound": "SFX_Goblin_Feastmaster_Clap"}, {"sound": "SFX_Goblin_Feastmaster_VO_Clap", "at": 200}]},
+    "rings": {"of": "feast", "do": [{"sound": "SFX_Rpg_Dinner_Bell"}, {"sound": "SFX_Goblin_Feastmaster_VO_Clap", "at": 200}]},
     "looks round": {"of": "feast", "do": [{"clip": "dazed"}, {"sound": "SFX_Goblin_Feastmaster_VO_Scold"}]},
     "tosses": {"of": "feast", "do": [{"clip": "hurt", "on": "other"}, {"sound": "SFX_Goblin_Feastmaster_Minion_PickUp"}, {"sound": "SFX_Goblin_Scrapper_VO_Thrown_Scream", "at": 400}]},
     "enough": {"of": "feast", "do": [{"jolt": 1.0}, {"sound": "SFX_Goblin_Feastmaster_VO_Angry"}], "needs": "the second boss's moment: he looks down at the goblin beside him"},

@@ -173,7 +173,7 @@ class TricksTest {
             }
             case "show" -> assertTrue(read("src/main/resources/rpg/props.json").has(l.what()), at + ": no such prop");
             case "stay" -> assertTrue(read("src/main/resources/rpg/look.json").getAsJsonObject("effects").getAsJsonObject("stay-unit").has(l.what()), at + ": no system");
-            case "sound" -> assertTrue(SOUNDS.contains(l.what()), at + ": a sound nobody measured");
+            case "sound" -> assertTrue(SOUNDS.contains(l.what()) || l.what().startsWith("SFX_Rpg_"), at + ": a sound nobody measured");          // (ours: world/SoundTest holds them)
             case "clip" -> {
                 if (l.on().equals("it")) for (String n : whose) assertTrue(Clips.defaults().all(n).containsKey(l.what()), at + ": " + n + " has no clip for it");
             }

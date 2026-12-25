@@ -173,6 +173,8 @@ for _n in ENTERS:
 # ---- the night of Dec 24 (tools/sfx_recipes7.py): how the eight great ones fall
 for _n, (_f, _, _) in Z.FALLS.items():
     timed("Falls_" + _n, _f, (), 1)
+for _n, (_f, _g, _k, _, _, _, _, _) in Z.REST.items():             # and what was silent, or had somebody else's sound: the way, what was won, who speaks, what flies between two, three voices
+    timed(_n, _f, _g, _k)
 
 # ------------------------------------------------------------------------------------------------ 2. the events
 # name: group, what it is for, how loud (LUFS as played, volume 1), the mix it goes through, its layers, how much it is allowed
@@ -426,6 +428,8 @@ UNDER = {"Bell": [(IRONS_, -13)], "Blades": [("@Weapons/Sword/T2/Impacts/Sword_T
          "Sky": [(GLASSES_, -11, .53)], "Shuts": [(PLANKS_, -9, 1.033)], "Gap": [(GLASSES_, -14, .30)], "Withers": [("@Blocks/Wood/Branch_Break_{1-3}", -12, .23)], "Heart": [(STONES_, -8)]}
 for _n, (_, _a, _w) in Z.FALLS.items():
     event("Falls_" + _n, "moments", _w, float(_a), BIG, [("Falls_" + _n, 0)] + UNDER.get(_n, []), (0, 0), most=2)
+for _n, (_, _, _, _g, _c, _a, _r, _w) in Z.REST.items():
+    event(_n, _g, _w, float(_a), "AudioCat_Rpg_" + _c, [(_n, 0)], _r, most=12 if _n == "Spoils_Coin" else 4)
 
 # ------------------------------------------------------------------------------------------------ 3. the mix
 # Channels of our own under the game's, so that the player's sliders hold and one number moves a whole group.
