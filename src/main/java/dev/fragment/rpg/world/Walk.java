@@ -100,7 +100,9 @@ final class Walk {
         for (int k = 0; k < stops.length; k++) {
             String[] s = stops[k];
             int i = k + 1;
-            all = all.thenCompose(v -> Sites.dress(r, i, s[0], s[1], s[2], List.of()).thenAccept(q -> { }));
+            all = all.thenCompose(v -> Sites.dress(r, i, s[0], s[1], s[2], List.of()).thenAccept(q -> {
+                if (s[0].equals("camp")) Sites.furnish(r, q, Camp.furnish(q, List.of("Mage", "Warrior", "Healer", "Tank"), Camp.example(Lands.keys().indexOf(r.land()) + 1, i)));
+            }));
             if (!dev.fragment.rpg.land.Trail.FORKS.contains(i + 1)) continue;
             String next = stops[k + 1][0];
             boolean two = i == 1;

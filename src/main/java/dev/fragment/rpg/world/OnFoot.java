@@ -1087,6 +1087,7 @@ final class OnFoot implements Questions.Host {
         BattleHud.foes(cmd, kit, List.of());
         BattleHud.ribbon(cmd, kit, null, null, null);
         Moment.none(cmd);
+        BattleHud.tab(cmd, kit, null, null, null);
         drawBand(cmd);
         slated = true;
         hud.send(cmd);
@@ -1396,6 +1397,10 @@ final class OnFoot implements Questions.Host {
         hourTo = 19.4;
         dress(c, "camp", null, null, List.of(), s -> {
             aim(s.fightAt());
+            if (raw != null) piece("the camp made theirs", () -> {
+                List<Camp.Put> theirs = Camp.furnish(raw, journey.party().stream().map(u -> u.def.name).toList(), journey.beaten());
+                log("the camp is theirs: %d of %d things stand, %d creatures beaten", Sites.furnish(realm, raw, theirs), theirs.size(), journey.beaten().size());
+            });
             Opens.next(realm, c, -1);
             then.run();
         });
@@ -1419,7 +1424,7 @@ final class OnFoot implements Questions.Host {
     private void settle(Store<EntityStore> store, List<Journey.Done> done) {
         if (!atFire && !lead.home(guide) && seated < 0) return;
         seated = done.size();
-        int seat = 0, beds = 0;
+        int seat = 0;
         Set<Integer> busy = new java.util.HashSet<>();
         for (Journey.Done d : done) {
             Spot s = site.stations().get(d.task().word);
@@ -1427,7 +1432,7 @@ final class OnFoot implements Questions.Host {
             busy.add(d.seat());
             if (d.task() == Journey.Task.COOK) change("cook", "On");
             if (d.task() == Journey.Task.SLEEP) {
-                Spot bed = site.things().get("bed:" + ++beds);
+                Spot bed = site.things().get("bed:" + (d.seat() + 1));              // each in their own corner
                 if (bed != null) s = bed;
             }
             band.send(d.seat(), s, d.task() == Journey.Task.SLEEP ? band.clip(d.seat(), "lie") : d.task() == Journey.Task.WATCH || d.task() == Journey.Task.SCOUT ? band.clip(d.seat(), "watch") : band.clip(d.seat(), "talk"));
@@ -2313,7 +2318,7 @@ final class OnFoot implements Questions.Host {
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             if (journey.k.WOUNDS != 0) BattleHud.partyWound(cmd, kit, i, 0, u.unit.maxHp);         // what a fight left of a deep wound is over with it
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
-            BattleHud.partyStatuses(cmd, i, List.of());
+            BattleHud.partyStatuses(cmd, kit, i, List.of());
         }
     }
 

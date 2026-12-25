@@ -71,7 +71,7 @@ final class PageScenes {
             BattleHud.partyHp(cmd, kit, i, hp, u.maxHp);
             BattleHud.partyMana(cmd, kit, i, u.mana, u.maxMana);
             BattleHud.partyCharge(cmd, i, 20 * i);
-            BattleHud.partyStatuses(cmd, i, List.of());
+            BattleHud.partyStatuses(cmd, kit, i, List.of());
         }
         return cmd;
     }

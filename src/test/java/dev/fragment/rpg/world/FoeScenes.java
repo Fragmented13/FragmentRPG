@@ -108,7 +108,7 @@ final class FoeScenes {
             BattleHud.partyWound(cmd, kit, i, u.wound(), r.maxHp);
             BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
             BattleHud.partyCharge(cmd, i, 40);
-            BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
+            BattleHud.partyStatuses(cmd, kit, i, Statuses.of(kit, u));
         }
         List<BattleHud.Foe> plates = new ArrayList<>();
         for (int i = 0; i < f.foes.size(); i++) {

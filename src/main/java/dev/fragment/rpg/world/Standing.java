@@ -59,8 +59,13 @@ final class Standing {
         Dresser mark = new Dresser(b, hands, t, def, q[0], t.floor(q[0], q[1]) + 1, q[1], salt(seed, i, 31), lit).beside(tall).open(eye(t, i), tall::top);
         mark.queue(SitePlans.mouth(kind));
         mark.flush();
+        String sign = SAID.contains(kind) ? Camp.way(kind) : null;
+        if (sign != null) mark.post(sign);
         order.add(mark);
     }
+
+    /** The stops whose sign stands at the way to them. Of enemies only their own flags and bones say so: what waits there may not want to be seen. */
+    private static final java.util.Set<String> SAID = java.util.Set.of("event", "place", "trader", "shrine", "camp");
 
     private static long salt(long seed, int i, int n) {
         return seed * 31 + i * 7919L + n;
@@ -78,7 +83,16 @@ final class Standing {
         if (n == 3) d.south();                                  // the narrow one turns off to the right
         d.queue(SitePlans.mouth(kind));
         d.flush();
+        String sign = Camp.way(kind);
+        int[] parting = null;                                   // its fork's: the nearest one
+        for (int i = 0; i < t.legs.size(); i++) if (t.way(i, 1) != null && (parting == null || far(t.parting(i), at) < far(parting, at))) parting = t.parting(i);
+        int[] roads = Lights.roads(fork.ways().size());
+        if (sign != null && parting != null && n < roads.length) d.hang(sign, parting, roads[n]);
         return d;
+    }
+
+    private static double far(int[] p, Spot at) {
+        return Math.hypot(p[0] - at.at().x, p[2] - at.at().z);
     }
 
     /** Where the eyes of a walker are who leaves the clearing before i by its road, {x, y, z}: just outside it, and at the gate past its stones. */

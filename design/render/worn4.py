@@ -893,6 +893,8 @@ def export():
     import wolf6
     wolf6.export()
     last6.export()                      # the evolutions seen once more: what flies, who stands there, the lines (Dec 24)
+    import camp6                        # signs over the ways and the camp's stations, each class's bed and things, the trophies
+    camp6.export()
     where = os.path.join(P.REPO, "assets", "Server", "Entity", "Effects", "FragmentRPG")
     for name, (top, bottom) in {**COLOURS, **worn5.COLOURS}.items():
         with open(os.path.join(where, "FragmentRPG_Look_%s.json" % name), "w") as f:

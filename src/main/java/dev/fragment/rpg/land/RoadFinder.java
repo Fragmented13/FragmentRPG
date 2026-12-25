@@ -196,7 +196,7 @@ public final class RoadFinder {
                     int dh = Math.abs(ny - y);
                     byte c = m.cover(nx, nz);
                     double cost = Math.hypot(dx, dz) * (bend == 0 ? 1 : 1 + bend * Noise.hills(seed, nx, nz, 9)) + (dh == 0 ? 0 : dh == 1 ? 0.5 : dh <= 3 ? 5.0 * dh : 25.0 * dh)
-                            + 0.35 * m.rough(nx, nz) + (c == LandMap.WATER ? 7 : c == LandMap.BLOCKED ? 4 : c == LandMap.UNKNOWN ? 50 : 0) + (off != null && off.at(nx, nz) ? 60 : 0) + 4 * Math.max(0, BRINK - m.brink(nx, nz));
+                            + 0.35 * m.rough(nx, nz) + (c == LandMap.WATER ? 7 : c == LandMap.BLOCKED ? 4 : c == LandMap.UNKNOWN ? 50 : 0) + (off == null ? 0 : off.at(nx, nz)) + 4 * Math.max(0, BRINK - m.brink(nx, nz));
                     if (g[at] + cost < g[to]) {
                         g[to] = g[at] + cost;
                         from[to] = at;
@@ -211,9 +211,9 @@ public final class RoadFinder {
         return leg(m, way, g[goal]);
     }
 
-    /** Ground to keep off. */
+    /** Ground to keep off: what a column of it costs, 0 where one may go. */
     interface Off {
-        boolean at(int x, int z);
+        double at(int x, int z);
     }
 
     /** A way with what it needs counted. */

@@ -60,7 +60,7 @@ class FoesHudTest {
                 continue;
             }
             assertTrue(at[i][1] >= foot, "row " + i + " lies on the one before");
-            assertEquals(52 + (i % 2 == 0 ? BattleHud.TRICK_H : 0), at[i][3]);
+            assertEquals(s.kit.places.at("RpgF0").h() + (i % 2 == 0 ? BattleHud.TRICK_H : 0), at[i][3]);
             foot = at[i][1] + at[i][3];
         }
         assertTrue(foot <= all[1] + all[3], "the column is longer than its place: " + foot);

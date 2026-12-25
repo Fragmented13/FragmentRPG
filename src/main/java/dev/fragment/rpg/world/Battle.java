@@ -3084,7 +3084,7 @@ final class Battle {
         if (k.WOUNDS != 0) BattleHud.partyWound(cmd, kit, i, u.wound(), r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
         if (r.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, r.sigc));
-        BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
+        BattleHud.partyStatuses(cmd, kit, i, Statuses.of(kit, u));
     }
 
     /** A unit's picture in the turn order and on its plate (Faces). */
@@ -3157,7 +3157,10 @@ final class Battle {
         if (!on) {
             marksEye = null;
             Marks.hide(cmd);
-            for (int i = 0; i < party.size(); i++) BattleHud.partyIncoming(cmd, i, 0);
+            for (int i = 0; i < party.size(); i++) {
+                BattleHud.partyIncoming(cmd, i, 0);
+                BattleHud.partyGain(cmd, kit, i, 0, false, party.get(i).shownHp, party.get(i).unit.maxHp);
+            }
             return;
         }
         long now = System.currentTimeMillis();
@@ -3171,11 +3174,26 @@ final class Battle {
             up++;
             double[] box = look.intentsOverHeads() ? Sight.box(this, u, eye) : null;
             Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u), raisedBy, raised);
-            if (m != null && list.size() < Marks.SLOTS) list.add(m);
+            if (m != null && list.size() < Marks.SLOTS) list.add(m.aimed(aims(u)));
         }
         Marks.draw(cmd, kit, list, k.FOES == 0 ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates())));
+        double[] mine = null;
+        List<double[]> others = new ArrayList<>();
+        for (BattleUnit u : party) {
+            double[] box = eye == null ? null : Sight.box(this, u, eye);
+            if (u.unit == acting) mine = box;
+            else if (box != null) others.add(box);
+        }
+        Marks.mine(cmd, kit, mine, others);
         int[] coming = Marks.incoming(k, party, foes);
         for (int i = 0; i < coming.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? coming[i] : 0);
+    }
+
+    /** Whether the move somebody has raised can hit this enemy: 1 it can, -1 it cannot (behind the front row, tied to another), 0: no move is raised that is aimed at one. */
+    private int aims(BattleUnit e) {
+        if (raised == null || raisedBy == null || fight == null) return 0;
+        boolean in = raised.target == Skill.Target.ONE ? dev.fragment.rpg.rules.Dice.cands(k, raisedBy, raised, fight.foes).contains(e.unit) : fight.area(raisedBy, raised, e.unit).contains(e.unit);
+        return in && deck.outOfReach(raisedBy, raised, e.unit) == null ? 1 : -1;
     }
 
     /** Which party member's plate stands out: the one acting. */

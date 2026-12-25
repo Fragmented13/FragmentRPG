@@ -26,9 +26,9 @@ final class Kit {
     private final Map<String, Piece> pieces = new HashMap<>();
     /** A large picture and what lies over it so that it fills a wide place (Art_Meteor under Mat_Fire). */
     private final Map<String, String> mats = new HashMap<>();
-    /** The pieces shown large at one size alone: one file, at twice its units (design/render/kit3.py ONCE). */
-    private final java.util.Set<String> once = new java.util.HashSet<>();
-    /** The strips a Sprite plays: one file, its frames as large as they are drawn. */
+    /** The pieces that have one file alone, and how large it is, px (tools/atlas.py). */
+    private final Map<String, int[]> once = new HashMap<>();
+    /** The strips a Sprite plays: one file, its frames no larger than they are drawn. */
     private final java.util.Set<String> sheets = new java.util.HashSet<>();
     /** A status' icon by the word the stage writes on a plate ("winds up" is St_Omen). */
     private final Map<String, String> statuses = new HashMap<>();
@@ -45,7 +45,7 @@ final class Kit {
             }
             pieces.put(e.getKey(), new Piece(p.get("w").getAsInt(), p.get("h").getAsInt(), p.has("border") ? p.get("border").getAsInt() : 0,
                     p.has("pad") ? p.get("pad").getAsInt() : 0, face));
-            if (p.has("once")) once.add(e.getKey());
+            if (p.has("once")) once.put(e.getKey(), new int[]{p.getAsJsonArray("file").get(0).getAsInt(), p.getAsJsonArray("file").get(1).getAsInt()});
             if (p.has("sheet")) sheets.add(e.getKey());
             if (p.has("mat")) mats.put(e.getKey(), p.get("mat").getAsString());
             if (p.has("word")) statuses.put(p.get("word").getAsString(), e.getKey());
@@ -80,9 +80,9 @@ final class Kit {
         return p;
     }
 
-    /** Whether a piece has one file alone, twice as large as it is shown. */
-    boolean once(String name) {
-        return once.contains(name);
+    /** How large the picture of a piece is that has one file alone (its place says how large it is shown); null for one that has an @2x beside it (tools/atlas.py says which). */
+    int[] once(String name) {
+        return once.get(name);
     }
 
     /** Whether a piece is a strip of frames, for a Sprite and never for a Background. */
