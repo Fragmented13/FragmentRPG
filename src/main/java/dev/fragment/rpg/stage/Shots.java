@@ -32,9 +32,10 @@ public final class Shots {
         double ahead = Math.max(s.ahead() * tall, star.size().nose() + 1.9), up = Math.max(LOWEST, s.up() * tall);
         double[] at = {star.f(), star.r(), s.look() * tall};
         View asked = null, seen = null;
-        for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
+        // (one that is to be alone in the picture is looked for on the side the fight is watched from first, higher and nearer, and only then from the other)
+        for (double[] sides : s.alone() ? new double[][]{{1, 1.7, 2.4}, {-1, -1.7}} : new double[][]{{1, 1.7, 2.4, -1, -1.7}}) for (double over : new double[]{0, 0.5, 1, 1.6, 2.3}) {
             for (double far : s.alone() ? new double[]{1, 0.86, 0.74, 1.25} : over == 0 ? new double[]{1} : new double[]{1, 0.85, 1.25, 1.6}) {
-                for (double k : new double[]{1, 1.7, 2.4, -1, -1.7}) {
+                for (double k : sides) {
                     View v = new View(new double[]{star.f() + toward * ahead * far, star.r() + watch * k * s.side() * tall, up + over}, at);
                     if (asked == null) asked = v;
                     if (!free(v.eye, all) || !sees(v, star, all, fov, aspect)) continue;

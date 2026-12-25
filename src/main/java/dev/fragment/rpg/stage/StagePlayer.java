@@ -1472,6 +1472,7 @@ public final class StagePlayer implements FightLog {
         int at = begin(0);
         // what the fight has put on bodies, on the ground and beside the band goes as the last enemy falls: the scene of the victory begins with none of it (Dec 24)
         int bare = win && fellAt >= 0 ? Math.min(at, fellAt) : at;
+        for (Unit u : List.copyOf(own.keySet())) for (String key : List.copyOf(own.get(u))) takesOff(bare, u, key);
         put(bare, Cue.Kind.WORN, "over", null, null, 0, NONE, NONE, null);
         if (evolved != null) evolved.over(at, bare);
         over = true;
@@ -1578,6 +1579,7 @@ public final class StagePlayer implements FightLog {
             due.remove(d);
             int at = begin(0);
             play(moments.of(d.star, d.moment), d.star, d.moment);
+            if (d.moment.equals(Moments.FREED)) takesOff(at + 300, d.star, HALF);         // (the blade is out: the light in its stone goes out)
             if (d.moment.equals(Moments.FREED)) put(at + CROSSES, Cue.Kind.MOVE, "crosses", d.star, null, 2300, NONE, NONE, null);       // (no cue of the scene's: it walks though the scene is cut short)
             return;
         }
@@ -1717,7 +1719,7 @@ public final class StagePlayer implements FightLog {
                 case "clean" -> put(t, Cue.Kind.SCENE, "clean", star, null, more ? sc.on() : sc.length(), NONE, more ? 1 : 0, null);
                 case "gone" -> put(t, Cue.Kind.SCENE, "gone", star, null, 0, NONE, NONE, null);
                 case "wears" -> { }                             // (below)
-                case "lies" -> cues.add(new Cue(t, Cue.Kind.SCENE, "lies", star, null, b.ms(), NONE, b.num("size", 1), b.str("idle"), b.str("model")));
+                case "lies" -> cues.add(new Cue(t, Cue.Kind.SCENE, "lies", star, null, b.ms(), b.num("fits", 0), b.num("size", 1), b.str("idle"), b.str("model")));
                 case "arc" -> {
                     if (him != null) put(t, Cue.Kind.SCENE, "arc", him, null, 0, NONE, NONE, b.str("shot"));
                 }
@@ -1760,7 +1762,21 @@ public final class StagePlayer implements FightLog {
     private static final String HALF = "boss half", ELITE = "elite";
 
     private void wears(int at, Unit star, String what) {
-        cues.add(new Cue(at, Cue.Kind.WORN, "on", star, null, 0, NONE, 1, what, HALF));
+        puts(at, star, HALF, what);
+    }
+
+    /** What the stage itself has put on somebody (a boss's thing, an elite's sign), by key: it is taken off as it was put on, by a cue. */
+    private final Map<Unit, Set<String>> own = new java.util.IdentityHashMap<>();
+
+    private void puts(int at, Unit u, String key, String what) {
+        own.computeIfAbsent(u, x -> new java.util.LinkedHashSet<>()).add(key);
+        cues.add(new Cue(at, Cue.Kind.WORN, "on", u, null, 0, NONE, 1, what, key));
+    }
+
+    private void takesOff(int at, Unit u, String key) {
+        Set<String> keys = own.get(u);
+        if (keys == null || !keys.remove(key)) return;
+        cues.add(new Cue(at, Cue.Kind.WORN, "off", u, null, 0, NONE, NONE, key, key));
     }
 
     /**
@@ -1771,7 +1787,7 @@ public final class StagePlayer implements FightLog {
         for (Unit e : foes) {
             if (e.affix == null || e.hp <= 0 || !elite.add(e)) continue;
             int t = at + ELITE_GAP * i++;
-            cues.add(new Cue(t, Cue.Kind.WORN, "on", e, null, 0, NONE, 1, "elite " + e.affix.word, ELITE));
+            puts(t, e, ELITE, "elite " + e.affix.word);
             say(t + 120, e, Character.toUpperCase(e.affix.word.charAt(0)) + e.affix.word.substring(1), 1100);
             noise(t, e, "elite " + e.affix.word, 0.7);
         }
@@ -1802,7 +1818,7 @@ public final class StagePlayer implements FightLog {
         word = word.replace("{cls}", h == null ? "Warrior" : h.def.name);
         if (Pieces.defaults().look(word) == null) word = b.str("else");
         if (word == null) return;
-        Pieces.How how = new Pieces.How(b.num("size", 1), b.num("up", 0), b.flag("keep"));
+        Pieces.How how = new Pieces.How(b.num("size", 1), b.num("up", 0), b.flag("keep"), b.num("fits", 0));
         List<Unit> of = new ArrayList<>();
         switch (where) {
             case "band", "before", "picture", "end", "other end" -> of.add(him());
@@ -2627,7 +2643,8 @@ public final class StagePlayer implements FightLog {
         Shown sh = see(unit);
         Moments.Scene falls = fallOf(unit);
         int fall = Math.max(at, stopEnds);              // a boss's fall is a moment of its own, once the stop is over
-        if (Moments.star(unit)) cues.add(new Cue(falls == null ? at : fall, Cue.Kind.WORN, "off", unit, null, 0, NONE, NONE, HALF, HALF));
+        takesOff(falls == null ? at : fall, unit, HALF);
+        takesOff(falls == null ? at : fall, unit, ELITE);
         clip(falls == null ? at : fall + falls.down(), "down", unit, null, 0);
         if (unit.side == Unit.ENEMIES) {
             fell = unit;

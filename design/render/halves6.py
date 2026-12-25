@@ -667,7 +667,7 @@ def splitting():
 
 
 # word -> who draws it, how tall the body is that it is drawn for (blocks: clips.json's boxes)
-BOSS = {"boss belly": (belly, 2.67), "boss crown down": (crown_down, 2.31), "boss crown": (crown_crooked, 2.31), "boss thorns": (thorns, 3.22), "boss furnace": (furnace, 2.89), "boss platter": (platter, 2.94),
+BOSS = {"boss belly": (belly, 2.94), "boss crown down": (crown_down, 2.31), "boss crown": (crown_crooked, 2.31), "boss thorns": (thorns, 3.22), "boss furnace": (furnace, 2.89), "boss platter": (platter, 2.94),
         "boss claws": (claws_out, 2.2), "boss crust": (crust, 4.67), "boss eyes": (more_eyes, 3.49)}
 ELITE = {"elite armoured": (armoured,), "elite swift": (swift,), "elite regenerating": (regenerating,), "elite vengeful": (vengeful,), "elite splitting": (splitting,)}
 

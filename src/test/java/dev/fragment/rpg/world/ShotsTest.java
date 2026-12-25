@@ -275,14 +275,14 @@ class ShotsTest {
         int asked = 0;
         for (Stands s : formations()) {
             Stage.Seat star = s.seats.get(s.party);
-            for (String name : List.of("low", "belly", "near", "wide", "fall")) {
+            for (String name : List.of("low", "belly", "near", "wide", "fall", "half", "half near", "half back")) {
                 Shots.View v = Shots.body(M.shot(name), star, s.seats, s.watch, LOOK.fov(), Lineup.ASPECT);
                 String where = name + ", " + s.name;
                 sound(where, v, star, s.seats);
                 assertTrue(Shots.sees(v, star, s.seats, LOOK.fov(), Lineup.ASPECT), where + ": somebody stands before it");
                 double shown = Shots.shown(v, star, s.seats, LOOK.fov(), Lineup.ASPECT);
                 least.merge(name, shown, Math::min);
-                if (name.equals("near") || name.equals("belly")) under.merge(name, headAt(v, star), Math::min);
+                if (name.equals("near") || name.equals("belly") || name.startsWith("half")) under.merge(name, headAt(v, star), Math::min);
                 assertTrue((v.eye()[1] - star.r()) * (s.watch - star.r()) > 0, where + ": the picture crosses the lane");
                 asked++;
             }
@@ -315,7 +315,7 @@ class ShotsTest {
             }
             Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT);
             for (String n : new java.util.LinkedHashSet<>(r.foes())) {
-                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide", "fall")) {        // a boss of the lands: the shots its scenes take
+                if (M.stars().containsKey(n)) for (String name : List.of("low", "belly", "near", "wide", "fall", "half", "half near", "half back")) {        // a boss of the lands: the shots its scenes take
                     Stage.Seat star = c.seats().get(PARTIES[0].length + r.foes().indexOf(n));
                     Shots.View v = Shots.body(M.shot(name), star, c.seats(), c.shot().eye()[1], LOOK.fov(), Lineup.ASPECT);
                     sound(name + " of the " + n + " in " + r.id(), v, star, c.seats());

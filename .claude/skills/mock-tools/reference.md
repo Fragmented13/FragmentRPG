@@ -58,6 +58,8 @@ they live in a folder outside the repository (the script refuses one inside) and
   [<word>,..]` writes the pack's files and `rpg/pieces.json` (never by hand). A scene through its own camera: `Reel out.jsonl victory <seed> <land> - <nth>`,
   `scene "<boss>" enters|falls|won|lost`, then `reel6.py`. The last blow, the boss's fall and the victory in one: `victory` with `-Dreel.tail=230`.
 - `design/render/falls6.py`: what the eight bosses leave as they fall (a belly that bursts, a crown that rolls, ...); `moments6.py look|export` knows its words.
+- `design/render/halves6.py`: what a boss wears from its half on (`boss ...`) and what marks an elite (`elite ...`), into `worn.json` after worn3's: `look "boss belly,elite swift" out.png` shows them on a body, `export` writes them.
+  Films: `scene "<boss>" half` (`kneels+rises` for the Chieftain, `enough` for the Feastmaster), `scene "Swift Wolf" opens "Armoured Trork Warrior"` for elites.
 - `design/render/hawk5.py`: the Fire Hawk (poses, `grounds`, `gif`, `export`); the best example of a creature of ours in blocks.
 - `design/render/map6.py` with `map6.c`: lands and small pieces built of blocks and drawn by casting a ray a pixel (sun, soft shadow, sky, lamps, block patterns).
   `land wood|reach|cold out.png [--quick]`, `pieces`, `bits` (paper, boards, seals, needles), `road`, `export [lands] [pieces] [paper]`; a land's raw picture is kept in

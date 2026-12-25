@@ -2347,7 +2347,8 @@ def gate(kind="Woods"):
 
 
 def way(kind):
-    """The gate of the next land, at the end of a land that is won: it comes up out of the road before him, stands shut for a breath, and opens. He walks through."""
+    """The gate of the next land, at the end of a land that is won: it comes up out of the road before him, stands shut for a breath, and opens on the light of that land,
+    which stays in it: he walks into it, and is there."""
     t = gate(kind)
     shut, comes = 0, 26                                                          # (so much of a gate's own waiting is left out, none: its sound is the gate's; so long it takes to rise)
 
@@ -2355,7 +2356,13 @@ def way(kind):
         d = whole(f + shut)
         up = out(min(1.0, f / float(comes)), 2.0)
         d["Lift"] = {"pos": (0, -345 * (1 - up) - 5 * bump(comes, comes + 9, f), 0), "rot": q_axis("z", 0.7 * math.sin(1.9 * f) * (1 - up))}
-        return d
+        return lit(d, f) if f >= 96 else d
+    sky, floor_ = t.kit.by["Sky"].shape, t.kit.by["Floor"].shape
+
+    def lit(d, f):
+        """The light stands in it, whole, and lies on the road before it."""
+        return {**d, "Sky": {"seen": True, "uv": sky.frames // 2 * sky.frame_stride()}, "Floor": {"seen": True, "uv": -floor_.frame_stride()}}
+    t.loop = (t.loop[0], lambda f, whole=t.loop[1]: lit(whole(f), f))
     t.name, t.on, t.what = "Way_" + kind, (t.on[0] - shut, on), " ".join(way.__doc__.split())
     return t
 

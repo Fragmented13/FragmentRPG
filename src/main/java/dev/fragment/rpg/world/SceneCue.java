@@ -64,7 +64,7 @@ final class SceneCue {
             case "lies" -> {                                        // what it was before lies there in its place, and sleeps (the bear, when the Void has let go of it)
                 if (u == null || u.player || !u.live() || b.arena == null) return;
                 dev.fragment.rpg.stage.Pieces.Look was = new dev.fragment.rpg.stage.Pieces.Look(c.asset, c.asset, 0, 2000, 0, 0, 1, 1, c.text, c.text);
-                PieceCue s = PieceCue.stand(b.store(), was, new Vector3d(u.pos), Battle.yawToward(u.pos, b.arena.middle), c.to, c.lasts, true, now);
+                PieceCue s = PieceCue.stand(b.store(), was, new Vector3d(u.pos), Battle.yawToward(u.pos, b.arena.middle), c.to * (c.from > 0 && u.place != null ? u.place.size().tall() / c.from : 1), c.lasts, true, now);
                 if (s == null) return;                              // (there is no such creature in this game: then it lies there as it is)
                 b.runners.add(s);
                 gone(u, now);
@@ -272,12 +272,13 @@ final class SceneCue {
         List<Stage.Seat> band = new ArrayList<>();
         for (BattleUnit o : b.party) if (o.place != null && o.live() && !o.down) band.add(o.place);
         Vector3d eye = b.camera.eye() != null ? b.camera.eye() : b.overEye;
-        double[] at = dev.fragment.rpg.stage.Pieces.place(c.text, b.arena.lane(u.pos), u.unit.side == dev.fragment.rpg.rules.Unit.ENEMIES, band, c.from, c.to, eye == null ? new double[]{0, 9} : b.arena.lane(eye));
         dev.fragment.rpg.stage.Pieces.How how = dev.fragment.rpg.stage.Pieces.How.read(c.word);
+        double by = how.by(u.place.size().tall());              // what stands on a boss's body is as large as that body is drawn
+        double[] at = dev.fragment.rpg.stage.Pieces.place(c.text, b.arena.lane(u.pos), u.unit.side == dev.fragment.rpg.rules.Unit.ENEMIES, band, c.from * by, c.to * by, eye == null ? new double[]{0, 9} : b.arena.lane(eye));
         Vector3d p = b.arena.at(at[0], at[1], 0);
         double y = Feet.floor(b.world, p.x, u.pos.y, p.z, 1.3, 1.6);
-        p.y = (Double.isNaN(y) ? u.pos.y : y) + how.up();
-        PieceCue s = PieceCue.stand(b.store(), c.asset, p, eye == null ? Prop.yaw(b.arena) : PieceCue.toward(p, eye), how.size(), c.lasts, how.keep(), now);
+        p.y = (Double.isNaN(y) ? u.pos.y : y) + how.up() * by;
+        PieceCue s = PieceCue.stand(b.store(), c.asset, p, eye == null ? Prop.yaw(b.arena) : PieceCue.toward(p, eye), how.size() * by, c.lasts, how.keep(), now);
         if (s != null) b.runners.add(s);
     }
 

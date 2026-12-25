@@ -151,6 +151,9 @@ class PiecesTest {
         assertNull(gl.clip(gl.ms(), 0));
         assertEquals(new Pieces.How(1.5, 0.25, true), Pieces.How.read(new Pieces.How(1.5, 0.25, true).write()));
         assertEquals(new Pieces.How(1, 0, false), Pieces.How.read(null));
+        assertEquals(new Pieces.How(1.5, 0, true, 4.67), Pieces.How.read(new Pieces.How(1.5, 0, true, 4.67).write()));
+        assertEquals(0.65, new Pieces.How(1.5, 0, false, 4.67).by(3.0355), 1e-6, "what was made for a body of 4.67 blocks, on one of 3.04");
+        assertEquals(1, new Pieces.How(1.5, 0, false).by(3), 0, "made for nobody: as large as it says");
     }
 
     /** Beside the band as the picture has it: ahead is toward the eye, side to its right, wherever the eye stands. */
