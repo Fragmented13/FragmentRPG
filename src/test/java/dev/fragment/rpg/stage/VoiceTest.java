@@ -45,11 +45,11 @@ class VoiceTest {
 
     @BeforeAll
     static void play() {
-        walked = new Memory();
+        walked = Memory.speaking();
         RUNS.add(VoiceRun.walk("coop", NELL, walked, 1, null));
-        RUNS.add(VoiceRun.walk("coop", OTTO, new Memory(), 2, null));
-        RUNS.add(VoiceRun.walk("coop", OTTO, new Memory(), 7, null));
-        RUNS.add(VoiceRun.play("coop", List.of("Nell", "Hester", "Quince", "Linnet"), new Memory(), 3, null));
+        RUNS.add(VoiceRun.walk("coop", OTTO, Memory.speaking(), 2, null));
+        RUNS.add(VoiceRun.walk("coop", OTTO, Memory.speaking(), 7, null));
+        RUNS.add(VoiceRun.play("coop", List.of("Nell", "Hester", "Quince", "Linnet"), Memory.speaking(), 3, null));
     }
 
     private static boolean toAndFro(Heard h) {
@@ -141,7 +141,7 @@ class VoiceTest {
     void neverOverABossesScene() {
         Journey j = journey();
         for (long seed = 0; seed < 40; seed++) {
-            Voice v = new Voice(Story.defaults(), new Memory(), seed);
+            Voice v = new Voice(Story.defaults(), Memory.speaking(), seed);
             v.band(j.party(), NELL);
             Unit boss = Journeys.foe(j);
             v.opens(dev.fragment.rpg.rules.Stage.Kind.BOSS, 9, 3, List.of(), "forest", false, List.of(boss), 100_000);
@@ -196,7 +196,7 @@ class VoiceTest {
     @Test
     void aTalkIsForTwoWhoAreThereAndAwake() {
         Journey j = journey();
-        Voice v = new Voice(Story.defaults(), new Memory(), 1);
+        Voice v = new Voice(Story.defaults(), Memory.speaking(), 1);
         v.band(j.party(), NELL);
         Unit nell = j.party().get(0), barnaby = j.party().get(1), me = j.party().get(2), linnet = j.party().get(3);
         assertTrue(v.talk(nell, barnaby, List.of(nell, linnet), 0).isEmpty(), "Barnaby sleeps");
@@ -227,7 +227,7 @@ class VoiceTest {
     void whoSitsByTheFireTalksAndNobodyElse() {
         Journey j = journey();
         for (long seed = 0; seed < 60; seed++) {
-            Voice v = new Voice(Story.defaults(), new Memory(), seed);
+            Voice v = new Voice(Story.defaults(), Memory.speaking(), seed);
             v.band(j.party(), OTTO);
             Unit otto = j.party().get(0), hester = j.party().get(1), me = j.party().get(2);
             for (Said s : v.fire(List.of(otto, hester, me), 0)) assertTrue(s.by().equals("Otto") || s.by().equals("Hester") || s.by().equals("Tally"), s.by() + " is asleep: " + s.text());
@@ -252,7 +252,7 @@ class VoiceTest {
     @Test
     void aTalkBrokenOffCountsAsNeverHad() {
         Journey j = journey();
-        Memory m = new Memory();
+        Memory m = Memory.speaking();
         Voice v = new Voice(Story.defaults(), m, 1);
         v.band(j.party(), NELL);
         List<Said> talk = v.talk(j.party().get(0), j.party().get(1), j.party(), 10_000);
@@ -291,7 +291,7 @@ class VoiceTest {
     @Test
     void whoThinksLongIsToldSoNowAndThen() {
         Journey j = journey();
-        Voice v = new Voice(Story.defaults(), new Memory(), 3);
+        Voice v = new Voice(Story.defaults(), Memory.speaking(), 3);
         v.band(j.party(), NELL);
         int said = 0;
         long last = 0;
@@ -311,7 +311,7 @@ class VoiceTest {
 
     @Test
     void quieterForOneWhoHasWalkedOften() {
-        Memory often = new Memory();
+        Memory often = Memory.speaking();
         often.runs = 25;
         for (String n : NELL) if (n != null) often.walks.put(n, 12);
         Whole late = VoiceRun.walk("coop", NELL, often, 1, null), first = RUNS.get(0);
@@ -334,7 +334,7 @@ class VoiceTest {
 
     @Test
     void whatThePlayerWantsToHear() {
-        Memory off = new Memory(), few = new Memory();
+        Memory off = Memory.speaking(), few = Memory.speaking();
         off.mode = Mode.OFF;
         few.mode = Mode.BOSSES;
         assertEquals(0, VoiceRun.walk("coop", NELL, off, 1, null).lines().size());
@@ -342,6 +342,56 @@ class VoiceTest {
         Whole w = VoiceRun.walk("coop", NELL, few, 1, null);
         assertTrue(w.lines().size() > 5 && w.lines().size() < RUNS.get(0).lines().size() / 2, w.lines().size() + " lines with bosses only");
         assertTrue(w.lines().stream().noneMatch(VoiceTest::toAndFro), "no talks, no meeting");
+    }
+
+    /** Nobody talks unasked (Angel, Dec 25, 11:43): so it is for a new player, and for everybody who had them on before; whoever asks for them gets them back. */
+    @Test
+    void theVoicesAreOffUntilSomebodyAsksForThem() {
+        Memory fresh = new Memory();
+        assertEquals(Mode.OFF, fresh.mode);
+        assertEquals(0, VoiceRun.walk("coop", OTTO, fresh, 2, null).lines().size(), "not a word from the first step to the last");
+        assertEquals(1, fresh.runs, "the run counts all the same");
+        com.google.gson.JsonObject his = Memory.speaking().toJson();
+        his.addProperty("v", 1);                                    // (his own file, as 0.9.0 wrote it)
+        his.addProperty("runs", 4);
+        assertEquals(Mode.OFF, Memory.fromJson(his).mode, "an older file does not bring them back");
+        assertEquals(4, Memory.fromJson(his).runs, "and loses nothing else");
+        his.remove("v");
+        assertEquals(Mode.OFF, Memory.fromJson(his).mode);
+        assertEquals(Mode.ALL, Memory.fromJson(Memory.speaking().toJson()).mode, "a tester who has said /rpg voice on keeps them");
+        assertEquals(Mode.ALL, Mode.of("on"));
+        assertNull(Mode.of("loud"));
+    }
+
+    /** Whoever is walked up to at the fire and asked says one line, as often as he asks, with the voices off: a short one, and none again before all of theirs were heard. */
+    @Test
+    void whoeverIsAskedHasAWord() {
+        for (List<String> who : List.of(OTTO, NELL)) {
+            Memory m = new Memory();
+            Voice v = new Voice(Story.defaults(), m, 4);
+            RulesData data = RulesData.defaults();
+            Journey j = new Journey(Rules.before(), data, Parties.heroes(data, "coop"), List.of(), new Rng(4), 2);
+            v.band(j.party(), who);
+            long now = 1_000_000;
+            for (int seat = 0; seat < j.party().size(); seat++) {
+                if (who.get(seat) == null) {
+                    assertNull(v.asked(j.party().get(seat), "camp", now), "the player's own hero has no lines");
+                    continue;
+                }
+                List<String> said = new ArrayList<>();
+                for (int i = 0; i < 9; i++) {
+                    Said s = v.asked(j.party().get(seat), "camp", now += 400);
+                    assertNotNull(s, who.get(seat) + " has nothing to say the " + (i + 1) + ". time");
+                    assertEquals(who.get(seat), s.by());
+                    assertEquals(now, s.at(), "at once");
+                    assertTrue(s.text().length() <= 60, s.text());
+                    said.add(s.text());
+                }
+                int all = new HashSet<>(said).size();
+                assertTrue(all >= 3, said.toString());
+                assertEquals(all, new HashSet<>(said.subList(0, all)).size(), "one came again before all were heard: " + said);
+            }
+        }
     }
 
     @Test

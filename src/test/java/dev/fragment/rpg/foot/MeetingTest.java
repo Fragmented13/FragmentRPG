@@ -113,8 +113,8 @@ class MeetingTest {
     @Test
     void whoWalksFromOneToTheNextMeetsThemAll() {
         for (int b = 0; b < BANDS.size(); b++) {
-            Walk w = new Walk(BANDS.get(b), new Memory(), b);
-            assertEquals("Three strangers at the gate. Say hello.", w.gate.goal());
+            Walk w = new Walk(BANDS.get(b), Memory.speaking(), b);
+            assertEquals("Your band waits at the gate.", w.gate.goal());
             long began = w.now;
             int met = 0;
             for (int seat : new int[]{0, 1, 3}) {
@@ -122,7 +122,7 @@ class MeetingTest {
                 w.to(p.on(), p.right(), 3);
                 while (!w.joined.contains(seat) || w.now < w.voice.busy()) w.tick(true);
                 assertEquals(++met, w.joined.size(), "nobody else has joined yet");
-                assertEquals(met == 1 ? "Two more to meet." : met == 2 ? "One more to meet." : null, w.gate.goal());
+                assertEquals(met == 1 ? "2 more to meet." : met == 2 ? "One more to meet." : null, w.gate.goal());
             }
             w.stand(15_000);
             assertTrue(w.now - began < 60_000, "the whole scene is under a minute: " + (w.now - began) / 1000);
@@ -148,7 +148,7 @@ class MeetingTest {
 
     @Test
     void whoReadsOnIsNotKeptWaiting() {
-        Walk w = new Walk(BANDS.get(1), new Memory(), 2);
+        Walk w = new Walk(BANDS.get(1), Memory.speaking(), 2);
         long began = w.now;
         for (int seat : new int[]{0, 1, 3}) {
             Place p = w.gate.place(seat);
@@ -170,7 +170,7 @@ class MeetingTest {
     @Test
     void whoRunsStraightThroughIsFollowed() {
         for (int b = 0; b < BANDS.size(); b++) {
-            Walk w = new Walk(BANDS.get(b), new Memory(), b);
+            Walk w = new Walk(BANDS.get(b), Memory.speaking(), b);
             while (w.on < 14) {             // seven and a half blocks a second, down the middle
                 w.on += 0.375;
                 w.tick(true);
@@ -185,15 +185,15 @@ class MeetingTest {
 
     @Test
     void whoStandsStillIsLeftInPeace() {
-        Walk w = new Walk(BANDS.get(0), new Memory(), 1);
+        Walk w = new Walk(BANDS.get(0), Memory.speaking(), 1);
         w.stand(60_000);
         assertTrue(w.heard.isEmpty() && w.joined.isEmpty());
-        assertEquals("Three strangers at the gate. Say hello.", w.gate.goal(), "and still knows what to do");
+        assertEquals("Your band waits at the gate.", w.gate.goal(), "and still knows what to do");
     }
 
     @Test
     void aFightInTheMiddleOfAQuestion() {
-        Walk w = new Walk(BANDS.get(0), new Memory(), 3);
+        Walk w = new Walk(BANDS.get(0), Memory.speaking(), 3);
         w.meetAll();
         w.stand(12_000);
         int before = w.heard.size();
@@ -213,12 +213,12 @@ class MeetingTest {
 
     @Test
     void whoKnowsHimJoinsAtOnce() {
-        Memory m = new Memory();
+        Memory m = Memory.speaking();
         new Walk(BANDS.get(0), m, 1).meetAll();
         m.runs = 1;
         m.last = "lost";
         Walk w = new Walk(BANDS.get(0), m, 2);
-        assertEquals("Your band is at the gate.", w.gate.goal());
+        assertEquals("Your band waits at the gate.", w.gate.goal());
         while (w.on < 13) {
             w.on += 0.27;
             w.tick(true);
@@ -232,7 +232,7 @@ class MeetingTest {
 
     @Test
     void oneFriendAndTwoStrangers() {
-        Memory m = new Memory();
+        Memory m = Memory.speaking();
         m.runs = 1;
         new Walk(Arrays.asList("Nell", "Barnaby", null, "Linnet"), m, 5).meetAll();
         Walk w = new Walk(Arrays.asList("Nell", "Hester", null, "Cobb"), m, 5);
@@ -243,25 +243,54 @@ class MeetingTest {
         assertEquals(List.of("Nell", "Hester", "Hester", "Nell"), w.by, "Nell knows him, Hester does not, and Nell says hello to her: " + w.heard);
     }
 
+    /** As it is for everybody since Dec 25: nobody talks who was not asked. He walks from one to the next, they turn to him and come along, and nothing waits for a word. */
     @Test
-    void withTheVoicesOffTheyJoinWithoutAWord() {
-        Memory m = new Memory();
-        m.mode = Voice.Mode.OFF;
-        Walk w = new Walk(BANDS.get(1), m, 1);
+    void withoutAWordTheyJoinAsHePasses() {
+        for (int b = 0; b < BANDS.size(); b++) {
+            Memory m = new Memory();
+            assertEquals(Voice.Mode.OFF, m.mode, "a new player hears nobody unasked");
+            Walk w = new Walk(BANDS.get(b), m, b);
+            assertEquals("Your band waits at the gate.", w.gate.goal());
+            assertFalse(w.gate.over());
+            long began = w.now;
+            for (int seat : new int[]{0, 1, 3}) {
+                Place p = w.gate.place(seat);
+                if (p != null) w.to(p.on(), p.right(), 3);
+                w.stand(400);
+                assertTrue(w.joined.contains(seat), "they come along at once");
+            }
+            assertEquals(Set.of(0, 1, 3), new HashSet<>(w.turned));
+            assertTrue(w.gate.over(), "nothing more is to come of it: no question is waited for");
+            assertNull(w.gate.goal());
+            assertTrue(w.now - began < 9000, "the band is together after " + (w.now - began) + " ms");
+            for (int i = 0; i < 20; i++) w.to(w.on + 3, 0, 0.5);
+            assertTrue(w.heard.isEmpty(), "somebody spoke: " + w.heard);
+            assertFalse(m.toJson().get("once").toString().contains("tell_"), "what nobody has told him does not count as told");
+        }
+        Walk runs = new Walk(BANDS.get(0), new Memory(), 1);
+        while (runs.on < 14) {
+            runs.on += 0.375;
+            runs.tick(true);
+        }
+        assertEquals(Set.of(0, 1, 3), runs.joined, "whoever runs straight through is followed");
+        assertTrue(runs.gate.over() && runs.heard.isEmpty());
+    }
+
+    /** What there is to do at the gate is read at a glance. */
+    @Test
+    void theGoalIsShort() {
+        Walk w = new Walk(BANDS.get(0), new Memory(), 1);
         for (int seat : new int[]{0, 1, 3}) {
+            assertTrue(w.gate.goal().length() <= Next.LETTERS, w.gate.goal());
             Place p = w.gate.place(seat);
             if (p != null) w.to(p.on(), p.right(), 3);
-            w.stand(500);
+            w.stand(400);
         }
-        assertEquals(3, w.joined.size());
-        for (int i = 0; i < 20; i++) w.to(w.on + 3, 0, 0.5);
-        assertTrue(w.heard.isEmpty());
-        assertTrue(w.gate.over());
     }
 
     @Test
     void theyStandWhereNobodyIsWalkedPast() {
-        Walk w = new Walk(BANDS.get(0), new Memory(), 1);
+        Walk w = new Walk(BANDS.get(0), Memory.speaking(), 1);
         for (int seat : new int[]{0, 1, 3}) {
             Place p = w.gate.place(seat);
             assertTrue(Math.abs(p.right()) < Meeting.NEAR - 0.5, "down the middle he comes within a word of each");
@@ -272,7 +301,7 @@ class MeetingTest {
 
     @Test
     void theBandStaysWhoTheyAreWhenTheRulesMakeThemNew() {
-        Walk w = new Walk(BANDS.get(0), new Memory(), 1);
+        Walk w = new Walk(BANDS.get(0), Memory.speaking(), 1);
         Place p = w.gate.place(0);
         w.to(p.on(), p.right(), 3);
         w.stand(9000);
@@ -281,6 +310,6 @@ class MeetingTest {
         w.voice.band(other, BANDS.get(0));
         w.gate.band(other);
         assertNull(w.gate.place(0), "Nell still walks with him");
-        assertEquals("Two more to meet.", w.gate.goal());
+        assertEquals("2 more to meet.", w.gate.goal());
     }
 }

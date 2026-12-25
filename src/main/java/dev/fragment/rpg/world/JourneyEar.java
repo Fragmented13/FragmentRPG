@@ -43,6 +43,11 @@ interface JourneyEar {
         return false;
     }
 
+    /** At the fire he has walked up to the one of this seat and pressed F: they may say one line. True if they do. */
+    default boolean asked(OnFoot o, int seat) {
+        return false;
+    }
+
     /** One of the band has just learned something the player chose for them (form: a spell of theirs has become another; else a card): they may say a word. */
     default void learned(OnFoot o, int seat, boolean form) { }
 
