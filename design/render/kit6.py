@@ -1569,7 +1569,7 @@ def figures(only=()):
     import kit3
     o = {}
     for d in forms5.rows():
-        o["Art_" + d["key"]] = lambda d=d: figure("row", json.dumps({k: v for k, v in d.items() if k not in ("name", "text", "cls", "of", "kind")}, sort_keys=True), hashed(forms5.code_of(d["motif"])))
+        o["Art_" + d["key"]] = lambda d=d: figure("row", json.dumps({k: v for k, v in d.items() if k not in ("name", "text", "cls", "of", "kind")}, sort_keys=True), hashed(forms5.code_for(d)))
     src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)).read() for f in ("brush3.py", "paint3.py", "paint4.py"))
     for name in BASES:
         o["Art_" + name] = lambda name=name: figure("icon", kit3.SKILLS[name], hashed(src))

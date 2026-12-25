@@ -546,9 +546,28 @@ def sheet():
     print("sheet", len(ps))
 
 
+def pictures(keys):
+    """These rows of pictures.json alone, at the three sizes a picture is shown at, the rest of the kit left as it is: what a new or a bettered picture takes, in seconds."""
+    rows = json.load(open(MANIFEST))
+    under = kit6.mats()
+    known = {d["key"]: d for d in forms5.rows()}
+    for key in keys:
+        d = known[key]
+        im = forms5.painted(d)
+        put("Mini_" + key, im.resize((40 * S, 40 * S), Image.LANCZOS), 0, PACK, rows)
+        if d["kind"] in ("form", "power"):
+            put("Skill_" + key, cell_of(im), 0, PACK, rows)
+        put("Art_" + key, kit6.figures(("Art_" + key,))["Art_" + key](), 0, PACK, rows)
+        rows["Art_" + key]["mat"] = under[key]
+    json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
+    print(len(keys), "pictures written")
+
+
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else PACK
-    if arg == "sheet":
+    if arg == "pictures":
+        pictures(sys.argv[2:])
+    elif arg == "sheet":
         sheet()
     elif arg == "only":                                         # python3 kit3.py only Face FaceS El_ : those families alone
         export(PACK, tuple(sys.argv[2:]))
