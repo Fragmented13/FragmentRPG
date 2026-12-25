@@ -29,6 +29,7 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 | `drive-fight` | the game is played, filmed or checked on his PC by computer use |
 | `new-hit-effect` | an effect, prop, bolt, flash, shake or hit stop is drawn, tried or put into a fight |
 | `fight-interface` | the HUD markup, a kit texture or the road's questions change |
+| `measure-a-screen` | a screen is laid out, shrunk or judged: share covered, words, boxes, air, letters, against numbers |
 | `stage-and-camera` | seats, ranks, the camera's shot, a stance, a hit's place or a move's timing change |
 | `hytale-facts` | a Hytale API name, asset key, `.ui` property, clip or sound is about to be written; after a game update |
 | `mock-tools` | a mock, board, render or kit picture is made with the scripts under `design/` |
