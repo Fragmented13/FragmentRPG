@@ -807,6 +807,29 @@ def number(text, ramp="lava", n=72, seed=1, rough=1.0, thick=0):
     return _TILES[key]
 
 
+def wing(s, at, turn=None, k=1.0, ramp="bone", left=False, open_=1.0, layer=5, glow=0.0, seed=1):
+    """One wing of long feathers, its root at a place, its face along +z, to the right (left: to the left). open_: 1 wide open, 0 shut."""
+    at, turn, sd = np.asarray(at, float), np.eye(3) if turn is None else turn, -1 if left else 1
+    o = dict(glow=glow, from_=0.35, to=1.0, gives=0.6) if glow else {}
+    wrist = np.array((0.78, 0.60)) * (0.45 + 0.55 * open_)           # the arm goes out and up; from its end the long feathers spread, along it the short ones hang
+    for row, (n, long_, z, wide) in enumerate(((11, 1.42, 0.0, 0.22), (9, 0.86, 0.05, 0.20), (7, 0.48, 0.10, 0.19))):
+        for i in range(n):
+            f = i / (n - 1)
+            a = 72 - (138 * f + 6 * row) * (0.35 + 0.65 * open_)
+            l = long_ * (1.0 - 0.46 * f + 0.10 * math.sin(f * 9)) * k
+            t = turn @ F.about("z", sd * (a - 90))
+            q = wrist * (1 - f) + np.array((0.06, 0.04)) * f
+            root = at + turn @ np.array((sd * q[0] * k, (q[1] + 0.12 * math.sin(math.pi * f)) * k, z * k))
+            tex = pane(24, 96, 1 + (seed + i + row) % 5, ramp, 0.46 + 0.12 * row, 0, 1.6, 0.0)
+            box(s, root + t @ np.array((0, l * 0.5, 0.004 * i)), (wide * k, l, 0.05 * k), None, t, i, layer, "cloth", tex=tex, edge=0.7, **o)
+            box(s, root + t @ np.array((0, l + 0.045 * k, 0.004 * i)), (wide * 0.58 * k, 0.11 * k, 0.045 * k), None, t, i, layer, "cloth", tex=tex, edge=0.7, **o)
+    for i in range(6):                                               # the arm itself
+        f = i / 5
+        q = wrist * f + np.array((0.04, 0.02)) * (1 - f)
+        t = turn @ F.about("z", sd * (math.degrees(math.atan2(wrist[1], wrist[0])) + 16 * (0.5 - f)))
+        box(s, at + turn @ np.array((sd * q[0] * k, (q[1] + 0.13 * math.sin(math.pi * f) + 0.03) * k, 0.15 * k)), (0.24 * k, 0.19 * k, 0.13 * k), None, t, i, layer, "cloth", tex=pane(24, 24, 2 + i % 2, ramp, 0.74, 0, 1.2, 0.0), edge=0.7, **o)
+
+
 def coin(s, at, r=0.3, turn=None, layer=5, face=None, ramp="gold", mat="gold", **o):
     """A coin of eight sides, r its half."""
     turn = np.eye(3) if turn is None else turn

@@ -318,6 +318,19 @@ class Take:
         """The track a blade leaves: a crescent about a place, its middle to the right before roll."""
         self.card(S.slash(n, n, seed, ramp, arc, thick), at, high, roll, layer, glow, face=face, **dict(dict(gives=0.3), **o))
 
+    def heart(self, at, k=1.0, ramp="blood", turn=None, layer=5, glow=0.65, half=None, seed=1, **o):
+        """A heart of small blocks, a block wide at k=1. half: another matter for its right side."""
+        turn, at = np.eye(3) if turn is None else turn, np.asarray(at, float)
+        rows = ("0110110", "1111111", "1111111", "0111110", "0011100", "0001000")
+        for j, row in enumerate(rows):
+            for i, on in enumerate(row):
+                if on == "1":
+                    deep = 0 < i < 6 and 0 < j < 4 and row[i - 1:i + 2] == "111"
+                    r = half if half and i > 3 - (j % 2 == 0) * 0 and (i > 3 or (j % 2 and i == 3)) else ramp
+                    v = 0.56 + 0.07 * ((i * 3 + j * 5 + seed) % 3) + 0.10 * (j == 0) - 0.05 * j / 2
+                    S.box(self.s, at + turn @ np.array(((i - 3) * 0.146, (2.5 - j) * 0.146, 0.05 * deep)) * k, np.array((0.147, 0.147, 0.24)) * k, None, turn, i + 7 * j, layer, "stone", tex=S.pane(32, 32, 1 + (i + j) % 4, r, v, 0, 0.8, 0.0),
+                          **dict(dict(glow=glow, from_=0.45, to=1.0, edge=1.0), **o))
+
     def crowd(self, names, at, yaw=0.0, high=2.0, apart=1.0, layer=4, **o):
         """Several of a kind side by side, each a little different."""
         for i, n in enumerate(names):
