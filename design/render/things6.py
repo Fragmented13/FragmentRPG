@@ -2331,13 +2331,12 @@ def pictures(names, path, cols=8, great=False):
 def risen(f, n=40):
     """It has just come up out of the chest: it spins fast, slower, and stands with its face to the front."""
     t = min(1.0, f / float(n))
-    return {"Turn": {"rot": q_axis("y", -900.0 * (1 - t) ** 2.4), "pos": (0, 5.0 * math.sin(math.pi * t) * (1 - t), 0)}}
+    return {"Turn": {"rot": q_axis("y", -720.0 * (1 - t) ** 3.4), "pos": (0, 5.0 * math.sin(math.pi * t) * (1 - t), 0)}}
 
 
-def turning(f, n=480):
-    """It turns slowly, and lingers where its face is seen."""
-    a = 360.0 * f / n
-    return {"Turn": {"rot": q_axis("y", a - 24.0 * math.sin(math.radians(2 * a))), "pos": (0, 2.6 * math.sin(TAU * 3 * f / n), 0)}}
+def turning(f, n=300):
+    """It turns slowly to one side and to the other, its face always to him: a flat thing seen on its edge is nothing."""
+    return {"Turn": {"rot": q_mul(q_axis("y", 28 * math.sin(TAU * f / n)), q_axis("z", 2.5 * math.sin(TAU * 2 * f / n + 0.6))), "pos": (0, 2.6 * math.sin(TAU * 2 * f / n), 0)}}
 
 
 def carried(f, n=240):
@@ -2357,7 +2356,7 @@ def leaving(f, n=16):
     return {"Turn": {"rot": q_axis("y", 300.0 * t * t), "pos": (0, 6.0 * t, 0)}}
 
 
-CLIPS = {"On": (40, risen, False), "Loop": (480, turning, True), "Worn": (240, carried, True), "Fires": (50, fires, False), "Off": (16, leaving, False)}
+CLIPS = {"On": (40, risen, False), "Loop": (300, turning, True), "Worn": (240, carried, True), "Fires": (50, fires, False), "Off": (16, leaving, False)}
 PIECES = {**CHESTS, **PILLARS, **STUFF, "Chest_Star": star}                                             # what moments6 exports with its own (its words)
 NO_ROAD = ("Wall Shield",)                                                            # what is held beside his own weapon has no item for the road (the others: tools/hands_rpg.py found)
 FOUND = os.path.join(P3.REPO, "assets", "Common", "Items", "FragmentRPG", "Found")

@@ -40,6 +40,8 @@ public final class Opening {
         long went;
         boolean taken, told, risen;
         double[] left;
+        /** The way its face looks. */
+        double face;
 
         Hung(Offer.Prize p, Coffer.Thing look, double[] foot, int nth, long from) {
             this.p = p;
@@ -54,6 +56,8 @@ public final class Opening {
 
     public final String box;
     private final Coffer.Box looks;
+    /** How large the chest stands there: at seven blocks it is still something. */
+    static final double BIG = 1.22;
     private final boolean night;
     /** The middle of the chest's foot, and the way from it to him, of length 1. */
     private final double[] foot;
@@ -275,7 +279,7 @@ public final class Opening {
         if (start < 0 || now < start) {
             long age = now - stood;
             boolean falling = falls && age < FALLS;
-            out.add(new Body("chest", looks.word(), falling ? "On" : "Loop", falling ? stood : stood + (falls ? FALLS : 0), foot[0], foot[1], foot[2], face, 1));
+            out.add(new Body("chest", looks.word(), falling ? "On" : "Loop", falling ? stood : stood + (falls ? FALLS : 0), foot[0], foot[1], foot[2], face, BIG));
             return out;
         }
         long age = now - start;
@@ -312,21 +316,21 @@ public final class Opening {
             }
             if (now >= shuts + SINKS_FIRST + SHUTS) return;
         }
-        out.add(new Body("chest", looks.word(), clip, since, foot[0], foot[1], foot[2], face, 1));
+        out.add(new Body("chest", looks.word(), clip, since, foot[0], foot[1], foot[2], face, BIG));
     }
 
     /** What is left sinks back before the lid comes down. */
     private static final int SINKS_FIRST = Coffer.SINKS;
     /** How far apart the stars come, ms, and how large they stand on the lid. */
     private static final int STARS = 130;
-    private static final double STAR = 0.62;
+    private static final double STAR = 0.85;
 
     private void stars(List<Body> out, long now, long age, double face) {
         for (int i = 0; i < stars; i++) {
             long from = 60 + (long) i * STARS;
             if (age < from || age >= r.opens() + 200) continue;
             once("star" + i, "chestStar", null, 1 + 0.12 * i);
-            double k = i - (stars - 1) / 2.0, side = 0.42 * k, up = looks.lid() + 0.30 - 0.05 * k * k;
+            double k = i - (stars - 1) / 2.0, side = 0.52 * k, up = looks.lid() * BIG + 0.30 - 0.05 * k * k;
             boolean goes = age >= r.opens();
             double y = goes ? 1.9 * Math.min(1, (age - r.opens()) / 200.0) : 0;               // the lid throws them up; what they are worth is among what bursts out
             out.add(new Body("star" + i, "Chest_Star", goes ? "Off" : age < from + 400 ? "On" : "Loop", goes ? start + r.opens() : age < from + 400 ? start + from : start + from + 400,
@@ -340,7 +344,7 @@ public final class Opening {
     }
 
     private double[] mouth() {
-        return new double[]{foot[0], foot[1] + looks.lid() * 0.75, foot[2]};
+        return new double[]{foot[0], foot[1] + looks.lid() * BIG * 0.75, foot[2]};
     }
 
     private void things(List<Body> out, long now, long age, double dt, He he, IntFunction<double[]> hero) {
@@ -399,7 +403,10 @@ public final class Opening {
                     since = h.went;
                 }
             }
-            out.add(new Body("thing" + h.nth, h.look.word(h.p.great()), clip, since, p[0], p[1], p[2], Math.atan2(-hx, -hz), size));
+            // its face is his, wherever he stands
+            double dx = he.feet()[0] - p[0], dz = he.feet()[2] - p[2];
+            if (h.went == 0 && Math.hypot(dx, dz) > 0.4) h.face = Math.atan2(-dx, -dz);
+            out.add(new Body("thing" + h.nth, h.look.word(h.p.great()), clip, since, p[0], p[1], p[2], h.face, size));
         }
         // he stands on the ring of one: that is taking it, too
         int on = -1;
@@ -421,8 +428,11 @@ public final class Opening {
     private static final double ON_RING = 0.62;
     private static final int STANDS = 420;
 
+    /** What comes to him goes to his belt, a little before him: so near his eyes a loaf would hide the chest. How large it is as it is there. */
+    private static final double AHEAD = 0.5, BELT = 0.8, SMALL = 0.3, STUFF = 0.8;
+
     private void spill(List<Body> out, long now, long age, He he) {
-        double[] to = {he.feet()[0], he.feet()[1] + 1.05, he.feet()[2]};
+        double[] to = {he.feet()[0] - Math.sin(he.yaw()) * AHEAD, he.feet()[1] + BELT, he.feet()[2] - Math.cos(he.yaw()) * AHEAD};
         int coin = 0;
         for (Bit b : bits) {
             boolean is = b.piece.equals("Loot_Coin");
@@ -438,7 +448,8 @@ public final class Opening {
             double[] p = b.at(age, mouth(), foot[1], to);
             if (p == null) continue;
             boolean there = age >= b.lands();
-            out.add(new Body("bit" + b.nth, b.piece, there ? "Off" : "Loop", there ? start + r.opens() + b.lands() : start + r.opens() + b.start, p[0], p[1], p[2], b.nth * 0.7, 1));
+            double size = (is ? 1 : STUFF) * (1 - (1 - SMALL) * Math.max(0, Math.min(1, (age - b.start - Bit.THROWN - Bit.LIES) / (double) Bit.DRAWN)));
+            out.add(new Body("bit" + b.nth, b.piece, there ? "Off" : "Loop", there ? start + r.opens() + b.lands() : start + r.opens() + b.start, p[0], p[1], p[2], b.nth * 0.7, size));
         }
     }
 
