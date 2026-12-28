@@ -162,6 +162,17 @@ public final class Picks {
         }
     }
 
+    /** (THINGS, from home) It lays its weapon down, or its part in this relic. */
+    void lays(int seat, Treasure.Item x) {
+        Grown.Taken t = of(seat);
+        if (x.kind == Treasure.Kind.WEAPON) {
+            t.weapon = null;
+            t.greatWeapon = false;
+        } else {
+            t.relics.remove(x.id);
+        }
+    }
+
     /** The offers since a knot could first be taken that showed none. */
     public int knotWait(int seat) {
         return knotWait.getOrDefault(seat, 0);

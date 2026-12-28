@@ -12,6 +12,8 @@ public final class Supplies {
     public final List<String> belt = new ArrayList<>(3);
     /** (THINGS) What the band has won in the lands' halls, by name, in that order. */
     public final List<String> relics = new ArrayList<>(3);
+    /** (THINGS, from home: {@link HomePack}) So many bottles the belt holds on this journey; 0: as many as the treasure's file says. */
+    public int holds;
     /** Potions bought at camps so far in this run. */
     public int bought;
     /** A camp costs one. */

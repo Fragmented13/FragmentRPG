@@ -199,7 +199,7 @@ class TreasureTest {
             Set<String> stock = doc.get("lands").isJsonNull() ? null : ALL.stock(doc.get("lands").getAsInt());
             Rng rng = new Rng(doc.get("seed").getAsLong());
             List<Hoard.One> on = new ArrayList<>(kind.equals("stall") ? b.h.stall(stock, rng)
-                    : b.h.chest(kind, doc.get("land").getAsInt(), words(doc.get("foes")), words(doc.get("left")), rules().RD.get("GREAT", -1), stock, rng));
+                    : b.h.chest(kind, doc.get("land").getAsInt(), words(doc.get("foes")), words(doc.get("left")), rules().RD.get("GREAT", -1), stock, 0, rng));
             JsonArray said = new JsonArray();
             for (Hoard.One x : on) {
                 JsonArray a = new JsonArray();

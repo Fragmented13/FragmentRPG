@@ -3,6 +3,7 @@ package dev.fragment.rpg.rules;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.fragment.rpg.rules.growth.Treasure;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -24,10 +25,11 @@ import java.util.TreeMap;
  * @param bottles  bottles taken along, by id
  * @param weapons  a weapon a hero starts with, by seat
  * @param relics   relics taken along
+ * @param lands    so many lands were walked, won or lost, when it was packed: what is in the chests ({@link dev.fragment.rpg.rules.growth.Treasure#stock}); -1: everything
  * @param burdens  burdens taken up
  */
 public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Evolved form, List<String> meals, String turn, List<String> bottles, Map<Integer, String> weapons,
-                   List<String> relics, List<String> burdens) {
+                   List<String> relics, int lands, List<String> burdens) {
     /** A spell of the hero in a seat, in the form it has from the start. */
     public record Evolved(int seat, String spell, String form) { }
 
@@ -35,7 +37,7 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
     public static final String RED = "Red Bottle";
 
     /** Nothing chosen and nothing opened: a journey with it is a journey without. */
-    public static final HomePack EMPTY = new HomePack(Map.of(), Map.of(), null, List.of(), null, List.of(), Map.of(), List.of(), List.of());
+    public static final HomePack EMPTY = new HomePack(Map.of(), Map.of(), null, List.of(), null, List.of(), Map.of(), List.of(), -1, List.of());
 
     public HomePack {
         open = Map.copyOf(open);
@@ -52,39 +54,43 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
     }
 
     public HomePack opened(Map<String, Integer> now) {
-        return new HomePack(now, first, form, meals, turn, bottles, weapons, relics, burdens);
+        return new HomePack(now, first, form, meals, turn, bottles, weapons, relics, lands, burdens);
     }
 
     public HomePack withFirst(Map<Integer, String> now) {
-        return new HomePack(open, now, form, meals, turn, bottles, weapons, relics, burdens);
+        return new HomePack(open, now, form, meals, turn, bottles, weapons, relics, lands, burdens);
     }
 
     public HomePack withForm(Evolved now) {
-        return new HomePack(open, first, now, meals, turn, bottles, weapons, relics, burdens);
+        return new HomePack(open, first, now, meals, turn, bottles, weapons, relics, lands, burdens);
     }
 
     public HomePack withMeals(List<String> now) {
-        return new HomePack(open, first, form, now, turn, bottles, weapons, relics, burdens);
+        return new HomePack(open, first, form, now, turn, bottles, weapons, relics, lands, burdens);
     }
 
     public HomePack withTurn(String now) {
-        return new HomePack(open, first, form, meals, now, bottles, weapons, relics, burdens);
+        return new HomePack(open, first, form, meals, now, bottles, weapons, relics, lands, burdens);
     }
 
     public HomePack withBottles(List<String> now) {
-        return new HomePack(open, first, form, meals, turn, now, weapons, relics, burdens);
+        return new HomePack(open, first, form, meals, turn, now, weapons, relics, lands, burdens);
     }
 
     public HomePack withWeapons(Map<Integer, String> now) {
-        return new HomePack(open, first, form, meals, turn, bottles, now, relics, burdens);
+        return new HomePack(open, first, form, meals, turn, bottles, now, relics, lands, burdens);
     }
 
     public HomePack withRelics(List<String> now) {
-        return new HomePack(open, first, form, meals, turn, bottles, weapons, now, burdens);
+        return new HomePack(open, first, form, meals, turn, bottles, weapons, now, lands, burdens);
     }
 
     public HomePack withBurdens(List<String> now) {
-        return new HomePack(open, first, form, meals, turn, bottles, weapons, relics, now);
+        return new HomePack(open, first, form, meals, turn, bottles, weapons, relics, lands, now);
+    }
+
+    public HomePack withLands(int now) {
+        return new HomePack(open, first, form, meals, turn, bottles, weapons, relics, now, burdens);
     }
 
     // ---- kept
@@ -107,6 +113,7 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
         if (!bottles.isEmpty()) o.add("bottles", words(bottles));
         if (!weapons.isEmpty()) o.add("weapons", bySeat(weapons));
         if (!relics.isEmpty()) o.add("relics", words(relics));
+        if (lands >= 0) o.addProperty("lands", lands);
         if (!burdens.isEmpty()) o.add("burdens", words(burdens));
         return o;
     }
@@ -120,16 +127,16 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
             f = new Evolved(Json.whole(x, "seat", 0), Json.str(x, "spell", ""), Json.str(x, "form", ""));
         }
         return new HomePack(open, seats(o, "first"), f, RoadBook.strings(o, "meals"), Json.str(o, "turn", null), RoadBook.strings(o, "bottles"), seats(o, "weapons"),
-                RoadBook.strings(o, "relics"), RoadBook.strings(o, "burdens"));
+                RoadBook.strings(o, "relics"), Json.whole(o, "lands", -1), RoadBook.strings(o, "burdens"));
     }
 
-    private static JsonObject bySeat(Map<Integer, String> m) {
+    static JsonObject bySeat(Map<Integer, String> m) {
         JsonObject o = new JsonObject();
         new TreeMap<>(m).forEach((s, x) -> o.addProperty(Integer.toString(s), x));
         return o;
     }
 
-    private static Map<Integer, String> seats(JsonObject o, String key) {
+    static Map<Integer, String> seats(JsonObject o, String key) {
         Map<Integer, String> out = new TreeMap<>();
         if (Json.has(o, key)) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject(key).entrySet()) out.put(Integer.parseInt(e.getKey()), e.getValue().getAsString());
         return out;
@@ -144,7 +151,7 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
     // ---- in words, for a tester and the simulator (the model's base.words)
 
     private static final Map<String, Integer> HALF = Map.of("yard", 1, "forge", 2, "library", 2, "kitchen", 2, "still", 1, "hall", 1, "ship", 2, "light", 1);
-    private static final List<String> WORDS = List.of("base", "meals", "turn", "burdens", "bottles", "first", "form");
+    private static final List<String> WORDS = List.of("base", "meals", "turn", "burdens", "bottles", "weapons", "relics", "lands", "first", "form");
 
     /** Is this word of a command one of a pack's? */
     public static boolean word(String s) {
@@ -162,8 +169,9 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
     }
 
     /**
-     * The pack these words name: base=none, half, all, or yard:3,forge:1 and so on; meals=soup+tea; turn=shrine; burdens=haste+dice; bottles=2;
-     * first=Mage:Frost_Bolt; form=Mage:Fireball:Fire_Hawk. Null when there is none.
+     * The pack these words name: base=none, half, all, or yard:3,forge:1 and so on; meals=soup+tea; turn=shrine; burdens=haste+dice; bottles=2 (red ones)
+     * or Red_Bottle+Firepot; weapons=Tank:Heavy_Mace,Mage:Quick_Wand; relics=Feast_Bell; lands=4; first=Mage:Frost_Bolt; form=Mage:Fireball:Fire_Hawk. Null
+     * when there is none.
      *
      * @param heroes the band's classes, by their seats
      */
@@ -179,12 +187,11 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
                 case "meals" -> p = p.withMeals(each);
                 case "turn" -> p = p.withTurn(v);
                 case "burdens" -> p = p.withBurdens(each);
-                case "bottles" -> p = p.withBottles(java.util.Collections.nCopies(Integer.parseInt(v), RED));
-                case "first" -> {
-                    Map<Integer, String> m = new TreeMap<>();
-                    for (String x : v.split(",")) m.put(seat(heroes, x.substring(0, x.indexOf(':'))), x.substring(x.indexOf(':') + 1).replace('_', ' '));
-                    p = p.withFirst(m);
-                }
+                case "bottles" -> p = p.withBottles(v.chars().allMatch(Character::isDigit) ? java.util.Collections.nCopies(Integer.parseInt(v), RED) : spoken(each));
+                case "relics" -> p = p.withRelics(spoken(each));
+                case "lands" -> p = p.withLands(Integer.parseInt(v));
+                case "first" -> p = p.withFirst(seated(v, heroes));
+                case "weapons" -> p = p.withWeapons(seated(v, heroes));
                 default -> {
                     String[] x = v.replace('_', ' ').split(":");
                     p = p.withForm(new Evolved(seat(heroes, x[0]), x[1], x[2]));
@@ -194,6 +201,16 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
         return p;
     }
 
+    private static List<String> spoken(List<String> words) {
+        return words.stream().map(x -> x.replace('_', ' ')).toList();
+    }
+
+    private static Map<Integer, String> seated(String v, List<String> heroes) {
+        Map<Integer, String> m = new TreeMap<>();
+        for (String x : v.split(",")) m.put(seat(heroes, x.substring(0, x.indexOf(':'))), x.substring(x.indexOf(':') + 1).replace('_', ' '));
+        return m;
+    }
+
     private static int seat(List<String> heroes, String cls) {
         int s = heroes.indexOf(cls);
         if (s < 0) throw new IllegalArgumentException("nobody of this band is a " + cls);
@@ -201,7 +218,7 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
     }
 
     /** Why this band cannot set out with it: what is not opened, not known, or no spell of the hero's; empty: it can. begins: a journey's start, where first spells and a form count. */
-    public List<String> problems(RulesData data, List<UnitDef> heroes, boolean begins) {
+    public List<String> problems(Rules k, RulesData data, List<UnitDef> heroes, boolean begins) {
         List<String> out = new ArrayList<>();
         BaseData d = BaseData.defaults();
         if (begins && !first.isEmpty() && open("first") == 0) out.add("nobody chooses a first spell without a library");
@@ -219,6 +236,16 @@ public record HomePack(Map<String, Integer> open, Map<Integer, String> first, Ev
         if (meals.size() > open("eats") || new HashSet<>(meals).size() < meals.size()) out.add(meals.size() + " meals are too many");
         if (turn != null && (open("turn") == 0 || d.turns.stream().noneMatch(t -> t.id().equals(turn)))) out.add("no fight is turned into " + turn);
         if (bottles.size() > open("bottles")) out.add(bottles.size() + " bottles are too many");
+        if (weapons.size() > open("weapons") || !k.things() && !weapons.isEmpty()) out.add(weapons.size() + " weapons are too many");
+        if (relics.size() > open("relics") || !k.things() && !relics.isEmpty()) out.add(relics.size() + " relics are too many");
+        if (k.things()) {
+            Treasure all = data.treasure();
+            weapons.forEach((s, w) -> {
+                if (s >= heroes.size() || all.item(w) == null || !heroes.get(s).name.equals(all.item(w).cls)) out.add("seat " + s + " cannot hold " + w);
+            });
+            for (String b : bottles) if (all.item(b) == null || all.item(b).kind != Treasure.Kind.BOTTLE) out.add("no bottle is " + b);
+            for (String r : relics) if (all.item(r) == null || all.item(r).kind != Treasure.Kind.RELIC) out.add("no relic is " + r);
+        }
         for (String b : burdens) if (!d.burdens.containsKey(b)) out.add("no burden is " + b);
         return out;
     }

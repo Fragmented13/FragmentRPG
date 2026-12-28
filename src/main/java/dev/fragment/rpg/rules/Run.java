@@ -1056,6 +1056,7 @@ public final class Run {
     /** (THINGS) What is done with a thing is done to what a lost fight brings back as well ({@link #back}). */
     void alsoMarked(java.util.function.Consumer<Hoard> what) {
         Supplies s = new Supplies(savedPotions);
+        s.holds = supplies.holds;
         carry(s, savedBelt, savedRelics);
         what.accept(hoard(s, savedGrowth));
         savedPotions = s.potions;

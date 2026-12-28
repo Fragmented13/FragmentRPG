@@ -5112,3 +5112,2042 @@ land 1 day 2 stop 3, level 3: mini: Hedera 192, Root Spirit (swift) 106, Root Sp
   caught -> lost in 3 rounds, turns 7 and 9, repeats 1, flips 0, downs 4 | Tank 0/98 Warrior 0/67 Mage 0/55 Healer 0/61
 run coop: lost, 5 stops, lost at 5,5, minutes 50.015
 brings home timber 32 stone 0 crystal 0
+run coop, seed 23 THINGS=1 base=none lands=0
+land 1 day 1 stop 1, level 1: fight: Zombie 89, Zombie 89, Skeleton Archer 66, sharpening, weight 1.01 | Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | gold 0 food 1 potions 0 dice 0 redraws 0 looks 1
+  ambush -> won in 5 rounds, turns 18 and 8, repeats 3, flips 2, downs 0 | Tank 70/84 Warrior 60/60 Mage 40/48 Healer 38/54
+  a chest (wood, stars 1): Firepot | Fog Bottle | Healer: Grey Cloak
+  gold +10
+land 1 day 1 stop 2, level 1: fork | Tank 70/84 Warrior 60/60 Mage 40/48 Healer 38/54 | gold 10 food 1 potions 0 dice 0 redraws 0 looks 1
+  takes Firepot
+  fork: fight (food): Wolf, Wolf, Trork Warrior, sharpening | place seam
+    worth -0.063 0.066
+  takes way 2: place seam
+  seam: thin gold 8, thick gold 20, deep gold 30+find food | Ghoul 66, Ghoul 66, Ghoul 66
+    Warrior strikes deep: rolls 14, 2 of 6
+    Warrior strikes deep: rolls 6, 4 of 6
+    Warrior strikes deep: rolls 3
+    the roof: shakes 1 of 2
+    stones on Warrior (54/60)
+    Warrior strikes deep: rolls 18, 6 of 6
+    deep: gold 30+find food
+    a find: food
+  leaves
+land 1 day 1 stop 3, level 1: place ruin | Tank 70/84 Warrior 54/60 Mage 40/48 Healer 38/54 | gold 40 food 2 potions 0 dice 0 redraws 0 looks 1
+  ruin: ledge gold 8, loft find potion, top view | Wolf 59, Skeleton Archer 66, Ghoul 66
+    the long way up
+    ledge: gold 8
+    loft: find potion
+    a find: potion
+    top: view
+  ambush -> won in 4 rounds, turns 16 and 6, repeats 3, flips 1, downs 0 | Tank 84/84 Warrior 60/60 Mage 40/48 Healer 54/54
+  a chest (wood, stars 2): Mage: Rice Bowl | Tank: Wall Shield | Healer: Hymn Book
+  gold +10
+    a find: purse
+  Healer: Revival becomes New Friend
+  Mage: Inferno becomes Home Fire
+  Warrior: Execute becomes Dread
+  Tank: Shield Bash becomes Shield Throw
+night before land 1 day 2 stop 1, level 2 | Tank 91/91 Warrior 66/66 Mage 42/48 Healer 60/60 | gold 88 food 2 potions 1 dice 0 redraws 0 looks 1
+  the trader has Tank: Lucky Coin | Warrior: Twin Daggers | Firepot | Blue Bottle
+  takes Mage: Rice Bowl
+  buys a potion for 30
+  buys a potion for 30
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 1 day 2 stop 1, level 2: fight: Mosshorn 182, Wolf 88, Wolf 88, sharpening, unseen, weight 1.51 | Tank 91/91 Warrior 66/66 Mage 42/48 Healer 60/60 | gold 28 food 1 potions 3 dice 0 redraws 0 looks 1
+  ambush -> won in 6 rounds, turns 24 and 14, repeats 4, flips 2, downs 0 | Tank 78/91 Warrior 52/66 Mage 3/48 Healer 60/60
+  the meal: Tank 91/91 Warrior 65/66 Mage 13/48 Healer 60/60
+  a chest (wood, stars 2): Tank: Thorn Collar | Blue Bottle | Mage: Spellbook
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 91/91 Warrior 65/66 Mage 13/48 Healer 60/60 | gold 38 food 1 potions 3 dice 0 redraws 0 looks 1
+  takes Tank: Thorn Collar
+  Mage drinks (32/48)
+  fork (all shown): fight (food): Ghoul, Fen Stalker, Skeleton Archer, eating | place camp
+    worth -0.056 0.125
+  takes way 2: place camp
+  camp: near gold 10, middle find potion, far gold 20+find page | Trork Doctor Witch 100, Trork Warrior 133, Trork Doctor Witch 100
+    Tank opens near: rolls 18
+    near: gold 10
+    a careless step: noises 1 of 3
+    Tank opens middle: rolls 13
+    middle: find potion
+    a find: potion
+    the lid: noises 2 of 3
+  ambush -> won in 7 rounds, turns 26 and 13, repeats 9, flips 1, downs 0 | Tank 91/91 Warrior 66/66 Mage 48/48 Healer 60/60
+  a chest (wood, stars 1): Warrior: Battleaxe | Healer: Lucky Coin | Mage: Grey Cloak
+  gold +10
+    a find: page
+land 1 day 2 stop 3, level 3: mini: Aberrant Brute 220, Zombie 158, Zombie 158, weight 2.09 | Tank 98/98 Warrior 67/67 Mage 55/55 Healer 61/61 | gold 78 food 1 potions 3 dice 0 redraws 1 looks 1
+  takes Warrior: Battleaxe
+  seen -> won in 6 rounds, turns 24 and 17, repeats 2, flips 0, downs 0 | Tank 14/98 Warrior 37/67 Mage 55/55 Healer 61/61
+  a chest (iron, stars 3): Tank: Wall Shield | Mage: Quick Wand | Healer: Lamp Staff
+  gold +25
+  Healer at level 3: Herbalist | Long Vigil | Radiance, takes Herbalist 1
+  Healer at level 4: Long Dawn | Long Vigil | Radiance, takes Radiance 1
+  Mage at level 3: Lucky Number | Odds and Evens | Twin Flame, takes Lucky Number 1
+  Mage at level 4: Long Burn | Odds and Evens | Spreading Fire, takes Spreading Fire 1
+  Warrior at level 3: Torn Ground | One-Two | Painted Die, takes Torn Ground 1
+  Warrior at level 4: Last Straw | Torn Ground | One-Two, takes One-Two 1
+  Tank at level 3: Shared Grit | Loud Voice | Goad, takes Goad 1
+  Tank at level 4: Goad | Ringing Blow | Loud Voice, takes Ringing Blow 1
+night before land 1 day 3 stop 1, level 4 | Tank 63/111 Warrior 57/73 Mage 55/55 Healer 67/67 | gold 103 food 2 potions 2 dice 0 redraws 1 looks 1
+  the trader has Tank: Heavy Mace | Warrior: Red Cord | Firepot | Smelling Salts
+  takes Tank: Wall Shield
+  buys a potion for 30
+  buys Warrior: Red Cord for 60
+  Tank: sleep (111/111, flips 2)
+  Warrior learns Torn Ground II
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 1 day 3 stop 1, level 4: place stones | Tank 111/111 Warrior 57/73 Mage 55/55 Healer 67/67 | gold 13 food 2 potions 3 dice 0 redraws 1 looks 1
+  stones: three gold 8, four gold 10, five find food, six gold 15+find potion | Zombie 226, Zombie 226, Zombie 226
+    a wrong note: wrong notes 1 of 2
+  leaves
+land 1 day 3 stop 2, level 4: fight: Spider 171, Wolf 128, Wolf 128, Zombie 226, eating, unseen, weight 2.98 | Tank 111/111 Warrior 57/73 Mage 55/55 Healer 67/67 | gold 13 food 2 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 4 rounds, turns 15 and 10, repeats 1, flips 1, downs 0 | Tank 90/111 Warrior 69/73 Mage 55/55 Healer 67/67
+  a chest (wood, stars 2): Firepot | Thunder Jar | Mage: Spellbook
+  gold +10
+land 1 day 3 stop 3, level 4: fork | Tank 90/111 Warrior 69/73 Mage 55/55 Healer 67/67 | gold 23 food 2 potions 3 dice 0 redraws 1 looks 1
+  takes Mage: Spellbook
+  fork (all shown): event climber | trader
+    worth 0.060 0.000
+  takes way 1: event climber
+  climber: bury -> flip 1 each
+night before land 1 day 4 stop 1, level 5 | Tank 107/118 Warrior 78/80 Mage 62/62 Healer 68/68 | gold 23 food 2 potions 3 dice 0 redraws 1 looks 1
+  the trader has Healer: Mirror Shard | Mage: Quick Wand | Blue Bottle | Smelling Salts
+  Tank learns Goad II
+  Tank: train
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior 158, Trork Sentry 130, Trork Doctor Witch 115, weight 4.29 | Tank 107/118 Warrior 78/80 Mage 62/62 Healer 68/68 | gold 23 food 2 potions 3 dice 0 redraws 1 looks 1
+  seen -> won in 7 rounds, turns 27 and 14, repeats 7, flips 3, downs 0 | Tank 85/118 Warrior 54/80 Mage 62/62 Healer 68/68
+  a chest (gold, stars 2): Chief's Horn | Stone Crown | Feast Bell
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Mend becomes Firefly
+  Healer at level 6: Radiance | Twin Mend | Prism, takes Radiance 2
+  Mage: Frost Bolt becomes Black Ice
+  Mage at level 6: Lucky Number | Spreading Fire | Long Burn, takes Spreading Fire 2
+  Warrior: Heavy Blow becomes Rodeo
+  Warrior at level 6: Hot Blood | One-Two | Tag Team, takes Tag Team 1
+  Tank: Taunt becomes Red Rag
+  Tank at level 6: Goad | Scarred Shield | Spiked Shield, takes Scarred Shield 1
+land 2 day 1 stop 1, level 6: fight: Goblin Miner 169, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Lobber 126, Goblin Lobber 126, sharpening, unseen, weight 5.15 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 58 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Chief's Horn
+  ambush -> won in 2 rounds, turns 9 and 8, repeats 0, flips 0, downs 0 | Tank 125/125 Warrior 80/80 Mage 54/62 Healer 74/74
+  a chest (wood, stars 3): Healer: Hymn Book | Tank: Dancing Shoes | Mage: Ember Ring
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 125/125 Warrior 80/80 Mage 54/62 Healer 74/74 | gold 68 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Healer: Hymn Book
+  fork (all shown): fight (potion): Goblin Guardian, Goblin Lobber, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, eating | place fox | shrine
+    worth -0.106 0.018 0.019
+  takes way 3: shrine
+  shrine: kneel | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74
+  leaves
+land 2 day 1 stop 3, level 6: place fox | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 68 food 3 potions 3 dice 0 redraws 1 looks 1
+  fox: root gold 8, log gold 10, bush find purse, den gold 20+find potion | Wolf 94, Wolf 94, Wolf 94, Wolf 94
+    root: gold 8
+    log: gold 10
+    bush: find purse
+    a find: purse
+  leaves
+night before land 2 day 2 stop 1, level 7 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75 | gold 104 food 3 potions 3 dice 0 redraws 1 looks 1
+  the trader has Healer: Red Tooth | Mage: Lucky Coin | Blue Bottle | Smelling Salts
+  buys Healer: Red Tooth for 60
+  Tank: cook
+  Warrior learns Torn Ground III
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 2 day 2 stop 1, level 7: fight: Goblin Burner 142, Magma Toad 203, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Lobber 119, sharpening, unseen, weight 5.13 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75 | gold 44 food 2 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 4 rounds, turns 14 and 13, repeats 1, flips 2, downs 0 | Tank 85/132 Warrior 45/87 Mage 46/63 Healer 73/75
+  the meal: Tank 111/132 Warrior 62/87 Mage 59/63 Healer 75/75
+  a chest (wood, stars 2): Firepot | Thunder Jar | Warrior: Great Battleaxe
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 111/132 Warrior 62/87 Mage 59/63 Healer 75/75 | gold 54 food 2 potions 2 dice 0 redraws 1 looks 1
+  takes Firepot
+  fork (all shown): fight (lesson): Ghoul, Zombie, Zombie, Skeleton Archer, Skeleton Archer, asleep | elite (potion): Goblin Mace, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper (swift), sharpening | place camp
+    worth -0.023 -0.059 0.010
+  takes way 3: place camp
+  camp: near gold 10, middle find page, far gold 20+find purse | Trork Warrior 151, Trork Warrior 151, Trork Warrior 151, Trork Warrior 151
+    Healer opens near: rolls 9
+    near: gold 10
+    the lid: noises 1 of 3
+  leaves
+  Healer at level 8: Long Vigil | Layered Ward | Twin Mend, takes Layered Ward 1
+  Mage at level 8: Spreading Fire | Odds and Evens | Long Burn, takes Long Burn 1
+  Warrior at level 8: One-Two | Last Straw | Painted Die, takes One-Two 2
+  Tank at level 8: Ringing Blow | Watchman | Spiked Shield, takes Ringing Blow 2
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 7.66 | Tank 117/139 Warrior 66/93 Mage 65/69 Healer 81/81 | gold 64 food 2 potions 2 dice 0 redraws 1 looks 1
+  seen -> won in 3 rounds, turns 10 and 4, repeats 1, flips 1, downs 0 | Tank 117/139 Warrior 93/93 Mage 65/69 Healer 81/81
+  a chest (iron, stars 3): Tank: Heavy Mace | Healer: Lamp Staff | Mage: Great Spellbook
+  gold +25
+  Healer: Circle becomes Even Hands
+  Mage: Lava Wave becomes Obsidian Wall
+  Warrior: Rally becomes War Banner
+  Tank: Bastion becomes Falling Wall
+night before land 2 day 3 stop 1, level 9 | Tank 140/152 Warrior 100/100 Mage 68/70 Healer 82/82 | gold 89 food 3 potions 2 dice 0 redraws 1 looks 1
+  the trader has Mage: Quick Wand | Healer: Lucky Coin | Smelling Salts | Fog Bottle
+  takes Mage: Great Spellbook
+  buys a potion for 30
+  Tank: cook
+  Warrior learns One-Two III
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 2 day 3 stop 1, level 9: event forge | Tank 140/152 Warrior 100/100 Mage 68/70 Healer 82/82 | gold 59 food 2 potions 3 dice 0 redraws 1 looks 1
+  forge: rest -> heal 10% each
+land 2 day 3 stop 2, level 9: fight: Goblin Mace 300, Magma Toad 235, Goblin Scrapper 98, Goblin Scrapper 98, Goblin Lobber 135, sharpening, unseen, weight 6.12 | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 82/82 | gold 59 food 2 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 4 rounds, turns 14 and 8, repeats 2, flips 1, downs 0 | Tank 151/152 Warrior 69/100 Mage 70/70 Healer 82/82
+  the meal: Tank 152/152 Warrior 89/100 Mage 70/70 Healer 82/82
+  a chest (wood, stars 1): Firepot | Blue Bottle | Warrior: Great Battleaxe
+  gold +10
+land 2 day 3 stop 3, level 9: fork | Tank 152/152 Warrior 89/100 Mage 70/70 Healer 82/82 | gold 69 food 2 potions 3 dice 0 redraws 1 looks 1
+  takes Warrior: Great Battleaxe
+  fork (all shown): place ruin | event hermit | fight (gold): Goblin Mace, Goblin Guardian, Goblin Scrapper, Goblin Scrapper, Goblin Lobber, asleep
+    worth 0.135 0.052 -0.048
+  takes way 1: place ruin
+  ruin: ledge gold 8, loft find potion, top view | Skeleton Archer 115, Ghoul 115, Skeleton Archer 115, Ghoul 115
+    the long way up
+    ledge: gold 8
+    loft: find potion
+    a find: potion
+    the belt is full: gold +10
+    top: view
+  leaves
+  Healer at level 10: Radiance | Fortune | Heads Up, takes Radiance 3
+  Mage at level 10: Long Burn | Overdraw | Lucky Number, takes Long Burn 2
+  Warrior at level 10: Hot Blood | Aftershock | Tag Team, takes Aftershock 1
+  Tank at level 10: Scarred Shield | Watchman | Ringing Blow, takes Watchman 1
+night before land 2 day 4 stop 1, level 10 | Tank 159/159 Warrior 92/100 Mage 76/76 Healer 88/88 | gold 87 food 2 potions 3 dice 0 redraws 1 looks 1
+  the trader has Warrior: Dancing Shoes | Healer: Ember Ring | Thunder Jar | Blue Bottle
+  Tank learns Goad III
+  Tank: train
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 6.83 | Tank 159/159 Warrior 92/100 Mage 76/76 Healer 88/88 | gold 87 food 2 potions 3 dice 0 redraws 1 looks 1
+  seen -> won in 4 rounds, turns 17 and 10, repeats 2, flips 4, downs 0 | Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  a chest (gold, stars 2): Feast Bell | Void Eye | Stone Crown
+  gold +35
+  a feast: Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  Healer: Ward becomes Brave Face
+  Mage: Fireball becomes Ember Swarm
+  Warrior: Cleave becomes Whirlwind
+  Tank: Bulwark becomes Wide Shield
+land 3 day 1 stop 1, level 11: fight: Ghoul 164, Ghoul 164, Void Larva 156, Skeleton Archer 164, Skeleton Archer 164, watching, unseen, weight 4.68 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 122 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Feast Bell
+  ambush -> won in 2 rounds, turns 9 and 4, repeats 1, flips 2, downs 0 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 3): Fog Bottle | Mage: Lucky Coin | Warrior: Great Red Cord
+  gold +10
+land 3 day 1 stop 2, level 11: fork | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 132 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Warrior: Great Red Cord
+  fork (all shown): shrine | fight (gold): Void Larva, Void Larva, Void Larva, Voidtaken Goblin, Voidtaken Goblin, asleep | place fox
+    worth 0.000 -0.081 0.018
+  takes way 3: place fox
+  fox: root gold 8, log gold 10, bush find potion, den gold 20+find purse | Wolf 131, Wolf 131, Wolf 131, Wolf 131
+    root: gold 8
+    log: gold 10
+    the fox is gone: lost 1 of 1
+  leaves
+land 3 day 1 stop 3, level 11: place stones | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 150 food 3 potions 3 dice 0 redraws 1 looks 1
+  stones: three gold 8, four gold 10, five find food, six gold 15+find page | Zombie 263, Skeleton Archer 164, Skeleton Archer 164, Zombie 263
+    a wrong note: wrong notes 1 of 2
+  leaves
+  Healer at level 12: Heads Up | Long Vigil | Prism, takes Heads Up 1
+  Mage at level 12: Frozen Die | Odds and Evens | Twin Flame, takes Frozen Die 1
+  Warrior at level 12: Aftershock | Tag Team | Riposte, takes Aftershock 2
+  Tank at level 12: Ringing Blow | Spiked Shield | Shared Grit, takes Shared Grit 1
+night before land 3 day 2 stop 1, level 12 | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 150 food 3 potions 3 dice 0 redraws 1 looks 1
+  the trader has Mage: Mirror Shard | Healer: Lucky Coin | Blue Bottle | Fog Bottle
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Crawler 261, Voidtaken Goblin 164, Void Larva 167, Void Eye 186, asleep, unseen, weight 6.23 | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 150 food 2 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 9 and 1, repeats 0, flips 1, downs 0 | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95
+  the meal: Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 3): Thunder Jar | Warrior: Iron Boots | Healer: Great Red Tooth
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 160 food 2 potions 3 dice 0 redraws 1 looks 1
+  takes Healer: Great Red Tooth
+  fork (all shown): place seam | fight (gold): Void Spectre, Void Spectre, Void Tentacle, Void Larva, Void Eye, asleep | elite (food): Voidtaken Goblin, Voidtaken Goblin (regenerating), Void Crawler, Void Eye, Void Necromancer, eating
+    worth 0.000 -0.081 -0.086
+  takes way 1: place seam
+  seam: thin gold 8, thick gold 20, deep gold 30+find page | Skeleton Archer 164, Zombie 284, Zombie 284, Zombie 284
+  leaves
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 7.75 | Tank 186/186 Warrior 114/114 Mage 84/84 Healer 96/96 | gold 160 food 2 potions 3 dice 0 redraws 1 looks 1
+  seen -> won in 5 rounds, turns 17 and 18, repeats 0, flips 3, downs 2 | Tank 170/186 Warrior 78/114 Mage 57/84 Healer 60/96
+  the meal: Tank 186/186 Warrior 101/114 Mage 74/84 Healer 79/96
+  a chest (iron, stars 2): Warrior: Twin Daggers | Tank: Heavy Mace | Healer: Great Hymn Book
+  gold +25
+  Healer: Smite becomes Change of Heart
+  Healer at level 14: Prism | Long Dawn | Heads Up, takes Heads Up 2
+  Mage: Black Hole becomes Weightless
+  Mage at level 14: Spreading Fire | Frozen Die | Overdraw, takes Spreading Fire 3
+  Warrior: Shatter becomes Breaking Point
+  Warrior at level 14: Hot Blood | Riposte | Crowd Pleaser, looks again
+  Warrior at level 14: Tag Team | Aftershock | Last Straw, takes Tag Team 2
+  Tank: Hold the Line becomes Through Me
+  Tank at level 14: Watchman | Loud Voice | Close Ranks, takes Watchman 2
+night before land 3 day 3 stop 1, level 14 | Tank 193/193 Warrior 114/120 Mage 79/84 Healer 94/102 | gold 185 food 3 potions 3 dice 0 redraws 1 looks 0
+  the trader has Mage: Quick Wand | Healer: Grey Cloak | Thunder Jar | Firepot
+  takes Healer: Great Hymn Book
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 3 stop 1, level 14: event toll | Tank 193/193 Warrior 114/120 Mage 79/84 Healer 94/102 | gold 185 food 2 potions 3 dice 0 redraws 1 looks 0
+  toll: pay -> ways 2
+land 3 day 3 stop 2, level 14: fight: Void Fiend 278, Voidtaken Goblin 186, Voidtaken Goblin 186, Void Larva 187, Void Necromancer 209, asleep, unseen, weight 5.72 | Tank 193/193 Warrior 114/120 Mage 79/84 Healer 94/102 | gold 170 food 2 potions 3 dice 0 redraws 1 looks 0
+  ambush -> won in 2 rounds, turns 8 and 2, repeats 0, flips 2, downs 0 | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  the meal: Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  a chest (wood, stars 3): Warrior: Long Spear | Smelling Salts | Tank: Great Wall Shield
+  gold +10
+land 3 day 3 stop 3, level 14: fork | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102 | gold 180 food 2 potions 3 dice 0 redraws 1 looks 0
+  takes Tank: Great Wall Shield
+  fork (all shown): fight (food): Void Fiend, Void Tentacle, Voidtaken Goblin, Void Larva, Void Eye, sharpening | place fox | event saint | elite (food): Void Fiend, Void Spectre, Void Crawler, Void Larva, Void Eye (swift), eating
+    worth -0.078 0.018 0.060 -0.062
+  takes way 3: event saint
+  saint: candle -> flip 1 each
+night before land 3 day 4 stop 1, level 15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 180 food 2 potions 3 dice 0 redraws 1 looks 0
+  the trader has Tank: Black Ribbon | Mage: Quick Wand | Blue Bottle | Firepot
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 4 stop 1, level 15: boss: Void Guardian 994, Void Spectre 272, Voidtaken Goblin 222, Void Larva 223, Void Eye 247, weight 10.15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 180 food 1 potions 3 dice 0 redraws 1 looks 0
+  seen -> won in 4 rounds, turns 16 and 8, repeats 0, flips 4, downs 1 | Tank 158/200 Warrior 79/121 Mage 0/91 Healer 67/109
+  gold +35
+run coop: won, 30 stops, lost at -, minutes 115.63666666666666
+brings home timber 41 stone 31 crystal 27
+run coop, seed 24 THINGS=1 RD.HOME=1 base=forge:3 weapons=Tank:Heavy_Mace,Warrior:Long_Spear,Mage:Quick_Wand,Healer:Bell_Mace lands=0
+land 1 day 1 stop 1, level 1: fight: Trork Sentry 63, Trork Warrior 81, Wolf 59, sharpening, weight 0.89 | Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | gold 0 food 1 potions 0 dice 0 redraws 0 looks 1
+  ambush -> won in 4 rounds, turns 14 and 6, repeats 3, flips 3, downs 0 | Tank 56/84 Warrior 45/60 Mage 48/48 Healer 36/54
+  a chest (wood, stars 1): Firepot | Thunder Jar | Red Bottle | Tank: Wall Shield
+  gold +10
+land 1 day 1 stop 2, level 1: fork | Tank 56/84 Warrior 45/60 Mage 48/48 Healer 36/54 | gold 10 food 1 potions 0 dice 0 redraws 0 looks 1
+  takes Firepot
+  fork: trader | place stones
+    worth 0.000 0.114
+  takes way 2: place stones
+  stones: three gold 8, four gold 10, five find potion, six gold 15+find purse | Zombie 89, Zombie 89, Skeleton Archer 66
+    three: gold 8
+    four: gold 10
+    five: find potion
+    a find: potion
+    six: gold 15+find purse
+    a find: purse
+  leaves
+land 1 day 1 stop 3, level 1: place ruin | Tank 56/84 Warrior 45/60 Mage 48/48 Healer 36/54 | gold 61 food 1 potions 1 dice 0 redraws 0 looks 1
+  ruin: ledge gold 8, loft find page, top view | Skeleton Archer 66, Skeleton Archer 66, Skeleton Archer 66
+    the long way up
+    ledge: gold 8
+    loft: find page
+    a find: page
+    top: view
+  ambush -> won in 4 rounds, turns 14 and 5, repeats 0, flips 0, downs 0 | Tank 80/84 Warrior 60/60 Mage 48/48 Healer 38/54
+  a chest (wood, stars 1): Fog Bottle | Warrior: Twin Daggers | Tank: Mirror Shard | Healer: Hymn Book
+  gold +10
+    a find: food
+  Healer: Mend becomes High Hopes
+  Mage: Inferno becomes Home Fire
+  Warrior: Heavy Blow becomes Rodeo
+  Tank: Bastion becomes Fortress
+night before land 1 day 2 stop 1, level 2 | Tank 88/91 Warrior 66/66 Mage 48/48 Healer 47/60 | gold 91 food 2 potions 0 dice 0 redraws 1 looks 1
+  the trader has Warrior: Grey Cloak | Tank: Thorn Collar | Firepot | Thunder Jar
+  takes Fog Bottle
+  buys a potion for 30
+  buys a potion for 30
+  Tank: sharpen
+  Warrior: scout
+  Mage: watch
+  Healer: sleep (60/60, flips 1)
+land 1 day 2 stop 1, level 2: fight: Mosshorn 182, Wolf 88, Wolf 88, eating, unseen, weight 1.51 | Tank 88/91 Warrior 66/66 Mage 48/48 Healer 60/60 | gold 31 food 2 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 5 rounds, turns 18 and 11, repeats 3, flips 3, downs 0 | Tank 51/91 Warrior 66/66 Mage 33/48 Healer 60/60
+  a chest (wood, stars 2): Tank: Red Cord | Blue Bottle | Warrior: Thorn Collar | Healer: Grey Cloak
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 51/91 Warrior 66/66 Mage 33/48 Healer 60/60 | gold 41 food 2 potions 2 dice 0 redraws 1 looks 1
+  takes Tank: Red Cord
+  fork (all shown): shrine | fight (gold): Ghoul, Fen Stalker, Skeleton Archer, sharpening
+    worth 0.105 -0.113
+  takes way 1: shrine
+  shrine: kneel | Tank 74/91 Warrior 66/66 Mage 45/48 Healer 60/60
+  leaves
+land 1 day 2 stop 3, level 3: mini: Aberrant Brute 220, Zombie 158, Zombie 158, weight 2.09 | Tank 80/98 Warrior 67/67 Mage 52/55 Healer 61/61 | gold 41 food 2 potions 2 dice 0 redraws 1 looks 1
+  seen -> won in 6 rounds, turns 24 and 15, repeats 2, flips 0, downs 0 | Tank 12/98 Warrior 67/67 Mage 52/55 Healer 61/61
+  a chest (iron, stars 2): Warrior: Battleaxe | Healer: Lamp Staff | Mage: Spellbook | Tank: Wall Shield
+  gold +25
+  Healer at level 3: No Bad Roll | Radiance | Twin Mend, takes No Bad Roll 1
+  Healer at level 4: Long Dawn | Herbalist | No Bad Roll, takes No Bad Roll 2
+  Mage at level 3: Spreading Fire | Frozen Die | Echo, takes Frozen Die 1
+  Mage at level 4: Spreading Fire | Echo | Lucky Number, looks again
+  Mage at level 4: Long Burn | Twin Flame | Frozen Die, takes Frozen Die 2
+  Warrior at level 3: Never Twice | One-Two | Painted Die, takes Painted Die 1
+  Warrior at level 4: Never Twice | Painted Die | One-Two, takes Painted Die 2
+  Tank at level 3: Loud Voice | Scarred Shield | Anchor, takes Scarred Shield 1
+  Tank at level 4: Scarred Shield | Ringing Blow | Anchor, takes Scarred Shield 2
+night before land 1 day 3 stop 1, level 4 | Tank 62/111 Warrior 73/73 Mage 54/55 Healer 67/67 | gold 66 food 3 potions 2 dice 0 redraws 1 looks 0
+  the trader has Tank: Wall Shield | Warrior: Thorn Collar | Firepot | Blue Bottle
+  leaves the chest: gold +10
+  buys Warrior: Thorn Collar for 60
+  Tank: sleep (111/111, flips 2)
+  Warrior learns Painted Die III
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 1 day 3 stop 1, level 4: event keeper | Tank 111/111 Warrior 73/73 Mage 54/55 Healer 67/67 | gold 16 food 3 potions 2 dice 0 redraws 1 looks 0
+  keeper: walk -> nothing
+land 1 day 3 stop 2, level 4: fight: Spider 171, Wolf 128, Wolf 128, Zombie 226, watching, unseen, weight 2.98 | Tank 111/111 Warrior 73/73 Mage 54/55 Healer 67/67 | gold 16 food 3 potions 2 dice 0 redraws 1 looks 0
+  ambush -> won in 4 rounds, turns 16 and 12, repeats 2, flips 1, downs 0 | Tank 94/111 Warrior 70/73 Mage 55/55 Healer 67/67
+  a chest (wood, stars 2): Tank: Wall Shield | Red Bottle | Healer: Hymn Book | Mage: Lucky Coin
+  gold +10
+land 1 day 3 stop 3, level 4: fork | Tank 94/111 Warrior 70/73 Mage 55/55 Healer 67/67 | gold 26 food 3 potions 2 dice 0 redraws 1 looks 0
+  takes Red Bottle
+  fork (all shown): event bones | shrine
+    worth 0.000 0.036
+  takes way 2: shrine
+  shrine: kneel | Tank 111/111 Warrior 73/73 Mage 55/55 Healer 67/67
+  leaves
+night before land 1 day 4 stop 1, level 5 | Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 26 food 3 potions 3 dice 0 redraws 1 looks 0
+  the trader has Mage: Spellbook | Tank: Wall Shield | Smelling Salts | Thunder Jar
+  Tank learns Scarred Shield III
+  Tank: train
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior 158, Trork Sentry 130, Trork Doctor Witch 115, weight 4.29 | Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 26 food 3 potions 3 dice 0 redraws 1 looks 0
+  seen -> won in 9 rounds, turns 34 and 19, repeats 8, flips 3, downs 0 | Tank 93/118 Warrior 76/80 Mage 62/62 Healer 55/68
+  a chest (gold, stars 2): Chief's Horn | Thorn Rose | Feast Bell | Golem's Heart
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Revival becomes Undying Light
+  Healer at level 6: Herbalist | Fortune | No Bad Roll, takes Herbalist 1
+  Mage: Frost Bolt becomes Ice Coffin
+  Mage at level 6: Frozen Die | Odds and Evens | Long Burn, takes Frozen Die 3
+  Warrior: Cleave becomes Whirlwind
+  Warrior at level 6: Never Twice | Crowd Pleaser | Hot Blood, takes Hot Blood 1
+  Tank: Bulwark becomes Living Stone
+  Tank at level 6: Ringing Blow | Loud Voice | Shared Grit, takes Shared Grit 1
+home before land 2 day 1 stop 1, level 6 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 61 food 4 potions 3 dice 0 redraws 1 looks 1
+  takes Chief's Horn
+land 2 day 1 stop 1, level 6: fight: Goblin Miner 169, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Lobber 126, Goblin Lobber 126, sharpening, unseen, weight 5.15 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 61 food 4 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 14 and 7, repeats 1, flips 2, downs 0 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74
+  a chest (wood, stars 3): Healer: Lamp Staff | Firepot | Thunder Jar | Warrior: Great Thorn Collar
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 71 food 4 potions 3 dice 0 redraws 1 looks 1
+  takes Warrior: Great Thorn Collar
+  fork (all shown): event spring | fight (potion): Goblin Thief, Goblin Miner, Goblin Scrapper, Goblin Scrapper, Goblin Lobber, sharpening | elite (potion): Goblin Guardian, Goblin Lobber, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper (splitting), sharpening
+    worth 0.003 -0.120 -0.045
+  takes way 1: event spring
+  spring: bottle, Mage rolls 12/15, needs 10: hit -> potion 1
+    the belt is full: gold +10
+land 2 day 1 stop 3, level 6: place fox | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 81 food 4 potions 3 dice 0 redraws 1 looks 1
+  fox: root gold 8, log gold 10, bush find purse, den gold 20+find potion | Wolf 94, Wolf 94, Wolf 94, Wolf 94
+    root: gold 8
+    log: gold 10
+    bush: find purse
+    a find: purse
+  leaves
+night before land 2 day 2 stop 1, level 7 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75 | gold 117 food 4 potions 3 dice 0 redraws 1 looks 1
+  the trader has Healer: Red Tooth | Mage: Dancing Shoes | Firepot | Thunder Jar
+  buys Healer: Red Tooth for 60
+  Tank: cook
+  Warrior learns Hot Blood II
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 2 day 2 stop 1, level 7: fight: Ghoul 107, Zombie 170, Zombie 170, Skeleton Archer 107, Skeleton Archer 107, eating, unseen, weight 4.69 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75 | gold 57 food 3 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 14 and 8, repeats 0, flips 2, downs 0 | Tank 132/132 Warrior 87/87 Mage 52/63 Healer 53/75
+  the meal: Tank 132/132 Warrior 87/87 Mage 63/63 Healer 68/75
+  a chest (wood, stars 2): Warrior: Twin Daggers | Mage: Grey Cloak | Healer: Hymn Book | Tank: Lucky Coin
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 68/75 | gold 67 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Mage: Grey Cloak
+  fork (all shown): fight (potion): Goblin Mace, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, asleep | elite (page): Goblin Burner, Magma Toad, Goblin Scrapper, Goblin Scrapper (splitting), Goblin Lobber, eating | trader
+    worth -0.088 -0.009 0.000
+  takes way 3: trader
+  the trader has Warrior: Black Ribbon | Tank: Wall Shield | Smelling Salts | Thunder Jar
+  leaves
+  Healer at level 8: Herbalist | Long Dawn | No Bad Roll, takes Long Dawn 1
+  Mage at level 8: Spreading Fire | Long Burn | Blast, looks again
+  Mage at level 8: Twin Flame | Lucky Number | Odds and Evens, looks again
+  Mage at level 8: Echo | Long Burn | Blast, takes Blast 1
+  Warrior at level 8: Hot Blood | Tag Team | Crowd Pleaser, takes Tag Team 1
+  Tank at level 8: Shared Grit | Watchman | Spiked Shield, takes Shared Grit 2
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 7.66 | Tank 139/139 Warrior 93/93 Mage 69/69 Healer 73/81 | gold 67 food 3 potions 3 dice 0 redraws 0 looks 0
+  seen -> won in 5 rounds, turns 18 and 20, repeats 0, flips 2, downs 0 | Tank 57/139 Warrior 31/93 Mage 7/69 Healer 19/81
+  a chest (iron, stars 3): Mage: Spellbook | Healer: Lamp Staff | Tank: Wall Shield | Warrior: Great Long Spear
+  gold +25
+  Healer: Smite becomes Change of Heart
+  Mage: Fireball becomes Ember Swarm
+  Warrior: Execute becomes Dread
+  Tank: Taunt becomes Leap Behind
+night before land 2 day 3 stop 1, level 9 | Tank 107/152 Warrior 67/100 Mage 39/70 Healer 51/82 | gold 92 food 4 potions 2 dice 0 redraws 0 looks 0
+  the trader has Warrior: Black Ribbon | Tank: Mirror Shard | Blue Bottle | Thunder Jar
+  takes Warrior: Great Long Spear
+  buys a potion for 30
+  buys a redraw for 30
+  Tank: sleep (152/152, flips 3)
+  Warrior: sleep (100/100, flips 4)
+  Mage: sleep (70/70, flips 3)
+  Healer: scout
+land 2 day 3 stop 1, level 9: event bones | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 51/82 | gold 32 food 4 potions 3 dice 1 redraws 1 looks 0
+  bones: burn -> dice -1
+land 2 day 3 stop 2, level 9: fight: Goblin Burner 160, Goblin Burner 160, Goblin Guardian 245, Goblin Scrapper 98, Goblin Lobber 135, sharpening, unseen, weight 5.41 | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 51/82 | gold 32 food 4 potions 3 dice 0 redraws 1 looks 0
+  ambush -> won in 2 rounds, turns 7 and 3, repeats 0, flips 1, downs 0 | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 67/82
+  a chest (wood, stars 3): Healer: Iron Boots | Mage: Rice Bowl | Tank: Mirror Shard | Healer: Great Bell Mace
+  gold +10
+land 2 day 3 stop 3, level 9: fork | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 67/82 | gold 42 food 4 potions 3 dice 0 redraws 1 looks 0
+  takes Healer: Great Bell Mace
+  fork (all shown): place camp | trader | shrine
+    worth 0.010 0.000 0.020
+  takes way 3: shrine
+  shrine: kneel | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 82/82
+  leaves
+  Healer at level 10: Herbalist | Long Dawn | Radiance, takes Herbalist 2
+  Mage at level 10: Blast | Odds and Evens | Echo, takes Echo 1
+  Warrior at level 10: Last Straw | Riposte | Hot Blood, takes Hot Blood 3
+  Tank at level 10: Shared Grit | Close Ranks | Loud Voice, takes Close Ranks 1
+night before land 2 day 4 stop 1, level 10 | Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88 | gold 42 food 4 potions 3 dice 0 redraws 1 looks 0
+  the trader has Tank: Wall Shield | Warrior: Twin Daggers | Firepot | Blue Bottle
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 6.83 | Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88 | gold 42 food 3 potions 3 dice 0 redraws 1 looks 0
+  seen -> won in 6 rounds, turns 23 and 13, repeats 1, flips 6, downs 0 | Tank 159/159 Warrior 76/100 Mage 52/76 Healer 64/88
+  a chest (gold, stars 3): Feast Bell | Brute's Fist | Bear Claw | Golem's Heart
+  gold +35
+  a feast: Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  Healer: Sanctuary becomes Shared Burden
+  Mage: Lava Wave becomes Ashfall
+  Warrior: Sunder becomes Stolen Thunder
+  Tank: Hold the Line becomes Through Me
+home before land 3 day 1 stop 1, level 11 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 77 food 4 potions 0 dice 0 redraws 1 looks 1
+  takes Feast Bell
+land 3 day 1 stop 1, level 11: fight: Ghoul 164, Ghoul 164, Void Larva 156, Skeleton Archer 164, Skeleton Archer 164, eating, unseen, weight 4.68 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 77 food 4 potions 0 dice 0 redraws 1 looks 1
+  ambush -> won in 1 rounds, turns 6 and 0, repeats 0, flips 1, downs 0 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  the meal: Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 3): Blue Bottle | Firepot | Tank: Long Candle | Mage: Great Quick Wand
+  gold +10
+land 3 day 1 stop 2, level 11: fork | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 87 food 4 potions 0 dice 0 redraws 1 looks 1
+  takes Blue Bottle
+  fork (all shown): fight (food): Void Crawler, Void Crawler, Voidtaken Goblin, Void Larva, Void Eye, watching | shrine | elite (food): Void Tentacle, Voidtaken Goblin (vengeful), Voidtaken Goblin, Void Larva, Void Eye, sharpening
+    worth -0.139 0.000 -0.087
+  takes way 2: shrine
+  shrine: kneel | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  leaves
+land 3 day 1 stop 3, level 11: place camp | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 87 food 4 potions 0 dice 0 redraws 1 looks 1
+  camp: near gold 10, middle find food, far gold 20+find page | Trork Doctor Witch 164, Trork Doctor Witch 164, Trork Doctor Witch 164, Trork Warrior 241
+    Tank opens near: rolls 8
+    near: gold 10
+    the lid: noises 1 of 3
+  ambush -> won in 3 rounds, turns 14 and 7, repeats 0, flips 1, downs 0 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 3): Warrior: Dancing Shoes | Mage: Rice Bowl | Red Bottle | Tank: Great Red Cord
+  gold +10
+    a find: food
+    a find: page
+  Healer at level 12: Radiance | Twin Mend | No Bad Roll, takes Radiance 1
+  Mage at level 12: Echo | Overdraw | Spreading Fire, takes Overdraw 1
+  Warrior at level 12: Tag Team | Last Straw | Crowd Pleaser, takes Tag Team 2
+  Tank at level 12: Shared Grit | Watchman | Goad, takes Watchman 1
+night before land 3 day 2 stop 1, level 12 | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 127 food 5 potions 0 dice 0 redraws 2 looks 1
+  the trader has Mage: Black Ribbon | Tank: Mirror Shard | Firepot | Smelling Salts
+  takes Red Bottle
+  buys a potion for 30
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Spectre 205, Void Tentacle 325, Void Larva 167, Void Eye 186, eating, unseen, weight 6.70 | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 97 food 4 potions 2 dice 0 redraws 2 looks 1
+  ambush -> won in 3 rounds, turns 13 and 6, repeats 1, flips 2, downs 0 | Tank 173/173 Warrior 89/107 Mage 77/77 Healer 58/95
+  the meal: Tank 173/173 Warrior 107/107 Mage 77/77 Healer 77/95
+  a chest (wood, stars 3): Smelling Salts | Thunder Jar | Healer: Ember Ring | Tank: Great Red Cord
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 77/95 | gold 107 food 4 potions 2 dice 0 redraws 2 looks 1
+  takes Tank: Great Red Cord
+  fork (all shown): place seam | fight (potion): Void Spectre, Void Crawler, Voidtaken Goblin, Void Larva, Void Eye, sharpening | event toll
+    worth 0.000 -0.120 0.052
+  takes way 3: event toll
+  toll: pay -> ways 2
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 7.75 | Tank 186/186 Warrior 114/114 Mage 84/84 Healer 78/96 | gold 92 food 4 potions 2 dice 0 redraws 2 looks 1
+  seen -> won in 2 rounds, turns 11 and 7, repeats 0, flips 0, downs 0 | Tank 186/186 Warrior 41/114 Mage 48/84 Healer 60/96
+  the meal: Tank 186/186 Warrior 64/114 Mage 65/84 Healer 79/96
+  a chest (iron, stars 2): Mage: Spellbook | Tank: Grudge Club | Healer: Hymn Book | Mage: Great Quick Wand
+  gold +25
+  Healer: Ward becomes Not Yet
+  Healer at level 14: Long Dawn | Twin Mend | Fortune, takes Fortune 1
+  Mage: Black Hole becomes Sinkhole
+  Mage at level 14: Overdraw | Odds and Evens | Blast, takes Odds and Evens 1
+  Warrior: Shatter becomes Breaking Point
+  Warrior at level 14: Crowd Pleaser | Last Straw | Never Twice, takes Never Twice 1
+  Tank: Shield Bash becomes Battering Ram
+  Tank at level 14: Shared Grit | Close Ranks | Anchor, takes Shared Grit 3
+night before land 3 day 3 stop 1, level 14 | Tank 193/193 Warrior 94/120 Mage 75/84 Healer 94/102 | gold 117 food 5 potions 0 dice 0 redraws 2 looks 1
+  the trader has Mage: Rice Bowl | Healer: Hymn Book | Thunder Jar | Smelling Salts
+  takes Mage: Great Quick Wand
+  buys a potion for 30
+  buys a potion for 30
+  Tank: cook
+  Warrior: sleep (120/120, flips 5)
+  Mage: scout
+  Healer: watch
+land 3 day 3 stop 1, level 14: place seam | Tank 193/193 Warrior 120/120 Mage 75/84 Healer 94/102 | gold 57 food 4 potions 2 dice 0 redraws 2 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find purse | Zombie 324, Zombie 324, Zombie 324, Zombie 324
+  leaves
+land 3 day 3 stop 2, level 14: fight: Void Fiend 278, Void Spectre 229, Void Crawler 308, Void Larva 187, Void Eye 209, sharpening, unseen, weight 6.94 | Tank 193/193 Warrior 120/120 Mage 75/84 Healer 94/102 | gold 57 food 4 potions 2 dice 0 redraws 2 looks 1
+  ambush -> won in 3 rounds, turns 15 and 7, repeats 0, flips 4, downs 0 | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  the meal: Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  a chest (wood, stars 3): Healer: Mirror Shard | Firepot | Fog Bottle | Tank: Great Heavy Mace
+  gold +10
+land 3 day 3 stop 3, level 14: fork | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102 | gold 67 food 4 potions 2 dice 0 redraws 2 looks 1
+  takes Tank: Great Heavy Mace
+  fork (all shown): place stones | fight (potion): Void Fiend, Voidtaken Goblin, Voidtaken Goblin, Void Larva, Void Necromancer, asleep | elite (potion): Void Fiend, Void Tentacle, Voidtaken Goblin, Void Larva, Void Eye (vengeful), asleep | trader
+    worth 0.026 -0.056 -0.054 0.000
+  takes way 1: place stones
+  stones: three gold 8, four gold 10, five find food, six gold 15+find potion | Skeleton Archer 186, Zombie 324, Zombie 324, Skeleton Archer 186
+    three: gold 8
+    four: gold 10
+    five: find food
+    a find: food
+    six: gold 15+find potion
+    a find: potion
+    the belt is full: gold +10
+  leaves
+night before land 3 day 4 stop 1, level 15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 110 food 5 potions 2 dice 0 redraws 2 looks 1
+  the trader has Warrior: Twin Daggers | Mage: Iron Boots | Thunder Jar | Fog Bottle
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 4 stop 1, level 15: boss: Void Guardian 994, Void Spectre 272, Voidtaken Goblin 222, Void Larva 223, Void Eye 247, weight 10.15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 110 food 4 potions 2 dice 0 redraws 2 looks 1
+  seen -> won in 9 rounds, turns 37 and 18, repeats 3, flips 1, downs 0 | Tank 130/200 Warrior 76/121 Mage 67/91 Healer 49/109
+  gold +35
+run coop: won, 30 stops, lost at -, minutes 121.6033333333333
+brings home timber 34 stone 31 crystal 38
+run coop, seed 25 THINGS=1 SLIP=0.5 base=forge:2 weapons=Tank:Wall_Shield,Mage:Crystal_Staff burdens=chests+falls lands=3
+land 1 day 1 stop 1, level 1: fight: Trork Sentry 63, Trork Warrior 81, Wolf 59, asleep, weight 0.89 | Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | gold 0 food 1 potions 0 dice 0 redraws 0 looks 1
+  seen -> won in 5 rounds, turns 21 and 10, repeats 2, flips 1, downs 0 | Tank 56/84 Warrior 35/60 Mage 48/48 Healer 35/54
+  a chest (wood, stars 2): Healer: Dancing Shoes | Warrior: Red Tooth
+  gold +10
+land 1 day 1 stop 2, level 1: fork | Tank 56/84 Warrior 35/60 Mage 48/48 Healer 35/54 | gold 10 food 1 potions 0 dice 0 redraws 0 looks 1
+  takes Healer: Dancing Shoes
+  fork: fight (gold): Spider, Trork Warrior, Wolf, sharpening | event den
+    worth -0.023 0.053
+  takes way 2: event den
+  den: slip, Warrior rolls 9 +2 (Mage), needs 10: hit -> gold 20
+land 1 day 1 stop 3, level 1: place camp | Tank 56/84 Warrior 35/60 Mage 48/48 Healer 35/54 | gold 30 food 1 potions 0 dice 0 redraws 0 looks 1
+  camp: near gold 10, middle find potion, far gold 20+find potion | Trork Warrior 81, Trork Warrior 81, Trork Doctor Witch 66
+    Mage opens near: rolls 14
+    near: gold 10
+    the lid: noises 1 of 3
+  ambush -> won in 7 rounds, turns 28 and 12, repeats 6, flips 1, downs 0 | Tank 59/84 Warrior 36/60 Mage 40/48 Healer 43/54
+  a chest (wood, stars 1): Smelling Salts | Tank: Mirror Shard
+  gold +10
+    a find: potion
+    a find: potion
+  Healer: Mend becomes High Hopes
+  Mage: Inferno becomes Ablaze
+  Warrior: Execute becomes Trophy
+  Tank: Shield Bash becomes Body Shield
+night before land 1 day 2 stop 1, level 2 | Tank 78/91 Warrior 53/66 Mage 44/48 Healer 54/60 | gold 70 food 1 potions 2 dice 0 redraws 0 looks 1
+  the trader has Warrior: Long Spear | Healer: Hymn Book | Thunder Jar | Smelling Salts
+  takes Smelling Salts
+  buys a food for 40
+  buys a redraw for 30
+  Tank: sleep (91/91, flips 2)
+  Warrior: sleep (66/66, flips 2)
+  Mage: scout
+  Healer: watch
+land 1 day 2 stop 1, level 2: fight: Fen Stalker 98, Fen Stalker 98, Spider 111, sharpening, unseen, weight 1.29 | Tank 91/91 Warrior 66/66 Mage 44/48 Healer 54/60 | gold 0 food 2 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 5 rounds, turns 18 and 9, repeats 2, flips 1, downs 0 | Tank 91/91 Warrior 41/66 Mage 27/48 Healer 37/60
+  a chest (wood, stars 1): Warrior: Twin Daggers | Mage: Ember Ring
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 91/91 Warrior 41/66 Mage 27/48 Healer 37/60 | gold 10 food 2 potions 2 dice 0 redraws 1 looks 1
+  takes Warrior: Twin Daggers
+  fork (all shown): shrine | trader
+    worth 0.131 0.000
+  takes way 1: shrine
+  shrine: kneel | Tank 91/91 Warrior 58/66 Mage 39/48 Healer 52/60
+  leaves
+land 1 day 2 stop 3, level 3: mini: Hedera 192, Root Spirit 106, Root Spirit 106, weight 1.55 | Tank 98/98 Warrior 59/67 Mage 45/55 Healer 53/61 | gold 10 food 2 potions 2 dice 0 redraws 1 looks 1
+  seen -> won in 13 rounds, turns 42 and 35, repeats 12, flips 1, downs 3 | Tank 33/98 Warrior 39/67 Mage 38/55 Healer 41/61
+  a chest (iron, stars 1): Healer: Lamp Staff | Tank: Heavy Mace
+  gold +25
+  Healer at level 3: Herbalist | Heads Up | Long Dawn, takes Long Dawn 1
+  Healer at level 4: Long Dawn | Heads Up | Radiance, takes Heads Up 1
+  Mage at level 3: Twin Flame | Odds and Evens | Overdraw, takes Overdraw 1
+  Mage at level 4: Overdraw | Echo | Spreading Fire, takes Overdraw 2
+  Warrior at level 3: Hot Blood | One-Two | Painted Die, takes One-Two 1
+  Warrior at level 4: Crowd Pleaser | Torn Ground | Never Twice, takes Crowd Pleaser 1
+  Tank at level 3: Loud Voice | Ringing Blow | Scarred Shield, takes Loud Voice 1
+  Tank at level 4: Ringing Blow | Loud Voice | Watchman, takes Watchman 1
+night before land 1 day 3 stop 1, level 4 | Tank 75/111 Warrior 58/73 Mage 47/55 Healer 56/67 | gold 35 food 3 potions 0 dice 0 redraws 1 looks 1
+  the trader has Tank: Grey Cloak | Mage: Rice Bowl | Blue Bottle | Firepot
+  takes Healer: Lamp Staff
+  buys a potion for 30
+  Tank: sleep (111/111, flips 2)
+  Warrior learns One-Two II
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 1 day 3 stop 1, level 4: event tunnel | Tank 111/111 Warrior 58/73 Mage 47/55 Healer 56/67 | gold 5 food 3 potions 1 dice 0 redraws 1 looks 1
+  tunnel: dig, Tank rolls 4/15, needs 10: hit -> gold 20
+land 1 day 3 stop 2, level 4: fight: Root Spirit 156, Mosshorn 266, Fen Stalker 141, sharpening, unseen, weight 1.87 | Tank 111/111 Warrior 58/73 Mage 47/55 Healer 56/67 | gold 25 food 3 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 5 rounds, turns 18 and 6, repeats 2, flips 1, downs 0 | Tank 74/111 Warrior 73/73 Mage 19/55 Healer 67/67
+  a chest (wood, stars 1): Healer: Hymn Book | Warrior: Long Spear
+  gold +10
+land 1 day 3 stop 3, level 4: fork | Tank 74/111 Warrior 73/73 Mage 19/55 Healer 67/67 | gold 35 food 3 potions 1 dice 0 redraws 1 looks 1
+  leaves the chest: gold +10
+  fork (all shown): place seam | elite (food): Trork Sentry, Trork Sentry (armoured), Mosshorn, sharpening
+    worth 0.059 0.048
+  takes way 1: place seam
+  seam: thin gold 8, thick gold 20, deep gold 30+find purse | Zombie 226, Ghoul 143, Zombie 226
+    Warrior strikes deep: rolls 17, 3 of 6
+    Warrior strikes deep: rolls 8, 5 of 6
+    Warrior strikes deep: rolls 15, 6 of 6
+    deep: gold 30+find purse
+    a find: purse
+    Warrior strikes thick: rolls 20, 3 of 4
+    Warrior strikes thick: rolls 16, 4 of 4
+    thick: gold 20
+  ambush -> won in 6 rounds, turns 25 and 10, repeats 4, flips 1, downs 0 | Tank 91/111 Warrior 73/73 Mage 55/55 Healer 67/67
+  a chest (wood, stars 2): Blue Bottle | Tank: Black Ribbon
+  Warrior wears Grave Grip
+  gold +10
+    a find: food
+night before land 1 day 4 stop 1, level 5 | Tank 107/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 123 food 4 potions 0 dice 0 redraws 1 looks 1
+  the trader has Mage: Black Ribbon | Healer: Hymn Book | Smelling Salts | Blue Bottle
+  takes Blue Bottle
+  buys a potion for 30
+  buys a potion for 30
+  buys Mage: Black Ribbon for 60
+  Tank learns Loud Voice II
+  Tank: train
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior 158, Trork Sentry 130, Trork Doctor Witch 115, weight 4.29 | Tank 107/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 3 food 4 potions 2 dice 0 redraws 1 looks 1
+  seen -> won in 11 rounds, turns 43 and 20, repeats 15, flips 3, downs 0 | Tank 74/118 Warrior 9/80 Mage 56/62 Healer 68/68
+  a chest (gold, stars 2): Chief's Horn | Bear Claw
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Circle becomes Ripple
+  Healer at level 6: Prism | Long Vigil | Twin Mend, takes Long Vigil 1
+  Mage: Explosion becomes Slow Fuse
+  Mage at level 6: Overdraw | Blast | Lucky Number, takes Overdraw 3
+  Warrior: Shatter becomes Broken Die
+  Warrior at level 6: Aftershock | Hot Blood | Crowd Pleaser, takes Crowd Pleaser 2
+  Tank: Taunt becomes Red Rag
+  Tank at level 6: Watchman | Shared Grit | Loud Voice, takes Loud Voice 3
+land 2 day 1 stop 1, level 6: fight: Goblin Miner 169, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Lobber 126, Goblin Lobber 126, sharpening, unseen, weight 5.15 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 38 food 5 potions 2 dice 0 redraws 1 looks 1
+  takes Chief's Horn
+  ambush -> won in 5 rounds, turns 19 and 13, repeats 3, flips 2, downs 0 | Tank 87/125 Warrior 80/80 Mage 62/62 Healer 30/74
+  a chest (wood, stars 2): Fog Bottle | Mage: Great Crystal Staff
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 87/125 Warrior 80/80 Mage 62/62 Healer 30/74 | gold 48 food 5 potions 2 dice 0 redraws 1 looks 1
+  takes Mage: Great Crystal Staff
+  Healer drinks (60/74)
+  fork (all shown): elite (purse): Goblin Guardian, Goblin Lobber, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper (armoured), eating | place ruin | trader
+    worth -0.026 0.081 0.030
+  takes way 2: place ruin
+  ruin: ledge gold 8, loft find potion, top view | Wolf 94, Skeleton Archer 112, Skeleton Archer 112, Skeleton Archer 112
+    the long way up
+    ledge: gold 8
+    loft: find potion
+    a find: potion
+    top: view
+  leaves
+land 2 day 1 stop 3, level 6: place stones | Tank 87/125 Warrior 80/80 Mage 62/62 Healer 60/74 | gold 56 food 5 potions 2 dice 0 redraws 1 looks 1
+  stones: three gold 8, four gold 10, five find purse, six gold 15+find food | Skeleton Archer 112, Zombie 169, Skeleton Archer 112, Zombie 169
+    three: gold 8
+    four: gold 10
+    a wrong note: wrong notes 1 of 2
+  leaves
+night before land 2 day 2 stop 1, level 7 | Tank 102/132 Warrior 87/87 Mage 63/63 Healer 65/75 | gold 74 food 5 potions 2 dice 0 redraws 1 looks 1
+  the trader has Warrior: Red Cord | Tank: Red Tooth | Smelling Salts | Thunder Jar
+  buys Warrior: Red Cord for 60
+  Tank: sleep (132/132, flips 2)
+  Warrior: cook
+  Mage: scout
+  Healer: watch
+land 2 day 2 stop 1, level 7: fight: Goblin Guardian 216, Goblin Burner 142, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Lobber 119, watching, unseen, weight 5.20 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 65/75 | gold 14 food 4 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 4 rounds, turns 15 and 9, repeats 1, flips 1, downs 1 | Tank 115/132 Warrior 87/87 Mage 19/63 Healer 0/75
+  the meal: Tank 132/132 Warrior 87/87 Mage 32/63 Healer 16/75
+  a chest (wood, stars 1): Mage: Quick Wand | Tank: Thorn Collar
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 132/132 Warrior 87/87 Mage 32/63 Healer 16/75 | gold 24 food 4 potions 2 dice 0 redraws 1 looks 1
+  takes Tank: Thorn Collar
+  Healer drinks (46/75)
+  fork (all shown): elite (food): Goblin Burner, Magma Toad (vengeful), Goblin Scrapper, Goblin Scrapper, Goblin Lobber, watching | place fox | fight (gold): Goblin Mace, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, eating
+    worth -0.062 0.056 -0.075
+  takes way 2: place fox
+  fox: root gold 8, log gold 10, bush find purse, den gold 20+find potion | Wolf 89, Wolf 89, Wolf 89, Wolf 89
+    the fox is gone: lost 1 of 1
+  leaves
+  Healer at level 8: Heads Up | Radiance | Prism, takes Heads Up 2
+  Mage at level 8: Echo | Odds and Evens | Spreading Fire, takes Spreading Fire 1
+  Warrior at level 8: Torn Ground | Crowd Pleaser | Never Twice, takes Crowd Pleaser 3
+  Tank at level 8: Shared Grit | Anchor | Ringing Blow, takes Shared Grit 1
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 7.66 | Tank 139/139 Warrior 93/93 Mage 35/69 Healer 50/81 | gold 24 food 4 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 7 rounds, turns 28 and 20, repeats 1, flips 2, downs 1 | Tank 109/139 Warrior 54/93 Mage 38/69 Healer 50/81
+  a chest (iron, stars 1): Mage: Spellbook | Healer: Great Lamp Staff
+  gold +25
+  Healer: Ward becomes Not Yet
+  Mage: Frost Bolt becomes Splinterfrost
+  Warrior: Cleave becomes Cross Cut
+  Tank: Bulwark becomes Wide Shield
+night before land 2 day 3 stop 1, level 9 | Tank 136/152 Warrior 80/100 Mage 55/70 Healer 67/82 | gold 49 food 5 potions 0 dice 0 redraws 1 looks 1
+  the trader has Mage: Iron Boots | Tank: War Horn | Smelling Salts | Firepot
+  takes Healer: Great Lamp Staff
+  buys a potion for 30
+  Tank: cook
+  Warrior: sleep (100/100, flips 4)
+  Mage: scout
+  Healer: watch
+land 2 day 3 stop 1, level 9: place stones | Tank 136/152 Warrior 100/100 Mage 55/70 Healer 67/82 | gold 19 food 4 potions 1 dice 0 redraws 1 looks 1
+  stones: three gold 8, four gold 10, five find food, six gold 15+find purse | Zombie 196, Skeleton Archer 115, Zombie 196, Zombie 196
+    three: gold 8
+    four: gold 10
+    a wrong note: wrong notes 1 of 2
+  leaves
+land 2 day 3 stop 2, level 9: fight: Goblin Mace 300, Magma Toad 235, Goblin Scrapper 98, Goblin Scrapper 98, Goblin Lobber 135, eating, unseen, weight 6.12 | Tank 136/152 Warrior 100/100 Mage 55/70 Healer 67/82 | gold 37 food 4 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 6 rounds, turns 22 and 15, repeats 4, flips 0, downs 0 | Tank 86/152 Warrior 38/100 Mage 41/70 Healer 32/82
+  the meal: Tank 116/152 Warrior 58/100 Mage 55/70 Healer 48/82
+  a chest (wood, stars 2): Warrior: Mirror Shard | Healer: Great Dancing Shoes
+  gold +10
+land 2 day 3 stop 3, level 9: fork | Tank 116/152 Warrior 58/100 Mage 55/70 Healer 48/82 | gold 47 food 4 potions 0 dice 0 redraws 1 looks 1
+  takes Healer: Great Dancing Shoes
+  fork (all shown): shrine | elite (purse): Goblin Mace, Goblin Guardian, Goblin Scrapper (swift), Goblin Scrapper, Goblin Lobber, eating | fight (lesson): Magma Toad, Goblin Miner, Goblin Miner, Goblin Thief, Goblin Scrapper, eating
+    worth 0.131 0.012 -0.016
+  takes way 1: shrine
+  shrine: kneel | Tank 152/152 Warrior 83/100 Mage 70/70 Healer 69/82
+  leaves
+  Healer at level 10: Heads Up | Prism | Long Vigil, takes Heads Up 3
+  Mage at level 10: Spreading Fire | Blast | Twin Flame, takes Blast 1
+  Warrior at level 10: One-Two | Last Straw | Hot Blood, takes One-Two 3
+  Tank at level 10: Close Ranks | Shared Grit | Watchman, takes Close Ranks 1
+night before land 2 day 4 stop 1, level 10 | Tank 159/159 Warrior 92/100 Mage 76/76 Healer 82/88 | gold 47 food 4 potions 0 dice 0 redraws 1 looks 1
+  the trader has Warrior: Mirror Shard | Mage: Grey Cloak | Firepot | Thunder Jar
+  buys a potion for 30
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 6.83 | Tank 159/159 Warrior 92/100 Mage 76/76 Healer 82/88 | gold 17 food 3 potions 1 dice 0 redraws 1 looks 1
+  seen -> lost in 9 rounds, turns 27 and 24, repeats 7, flips 1, downs 4 | Tank 0/159 Warrior 0/100 Mage 0/76 Healer 0/88
+  they wake at their last fire: land 2 day 4 stop 1
+night before land 2 day 4 stop 1, level 10 | Tank 159/159 Warrior 92/100 Mage 76/76 Healer 82/88 | gold 47 food 4 potions 0 dice 0 redraws 1 looks 1
+  the trader has Mage: Quick Wand | Warrior: Mirror Shard | Firepot | Smelling Salts
+  buys a potion for 30
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 6.83 | Tank 159/159 Warrior 92/100 Mage 76/76 Healer 82/88 | gold 17 food 3 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 11 rounds, turns 41 and 30, repeats 10, flips 4, downs 3 | Tank 0/159 Warrior 1/100 Mage 0/76 Healer 0/88
+  a chest (gold, stars 1): Feast Bell | Void Eye
+  gold +35
+  a feast: Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  Healer: Smite becomes Reckoning
+  Mage: Lava Wave becomes Obsidian Wall
+  Warrior: Sunder becomes Stolen Thunder
+  Tank: Hold the Line becomes Through Me
+land 3 day 1 stop 1, level 11: fight: Void Crawler 246, Void Crawler 246, Voidtaken Goblin 164, Void Larva 156, Void Eye 186, watching, unseen, weight 6.96 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 52 food 4 potions 1 dice 0 redraws 1 looks 1
+  takes Feast Bell
+  ambush -> won in 4 rounds, turns 16 and 11, repeats 1, flips 2, downs 0 | Tank 104/166 Warrior 107/107 Mage 77/77 Healer 39/95
+  the meal: Tank 137/166 Warrior 107/107 Mage 77/77 Healer 58/95
+  a chest (wood, stars 2): Firepot | Tank: Great Thorn Collar
+  gold +10
+land 3 day 1 stop 2, level 11: fork | Tank 137/166 Warrior 107/107 Mage 77/77 Healer 58/95 | gold 62 food 4 potions 1 dice 0 redraws 1 looks 1
+  takes Firepot
+  fork (all shown): fight (lesson): Void Tentacle, Voidtaken Goblin, Voidtaken Goblin, Void Larva, Void Eye, watching | event dicers | shrine
+    worth -0.107 0.012 0.095
+  takes way 3: shrine
+  shrine: kneel | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 82/95
+  leaves
+land 3 day 1 stop 3, level 11: place seam | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 82/95 | gold 62 food 4 potions 1 dice 0 redraws 1 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find page | Zombie 263, Zombie 263, Ghoul 164, Zombie 263
+    Tank strikes deep: rolls 19, 3 of 6
+    Tank strikes deep: rolls 12, 5 of 6
+    Tank strikes deep: rolls 3
+    the roof: shakes 1 of 2
+    stones on Tank (149/166)
+  leaves
+  Healer at level 12: Long Vigil | Radiance | Long Dawn, takes Long Vigil 2
+  Mage at level 12: Long Burn | Echo | Lucky Number, takes Long Burn 1
+  Warrior at level 12: Hot Blood | Never Twice | Aftershock, takes Hot Blood 1
+  Tank at level 12: Close Ranks | Anchor | Spiked Shield, takes Anchor 1
+night before land 3 day 2 stop 1, level 12 | Tank 165/173 Warrior 107/107 Mage 77/77 Healer 89/95 | gold 62 food 4 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Mirror Shard | Healer: Iron Boots | Smelling Salts | Thunder Jar
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Crawler 261, Voidtaken Goblin 164, Void Larva 167, Void Eye 186, eating, unseen, weight 6.23 | Tank 165/173 Warrior 107/107 Mage 77/77 Healer 89/95 | gold 62 food 3 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 11 and 10, repeats 0, flips 0, downs 1 | Tank 165/173 Warrior 107/107 Mage 0/77 Healer 47/95
+  the meal: Tank 173/173 Warrior 107/107 Mage 16/77 Healer 66/95
+  a chest (wood, stars 2): Thunder Jar | Tank: Great Wall Shield
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 173/173 Warrior 107/107 Mage 16/77 Healer 66/95 | gold 72 food 3 potions 0 dice 0 redraws 1 looks 1
+  takes Thunder Jar
+  fork (all shown): place fox | shrine | fight (gold): Voidtaken Goblin, Voidtaken Goblin, Void Crawler, Void Eye, Void Necromancer, watching
+    worth 0.033 0.076 -0.131
+  takes way 2: shrine
+  shrine: kneel | Tank 173/173 Warrior 107/107 Mage 35/77 Healer 90/95
+  leaves
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 7.75 | Tank 186/186 Warrior 114/114 Mage 38/84 Healer 91/96 | gold 72 food 3 potions 0 dice 0 redraws 1 looks 1
+  seen -> lost in 6 rounds, turns 16 and 22, repeats 1, flips 2, downs 4 | Tank 0/186 Warrior 0/114 Mage 0/84 Healer 0/96
+run coop: lost, 25 stops, lost at 18,23, minutes 126.9933333333333
+brings home timber 50 stone 36 crystal 12
+run coop, seed 26 THINGS=1 RD.HOME=1 SLIP=0.5 base=still:3,hall:3 bottles=Firepot+Red_Bottle relics=Feast_Bell+Golem's_Heart lands=2
+land 1 day 1 stop 1, level 1: fight: Zombie 89, Zombie 89, Skeleton Archer 66, eating, weight 1.01 | Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | gold 0 food 1 potions 1 dice 0 redraws 0 looks 1
+  ambush -> won in 5 rounds, turns 18 and 7, repeats 2, flips 2, downs 0 | Tank 77/84 Warrior 53/60 Mage 32/48 Healer 38/54
+  a chest (wood, stars 1): Blue Bottle | Healer: Lamp Staff | Mage: Dancing Shoes
+  gold +10
+land 1 day 1 stop 2, level 1: fork | Tank 77/84 Warrior 53/60 Mage 32/48 Healer 38/54 | gold 10 food 1 potions 1 dice 0 redraws 0 looks 1
+  takes Blue Bottle
+  fork: fight (food): Trork Sentry, Trork Warrior, Wolf, asleep | event keeper
+    worth -0.063 0.052
+  takes way 2: event keeper
+  keeper: walk -> nothing
+land 1 day 1 stop 3, level 1: place stones | Tank 77/84 Warrior 53/60 Mage 32/48 Healer 38/54 | gold 10 food 1 potions 1 dice 0 redraws 0 looks 1
+  stones: three gold 8, four gold 10, five find purse, six gold 15+find page | Zombie 89, Zombie 89, Skeleton Archer 66
+    three: gold 8
+    four: gold 10
+    five: find purse
+    a find: purse
+    six: gold 15+find page
+    a find: page
+  leaves
+  Healer: Revival becomes Noon
+  Mage: Fireball becomes Meteor
+  Warrior: Heavy Blow becomes Coiled Blow
+  Tank: Shield Bash becomes Shield Throw
+night before land 1 day 2 stop 1, level 2 | Tank 88/91 Warrior 63/66 Mage 40/48 Healer 51/60 | gold 61 food 1 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Mirror Shard | Mage: Dancing Shoes | Thunder Jar | Fog Bottle
+  buys a potion for 30
+  Tank: sharpen
+  Warrior: scout
+  Mage: watch
+  Healer: sleep (60/60, flips 1)
+land 1 day 2 stop 1, level 2: fight: Mosshorn 182, Wolf 88, Wolf 88, eating, unseen, weight 1.51 | Tank 88/91 Warrior 63/66 Mage 40/48 Healer 60/60 | gold 31 food 1 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 13 and 9, repeats 1, flips 0, downs 0 | Tank 35/91 Warrior 51/66 Mage 18/48 Healer 60/60
+  a chest (wood, stars 3): Thunder Jar | Healer: Thorn Collar | Warrior: Red Cord
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 35/91 Warrior 51/66 Mage 18/48 Healer 60/60 | gold 41 food 1 potions 0 dice 0 redraws 1 looks 1
+  takes Thunder Jar
+  fork (all shown): place camp | fight (potion): Fen Stalker, Fen Stalker, Spider, sharpening
+    worth 0.124 -0.028
+  takes way 1: place camp
+  camp: near gold 10, middle find purse, far gold 20+find potion | Trork Warrior 133, Trork Warrior 133, Trork Warrior 133
+    a careless step: noises 1 of 3
+    Healer opens near: rolls 14
+    near: gold 10
+    the lid: noises 2 of 3
+  ambush -> won in 6 rounds, turns 24 and 12, repeats 3, flips 0, downs 0 | Tank 29/91 Warrior 23/66 Mage 36/48 Healer 60/60
+  a chest (wood, stars 2): Firepot | Tank: Grudge Club | Healer: Grey Cloak
+  gold +10
+    a find: purse
+    a find: potion
+land 1 day 2 stop 3, level 3: mini: Hedera 192, Root Spirit 106, Root Spirit 106, weight 1.55 | Tank 31/98 Warrior 23/67 Mage 41/55 Healer 61/61 | gold 99 food 1 potions 1 dice 0 redraws 1 looks 1
+  takes Firepot
+  seen -> won in 6 rounds, turns 20 and 16, repeats 5, flips 1, downs 3 | Tank 25/98 Warrior 39/67 Mage 36/55 Healer 5/61
+  a chest (iron, stars 2): Warrior: Long Spear | Mage: Quick Wand | Healer: Lamp Staff
+  gold +25
+  Healer at level 3: Twin Mend | Fortune | Long Dawn, takes Twin Mend 1
+  Healer at level 4: Twin Mend | Long Vigil | Heads Up, takes Twin Mend 2
+  Mage at level 3: Lucky Number | Frozen Die | Overdraw, takes Frozen Die 1
+  Mage at level 4: Frozen Die | Blast | Echo, takes Frozen Die 2
+  Warrior at level 3: Painted Die | Riposte | Never Twice, takes Painted Die 1
+  Warrior at level 4: Painted Die | Last Straw | Never Twice, takes Never Twice 1
+  Tank at level 3: Shared Grit | Loud Voice | Ringing Blow, takes Ringing Blow 1
+  Tank at level 4: Shared Grit | Ringing Blow | Scarred Shield, takes Ringing Blow 2
+night before land 1 day 3 stop 1, level 4 | Tank 70/111 Warrior 58/73 Mage 46/55 Healer 36/67 | gold 124 food 2 potions 0 dice 0 redraws 1 looks 1
+  the trader has Warrior: Long Spear | Tank: Ember Ring | Blue Bottle | Thunder Jar
+  takes Warrior: Long Spear
+  buys a potion for 30
+  buys a potion for 30
+  buys a potion for 30
+  Tank: sleep (111/111, flips 2)
+  Warrior learns Painted Die II
+  Warrior: train
+  Mage: scout
+  Healer: sleep (67/67, flips 1)
+land 1 day 3 stop 1, level 4: place seam | Tank 111/111 Warrior 58/73 Mage 46/55 Healer 67/67 | gold 34 food 2 potions 3 dice 1 redraws 1 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find food | Zombie 226, Ghoul 143, Skeleton Archer 143
+  leaves
+land 1 day 3 stop 2, level 4: fight: Spider 171, Wolf 128, Wolf 128, Zombie 226, watching, unseen, weight 2.98 | Tank 111/111 Warrior 58/73 Mage 46/55 Healer 67/67 | gold 34 food 2 potions 3 dice 1 redraws 1 looks 1
+  ambush -> won in 5 rounds, turns 21 and 18, repeats 0, flips 1, downs 0 | Tank 85/111 Warrior 55/73 Mage 47/55 Healer 64/67
+  a chest (wood, stars 2): Firepot | Warrior: Dancing Shoes | Mage: Iron Boots
+  gold +10
+land 1 day 3 stop 3, level 4: fork | Tank 85/111 Warrior 55/73 Mage 47/55 Healer 64/67 | gold 44 food 2 potions 2 dice 1 redraws 1 looks 1
+  takes Firepot
+  fork (all shown): elite (food): Trork Sentry, Trork Sentry, Mosshorn (splitting), eating | fight (gold): Root Spirit, Trork Doctor Witch, Trork Warrior, asleep
+    worth 0.031 -0.048
+  takes way 1: elite: Trork Sentry 161, Trork Sentry 161, Mosshorn (splitting) 266, eating, weight 1.81
+  ambush -> won in 11 rounds, turns 38 and 23, repeats 4, flips 2, downs 1 | Tank 14/111 Warrior 73/73 Mage 10/55 Healer 49/67
+  a chest (iron, stars 1): Tank: Mirror Shard | Mage: Spellbook | Warrior: Lucky Coin
+  gold +20
+    a find: food
+  Tank learns Ringing Blow III
+night before land 1 day 4 stop 1, level 5 | Tank 67/118 Warrior 80/80 Mage 37/62 Healer 59/68 | gold 64 food 3 potions 1 dice 1 redraws 1 looks 1
+  the trader has Mage: Rice Bowl | Tank: Long Candle | Thunder Jar | Blue Bottle
+  takes Tank: Mirror Shard
+  takes Mage: Spellbook
+  buys a potion for 30
+  buys a potion for 30
+  Tank: sleep (118/118, flips 2)
+  Warrior: scout
+  Mage: sleep (62/62, flips 2)
+  Healer: watch
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior (splitting) 158, Trork Sentry 130, Trork Doctor Witch 115, weight 4.29 | Tank 118/118 Warrior 80/80 Mage 62/62 Healer 59/68 | gold 4 food 3 potions 3 dice 0 redraws 1 looks 1
+  seen -> won in 10 rounds, turns 32 and 25, repeats 4, flips 4, downs 1 | Tank 84/118 Warrior 34/80 Mage 37/62 Healer 0/68
+  a chest (gold, stars 1): Chief's Horn | Brute's Fist | Void Eye
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Mend becomes Undo
+  Healer at level 6: Long Vigil | Prism | Fortune, takes Fortune 1
+  Mage: Explosion becomes Up in Flames
+  Mage at level 6: Spreading Fire | Long Burn | Overdraw, looks again
+  Mage at level 6: Blast | Echo | Lucky Number, looks again
+  Mage at level 6: Frozen Die | Spreading Fire | Odds and Evens, takes Frozen Die 3
+  Warrior: Shatter becomes Breaking Point
+  Warrior at level 6: Painted Die | Torn Ground | Never Twice, takes Painted Die 3
+  Tank: Taunt becomes Leap Behind
+  Tank at level 6: Scarred Shield | Loud Voice | Anchor, takes Scarred Shield 1
+home before land 2 day 1 stop 1, level 6 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 39 food 4 potions 1 dice 0 redraws 0 looks 0
+  takes Chief's Horn
+land 2 day 1 stop 1, level 6: fight: Goblin Guardian 217, Goblin Lobber 126, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Scrapper 94, eating, unseen, weight 5.09 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 39 food 4 potions 1 dice 0 redraws 0 looks 0
+  ambush -> won in 5 rounds, turns 16 and 6, repeats 2, flips 1, downs 1 | Tank 125/125 Warrior 80/80 Mage 41/62 Healer 26/74
+  a chest (wood, stars 1): Fog Bottle | Healer: Hymn Book | Mage: Great Spellbook
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 125/125 Warrior 80/80 Mage 41/62 Healer 26/74 | gold 49 food 4 potions 1 dice 0 redraws 0 looks 0
+  takes Fog Bottle
+  fork (all shown): fight (gold): Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper, Goblin Miner, watching | event dicers | trader
+    worth -0.041 0.053 0.060
+  takes way 3: trader
+  the trader has Warrior: Thorn Collar | Healer: Lamp Staff | Firepot | Blue Bottle
+  buys a potion for 18
+  buys a potion for 18
+  leaves
+land 2 day 1 stop 3, level 6: place ruin | Tank 125/125 Warrior 80/80 Mage 41/62 Healer 26/74 | gold 13 food 4 potions 3 dice 0 redraws 0 looks 0
+  Healer drinks (56/74)
+  ruin: ledge gold 8, loft find page, top view | Ghoul 112, Skeleton Archer 112, Wolf 94, Skeleton Archer 112
+    the long way up
+    ledge: gold 8
+    loft: find page
+    a find: page
+    top: view
+  ambush -> won in 4 rounds, turns 14 and 9, repeats 1, flips 2, downs 0 | Tank 125/125 Warrior 62/80 Mage 18/62 Healer 34/74
+  a chest (wood, stars 2): Tank: Wall Shield | Smelling Salts | Healer: Lamp Staff
+  gold +10
+    a find: page
+night before land 2 day 2 stop 1, level 7 | Tank 132/132 Warrior 73/87 Mage 29/63 Healer 45/75 | gold 43 food 4 potions 1 dice 0 redraws 2 looks 0
+  the trader has Healer: Hymn Book | Mage: Grey Cloak | Thunder Jar | Blue Bottle
+  takes Smelling Salts
+  buys a potion for 30
+  Tank: scout
+  Warrior: watch
+  Mage: sleep (63/63, flips 2)
+  Healer: sleep (75/75, flips 1)
+land 2 day 2 stop 1, level 7: fight: Goblin Guardian 216, Goblin Burner 142, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Lobber 119, asleep, unseen, weight 5.20 | Tank 132/132 Warrior 73/87 Mage 63/63 Healer 75/75 | gold 13 food 4 potions 2 dice 0 redraws 2 looks 0
+  ambush -> won in 2 rounds, turns 9 and 3, repeats 0, flips 0, downs 0 | Tank 123/132 Warrior 64/87 Mage 42/63 Healer 54/75
+  a chest (wood, stars 2): Healer: Dancing Shoes | Firepot | Tank: Heavy Mace
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 123/132 Warrior 64/87 Mage 42/63 Healer 54/75 | gold 23 food 4 potions 2 dice 0 redraws 2 looks 0
+  takes Firepot
+  fork (all shown): trader | event saint | elite (food): Goblin Mace, Goblin Scrapper, Goblin Scrapper, Goblin Scrapper (splitting), Goblin Scrapper, eating
+    worth 0.000 0.127 -0.039
+  takes way 2: event saint
+  saint: kneel, Healer rolls 3/16, needs 7: hit -> heal 20% each
+  Healer at level 8: No Bad Roll | Prism | Fortune, takes Prism 1
+  Mage at level 8: Odds and Evens | Overdraw | Lucky Number, looks again
+  Mage at level 8: Twin Flame | Spreading Fire | Echo, looks again
+  Mage at level 8: Overdraw | Odds and Evens | Long Burn, takes Overdraw 1
+  Warrior at level 8: Never Twice | Torn Ground | Aftershock, takes Torn Ground 1
+  Tank at level 8: Scarred Shield | Loose Stones | Anchor, takes Scarred Shield 2
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 7.66 | Tank 139/139 Warrior 87/93 Mage 60/69 Healer 75/81 | gold 23 food 4 potions 2 dice 0 redraws 0 looks 0
+  seen -> won in 5 rounds, turns 21 and 17, repeats 2, flips 0, downs 0 | Tank 63/139 Warrior 32/93 Mage 8/69 Healer 50/81
+  a chest (iron, stars 3): Healer: Hymn Book | Tank: Grudge Club | Warrior: Twin Daggers
+  gold +25
+  Healer: Ward becomes Brave Face
+  Mage: Frost Bolt becomes Splinterfrost
+  Warrior: Rally becomes War Banner
+  Tank: Bastion becomes Fortress
+night before land 2 day 3 stop 1, level 9 | Tank 110/152 Warrior 68/100 Mage 40/70 Healer 67/82 | gold 48 food 5 potions 0 dice 0 redraws 0 looks 0
+  the trader has Mage: Red Tooth | Healer: Iron Boots | Thunder Jar | Blue Bottle
+  takes Healer: Hymn Book
+  buys a potion for 30
+  Tank: sleep (152/152, flips 3)
+  Warrior: sleep (100/100, flips 4)
+  Mage: sleep (70/70, flips 3)
+  Healer: scout
+land 2 day 3 stop 1, level 9: place fox | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 67/82 | gold 18 food 5 potions 1 dice 1 redraws 0 looks 0
+  fox: root gold 8, log gold 10, bush find purse, den gold 20+find page | Wolf 98, Wolf 98, Wolf 98, Wolf 98
+    root: gold 8
+    log: gold 10
+    the fox is gone: lost 1 of 1
+  leaves
+land 2 day 3 stop 2, level 9: fight: Goblin Mace 300, Magma Toad 235, Goblin Scrapper 98, Goblin Scrapper 98, Goblin Lobber (armoured) 236, asleep, unseen, weight 6.83 | Tank 152/152 Warrior 100/100 Mage 70/70 Healer 67/82 | gold 36 food 5 potions 1 dice 0 redraws 0 looks 0
+  ambush -> won in 5 rounds, turns 18 and 11, repeats 1, flips 1, downs 1 | Tank 111/152 Warrior 69/100 Mage 36/70 Healer 34/82
+  a chest (wood, stars 1): Mage: Grey Cloak | Red Bottle | Tank: Wall Shield
+  gold +10
+land 2 day 3 stop 3, level 9: fork | Tank 111/152 Warrior 69/100 Mage 36/70 Healer 34/82 | gold 46 food 5 potions 1 dice 0 redraws 0 looks 0
+  takes Red Bottle
+  Healer drinks (67/82)
+  fork (all shown): place seam | shrine | trader
+    worth 0.068 0.130 0.060
+  takes way 2: shrine
+  shrine: kneel | Tank 149/152 Warrior 94/100 Mage 54/70 Healer 82/82
+  leaves
+  Healer at level 10: Twin Mend | Fortune | Herbalist, takes Fortune 2
+  Mage at level 10: Blast | Lucky Number | Overdraw, takes Blast 1
+  Warrior at level 10: Torn Ground | Last Straw | Never Twice, takes Last Straw 1
+  Tank at level 10: Scarred Shield | Close Ranks | Loud Voice, takes Scarred Shield 3
+night before land 2 day 4 stop 1, level 10 | Tank 158/159 Warrior 97/100 Mage 67/76 Healer 88/88 | gold 46 food 5 potions 1 dice 0 redraws 0 looks 0
+  the trader has Tank: Grudge Club | Warrior: Black Ribbon | Thunder Jar | Smelling Salts
+  buys a potion for 30
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 6.83 | Tank 158/159 Warrior 97/100 Mage 67/76 Healer 88/88 | gold 16 food 4 potions 2 dice 0 redraws 0 looks 0
+  seen -> won in 6 rounds, turns 24 and 15, repeats 4, flips 4, downs 1 | Tank 136/159 Warrior 71/100 Mage 50/76 Healer 55/88
+  a chest (gold, stars 2): Brute's Fist | Void Eye | Stone Crown
+  gold +35
+  a feast: Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  Healer: Sanctuary becomes Shared Burden
+  Mage: Lava Wave becomes Lava Wolf
+  Warrior: Cleave becomes Whirlwind
+  Tank: Bulwark becomes Wide Shield
+home before land 3 day 1 stop 1, level 11 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 51 food 5 potions 2 dice 0 redraws 0 looks 1
+  takes Brute's Fist
+land 3 day 1 stop 1, level 11: fight: Void Crawler 246, Void Crawler 246, Voidtaken Goblin 164, Void Larva 156, Void Eye 186, asleep, unseen, weight 6.96 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 51 food 5 potions 2 dice 0 redraws 0 looks 1
+  ambush -> won in 4 rounds, turns 14 and 9, repeats 1, flips 1, downs 0 | Tank 102/166 Warrior 73/107 Mage 43/77 Healer 95/95
+  the meal: Tank 135/166 Warrior 94/107 Mage 58/77 Healer 95/95
+  a chest (wood, stars 2): Tank: Heavy Mace | Firepot | Mage: Lucky Coin
+  gold +10
+land 3 day 1 stop 2, level 11: fork | Tank 135/166 Warrior 94/107 Mage 58/77 Healer 95/95 | gold 61 food 5 potions 1 dice 0 redraws 0 looks 1
+  takes Firepot
+  fork (all shown): fight (potion): Ghoul, Ghoul, Void Larva, Skeleton Archer, Skeleton Archer, sharpening | place ruin | trader
+    worth 0.030 0.124 0.090
+  takes way 2: place ruin
+  ruin: ledge gold 8, loft find food, top view | Ghoul 164, Wolf 131, Ghoul 164, Ghoul 164
+    the long way up
+    ledge: gold 8
+    loft: find food
+    a find: food
+    top: view
+  ambush -> won in 1 rounds, turns 4 and 0, repeats 0, flips 1, downs 0 | Tank 135/166 Warrior 94/107 Mage 58/77 Healer 95/95
+  the meal: Tank 166/166 Warrior 107/107 Mage 73/77 Healer 95/95
+  a chest (wood, stars 2): Red Bottle | Blue Bottle | Healer: Great Hymn Book
+  gold +10
+    a find: food
+land 3 day 1 stop 3, level 11: place camp | Tank 166/166 Warrior 107/107 Mage 73/77 Healer 95/95 | gold 91 food 5 potions 1 dice 0 redraws 0 looks 1
+  takes Red Bottle
+  camp: near gold 10, middle find page, far gold 20+find page | Trork Warrior 241, Trork Warrior 241, Trork Warrior 241, Trork Doctor Witch 164
+    Tank opens near: rolls 5
+    near: gold 10
+    the lid: noises 1 of 3
+  ambush -> won in 4 rounds, turns 14 and 8, repeats 1, flips 2, downs 0 | Tank 154/166 Warrior 61/107 Mage 48/77 Healer 83/95
+  a chest (wood, stars 2): Warrior: Empty Cup | Healer: Grey Cloak | Mage: Black Ribbon
+  gold +10
+    a find: page
+    a find: page
+  Healer at level 12: Prism | Herbalist | Heads Up, takes Prism 2
+  Mage at level 12: Blast | Overdraw | Lucky Number, takes Lucky Number 1
+  Warrior at level 12: Never Twice | Aftershock | One-Two, takes One-Two 1
+  Tank at level 12: Spiked Shield | Shared Grit | Anchor, takes Anchor 1
+night before land 3 day 2 stop 1, level 12 | Tank 164/173 Warrior 73/107 Mage 55/77 Healer 86/95 | gold 131 food 5 potions 1 dice 0 redraws 2 looks 1
+  the trader has Warrior: Long Candle | Tank: Heavy Mace | Blue Bottle | Fog Bottle
+  takes Warrior: Empty Cup
+  buys a potion for 30
+  buys a potion for 30
+  buys Tank: Heavy Mace for 60
+  Tank: cook
+  Warrior: sleep (107/107, flips 4)
+  Mage: scout
+  Healer: watch
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Crawler 261, Voidtaken Goblin 164, Void Larva 167, Void Eye 186, asleep, unseen, weight 6.23 | Tank 164/173 Warrior 107/107 Mage 55/77 Healer 86/95 | gold 11 food 4 potions 3 dice 0 redraws 2 looks 1
+  ambush -> won in 3 rounds, turns 13 and 7, repeats 1, flips 2, downs 0 | Tank 121/173 Warrior 74/107 Mage 54/77 Healer 86/95
+  the meal: Tank 156/173 Warrior 95/107 Mage 69/77 Healer 95/95
+  a chest (wood, stars 3): Fog Bottle | Healer: Lucky Coin | Warrior: Battleaxe
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 156/173 Warrior 95/107 Mage 69/77 Healer 95/95 | gold 21 food 4 potions 3 dice 0 redraws 2 looks 1
+  takes Fog Bottle
+  fork (all shown): place stones | elite (potion): Voidtaken Goblin, Voidtaken Goblin, Void Crawler (armoured), Void Eye, Void Necromancer, asleep | fight (gold): Void Spectre, Void Spectre, Void Tentacle, Void Larva, Void Eye, asleep
+    worth 0.026 -0.070 -0.081
+  takes way 1: place stones
+  stones: three gold 8, four gold 10, five find food, six gold 15+find purse | Zombie 284, Zombie 284, Skeleton Archer 164, Zombie 284
+    three: gold 8
+    four: gold 10
+    a wrong note: wrong notes 1 of 2
+  leaves
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 7.75 | Tank 168/186 Warrior 101/114 Mage 75/84 Healer 96/96 | gold 39 food 4 potions 3 dice 0 redraws 2 looks 1
+  seen -> lost in 4 rounds, turns 10 and 14, repeats 0, flips 2, downs 4 | Tank 0/186 Warrior 0/114 Mage 0/84 Healer 0/96
+  they wake at their last fire: land 3 day 2 stop 1
+night before land 3 day 2 stop 1, level 12 | Tank 164/173 Warrior 73/107 Mage 55/77 Healer 86/95 | gold 131 food 5 potions 1 dice 0 redraws 2 looks 1
+  the trader has Tank: Wall Shield | Mage: Red Tooth | Blue Bottle | Thunder Jar
+  buys a potion for 30
+  buys a potion for 30
+  buys Tank: Wall Shield for 60
+  Tank: cook
+  Warrior: sleep (107/107, flips 4)
+  Mage: scout
+  Healer: watch
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Spectre 205, Void Tentacle 325, Void Larva 167, Void Eye 186, sharpening, unseen, weight 6.70 | Tank 164/173 Warrior 107/107 Mage 55/77 Healer 86/95 | gold 11 food 4 potions 3 dice 0 redraws 2 looks 1
+  ambush -> won in 4 rounds, turns 14 and 8, repeats 1, flips 1, downs 0 | Tank 139/173 Warrior 107/107 Mage 70/77 Healer 95/95
+  the meal: Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 1): Thunder Jar | Fog Bottle | Mage: Great Spellbook
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 21 food 4 potions 3 dice 0 redraws 2 looks 1
+  takes Thunder Jar
+  fork (all shown): fight (lesson): Void Spectre, Void Spectre, Void Tentacle, Void Larva, Void Eye, watching | shrine | elite (food): Void Spectre, Void Crawler, Voidtaken Goblin, Void Larva, Void Eye (splitting), sharpening
+    worth -0.121 0.000 -0.101
+  takes way 2: shrine
+  shrine: kneel | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95
+  leaves
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 7.75 | Tank 186/186 Warrior 114/114 Mage 84/84 Healer 96/96 | gold 21 food 4 potions 3 dice 0 redraws 2 looks 1
+  seen -> won in 4 rounds, turns 17 and 9, repeats 2, flips 2, downs 0 | Tank 186/186 Warrior 48/114 Mage 84/84 Healer 96/96
+  the meal: Tank 186/186 Warrior 71/114 Mage 84/84 Healer 96/96
+  a chest (iron, stars 3): Mage: Quick Wand | Tank: Heavy Mace | Healer: Great Hymn Book
+  gold +25
+  Healer: Smite becomes Lantern
+  Healer at level 14: Long Dawn | Fortune | Herbalist, takes Long Dawn 1
+  Mage: Inferno becomes Home Fire
+  Mage at level 14: Odds and Evens | Lucky Number | Overdraw, takes Lucky Number 2
+  Warrior: Execute becomes Trophy
+  Warrior at level 14: Hot Blood | Torn Ground | Crowd Pleaser, takes Hot Blood 1
+  Tank: Hold the Line becomes Answer in Kind
+  Tank at level 14: Close Ranks | Anchor | Spiked Shield, takes Anchor 2
+night before land 3 day 3 stop 1, level 14 | Tank 193/193 Warrior 98/120 Mage 84/84 Healer 102/102 | gold 46 food 5 potions 3 dice 0 redraws 2 looks 1
+  the trader has Mage: Iron Boots | Healer: War Horn | Smelling Salts | Thunder Jar
+  takes Healer: Great Hymn Book
+  Tank: cook
+  Warrior: sleep (120/120, flips 5)
+  Mage: scout
+  Healer: watch
+land 3 day 3 stop 1, level 14: event forge | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102 | gold 46 food 4 potions 3 dice 0 redraws 2 looks 1
+  forge: whet, Warrior rolls 1/10, needs 10: hit -> edge each
+land 3 day 3 stop 2, level 14: fight: Void Tentacle 395, Void Crawler 308, Void Larva 187, Void Eye 209, Void Necromancer 209, sharpening, unseen, weight 7.36 | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102 | gold 46 food 4 potions 3 dice 0 redraws 2 looks 1
+  ambush -> won in 7 rounds, turns 27 and 15, repeats 8, flips 5, downs 0 | Tank 169/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  the meal: Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  a chest (wood, stars 2): Red Bottle | Tank: Grudge Club | Healer: Grey Cloak
+  gold +10
+land 3 day 3 stop 3, level 14: fork | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102 | gold 56 food 4 potions 3 dice 0 redraws 2 looks 1
+  takes Red Bottle
+  fork (all shown): place fox | fight (gold): Void Fiend, Void Spectre, Void Crawler, Void Larva, Void Eye, asleep | trader
+    worth 0.018 -0.048 0.000
+  takes way 1: place fox
+  fox: root gold 8, log gold 10, bush find purse, den gold 20+find potion | Wolf 150, Wolf 150, Wolf 150, Wolf 150
+    root: gold 8
+    log: gold 10
+    bush: find purse
+    a find: purse
+  leaves
+night before land 3 day 4 stop 1, level 15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 92 food 4 potions 4 dice 0 redraws 2 looks 1
+  the trader has Warrior: Battleaxe | Mage: Red Tooth | Thunder Jar | Smelling Salts
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 4 stop 1, level 15: boss: Void Guardian 994, Void Spectre 272, Voidtaken Goblin 222, Void Larva 223, Void Eye 247, weight 10.15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 92 food 3 potions 4 dice 0 redraws 2 looks 1
+  seen -> won in 10 rounds, turns 39 and 18, repeats 3, flips 4, downs 0 | Tank 136/200 Warrior 34/121 Mage 4/91 Healer 33/109
+  gold +35
+run coop: won, 30 stops, lost at 23, minutes 154.25833333333335
+brings home timber 39 stone 32 crystal 44
+run coop, seed 27 THINGS=1 base=still:2,hall:2 bottles=Smelling_Salts+Thunder_Jar relics=Thorn_Rose burdens=late
+land 1 day 1 stop 1, level 1: fight: Trork Sentry 63, Trork Warrior 81, Wolf 59, sharpening, weight 0.89 | Tank 84/84 Warrior 60/60 Mage 48/48 Healer 54/54 | gold 0 food 1 potions 0 dice 0 redraws 0 looks 1
+  ambush -> won in 3 rounds, turns 13 and 7, repeats 2, flips 2, downs 0 | Tank 63/84 Warrior 44/60 Mage 48/48 Healer 23/54
+  a chest (wood, stars 2): Warrior: Long Candle | Firepot | Healer: Bell Mace
+  gold +10
+land 1 day 1 stop 2, level 1: fork | Tank 63/84 Warrior 44/60 Mage 48/48 Healer 23/54 | gold 10 food 1 potions 0 dice 0 redraws 0 looks 1
+  takes Firepot
+  fork: event owl | place seam
+    worth 0.053 0.057
+  takes way 2: place seam
+  seam: thin gold 8, thick gold 20, deep gold 30+find purse | Ghoul 66, Skeleton Archer 66, Skeleton Archer 66
+    Tank strikes deep: rolls 19, 3 of 6
+    Tank strikes deep: rolls 17, 6 of 6
+    deep: gold 30+find purse
+    a find: purse
+    Tank strikes thick: rolls 18, 3 of 4
+    Tank strikes thick: rolls 7, 4 of 4
+    thick: gold 20
+    Tank strikes thin: rolls 8, 2 of 2
+    thin: gold 8
+  leaves
+land 1 day 1 stop 3, level 1: place fox | Tank 63/84 Warrior 44/60 Mage 48/48 Healer 23/54 | gold 86 food 1 potions 0 dice 0 redraws 0 looks 1
+  fox: root gold 8, log gold 10, bush find potion, den gold 20+find page | Wolf 59, Wolf 59, Wolf 59
+    root: gold 8
+    the fox is gone: lost 1 of 1
+  leaves
+  Healer: Mend becomes High Hopes
+  Mage: Inferno becomes Endless Fire
+  Warrior: Execute becomes Dread
+  Tank: Bastion becomes Giant
+night before land 1 day 2 stop 1, level 2 | Tank 80/91 Warrior 57/66 Mage 48/48 Healer 43/60 | gold 94 food 1 potions 0 dice 0 redraws 0 looks 1
+  the trader has Tank: Heavy Mace | Mage: Empty Cup | Blue Bottle | Fog Bottle
+  buys a potion for 30
+  buys a potion for 30
+  buys a redraw for 30
+  Tank: sharpen
+  Warrior: scout
+  Mage: watch
+  Healer: sleep (60/60, flips 1)
+land 1 day 2 stop 1, level 2: fight: Fen Stalker 98, Fen Stalker 98, Spider 111, asleep, unseen, weight 1.29 | Tank 80/91 Warrior 57/66 Mage 48/48 Healer 60/60 | gold 4 food 1 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 4 rounds, turns 15 and 5, repeats 0, flips 0, downs 0 | Tank 91/91 Warrior 58/66 Mage 48/48 Healer 60/60
+  a chest (wood, stars 2): Thunder Jar | Healer: Hymn Book | Tank: Heavy Mace
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 91/91 Warrior 58/66 Mage 48/48 Healer 60/60 | gold 14 food 1 potions 2 dice 0 redraws 1 looks 1
+  takes Thunder Jar
+  fork (all shown): fight (gold): Mosshorn, Wolf, Wolf, sharpening | event cart
+    worth -0.041 0.059
+  takes way 2: event cart
+  cart: heave, Warrior rolls 12/11, needs 10: hit -> gold 30
+land 1 day 2 stop 3, level 3: mini: Aberrant Brute 220, Zombie 158, Zombie 158, weight 2.09 | Tank 98/98 Warrior 59/67 Mage 55/55 Healer 61/61 | gold 44 food 1 potions 2 dice 0 redraws 1 looks 1
+  seen -> won in 7 rounds, turns 26 and 16, repeats 2, flips 1, downs 0 | Tank 70/98 Warrior 51/67 Mage 55/55 Healer 61/61
+  a chest (iron, stars 1): Healer: Lamp Staff | Mage: Spellbook | Warrior: Battleaxe
+  gold +25
+  Healer at level 3: Long Vigil | Long Dawn | Fortune, takes Long Dawn 1
+  Healer at level 4: Long Vigil | Prism | Long Dawn, takes Long Vigil 1
+  Mage at level 3: Blast | Echo | Long Burn, takes Echo 1
+  Mage at level 4: Overdraw | Long Burn | Echo, takes Long Burn 1
+  Warrior at level 3: Painted Die | One-Two | Hot Blood, takes Hot Blood 1
+  Warrior at level 4: Hot Blood | Last Straw | Crowd Pleaser, takes Hot Blood 2
+  Tank at level 3: Goad | Ringing Blow | Shared Grit, takes Goad 1
+  Tank at level 4: Loud Voice | Goad | Scarred Shield, takes Goad 2
+night before land 1 day 3 stop 1, level 4 | Tank 95/111 Warrior 64/73 Mage 55/55 Healer 67/67 | gold 69 food 2 potions 2 dice 0 redraws 1 looks 1
+  the trader has Mage: Lucky Coin | Tank: Grudge Club | Blue Bottle | Firepot
+  takes Healer: Lamp Staff
+  buys a potion for 30
+  Tank: sleep (111/111, flips 2)
+  Warrior learns Hot Blood III
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 1 day 3 stop 1, level 4: event hermit | Tank 111/111 Warrior 64/73 Mage 55/55 Healer 67/67 | gold 39 food 2 potions 3 dice 0 redraws 1 looks 1
+  hermit: listen, Mage rolls 5/18, needs 10: hit -> lesson 1
+  Tank learns Goad III
+land 1 day 3 stop 2, level 4: fight: Root Spirit 156, Mosshorn 266, Fen Stalker 141, asleep, unseen, weight 1.87 | Tank 111/111 Warrior 64/73 Mage 55/55 Healer 67/67 | gold 39 food 2 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 8 rounds, turns 32 and 22, repeats 5, flips 0, downs 0 | Tank 49/111 Warrior 64/73 Mage 1/55 Healer 59/67
+  a chest (wood, stars 1): Thunder Jar | Firepot | Warrior: Long Spear
+  gold +10
+land 1 day 3 stop 3, level 4: fork | Tank 49/111 Warrior 64/73 Mage 1/55 Healer 59/67 | gold 49 food 2 potions 3 dice 0 redraws 1 looks 1
+  takes Warrior: Long Spear
+  Mage drinks (23/55)
+  Mage drinks (45/55)
+  fork (all shown): trader | shrine
+    worth 0.060 0.098
+  takes way 2: shrine
+  shrine: kneel | Tank 77/111 Warrior 73/73 Mage 55/55 Healer 67/67
+  leaves
+night before land 1 day 4 stop 1, level 5 | Tank 100/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 49 food 2 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Lucky Coin | Healer: Long Candle | Firepot | Thunder Jar
+  buys a potion for 30
+  Tank: sharpen
+  Warrior: scout
+  Mage learns Echo II
+  Mage: train
+  Healer: watch
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior 158, Trork Sentry 130, Trork Doctor Witch 115, weight 4.29 | Tank 100/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 19 food 2 potions 2 dice 0 redraws 1 looks 1
+  seen -> won in 10 rounds, turns 41 and 22, repeats 5, flips 3, downs 1 | Tank 114/118 Warrior 55/80 Mage 49/62 Healer 68/68
+  a chest (gold, stars 0): Chief's Horn | Brute's Fist | Bear Claw
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Revival becomes New Friend
+  Healer at level 6: Long Dawn | Fortune | No Bad Roll, takes Fortune 1
+  Mage: Fireball becomes Ember Swarm
+  Mage at level 6: Overdraw | Twin Flame | Long Burn, takes Long Burn 2
+  Warrior: Cleave becomes Cross Cut
+  Warrior at level 6: Last Straw | Crowd Pleaser | One-Two, takes One-Two 1
+  Tank: Shield Bash becomes Battering Ram
+  Tank at level 6: Watchman | Anchor | Spiked Shield, looks again
+  Tank at level 6: Scarred Shield | Loud Voice | Ringing Blow, takes Ringing Blow 1
+land 2 day 1 stop 1, level 6: fight: Goblin Guardian 217, Goblin Lobber 126, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Scrapper 94, asleep, unseen, weight 5.09 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 54 food 3 potions 1 dice 0 redraws 1 looks 0
+  takes Chief's Horn
+  ambush -> won in 3 rounds, turns 16 and 6, repeats 0, flips 4, downs 0 | Tank 125/125 Warrior 60/80 Mage 35/62 Healer 47/74
+  a chest (wood, stars 3): Blue Bottle | Tank: Heavy Mace | Healer: Long Candle
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 125/125 Warrior 60/80 Mage 35/62 Healer 47/74 | gold 64 food 3 potions 1 dice 0 redraws 1 looks 0
+  takes Blue Bottle
+  fork (all shown): event spring | shrine | elite (food): Goblin Miner, Goblin Scrapper, Goblin Scrapper (swift), Goblin Lobber, Goblin Lobber, sharpening
+    worth 0.101 0.127 -0.040
+  takes way 2: shrine
+  shrine: kneel | Tank 125/125 Warrior 80/80 Mage 51/62 Healer 66/74
+  leaves
+land 2 day 1 stop 3, level 6: place camp | Tank 125/125 Warrior 80/80 Mage 51/62 Healer 66/74 | gold 64 food 3 potions 1 dice 0 redraws 1 looks 0
+  camp: near gold 10, middle find potion, far gold 20+find purse | Trork Warrior 150, Trork Warrior 150, Trork Warrior 150, Trork Warrior 150
+    Tank opens near: rolls 17
+    near: gold 10
+    Tank opens middle: rolls 13
+    middle: find potion
+    a find: potion
+    the lid: noises 1 of 3
+    Tank opens far: rolls 6
+    far: gold 20+find purse
+    a find: purse
+    the lid: noises 2 of 3
+  leaves
+night before land 2 day 2 stop 1, level 7 | Tank 132/132 Warrior 87/87 Mage 58/63 Healer 71/75 | gold 112 food 3 potions 2 dice 0 redraws 1 looks 0
+  the trader has Mage: Quick Wand | Tank: Wall Shield | Smelling Salts | Firepot
+  buys a potion for 30
+  buys Mage: Quick Wand for 60
+  Tank: cook
+  Warrior learns One-Two II
+  Warrior: train
+  Mage: scout
+  Healer: watch
+land 2 day 2 stop 1, level 7: fight: Goblin Mace 261, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Scrapper 89, eating, unseen, weight 5.19 | Tank 132/132 Warrior 87/87 Mage 58/63 Healer 71/75 | gold 22 food 2 potions 3 dice 0 redraws 1 looks 0
+  ambush -> won in 2 rounds, turns 10 and 8, repeats 0, flips 3, downs 0 | Tank 132/132 Warrior 39/87 Mage 58/63 Healer 71/75
+  the meal: Tank 132/132 Warrior 56/87 Mage 63/63 Healer 75/75
+  a chest (wood, stars 3): Firepot | Warrior: Red Tooth | Tank: Red Cord
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 132/132 Warrior 56/87 Mage 63/63 Healer 75/75 | gold 32 food 2 potions 3 dice 0 redraws 1 looks 0
+  takes Warrior: Red Tooth
+  fork (all shown): event bones | fight (gold): Ghoul, Zombie, Zombie, Skeleton Archer, Skeleton Archer, watching | place ruin
+    worth 0.000 -0.131 0.080
+  takes way 3: place ruin
+  ruin: ledge gold 8, loft find food, top view | Wolf 89, Skeleton Archer 107, Ghoul 107, Ghoul 107
+    the long way up
+    ledge: gold 8
+    loft: find food
+    a find: food
+    top: view
+  leaves
+  Healer at level 8: Radiance | Herbalist | Prism, takes Herbalist 1
+  Mage at level 8: Frozen Die | Twin Flame | Blast, takes Frozen Die 1
+  Warrior at level 8: Torn Ground | Tag Team | Never Twice, takes Torn Ground 1
+  Tank at level 8: Ringing Blow | Spiked Shield | Scarred Shield, takes Scarred Shield 1
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 7.66 | Tank 139/139 Warrior 60/93 Mage 69/69 Healer 81/81 | gold 40 food 3 potions 3 dice 0 redraws 1 looks 0
+  seen -> won in 6 rounds, turns 27 and 20, repeats 1, flips 1, downs 0 | Tank 87/139 Warrior 75/93 Mage 69/69 Healer 81/81
+  a chest (iron, stars 2): Tank: Grudge Club | Mage: Crystal Staff | Warrior: Great Long Spear
+  gold +25
+  Healer: Smite becomes Reckoning
+  Mage: Explosion becomes Slow Fuse
+  Warrior: Shatter becomes Broken Die
+  Tank: Bulwark becomes Wide Shield
+night before land 2 day 3 stop 1, level 9 | Tank 109/152 Warrior 86/100 Mage 70/70 Healer 82/82 | gold 65 food 4 potions 3 dice 0 redraws 1 looks 0
+  the trader has Tank: Rice Bowl | Healer: Bell Mace | Fog Bottle | Thunder Jar
+  takes Tank: Grudge Club
+  buys Tank: Rice Bowl for 60
+  Tank: sleep (152/152, flips 3)
+  Warrior: cook
+  Mage: scout
+  Healer: watch
+land 2 day 3 stop 1, level 9: event dicers | Tank 152/152 Warrior 86/100 Mage 70/70 Healer 82/82 | gold 5 food 3 potions 3 dice 0 redraws 1 looks 0
+  dicers: walk -> nothing
+land 2 day 3 stop 2, level 9: fight: Goblin Mace 300, Goblin Guardian 245, Goblin Scrapper 98, Goblin Scrapper 98, Goblin Lobber 135, asleep, unseen, weight 6.18 | Tank 152/152 Warrior 86/100 Mage 70/70 Healer 82/82 | gold 5 food 3 potions 3 dice 0 redraws 1 looks 0
+  ambush -> won in 2 rounds, turns 10 and 5, repeats 2, flips 3, downs 0 | Tank 131/152 Warrior 75/100 Mage 70/70 Healer 82/82
+  the meal: Tank 152/152 Warrior 95/100 Mage 70/70 Healer 82/82
+  a chest (wood, stars 2): Mage: Glass Ring | Healer: Hymn Book | Warrior: Great Long Spear
+  gold +10
+land 2 day 3 stop 3, level 9: fork | Tank 152/152 Warrior 95/100 Mage 70/70 Healer 82/82 | gold 15 food 3 potions 3 dice 0 redraws 1 looks 0
+  takes Mage: Glass Ring
+  fork (all shown): elite (purse): Goblin Burner, Goblin Burner, Goblin Guardian, Goblin Scrapper (swift), Goblin Lobber, asleep | fight (potion): Goblin Mace, Magma Toad, Goblin Scrapper, Goblin Scrapper, Goblin Lobber, sharpening | place stones
+    worth -0.003 -0.078 0.026
+  takes way 3: place stones
+  stones: three gold 8, four gold 10, five find purse, six gold 15+find purse | Zombie 196, Skeleton Archer 115, Zombie 196, Zombie 196
+    three: gold 8
+    a wrong note: wrong notes 1 of 2
+  leaves
+  Healer at level 10: Fortune | Prism | Herbalist, takes Herbalist 2
+  Mage at level 10: Twin Flame | Blast | Overdraw, takes Overdraw 1
+  Warrior at level 10: Torn Ground | Crowd Pleaser | Aftershock, takes Crowd Pleaser 1
+  Tank at level 10: Ringing Blow | Close Ranks | Scarred Shield, takes Scarred Shield 2
+night before land 2 day 4 stop 1, level 10 | Tank 159/159 Warrior 98/100 Mage 76/76 Healer 88/88 | gold 23 food 3 potions 3 dice 0 redraws 1 looks 0
+  the trader has Healer: Empty Cup | Mage: Crystal Staff | Fog Bottle | Firepot
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 6.83 | Tank 159/159 Warrior 98/100 Mage 76/76 Healer 88/88 | gold 23 food 2 potions 3 dice 0 redraws 1 looks 0
+  seen -> won in 7 rounds, turns 31 and 16, repeats 2, flips 5, downs 0 | Tank 159/159 Warrior 100/100 Mage 43/76 Healer 55/88
+  a chest (gold, stars 2): Feast Bell | Brute's Fist | Golem's Heart
+  gold +35
+  a feast: Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  Healer: Sanctuary becomes Veil
+  Mage: Lava Wave becomes Obsidian Wall
+  Warrior: Sunder becomes Stolen Thunder
+  Tank: Slam becomes Upheaval
+land 3 day 1 stop 1, level 11: fight: Void Larva 156, Void Larva 156, Void Larva 156, Voidtaken Goblin 164, Voidtaken Goblin 164, eating, unseen, weight 5.58 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 58 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Feast Bell
+  ambush -> won in 2 rounds, turns 13 and 1, repeats 1, flips 2, downs 0 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  the meal: Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 3): Healer: Short Wick | Tank: War Horn | Warrior: Great Long Spear
+  gold +10
+land 3 day 1 stop 2, level 11: fork | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 68 food 3 potions 3 dice 0 redraws 1 looks 1
+  takes Healer: Short Wick
+  fork (all shown): fight (food): Ghoul, Ghoul, Void Larva, Skeleton Archer, Skeleton Archer, watching | elite (food): Void Crawler, Void Crawler, Voidtaken Goblin, Void Larva (swift), Void Eye, sharpening | event spring
+    worth -0.139 -0.087 0.008
+  takes way 3: event spring
+  spring: bottle, Mage rolls 4/8, needs 10: graze -> potion 1+hurt 10% roller
+land 3 day 1 stop 3, level 11: place fox | Tank 166/166 Warrior 107/107 Mage 69/77 Healer 95/95 | gold 68 food 3 potions 4 dice 0 redraws 1 looks 1
+  fox: root gold 8, log gold 10, bush find potion, den gold 20+find food | Wolf 131, Wolf 131, Wolf 131, Wolf 131
+    the fox is gone: lost 1 of 1
+  leaves
+  Healer at level 12: Long Vigil | Long Dawn | Layered Ward, takes Long Dawn 2
+  Mage at level 12: Lucky Number | Spreading Fire | Twin Flame, takes Twin Flame 1
+  Warrior at level 12: Crowd Pleaser | Tag Team | Last Straw, takes Tag Team 1
+  Tank at level 12: Ringing Blow | Scarred Shield | Spiked Shield, takes Scarred Shield 3
+night before land 3 day 2 stop 1, level 12 | Tank 173/173 Warrior 107/107 Mage 73/77 Healer 95/95 | gold 68 food 3 potions 4 dice 0 redraws 1 looks 1
+  the trader has Mage: Black Ribbon | Tank: Long Candle | Blue Bottle | Thunder Jar
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Spectre 205, Void Tentacle 325, Void Larva 167, Void Eye 186, eating, unseen, weight 6.70 | Tank 173/173 Warrior 107/107 Mage 73/77 Healer 95/95 | gold 68 food 2 potions 4 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 16 and 3, repeats 1, flips 4, downs 0 | Tank 173/173 Warrior 107/107 Mage 68/77 Healer 95/95
+  the meal: Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95
+  a chest (wood, stars 3): Healer: Grey Cloak | Thunder Jar | Mage: Great Quick Wand
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 173/173 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 78 food 2 potions 4 dice 0 redraws 1 looks 1
+  takes Mage: Great Quick Wand
+  fork (all shown): shrine | place camp | trader
+    worth 0.000 0.010 0.000
+  takes way 2: place camp
+  camp: near gold 10, middle find potion, far gold 20+find purse | Trork Doctor Witch 164, Trork Doctor Witch 164, Trork Doctor Witch 164, Trork Doctor Witch 164
+    Tank opens near: rolls 15
+    near: gold 10
+    Tank opens middle: rolls 12
+    middle: find potion
+    a find: potion
+    the belt is full: gold +10
+    the lid: noises 1 of 3
+  leaves
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 7.75 | Tank 186/186 Warrior 114/114 Mage 84/84 Healer 96/96 | gold 98 food 2 potions 4 dice 0 redraws 1 looks 1
+  seen -> won in 4 rounds, turns 15 and 9, repeats 1, flips 2, downs 0 | Tank 186/186 Warrior 114/114 Mage 44/84 Healer 96/96
+  the meal: Tank 186/186 Warrior 114/114 Mage 61/84 Healer 96/96
+  a chest (iron, stars 3): Tank: Wall Shield | Mage: Spellbook | Healer: Great Lamp Staff
+  gold +25
+  Healer: Ward becomes Brave Face
+  Healer at level 14: Heads Up | Twin Mend | Long Dawn, takes Long Dawn 3
+  Mage: Black Hole becomes Sinkhole
+  Mage at level 14: Long Burn | Echo | Blast, takes Echo 3
+  Warrior: Heavy Blow becomes Coiled Blow
+  Warrior at level 14: Crowd Pleaser | Tag Team | Last Straw, takes Crowd Pleaser 2
+  Tank: Hold the Line becomes Answer in Kind
+  Tank at level 14: Ringing Blow | Shared Grit | Loose Stones, takes Shared Grit 1
+night before land 3 day 3 stop 1, level 14 | Tank 193/193 Warrior 120/120 Mage 73/84 Healer 102/102 | gold 123 food 3 potions 4 dice 0 redraws 1 looks 1
+  the trader has Mage: Empty Cup | Healer: Bell Mace | Firepot | Fog Bottle
+  takes Healer: Great Lamp Staff
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 3 stop 1, level 14: place seam | Tank 193/193 Warrior 120/120 Mage 73/84 Healer 102/102 | gold 123 food 2 potions 4 dice 0 redraws 1 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find purse | Skeleton Archer 186, Ghoul 186, Ghoul 186, Zombie 324
+  leaves
+land 3 day 3 stop 2, level 14: fight: Void Tentacle 395, Void Crawler 308, Void Larva 187, Void Eye 209, Void Necromancer 209, watching, unseen, weight 7.36 | Tank 193/193 Warrior 120/120 Mage 73/84 Healer 102/102 | gold 123 food 2 potions 4 dice 0 redraws 1 looks 1
+  ambush -> won in 2 rounds, turns 10 and 8, repeats 0, flips 1, downs 0 | Tank 158/193 Warrior 120/120 Mage 69/84 Healer 98/102
+  the meal: Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102
+  a chest (wood, stars 3): Mage: Crystal Staff | Firepot | Healer: Great Short Wick
+  gold +10
+land 3 day 3 stop 3, level 14: fork | Tank 193/193 Warrior 120/120 Mage 84/84 Healer 102/102 | gold 133 food 2 potions 4 dice 0 redraws 1 looks 1
+  takes Healer: Great Short Wick
+  fork (all shown): elite (purse): Void Fiend, Void Tentacle, Voidtaken Goblin, Void Larva, Void Eye (vengeful), watching | trader | fight (potion): Void Fiend, Void Spectre, Void Crawler, Void Larva, Void Eye, watching
+    worth -0.088 0.000 -0.091
+  takes way 2: trader
+  the trader has Healer: Grey Cloak | Mage: Black Ribbon | Fog Bottle | Thunder Jar
+  leaves
+night before land 3 day 4 stop 1, level 15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 133 food 2 potions 4 dice 0 redraws 1 looks 1
+  the trader has Healer: Lucky Coin | Tank: Heavy Mace | Smelling Salts | Thunder Jar
+  Tank: cook
+  Warrior: sharpen
+  Mage: scout
+  Healer: watch
+land 3 day 4 stop 1, level 15: boss: Void Guardian 994, Void Spectre 272, Voidtaken Goblin 222, Void Larva 223, Void Eye 247, weight 10.15 | Tank 200/200 Warrior 121/121 Mage 91/91 Healer 109/109 | gold 133 food 1 potions 4 dice 0 redraws 1 looks 1
+  seen -> won in 4 rounds, turns 20 and 11, repeats 1, flips 6, downs 0 | Tank 148/200 Warrior 116/121 Mage 62/91 Healer 98/109
+  gold +35
+run coop: won, 30 stops, lost at -, minutes 118.41166666666665
+brings home timber 30 stone 39 crystal 34
+run coop, seed 28 THINGS=1 RD.HOME=1 base=all meals=roast+stew bottles=Fog_Bottle+Blue_Bottle weapons=Warrior:Twin_Daggers,Healer:Lamp_Staff relics=Void_Eye+Chief's_Horn turn=trader burdens=chests+bosses lands=6
+  Healer: Revival becomes Noon
+  Mage: Inferno becomes Home Fire
+  Warrior: Execute becomes Old Wounds
+  Tank: Shield Bash becomes Shield Throw
+land 1 day 1 stop 1, level 2: fight: Zombie 89, Zombie 89, Skeleton Archer 66, eating, weight 0.65 | Tank 106/106 Warrior 81/81 Mage 63/63 Healer 75/75 | gold 0 food 3 potions 0 dice 0 redraws 0 looks 1
+  ambush -> won in 4 rounds, turns 14 and 6, repeats 4, flips 2, downs 0 | Tank 93/106 Warrior 74/81 Mage 45/63 Healer 75/75
+  a chest (wood, stars 1): Tank: Rice Bowl | Warrior: Glass Ring | Healer: Red Cord
+  gold +10
+land 1 day 1 stop 2, level 2: fork | Tank 93/106 Warrior 74/81 Mage 45/63 Healer 75/75 | gold 10 food 3 potions 0 dice 0 redraws 0 looks 1
+  takes Tank: Rice Bowl
+  fork (all shown): fight (food): Wolf, Wolf, Trork Warrior, sharpening | place fox
+    worth -0.100 0.071
+  takes way 2: place fox
+  fox: root gold 8, log gold 10, bush find potion, den gold 20+find potion | Wolf 59, Wolf 59, Wolf 59
+    root: gold 8
+    log: gold 10
+    bush: find potion
+    a find: potion
+  leaves
+land 1 day 1 stop 3, level 2: place camp | Tank 93/106 Warrior 74/81 Mage 45/63 Healer 75/75 | gold 28 food 3 potions 1 dice 0 redraws 0 looks 1
+  camp: near gold 10, middle find page, far gold 20+find purse | Trork Warrior 81, Trork Doctor Witch 66, Trork Doctor Witch 66
+    Healer opens near: rolls 5
+    near: gold 10
+    the lid: noises 1 of 3
+  ambush -> won in 2 rounds, turns 9 and 3, repeats 1, flips 0, downs 0 | Tank 93/106 Warrior 62/81 Mage 45/63 Healer 75/75
+  a chest (wood, stars 3): Smelling Salts | Healer: Grey Cloak | Mage: Empty Cup
+  gold +10
+    a find: page
+    a find: purse
+night before land 1 day 2 stop 1, level 2 | Tank 100/106 Warrior 72/81 Mage 54/63 Healer 75/75 | gold 86 food 3 potions 0 dice 0 redraws 1 looks 1
+  the trader has Mage: Spellbook | Healer: Red Cord | Thunder Jar | Smelling Salts
+  takes Smelling Salts
+  buys a potion for 30
+  Tank: cook
+  Warrior: sharpen
+  Mage: sleep (63/63, flips 2)
+  Healer: scout
+land 1 day 2 stop 1, level 2: fight: Ghoul 100, Fen Stalker 98, Skeleton Archer 100, eating, unseen, weight 0.95 | Tank 100/106 Warrior 72/81 Mage 63/63 Healer 75/75 | gold 56 food 2 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 13 and 6, repeats 1, flips 2, downs 0 | Tank 105/106 Warrior 81/81 Mage 63/63 Healer 75/75
+  the meal: Tank 106/106 Warrior 81/81 Mage 63/63 Healer 75/75
+  a chest (wood, stars 2): Firepot | Thunder Jar | Tank: Heavy Mace
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 106/106 Warrior 81/81 Mage 63/63 Healer 75/75 | gold 66 food 2 potions 1 dice 0 redraws 1 looks 1
+  takes Firepot
+  fork (all shown): elite (purse): Trork Doctor Witch, Trork Warrior (regenerating), Trork Sentry, sharpening | shrine
+    worth -0.060 0.000
+  takes way 2: shrine
+  shrine: kneel | Tank 106/106 Warrior 81/81 Mage 63/63 Healer 75/75
+  leaves
+land 1 day 2 stop 3, level 3: mini: Aberrant Brute 220, Zombie 158, Zombie 158, weight 1.73 | Tank 113/113 Warrior 82/82 Mage 70/70 Healer 76/76 | gold 66 food 2 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 5 rounds, turns 21 and 14, repeats 0, flips 0, downs 0 | Tank 48/113 Warrior 69/82 Mage 70/70 Healer 76/76
+  a chest (iron, stars 3): Mage: Spellbook | Tank: Grudge Club | Healer: Hymn Book
+  gold +25
+  Healer at level 3: Long Dawn | Prism | No Bad Roll | Twin Mend, takes No Bad Roll 1
+  Healer at level 4: Twin Mend | Herbalist | Long Dawn | No Bad Roll, takes No Bad Roll 2
+  Mage at level 3: Echo | Odds and Evens | Twin Flame | Lucky Number, takes Echo 1
+  Mage at level 4: Frozen Die | Long Burn | Echo | Lucky Number, takes Echo 2
+  Warrior at level 3: Hot Blood | Painted Die | Never Twice | Crowd Pleaser, takes Crowd Pleaser 1
+  Warrior at level 4: Hot Blood | Last Straw | Riposte | Painted Die, takes Painted Die 1
+  Tank at level 3: Goad | Shared Grit | Loud Voice | Ringing Blow, takes Goad 1
+  Tank at level 4: Shared Grit | Loud Voice | Watchman | Goad, takes Shared Grit 1
+night before land 1 day 3 stop 1, level 4 | Tank 90/126 Warrior 82/88 Mage 70/70 Healer 82/82 | gold 91 food 3 potions 1 dice 0 redraws 1 looks 1
+  the trader has Healer: Grey Cloak | Mage: Black Ribbon | Firepot | Thunder Jar
+  takes Mage: Spellbook
+  buys Healer: Grey Cloak for 60
+  Tank: sleep (126/126, flips 2)
+  Warrior: cook
+  Mage learns Echo III
+  Mage: train
+  Healer: scout
+land 1 day 3 stop 1, level 4: place ruin | Tank 126/126 Warrior 82/88 Mage 70/70 Healer 82/82 | gold 31 food 2 potions 1 dice 0 redraws 1 looks 1
+  ruin: ledge gold 8, loft find food, top view | Ghoul 143, Skeleton Archer 143, Wolf 128
+    the long way up
+    ledge: gold 8
+    loft: find food
+    a find: food
+    top: view
+  leaves
+land 1 day 3 stop 2, level 4: trader | Tank 126/126 Warrior 82/88 Mage 70/70 Healer 82/82 | gold 39 food 3 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Thorn Collar | Tank: Wall Shield | Thunder Jar | Firepot
+  buys Warrior: Thorn Collar for 36
+  leaves
+land 1 day 3 stop 3, level 4: fork | Tank 126/126 Warrior 82/88 Mage 70/70 Healer 82/82 | gold 3 food 3 potions 1 dice 0 redraws 1 looks 1
+  fork (all shown): event hermit | place seam
+    worth 0.096 0.002
+  takes way 1: event hermit
+  hermit: listen, Mage rolls 5/8, needs 10: graze -> lesson 1+mana -25% each
+  Tank learns Goad II
+night before land 1 day 4 stop 1, level 5 | Tank 133/133 Warrior 91/95 Mage 77/77 Healer 83/83 | gold 3 food 3 potions 1 dice 0 redraws 1 looks 1
+  the trader has Tank: Grudge Club | Mage: Dancing Shoes | Firepot | Thunder Jar
+  Tank: cook
+  Warrior learns Crowd Pleaser II
+  Warrior: train
+  Mage: sharpen
+  Healer: scout
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior 158, Trork Sentry 130, Trork Doctor Witch 115, weight 3.62 | Tank 133/133 Warrior 91/95 Mage 77/77 Healer 83/83 | gold 3 food 2 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 7 rounds, turns 28 and 23, repeats 6, flips 3, downs 0 | Tank 29/133 Warrior 48/95 Mage 66/77 Healer 63/83
+  a chest (gold, stars 2): Golem's Heart | Bear Claw | Stone Crown
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Mend becomes Firefly
+  Healer at level 6: Fortune | Long Dawn | Twin Mend | No Bad Roll, takes Fortune 1
+  Mage: Explosion becomes Up in Flames
+  Mage at level 6: Odds and Evens | Lucky Number | Frozen Die | Overdraw, takes Frozen Die 1
+  Warrior: Heavy Blow becomes Rodeo
+  Warrior at level 6: Crowd Pleaser | Painted Die | Last Straw | Torn Ground, takes Torn Ground 1
+  Tank: Bulwark becomes Wide Shield
+  Tank at level 6: Shared Grit | Watchman | Ringing Blow | Scarred Shield, takes Shared Grit 2
+home before land 2 day 1 stop 1, level 6 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 38 food 3 potions 0 dice 0 redraws 1 looks 1
+  takes Golem's Heart
+land 2 day 1 stop 1, level 6: fight: Goblin Scrapper 94, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Miner 169, asleep, unseen, weight 3.54 | Tank 149/149 Warrior 104/104 Mage 86/86 Healer 98/98 | gold 38 food 3 potions 0 dice 0 redraws 1 looks 1
+  ambush -> won in 2 rounds, turns 8 and 7, repeats 0, flips 0, downs 0 | Tank 149/149 Warrior 44/104 Mage 86/86 Healer 98/98
+  the meal: Tank 149/149 Warrior 65/104 Mage 86/86 Healer 98/98
+  a chest (wood, stars 3): Mage: Long Candle | Tank: Wall Shield | Healer: Great Grey Cloak
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 149/149 Warrior 65/104 Mage 86/86 Healer 98/98 | gold 48 food 3 potions 0 dice 0 redraws 1 looks 1
+  takes Mage: Long Candle
+  fork (all shown): shrine | fight (gold): Goblin Miner, Goblin Scrapper, Goblin Scrapper, Goblin Lobber, Goblin Lobber, eating | trader
+    worth 0.048 -0.099 0.030
+  takes way 1: shrine
+  shrine: kneel | Tank 149/149 Warrior 91/104 Mage 86/86 Healer 98/98
+  leaves
+land 2 day 1 stop 3, level 6: place seam | Tank 149/149 Warrior 91/104 Mage 86/86 Healer 98/98 | gold 48 food 3 potions 0 dice 0 redraws 1 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find potion | Ghoul 112, Skeleton Archer 112, Ghoul 112, Skeleton Archer 112
+    Tank strikes deep: rolls 20, 3 of 6
+    Tank strikes deep: rolls 14, 5 of 6
+    Tank strikes deep: rolls 2
+    the roof: shakes 1 of 2
+    stones on Tank (134/149)
+    Tank strikes deep: rolls 17, 6 of 6
+    deep: gold 30+find potion
+    a find: potion
+  leaves
+night before land 2 day 2 stop 1, level 7 | Tank 149/156 Warrior 105/111 Mage 87/87 Healer 99/99 | gold 78 food 3 potions 1 dice 0 redraws 1 looks 1
+  the trader has Tank: Grudge Club | Warrior: Lucky Coin | Thunder Jar | Firepot
+  buys Tank: Grudge Club for 60
+  Tank: cook
+  Warrior learns Crowd Pleaser III
+  Warrior: train
+  Mage: sharpen
+  Healer: scout
+land 2 day 2 stop 1, level 7: fight: Goblin Mace 261, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Scrapper 89, watching, unseen, weight 4.09 | Tank 149/156 Warrior 105/111 Mage 87/87 Healer 99/99 | gold 18 food 2 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 1 rounds, turns 5 and 1, repeats 0, flips 3, downs 0 | Tank 121/156 Warrior 77/111 Mage 87/87 Healer 99/99
+  the meal: Tank 152/156 Warrior 99/111 Mage 87/87 Healer 99/99
+  a chest (wood, stars 3): Mage: Empty Cup | Healer: Iron Boots | Warrior: Great Twin Daggers
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 152/156 Warrior 99/111 Mage 87/87 Healer 99/99 | gold 28 food 2 potions 1 dice 0 redraws 1 looks 1
+  takes Warrior: Great Twin Daggers
+  fork (all shown): elite (potion): Goblin Guardian, Goblin Burner (regenerating), Goblin Scrapper, Goblin Scrapper, Goblin Lobber, sharpening | shrine | event saint
+    worth -0.059 0.028 0.060
+  takes way 3: event saint
+  saint: candle -> flip 1 each
+  Healer at level 8: No Bad Roll | Radiance | Prism | Keep the Change, takes Prism 1
+  Mage at level 8: Overdraw | Odds and Evens | Frozen Die | Lucky Number, takes Lucky Number 1
+  Warrior at level 8: Torn Ground | One-Two | Last Straw | Painted Die, takes Last Straw 1
+  Tank at level 8: Ringing Blow | Scarred Shield | Goad | Watchman, takes Goad 3
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 6.12 | Tank 159/163 Warrior 104/117 Mage 93/93 Healer 105/105 | gold 28 food 2 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 5 rounds, turns 20 and 18, repeats 1, flips 1, downs 0 | Tank 55/163 Warrior 55/117 Mage 31/93 Healer 31/105
+  a chest (iron, stars 3): Tank: Heavy Mace | Warrior: Long Spear | Mage: Great Spellbook
+  gold +25
+  Healer: Smite becomes Reckoning
+  Mage: Fireball becomes Meteor
+  Warrior: Cleave becomes Red Harvest
+  Tank: Bastion becomes Giant
+night before land 2 day 3 stop 1, level 9 | Tank 118/176 Warrior 91/124 Mage 63/94 Healer 69/106 | gold 53 food 3 potions 1 dice 0 redraws 1 looks 1
+  the trader has Healer: Lucky Coin | Warrior: Dancing Shoes | Firepot | Thunder Jar
+  takes Mage: Great Spellbook
+  Tank: sleep (176/176, flips 3)
+  Warrior: sleep (124/124, flips 4)
+  Mage: scout
+  Healer: sleep (106/106, flips 2)
+land 2 day 3 stop 1, level 9: place stones | Tank 176/176 Warrior 124/124 Mage 63/94 Healer 106/106 | gold 53 food 3 potions 1 dice 0 redraws 1 looks 1
+  stones: three gold 8, four gold 10, five find food, six gold 15+find potion | Zombie 196, Zombie 196, Zombie 196, Zombie 196
+    three: gold 8
+    four: gold 10
+    five: find food
+    a find: food
+    six: gold 15+find potion
+    a find: potion
+    the belt is full: gold +10
+  leaves
+land 2 day 3 stop 2, level 9: trader | Tank 176/176 Warrior 124/124 Mage 63/94 Healer 106/106 | gold 96 food 4 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Dancing Shoes | Tank: Iron Boots | Thunder Jar | Firepot
+  leaves
+land 2 day 3 stop 3, level 9: fork | Tank 176/176 Warrior 124/124 Mage 63/94 Healer 106/106 | gold 96 food 4 potions 1 dice 0 redraws 1 looks 1
+  fork (all shown): place fox | shrine | fight (lesson): Goblin Mace, Goblin Guardian, Goblin Scrapper, Goblin Scrapper, Goblin Lobber, watching
+    worth 0.018 0.026 -0.045
+  takes way 2: shrine
+  shrine: kneel | Tank 176/176 Warrior 124/124 Mage 87/94 Healer 106/106
+  leaves
+  Healer at level 10: Prism | Long Dawn | Radiance | No Bad Roll, takes No Bad Roll 3
+  Mage at level 10: Frozen Die | Spreading Fire | Blast | Overdraw, takes Overdraw 1
+  Warrior at level 10: Torn Ground | One-Two | Aftershock | Last Straw, takes Last Straw 2
+  Tank at level 10: Shared Grit | Close Ranks | Spiked Shield | Loose Stones, takes Shared Grit 3
+night before land 2 day 4 stop 1, level 10 | Tank 183/183 Warrior 124/124 Mage 97/100 Healer 112/112 | gold 96 food 4 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Short Wick | Tank: Heavy Mace | Firepot | Thunder Jar
+  Tank: cook
+  Warrior learns Painted Die II
+  Warrior: train
+  Mage: sharpen
+  Healer: scout
+land 2 day 4 stop 1, level 10: boss: Feastmaster 717, Goblin Guardian 323, Goblin Scrapper 135, Goblin Lobber 182, weight 5.57 | Tank 183/183 Warrior 124/124 Mage 97/100 Healer 112/112 | gold 96 food 3 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 5 rounds, turns 19 and 13, repeats 1, flips 1, downs 0 | Tank 183/183 Warrior 90/124 Mage 34/100 Healer 44/112
+  a chest (gold, stars 3): Feast Bell | Thorn Rose | Bear Claw
+  gold +35
+  a feast: Tank 159/159 Warrior 100/100 Mage 76/76 Healer 88/88
+  Healer: Ward becomes Soak
+  Mage: Lava Wave becomes Ashfall
+  Warrior: Sunder becomes Crackplate
+  Tank: Hold the Line becomes Answer in Kind
+home before land 3 day 1 stop 1, level 11 | Tank 166/166 Warrior 107/107 Mage 77/77 Healer 95/95 | gold 131 food 4 potions 1 dice 0 redraws 1 looks 1
+  takes Feast Bell
+land 3 day 1 stop 1, level 11: fight: Void Tentacle 312, Voidtaken Goblin 164, Voidtaken Goblin 164, Void Larva 156, Void Eye 186, sharpening, unseen, weight 4.92 | Tank 199/199 Warrior 140/140 Mage 110/110 Healer 128/128 | gold 131 food 4 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 3 rounds, turns 12 and 8, repeats 0, flips 1, downs 0 | Tank 113/199 Warrior 86/140 Mage 76/110 Healer 94/128
+  the meal: Tank 153/199 Warrior 114/140 Mage 98/110 Healer 120/128
+  a chest (wood, stars 3): Warrior: Battleaxe | Thunder Jar | Healer: Great Grey Cloak
+  gold +10
+land 3 day 1 stop 2, level 11: fork | Tank 153/199 Warrior 114/140 Mage 98/110 Healer 120/128 | gold 141 food 4 potions 1 dice 0 redraws 1 looks 1
+  takes Healer: Great Grey Cloak
+  fork (all shown): place fox | elite (purse): Void Larva, Void Larva, Void Larva (regenerating), Voidtaken Goblin, Voidtaken Goblin, watching | fight (food): Ghoul, Ghoul, Void Larva, Skeleton Archer, Skeleton Archer, asleep
+    worth 0.018 -0.108 -0.088
+  takes way 1: place fox
+  fox: root gold 8, log gold 10, bush find potion, den gold 20+find potion | Wolf 131, Wolf 131, Wolf 131, Wolf 131
+    root: gold 8
+    log: gold 10
+    bush: find potion
+    a find: potion
+    the belt is full: gold +10
+  leaves
+land 3 day 1 stop 3, level 11: place seam | Tank 153/199 Warrior 114/140 Mage 98/110 Healer 120/128 | gold 169 food 4 potions 1 dice 0 redraws 1 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find food | Zombie 263, Zombie 263, Zombie 263, Zombie 263
+    Warrior strikes deep: rolls 16, 3 of 6
+    Warrior strikes deep: rolls 10, 5 of 6
+    Warrior strikes deep: rolls 11, 6 of 6
+    deep: gold 30+find food
+    a find: food
+  leaves
+  Healer at level 12: Prism | Radiance | Fortune | Long Dawn, takes Radiance 1
+  Mage at level 12: Overdraw | Lucky Number | Odds and Evens | Jackpot, takes Jackpot 1
+  Warrior at level 12: Tag Team | One-Two | Torn Ground | Never Twice, takes Torn Ground 2
+  Tank at level 12: Loose Stones | Anchor | Ringing Blow | Spiked Shield, takes Anchor 1
+night before land 3 day 2 stop 1, level 12 | Tank 182/206 Warrior 127/140 Mage 104/110 Healer 124/128 | gold 199 food 5 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Lucky Coin | Healer: Hymn Book | Thunder Jar | Firepot
+  Tank: sleep (206/206, flips 3)
+  Warrior: cook
+  Mage: sharpen
+  Healer: scout
+land 3 day 2 stop 1, level 12: fight: Void Spectre 205, Void Crawler 261, Voidtaken Goblin 164, Void Larva 167, Void Eye 186, eating, unseen, weight 4.82 | Tank 206/206 Warrior 127/140 Mage 104/110 Healer 124/128 | gold 199 food 4 potions 1 dice 0 redraws 1 looks 1
+  ambush -> won in 2 rounds, turns 9 and 7, repeats 0, flips 2, downs 0 | Tank 206/206 Warrior 127/140 Mage 104/110 Healer 124/128
+  the meal: Tank 206/206 Warrior 140/140 Mage 110/110 Healer 128/128
+  a chest (wood, stars 3): Warrior: Black Ribbon | Mage: Glass Ring | Tank: Great Grudge Club
+  gold +10
+land 3 day 2 stop 2, level 12: fork | Tank 206/206 Warrior 140/140 Mage 110/110 Healer 128/128 | gold 209 food 4 potions 1 dice 0 redraws 1 looks 1
+  takes Tank: Great Grudge Club
+  fork (all shown): fight (lesson): Voidtaken Goblin, Voidtaken Goblin, Void Crawler, Void Eye, Void Necromancer, sharpening | event climber | elite (page): Void Spectre, Void Spectre, Void Tentacle (splitting), Void Larva, Void Eye, sharpening
+    worth -0.102 0.060 -0.071
+  takes way 2: event climber
+  climber: bury -> flip 1 each
+land 3 day 2 stop 3, level 13: mini: Voidtaken Bear 435, Voidtaken Goblin 209, Void Larva 198, Void Larva 198, Void Eye 235, weight 6.08 | Tank 219/219 Warrior 147/147 Mage 117/117 Healer 129/129 | gold 209 food 4 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 3 rounds, turns 13 and 12, repeats 1, flips 0, downs 0 | Tank 124/219 Warrior 75/147 Mage 34/117 Healer 57/129
+  the meal: Tank 168/219 Warrior 104/147 Mage 57/117 Healer 83/129
+  a chest (iron, stars 3): Healer: Hymn Book | Tank: Wall Shield | Healer: Great Lamp Staff
+  gold +25
+  Healer: Sanctuary becomes Veil
+  Healer at level 14: Long Vigil | Long Dawn | Fortune | Rainbow, takes Fortune 2
+  Mage: Black Hole becomes Sinkhole
+  Mage at level 14: Lucky Number | Odds and Evens | Blast | Overdraw, takes Overdraw 2
+  Warrior: Shatter becomes Broken Die
+  Warrior at level 14: Riposte | Torn Ground | One-Two | Never Twice, takes Torn Ground 3
+  Tank: Slam becomes Broken Ground
+  Tank at level 14: Anchor | Close Ranks | Watchman | Ringing Blow, takes Close Ranks 1
+night before land 3 day 3 stop 1, level 14 | Tank 200/226 Warrior 131/153 Mage 87/117 Healer 111/135 | gold 234 food 5 potions 1 dice 0 redraws 1 looks 1
+  the trader has Warrior: Battleaxe | Healer: Hymn Book | Thunder Jar | Firepot
+  takes Healer: Great Lamp Staff
+  Tank: sleep (226/226, flips 3)
+  Warrior: cook
+  Mage: sleep (117/117, flips 3)
+  Healer: scout
+land 3 day 3 stop 1, level 14: place camp | Tank 226/226 Warrior 131/153 Mage 117/117 Healer 111/135 | gold 234 food 4 potions 1 dice 0 redraws 1 looks 1
+  camp: near gold 10, middle find purse, far gold 20+find food | Trork Doctor Witch 186, Trork Warrior 290, Trork Warrior 290, Trork Warrior 290
+    Tank opens near: rolls 16
+    near: gold 10
+    a careless step: noises 1 of 3
+    Tank opens middle: rolls 2
+    middle: find purse
+    a find: purse
+    the lid: noises 2 of 3
+  leaves
+land 3 day 3 stop 2, level 14: trader | Tank 226/226 Warrior 131/153 Mage 117/117 Healer 111/135 | gold 262 food 4 potions 1 dice 0 redraws 1 looks 1
+  the trader has Tank: Mirror Shard | Mage: Crystal Staff | Thunder Jar | Firepot
+  leaves
+land 3 day 3 stop 3, level 14: fork | Tank 226/226 Warrior 131/153 Mage 117/117 Healer 111/135 | gold 262 food 4 potions 1 dice 0 redraws 1 looks 1
+  fork (all shown): trader | elite (food): Void Fiend, Voidtaken Goblin, Voidtaken Goblin, Void Larva, Void Necromancer (splitting), sharpening | shrine
+    worth 0.000 -0.073 0.040
+  takes way 3: shrine
+  shrine: kneel | Tank 226/226 Warrior 153/153 Mage 117/117 Healer 135/135
+  leaves
+night before land 3 day 4 stop 1, level 15 | Tank 233/233 Warrior 154/154 Mage 124/124 Healer 142/142 | gold 262 food 4 potions 1 dice 0 redraws 1 looks 1
+  the trader has Tank: Dancing Shoes | Healer: Black Ribbon | Thunder Jar | Firepot
+  Tank: cook
+  Warrior: scout
+  Mage: talk with Healer (bond 1)
+land 3 day 4 stop 1, level 15: boss: Void Guardian 994, Void Spectre 272, Voidtaken Goblin 222, Void Larva 223, Void Eye 247, weight 8.10 | Tank 233/233 Warrior 154/154 Mage 124/124 Healer 142/142 | gold 262 food 3 potions 1 dice 0 redraws 1 looks 1
+  seen -> won in 5 rounds, turns 18 and 14, repeats 2, flips 0, downs 0 | Tank 213/233 Warrior 154/154 Mage 82/124 Healer 100/142
+  gold +35
+run coop: won, 30 stops, lost at -, minutes 106.66999999999997
+brings home timber 44 stone 39 crystal 35
+run coop, seed 29 THINGS=1 RD.HOME=1 SLIP=0.5 base=all meals=tea+soup bottles=2 weapons=Mage:Spellbook relics=Stone_Crown turn=elite burdens=haste+elites+night+bosses+dice+falls+late+chests
+  Healer: Revival becomes Noon
+  Mage: Inferno becomes Endless Fire
+  Warrior: Heavy Blow becomes Coiled Blow
+  Tank: Bastion becomes Fortress
+land 1 day 1 stop 1, level 2: fight: Zombie 89, Zombie 89, Skeleton Archer (armoured) 116, sharpening, weight 0.97 | Tank 91/91 Warrior 66/66 Mage 48/48 Healer 60/60 | gold 0 food 3 potions 2 dice 0 redraws 0 looks 1
+  caught -> won in 7 rounds, turns 27 and 15, repeats 1, flips 3, downs 0 | Tank 90/91 Warrior 66/66 Mage 40/48 Healer 45/60
+  a chest (wood, stars 2): Healer: Red Cord | Warrior: Short Wick | Tank: Rice Bowl
+  gold +10
+land 1 day 1 stop 2, level 2: fork | Tank 90/91 Warrior 66/66 Mage 40/48 Healer 45/60 | gold 10 food 3 potions 2 dice 0 redraws 0 looks 1
+  takes Healer: Red Cord
+  fork (all shown): elite (purse): Trork Sentry (armoured), Trork Warrior, Wolf, watching | place camp
+    worth -0.029 0.110
+  takes way 2: place camp
+  camp: near gold 10, middle find food, far gold 20+find potion | Trork Warrior 81, Trork Doctor Witch 66, Trork Warrior 81
+    Warrior opens near: rolls 2
+    near: gold 10
+    the lid: noises 1 of 3
+  ambush -> won in 4 rounds, turns 17 and 10, repeats 5, flips 0, downs 0 | Tank 66/91 Warrior 39/66 Mage 40/48 Healer 45/60
+  a chest (wood, stars 1): Warrior: Black Ribbon | Tank: Grudge Club | Mage: Lucky Coin
+  gold +10
+    a find: food
+    a find: potion
+land 1 day 1 stop 3, level 2: place stones | Tank 66/91 Warrior 39/66 Mage 40/48 Healer 45/60 | gold 50 food 4 potions 3 dice 0 redraws 0 looks 1
+  takes Warrior: Black Ribbon
+  stones: three gold 8, four gold 10, five find food, six gold 15+find page | Zombie 89, Zombie 89, Zombie 89
+    three: gold 8
+    four: gold 10
+    five: find food
+    a find: food
+    six: gold 15+find page
+    a find: page
+  leaves
+night before land 1 day 2 stop 1, level 2 | Tank 79/91 Warrior 53/66 Mage 44/48 Healer 53/60 | gold 83 food 5 potions 3 dice 0 redraws 1 looks 1
+  the trader has Warrior: Battleaxe | Tank: Heavy Mace | Smelling Salts | Firepot
+  buys Smelling Salts for 25
+  Tank: cook
+  Warrior: sleep (66/66, flips 1)
+  Mage: sharpen
+  Healer: scout
+land 1 day 2 stop 1, level 2: fight: Fen Stalker (armoured) 172, Fen Stalker 98, Spider 111, watching, unseen, weight 1.60 | Tank 91/91 Warrior 66/66 Mage 48/48 Healer 60/60 | gold 58 food 4 potions 3 dice 0 redraws 1 looks 1
+  ambush -> won in 8 rounds, turns 32 and 17, repeats 6, flips 2, downs 0 | Tank 63/91 Warrior 66/66 Mage 48/48 Healer 60/60
+  the meal: Tank 81/91 Warrior 66/66 Mage 48/48 Healer 60/60
+  a chest (wood, stars 2): Blue Bottle | Tank: Ember Ring | Mage: Mirror Shard
+  gold +10
+land 1 day 2 stop 2, level 2: fork | Tank 81/91 Warrior 66/66 Mage 48/48 Healer 60/60 | gold 68 food 4 potions 2 dice 0 redraws 1 looks 1
+  takes Blue Bottle
+  fork (all shown): event runaway | shrine
+    worth 0.005 0.030
+  takes way 2: shrine
+  shrine: kneel | Tank 91/91 Warrior 66/66 Mage 48/48 Healer 60/60
+  leaves
+land 1 day 2 stop 3, level 3: mini: Hedera 192, Root Spirit (splitting) 106, Root Spirit 106, weight 1.55 | Tank 98/98 Warrior 67/67 Mage 55/55 Healer 61/61 | gold 68 food 4 potions 2 dice 0 redraws 1 looks 1
+  caught -> won in 8 rounds, turns 33 and 26, repeats 6, flips 1, downs 0 | Tank 98/98 Warrior 67/67 Mage 41/55 Healer 61/61
+  a chest (iron, stars 2): Warrior: Twin Daggers | Tank: Heavy Mace | Healer: Hymn Book
+  gold +25
+  Healer at level 3: Twin Mend | Radiance | No Bad Roll | Heads Up, takes Heads Up 1
+  Healer at level 4: Long Vigil | Radiance | Heads Up | Long Dawn, takes Radiance 1
+  Mage at level 3: Echo | Spreading Fire | Twin Flame | Frozen Die, takes Twin Flame 1
+  Mage at level 4: Spreading Fire | Long Burn | Twin Flame | Odds and Evens, takes Twin Flame 2
+  Warrior at level 3: Hot Blood | Riposte | Never Twice | Torn Ground, takes Torn Ground 1
+  Warrior at level 4: Last Straw | Hot Blood | Riposte | One-Two, takes Last Straw 1
+  Tank at level 3: Scarred Shield | Goad | Watchman | Ringing Blow, takes Ringing Blow 1
+  Tank at level 4: Watchman | Ringing Blow | Goad | Shared Grit, takes Shared Grit 1
+land 1 day 3 stop 1, level 4: event toll | Tank 111/111 Warrior 73/73 Mage 41/55 Healer 67/67 | gold 93 food 5 potions 2 dice 0 redraws 1 looks 1
+  takes Warrior: Twin Daggers
+  toll: pay -> ways 2
+land 1 day 3 stop 2, level 4: elite: Root Spirit 156, Trork Doctor Witch 143, Trork Warrior (vengeful) 199, eating, weight 1.67 | Tank 111/111 Warrior 73/73 Mage 41/55 Healer 67/67 | gold 78 food 5 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 10 rounds, turns 39 and 26, repeats 9, flips 0, downs 0 | Tank 74/111 Warrior 73/73 Mage 55/55 Healer 67/67
+  a chest (iron, stars 2): Tank: Rice Bowl | Mage: Glass Ring | Warrior: Long Candle
+  gold +20
+    a find: purse
+  Tank learns Ringing Blow II
+land 1 day 3 stop 3, level 4: fork | Tank 74/111 Warrior 73/73 Mage 55/55 Healer 67/67 | gold 116 food 5 potions 2 dice 0 redraws 1 looks 1
+  takes Tank: Rice Bowl
+  takes Mage: Glass Ring
+  fork (all shown): event runaway | trader | fight (gold): Trork Sentry, Trork Sentry, Mosshorn (swift), eating
+    worth 0.005 0.000 -0.070
+  takes way 1: event runaway
+  runaway: drive -> gold 10
+night before land 1 day 4 stop 1, level 5 | Tank 99/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 126 food 5 potions 2 dice 0 redraws 1 looks 1
+  the trader has Healer: Long Candle | Tank: Mirror Shard | Thunder Jar | Firepot
+  Tank: sleep (118/118, flips 1)
+  Warrior learns Torn Ground II
+  Warrior: train
+  Mage: sharpen
+  Healer: scout
+land 1 day 4 stop 1, level 5: boss: Trork Chieftain 559, Trork Warrior 158, Trork Sentry 130, Trork Doctor Witch (armoured) 201, weight 4.67 | Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68 | gold 126 food 5 potions 2 dice 0 redraws 1 looks 1
+  caught -> won in 8 rounds, turns 31 and 28, repeats 2, flips 2, downs 0 | Tank 56/118 Warrior 69/80 Mage 41/62 Healer 54/68
+  a chest (gold, stars 2): Chief's Horn | Feast Bell | Brute's Fist
+  gold +35
+  a feast: Tank 118/118 Warrior 80/80 Mage 62/62 Healer 68/68
+  Healer: Smite becomes Change of Heart
+  Healer at level 6: Radiance | Heads Up | Long Vigil | Twin Mend, takes Long Vigil 1
+  Mage: Fireball becomes Ember Swarm
+  Mage at level 6: Twin Flame | Spreading Fire | Odds and Evens | Overdraw, takes Spreading Fire 1
+  Warrior: Execute becomes Old Wounds
+  Warrior at level 6: One-Two | Aftershock | Tag Team | Riposte, takes Aftershock 1
+  Tank: Shield Bash becomes Battering Ram
+  Tank at level 6: Scarred Shield | Ringing Blow | Spiked Shield | Watchman, takes Spiked Shield 1
+home before land 2 day 1 stop 1, level 6 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 161 food 5 potions 2 dice 0 redraws 1 looks 1
+  takes Chief's Horn
+land 2 day 1 stop 1, level 6: fight: Goblin Guardian 217, Goblin Lobber (regenerating) 126, Goblin Scrapper 94, Goblin Scrapper 94, Goblin Scrapper 94, eating, unseen, weight 5.09 | Tank 125/125 Warrior 80/80 Mage 62/62 Healer 74/74 | gold 161 food 5 potions 2 dice 0 redraws 1 looks 1
+  ambush -> won in 4 rounds, turns 15 and 8, repeats 0, flips 0, downs 0 | Tank 123/125 Warrior 80/80 Mage 62/62 Healer 65/74
+  a chest (wood, stars 2): Warrior: Ember Ring | Fog Bottle | Mage: Grey Cloak
+  gold +10
+land 2 day 1 stop 2, level 6: fork | Tank 123/125 Warrior 80/80 Mage 62/62 Healer 65/74 | gold 171 food 5 potions 2 dice 0 redraws 1 looks 1
+  takes Fog Bottle
+  fork (all shown): fight (gold): Goblin Miner, Goblin Scrapper, Goblin Scrapper (vengeful), Goblin Lobber, Goblin Lobber, sharpening | trader | event hermit | shrine
+    worth -0.130 0.030 0.082 0.026
+  takes way 3: event hermit
+  hermit: listen, Mage rolls 15/15, needs 10: hit -> lesson 1
+  Tank learns Ringing Blow III
+land 2 day 1 stop 3, level 6: place seam | Tank 123/125 Warrior 80/80 Mage 62/62 Healer 65/74 | gold 171 food 5 potions 2 dice 0 redraws 1 looks 1
+  seam: thin gold 8, thick gold 20, deep gold 30+find page | Skeleton Archer 112, Skeleton Archer 112, Skeleton Archer 112, Skeleton Archer 112
+    Warrior strikes deep: rolls 12, 2 of 6
+    Warrior strikes deep: rolls 6, 4 of 6
+    Warrior strikes deep: rolls 19, 6 of 6
+    deep: gold 30+find page
+    a find: page
+  leaves
+night before land 2 day 2 stop 1, level 7 | Tank 131/132 Warrior 87/87 Mage 63/63 Healer 71/75 | gold 201 food 5 potions 2 dice 0 redraws 2 looks 1
+  the trader has Tank: Empty Cup | Healer: Lucky Coin | Firepot | Blue Bottle
+  buys a potion for 30
+  Tank: cook
+  Warrior learns Torn Ground III
+  Warrior: train
+  Mage: sharpen
+  Healer: scout
+land 2 day 2 stop 1, level 7: fight: Goblin Burner 142, Magma Toad 203, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Lobber (vengeful) 119, sharpening, unseen, weight 5.13 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75 | gold 171 food 4 potions 3 dice 0 redraws 2 looks 1
+  ambush -> won in 4 rounds, turns 15 and 9, repeats 0, flips 2, downs 0 | Tank 94/132 Warrior 71/87 Mage 63/63 Healer 52/75
+  the meal: Tank 120/132 Warrior 87/87 Mage 63/63 Healer 67/75
+  a chest (wood, stars 2): Healer: Empty Cup | Firepot | Mage: Great Spellbook
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 120/132 Warrior 87/87 Mage 63/63 Healer 67/75 | gold 181 food 4 potions 3 dice 0 redraws 2 looks 1
+  takes Firepot
+  fork (all shown): elite (food): Goblin Guardian (splitting), Goblin Burner, Goblin Scrapper, Goblin Scrapper, Goblin Lobber, watching | shrine | fight (gold): Ghoul (vengeful), Zombie, Zombie, Skeleton Archer, Skeleton Archer, asleep
+    worth -0.099 0.045 -0.088
+  takes way 2: shrine
+  shrine: kneel | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75
+  leaves
+  Healer at level 8: Radiance | Long Dawn | No Bad Roll | Long Vigil, takes No Bad Roll 1
+  Mage at level 8: Spreading Fire | Frozen Die | Blast | Long Burn, takes Spreading Fire 2
+  Warrior at level 8: Crowd Pleaser | Painted Die | Aftershock | Riposte, takes Crowd Pleaser 1
+  Tank at level 8: Shared Grit | Anchor | Goad | Watchman, takes Shared Grit 2
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner 230, Goblin Scrapper 124, Goblin Scrapper (swift) 124, Goblin Lobber 160, weight 7.66 | Tank 139/139 Warrior 93/93 Mage 69/69 Healer 81/81 | gold 181 food 4 potions 3 dice 0 redraws 2 looks 1
+  caught -> lost in 6 rounds, turns 17 and 28, repeats 1, flips 1, downs 6 | Tank 0/139 Warrior 0/93 Mage 0/69 Healer 0/81
+  they wake at their last fire: land 2 day 2 stop 1
+night before land 2 day 2 stop 1, level 7 | Tank 131/132 Warrior 87/87 Mage 63/63 Healer 71/75 | gold 201 food 5 potions 2 dice 0 redraws 2 looks 1
+  the trader has Healer: Hymn Book | Mage: Dancing Shoes | Smelling Salts | Thunder Jar
+  buys a potion for 30
+  buys Healer: Hymn Book for 60
+  Tank: cook
+  Warrior learns Torn Ground III
+  Warrior: train
+  Mage: sharpen
+  Healer: scout
+land 2 day 2 stop 1, level 7: fight: Goblin Mace 261, Goblin Scrapper (vengeful) 89, Goblin Scrapper 89, Goblin Scrapper 89, Goblin Scrapper 89, eating, unseen, weight 5.19 | Tank 132/132 Warrior 87/87 Mage 63/63 Healer 75/75 | gold 111 food 4 potions 3 dice 0 redraws 2 looks 1
+  ambush -> won in 3 rounds, turns 12 and 9, repeats 0, flips 1, downs 0 | Tank 40/132 Warrior 58/87 Mage 63/63 Healer 53/75
+  the meal: Tank 66/132 Warrior 75/87 Mage 63/63 Healer 68/75
+  a chest (wood, stars 3): Smelling Salts | Warrior: Iron Boots | Mage: Great Glass Ring
+  gold +10
+land 2 day 2 stop 2, level 7: fork | Tank 66/132 Warrior 75/87 Mage 63/63 Healer 68/75 | gold 121 food 4 potions 3 dice 0 redraws 2 looks 1
+  takes Mage: Great Glass Ring
+  fork (all shown): fight (gold): Ghoul, Zombie, Zombie, Skeleton Archer (splitting), Skeleton Archer, sharpening | event climber | elite (page): Goblin Guardian, Goblin Burner, Goblin Scrapper, Goblin Scrapper (regenerating), Goblin Lobber, eating
+    worth -0.130 0.060 -0.029
+  takes way 2: event climber
+  climber: bury -> flip 1 each
+  Healer at level 8: Long Dawn | Radiance | Layered Ward | Herbalist, takes Long Dawn 1
+  Mage at level 8: Overdraw | Long Burn | Spreading Fire | Twin Flame, takes Spreading Fire 2
+  Warrior at level 8: Last Straw | One-Two | Crowd Pleaser | Painted Die, takes One-Two 1
+  Tank at level 8: Spiked Shield | Goad | Scarred Shield | Loud Voice, takes Scarred Shield 1
+land 2 day 2 stop 3, level 8: mini: Firesteel Golem 362, Goblin Miner (swift) 230, Goblin Scrapper 124, Goblin Scrapper 124, Goblin Lobber 160, weight 7.66 | Tank 70/139 Warrior 80/93 Mage 69/69 Healer 73/81 | gold 121 food 4 potions 3 dice 0 redraws 2 looks 1
+  caught -> lost in 4 rounds, turns 13 and 16, repeats 0, flips 1, downs 4 | Tank 0/139 Warrior 0/93 Mage 0/69 Healer 0/81
+run coop: lost, 15 stops, lost at 14,14, minutes 86.07333333333334
+brings home timber 84 stone 39 crystal 0

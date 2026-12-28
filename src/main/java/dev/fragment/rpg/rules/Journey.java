@@ -584,7 +584,7 @@ public final class Journey {
 
     /** How many things a chest holds on this journey. */
     public int chestHolds() {
-        return base.chest();
+        return base.chest() > 0 ? base.chest() : Carried.CHEST;
     }
 
     /** Lost fights the run can still take before the next one ends it. */
@@ -1332,7 +1332,7 @@ public final class Journey {
             int pay = (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT");
             r.gold += pay;
             say("  gold +" + pay);
-            base.brings(p.kind, p.stuff);
+            base.brings(p.kind, p.stuff + (r.chest != null && r.chest.stop == at ? r.chest.stars : 0));      // each star of a well fought fight is one piece more
             List<Word> gains = new ArrayList<>(List.of(Word.of("gold", pay)));
             if (p.pay != null) gains.add(Word.of(p.pay, (int) n("N_" + p.pay.toUpperCase(java.util.Locale.ROOT))));
             if (p.find != null) gains.add(Word.of("find", 0).drawn(p.find));
@@ -1353,13 +1353,15 @@ public final class Journey {
     // ================================================================================= (THINGS) the chest
 
     /**
-     * What a won fight's chest holds beside its things, for whoever shows it: its gold, what a fork promised, a big one's food. (They are paid where they
-     * always were, {@link #fought}; what else a land gives with its chests is told here too.)
+     * What a won fight's chest holds beside its things, for whoever shows it: its gold, what a fork promised, a big one's food, its land's stuff for home
+     * ({@link Carried}: a word timber, stone or crystal, last). (They are paid where they always were, {@link #fought}.)
      */
-    private List<Word> pays(Pack p) {
+    private List<Word> pays(Pack p, int stars) {
         List<Word> out = new ArrayList<>(List.of(Word.of("gold", (int) n(p.kind == Kind.ELITE ? "PAY_ELITE" : p.kind == Kind.MINI ? "PAY_MINI" : p.kind == Kind.BOSS ? "PAY_BOSS" : "PAY_FIGHT"))));
         if (p.pay != null && !p.pay.equals("lesson")) out.add(Word.of(p.pay, (int) n("N_" + p.pay.toUpperCase(java.util.Locale.ROOT))));
         if (p.kind == Kind.MINI || p.kind == Kind.BOSS) out.add(Word.of("food", (int) n(p.kind == Kind.MINI ? "FOOD_MINI" : "FOOD_BOSS")));
+        Word stuff = base.pays(p.kind, p.stuff + stars);
+        if (stuff != null) out.add(stuff);
         return List.copyOf(out);
     }
 
@@ -1388,8 +1390,9 @@ public final class Journey {
         for (Unit u : p.foes) foes.add(u.name);
         r.left.forEach(left::addAll);
         Hoard h = run.hoard();
-        List<Hoard.One> on = h.chest(kind, land(), foes, left, n("GREAT"), stock, rng);
-        r.chest = new Open(h.box(kind), at, h.take(kind), stars(p, f), pays(p), on);
+        List<Hoard.One> on = h.chest(kind, land(), foes, left, n("GREAT"), stock, base.chest(), rng);
+        int stars = stars(p, f);
+        r.chest = new Open(h.box(kind), at, h.take(kind), stars, pays(p, stars), on);
         if (log != null) say("  a chest (" + r.chest.box + ", stars " + r.chest.stars + "): " + told(on));
     }
 

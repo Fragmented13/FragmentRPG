@@ -77,7 +77,7 @@ public final class Hoard {
 
     /** How many bottles the belt holds. */
     public int size() {
-        return all.belt;
+        return supplies.holds > 0 ? supplies.holds : all.belt;
     }
 
     /** How many red ones there may be, beside the others. */
@@ -138,6 +138,16 @@ public final class Hoard {
         return old;
     }
 
+    /** (From home) A weapon or a relic that was lent is laid down again. */
+    public void lays(One one) {
+        if (one.item.kind == Treasure.Kind.WEAPON) {
+            picks.lays(one.seat, one.item);
+            return;
+        }
+        supplies.relics.remove(one.item.id);
+        for (int s = 0; s < heroes.size(); s++) picks.lays(s, one.item);
+    }
+
     /** One bottle less. */
     static void off(Supplies s, Treasure.Item bottle) {
         if (bottle.potion) s.potions--;
@@ -151,11 +161,12 @@ public final class Hoard {
      * what the last two chests kept; again: how often what a hero wears comes back great, while somebody still has an empty place; stock: the weapons
      * and charms that are in the chests, null for all. Draws, a thing: its kind, when the chest asks for one of several; whose it is, if one wears it,
      * among those not yet named here, and of them among those who wear nothing of the kind, while there are such; which it is. A boss's own relic
-     * comes without a draw; the last thing of any other chest may be a great one ({@link #greater}).
+     * comes without a draw; the last thing of any other chest may be a great one ({@link #greater}). holds: (from home) so many things in place of the
+     * file's, 0: as many as it says.
      */
-    public List<One> chest(String kind, int land, Collection<String> foes, Collection<String> left, double again, Collection<String> stock, Rng rng) {
+    public List<One> chest(String kind, int land, Collection<String> foes, Collection<String> left, double again, Collection<String> stock, int holds, Rng rng) {
         List<One> on = new ArrayList<>();
-        List<String> slots = all.chests.get(kind).slots();
+        List<String> slots = slots(all.chests.get(kind).slots(), holds);
         for (int i = 0; i < slots.size(); i++) {
             String slot = slots.get(i);
             One one = i == slots.size() - 1 && land > 1 && !slot.equals("relic") ? greater(slot.equals("weapon"), on, again, rng) : null;
@@ -183,6 +194,15 @@ public final class Hoard {
             if (one != null) on.add(one);
         }
         return List.copyOf(on);
+    }
+
+    /** A chest's slots for so many things: one more of the first slot's kind each, or the first ones less. */
+    static List<String> slots(List<String> of, int holds) {
+        if (holds <= 0 || holds == of.size()) return of;
+        if (holds < of.size()) return of.subList(of.size() - holds, of.size());
+        List<String> out = new ArrayList<>(java.util.Collections.nCopies(holds - of.size(), of.get(0)));
+        out.addAll(of);
+        return out;
     }
 
     /** Which box this chest is: wood, iron, gold. */
