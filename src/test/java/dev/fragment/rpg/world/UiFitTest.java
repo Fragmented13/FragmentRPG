@@ -96,6 +96,12 @@ class UiFitTest {
                 List<List<Lines.Run>> why = Lines.of(kit.places, Words.halves(say)[1], BattleHud.WHY_PX, kit.places.at("RpgCardS0").w(), BattleHud.CALM, a -> BattleHud.BURN);
                 List<List<Lines.Run>> first = Lines.of(kit.places, Words.halves(say)[0], BattleHud.SAY_PX, kit.places.at("RpgCardS0").w(), BattleHud.BRIGHT, a -> BattleHud.BURN);
                 if (first.size() > BattleHud.SAYS || why.size() > BattleHud.WHYS) wrong.add(e.getKey() + ": " + first.size() + " and " + why.size() + " lines: " + Words.plain(say));
+                // what is drawn is the text, letter for letter, and a number has its colour where it is the first word too ("27 damage, burns." read "d27 damage, burns.": trim() cuts the mark)
+                List<List<Lines.Run>> drawn = new ArrayList<>(first);
+                drawn.addAll(why);
+                String read = drawn.stream().flatMap(List::stream).map(Lines.Run::text).collect(java.util.stream.Collectors.joining(" "));
+                if (!read.equals(Words.plain(say))) wrong.add(e.getKey() + ": the text is \"" + Words.plain(say) + "\", drawn is \"" + read + "\"");
+                if (Words.amount(say.split(" ")[0]) != null && !first.getFirst().getFirst().hex().equals(BattleHud.BURN)) wrong.add(e.getKey() + ": the number at its head has no colour: " + Words.plain(say));
                 n++;
             }
         }

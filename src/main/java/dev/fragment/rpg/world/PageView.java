@@ -918,7 +918,7 @@ final class PageView {
             BattleHud.place(cmd, id + "By", x, by.top(), by.w(), by.h());
             BattleHud.tex(cmd, id + "By", round(kit, rolls.piece()));
         }
-        BattleHud.place(cmd, id + "Name", name.left(), name.top(), x - 8 - name.left(), name.h());
+        BattleHud.place(cmd, id + "Name", name.left(), lines.isEmpty() ? (high - name.h()) / 2 : name.top(), x - 8 - name.left(), name.h());       // (a row of one word has it in its middle)
         BattleHud.text(cmd, id + "Name", row.name());
         BattleHud.colour(cmd, id + "Name", row.open() ? WRIT : FADED);
         for (int k = 0; k < ROW_LINES; k++) {
