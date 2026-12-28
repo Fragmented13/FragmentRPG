@@ -17,6 +17,7 @@ import dev.fragment.rpg.rules.Run;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.rules.Word;
+import dev.fragment.rpg.rules.growth.Treasure;
 import dev.fragment.rpg.stage.Road;
 
 import java.util.ArrayList;
@@ -79,6 +80,7 @@ public final class SimTraveller {
     public Journey step(Journey journey) {
         j = journey;
         if (j.step() != Journey.Step.PICK) goes = false;
+        if (j.step() != Journey.Step.PICK && j.step() != Journey.Step.FIGHT) while (j.chest() != null) pickThing();
         switch (j.step()) {
             case WALK -> {
                 drinks();
@@ -144,9 +146,14 @@ public final class SimTraveller {
         return 1.0 - p.hp / (double) p.maxHp;
     }
 
+    /** Potions up to S_POTIONS; (THINGS) as many as the belt has room for. */
+    private int potionsWanted() {
+        return Math.max(0, Math.min((int) n("S_POTIONS") - j.purse().potions(), k.things() ? j.room() : 99));
+    }
+
     private double wants() {
         double g = 0.0;
-        g += Math.max(0, (int) n("S_POTIONS") - j.purse().potions()) * n("P_POTION");
+        g += potionsWanted() * n("P_POTION");
         g += j.purse().food() < n("S_FOOD") ? n("P_FOOD") : 0.0;
         g += j.purse().redraws() < 1 ? n("P_REDRAW") : 0.0;
         return g;
@@ -213,6 +220,10 @@ public final class SimTraveller {
                 }
                 case "potion" -> {
                     for (int i = 0; i < w.n(); i++) {
+                        if (k.things() && pots >= j.room() + j.purse().potions()) {          // (THINGS) a full belt: it comes as gold
+                            v += gold(n("OLD"));
+                            continue;
+                        }
                         v += pots < n("S_POTIONS") ? n("W_POTION") : pots < k.POTIONS_MAX ? n("W_SPARE") : 0.0;
                         pots++;
                     }
@@ -393,7 +404,7 @@ public final class SimTraveller {
         // an event's cut on the next trader's prices cannot be seen before the cart stands there: its price() can
         cut = 1.0 - (1.0 - j.priceCut()) * (1.0 - cut);
         String[] keys = {"P_POTION", "P_FOOD", "P_REDRAW"};
-        int[] many = {Math.max(0, (int) n("S_POTIONS") - j.purse().potions()), j.purse().food() < n("S_FOOD") ? 1 : 0, j.purse().redraws() < 1 ? 1 : 0};
+        int[] many = {potionsWanted(), j.purse().food() < n("S_FOOD") ? 1 : 0, j.purse().redraws() < 1 ? 1 : 0};
         for (int i = 0; i < 3; i++) {
             for (int c = 0; c < many[i]; c++) {
                 int cost = (int) (n(keys[i]) * (1.0 - cut) + 0.5);
@@ -827,6 +838,51 @@ public final class SimTraveller {
         while (j.purse().potions() < n("S_POTIONS") && j.sells(Journey.Ware.POTION) == null) buy(Journey.Ware.POTION, cart);
         if (j.purse().food() < n("S_FOOD") && j.sells(Journey.Ware.FOOD) == null) buy(Journey.Ware.FOOD, cart);
         if (j.purse().redraws() < 1 && at() < stops() - book.stops.size() / 2 && j.sells(Journey.Ware.REDRAW) == null) buy(Journey.Ware.REDRAW, cart);
+        while (k.things()) {                    // (THINGS) and of what else he has the one that is worth most beside what it costs, while one is worth its price
+            int best = -1;
+            double v = 0.0;
+            List<Journey.Sale> on = j.stall();
+            for (int i = 0; i < on.size(); i++) {
+                if (!on.get(i).may()) continue;
+                double x = offerWorth(on.get(i).prize()) - on.get(i).price() * n("W_GOLD");
+                if (x > v) {
+                    best = i;
+                    v = x;
+                }
+            }
+            if (best < 0) break;
+            did(j.buyThing(best));
+        }
+    }
+
+    // ---- (THINGS) what lies over a chest
+
+    /** What a thing is worth to it from here on, for whoever has it: measured from a journey's start, as much of it as the journey is still long; a bottle's, that of one use. */
+    private double thingWorth(Treasure.Item x, int seat, boolean great) {
+        double w = x.worth(seat < 0 ? "" : j.party().get(seat).name, great);
+        return x.kind == Treasure.Kind.BOTTLE ? w : w * (1.0 - at() / (double) stops());
+    }
+
+    /** ... beside what it takes the place of, which leaves a little gold; of a great one, beside the plain one its hero has. */
+    private double offerWorth(Journey.Prize p) {
+        double v = thingWorth(p.thing(), p.seat(), p.great());
+        if (p.great()) return v - thingWorth(p.thing(), p.seat(), false);
+        if (p.old() == null) return v;
+        return v - thingWorth(p.old().item(), p.seat(), p.old().great()) + gold(n("OLD"));
+    }
+
+    /** A chest is open: it takes the one worth most to it, the first of equals, or the gold for leaving it. */
+    private void pickThing() {
+        int best = -1;
+        double v = gold(n("UNTOUCHED"));
+        List<Journey.Prize> on = j.chest().on();
+        for (int i = 0; i < on.size(); i++) {
+            double x = offerWorth(on.get(i));
+            if (x <= v) continue;
+            best = i;
+            v = x;
+        }
+        did(best < 0 ? j.goWithout() : j.takeThing(best));
     }
 
     private double[] tomorrow() {
