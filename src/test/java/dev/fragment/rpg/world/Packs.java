@@ -122,7 +122,7 @@ final class Packs {
 
     /** Where the plates of those who stand there lie. */
     static Stage.Corner corner(Pack p) {
-        return BattleHud.corner(KIT, star(p.now), p.now.size());
+        return BattleHud.corner(star(p.now), p.now.size());
     }
 
     /** The seats and the shot a fight gives a pack (Lineup.lay, Lineup.again): the band's four first, then the enemies. */

@@ -242,6 +242,8 @@ final class Battle {
     private Vector3d middleAt;
     /** The road's choice raised on the bar (-1: none yet), and whether a key or a click raised it. */
     int roadRaised = -1;
+    /** The card of a page that a second look is taken at (a right click), or -1. */
+    int roadTurned = -1;
     /** When it was raised (a page's choice is taken by the same key again). */
     long roadAt;
     /** The page last shown, how often the road was drawn (a motion under way stops when it is drawn anew), and whether a card is on its way to the middle. */
@@ -652,10 +654,10 @@ final class Battle {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) {
-                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, null, false, look.pics());
+                BattleHud.partyRow(cmd, kit, i, party.size(), false, false, false, null, false, look.pics());
                 continue;
             }
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(), face(u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.player, face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
         drawRail(cmd);                                              // nothing of it shows until the first round is called
@@ -1109,7 +1111,7 @@ final class Battle {
     private static Stage.Corner corner(Kit kit, List<BattleUnit> foes) {
         List<Unit> all = new ArrayList<>();
         for (BattleUnit u : foes) all.add(u.unit);
-        return BattleHud.corner(kit, Moments.starOf(all) != null, foes.size());
+        return BattleHud.corner(Moments.starOf(all) != null, foes.size());
     }
 
     /** A band and those who wait for it on the road: how they will stand is worked out before they meet. */
@@ -2017,6 +2019,8 @@ final class Battle {
             case CHOOSING -> {
                 Input.poll(this, store);
                 OnFoot.piece("the marks over the enemies", () -> followMarks(now));
+                OnFoot.piece("what is under the pointer", () -> followPointer(now));
+                OnFoot.piece("the health of whoever was hit", () -> followStruck(now));
                 if (state == State.CHOOSING) OnFoot.piece("a body that stirs", () -> stirs(now));
             }
             case ROAD -> Roadside.poll(this, store);
@@ -2169,8 +2173,65 @@ final class Battle {
         if (m != null) {
             if (!barUp) PanelCue.barUp(this, m, now);       // an Onrush's second action, or the turn's action after a flip
             else Input.showBar(this, m);
+            if (Grown.actsNow(m.unit)) PanelCue.ribbon(this, null, Input.again(m), null, now, AGAIN);           // out of its turn: "Barnaby acts again!"
         }
         Input.poll(this, store());
+    }
+
+    /** How long it is said that somebody acts again, ms. */
+    private static final long AGAIN = 1700;
+
+    /** What the pointer was seen on last (Pointer), and the cell it lies on: its move is on the card while it does. */
+    volatile Hand hand;
+    private Hand read;
+    int overCell = -1;
+    private long leftAt;
+
+    /** A point of the player's window (x, y from -1 to +1) and the block of the world under it, or null. */
+    record Hand(float x, float y, int[] block) { }
+
+    /** The pointer moved (its event), or something was clicked: read in the next tick, on the world's thread. */
+    void points(float x, float y, int[] block) {
+        hand = new Hand(x, y, block);
+    }
+
+    /** A point of the window as the interface reads it, for the shape this player's window has. */
+    float[] point(float x, float y) {
+        return Pointer.read(x, y, Pointer.shape(id));
+    }
+
+    /** How long an enemy stays open after the pointer has left it, ms: between two bodies it would close and open again. */
+    private static final long LINGERS = 180;
+
+    /** Every tick: what lies under the pointer while somebody chooses. An enemy opens its mark, a cell shows its card. */
+    private void followPointer(long now) {
+        Hand h = hand;
+        if (h == null || hud == null) return;
+        if (h != read && h.block() != null && camera.lens() != null && now > marksNext) Pointer.sees(id, h.x(), h.y(), camera.picture(now), camera.lens(), h.block());
+        if (marksEye == null || !barUp || asking()) {
+            if (overCell >= 0) overCell = -1;
+            read = h;
+            return;
+        }
+        if (h == read && leftAt == 0) return;
+        read = h;
+        float[] p = point(h.x(), h.y());
+        int cell = Input.cellAt(kit, p);
+        BattleUnit on = cell >= 0 ? null : Input.enemyAt(this, p);
+        if (on == null && pointed != null && cell < 0) {
+            if (leftAt == 0) leftAt = now;
+            if (now - leftAt < LINGERS) on = pointed;
+        }
+        if (on != null && on != pointed || on == null || cell >= 0) leftAt = 0;
+        if (on == pointed && cell == overCell) return;
+        pointed = on;
+        overCell = cell;
+        BattleUnit m = of(fight.waiting());
+        if (m == null) return;
+        UICommandBuilder cmd = new UICommandBuilder();
+        BattleHud.card(cmd, kit, Input.shown(this, m), small && overCell < 0);
+        drawMarks(cmd, true);
+        hud.send(cmd);
     }
 
     /** (R3) The Ranger's Steady, armed for the order this turn (Battle.power); the order carries it if it is a shot. */
@@ -2387,7 +2448,7 @@ final class Battle {
         state = State.ROAD;
         roadTaking = false;
         roadPage = null;
-        roadRaised = -1;
+        roadRaised = roadTurned = -1;
         roadKeyed = false;
         note = null;
         acting = null;
@@ -2397,8 +2458,8 @@ final class Battle {
         RunSaves.write(plugin, player.getUuid(), road, seed, coop);
         Profiles.record(plugin, player.getUuid(), road.run(), skipped);
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
-        BattleHud.foes(cmd, kit, List.of());
+        BattleHud.rail(cmd, kit, 0, List.of(), -1, look.pics());
+        BattleHud.boss(cmd, kit, null);
         drawActing(cmd);
         hud.send(cmd);
         Roadside.show(this);
@@ -2768,7 +2829,7 @@ final class Battle {
         aimed = null;
         done.clear();
         UICommandBuilder cmd = new UICommandBuilder();
-        for (int i = party.size(); i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, party.size(), false, false, null, null, null, false, look.pics());
+        for (int i = party.size(); i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, party.size(), false, false, false, null, false, look.pics());
         drawParty(cmd);
         drawRail(cmd);
         drawFoes(cmd);
@@ -2903,7 +2964,7 @@ final class Battle {
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             BattleUnit u = i < party.size() ? party.get(i) : null;
             if (u == null) continue;
-            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.shown(), u.calling(), face(u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, party.size(), true, false, u.player, face(u), u.unit.sig != null, look.pics());
             partyBars(cmd, i, u);
         }
     }
@@ -3152,7 +3213,7 @@ final class Battle {
         if (k.WOUNDS != 0) BattleHud.partyWound(cmd, kit, i, u.wound(), r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
         if (r.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, r.sigc));
-        BattleHud.partyStatuses(cmd, kit, i, Statuses.of(kit, u));
+        BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
     }
 
     /** A unit's picture in the turn order and on its plate (Faces). */
@@ -3175,28 +3236,19 @@ final class Battle {
             if (x == acting) at = list.size();
             list.add(new BattleHud.Pennant(face(u), x.side == Unit.ENEMIES, done.contains(x)));
         }
-        BattleUnit now = acting == null ? null : of(acting);
-        String tag = now == null ? null : acting.side == Unit.PARTY ? now.shown() + "'s turn" : now.shown();
-        for (BattleUnit u : party) if (Grown.actsNow(u.unit)) tag = u.shown() + " acts again!";
-        BattleHud.rail(cmd, kit, roundNo, list, at, tag, look.pics());
+        BattleHud.rail(cmd, kit, roundNo, list, at, look.pics());
     }
 
-    /** The enemies' docked plates as they stand; the one acting, or the one an order was aimed at, is lit. */
+    /** The plate of a boss or a mini boss, if one stands there; nobody else of the enemies has one. */
     void drawFoes(UICommandBuilder cmd) {
-        BattleHud.foes(cmd, kit, plates());
+        BattleUnit star = star();
+        BattleHud.boss(cmd, kit, star == null ? null : Star.of(deck, star, star.unit == acting || star.unit == aimed));
     }
 
-    /** The enemies' plates, in the order they stand in the column. */
-    List<BattleHud.Foe> plates() {
-        List<BattleHud.Foe> list = new ArrayList<>();
-        boolean heads = overHeads();
-        for (BattleUnit u : foes) {
-            List<BattleHud.Status> on = Statuses.of(kit, u);
-            Marks.Mark m = heads || u.fallen || u.unit.hp <= 0 ? null : Marks.of(deck, party, u, new double[4], 0);
-            if (m != null) on.add(0, new BattleHud.Status(m.pic(), m.number()));                 // what it does next, first on its row
-            list.add(new BattleHud.Foe(u.shown(), u.shownHp, u.unit.maxHp, u.lossNow, u.unit == acting || u.unit == aimed, on, against(u), !u.fallen, k.FOES == 0 ? null : called(u.trick()), Star.of(deck, u)));
-        }
-        return list;
+    /** The enemy who has a plate of his own, or null. */
+    BattleUnit star() {
+        for (BattleUnit u : foes) if (!u.fallen && u.unit.hp > 0 && Star.has(deck, u)) return u;
+        return null;
     }
 
     /** (FOES) A trick's word names a hero by the class, as the rules do ("Holds: Warrior"): the player reads the name on that hero's plate, or "you". */
@@ -3208,15 +3260,11 @@ final class Battle {
         return word;
     }
 
-    /** With Rules.ELEMENTS, while an attack is raised: 1 if this enemy is weak to it, -1 if it resists it; else 0. */
-    int against(BattleUnit u) {
-        return k.ELEMENTS == 0 || raised == null || raisedBy == null || u.fallen ? 0 : dev.fragment.rpg.rules.Dice.weakTo(k, raisedBy, u.unit, raised);
-    }
-
-    /** Whether what the enemies mean to do can stand over their heads: the look wants it there, and there is a picture to place it by. */
-    private boolean overHeads() {
-        return look.intentsOverHeads() && Sight.eye(this, System.currentTimeMillis()) != null;
-    }
+    /** Who has a mark over it now, and where that lies ({left, top, width, height}); the one under the pointer, whose mark is open, and where it opened. What a click is read against. */
+    List<BattleUnit> marked = List.of();
+    int[][] markAt = {};
+    BattleUnit pointed;
+    int[] lookAt;
 
     /**
      * What each enemy has shown stands over it while a member of the party waits for an order, with what is coming at each of us
@@ -3225,44 +3273,89 @@ final class Battle {
     void drawMarks(UICommandBuilder cmd, boolean on) {
         if (!on) {
             marksEye = null;
+            marked = List.of();
+            pointed = null;
+            lookAt = null;
             Marks.hide(cmd);
             for (int i = 0; i < party.size(); i++) {
-                BattleHud.partyIncoming(cmd, i, 0);
+                BattleHud.partyIncoming(cmd, kit, i, 0);
                 BattleHud.partyGain(cmd, kit, i, 0, false, party.get(i).shownHp, party.get(i).unit.maxHp);
             }
             return;
         }
         long now = System.currentTimeMillis();
         double[][] eye = Sight.eye(this, now);
+        struck.clear();
         marksEye = eye;
         marksNext = now + 90;
         List<Marks.Mark> list = new ArrayList<>();
-        List<int[]> faces = new ArrayList<>();
-        int up = 0;
+        List<BattleUnit> who = new ArrayList<>();
+        List<int[]> faces = new ArrayList<>(), own = new ArrayList<>();
         for (BattleUnit u : foes) {
             if (u.fallen || u.unit.hp <= 0) continue;
-            up++;
             double[] box = look.intentsOverHeads() ? Sight.body(this, u, eye, 0) : null;
-            int[] face = box == null ? null : Sight.face(this, u, eye);
+            if (box == null) continue;
+            int[] face = Sight.face(this, u, eye);
             if (face != null) faces.add(face);
-            Marks.Mark m = box == null ? null : Marks.of(deck, party, u, box, against(u), raisedBy, raised);
-            if (m != null && list.size() < Marks.SLOTS) list.add(m.aimed(aims(u)));
+            if (list.size() >= Marks.SLOTS) continue;
+            list.add(Marks.of(deck, party, u, box, raisedBy, raised).aimed(aims(u)));
+            who.add(u);
+            own.add(face);
         }
-        Marks.draw(cmd, kit, list, k.FOES == 0 ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates())), faces);
-        double[] mine = null;
-        List<double[]> others = new ArrayList<>();
-        for (BattleUnit u : party) {
-            double[] box = eye == null ? null : Sight.box(this, u, eye);
-            if (u.unit == acting) mine = box == null ? null : new double[]{box[0], box[1] - (u.place != null && worn != null && worn.state.die(u) ? DIE * (box[3] - box[1]) / u.place.size().tall() : 0), box[2], box[3]};
-            else if (box != null) others.add(box);
-        }
-        Marks.mine(cmd, kit, mine, others);
+        List<int[]> panels = Marks.panels(kit, star() != null);
+        int[][] at = Marks.settle(kit, list, panels, faces);
+        int open = pointed == null ? -1 : who.indexOf(pointed);
+        Marks.Look l = open < 0 ? null : look(pointed, list.get(open));
+        if (l != null) {
+            List<int[]> others = new ArrayList<>(faces);
+            others.remove(own.get(open));
+            for (int i = 0; i < at.length; i++) if (i != open) others.add(at[i]);
+            lookAt = Marks.beside(at[open], Marks.size(kit, l), panels, own.get(open), others);
+        } else lookAt = null;
+        marked = who;
+        markAt = at;
+        Marks.draw(cmd, kit, list, at, open, l, lookAt);
         int[] coming = Marks.incoming(k, party, foes);
-        for (int i = 0; i < coming.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? coming[i] : 0);
+        for (int i = 0; i < coming.length; i++) BattleHud.partyIncoming(cmd, kit, i, party.get(i).unit.hp > 0 ? coming[i] : 0);
     }
 
-    /** How far a die that lies open over a head (a blow that is wound up) stands over it, blocks: the stone of the turn hangs over the die. */
-    private static final double DIE = 1.05;
+    /** The enemies whose line of health shows while the moves play, and until when: nobody but a boss has a plate, so what a blow left of it is seen over its head for a moment. */
+    private final Map<BattleUnit, Long> struck = new java.util.LinkedHashMap<>();
+    private static final long STRUCK = 900;
+
+    /** Its health has just changed: the line shows, or goes on showing. */
+    void struck(UICommandBuilder cmd, BattleUnit u, long now) {
+        if (marksEye != null || u.unit.side != Unit.ENEMIES || Star.has(deck, u)) return;
+        struck.put(u, now + STRUCK);
+        drawStruck(cmd, now);
+    }
+
+    private void drawStruck(UICommandBuilder cmd, long now) {
+        double[][] eye = Sight.eye(this, now);
+        List<Marks.Struck> list = new ArrayList<>();
+        for (Map.Entry<BattleUnit, Long> e : struck.entrySet()) {
+            BattleUnit u = e.getKey();
+            double[] box = e.getValue() <= now || eye == null || u.unit.maxHp <= 0 ? null : Sight.body(this, u, eye, 0);
+            if (box != null && list.size() < Marks.SLOTS) list.add(new Marks.Struck((box[0] + box[2]) / 2, box[1], Math.max(0, u.shownHp) / (double) u.unit.maxHp, Math.max(0, u.lossNow) / u.unit.maxHp));
+        }
+        struck.values().removeIf(t -> t <= now);
+        Marks.struck(cmd, kit, list);
+    }
+
+    /** Every tick while the moves play: such a line follows the camera, and goes. */
+    private void followStruck(long now) {
+        if (struck.isEmpty() || marksEye != null || hud == null) return;
+        UICommandBuilder cmd = new UICommandBuilder();
+        drawStruck(cmd, now);
+        hud.send(cmd);
+    }
+
+    /** What the enemy under the pointer shows beside its mark: what the raised move would do to it, if it gets there, and what is on it. */
+    private Marks.Look look(BattleUnit u, Marks.Mark m) {
+        Marks.Cast c = raised == null || raisedBy == null || m.aim() < 0 ? null : Marks.cast(k, raisedBy, u, raised);
+        double share = u.unit.maxHp <= 0 ? 0 : u.shownHp / (double) u.unit.maxHp;
+        return new Marks.Look(u.shown(), u.shownHp, share, m, c, Statuses.ills(kit, u), k.FOES == 0 ? "" : called(u.trick()));
+    }
 
     /** Whether the move somebody has raised can hit this enemy: 1 it can, -1 it cannot (behind the front row, tied to another), 0: no move is raised that is aimed at one. */
     private int aims(BattleUnit e) {

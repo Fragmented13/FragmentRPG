@@ -20,8 +20,9 @@ import java.util.Map;
 public final class Pages {
     /** The two titles a page of cards has. */
     public static final String PICK = "Pick a card", EVOLVE = "Evolve a spell";
-    /** What to do while no card is raised. */
-    static final String CHOOSE = "Press a number, or click a card";
+    /** How a card is picked: said on the first page a hero ever picks from, and never again (world.PageView); then what takes the raised one. */
+    static final String CHOOSE = "Press 1, 2 or 3. Right click for more";
+    public static final String AGAIN = "Press it again to take it";
 
     private final Rules k;
     private final Growth growth;
@@ -45,7 +46,7 @@ public final class Pages {
 
     /** The button that turns the cards over for others: the land's own look costs nothing, after it a torn page each; null for none left. */
     public static String again(int own, int left) {
-        return left <= 0 ? null : own > 0 ? "Look again, once in this land" : "Look again for a torn page (" + left + " left)";
+        return left <= 0 ? null : own > 0 ? "Look again" : "Look again (" + left + " left)";
     }
 
     /** A card as it would be taken now: the step it gives, large; small, the steps the hero has of it and the ones still to come. */
@@ -53,7 +54,7 @@ public final class Pages {
         Growth.Card c = growth.card(id);
         Skill s = changed(u, c, held, forms);
         if (c.knot()) {
-            return new Page.Big(Page.CARD + id, id, "From " + String.join(" and ", c.needs), words.marked(k, u, s, words.knot(id).say()), element(u, s), List.of(), 0, 0, List.of(), "Pair", whole(u, s, words.knot(id).more()));
+            return new Page.Big(Page.CARD + id, id, String.join(" + ", c.needs), words.marked(k, u, s, words.knot(id).say()), element(u, s), List.of(), 0, 0, List.of(), "Pair", whole(u, s, words.knot(id).more()));
         }
         int step = Math.min(c.cap, held.getOrDefault(id, 0) + 1);
         List<Page.Step> others = new ArrayList<>();
@@ -151,7 +152,7 @@ public final class Pages {
         List<Page.Big> now = new ArrayList<>();
         for (Skill s : has) now.add(known(u, s, forms, held, grown, null));
         String all = now.size() < NUMBERS.size() ? NUMBERS.get(now.size()) : Integer.toString(now.size());
-        return new Page.Learn(seat, level, LEARN + learned.name, known(u, learned, Map.of(), held, grown, "New"), now, "Keep all " + all, "Pick the one whose place it takes, or keep all " + all);
+        return new Page.Learn(seat, level, LEARN + learned.name, known(u, learned, Map.of(), held, grown, "New"), now, "Keep all " + all, "Pick the one it replaces");
     }
 
     private static final List<String> NUMBERS = List.of("none", "one", "two", "three", "four", "five", "six");

@@ -54,32 +54,27 @@ final class StagePicture {
             if (k < ours.size()) order.add(new BattleHud.Pennant(face(look, kit, names.get(ours.get(k)), classes.get(ours.get(k))), false, false));
         }
         if (order.size() > BattleHud.PENNANTS) order = new ArrayList<>(order.subList(0, BattleHud.PENNANTS));
-        BattleHud.rail(cmd, kit, 1, order, 0, names.get(hero) + "'s turn", look.pics());
+        BattleHud.rail(cmd, kit, 1, order, 0, look.pics());
         for (int i = 0; i < BattleHud.PARTY_ROWS; i++) {
             if (i >= party) {
-                BattleHud.partyRow(cmd, kit, i, party, false, false, null, null, null, false, look.pics());
+                BattleHud.partyRow(cmd, kit, i, party, false, false, false, null, false, look.pics());
                 continue;
             }
             boolean isHero = i == hero;
-            BattleHud.partyRow(cmd, kit, i, party, true, isHero, names.get(i), classes.get(i) ? "Hero" : "Ally", face(look, kit, names.get(i), classes.get(i)), classes.get(i), look.pics());
+            BattleHud.partyRow(cmd, kit, i, party, true, isHero, isHero, face(look, kit, names.get(i), classes.get(i)), classes.get(i), look.pics());
             BattleHud.partyLoss(cmd, kit, i, 0, 60);
             BattleHud.partyHp(cmd, kit, i, 60 - 7 * i, 60);
             BattleHud.partyMana(cmd, kit, i, isHero ? 52 : 20, isHero ? 64 : 20);
             BattleHud.partyCharge(cmd, i, 20 + 20 * i);
-            BattleHud.partyStatuses(cmd, kit, i, List.of());
+            BattleHud.partyStatuses(cmd, i, List.of());
         }
-        List<BattleHud.Foe> foes = new ArrayList<>();
-        for (int i = party; i < names.size() && foes.size() < BattleHud.FOES; i++) {
-            boolean first = i == party;
-            foes.add(new BattleHud.Foe(names.get(i), first ? 31 : 48, 48, 0, first, List.of(), first ? 1 : 0, true));
-        }
-        BattleHud.foes(cmd, kit, foes);
+        BattleHud.boss(cmd, kit, null);
         BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, CELLS[i], i == 1);
-        BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", "Fireball", "Throws a ball of fire at one enemy for 21 damage. It burns for 6 more each turn, for 2 turns.",
-                BattleHud.BURN, List.of(new BattleHud.Fact("Drop", "10 mana", BattleHud.BLUE), Deck.reach("One"), new BattleHud.Fact("El_Fire", "Fire", BattleHud.BURN)), "Good against " + names.get(party), null, List.of(),
-                "Click an enemy", false, "Stand-in numbers"), false);
+        BattleHud.who(cmd, kit, "FaceM_Mage", "Mage", names.get(hero));
+        BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", "Fireball", "21 damage. Burns.", BattleHud.BURN, new BattleHud.Fact("Drop", "10", BattleHud.BLUE), List.of(Deck.reach("One"), new BattleHud.Fact("El_Fire", "", BattleHud.INK)),
+                List.of(), null, List.of()), false);
         BattleHud.cardShown(cmd, true);
         BattleHud.ribbon(cmd, kit, null, null, null);
     }

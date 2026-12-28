@@ -179,7 +179,7 @@ public final class Board implements Extras.Where {
 
     /** Where the plates of these enemies lie (Battle.corner). */
     private static Stage.Corner corner(List<Unit> of) {
-        return BattleHud.corner(KIT, dev.fragment.rpg.stage.Moments.starOf(of) != null, of.size());
+        return BattleHud.corner(dev.fragment.rpg.stage.Moments.starOf(of) != null, of.size());
     }
 
     /** The fight's own shot of everybody who stands there, clear of the plates of these (Battle.lay, Battle.regroup). */

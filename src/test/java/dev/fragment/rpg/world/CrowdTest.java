@@ -128,22 +128,24 @@ class CrowdTest {
             List<int[]> faces = new ArrayList<>();
             for (int i = 4; i < s.seats().size(); i++) {
                 double[] on = Sight.body(s.seats().get(i), s.shot(), LOOK.fov(), 0);
-                marks.add(new Marks.Mark((on[0] + on[2]) / 2, on[1], "Mini_Bite", "24", null, "Aim_All", i == 4, 2, 1, 2, 0.7, 0, 0.4, 0, null));
-                faces.add(Sight.face(s.seats().get(i), s.shot(), LOOK.fov()));
+                on = Sight.ours(on);
+                marks.add(new Marks.Mark((on[0] + on[2]) / 2, on[1], i == 4 ? "Skull" : "Blade", i != 4, "24", i == 4 ? "Glass" : null, 2, 1, i == 4 ? 2 : 0, 0.7, 0.4, 0));
+                int[] face = Sight.face(s.seats().get(i), s.shot(), LOOK.fov());
+                double[] ours = Sight.ours(new double[]{face[0], face[1], face[2], face[3]});
+                faces.add(new int[]{(int) ours[0], (int) ours[1], (int) ours[2], (int) ours[3]});
             }
-            Stage.Corner c = Packs.corner(s.pack());
-            List<int[]> panels = new ArrayList<>(List.of(new int[]{(int) c.left(), 0, 1920 - (int) c.left(), (int) c.bottom()}, new int[]{390, 0, 1140, 158}));
+            List<int[]> panels = Marks.panels(KIT, s.pack().star());
             int[][] at = Marks.settle(KIT, marks, panels, faces);
             for (int i = 0; i < at.length; i++) {
-                int[] r = Marks.whole(at[i], marks.get(i).out());
+                int[] r = at[i];
                 for (int[] h : faces) {
                     if (!cross(r, h)) continue;
                     if (h == faces.get(i) && r[1] <= h[1] && r[1] + r[3] < h[1] + 0.55 * h[3]) brows++;
                     else wrong.add("a mark over a face: " + Packs.row(s));
                 }
                 for (int[] p : panels) if (cross(r, p)) wrong.add("a mark under a plate: " + Packs.row(s));
-                for (int k = 0; k < i; k++) if (cross(r, Marks.whole(at[k], marks.get(k).out()))) wrong.add("a mark on a mark: " + Packs.row(s));
-                double off = Math.hypot(at[i][0] + at[i][2] / 2.0 - marks.get(i).x(), at[i][1] + at[i][3] - marks.get(i).y());
+                for (int k = 0; k < i; k++) if (cross(r, at[k])) wrong.add("a mark on a mark: " + Packs.row(s));
+                double off = Math.hypot(at[i][0] + at[i][2] / 2.0 - marks.get(i).x(), at[i][1] + at[i][3] - marks.get(i).y()) * Zoom.ALL;
                 most = Math.max(most, off);
                 if (off < 200) near++;
                 count++;
@@ -246,7 +248,7 @@ class CrowdTest {
                     back.add(p.now().get(i).back());
                     was.add(s.seats().get(4 + i));
                 }
-                Stage.Columns c = Stage.enemiesAgain(s.seats().subList(0, 4), 0, sizes, back, was, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT, BattleHud.corner(KIT, p.star(), sizes.size()), LOOK.nearest());
+                Stage.Columns c = Stage.enemiesAgain(s.seats().subList(0, 4), 0, sizes, back, was, LOOK.numbers(), LOOK.rankNumbers(), LOOK.lens(Stage.Ranks.COLUMNS), Lineup.ASPECT, BattleHud.corner(p.star(), sizes.size()), LOOK.nearest());
                 assertEquals(s.seats().subList(0, 4), c.seats().subList(0, 4), p.where() + ": the band walks");
                 for (int i = 0; i < was.size(); i++) {
                     double way = Math.hypot(was.get(i).f() - c.seats().get(4 + i).f(), was.get(i).r() - c.seats().get(4 + i).r());

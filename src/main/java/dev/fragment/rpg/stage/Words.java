@@ -287,6 +287,17 @@ public final class Words {
         return fill(text, n -> number(k, u, s, n), true);
     }
 
+    /** The same with a move's damage so many times what it is to somebody with nothing on them: what it does to one enemy. */
+    public String marked(Rules k, Unit u, Skill s, String text, double times) {
+        return fill(text, n -> number(k, u, s, n) * (n.equals("dmg") ? times : 1), true);
+    }
+
+    /** How much more or less than that a full hit of this move takes of this enemy: what it is weak to, what covers it; 1 for a move that is no attack. */
+    public static double against(Rules k, Unit u, Skill s, Unit t) {
+        double plain = s == null || s.kind != Skill.Kind.ATTACK ? 0 : damage(k, u, s);
+        return plain <= 0 || t == null ? 1 : dev.fragment.rpg.rules.Dice.damage(k, u, t, s) / plain;
+    }
+
     /** A marked text as it is read. */
     public static String plain(String marked) {
         if (marked.indexOf(MARK) < 0) return marked;
@@ -306,7 +317,7 @@ public final class Words {
 
     /** A text in two: its first sentence, which says what happens, and what explains it ("" for nothing more). */
     public static String[] halves(String text) {
-        String[] h = text.trim().split("(?<=[.!?])\\s+", 2);
+        String[] h = text.strip().split("(?<=[.!?])\\s+", 2);
         return new String[]{h[0], h.length > 1 ? h[1] : ""};
     }
 

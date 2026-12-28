@@ -177,7 +177,7 @@ final class Pops {
         double[] box = Sight.box(b, u, Sight.eye(b, t));
         if (box != null) return new double[]{(box[0] + box[2]) / 2 * k, (box[1] + 0.28 * (box[3] - box[1])) * k};
         int row = b.partyIndex(u);
-        int[] p = row >= 0 ? BattleHud.partyRect(b.kit, row, b.party.size()) : b.kit.places.screen("RpgF0");
+        int[] p = row >= 0 ? BattleHud.partyRect(b.kit, row, b.party.size()) : b.kit.places.screen("RpgBoss");
         return new double[]{(row >= 0 ? p[0] + p[2] + 90 : p[0] - 90) * k, (p[1] + p[3]) * k};
     }
 

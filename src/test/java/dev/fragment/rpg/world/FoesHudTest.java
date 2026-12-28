@@ -1,13 +1,10 @@
 package dev.fragment.rpg.world;
 
-import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.foes.Foes;
-import dev.fragment.rpg.stage.Words;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -29,12 +26,9 @@ class FoesHudTest {
             Unit e = s.fought(land, List.of(c.name())).foes().get(0).unit;
             assertNotNull(e, c.name());
             BattleHud.Card card = s.deck.foeCard(e, "Barnaby");
-            String[] half = Words.halves(card.say());
-            int w = s.kit.places.at("RpgCardS0").w();
-            int say = Lines.of(s.kit.places, half[0], BattleHud.SAY_PX, w, BattleHud.BRIGHT, BattleHud.tints(BattleHud.RED)).size();
-            int why = Lines.of(s.kit.places, half[1], BattleHud.WHY_PX, w, BattleHud.CALM, BattleHud.tints(BattleHud.RED)).size();
-            assertTrue(say <= BattleHud.SAYS && why <= BattleHud.WHYS, c.name() + ": " + say + " and " + why + " lines: " + card.say());
-            assertTrue(!half[1].isEmpty(), c.name() + " does not say what it does: " + card.say());
+            int w = s.kit.places.at("RpgCardS0").w(), say = Lines.of(s.kit.places, card.say(), BattleHud.SAY_PX, w, BattleHud.BRIGHT, BattleHud.tints(BattleHud.RED)).size();
+            assertTrue(say <= 2, c.name() + ": " + say + " lines: " + card.say());
+            assertTrue(card.more().size() >= 2, c.name() + " does not say how it is played: " + card.more());
             int small = 0;
             for (String m : card.more()) small += s.kit.places.wrap(m, BattleHud.MORE_PX, (int) (s.kit.places.at("RpgMoreL0").w() / 1.04)).size();
             assertTrue(small <= BattleHud.MORE, c.name() + ": " + small + " lines of small print");
@@ -43,45 +37,30 @@ class FoesHudTest {
         assertEquals(36, cards);
     }
 
+    /** Every word a trick can have stands whole on the look at its creature; what counts something down is a picture and a number on the mark, and the two agree. */
     @Test
-    void aTricksWordFitsItsRowAndTheRowsLieUnderOneAnother() {
-        int room = s.kit.places.at("RpgF0Trick").w();
-        for (String w : List.of("Gone in 2 turns", "Hatches in 3 turns", "Holds: Skeleton Archer", "Under: Barnaby", "Sword: 5 hits left", "In your back row", "Under the ground", "Throws goblins", "Knows: lightning")) {
-            assertTrue(BattleHud.roomy(s.kit, w, 17) <= room, w);
+    void aTricksWordFitsTheLook() {
+        int room = s.kit.places.at("RpgLookTrick").w();
+        for (String w : List.of("Gone in 2 turns", "Hatches in 3 turns", "Holds: Skeleton Archer", "Under: Barnaby", "Sword: 5 hits left", "In your back row", "Under the ground", "Throws goblins", "Knows: lightning")) assertTrue(BattleHud.roomy(s.kit, w, BattleHud.TINY) <= room, w);
+        Object[][] all = {{"Door: 3 hits", "Door", 3}, {"Door: 1 hit", "Door", 1}, {"Gone in 2 turns", "Boot", 2}, {"Gone next turn", "Boot", 1}, {"Hatches in 3 turns", "Egg", 3}, {"Hatches now", "Egg", 1}, {"Spores: 2 turns", "Puff", 2}};
+        for (Object[] a : all) {
+            assertArrayEquals(new Object[]{a[1], a[2]}, Marks.counted((String) a[0]), (String) a[0]);
+            for (String tone : List.of("Pale", "Off")) assertTrue(s.kit.has("Count_" + a[1] + tone), a[1] + tone);
         }
-        List<BattleHud.Foe> five = new ArrayList<>();
-        for (int i = 0; i < 6; i++) five.add(new BattleHud.Foe("Goblin " + i, 40, 40, 40, false, List.of(), 0, i != 3, i % 2 == 0 ? "Door: 3 hits" : ""));
-        int[][] at = BattleHud.foeRects(s.kit, five);
-        int foot = 0;
-        int[] all = s.kit.places.screen("RpgFoes");
-        for (int i = 0; i < at.length; i++) {
-            if (i == 3) {
-                assertEquals(null, at[i]);
-                continue;
-            }
-            assertTrue(at[i][1] >= foot, "row " + i + " lies on the one before");
-            assertEquals(s.kit.places.at("RpgF0").h() + (i % 2 == 0 ? BattleHud.TRICK_H : 0), at[i][3]);
-            foot = at[i][1] + at[i][3];
-        }
-        assertTrue(foot <= all[1] + all[3], "the column is longer than its place: " + foot);
+        for (String w : List.of("Unarmed", "Holds: Barnaby", "Heat 2 of 3", "Sword: 5 hits left", "")) assertEquals(null, Marks.counted(w), w);
     }
 
-    /** With no trick and no boss among them each row lies where the markup has it, and is as large. */
+    /** Whom a trick has taken hold of wears its picture beside their plate: until Dec 25 it stood in words on the enemy's. */
     @Test
-    void todaysEnemiesAreDrawnAsEver() {
-        List<BattleHud.Foe> l = List.of(new BattleHud.Foe("Wolf", 30, 40, 30, false, List.of(), 0, true), new BattleHud.Foe("Zombie", 30, 40, 30, true, List.of(), 0, true));
-        UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.foes(cmd, s.kit, l);
-        int laid = 0;
-        for (var c : cmd.getCommands()) {
-            if (c.selector == null || !c.selector.matches("#RpgF[01]\\.Anchor")) continue;
-            Places.At at = s.kit.places.at(c.selector.substring(1, 6));
-            var a = com.google.gson.JsonParser.parseString(c.data).getAsJsonObject().getAsJsonObject("0");
-            assertEquals(Zoom.out(at.left(), Zoom.ALL) + " " + Zoom.out(at.top(), Zoom.ALL) + " " + Zoom.out(at.w(), Zoom.ALL) + " " + Zoom.out(at.h(), Zoom.ALL), a.get("Left").getAsInt() + " " + a.get("Top").getAsInt() + " " + a.get("Width").getAsInt() + " " + a.get("Height").getAsInt());
-            laid++;
-        }
-        assertEquals(2, laid);
-        for (int i = 0; i < 2; i++) assertArrayEquals(s.kit.places.screen("RpgF" + i), BattleHud.foeRects(s.kit, l)[i]);
+    void whoIsTiedOrStaredAtWearsIt() {
+        FoeScenes.Fought f = s.fought(1, List.of("Spider", "Root Spirit"));
+        BattleUnit u = f.party().get(1);
+        assertFalse(Statuses.of(s.kit, u).stream().anyMatch(x -> x.piece().equals("St_Tied")));
+        u.unit.tied = f.foes().get(0).unit;
+        f.foes().get(0).unit.tk.who = u.unit;
+        assertEquals("St_Tied", Statuses.of(s.kit, u).get(0).piece());
+        for (String piece : List.of("St_Tied", "St_Stared", "St_Spores")) assertTrue(s.kit.has(piece), piece);
+        for (String word : Statuses.CALLED.keySet()) assertNotNull(s.kit.status(word), word + " has a word and no picture");
     }
 
     @Test
@@ -89,14 +68,15 @@ class FoesHudTest {
         FoeScenes.Fought f = s.fought(1, List.of("Spider", "Root Spirit"));
         BattleUnit u = f.party().get(1);
         assertTrue(s.deck.mateCard(u, 0).say().startsWith("Nothing"), s.deck.mateCard(u, 0).say());
+        assertEquals("The enemies aim 24 damage at " + u.shown() + ".", s.deck.mateCard(u, 24).say());
         u.marks.add("wound 12");
         u.marks.add("chill");
         u.unit.tied = f.foes().get(0).unit;
         f.foes().get(0).unit.tk.who = u.unit;
-        String say = s.deck.mateCard(u, 0).say();
+        String say = String.join(" ", s.deck.mateCard(u, 0).more());
         assertTrue(say.startsWith("Deep wound: 12 health") && say.contains("Spider") && say.contains("Chilled"), say);
         assertEquals(12, u.wound());
         // and an enemy out of reach says which trick is the reason
-        assertEquals("Tied up: only the Spider is in reach", s.deck.outOfReach(u.unit, u.unit.kit.get(0), f.foes().get(1).unit));
+        assertEquals("Tied up by the Spider", s.deck.outOfReach(u.unit, u.unit.kit.get(0), f.foes().get(1).unit));
     }
 }

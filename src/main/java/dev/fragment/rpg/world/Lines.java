@@ -61,7 +61,7 @@ final class Lines {
     private static List<List<Run>> broken(Places p, String marked, int px, int w, String ink, Function<Words.Amount, String> tint) {
         List<List<Run>> out = new ArrayList<>();
         List<Run> line = new ArrayList<>();
-        for (String word : marked.trim().split("\\s+")) {
+        for (String word : marked.strip().split("\\s+")) {                  // (strip, never trim: that takes a number's mark from a text that begins with one: "d13 to a whole row", Dec 25)
             String read = Words.plain(word);
             if (read.isEmpty()) continue;
             Words.Amount a = Words.amount(word);
@@ -85,6 +85,12 @@ final class Lines {
         else if (last != null && out.size() == RUNS) out.set(RUNS - 1, new Run(last.text() + " " + word, ink));     // no label left: in the words' colour
         else out.add(new Run(word, hex));
         return out;
+    }
+
+    /** The same in the middle of that place. */
+    static void middle(UICommandBuilder cmd, Places p, String id, List<Run> line, int px, int left, int top, int w, int h) {
+        int in = line == null ? 0 : Math.max(0, (int) ((w - drawn(p, line, px)) / 2));
+        draw(cmd, id, line, left + in, top, w - in, h);
     }
 
     /** One line in its row of labels at a place of its parent; null: the row is not shown. */

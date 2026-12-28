@@ -190,7 +190,7 @@ class EyesTest {
             Reel.travel(k, seed, band, (j, nth) -> {
                 Fight f = j.fight(null);
                 Board b = new Board(LOOK, f.party, f.foes, false);
-                Stage.Corner c = BattleHud.corner(kit, Moments.starOf(f.foes) != null, f.foes.size());
+                Stage.Corner c = BattleHud.corner(Moments.starOf(f.foes) != null, f.foes.size());
                 String who = f.foes.stream().map(u -> u.name).toList().toString();
                 n[0]++;
                 back[0] += b.shot.back();

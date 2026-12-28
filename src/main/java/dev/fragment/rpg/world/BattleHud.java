@@ -10,10 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The fight's interface (look 5 of the art pass, Dec 21: thin slate, gold for one thing at a time, no text under 16 px, no
- * text on a frame), built from the kit's textures by the markup tools/hud_ui.py writes (Hud/FragmentRPG/*.ui): the turn
- * rail that rolls, the party's plates, the enemies' plates docked down the right edge, the ribbon, the skill bar and the
- * move's card in sentences. What stands over the bodies is Marks (what each enemy means to do) and Pops (a blow's number).
+ * The fight's interface, built from the kit's textures by the markup tools/hud_ui.py writes (Hud/FragmentRPG/*.ui). Since Dec 25 it is the calm one ("too much words",
+ * "the ui is too big", "the enemies have all this clutter above their names"): the turn order as pictures alone, the party's plates without a name, the raised move's card
+ * right above the bar, a plate for a boss and for no other enemy, and each fact in one place. What stands over the bodies is Marks (what each enemy means to do, and the one
+ * under the pointer) and Pops (a blow's number).
  * Every method here only adds commands to a builder; the caller sends them (a panel that moves or fills does it in steps
  * the caller sends 45 ms apart: the server's panels change in steps, not smoothly). Places come from rpg/hud.json (Places),
  * which the markup's own generator writes: no place is typed here. UiMarkupTest runs every method and looks each id and
@@ -25,12 +25,12 @@ final class BattleHud extends CustomUIHud {
     static final String[] FILES = {"Marks.ui", "Rail.ui", "Party.ui", "Foes.ui", "Ribbon.ui", "Bar.ui", "Card.ui", "Pops.ui", "Moment.ui", "Title.ui"};
     /** What lies over all that between the fights: a pick, a page of rows, the die in sight, the end of a run (PageView). */
     static final String[] PAGES = {"Panel.ui", "Tell.ui", "Pick.ui", "End.ui"};
-    static final int PENNANTS = 13, PARTY_ROWS = 4, KEYS = 9, FOES = 9, STATUSES = 4, FOE_STATUSES = 3, CHARGES = 5, MORE = 7;
+    static final int PENNANTS = 8, PARTY_ROWS = 4, KEYS = 9, STATUSES = 4, CHARGES = 5, MORE = 9;
 
     /** Where the skill bar rests (its Bottom), and where it waits off the screen. */
-    static final int BAR_IN = 0, BAR_OUT = -230;
+    static final int BAR_IN = 0, BAR_OUT = -Zoom.units(150);
     /** How far the chosen cell stands up, and how far the acting member's plate steps out. */
-    static final int CELL_UP = 12, PLATE_STEP = 12;
+    static final int CELL_UP = Zoom.units(9), PLATE_STEP = Zoom.units(6);
 
     // ---- the colours of live text, as the markup has them
     static final String INK = "#f2ead6", DIM = "#a4aec0", GOLD = "#e2ac4a", NUM = "#ffecbe", RED = "#ff7a66", BLUE = "#7cc4ff", GREEN = "#a6e88e", SIG = "#ffce60";
@@ -38,8 +38,6 @@ final class BattleHud extends CustomUIHud {
     static final String BRIGHT = "#fbf6e8", CALM = "#ccd4e2";
     /** A blow's number that has no element, a Burn's, and a shield's. */
     static final String BLOW = "#ffc56a", BURN = "#ff9a4a", SHIELD = "#a8d4ff";
-    /** What a member can still be brought to, beside its health, while a deep wound holds the rest. */
-    static final String SCAR = "#e0aca0";
 
     /** The colour an element's numbers and word have; a blow with none is amber. */
     static String tint(dev.fragment.rpg.rules.Skill.Element e) {
@@ -91,8 +89,8 @@ final class BattleHud extends CustomUIHud {
     record Pennant(Face face, boolean foe, boolean done) { }
 
     /**
-     * A cell of the skill bar: its picture; whether it can be used now, and if not why, in a word or two over it ("Lv 5",
-     * "4 more", which is mana and has its colour); what it costs and that cost's colour; its name; the Signature's charge from 0 to 100 (below 0: no pips).
+     * A cell of the skill bar: its picture; whether it can be used now, and if not why ("Lv 5", "4 more", which is mana: the cell shows the number alone, in a
+     * drop or under a lock); what it costs and that cost's colour; its name, which the card says when it is raised; the Signature's charge from 0 to 100 (below 0: no pips).
      */
     record Cell(String piece, boolean open, String cost, String costColour, String name, String why, int charge, boolean evolved) {
         Cell(String piece, boolean open, String cost, String costColour, String name, String why, int charge) {
@@ -113,54 +111,32 @@ final class BattleHud extends CustomUIHud {
     /** Something on a unit: its icon in the kit, and a count or null. */
     record Status(String piece, String count) { }
 
-    /** One thing to know at a glance: a picture, a word or two, and their colour. */
+    /** One thing to know at a glance: a picture, and beside it a number or nothing. */
     record Fact(String piece, String text, String colour) { }
 
     /**
-     * The card: a picture, a name (baked if the kit has the word), what it does in sentences (a marked text, stage.Words: the first
-     * says what happens, the rest explains it) and the colour of its own numbers; up to three facts (what it costs, whom it
-     * reaches, its element); whom it is good against and the spell it came from (null: none); the small print a second look opens;
-     * what to do now, and whether that is why it cannot be used; and a note.
+     * The card over the bar: a picture (a move's by its cell's name, "Skill_Fireball", or a face), a name (baked if the kit has the word), what it does (a marked text,
+     * stage.Words) and the colour of its own numbers; what it costs (null: nothing), and whom it reaches and of what element, as pictures; the long text a second look
+     * opens; why it cannot be used now, which then stands in the text's place (null: it can); and of a question, what the left and the right button of the mouse do
+     * (empty: it asks nothing).
      */
-    record Card(String piece, String title, String say, String tint, List<Fact> facts, String good, String from, List<String> more, String todo, boolean stuck, String note) {
-        /** A card with a picture, a name, sentences and what to do. */
-        static Card plain(String piece, String title, String say, String todo, String note) {
-            return new Card(piece, title, say, BLOW, List.of(), null, null, List.of(), todo, false, note);
+    record Card(String piece, String title, String say, String tint, Fact cost, List<Fact> facts, List<String> more, String why, List<String> answers) {
+        /** A picture, a name and what is said of it. */
+        static Card plain(String piece, String title, String say) {
+            return new Card(piece, title, say, BLOW, null, List.of(), List.of(), null, List.of());
         }
 
-        Card with(String todo, String note) {
-            return new Card(piece, title, say, tint, facts, good, from, more, todo, stuck, note);
-        }
-
-        /** The same card, saying why nothing happened. */
+        /** The same card, saying why it cannot be used. */
         Card refused(String why) {
-            return new Card(piece, title, say, tint, facts, good, from, more, why, true, "");
+            return new Card(piece, title, say, tint, cost, facts, more, why, answers);
         }
     }
 
     /**
-     * An enemy's plate. against: 1 the raised move is good against it, -1 poor, 0 neither. trick: the word of its trick ("Door: 3 hits"),
-     * "" while it has none to say; null with today's enemies, whose rows are laid as the markup has them. boss: what a boss and a mini boss
-     * show beside that, in a block of their own at the column's head; null for all others.
+     * What a boss and a mini boss show on their plate (null: there is none). key: whose head it is; great: a land's own boss, not a mini boss; half: the share of his health
+     * where he changes (0: he does not), rages: he has; pip: what builds up in him one by one ("Bloat", "Heat", "Blade"; null: nothing), on of of.
      */
-    record Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown, String trick, Boss boss) {
-        Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown) {
-            this(name, hp, maxHp, loss, lit, on, against, shown, null, null);
-        }
-
-        Foe(String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, int against, boolean shown, String trick) {
-            this(name, hp, maxHp, loss, lit, on, against, shown, trick, null);
-        }
-    }
-
-    /**
-     * What a boss shows. great: a land's own boss, not a mini boss; half: the share of his health where he changes (0: he does not), rages: he has;
-     * pip: what builds up in him one by one ("Bloat", "Heat", "Blade"; null: nothing), on of of; omen: the blow he has wound up, or null.
-     */
-    record Boss(String key, boolean great, double half, boolean rages, String pip, int on, int of, Omen omen) { }
-
-    /** A blow told a turn ahead: its name, its picture, how many turns until it falls (0: with his next), and the hits that break it: how many there still are of how many. */
-    record Omen(String name, String piece, int wind, int pips, int brace) { }
+    record Boss(String key, String name, int hp, int maxHp, double loss, boolean lit, List<Status> on, boolean great, double half, boolean rages, String pip, int count, int of) { }
 
     final Kit kit;
     /** Whether this one has the pages: a journey's has (its fights play on the same HUD), and a run's; a single fight's has none, for nothing is asked beside it. */
@@ -327,86 +303,39 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= the turn rail
 
-    /** The size the rail's tag is set at (tools/hud_ui.py; UiMarkupTest measures every line at the markup's own size). */
-    static final int TAG_PX = 18;
-
     /**
-     * The whole rail: the round's number, then a pennant for each unit in the order they act from now on. It rolls: the
-     * acting one (its index in the round's order, or -1) stands first, large, with a tag under it; then those who have not
-     * acted; then a tablet with the next round's number, where the round turns; then those who have acted, in shade.
+     * The whole rail: a pennant for each unit in the order they act from now on, eight at the most. It rolls: the acting one (its index in the round's order, or -1) stands
+     * first, large; then those who have not acted; then a stone with the next round's number, where the round turns; then those who have acted, in shade.
      */
-    static void rail(UICommandBuilder cmd, Kit kit, int round, List<Pennant> order, int acting, String tag, Pics pics) {
+    static void rail(UICommandBuilder cmd, Kit kit, int round, List<Pennant> order, int acting, Pics pics) {
         List<Pennant> row = new ArrayList<>();
         Pennant now = acting >= 0 && acting < order.size() ? order.get(acting) : null;
         if (now != null) row.add(now);
         for (int i = 0; i < order.size(); i++) if (i != acting && !order.get(i).done()) row.add(order.get(i));
-        int turnAt = Math.min(row.size(), PENNANTS);
+        int turnAt = row.size();
         for (int i = 0; i < order.size(); i++) if (i != acting && order.get(i).done()) row.add(order.get(i));
         int n = Math.min(row.size(), PENNANTS);
+        boolean turns = n > 0 && turnAt <= n;                               // (a crowd: the round turns beyond the last that is shown)
 
         Kit.Piece small = kit.get("Pennant_Ally"), large = kit.get("Pennant_NowAlly");
-        Places.At box = kit.places.at("RpgRound"), turn = kit.places.at("RpgTurn"), slot = kit.places.at("RpgR0"), rail = kit.places.at("RpgRail");
-        int gap = 8;
-        // the row keeps one length whoever acts, and when nobody does (between rounds): room for one large pennant and for the
-        // tablet is always counted, so that it never slides sideways as the turn passes along
-        int total = n == 0 ? 0 : large.w() + (n - 1) * (small.w() + gap) + gap + turn.w();
-        // (a short row begins no further in than this: who acts stands where they always do, clear of the die in the middle)
-        int left = Math.min((rail.w() - (box.w() + 16 + total)) / 2, FIRST), x = left + box.w() + 16;
-        show(cmd, "#RpgRound", n > 0);
+        Places.At turn = kit.places.at("RpgTurn"), slot = kit.places.at("RpgR0"), rail = kit.places.at("RpgRail"), rod = kit.places.at("RpgRailBar");
+        int gap = Zoom.units(6);
+        // the row keeps one length whoever acts, and when nobody does (between rounds): room for one large pennant is always counted, so that it never slides as the turn passes along
+        int total = n == 0 ? 0 : large.w() + (n - 1) * (small.w() + gap) + (turns ? gap + turn.w() : 0), x = (rail.w() - total) / 2;
         show(cmd, "#RpgRailBar", n > 0);
-        show(cmd, "#RpgTurn", n > 0);
-        round(cmd, kit, round, left, box);
-        Kit.Piece bar = kit.get("Rail");
-        slab(cmd, kit, "#RpgRailBar", "Rail", x - 8, slot.top() - 8, Math.max(20, total + 16), bar.h() - 2 * bar.pad());
-        int tagX = -1;
+        show(cmd, "#RpgTurn", turns);
+        slab(cmd, kit, "#RpgRailBar", "Rail", x - Zoom.units(9), rod.top(), Math.max(20, total + 2 * Zoom.units(9)), rod.h());
         for (int i = 0; i <= PENNANTS; i++) {
-            if (i == turnAt) {
+            if (i == turnAt && turns) {
                 place(cmd, "#RpgTurn", x, turn.top(), turn.w(), turn.h());
                 x += turn.w() + gap;
             }
             if (i == PENNANTS) break;
             String id = "#RpgR" + i;
             show(cmd, id, i < n);
-            if (i >= n) continue;
-            Pennant p = row.get(i);
-            boolean big = p == now;
-            if (big) tagX = x;
-            x += pennant(cmd, kit, id, p, big, x, slot.top(), pics) + gap;
+            if (i < n) x += pennant(cmd, kit, id, row.get(i), row.get(i) == now, x, slot.top(), pics) + gap;
         }
         text(cmd, "#RpgTurnNo", Integer.toString(Math.max(0, Math.min(99, round + 1))));
-        boolean tagged = tagX >= 0 && tag != null;
-        show(cmd, "#RpgRailTag", tagged);
-        if (tagged) {
-            Places.At t = kit.places.at("RpgRailTag"), in = kit.places.at("RpgRailTagText");
-            int w = Math.max(large.w(), roomy(kit, tag, TAG_PX) + 2 * in.left()), tx = Math.max(0, tagX + large.w() / 2 - w / 2);
-            place(cmd, "#RpgRailTag", tx, slot.top() + large.h() + 4, w, t.h());
-            slab(cmd, kit, "#RpgRailTagPlate", "SlabGold", 0, 0, w, t.h());
-            place(cmd, "#RpgRailTagText", in.left(), in.top(), w - 2 * in.left(), in.h());
-            text(cmd, "#RpgRailTagText", tag);
-        }
-    }
-
-    /** Where the rail's row begins at the furthest, in its own group. */
-    static final int FIRST = 210;
-
-    /** The round's number in its box, one digit or two, cut in the title face. */
-    private static void round(UICommandBuilder cmd, Kit kit, int round, int left, Places.At box) {
-        place(cmd, "#RpgRound", left, box.top(), box.w(), box.h());
-        String digits = Integer.toString(Math.max(0, Math.min(99, round)));
-        int dw = digits.length() - 1;
-        for (int i = 0; i < digits.length(); i++) dw += kit.get("Digit_" + digits.charAt(i)).w();
-        Places.At d0 = kit.places.at("RpgRoundD0");
-        int mid = d0.top() + d0.h() / 2, dx = box.w() / 2 - dw / 2;
-        for (int i = 0; i < 2; i++) {
-            String id = "#RpgRoundD" + i;
-            show(cmd, id, i < digits.length());
-            if (i >= digits.length()) continue;
-            String name = "Digit_" + digits.charAt(i);
-            Kit.Piece d = kit.get(name);
-            tex(cmd, id, name);
-            place(cmd, id, dx, mid - d.h() / 2, d.w(), d.h());
-            dx += d.w() + 1;
-        }
     }
 
     /** One pennant of the rail at x; returns its width. */
@@ -429,11 +358,14 @@ final class BattleHud extends CustomUIHud {
 
     // ================================================================================= the party's plates
 
-    /** The sizes a plate's name and what stands beside it are set at. */
-    static final int PLATE_PX = 19, KIND_PX = 16;
+    /** The size of the numbers that decide, of what is read, and of a count on an icon (tools/hud_ui.py NUMB, READ, TINY). */
+    static final int NUMB = 34, READ = 26, TINY = 21;
 
-    /** A member's plate: where it stands among n (the acting one steps out, in gold), its name and what it is, its face, and whether it has a Signature. */
-    static void partyRow(UICommandBuilder cmd, Kit kit, int i, int n, boolean shown, boolean acting, String name, String kind, Face face, boolean signature, Pics pics) {
+    /**
+     * A member's plate: where it stands among n (the acting one steps out, in gold), whether it is the player's own hero (a rim of bone round the face: no word says it), its
+     * face, and whether it has a Signature.
+     */
+    static void partyRow(UICommandBuilder cmd, Kit kit, int i, int n, boolean shown, boolean acting, boolean mine, Face face, boolean signature, Pics pics) {
         if (i >= PARTY_ROWS) return;
         String id = "#RpgP" + i;
         show(cmd, id, shown);
@@ -441,11 +373,9 @@ final class BattleHud extends CustomUIHud {
         partyActing(cmd, kit, i, n, acting);
         Places.At f = kit.places.at("RpgP" + i + "Face");
         face(cmd, kit, id, face, pics, f.left(), f.top(), f.w());
-        // the name whole, what it is beside it where there is room
-        Places.At row = kit.places.at("RpgP" + i + "NameRow");
-        String called = fit(kit, name, PLATE_PX, row.w());
-        text(cmd, id + "Name", called);
-        text(cmd, id + "Kind", kind != null && kit.places.width(called, PLATE_PX) + 6 + kit.places.width(kind, KIND_PX) <= row.w() ? kind : "");
+        show(cmd, id + "Lip", !mine);
+        show(cmd, id + "Mine", mine);
+        show(cmd, id + "Pips", signature);
         for (int j = 0; j < CHARGES; j++) show(cmd, id + "C" + j, signature);
     }
 
@@ -461,7 +391,6 @@ final class BattleHud extends CustomUIHud {
         place(cmd, id, at.left() + (acting ? PLATE_STEP : 0), at.top(), at.w(), at.h());
         show(cmd, id + "Plate", !acting);
         show(cmd, id + "On", acting);
-        colour(cmd, id + "Name", acting ? NUM : INK);
     }
 
     static void partyHp(UICommandBuilder cmd, Kit kit, int i, int hp, int max) {
@@ -469,14 +398,10 @@ final class BattleHud extends CustomUIHud {
         String id = "#RpgP" + i;
         fill(cmd, kit, id + "Hp", id + "HpBack", hp, max);
         text(cmd, id + "HpNow", Integer.toString(hp));
-        text(cmd, id + "HpMax", "/" + max);
         colour(cmd, id + "HpNow", hp * 5 <= max ? RED : INK);
     }
 
-    /**
-     * (WOUNDS) The end of a member's bar that stays empty till the fight is over: hatched, behind a pale mark, and what stands beside the
-     * health is what it can still be brought to.
-     */
+    /** (WOUNDS) The end of a member's bar that stays empty till the fight is over: hatched, behind a pale mark. */
     static void partyWound(UICommandBuilder cmd, Kit kit, int i, int wound, int max) {
         if (i >= PARTY_ROWS) return;
         String id = "#RpgP" + i;
@@ -486,8 +411,6 @@ final class BattleHud extends CustomUIHud {
             int full = kit.places.at("RpgP" + i + "HpBack").w() - 2;            // however small, it is seen
             fill(cmd, kit, id + "HpRoom", id + "HpBack", Math.min(max - wound, max * (full - 5.0) / full), max);
         } else show(cmd, id + "HpRoom", false);
-        text(cmd, id + "HpMax", "/" + (max - Math.max(0, wound)));
-        colour(cmd, id + "HpMax", on ? SCAR : DIM);
     }
 
     /** What a member has just lost, draining behind its health. */
@@ -507,36 +430,27 @@ final class BattleHud extends CustomUIHud {
     }
 
     /** What is on a member, as icons after its plate. */
-    static void partyStatuses(UICommandBuilder cmd, Kit kit, int i, List<Status> on) {
-        if (i >= PARTY_ROWS) return;
-        statuses(cmd, "#RpgP" + i, STATUSES, on);
-        // three have the room to be large; a fourth makes all of them smaller (the bar begins where they end)
-        Places.At one = kit.places.at("RpgP" + i + "St0"), next = kit.places.at("RpgP" + i + "St1"), no = kit.places.at("RpgP" + i + "St0N");
-        boolean large = on.size() < STATUSES;
-        int side = large ? 36 : one.w(), pitch = large ? 38 : next.left() - one.left();
-        for (int j = 0; j < Math.min(STATUSES, on.size()); j++) {
-            place(cmd, "#RpgP" + i + "St" + j, one.left() + pitch * j, large ? 0 : one.top(), side, side);
-            place(cmd, "#RpgP" + i + "St" + j + "N", side - no.w(), side - no.h() + 2, no.w(), no.h());
-        }
+    static void partyStatuses(UICommandBuilder cmd, int i, List<Status> on) {
+        if (i < PARTY_ROWS) statuses(cmd, "#RpgP" + i, STATUSES, on);
     }
 
-    /** What the enemies' shown moves would take from a member together, if they all hit; 0 for nothing. */
-    static void partyIncoming(UICommandBuilder cmd, int i, int amount) {
+    /** What the enemies' shown moves would take from a member together, if they all hit; 0 for nothing. What is on them makes room for it. */
+    static void partyIncoming(UICommandBuilder cmd, Kit kit, int i, int amount) {
         if (i >= PARTY_ROWS) return;
-        String id = "#RpgP" + i + "In";
-        show(cmd, id, amount > 0);
-        if (amount > 0) text(cmd, id + "Text", Integer.toString(Math.min(999, amount)));
+        String id = "#RpgP" + i;
+        Places.At in = kit.places.at("RpgP" + i + "In"), on = kit.places.at("RpgP" + i + "Sts"), no = kit.places.at("RpgP" + i + "InText");
+        String said = Integer.toString(Math.min(999, amount));
+        show(cmd, id + "In", amount > 0);
+        if (amount > 0) text(cmd, id + "InText", said);
+        place(cmd, id + "Sts", amount > 0 ? in.left() + no.left() + roomy(kit, said, NUMB) + Zoom.units(6) : on.left(), on.top(), on.w(), on.h());
     }
 
-    /**
-     * What the raised move would give a member back: a fresh end on their bar and "+14" where the most they can have stands; a shield stands there in its own colour.
-     * 0 puts back what stood there.
-     */
+    /** What the raised move would give a member back: a fresh end on their bar, and "+14" beside their health; a shield stands there in its own colour. 0 takes it away. */
     static void partyGain(UICommandBuilder cmd, Kit kit, int i, int amount, boolean shield, int hp, int max) {
         if (i >= PARTY_ROWS) return;
         String id = "#RpgP" + i;
-        text(cmd, id + "HpMax", amount > 0 ? " +" + Math.min(999, amount) : "/" + max);
-        colour(cmd, id + "HpMax", amount <= 0 ? DIM : shield ? BLUE : GREEN);
+        text(cmd, id + "HpMax", amount > 0 ? "+" + Math.min(999, amount) : "");
+        if (amount > 0) colour(cmd, id + "HpMax", shield ? SHIELD : GREEN);
         if (amount > 0 && !shield) fill(cmd, kit, id + "HpGain", id + "HpBack", hp + amount, max);
         else show(cmd, id + "HpGain", false);
     }
@@ -553,13 +467,25 @@ final class BattleHud extends CustomUIHud {
         cmd.setObject("#RpgBar.Anchor", a);
     }
 
-    /** Whose skills the bar shows: their face in a ring over its left end, and what is said beside it on their class's cloth; nothing said takes it away (the road's question has no turn). */
-    static void tab(UICommandBuilder cmd, Kit kit, String face, String cls, String said) {
-        for (String id : new String[]{"#RpgTab", "#RpgTabFace", "#RpgTabName"}) show(cmd, id, said != null);
-        if (said == null) return;
-        tex(cmd, "#RpgTab", kit.has("Tab_" + cls) ? "Tab_" + cls : "Tab_Band");
-        tex(cmd, "#RpgTabFace", face);
-        text(cmd, "#RpgTabName", said);
+    /**
+     * Whose turn it is, at the bar's left end: their face in a ring of their class's enamel, their name on their class's cloth over it; no name takes it away (the road's
+     * question has no turn). The cloth is as long as the name.
+     */
+    static void who(UICommandBuilder cmd, Kit kit, String face, String cls, String name) {
+        show(cmd, "#RpgWho", name != null);
+        show(cmd, "#RpgWhoName", name != null);
+        if (name == null) return;
+        String of = kit.has("Medal_" + cls) ? cls : "Band";
+        tex(cmd, "#RpgWhoRing", "Medal_" + of);
+        tex(cmd, "#RpgWhoFace", face);
+        tex(cmd, "#RpgWhoCloth", "Named_" + of);
+        Places.At at = kit.places.at("RpgWhoName"), text = kit.places.at("RpgWhoText");
+        String said = fit(kit, name, READ, Zoom.units(150));
+        int w = Math.max(Zoom.units(72), roomy(kit, said, READ) + 2 * Zoom.units(18));
+        place(cmd, "#RpgWhoName", at.left() + (at.w() - w) / 2, at.top(), w, at.h());
+        place(cmd, "#RpgWhoCloth", 0, 0, w, at.h());
+        place(cmd, "#RpgWhoText", 0, text.top(), w, text.h());
+        text(cmd, "#RpgWhoText", said);
     }
 
     static void barShown(UICommandBuilder cmd, boolean shown) {
@@ -579,20 +505,17 @@ final class BattleHud extends CustomUIHud {
         tex(cmd, id + "Shadow", chosen ? "CellShadowUp" : "CellShadow");
         tex(cmd, id + "Pic", c.piece());
         show(cmd, id + "Veil", !c.open());
-        // why it is shut: a drop with the mana that is missing, a lock over its level, or a word
+        // why it is shut: a drop with the mana that is missing, or a lock over the level it is learnt at. No word stands on a cell: what is used up is dark, and the card says it
         String lack = c.lack();
-        boolean why = !c.open() && c.why() != null && !c.why().isEmpty() && lack == null && !c.later();
-        show(cmd, id + "Why", why);
-        if (why) text(cmd, id + "Why", c.why());
         show(cmd, id + "Poor", lack != null);
         show(cmd, id + "Lack", lack != null);
         if (lack != null) text(cmd, id + "Lack", lack);
         show(cmd, id + "Shut", c.later());
         show(cmd, id + "Lv", c.later());
-        if (c.later()) text(cmd, id + "Lv", c.why());
+        if (c.later()) text(cmd, id + "Lv", c.why().substring(3));
         show(cmd, id + "Evo", c.evolved());
         tex(cmd, id + "Key", (chosen ? "KeyOn_" : c.open() ? "Key_" : "KeyOff_") + (i + 1));
-        cellCost(cmd, kit, i, c.cost(), c.costColour());
+        cellCost(cmd, kit, i, lack != null || c.later() ? null : c.cost(), c.costColour());
         if (i == Deck.SIGNATURE) {
             boolean pips = c.charge() >= 0;
             show(cmd, id + "Blaze", c.charge() >= 100);
@@ -600,37 +523,15 @@ final class BattleHud extends CustomUIHud {
             for (int j = 0; j < CHARGES; j++) show(cmd, id + "C" + j, pips);
             if (pips) charge(cmd, id, c.charge());
         }
-        cellName(cmd, kit, i, c.name(), chosen && c.open() ? NUM : c.open() ? INK : DIM);
     }
 
-    /** The sizes a cell's name and its cost are set at. */
-    static final int NAMED_PX = 18, COST_PX = 18;
-
-    /** A cell's name under it: on one line where it fits its place, else on two; a single word too long for that, smaller. */
-    private static void cellName(UICommandBuilder cmd, Kit kit, int i, String name, String hex) {
-        Places.At one = kit.places.at("RpgN" + i);
-        String said = name == null ? "" : name;
-        List<String> l = said.isEmpty() ? List.of("") : kit.places.even(said, NAMED_PX, one.w() - 4, 2);
-        boolean small = l == null || l.stream().anyMatch(x -> !kit.places.fits(x, NAMED_PX, one.w() - 2)), two = !small && l.size() > 1;
-        show(cmd, "#RpgN" + i, !small);
-        show(cmd, "#RpgM" + i, two);
-        show(cmd, "#RpgNs" + i, small);
-        String[] ids = {small ? "#RpgNs" + i : "#RpgN" + i, "#RpgM" + i};
-        for (int j = 0; j < (two ? 2 : 1); j++) {
-            text(cmd, ids[j], small ? said : l.get(j));
-            colour(cmd, ids[j], hex);
-        }
-        if (!small) place(cmd, ids[0], one.left(), two ? 0 : one.top(), one.w(), one.h());
-    }
-
-    /** A cell moved along the bar, its name with it (the road's question has fewer cells, centred). */
+    /** A cell moved along the bar (the road's question has fewer cells, centred). */
     static void cellAt(UICommandBuilder cmd, Kit kit, int i, int left, boolean up) {
-        Places.At at = kit.places.at("RpgK" + i), n = kit.places.at("RpgName" + i);
+        Places.At at = kit.places.at("RpgK" + i);
         place(cmd, "#RpgK" + i, left, at.top() - (up ? CELL_UP : 0), at.w(), at.h());
-        place(cmd, "#RpgName" + i, left + n.left() - at.left(), n.top(), n.w(), n.h());
     }
 
-    /** A cell's cost on the tag over its foot, as wide as it needs; none for null. */
+    /** A cell's cost at its foot; none for null. */
     static void cellCost(UICommandBuilder cmd, Kit kit, int i, String cost, String hex) {
         if (i >= KEYS) return;
         String id = "#RpgK" + i;
@@ -638,98 +539,93 @@ final class BattleHud extends CustomUIHud {
         show(cmd, id + "Tag", tag);
         if (!tag) return;
         Places.At t = kit.places.at("RpgK" + i + "Tag");
-        int w = Math.max(34, roomy(kit, cost, COST_PX) + 12);
+        int w = Math.max(t.w(), roomy(kit, cost, READ) + Zoom.units(12));
         place(cmd, id + "Tag", (kit.places.at("RpgK" + i).w() - w) / 2, t.top(), w, t.h());
-        slab(cmd, kit, id + "TagPlate", "Pill", 0, 0, w, t.h());
-        place(cmd, id + "Cost", 0, 0, w, t.h() - 1);
         text(cmd, id + "Cost", cost);
         colour(cmd, id + "Cost", hex == null ? INK : hex);
     }
 
     // ================================================================================= the move's card
 
-    /** The sizes the card's texts are set at (tools/hud_ui.py), how high their lines are, and how many lines and facts there are. */
-    static final int SAY_PX = 21, WHY_PX = 17, SAY_LINE = 27, WHY_LINE = 23, SAYS = 4, WHYS = 5, FACT_PX = 17, MORE_PX = 17, CHIP_PX = 16;
-    private static final String[] FACTS = {"Cost", "Reach", "El"};
+    /** The size the card's text is set at, how high a line is, how many there are at the most; and the long text's size. */
+    static final int SAY_PX = READ, SAY_LINE = Zoom.units(23), SAYS = 5, MORE_PX = 23;
+    /** How many lines a card has room for whatever is on it, so that it does not change its height from one move to the next. */
+    private static final int USUAL = 2;
+    private static final String[] FACTS = {"Reach", "El"};
 
-    /** The card, its small print open or not. It is as tall as its text; its foot stays where the markup has it. */
+    /** The large picture of what a cell or a plate shows: the raised move's own, else its figure before its ground, else (a face, a move that has none) that picture itself. */
+    static void large(UICommandBuilder cmd, Kit kit, String id, String piece) {
+        String key = piece.substring(piece.indexOf('_') + 1), near = "Near_" + key, art = "Art_" + key;
+        Places.At at = kit.places.at("RpgCardPic"), mat = kit.places.at("RpgCardMat");
+        boolean stands = !kit.has(near) && kit.has(art);
+        show(cmd, id + "Mat", stands);
+        tex(cmd, id + "Pic", stands ? art : kit.has(near) ? near : piece);
+        if (stands) {                                                       // a figure on nothing: before its ground, and its head over the window's edge
+            tex(cmd, id + "Mat", kit.mat(art));
+            int side = at.w() + Zoom.units(6), left = at.left() + (at.w() - side) / 2;
+            place(cmd, id + "Pic", left, mat.top() + mat.h() - side + Zoom.units(3), side, side);
+        } else if (kit.has(near)) place(cmd, id + "Pic", at.left(), at.top(), at.w(), at.h());
+        else place(cmd, id + "Pic", mat.left(), mat.top(), mat.w(), mat.h());
+    }
+
+    /** The card, its long text open or not. It is as tall as its text; its foot stays where the markup has it. */
     static void card(UICommandBuilder cmd, Kit kit, Card c, boolean open) {
         Places p = kit.places;
-        Places.At all = p.at("RpgCardAll"), pic = p.at("RpgCardPic"), t = p.at("RpgCardTitle");
-        tex(cmd, "#RpgCardPic", c.piece());
-        // beside the picture, about its middle: the name, the spell it came from, whom it is good against
-        boolean from = c.from() != null, good = c.good() != null;
-        int block = t.h() + (from ? 22 : 0) + (good ? 34 : 0), y = Math.max(10, pic.top() + pic.h() / 2 - block / 2), under = y + block;
-        nameAt(cmd, kit, "#RpgCard", c.title(), t.left(), y, t.w(), t.h());
-        y += t.h();
-        show(cmd, "#RpgCardFrom", from);
-        if (from) {
-            Places.At f = p.at("RpgCardFrom");
-            place(cmd, "#RpgCardFrom", f.left(), y - 2, f.w(), f.h());
-            text(cmd, "#RpgCardFrom", c.from());
-            y += 22;
+        Places.At all = p.at("RpgCardAll"), t = p.at("RpgCardTitle"), line = p.at("RpgCardS0"), price = p.at("RpgCardCost"), row = p.at("RpgCardReach"), pic = p.at("RpgCardPic");
+        large(cmd, kit, "#RpgCard", c.piece());
+        nameAt(cmd, kit, "#RpgCard", c.title(), t.left(), t.top(), t.w(), t.h());
+        boolean asks = !c.answers().isEmpty();
+        show(cmd, "#RpgCardHint", !asks && !open && !c.more().isEmpty());
+        List<List<Lines.Run>> say = Lines.of(p, c.why() != null ? c.why() : c.say(), SAY_PX, line.w(), c.why() != null ? RED : BRIGHT, tints(c.tint()));
+        int first = line.top() + (say.size() < USUAL ? SAY_LINE / 2 : 0);                   // (one line alone stands in the middle of the place of two)
+        for (int i = 0; i < SAYS; i++) Lines.draw(cmd, "#RpgCardS" + i, i < say.size() ? say.get(i) : null, line.left(), first + SAY_LINE * i, line.w(), line.h());
+        int y = row.top() + SAY_LINE * Math.max(0, Math.min(SAYS, say.size()) - USUAL), high = all.h() + y - row.top();
+        // what it costs stands under its picture, in the middle of it; whom it reaches and its element, or a question's two answers, under the text
+        show(cmd, "#RpgCardCost", c.cost() != null);
+        if (c.cost() != null) {
+            int w = fact(cmd, kit, "#RpgCardCost", c.cost());
+            place(cmd, "#RpgCardCost", pic.left() + (pic.w() - w) / 2, price.top(), w, price.h());
         }
-        show(cmd, "#RpgCardGood", good);
-        if (good) pill(cmd, kit, "#RpgCardGood", c.good(), CHIP_PX, p.at("RpgCardGood").left(), y + 4);
-        // what it does: the first sentence large, what explains it calm under it
-        String[] half = dev.fragment.rpg.stage.Words.halves(c.say() == null ? "" : c.say());
-        Places.At line = p.at("RpgCardS0");
-        java.util.function.Function<dev.fragment.rpg.stage.Words.Amount, String> tint = tints(c.tint());
-        List<List<Lines.Run>> say = Lines.of(p, half[0], SAY_PX, line.w(), BRIGHT, tint), why = Lines.of(p, half[1], WHY_PX, line.w(), CALM, tint);
-        y = Math.max(line.top(), under + 8);
-        for (int i = 0; i < SAYS; i++) {
-            Lines.draw(cmd, "#RpgCardS" + i, i < say.size() ? say.get(i) : null, line.left(), y, line.w(), SAY_LINE);
-            if (i < say.size()) y += SAY_LINE;
-        }
-        y += 3;
-        for (int i = 0; i < WHYS; i++) {
-            Lines.draw(cmd, "#RpgCardW" + i, i < why.size() ? why.get(i) : null, line.left(), y, line.w(), WHY_LINE);
-            if (i < why.size()) y += WHY_LINE;
-        }
-        // the facts, then what to do now
-        y += 10;
-        facts(cmd, kit, "#RpgCard", c.facts(), y);
-        if (!c.facts().isEmpty()) y += p.at("RpgCardCost").h() + 9;
-        Places.At rule = p.at("RpgCardRule"), foot = p.at("RpgCardDo"), end = p.at("RpgCardNote");
-        place(cmd, "#RpgCardRule", rule.left(), y, rule.w(), rule.h());
-        y += 3;
-        boolean note = c.note() != null && !c.note().isEmpty();
-        place(cmd, "#RpgCardDo", foot.left(), y, note ? foot.w() : end.left() + end.w() - foot.left(), foot.h());      // alone, it has the whole foot
-        text(cmd, "#RpgCardDo", c.todo());
-        colour(cmd, "#RpgCardDo", c.stuck() ? RED : GOLD);
-        place(cmd, "#RpgCardNote", end.left(), y, end.w(), end.h());
-        text(cmd, "#RpgCardNote", c.note());
-        y += foot.h() + 7;
-        int top = all.top() + all.h() - y;
-        place(cmd, "#RpgCardAll", all.left(), top, all.w(), y);
-        slab(cmd, kit, "#RpgCardPanel", "Slab", 0, 0, all.w(), y);
-        more(cmd, kit, open ? c.more() : List.of(), top);
-    }
-
-    /** A row of facts at y of a card: each its picture and its words, one after the other. */
-    static void facts(UICommandBuilder cmd, Kit kit, String card, List<Fact> facts, int y) {
-        facts(cmd, kit, card, facts, y, FACT_PX, 18);
-    }
-
-    /** The same in letters of px, so far from one another. */
-    static void facts(UICommandBuilder cmd, Kit kit, String card, List<Fact> facts, int y, int px, int gap) {
-        Places p = kit.places;
-        Places.At at = p.at(card.substring(1) + "Cost"), words = p.at(card.substring(1) + "CostText");
-        int x = at.left();
+        int x = row.left();
         for (int i = 0; i < FACTS.length; i++) {
-            String id = card + FACTS[i];
-            Fact f = i < facts.size() ? facts.get(i) : null;
+            String id = "#RpgCard" + FACTS[i];
+            Fact f = !asks && i < c.facts().size() ? c.facts().get(i) : null;
             show(cmd, id, f != null);
             if (f == null) continue;
-            tex(cmd, id + "Pic", f.piece());
-            int side = Math.min(24, kit.get(f.piece()).h()), w = roomy(kit, f.text(), px);
-            place(cmd, id, x, y, words.left() + w, at.h());
-            place(cmd, id + "Pic", (24 - side) / 2, (at.h() - side) / 2, side, side);
-            place(cmd, id + "Text", words.left(), words.top(), w, words.h());
-            text(cmd, id + "Text", f.text());
-            colour(cmd, id + "Text", f.colour());
-            x += words.left() + w + gap;
+            int w = fact(cmd, kit, id, f);
+            place(cmd, id, x, y, w, row.h());
+            x += w + Zoom.units(12);
         }
+        x = row.left();
+        for (int i = 0; i < 2; i++) {
+            String id = "#RpgCardAns" + i;
+            show(cmd, id, i < c.answers().size());
+            if (i >= c.answers().size()) continue;
+            Places.At a = p.at("RpgCardAns" + i), words = p.at("RpgCardAns" + i + "Text");
+            int w = roomy(kit, c.answers().get(i), READ);
+            place(cmd, id, x, y, words.left() + w, a.h());
+            place(cmd, id + "Text", words.left(), words.top(), w, words.h());
+            text(cmd, id + "Text", c.answers().get(i));
+            x += words.left() + w + Zoom.units(24);
+        }
+        int top = all.top() + all.h() - high;
+        place(cmd, "#RpgCardAll", all.left(), top, all.w(), high);
+        slab(cmd, kit, "#RpgCardPanel", "Slab", 0, 0, all.w(), high);
+        more(cmd, kit, open ? c.more() : List.of(), top + pic.top());
+    }
+
+    /** A picture and its number in a group of theirs; how wide the two are together. */
+    static int fact(UICommandBuilder cmd, Kit kit, String id, Fact f) {
+        Places.At pic = kit.places.at(id.substring(1) + "Pic"), text = kit.places.at(id.substring(1) + "Text");
+        tex(cmd, id + "Pic", f.piece());
+        boolean says = f.text() != null && !f.text().isEmpty();
+        show(cmd, id + "Text", says);
+        if (!says) return pic.left() + pic.w();
+        int w = roomy(kit, f.text(), NUMB);
+        place(cmd, id + "Text", text.left(), text.top(), w, text.h());
+        text(cmd, id + "Text", f.text());
+        colour(cmd, id + "Text", f.colour());
+        return text.left() + w;
     }
 
     /** The colour each kind of number has, in a text whose own numbers are this colour. */
@@ -743,17 +639,7 @@ final class BattleHud extends CustomUIHud {
         };
     }
 
-    /** A pill at x, y of its parent, its picture before its words, as wide as they are. */
-    static void pill(UICommandBuilder cmd, Kit kit, String id, String s, int px, int x, int y) {
-        Places.At at = kit.places.at(id.substring(1)), t = kit.places.at(id.substring(1) + "Text");
-        int words = roomy(kit, s, px), w = t.left() + words + 8;
-        place(cmd, id, x, y, w, at.h());
-        slab(cmd, kit, id + "Plate", "Pill", 0, 0, w, at.h());
-        place(cmd, id + "Text", t.left(), t.top(), words, t.h());
-        text(cmd, id + "Text", s);
-    }
-
-    /** The small print in its slab over the card (whose top is at top), each line broken to fit; an empty list takes it away. */
+    /** The long text in its slab over the card (whose picture begins at top), each line broken to fit; an empty list takes it away. */
     static void more(UICommandBuilder cmd, Kit kit, List<String> small, int top) {
         Places p = kit.places;
         List<String> lines = new ArrayList<>();
@@ -765,8 +651,8 @@ final class BattleHud extends CustomUIHud {
         show(cmd, "#RpgMore", !lines.isEmpty());
         if (lines.isEmpty()) return;
         Places.At all = p.at("RpgMore"), first = p.at("RpgMoreL0");
-        int h = first.top() + lines.size() * first.h() + 14;
-        place(cmd, "#RpgMore", all.left(), top - 8 - h, all.w(), h);
+        int h = 2 * first.top() + lines.size() * first.h();
+        place(cmd, "#RpgMore", all.left(), top - Zoom.units(6) - h, all.w(), h);
         slab(cmd, kit, "#RpgMorePlate", "Slab", 0, 0, all.w(), h);
         for (int i = 0; i < MORE; i++) {
             show(cmd, "#RpgMoreL" + i, i < lines.size());
@@ -873,108 +759,29 @@ final class BattleHud extends CustomUIHud {
         return t + "...";
     }
 
-    // ================================================================================= the enemies' plates
+    // ================================================================================= a boss
 
-    /** The size an enemy's name and health are set at, and how much of its row each thing on it takes. */
-    static final int FOE_PX = 19, FOE_HP_PX = 21, FOE_STATUS = 38;
-
-    /** Which docked plate each of the list's foes has, in order: the shown ones fill the column from its top; -1 for none, and for a boss, whose block stands over them. */
-    private static int[] rows(List<Foe> all) {
-        int[] out = new int[all.size()];
-        int n = 0, star = star(all);
-        for (int i = 0; i < all.size(); i++) out[i] = i != star && all.get(i).shown() && n < FOES ? n++ : -1;
-        return out;
-    }
-
-    /** The one of them with a boss's block: the first who has one to show, or -1. */
-    private static int star(List<Foe> all) {
-        for (int i = 0; i < all.size(); i++) if (all.get(i).boss() != null && all.get(i).shown()) return i;
-        return -1;
-    }
-
-    /** How high a boss's block is, with the blow he has wound up under it. */
-    private static int blockHigh(Kit kit, Foe f) {
-        Places.At o = kit.places.at("RpgBossOmen");
-        return f.boss().omen() == null ? kit.places.at("RpgBoss").h() : o.top() + o.h() + 4;
-    }
+    /** The sizes his name is set at where it is not cut in gold, and his health; how many pips he has room for. */
+    static final int BOSS_PX = READ, BOSS_HP = NUMB, BOSS_PIPS = 5;
 
     /**
-     * Where each enemy's docked plate stands on the screen (in units of ours): {left, top, width, height} for each of the
-     * list's foes in order, null for one that is not shown. What a click on a plate is read against (Input.plateAt).
+     * A boss's plate: his head breaking out of its ring, his name in gold, a long bar with a tooth where he changes, what builds up in him as pips, what is on him. What he
+     * means to do stands over his head, as every enemy's does. Once he has changed, his plate cracks and burns. null: there is none.
      */
-    static int[][] foeRects(Kit kit, List<Foe> all) {
-        int[] row = rows(all);
-        int[][] out = new int[all.size()][];
-        int star = star(all);
-        int[][] lies = column(kit, row, all);
-        int[] group = kit.places.screen("RpgFoes");
-        for (int i = 0; i < row.length; i++) if (row[i] >= 0) out[i] = new int[]{group[0] + lies[row[i]][0], group[1] + lies[row[i]][1], lies[row[i]][2], lies[row[i]][3]};
-        if (star >= 0) {
-            int[] r = kit.places.screen("RpgBoss");
-            out[star] = new int[]{r[0], r[1], r[2], blockHigh(kit, all.get(star))};
-        }
-        return out;
-    }
-
-    /**
-     * The corner so many enemies' plates take on the screen at their largest: a boss's block with a blow wound up and the rest two by two under it, or a column of rows; every
-     * row with its trick's word. What no enemy's head is put under (Stage.clear).
-     */
-    static dev.fragment.rpg.stage.Stage.Corner corner(Kit kit, boolean star, int foes) {
-        Places.At first = kit.places.at("RpgF0"), o = kit.places.at("RpgBossOmen");
-        int gap = kit.places.at("RpgF1").top() - first.top() - first.h(), rows = star ? (foes) / 2 : foes, high = first.h() + TRICK_H + gap;
-        int[] block = kit.places.screen("RpgBoss"), row = kit.places.screen("RpgF0");
-        double left = star ? block[0] : row[0], bottom = star ? block[1] + o.top() + o.h() + 4 + gap + rows * high : row[1] + rows * high;
-        // (the stage counts in the picture's 1920 by 1080. The room it leaves them is what it was before they were drawn smaller, so that nobody stands elsewhere for it)
-        return new dev.fragment.rpg.stage.Stage.Corner(Zoom.SCREEN_W - (Sight.W - left), bottom);
-    }
-
-    /** How much taller the row of an enemy is that says its trick's word under its bar. */
-    static final int TRICK_H = 20;
-
-    /** Between two rows that stand side by side under a boss's block. */
-    private static final int BETWEEN = 8;
-
-    /**
-     * Where each row of the column lies in it, {left, top, width, height}, with those taller that say a trick. Under a boss's block they stand two by two, each
-     * half as wide as he is: a column under him would hang over the head of whoever stands at the far end.
-     */
-    private static int[][] column(Kit kit, int[] row, List<Foe> all) {
-        Places.At first = kit.places.at("RpgF0"), block = kit.places.at("RpgBoss");
-        int star = star(all), gap = kit.places.at("RpgF1").top() - first.top() - first.h(), y = star < 0 ? first.top() : block.top() + blockHigh(kit, all.get(star)) + gap;
-        int side = star < 0 ? 1 : 2, w = star < 0 ? first.w() : (block.w() - BETWEEN) / 2, left = star < 0 ? first.left() : block.left();
-        int[][] out = new int[FOES][];
-        for (int j = 0; j < FOES; j += side) {
-            int high = first.h();
-            for (int i = 0; i < row.length; i++) if (row[i] >= j && row[i] < j + side && all.get(i).trick() != null && !all.get(i).trick().isEmpty()) high = first.h() + TRICK_H;
-            for (int k = 0; k < side && j + k < FOES; k++) out[j + k] = new int[]{left + k * (w + BETWEEN), y, w, high};
-            y += high + gap;
-        }
-        return out;
-    }
-
-    /** The sizes a boss's block is set at: his name where it is not cut in gold, his health, his trick's word, the blow he winds up. */
-    static final int BOSS_PX = 26, BOSS_HP = 26, BOSS_TRICK = 18, OMEN_PX = 20, WHEN_PX = 18, BOSS_PIPS = 5, BRACES = 6;
-
-    /**
-     * A boss's block: his head breaking out of its ring, his name in gold, a long bar with a tooth where he changes, what builds up in him as pips, his trick's
-     * word, what is on him; under it the blow he has wound up, with the hits that break it and when it falls. Once he has changed, his plate cracks and burns.
-     */
-    private static void boss(UICommandBuilder cmd, Kit kit, Foe f) {
+    static void boss(UICommandBuilder cmd, Kit kit, Boss b) {
         String id = "#RpgBoss";
-        show(cmd, id, f != null);
-        if (f == null) return;
-        Boss b = f.boss();
+        show(cmd, id, b != null);
+        if (b == null) return;
         Places p = kit.places;
         tex(cmd, id + "Head", "Boss_" + b.key());
         tex(cmd, id + "Plate", "BossPlate_" + (b.great() ? "Great" : "Mini") + (b.rages() ? "Rage" : ""));
         show(cmd, id + "Fire", b.rages());
-        show(cmd, id + "On", f.lit());
-        name(cmd, kit, id, f.name(), false);
-        text(cmd, id + "HpNow", Integer.toString(f.hp()));
+        show(cmd, id + "On", b.lit());
+        name(cmd, kit, id, b.name(), false);
+        text(cmd, id + "HpNow", Integer.toString(b.hp()));
         Places.At bar = p.at("RpgBossHpBack");
-        bossFill(cmd, id + "HpLoss", bar, f.loss(), f.maxHp());
-        bossFill(cmd, id + "Hp", bar, f.hp(), f.maxHp());
+        bossFill(cmd, id + "HpLoss", bar, b.loss(), b.maxHp());
+        bossFill(cmd, id + "Hp", bar, b.hp(), b.maxHp());
         Places.At n = p.at("RpgBossNotch0");
         show(cmd, id + "Notch0", b.half() > 0);
         show(cmd, id + "Notch1", false);
@@ -982,43 +789,12 @@ final class BattleHud extends CustomUIHud {
             tex(cmd, id + "Notch0", b.rages() ? "BossNotchOff" : "BossNotch");
             place(cmd, id + "Notch0", bar.left() + 2 + (int) Math.round((bar.w() - 4) * b.half()) - n.w() / 2, n.top(), n.w(), n.h());
         }
-        int pips = b.pip() == null ? 0 : Math.min(BOSS_PIPS, b.of()), x = bar.left() + 1;
+        int pips = b.pip() == null ? 0 : Math.min(BOSS_PIPS, b.of());
         for (int i = 0; i < BOSS_PIPS; i++) {
             show(cmd, id + "Pip" + i, i < pips);
-            if (i >= pips) continue;
-            Places.At at = p.at("RpgBossPip" + i);
-            tex(cmd, id + "Pip" + i, "Boss" + b.pip() + (i < b.on() ? "_On" : "_Off"));
-            x = at.left() + at.w() + 8;
+            if (i < pips) tex(cmd, id + "Pip" + i, "Boss" + b.pip() + (i < b.count() ? "_On" : "_Off"));
         }
-        show(cmd, id + "Good", f.against() > 0);
-        show(cmd, id + "Bad", f.against() < 0);
-        statuses(cmd, id, STATUSES, f.on());
-        String trick = f.trick() == null ? "" : f.trick();
-        show(cmd, id + "Trick", !trick.isEmpty());
-        if (!trick.isEmpty()) {
-            Places.At t = p.at("RpgBossTrick");
-            int room = bar.left() + bar.w() - 35 * Math.min(STATUSES, f.on().size()) - 6 - x;
-            place(cmd, id + "Trick", x, t.top(), room, t.h());
-            text(cmd, id + "Trick", cut(kit, trick, BOSS_TRICK, (int) (room / 1.04)));
-        }
-        Omen o = b.omen();
-        show(cmd, id + "Omen", o != null);
-        if (o == null) return;
-        Places.At all = p.at("RpgBossOmen"), when = p.at("RpgBossOmenWhen"), called = p.at("RpgBossOmenName");
-        String at = o.wind() <= 0 ? "now" : o.wind() == 1 ? "next turn" : "in " + o.wind() + " turns";
-        int braces = Math.min(BRACES, o.brace()), ww = roomy(kit, at, WHEN_PX), room = all.w() - called.left() - 12 - ww - 8 - (braces == 0 ? 0 : 17 * braces + 6), wide = Math.min(room, roomy(kit, o.name(), OMEN_PX));
-        tex(cmd, id + "OmenPic", o.piece());
-        place(cmd, id + "OmenName", called.left(), called.top(), wide, called.h());
-        text(cmd, id + "OmenName", cut(kit, o.name(), OMEN_PX, (int) (wide / 1.03)));
-        for (int i = 0; i < BRACES; i++) {
-            show(cmd, id + "Brace" + i, i < braces);
-            if (i >= braces) continue;
-            Places.At pip = p.at("RpgBossBrace" + i);
-            tex(cmd, id + "Brace" + i, i < o.pips() ? "Brace" : "BraceOff");
-            place(cmd, id + "Brace" + i, called.left() + wide + 10 + 17 * i, pip.top(), pip.w(), pip.h());
-        }
-        place(cmd, id + "OmenWhen", all.w() - 12 - ww, when.top(), ww, when.h());
-        text(cmd, id + "OmenWhen", at);
+        statuses(cmd, id, STATUSES, b.on());
     }
 
     /** A boss's bar is thicker than the others and lies two of the client's units deep in its groove. */
@@ -1029,66 +805,21 @@ final class BattleHud extends CustomUIHud {
         if (w > 0) place(cmd, id, in, in, w, bar.h() - 2 * in);
     }
 
+    /**
+     * The corner of the picture no enemy's head is put under (Stage.clear), in its own 1920 by 1080. Until Dec 25 the list of the enemies stood there. Only a boss's plate does now,
+     * and it is smaller; but what the corner was is what the seats and the lens of every fight were fitted to, so its measures stay as they were.
+     */
+    static dev.fragment.rpg.stage.Stage.Corner corner(boolean star, int foes) {
+        return star ? new dev.fragment.rpg.stage.Stage.Corner(1424, 206 + 80 * (foes / 2)) : new dev.fragment.rpg.stage.Stage.Corner(1574, 16 + 80 * foes);
+    }
+
     /** How far to the right of a member's plate its icons and the hits that come at it reach: they are the plate's too, for a click. */
-    static final int BESIDE = 130;
+    static final int BESIDE = Zoom.units(120);
 
     /** Where party row i of n stands on the screen (in units of ours), with room for the acting one's step out and for what stands beside it. */
     static int[] partyRect(Kit kit, int i, int n) {
         int[] r = kit.places.screen(row(i, n));
         return new int[]{r[0], r[1], r[2] + PLATE_STEP + BESIDE, r[3]};
-    }
-
-    /**
-     * The docked column: each plate under the one before, a fallen one closing up, so that what a splitting elite leaves (two
-     * for one, 0.1.34) still finds a plate. The one acting or aimed at is lit; an arrow inside the plate, before the name, says
-     * the raised move is good or poor against it. What is on it stands inside its right end, and the health gives it room.
-     */
-    static void foes(UICommandBuilder cmd, Kit kit, List<Foe> all) {
-        int[] row = rows(all);
-        Foe[] at = new Foe[FOES];
-        for (int i = 0; i < row.length; i++) if (row[i] >= 0) at[row[i]] = all.get(i);
-        int[][] lies = column(kit, row, all);              // (always: a boss who falls first leaves his helpers a whole column again)
-        int star = star(all);
-        boss(cmd, kit, star < 0 ? null : all.get(star));
-        for (int j = 0; j < FOES; j++) {
-            String id = "#RpgF" + j;
-            Foe f = at[j];
-            show(cmd, id, f != null);
-            if (f == null) continue;
-            int[] l = lies[j];
-            int narrow = kit.places.at("RpgF" + j).w() - l[2];                  // how much less wide this row is than the markup has it
-            place(cmd, id, l[0], l[1], l[2], l[3]);
-            slab(cmd, kit, id + "Plate", "SlabFoe", 0, 0, l[2], l[3]);
-            slab(cmd, kit, id + "On", "SlabFoeOn", 0, 0, l[2], l[3]);
-            boolean says = f.trick() != null && !f.trick().isEmpty();
-            show(cmd, id + "Trick", says);
-            if (says) {
-                Places.At t = kit.places.at("RpgF" + j + "Trick");
-                place(cmd, id + "Trick", t.left(), t.top(), t.w() - narrow, t.h());
-                text(cmd, id + "Trick", cut(kit, f.trick(), 17, (int) ((t.w() - narrow) / 1.04)));
-            }
-            for (int k = 0; k < FOE_STATUSES; k++) {
-                Places.At t = kit.places.at("RpgF" + j + "St" + k);
-                place(cmd, id + "St" + k, t.left() - narrow, t.top(), t.w(), t.h());
-            }
-            show(cmd, id + "Plate", !f.lit());
-            show(cmd, id + "On", f.lit());
-            show(cmd, id + "Good", f.against() > 0);
-            show(cmd, id + "Bad", f.against() < 0);
-            Places.At n = kit.places.at("RpgF" + j + "Name"), hp = kit.places.at("RpgF" + j + "HpNow"), bar = kit.places.at("RpgF" + j + "HpBack");
-            String health = Integer.toString(f.hp());
-            int on = Math.min(narrow > 0 ? 2 : FOE_STATUSES, f.on().size()), given = on == 0 ? 0 : on * FOE_STATUS + 4, end = hp.left() + hp.w() - given - narrow;
-            int shift = f.against() == 0 ? 0 : 20, digits = kit.places.width(health, FOE_HP_PX), w = Math.min(n.w() - shift, end - digits - n.left() - shift - 8);
-            place(cmd, id + "Name", n.left() + shift, n.top(), w, n.h());
-            text(cmd, id + "Name", fit(kit, f.name(), FOE_PX, w));
-            colour(cmd, id + "Name", f.lit() ? NUM : f.against() > 0 ? GREEN : f.against() < 0 ? DIM : INK);
-            place(cmd, id + "HpNow", hp.left() - given - narrow, hp.top(), hp.w(), hp.h());
-            text(cmd, id + "HpNow", health);
-            place(cmd, id + "HpBack", bar.left(), bar.top(), bar.w() - given - narrow, bar.h());
-            fillIn(cmd, id + "HpLoss", bar.w() - given - narrow, bar.h(), f.loss(), f.maxHp());
-            fillIn(cmd, id + "Hp", bar.w() - given - narrow, bar.h(), f.hp(), f.maxHp());
-            statuses(cmd, id, FOE_STATUSES, f.on().subList(0, on));
-        }
     }
 
     /** A name that fits w: whole, else without its first word ("Trork Doctor Witch" is "Doctor Witch"), else its last alone. */

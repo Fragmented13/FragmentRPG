@@ -2,7 +2,7 @@
  "about": "The caption's measures, written by tools/speech_ui.py: places in units of ours (tools/zoom.py), the widths of the letters from space to ~ at 1000 an em. world/SpeechHud.java reads it.",
  "w": 1040,
  "h": 92,
- "top": 1233,
+ "top": 1062,
  "topFoot": 1247,
  "face": 84,
  "plateH": 72,

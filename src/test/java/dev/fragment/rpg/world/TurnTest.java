@@ -18,8 +18,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Whose turn it is, and what the raised move would do before it is made: the same terms the die is read against, the same numbers the blow takes. */
@@ -81,41 +79,68 @@ class TurnTest {
         assertArrayEquals(new int[3], Marks.gains(k, band, healer, null));
     }
 
-    /** A told blow and one the raised move can hit stand out round their plates, and are given the room for it. */
+    /** A great blow is wider and higher than the others, and is given the room for it; one that cannot be reached goes dark and says nothing of its health. */
     @Test
     void noMarkLiesOnAnother() {
         List<Marks.Mark> all = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
-            Marks.Cast c = new Marks.Cast(11, 0, 24, "Fire", BattleHud.INK, i == 2);
-            all.add(new Marks.Mark(1000 + 60 * i, 380 + 30 * (i % 3), "Mini_Bite", "24", null, "Aim_All", i % 3 == 0, 2, 1, 2, 0.7, 0, 0.4, 0, c).aimed(i % 2 == 0 ? 1 : -1));
+            all.add(new Marks.Mark(1000 + 60 * i, 580 + 30 * (i % 3), i % 3 == 0 ? "Skull" : "Blade", i % 3 != 0, "24", i % 3 == 0 ? "Glass" : null, 2, 1, i % 3 == 0 ? 2 : 0, 0.7, 0.4, 0).aimed(i % 2 == 0 ? 1 : -1));
         }
-        int[][] at = Marks.settle(kit, all, Marks.panels(kit, 5));
-        for (int i = 0; i < at.length; i++) for (int j = 0; j < i; j++) {
-            int[] a = Marks.whole(at[i], all.get(i).out()), b = Marks.whole(at[j], all.get(j).out());
-            assertFalse(a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3], i + " lies on " + j);
-        }
-        assertNull(all.get(1).cast(), "one that cannot be reached has no forecast");
-        assertNotNull(all.get(0).cast());
+        int[][] at = Marks.settle(kit, all, Marks.panels(kit, true));
+        for (int i = 0; i < at.length; i++) for (int j = 0; j < i; j++) assertFalse(Marks.lies(at[i], at[j], 0), i + " lies on " + j);
+        assertTrue(at[0][2] > at[1][2] && at[0][3] > at[1][3]);
+        assertEquals("Off", all.get(1).tone());
+        assertEquals(all.get(1).hp(), all.get(1).after(), "a move that does not get there takes nothing");
+        assertEquals("Pale", all.get(0).tone(), "a blow that is told and not due only gets ready");
+        assertEquals("Red", all.get(2).tone());
     }
 
-    /** The arrow hangs over its own head, clear of another's face; the tab says whose skills the bar shows. */
+    /** Whose turn it is stands at the bar, once: a face in a ring and a name on a cloth, and neither once nobody chooses. */
     @Test
-    void theArrowHangsWhereItHidesNobody() throws Exception {
-        double[] me = {500, 520, 620, 820, 8}, behind = {505, 380, 610, 640, 11};
-        int[] alone = Marks.over(kit, me, List.of());
-        assertNotNull(alone);
-        assertEquals(560, alone[0] + alone[2] / 2.0, 1);
-        assertTrue(alone[1] + alone[3] <= 520);
-        int[] beside = Marks.over(kit, me, List.of(behind));
-        if (beside != null) assertTrue(beside[0] + beside[2] - 12 < behind[0] || beside[0] + 12 > behind[2] || beside[1] + beside[3] - 6 < behind[1] || beside[1] > behind[1] + 0.34 * (behind[3] - behind[1]), "it lies on a face");
-        assertNull(Marks.over(kit, new double[]{-200, 500, -80, 800, 8}, List.of()), "there is no place for it off the screen");
+    void whoseTurnItIsStandsAtTheBar() throws Exception {
         UICommandBuilder cmd = new UICommandBuilder();
-        Marks.mine(cmd, kit, me, List.of(behind));
-        Marks.mine(cmd, kit, null, List.of());
-        for (String cls : List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Bear")) BattleHud.tab(cmd, kit, "FaceR_Mage", cls, "Your turn");
-        BattleHud.tab(cmd, kit, null, null, null);
+        for (String cls : List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Bear")) for (String name : List.of("Kit", "Barnaby", "Skeleton Archer")) BattleHud.who(cmd, kit, "FaceM_Mage", cls, name);
+        BattleHud.who(cmd, kit, null, null, null);
         for (int gain : new int[]{0, 14, 1200}) for (boolean shield : new boolean[]{false, true}) BattleHud.partyGain(cmd, kit, 1, gain, shield, 40, 96);
-        assertTrue(UiCommands.check(kit, cmd, new HashSet<>(UiCommands.ids(BattleHud.FILES)), "whose turn it is") > 30);
+        assertTrue(UiCommands.check(kit, cmd, new HashSet<>(UiCommands.ids(BattleHud.FILES)), "whose turn it is") > 100);
+        for (String cls : List.of("Tank", "Warrior", "Mage", "Healer", "Ranger", "Skald", "Band")) assertTrue(kit.has("Medal_" + cls) && kit.has("Named_" + cls), cls);
+        // the ring's face is as large as the ring's hole, and the cloth hangs over the ring's upper edge and over nothing of the first cell
+        int[] ring = kit.places.screen("RpgWho"), face = kit.places.screen("RpgWhoFace"), cloth = kit.places.screen("RpgWhoName"), cell = kit.places.screen("RpgK0");
+        assertEquals(ring[0] + ring[2] / 2.0, face[0] + face[2] / 2.0, 1);
+        assertEquals(ring[0] + ring[2] / 2.0, cloth[0] + cloth[2] / 2.0, 1);
+        assertTrue(cloth[1] + cloth[3] > ring[1] && ring[0] + ring[2] <= cell[0], "the ring lies on the first cell");
+    }
+
+    /** What an enemy means to do is one shape: red when it strikes this round, pale when it only gets ready or helps its side. */
+    @Test
+    void aPlanIsOneShape() {
+        Deck deck = new Deck(k, dev.fragment.rpg.stage.Actions.defaults(), Look.load(), kit);
+        Set<String> shapes = new HashSet<>(), tones = new HashSet<>();
+        Unit tank = Unit.hero(k, data.hero("Tank"), 5);
+        List<BattleUnit> party = List.of(unit(tank));
+        for (var d : data.enemies()) {
+            Unit e = Unit.enemy(k, d, Run.plan(k).get(8), k.NORMAL, false, 1);
+            BattleUnit body = unit(e);
+            double[] box = {900, 300, 1000, 600};
+            Marks.Mark none = Marks.of(deck, party, body, box);
+            assertEquals("Broken", none.shape(), "nothing planned");
+            for (var m : e.def.ai) for (int wind : new int[]{0, 2}) {
+                e.intents.clear();
+                var plan = new dev.fragment.rpg.rules.Intent(m.skill, tank);
+                plan.told = wind > 0;
+                plan.wind = wind;
+                e.intents.add(plan);
+                Marks.Mark x = Marks.of(deck, party, body, box);
+                for (String tone : List.of("Red", "Pale", "Off")) assertTrue(kit.has("Plan_" + x.shape() + tone), x.shape() + tone);
+                if (wind > 0) assertTrue(x.shape().equals("Skull") && x.tone().equals("Pale") && "Glass".equals(x.side()) && x.left() == wind, x.toString());
+                else if (m.skill.kind == Skill.Kind.ATTACK) assertTrue(x.tone().equals("Red") && x.shape().startsWith("Blade") && x.number() != null, x.toString());
+                else assertEquals("Pale", x.tone(), x.toString());
+                shapes.add(x.shape());
+                tones.add(x.tone());
+            }
+        }
+        assertTrue(shapes.containsAll(Set.of("Skull", "Blade", "Blades")), shapes.toString());
+        assertEquals(Set.of("Red", "Pale"), tones);
     }
 
     /** Why a cell is shut is told by a picture: a drop with the mana that is missing, a lock over its level. */

@@ -5,9 +5,9 @@ import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import dev.fragment.rpg.stage.Cue;
 
 /**
- * PLATE cues. A party member's plate is its row at the bottom left; an enemy's is its docked plate down the right
- * edge (P3.2: look.json kit.plates "dock"), redrawn whole when anything on it changes. The lost part of a health bar
- * drains in five steps. The nameplate over a unit carries its name alone, so the eye can match it to its plate.
+ * PLATE cues. A party member's plate is its row at the bottom left; a boss's stands at the upper right. Every other enemy has none (Dec 25): when its health changes while the
+ * moves play, a thin line shows over its head for a moment, draining (Battle.struck); while we choose, its mark has that line. The lost part of a health bar drains in five
+ * steps. No name hangs over a body.
  */
 final class PlateCue {
     private PlateCue() { }
@@ -50,7 +50,7 @@ final class PlateCue {
             if (row >= 0) {
                 BattleHud.partyHp(cmd, b.kit, row, u.shownHp, u.unit.maxHp);
                 if (b.k.WOUNDS != 0) BattleHud.partyWound(cmd, b.kit, row, u.wound(), u.unit.maxHp);
-                BattleHud.partyStatuses(cmd, b.kit, row, Statuses.of(b.kit, u));
+                BattleHud.partyStatuses(cmd, row, Statuses.of(b.kit, u));
             } else {
                 b.drawFoes(cmd);
             }
@@ -83,7 +83,10 @@ final class PlateCue {
                 u.lossNow = from + (to - from) * done / steps;
                 UICommandBuilder cmd = new UICommandBuilder();
                 if (row >= 0) BattleHud.partyLoss(cmd, b.kit, row, u.lossNow, u.unit.maxHp);
-                else b.drawFoes(cmd);
+                else {
+                    b.drawFoes(cmd);
+                    b.struck(cmd, u, t);
+                }
                 b.hud.send(cmd);
                 return done < steps;
             }

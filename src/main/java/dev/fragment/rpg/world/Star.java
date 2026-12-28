@@ -1,6 +1,5 @@
 package dev.fragment.rpg.world;
 
-import dev.fragment.rpg.rules.Intent;
 import dev.fragment.rpg.rules.Unit;
 import dev.fragment.rpg.rules.UnitDef;
 import dev.fragment.rpg.rules.foes.Trick;
@@ -10,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * What a boss or a mini boss shows in the block of their own at the head of the enemies' list ({@link BattleHud.Boss}): read off the unit and off the words its
+ * What a boss or a mini boss shows on a plate of their own at the upper right ({@link BattleHud.Boss}): read off the unit and off the words its
  * plate has been told, so that it changes when the fight shows it and not when the rules have worked it out.
  */
 final class Star {
@@ -20,11 +19,16 @@ final class Star {
     private static final Pattern BLOAT = Pattern.compile("^bloat (\\d+)/(\\d+)$"), HEAT = Pattern.compile("^Heat (\\d+) of (\\d+)$"), BLADE = Pattern.compile("^Sword: (\\d+) hits? left$");
     static final int BLADES = 5;
 
-    /** Null for an ordinary enemy, and for one with no head painted. */
-    static BattleHud.Boss of(Deck deck, BattleUnit u) {
+    /** Whether this enemy has a plate of its own: a boss or a mini boss whose head is painted. */
+    static boolean has(Deck deck, BattleUnit u) {
+        return Moments.star(u.unit) && deck.kit.has("Boss_" + Kit.key(u.unit.name));
+    }
+
+    /** Null for an ordinary enemy, and for one with no head painted. lit: he acts, or an order was aimed at him. */
+    static BattleHud.Boss of(Deck deck, BattleUnit u, boolean lit) {
         Unit e = u.unit;
         String key = Kit.key(e.name);
-        if (!Moments.star(e) || !deck.kit.has("Boss_" + key)) return null;
+        if (!has(deck, u)) return null;
         boolean great = Moments.role(e) == UnitDef.Role.BOSS;
         double half = e.enrage > 0 ? e.enrage : great && (e.trk == Trick.KNEEL || e.trk == Trick.FEAST) ? 0.5 : 0;
         String pip = null;
@@ -49,12 +53,6 @@ final class Star {
             pip = "Bloat";
             of = deck.k.BLOAT;
         }
-        BattleHud.Omen omen = null;
-        for (Intent it : e.intents) {
-            if (!it.told || it.broken || omen != null) continue;
-            String name = deck.shown(e, it.skill);
-            omen = new BattleHud.Omen(name, deck.miniPiece(e, name), it.wind, it.pips, it.brace);
-        }
-        return new BattleHud.Boss(key, great, half, half > 0 && u.shownHp <= half * e.maxHp, pip, on, of, omen);
+        return new BattleHud.Boss(key, u.shown(), u.shownHp, e.maxHp, u.lossNow, lit, Statuses.plate(deck.kit, u), great, half, half > 0 && u.shownHp <= half * e.maxHp, pip, on, of);
     }
 }

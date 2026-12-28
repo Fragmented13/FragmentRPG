@@ -65,20 +65,25 @@ final class PageScenes {
         for (int i = 0; i < BAND.length; i++) {
             Unit u = Unit.hero(k, data.hero(BAND[i]), 4);
             PageView.Seat s = seat(BAND[i]);
-            BattleHud.partyRow(cmd, kit, i, BAND.length, true, false, s.name(), s.kind(), BattleHud.Face.piece(s.piece()), true, look.pics());
+            BattleHud.partyRow(cmd, kit, i, BAND.length, true, false, i == 0, BattleHud.Face.piece(s.piece()), true, look.pics());
             int hp = (int) (u.maxHp * new double[]{0.72, 0.41, 0.93, 1.0}[i]);
             BattleHud.partyLoss(cmd, kit, i, hp, u.maxHp);
             BattleHud.partyHp(cmd, kit, i, hp, u.maxHp);
             BattleHud.partyMana(cmd, kit, i, u.mana, u.maxMana);
             BattleHud.partyCharge(cmd, i, 20 * i);
-            BattleHud.partyStatuses(cmd, kit, i, List.of());
+            BattleHud.partyStatuses(cmd, i, List.of());
         }
         return cmd;
     }
 
     UICommandBuilder page(Page p, int raised, String note, IntFunction<PageView.Seat> seats) {
+        return page(p, raised, -1, note, seats);
+    }
+
+    /** turned: the card a second look is taken at, or -1. */
+    UICommandBuilder page(Page p, int raised, int turned, String note, IntFunction<PageView.Seat> seats) {
         UICommandBuilder cmd = start();
-        PageView.draw(cmd, kit, look, p, raised, note, seats);
+        PageView.draw(cmd, kit, look, p, raised, turned, note, seats);
         return cmd;
     }
 
@@ -230,6 +235,8 @@ final class PageScenes {
         IntFunction<PageView.Seat> mage = i -> seat("Mage"), warrior = i -> seat("Warrior"), healer = i -> seat("Healer");
         l.add(new HudScenes.Named("pick_mage", page(offer("Mage", 6, List.of("Twin Flame", "Overdraw", "Lucky Number"), held("Twin Flame", 1, "Long Burn", 2), Map.of()), -1, null, mage)));
         l.add(new HudScenes.Named("pick_raised", page(offer("Warrior", 8, List.of("Painted Die", "Hot Blood", "Unbroken"), held("Last Straw", 3, "One-Two", 1, "Crowd Pleaser", 2), Map.of("Heavy Blow", "Avalanche")), 1, null, warrior)));
+        l.add(new HudScenes.Named("pick_first", page(offer("Mage", 2, List.of("Twin Flame", "Long Burn", "Lucky Number"), Map.of(), Map.of()), -1, null, mage)));
+        l.add(new HudScenes.Named("pick_turned", page(offer("Warrior", 8, List.of("Painted Die", "Hot Blood", "Unbroken"), held("Last Straw", 3, "One-Two", 1, "Crowd Pleaser", 2), Map.of("Heavy Blow", "Avalanche")), -1, 1, null, warrior)));
         l.add(new HudScenes.Named("evolve_mage", page(evolve("Mage", 5, null, Map.of(), held("Twin Flame", 1)), -1, null, mage)));
         Page.Cards again = evolve("Mage", 5, "Fireball", Map.of(), held("Twin Flame", 1));
         UICommandBuilder pointed = page(again, -1, null, mage);
@@ -244,6 +251,7 @@ final class PageScenes {
                 sanctuary = learn("Healer", 9, "Sanctuary", List.of("Mend", "Smite", "Circle", "Ward"), Map.of("Mend", "Firefly"), Map.of());
         l.add(new HudScenes.Named("learn_mage", page(hole, -1, null, mage)));
         l.add(new HudScenes.Named("learn_raised", page(hole, 1, null, mage)));
+        l.add(new HudScenes.Named("learn_asked", page(hole, -1, 2, null, mage)));
         l.add(new HudScenes.Named("learn_keep", page(sanctuary, 4, null, healer)));
         UICommandBuilder learned = page(hole, 1, null, mage);
         PageView.taken(learned, kit, look, hole, 1, 90, false);

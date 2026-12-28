@@ -114,19 +114,18 @@ class DiceTest {
         assertTrue(n > 5000, "only " + n + " commands");
     }
 
-    /** The belt with a move's name ends where its die begins, and neither lies under the turn rail's tag nor over the enemies' list. */
+    /** The belt with a move's name ends where its die begins, and neither lies under the turn order nor over a boss's plate. */
     @Test
     void theBeltAndTheDishKeepClearOfTheRest() {
-        int[] dish = kit.places.screen("RpgDish"), ribbon = kit.places.screen("RpgRibbon"), foes = kit.places.screen("RpgF0"), rail = kit.places.screen("RpgRail"), tag = kit.places.screen("RpgRailTag");
+        int[] dish = kit.places.screen("RpgDish"), ribbon = kit.places.screen("RpgRibbon"), boss = kit.places.screen("RpgBoss"), rail = kit.places.screen("RpgRail");
         assertEquals(Sight.W / 2, dish[0] + dish[2] / 2, 1);
-        int round = kit.places.at("RpgRound").w() + 16, first = rail[0] + BattleHud.FIRST + round, large = kit.get("Pennant_NowAlly").w();
-        assertTrue(first + large + 40 < dish[0], "the acting pennant ends at " + (first + large) + ", the dish begins at " + dish[0]);
-        assertTrue(dish[1] >= rail[1] + kit.places.at("RpgR0").top() + kit.get("Pennant_Ally").h() + 8, "the dish hangs into the pennants");
+        int pennants = rail[1] + kit.places.at("RpgR0").top() + kit.get("Pennant_Ally").h(), large = rail[1] + kit.places.at("RpgR0").top() + kit.get("Pennant_NowAlly").h();
+        assertTrue(dish[1] >= pennants, "the dish hangs into the pennants: " + dish[1] + " and " + pennants);
         for (String name : List.of("Earthsplitter", "Hold the Line", "Kneeling Chant", "Mountain Slam", "Change of Heart")) {
             int w = Math.max(BattleHud.roomy(kit, name, BattleHud.RIBBON_PX), kit.has("Word_" + Kit.key(name)) ? kit.get("Word_" + Kit.key(name)).w() : 0) + 64 + 14;
-            assertTrue(dish[0] + dish[2] + w < foes[0] - Marks.NARROW, name + " reaches the enemies' list");
+            assertTrue(dish[0] + dish[2] + w < boss[0] - Marks.NARROW, name + " reaches the boss's plate");
             assertTrue(dish[0] - w > ribbon[0], name + " leaves the ribbon's place");
         }
-        assertTrue(tag[1] + tag[3] <= kit.places.screen("RpgRibbonAll")[1] + 2, "the belt lies under the rail's tag");
+        assertTrue(large <= kit.places.screen("RpgRibbonAll")[1], "the belt lies under whoever acts: " + large);
     }
 }

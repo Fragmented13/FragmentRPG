@@ -2146,11 +2146,11 @@
  "Bad": {
   "border": 0,
   "file": [
-   17,
-   17
+   18,
+   18
   ],
-  "h": 24,
-  "w": 24
+  "h": 26,
+  "w": 26
  },
  "Big_CarriedHome": {
   "border": 0,
@@ -2181,6 +2181,16 @@
   "h": 64,
   "once": true,
   "w": 308
+ },
+ "Big_LearnASpell": {
+  "border": 0,
+  "file": [
+   290,
+   64
+  ],
+  "h": 64,
+  "once": true,
+  "w": 290
  },
  "Big_LearnBlackHole": {
   "border": 0,
@@ -2295,842 +2305,842 @@
  "BoardFoot_BandCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_BandGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_BandRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_BandSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_HealerCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_HealerGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_HealerRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_HealerSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_MageCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_MageGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_MageRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_MageSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_RangerCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_RangerGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_RangerRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_RangerSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_SkaldCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_SkaldGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_SkaldRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_SkaldSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_TankCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_TankGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_TankRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_TankSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_WarriorCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_WarriorGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_WarriorRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardFoot_WarriorSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_BandCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_BandGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_BandRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_BandSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_HealerCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_HealerGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_HealerRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_HealerSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_MageCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_MageGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_MageRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_MageSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_RangerCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_RangerGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_RangerRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_RangerSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_SkaldCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_SkaldGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_SkaldRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_SkaldSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_TankCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_TankGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_TankRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_TankSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_WarriorCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_WarriorGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_WarriorRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardHead_WarriorSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    62
   ],
   "h": 62,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_BandCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_BandGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_BandRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_BandSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_HealerCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_HealerGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_HealerRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_HealerSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_MageCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_MageGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_MageRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_MageSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_RangerCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_RangerGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_RangerRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_RangerSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_SkaldCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_SkaldGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_SkaldRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_SkaldSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_TankCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_TankGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_TankRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_TankSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_WarriorCopper": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_WarriorGold": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_WarriorRare": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "BoardSide_WarriorSilver": {
   "border": 0,
   "file": [
-   460,
+   496,
    20
   ],
   "h": 20,
   "once": true,
-  "w": 460
+  "w": 496
  },
  "Board_Band": {
   "border": 44,
@@ -3674,20 +3684,20 @@
  "Charge": {
   "border": 0,
   "file": [
-   8,
-   8
+   9,
+   9
   ],
-  "h": 12,
-  "w": 12
+  "h": 13,
+  "w": 13
  },
  "ChargeOff": {
   "border": 0,
   "file": [
-   8,
-   8
+   9,
+   9
   ],
-  "h": 12,
-  "w": 12
+  "h": 13,
+  "w": 13
  },
  "Class_Healer": {
   "border": 0,
@@ -3757,6 +3767,114 @@
   ],
   "h": 28,
   "w": 28
+ },
+ "Count_BootOff": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_BootPale": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_DoorOff": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_DoorPale": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_EggOff": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_EggPale": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_GlassOff": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_GlassPale": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_HeartOff": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_HeartPale": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_PuffOff": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
+ },
+ "Count_PuffPale": {
+  "border": 0,
+  "file": [
+   21,
+   21
+  ],
+  "h": 30,
+  "w": 30
  },
  "Countdown": {
   "border": 0,
@@ -3960,11 +4078,11 @@
  "Dice": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "DieCrack": {
   "border": 0,
@@ -4700,11 +4818,11 @@
  "Drop": {
   "border": 0,
   "file": [
-   14,
-   14
+   21,
+   21
   ],
-  "h": 20,
-  "w": 20
+  "h": 30,
+  "w": 30
  },
  "Dusk": {
   "border": 0,
@@ -4719,65 +4837,209 @@
  "El_Earth": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "El_Fire": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "El_Ice": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "El_Light": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "El_Steel": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "El_Storm": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "El_Void": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
+ },
+ "FaceM_Amos": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Barnaby": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Cobb": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Healer": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Hester": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Kit": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Linnet": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Mage": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Nell": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Otto": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Quince": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Ranger": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Skald": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Tank": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Warrior": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
+ },
+ "FaceM_Yarrow": {
+  "border": 0,
+  "file": [
+   66,
+   66
+  ],
+  "h": 94,
+  "w": 94
  },
  "FaceR_AberrantBrute": {
   "border": 0,
@@ -7107,11 +7369,11 @@
  "Good": {
   "border": 0,
   "file": [
-   17,
-   17
+   18,
+   18
   ],
-  "h": 24,
-  "w": 24
+  "h": 26,
+  "w": 26
  },
  "HaloEdge": {
   "border": 55,
@@ -7234,11 +7496,11 @@
  "Incoming": {
   "border": 0,
   "file": [
-   13,
-   13
+   18,
+   18
   ],
-  "h": 18,
-  "w": 18
+  "h": 26,
+  "w": 26
  },
  "KeyF": {
   "border": 0,
@@ -7599,6 +7861,15 @@
   "h": 43,
   "w": 43
  },
+ "LipBone": {
+  "border": 9,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
  "LipGold": {
   "border": 9,
   "file": [
@@ -7667,142 +7938,205 @@
  "Mat_Arcane": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Blood": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Earth": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Fire": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Gold": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Green": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Ice": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Light": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Mana": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Nature": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Steel": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Storm": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Teal": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
  },
  "Mat_Venom": {
   "border": 0,
   "file": [
-   294,
-   184
+   322,
+   214
   ],
-  "h": 246,
+  "h": 286,
   "once": true,
-  "w": 392
+  "w": 430
+ },
+ "Medal_Band": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
+ },
+ "Medal_Healer": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
+ },
+ "Medal_Mage": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
+ },
+ "Medal_Ranger": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
+ },
+ "Medal_Skald": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
+ },
+ "Medal_Tank": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
+ },
+ "Medal_Warrior": {
+  "border": 0,
+  "file": [
+   96,
+   96
+  ],
+  "h": 137,
+  "w": 137
  },
  "Mini_Ablaze": {
   "border": 0,
@@ -10159,6 +10493,24 @@
   ],
   "w": 1152
  },
+ "Mouse_Left": {
+  "border": 0,
+  "file": [
+   21,
+   27
+  ],
+  "h": 39,
+  "w": 30
+ },
+ "Mouse_Right": {
+  "border": 0,
+  "file": [
+   21,
+   27
+  ],
+  "h": 39,
+  "w": 30
+ },
  "Name_AberrantBrute": {
   "border": 0,
   "file": [
@@ -10518,6 +10870,69 @@
   "h": 54,
   "once": true,
   "w": 191
+ },
+ "Named_Band": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
+ },
+ "Named_Healer": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
+ },
+ "Named_Mage": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
+ },
+ "Named_Ranger": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
+ },
+ "Named_Skald": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
+ },
+ "Named_Tank": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
+ },
+ "Named_Warrior": {
+  "border": 14,
+  "file": [
+   66,
+   30
+  ],
+  "h": 43,
+  "w": 94
  },
  "NotchFoe_1": {
   "border": 0,
@@ -11764,6 +12179,195 @@
   "h": 16,
   "w": 16
  },
+ "Plan_BladeOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BladePale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BladeRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BladesOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BladesPale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BladesRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BrokenOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BrokenPale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_BrokenRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_MendOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_MendPale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_MendRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_RallyOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_RallyPale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_RallyRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_ShieldOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_ShieldPale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_ShieldRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_SkullOff": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_SkullPale": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
+ "Plan_SkullRed": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
  "Plank_Night": {
   "border": 0,
   "file": [
@@ -11865,83 +12469,83 @@
  "Reach_All": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Back": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Friend": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Friends": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Front": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Line": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_One": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Row": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Reach_Self": {
   "border": 0,
   "file": [
-   17,
-   17
+   24,
+   24
   ],
-  "h": 24,
-  "w": 24
+  "h": 34,
+  "w": 34
  },
  "Rift_0": {
   "border": 0,
@@ -11991,75 +12595,84 @@
   "h": 24,
   "w": 24
  },
+ "RoundMark": {
+  "border": 0,
+  "file": [
+   30,
+   30
+  ],
+  "h": 43,
+  "w": 43
+ },
  "Sash_Band": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Sash_Healer": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Sash_Mage": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Sash_Ranger": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Sash_Skald": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Sash_Tank": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Sash_Warrior": {
   "border": 0,
   "file": [
-   468,
+   504,
    82
   ],
   "h": 82,
   "once": true,
-  "w": 468
+  "w": 504
  },
  "Seal": {
   "border": 0,
@@ -15229,294 +15842,342 @@
   "pad": 12.8571,
   "w": 89
  },
+ "Soft": {
+  "border": 24,
+  "file": [
+   50,
+   50
+  ],
+  "h": 71,
+  "w": 71
+ },
+ "SoftS": {
+  "border": 12,
+  "file": [
+   26,
+   26
+  ],
+  "h": 37,
+  "w": 37
+ },
  "St_Anthem": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "anthem"
  },
  "St_Armoured": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "armoured"
  },
  "St_Bloat": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "bloat"
  },
  "St_Bloodrage": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "bloodrage"
  },
  "St_Broken": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "broken"
  },
  "St_Burn": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "burn"
  },
  "St_Chant": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "chanting"
  },
  "St_Chill": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "chill"
  },
  "St_Cover": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "cover"
  },
  "St_Cowers": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "cowers"
  },
  "St_Dazzled": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "dazzled"
  },
  "St_Exposed": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "buffet"
  },
  "St_Goaded": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "goaded"
  },
  "St_Guard": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "guard"
  },
  "St_Marked": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "marked"
  },
  "St_Numb": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "numb"
  },
  "St_Omen": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "winds up"
  },
  "St_Quarry": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "quarry"
  },
  "St_Rally": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "rally"
  },
  "St_Regenerating": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "regenerating"
  },
  "St_Shield": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "shield"
  },
  "St_Splitting": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "splitting"
+ },
+ "St_Spores": {
+  "border": 0,
+  "file": [
+   24,
+   24
+  ],
+  "h": 34,
+  "w": 34,
+  "word": "spores"
  },
  "St_Stagger": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "stagger"
+ },
+ "St_Stared": {
+  "border": 0,
+  "file": [
+   24,
+   24
+  ],
+  "h": 34,
+  "w": 34,
+  "word": "stared"
  },
  "St_Swift": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "swift"
  },
  "St_Taunt": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "taunt"
  },
  "St_Tempo": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "tempo"
+ },
+ "St_Tied": {
+  "border": 0,
+  "file": [
+   24,
+   24
+  ],
+  "h": 34,
+  "w": 34,
+  "word": "tied"
  },
  "St_Vengeful": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "vengeful"
  },
  "St_Verses": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "verses"
  },
  "St_Wound": {
   "border": 0,
   "file": [
-   20,
-   20
+   24,
+   24
   ],
-  "h": 28,
-  "w": 28,
+  "h": 34,
+  "w": 34,
   "word": "wound"
  },
  "Star": {
@@ -18399,10 +19060,10 @@
  "WoundHp": {
   "border": 0,
   "file": [
-   92,
-   7
+   100,
+   6
   ],
-  "h": 10,
-  "w": 132
+  "h": 9,
+  "w": 143
  }
 }

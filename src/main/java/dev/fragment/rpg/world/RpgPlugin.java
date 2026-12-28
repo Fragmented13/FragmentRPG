@@ -93,8 +93,11 @@ public final class RpgPlugin extends JavaPlugin {
         // key bindings of our own (0.8.1: Server/InputActions): every press, the slot in hand or not (check 20)
         getEventRegistry().registerGlobal(PlayerInputActionEvent.Started.class, this::onInputAction);
         getEventRegistry().registerGlobal(PlayerInputActionEvent.Completed.class, this::onInputAction);
-        // the fight's camera asks the client for the pointer's moves; until a cell lights under the pointer only check 19 counts them
-        getEventRegistry().register(PlayerMouseMotionEvent.class, event -> Checks.moved(event.getPlayerRef(), event.getScreenPoint()));
+        // the fight's camera asks the client for the pointer's moves: an enemy under it opens its mark, a cell shows its card
+        getEventRegistry().register(PlayerMouseMotionEvent.class, event -> {
+            Checks.moved(event.getPlayerRef(), event.getScreenPoint());
+            Battles.moved(event.getPlayerRef(), event.getScreenPoint(), event.getTargetBlock());
+        });
         getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, this::onDisconnect);
         getEventRegistry().registerGlobal(PlayerReadyEvent.class, this::onPlayerReady);
         // a player who leaves mid-fight is saved with their own hotbar
@@ -191,7 +194,7 @@ public final class RpgPlugin extends JavaPlugin {
         }
         Battle b = Battles.get(pref.getUuid());
         org.joml.Vector2fc sp = event.getScreenPoint();
-        float[] point = sp == null ? null : new float[]{sp.x(), sp.y()};
+        float[] point = sp == null ? null : Pointer.read(sp.x(), sp.y(), Pointer.shape(pref.getUuid()));
         OnFoot o = b == null ? Journeys.get(pref.getUuid()) : null;
         if (o != null && o.cursor()) {                  // a question of a journey has the cursor; on the road the click is the game's
             event.setCancelled(true);

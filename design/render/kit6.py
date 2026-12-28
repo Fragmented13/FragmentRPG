@@ -1680,7 +1680,7 @@ def nine(im, w, h, b):
     return o
 
 
-CARD_WIDE = 440
+CARD_WIDE = 476                                         # (tools/hud_ui.py BIG_W)
 
 
 def board_parts(cls, metal):
@@ -1691,7 +1691,7 @@ def board_parts(cls, metal):
     return im.crop((0, 0, im.width, e * S)), im.crop((0, e * S, im.width, im.height - e * S)), im.crop((0, im.height - e * S, im.width, im.height))
 
 
-SASH_W, SASH_H = 468, 74
+SASH_W, SASH_H = 504, 74
 
 
 @kept
@@ -1749,7 +1749,7 @@ def step(state, n=34):
 
 
 AMBERS = [(40, 14, 4), (104, 40, 8), (172, 76, 12), (228, 122, 26), (252, 172, 64), (255, 220, 140), (255, 250, 226)]
-SIGHT_W, SIGHT_H = 392, 246                             # a card's window
+SIGHT_W, SIGHT_H = 430, 286                             # a card's window
 
 
 @kept
@@ -2347,7 +2347,8 @@ def pieces(only=()):
         for i in range(1, 10):
             o["Fuse_%d" % i] = (fuse(i), 0)
         src = "".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f_)).read() for f_ in ("brush3.py", "paint3.py", "paint4.py"))
-        o["El_Steel"] = (figure("icon", "blade", hashed(src)).resize((24 * S, 24 * S), Image.LANCZOS), 0)          # a blow of no element
+        o["El_Steel"] = (figure("icon", "blade", hashed(src)).resize((24 * S, 24 * S), Image.LANCZOS), 0)          # a blow of no element (in the client's own units, as the others: kit3.tiles)
+        o["El_Steel"][0].info["true"] = True
         o["WardPip_On"], o["WardPip_Off"] = (ward_pip(True), 0), (ward_pip(False), 0)
     if want("Shade"):
         o["Shade"] = (shade(), 10)

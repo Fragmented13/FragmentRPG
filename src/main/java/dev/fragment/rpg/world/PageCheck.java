@@ -71,7 +71,7 @@ final class PageCheck {
             for (int i = 0; i < band.length; i++) {
                 Unit u = Unit.hero(k, data.hero(band[i]), 6);
                 PageView.Seat s = seats.apply(i);
-                BattleHud.partyRow(cmd, kit, i, band.length, true, false, s.name(), s.kind(), BattleHud.Face.piece(s.piece()), true, look.pics());
+                BattleHud.partyRow(cmd, kit, i, band.length, true, false, i == 0, BattleHud.Face.piece(s.piece()), true, look.pics());
                 BattleHud.partyHp(cmd, kit, i, u.hp * (i + 6) / 10, u.maxHp);
                 BattleHud.partyLoss(cmd, kit, i, u.hp * (i + 6) / 10.0, u.maxHp);
                 BattleHud.partyMana(cmd, kit, i, u.mana, u.maxMana);

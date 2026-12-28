@@ -102,22 +102,28 @@ final class FoeScenes {
             Unit r = u.unit;
             r.hp = Math.max(4, r.maxHp - wounds[i] - 9 * i);
             if (wounds[i] > 0) u.marks.add("wound " + wounds[i]);
-            BattleHud.partyRow(cmd, kit, i, f.party.size(), true, i == 1, u.shown(), u.calling(), Faces.of(look, kit, u), r.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, f.party.size(), true, i == 1, u.player, Faces.of(look, kit, u), r.sig != null, look.pics());
             BattleHud.partyLoss(cmd, kit, i, r.hp, r.maxHp);
             BattleHud.partyHp(cmd, kit, i, r.hp, r.maxHp);
             BattleHud.partyWound(cmd, kit, i, u.wound(), r.maxHp);
             BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
             BattleHud.partyCharge(cmd, i, 40);
-            BattleHud.partyStatuses(cmd, kit, i, Statuses.of(kit, u));
+            BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
         }
-        List<BattleHud.Foe> plates = new ArrayList<>();
+        List<Marks.Mark> marks = new ArrayList<>();
+        BattleUnit star = null;
         for (int i = 0; i < f.foes.size(); i++) {
             BattleUnit u = f.foes.get(i);
-            List<BattleHud.Status> on = new ArrayList<>();
-            if (i == 1) on.add(new BattleHud.Status("St_Burn", null));
-            plates.add(new BattleHud.Foe(u.shown(), u.unit.hp, u.unit.maxHp, u.unit.hp, i == 2, on, 0, true, tricks[i]));
+            if (i == 1) u.marks.add("burn");
+            if (!tricks[i].isEmpty()) u.marks.add(tricks[i]);
+            if (star == null && Star.has(deck, u)) star = u;
+            marks.add(Marks.of(deck, f.party, u, new double[]{1500 + 190 * i, 620 + 90 * (i % 2), 1640 + 190 * i, 1000}));
         }
-        BattleHud.foes(cmd, kit, plates);
+        BattleHud.boss(cmd, kit, star == null ? null : Star.of(deck, star, false));
+        int[][] at = Marks.settle(kit, marks, Marks.panels(kit, star != null));
+        BattleUnit first = f.foes.get(0);
+        Marks.Look open = new Marks.Look(first.shown(), first.unit.hp, 1, marks.get(0), null, Statuses.ills(kit, first), tricks[0]);
+        Marks.draw(cmd, kit, marks, at, 0, open, Marks.beside(at[0], Marks.size(kit, open), Marks.panels(kit, star != null), null, List.of()));
         BattleHud.cardShown(cmd, true);
         return cmd;
     }

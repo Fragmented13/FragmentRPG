@@ -72,8 +72,8 @@ class UiFitTest {
         Map<Integer, Integer> tall = new TreeMap<>();
         Unit u = Unit.hero(k, data.hero("Mage"), 15);
         Skill hit = u.kit.get(1);
-        List<BattleHud.Fact> facts = List.of(new BattleHud.Fact("Drop", "Free", BattleHud.INK), Deck.reach("All"), new BattleHud.Fact("El_Light", "Light", BattleHud.tint(Skill.Element.LIGHT)));
-        int n = 0;
+        List<BattleHud.Fact> facts = List.of(Deck.reach("All"), new BattleHud.Fact("El_Light", "", BattleHud.INK));
+        int n = 0, two = 0;
         for (Map.Entry<String, List<String>> e : words.all().entrySet()) {
             String name = e.getKey().substring(e.getKey().indexOf('/') + 1);
             for (int i = 0; i < e.getValue().size(); i++) {
@@ -87,20 +87,20 @@ class UiFitTest {
                 BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
                 BattleHud.barShown(cmd, true);
                 BattleHud.cardShown(cmd, true);
-                BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", name, say, BattleHud.BURN, facts, "Good against Zombie, Ghoul", "Evolved from Hold the Line", List.of(more),
-                        "Click as your turn starts", false, "Right-click: more"), n % 2 == 1);
+                BattleHud.card(cmd, kit, new BattleHud.Card("Skill_Fireball", name, say, BattleHud.BURN, new BattleHud.Fact("Drop", "88", BattleHud.BLUE), facts, List.of(more), null, List.of()), n % 2 == 1);
                 fits(e.getKey(), cmd, wrong);
                 UiScreen s = new UiScreen(kit, cmd);
                 s.faults(1920, 1080);
                 tall.merge((int) s.at("RpgCardAll").rect[3], 1, Integer::sum);
-                List<List<Lines.Run>> why = Lines.of(kit.places, Words.halves(say)[1], BattleHud.WHY_PX, kit.places.at("RpgCardS0").w(), BattleHud.CALM, a -> BattleHud.BURN);
-                List<List<Lines.Run>> first = Lines.of(kit.places, Words.halves(say)[0], BattleHud.SAY_PX, kit.places.at("RpgCardS0").w(), BattleHud.BRIGHT, a -> BattleHud.BURN);
-                if (first.size() > BattleHud.SAYS || why.size() > BattleHud.WHYS) wrong.add(e.getKey() + ": " + first.size() + " and " + why.size() + " lines: " + Words.plain(say));
+                List<List<Lines.Run>> lines2 = Lines.of(kit.places, say, BattleHud.SAY_PX, kit.places.at("RpgCardS0").w(), BattleHud.BRIGHT, a -> BattleHud.BURN);
+                if (lines2.size() > 3) wrong.add(e.getKey() + ": " + lines2.size() + " lines: " + Words.plain(say));
+                two += lines2.size() <= 2 ? 1 : 0;
                 n++;
             }
         }
         assertTrue(n >= 330, "only " + n + " texts");
-        System.out.println("UiFitTest: " + n + " texts on the card; its height in units, and how many are that tall: " + tall);
+        System.out.println("UiFitTest: " + n + " texts on the card; its height in units, and how many are that tall: " + tall + "; " + two + " in two lines or one");
+        assertTrue(two >= 0.98 * n, two + " of " + n + " texts take two lines at the most");
         none(wrong);
     }
 
@@ -127,53 +127,58 @@ class UiFitTest {
             UICommandBuilder cmd = start();
             String name = names.get(i);
             BattleHud.Face face = BattleHud.Face.piece("Face_Mage");
-            BattleHud.rail(cmd, kit, 88, List.of(new BattleHud.Pennant(face, false, false), new BattleHud.Pennant(face, true, true)), 0, name + (heroes.contains(name) ? " acts again!" : "'s turn"), look.pics());
-            if (heroes.contains(name)) for (String said : List.of("You act again!", name + " acts again!")) {
-                BattleHud.tab(cmd, kit, "FaceR_Mage", "Warrior", said);
-                fits(name, cmd, wrong);
+            BattleHud.rail(cmd, kit, 88, List.of(new BattleHud.Pennant(face, false, false), new BattleHud.Pennant(face, true, true)), 0, look.pics());
+            BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
+            BattleHud.barShown(cmd, true);
+            BattleHud.who(cmd, kit, "FaceM_Mage", "Warrior", name);                              // (whoever has the turn may be a friend with a creature's name: cut to what the cloth holds)
+            if (heroes.contains(name)) {
+                assertTrue((name + " acts again!").length() <= Input.CALL, name + " acts again!");
+                UICommandBuilder again = start();
+                BattleHud.ribbon(again, kit, null, name + " acts again!", null);
+                fits(name + " acts again", again, wrong);
             }
             for (int row = 0; row < BattleHud.PARTY_ROWS; row++) {
-                BattleHud.partyRow(cmd, kit, row, 4, true, row == i % 4, name, i % 2 == 0 ? "Warrior" : "Crusader", face, true, look.pics());
+                BattleHud.partyRow(cmd, kit, row, 4, true, row == i % 4, row == 0, face, true, look.pics());
                 BattleHud.partyHp(cmd, kit, row, 388, 388);
                 BattleHud.partyMana(cmd, kit, row, 188, 188);
-                BattleHud.partyStatuses(cmd, kit, row, three);
-                BattleHud.partyIncoming(cmd, row, 388);
+                BattleHud.partyStatuses(cmd, row, three);
+                BattleHud.partyIncoming(cmd, kit, row, 388);
             }
-            List<BattleHud.Foe> foes = new ArrayList<>();
-            for (int j = 0; j < 5; j++) foes.add(new BattleHud.Foe(names.get((i + j) % names.size()), 1888, 1888, 1888, j == 1, three.subList(0, j % 4), j - 2, true));
-            BattleHud.foes(cmd, kit, foes);
+            BattleHud.boss(cmd, kit, new BattleHud.Boss("TrorkChieftain", i % 2 == 0 ? "Trork Chieftain" : "Voidtaken Bear", 1888, 1888, 1888, i % 3 == 0, three, true, 0.5, i % 2 == 0, "Bloat", 2, 5));
+            // the enemy under the pointer, by every name there is, with everything that can stand beside it
+            Marks.Mark mark = new Marks.Mark(1700, 700, "Skull", true, "188", "Glass", 3, 4, 6, 0.6, 0.2, 1);
+            Marks.Look open = new Marks.Look(name, 1288, 0.6, mark, new Marks.Cast(12, 1, 188, "Fire", BattleHud.INK, 1, true), List.of(new Marks.Ill("St_Burn", "Burning"), new Marks.Ill("St_Shield", "Shield 188"), new Marks.Ill("St_Regenerating", "Heals itself"), new Marks.Ill("St_Stagger", "Staggered")), "Holds: Skeleton Archer");
+            int[][] at = Marks.settle(kit, List.of(mark), Marks.panels(kit, true));
+            Marks.draw(cmd, kit, List.of(mark), at, 0, open, Marks.beside(at[0], Marks.size(kit, open), Marks.panels(kit, true), null, List.of()));
             BattleHud.ribbon(cmd, kit, "Mini_HoldTheLine", name + ": Hold the Line", "18 and 19 · needs 11, 12 and 14: a critical hit");
             fits(name, cmd, wrong);
         }
         none(wrong);
     }
 
-    /** Every move a cell of the bar can hold is written under it whole, in one line or two, and says over it why it cannot be used. */
+    /** Every move's name fits its card whole, cut in gold or live; and every number a cell can show fits the cell. */
     @Test
-    void everyMovesNameFitsUnderItsCell() {
+    void everyMovesNameFitsItsCard() {
         List<String> wrong = new ArrayList<>(), names = new ArrayList<>();
         Words words = Words.defaults();
         names.addAll(words.moveNames());
         names.addAll(words.formNames());
-        int room = kit.places.at("RpgN0").w() - 4;
-        for (int i = 0; i < names.size(); i += BattleHud.KEYS) {
+        names.addAll(List.of("Turn the die over?", "Second Sight", "Thread Turner"));
+        int room = kit.places.at("RpgCardTitle").w();
+        for (String name : names) if (!kit.has("Word_" + Kit.key(name)) && !kit.places.fits(name, BattleHud.NUMB, (int) (room / Lines.CLIENT))) wrong.add(name + " does not fit its card");
+        for (int i = 0; i < 12; i++) {
             UICommandBuilder cmd = start();
             BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
             BattleHud.barShown(cmd, true);
-            for (int j = 0; j < BattleHud.KEYS; j++) {
-                String name = names.get((i + j) % names.size());
-                List<String> two = kit.places.even(name, BattleHud.NAMED_PX, room, 2);
-                if ((two == null || two.stream().anyMatch(l -> !kit.places.fits(l, BattleHud.NAMED_PX, room + 2))) && (name.contains(" ") || !kit.places.fits(name, BattleHud.CHIP_PX, room + 16))) wrong.add(name + " does not fit under a cell");
-                BattleHud.cell(cmd, kit, j, new BattleHud.Cell("Skill_Strike", j % 2 == 0, "188", BattleHud.BLUE, name, j % 2 == 0 ? null : j % 3 == 0 ? "Used up" : "88 more", j == Deck.SIGNATURE ? 60 : -1), j == 2);
-            }
-            fits("the bar with " + names.get(i), cmd, wrong);
+            for (int j = 0; j < BattleHud.KEYS; j++) BattleHud.cell(cmd, kit, j, new BattleHud.Cell("Skill_Strike", j % 2 == 0, "188", BattleHud.BLUE, "Strike", j % 2 == 0 ? null : (i + j) % 3 == 0 ? "Lv 15" : "88 more", j == Deck.SIGNATURE ? 60 : -1), j == i % 9);
+            fits("the bar", cmd, wrong);
         }
         none(wrong);
     }
 
-    /** Five enemies standing close, and at the right edge under their list: each mark finds a place of its own, and stays by its head. */
+    /** Five enemies standing close, at the right edge, by the turn order, under a boss's plate: each mark finds a place of its own, on no panel, and stays by its head; and so does the one that opens. */
     @Test
-    void marksNeverLieOnOneAnotherNorOnTheList() {
+    void marksNeverLieOnOneAnotherNorOnAPanel() {
         List<String> wrong = new ArrayList<>();
         double[][][] crowds = {
                 {{1100, 420}, {1150, 430}, {1200, 440}, {1160, 470}, {1110, 480}},              // five heads within a hundred units
@@ -182,22 +187,23 @@ class UiFitTest {
                 {{1850, 500}, {1860, 560}, {1870, 620}, {1880, 680}, {1890, 740}}};             // at the screen's edge
         for (double[][] heads : crowds) {
             List<Marks.Mark> all = new ArrayList<>();
-            for (double[] h : heads) all.add(new Marks.Mark(h[0], h[1], "Mini_Bite", "188", null, "FaceR_Tank", all.size() == 2, 3, 2, 4, 0.6, all.size() - 2, 0.3 - all.size() / 8.0, all.size() % 3 - 1, all.size() % 3 == 2 ? new Marks.Cast(12, 1, 188, "Fire", BattleHud.INK, true) : null));
-            List<int[]> panels = Marks.panels(kit, 5);
+            for (double[] h : heads) all.add(new Marks.Mark(h[0] / Zoom.ALL, h[1] / Zoom.ALL, all.size() == 2 ? "Skull" : "Blade", true, "188", all.size() == 2 ? "Glass" : null, 3, 2, all.size() == 2 ? 4 : 0, 0.6, 0.3 - all.size() / 8.0, 0));
+            List<int[]> panels = Marks.panels(kit, true);
             int[][] at = Marks.settle(kit, all, panels);
             for (int i = 0; i < at.length; i++) {
                 String who = "mark " + i + " of a crowd at " + (int) heads[0][0] + ", " + (int) heads[0][1];
-                for (int j = i + 1; j < at.length; j++) if (cross(at[i], at[j], 6)) wrong.add(who + " lies on mark " + j);
+                for (int j = i + 1; j < at.length; j++) if (cross(at[i], at[j], Marks.AIR - 1)) wrong.add(who + " lies on mark " + j);
                 for (int[] p : panels) if (cross(at[i], p, 0)) wrong.add(who + " lies on a panel");
-                double away = Math.hypot(at[i][0] + at[i][2] / 2.0 - heads[i][0], at[i][1] + at[i][3] - heads[i][1]);
-                if (away > 420) wrong.add(who + " stands " + Math.round(away) + " units from its head");
+                double away = Math.hypot(at[i][0] + at[i][2] / 2.0 - heads[i][0] / Zoom.ALL, at[i][1] + at[i][3] - heads[i][1] / Zoom.ALL) * Zoom.ALL;
+                if (away > 200) wrong.add(who + " stands " + Math.round(away) + " of the client's units from its head");
+                Marks.Look l = new Marks.Look("Trork Doctor Witch", 288, 0.6, all.get(i), new Marks.Cast(12, 0, 24, "Ice", BattleHud.INK, 0, false), List.of(new Marks.Ill("St_Burn", "Burning")), "Door: 3 hits");
+                int[] open = Marks.beside(at[i], Marks.size(kit, l), panels, null, List.of());
+                for (int[] p : panels) if (cross(open, p, 0)) wrong.add(who + " opens over a panel");
+                UICommandBuilder cmd = start();
+                Marks.draw(cmd, kit, all, at, i, l, open);
+                BattleHud.boss(cmd, kit, new BattleHud.Boss("TrorkChieftain", "Trork Chieftain", 40, 60, 40, false, List.of(), true, 0.5, false, null, 0, 0));
+                fits("five marks", cmd, wrong);
             }
-            UICommandBuilder cmd = start();
-            Marks.draw(cmd, kit, all, panels);
-            List<BattleHud.Foe> foes = new ArrayList<>();
-            for (int j = 0; j < 5; j++) foes.add(new BattleHud.Foe("Trork Warrior", 88, 88, 88, false, List.of(), 0, true));
-            BattleHud.foes(cmd, kit, foes);
-            fits("five marks", cmd, wrong);
         }
         none(wrong);
     }
@@ -206,50 +212,59 @@ class UiFitTest {
         return a[0] < b[0] + b[2] + air && b[0] < a[0] + a[2] + air && a[1] < b[1] + b[3] + air && b[1] < a[1] + a[3] + air;
     }
 
-    /** The move's card and the skill bar are never over one another, whatever the card says (the lead, Dec 22: the ninth cell was cut). */
+    /**
+     * The groups of a fight keep their air (the measure of 43 games, Dec 25): 24 of the client's units to the window's edge and 12 between the card and its bar; and in no window does the card, the
+     * bar, a member's plate with all that stands beside it, the turn order or a boss's plate come nearer to another than that. The raised cell stands up inside its bar.
+     */
     @Test
-    void theCardNeverCoversTheBar() {
-        for (int[] w : UiScreen.WINDOWS) {
-            double units = w[0] * 1080.0 / w[1] / Zoom.ALL;
-            Places.At bar = kit.places.at("RpgBar"), panel = kit.places.at("RpgBarPanel"), card = kit.places.at("RpgCard"), all = kit.places.at("RpgCardAll"), party = kit.places.at("RpgParty");
-            double right = (units + bar.w()) / 2 - (bar.w() - panel.left() - panel.w()), left = units - card.w() + all.left();
-            assertTrue(right + 8 <= left, "at " + w[0] + " by " + w[1] + " the bar ends at " + right + " and the card begins at " + left);
-            // and the plates' last icon ends before the bar begins
-            Places.At row = kit.places.at("RpgP0"), last = kit.places.at("RpgP0St" + (BattleHud.STATUSES - 1));
-            double icons = party.left() + row.left() + BattleHud.PLATE_STEP + last.left() + last.w(), begins = (units - bar.w()) / 2 + panel.left();
-            assertTrue(icons <= begins, "at " + w[0] + " by " + w[1] + " a plate's icons end at " + icons + " and the bar begins at " + begins);
+    void theGroupsKeepTheirAir() {
+        double z = Zoom.ALL;
+        for (int[] w : new int[][]{{1280, 720}, {1920, 1080}, {2559, 1461}, {2480, 1440}, {1680, 1050}}) {
+            double units = w[0] * 1080.0 / w[1];
+            Places p = kit.places;
+            int[] panel = p.screen("RpgBarPanel"), card = p.screen("RpgCardAll"), pic = p.screen("RpgCardPic"), who = p.screen("RpgWho"), cell = p.screen("RpgK0"), rail = p.screen("RpgRail"), boss = p.screen("RpgBossPlate"), party = BattleHud.partyRect(kit, 0, 4);
+            int pad = (int) Math.round(kit.get("Slab").pad()), far = (int) Math.round(kit.get("BossPlate_Great").pad());                    // (a frame is laid its shadow's room larger)
+            panel = new int[]{panel[0] + pad, panel[1] + pad, panel[2] - 2 * pad, panel[3] - 2 * pad};
+            boss = new int[]{boss[0] + far, boss[1] + far, boss[2] - 2 * far, boss[3] - 2 * far};
+            double middle = (units - 1920) / 2, right = units - 1920;
+            assertEquals(24, 1080 - (panel[1] + panel[3]) * z, 1, "the bar's foot");
+            assertEquals(12, (panel[1] - card[1] - card[3]) * z, 1, "between the card and the bar");
+            assertTrue(cell[1] - BattleHud.CELL_UP >= panel[1] - 1, "the raised cell stands out of its bar");
+            assertEquals(24, party[0] * z, 1, "the plates' left edge");
+            assertTrue(1920 - (boss[0] + boss[2]) * z >= 22, "the boss's right edge");
+            double plates = party[0] * z + (party[2]) * z, begins = middle + Math.min(who[0], pic[0]) * z;
+            assertTrue(begins - plates >= 24, "at " + w[0] + " by " + w[1] + " a plate with all beside it ends at " + plates + ", the bar's group begins at " + begins);
+            double row = 57 + 7 * 49 + 36, over = middle + 960 + row / 2 + 9, plate = right + boss[0] * z;                              // (eight pennants and the round's stone)
+            assertTrue(plate - over >= 24, "at " + w[0] + " by " + w[1] + " the turn order ends at " + over + ", the boss's plate begins at " + plate);
+            assertTrue(rail[1] == 0);
         }
     }
 
-    /** A hint is read when it is eight words at most (the research of Dec 22): what every card says to do, and why it cannot. */
+    /** What a fight says at rest while he chooses (at most 20 words: we had 73): the move's name and its line, whose turn it is, the boss's name. Counted on the turns of HudScenes. */
     @Test
-    void aHintIsEightWordsAtMost() {
-        Rules k = Rules.before();
-        Deck deck = new Deck(k, Actions.defaults(), look, kit);
-        List<String> wrong = new ArrayList<>();
-        for (UnitDef d : data.heroes()) {
-            for (int level : new int[]{1, 5, 13}) {
-                Unit u = Unit.hero(k, d, level);
-                for (int full = 0; full < 2; full++) {
-                    u.mana = full * u.maxMana;
-                    u.sigc = full * 100;
-                    u.uses = full * u.usesMax;
-                    for (int slot = -1; slot < BattleHud.KEYS; slot++) {
-                        BattleHud.Card c = deck.card(u, "Barnaby", slot, full, null);
-                        if (c.todo().split(" ").length > 8) wrong.add(c.title() + ": " + c.todo());
-                        assertTrue(c.facts().size() <= 3, c.title() + " has " + c.facts().size() + " facts");
-                    }
-                }
-            }
+    void aFightAtRestSaysAFewWords() {
+        java.util.Set<String> turns = java.util.Set.of("turn_mage", "turn_healer", "turn_mend", "turn_told", "turn_four", "turn_high", "boss_new", "boss_told", "boss_rages", "boss_mini", "boss_golem", "refused");
+        int seen = 0, most = 0;
+        for (HudScenes.Named s : HudScenes.forTest()) {
+            if (!turns.contains(s.name())) continue;
+            UiScreen screen = new UiScreen(kit, s.cmd());
+            screen.faults(1920, 1080);
+            List<String> said = screen.texts().stream().flatMap(t -> java.util.Arrays.stream(t.split("\\s+"))).filter(t -> t.matches(".*[A-Za-z]{2,}.*")).toList();
+            int baked = screen.baked().stream().mapToInt(b -> b.replaceAll("([a-z])([A-Z])", "$1 $2").split(" ").length).sum();
+            int words = said.size() + baked;
+            most = Math.max(most, words);
+            assertTrue(words <= 20, s.name() + " says " + words + " words: " + said + " and " + screen.baked());
+            seen++;
         }
-        none(wrong);
+        assertEquals(turns.size(), seen);
+        System.out.println("UiFitTest: a fight at rest says " + most + " words at the most");
     }
 
-    /** Everyone of the band has a face of their own, in each of the three sizes the screen shows it at. */
+    /** Everyone of the band has a face of their own, in each of the four sizes the screen shows it at. */
     @Test
     void everyoneOfTheBandHasTheirOwnFace() {
         assertEquals(10, look.heroes.all().size());
-        for (Heroes.Person p : look.heroes.all()) for (String size : new String[]{"Face_", "FaceS_", "FaceR_"}) assertTrue(kit.has(size + p.name()), "no " + size + p.name() + " in the kit (design/render/faces5.py)");
+        for (Heroes.Person p : look.heroes.all()) for (String size : new String[]{"Face_", "FaceS_", "FaceR_", "FaceM_"}) assertTrue(kit.has(size + p.name()), "no " + size + p.name() + " in the kit (design/render/faces5.py)");
     }
 
     /** The texts of the model's fixture as the card says them: their first sentence is what is large, and it is short. */

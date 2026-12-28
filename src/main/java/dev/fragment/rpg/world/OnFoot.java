@@ -356,8 +356,8 @@ final class OnFoot implements Questions.Host {
         if (look.walk("map")) hm.addCustomHud(player, map);
         UICommandBuilder cmd = new UICommandBuilder();
         drawBand(cmd);
-        BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
-        BattleHud.foes(cmd, kit, List.of());
+        BattleHud.rail(cmd, kit, 0, List.of(), -1, look.pics());
+        BattleHud.boss(cmd, kit, null);
         BattleHud.barShown(cmd, false);
         BattleHud.cardShown(cmd, false);
         BattleHud.ribbon(cmd, kit, null, null, null);
@@ -1159,8 +1159,8 @@ final class OnFoot implements Questions.Host {
             p.getHudManager().hideHudComponents(player, HIDDEN);
         }
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.rail(cmd, kit, 0, List.of(), -1, null, look.pics());
-        BattleHud.foes(cmd, kit, List.of());
+        BattleHud.rail(cmd, kit, 0, List.of(), -1, look.pics());
+        BattleHud.boss(cmd, kit, null);
         BattleHud.ribbon(cmd, kit, null, null, null);
         long goes = now - Moment.LONG + Moment.GOES;
         if (b.crest != null && now < b.crestAt + Moment.LONG && !last) {          // a won fight is over before its crest is: it goes as his own eyes come back, and what was won is said when it has gone (one lay on the other, his game, Dec 24)
@@ -1169,7 +1169,7 @@ final class OnFoot implements Questions.Host {
         } else {
             Moment.none(cmd);
         }
-        BattleHud.tab(cmd, kit, null, null, null);
+        BattleHud.who(cmd, kit, null, null, null);
         for (String panel : SceneCue.PANELS) BattleHud.show(cmd, panel, true);          // (a won scene leaves them away to its end)
         victory = b.fight.result.win;
         slated = !victory;
@@ -2636,7 +2636,7 @@ final class OnFoot implements Questions.Host {
     private boolean victory;
 
     private void noBand(UICommandBuilder cmd) {
-        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, null, null, null, false, look.pics());
+        for (int i = 0; i < BattleHud.PARTY_ROWS; i++) BattleHud.partyRow(cmd, kit, i, band.members.size(), false, false, false, null, false, look.pics());
     }
 
     /** What has come of a step nobody was asked for (dusk, a level): whole in the chat, one line after another on the screen. The tablet keeps what it shows. */
@@ -2823,13 +2823,13 @@ final class OnFoot implements Questions.Host {
     private void drawBand(UICommandBuilder cmd) {
         for (int i = 0; i < BattleHud.PARTY_ROWS && i < band.members.size(); i++) {
             BattleUnit u = band.members.get(i);
-            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.shown(), u.calling(), Faces.of(look, kit, u), u.unit.sig != null, look.pics());
+            BattleHud.partyRow(cmd, kit, i, band.members.size(), true, false, u.player, Faces.of(look, kit, u), u.unit.sig != null, look.pics());
             if (u.unit.sig != null) BattleHud.partyCharge(cmd, i, Math.max(0, u.unit.sigc));
             BattleHud.partyLoss(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             BattleHud.partyHp(cmd, kit, i, u.unit.hp, u.unit.maxHp);
             if (journey.k.WOUNDS != 0) BattleHud.partyWound(cmd, kit, i, 0, u.unit.maxHp);         // what a fight left of a deep wound is over with it
             BattleHud.partyMana(cmd, kit, i, u.unit.mana, u.unit.maxMana);
-            BattleHud.partyStatuses(cmd, kit, i, List.of());
+            BattleHud.partyStatuses(cmd, i, List.of());
         }
     }
 

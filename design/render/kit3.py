@@ -94,8 +94,7 @@ HATS = {"Mage": "hat3d"}                    # take B, the hat as a block model (
                                             # Hat_<Class>_Cut on nothing, as the game's own pictures of creatures and items are
 # a screen's title, baked large: Big_<Key>
 TITLES = {"PickACard": "Pick a card", "Evolve": "Evolve a spell", "Victory": "Victory", "Defeat": "Defeat", "RoadIsYours": "The road is yours", "CarriedHome": "Carried home",
-          # a spell that comes when the bar is full (Pages.LEARN); one that is not here stands in the game's own letters
-          **{"Learn" + s.replace(" ", ""): "Learn " + s for s in ("Lava Wave", "Earth Armor", "Black Hole", "Sunder", "Sanctuary", "Hold the Line", "Piercing Shot", "Dirge")}}
+          "LearnASpell": "Learn a spell"}                       # (a spell that comes when the bar is full: which one stands on its card)
 
 
 MAT = {}                                    # a row's key: the mat its large picture lies under, filled in by pieces()
@@ -290,7 +289,20 @@ def bars():
     left = bar(20, 8, ST, 0.0, ST["hp"]).crop((S, S, 19 * S, 7 * S))
     ImageDraw.Draw(left).rectangle([left.width - 2 * S, 0, left.width - 1, left.height - 1], fill=(236, 224, 200, 255))
     o["FillRoom"] = (left, 2)
+    # a deep wound (Dec 22): the end of a member's bar that stays empty until the fight is over. The hatching is drawn once, as long as
+    # the whole bar, so that no stripe is ever stretched; the room that is left, with a pale mark at its end, is laid over it
+    o["WoundHp"] = (scar(100, 6), 0)
     o["FillTake"] = (thin5.fill(20, 3, (255, 232, 168), (244, 178, 78)), 1)                  # what the raised move would take of an enemy's health
+    for im, _border in o.values():
+        im.info["true"] = True
+    return o
+
+
+def tiles():
+    """What is on a body, and an element: small painted tiles, in the client's own units (24 of them, the size they are read at in a fight)."""
+    o = {"St_" + d["key"]: (forms5.status(d, 24 * S), 0) for d in forms5.rows("statuses")}
+    o.update({"El_" + d["key"]: (forms5.status(d, 24 * S), 0) for d in forms5.rows("elements")})
+    o["Dice"] = (die(forms5.VIOLET, 24, forms5.AMBER), 0)                          # a die, beside the number it has to show
     for im, _border in o.values():
         im.info["true"] = True
     return o
@@ -318,9 +330,6 @@ def pieces():
     for n in range(10):
         out["Digit_%d" % n] = (word(str(n), 34, ST["num"]), 0)
     out.update(bars())
-    # a deep wound (Dec 22): the end of a member's bar that stays empty until the fight is over. The hatching is drawn once, as long as
-    # the whole bar, so that no stripe is ever stretched; the room that is left, with a pale mark at its end, is laid over it
-    out["WoundHp"] = (scar(132, 10), 0)
     # ---- the pictures
     for name, pic in SKILLS.items():
         out["Skill_" + name] = (icon(pic, 72, ST, dim=(pic == "lock")), 0)
@@ -341,9 +350,7 @@ def pieces():
             out["Skill_" + d["key"]] = (cell_of(im), 0)
     # ---- a die for a number to stand on: as it rolls, at its best, at its worst; the lower of two; and small, beside the number it needs
     violet, amber = forms5.VIOLET, forms5.AMBER
-    out["Dice"] = (die(violet, 24, amber), 0)
-    for d in forms5.rows("statuses"):
-        out["St_" + d["key"]] = (forms5.status(d, 28 * S), 0)
+    out.update(tiles())
     for d in forms5.rows("things"):
         out["Thing_" + d["key"]] = (cell_of(forms5.painted(forms5.plain(d))), 0)
     for name, pic in FACES.items():                                            # 128 px, as the game's own creature pictures are
@@ -360,8 +367,6 @@ def pieces():
         out["Face_" + key(name)] = (creatures5.face(name, 128 * S), 0)
         out["FaceS_" + key(name)] = (cut_corners(creatures5.small(name, 48 * S), 6 * S), 0)
         out["FaceR_" + key(name)] = (ringed(creatures5.small(name, 34 * S)), 0)
-    for d in forms5.rows("elements"):
-        out["El_" + d["key"]] = (forms5.status(d, 24 * S), 0)
     for name, motif, ramp in (("Heart", "heart", "blood"), ("Cards", "cards", "arcane"), ("Star", "star", "gold"), ("Flip", "die", "gold"), ("RoadDie", "die", "blood")):
         # beside a number: health, a look again, a level, a flip, a die the road has against the band
         out[name] = (forms5.status({"key": name, "motif": motif, "ramp": ramp}, 24 * S), 0)
@@ -382,7 +387,8 @@ def pieces():
     for k, w in TITLES.items():
         out["Big_" + k] = (word(w, 50, ST["num"]), 0)
     # ---- the die, the bosses, the great moments and the cards of the pages (kit6.py; the figures of the cards are cut out of the same paintings)
-    more = kit6.pieces()
+    import plan7                                            # the quiet layer: what an enemy means to do, who has the turn (Dec 25)
+    more = {**kit6.pieces(), **plan7.pieces(), **plan7.faces()}
     assert not set(more) & set(out), sorted(set(more) & set(out))[:5]
     out.update(more)
     MAT.update(kit6.mats())
@@ -481,17 +487,20 @@ def put(name, im, border, folder, manifest):
 def frames():
     """What is painted in the client's own units alone (thin5.frames, thin5.keys, bars), in a second: after the zoom or a rim was changed."""
     rows = json.load(open(MANIFEST))
-    for name, (im, border) in {**thin5.frames(), **thin5.keys(), **bars()}.items():
+    words = {"St_" + d["key"]: d["word"] for d in forms5.rows("statuses")}
+    for name, (im, border) in {**thin5.frames(), **thin5.keys(), **thin5.smalls(), **bars(), **tiles()}.items():
         put(name, im, border, PACK, rows)
+        if name in words:
+            rows[name]["word"] = words[name]
     json.dump(rows, open(MANIFEST, "w"), indent=1, sort_keys=True)
-    print(len(rows), "pieces, the frames, keys and bars painted anew")
+    print(len(rows), "pieces, the frames, keys, bars and small tiles painted anew")
 
 
 def refit():
     """The kit's pictures as they lie there, brought to what tools/zoom.py and tools/atlas.py want of them, without painting one again: what is larger than it is to be is brought
     down, once, from the larger of its files. (A second run finds nothing to do; what would have to grow is painted: kit3.py, kit6.py export.)"""
     rows = json.load(open(MANIFEST))
-    own = {**thin5.frames(), **thin5.keys(), **bars()}
+    own = {**thin5.frames(), **thin5.keys(), **thin5.smalls(), **bars(), **tiles()}
     done, small = 0, []
     for name in sorted(rows):
         m, path = rows[name], os.path.join(PACK, name + ".png")

@@ -191,7 +191,10 @@
   {"key": "Swift", "word": "swift", "motif": "chevrons", "ramp": "storm"},
   {"key": "Regenerating", "word": "regenerating", "motif": "plus", "ramp": "nature"},
   {"key": "Vengeful", "word": "vengeful", "motif": "skull", "ramp": "blood"},
-  {"key": "Splitting", "word": "splitting", "motif": "rock", "ramp": "earth", "how": "two"}
+  {"key": "Splitting", "word": "splitting", "motif": "rock", "ramp": "earth", "how": "two"},
+  {"key": "Tied", "word": "tied", "motif": "chain", "ramp": "steel"},
+  {"key": "Stared", "word": "stared", "motif": "eye", "ramp": "arcane"},
+  {"key": "Spores", "word": "spores", "motif": "drop", "ramp": "green"}
  ],
  "about_elements": "A move's element, small, on its card (El_<key>): the key is the rules' word for it (Skill.Element).",
  "elements": [

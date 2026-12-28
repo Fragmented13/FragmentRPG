@@ -31,7 +31,7 @@ GOLD, GOLD_HI, GOLD_LO = (226, 172, 74), (255, 236, 166), (134, 84, 26)
 FOE, FOE_HI, FOE_LO = (186, 52, 54), (246, 122, 108), (92, 20, 30)
 ALLY, ALLY_HI, ALLY_LO = (62, 138, 196), (142, 206, 244), (22, 62, 104)
 EMBER, EMBER_HI, EMBER_LO = (238, 112, 34), (255, 206, 110), (128, 34, 14)
-TONES = {None: (RIM, RIM_HI, RIM_LO), "gold": (GOLD, GOLD_HI, GOLD_LO), "foe": (FOE, FOE_HI, FOE_LO), "ally": (ALLY, ALLY_HI, ALLY_LO), "ember": (EMBER, EMBER_HI, EMBER_LO)}
+TONES = {None: (RIM, RIM_HI, RIM_LO), "gold": (GOLD, GOLD_HI, GOLD_LO), "foe": (FOE, FOE_HI, FOE_LO), "ally": (ALLY, ALLY_HI, ALLY_LO), "ember": (EMBER, EMBER_HI, EMBER_LO), "bone": ((226, 218, 200), (255, 252, 240), (142, 132, 116))}
 
 
 def steps(x0, y0, x1, y1, c, n=2):
@@ -481,7 +481,7 @@ def frames():
          "SlabFoeOn": (slab(34, 30, "gold", field=((66, 28, 36), (38, 15, 22)), **gold), 9), "SlabAlly": (slab(30, 30, "ally", **line), 8),
          "SlabDim": (slab(32, 32, field=((20, 25, 33), (13, 17, 24)), alpha=236, **line), 9), "Head": (fill(18, 18, HEAD, HEAD_LO, foot=(58, 86, 124)), 4),
          "Pill": (fill(18, 18, (13, 18, 27), (9, 13, 20), alpha=206, c=3), 5), "PillWarn": (slab(28, 24, "ember", c=4, rim=1.5, pad=3, throw=(1.5, 2), field=((62, 22, 12), (36, 11, 8)), alpha=238), 8),
-         "Lip": (lip(30, 30, c=4, rim=1.5), 9), "LipGold": (lip(30, 30, c=4, tone="gold", rim=2), 9), "SlotOn": (slot(), 10)}
+         "Lip": (lip(30, 30, c=4, rim=1.5), 9), "LipGold": (lip(30, 30, c=4, tone="gold", rim=2), 9), "LipBone": (lip(30, 30, c=4, tone="bone", rim=2), 9), "SlotOn": (slot(), 10)}
     for im, _border in o.values():
         im.info["true"] = True
     return o
@@ -499,28 +499,33 @@ def keys():
     return o
 
 
+def smalls():
+    """What stands beside a number in a fight, in the client's own units: whom a move reaches, what it costs, good or poor against it, what comes at one of us, the great move's pips."""
+    o = {"Reach_" + k.capitalize(): (reach(k), 0) for k in ("one", "line", "row", "front", "back", "all", "friend", "friends", "self")}
+    o["Good"], o["Bad"], o["Drop"], o["Incoming"] = (good(18), 0), (bad(18), 0), (drop(21), 0), (incoming(18), 0)
+    o["Charge"], o["ChargeOff"] = (diamond(9, GOLD, GOLD_HI, GOLD_LO), 0), (diamond(9, None, RIM, RIM_LO, hollow=True), 0)
+    for im, _border in o.values():
+        im.info["true"] = True
+    return o
+
+
 def pieces():
     """name: (image at S, its border or 0), as kit3.pieces gives them."""
-    o = {**frames(), **keys()}
+    o = {**frames(), **keys(), **smalls()}
     o["PipOn"] = (diamond(16, GOLD, GOLD_HI, GOLD_LO), 0)
     o["PipNew"] = (diamond(22, (255, 226, 130), (255, 250, 220), GOLD, glow=(255, 196, 90)), 0)
     o["PipOff"] = (diamond(16, None, RIM_HI, RIM_LO, hollow=True), 0)
     o["Brace"] = (diamond(14, EMBER, EMBER_HI, EMBER_LO), 0)
     o["BraceOff"] = (diamond(14, None, (120, 100, 96), (70, 56, 54), hollow=True), 0)
-    o["Charge"] = (diamond(12, GOLD, GOLD_HI, GOLD_LO), 0)
-    o["ChargeOff"] = (diamond(12, None, RIM, RIM_LO, hollow=True), 0)
     o["ArrowRight"] = (arrow_right(), 0)
     o["ArrowDown"] = (arrow_down(), 0)
     for k in ("all", "front", "back", "self"):
         o["Aim_" + k.capitalize()] = (aim(k), 0)
-    for k in ("one", "line", "row", "front", "back", "all", "friend", "friends", "self"):
-        o["Reach_" + k.capitalize()] = (reach(k), 0)
     o["RingAlly"] = (ring_face(34, "ally")[0], 0)
     o["Stud"] = (stud(), 0)
-    o["Good"], o["Bad"], o["Drop"] = (good(), 0), (bad(), 0), (drop(), 0)
     o["Countdown"] = (disc(34, (150, 44, 14), (70, 14, 8), EMBER, notches=8), 0)
     o["Seal"] = (seal(), 0)
-    o["Coin"], o["Food"], o["Flask"], o["Incoming"] = (coin(), 0), (food(), 0), (flask(), 0), (incoming(), 0)
+    o["Coin"], o["Food"], o["Flask"] = (coin(), 0), (food(), 0), (flask(), 0)
     for tone in NUM:
         for ch, im in digits(60, tone).items():
             o["Num%s_%s" % (tone, ch)] = (im, 0)

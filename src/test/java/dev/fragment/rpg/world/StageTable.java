@@ -89,7 +89,7 @@ public final class StageTable {
         List<Boolean> back = new ArrayList<>(mineBack);
         back.addAll(theirsBack);
         if (ranks == Stage.Ranks.COLUMNS) {
-            Stage.Corner corner = look.rankNumbers().close() == null ? null : BattleHud.corner(KIT, java.util.Arrays.stream(enemies).anyMatch(n -> dev.fragment.rpg.stage.Moments.defaults().stars().containsKey(n)), enemies.length);
+            Stage.Corner corner = look.rankNumbers().close() == null ? null : BattleHud.corner(java.util.Arrays.stream(enemies).anyMatch(n -> dev.fragment.rpg.stage.Moments.defaults().stars().containsKey(n)), enemies.length);
             Stage.Columns c = Stage.columns(mine, mineBack, theirs, theirsBack, look.numbers(), look.rankNumbers(), lens, Lineup.ASPECT, corner, look.rankNumbers().close() == null ? 1 : look.nearest());
             return new Stood(names, back, c.seats(), c.shot(), mine.size(), c.partySpread(), c.enemySpread());
         }

@@ -83,7 +83,11 @@ public final class HudScenes {
         l.add(new Named("turn_healer", turn("turn_healer", band, four, 3, "Healer", 0, false)));
         l.add(new Named("turn_mend", turn("turn_mend", band, four, 3, "Healer", 1, false)));
         l.add(new Named("turn_told", told()));
-        l.add(new Named("turn_four", four()));
+        l.add(new Named("turn_four", four(-1)));
+        l.add(new Named("pointed_ghoul", four(1)));
+        l.add(new Named("pointed_trork", four(2)));
+        l.add(new Named("pointed_archer", four(3)));
+        l.add(new Named("choice", choice()));
         l.add(new Named("card_plain", spell(null, true)));
         l.add(new Named("card_poor", spell(null, false)));
         for (String form : new String[]{"Meteor", "Avalanche", "Stormshaft"}) l.add(new Named("card_" + form.toLowerCase(java.util.Locale.ROOT), evolved(form)));
@@ -94,11 +98,11 @@ public final class HudScenes {
         l.add(new Named("two_words", twoWords()));
         l.addAll(dice());
         l.addAll(moments());
-        l.add(new Named("boss_new", boss("boss_new", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 1.0, null, "", List.of())));
-        l.add(new Named("boss_told", boss("boss_told", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 0.64, new BattleHud.Omen("Earthsplitter", "Mini_Earthsplitter", 1, 3, 4), "", List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)))));
-        l.add(new Named("boss_rages", boss("boss_rages", new String[]{"Trork Chieftain", "Wolf"}, 0.31, null, "", List.of(new BattleHud.Status("St_Bloodrage", null), new BattleHud.Status("St_Burn", null)))));
-        l.add(new Named("boss_mini", boss("boss_mini", new String[]{"Aberrant Brute", "Ghoul", "Wolf", "Wolf"}, 0.8, new BattleHud.Omen("Burst", "Mini_Burst", 0, 2, 3), "", List.of())));
-        l.add(new Named("boss_golem", boss("boss_golem", new String[]{"Firesteel Golem", "Goblin Miner"}, 0.45, null, "Heat 2 of 3", List.of(new BattleHud.Status("St_Stagger", null)))));
+        l.add(new Named("boss_new", boss("boss_new", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 1.0, false, "", List.of())));
+        l.add(new Named("boss_told", boss("boss_told", new String[]{"Trork Chieftain", "Trork Doctor Witch", "Wolf"}, 0.64, true, "", List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)))));
+        l.add(new Named("boss_rages", boss("boss_rages", new String[]{"Trork Chieftain", "Wolf"}, 0.31, false, "", List.of(new BattleHud.Status("St_Bloodrage", null), new BattleHud.Status("St_Burn", null)))));
+        l.add(new Named("boss_mini", boss("boss_mini", new String[]{"Aberrant Brute", "Ghoul", "Wolf", "Wolf"}, 0.8, true, "", List.of())));
+        l.add(new Named("boss_golem", boss("boss_golem", new String[]{"Firesteel Golem", "Goblin Miner"}, 0.45, false, "Heat 2 of 3", List.of(new BattleHud.Status("St_Stagger", null)))));
         l.add(new Named("nine", nine()));
         l.add(new Named("largest", largest()));
         l.add(new Named("flip", flip()));
@@ -139,7 +143,11 @@ public final class HudScenes {
         final Deck deck = new Deck(k, Actions.defaults(), look, kit);
         final Fight fight;
         final List<BattleUnit> party = new ArrayList<>(), foes = new ArrayList<>();
-        final java.util.Map<BattleUnit, double[]> box = new java.util.HashMap<>();
+        /** Its box on the picture; the outline of its body there, which its mark hangs over; its face. */
+        final java.util.Map<BattleUnit, double[]> box = new java.util.HashMap<>(), body = new java.util.HashMap<>();
+        final java.util.Map<BattleUnit, int[]> face = new java.util.HashMap<>();
+        /** The enemy under the pointer. */
+        BattleUnit pointed;
         final Unit acting;
         final int round;
         Skill raised;
@@ -184,13 +192,18 @@ public final class HudScenes {
                 marks(b);
                 double[] r = Stage.onScreen(st.seats().get(i), st.shot().eye(), st.shot().at(), look.fov(), Sight.W, Sight.H);
                 box.put(b, r);
+                Stage.Shot shot = new Stage.Shot(st.shot().eye(), st.shot().at(), 1);
+                body.put(b, Sight.ours(Sight.body(st.seats().get(i), shot, look.fov(), 0)));
+                int[] f = Sight.face(st.seats().get(i), shot, look.fov());
+                double[] fo = Sight.ours(new double[]{f[0], f[1], f[2], f[3]});
+                face.put(b, new int[]{(int) fo[0], (int) fo[1], (int) fo[2], (int) fo[3]});
                 (i < st.party() ? party : foes).add(b);
                 JsonObject o = new JsonObject();
                 o.addProperty("name", name);
                 o.addProperty("foe", i >= st.party());
                 o.addProperty("down", x.hp <= 0);
                 JsonArray a = new JsonArray();
-                for (double v : r) a.add(Math.round(v * Zoom.ALL * 10) / 10.0);          // (in the picture's 1920 by 1080, as who paints the bodies counts)
+                for (double v : body.get(b)) a.add(Math.round(v * Zoom.ALL * 10) / 10.0);          // (in the picture's 1920 by 1080, as who paints the bodies counts; the outline a body is seen by, which the marks hang over: a box is taller than what stands in it)
                 o.add("box", a);
                 bodies.add(o);
             }
@@ -215,10 +228,6 @@ public final class HudScenes {
             return null;
         }
 
-        int against(BattleUnit e) {
-            return raised == null ? 0 : dev.fragment.rpg.rules.Dice.weakTo(k, acting, e.unit, raised);
-        }
-
         /** The rail, the plates of both sides: what stands on the screen whatever happens. */
         void panels(UICommandBuilder cmd, Unit aimed) {
             List<BattleHud.Pennant> order = new ArrayList<>();
@@ -231,35 +240,48 @@ public final class HudScenes {
                 if (x == acting) at = order.size();
                 order.add(new BattleHud.Pennant(Faces.of(look, kit, b), x.side == Unit.ENEMIES, before));
             }
-            BattleHud.rail(cmd, kit, round, order, at, of(acting).shown() + "'s turn", look.pics());
+            BattleHud.rail(cmd, kit, round, order, at, look.pics());
             for (int i = 0; i < party.size(); i++) member(cmd, party.get(i), i, party.size(), party.get(i).unit == acting);
-            foes(cmd, aimed);
+            BattleUnit star = star();
+            BattleHud.boss(cmd, kit, star == null ? null : Star.of(deck, star, star.unit == aimed));
         }
 
-        void foes(UICommandBuilder cmd, Unit aimed) {
-            List<BattleHud.Foe> l = new ArrayList<>();
-            for (BattleUnit e : foes) l.add(new BattleHud.Foe(e.shown(), e.unit.hp, e.unit.maxHp, e.unit.hp, e.unit == aimed, Statuses.of(kit, e), against(e), e.unit.hp > 0, null, Star.of(deck, e)));
-            BattleHud.foes(cmd, kit, l);
-            plates = l;
+        BattleUnit star() {
+            for (BattleUnit e : foes) if (e.unit.hp > 0 && Star.has(deck, e)) return e;
+            return null;
         }
 
-        private List<BattleHud.Foe> plates = List.of();
-
+        /** What stands over each of them, and the one under the pointer open: Battle.drawMarks. */
         void over(UICommandBuilder cmd) {
             List<Marks.Mark> l = new ArrayList<>();
-            int up = 0;
+            List<BattleUnit> who = new ArrayList<>();
+            Skill s = raised != null && raised.kind == Skill.Kind.ATTACK ? raised : null;
             for (BattleUnit e : foes) {
                 if (e.unit.hp <= 0) continue;
-                up++;
-                Marks.Mark m = Marks.of(deck, party, e, box.get(e), against(e), acting, raised != null && raised.kind == Skill.Kind.ATTACK ? raised : null);
-                if (m != null) l.add(m.aimed(aims(e)));
+                l.add(Marks.of(deck, party, e, body.get(e), acting, s).aimed(aims(e)));
+                who.add(e);
             }
-            Marks.draw(cmd, kit, l, plates.isEmpty() ? Marks.panels(kit, up) : Marks.panels(kit, BattleHud.foeRects(kit, plates)));
-            List<double[]> others = new ArrayList<>();
-            for (BattleUnit u : party) if (u.unit != acting) others.add(box.get(u));
-            Marks.mine(cmd, kit, box.get(of(acting)), others);
+            over(cmd, l, who);
+        }
+
+        void over(UICommandBuilder cmd, List<Marks.Mark> l, List<BattleUnit> who) {
+            List<int[]> faces = who.stream().map(face::get).toList(), panels = Marks.panels(kit, star() != null);
+            int[][] at = Marks.settle(kit, l, panels, faces);
+            int open = who.indexOf(pointed);
+            Marks.Look look = null;
+            int[] there = null;
+            if (open >= 0) {
+                Marks.Mark m = l.get(open);
+                Skill s = raised != null && raised.kind == Skill.Kind.ATTACK ? raised : null;
+                look = new Marks.Look(pointed.shown(), pointed.shownHp, pointed.shownHp / (double) pointed.unit.maxHp, m, s == null || m.aim() < 0 ? null : Marks.cast(k, acting, pointed, s), Statuses.ills(kit, pointed), pointed.trick());
+                List<int[]> others = new ArrayList<>(faces);
+                others.remove(face.get(pointed));
+                for (int i = 0; i < at.length; i++) if (i != open) others.add(at[i]);
+                there = Marks.beside(at[open], Marks.size(kit, look), panels, face.get(pointed), others);
+            }
+            Marks.draw(cmd, kit, l, at, open, look, there);
             int[] in = Marks.incoming(k, party, foes);
-            for (int i = 0; i < in.length; i++) BattleHud.partyIncoming(cmd, i, party.get(i).unit.hp > 0 ? in[i] : 0);
+            for (int i = 0; i < in.length; i++) BattleHud.partyIncoming(cmd, kit, i, party.get(i).unit.hp > 0 ? in[i] : 0);
             int[] gains = Marks.gains(k, party, acting, raised);
             for (int i = 0; i < gains.length; i++) BattleHud.partyGain(cmd, kit, i, gains[i], raised != null && raised.kind != Skill.Kind.HEAL, party.get(i).unit.hp, party.get(i).unit.maxHp);
         }
@@ -276,23 +298,21 @@ public final class HudScenes {
             BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
             BattleHud.barShown(cmd, true);
             BattleHud.cardShown(cmd, true);
-            BattleHud.tab(cmd, kit, Faces.round(look, kit, of(acting)), acting.def.name, of(acting).shown() + "'s turn");
+            BattleHud.who(cmd, kit, Faces.medal(look, kit, of(acting)), acting.def.name, of(acting).shown());
             for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(acting, i, fight.supplies.potions), i == cell);
-            BattleHud.Card c = deck.card(acting, of(acting).shown(), cell, fight.supplies.potions, fight.foes);
-            if (cell >= 0 && !c.more().isEmpty() && !small) c = c.with(c.todo(), "Right-click: more");
-            if (note != null) c = c.refused(note);
-            BattleHud.card(cmd, kit, c, small);
+            BattleHud.Card c = deck.card(acting, cell, fight.supplies.potions, pointed == null ? null : pointed.unit);
+            BattleHud.card(cmd, kit, note == null ? c : c.refused(note), small);
         }
     }
 
     private void member(UICommandBuilder cmd, BattleUnit u, int i, int n, boolean acting) {
         Unit r = u.unit;
-        BattleHud.partyRow(cmd, kit, i, n, true, acting, u.shown(), u.calling(), Faces.of(look, kit, u), r.sig != null, look.pics());
+        BattleHud.partyRow(cmd, kit, i, n, true, acting, u.player, Faces.of(look, kit, u), r.sig != null, look.pics());
         BattleHud.partyLoss(cmd, kit, i, r.hp, r.maxHp);
         BattleHud.partyHp(cmd, kit, i, r.hp, r.maxHp);
         BattleHud.partyMana(cmd, kit, i, r.mana, r.maxMana);
         BattleHud.partyCharge(cmd, i, Math.max(0, r.sigc));
-        BattleHud.partyStatuses(cmd, kit, i, Statuses.of(kit, u));
+        BattleHud.partyStatuses(cmd, i, Statuses.of(kit, u));
     }
 
     private UICommandBuilder turn(String scene, String[] band, String[] enemies, int level, String who, int cell, boolean small) {
@@ -319,13 +339,11 @@ public final class HudScenes {
         List<Marks.Mark> l = new ArrayList<>();
         for (int i = 0; i < m.foes.size(); i++) {
             BattleUnit e = m.foes.get(i);
-            Marks.Mark k = Marks.of(m.deck, m.party, e, m.box.get(e), m.against(e), m.acting, m.raised);
-            if (k == null) continue;
-            if (i % 2 == 0) k = new Marks.Mark(k.x(), k.y(), k.pic(), "" + (44 + 12 * i), k.colour(), i == 0 ? "Aim_All" : k.at(), true, 2 - i / 2, i == 0 ? 2 : 1, 3 - i / 2, k.hp(), k.against(), k.after(), 0, k.cast());
+            Marks.Mark k = Marks.of(m.deck, m.party, e, m.body.get(e), m.acting, m.raised);
+            if (i % 2 == 0) k = new Marks.Mark(k.x(), k.y(), "Skull", i > 0, "" + (44 + 12 * i), i == 0 ? "Glass" : null, 2, i == 0 ? 2 : 1, 3 - i / 2, k.hp(), k.after(), 0);
             l.add(k.aimed(m.aims(e)));
         }
-        Marks.draw(cmd, kit, l, Marks.panels(kit, 4));
-        Marks.mine(cmd, kit, m.box.get(m.of(m.acting)), List.of());
+        m.over(cmd, l, m.foes);
         m.choose(cmd, 0, false, null);
         for (int i : new int[]{1, 3}) BattleHud.cell(cmd, kit, i, new BattleHud.Cell(i == 1 ? "Skill_IceCoffin" : "Skill_LavaWolf", i == 1, i == 1 ? "12" : "26", i == 1 ? BattleHud.BLUE : BattleHud.RED, i == 1 ? "Ice Coffin" : "Lava Wolf", i == 1 ? null : "5 more", -1, true), false);
         BattleHud.cell(cmd, kit, 7, new BattleHud.Cell("Skill_Ablaze", true, null, null, "Ablaze", null, 100, true), false);
@@ -353,8 +371,8 @@ public final class HudScenes {
         return cmd;
     }
 
-    /** The first round of a fight, everybody up: what each enemy has shown, one of them alight and one shielded; a spell raised that is good against some. */
-    private UICommandBuilder four() {
+    /** The first round of a fight, everybody up: what each enemy has shown, one of them alight and one shielded; a spell raised that is good against some. at: which of them is under the pointer (-1: none). */
+    private UICommandBuilder four(int at) {
         Moment m = new Moment("turn_four", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 5, "Mage", 4, 0);
         m.acting.mana = Math.max(m.acting.mana, 30);
         m.foes.get(1).marks.add("burn");
@@ -362,9 +380,22 @@ public final class HudScenes {
         m.foes.get(2).marks.add("chill");
         UICommandBuilder cmd = start();
         m.raised = Deck.skillAt(m.acting, 2);
+        m.pointed = at < 0 ? null : m.foes.get(at);
         m.panels(cmd, null);
         m.over(cmd);
         m.choose(cmd, 2, false, null);
+        BattleHud.ribbon(cmd, kit, null, null, null);
+        return cmd;
+    }
+
+    /** A question in the middle of a move, with its two answers. */
+    private UICommandBuilder choice() {
+        Moment m = new Moment("turn_four", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 5, "Mage", 4, 0);
+        UICommandBuilder cmd = start();
+        m.panels(cmd, null);
+        Marks.hide(cmd);
+        m.choose(cmd, 1, false, null);
+        BattleHud.card(cmd, kit, new BattleHud.Card("Skill_FrostBolt", "Turn the die over?", Input.rolled("Mage", "a 4, a miss", "a 17, a hit"), BattleHud.NUM, new BattleHud.Fact("Flip", "2", BattleHud.INK), List.of(), List.of(), null, List.of("Keep it", "Turn it")), false);
         BattleHud.ribbon(cmd, kit, null, null, null);
         return cmd;
     }
@@ -394,26 +425,23 @@ public final class HudScenes {
 
     private UICommandBuilder raised(Rules k, Unit u, int cell) {
         Deck deck = new Deck(k, Actions.defaults(), look, kit);
-        List<Unit> foes = new ArrayList<>();
-        for (String e : new String[]{"Zombie", "Trork Warrior"}) foes.add(Unit.enemy(k, data.enemy(e), dev.fragment.rpg.rules.Run.plan(k).get(8), k.NORMAL, false, 1));
         UICommandBuilder cmd = start();
         BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         BattleHud.cardShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == cell);
-        BattleHud.Card c = deck.card(u, "Mage", cell, 2, foes);
-        BattleHud.card(cmd, kit, c.more().isEmpty() ? c : c.with(c.todo(), "Right-click: more"), false);
+        BattleHud.card(cmd, kit, deck.card(u, cell, 2, null), false);
         return cmd;
     }
 
-    /** A click that did nothing: the card says why. */
+    /** A move there is no mana for: the card says how much is missing, before anybody clicks. */
     private UICommandBuilder refused() {
         Moment m = new Moment("refused", new String[]{"Tank", "Warrior", "Mage", "Healer"}, new String[]{"Zombie", "Ghoul", "Trork Warrior", "Skeleton Archer"}, 3, "Healer", 11);
         m.acting.mana = 2;
         UICommandBuilder cmd = start();
         m.panels(cmd, null);
         m.over(cmd);
-        m.choose(cmd, 1, false, "Not enough mana for Mend");
+        m.choose(cmd, 1, false, null);
         return cmd;
     }
 
@@ -455,24 +483,26 @@ public final class HudScenes {
         for (int i = 0; i <= step; i++) Throws.settle(cmd, kit, Throws.RIBBON, t, i, false);
     }
 
-    /** A boss at a share of his health while a member chooses: his own block, those beside him under it. Those the rules' older set does not know are drawn from their names. */
-    private UICommandBuilder boss(String scene, String[] foes, double share, BattleHud.Omen omen, String trick, List<BattleHud.Status> on) {
+    /** A boss at a share of his health while a member chooses: his plate, and what stands over him and those beside him. Those the rules' older set does not know are drawn from their names. told: he winds up a great blow. */
+    private UICommandBuilder boss(String scene, String[] foes, double share, boolean told, String trick, List<BattleHud.Status> on) {
         boolean known = java.util.Arrays.stream(foes).allMatch(f -> data.enemies().stream().anyMatch(e -> e.name.equals(f)));
         Moment m = new Moment(scene, new String[]{"Tank", "Warrior", "Mage", "Healer"}, known ? foes : new String[]{"Trork Warrior", "Zombie"}, 7, "Mage", 11, 0);
         UICommandBuilder cmd = start();
         m.raised = Deck.skillAt(m.acting, 1);
         m.panels(cmd, null);
-        List<BattleHud.Foe> l = new ArrayList<>();
-        for (int i = 0; i < foes.length; i++) {
-            BattleUnit e = m.foes.get(i);
-            int max = i == 0 ? 718 : e.unit.maxHp, hp = i == 0 ? (int) Math.round(max * share) : e.unit.hp;
-            boolean great = foes[0].equals("Trork Chieftain");
-            BattleHud.Boss b = i > 0 ? null : new BattleHud.Boss(Kit.key(foes[0]), great, great ? 0.5 : 0, great && share <= 0.5, foes[0].equals("Aberrant Brute") ? "Bloat" : trick.startsWith("Heat") ? "Heat" : null, trick.startsWith("Heat") ? 2 : 1, trick.startsWith("Heat") ? 3 : 2, omen);
-            l.add(new BattleHud.Foe(foes[i], hp, max, i == 0 ? hp + 40 : hp, false, i == 0 ? on : Statuses.of(kit, e), 0, true, i == 0 ? trick : "", b));
+        int max = 718, hp = (int) Math.round(max * share);
+        boolean great = foes[0].equals("Trork Chieftain"), heat = trick.startsWith("Heat");
+        BattleHud.boss(cmd, kit, new BattleHud.Boss(Kit.key(foes[0]), foes[0], hp, max, hp + 40, false, on, great, great ? 0.5 : 0, great && share <= 0.5, foes[0].equals("Aberrant Brute") ? "Bloat" : heat ? "Heat" : null, heat ? 2 : 1, heat ? 3 : 2));
+        List<Marks.Mark> l = new ArrayList<>();
+        List<BattleUnit> who = new ArrayList<>();
+        for (BattleUnit e : m.foes) {
+            if (e.unit.hp <= 0) continue;
+            Marks.Mark k = Marks.of(m.deck, m.party, e, m.body.get(e), m.acting, m.raised);
+            if (l.isEmpty()) k = told ? new Marks.Mark(k.x(), k.y(), "Skull", !great, "48", great ? "Glass" : null, 1, great ? 3 : 2, great ? 5 : 3, -1, 0.5, 0) : new Marks.Mark(k.x(), k.y(), k.shape(), k.now(), k.number(), k.side(), k.left(), k.wards(), k.brace(), -1, 0.5, 0);
+            l.add(k.aimed(m.aims(e)));
+            who.add(e);
         }
-        BattleHud.foes(cmd, kit, l);
-        m.plates = l;
-        m.over(cmd);
+        m.over(cmd, l, who);
         m.choose(cmd, 1, false, null);
         return cmd;
     }
@@ -533,20 +563,17 @@ public final class HudScenes {
         List<BattleHud.Pennant> order = new ArrayList<>();
         for (int i = 0; i < 13; i++) order.add(new BattleHud.Pennant(Faces.of(look, kit, i < 4 ? m.party.get(i) : m.foes.get((i - 4) % 5)), i >= 4, i < 3));
         m.panels(cmd, null);
-        BattleHud.rail(cmd, kit, 12, order, 3, "Barnaby's turn", look.pics());
-        List<BattleHud.Foe> plates = new ArrayList<>();
+        BattleHud.rail(cmd, kit, 12, order, 3, look.pics());
         List<Marks.Mark> marks = new ArrayList<>();
         for (int i = 0; i < 9; i++) {
             BattleUnit e = m.foes.get(i % 5);
             double[] b = m.box.get(e).clone();
             if (i >= 5) for (int j = 0; j < 4; j++) b[j] += j % 2 == 0 ? -130 : 46;
-            plates.add(new BattleHud.Foe(e.shown(), 128 - 9 * i, 128, 128, i == 4, List.of(new BattleHud.Status("St_Burn", null), new BattleHud.Status("St_Chill", null)), i % 3 - 1, true));
-            marks.add(new Marks.Mark((b[0] + b[2]) / 2, b[1], i % 3 == 0 ? "Mini_Bite" : "Mini_Shot", Integer.toString(9 + 13 * i), null, i % 2 == 0 ? "FaceR_Tank" : "Aim_All", i == 2, 1, 2, 3,
-                    1 - i / 10.0, i % 3 - 1, i % 4 == 0 ? 0 : 0.6 - i / 10.0, i % 3 == 0 ? 1 : 0, i % 3 == 0 ? new Marks.Cast(11, 0, 24 + i, "Ice", BattleHud.BLUE, i == 3) : null));
+            marks.add(new Marks.Mark((b[0] + b[2]) / 2, b[1], i % 3 == 0 ? "Blade" : i == 4 ? "Shield" : i == 2 ? "Skull" : "Blades", i != 4 && i != 2, Integer.toString(9 + 13 * i), i == 2 ? "Glass" : i == 7 ? "Door" : null, 1, 2, i == 2 ? 3 : 0,
+                    1 - i / 10.0, i % 4 == 0 ? 0 : 0.6 - i / 10.0, i % 3 == 0 ? 1 : i % 3 == 1 ? -1 : 0));
         }
-        BattleHud.foes(cmd, kit, plates);
-        Marks.draw(cmd, kit, marks, Marks.panels(kit, 9));
-        for (int i = 0; i < 4; i++) BattleHud.partyIncoming(cmd, i, 20 + 31 * i);
+        Marks.draw(cmd, kit, marks, Marks.settle(kit, marks, Marks.panels(kit, false)));
+        for (int i = 0; i < 4; i++) BattleHud.partyIncoming(cmd, kit, i, 20 + 31 * i);
         m.choose(cmd, 2, false, null);
         return cmd;
     }
@@ -558,23 +585,18 @@ public final class HudScenes {
         m.panels(cmd, null);
         String[] many = {"St_Shield", "St_Verses", "St_Burn", "St_Chill", "St_Guard"};
         for (int i = 0; i < 4; i++) {
-            BattleHud.partyRow(cmd, kit, i, 4, true, i == 3, new String[]{"Barnaby", "Skeleton Archer", "Quince", "Trork Doctor"}[i], new String[]{"Warrior", "Ally", "Mage", "Hero"}[i], Faces.of(look, kit, m.party.get(i)), true, look.pics());
+            BattleHud.partyRow(cmd, kit, i, 4, true, i == 3, i == 1, Faces.of(look, kit, m.party.get(i)), true, look.pics());
             BattleHud.partyHp(cmd, kit, i, i == 1 ? 7 : 288, 288);
             BattleHud.partyMana(cmd, kit, i, 288, 288);
             BattleHud.partyCharge(cmd, i, 25 * (i + 1));
             List<BattleHud.Status> on = new ArrayList<>();
             for (String s : many) on.add(new BattleHud.Status(s, s.equals("St_Shield") ? "128" : s.equals("St_Verses") ? "3" : null));
-            BattleHud.partyStatuses(cmd, kit, i, on);
-            BattleHud.partyIncoming(cmd, i, 250);
+            BattleHud.partyStatuses(cmd, i, on);
+            BattleHud.partyIncoming(cmd, kit, i, 250);
         }
-        List<BattleHud.Foe> plates = new ArrayList<>();
-        for (BattleUnit e : m.foes) {
-            plates.add(new BattleHud.Foe(e.shown(), 1288, 1288, 1288, plates.size() == 3, List.of(new BattleHud.Status("St_Omen", "3"), new BattleHud.Status("St_Bloat", "2"), new BattleHud.Status("St_Burn", null),
-                    new BattleHud.Status("St_Exposed", null)), plates.size() % 2 == 0 ? 1 : -1, true));
-        }
-        BattleHud.foes(cmd, kit, plates);
-        BattleHud.rail(cmd, kit, 28, List.of(new BattleHud.Pennant(Faces.of(look, kit, m.foes.get(0)), true, false), new BattleHud.Pennant(Faces.of(look, kit, m.party.get(1)), false, true)), 0, "Trork Doctor Witch",
-                look.pics());
+        BattleHud.boss(cmd, kit, new BattleHud.Boss("TrorkChieftain", "Trork Chieftain", 1288, 1288, 1288, true, List.of(new BattleHud.Status("St_Shield", "128"), new BattleHud.Status("St_Bloodrage", null), new BattleHud.Status("St_Burn", null),
+                new BattleHud.Status("St_Exposed", null)), true, 0.5, true, null, 0, 0));
+        BattleHud.rail(cmd, kit, 28, List.of(new BattleHud.Pennant(Faces.of(look, kit, m.foes.get(0)), true, false), new BattleHud.Pennant(Faces.of(look, kit, m.party.get(1)), false, true)), 0, look.pics());
         m.choose(cmd, Deck.SIGNATURE, true, null);
         BattleHud.ribbon(cmd, kit, "Mini_HoldTheLine", "Hold the Line", "18 and 19 \u00b7 needs 11, 12 and 14: a critical hit");
         return cmd;
@@ -592,7 +614,6 @@ public final class HudScenes {
         Unit h = f.waiting();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(h, i, 2), false);
         BattleHud.card(cmd, kit, Input.flipCard(k, deck, f.roll(), f.turnDie(), "Hester"), false);
-        BattleHud.ribbon(cmd, kit, null, "Turn the 3 into an 18?", null);
         return cmd;
     }
 
@@ -621,14 +642,12 @@ public final class HudScenes {
         Unit u = Unit.hero(k, data.hero(cls), 13);
         u.mana = u.maxMana;
         u.sigc = 100;
-        List<Unit> foes = new ArrayList<>();
-        for (String e : new String[]{"Zombie", "Wolf", "Trork Warrior"}) foes.add(Unit.enemy(k, data.enemy(e), dev.fragment.rpg.rules.Run.plan(k).get(8), k.NORMAL, false, 1));
         UICommandBuilder cmd = start();
         BattleHud.barAt(cmd, kit, BattleHud.BAR_IN);
         BattleHud.barShown(cmd, true);
         BattleHud.cardShown(cmd, true);
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, kit, i, deck.cell(u, i, 2), i == raised);
-        BattleHud.card(cmd, kit, deck.card(u, cls, raised, 2, foes), true);
+        BattleHud.card(cmd, kit, deck.card(u, raised, 2, null), true);
         return cmd;
     }
 

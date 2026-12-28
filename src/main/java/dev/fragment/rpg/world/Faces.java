@@ -43,6 +43,12 @@ final class Faces {
         return kit.has(r) ? r : BattleHud.small(kit, m);
     }
 
+    /** Whoever has the turn, cut round for the ring at the bar; a friend with no such picture by the small round one. */
+    static String medal(Look look, Kit kit, BattleUnit u) {
+        String m = mark(look, kit, u), r = m.startsWith("Face_") ? "FaceM_" + m.substring(5) : m;
+        return kit.has(r) ? r : round(look, kit, u);
+    }
+
     /** Our own painting of a unit, or null. */
     private static String painted(Look look, Kit kit, BattleUnit u) {
         if (u.unit.def.seat == UnitDef.Seat.HERO) {

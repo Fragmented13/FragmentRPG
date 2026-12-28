@@ -161,17 +161,16 @@ class SpeechTest {
             assertEquals(m.w(), p[0] + right, 1, "in the middle: " + l.text());
             assertTrue(p[1] + m.textLeft() + m.width(text, m.text()) <= right - m.textRight() - (l.more() ? m.key() : 0), "runs into the plate's edge or the key: " + l.text());
             assertTrue(p[1] + m.textLeft() >= p[0] + m.face() + 16, "runs into the face");
-            if (!e.getValue()) continue;            // in a fight there are plates at the left (they end at 440) and a card at the right (from 1420)
+            if (!e.getValue()) continue;            // in a fight there are plates at the left (they end at 440)
             int x = (Sight.W - m.w()) / 2;
-            assertTrue(x + p[0] - m.pad() > 440 && x + right + m.pad() < Sight.W - 500, "over the party's plates or the card: " + l.text() + " " + (x + p[0]) + " to " + (x + right));
+            assertTrue(x + p[0] - m.pad() > 440 && x + right + m.pad() < Sight.W - 440, "over the party's plates: " + l.text() + " " + (x + p[0]) + " to " + (x + right));
             widest = Math.max(widest, right - p[0]);
         }
         assertTrue(widest > 600, "the longest line of a fight is " + widest + " wide");
-        assertTrue(m.top() * Zoom.ALL >= 764, "over the feet of whoever stands in the middle");
-        int tab = kit.places.at("RpgBar").top() + kit.places.at("RpgTab").top();
-        assertTrue(m.top() + 4 + m.face() <= tab - 4 && m.top() + m.plateTop() + m.plateH() <= tab - 4, "over the tab that says whose turn it is: " + tab);
-        int raised = kit.places.at("RpgBar").top() + kit.places.at("RpgK1").top() - BattleHud.CELL_UP;
-        assertTrue(m.top() + m.plateTop() + m.plateH() < raised - 14, "over the raised cell and its key: " + raised);
+        assertTrue(m.top() * Zoom.ALL >= 740, "over the feet of whoever stands in the middle: " + m.top() * Zoom.ALL);
+        // since Dec 25 the raised move's card stands in the middle over the bar, and its picture over its edge: what is said stands over both
+        int[] pic = kit.places.screen("RpgCardPic");
+        assertTrue(m.top() + 4 + m.face() <= pic[1] - 4 && m.top() + m.plateTop() + m.plateH() <= pic[1] - 4, "over the raised move's picture: " + pic[1]);
     }
 
     /** The map or a page is open: what is said in passing is not heard, the keeper's word waits and begins anew once the screen is free, and a talk keeps its breaths. */

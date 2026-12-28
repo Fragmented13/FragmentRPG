@@ -76,6 +76,30 @@ final class UiScreen {
         for (CustomUICommand c : cmd.getCommands()) apply(c);
     }
 
+    /** Every text that is to be seen, as it is said. */
+    List<String> texts() {
+        List<String> out = new ArrayList<>();
+        for (El e : roots) said(e, out, false);
+        return out;
+    }
+
+    /** The names cut in gold that are to be seen (the kit's Word_ and Big_), by their keys. */
+    List<String> baked() {
+        List<String> out = new ArrayList<>();
+        for (El e : roots) said(e, out, true);
+        return out;
+    }
+
+    private static void said(El e, List<String> out, boolean baked) {
+        if (!e.shown()) return;
+        if (!baked && e.props.get("Text") instanceof String t && !t.isBlank()) out.add(t);
+        if (baked) {
+            Matcher m = Pattern.compile("Kit/(?:Word|Big)_([A-Za-z0-9]+)\\.png").matcher(String.valueOf(e.props.get("Background")));
+            if (m.find()) out.add(m.group(1));
+        }
+        for (El k : e.kids) said(k, out, baked);
+    }
+
     // ------------------------------------------------------------------------------------------------- the markup read
 
     private static List<El> file(String name) {

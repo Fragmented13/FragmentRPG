@@ -75,10 +75,14 @@ final class Input {
         return s != Battle.State.DONE;
     }
 
-    /** Whose turn it is, in words. An extra turn in the middle of an enemy's says that it is one: "Barnaby's turn" under a goblin's flag was a riddle (his game, Dec 24). */
-    static String turnOf(BattleUnit m) {
-        if (Grown.actsNow(m.unit)) return m.player ? "You act again!" : m.shown() + " acts again!";
-        return m.player ? "Your turn" : m.shown() + "'s turn";
+    /** Somebody acts out of their turn, in the middle of an enemy's: it is said, short, once. */
+    static String again(BattleUnit m) {
+        return m.player ? "You act again!" : m.shown() + " acts again!";
+    }
+
+    /** The card that stands now: of the cell under the pointer, else of the raised one; its damage is the true one against the enemy under the pointer. */
+    static BattleHud.Card shown(Battle b, BattleUnit m) {
+        return b.deck.card(m.unit, b.overCell >= 0 ? b.overCell : b.slot, b.supplies.potions, b.pointed == null ? null : b.pointed.unit);
     }
 
     /** The bar and the card for the member that must choose, with the chosen slot raised; and what each enemy means to do. */
@@ -86,13 +90,10 @@ final class Input {
         Unit u = m.unit;
         UICommandBuilder cmd = new UICommandBuilder();
         for (int i = 0; i < BattleHud.KEYS; i++) BattleHud.cell(cmd, b.kit, i, b.deck.cell(u, i, b.supplies.potions), i == b.slot);
-        BattleHud.tab(cmd, b.kit, Faces.round(b.look, b.kit, m), u.def.name, turnOf(m));
+        BattleHud.who(cmd, b.kit, Faces.medal(b.look, b.kit, m), u.def.name, m.shown());
         if (Grown.actsNow(u)) b.drawRail(cmd);              // out of its turn: the rail still names the enemy whose hit it was
-        BattleHud.Card c = b.deck.card(u, m.shown(), b.slot, b.supplies.potions, b.fight.foes);
-        if (b.slot >= 0 && !c.more().isEmpty() && !b.small) c = c.with(c.todo(), "Right-click: more");
-        if (b.note != null) c = c.refused(b.note);          // why the last click did nothing
-        BattleHud.card(cmd, b.kit, c, b.small);
-        Skill s = skillAt(u, b.slot);                       // the plates and the marks say what the raised attack is good against
+        BattleHud.card(cmd, b.kit, shown(b, m), b.small && b.overCell < 0);
+        Skill s = skillAt(u, b.slot);                       // the marks say whom the raised attack can reach, and the one under the pointer what it would do
         b.raised = s != null && s.kind == Skill.Kind.ATTACK && b.slot != Deck.POWER ? s : null;
         b.raisedBy = b.raised != null ? u : null;
         int[] gains = Marks.gains(b.k, b.party, u, b.slot == Deck.POWER ? null : s);
@@ -100,26 +101,23 @@ final class Input {
         b.drawFoes(cmd);
         b.drawMarks(cmd, true);
         b.hud.send(cmd);
-        b.note = null;
     }
 
     /**
-     * A click on an enemy's plate that would aim nothing (no move chosen yet, or a move for the party raised) shows that enemy's
-     * card where a move's card shows (Deck.foeCard: what it is about to do, what it is weak to); the next key or cell shows the
-     * move's card again. True if it did.
+     * A look at somebody, where a move's card stands: an enemy's (what it is about to do, how it is played, what it is weak to: a right click on it) or a member's (what comes at
+     * them, what is on them: a click on their plate that would aim nothing). The next key, cell or click shows the move's card again. True if there was one.
      */
-    static boolean foeCard(Battle b, BattleUnit plate) {
-        if (plate != null && plate.unit.side == Unit.PARTY && plate.unit.hp > 0) {      // a member's: what comes at it and what is on it
-            UICommandBuilder cmd = new UICommandBuilder();
-            BattleHud.card(cmd, b.kit, b.deck.mateCard(plate, Marks.incoming(b.k, b.party, b.foes)[b.party.indexOf(plate)]), true);
-            b.hud.send(cmd);
-            return true;
+    static boolean lookAt(Battle b, BattleUnit u) {
+        if (u == null || u.unit.hp <= 0) return false;
+        BattleHud.Card c;
+        if (u.unit.side == Unit.PARTY) c = b.deck.mateCard(u, Marks.incoming(b.k, b.party, b.foes)[b.party.indexOf(u)]);
+        else {
+            String at = null;
+            for (BattleUnit p : b.party) if (u.intentAt != null && p.unit.name.equals(u.intentAt)) at = p.shown();
+            c = b.deck.foeCard(u.unit, at);
         }
-        if (plate == null || plate.unit.side != Unit.ENEMIES || plate.unit.hp <= 0) return false;
-        String at = null;
-        for (BattleUnit p : b.party) if (plate.intentAt != null && p.unit.name.equals(plate.intentAt)) at = p.shown();
         UICommandBuilder cmd = new UICommandBuilder();
-        BattleHud.card(cmd, b.kit, b.deck.foeCard(plate.unit, at), true);
+        BattleHud.card(cmd, b.kit, c, true);
         b.hud.send(cmd);
         return true;
     }
@@ -128,15 +126,10 @@ final class Input {
         return Deck.skillAt(u, slot);
     }
 
-    /**
-     * The bar's cell a click's point is on, or -1. The point is the game's picture in units, x from -1 at the left to
-     * +1 at the right and y from -1 at the top to +1 at the bottom (check 19, Dec 12), laid on the screen the
-     * interface is laid on (Sight.W by Sight.H, in units of ours).
-     */
+    /** The bar's cell a point of the window is on (Pointer.read), or -1. */
     static int cellAt(Kit kit, float[] point) {
         if (point == null) return -1;
-        double px = (point[0] + 1) / 2 * Sight.W, py = (point[1] + 1) / 2 * Sight.H;
-        for (int i = 0; i < BattleHud.KEYS; i++) if (in(kit.places.screen("RpgK" + i), px, py)) return i;
+        for (int i = 0; i < BattleHud.KEYS; i++) if (Pointer.over(kit, "RpgK" + i, point)) return i;
         return -1;
     }
 
@@ -146,7 +139,7 @@ final class Input {
     }
 
     /**
-     * The unit of a side (Unit.PARTY or ENEMIES) a click's point is on, by the picture the camera gives
+     * The unit of a side (Unit.PARTY or ENEMIES) a point is on, by the picture the camera gives
      * (BattleCamera.picture) and each unit's box at its seat (lying, if it is down), as Stage sees them; of boxes that
      * overlap, the one whose middle the point is nearest; null if none. Where the game names no creature (a click
      * beside one) or one of the wrong side, this reads the point itself.
@@ -154,7 +147,8 @@ final class Input {
     static BattleUnit unitAt(Battle b, float[] point, int side) {
         double[][] eye = point == null ? null : Sight.eye(b, System.currentTimeMillis());
         if (eye == null) return null;
-        double px = (point[0] + 1) / 2 * Sight.W, py = (point[1] + 1) / 2 * Sight.H;
+        double[] p = Pointer.on(point, Places.Side.MIDDLE);             // the world's picture lies round the middle, as what is centred does
+        double px = p[0], py = p[1];
         BattleUnit best = null;
         double nearest = Double.POSITIVE_INFINITY;
         for (BattleUnit u : b.all()) {
@@ -173,21 +167,23 @@ final class Input {
         return best;
     }
 
-    /**
-     * The unit whose plate a click's point is on: an enemy's docked plate down the right edge, or a party member's row
-     * at the bottom left (as BattleHud lays them), or null. A plate is a large mark that stands still, and it is clicked
-     * wherever its unit stands (0.1.39 to 0.1.42: clicks on two wolves went missing, never reaching the server, while
-     * a notification of Windows stood on the screen; with it gone every click arrived, 0.1.44's log).
-     */
+    /** The unit whose plate or mark a point is on: a member's plate at the lower left, a boss's at the upper right, or what stands over an enemy; null: none. */
     static BattleUnit plateAt(Battle b, float[] point) {
         if (point == null) return null;
-        double px = (point[0] + 1) / 2 * Sight.W, py = (point[1] + 1) / 2 * Sight.H;
-        int[][] rects = BattleHud.foeRects(b.kit, b.plates());
-        for (int i = 0; i < rects.length; i++) if (in(rects[i], px, py)) return b.foes.get(i);
-        for (int i = 0; i < b.party.size() && i < BattleHud.PARTY_ROWS; i++) {
-            if (in(BattleHud.partyRect(b.kit, i, b.party.size()), px, py)) return b.party.get(i);
-        }
+        double[] p = Pointer.on(point, Places.Side.LEFT);
+        for (int i = 0; i < b.party.size() && i < BattleHud.PARTY_ROWS; i++) if (in(BattleHud.partyRect(b.kit, i, b.party.size()), p[0], p[1])) return b.party.get(i);
+        BattleUnit star = b.star();
+        if (star != null && Pointer.over(b.kit, "RpgBoss", point)) return star;
+        p = Pointer.on(point, Places.Side.MIDDLE);
+        if (b.pointed != null && in(b.lookAt, p[0], p[1])) return b.pointed;
+        for (int i = 0; i < b.marked.size() && i < b.markAt.length; i++) if (in(b.markAt[i], p[0], p[1])) return b.marked.get(i);
         return null;
+    }
+
+    /** The enemy a point is on: its plate or its mark, else its body; null where a panel of ours lies under the pointer, or nobody. */
+    static BattleUnit enemyAt(Battle b, float[] point) {
+        BattleUnit plate = plateAt(b, point), on = plate != null ? plate : Pointer.over(b.kit, "RpgBarPanel", point) || Pointer.over(b.kit, "RpgCardAll", point) ? null : unitAt(b, point, Unit.ENEMIES);
+        return on == null || on.unit.side != Unit.ENEMIES || on.fallen || on.unit.hp <= 0 ? null : on;
     }
 
     /** How far outside a unit's box on the screen a click still counts as on it, in units of ours. */
@@ -237,10 +233,12 @@ final class Input {
             showBar(b, m);
             return;
         }
-        if (!left) {
+        if (!left) {                        // a second look at whoever is under the pointer; beside them all, the last order again
+            BattleUnit on = plateAt(b, point);
+            if (lookAt(b, on != null ? on : enemyAt(b, point))) return;
             Order last = b.lastOrders.get(w);
-            problem = last == null ? "Nothing to repeat yet." : b.order(last);
-            if (problem != null) note(b, m, problem);
+            problem = last == null ? "Nothing to repeat" : b.order(last);
+            if (problem != null) no(b, m, last == null ? problem : refusal(b, w, last.skill, last.target, problem));
             return;
         }
         if (cell >= 0) {
@@ -261,8 +259,8 @@ final class Input {
         if (!b.keyed && (s == POTION || s == GUARD || s == SIGNATURE || s == POWER)) {
             // the cell is raised only because that slot was in the player's hand before the fight: a first click
             // must not drink a potion or spend the turn on Guard
-            if (foeCard(b, plate)) return;
-            note(b, m, "Pick a move first");
+            if (lookAt(b, plate)) return;
+            no(b, m, "Pick a move first");
             return;
         }
         if (s == POTION) {
@@ -292,10 +290,10 @@ final class Input {
                         clicked == null ? "nothing" : clicked.unit.name);
                 if (skill.target == Skill.Target.ONE || skill.target == Skill.Target.ENEMY) {     // (R3) Quarry is aimed as an attack is
                     if (clicked == null || clicked.unit.side != Unit.ENEMIES || clicked.unit.hp <= 0) {
-                        if (plate != null && plate.unit.side == Unit.PARTY && foeCard(b, plate)) return;      // a look at a friend's plate is no order
+                        if (plate != null && plate.unit.side == Unit.PARTY && lookAt(b, plate)) return;      // a look at a friend's plate is no order
                         BattleUnit only = alone(b);         // the last enemy that stands need not be found
                         if (only == null || clicked != null && clicked.unit.side == Unit.PARTY) {
-                            no(b, m, "Click an enemy to use it", skill.label() + " is for an enemy", "Click one, or its row on the right.");
+                            no(b, m, "Click an enemy");
                             return;
                         }
                         clicked = only;
@@ -305,8 +303,8 @@ final class Input {
                     // a click on nothing is nobody: on Dec 23 a second click on the move's own cell spent the Healer's turn on herself
                     BattleUnit pick = clicked != null ? clicked : b.party.stream().filter(p -> p.unit.hp > 0).count() == 1 ? m : null;
                     if (pick == null || pick.unit.side != Unit.PARTY) {
-                        if (foeCard(b, plate)) return;
-                        no(b, m, "Click a friend to use it", "Who gets " + skill.label() + "?", "Click a friend, or their row on the left.");
+                        if (lookAt(b, plate)) return;
+                        no(b, m, "Click a friend");
                         return;
                     }
                     aim = pick.unit;        // one who has fallen too: the rules know which move lifts whom (Undo does, and was never asked: Dec 23)
@@ -316,13 +314,12 @@ final class Input {
                 }
                 problem = b.order(Order.skill(skill, aim));
                 if (problem != null) {
-                    String[] why = refusal(b, w, skill, aim, problem);
-                    no(b, m, problem, why[0], why[1]);
+                    no(b, m, refusal(b, w, skill, aim, problem));
                     return;
                 }
             }
         }
-        if (problem != null) note(b, m, problem);
+        if (problem != null) no(b, m, refusal(b, w, null, null, problem));
     }
 
     /** The one enemy that still stands, or null where there are more. */
@@ -336,27 +333,30 @@ final class Input {
         return one;
     }
 
-    /** Why a move was not taken, in two lines as one would tell a friend: what is in the way, and what does work. */
-    static String[] refusal(Battle b, Unit u, Skill s, Unit t, String problem) {
-        String move = s.label();
-        if (t != null && t.side == Unit.PARTY && t.hp <= 0) return new String[]{shownAs(b, t) + " is down", lifts(b, s)};
-        if (problem.contains("behind the front rank")) return new String[]{move + " only reaches the front row", "The " + shownAs(b, t) + " stands behind it. Shots and spells get there."};
-        if (problem.startsWith("not enough mana")) {
-            return new String[]{"Not enough mana for " + move, "It costs " + (int) dev.fragment.rpg.rules.Dice.costOf(b.k, u, s) + ", " + shownAs(b, u) + " has " + (int) u.mana + ". Strike or Guard gives some back."};
-        }
-        return new String[]{Character.toUpperCase(problem.charAt(0)) + problem.substring(1), null};
+    /** The most letters something said in the middle of a fight may have: it is read in passing. */
+    static final int CALL = 24;
+
+    /** Why an order was not taken, as short as one would call it across the table. problem: the rules' reason, or the fight's own. s: the move, t: whom it was aimed at (null: neither). */
+    static String refusal(Battle b, Unit u, Skill s, Unit t, String problem) {
+        if (t != null && t.side == Unit.PARTY && t.hp <= 0) return s instanceof dev.fragment.rpg.rules.growth.Move g && g.undo ? "Too late to undo that" : shownAs(b, t) + " is down";
+        if (problem.startsWith("not enough mana") && s != null) return Deck.short_(dev.fragment.rpg.rules.Dice.costOf(b.k, u, s) - u.mana);
+        return brief(problem);
     }
 
-    /** What gets a fallen friend up, now that this move does not. */
-    private static String lifts(Battle b, Skill s) {
-        if (s instanceof dev.fragment.rpg.rules.growth.Move g && g.undo) return s.label() + " only takes back a hit since your last turn.";
-        for (BattleUnit p : b.party) {
-            Skill sig = p.unit.sig;
-            if (p.unit.hp <= 0 || sig == null || sig.kind != Skill.Kind.REVIVE) continue;
-            return p.unit.sigc >= 100 ? sig.label() + " gets everyone up again, and it is ready." : sig.label() + " gets everyone up again, once it is full.";
-        }
-        return "They get up again when the fight is won.";
+    /** A reason of the rules', or one of the fight's own, in {@link #CALL} letters. */
+    static String brief(String problem) {
+        String p = problem.toLowerCase(java.util.Locale.ROOT);
+        for (String[] s : SHORT) if (p.contains(s[0])) return s[1];
+        String said = Character.toUpperCase(problem.charAt(0)) + problem.substring(1);
+        return said.length() <= CALL ? said : "Not now";
     }
+
+    /** What the rules say, and what he reads. */
+    private static final String[][] SHORT = {{"behind the front rank", "Front row only"}, {"not enough mana", "Not enough mana"}, {"signature is not charged", Deck.UNCHARGED}, {"numb: a strike", "Numb: Strike or Guard"},
+            {"left until the next camp", "Used up until you camp"}, {"one quick action", "One quick move a turn"}, {"quick", "Not as a quick move"}, {"needs an enemy", "Click an enemy"}, {"needs a party member", "Click a friend"}, {"needs a member", "Click a friend"},
+            {"needs somebody", "Click somebody"}, {"does not reach", "Out of reach"}, {"declared as the turn starts", "Only as your turn starts"}, {"steady put back", "Steady put back"}, {"keeps the higher of two", "Steady: best of two dice"},
+            {"verses are full", "Verses full: act now"}, {"too late to undo", "Too late to undo that"}, {"must stay in sight", "Somebody must stay"}, {"still waits to fall", "The last one still waits"}, {"wait for your turn", "Wait for your turn"},
+            {"no potion", "No potions left"}, {"potion is thrown", "Throw it at a friend"}, {"no undead", "No undead here"}, {"nobody is waiting", "Wait for your turn"}, {"does not know", "Not learnt yet"}, {"takes no target", "It needs no target"}};
 
     /**
      * A hero rolled, and turning one die over reads better (Flips.worth): the card shows both faces and what each would
@@ -370,7 +370,6 @@ final class Input {
         b.drawMarks(cmd, false);
         BattleHud.card(cmd, b.kit, flipCard(b.k, b.deck, r, die, shownAs(b, r.actor)), false);
         b.hud.send(cmd);
-        PanelCue.ribbon(b, null, turns(r.dice[die], alt[die]), null, now, 120_000);
         b.plugin.info("fight %s: %s may flip a %d to a %d", Long.toHexString(b.startedAt), r.actor.name, r.dice[die], alt[die]);
     }
 
@@ -380,22 +379,20 @@ final class Input {
         return x == null ? u.name : x.shown();
     }
 
-    /** The two sides of a die in two sentences: as it lies, and turned over. */
+    /** The two sides of a die: as it lies, and turned over. */
     static String rolled(String who, String lies, String turned) {
-        return who + " rolled " + lies + ". Turned over it is " + turned + ".";
+        return who + ": " + lies + ". Turned: " + turned + ".";
     }
 
-    /** What the ribbon asks about a die: "Turn the 3 into an 18?" */
-    static String turns(int face, int into) {
-        return "Turn the " + face + " into " + num(into) + "?";
-    }
-
-    /** The card of a flip: what the die says as it lies, what it would say turned over, and how many flips are left. */
+    /** The card of a flip: what the die says as it lies, what it would say turned over, what each button does, and how many flips are left. */
     static BattleHud.Card flipCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, int die, String who) {
         int[] alt = r.alt(die);
         String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
-        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.BLOW, List.of(left(r.actor)), null, null, List.of(), "Left keeps it, right turns it", false, "");
+        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), "Turn the die over?", say, BattleHud.NUM, left(r.actor), List.of(), List.of(), null, TURNS);
     }
+
+    /** What the two buttons do to a die. */
+    private static final List<String> TURNS = List.of("Keep it", "Turn it");
 
     /**
      * (C3) Second Sight or Thread Turner asks the holder: "Turn Bear's die with your flip?" With the flip's own pieces: its
@@ -409,7 +406,6 @@ final class Input {
         b.drawMarks(cmd, false);
         BattleHud.card(cmd, b.kit, turnCard(b.k, b.deck, r, m.unit, die, foe, shownAs(b, r.actor)), false);
         b.hud.send(cmd);
-        PanelCue.ribbon(b, null, foe ? "Thread Turner" : "Second Sight", ask(r.actor, shownAs(b, r.actor)), now, 120_000);
         b.plugin.info("fight %s: %s may turn %s's %d to a %d", Long.toHexString(b.startedAt), m.unit.name, r.actor.name, r.dice[die], 21 - r.dice[die]);
     }
 
@@ -417,8 +413,7 @@ final class Input {
     static BattleHud.Card turnCard(dev.fragment.rpg.rules.Rules k, Deck deck, Roll r, Unit holder, int die, boolean foe, String who) {
         int[] alt = r.alt(die);
         String say = rolled(who, Flips.tells(k, r, r.readings, r.dice), Flips.tells(k, r, r.read(k, alt), alt));
-        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.BLOW, List.of(left(holder)), null, null, List.of(),
-                "Left keeps it, right turns it", false, "");
+        return new BattleHud.Card(deck.now("Skill_", r.actor, r.skill), foe ? "Thread Turner" : "Second Sight", say, BattleHud.NUM, left(holder), List.of(), List.of(), null, TURNS);
     }
 
     /**
@@ -434,7 +429,6 @@ final class Input {
         lights(cmd, b, m, m.unit == c.who() ? cellOf(m.unit, c.src()) : -1);
         BattleHud.card(cmd, b.kit, choiceCard(b.deck, c, shownAs(b, c.who()), c.foe() == null ? null : shownAs(b, c.foe())), false);
         b.hud.send(cmd);
-        PanelCue.ribbon(b, null, c.src(), choiceAsk(c), now, 120_000);
         b.plugin.info("fight %s: %s is asked %s for %s: %d or %d, on %d", Long.toHexString(b.startedAt), c.who().name, c.kind(), c.src(), c.face(), c.turned(), c.bodies().size());
     }
 
@@ -454,51 +448,33 @@ final class Input {
 
     /** Its card: what is asked in a sentence or two, and what each click does. who, foe: what the hero and the enemy are called on the screen. */
     static BattleHud.Card choiceCard(Deck deck, Choice c, String who, String foe) {
-        String die = num(c.face()), other = num(c.turned());
         String say = switch (c.kind()) {
-            case TURN -> who + " rolled " + die + ". Turned over it is " + other + ".";
-            case TAKE -> foe == null ? "A die on the table shows " + die + ". " + who + " may take it for this roll."
-                    : "The " + foe + " will roll " + die + " next. " + who + " may take that number for this roll.";
-            case STONES -> who + (c.face() == 1 ? " has a stone circling. Thrown now, it hits the " : " has " + c.face() + " stones circling. Thrown now, they hit the ") + foe + ".";
-            case SIDES -> "The die shows " + die + ", its other side " + other + ". Each enemy row gets one of the two.";
-            case FALL -> who + "'s blow is wound up and shows " + die + ". It can fall now, or wait and grow.";
+            case TURN -> who + ": " + c.face() + ". Turned: " + c.turned() + ".";
+            case TAKE -> foe == null ? num(c.face()) + " lies on the table. Take it for this roll?" : "The " + foe + " rolls " + c.face() + " next. Take that number?";
+            case STONES -> (c.face() == 1 ? "A stone circles" : c.face() + " stones circle") + ". Throw at the " + foe + "?";
+            case SIDES -> "The die shows " + c.face() + ", its back " + c.turned() + ". Each enemy row gets one.";
+            case FALL -> "The blow shows " + c.face() + ". Now, or let it grow a turn?";
         };
-        String todo = switch (c.kind()) {
-            case TURN -> "Left keeps it, right turns it";
-            case TAKE -> "Left rolls a die, right takes it";
-            case STONES -> "Left keeps them, right throws them";
-            case SIDES -> "Left: front row " + c.face() + ". Right: front row " + c.turned() + ".";
-            case FALL -> "Click an enemy. Right waits a turn.";
+        List<String> answers = switch (c.kind()) {
+            case TURN -> TURNS;
+            case TAKE -> List.of("Roll a die", "Take it");
+            case STONES -> List.of("Keep", "Throw");
+            case SIDES -> List.of("Front: " + c.face(), "Front: " + c.turned());
+            case FALL -> List.of("Click an enemy", "Wait");
         };
         Skill spell = c.who().kit.get(0);           // the picture of the spell or form that asks, if it is one
         for (Skill s : c.who().kit) if (s.label().equals(c.src())) spell = s;
-        return new BattleHud.Card(deck.now("Skill_", c.who(), spell), c.src(), say, BattleHud.BLOW, c.kind() == Choice.Kind.TURN ? List.of(left(c.who())) : List.of(), null, null, List.of(), todo, false, "");
+        return new BattleHud.Card(deck.now("Skill_", c.who(), spell), c.src(), say, BattleHud.NUM, c.kind() == Choice.Kind.TURN ? left(c.who()) : null, List.of(), List.of(), null, answers);
     }
 
-    /** A die's face in a sentence: "a 7", "an 18". */
+    /** A die's face as a sentence begins: "A 7", "An 18". */
     private static String num(int face) {
-        return (face == 8 || face == 11 || face == 18 ? "an " : "a ") + face;
+        return (face == 8 || face == 11 || face == 18 ? "An " : "A ") + face;
     }
 
-    /** The ribbon's question. */
-    static String choiceAsk(Choice c) {
-        return switch (c.kind()) {
-            case TURN -> turns(c.face(), c.turned());
-            case TAKE -> "Take the " + c.face() + " for this roll?";
-            case STONES -> c.face() == 1 ? "Throw the stone?" : "Throw the " + c.face() + " stones?";
-            case SIDES -> "Which row gets the " + c.face() + "?";
-            case FALL -> "Let it fall now?";
-        };
-    }
-
-    /** How many flips a member has left, as a fact of the card. */
+    /** How many flips a member has left. */
     private static BattleHud.Fact left(Unit u) {
-        return new BattleHud.Fact("Charge", u.flips + (u.flips == 1 ? " flip left" : " flips left"), BattleHud.SIG);
-    }
-
-    /** The ribbon's question for a turn of another's die: "Turn the Bear's die with your flip?" */
-    static String ask(Unit roller, String who) {
-        return "Turn " + (roller.side == Unit.ENEMIES ? "the " : "") + who + "'s die with your flip?";
+        return new BattleHud.Fact("Flip", "" + u.flips, BattleHud.INK);
     }
 
     /** An order that was not taken, and why, in the log: on Dec 17 eight clicks for a move did nothing and nothing said why. */
@@ -506,17 +482,11 @@ final class Input {
         RpgPlugin.get().info("fight %s: an order%s was not taken: %s", Long.toHexString(b.startedAt), m == null ? "" : " for " + m.unit.name, why);
     }
 
-    /** An order that was not taken, said where he looks: two lines on the ribbon over the fight, and short on the card. */
-    private static void no(Battle b, BattleUnit m, String brief, String what, String how) {
-        note(b, m, brief);
-        PanelCue.ribbon(b, null, what, how, System.currentTimeMillis(), 2800);
-    }
-
-    private static void note(Battle b, BattleUnit m, String text) {
-        if (text != null && !text.isEmpty()) refused(b, m, text);
-        // the rules' own reasons start small ("not enough mana for Fireball"): on the card they start a line
-        b.note = text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+    /** An order that was not taken: why, called out short in the middle of the picture, where he has just clicked, and never on the card as well (that says what stands in the way of a move before he tries). */
+    private static void no(Battle b, BattleUnit m, String why) {
+        refused(b, m, why);
         showBar(b, m);
+        PanelCue.ribbon(b, null, why, null, System.currentTimeMillis(), 1800);
         b.desk.refused();
     }
 }

@@ -37,7 +37,7 @@ S = 2                                                       # everything is draw
 
 # ---- places, in units: the caption's own box is W by H, centred, its top at TOP; the plate begins under the face
 SCREEN = int(round(zoom.screen()[1]))                       # how high the screen is
-W, H, TOP = 1040, 92, SCREEN - 310                          # (its foot over the tab that says whose turn it is: hud_ui.py, RpgTab)
+W, H, TOP = 1040, 92, SCREEN - 481                          # (its foot over the picture of the raised move's card: hud_ui.py, RpgCardPic)
 TOP_FOOT = SCREEN - 296                                     # on foot, where the hand's words (what F does) begin 188 over the screen's foot
 FACE, PLATE_H, PLATE_TOP, UNDER = 84, 72, 10, 40            # the face, the plate beside it, how far the plate reaches under the face
 TEXT_LEFT, TEXT_RIGHT = 62, 30                              # from the plate's left edge to the words, and after them
