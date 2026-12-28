@@ -1,0 +1,133 @@
+{
+  "Shape": "Sphere",
+  "EmitOffset": {
+    "X": {
+      "Min": 0.0,
+      "Max": 0.5
+    },
+    "Y": {
+      "Min": 0.0,
+      "Max": 0.3
+    },
+    "Z": {
+      "Min": 0.0,
+      "Max": 0.5
+    }
+  },
+  "TotalParticles": {
+    "Min": 9,
+    "Max": 11
+  },
+  "MaxConcurrentParticles": 12,
+  "ParticleLifeSpan": {
+    "Min": 0.55,
+    "Max": 1.0
+  },
+  "SpawnRate": {
+    "Min": 200.0,
+    "Max": 200.0
+  },
+  "SpawnBurst": true,
+  "InitialVelocity": {
+    "Yaw": {
+      "Min": 0.0,
+      "Max": 360.0
+    },
+    "Pitch": {
+      "Min": 8.0,
+      "Max": 62.0
+    },
+    "Speed": {
+      "Min": 1.4,
+      "Max": 3.0
+    }
+  },
+  "ParticleRotationInfluence": "Billboard",
+  "Attractors": [
+    {
+      "LinearAcceleration": {
+        "X": 0.0,
+        "Y": -1.6,
+        "Z": 0.0
+      }
+    },
+    {
+      "DampingMultiplier": {
+        "X": 0.93,
+        "Y": 0.93,
+        "Z": 0.93
+      }
+    }
+  ],
+  "RenderMode": "BlendLinear",
+  "LightInfluence": 1.0,
+  "LinearFiltering": true,
+  "Particle": {
+    "Texture": "Particles/FragmentRPG/Rpg_Wisp.png",
+    "SoftParticles": "Enable",
+    "UVOption": "RandomFlipU",
+    "ScaleRatioConstraint": "OneToOne",
+    "FrameSize": {
+      "Width": 32,
+      "Height": 32
+    },
+    "InitialAnimationFrame": {
+      "Scale": {
+        "X": {
+          "Min": 0.35,
+          "Max": 0.6
+        }
+      },
+      "Rotation": {
+        "Z": {
+          "Min": 0.0,
+          "Max": 360.0
+        }
+      },
+      "Color": "#d9c39a",
+      "Opacity": 0.0,
+      "FrameIndex": {
+        "Min": 0,
+        "Max": 1
+      }
+    },
+    "Animation": {
+      "0": {
+        "Scale": {
+          "X": {
+            "Min": 0.5,
+            "Max": 0.5
+          }
+        },
+        "Opacity": 0.0
+      },
+      "12": {
+        "Scale": {
+          "X": {
+            "Min": 1.0,
+            "Max": 1.0
+          }
+        },
+        "Opacity": 0.75
+      },
+      "50": {
+        "Scale": {
+          "X": {
+            "Min": 1.7,
+            "Max": 1.7
+          }
+        },
+        "Opacity": 0.5
+      },
+      "100": {
+        "Scale": {
+          "X": {
+            "Min": 2.4,
+            "Max": 2.4
+          }
+        },
+        "Opacity": 0.0
+      }
+    }
+  }
+}

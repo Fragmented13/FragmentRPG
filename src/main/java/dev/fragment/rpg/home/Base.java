@@ -36,6 +36,7 @@ public interface Base {
     final class Shown implements Base {
         private final Base own;
         private final Map<String, Integer> levels = new HashMap<>(), stuff = new HashMap<>();
+        private final Map<String, Boolean> arrows = new HashMap<>();
 
         /** own: the book behind it; null: nothing is built, there is no news and nothing was found. */
         public Shown(Base own) {
@@ -54,9 +55,16 @@ public interface Base {
             return l != null ? l : own == null ? 0 : own.level(place);
         }
 
+        /** The arrow over something, or over it no more, for a look at it. */
+        public Shown point(String what, boolean there) {
+            arrows.put(what, there);
+            return this;
+        }
+
         @Override
         public boolean news(String what) {
-            return own != null && own.news(what);
+            Boolean b = arrows.get(what);
+            return b != null ? b : own != null && own.news(what);
         }
 
         @Override

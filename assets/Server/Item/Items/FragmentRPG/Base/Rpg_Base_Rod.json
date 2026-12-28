@@ -1,0 +1,11 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.item.rpg_base_rod.name"
+  },
+  "Quality": "Common",
+  "MaxStack": 1,
+  "Icon": "Icons/ItemsGenerated/Weapon_Staff_Wood.png",
+  "Model": "Items/FragmentRPG/Base/Rod.blockymodel",
+  "Texture": "Items/FragmentRPG/Base/Rod.png",
+  "PlayerAnimationsId": "Staff"
+}

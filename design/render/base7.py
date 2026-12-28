@@ -253,6 +253,21 @@ def drum():
     return t.done()
 
 
+def bell():
+    """The bell Cobb rings when it is ready: brass, as large as a head, on a hook, a rope with a knot under it."""
+    t = Thing(5, ambient=0.66)
+    brass = lambda b: paint(BRASS, 1.5, b, 0.05, [edge("b4", .8)])
+    t.box((0, 30, 0), (3, 5, 3), paint(IRON, 1.2, 0.0, 0.05))
+    t.box((0, 26, 0), (8, 4, 8), brass(0.10))
+    t.box((0, 20, 0), (12, 9, 12), brass(0.06))
+    t.box((0, 13, 0), (15, 6, 15), brass(0.02))
+    t.box((0, 9, 0), (18, 3, 18), brass(0.12))
+    t.box((0, 6, 0), (4, 5, 4), paint(IRON, 1.2, 0.05, 0.05))
+    t.box((0, -1, 0), (2, 10, 2), paint(["k2", "k3", "k4", "k5"], 1.2, 0.10, 0.05))
+    t.box((0, -7, 0), (4, 4, 4), paint(RED, 1.3, 0.1, 0.0))
+    return t.done()
+
+
 def small(key, w, h):
     """A place's drawing, made small."""
     f = os.path.join(HERE, "plans7", key + ".png")
@@ -302,8 +317,8 @@ def board():
     return t.done()
 
 
-THINGS = {**{"Plan_" + k.capitalize(): (lambda k=k: plan(k)) for k in PLACES}, **{"Sign_" + k: (lambda k=k: sign(k)) for k in PICTURES}, "Wheel": wheel, "Mirror": mirror, "Drum": drum, "Board": board}
-NAMES = {**{"Plan_" + k.capitalize(): "What will stand here" for k in PLACES}, **{"Sign_" + k: "A sign of the base" for k in PICTURES}, "Wheel": "A ship's wheel", "Mirror": "A mirror", "Drum": "A drum", "Board": "The builder's board"}
+THINGS = {**{"Plan_" + k.capitalize(): (lambda k=k: plan(k)) for k in PLACES}, **{"Sign_" + k: (lambda k=k: sign(k)) for k in PICTURES}, "Wheel": wheel, "Mirror": mirror, "Drum": drum, "Board": board, "Bell": bell}
+NAMES = {**{"Plan_" + k.capitalize(): "What will stand here" for k in PLACES}, **{"Sign_" + k: "A sign of the base" for k in PICTURES}, "Wheel": "A ship's wheel", "Mirror": "A mirror", "Drum": "A drum", "Board": "The builder's board", "Bell": "A dinner bell"}
 LIGHT = {"Sign_" + k: {"Color": "#753", "Radius": 6} for k in PICTURES}
 
 
@@ -325,7 +340,7 @@ def build(name):
 
 
 def item(name):
-    hung = name.startswith("Sign_") or name == "Board"
+    hung = name.startswith("Sign_") or name in ("Board", "Bell")
     block = {"Material": "Empty" if hung else "Solid", "DrawType": "Model", "Opacity": "Transparent", "CustomModel": "Blocks/FragmentRPG/Base/%s.blockymodel" % name,
              "CustomModelTexture": [{"Texture": "Blocks/FragmentRPG/Base/%s.png" % name, "Weight": 1}], "VariantRotation": "NESW", "Flags": {"IsStackable": False}}
     if not hung:
@@ -343,7 +358,8 @@ def export():
     for folder in (common, items):
         os.makedirs(folder, exist_ok=True)
         for f in os.listdir(folder):
-            os.remove(os.path.join(folder, f))
+            if not f.startswith("Rpg_Base_"):                                              # (what is held is tools/base_assets.py's)
+                os.remove(os.path.join(folder, f))
     lang = os.path.join(REPO, "assets", "Server", "Languages", "en-US", "fragmentrpg.lang")
     mine = {"Fragment_Rpg_" + n for n in THINGS}
     text = [l for l in open(lang, encoding="utf-8").read().rstrip("\n").split("\n") if not (l.startswith("items.") and l.split(".")[1] in mine)]

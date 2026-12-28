@@ -1,0 +1,30 @@
+{
+  "Model": "Items/FragmentRPG/Props/Base_Trunk.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Base_Trunk_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -1.6,
+      "Y": 0.0,
+      "Z": -1.6
+    },
+    "Max": {
+      "X": 1.6,
+      "Y": 0.5,
+      "Z": 1.6
+    }
+  },
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Base_Trunk/Idle.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}

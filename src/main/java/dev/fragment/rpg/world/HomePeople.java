@@ -10,13 +10,13 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.util.InventoryHelper;
 import dev.fragment.rpg.home.HomePlan;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -31,18 +31,9 @@ final class HomePeople {
     static final double NEAR = 3.2, GONE = 5.5;
     static final long QUIET = 20_000;
 
-    /** What someone does there, one after another: the band's clips by their role (heroes.json). */
-    private static final Map<String, String[]> DOES = Map.of(
-            "guard", new String[]{"watch", "idle"},
-            "watch", new String[]{"watch"},
-            "dice", new String[]{"talk", "watch"},
-            "cook", new String[]{"watch", "talk"},
-            "chop", new String[]{"idle", "watch"},
-            "read", new String[]{"talk", "watch"},
-            "sit", new String[]{"sit"},
-            "sleep", new String[]{"lie"},
-            "shout", new String[]{"victory", "talk", "watch"},
-            "talk", new String[]{"talk", "watch"});
+    /** Whoever sits, lies or leans goes on with it; what they always carry. */
+    private static final Set<String> STILL = Set.of("sit", "sleep", "perch", "eat", "lean");
+    private static final String HELD = "own";
     /** So long somebody goes on with one of them, ms, and up to so much longer. */
     private static final long GOES_ON = 9000, MORE = 7000;
 
@@ -59,6 +50,11 @@ final class HomePeople {
         private int line, turn;
         private final Set<String> told = new HashSet<>();
         private long spoke, next;
+        /** When the clip they play began, and what of it was heard last: the number of its beat. */
+        private long began;
+        private int beat;
+        private HomePlan.Heard heard;
+        private String holds = HELD;
         private boolean turned;
 
         Body(HomePlan.Person is) {
@@ -83,19 +79,29 @@ final class HomePeople {
             return ref != null && ref.isValid();
         }
 
+        /** In a scene of their own: nothing else moves them. */
+        private boolean acts;
+        /** They are not where they are meant to be, whatever is written of them: the next stand() sends them. */
+        private boolean gone;
+
         /** One who sits or sleeps goes on with it, whoever comes by. */
         boolean still() {
-            return is.does().equals("sit") || is.does().equals("sleep");
+            return STILL.contains(is.does());
         }
     }
 
     private final Look look;
+    private final HomePlan plan;
     private final List<Body> bodies = new ArrayList<>();
+    /** Who is elsewhere now (a fight in the ring), and where they come back from: null until they do. */
+    private final Set<String> lent = new HashSet<>();
+    private Vector3d from;
     /** What has just happened to whoever came home (won, lost, grown, first), the newest first: what somebody says of it comes before anything else, once. */
     private final List<String> news = new ArrayList<>();
 
-    HomePeople(Look look) {
+    HomePeople(Look look, HomePlan plan) {
         this.look = look;
+        this.plan = plan;
     }
 
     List<Body> all() {
@@ -114,9 +120,12 @@ final class HomePeople {
      * thread after so many ms.
      */
     void stand(Store<EntityStore> store, List<HomePlan.Person> now, BiConsumer<Long, Runnable> later, BiFunction<Vector3d, Vector3d, List<Vector3d>> ways, Vector3d gate) {
+        if (!lent.isEmpty()) now = now.stream().filter(p -> !lent.contains(p.who())).toList();
         for (Body b : List.copyOf(bodies)) {
+            if (lent.contains(b.is.who()) || b.acts) continue;
             HomePlan.Person p = now.stream().filter(q -> q.who().equals(b.is.who())).findFirst().orElse(null);
-            if (b.here() && b.is.equals(p)) continue;
+            if (b.here() && b.is.equals(p) && !b.gone) continue;
+            b.gone = false;
             Vector3d to = p == null ? gate : Body.spot(p);
             if (b.here() && p != null) {
                 if (!p.lines().equals(b.is.lines())) b.line = 0;
@@ -145,16 +154,28 @@ final class HomePeople {
             b.leaves = p == null;
             b.turned = false;
             ClipCue.release(store, b.ref);
+            holds(store, b, HELD);
         }
         for (HomePlan.Person p : now) {
-            if (bodies.stream().anyMatch(b -> b.is.equals(p))) continue;
+            if (bodies.stream().anyMatch(b -> b.is.equals(p) || b.acts && b.is.who().equals(p.who()))) continue;
             Body b = new Body(p);
+            List<Vector3d> way = List.of();
+            if (came.remove(p.who()) && from != null) {                       // out of the ring, and from there on foot
+                Vector3d out = new Vector3d(from).add(Math.random() * 3 - 1.5, 0, Math.random() * 5 - 2.5);
+                way = new ArrayList<>(ways.apply(out, Body.spot(p)));
+                if (!way.isEmpty()) b.at.set(out);
+            }
             if (!bring(store, b)) continue;
             bodies.add(b);
+            if (!way.isEmpty()) {
+                way.add(Body.spot(p));
+                b.way = way;
+                b.wayAt = 0;
+            }
             for (long ms : new long[]{Battle.SETTLE_MS, 1000}) later.accept(ms, () -> {          // the client plays a role's own Spawn set first (Battle.settleSoon)
                 if (!b.here()) return;
                 Battle.settle(store, b.ref);
-                busy(store, b);
+                if (!b.walks() && !b.acts) busy(store, b);
             });
         }
     }
@@ -165,7 +186,7 @@ final class HomePeople {
     /** Every tick: whoever is on the way to their place goes on. */
     void walk(Store<EntityStore> store, World world, double dt) {
         for (Body b : List.copyOf(bodies)) {
-            if (!b.walks() || !b.here()) continue;
+            if (!b.walks() || !b.here() || b.acts) continue;
             boolean runs = b.way.size() - b.wayAt > 14;
             double go = (runs ? RUNS : WALKS) * dt, x = b.at.x, z = b.at.z;
             while (go > 0 && b.walks()) {
@@ -216,12 +237,63 @@ final class HomePeople {
         double least = NEAR;
         for (Body b : bodies) {
             double d = b.at.distance(at);
-            if (!b.here() || b.walks() || d >= least) continue;
+            if (!b.here() || b.walks() || b.acts || d >= least) continue;
             if (looking != null && Math.abs(Band.turn(0, Realm.yaw(b.at.x - at.x, b.at.z - at.z) - looking, 9)) > 0.95) continue;
             least = d;
             best = b;
         }
         return best;
+    }
+
+    /** Whoever fights in the ring is there, and not at their place. */
+    void lend(Store<EntityStore> store, List<String> who) {
+        lent.clear();
+        lent.addAll(who);
+        for (Body b : List.copyOf(bodies)) if (lent.contains(b.is.who())) {
+            away(store, b);
+            bodies.remove(b);
+        }
+    }
+
+    /** They are back: brought in there by the next stand(), and they walk from there to their places. */
+    void back(Vector3d from) {
+        this.from = new Vector3d(from);
+        came.addAll(lent);
+        lent.clear();
+    }
+
+    private final Set<String> came = new HashSet<>();
+
+    /** They are in a scene now: whoever plays it moves them. */
+    void act(Store<EntityStore> store, Set<String> who) {
+        for (Body b : bodies) if (who.contains(b.is.who())) {
+            b.acts = true;
+            b.way = List.of();
+            b.wayAt = 0;
+            b.turned = false;
+        }
+    }
+
+    /** They are themselves again; from where they stand the next stand() sends them on their way. */
+    void free(Set<String> who) {
+        for (Body b : bodies) if (b.acts && who.contains(b.is.who())) {
+            b.acts = false;
+            b.holds = HELD;
+            b.gone = true;
+        }
+    }
+
+    /** One clip of somebody's, by a role of theirs or as Set:Clip. */
+    void plays(Store<EntityStore> store, Body b, String name) {
+        Look.Clip c = clip(b, name);
+        if (c != null) ClipCue.play(store, b.ref, c);
+    }
+
+    /** Whom a player stands before now: they stay where they are. */
+    java.util.Set<String> met() {
+        java.util.Set<String> out = new HashSet<>();
+        for (Body b : bodies) if (b.turned || b.walks() || b.acts) out.add(b.is.who());
+        return out;
     }
 
     /** Somebody by name, or null if they are not here. */
@@ -259,7 +331,7 @@ final class HomePeople {
     private Look.Clip clip(Body b, String... names) {
         Heroes.Person who = look.heroes.named(b.is.who());
         if (who != null) for (String n : names) {
-            Look.Clip c = who.look().clips().get(n);
+            Look.Clip c = n.indexOf(':') > 0 ? Look.Clip.parse(n) : who.look().clips().get(n);
             if (c != null) return c;
         }
         return null;
@@ -267,10 +339,45 @@ final class HomePeople {
 
     /** Back to what they do there, or on to the next of it. */
     private void busy(Store<EntityStore> store, Body b) {
-        String[] does = DOES.getOrDefault(b.is.does(), new String[]{b.is.does()});
-        Look.Clip c = clip(b, does[b.turn++ % does.length], does[0]);
-        b.next = System.currentTimeMillis() + GOES_ON + (long) (Math.random() * MORE);
+        HomePlan.Doing d = plan.does(b.is.does());
+        List<String> does = d == null ? List.of(b.is.does()) : d.clips();
+        String name = does.get(b.turn++ % does.size());
+        Look.Clip c = clip(b, name, does.getFirst());
+        b.began = System.currentTimeMillis();
+        b.next = b.began + GOES_ON + (long) (Math.random() * MORE);
+        b.heard = d == null || !name.equals(does.getFirst()) ? null : d.heard();
+        b.beat = -1;
+        holds(store, b, d == null ? HELD : d.holds());
         if (c != null) ClipCue.play(store, b.ref, c);
+    }
+
+    /** What is in somebody's hand: what they always carry (the first of their three slots, and the other hand's), a thing of their work (the second), or nothing (the third). */
+    private void holds(Store<EntityStore> store, Body b, String what) {
+        if (what.equals(b.holds)) return;
+        b.holds = what;
+        holds(store, b.ref, what);
+    }
+
+    static void holds(Store<EntityStore> store, Ref<EntityStore> ref, String what) {
+        try {
+            boolean own = what.equals(HELD);
+            if (!own && !what.isEmpty() && !InventoryHelper.setHotbarItem(ref, what, (byte) 1, store)) Quiet.note("home: nothing named " + what + " to hold");
+            InventoryHelper.setHotbarSlot(ref, (byte) (own ? 0 : what.isEmpty() ? 2 : 1), store);
+            InventoryHelper.setOffHandSlot(ref, (byte) (own ? 0 : -1), store);
+        } catch (RuntimeException e) {
+            Quiet.once("a thing in the hand of somebody at home", e);
+        }
+    }
+
+    /** Every tick: what is heard of somebody's work (a hammer on an anvil), as the clip has it: hears gets the sound and where it is made. */
+    void work(long now, BiConsumer<String, Vector3d> hears) {
+        for (Body b : bodies) {
+            if (b.heard == null || !b.here() || b.walks() || b.acts || b.turned && !b.still()) continue;
+            int beat = Math.floorDiv((int) (now - b.began - b.heard.at()), b.heard.every());
+            if (beat <= b.beat) continue;
+            b.beat = beat;
+            hears.accept(b.heard.sound(), new Vector3d(b.at).add(0, 1, 0));
+        }
     }
 
     /** What somebody says next: of what is new first, then everything else in turn. */
@@ -284,7 +391,7 @@ final class HomePeople {
     /** A look at who has come near whom: they turn to him. talks: whether this player is spoken to unasked; heard gets each line as it is said. */
     void tick(Store<EntityStore> store, List<PlayerRef> players, long now, java.util.function.Predicate<PlayerRef> talks, BiConsumer<PlayerRef, String[]> heard) {
         for (Body b : bodies) {
-            if (!b.here() || b.walks()) continue;
+            if (!b.here() || b.walks() || b.acts) continue;
             Vector3d near = null;
             PlayerRef who = null;
             double best = GONE;

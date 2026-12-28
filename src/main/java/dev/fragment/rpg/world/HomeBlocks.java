@@ -6,6 +6,7 @@ import com.hypixel.hytale.server.core.asset.type.fluid.Fluid;
 import com.hypixel.hytale.server.core.prefab.selection.standard.BlockSelection;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import dev.fragment.rpg.home.Base;
 import dev.fragment.rpg.home.HomeBook;
 import dev.fragment.rpg.home.HomePlan;
 import org.joml.Vector3i;
@@ -58,8 +59,11 @@ final class HomeBlocks {
         return (int) (k & 0xfff);
     }
 
-    /** Every cell of home at a stage with so many steps to go, by its place in the world, with the runs laid on the path and what they brought on the shelf. */
-    static Map<Long, Put> cells(HomePlan plan, int stage, int left, List<HomeBook.Walked> runs) {
+    /**
+     * Every cell of home at a stage with so many steps to go, by its place in the world, with every place of the base at its level, the runs laid on the path and what
+     * they brought on the shelf.
+     */
+    static Map<Long, Put> cells(HomePlan plan, int stage, int left, List<HomeBook.Walked> runs, Base base) {
         Map<Long, Put> out = new HashMap<>();
         for (HomePlan.Piece p : plan.pieces()) {
             HomePlan.Cell where = p.where(stage, left);
@@ -67,7 +71,7 @@ final class HomeBlocks {
             if (p.prefab() == null) lay(out, p.cells(), where);
             else fetch(out, p, where);
         }
-        lay(out, plan.own(stage), new HomePlan.Cell(0, 0, 0));
+        lay(out, plan.own(stage), plan.base().blocks(stage, base));
         Map<HomePlan.Cell, HomePlan.Block> stones = new HashMap<>();
         for (int i = 0; i < Math.min(runs.size(), plan.path().size()); i++) {
             HomeBook.Walked w = runs.get(i);
@@ -87,6 +91,12 @@ final class HomeBlocks {
     }
 
     /** Our own cells over what is there, large blocks filled in; "Empty" clears. */
+    private static void lay(Map<Long, Put> out, Map<HomePlan.Cell, HomePlan.Block> own, Map<HomePlan.Cell, HomePlan.Block> over) {
+        Map<HomePlan.Cell, HomePlan.Block> all = new HashMap<>(own);          // in one: a wide block of the base clears what grew where its other half lies
+        all.putAll(over);
+        lay(out, all, new HomePlan.Cell(0, 0, 0));
+    }
+
     private static void lay(Map<Long, Put> out, Map<HomePlan.Cell, HomePlan.Block> cells, HomePlan.Cell at) {
         BlockSelection s = new BlockSelection(cells.size(), 0);
         for (Map.Entry<HomePlan.Cell, HomePlan.Block> e : cells.entrySet()) {

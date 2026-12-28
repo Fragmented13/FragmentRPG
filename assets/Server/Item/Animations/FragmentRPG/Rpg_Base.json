@@ -1,0 +1,233 @@
+{
+  "Parent": "Default",
+  "Animations": {
+    "Hammer": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Hammer.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Read": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Read.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Stir": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Stir.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Brew": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Brew.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Steer": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Steer.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.3
+    },
+    "Point": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Point.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Chart": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Chart.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Whet": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Whet.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Drill": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Drill.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.3
+    },
+    "Drum": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Drum.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Perch": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Perch.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.3
+    },
+    "Eat": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Eat.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Fish": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Fish.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.4
+    },
+    "Wall": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Wall.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.4
+    },
+    "Doze": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Doze.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.4
+    },
+    "Heave": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Heave.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.12
+    },
+    "Flung": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Flung.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.12
+    },
+    "Bears": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Bears.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Rides": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Rides.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Bow": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Bow.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Ring": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Ring.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.15
+    },
+    "Wide": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Wide.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.2
+    },
+    "Kneel": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Kneel.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Offer": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Offer.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Pat": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Pat.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.3
+    },
+    "Sway": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Sway.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.35
+    },
+    "Sneeze": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Sneeze.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Tumble": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Tumble.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Sat": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Sat.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Throw": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Throw.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Catch": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Catch.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Duck": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Duck.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.12
+    },
+    "Boo": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Boo.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Yawn": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Yawn.blockyanim",
+      "Looping": false,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Nods": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Nods.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.4
+    },
+    "Haul": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Haul.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Tray": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Tray.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.25
+    },
+    "Hop": {
+      "ThirdPerson": "NPC/FragmentRPG/Base/Clips/Hop.blockyanim",
+      "Looping": true,
+      "Speed": 1.0,
+      "BlendingDuration": 0.12
+    }
+  }
+}

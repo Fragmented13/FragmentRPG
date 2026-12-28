@@ -162,6 +162,7 @@ final class Journeys {
             j = s.journey();
             chart = s.chart();
             seed = s.seed();
+            Homecoming.rules.setsOut(id, j);
             if (landOf(j).equals(s.land())) {
                 land = s.land();
                 landSeed = s.landSeed();
@@ -173,6 +174,7 @@ final class Journeys {
             }
         } else {
             j = fresh(seed);
+            Homecoming.forget(id);
             Profiles.begins(plugin, id, Battle.footKey(seed));
             try {
                 if (jump) j.jump(at[0], at[1], at[2]);

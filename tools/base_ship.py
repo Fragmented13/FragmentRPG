@@ -3,6 +3,7 @@ are its sign from the gate, since the houses stand before the quay.
 
 1  the crane, one boat, whatever came in last
 2  the shed with a table of maps, a mast for signals
+3  a lookout stands on the shed with a light in it, and a second boat lies at the quay with her sail up
 """
 from homekit import EAST, NORTH, SOUTH, WEST
 
@@ -36,26 +37,31 @@ def ship(b, level):
     b.put(1, 1, 1, WHEEL)                                                     # the wheel on its post: F there
     b.touches(1.5, 1.5, 1.5, 2.1)
     b.keeps(1.5, 1, .3, 1.5, 8, 'steer')
-    boat(b, 8, -4)
-    [None, crane, shed, shed][level](b)
+    boat(b, 12, -3)
+    [None, crane, shed, lookout][level](b)
 
 
 def boat(b, x, z, sail=None):
-    """A boat for two, tied up beside the quay: three wide, six long, its bow away from the island."""
-    for k in range(6):
-        wide = 0 if k in (0, 5) else 1
+    """A boat for two, tied up off the quay's end: three wide, seven long, red outside, her bow away from the island, a bench in her and a light at her bow."""
+    for k in range(-3, 4):
+        wide = 0 if abs(k) == 3 else 1
         for a in range(-wide, wide + 1):
-            b.put(x + a, -1, z - 3 + k, 'Wood_Hardwood_Planks')
-            if abs(a) == wide:
-                b.put(x + a, 0, z - 3 + k, 'Wood_Redwood_Planks_Half')
+            side = abs(a) == wide
+            b.put(x + a, -1, z + k, 'Wood_Redwood_Planks' if side else 'Wood_Softwood_Planks')
+            if side:
+                b.put(x + a, 0, z + k, 'Wood_Redwood_Planks')
+        if abs(k) < 3:
+            b.put(x, -2, z + k, 'Wood_Hardwood_Planks')
     for k in (-1, 1):
         b.put(x, 0, z + k, 'Wood_Softwood_Planks_Half')
+    b.put(x, 1, z - 3, 'Deco_Lantern')
     b.put(x - 2, 0, z, 'Deco_Rope', LONG)
     if sail:
-        b.post(x, 0, z, 7, 'Wood_Hardwood_Beam')
-        for a in (-1, 0, 1):
-            for y in (3, 4, 5):
-                b.put(x + a, y, z - 1, 'Cloth_Roof_%s_Vertical' % (sail if (a + y) % 3 == 0 else 'White'), SOUTH)
+        b.post(x, 0, z, 8, 'Wood_Hardwood_Beam')
+        for k in (-1, 0, 1):
+            for y in (3, 4, 5, 6):
+                b.put(x + 1, y, z + k, 'Cloth_Roof_%s_Vertical' % (sail if (k + y) % 3 == 0 else 'White'), WEST)
+        b.put(x, 8, z, 'Cloth_Roof_Red_Flap', SOUTH)
 
 
 def goods(b, cells):
@@ -122,3 +128,31 @@ def shed(b):
     goods(b, [(5, -6), (5, 0), (4, 1), (5, -5), (3, 0)])
     b.uses('fish', 5.5, 1, -3.4, 5.5, -12)
     b.goal('harbour', 1.5, 1, -2.5)
+
+
+def lookout(b):
+    shed(b)
+    b.cut(0, 5, -7, 5, 22, -1)                                                # the shed's roof makes room for a floor, and a lookout on four legs over it
+    x0, x1, z0, z1 = 0, 4, -6, -2
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            b.put(x, 5, z, 'Wood_Hardwood_Planks')
+    ring = lambda a0, a1, c0, c1: [(x, c0) for x in range(a0, a1 + 1)] + [(a1, z) for z in range(c0 + 1, c1 + 1)] + [(x, c1) for x in range(a1 - 1, a0 - 1, -1)] + [(a0, z) for z in range(c1 - 1, c0, -1)]
+    b.fence(ring(x0, x1, z0, z1), 'Wood_Hardwood_Fence', 6, shut=True)
+    for x, z in ((1, -5), (3, -5), (1, -3), (3, -3)):
+        b.post(x, 6, z, 6, 'Wood_Redwood_Trunk')
+    for x in range(0, 5):
+        for z in range(-6, -1):
+            b.put(x, 12, z, 'Wood_Hardwood_Planks' if max(abs(x - 2), abs(z + 4)) == 2 else 'Wood_Softwood_Planks')
+    b.fence(ring(0, 4, -6, -2), 'Wood_Hardwood_Fence', 13, shut=True)
+    for x, z in ((1, -5), (3, -5), (1, -3), (3, -3)):
+        b.post(x, 13, z, 3, 'Wood_Hardwood_Beam')
+    y, top = b.hip(1, 3, -5, -3, 16, ROOF)
+    b.close(y, top, ROOF)
+    b.put(2, 13, -4, 'Deco_Lantern')
+    b.post(2, y + 1, -4, 3, 'Wood_Hardwood_Beam')
+    for k, c in enumerate(('Blue', 'White', 'Red')):
+        b.put(3 + k, y + 3, -4, 'Cloth_Roof_%s_%s' % (c, 'Flap' if k == 2 else 'Vertical'), SOUTH)
+    b.lamp(3, 4, -3)
+    boat(b, 16, -4, 'Blue')
+    b.uses('gaze', 8.4, 1, -3.4, 60, -3.4)

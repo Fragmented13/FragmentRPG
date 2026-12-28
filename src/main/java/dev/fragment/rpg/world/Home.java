@@ -22,7 +22,10 @@ import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.EventTitleUtil;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import dev.fragment.rpg.home.Base;
+import dev.fragment.rpg.home.BasePlan;
 import dev.fragment.rpg.home.HomeBook;
+import dev.fragment.rpg.home.HomeDay;
 import dev.fragment.rpg.home.HomePlan;
 import dev.fragment.rpg.stage.Story;
 import org.joml.Vector3d;
@@ -60,11 +63,18 @@ final class Home {
     final HomePlan plan;
     final HomeBook book;
     final HomePeople people;
+    /** Which level each place stands at, what is new and what was found: the book's, and over it what a tester has set by hand. */
+    final Base.Shown base;
+    /** Who does what, and when they turn to something else; what has a page. */
+    final HomeDay day;
+    final HomeBase things;
     /** The stage and the steps still to go that stand now, and the runs that lie on its path. */
     private int stage, left;
     private List<HomeBook.Walked> path = List.of();
     private Map<Long, HomeBlocks.Put> stands = new HashMap<>();
     private boolean building;
+    /** How long what was put up last took, ms. */
+    private long lasts;
     private double hour;
     /** Who is here. */
     private final Map<UUID, Walker> walkers = new ConcurrentHashMap<>();
@@ -89,7 +99,10 @@ final class Home {
         this.world = world;
         this.plan = plan;
         this.book = book;
-        people = new HomePeople(look);
+        people = new HomePeople(look, plan);
+        base = new Base.Shown((Object) book instanceof Base b ? b : null);
+        day = new HomeDay(plan, owner.getLeastSignificantBits() ^ 31L * book.runs().size());
+        things = new HomeBase(this);
     }
 
     private static void info(String f, Object... a) {
@@ -153,13 +166,14 @@ final class Home {
             h.left = at > 0 ? 1 : plan.left(book.steps(book.seen()));
             h.path = List.copyOf(book.runs().subList(0, book.seen()));
             h.hour = hour;
-            return CompletableFuture.supplyAsync(() -> HomeBlocks.cells(plan, h.stage, h.left, h.path), w).thenCompose(cells -> h.load(cells).thenApplyAsync(v -> {
+            return CompletableFuture.supplyAsync(() -> HomeBlocks.cells(plan, h.stage, h.left, h.path, h.base), w).thenCompose(cells -> h.load(cells).thenApplyAsync(v -> {
                 double loaded = ms(t);
                 long u = System.nanoTime();
                 HomeBlocks.put(w, HomeBlocks.whole(cells));
                 h.stands = cells;
                 w.getWorldConfig().setSpawnProvider(new GlobalSpawnProvider(h.arrival()));
                 info("stage %d is up after %.0f ms as %s: its world %.0f ms, %d cells put down in %.0f ms", h.stage, ms(t), w.getName(), loaded, cells.size(), ms(u));
+                h.wakes(false);
                 return h.residents();
             }, w)).thenCompose(all -> h.live(all).thenApplyAsync(v -> {
                 h.stand(w.getEntityStore().getStore());
@@ -204,7 +218,8 @@ final class Home {
 
     /** The four who walked last, or nobody yet: they sit at the fire before the run's stone is laid. */
     List<String> walked() {
-        return book.band();
+        List<String> now = Homecoming.with(owner);                     // (between two lands of a journey: those who walk it)
+        return now.isEmpty() ? book.band() : now;
     }
 
     /** Whose things stand on the shelf. */
@@ -221,7 +236,23 @@ final class Home {
     }
 
     List<HomePlan.Person> residents() {
-        return plan.people(stage, sits(), brought(), waits());
+        return day.people();
+    }
+
+    /** Everybody's day begins anew at what stands now. keep: whoever is at something that is still there goes on with it. */
+    private void wakes(boolean keep) {
+        day.begin(stage, base, sits(), brought(), waits(), keep, System.currentTimeMillis());
+    }
+
+    /** The class somebody walks as ("Tank"), or null for whoever is of the house alone. */
+    static String classOf(String who) {
+        Heroes.Person p = RpgPlugin.get().look().heroes.named(who);
+        return p == null || !Journeys.BAND.contains(p.cls()) && !p.cls().equals(Journeys.PLAYS) ? null : p.cls();
+    }
+
+    /** Whether somebody is the one of their class who walks with him now: whoever sits at the fire as he comes in. */
+    boolean leads(String who) {
+        return sits().contains(who);
     }
 
     /** The seat somebody has in a band beside the player (their class), or null: the player is its mage, and it has no ranger yet. */
@@ -231,7 +262,7 @@ final class Home {
     }
 
     /** Who sits at the fire: whoever walked with the player last (the fourth blanket is the player's own), and whoever was asked along in the seat of theirs. */
-    private List<String> sits() {
+    List<String> sits() {
         List<String> out = new ArrayList<>(walked().isEmpty() ? plan.band() : walked());
         for (String who : book.asked()) {
             String seat = seat(who);
@@ -242,6 +273,12 @@ final class Home {
 
     /** Everybody to their places, on foot if they are here already. */
     private void stand(Store<EntityStore> store) {
+        wakes(true);
+        go(store);
+    }
+
+    /** ... to where the day has them now. */
+    void go(Store<EntityStore> store) {
         HomePlan.Spot g = plan.spot("gate");
         people.stand(store, residents(), this::later, (a, b) -> HomeCheck.way(this, new Cells(world), a, b), new Vector3d(g.x(), g.y() + HomeBlocks.GROUND, g.z() - 6));
     }
@@ -253,7 +290,14 @@ final class Home {
         TransformComponent tc = ref == null || !ref.isValid() || ref.getStore() != store ? null : store.getComponent(ref, TransformComponent.getComponentType());
         if (tc == null || !player.getUuid().equals(owner) || building || System.currentTimeMillis() < talking) return;
         HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
-        HomePeople.Body b = people.before(new Vector3d(tc.getPosition()), head == null ? tc.getRotation().yaw() : head.getRotation().yaw());
+        Vector3d him = new Vector3d(tc.getPosition());
+        float looks = head == null ? tc.getRotation().yaw() : head.getRotation().yaw();
+        HomePeople.Body b = people.before(him, looks);
+        HomeBase.Thing t = things.before(him, looks);
+        if (t != null && (b == null || Math.hypot(t.touch().x() - him.x, t.touch().z() - him.z) < b.at.distance(him) + 0.4)) {       // the keeper stands behind what one touches
+            things.opens(player, t, System.currentTimeMillis());
+            return;
+        }
         if (b == null) return;
         String who = b.is.who(), seat = seat(who);
         boolean comes = seat != null && !book.asked().contains(who);
@@ -331,6 +375,7 @@ final class Home {
                 HeadRotation head = store.getComponent(ref, HeadRotation.getComponentType());
                 // out of a land of ours: they go back, when they leave, to where this home was asked for from, not into the land
                 Transform here = Realm.of(from) != null || Homes.of(from) != null ? null : new Transform(new Vector3d(tc.getPosition()), new Rotation3f(head == null ? tc.getRotation() : head.getRotation()));
+                if (player.getUuid().equals(owner)) world.execute(() -> sets(Homecoming.after(owner, !book.runs().isEmpty()), null));      // whoever is in it stands ready before he sees the place
                 InstancesPlugin.teleportPlayerToLoadingInstance(ref, store, CompletableFuture.completedFuture(world), here, arrival());
                 there.complete(null);
             } catch (RuntimeException e) {
@@ -356,7 +401,7 @@ final class Home {
         info("%s is home: stage %d, %d of %d runs on the path", player.getUsername(), stage, path.size(), book.runs().size());
         if (news) {
             people.news(book.runs().getLast().won() ? "won" : "lost");
-            later(6000, () -> settle(true));
+            later(6000, () -> settlesLater(12));
         } else if (his && book.runs().isEmpty()) {
             people.news("first");
         }
@@ -394,6 +439,12 @@ final class Home {
         if (s != null) s.close(store);
     }
 
+    /** ... once the scene is over that he sees as he comes in; tries: how many seconds it waits for that at the most. */
+    private void settlesLater(int tries) {
+        if (scene != null && tries > 0) later(1000, () -> settlesLater(tries - 1));
+        else settle(true);
+    }
+
     /** Brings the place up to its record, in front of whoever is here. */
     void settle(boolean slowly) {
         if (building || path.size() >= book.runs().size()) return;
@@ -421,6 +472,8 @@ final class Home {
         tell("Something has come home", who.equals(HomePlan.KEEPER) ? "It is Tally's name. He is at the shelf with it." : "It is " + who + "'s. " + who + " is at the shelf with it.");
     }
 
+    /** So far somebody's work is heard, blocks. */
+    private static final double HEARD = 30;
     /** How near one comes to the two at the shelf until they go on talking, and whoever is in earshot reads it. */
     private static final double TALKS = 6, EARSHOT = 14;
     private long talking;
@@ -480,8 +533,9 @@ final class Home {
     void become(int to, int toGo, List<HomeBook.Walked> runs, boolean slowly) {
         if (building) return;
         long t = System.nanoTime();
-        Map<Long, HomeBlocks.Put> next = HomeBlocks.cells(plan, to, toGo, runs);
+        Map<Long, HomeBlocks.Put> next = HomeBlocks.cells(plan, to, toGo, runs, base);
         List<BlockSelection> layers = HomeBlocks.change(stands, next, slowly ? LAYERS : 1);
+        lasts = slowly ? layers.size() * Math.min(400, MOORS_MS / Math.max(1, layers.size())) : 0;
         double worked = ms(t);
         Store<EntityStore> store = world.getEntityStore().getStore();
         stage = to;
@@ -496,17 +550,83 @@ final class Home {
                 else later(wait, () -> HomeBlocks.put(world, s));
                 wait += each;
             }
-            later(slowly ? wait : 0, () -> live(residents()).thenRunAsync(() -> {
-                stand(store);
-                unhang(store);
-                building = false;
-            }, world));
+            later(slowly ? wait : 0, () -> {
+                wakes(true);
+                live(residents()).thenRunAsync(() -> {
+                    go(store);
+                    unhang(store);
+                    building = false;
+                }, world);
+            });
         }, world);
         info("turns into stage %d, %d steps to go: %d layers worked out in %.0f ms", to, toGo, layers.size(), worked);
     }
 
     boolean building() {
         return building;
+    }
+
+    /** How long what went up last took to stand, ms. */
+    long lasts() {
+        return lasts;
+    }
+
+    /** The base at other levels than before, in front of whoever is here: from below, with its dust and its blows, whoever stands in the way gone first; then its keeper walks over. */
+    void raise(Map<String, Integer> levels, boolean slowly) {
+        if (building || levels.isEmpty()) return;
+        HomeBuild build = new HomeBuild(this, levels);
+        build.aside();
+        become(stage, left, path, slowly);
+        if (slowly) build.shows(lasts);
+    }
+
+    /** The scene he sees on his way to the fire: ready, or playing, or null. */
+    private HomeScenes scene;
+
+    /** Sets a scene up for whoever comes home: after what ("won", "lost", "any", "first"); key: a certain one, or null. False if there is none. */
+    boolean sets(String after, String key) {
+        if (scene != null) scene.ends();
+        scene = null;
+        HomeScenes s = building ? null : HomeScenes.ready(this, after, key);
+        if (s == null) return false;
+        people.act(world.getEntityStore().getStore(), s.cast());
+        scene = s;
+        return true;
+    }
+
+    /** Whether a scene stands ready or plays. */
+    boolean acting() {
+        return scene != null;
+    }
+
+    /** The next of them turns to something else, whatever the hour (a tester's word). */
+    void turns() {
+        day.due();
+        String who = day.turn(System.currentTimeMillis(), people.met());
+        if (who == null) return;
+        info("%s goes to %s", who, day.of(who).does());
+        go(world.getEntityStore().getStore());
+    }
+
+    /** Some of the band fight in the ring: their places are empty until they are back. */
+    void lends(List<String> who) {
+        people.lend(world.getEntityStore().getStore(), who);
+    }
+
+    /** They come back from the ring on their own feet. */
+    void back(Vector3d from) {
+        people.back(from);
+        go(world.getEntityStore().getStore());
+    }
+
+    /** What one hears of it, for everybody here. */
+    void hears(java.util.function.BiConsumer<SoundWalk, Ref<EntityStore>> what) {
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        for (PlayerRef p : world.getPlayerRefs()) {
+            Walker w = walkers.get(p.getUuid());
+            Ref<EntityStore> ref = p.getReference();
+            if (w != null && ref != null && ref.isValid() && ref.getStore() == store) what.accept(w.ears, ref);
+        }
     }
 
     private void tell(String title, String line) {
@@ -517,11 +637,24 @@ final class Home {
     void tick(long now) {
         Store<EntityStore> store = world.getEntityStore().getStore();
         people.walk(store, world, Math.min(0.1, (now - ticked) / 1000.0));
+        people.work(now, (sound, at) -> hears((ears, ref) -> {
+            TransformComponent tc = store.getComponent(ref, TransformComponent.getComponentType());
+            if (tc != null && tc.getPosition().distance(at) < HEARD) ears.at(store, ref, sound, at, 0.8);
+        }));
         ticked = now;
         List<PlayerRef> here = List.copyOf(world.getPlayerRefs());
         for (PlayerRef p : here) {
             Speech s = Speech.get(p.getUuid());
             if (s != null && walkers.containsKey(p.getUuid()) && Battles.get(p.getUuid()) == null) s.tick(store, now, true);
+        }
+        if (scene != null) {
+            Vector3d him = null;
+            for (PlayerRef p : here) if (p.getUuid().equals(owner) && walkers.containsKey(owner)) {
+                Ref<EntityStore> ref = p.getReference();
+                TransformComponent tc = ref == null || !ref.isValid() || ref.getStore() != store ? null : store.getComponent(ref, TransformComponent.getComponentType());
+                if (tc != null) him = new Vector3d(tc.getPosition());
+            }
+            if (!scene.tick(now, him)) scene = null;
         }
         if (now < next) return;
         next = now + 200;
@@ -535,6 +668,8 @@ final class Home {
             Speech.of(p).say(said[0], said[1], 0);
             info("%s to %s: %s", said[0], p.getUsername(), said[1]);
         });
+        if (now > talking && !building && !back && scene == null && day.turn(now, people.met()) != null) go(store);
+        things.tick(store, !building);
         Vector3d first = null;
         for (PlayerRef p : here) {
             Ref<EntityStore> ref = p.getReference();
@@ -597,15 +732,19 @@ final class Home {
     private void words(Store<EntityStore> store, Vector3d at, long now) {
         Map<String, Vector3d> want = new HashMap<>();
         Map<String, String> say = new HashMap<>();
-        for (String s : new String[]{"gate", "shelf", "quay"}) {
+        for (String s : new String[]{"gate", "shelf"}) {
             HomePlan.Spot o = plan.sign(s);
             if (o == null || Math.hypot(o.x() - at.x, o.z() - at.z) > READ) continue;
             want.put(s, new Vector3d(o.x(), o.y() + HomeBlocks.GROUND, o.z()));
             say.put(s, switch (s) {
-                case "gate" -> FootSaves.any(owner) ? "Your journey goes on through here" : "A journey begins through here" + (book.asked().isEmpty() ? "" : ", with " + String.join(" and ", book.asked()));
-                case "shelf" -> book.brought().isEmpty() ? "Eleven empty places: a won run fills one" : book.brought().size() + " of " + plan.shelf().size() + " lost things are home";
-                default -> next();
+                case "gate" -> FootSaves.any(owner) ? "Go on" : "Set out" + (book.asked().isEmpty() ? "" : " with " + String.join(" and ", book.asked()));
+                default -> book.brought().size() + " of " + plan.shelf().size() + " lost things";
             });
+        }
+        HomeBase.Thing thing = now < ownedUntil ? null : things.named(at);
+        if (thing != null) {
+            want.put("thing", things.over(thing));
+            say.put("thing", thing.name());
         }
         HomePeople.Body near = now > talking ? people.before(at, null) : null;
         if (near != null && seat(near.is.who()) != null) {
@@ -644,6 +783,13 @@ final class Home {
     private Vector3d ownedAt;
     private long ownedUntil;
 
+    /** A word over something, for a moment. */
+    void owns(String what, Vector3d at) {
+        owned = what;
+        ownedAt = at;
+        ownedUntil = System.currentTimeMillis() + OWNED;
+    }
+
     private void unhang(Store<EntityStore> store) {
         for (Ref<EntityStore> l : words.values()) Label.take(store, l);
         words.clear();
@@ -658,15 +804,18 @@ final class Home {
     void used(PlayerRef player, Vector3i at) {
         String name = Cells.name(new Cells(world).id(at.x, at.y, at.z));
         if (name == null || !walkers.containsKey(player.getUuid())) return;
+        HomeBase.Thing thing = things.at(new Vector3i(at.x, at.y - HomeBlocks.GROUND, at.z));
+        if (thing != null) {
+            if (player.getUuid().equals(owner) && !building) things.opens(player, thing, System.currentTimeMillis());
+            return;
+        }
         List<String> all = plan.everybody();
         String whose = all.get(Math.floorMod(at.x * 31 + at.z * 17 + at.y, all.size()));
         boolean his = whose.equals(HomePlan.KEEPER);
         String what = name.contains("Chest") ? "chest" : name.contains("Bed") ? "bed" : null;
         if (what == null) return;
         if (Voices.quiet(player.getUuid())) {
-            owned = whose + "'s " + what;
-            ownedAt = new Vector3d(at.x + 0.5, at.y + 1.5, at.z + 0.5);
-            ownedUntil = System.currentTimeMillis() + OWNED;
+            owns(whose + "'s " + what, new Vector3d(at.x + 0.5, at.y + 1.5, at.z + 0.5));
         } else if (what.equals("chest")) Speech.of(player).say(keeper(), his ? "That one's mine. There's nothing in it. I looked." : "That one's " + whose + "'s. I keep the keys.", 0);
         else Speech.of(player).say(keeper(), his ? "That's my bed. I'm never in it." : "That's " + whose + "'s bed. Ask first.", 0);
     }

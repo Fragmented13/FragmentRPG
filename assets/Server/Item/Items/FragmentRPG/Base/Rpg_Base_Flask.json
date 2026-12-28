@@ -1,0 +1,11 @@
+{
+  "TranslationProperties": {
+    "Name": "fragmentrpg.item.rpg_base_flask.name"
+  },
+  "Quality": "Common",
+  "MaxStack": 1,
+  "Icon": "Icons/ItemsGenerated/Weapon_Club_Cobalt.png",
+  "Model": "Items/FragmentRPG/Base/Flask.blockymodel",
+  "Texture": "Items/FragmentRPG/Base/Flask.png",
+  "PlayerAnimationsId": "Club"
+}

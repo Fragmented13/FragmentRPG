@@ -2,6 +2,7 @@
 
 1  the table of maps under a small green roof
 2  a room of white stone under a steep roof, a round window to the road, maps on its walls
+3  its roof has become a terrace with a rail, and a spyglass of brass as long as a boat stands on it under a small green dome
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick
 
@@ -27,7 +28,7 @@ def light(b, level):
     b.put(2, 1, 1, 'Deco_Lantern')
     b.touches(0, 1.4, 1.5, 2.0)
     b.keeps(0, 1, .35, 0, 6, 'chart')
-    [None, roof, room, room][level](b)
+    [None, roof, room, terrace][level](b)
 
 
 def maps(b):
@@ -79,3 +80,40 @@ def room(b):
     for z in (0, 1):
         b.put(2, 4, z, 'Wood_Lightwood_Beam', DEEPER)
     b.put(2, 3, 1, 'Fragment_Rpg_Sign_Chart', EAST)
+
+
+def terrace(b):
+    room(b)
+    b.cut(-6, 5, -7, 4, 16, 1)                                                # the roof goes, a floor comes, and one goes up to it by a stair along the side
+    x0, x1, z0, z1 = -4, 2, -5, -1
+    for x in range(x0 - 1, x1 + 2):
+        for z in range(z0 - 1, z1 + 2):
+            out = x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)
+            b.put(x, 5, z, 'Wood_Drywood_Ornate' if out else 'Rock_Aqua_Brick_Smooth' if (x + z) % 2 else 'Rock_Marble_Brick_Smooth')
+    ring = [(x, z0 - 1) for x in range(x0 - 1, x1 + 2)] + [(x1 + 1, z) for z in range(z0, z1 + 2)] + [(x, z1 + 1) for x in range(x1, x0 - 2, -1)] + [(x0 - 1, z) for z in range(z1, z0 - 1, -1)]
+    b.fence(ring, 'Wood_Goldenwood_Fence', 6, shut=True)
+    for k in range(5):                                                        # the stair inside, along the back wall, up through a gap in the floor
+        x = -3 + k
+        b.cut(x, 1, z0 + 1, x, 5, z0 + 1)
+        if k:
+            b.box(x, 1, z0 + 1, x, k, z0 + 1, 'Rock_Marble_Brick_Smooth')
+        b.put(x, 1 + k, z0 + 1, 'Rock_Marble_Brick_Stairs', WEST)
+    b.put(0, 1, -2, 'Furniture_Human_Ruins_Desk', NORTH)
+    b.put(0, 2, -2, 'Deco_Map')
+    b.put(1, 2, -2, 'Furniture_Tavern_Candle')
+    b.lamp(-2, 4, -3)
+    # the dome on four posts over the glass, and the glass itself out over the rail toward the road
+    for x in (-3, 1):
+        for z in (-4, -2):
+            b.post(x, 6, z, 3, 'Rock_Marble_Brick_Pillar_Middle')
+    b.box(-3, 9, -4, 1, 9, -2, 'Wood_Drywood_Ornate')
+    b.box(-2, 9, -3, 0, 9, -3, 'Empty')
+    y, top = b.hip(-3, 1, -4, -2, 10, SEA)
+    b.close(y, top, SEA)
+    b.put(-1, y + 1, -3, 'Rock_Gold_Brick_Wall')
+    b.put(-1, y + 2, -3, 'Rock_Gold_Brick_Beam')
+    b.put(-1, 6, -3, 'Metal_Bronze_Decorative')
+    for z in range(-5, 2):
+        b.put(-1, 7, z, 'Metal_Bronze_Pipe_Large', DEEPER)
+    b.put(-1, 7, 2, 'Metal_Bronze_Pipe_Large_Mouthpiece', DEEPER)
+    b.uses('gaze', 1.4, 6, -.3, 1.4, 60)

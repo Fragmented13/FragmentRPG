@@ -592,7 +592,7 @@ def lights(h):
 def crumbs(h):
     """Stones that broke off and stayed: they keep the island company."""
     p = h.own
-    for x, y, z, r, s in ((20, -3, -31, 1.6, 111), (40, 2, -22, 1.2, 112), (39, -5, -3, 1.8, 113), (26, 3, 23, 1.2, 114), (-18, -6, 30, 1.7, 115), (-28, 4, -22, 1.1, 116), (-20, 6, -31, 1.2, 117), (4, -8, 33, 1.9, 118), (-31, -9, -16, 1.8, 119)):
+    for x, y, z, r, s in ((20, -3, -31, 1.6, 111), (40, 2, -22, 1.2, 112), (39, -5, -3, 1.8, 113), (26, 3, 23, 1.2, 114), (-18, -6, 30, 1.7, 115), (-37, 9, -25, 1.1, 116), (-20, 6, -31, 1.2, 117), (4, -8, 33, 1.9, 118), (-31, -9, -16, 1.8, 119)):
         i = Isle(x, z, r, r, 3, s, flat=1, wild=.3)
         i.base = y
         i.build(p, GRASS, DIRT, STONE, DEEP, HANG)
@@ -653,6 +653,7 @@ def dress(h):
 
 SHELF = (10, 12)                              # the first place's column
 TABLE, BOARD, LIST = (-9, -25), (10, -25), (-9, -21)     # Tally's table by the gate, Barnaby's board, Amos's list: all on the gate's ground
+EDGE = (13, 24)                               # where Nell has sat on the edge
 STORES = (8, 13)                              # from, to: what has been brought home lies beside the board, in two rows on this side of it
 MIRROR = (4, 2)                               # by the fire, its face to the gate
 DRUM = (-4, 1)
@@ -902,6 +903,17 @@ STATIONS = {
     'mirror': dict(name='The mirror', touch=[MIRROR[0] + .5, 2.0, MIRROR[1] + .4], stand=[MIRROR[0] + .5, 1, MIRROR[1] - 1.6], since=1, up=.4),
     'stall': dict(name="Pockets' stall", touch=[STALL[0] + .5, 2.0, STALL[1] + .5], stand=[STALL[0] + .5, 1, STALL[1] + 2.6], since=5, up=.9)}
 
+# What somebody does, by name: the clips, one after another (a hero's own by its role in heroes.json, or Set:Clip of an item's set: Rpg_Base is tools/base_clips.py's), what is
+# in their hand meanwhile ('own': what they always carry; '': nothing), and what is heard of it: a sound, how long after the clip's start, and every how many ms again.
+OWN = 'own'
+DOES = {
+    'hammer': (['Rpg_Base:Hammer'], 'Rpg_Folk_Hammer', ['SFX_Rpg_Anvil', 470, 1500]), 'whet': (['Rpg_Base:Whet'], OWN), 'read': (['Rpg_Base:Read'], 'Rpg_Base_Book'), 'page': (['Rpg_Base:Read'], 'Rpg_Base_Book'),
+    'stir': (['Rpg_Base:Stir'], 'Rpg_Base_Ladle'), 'brew': (['Rpg_Base:Brew'], 'Rpg_Base_Flask'), 'pick': (['Rpg_Base:Kneel', 'watch'], ''), 'drill': (['Rpg_Base:Drill', 'watch'], OWN), 'hit': (['Rpg_Base:Drill'], OWN, ['SFX_Rpg_Hit_Chop_Light', 1880, 4600]),
+    'shoot': (['Rpg_Base:Throw', 'watch'], ''), 'guard': (['watch', 'idle'], OWN), 'steer': (['Rpg_Base:Steer'], ''), 'point': (['Rpg_Base:Point', 'watch'], ''), 'chart': (['Rpg_Base:Chart'], ''), 'gaze': (['Rpg_Base:Point', 'watch', 'watch'], ''),
+    'eat': (['Rpg_Base:Eat'], 'Rpg_Base_Bread'), 'perch': (['Rpg_Base:Perch'], ''), 'sit': (['sit'], ''), 'sleep': (['Rpg_Base:Doze'], ''), 'lean': (['Rpg_Base:Wall'], ''), 'fish': (['Rpg_Base:Fish'], 'Rpg_Base_Rod'),
+    'drum': (['Rpg_Base:Drum', 'Rpg_Base:Drum', 'watch'], ''), 'look': (['watch', 'Rpg_Folk:Nod', 'watch'], ''), 'dice': (['talk', 'watch'], ''), 'chop': (['Rpg_Folk:Pick', 'Rpg_Folk:Pick', 'watch'], OWN, ['SFX_Rpg_Hit_Chop_Heavy', 470, 1900]),
+    'watch': (['watch'], OWN), 'shout': (['victory', 'talk', 'watch'], OWN), 'talk': (['talk', 'watch'], '')}
+
 # Where one is at something of the island's own when there is nothing else to do: feet, what one looks at, what one does there, from which stage on.
 ABOUT = [[-27.5, 1, 5.5, -60, 5.5, 'perch', 1], [.5, 1, 1.5, .5, -20, 'perch', 1], [4.5, 1, 22.5, 4.5, 40, 'sleep', 1], [-6.5, HIGH + 1, -19.5, -5, 0, 'lean', 1], [6.5, 1, 2.2, 10.5, 2.6, 'fish', 1],
          [-32.4, 1, -9.5, -60, -9.5, 'gaze', 1], [-3.5, 1, .2, -3.5, 1.5, 'drum', 1], [.5, 6, 11.3, .5, -20, 'gaze', 1]]
@@ -987,7 +999,8 @@ def found(hs):
     of('Otto', 1, ["Here. Feet and all.", "I know where I am now. Saves a lot of time.", "I'm right here. You'll find me."],
        put=[(3, HIGH, GATE + 1, 'Rock_Stone_Brick_Ornate', 0)])
     # Cobb: he has patience now
-    of('Cobb', 1, ["It boils when it boils. Sit with me.", "No hurry. Where does it hurt? Start anywhere.", "Somebody asked if I'm ill. I'm only being nice."])
+    of('Cobb', 1, ["It boils when it boils. Sit with me.", "No hurry. Where does it hurt? Start anywhere.", "Somebody asked if I'm ill. I'm only being nice."],      # a seat for whoever has time
+       on=[('Furniture_Village_Crate', -10, -11, 0, 0), ('Deco_Mug', -10, -11, 0, 1), ('Furniture_Tavern_Stool', -11, -11, 0, 0), ('Furniture_Tavern_Stool', -9, -11, 0, 0)])
     # Barnaby: twice the wood, and not one apology
     x, z = BOARD
     wood = [('Wood_Oak_Trunk', x + a, z - 3 + k, 5, 0) for a in (-5, -4) for k in range(3)] + [('Wood_Birch_Trunk', x + a, z - 3 + k, 5, 1) for a in (-5, -4) for k in range(2)]
@@ -998,7 +1011,8 @@ def found(hs):
     of('Quince', 1, ["Page two! Nobody's ever seen page two!", "Marta said she'd wait till I finished. I've finished.", "I know how it ends now. I'm just enjoying the middle."],
        put=[(x - 1, 2, z - 2, 'Deco_Scroll', 0), (x, 2, z - 3, 'Deco_Scroll', 1), (x + 4, 2, z - 3, 'Deco_Scroll', 3)])
     # Kit: the signs agree
-    of('Kit', 1, ["Both signs say the same now! I checked by ARRIVING!", "It points here! Wherever I go, it points here!", "Best wrong way I ever went! It went HOME!"])
+    of('Kit', 1, ["Both signs say the same now! I checked by ARRIVING!", "It points here! Wherever I go, it points here!", "Best wrong way I ever went! It went HOME!"],
+       on=[('Furniture_Lumberjack_Sign', 7, -32, EAST, 0)])
     # Hester: something lies on the other side of the table
     of('Hester', 2, ["I sent it. One word. Nine years late.", "Keep that chair free. She might come.", "You were about to say something. ...No? Good."],
        put=[(sx + 3, sy + 3, sz + 6, 'Deco_Scroll', 2)])
@@ -1009,7 +1023,8 @@ def found(hs):
     of('Amos', 3, ["He's due tomorrow. One thousand and ninety-five.", "Two stools. One's his.", "It's always been tomorrow. That's all right."],
        put=[(lx + 2, ly + 2, lz + 15, 'Deco_Lantern', 0), (lx - 1, ly + 1, lz + 16, 'Furniture_Tavern_Stool', 0), (lx + 1, ly + 1, lz + 16, 'Furniture_Tavern_Stool', 0)])
     # Nell: she has sat on the edge
-    of('Nell', 1, ["You've got the tin? Good. Keep it.", "I'm sitting on the edge. I'm scared. It's nice.", "It goes all the way down. I LOOKED."])
+    of('Nell', 1, ["You've got the tin? Good. Keep it.", "I'm sitting on the edge. I'm scared. It's nice.", "It goes all the way down. I LOOKED."],                  # a cushion and a lantern at the very edge
+       on=[('Deco_Lantern', *EDGE, 0, 0), ('Furniture_Village_Stool', EDGE[0] - 1, EDGE[1], 0, 0)])
     # Linnet: the slate lies on the floor
     bx, bz = BELL[0], BELL[2]
     of('Linnet', 5, ["Hello.", "I can't stop saying it. Hello.", "There's a second verse. Stay till it's dark."],
@@ -1109,6 +1124,7 @@ def data():
     more, theirs = places(palette_of)
     plan.update(more)
     plan['about_the_place'] = ABOUT
+    plan['does'] = {k: dict({'clips': v[0], 'holds': v[1]}, **({'heard': v[2]} if len(v) > 2 else {})) for k, v in DOES.items()}
     lamp = next((h for h in hs if hasattr(h, 'panes')), None)
     if lamp:                                                              # the light that turns: its columns in their order, two of them open at a time
         plan['lamp'] = {'from': hs.index(lamp) + 1, 'lit': LIT, 'dark': DARK, 'round': [[list(c) for c in column] for column in lamp.panes]}
@@ -1121,7 +1137,7 @@ def text(d):
         return json.dumps(v, ensure_ascii=False, separators=(', ', ': '))
     out = []
     for k, v in d.items():
-        if k in ('places', 'found', 'stations') and isinstance(v, dict):               # a line for each of them
+        if k in ('places', 'found', 'stations', 'does') and isinstance(v, dict):               # a line for each of them
             out.append('%s: {\n    %s\n  }' % (one(k), ',\n    '.join('%s: %s' % (one(a), json.dumps(b, ensure_ascii=False, separators=(',', ':') if 'runs' in b else (', ', ': '))) for a, b in v.items())))
         elif isinstance(v, list) and v and isinstance(v[0], dict):
             out.append('%s: [\n    %s\n  ]' % (one(k), ',\n    '.join(json.dumps(q, ensure_ascii=False, separators=(',', ':') if k == 'stages' and 'runs' in q else (', ', ': ')) for q in v)))

@@ -2,6 +2,7 @@
 
 1  a copper still under a green cloth, a line of herbs, two beds
 2  a house of glass on a foot of stone with a roof gone green, the still in its middle, five beds
+3  the dome has grown a tower of glass three rings high with green light in it, a gallery full of herbs goes round inside, and two small glasshouses stand at its sides
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick
 
@@ -28,7 +29,7 @@ def still(b, level):
     b.put(-3, 1, 1, STILL)                                                    # two cells wide, x and x - 1; the pond lies before the other half of the front
     b.touches(-3, 1.3, 1.5, 2.1)
     b.keeps(-3, 1, .35, -3, 6, 'brew')
-    [None, bench, glass, glass][level](b)
+    [None, bench, glass, palm][level](b)
 
 
 def bed(b, x, z, long, kind, along=DEEPER):
@@ -151,3 +152,45 @@ def glass(b):
     b.put(-4, 3, 0, 'Fragment_Rpg_Sign_Brew', EAST)
     b.uses('pick', 4.5, 1, .4, 5.5, -2)
     b.goal('still', -1.5, 1, -3.5)
+
+
+def palm(b):
+    glass(b)
+    b.cut(-4, 8, -9, 4, 14, -1)                                               # the roof over the first ring comes off, and higher ones go on
+    tier(b, -3, 3, -8, -2, 7, 3)
+    b.hip(-3, 3, -8, -2, 11, GREEN, stop=2)
+    tier(b, -2, 2, -7, -3, 12, 3)
+    b.hip(-2, 2, -7, -3, 16, GREEN, stop=2)
+    b.box(-1, 17, -6, 1, 17, -4, 'Metal_Zinc_Smooth')
+    for x, z in ((-1, -6), (1, -6), (-1, -4), (1, -4)):
+        b.post(x, 18, z, 2, 'Metal_Copper_Pipe_Large')
+    b.box(0, 18, -5, 0, 19, -5, 'Rock_Crystal_Green_Block')
+    b.hip(-1, 1, -6, -4, 20, GREEN, 1, stop=2)
+    b.put(0, 22, -5, GREEN + '_Flat')
+    b.put(0, 23, -5, 'Metal_Copper_Pipe_Chimney')
+    # inside: a gallery at the height of the second ring, open in the middle for the still's neck and the light, a ladder up to it
+    for x in range(-2, 3):
+        for z in range(-7, -2):
+            if max(abs(x), abs(z + 5)) == 2 and (abs(x), abs(z + 5)) != (2, 2):
+                b.put(x, 6, z, 'Wood_Greenwood_Planks')
+    for y in range(1, 7):
+        b.put(-3, y, -5, 'Furniture_Village_Ladder', EAST)
+    for x, z, n in ((2, -5, 'Plant_Flower_Tall_Violet'), (0, -7, 'Plant_Fern'), (0, -3, 'Plant_Flower_Bushy_White')):
+        b.put(x, 7, z, 'Furniture_Feran_Planter')
+        b.put(x, 8, z, n)
+    for x, z in ((-1, -7), (1, -3)):
+        b.put(x, 5, z, GLOW + '_Ceiling')
+    # two small glasshouses at the back corners, one bed in each
+    for s in (-1, 1):
+        x = s * 6
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1):
+                b.put(x + a, 0, -9 + c, 'Soil_Dirt_Tilled' if a == 0 else pick(FOOT, cell(35, x + a, c)))
+                if abs(a) + abs(c) == 2:
+                    b.post(x + a, 1, -9 + c, 3, 'Metal_Copper_Pipe_Large')
+                elif abs(a) + abs(c) == 1:
+                    b.put(x + a, 1, -9 + c, pick(FOOT, cell(36, x + a, c)))
+                    for y in (2, 3):
+                        b.put(x + a, y, -9 + c, 'Prototype_Window_Middle', EAST if a == 1 else WEST if a == -1 else SOUTH if c == 1 else NORTH)
+        b.put(x, 1, -9, HERBS[0 if s < 0 else 1][1])
+        b.close(*b.hip(x - 1, x + 1, -10, -8, 4, GREEN, 1), GREEN)

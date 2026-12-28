@@ -3,6 +3,7 @@ that was beaten.
 
 1  the roof on twelve posts, two plinths, the book in the open
 2  walls of stone and dark timber, a door as high as two men, eight plinths, banners
+3  two towers stand before it with fire on them and long banners down their fronts, a ring of lamps hangs in the hall, and at its far end stands a stage with three steps
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick, state
 
@@ -30,7 +31,7 @@ def hall(b, level):
     b.put(1, 1, 1, BOOK)                                                      # two cells wide, x and x - 1
     b.touches(1, 1.4, 1.5, 2.3, low=1)
     b.keeps(2.7, 1, 1.4, .8, 1.6, 'page')
-    [None, posts, house, house][level](b)
+    [None, posts, house, great][level](b)
 
 
 def plinth(b, x, z, who, turn):
@@ -134,3 +135,43 @@ def house(b):
     b.uses('look', -1.5, 1, -6, -4, -6)
     b.uses('look', 1.5, 1, -9, 4, -9)
     b.goal('hall', .5, 1, -7.5)
+
+
+def great(b):
+    house(b)
+    # the towers: three wide, at both corners of the front, a storey higher than its gable's shoulders
+    for s in (-1, 1):
+        x0, x1 = (5, 7) if s > 0 else (-7, -5)
+        for x in range(x0, x1 + 1):
+            for z in (-3, -2, -1):
+                corner = x in (x0, x1) and z in (-3, -1)
+                for y in range(1, 15):
+                    b.put(x, y, z, 'Rock_Stone_Brick_Smooth' if corner else 'Rock_Stone_Brick_Ornate' if y in (6, 12) else pick(FOOT, cell(27, *b.to(x, y, z))) if y == 1 else pick(STONE, cell(28, *b.to(x, y, z))))
+        for x in range(x0 - 1, x1 + 2):                                       # its head stands out by one, with teeth
+            for z in range(-4, 1):
+                edge = x in (x0 - 1, x1 + 1) or z in (-4, 0)
+                b.put(x, 15, z, GOLD + '_Smooth' if edge and (x + z) % 2 else 'Rock_Stone_Brick_Smooth')
+                if edge:
+                    b.put(x, 16, z, 'Rock_Stone_Brick_Wall', EAST if x in (x0 - 1, x1 + 1) and z not in (-4, 0) else SOUTH) if (x + z) % 2 else b.put(x, 16, z, 'Rock_Stone_Brick_Half')
+        m = (x0 + x1) // 2
+        b.put(m, 16, -2, 'Rock_Stone_Brick_Pillar_Base')
+        b.put(m, 17, -2, 'Furniture_Village_Brazier')
+        b.window(m, 8, -1, SOUTH, high=2)
+        b.window(x1 if s > 0 else x0, 8, -2, EAST if s > 0 else WEST, high=2)
+        b.banner(m, 14, 0, 'Orange', 5)
+        b.banner(m, 6, 0, 'Red', 4)
+    b.cut(-4, 3, 0, -4, 8, 0)                                                 # (the front's own banners make room for theirs)
+    b.cut(4, 3, 0, 4, 8, 0)
+    # inside: a ring of lamps over the red cloth, and the stage at the end
+    for x, z in ((-1, -8), (0, -9), (1, -8), (0, -7)):
+        b.put(x, 6, z, 'Metal_Bronze_Decorative')
+        b.lamp(x, 5, z)
+    for x in range(-3, 4):
+        for z in (-13, -12):
+            b.put(x, 1, z, 'Rock_Stone_Brick_Smooth' if abs(x) > 1 else 'Cloth_Block_Wool_Red')
+        b.put(x, 1, -11, 'Rock_Stone_Brick_Stairs', SOUTH)
+    b.put(1, 2, -12, 'Furniture_Royal_Magic_Couch', SOUTH)
+    for x in (-2, 2):
+        b.put(x, 2, -13, 'Furniture_Human_Ruins_Brazier')
+    b.used = [u for u in b.used if u[0] != 'perch']
+    b.uses('perch', 1, 2, -11.4, 1, 0)

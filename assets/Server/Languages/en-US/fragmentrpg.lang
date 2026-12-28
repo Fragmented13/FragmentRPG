@@ -165,6 +165,16 @@ items.Fragment_Rpg_Camp_Banner.name = The band's banner
 items.Fragment_Rpg_Spring_Fall.name = Water from the rock
 items.Fragment_Rpg_Den_Eyes.name = Eyes in the dark
 items.Fragment_Rpg_Loot_Heap.name = Other people's things
+
+# the people of the base (written by tools/base_assets.py)
+base.dummy.name = A dummy
+item.rpg_base_book.name = An open book
+item.rpg_base_ladle.name = A ladle
+item.rpg_base_bowl.name = A bowl of soup
+item.rpg_base_bread.name = A heel of bread
+item.rpg_base_flask.name = A flask
+item.rpg_base_rod.name = A fishing rod
+# end of the people of the base
 items.Fragment_Rpg_Plan_Yard.name = What will stand here
 items.Fragment_Rpg_Plan_Forge.name = What will stand here
 items.Fragment_Rpg_Plan_Library.name = What will stand here
@@ -183,3 +193,4 @@ items.Fragment_Rpg_Wheel.name = A ship's wheel
 items.Fragment_Rpg_Mirror.name = A mirror
 items.Fragment_Rpg_Drum.name = A drum
 items.Fragment_Rpg_Board.name = The builder's board
+items.Fragment_Rpg_Bell.name = A dinner bell

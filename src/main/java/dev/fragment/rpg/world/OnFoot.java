@@ -482,7 +482,7 @@ final class OnFoot implements Questions.Host {
         if (reason != null && !reason.startsWith(RpgPlugin.STOPS)) FootSaves.out(id, false);        // (one who quits, and a server that ends, leave him out there: Homes.returns)
         if (reason != null && reason.contains("saved")) Journeys.told(id);
         if (beyond != null) beyond.thenAccept(Realm::remove);       // (the next land, made for nobody now)
-        Homes.leave(player, realm, ended);
+        Homes.leave(player, realm, ended || homeward);
     }
 
     private void clear(Store<EntityStore> store) {
@@ -559,9 +559,12 @@ final class OnFoot implements Questions.Host {
         Journey.Purse p = journey.purse();
         log("step %s, %s, stop %d of %d, gold %d food %d potions %d dice %d", journey.step(), where(), journey.where().passed() + 1, journey.where().stops(), p.gold(), p.food(), p.potions(), p.dice());
         if (journey.step() != Journey.Step.OVER && journey.where().land() != landNo()) {
-            beyond();                                   // it is made while the band still picks
+            boolean home = Homecoming.leads(journey, landNo());
+            if (home) Homecoming.ahead(this, store);
+            else beyond();                              // it is made while the band still picks
             if (journey.step() != Journey.Step.PICK) {
-                nextLand();
+                if (home) goesHome();
+                else nextLand();
                 return;
             }
         }
@@ -902,6 +905,30 @@ final class OnFoot implements Questions.Host {
         piece("the gate of the next land", () -> stands[0] = between.farewell(next, goes));      // once a land; it holds nobody's feet
         if (!stands[0]) goes.run();
     }
+
+    /** This land is behind them, and home lies before the next one: the gate that comes up leads there. */
+    private void goesHome() {
+        if (crossing) return;
+        crossing = true;
+        guide.step(null, 0);
+        beacon.stand(null);
+        shut();
+        say("Behind you: " + Lands.get(realm.land()).name() + ". Ahead", "Home");
+        Homecoming.goes(this);
+    }
+
+    /** He is through the gate that leads home: the journey stands saved at the next land's gate, and everything of his is his again. */
+    void homeward() {
+        if (state == State.DONE) return;
+        log("goes home with land %d behind him", landNo());
+        homeward = true;
+        FootSaves.out(id, false);
+        Journeys.told(id);
+        stop(world.getEntityStore().getStore(), null);
+    }
+
+    /** Through the gate home: whoever set out from anywhere goes there. */
+    private boolean homeward;
 
     /**
      * He leaves while the next land is still being made for him: nobody waits for it any more. Said here and not when that land stands, for this one may

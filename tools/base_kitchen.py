@@ -2,6 +2,7 @@
 
 1  the oven, a counter under a striped cloth, a table for four
 2  a long house with yellow walls, a hatch to the green under its cloth, the round oven at its end, a table for everybody
+3  a loft with lit windows rides on its ridge, hams and herbs hang in it, and over the table, now twice as long as Cobb is patient, lanterns on ropes from post to post
 """
 from homekit import EAST, NORTH, SOUTH, WEST, cell, pick
 
@@ -36,7 +37,7 @@ def kitchen(b, level):
     b.keeps(-1.5, 1, .35, -1.5, 6, 'stir')
     b.put(-4, 1, 1, 'Furniture_Tavern_Barrel')
     b.put(-4, 1, 0, 'Furniture_Ancient_Sack')
-    [None, hearth, house, house][level](b)
+    [None, hearth, house, great][level](b)
 
 
 def long_table(b, x0, tables):
@@ -185,3 +186,44 @@ def house(b):
     b.put(2, 4, 0, 'Wood_Hardwood_Beam', DEEPER)                              # his sign on its arm
     b.put(2, 4, 1, 'Wood_Hardwood_Beam', DEEPER)
     b.put(2, 3, 1, 'Fragment_Rpg_Sign_Cook', EAST)
+
+
+def great(b):
+    house(b)
+    # the loft: a second, smaller house on the ridge, its gables to both ends, windows that glow to the green
+    x0, x1, z0, z1 = -5, 1, -6, -2
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = x in (x0, x1) or z in (z0, z1)
+            post = x in (x0, x1) and z in (z0, z1) or z in (z0, z1) and x == -2
+            for y in range(6, 10):
+                if edge:
+                    b.put(x, y, z, 'Wood_Hardwood_Planks' if y == 9 else 'Wood_Oak_Trunk' if post else YELLOW)
+                elif y > 6:
+                    b.cut(x, y, z, x, y, z)
+                else:
+                    b.put(x, 6, z, 'Wood_Softwood_Planks')
+    for x in (-4, -1):                                                        # two pairs of lit windows, front and back
+        for z in (z0, z1):
+            b.box(x, 7, z, x + 1, 8, z, 'Rock_Crystal_Yellow_Block' if z == z1 else YELLOW)
+    ends = lambda x, y, z: 'Wood_Oak_Trunk' if z == -4 else YELLOW
+    top = b.gable(x0, x1, z0, z1, 10, THATCH, ends=ends)
+    b.put(-2, top + 1, -4, 'Rock_Gold_Brick_Wall')                            # and a gold fish for the wind over it
+    b.put(-2, top + 2, -4, 'Rock_Gold_Brick_Beam', LONG)
+    # what hangs in the kitchen
+    for k, x in enumerate((-4, -2, 0)):
+        b.put(x, 4, -5, ('Plant_Vine_Red_Hanging', 'Plant_Vine_Green_Hanging', 'Plant_Vine_Red_Hanging')[k])
+    b.put(-5, 1, -5, 'Furniture_Tavern_Barrel')
+    b.put(-5, 2, -5, 'Food_Cheese')
+    # three posts round the table, ropes from one to the next, and lanterns on them
+    for x, z in ((0, 2), (8, 2), (8, 7)):
+        b.post(x, 1, z, 4, 'Wood_Hardwood_Beam')
+    for x in range(1, 8):
+        b.put(x, 4, 2, 'Deco_Rope', LONG)
+    for z in range(3, 7):
+        b.put(8, 4, z, 'Deco_Rope', DEEPER)
+    for x, z in ((2, 2), (6, 2), (8, 5)):
+        b.lamp(x, 3, z)
+    b.put(-4, 3, 1, 'Fragment_Rpg_Bell')                                      # the bell he rings, under the cloth by the hatch
+    for x in (-6, 3):                                                         # his colours at both ends of the house
+        b.banner(x, 4, 0, 'Yellow', 3)

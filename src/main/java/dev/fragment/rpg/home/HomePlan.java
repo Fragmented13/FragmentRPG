@@ -63,6 +63,11 @@ public final class HomePlan {
         Person at(Spot s, double lookX, double lookZ, String does) {
             return new Person(who, s.x, s.y, s.z, lookX, lookZ, does, false, from, to, lines, plate);
         }
+
+        /** The same one, at something. */
+        public Person at(BasePlan.Work w) {
+            return new Person(who, w.x(), w.y(), w.z(), w.lookX(), w.lookZ(), w.does(), false, from, to, lines, plate);
+        }
     }
 
     /**
@@ -88,6 +93,12 @@ public final class HomePlan {
     /** A light that turns, from a stage on: its columns in the order the opening goes round them, and what stands in one that is open, and shut. */
     public record Lamp(int from, String lit, String dark, List<List<Cell>> round) { }
 
+    /** What a name of something somebody does stands for: the clips one after another, what is in the hand ("own": what they always carry), and what is heard of it, or null. */
+    public record Doing(List<String> clips, String holds, Heard heard) { }
+
+    /** A sound so long after a clip's start, and again every so many ms. */
+    public record Heard(String sound, int at, int every) { }
+
     /** A place with a direction to look in. */
     public record Spot(double x, double y, double z, double lookX, double lookZ) { }
 
@@ -105,6 +116,7 @@ public final class HomePlan {
     private final Map<String, Found> found = new LinkedHashMap<>();
     private Lamp lamp;
     private BasePlan base;
+    private final Map<String, Doing> does = new LinkedHashMap<>();
 
     private HomePlan() { }
 
@@ -193,6 +205,13 @@ public final class HomePlan {
             h.lamp = new Lamp(l.get("from").getAsInt(), l.get("lit").getAsString(), l.get("dark").getAsString(), List.copyOf(round));
         }
         h.base = BasePlan.of(plan, cells, HomePlan::cells);
+        for (Map.Entry<String, JsonElement> e : plan.getAsJsonObject("does").entrySet()) {
+            JsonObject o = e.getValue().getAsJsonObject();
+            List<String> clips = new ArrayList<>();
+            for (JsonElement c : o.getAsJsonArray("clips")) clips.add(c.getAsString());
+            JsonArray s = o.has("heard") ? o.getAsJsonArray("heard") : null;
+            h.does.put(e.getKey(), new Doing(List.copyOf(clips), o.get("holds").getAsString(), s == null ? null : new Heard(s.get(0).getAsString(), s.get(1).getAsInt(), s.get(2).getAsInt())));
+        }
         return h;
     }
 
@@ -246,6 +265,15 @@ public final class HomePlan {
     public int left(int steps) {
         int n = reached(steps);
         return n >= stages.size() ? 0 : stages.get(n).steps - steps;
+    }
+
+    /** What a name of something somebody does stands for, or null. */
+    public Doing does(String name) {
+        return does.get(name);
+    }
+
+    public java.util.Set<String> doings() {
+        return java.util.Set.copyOf(does.keySet());
     }
 
     /** The places one raises, what else has a page, and the stores. */
@@ -304,6 +332,11 @@ public final class HomePlan {
             if (f != null && stage >= f.from) out.putAll(f.cells);
         }
         return out;
+    }
+
+    /** The places round the fire. */
+    public List<Spot> seats() {
+        return List.copyOf(seats);
     }
 
     /** The four who sit at the fire before anybody has walked. */

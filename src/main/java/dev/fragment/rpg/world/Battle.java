@@ -405,6 +405,37 @@ final class Battle {
         return null;
     }
 
+    /** Whom a fight in the ring at home is against (HomePractice), or null: nothing is won or lost by it. */
+    private List<String> practice;
+
+    /**
+     * A fight in the ring at home: the band of four against whomever is named, round a middle that is given. gone is filled with the names of those of the band who fight in it.
+     * Null if it plays, or why it cannot.
+     */
+    static String practice(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, long seed, Vector3d middle, double yaw,
+                           List<String> foes, List<String> gone) {
+        if (Battles.get(player.getUuid()) != null) return "You are in a fight already (/rpg stop ends it).";
+        if (Journeys.get(player.getUuid()) != null) return "You are on a journey: /rpg journey back goes home first.";
+        Battle b = new Battle(plugin, world, player, middle, yaw, plugin.look(), seed, true, null, null);
+        b.middleAt = new Vector3d(middle);
+        b.box = ArenaBox.around(world.getName(), middle.x, middle.z);
+        b.practice = List.copyOf(foes);
+        String why;
+        try {
+            why = b.setUp(store, ref);
+        } catch (RuntimeException e) {
+            Quiet.once("setting a practice fight up", e);
+            why = "The fight could not start (" + e.getClass().getSimpleName() + "). The server log says more; nothing was left behind.";
+        }
+        if (why != null) {
+            b.tearDown(store);
+            return why;
+        }
+        for (BattleUnit u : b.party) if (u.person != null) gone.add(u.person.name());
+        Battles.put(b);
+        return null;
+    }
+
     /**
      * The fight a journey has met (Journey's step FIGHT): on the ground round middle, the band facing yaw, with the bodies
      * that already stand there. They walk to their seats while the camera leaves the player's eyes for the shot; when it
@@ -583,13 +614,14 @@ final class Battle {
             heroes.add(Unit.ally(k, data.ally("Bear"), LEVEL));
             foesNamed = new String[]{"Wolf", "Skeleton Archer", "Trork Warrior"};
         }
+        if (practice != null) foesNamed = practice.toArray(new String[0]);
         if (against != null) foesNamed = new String[]{against, against.equals(Unit.BRUTE) ? "Zombie" : "Wolf"};
         if (reelOf != null) foesNamed = company(against);
         int heroCount = 0;
         for (Unit u : heroes) if (u.hero) heroCount++;
         List<Unit> enemies = new ArrayList<>();
         dev.fragment.rpg.rules.Stage here = stageAt(k, LEVEL);
-        for (String name : foesNamed) enemies.add(Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
+        for (String name : foesNamed) enemies.add(name.equals(Dummy.NAME) ? Dummy.unit(k, data, here, heroCount) : Unit.enemy(k, data.enemy(name), here, k.NORMAL, false, heroCount));
         if (take != null) enemies.addAll(there(castOf(k, data, take, true)));
         if (elite != null) {            // one enemy an elite, as a run's door makes one: the affix, then whom, from the seed
             dev.fragment.rpg.rules.Run.affix(k, enemies, new dev.fragment.rpg.rules.Rng(seed ^ 0x5EEDE11EL), elite.ordinal() + 1);
@@ -2929,6 +2961,7 @@ final class Battle {
         state = State.DONE;
         tearDown(store);
         Battles.remove(this);
+        if (practice != null) HomePractice.over(world, player);
         if (reason != null) player.sendMessage(Message.raw(reason).color("#ffcf7a"));
     }
 

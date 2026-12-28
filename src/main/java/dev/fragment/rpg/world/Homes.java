@@ -14,6 +14,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import dev.fragment.rpg.home.Base;
 import dev.fragment.rpg.home.HomeBook;
 import dev.fragment.rpg.home.HomePlan;
 
@@ -202,12 +203,25 @@ final class Homes {
         Home h = ownedBy(id);
         HomeBook b = h != null ? h.book : book(id);
         ran(id, new HomeBook.Walked(won, false, won ? b.brings(band, plan().everybody()) : "", band, stops, run));
+        Homecoming.after(id, won, true);
+        ahead(player, store);
+    }
+
+    /** His home is put up before he needs it, if it does not stand already. */
+    static void ahead(PlayerRef player, Store<EntityStore> store) {
+        UUID id = player.getUuid();
+        Home h = ownedBy(id);
         Ref<EntityStore> ref = player.getReference();
-        if (ref == null || !ref.isValid() || ref.getStore() != store || h != null && h.expect()) return;
+        if (!on() || ref == null || !ref.isValid() || ref.getStore() != store || h != null && h.expect() || comes(id)) return;
         COMING.put(id, make(id, 0, outside(store, ref)).thenApply(x -> {
             x.expect();
             return x;
         }));
+    }
+
+    /** Whether somebody's home is being put up ahead of them, or stands ready for them. */
+    static boolean comes(UUID id) {
+        return COMING.containsKey(id);
     }
 
     /** His home as it stands, kept for him, or another one put up. */
@@ -315,7 +329,7 @@ final class Homes {
     // ------------------------------------------------------------------------------------------ going there
 
     static final String USAGE = "/rpg home, /rpg home back.";
-    private static final String TESTS = "/rpg home [back | on | off | stage <n> [now] | found | day | dusk | night | won | lost | forget].";
+    private static final String TESTS = "/rpg home [back | on | off | stage <n> [now] | place <name> <0-3> | places <0-3> | arrow <name | all | none> | stock <timber> <stone> <crystal> | practice [enemy, enemy] | scene <name> | turn | found | day | dusk | night | won | lost | forget].";
 
     /** /rpg home: there, or back. For testers: open or shut, a stage, an hour, a run won or lost, everything forgotten. Gives why not, or null. */
     static String go(RpgPlugin plugin, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world, String[] w, boolean tester) {
@@ -367,6 +381,60 @@ final class Homes {
                 ran(id, new HomeBook.Walked(won, w.length > 1 && w[1].equals("burden"), won ? b.brings(plan().band(), plan().everybody()) : "", plan().band(), won ? 27 : 9, 0));
                 if (in != null && in.owner.equals(id) && !in.building()) in.settle(true);
                 else tell(player, "A " + word + " run is laid down: " + book(id).runs().size() + " in all.", false);
+                return null;
+            }
+            case "place", "places" -> {                             // a level of one place, or of all, put up in front of him; "now" as the last word: at once
+                if (in == null) return "Go home first: /rpg home.";
+                if (in.building()) return "Something is being put up: a moment.";
+                List<String> which = word.equals("places") ? Base.PLACES : w.length > 1 && Base.PLACES.contains(w[1].toLowerCase(Locale.ROOT)) ? List.of(w[1].toLowerCase(Locale.ROOT)) : List.of();
+                int level;
+                try {
+                    level = Integer.parseInt(w[word.equals("places") ? 1 : 2]);
+                } catch (RuntimeException e) {
+                    level = -1;
+                }
+                if (which.isEmpty() || level < 0 || level > Base.TOP) return "/rpg home place <" + String.join(" | ", Base.PLACES) + "> <0 to 3>, or /rpg home places <0 to 3>.";
+                Map<String, Integer> to = new java.util.LinkedHashMap<>();
+                for (String p : which) to.put(p, level);
+                in.raise(to, !w[w.length - 1].equalsIgnoreCase("now"));
+                return null;
+            }
+            case "arrow" -> {
+                if (in == null) return "Go home first: /rpg home.";
+                String key = w.length < 2 ? "all" : w[1];
+                for (String k : Base.PLACES) in.base.point(k, key.equals("all") || key.equalsIgnoreCase(k));
+                for (String k : Base.STATIONS) in.base.point(k, key.equals("all") || key.equalsIgnoreCase(k));
+                for (String k : Journeys.BAND) in.base.point(k, key.equals("all") || key.equalsIgnoreCase(k));
+                return null;
+            }
+            case "stock" -> {
+                if (in == null) return "Go home first: /rpg home.";
+                String[] kinds = {"timber", "stone", "crystal"};
+                try {
+                    for (int i = 0; i < kinds.length; i++) in.base.heap(kinds[i], Integer.parseInt(w[Math.min(w.length - 1, i + 1)]));
+                } catch (RuntimeException e) {
+                    return "/rpg home stock <timber> <stone> <crystal>: whole numbers.";
+                }
+                in.raise(Map.of("yard", in.base.level("yard")), false);
+                return null;
+            }
+            case "practice" -> {
+                if (in == null) return "Go home first: /rpg home.";
+                List<String> foes = new ArrayList<>();
+                for (String s : String.join(" ", List.of(w).subList(1, w.length)).split(",")) if (!s.isBlank()) foes.add(s.trim());
+                String no = HomePractice.wrong(foes);
+                return no != null ? no : HomePractice.start(in, player, foes);
+            }
+            case "scene" -> {                                       // one of the silent scenes, by its name or the next after won, lost, any or first: walk down from the gate to see it
+                if (in == null) return "Go home first: /rpg home.";
+                String key = w.length < 2 ? "any" : w[1].toLowerCase(Locale.ROOT);
+                boolean known = HomeScenes.scenes().stream().anyMatch(s -> s.key().equals(key));
+                if (!known && !List.of("won", "lost", "any", "first").contains(key)) return "/rpg home scene <won | lost | any | first | " + String.join(" | ", HomeScenes.scenes().stream().map(dev.fragment.rpg.home.HomeScene::key).toList()) + ">.";
+                return in.sets(known ? "any" : key, known ? key : null) ? null : "Not everybody who is in it lives here yet, or something is being put up.";
+            }
+            case "turn" -> {                                        // somebody turns to something else now
+                if (in == null) return "Go home first: /rpg home.";
+                in.turns();
                 return null;
             }
             case "found" -> {                                       // the whole shelf, to look at: the record is not touched, the next visit has its own again

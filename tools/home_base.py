@@ -149,14 +149,14 @@ from base_yard import yard                                                    # 
 # key: name, who keeps it, where its front stands (x, y, z of the island), which way it looks, from which stage of the home on, the least level it has, the highest that is
 # drawn (tops: above that it stands as it does there), its builder. The keys are home/Base.java's.
 PLACES = {
-    'yard': dict(name='The training yard', keeper='Nell', at=(10, 0, -12), turn=WEST, since=1, least=1, tops=2, build=yard),
+    'yard': dict(name='The training yard', keeper='Nell', at=(10, 0, -12), turn=WEST, since=1, least=1, tops=3, build=yard),
     'forge': dict(name='The forge', keeper='Hester', at=(-17, 0, -8), turn=EAST, since=1, least=0, tops=3, build=forge),
     'library': dict(name='The library', keeper='Quince', at=(13, 1, 8), turn=NORTH, since=1, least=0, tops=3, build=library),
-    'kitchen': dict(name='The kitchen', keeper='Cobb', at=(-17, 0, 6), turn=EAST, since=1, least=0, tops=2, build=kitchen),
-    'still': dict(name='The stillroom', keeper='Linnet', at=(14, 0, 1), turn=WEST, since=1, least=0, tops=2, build=still),
-    'hall': dict(name='The hall', keeper='Otto', at=(-11, 1, 11), turn=NORTH, since=1, least=0, tops=2, build=hall),
-    'ship': dict(name='The harbour', keeper='Kit', at=(-28, 0, -4), turn=EAST, since=2, least=0, tops=2, build=ship),
-    'light': dict(name='The chart room', keeper='Yarrow', at=(32, 1, 4), turn=WEST, since=3, least=0, tops=2, build=light),
+    'kitchen': dict(name='The kitchen', keeper='Cobb', at=(-17, 0, 6), turn=EAST, since=1, least=0, tops=3, build=kitchen),
+    'still': dict(name='The stillroom', keeper='Linnet', at=(14, 0, 1), turn=WEST, since=1, least=0, tops=3, build=still),
+    'hall': dict(name='The hall', keeper='Otto', at=(-11, 1, 11), turn=NORTH, since=1, least=0, tops=3, build=hall),
+    'ship': dict(name='The harbour', keeper='Kit', at=(-28, 0, -4), turn=EAST, since=2, least=0, tops=3, build=ship),
+    'light': dict(name='The chart room', keeper='Yarrow', at=(32, 1, 4), turn=WEST, since=3, least=0, tops=3, build=light),
 }
 
 

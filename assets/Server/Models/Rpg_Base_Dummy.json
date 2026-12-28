@@ -1,0 +1,57 @@
+{
+  "Model": "Items/FragmentRPG/Props/Base_Dummy.blockymodel",
+  "Texture": "Items/FragmentRPG/Props/Base_Dummy_Texture.png",
+  "EyeHeight": 0.9,
+  "MinScale": 1.0,
+  "MaxScale": 1.0,
+  "HitBox": {
+    "Min": {
+      "X": -0.35,
+      "Y": 0.0,
+      "Z": -0.35
+    },
+    "Max": {
+      "X": 0.35,
+      "Y": 1.9,
+      "Z": 0.35
+    }
+  },
+  "AnimationSets": {
+    "Idle": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Base_Dummy/Idle.blockyanim",
+          "Looping": true,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Hurt": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Base_Dummy/Hurt.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "HurtHeavy": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Base_Dummy/HurtHeavy.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    },
+    "Death": {
+      "Animations": [
+        {
+          "Animation": "Items/FragmentRPG/Props/Animations/Base_Dummy/Death.blockyanim",
+          "Looping": false,
+          "BlendingDuration": 0
+        }
+      ]
+    }
+  }
+}
