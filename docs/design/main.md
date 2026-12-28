@@ -84,6 +84,13 @@ Forty-two are your calls, and Difficulty you left to me. Presentation is your pr
 | Five places to walk into | Claude’s call of Dec 22, yours to overrule, from your words of Dec 21: free movement in some areas was “real great, and more and better”. Creep through the Sleeping Camp, climb the Watch Ruin, dig in the Old Seam. New: the Singing Stones sing a tune and you walk it back over five plates, one note longer each time; the second wrong note wakes the dead. The Lantern Fox runs ahead and digs up gifts if you keep up; the last lies in a den of wolves. A journey shows each once before any comes again. | Proposed |
 | Home between journeys | Claude’s call of Dec 22, yours to overrule. A journey ends, won or lost, on an island of your own, and the next begins at its gate. Your band sits at the fire and talks. Every run brings something nearer: a ship, a lighthouse, a street, a village. A won run brings one of eleven lost things home to its owner. It makes nobody stronger and nothing has to be collected. | Proposed |
 | Somebody stands there | Claude’s call of Dec 22, yours to overrule. The events were words alone. Now ten people and seven kinds of creature stand at them, look up as you come and do something about your answer. Tally, who keeps the road and the count, sits at every camp. Pockets, the trader, sells what others have lost. | Proposed |
+| Fewer words | What a move, a card or a thing does is said in at most 60 letters, the number first. The longer sentence waits behind a right click, and nothing is written that a picture already shows (your words of Dec 25, 11:43 Central: “there still feels like theres to much words, like for one; on a good roll stagger ... thats just one example”). Where it differs from “Plain descriptions”, this one holds. | Decided |
+| Nobody talks unasked | The band says nothing by itself, in a fight or on the road (your words of Dec 25, 11:43 Central: “I dont really like the allies talking”). Claude reads it so that a friend you walk up to at the camp may still answer with one line. | Decided |
+| A smaller, calmer interface | Everything on the screen is 30% smaller, and each fact stands in one place (your words of Dec 25, 11:43 Central: “think the ui is too big maybe like 30% smaller”; “the enemies have all this clutter above their names”). Over an enemy stand only a small picture with its number and a thin line for its health. The chance to hit shows for the enemy under the pointer. | Decided |
+| Attribute points | You place them yourself, hero by hero, as they level up (your words of Dec 25, 11:52 Central: “Didn’t we talk about having the people level up their natural stats? Like giving plus 1 strength to the warrior/ attribute points?”). It was decided early (Stats, Level-ups) and never built: up to 0.9.0 the points went in by themselves. How many there are and what a full attribute gives is Claude’s call of Dec 25. | Decided |
+| A base of operations | Home becomes a base you walk through, where everything is: the heroes’ stats and moves, upgrades, and more (your words of Dec 25, 11:52 Central: “I was thinking maybe building a base of operations and their we could have everything; stats, upgrades, heros ability/stats/ and more, and lot more you can think of. Like other games”). It replaces the part of “Home between journeys” that says it makes nobody stronger and nothing has to be collected. | Decided |
+| Card pictures with texture | The pictures on the spell cards are made anew (your words of Dec 25, 11:52 Central: “the art for the spell cards think they are not good enough like too little texture in a way”). | Decided |
+| Treasure after a fight | Claude’s call of Dec 25, yours to overrule, after your words (“the rewards are to empty like 25 gold and one bread doesnt feel like enough maybe other things?”). A won fight leaves a chest. Its gold flies to you, and three things rise out of it: weapons, charms, bottles, and relics after a boss. The band takes one. It also holds timber, stone and crystals that go home and build the base. | Proposed |
 
 ## A run, start to finish
 
@@ -185,7 +192,7 @@ The Horde pack is this job done by hand for 16 creatures: Zombie, Ghoul, three A
 | Vengeful | On death, hurts plants within a tile for 300 | On death, hits whoever killed it |
 | Splitting | On death, two copies at 40% health | The same |
 
-**Mastery replaces**** point costs.** Every ally starts close to the others in power. Using it in runs earns its mastery, which raises its starting stats and opens its own skill and its evolution. A dragon is gated by when you can recruit it, not by a price. Tier still makes some difference, which you said is fine.
+**Mastery replaces point costs.** Every ally starts close to the others in power. Using it in runs earns its mastery, which raises its starting stats and opens its own skill and its evolution. A dragon is gated by when you can recruit it, not by a price. Tier still makes some difference, which you said is fine.
 
 **Families** give a small bonus for two or more of a kind in the party. A mixed party loses nothing.
 
@@ -445,7 +452,7 @@ The turn engine is the largest piece with no starting point, and it needs no gam
 
 **One rule keeps it stable.** Rules live in plain classes with no world in them, as `EndlessGen`, `Affixes`, `ForgeRules`, `RankRules` and `StormRules` already do. The world classes only play out what the rules decided, so a new skill cannot break the camera.
 
-**Where the code lives (****your call****).** A new plugin beside the other three, started by copying the classes it needs from the lane engine. Leave the three working plugins untouched. A shared library can come later, once the RPG shows which pieces are truly common.
+**Where the code lives (your call).** A new plugin beside the other three, started by copying the classes it needs from the lane engine. Leave the three working plugins untouched. A shared library can come later, once the RPG shows which pieces are truly common.
 
 ## Engine limits to design around
 
@@ -521,7 +528,7 @@ New, from your last message:
 
 - [x] **What resets.** Does a new run start your hero at level 1 with one skill, keeping only what you unlocked? The doc is written that way. Answered: yes. Everything resets except each character's mastery.
 - [ ] **Run size.** Three acts of about nine stages each, about 2 hours 20 minutes in all by the simulator and saved after every stage: is that the right size?
-- [ ] **Allie****s.** Do allies get the lighter gear and level-ups described above, or the same six slots and picks as a hero?
+- [ ] **Allies.** Do allies get the lighter gear and level-ups described above, or the same six slots and picks as a hero?
 
 From the quality pass and the healer test of Nov 29:
 

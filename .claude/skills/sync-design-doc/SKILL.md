@@ -21,7 +21,9 @@ Doc: https://claude.ai/artifact/HT4z6yHfVeFph3org1xaAr, container `{"kind":"proj
 | The review (Dec 16), placed second | 7b41f8c2-3a38 | a421a696-b515 | `docs/design/review-2026-12-16.md` |
 | What to try first (Dec 17), placed third: his checklist for the first runs back | 5a8e0c32-d9f1 | d717362b-c0fd | `docs/design/what-to-try-first.md` |
 | The art pass (Dec 21), placed fourth: the six looks, the numbers each is held to, the new tools, the reference library | 47448c15-cab6 | e64843e6-df6a | `docs/design/art-pass.md` |
-| Cards and evolutions (Dec 21), placed second: every evolution, card and pair of the five classes, and the plain spells that change; written from the class files (`cards/<class>.json`, later `rules/content/`) by script | c91a96d4-d833 | 6d79e038-5372 | `docs/design/cards-and-evolutions.md` |
+| The base (Dec 25), placed second: the island as a base of operations, its places, prices, what is brought home | a705e8eb-04f1 | 942fc75a-9d37 | `docs/design/base.md` |
+| Treasure and points (Dec 25), placed third: the chest after a fight, weapons, charms, bottles, relics; attribute points | 1f213d08-11a8 | 2135d196-5775 | `docs/design/treasure-and-points.md` |
+| Cards and evolutions (Dec 21), placed fourth: every evolution, card and pair of the five classes, and the plain spells that change; written from the class files (`cards/<class>.json`, later `rules/content/`) by script | c91a96d4-d833 | 6d79e038-5372 | `docs/design/cards-and-evolutions.md` |
 
 A tab added later gets its row here and in `docs/index.md`.
 
