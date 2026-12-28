@@ -218,10 +218,16 @@ public final class Points {
 
     /**
      * Where the simulated player puts a hero's next point. Rules.PLACE: nothing or "plan", its class's plan; "first", the tile that stands ready;
-     * "even", the one it has least of among those that suit it; an attribute alone, or a list as "might3,vitality3,luck".
+     * "even", the one it has least of among those that suit it; an attribute alone, or a list as "might3,vitality3,luck"; "Tank:luck;Mage:even":
+     * those two so, everybody else by the plan.
      */
     public Attribute chosen(Rules k, String cls, Placed p) {
         String way = k.PLACE == null || k.PLACE.isEmpty() ? "plan" : k.PLACE;
+        if (way.contains(":")) {
+            String his = "plan";
+            for (String w : way.split(";")) if (w.startsWith(cls + ":")) his = w.substring(cls.length() + 1);
+            way = his;
+        }
         if (way.equals("first")) return ready(cls, p);
         if (way.equals("even")) {
             Attribute not = fightsWith(cls) ? Attribute.MIND : Attribute.MIGHT, least = null;

@@ -28,6 +28,8 @@ import java.util.function.Consumer;
  *   log seeds=1-50 [rolls=1]          whole journeys in words: rules/tools/run_log_journey_d20.py prints the same
  *   told seeds=1                      every call of a journey as the world gets it: the step, the lines, the die, the changes
  *   stream [n=1000]                   n journeys' logs from one Rng(77), for rules/tools/journey_d20.py's tables
+ *   grid FILE [n=100]                 many settings in one go, a line each: "name|band;band|KEY=value KEY=value": how many of n journeys a band
+ *                                     are cleared, how many fights each loses, how far it comes
  *   runs ... gift=train shut=train    what a thing is worth: laid on every night for nothing (a task, or a word as hurt:0.1),
  *                                     the stations the player never uses itself; against the same without the gift
  * </pre>
@@ -55,7 +57,7 @@ public final class JourneySim {
             else if (a.startsWith("gift=")) gift = a.substring(5);
             else if (a.startsWith("shut=")) shut = a.substring(5);
             else if (eq > 0) {
-                k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+                Sim.set(k, a);
                 keys.add(a);
             } else if (Parties.has(a)) kinds.add(a);
             else args.add(a);
@@ -70,7 +72,7 @@ public final class JourneySim {
                 buf.setLength(0);
             }
         };
-        int n = args.size() > 1 ? Integer.parseInt(args.get(1)) : 1000;
+        int n = args.size() > 1 && !args.get(0).equals("grid") ? Integer.parseInt(args.get(1)) : 1000;
         switch (args.isEmpty() ? "runs" : args.get(0)) {
             case "log" -> log(k, RulesData.defaults(), seeds, kinds, keys, rolls, out);
             case "told" -> told(k, RulesData.defaults(), seeds, kinds, out);
@@ -78,10 +80,47 @@ public final class JourneySim {
             case "hits" -> hits(k, RulesData.defaults(), args.size() > 1 ? n : 60, kinds, moves, out);
             case "pace" -> pace(k, RulesData.defaults(), args.size() > 1 ? n : 400, kinds, keys, moves, brief, out);
             case "stream" -> stream(k, RulesData.defaults(), n, kinds, out);
+            case "grid" -> grid(k, RulesData.defaults(), args.get(1), args.size() > 2 ? Integer.parseInt(args.get(2)) : 100);
             default -> runs(k, RulesData.defaults(), n, kinds, gift, shut, out);
         }
         System.out.print(buf);
         System.out.flush();
+    }
+
+    /** Many settings, a line of the file each, over the rules given; a line of the table as soon as it is played. */
+    private static void grid(Rules base, RulesData data, String file, int n) {
+        System.out.println(Fmt.pad("setting", -44) + " cleared        lost fights  stops   by band");
+        List<String> lines;
+        try {
+            lines = java.nio.file.Files.readAllLines(java.nio.file.Path.of(file));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        for (String line : lines) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] w = line.split("\\|");
+            Rules k = base.copy();
+            if (w.length > 2) for (String key : w[2].trim().split(" +")) if (!key.isEmpty()) Sim.set(k, key);
+            int all = 0, won = 0, lost = 0, stops = 0;
+            StringBuilder by = new StringBuilder();
+            for (String band : w[1].trim().split(";")) {
+                int its = 0;
+                SimTraveller t = new SimTraveller(k, data);
+                for (int i = 0; i < n; i++) {
+                    Journey.End e = t.play(journey(k, data, band, new Rng(first + i), null)).end();
+                    if (e.won()) its++;
+                    lost += e.losses();
+                    stops += e.stops();
+                }
+                won += its;
+                all += n;
+                by.append(' ').append(Fmt.f(100.0 * its / n, 3, 0));
+            }
+            double p = won / (double) all;
+            System.out.println(Fmt.pad(w[0].trim(), -44) + " " + Fmt.f(100 * p, 5, 1) + "% +-" + Fmt.f(100 * Math.sqrt(p * (1 - p) / all), 0, 1) + "  " + Fmt.f(lost / (double) all, 5, 2) + "       "
+                    + Fmt.f(stops / (double) all, 5, 1) + "  " + by);
+            System.out.flush();
+        }
     }
 
     public static List<Long> seeds(String s) {

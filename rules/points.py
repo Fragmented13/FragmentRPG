@@ -213,8 +213,11 @@ def title(placed):
 def chosen(name, g):
     """Where the simulated player puts a hero's next point. PLACE, a word: nothing or "plan", its class's plan (points.json); "first", the tile
     that stands ready: the attribute it placed last, at first its class's own; an attribute: that one alone; "even": the one it has least of
-    among those that suit it, in the order shown; or a list as "might3,vitality3,luck": that order, the last for ever."""
+    among those that suit it, in the order shown; or a list as "might3,vitality3,luck": that order, the last for ever. "Tank:luck;Mage:even": those
+    two so, everybody else by the plan."""
     way, placed = str(D["PLACE"] or "plan"), g.get("placed") or {}
+    if ":" in way:
+        way = dict(w.split(":") for w in way.split(";")).get(name, "plan")
     if way == "first":
         return g.get("last") or DATA["first"][name]
     if way == "even":

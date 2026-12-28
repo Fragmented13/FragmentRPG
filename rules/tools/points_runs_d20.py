@@ -23,7 +23,7 @@ ATTRS = ("might", "mind", "vitality", "spirit", "agility", "luck")
 FIVE = "Tank+Ranger+Mage+Healer"
 RUNS = [((), ((b, 2) for b in F.BANDS)), ((), (("solo", 3),))] + [(("PLACE=" + a,), ((FIVE, 1),)) for a in ATTRS]
 JOURNEYS = [((), tuple((b, 3) for b in F.BANDS) + (("solo", 4), ("Ranger/Bear+Wolf+Owl", 2)))] + [
-    (("PLACE=" + a,), (("coop", 2), (FIVE, 2))) for a in ATTRS + ("even", "first")] + [(("PT.START=" + str(x),), (("coop", 2),)) for x in (5, 10)]
+    (("PLACE=" + a,), (("coop", 2), (FIVE, 2))) for a in ATTRS + ("even", "first", "Tank:luck;Mage:spirit3,even;Healer:first")] + [(("PT.START=" + str(x),), (("coop", 2),)) for x in (5, 10)]
 ON_FOOT = [((), (("coop", 4), (FIVE, 2), ("Ranger/Bear+Wolf+Owl", 1))), (("PLACE=even",), (("coop", 1),))]
 
 

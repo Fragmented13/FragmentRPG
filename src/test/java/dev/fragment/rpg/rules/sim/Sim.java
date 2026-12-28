@@ -68,8 +68,7 @@ public final class Sim {
                 continue;
             }
             if (eq > 0) {                           // KEY=value, KIND.key=value or TABLE.name=value, as the model's setting()
-                if (a.startsWith("FORCE=") || a.startsWith("PLACE=")) k.set(a.substring(0, eq), a.substring(eq + 1));     // (GROWTH, POINTS) the two rules that are words
-                else k.set(a.substring(0, eq), Double.parseDouble(a.substring(eq + 1)));
+                set(k, a);
                 keys.add(a);
             }
             else if (a.equals("study")) kinds.addAll(Parties.study());
@@ -827,6 +826,14 @@ public final class Sim {
 
     /** What the game played before growth (Rules.before()), as the model names it: the older fixtures' set. */
     public static final String BEFORE = "play070";
+
+    /** KEY=value, KIND.key=value or TABLE.name=value, as the model's setting(); two rules are words (FORCE of growth, PLACE of the points). */
+    static void set(Rules k, String keyValue) {
+        int eq = keyValue.indexOf('=');
+        String key = keyValue.substring(0, eq), v = keyValue.substring(eq + 1);
+        if (key.equals("FORCE") || key.equals("PLACE")) k.set(key, v);
+        else k.set(key, Double.parseDouble(v));
+    }
 
     /** One of the model's sets by its name: play, foes (the game with the new enemies), play070. */
     static Rules laid(String set) {
