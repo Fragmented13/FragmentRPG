@@ -11,7 +11,27 @@ timed cues, the world side that plays them in Hytale, every asset by script, and
 This file holds only what every session needs. The story of how the project got here is `docs/history.md`; each
 session in full is `docs/build-log.md`; where things stand now is `docs/status.md`.
 
+## How we work since Dec 28, 2026 (it comes before every rule below that says otherwise)
+Angel, 12:35 Eastern: "i said lets do all the code of the finished game and we'll tweak ... you agreed, but dont think
+that was the right choice, another thing we did was focus on one spot which you agreed but still think that came out
+wrong". What came of it: the first fight ran on Nov 29, the first run he could walk on Dec 21; attribute points were
+decided on Nov 29 and not in the game on Dec 25; the base came last.
+1. **Say it before you do it.** When he proposes a plan: its biggest risk in one sentence, what you would do instead,
+   then he decides. Plain agreement is no answer.
+2. **Playable first.** A session ends with something new he can try in his game, rough if need be. Two sessions
+   without: stop, tell him, cut the plan down.
+3. **Everything thin before anything thick.** A new part goes in with its plainest page and borrowed looks; it is
+   polished after he has played it, one session a part.
+4. **`docs/promised.md`** holds what he asked for and whether it is in the game. The oldest missing row comes first,
+   or he is told why not.
+5. **Two helpers at most at a time**, and a word to him before anything large. Eight of them used up his five-hour
+   limit on Dec 25 at 15:00 Eastern and stopped half done.
+6. **From xQc's way** (looked up Dec 28): a crude version running fast, played, its faults said out loud, changed at
+   once; he records himself playing and talking and lets the agent watch. Not his swarms.
+7. **It is for him and his friends**: a part counts when several can play it together.
+
 ## Start of every session
+0. Read `docs/promised.md`: name the oldest thing he asked for that is not in the game.
 1. Read `docs/status.md`: what is installed, what waits on Angel, what is next.
 2. Read the last entry of `docs/build-log.md`.
 3. Load the skill for the task (next table). A skill is `.claude/skills/<name>/SKILL.md`, most with a
@@ -122,8 +142,8 @@ session in full is `docs/build-log.md`; where things stand now is `docs/status.m
 - **The other repositories.** `FragmentHytaleModding` (the lane engine and the forge) and `fragment-fishing` hold
   the code this plugin starts from (the reuse map in `docs/design/main.md`). Copy classes from them. Never edit
   them from here.
-- **Pace the swarm.** Nineteen agents at once spent a five-hour allowance in 40 minutes (Dec 21). About five at a
-  time, each with one thing to finish, merged before the next begins; their prompts ask for short tool output.
+- **Pace the swarm.** Nineteen agents at once spent a five-hour allowance in 40 minutes (Dec 21). Two at most at
+  a time since Dec 28, each with one thing to finish, merged before the next begins; their prompts ask for short tool output.
 - **Agents.** A subagent's prompt carries what it needs and says to fetch an address it composed from the shell,
   since its web fetch can wait on Angel's approval. Its report is read as a claim: the diff and the tests are the
   proof.

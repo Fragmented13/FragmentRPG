@@ -1,18 +1,23 @@
 # Where FragmentRPG stands
 
 Rewritten whole at the end of every session and at each big step of a long one (the `log-session` skill).
-Last written: 2026-12-25, 12:15 Central. His last words: Dec 25, 11:43 and 11:52 Central (the build log has them whole). His PC was to be off for about an hour; the game stood at its main menu, nothing of ours runs there.
+Last written: 2026-12-28, 13:00 Eastern. His last word: Dec 28, 12:35 Eastern: "no just wait, usage real low right now". **The RPG is paused until he says go.** Nothing runs.
 
-## In work: 0.10.0, "smaller, quieter, richer" (branch `build/0100`, worktree `/home/claude/wt/ship090`)
-| Lane | Makes | State |
+## Paused: 0.10.0, "smaller, quieter, richer"
+Eight helpers stopped half done on Dec 25 at 15:00 Eastern when his five-hour limit was reached. What each had in hand is committed on its own branch ("Work in hand", not tested) and pushed. `build/0100` (worktree `/home/claude/wt/ship090`) holds what was joined: the interface at 70% and most short texts, tested in part, never installed.
+| Branch | Stands at | In hand when it stopped |
 |---|---|---|
-| s1-small, s2-words | the interface at 70%, no clutter over enemies; texts of 60 letters at most, nobody talks unasked | running |
-| s3-things, s4-chest | the chest after a fight: its rules; the chest and the things in the world | running |
-| s5-points | attribute points and the hero's page | running |
-| s6-paint | the card pictures anew | running |
-| s7-refs | references: interface, bases, rewards | running |
-| s8-base, s9-pack | the base in blocks; what it does | s8 running, s9 not started |
-The decisions are rows of the main tab (Dec 25); the designs are the doc's tabs "The base" and "Treasure and points". The lanes' pages: `/home/claude/swarm-2026-12-21/prompts/dec25/`.
+| lane/s1-small | everything at 70% (joined) | the fight's screen laid out anew: ten decisions from 43 measured games |
+| lane/s2-words | all moves, cards, enemies, calls and the road in short texts; nobody talks unasked | `String.trim()` cuts the number's mark (U+0001) in three places |
+| lane/s3-things | the chest, 45 things and their great versions, in the model and in Java, fights included | a fixture of whole journeys; then worths and the enemies' size |
+| lane/s4-chest | models, pictures, chests; joined with s1 and s3 | the moment itself: the chest in the fight, taking, sounds |
+| lane/s5-points | attribute points and what stays between runs, model and Java | measuring: as they are the points are too strong; no page yet |
+| lane/s6-paint | the new way of the card pictures; Mage, Warrior, Tank written, 34 of 190 painted | Healer and Ranger |
+| lane/s8-base | the island laid out anew, forge and library in blocks | six more places, the silent scenes; `home.json` not written, so `HomeTest` is red there |
+| lane/s9-pack | the pack, stores, deeds, burdens in the model; part in Java | the pack with things |
+
+**When he says go** (the rules of Dec 28 in `CLAUDE.md`): one thin build first, not eight finished lanes. In this order, two helpers at most, installed after each step: (1) the smaller interface with the short texts; (2) attribute points on today's pick page, six tiles; (3) the chest with its three things; (4) home with the board, the forge and the library; (5) a second player on one journey, never tried yet. The rest of each lane follows after he has played it.
+The designs are the doc's tabs "The base" and "Treasure and points"; the lanes' pages lie in `/home/claude/swarm-2026-12-21/prompts/dec25/`.
 
 ## Installed in Angel's game
 - **0.9.0** (0.9.0-f), installed Dec 24 at 23:39 Central (sha256 `631857f514760eb5374985ce8266e79386c68046f020a118ae3254447fb1eca2`, 44,214,584 bytes, built from b0c7732d). Hytale 0.8.3. Earlier letters lie in `FragmentDev/old_versions/`; his world as it was before in `FragmentDev/world_backup_before_0.9.0-d`.

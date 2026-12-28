@@ -4414,3 +4414,10 @@ No fight and no step of a journey was played with this build, so his save is byt
 
 His save went back at 11:44, the world closed. Eight lanes run since then from d790f287 and `build/0100`: s1-small, s2-words, s3-things, s4-chest, s5-points, s6-paint, s7-refs, s8-base (their pages: `prompts/dec25/` in the swarm's folder).
 Claude's own on `build/0100`: where a fight stands the grass is cut short (`Dresser.mown`; the test fails without it), and `/rpg check 25 <a word of its name>` shows any of the eight bosses with its own company.
+
+**15:00 Eastern: the limit.** All eight helpers stopped at once, none finished; he was not told until Dec 28.
+
+## 2026-12-28, 11:20 Central onward: he asks about Terraria; how we work changes; the RPG waits
+12:20 Eastern he asked how good Claude is at modding Terraria. 12:35: "no just wait, usage real low right now, also could you give me a prompt too tell it cause i think we had a problem; example i said lets do all the code of the finished game and we'll tweak start to start you agreed, but dont think that was the right choice, another thing we did was focus on one spot which you agreed but still think that came out wrong and the we decided to make the starting base camp which i think wouldve been better early on, like the stat points for the heros werent even in the game yet when i said that like 10 prompts ago. ive also seen XQC videos and he gets a lot done ... so whatever he doing good if you could add that for both and last thing the skills aswell git and everything".
+Made of it: the section "How we work since Dec 28" in `CLAUDE.md`; `docs/promised.md`, a list of what he asked for and whether it is in the game; the lanes' work in hand committed and pushed as it was; `docs/status.md` with a thin order for the next build. For Terraria (a mod of its own, not in this repository): a prompt, rules, three skills, a plan and ideas as `terraria_starter.zip`.
+Nothing was built, tested or installed.
